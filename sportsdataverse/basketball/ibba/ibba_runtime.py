@@ -32,7 +32,7 @@ Every attempt, retries included, goes through the shared ``basketball_runtime.SE
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -95,7 +95,7 @@ def _fail(msg: str) -> AssetFetchError:
     return AssetFetchError(msg)
 
 
-def _fetch(url: str, params: Dict[str, Any]) -> Any:
+def _fetch(url: str, params: dict[str, Any]) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries :data:`RETRY_STATUSES` up to :data:`ATTEMPTS` times with a
@@ -114,13 +114,13 @@ def _fetch(url: str, params: Dict[str, Any]) -> Any:
         )
 
 
-def _normalise(op: str, params: Dict[str, Any]) -> Dict[str, str]:
+def _normalise(op: str, params: dict[str, Any]) -> dict[str, str]:
     """The op's full parameter list as wire strings, validated (``ValueError`` on a bad or missing one)."""
     names = OPS[op][0]
     unknown = sorted(set(params) - set(names))
     if unknown:
         raise ValueError(f"{op} takes {list(names)}; got unexpected {unknown}")
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for name in names:
         v = params.get(name)
         if v is None:
@@ -145,7 +145,7 @@ def _same(a: Any, b: Any) -> bool:
     return isinstance(a, str) and isinstance(b, str) and a == b
 
 
-def _box_final(rows: list) -> Optional[str]:
+def _box_final(rows: list) -> str | None:
     """Why a ``Boxscore`` body is not a finished two-team game, or ``None`` when it looks final."""
     totals = [r for r in rows if r.get("jersy") == "TOTAL"]
     teams = {r.get("team_id") for r in rows}
@@ -166,7 +166,7 @@ def _box_final(rows: list) -> Optional[str]:
     return None
 
 
-def _scope_error(op: str, wire: Dict[str, str], rows: list) -> Optional[str]:
+def _scope_error(op: str, wire: dict[str, str], rows: list) -> str | None:
     for name, field in _ECHO.get(op, {}).items():
         if wire[name] == "0":  # 0 = "all" on this API
             continue
@@ -182,8 +182,31 @@ def _scope_error(op: str, wire: Dict[str, str], rows: list) -> Optional[str]:
     return None
 
 
+def _response_body(resp: Any, where: str) -> Any:
+    status = getattr(resp, "status_code", None)
+    _rt._check_no_content(status)  # a 204 / 205 is {} (EX-SYNC-a)
+    if status == 404:
+        raise NoDataError(f"{where} answered HTTP 404")
+    if status in (400, 422):
+        raise ValueError(f"{where} rejected the request: HTTP {status}")
+    if status != 200:
+        raise _fail(f"{where} answered HTTP {status}, not 200")
+    text = getattr(resp, "text", "") or ""
+    if not text.strip():
+        # a blank 2xx is a failed fetch repo-wide, even where the host also answers an unknown id so (EX-SYNC-d)
+        raise _fail(f"{where}: an empty 200 body (an unknown id answers so too, but so does a failed fetch)")
+    ctype = ((getattr(resp, "headers", None) or {}).get("content-type", "") or "").lower()
+    if "json" not in ctype:
+        raise _fail(f"{where} answered {ctype or 'no content type'}, not JSON")
+    try:
+        body = json.loads(text)
+    except ValueError:
+        raise _fail(f"{where} answered a body that is not JSON") from None
+    return body
+
+
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET one ASMX op, refuse every wrong answer, return ``{"<key>": rows, "_request": {...}}``.
 
     Args:
@@ -212,25 +235,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     wire = _normalise(op, {k: v for k, v in (params or {}).items() if v is not None})
     where = _rt._where(url)
     resp = _fetch(url, wire)
-    status = getattr(resp, "status_code", None)
-    _rt._check_no_content(status)  # a 204 / 205 is {} (EX-SYNC-a)
-    if status == 404:
-        raise NoDataError(f"{where} answered HTTP 404")
-    if status in (400, 422):
-        raise ValueError(f"{where} rejected the request: HTTP {status}")
-    if status != 200:
-        raise _fail(f"{where} answered HTTP {status}, not 200")
-    text = getattr(resp, "text", "") or ""
-    if not text.strip():
-        # a blank 2xx is a failed fetch repo-wide, even where the host also answers an unknown id so (EX-SYNC-d)
-        raise _fail(f"{where}: an empty 200 body (an unknown id answers so too, but so does a failed fetch)")
-    ctype = ((getattr(resp, "headers", None) or {}).get("content-type", "") or "").lower()
-    if "json" not in ctype:
-        raise _fail(f"{where} answered {ctype or 'no content type'}, not JSON")
-    try:
-        body = json.loads(text)
-    except ValueError:
-        raise _fail(f"{where} answered a body that is not JSON") from None
+    body = _response_body(resp, where)
     key = OPS[op][1]
     if not isinstance(body, dict) or list(body) != [key]:
         raise _fail(f"{where}: not the {op} envelope (expected the single key {key!r})")

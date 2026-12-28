@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import re
 from datetime import date
-from typing import Any, Dict, FrozenSet, List, Optional, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -86,10 +86,14 @@ _PREFIX: Dict[str, List[Dict[str, Any]]] = {}
 _GAMES: Dict[int, Dict[str, Any]] = {}
 
 
+def _redact_record(obj: dict[str, Any]) -> dict[str, Any]:
+    return {k: ("<redacted>" if _PERSONAL.search(str(k)) else _redact(v)) for k, v in obj.items()}
+
+
 def _redact(obj: Any) -> Any:
     """``obj`` with personal values replaced by ``<redacted>`` by key name, at any depth."""
     if isinstance(obj, dict):
-        return {k: ("<redacted>" if _PERSONAL.search(str(k)) else _redact(v)) for k, v in obj.items()}
+        return _redact_record(obj)
     if isinstance(obj, list):
         return [_redact(v) for v in obj]
     return obj
@@ -115,7 +119,7 @@ def _competition(value: Any) -> str:
     return comp
 
 
-def _rows(obj: Any) -> List[Dict[str, Any]]:
+def _rows(obj: Any) -> list[dict[str, Any]]:
     return [r for r in obj if isinstance(r, dict)] if isinstance(obj, list) else []
 
 
@@ -124,7 +128,7 @@ def _where(path: str) -> str:
 
 
 # ----------------------------------------------------------------------------- transport
-def _fetch(path: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def _fetch(path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
     """GET ``BASE + path`` through the throttled no-redirect session; the checked, redacted envelope.
 
     Raises:
@@ -150,10 +154,10 @@ def _fetch(path: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]
         if isinstance(problem, dict) and problem.get("type") == "NotFoundException":
             raise NoDataError(f"{_where(path)}: not found")
         raise AssetFetchError(f"{_where(path)} answered an error envelope (isSuccess {body.get('isSuccess')!r})")
-    return _redact(body)
+    return _redact_record(body)
 
 
-def _paged_complete(path: str, body: Dict[str, Any], rows: List[Any]) -> None:
+def _paged_complete(path: str, body: dict[str, Any], rows: list[Any]) -> None:
     """A paged list must be whole: ``count`` equals the rows and no next page."""
     if body.get("hasNextPage") is not False or not _same(body.get("count"), len(rows)):
         raise AssetFetchError(
@@ -162,22 +166,22 @@ def _paged_complete(path: str, body: Dict[str, Any], rows: List[Any]) -> None:
         )
 
 
-def _stamp(body: Dict[str, Any], **request: Any) -> Dict[str, Any]:
+def _stamp(body: dict[str, Any], **request: Any) -> dict[str, Any]:
     body[REQUEST_KEY] = request
     return body
 
 
-def _envelope(data: Any) -> Dict[str, Any]:
+def _envelope(data: Any) -> dict[str, Any]:
     return {"data": data, "isSuccess": True, "problemDetails": None}
 
 
-def _need_rows(path: str, rows: List[Any], what: str) -> None:
+def _need_rows(path: str, rows: list[Any], what: str) -> None:
     if not rows:
         raise NoDataError(f"{_where(path)}: no {what}")
 
 
 # ----------------------------------------------------------------------- season / competition
-def _prefix_rows(competition: str) -> List[Dict[str, Any]]:
+def _prefix_rows(competition: str) -> list[dict[str, Any]]:
     """The season rows of one competition (cached); every url must belong to the competition."""
     if competition not in _PREFIX:
         path = "/League/get-leagues-and-seasons-by-prefix"
@@ -191,7 +195,7 @@ def _prefix_rows(competition: str) -> List[Dict[str, Any]]:
 
 
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
-def _league(season: Any, competition: Any) -> Tuple[int, int, str, int]:
+def _league(season: Any, competition: Any) -> tuple[int, int, str, int]:
     """``(season_id, activity_id, competition, season)`` of an END year; ``NoDataError`` when the list lacks it."""
     year, comp = _int_arg(season, "season"), _competition("bsl" if competition is None else competition)
     hits = [r for r in _prefix_rows(comp) if _end_year(r.get("sezon")) == year]
@@ -206,7 +210,7 @@ def _league(season: Any, competition: Any) -> Tuple[int, int, str, int]:
 
 
 # -------------------------------------------------------------------------------- route handlers
-def _seasons(params: Dict[str, Any]) -> Dict[str, Any]:
+def _seasons(params: dict[str, Any]) -> dict[str, Any]:
     path = "/Season/get-seasons"
     body = _fetch(path)
     rows = _rows(body["data"])
@@ -216,7 +220,7 @@ def _seasons(params: Dict[str, Any]) -> Dict[str, Any]:
     return body
 
 
-def _leagues(params: Dict[str, Any]) -> Dict[str, Any]:
+def _leagues(params: dict[str, Any]) -> dict[str, Any]:
     sid = _league(params.get("season"), "bsl")[0]  # the bsl list holds every TBF season since 1966-67
     path = "/League/get-leagues-for-filter"
     body = _fetch(path, {"seasonId": sid})
@@ -228,24 +232,24 @@ def _leagues(params: Dict[str, Any]) -> Dict[str, Any]:
     return body
 
 
-def _league_seasons(params: Dict[str, Any]) -> Dict[str, Any]:
+def _league_seasons(params: dict[str, Any]) -> dict[str, Any]:
     comp = _competition(params.get("competition"))
     return _stamp(_envelope(list(_prefix_rows(comp))), competition=comp)
 
 
-def _weeks_list(sid: int, aid: int) -> List[Dict[str, Any]]:
+def _weeks_list(sid: int, aid: int) -> list[dict[str, Any]]:
     path = "/League/get-league-weeks"
     rows = _rows(_fetch(path, {"seasonId": sid, "leagueId": aid})["data"])
     _need_rows(path, rows, "weeks")
     return rows
 
 
-def _weeks(params: Dict[str, Any]) -> Dict[str, Any]:
+def _weeks(params: dict[str, Any]) -> dict[str, Any]:
     sid, aid, comp, year = _league(params.get("season"), params.get("competition"))
     return _stamp(_envelope(_weeks_list(sid, aid)), season=year, competition=comp, activity_id=aid)
 
 
-def _standings(params: Dict[str, Any]) -> Dict[str, Any]:
+def _standings(params: dict[str, Any]) -> dict[str, Any]:
     sid, aid, comp, year = _league(params.get("season"), params.get("competition"))
     week = None if params.get("week") is None else _int_arg(params["week"], "week")
     path = "/League/get-standings-table"
@@ -262,7 +266,7 @@ def _standings(params: Dict[str, Any]) -> Dict[str, Any]:
     return _stamp(body, season=year, competition=comp)
 
 
-def _matches_page(sid: int, aid: int, week: str) -> List[Dict[str, Any]]:
+def _matches_page(sid: int, aid: int, week: str) -> list[dict[str, Any]]:
     path = "/Match/get-all-matches-for-filter"
     body = _fetch(path, {"ActivityId": aid, "WeekFilter": week, "Page": 1, "PageSize": -1})
     rows = _rows(body["data"])
@@ -278,9 +282,9 @@ def _matches_page(sid: int, aid: int, week: str) -> List[Dict[str, Any]]:
     return rows
 
 
-def _schedule(params: Dict[str, Any]) -> Dict[str, Any]:
+def _schedule(params: dict[str, Any]) -> dict[str, Any]:
     sid, aid, comp, year = _league(params.get("season"), params.get("competition"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     if params.get("week") is not None:  # one request: its 204 is the route's {}
         rows += _matches_page(sid, aid, str(_int_arg(params["week"], "week")))
     else:  # the week list and one page per week: a 204 anywhere leaves the season incomplete, an unknown answer
@@ -291,7 +295,7 @@ def _schedule(params: Dict[str, Any]) -> Dict[str, Any]:
     return _stamp(_envelope(rows), season=year, competition=comp)
 
 
-def _daily(params: Dict[str, Any]) -> Dict[str, Any]:
+def _daily(params: dict[str, Any]) -> dict[str, Any]:
     day = params.get("match_date")
     try:
         day = date.fromisoformat(str(day)).isoformat()
@@ -320,7 +324,7 @@ def _daily(params: Dict[str, Any]) -> Dict[str, Any]:
     return body
 
 
-def _players(params: Dict[str, Any]) -> Dict[str, Any]:
+def _players(params: dict[str, Any]) -> dict[str, Any]:
     sid, aid, comp, year = _league(params.get("season"), params.get("competition"))
     path = "/Player/get-player-list"
     body = _fetch(path, {"seasonId": sid, "leagueId": aid, "page": 1, "pageSize": -1, "sortPlayersEnum": "AZ"})
@@ -336,7 +340,7 @@ def _players(params: Dict[str, Any]) -> Dict[str, Any]:
     return _stamp(body, season=year, competition=comp)
 
 
-def _profile(player_id: int) -> Dict[str, Any]:
+def _profile(player_id: int) -> dict[str, Any]:
     path = f"/Player/get-player-detail-profile-and-career-info/{player_id}"
     body = _fetch(path)
     data = body["data"] if isinstance(body["data"], dict) else {}
@@ -364,7 +368,7 @@ def _leaders(route: str, category: str) -> Any:
     return handler
 
 
-def _teams(params: Dict[str, Any]) -> Dict[str, Any]:
+def _teams(params: dict[str, Any]) -> dict[str, Any]:
     sid, aid, comp, year = _league(params.get("season"), params.get("competition"))
     path = "/Team/get-teams-by-leauge"
     body = _fetch(path, {"leaugeId": aid})
@@ -402,13 +406,13 @@ def _team(route: str, key: str) -> Any:
 Roster = FrozenSet[Tuple[Any, Any, Any]]
 
 
-def _roster(header: Dict[str, Any]) -> Roster:
+def _roster(header: dict[str, Any]) -> Roster:
     return frozenset(
         (p.get("isHome"), p.get("jerseyNumber"), p.get("playerName")) for p in _rows(header.get("players"))
     )
 
 
-def _game(match_id: int) -> Dict[str, Any]:
+def _game(match_id: int) -> dict[str, Any]:
     """The header context of a FINISHED game (cached); anything else raises.
 
     Raises:
@@ -445,13 +449,13 @@ def _game(match_id: int) -> Dict[str, Any]:
     return _GAMES[match_id]
 
 
-def _off_roster(path: str, rows: List[Tuple[Any, Any, Any]], roster: Roster) -> None:
+def _off_roster(path: str, rows: list[tuple[Any, Any, Any]], roster: Roster) -> None:
     for r in rows:
         if r not in roster:
             raise AssetFetchError(f"{_where(path)}: out of scope: player {r!r} is not on this game's header roster")
 
 
-def _persons(rows: List[Dict[str, Any]], named_only: bool = False) -> List[Tuple[Any, Any, Any]]:
+def _persons(rows: list[dict[str, Any]], named_only: bool = False) -> list[tuple[Any, Any, Any]]:
     return [
         (r.get("isHome"), r.get("jerseyNumber"), r.get("playerName"))
         for r in rows
@@ -459,7 +463,7 @@ def _persons(rows: List[Dict[str, Any]], named_only: bool = False) -> List[Tuple
     ]
 
 
-def _check_summary(path: str, d: Dict[str, Any], g: Dict[str, Any]) -> None:
+def _check_summary(path: str, d: dict[str, Any], g: dict[str, Any]) -> None:
     periods = {s: _rows(d.get(f"{s}TeamScore")) for s in ("home", "away")}
     _need_rows(path, periods["home"], "period scores")
     sums = tuple(sum(_i(p.get("score")) or 0 for p in periods[s]) for s in ("home", "away"))
@@ -476,7 +480,7 @@ def _check_summary(path: str, d: Dict[str, Any], g: Dict[str, Any]) -> None:
                 )
 
 
-def _check_flow(path: str, d: Dict[str, Any], g: Dict[str, Any]) -> None:
+def _check_flow(path: str, d: dict[str, Any], g: dict[str, Any]) -> None:
     ev = _rows(d.get("events"))
     _need_rows(path, ev, "play-by-play events (TBF has them from 2025-26)")
     last, final = ev[-1], "%d-%d" % g["score"]
@@ -489,7 +493,7 @@ def _check_flow(path: str, d: Dict[str, Any], g: Dict[str, Any]) -> None:
     _off_roster(path, _persons(ev, named_only=True), g["roster"])
 
 
-def _check_stats(path: str, mid: int, d: Dict[str, Any], g: Dict[str, Any]) -> None:
+def _check_stats(path: str, mid: int, d: dict[str, Any], g: dict[str, Any]) -> None:
     if d.get("matchId") is not None and d.get("matchId") != str(mid):
         raise AssetFetchError(f"{_where(path)}: out of scope: matchId {d.get('matchId')!r}, asked for {mid}")
     blocks = ("homeTopFive", "homeBenchPlayers", "awayTopFive", "awayBenchPlayers")
@@ -503,7 +507,7 @@ def _check_stats(path: str, mid: int, d: Dict[str, Any], g: Dict[str, Any]) -> N
         )
 
 
-def _dict_get(d: Dict[str, Any], key: str, sub: str) -> Any:
+def _dict_get(d: dict[str, Any], key: str, sub: str) -> Any:
     inner = d.get(key)
     return inner.get(sub) if isinstance(inner, dict) else None
 
@@ -542,7 +546,7 @@ def _game_route(route: str, kind: str) -> Any:
     return handler
 
 
-_ROUTES: Dict[str, Any] = {
+_ROUTES: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "/Season/get-seasons": _seasons,
     "/League/get-leagues-for-filter": _leagues,
     "/League/get-leagues-and-seasons-by-prefix": _league_seasons,
@@ -575,7 +579,7 @@ _PROFILE = re.compile(r"^/Player/get-player-detail-profile-and-career-info/([^/]
 
 @_one_proxy
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a TBF wrapper route: map season / competition, check the answer's scope, stamp the request.
 
     Args:

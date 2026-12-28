@@ -48,7 +48,7 @@ from __future__ import annotations
 import html
 import re
 from datetime import date, datetime
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -207,7 +207,7 @@ _DERIVED: Dict[str, Spec] = {
 }
 
 
-def _tokens(spec: str) -> List[Tuple[str, str, pl.DataType, str]]:
+def _tokens(spec: str) -> list[tuple[str, str, pl.DataType, str]]:
     out = []
     for tok in spec.split():
         head, kind = tok.rsplit(":", 1)
@@ -227,19 +227,19 @@ _DIGITS = re.compile(r"-?\d+")
 
 
 # ---------------------------------------------------------------------------------------- cells
-def _text(v: Any) -> Optional[str]:
+def _text(v: Any) -> str | None:
     if v is None or isinstance(v, (dict, list)):
         return None
     s = html.unescape(str(v)).strip()
     return s or None
 
 
-def _int(v: Any) -> Optional[int]:
+def _int(v: Any) -> int | None:
     s = _text(v)
     return int(s) if s is not None and _DIGITS.fullmatch(s) else None
 
 
-def _float(v: Any) -> Optional[float]:
+def _float(v: Any) -> float | None:
     s = _text(v)
     if s is None:
         return None
@@ -249,12 +249,12 @@ def _float(v: Any) -> Optional[float]:
         return None
 
 
-def _bool(v: Any) -> Optional[bool]:
+def _bool(v: Any) -> bool | None:
     s = (_text(v) or "").lower()
     return True if s in ("true", "1") else False if s in ("false", "0") else None
 
 
-def _date(v: Any) -> Optional[date]:
+def _date(v: Any) -> date | None:
     s = _text(v)
     try:
         return datetime.strptime(s, "%d/%m/%Y").date() if s else None
@@ -272,12 +272,12 @@ _CONVERT: Dict[str, Callable[[Any], Any]] = {
 }
 
 
-def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, pl.DataType] = dict(spec)
+    full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
@@ -289,7 +289,7 @@ def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[st
 _SEGEV_FROM = "2020-09-01"
 
 
-def _derive(short: str, row: Dict[str, Any]) -> None:
+def _derive(short: str, row: dict[str, Any]) -> None:
     if short == "box_score":
         j = row.get("jersey")
         row["row_type"] = "team" if j == "_TEAM" else "total" if j == "TOTAL" else "player"
@@ -302,10 +302,10 @@ def _derive(short: str, row: Dict[str, Any]) -> None:
         row["is_external"] = None if board is None else board >= 1001
 
 
-def _parse(short: str, raw: Any, as_pandas: bool, columns: Optional[Sequence[str]]) -> Frame:
+def _parse(short: str, raw: Any, as_pandas: bool, columns: Sequence[str] | None) -> Frame:
     key, toks = _COLS[short]
     body = raw.get(key) if isinstance(raw, dict) else None
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for r in body if isinstance(body, list) else []:
         if not isinstance(r, dict):
             continue

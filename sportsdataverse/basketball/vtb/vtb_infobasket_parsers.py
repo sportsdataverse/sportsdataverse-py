@@ -46,7 +46,7 @@ carries the same values) and the ``made/attempted`` strings duplicate the intege
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Mapping, Optional, Sequence
 
 from sportsdataverse.basketball.vtb import vtb_frames as F
 from sportsdataverse.basketball.vtb.vtb_codes import PLAY_TYPES, staff_role
@@ -125,16 +125,16 @@ _GAME_SKIP = frozenset(
 )  # fmt: skip
 
 
-def _names(team_name: Any, prefix: str) -> Dict[str, Any]:
+def _names(team_name: Any, prefix: str) -> dict[str, Any]:
     """The six name columns of a ``CompTeamName`` record under ``prefix`` (``team_``, ``team_a_`` ...)."""
     d = F.obj(team_name)
     return {f"{prefix}{col}": d.get(wire) for wire, col in _NAME_SUFFIX.items()}
 
 
-def _person(info: Any, *, bio: bool) -> Dict[str, Any]:
+def _person(info: Any, *, bio: bool) -> dict[str, Any]:
     """The person columns of a ``PersonInfo`` record: names, gender and (players only) birth date, height, weight, position."""
     d = F.obj(info)
-    out: Dict[str, Any] = {f"person_{col}": d.get(wire) for wire, col in _PERSON_NAMES.items()}
+    out: dict[str, Any] = {f"person_{col}": d.get(wire) for wire, col in _PERSON_NAMES.items()}
     out["person_gender"] = d.get("PersonGender")
     if bio:
         out["birth_date"] = F.conv(d.get("PersonBirth"))
@@ -145,7 +145,7 @@ def _person(info: Any, *, bio: bool) -> Dict[str, Any]:
     return out
 
 
-def _fin(data: Any, columns: Optional[Sequence[str]], pandas: bool, parser: str) -> Frame:
+def _fin(data: Any, columns: Sequence[str] | None, pandas: bool, parser: str) -> Frame:
     return F.finish(F.frame(data), columns, pandas, parser)
 
 
@@ -191,7 +191,7 @@ def parse_vtb_infobasket_seasons(
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_seasons")
 
 
-def _game_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> Dict[str, Any]:
+def _game_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> dict[str, Any]:
     return F.tidy({**ctx, **F.flat(r, skip=_GAME_SKIP)})
 
 
@@ -261,7 +261,7 @@ def parse_vtb_infobasket_team_games(
 # --- season totals ------------------------------------------------------------------------------------------------------
 
 
-def _totals_row(node: Mapping[str, Any], ctx: Mapping[str, Any]) -> Dict[str, Any]:
+def _totals_row(node: Mapping[str, Any], ctx: Mapping[str, Any]) -> dict[str, Any]:
     """A team-totals record (team stats page, preview, team season stats): scalars plus the team names."""
     return F.tidy({**ctx, **F.flat(node, skip=_STAT_SKIP), **_names(node.get("TeamName"), "team_")}, counts=True)
 
@@ -297,8 +297,8 @@ def parse_vtb_infobasket_team_stats(
 
 
 def _people_rows(
-    teams: List[Mapping[str, Any]], key: str, ctx: Mapping[str, Any], *, player: bool
-) -> List[Dict[str, Any]]:
+    teams: list[Mapping[str, Any]], key: str, ctx: Mapping[str, Any], *, player: bool
+) -> list[dict[str, Any]]:
     out = []
     for t in teams:
         for p in F.rows(t.get(key)):
@@ -366,7 +366,7 @@ def parse_vtb_infobasket_team_stats_coaches(
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_team_stats_coaches")
 
 
-def _leader_rows(raw: Any, team: bool) -> List[Dict[str, Any]]:
+def _leader_rows(raw: Any, team: bool) -> list[dict[str, Any]]:
     ctx = {"season": F.request(raw).get("season")}
     out = []
     for item in F.items(raw):
@@ -487,12 +487,12 @@ def parse_vtb_infobasket_team_preview(
 # --- one game (GetOnline) -----------------------------------------------------------------------------------------------
 
 
-def _online_game_id(raw: Any) -> Optional[int]:
+def _online_game_id(raw: Any) -> int | None:
     gid = F.int_or_none(F.obj(F.obj(raw).get("Online")).get("GameID"))
     return gid if gid is not None else F.int_or_none(F.request(raw).get("game_id"))
 
 
-def _teams(raw: Any) -> List[Mapping[str, Any]]:
+def _teams(raw: Any) -> list[Mapping[str, Any]]:
     return F.rows(F.obj(raw).get("GameTeams"))
 
 
@@ -500,13 +500,13 @@ def _teams(raw: Any) -> List[Mapping[str, Any]]:
 _NOT_PLAY = (0, 69, 70)
 
 
-def _once(players: List[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
+def _once(players: list[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     """The players with one listed under two shirt numbers as one row; what the two entries disagree on is null.
 
     Entries that differ in anything else (a statistic, the team) are left alone: the runtime refuses such a game.
     """
-    out: List[Mapping[str, Any]] = []
-    at: Dict[Any, int] = {}
+    out: list[Mapping[str, Any]] = []
+    at: dict[Any, int] = {}
     for p in players:
         who = F.int_or_none(p.get("PersonID"))
         if who and who in at and F.same_player(out[at[who]], p):
@@ -855,7 +855,7 @@ def parse_vtb_infobasket_game_page(
 # --- stages, standings, brackets ----------------------------------------------------------------------------------------
 
 
-def _stage_rows(comps: List[Mapping[str, Any]], level: int, base: Mapping[str, Any]) -> List[Dict[str, Any]]:
+def _stage_rows(comps: list[Mapping[str, Any]], level: int, base: Mapping[str, Any]) -> list[dict[str, Any]]:
     out = []
     for c in comps:
         row = F.tidy({**base, "level": level, **F.flat(c, skip={"Children"})})
@@ -966,7 +966,7 @@ def parse_vtb_infobasket_cross_table(
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_cross_table")
 
 
-def _cross_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> Dict[str, Any]:
+def _cross_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> dict[str, Any]:
     row = F.tidy({**ctx, **F.flat(r)})
     score = r.get("Score")
     parts = score.split(":") if isinstance(score, str) else []
@@ -1042,14 +1042,14 @@ def parse_vtb_infobasket_playoff_games(
             parse_vtb_infobasket_playoff_games([{"Tree": 1, "Round": 4, "Sort": 1, "Scores": [{"GameID": 1058377, "Score": "104:66"}]}])
     """
     comp = F.request(raw).get("comp_id")
-    data: List[Dict[str, Any]] = []
+    data: list[dict[str, Any]] = []
     for r in F.items(raw):
         key = {"comp_id": comp, "tree": r.get("Tree"), "round": r.get("Round"), "sort": r.get("Sort")}
         data.extend(_cross_row(g, key) for g in F.rows(r.get("Scores")))
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_playoff_games")
 
 
-def _codes(raw: Any, parser: str, columns: Optional[Sequence[str]], pandas: bool) -> Frame:
+def _codes(raw: Any, parser: str, columns: Sequence[str] | None, pandas: bool) -> Frame:
     data = [{"param": r.get("param"), "name": r.get("name")} for r in F.items(raw)]
     return _fin(data, columns, pandas, parser)
 
@@ -1111,7 +1111,7 @@ def parse_vtb_infobasket_best_team_parameters(
 # --- people -------------------------------------------------------------------------------------------------------------
 
 
-def _person_row(body: Mapping[str, Any], *, bio: bool) -> Dict[str, Any]:
+def _person_row(body: Mapping[str, Any], *, bio: bool) -> dict[str, Any]:
     row = F.flat(body, skip=_PERSON_SKIP | {"SeasonStats", "GameStats"}, birth=bio)
     first = next(iter(F.rows(body.get("Players"))), {})
     pos = F.obj(first.get("Position"))

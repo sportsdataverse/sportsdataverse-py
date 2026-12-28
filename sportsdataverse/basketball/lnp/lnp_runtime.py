@@ -23,8 +23,8 @@ from __future__ import annotations
 import json
 import re
 import warnings
-from typing import Any
 from collections.abc import Callable
+from typing import Any, TypeVar
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -102,7 +102,10 @@ def _fetch(url: str, *, params: dict | None = None, form: dict | None = None, fe
     return body
 
 
-def _read(where: str, reader: Callable[..., Any], *args: Any) -> Any:
+_Page = TypeVar("_Page")
+
+
+def _read(where: str, reader: Callable[..., _Page], *args: Any) -> _Page:
     """Run a page reader; its refusal is the package's error."""
     try:
         return reader(*args)

@@ -37,7 +37,7 @@ Percentages are 0-100. ``game_date_time`` is the venue-local wall-clock time wit
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Optional, Sequence
 
 from sportsdataverse.basketball.fiba_hub.fiba_frames import Frame, _finish, _flatten, _frame, _id, _rows, _snake
 from sportsdataverse.basketball.fiba_hub.fiba_runtime import _scrub
@@ -82,27 +82,27 @@ def _clean(raw: Any, root_staff: bool = False) -> Any:
     return _scrub(raw, root_staff=root_staff)
 
 
-def _row(obj: Any, **head: Any) -> Dict[str, Any]:
+def _row(obj: Any, **head: Any) -> dict[str, Any]:
     """One snake_case row: ``head`` values first, then ``obj`` flattened."""
     return _snake({**head, **_flatten(obj)})
 
 
-def _list(obj: Any) -> List[Any]:
+def _list(obj: Any) -> list[Any]:
     return obj if isinstance(obj, list) else []
 
 
-def _dict(obj: Any) -> Dict[str, Any]:
+def _dict(obj: Any) -> dict[str, Any]:
     return obj if isinstance(obj, dict) else {}
 
 
-def _without(obj: Any, *keys: str) -> Dict[str, Any]:
+def _without(obj: Any, *keys: str) -> dict[str, Any]:
     return {k: v for k, v in _dict(obj).items() if k not in keys}
 
 
 # --- shapers: body -> list of rows -----------------------------------------------------------------------------
 
 
-def _list_rows(raw: Any) -> List[Dict[str, Any]]:
+def _list_rows(raw: Any) -> list[dict[str, Any]]:
     """The object rows of a list body, or of the one list an envelope object holds; any other object has none."""
     if isinstance(raw, dict):
         lists = [k for k, v in raw.items() if isinstance(v, list)]
@@ -112,42 +112,42 @@ def _list_rows(raw: Any) -> List[Dict[str, Any]]:
     return [r for r in raw if isinstance(r, dict)] if isinstance(raw, list) else []
 
 
-def _sh_flat(raw: Any) -> List[Dict[str, Any]]:
+def _sh_flat(raw: Any) -> list[dict[str, Any]]:
     return [_row(r) for r in _list_rows(_clean(raw))]
 
 
-def _sh_obj(raw: Any, key: str) -> List[Dict[str, Any]]:
+def _sh_obj(raw: Any, key: str) -> list[dict[str, Any]]:
     """One row for an object body that names its own ``key`` (a competition, a player's season line)."""
     body = _dict(_clean(raw))
     return [_row(body)] if body.get(key) is not None else []
 
 
-def _sh_nominations(raw: Any) -> List[Dict[str, Any]]:
+def _sh_nominations(raw: Any) -> list[dict[str, Any]]:
     """Officials of a competition: every top-level row is a person, so dates of birth go from the row itself."""
     return [_row(r) for r in _list_rows(_clean(raw, root_staff=True))]
 
 
-def _sh_game_header(raw: Any) -> List[Dict[str, Any]]:
+def _sh_game_header(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     return [_row(_without(body, "nominations", "periods"))] if body.get("gameId") is not None else []
 
 
-def _sh_game_periods(raw: Any) -> List[Dict[str, Any]]:
+def _sh_game_periods(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     return [_row(p, game_id=body.get("gameId")) for p in _list(body.get("periods")) if isinstance(p, dict)]
 
 
-def _sh_game_officials(raw: Any) -> List[Dict[str, Any]]:
+def _sh_game_officials(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     return [_row(n, game_id=body.get("gameId")) for n in _list(body.get("nominations")) if isinstance(n, dict)]
 
 
-def _sh_rounds(raw: Any) -> List[Dict[str, Any]]:
+def _sh_rounds(raw: Any) -> list[dict[str, Any]]:
     return [_row(_without(r, "groupStandings")) for r in _rows(_clean(raw))]
 
 
-def _sh_round_standings(raw: Any) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
+def _sh_round_standings(raw: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     for rnd in _rows(_clean(raw)):
         head = {
             "round_id": rnd.get("roundId"),
@@ -163,13 +163,13 @@ def _sh_round_standings(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _sh_final_standings(raw: Any) -> List[Dict[str, Any]]:
+def _sh_final_standings(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     cid = _dict(body.get("competition")).get("competitionId")
     return [_row(s, competition_id=cid) for s in _list(body.get("standings")) if isinstance(s, dict)]
 
 
-def _sh_round_gamedays(raw: Any) -> List[Dict[str, Any]]:
+def _sh_round_gamedays(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     cid = _dict(body.get("competition")).get("competitionId")
     out = []
@@ -184,7 +184,7 @@ def _sh_round_gamedays(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _sh_team_staff(raw: Any) -> List[Dict[str, Any]]:
+def _sh_team_staff(raw: Any) -> list[dict[str, Any]]:
     out = []
     for team in _rows(_clean(raw)):
         head = {"team_id": team.get("teamId"), "team_name": team.get("teamName"), "team_code": team.get("teamCode")}
@@ -192,7 +192,7 @@ def _sh_team_staff(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _team_head(body: Dict[str, Any]) -> Dict[str, Any]:
+def _team_head(body: dict[str, Any]) -> dict[str, Any]:
     return {
         "team_id": body.get("teamId"),
         "team_code": body.get("code"),
@@ -202,17 +202,17 @@ def _team_head(body: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _sh_roster_players(raw: Any) -> List[Dict[str, Any]]:
+def _sh_roster_players(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     return [_row(p, **_team_head(body)) for p in _list(body.get("players")) if isinstance(p, dict)]
 
 
-def _sh_roster_coaches(raw: Any) -> List[Dict[str, Any]]:
+def _sh_roster_coaches(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     return [_row(c, **_team_head(body)) for c in _list(body.get("coaches")) if isinstance(c, dict)]
 
 
-def _sh_team_stats(raw: Any) -> List[Dict[str, Any]]:
+def _sh_team_stats(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     if body.get("teamId") is None:
         return []
@@ -226,19 +226,19 @@ def _sh_team_stats(raw: Any) -> List[Dict[str, Any]]:
     ]
 
 
-def _sh_team_player_stats(raw: Any) -> List[Dict[str, Any]]:
+def _sh_team_player_stats(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     head = {"competition_id": body.get("competitionId")}
     return [_row(p, **head) for p in _list(body.get("playerInCompetitionTeamStatistics")) if isinstance(p, dict)]
 
 
-def _sh_player_game_stats(raw: Any) -> List[Dict[str, Any]]:
+def _sh_player_game_stats(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     head = {"player_id": body.get("playerId"), "competition_id": body.get("competitionId")}
     return [_row(g, **head) for g in _list(body.get("gameStatistics")) if isinstance(g, dict)]
 
 
-def _sh_ranking(raw: Any) -> List[Dict[str, Any]]:
+def _sh_ranking(raw: Any) -> list[dict[str, Any]]:
     body = _dict(_clean(raw))
     head = {
         "as_of_date": body.get("asOfDate"),
@@ -248,7 +248,7 @@ def _sh_ranking(raw: Any) -> List[Dict[str, Any]]:
     return [_row(i, **head) for i in _list(body.get("items")) if isinstance(i, dict)]
 
 
-def _sh_competition_ids(raw: Any) -> List[Dict[str, Any]]:
+def _sh_competition_ids(raw: Any) -> list[dict[str, Any]]:
     ids = [_id(i) for i in _list(_dict(_clean(raw)).get("competitionIds"))]  # the API sends numeric strings
     return [{"competition_id": i} for i in ids if i is not None]
 

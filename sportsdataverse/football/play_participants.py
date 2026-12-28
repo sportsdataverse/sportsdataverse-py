@@ -665,6 +665,42 @@ def _join_participant_roles(
     return joined, [name for name in roles.columns if name != "play_id"]
 
 
+def _participant_names(play_df: pl.DataFrame) -> list[pl.Expr]:
+    coalesce_exprs = []
+    for pbp_col, part_col, populate_if_null in _COALESCE_PAIRS:
+        if pbp_col in play_df.columns and part_col in play_df.columns:
+            part = _skip_on_lateral(play_df, pbp_col, pl.col(part_col))
+            if populate_if_null:
+                expr = pl.coalesce(part.str.strip_chars(), pl.col(pbp_col)).alias(pbp_col)
+            else:
+                expr = (
+                    pl.when(pl.col(pbp_col).is_not_null() & part.is_not_null())
+                    .then(part.str.strip_chars())
+                    .otherwise(pl.col(pbp_col))
+                    .alias(pbp_col)
+                )
+            coalesce_exprs.append(expr)
+    return coalesce_exprs
+
+
+def _participant_ids(play_df: pl.DataFrame) -> list[pl.Expr]:
+    coalesce_exprs: list[pl.Expr] = []
+    is_int = (pl.col("int") == True) if "int" in play_df.columns else pl.lit(False)  # noqa: E712
+    for id_col, part_col in _ID_PAIRS:
+        if part_col not in play_df.columns:
+            continue
+        src = _skip_on_lateral(play_df, id_col.replace("_id", "_name"), pl.col(part_col).cast(pl.Utf8))
+        if id_col == "interception_player_id":
+            src = pl.when(is_int).then(src).otherwise(None)
+        elif id_col == "pass_breakup_player_id":
+            src = pl.when(is_int).then(None).otherwise(src)
+        elif id_col in _ROLE_GATED_IDS:  # one returner id, two roles: only the role the play names gets it
+            src = pl.when(pl.col(id_col.replace("_id", "_name")).is_not_null()).then(src)
+        existing = _id_as_text(play_df, id_col)
+        coalesce_exprs.append(pl.coalesce(src, existing).alias(id_col))
+    return coalesce_exprs
+
+
 def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_ids: bool = False) -> pl.DataFrame:
     """Overwrite the regex-extracted player names with ESPN's participant names.
 
@@ -692,20 +728,7 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
         play_df = play_df.with_columns(
             [pl.when(pl.col("fg_attempt") == True).then(pl.col(c)).alias(c) for c in kicker_parts]  # noqa: E712
         )
-    coalesce_exprs = []
-    for pbp_col, part_col, populate_if_null in _COALESCE_PAIRS:
-        if pbp_col in play_df.columns and part_col in play_df.columns:
-            part = _skip_on_lateral(play_df, pbp_col, pl.col(part_col))
-            if populate_if_null:
-                expr = pl.coalesce(part.str.strip_chars(), pl.col(pbp_col)).alias(pbp_col)
-            else:
-                expr = (
-                    pl.when(pl.col(pbp_col).is_not_null() & part.is_not_null())
-                    .then(part.str.strip_chars())
-                    .otherwise(pl.col(pbp_col))
-                    .alias(pbp_col)
-                )
-            coalesce_exprs.append(expr)
+    coalesce_exprs = _participant_names(play_df)
     pd_part = "pass_defender_player_name_part"
     if pd_part in play_df.columns:
         is_int = (pl.col("int") == True) if "int" in play_df.columns else pl.lit(False)  # noqa: E712
@@ -732,19 +755,7 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
         existing2 = _id_as_text(play_df, "sack_player_id2")
         coalesce_exprs.append(pl.coalesce(pl.col("_sack2_id_part").cast(pl.Utf8), existing2).alias("sack_player_id2"))
     if prefer_ids:
-        is_int = (pl.col("int") == True) if "int" in play_df.columns else pl.lit(False)  # noqa: E712
-        for id_col, part_col in _ID_PAIRS:
-            if part_col not in play_df.columns:
-                continue
-            src = _skip_on_lateral(play_df, id_col.replace("_id", "_name"), pl.col(part_col).cast(pl.Utf8))
-            if id_col == "interception_player_id":
-                src = pl.when(is_int).then(src).otherwise(None)
-            elif id_col == "pass_breakup_player_id":
-                src = pl.when(is_int).then(None).otherwise(src)
-            elif id_col in _ROLE_GATED_IDS:  # one returner id, two roles: only the role the play names gets it
-                src = pl.when(pl.col(id_col.replace("_id", "_name")).is_not_null()).then(src)
-            existing = _id_as_text(play_df, id_col)
-            coalesce_exprs.append(pl.coalesce(src, existing).alias(id_col))
+        coalesce_exprs.extend(_participant_ids(play_df))
     if coalesce_exprs:
         play_df = play_df.with_columns(coalesce_exprs)
     return play_df.drop(temporary_cols)

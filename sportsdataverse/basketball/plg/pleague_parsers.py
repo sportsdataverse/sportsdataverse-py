@@ -423,17 +423,17 @@ def _dom(html: str) -> _Node:
 
 
 # --------------------------------------------------------------------------------------- small helpers
-def _int_text(s: Optional[str]) -> Optional[int]:
+def _int_text(s: str | None) -> int | None:
     s = (s or "").strip().replace(",", "")
     return int(s) if re.fullmatch(r"[+-]?\d+", s) else None
 
 
-def _num_text(s: Optional[str]) -> Optional[float]:
+def _num_text(s: str | None) -> float | None:
     s = (s or "").strip().replace(",", "").rstrip("%")
     return float(s) if re.fullmatch(r"[+-]?\d+(\.\d+)?", s) else None
 
 
-def _flt_text(s: Optional[str]) -> Optional[float]:
+def _flt_text(s: str | None) -> float | None:
     s = (s or "").strip()
     return float(s) if re.fullmatch(r"-?\d+(\.\d+)?", s) else None
 
@@ -718,7 +718,7 @@ def _player(name: str, text: str) -> str:
     return name
 
 
-def _split_text(text: str, has_xy: bool) -> tuple[Optional[str], Optional[str], str]:
+def _split_text(text: str, has_xy: bool) -> tuple[str | None, str | None, str]:
     """``'#35 辛巴 灌籃得分'`` -> ``('35', '辛巴', '灌籃得分')``; the action phrase is the longest known suffix."""
     t = text.strip()
     best = max((a for a in ACTIONS if t.endswith(a)), key=len, default=None)
@@ -730,8 +730,8 @@ def _split_text(text: str, has_xy: bool) -> tuple[Optional[str], Optional[str], 
             return None, _player(t, text), ""
         raise _NotParsed(f"unknown play-by-play phrase: {text!r}")
     who = t[: len(t) - len(best)].strip()
-    jersey: Optional[str] = None
-    player: Optional[str] = None
+    jersey: str | None = None
+    player: str | None = None
     if who:
         if best in _NO_PLAYER:
             raise _NotParsed(f"unknown play-by-play phrase, or a player where none is expected: {text!r}")
@@ -740,7 +740,7 @@ def _split_text(text: str, has_xy: bool) -> tuple[Optional[str], Optional[str], 
     return jersey, player, best
 
 
-def _video(raw: str) -> tuple[Optional[dict[str, Any]], bool]:
+def _video(raw: str) -> tuple[dict[str, Any] | None, bool]:
     if not raw:
         return None, False
     try:
@@ -828,7 +828,7 @@ def pbp_record(body: Any) -> Dict[str, Any]:
     table = _need(root.find("table", "pbplay"), "pbplay table")
     events: list[dict[str, Any]] = []
     periods: list[str] = []
-    final: Optional[tuple[int, int]] = None
+    final: tuple[int, int] | None = None
     for tr in table.findall("tr"):
         cls = tr.classes()
         if "quater-tr" in cls:
@@ -947,7 +947,7 @@ def _standings_record(html: str, season: str) -> dict[str, Any]:
     }
 
 
-def _data(td: _Node, attr: str, what: str) -> Optional[str]:
+def _data(td: _Node, attr: str, what: str) -> str | None:
     """A stat cell's ``data-total`` / ``data-avg``. A blank or a dash is the site's null; no attribute is drift."""
     if attr not in td.attrs:
         raise _NotParsed(f"layout drift: the {what} cell has no {attr}")
@@ -1167,7 +1167,7 @@ _BIO_BOARD["綽號"] = "nickname"
 _PAGE_RID = re.compile(r'playerStatPage\s*=\s*\{"rid":"([A-Za-z0-9]+)"')
 
 
-def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> list[dict[str, Any]]:
+def _career_rows_board(table: _Node | None, pid: str, attr: str) -> list[dict[str, Any]]:
     """One competition's season rows from a hero-page career table: ``attr`` is ``data-total`` or ``data-avg``."""
     if table is None:
         return []
@@ -1215,7 +1215,7 @@ def _player_record_board(root: _Node, html: str, pid: str) -> dict[str, Any]:
     track = re.search(r"trackPlayer\('(\d+)'", html)
     if not track:
         raise _NotParsed("layout drift: player member id")
-    bio: dict[str, Optional[str]] = {}
+    bio: dict[str, str | None] = {}
     for chip in [*sec.findall("div", "player-hero-chip"), *sec.findall("div", "player-hero-spec")]:
         k, v = chip.find("span", "k"), chip.find("span", "v")
         if k is None or v is None:
@@ -1303,7 +1303,7 @@ def _player_record(html: str, pid: str) -> dict[str, Any]:
     tm = re.fullmatch(r"(.+?) (.+?) \| # (\S+) \| (\S+)", head)
     if not (track and tm):
         raise _NotParsed(f"layout drift: player header {head!r}")
-    bio: dict[str, Optional[str]] = {}
+    bio: dict[str, str | None] = {}
     for sp in _need(sec.find("p", "text-light opacity-9"), "bio").findall("span"):
         k, _, v = sp.text().partition("：")
         if k in _BIO:
@@ -1395,7 +1395,7 @@ _BOX_KEYS = {
 MAX_UNCREDITED = 3
 
 
-def _score(v: Any) -> Optional[int]:
+def _score(v: Any) -> int | None:
     """Scores are ints or digit strings (``'86'`` on 2020-21); anything else is None."""
     if isinstance(v, bool):
         return None
@@ -1508,7 +1508,7 @@ def pbp_error(rec: Dict[str, Any], game: Dict[str, Any]) -> Optional[str]:
 Spec = Dict[str, pl.DataType]
 
 
-def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
@@ -1520,7 +1520,7 @@ def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[st
     return _as_pandas(df) if as_pandas else df
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An int from an int or a signed digit string; ``''``, bools and anything else are null."""
     if isinstance(v, bool):
         return None
@@ -1533,7 +1533,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     """A float from a number or a numeric string; ``''``, bools and anything else are null."""
     if isinstance(v, bool):
         return None
@@ -1544,19 +1544,19 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A non-blank string (stripped), else null."""
     return v.strip() or None if isinstance(v, str) else None
 
 
-def _date(v: Any) -> Optional[date]:
+def _date(v: Any) -> date | None:
     try:
         return date.fromisoformat(v) if isinstance(v, str) else None
     except ValueError:
         return None
 
 
-def _seconds(v: Any) -> Optional[int]:
+def _seconds(v: Any) -> int | None:
     """``"08:34"`` -> 514 (also ``"240:00"``); None for anything that is not ``mm:ss``."""
     m = re.fullmatch(r"\s*(\d+):(\d{2})\s*", v) if isinstance(v, str) else None
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
@@ -1575,7 +1575,7 @@ def _rec(raw: Any) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else {}
 
 
-def _gid(raw: Any) -> Optional[int]:
+def _gid(raw: Any) -> int | None:
     """The game id: the record's own ``gid`` (game page) or the request stamp (box, play-by-play)."""
     r = _rec(raw)
     got = r.get("gid")
@@ -1895,7 +1895,7 @@ _BOX_PLAYER_SPEC: Spec = {
 }
 
 
-def _pair(v: Any) -> tuple[Optional[int], Optional[int]]:
+def _pair(v: Any) -> tuple[int | None, int | None]:
     m = _FG_PAIR.fullmatch(v) if isinstance(v, str) else None
     return (int(m.group(1)), int(m.group(2))) if m else (None, None)
 
@@ -2124,7 +2124,7 @@ _ACTION_EN = {code: en for _z, (code, en) in ACTIONS.items()}
 _ACTION_EN[UNLABELLED[0]] = UNLABELLED[1]
 
 
-def _action_en(code: Optional[str], phrase: Any) -> Optional[str]:
+def _action_en(code: str | None, phrase: Any) -> str | None:
     """The meaning of the row's own phrase (codes like ``ft_made`` cover many phrases); the code's as a fallback."""
     if code is None:
         return None
@@ -2132,7 +2132,7 @@ def _action_en(code: Optional[str], phrase: Any) -> Optional[str]:
     return hit[1] if hit else _ACTION_EN.get(code)
 
 
-def _period_no(label: Any) -> Optional[int]:
+def _period_no(label: Any) -> int | None:
     m = re.fullmatch(r"(Q|OT)([1-9])", label) if isinstance(label, str) else None
     return None if not m else int(m.group(2)) if m.group(1) == "Q" else 4 + int(m.group(2))
 

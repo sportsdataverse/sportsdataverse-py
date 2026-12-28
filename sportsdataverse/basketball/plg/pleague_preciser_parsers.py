@@ -90,7 +90,7 @@ def has_secret(obj: Any) -> bool:
 
 
 # --------------------------------------------------------------------------------------- helpers
-def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
@@ -98,7 +98,7 @@ def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[st
     return _as_pandas(df) if as_pandas else df
 
 
-def _data(raw: Any) -> tuple[dict[str, Any], Optional[str]]:
+def _data(raw: Any) -> tuple[dict[str, Any], str | None]:
     """``(the vendor's one game object, the game uuid asked for)``; ``({}, None)`` for anything else."""
     if not isinstance(raw, dict):
         return {}, None
@@ -108,14 +108,14 @@ def _data(raw: Any) -> tuple[dict[str, Any], Optional[str]]:
     return (d if isinstance(d, dict) else {}), (uuid if isinstance(uuid, str) and uuid else None)
 
 
-def _period_label(v: Any) -> Optional[str]:
+def _period_label(v: Any) -> str | None:
     """``'q1'`` -> ``'Q1'``, ``'ot2'`` -> ``'OT2'``; also an integer period (1-4, 5+ = overtime)."""
     if isinstance(v, int) and not isinstance(v, bool):
         return f"Q{v}" if 1 <= v <= 4 else f"OT{v - 4}" if v > 4 else None
     return v.strip().upper() or None if isinstance(v, str) else None
 
 
-def _sides(d: dict[str, Any]) -> dict[str, Optional[str]]:
+def _sides(d: dict[str, Any]) -> dict[str, str | None]:
     return {
         "home": SITE._s(SITE._obj(d.get("home_team")).get("id")),
         "away": SITE._s(SITE._obj(d.get("away_team")).get("id")),
@@ -339,7 +339,7 @@ _SCORE_LOG_SPEC: Spec = {
 }
 
 
-def _score_rows(d: dict[str, Any], uuid: Optional[str], items: Any) -> list[dict[str, Any]]:
+def _score_rows(d: dict[str, Any], uuid: str | None, items: Any) -> list[dict[str, Any]]:
     rows = []
     for n, r in enumerate(SITE._dicts(items), 1):
         label = _period_label(r.get("quarter"))
