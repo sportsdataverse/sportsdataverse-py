@@ -267,7 +267,8 @@ def _v0_score_tables(doc: BeautifulSoup) -> list[Tag]:
     (unsupported by soupsieve), shared by :func:`_v0_team_finder` and
     :func:`_v0_score_finder` (both scoped to the same period-scores table;
     ``BoxscoreParser.scala`` comment: "2020+ is 40%, 2019- is 50%")."""
-    return attr_regex_filter(doc.select("div#contentarea table.mytable"), "width", r"[45]0%")
+    tables: list[Tag] = attr_regex_filter(doc.select("div#contentarea table.mytable"), "width", r"[45]0%")
+    return tables
 
 
 def _v0_team_finder(doc: BeautifulSoup) -> list[str]:
@@ -727,6 +728,65 @@ def inject_validated_players(
     return validated_ordered_lineup + extra_players
 
 
+def _box_context(
+    doc: BeautifulSoup,
+    builders: _BoxscoreBuilders,
+    *,
+    period: int,
+    team_id: TeamId,
+    neutral_game_dates: AbstractSet[str],
+    home_team: str | None,
+    away_team: str | None,
+    roster_players: list[RosterEntry],
+) -> tuple[LineupEvent, bool] | ParseError:
+    """Identify the game and orient its score and roster context to the requested team."""
+    maybe_date_str = builders.date_finder(doc)
+    date_result = parse_date(maybe_date_str)
+    if isinstance(date_result, ParseError):
+        return date_result
+    date = date_result
+
+    year = Year(date.year if date.month >= 6 else date.year - 1)
+
+    team_info = parse_team_name(builders.team_finder(doc), team_id, year, home_team, away_team)
+    if isinstance(team_info, ParseError):
+        return team_info
+    team, opponent, target_team_first = team_info
+
+    date_token = maybe_date_str.split(" ")[0] if maybe_date_str is not None else None
+    if date_token is not None and date_token in neutral_game_dates:
+        location_type = LocationType.NEUTRAL
+    elif target_team_first:
+        location_type = LocationType.AWAY
+    else:
+        location_type = LocationType.HOME
+
+    final_score = parse_final_score(builders.score_finder(doc), target_team_first)
+    if isinstance(final_score, ParseError):
+        return final_score
+
+    start = start_time_from_period(period, is_women_game=False)
+    temp_box_score = LineupEvent(  # (need this to build a player context)
+        date=date,
+        location_type=location_type,
+        start_min=start,
+        end_min=start,
+        duration_mins=0.0,
+        score_info=ScoreInfo(Score(0, 0), final_score, 0, 0),
+        team=TeamSeasonId(TeamId(team), year),
+        opponent=TeamSeasonId(TeamId(opponent), year),
+        lineup_id=LineupId.unknown,
+        players=[],
+        players_in=[],
+        players_out=[replace(r.player_code_id, code=r.number) for r in roster_players],
+        raw_game_events=[],
+        team_stats=LineupEventStats.empty(),
+        opponent_stats=LineupEventStats.empty(),
+    )
+
+    return temp_box_score, target_team_first
+
+
 def get_box_lineup(
     filename: str,
     in_html: str,
@@ -796,33 +856,19 @@ def get_box_lineup(
             )
         ]
 
-    period = parse_period_from_filename(filename)
-
-    maybe_date_str = builders.date_finder(doc)
-    date_result = parse_date(maybe_date_str)
-    if isinstance(date_result, ParseError):
-        return _completer(date_result)
-    date = date_result
-
-    year = Year(date.year if date.month >= 6 else date.year - 1)
-
-    team_info = parse_team_name(builders.team_finder(doc), team_id, year, home_team, away_team)
-    if isinstance(team_info, ParseError):
-        return _completer(team_info)
-    team, opponent, target_team_first = team_info
-
-    date_token = maybe_date_str.split(" ")[0] if maybe_date_str is not None else None
-    if date_token is not None and date_token in neutral_game_dates:
-        location_type = LocationType.NEUTRAL
-    elif target_team_first:
-        location_type = LocationType.AWAY
-    else:
-        location_type = LocationType.HOME
-
-    final_score = parse_final_score(builders.score_finder(doc), target_team_first)
-    if isinstance(final_score, ParseError):
-        return _completer(final_score)
-
+    context = _box_context(
+        doc,
+        builders,
+        period=parse_period_from_filename(filename),
+        team_id=team_id,
+        neutral_game_dates=neutral_game_dates,
+        home_team=home_team,
+        away_team=away_team,
+        roster_players=external_roster[1],
+    )
+    if isinstance(context, ParseError):
+        return _completer(context)
+    temp_box_score, target_team_first = context
     players_result = parse_players_from_boxscore(builders.boxscore_finder(doc, target_team_first))
     if isinstance(players_result, ParseError):
         return _completer(players_result)
@@ -832,28 +878,9 @@ def get_box_lineup(
         [name_in_v0_box_format(p) for p in players_result] if format_version == 1 else players_result
     )
 
-    other_players, roster_players = external_roster
-    temp_box_score = LineupEvent(  # (need this to build a player context)
-        date=date,
-        location_type=location_type,
-        start_min=start_time_from_period(period, is_women_game=False),  # (doesn't matter which)
-        end_min=start_time_from_period(period, is_women_game=False),
-        duration_mins=0.0,
-        score_info=ScoreInfo(Score(0, 0), final_score, 0, 0),
-        team=TeamSeasonId(TeamId(team), year),
-        opponent=TeamSeasonId(TeamId(opponent), year),
-        lineup_id=LineupId.unknown,
-        players=[],
-        players_in=[],
-        players_out=[replace(r.player_code_id, code=r.number) for r in roster_players],
-        raw_game_events=[],
-        team_stats=LineupEventStats.empty(),
-        opponent_stats=LineupEventStats.empty(),
-    )
-
     ordered_lineup = inject_validated_players(ordered_lineup_from_box, temp_box_score, external_roster)
 
-    final_validated_lineup = validate_box_score(TeamId(team), ordered_lineup)
+    final_validated_lineup = validate_box_score(temp_box_score.team.team, ordered_lineup)
     if isinstance(final_validated_lineup, ParseError):
         return _completer(final_validated_lineup)
 
