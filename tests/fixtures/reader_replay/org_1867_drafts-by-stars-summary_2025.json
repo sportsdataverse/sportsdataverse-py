@@ -1,0 +1,56 @@
+{
+  "natTotalDrafted": 257,
+  "totalDrafted": 7,
+  "draftRank": 10,
+  "organization": {
+    "key": 1867
+  },
+  "overallStarSummary": {
+    "drafted": 7,
+    "commitsDrafted": 7,
+    "recruited": 74,
+    "natTotalDrafted": 230,
+    "draftedPercent": 2.7237354085603114,
+    "natDraftedPercent": 57.19844357976654,
+    "natAverageDraftedPercent": 0.8171206225680935,
+    "draftRate": 9.45945945945946,
+    "natDraftRate": 5.7299451918286,
+    "draftRatio": 1.6508813160987075
+  },
+  "fiveStarSummary": {
+    "drafted": 2,
+    "commitsDrafted": 2,
+    "recruited": 13,
+    "natTotalDrafted": 230,
+    "draftedPercent": 0.7782101167315175,
+    "natDraftedPercent": 8.560311284046692,
+    "natAverageDraftedPercent": 0.12229016120066703,
+    "draftRate": 15.384615384615385,
+    "natDraftRate": 21.153846153846153,
+    "draftRatio": 0.7272727272727273
+  },
+  "fourStarSummary": {
+    "drafted": 4,
+    "commitsDrafted": 4,
+    "recruited": 37,
+    "natTotalDrafted": 230,
+    "draftedPercent": 1.556420233463035,
+    "natDraftedPercent": 37.35408560311284,
+    "natAverageDraftedPercent": 0.5336297943301834,
+    "draftRate": 10.81081081081081,
+    "natDraftRate": 10.32258064516129,
+    "draftRatio": 1.0472972972972974
+  },
+  "threeStarSummary": {
+    "drafted": 1,
+    "commitsDrafted": 1,
+    "recruited": 13,
+    "natTotalDrafted": 230,
+    "draftedPercent": 0.38910505836575876,
+    "natDraftedPercent": 36.96498054474708,
+    "natAverageDraftedPercent": 0.5280711506392439,
+    "draftRate": 7.6923076923076925,
+    "natDraftRate": 4.702970297029703,
+    "draftRatio": 1.6356275303643726
+  }
+}

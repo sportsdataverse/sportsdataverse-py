@@ -276,10 +276,12 @@ def nba_coach_stints(
     xw = crosswalk.select(
         pl.col("season").cast(pl.Int64), pl.col("espn_team_id").cast(pl.Int64), pl.col("team_id").cast(pl.Int64)
     )
+    # Duplicate copies of the same mapping are harmless. Conflicting team IDs
+    # must fail m:1 validation instead of assigning counts to an arbitrary team.
     rec = (
         espn.select(list(ESPN_RECORDS_SCHEMA))
         .cast(ESPN_RECORDS_SCHEMA)
-        .join(xw.unique(["season", "espn_team_id"]), on=["season", "espn_team_id"], how="inner", validate="m:1")
+        .join(xw.unique(), on=["season", "espn_team_id"], how="inner", validate="m:1")
         .with_columns(_name_key("coach").alias("_name"))
     )
     # one candidate per person: the same coach id (a file can respell him) or the same name (a file
@@ -322,7 +324,10 @@ def nba_coach_stints(
 def _get_or_none(url: str) -> dict | None:
     """``_get`` with a 404 as ``None``: an absent coach or record ref is skipped, a failed fetch still raises."""
     try:
-        return _get(url)
+        payload = _get(url)
+        if not isinstance(payload, dict):
+            raise TypeError("Expected an ESPN coach, list or record object")
+        return payload
     except NoDataError:
         return None
 
@@ -412,7 +417,10 @@ def carry_last_coach(games: pl.DataFrame, regular: pl.DataFrame, credit: pl.Data
     """
     final = regular.sort("game_date", "game_id").group_by("season", "team_id").agg(pl.col("game_id").last())
     last = final.join(
-        credit.select("game_id", "team_id", "coach_id", "coach"), on=["game_id", "team_id"], how="inner", validate="1:1"
+        credit.select("season", "game_id", "team_id", "coach_id", "coach"),
+        on=["season", "game_id", "team_id"],
+        how="inner",
+        validate="1:1",
     ).drop("game_id")
     return (
         games.join(last, on=["season", "team_id"], how="inner", validate="m:1")
@@ -448,10 +456,12 @@ def _staff_loader(league_id: str) -> _SeasonListLoader:
     if league_id == "10":
         from sportsdataverse.wnba.wnba_loaders import load_wnba_stats_coaches
 
-        return load_wnba_stats_coaches
-    from sportsdataverse.nba.nba_loaders import load_nba_stats_coaches
+        loader: _SeasonListLoader = load_wnba_stats_coaches
+    else:
+        from sportsdataverse.nba.nba_loaders import load_nba_stats_coaches
 
-    return load_nba_stats_coaches
+        loader = load_nba_stats_coaches
+    return loader
 
 
 @overload

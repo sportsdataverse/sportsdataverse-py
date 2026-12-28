@@ -27,9 +27,10 @@ import math
 import re
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, TypedDict
 
 import polars as pl
 
@@ -363,17 +364,35 @@ def _checked_asset(tag: str, asset: dict, folder: Path) -> pl.DataFrame:
     return frame
 
 
-def _load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int, list[dict]]:
+class AssetReceipt(TypedDict):
+    tag: str
+    name: str
+    size: int
+    digest: str
+    rows: int
+
+
+@dataclass(frozen=True, kw_only=True)
+class SourceBatch:
+    """Only the receipts, never the frames, enter the report."""
+
+    season: int
+    newest: int
+    frames: list[pl.DataFrame]
+    inputs: list[AssetReceipt]
+
+
+def _load(tags: list[str], folder: Path) -> SourceBatch:
     listings = [json.loads(_gh("release", "view", tag, "-R", REPO, "--json", "assets"))["assets"] for tag in tags]
     season, files, newest = newest_season([[item["name"] for item in listing] for listing in listings])
     frames = []
-    inputs = []
+    inputs: list[AssetReceipt] = []
     for tag, name, listing in zip(tags, files, listings, strict=True):
         item = next(a for a in listing if a["name"] == name)
         frame = _checked_asset(tag, item, folder)
         frames.append(frame)
-        inputs.append(dict(tag=tag, name=name, size=item["size"], digest=item["digest"], rows=frame.height))
-    return season, frames, newest, inputs
+        inputs.append(AssetReceipt(tag=tag, name=name, size=item["size"], digest=item["digest"], rows=frame.height))
+    return SourceBatch(season=season, frames=frames, newest=newest, inputs=inputs)
 
 
 _GAPS = {
@@ -586,7 +605,8 @@ def main(argv: list[str] | None = None) -> int:
     for name, (tags, build) in SOURCES.items():
         try:
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-                season, frames, newest, inputs = _load(tags, Path(folder))
+                batch = _load(tags, Path(folder))
+                frames = batch.frames
                 pairs = _nfl(*frames, raw=True) if build is _nfl and args.audit_dir else build(*frames)
                 if args.audit_dir:
                     for level, (ours, box, stats) in pairs.items():
@@ -607,7 +627,12 @@ def main(argv: list[str] | None = None) -> int:
                         # Keep strict grading independent of the raw-value diagnostics.
                         ours, official, stats = pairs["player"]
                         pairs["player"] = (ours, official.with_columns(c(stats).cast(pl.Int64)), stats)
-                report["sources"][name] = {"season": season, "newest": newest, "inputs": inputs, "levels": grade(pairs)}
+                report["sources"][name] = {
+                    "season": batch.season,
+                    "newest": batch.newest,
+                    "inputs": batch.inputs,
+                    "levels": grade(pairs),
+                }
         except (Exception, pl.exceptions.PanicException) as e:  # noqa: BLE001 -- one bad source must not hide the others
             said = str(getattr(e, "stderr", None) or e).strip().splitlines()
             report["sources"][name] = {

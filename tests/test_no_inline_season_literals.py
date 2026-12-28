@@ -22,6 +22,7 @@ empty it.
 from __future__ import annotations
 
 import ast
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -130,13 +131,41 @@ def test_allowlist_rows_carry_an_id_and_a_reason_and_only_shrink():
     assert len(rows) <= ALLOWLIST_MAX_ROWS
 
 
+def _possible_moves(new, gone) -> list[str]:
+    """Suggest relocations without granting any exemptions."""
+
+    def rule(snippet):
+        # An extraction can move the season parameter onto a context object.
+        return re.sub(r"\b(?:\w+\.)+season\b", "season", snippet)
+
+    return [
+        f"{old_file}:{old_scope} ({before}) -> {file}:{scope} ({after})"
+        for old_file, old_scope, before in sorted(gone)
+        for file, scope, after in sorted(new)
+        if (old_file, old_scope) != (file, scope) and rule(before) == rule(after)
+    ]
+
+
+def test_moves_are_diagnostic_only():
+    old = {
+        ("cbs", "_cbs_nfl_to_espn_summary", "season < 2019"),
+        ("shield", "shield_to_espn_summary", "int(season) < 2014"),
+    }
+    new = {("cbs", "_group_drives", "game.season < 2019"), ("shield", "_drives", "int(season) < 2014")}
+    assert len(_possible_moves(new, old)) == 2
+    assert not _possible_moves({("cbs", "_group_drives", "game.season < 2020")}, old)
+
+
 def test_no_inline_season_literal_outside_the_allowlist():
     found = season_literals()
     allowed = Counter({(r["file"], r["scope"], r["snippet"]): r["count"] for r in _allowlist()})
     new = {k: n for k, n in found.items() if n > allowed.get(k, 0)}
     gone = {k: n for k, n in allowed.items() if found.get(k, 0) < n}
-    assert new == {}, f"inline season literal(s) without an allowlist row (use a catalogued constant): {new}"
-    assert gone == {}, f"allowlisted literal(s) no longer in the code: delete or lower the row(s): {gone}"
+    assert not (new or gone), (
+        f"inline season literal(s) without an allowlist row (use a catalogued constant): {new}\n"
+        f"allowlisted literal(s) no longer in the code: delete or lower the row(s): {gone}\n"
+        f"possible moves (review exact file, scope, expression and count): {_possible_moves(new, gone)}"
+    )
 
 
 def test_the_scanner_sees_a_planted_literal(tmp_path):

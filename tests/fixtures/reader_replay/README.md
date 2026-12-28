@@ -51,6 +51,32 @@ The aggregate responses are verbatim. The seven 2025 players retain group and or
 pick and player keys, year, round, overall pick, round pick, sport key, college key
 and consensus stars. Keep the recorded sport key 0 even though the query uses 1.
 
+The 2025 draft ranking panel was captured on 2026-12-28 UTC from the same public base.
+Append `year=2025&sportKey=1` to each route below except where indicated.
+
+| Route | Additional query | Rows |
+| --- | --- | ---: |
+| `draft-organization-rank` | `page=1&pageSize=150` | 20 |
+| `draft-pick-organization-rank` | `page=1` through `5`, `pageSize=150` | 94 |
+| `drafts` | `round=1` through `7` | 257 |
+| `drafts-by-stars` | `yearSpan=1` | 51 |
+| `drafts-by-stars-summary` | none | 1 |
+| `drafts/1867/players` | none | 4 groups, 7 players |
+| `organizations/1867/drafts-by-stars-summary` | only `year=2025`, omit `sportKey` | 1 |
+
+Keep each page, round or summary in a separate JSON file and retain all rows in source
+order. The server caps ranking pages at 20 rows. Preserve pagination and all numeric
+fields on the rankings and summaries, reducing the organization object to its key.
+For each player in both the round and grouped routes, use the same projection as
+`drafted-players` above plus `player.position.key` and `player.state.key`. Keep null
+ratings as null. The grouped route reports sport key 0 and the round routes report 1.
+Use the selection key to join picks. Overall picks 108, 154 and 192 each occur twice.
+
+The national summary groups the 20 missing ratings with eight explicit zero grades.
+The state table leaves out three three-star players from American Samoa, New South
+Wales and Ontario. Eight organizations with no picks remain ranked. These differences
+are checked against all seven round responses.
+
 ## NWSL
 
 Full responses from 2026-12-28 UTC. GET

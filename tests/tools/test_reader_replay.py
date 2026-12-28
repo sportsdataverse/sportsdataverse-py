@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
@@ -390,3 +391,184 @@ def test_on3_draft_cohorts_and_picks():
     assert stars["total"].item() == 133
     assert counts.filter(pl.col("count") == 0)["year"].to_list() == [2008]
     assert sorted(set(counts["year"]) - set(classes["year"])) == [2008]
+
+
+_DRAFT_URL = "https://api.on3.com/public/rdb/v1/"
+_DRAFT_QUERY = {"sportKey": 1, "year": 2025}
+
+
+@pytest.fixture(scope="module")
+def on3_picks():
+    """Keep all selection keys. On3 reports repeated overall picks even within a round."""
+    players = []
+    for number, size in enumerate((32, 32, 38, 36, 38, 40, 41), 1):
+        raw = _load(f"reader_replay/drafts_round_{number}_2025.json")
+        rows = _replay(
+            on3.on3_drafts,
+            raw,
+            _DRAFT_URL + "drafts",
+            sport_key=1,
+            year=2025,
+            round=number,
+            query={**_DRAFT_QUERY, "round": number},
+        )
+        assert rows.height == size
+        assert set(rows.select("year", "round", "sport_key").rows()) == {(2025, number, 1)}
+        assert rows.select(
+            "key",
+            "player_key",
+            "player_position_key",
+            "player_state_key",
+            "college_organization_key",
+            "pick",
+            "overall_pick",
+            "rating_consensus_stars",
+        ).rows() == [
+            (
+                p["key"],
+                p["player"]["key"],
+                p["player"]["position"]["key"],
+                p["player"]["state"]["key"],
+                p["collegeOrganization"]["key"],
+                p["pick"],
+                p["overallPick"],
+                p["rating"]["consensusStars"] if p["rating"] is not None else None,
+            )
+            for p in raw
+        ]
+        players.extend(rows.to_dicts())
+    assert len(players) == len({p["player_key"] for p in players}) == len({p["key"] for p in players}) == 257
+    counts = Counter(p["overall_pick"] for p in players)
+    assert {k: n for k, n in counts.items() if n > 1} == {108: 2, 154: 2, 192: 2}
+    return players
+
+
+def _rankings(reader, route, count):
+    rows = []
+    for page in range(1, (count + 19) // 20 + 1):
+        raw = _load(f"reader_replay/{route}_{page}_2025.json")
+        pagination = raw["pagination"]
+        assert (pagination["count"], pagination["offset"], pagination["limit"]) == (count, len(rows), 20)
+        assert pagination["currentPage"] == page
+        table = _replay(
+            reader,
+            raw,
+            _DRAFT_URL + route,
+            sport_key=1,
+            year=2025,
+            page=page,
+            page_size=150,
+            query={**_DRAFT_QUERY, "page": page, "pageSize": 150},
+        )
+        assert table["organization_key"].to_list() == [r["organization"]["key"] for r in raw["list"]]
+        rows.extend(table.to_dicts())
+    assert [r["rank"] for r in rows] == list(range(1, count + 1))
+    assert len({r["organization_key"] for r in rows}) == count
+    return rows
+
+
+def _grades(players):
+    return Counter(p["rating_consensus_stars"] for p in players)
+
+
+def test_on3_pick_rank_and_recruiting_rank_have_different_order(on3_picks):
+    colleges = defaultdict(list)
+    for player in on3_picks:
+        colleges[player["college_organization_key"]].append(player)
+
+    pick_ranks = _rankings(on3.on3_draft_pick_organization_rank, "draft-pick-organization-rank", 94)
+    assert sum(r["total"] for r in pick_ranks) == len(on3_picks)
+    assert sum(r["total"] == 0 for r in pick_ranks) == 8
+    for row in pick_ranks:
+        picks = colleges[row["organization_key"]]
+        assert row["total"] == len(picks)
+        rounds = Counter(min(p["round"], 4) for p in picks)
+        for n, field in enumerate(("first_round", "second_round", "third_round", "fourth_through_seventh_round"), 1):
+            assert row[field] == rounds[n]
+
+    org_ranks = _rankings(on3.on3_draft_organization_rank, "draft-organization-rank", 20)
+    assert pick_ranks[6]["organization_key"] == org_ranks[9]["organization_key"] == 1867
+    for row in org_ranks:
+        picks = colleges[row["organization_key"]]
+        assert row["total"] == len(picks)
+        grades = _grades(picks)
+        assert (row["five_stars"], row["four_stars"], row["three_stars"]) == (grades[5], grades[4], grades[3])
+
+
+def test_on3_national_and_state_star_populations(on3_picks):
+    national = _replay(
+        on3.on3_drafts_by_stars_summary,
+        _load("reader_replay/drafts-by-stars-summary_2025.json"),
+        _DRAFT_URL + "drafts-by-stars-summary",
+        year=2025,
+        sport_key=1,
+        query=_DRAFT_QUERY,
+    ).row(0, named=True)
+    grades = _grades(on3_picks)
+    assert grades == {5: 22, 4: 97, 3: 110, 0: 8, None: 20}
+    assert national["total_drafted"] == len(on3_picks)
+    for label, stars in (("five", 5), ("four", 4), ("three", 3)):
+        assert national[label + "_stars_drafted"] == grades[stars]
+    # The aggregate rolls missing ratings into zero stars. Individual selections retain null.
+    assert national["zero_stars_drafted"] == grades[0] + grades[None]
+
+    states = _replay(
+        on3.on3_drafts_by_stars,
+        _load("reader_replay/drafts-by-stars_2025.json"),
+        _DRAFT_URL + "drafts-by-stars",
+        year=2025,
+        sport_key=1,
+        year_span=1,
+        query={**_DRAFT_QUERY, "yearSpan": 1},
+    )
+    assert states["state_key"].n_unique() == states.height == 51
+    by_state = defaultdict(list)
+    for p in on3_picks:
+        by_state[p["player_state_key"]].append(p)
+    for row in states.iter_rows(named=True):
+        picks = by_state.pop(row["state_key"], [])
+        grades = _grades(picks)
+        assert row["total"] == len(picks)
+        assert (row["five_stars"], row["four_stars"], row["three_stars"]) == (grades[5], grades[4], grades[3])
+        assert row["zero_stars"] == grades[0] + grades[None]
+    assert states["total"].sum() == 254
+    assert {k: _grades(v) for k, v in by_state.items()} == {80: {3: 1}, 68: {3: 1}, 59: {3: 1}}
+
+
+def test_on3_organization_grades_against_rounds_and_drafted_players(on3_picks):
+    grouped = _replay(
+        on3.on3_drafts_players,
+        _load("reader_replay/drafts_1867_players_2025.json"),
+        _DRAFT_URL + "drafts/1867/players",
+        1867,
+        year=2025,
+        sportKey=1,
+        query=_DRAFT_QUERY,
+    )
+    players = [p for group in grouped["players"] for p in json.loads(group)]
+    prior = _draft(on3.on3_organizations_drafted_players, "drafted-players")
+    assert [(p["year"], p["sportKey"], p["collegeOrganization"]["key"]) for p in players] == [(2025, 0, 1867)] * 7
+    assert grouped["group"].to_list() == prior["group"].to_list()
+    assert [p["key"] for p in players] == [p["key"] for group in prior["players"] for p in json.loads(group)]
+    picks = [p for p in on3_picks if p["college_organization_key"] == 1867]
+    assert sorted(
+        (p["key"], p["player"]["key"], p["player"]["position"]["key"], p["overallPick"], p["rating"]["consensusStars"])
+        for p in players
+    ) == sorted(
+        (p["key"], p["player_key"], p["player_position_key"], p["overall_pick"], p["rating_consensus_stars"])
+        for p in picks
+    )
+    summary = _replay(
+        on3.on3_organizations_drafts_by_stars_summary,
+        _load("reader_replay/org_1867_drafts-by-stars-summary_2025.json"),
+        _DRAFT_URL + "organizations/1867/drafts-by-stars-summary",
+        1867,
+        year=2025,
+        query={"year": 2025},
+    ).row(0, named=True)
+    assert (summary["organization_key"], summary["draft_rank"]) == (1867, 10)
+    assert summary["nat_total_drafted"] == len(on3_picks)
+    assert summary["total_drafted"] == summary["overall_star_summary_drafted"] == len(picks) == 7
+    grades = _grades(picks)
+    for label, stars in (("five", 5), ("four", 4), ("three", 3)):
+        assert summary[label + "_star_summary_drafted"] == grades[stars]
