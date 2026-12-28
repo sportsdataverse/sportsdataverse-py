@@ -637,7 +637,7 @@ champions.sort("year", "league").pivot("league", index="year", values="team")
 ### 3. The table on deadline day
 
 Rebuild every league's standings as they stood on January 10, and rank the teams two ways: by share of games won, and by goal
-difference per game.
+difference per game. Goal difference also splits teams with the same share of wins.
 
 
 ```python
@@ -645,6 +645,7 @@ deadline = (
     by_team(regular.filter(pl.col("date") <= pl.date(pl.col("year"), 1, 10)))
     .group_by("league", "year", "team")
     .agg(games=pl.len(), win_share=pl.col("won").mean(), goal_difference=(pl.col("goals") - pl.col("against")).mean())
+    .sort("goal_difference", "win_share", "team", descending=[True, True, False])
     .with_columns(
         rank_wins=pl.col("win_share").rank("ordinal", descending=True).over("league", "year"),
         rank_goals=pl.col("goal_difference").rank("ordinal", descending=True).over("league", "year"),
@@ -668,9 +669,9 @@ deadline.filter(pl.col("title")).select("year", "league", "team", "rank_wins", "
     │ i32  ┆ str    ┆ str                    ┆ u32       ┆ u32        │
     ╞══════╪════════╪════════════════════════╪═══════════╪════════════╡
     │ 2017 ┆ OHL    ┆ Erie Otters            ┆ 2         ┆ 1          │
-    │ 2017 ┆ QMJHL  ┆ Saint John, Sea Dogs   ┆ 2         ┆ 3          │
+    │ 2017 ┆ QMJHL  ┆ Saint John, Sea Dogs   ┆ 2         ┆ 2          │
     │ 2017 ┆ WHL    ┆ Seattle Thunderbirds   ┆ 10        ┆ 11         │
-    │ 2018 ┆ OHL    ┆ Hamilton Bulldogs      ┆ 5         ┆ 5          │
+    │ 2018 ┆ OHL    ┆ Hamilton Bulldogs      ┆ 4         ┆ 5          │
     │ 2018 ┆ QMJHL  ┆ Acadie-Bathurst, Titan ┆ 9         ┆ 4          │
     │ …    ┆ …      ┆ …                      ┆ …         ┆ …          │
     │ 2025 ┆ QMJHL  ┆ Moncton, Wildcats      ┆ 1         ┆ 1          │
@@ -705,8 +706,8 @@ deadline.with_columns(place=pl.col("rank_wins").clip(1, 7)).group_by("place").ag
     │ 1     ┆ 24    ┆ 7      ┆ 0.3    │
     │ 2     ┆ 24    ┆ 5      ┆ 0.21   │
     │ 3     ┆ 24    ┆ 1      ┆ 0.04   │
-    │ 4     ┆ 24    ┆ 2      ┆ 0.08   │
-    │ 5     ┆ 24    ┆ 3      ┆ 0.12   │
+    │ 4     ┆ 24    ┆ 3      ┆ 0.12   │
+    │ 5     ┆ 24    ┆ 2      ┆ 0.08   │
     │ 6     ┆ 24    ┆ 1      ┆ 0.04   │
     │ 7     ┆ 341   ┆ 5      ┆ 0.02   │
     └───────┴───────┴────────┴────────┘

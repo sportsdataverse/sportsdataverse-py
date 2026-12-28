@@ -76,7 +76,7 @@ board.select("event_id", "home_team", "home_score", "away_score", "away_team", "
     ┌──────────┬────────────────────┬────────────┬────────────┬────────────────────┬───────────────────┐
     │ event_id ┆ home_team          ┆ home_score ┆ away_score ┆ away_team          ┆ venue             │
     │ ---      ┆ ---                ┆ ---        ┆ ---        ┆ ---                ┆ ---               │
-    │ str      ┆ str                ┆ str        ┆ str        ┆ str                ┆ str               │
+    │ i64      ┆ str                ┆ str        ┆ str        ┆ str                ┆ str               │
     ╞══════════╪════════════════════╪════════════╪════════════╪════════════════════╪═══════════════════╡
     │ 740966   ┆ Brighton & Hove    ┆ 0          ┆ 3          ┆ Manchester United  ┆ American Express  │
     │          ┆ Albion             ┆            ┆            ┆                    ┆ Stadium           │
@@ -177,11 +177,11 @@ match = soccer.espn_soccer_summary(league="eng.1", event_id=740966)
 
 
 
-    {'header': (1, 16),
-     'lineups': (40, 10),
-     'key_events': (18, 23),
+    {'header': (1, 18),
+     'lineups': (40, 25),
+     'key_events': (18, 25),
      'team_stats': (2, 32),
-     'commentary': (96, 24),
+     'commentary': (96, 28),
      'leaders': (6, 11),
      'standings': (20, 12),
      'head_to_head': (0, 0),
@@ -322,7 +322,7 @@ teams.select("team_id", "display_name", "abbreviation", "location").head()
     ┌─────────┬────────────────────────┬──────────────┬────────────────────────┐
     │ team_id ┆ display_name           ┆ abbreviation ┆ location               │
     │ ---     ┆ ---                    ┆ ---          ┆ ---                    │
-    │ str     ┆ str                    ┆ str          ┆ str                    │
+    │ i64     ┆ str                    ┆ str          ┆ str                    │
     ╞═════════╪════════════════════════╪══════════════╪════════════════════════╡
     │ 349     ┆ AFC Bournemouth        ┆ BOU          ┆ AFC Bournemouth        │
     │ 359     ┆ Arsenal                ┆ ARS          ┆ Arsenal                │
@@ -453,13 +453,13 @@ shots.group_by("team_id", "result").len().sort("team_id", "len", descending=[Fal
     ╞═════════╪════════════╪═════╡
     │ 771     ┆ SAVED      ┆ 3   │
     │ 771     ┆ GOAL       ┆ 3   │
-    │ 771     ┆ BLOCKED    ┆ 1   │
     │ 771     ┆ OFF_TARGET ┆ 1   │
+    │ 771     ┆ BLOCKED    ┆ 1   │
     │ 785     ┆ OFF_TARGET ┆ 8   │
     │ 785     ┆ BLOCKED    ┆ 4   │
     │ 785     ┆ GOAL       ┆ 2   │
-    │ 785     ┆ OWN_GOAL   ┆ 1   │
     │ 785     ┆ SAVED      ┆ 1   │
+    │ 785     ┆ OWN_GOAL   ┆ 1   │
     └─────────┴────────────┴─────┘
 
 

@@ -64,14 +64,14 @@ ratings.sort("bpm", descending=True).head(8)
     │ ---                     ┆ ---               ┆ ---  ┆ ---      │
     │ str                     ┆ str               ┆ f64  ┆ f64      │
     ╞═════════════════════════╪═══════════════════╪══════╪══════════╡
-    │ Nikola Jokić            ┆ DEN               ┆ 14.0 ┆ 4.5      │
-    │ Shai Gilgeous-Alexander ┆ OKC               ┆ 11.1 ┆ 6.1      │
-    │ Luka Dončić             ┆ LAL               ┆ 8.3  ┆ 2.2      │
-    │ Victor Wembanyama       ┆ SAS               ┆ 7.9  ┆ 6.0      │
-    │ Cade Cunningham         ┆ DET               ┆ 6.6  ┆ 3.8      │
-    │ Kawhi Leonard           ┆ LAC               ┆ 5.8  ┆ 5.3      │
-    │ Tyrese Maxey            ┆ PHI               ┆ 5.7  ┆ 2.0      │
-    │ James Harden            ┆ LAC               ┆ 5.2  ┆ 0.2      │
+    │ Nikola Jokić            ┆ DEN               ┆ 14.0 ┆ 7.6      │
+    │ Shai Gilgeous-Alexander ┆ OKC               ┆ 11.1 ┆ 8.0      │
+    │ Luka Dončić             ┆ LAL               ┆ 8.3  ┆ 4.1      │
+    │ Victor Wembanyama       ┆ SAS               ┆ 7.9  ┆ 7.9      │
+    │ Cade Cunningham         ┆ DET               ┆ 6.6  ┆ 4.6      │
+    │ Kawhi Leonard           ┆ LAC               ┆ 5.8  ┆ 6.2      │
+    │ Tyrese Maxey            ┆ PHI               ┆ 5.7  ┆ 2.4      │
+    │ James Harden            ┆ LAC               ┆ 5.2  ┆ 1.2      │
     └─────────────────────────┴───────────────────┴──────┴──────────┘
 
 
@@ -92,11 +92,11 @@ ratings.with_columns(hidden=(pl.col("adj_rapm") - pl.col("bpm")).round(1)).sort(
     │ ---            ┆ ---               ┆ ---  ┆ ---      ┆ ---    │
     │ str            ┆ str               ┆ f64  ┆ f64      ┆ f64    │
     ╞════════════════╪═══════════════════╪══════╪══════════╪════════╡
-    │ Nique Clifford ┆ SAC               ┆ -5.0 ┆ 0.9      ┆ 5.9    │
-    │ Marcus Smart   ┆ LAL               ┆ -2.1 ┆ 3.7      ┆ 5.8    │
-    │ Herbert Jones  ┆ NOP               ┆ -3.3 ┆ 1.7      ┆ 5.0    │
-    │ Cedric Coward  ┆ MEM               ┆ -1.4 ┆ 2.4      ┆ 3.8    │
-    │ Dillon Brooks  ┆ PHX               ┆ -4.0 ┆ -0.5     ┆ 3.5    │
+    │ Nique Clifford ┆ SAC               ┆ -5.0 ┆ 1.0      ┆ 6.0    │
+    │ Marcus Smart   ┆ LAL               ┆ -2.1 ┆ 3.4      ┆ 5.5    │
+    │ Herbert Jones  ┆ NOP               ┆ -3.3 ┆ 1.1      ┆ 4.4    │
+    │ Bam Adebayo    ┆ MIA               ┆ 0.8  ┆ 5.0      ┆ 4.2    │
+    │ Tari Eason     ┆ HOU               ┆ -2.1 ┆ 1.9      ┆ 4.0    │
     └────────────────┴───────────────────┴──────┴──────────┴────────┘
 
 
@@ -153,7 +153,7 @@ players.filter(pl.col("injury_status").is_not_null() & pl.col("search_rank").is_
 ).head()
 ```
 
-    (12229, 110)
+    (12229, 111)
 
 
 
@@ -165,11 +165,11 @@ players.filter(pl.col("injury_status").is_not_null() & pl.col("search_rank").is_
     │ ---               ┆ ---      ┆ ---  ┆ ---           ┆ ---              │
     │ str               ┆ str      ┆ str  ┆ str           ┆ str              │
     ╞═══════════════════╪══════════╪══════╪═══════════════╪══════════════════╡
-    │ Bijan Robinson    ┆ RB       ┆ ATL  ┆ Questionable  ┆ Knee             │
+    │ Bijan Robinson    ┆ RB       ┆ ATL  ┆ Out           ┆ Knee             │
     │ Puka Nacua        ┆ WR       ┆ LAR  ┆ IR            ┆ Knee - MCL       │
-    │ Amon-Ra St. Brown ┆ WR       ┆ DET  ┆ Out           ┆ Ribs             │
+    │ Amon-Ra St. Brown ┆ WR       ┆ DET  ┆ Questionable  ┆ Ribs             │
     │ De'Von Achane     ┆ RB       ┆ MIA  ┆ IR            ┆ Knee - ACL       │
-    │ Saquon Barkley    ┆ RB       ┆ PHI  ┆ Out           ┆ Shoulder         │
+    │ CeeDee Lamb       ┆ WR       ┆ DAL  ┆ Questionable  ┆ Shoulder         │
     └───────────────────┴──────────┴──────┴───────────────┴──────────────────┘
 
 
@@ -186,20 +186,20 @@ trending.select("full_name", "position", "team", "count").head(8)
 
 
     shape: (8, 4)
-    ┌────────────────────┬──────────┬──────┬────────┐
-    │ full_name          ┆ position ┆ team ┆ count  │
-    │ ---                ┆ ---      ┆ ---  ┆ ---    │
-    │ str                ┆ str      ┆ str  ┆ i64    │
-    ╞════════════════════╪══════════╪══════╪════════╡
-    │ Emanuel Wilson     ┆ RB       ┆ SEA  ┆ 431982 │
-    │ Brian Robinson Jr. ┆ RB       ┆ ATL  ┆ 208902 │
-    │ null               ┆ DEF      ┆ NO   ┆ 161050 │
-    │ Elic Ayomanor      ┆ WR       ┆ TEN  ┆ 129960 │
-    │ Tommy Tremble      ┆ TE       ┆ CAR  ┆ 129332 │
-    │ Fernando Mendoza   ┆ QB       ┆ LV   ┆ 127944 │
-    │ Will Howard        ┆ QB       ┆ PIT  ┆ 111025 │
-    │ Gunnar Helm        ┆ TE       ┆ TEN  ┆ 109935 │
-    └────────────────────┴──────────┴──────┴────────┘
+    ┌─────────────────┬──────────┬──────┬────────┐
+    │ full_name       ┆ position ┆ team ┆ count  │
+    │ ---             ┆ ---      ┆ ---  ┆ ---    │
+    │ str             ┆ str      ┆ str  ┆ i64    │
+    ╞═════════════════╪══════════╪══════╪════════╡
+    │ Isaac TeSlaa    ┆ WR       ┆ DET  ┆ 160232 │
+    │ Cade Klubnik    ┆ QB       ┆ NYJ  ┆ 135648 │
+    │ Audric Estime   ┆ RB       ┆ NO   ┆ 58620  │
+    │ Drew Allar      ┆ QB       ┆ PIT  ┆ 56187  │
+    │ Spencer Rattler ┆ QB       ┆ NO   ┆ 54784  │
+    │ Justice Hill    ┆ RB       ┆ BAL  ┆ 53235  │
+    │ Savion Williams ┆ WR       ┆ GB   ┆ 48419  │
+    │ Malachi Fields  ┆ WR       ┆ NYG  ┆ 34220  │
+    └─────────────────┴──────────┴──────┴────────┘
 
 
 
@@ -371,12 +371,12 @@ outcome(surprises.group_by("group", "recent")).select("group", "recent", "player
     ╞════════════╪════════╪═════════╪═══════════╪══════════════╡
     │ 5 or fewer ┆ false  ┆ 89      ┆ 7.4       ┆ 0.22         │
     │ 5 or fewer ┆ true   ┆ 69      ┆ 7.2       ┆ 0.22         │
-    │ 6 to 10    ┆ true   ┆ 170     ┆ 8.3       ┆ 0.35         │
     │ 6 to 10    ┆ false  ┆ 174     ┆ 8.4       ┆ 0.3          │
+    │ 6 to 10    ┆ true   ┆ 170     ┆ 8.3       ┆ 0.35         │
     │ 11 to 15   ┆ false  ┆ 80      ┆ 10.3      ┆ 0.48         │
     │ 11 to 15   ┆ true   ┆ 54      ┆ 9.2       ┆ 0.31         │
-    │ 16 or more ┆ true   ┆ 61      ┆ 10.2      ┆ 0.57         │
     │ 16 or more ┆ false  ┆ 101     ┆ 11.0      ┆ 0.54         │
+    │ 16 or more ┆ true   ┆ 61      ┆ 10.2      ┆ 0.57         │
     └────────────┴────────┴─────────┴───────────┴──────────────┘
 
 
@@ -430,20 +430,20 @@ adds.join(latest, left_on="nfl_id", right_on="player_id").sort("count", descendi
 
 
     shape: (8, 7)
-    ┌────────────────────┬──────────┬──────┬────────┬──────┬────────┬─────────┐
-    │ full_name          ┆ position ┆ team ┆ count  ┆ week ┆ points ┆ chances │
-    │ ---                ┆ ---      ┆ ---  ┆ ---    ┆ ---  ┆ ---    ┆ ---     │
-    │ str                ┆ str      ┆ str  ┆ i64    ┆ i32  ┆ f64    ┆ i32     │
-    ╞════════════════════╪══════════╪══════╪════════╪══════╪════════╪═════════╡
-    │ Emanuel Wilson     ┆ RB       ┆ SEA  ┆ 431982 ┆ 15   ┆ 11.6   ┆ 13      │
-    │ Brian Robinson Jr. ┆ RB       ┆ ATL  ┆ 208902 ┆ 15   ┆ 6.8    ┆ 14      │
-    │ Elic Ayomanor      ┆ WR       ┆ TEN  ┆ 129960 ┆ 15   ┆ 19.0   ┆ 6       │
-    │ Tommy Tremble      ┆ TE       ┆ CAR  ┆ 129332 ┆ 15   ┆ 17.0   ┆ 7       │
-    │ Gunnar Helm        ┆ TE       ┆ TEN  ┆ 109935 ┆ 15   ┆ 15.6   ┆ 7       │
-    │ Jordan Addison     ┆ WR       ┆ MIN  ┆ 55269  ┆ 15   ┆ 23.6   ┆ 10      │
-    │ Pat Bryant         ┆ WR       ┆ DEN  ┆ 48704  ┆ 15   ┆ 21.4   ┆ 9       │
-    │ Quentin Johnston   ┆ WR       ┆ LAC  ┆ 39963  ┆ 15   ┆ 12.2   ┆ 9       │
-    └────────────────────┴──────────┴──────┴────────┴──────┴────────┴─────────┘
+    ┌──────────────────┬──────────┬──────┬────────┬──────┬────────┬─────────┐
+    │ full_name        ┆ position ┆ team ┆ count  ┆ week ┆ points ┆ chances │
+    │ ---              ┆ ---      ┆ ---  ┆ ---    ┆ ---  ┆ ---    ┆ ---     │
+    │ str              ┆ str      ┆ str  ┆ i64    ┆ i32  ┆ f64    ┆ i32     │
+    ╞══════════════════╪══════════╪══════╪════════╪══════╪════════╪═════════╡
+    │ Isaac TeSlaa     ┆ WR       ┆ DET  ┆ 160232 ┆ 15   ┆ 1.8    ┆ 2       │
+    │ Audric Estime    ┆ RB       ┆ NO   ┆ 58620  ┆ 16   ┆ 23.7   ┆ 18      │
+    │ Justice Hill     ┆ RB       ┆ BAL  ┆ 53235  ┆ 16   ┆ 17.3   ┆ 18      │
+    │ Savion Williams  ┆ WR       ┆ GB   ┆ 48419  ┆ 16   ┆ 22.5   ┆ 8       │
+    │ Malachi Fields   ┆ WR       ┆ NYG  ┆ 34220  ┆ 15   ┆ 1.5    ┆ 2       │
+    │ Samaje Perine    ┆ RB       ┆ CIN  ┆ 30280  ┆ 16   ┆ 31.6   ┆ 24      │
+    │ Caleb Douglas    ┆ WR       ┆ MIA  ┆ 26784  ┆ 16   ┆ 26.0   ┆ 13      │
+    │ Quentin Johnston ┆ WR       ┆ LAC  ┆ 16597  ┆ 16   ┆ 15.4   ┆ 7       │
+    └──────────────────┴──────────┴──────┴────────┴──────┴────────┴─────────┘
 
 
 
