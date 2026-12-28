@@ -119,10 +119,39 @@ _TENNIS = {
 }
 
 
+# Match only successful responses to their original routes. In particular,
+# CBS auth refusals and unknown-game warnings must never satisfy coverage.
+_READER_CAPTURES = (
+    ("bart_wbb.ratings", "torvik/ncaaw_2025_team_results_head.csv"),
+    ("cbs_napi.endpoint_registry", "cbs/endpoint_registry.json"),
+    ("cbs_napi.game", "reader_replay/cbs_game_50027666.json"),
+    ("cbs_napi.game_scoring_plays", "cbs/game_scoring_plays_ncaaf.json"),
+    ("cbs_napi.game_scoring_scoreboard", "reader_replay/cbs_scoreboard_50027666.json"),
+    ("ha.games", "ha/api__all-time-games-stats@2026-unplayed.json"),
+    ("ha.games", "ha/full/all-time-games-stats__2026__played.json"),
+    ("ha.standings", "ha/api__league-standings-all-time.json"),
+    ("ha.standings", "ha/api__league-standings-all-time@2005.json"),
+    ("nwsl_api.matchdays", "reader_replay/matchdays.json"),
+    ("nwsl_api.stages", "reader_replay/stages.json"),
+    ("nwsl_api.standings", "reader_replay/standings_overall.json"),
+    ("on3.coaches_profile", "reader_replay/coaches_134971_profile.json"),
+    ("on3.commits_organizations_latest_commits", "reader_replay/commits_organizations_1867_latest-commits.json"),
+    ("on3.commits_organizations_org_key", "reader_replay/commits_organizations_1867.json"),
+    ("on3.player_organizations", "reader_replay/player_89617_organizations.json"),
+    ("on3.player_team_targets", "reader_replay/player_89617_team-targets.json"),
+    ("on3.player_visit_center", "reader_replay/player_89617_visit-center.json"),
+    ("shl.next_game_day", "shl/sports-v2__next-game-day.json"),
+    ("shl.stats_info", "shl/full/statistics-v2__stats-info__goalkeepers_summary__iuzqg7dqk9.json"),
+    ("shl.stats_info", "shl/full/statistics-v2__stats-info__teams_result__iuzqg7dqk9.json"),
+)
+
+
 def native_inputs() -> Iterator[tuple[str, str]]:
     """Pair nonstandard captures with their native endpoint, independent of the parser name."""
     from tools.codegen.gen_sports247_site_pages import FIXTURE_FOR_SHORT
 
+    for label, path in _READER_CAPTURES:
+        yield label, f"tests/fixtures/{path}"
     for short, name in _RDB.items():
         yield f"sports247.{short}", f"tests/fixtures/sports247/sports247_{name}.json"
     for short, names in FIXTURE_FOR_SHORT.items():

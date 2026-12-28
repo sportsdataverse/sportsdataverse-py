@@ -5,7 +5,10 @@ Run from a full clone with gh authenticated: python -m tools.nightly_status
 
 from __future__ import annotations
 
+import argparse
 import hashlib
+import math
+import re
 from collections.abc import Iterable
 import io
 import zipfile
@@ -51,6 +54,77 @@ def _digests(rows: list[dict]) -> dict[str, str]:
     }
 
 
+# The final archive is authoritative. A cancelled job may only have these
+# flushed lines. Never pass them to evidence(), even when every ID was logged.
+_PROGRESS = re.compile(
+    rb"^\d{4}-\d\d-\d\dT[\d:.]+Z (?:KILLED|SURVIVED|ERROR) +(\S+) +.+? +(\d{1,7}\.\d)s (?:rc=-?\d+ )? +\[",
+    re.MULTILINE,
+)
+
+
+def _progress(log: bytes, expected: list[str]) -> dict:
+    """Only accept an ordered prefix of this shard. A missing line breaks continuity."""
+    elapsed = {}
+    for match in _PROGRESS.finditer(log):
+        key = match[1].decode("utf-8", errors="replace")
+        if len(elapsed) >= len(expected) or key != expected[len(elapsed)]:
+            return {"unverified": "unexpected case sequence"}
+        elapsed[key] = float(match[2])
+    return {"logged_seconds": elapsed, "unobserved": expected[len(elapsed) :]}
+
+
+def _job_progress(valid: list[dict], name: str, keys: list[str]) -> dict:
+    matching = [job.get("id") for job in valid if job["name"] == name]
+    if len(matching) != 1 or type(matching[0]) is not int or matching[0] <= 0:
+        return {"unverified": "missing or ambiguous job"}
+    try:
+        log = subprocess.check_output(
+            [
+                "gh",
+                "api",
+                "--allow-escape-sequences",
+                f"repos/{{owner}}/{{repo}}/actions/jobs/{matching[0]}/logs",
+            ],
+            stderr=subprocess.PIPE,
+            timeout=45,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {"unverified": "job log unavailable"}
+    return _progress(log, keys)
+
+
+def timing_diagnostics(run: dict, jobs: list[dict], registry: list[dict], shards: int, result: dict) -> dict:
+    """Fetch job logs for gaps in timing data only. Results cannot affect recovery."""
+    timings = result["case_seconds"]
+    valid = attempt_jobs(run, jobs)
+    diagnostics = {}
+    for index in range(shards):
+        name = f"mutation registry ({index + 1}/{shards})"
+        keys = [r["id"] for r in registry[index::shards]]
+        archived = {key: timings[key] for key in keys if key in timings}
+        progress = _job_progress(valid, name, keys) if len(archived) < len(keys) else {}
+        # Logs round to tenths. Keep every verified timing, even on a partial
+        # report or when the runner log has expired.
+        supplement = {key: value for key, value in progress.get("logged_seconds", {}).items() if key not in archived}
+        observed = {**archived, **supplement}
+        source = "archive" if archived else "unavailable"
+        if supplement:
+            source = "archive and job log" if archived else "job log"
+        diagnostics[name] = dict(
+            source=source,
+            from_log=sorted(supplement),
+            expected=len(keys),
+            verified_outcomes=len(set(keys).difference(result["missing_cases"])),
+            seconds=round(sum(observed.values()), 3),
+            slowest=sorted(observed, key=observed.__getitem__, reverse=True)[:5],
+            unobserved=[key for key in keys if key not in observed],
+            case_seconds=observed,
+        )
+        if "unverified" in progress:
+            diagnostics[name]["unverified"] = progress["unverified"]
+    return diagnostics
+
+
 def audit_nightly(
     run: dict, jobs: list[dict], reports: Iterable[tuple[dict, list[dict]]], registry: list[dict], shards: int
 ) -> dict:
@@ -63,6 +137,7 @@ def audit_nightly(
     names = {f"mutation-nightly-{i}-{attempt}": i for i in range(shards)}
     problems = []
     outcomes = {}
+    case_seconds: dict[str, float] = {}
     seen = set()
     for source, rows in reports:
         name = source["artifact"]
@@ -80,6 +155,9 @@ def audit_nightly(
                 continue
             outcomes[key] = row["status"]
             missing.remove(key)
+            seconds = row.get("seconds")
+            if type(seconds) in (int, float) and 0 <= seconds <= 86400 and math.isfinite(seconds):
+                case_seconds[key] = seconds
 
     expected_jobs = {f"mutation registry ({i + 1}/{shards})" for i in range(shards)}
     valid_jobs = attempt_jobs(run, jobs)
@@ -125,6 +203,7 @@ def audit_nightly(
         "outcomes": dict(Counter(outcomes.values())),
         "uab": outcomes.get(UAB),
         "follow_up": follow_up,
+        "case_seconds": case_seconds,
         "scheduled_cases": len(expected),
         "matched_cases": len(outcomes),
         "not_killed": failures,
@@ -213,7 +292,15 @@ def coverage_receipt(run: dict, audit: Audit, files: list[dict]) -> dict:
 
 
 def main() -> int:
-    run = api("actions/workflows/quality.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-id", type=int, help="inspect a previous scheduled quality run")
+    parser.add_argument("--timings", action="store_true", help="also read progress from incomplete or older job logs")
+    args = parser.parse_args()
+    run = (
+        api(f"actions/runs/{args.run_id}")
+        if args.run_id is not None
+        else api("actions/workflows/quality.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
+    )
     if not has_attempt(run):
         print(json.dumps({"recovered": False, "unavailable": ["incomplete workflow run identity"]}))
         return 1
@@ -221,7 +308,11 @@ def main() -> int:
     files = list(pages(f"runs/{run['id']}/artifacts", "artifacts", audit))
     reports = evidence({run["id"]: run}, files, audit)
     scheduled = registry_at(run["head_sha"])
-    result = audit_nightly(run, audit.jobs(run), reports, scheduled, shards_at(run["head_sha"]))
+    jobs = audit.jobs(run)
+    shards = shards_at(run["head_sha"])
+    result = audit_nightly(run, jobs, reports, scheduled, shards)
+    if args.timings:
+        result["shard_diagnostics"] = timing_diagnostics(run, jobs, scheduled, shards, result)
     result.update(compare_current(result, scheduled))
     receipt = coverage_receipt(run, audit, files)
     result["coverage_receipt"] = receipt

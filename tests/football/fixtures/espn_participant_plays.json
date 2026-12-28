@@ -1,0 +1,110 @@
+[
+  {
+    "source": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401762505/competitions/401762505/plays?limit=1000&page=1",
+    "game": 401762505,
+    "items": [
+      {
+        "id": "40176250512",
+        "text": "(14:55) No Huddle-Shotgun #10 B.Hayes pass incomplete short middle to #80 B.Foley thrown to Tulsa30 QB hurried by #5 D.Batiste and #26 J.Sweeney",
+        "participants": [
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5224011?lang=en&region=us"
+            },
+            "type": "passer"
+          },
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4819226?lang=en&region=us"
+            },
+            "type": "receiver"
+          },
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4819226?lang=en&region=us"
+            },
+            "type": "receiver"
+          }
+        ]
+      },
+      {
+        "id": "40176250558",
+        "text": "(12:04) No Huddle-Shotgun #10 B.Hayes pass complete short middle to #18 D.Gee Jr. caught at Tulsa25, for 10 yards to the Tulsa35 (#6 L.Hart Jr.), 1ST DOWN",
+        "participants": [
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5224011?lang=en&region=us"
+            },
+            "type": "passer"
+          },
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5223788?lang=en&region=us"
+            },
+            "type": "receiver"
+          },
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4808764?lang=en&region=us"
+            },
+            "type": "tackler"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/events/401517780/competitions/401517780/plays?limit=1000&page=1",
+    "game": 401517780,
+    "items": [
+      {
+        "id": "4015177803",
+        "text": "2-10-SA 27 (14:20) 13 K. Benkert pass to 82 L. Akers to SA 42 for 15 yards (28 C. Avery, 31 J. Summers)",
+        "participants": [
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/xfl/seasons/2023/athletes/3040535?lang=en&region=us"
+            },
+            "type": "passer"
+          },
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/xfl/seasons/2023/athletes/4035554?lang=en&region=us"
+            },
+            "type": "receiver"
+          },
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/xfl/seasons/2023/athletes/4240072?lang=en&region=us"
+            },
+            "type": "tackler"
+          }
+        ]
+      },
+      {
+        "id": "40151778016",
+        "text": "3-4-VGS 42 (9:44) 3 J. McClendon pass to 86 B. Dillon to VGS 48 for 6 yards (5 T. Adewusi)",
+        "participants": [
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/xfl/seasons/2023/athletes/3116715?lang=en&region=us"
+            },
+            "type": "passer"
+          },
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/xfl/seasons/2023/athletes/4411192?lang=en&region=us"
+            },
+            "type": "receiver"
+          },
+          {
+            "athlete": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/xfl/seasons/2023/athletes/3912029?lang=en&region=us"
+            },
+            "type": "tackler"
+          }
+        ]
+      }
+    ]
+  }
+]

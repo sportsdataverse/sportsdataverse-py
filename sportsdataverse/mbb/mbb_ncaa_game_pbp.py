@@ -718,11 +718,29 @@ def _classify_event(desc: str | None, *, is_v2: bool, fix_own_goals: bool) -> tu
     return player, event, None
 
 
+def _event_credit(page: _PeriodPage, row_cells: list[str | None], *, fix_own_goals: bool) -> dict[str, Any]:
+    """Attribute by source column before interpreting a name shared by opposing rosters."""
+    # R :192-200 compares the selected description with the home column.
+    # Preserve that comparison even when both columns are missing.
+    home = row_cells[3]
+    desc = home if home not in (None, "") else row_cells[1]
+    event_team = page.home_team if home == desc else page.away_team
+    player_name, event_type, event_result = _classify_event(desc, is_v2=page.is_v2, fix_own_goals=fix_own_goals)
+    return {
+        "event_team": event_team,
+        "event_description": desc,
+        "player_1": player_name,
+        "player_2": None,
+        "event_type": event_type,
+        "event_result": event_result,
+        "priority": _event_priority(event_type),
+    }
+
+
 def _event_rows(
     page: _PeriodPage, period_model: tuple[int, int, int], *, fix_own_goals: bool = True
 ) -> list[dict[str, Any]]:
     """Decode events in source order. Sorting and assist matching need the full game."""
-    home_team, away_team, is_v2 = page.home_team, page.away_team, page.is_v2
     rows: list[dict[str, Any]] = []
     for row_cells, pnum in page.plays:
         clock, game_seconds = _play_time(row_cells[0], pnum, period_model)
@@ -730,13 +748,6 @@ def _event_rows(
         score_parts = (row_cells[2] or "").split("-")
         away_score = _int_or_none(score_parts[0] if score_parts else None)
         home_score = _int_or_none(score_parts[1] if len(score_parts) > 1 else None)
-
-        # merge home/away event columns (R :192-200)
-        p1_home = row_cells[3]
-        desc = p1_home if p1_home not in (None, "") else row_cells[1]
-        event_team = home_team if p1_home == desc else away_team
-
-        player_name, event_type, event_result = _classify_event(desc, is_v2=is_v2, fix_own_goals=fix_own_goals)
 
         rows.append(
             {
@@ -746,13 +757,7 @@ def _event_rows(
                 "game_seconds": game_seconds,
                 "home_score": home_score,
                 "away_score": away_score,
-                "event_team": event_team,
-                "event_description": desc,
-                "player_1": player_name,
-                "player_2": None,
-                "event_type": event_type,
-                "event_result": event_result,
-                "priority": _event_priority(event_type),
+                **_event_credit(page, row_cells, fix_own_goals=fix_own_goals),
             }
         )
     return rows
@@ -928,6 +933,39 @@ def _lineup_deviations(rows: list[dict[str, Any]], event_lineups: bool) -> int:
     return n_mistakes
 
 
+def _assign_game_lineups(
+    rows: list[dict[str, Any]], page: _PeriodPage, period_model: tuple[int, int, int], *, event_lineups: bool
+) -> tuple[str, int]:
+    """Attach team-specific lineups to ordered rows and return the substitution diagnostics."""
+    n_reg, reg_len, _ = period_model
+    home_team, away_team = page.home_team, page.away_team
+    # -- invalid-substitution bailout (R :470-534) ------------------------------
+    # ponytail: "Exits Game" verbatim from R (:472) — the emitted type is
+    # "Leaves Game", so player_subs is entries-only; "fixing" it would change
+    # the bailout behavior.
+    player_subs = [r["player_1"] for r in rows if r["event_type"] in ("Enters Game", "Exits Game")]
+    # Team names interpolated unescaped, matching R's paste0-into-regex (:481).
+    team_pattern = re.compile(rf"^\.?({home_team.upper()}|{away_team.upper()})$")
+
+    def placeholder(name: str | None) -> bool:
+        return name is not None and (
+            _SUB_NUMBER_RE.search(name) is not None
+            or _SUB_TEAM_RE.search(name) is not None
+            or team_pattern.search(name) is not None
+        )
+
+    # event_lineups skips a placeholder sub row instead of shipping the game without lineups
+    invalid_sub = not event_lineups and any(placeholder(s) for s in player_subs)
+    if len({r["player_1"] for r in rows}) == 1 or invalid_sub or not player_subs:
+        return "NO_PLAYER", len(rows)
+
+    status = _sub_status(rows, n_reg, reg_len)
+    _walk_game_lineups(rows, page, period_model, event_lineups, placeholder)
+    _mark_garbage_time(rows, n_reg * reg_len)
+    n_mistakes = _lineup_deviations(rows, event_lineups)
+    return status, n_mistakes
+
+
 def parse_ncaa_bb_game_pbp(
     html: str,
     game_id: str,
@@ -1073,43 +1111,7 @@ def parse_ncaa_bb_game_pbp(
     if not rows:
         return _empty_pbp(order_repairs)
 
-    # -- invalid-substitution bailout (R :470-534) ------------------------------
-    # ponytail: "Exits Game" verbatim from R (:472) — the emitted type is
-    # "Leaves Game", so player_subs is entries-only; "fixing" it would change
-    # the bailout behavior.
-    player_subs = [r["player_1"] for r in rows if r["event_type"] in ("Enters Game", "Exits Game")]
-    # Team names interpolated unescaped, matching R's paste0-into-regex (:481).
-    team_pattern = re.compile(rf"^\.?({home_team.upper()}|{away_team.upper()})$")
-
-    def placeholder(name: str | None) -> bool:
-        return name is not None and (
-            _SUB_NUMBER_RE.search(name) is not None
-            or _SUB_TEAM_RE.search(name) is not None
-            or team_pattern.search(name) is not None
-        )
-
-    # event_lineups skips a placeholder sub row instead of shipping the game without lineups
-    invalid_sub = not event_lineups and any(placeholder(s) for s in player_subs)
-    if len({r["player_1"] for r in rows}) == 1 or invalid_sub or not player_subs:
-        return _assemble(
-            rows,
-            game_id,
-            game_date,
-            home_team,
-            away_team,
-            "NO_PLAYER",
-            len(rows),
-            no_player=True,
-            mens=mens,
-            order_repairs=order_repairs,
-            final=final,
-        )
-
-    status = _sub_status(rows, n_reg, reg_len)
-    _walk_game_lineups(rows, page, period_model, event_lineups, placeholder)
-    _mark_garbage_time(rows, n_reg * reg_len)
-    n_mistakes = _lineup_deviations(rows, event_lineups)
-
+    status, n_mistakes = _assign_game_lineups(rows, page, period_model, event_lineups=event_lineups)
     return _assemble(
         rows,
         game_id,
@@ -1118,7 +1120,7 @@ def parse_ncaa_bb_game_pbp(
         away_team,
         status,
         n_mistakes,
-        no_player=False,
+        no_player=status == "NO_PLAYER",
         mens=mens,
         order_repairs=order_repairs,
         final=final,

@@ -1,6 +1,6 @@
 {
   "revision": "28a379e7b09997a9ae243e2c74b387a941b9228c",
-  "scope": "Committed scoring inputs and direct provider responses. Rebuild from the Git object at revision:path. JSON and HTML use LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
+  "scope": "Committed scoring inputs and direct provider responses. Use the pinned digest at the reviewed checkout path for captures added after the reference revision. JSON and HTML use LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
   "expected": "tests/tools/test_pr_data_diff.py",
   "exclusions": [],
   "groups": [
@@ -1361,6 +1361,222 @@
           "file": "tests/fixtures/yahoo_shangrila/tennis/tournaments_by_date_20261014.json",
           "sha256": "8e4f3e8d85f5462592b3b304b393dfc6afe5a948a46d89bf6151e37ccb0499ed",
           "endpoint": "yahoo_shangrila.tennis_tournaments_by_date"
+        }
+      ]
+    },
+    {
+      "provider": "cbs_napi",
+      "date": "2026-09-18",
+      "date_kind": "first_commit",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "Game object from the archived NCAAF bundle for 50027666",
+      "captures": [
+        {
+          "event": "cbs_game_50027666.json",
+          "file": "tests/fixtures/reader_replay/cbs_game_50027666.json",
+          "sha256": "bbf11458c6da136b874521fe887a63ead7211b6ec0c1c27f1905a80923c5d691",
+          "endpoint": "cbs_napi.game"
+        }
+      ]
+    },
+    {
+      "provider": "cbs_napi",
+      "date": "2026-09-18",
+      "date_kind": "first_commit",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "Scoreboard object from the archived NCAAF bundle for 50027666",
+      "captures": [
+        {
+          "event": "cbs_scoreboard_50027666.json",
+          "file": "tests/fixtures/reader_replay/cbs_scoreboard_50027666.json",
+          "sha256": "da95fac658de4d895dca9efae93c181b487bd78586c54bd3029e6f255d2478fc",
+          "endpoint": "cbs_napi.game_scoring_scoreboard"
+        }
+      ]
+    },
+    {
+      "provider": "cbs_napi",
+      "date": "2026-09-03",
+      "date_kind": "first_commit",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Registry sample of four resources",
+      "captures": [
+        {
+          "event": "endpoint_registry.json",
+          "file": "tests/fixtures/cbs/endpoint_registry.json",
+          "sha256": "51a18ae747e6a80fa295c0e8b9fd4e534e32231a3981d59bcacd44d6b952e585",
+          "endpoint": "cbs_napi.endpoint_registry"
+        }
+      ]
+    },
+    {
+      "provider": "cbs_napi",
+      "date": "2026-09-17",
+      "date_kind": "first_commit",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "Ten scoring plays from NCAAF game 50027666",
+      "captures": [
+        {
+          "event": "game_scoring_plays_ncaaf.json",
+          "file": "tests/fixtures/cbs/game_scoring_plays_ncaaf.json",
+          "sha256": "488157a4512bae1e8ae6f1181f327310fdf0af8f40ae9c4b784a002d9b2bff12",
+          "endpoint": "cbs_napi.game_scoring_plays"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Verbatim except the two commits routes, projected to two player identities and dated status per group",
+      "captures": [
+        {
+          "event": "coaches_134971_profile.json",
+          "file": "tests/fixtures/reader_replay/coaches_134971_profile.json",
+          "sha256": "60f8c17fd4f0ceb474fdb9358f579b380a8a10c9f307b743f3afbe45f3c29441",
+          "endpoint": "on3.coaches_profile"
+        },
+        {
+          "event": "commits_organizations_1867.json",
+          "file": "tests/fixtures/reader_replay/commits_organizations_1867.json",
+          "sha256": "bce1af8db6539511fe9959a224153b695f4c154840e2eff6d971a85f6fbff2ea",
+          "endpoint": "on3.commits_organizations_org_key"
+        },
+        {
+          "event": "commits_organizations_1867_latest-commits.json",
+          "file": "tests/fixtures/reader_replay/commits_organizations_1867_latest-commits.json",
+          "sha256": "1eb23699d03f5bc07ba0567411382d525e74bf600814381b0fdb8e7090bb07f8",
+          "endpoint": "on3.commits_organizations_latest_commits"
+        },
+        {
+          "event": "player_89617_organizations.json",
+          "file": "tests/fixtures/reader_replay/player_89617_organizations.json",
+          "sha256": "b66070568ea9ee496544fab5831c112dc73290b2ec013cb209cb6a1c0b826f46",
+          "endpoint": "on3.player_organizations"
+        },
+        {
+          "event": "player_89617_team-targets.json",
+          "file": "tests/fixtures/reader_replay/player_89617_team-targets.json",
+          "sha256": "40179d1d209dc3bb746713c68c0dddf7c371b7555f6fc7ec7b0d876995978aa0",
+          "endpoint": "on3.player_team_targets"
+        },
+        {
+          "event": "player_89617_visit-center.json",
+          "file": "tests/fixtures/reader_replay/player_89617_visit-center.json",
+          "sha256": "40566537767aeed37b799bf8d120ad04818c0d2db01c0d81f876cda06b55eb6f",
+          "endpoint": "on3.player_visit_center"
+        }
+      ]
+    },
+    {
+      "provider": "nwsl_api",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "Full bodies including the null stages response",
+      "captures": [
+        {
+          "event": "matchdays.json",
+          "file": "tests/fixtures/reader_replay/matchdays.json",
+          "sha256": "cb4d298efadf2ea5add66787adb6a86ca8936be49e1e20ec2a034440d5dd88c9",
+          "endpoint": "nwsl_api.matchdays"
+        },
+        {
+          "event": "stages.json",
+          "file": "tests/fixtures/reader_replay/stages.json",
+          "sha256": "cc6ed76966685123e9f6afe0ec9a3c39df1f3be74150bae8681db509fee12cd4",
+          "endpoint": "nwsl_api.stages"
+        },
+        {
+          "event": "standings_overall.json",
+          "file": "tests/fixtures/reader_replay/standings_overall.json",
+          "sha256": "c9da8387e28b1c75fb5c9142c9e17310eb82a4f4b4b659aa7a4daaa8baae52c0",
+          "endpoint": "nwsl_api.standings"
+        }
+      ]
+    },
+    {
+      "provider": "shl",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Next match day truncated to three games, full team and goalkeeper tables",
+      "captures": [
+        {
+          "event": "sports-v2__next-game-day.json",
+          "file": "tests/fixtures/shl/sports-v2__next-game-day.json",
+          "sha256": "4cd3b013880eaf8f2ffe4796e75af2ca7f187c4fd8488a6465635d8faefb3e4d",
+          "endpoint": "shl.next_game_day"
+        },
+        {
+          "event": "statistics-v2__stats-info__teams_result__iuzqg7dqk9.json",
+          "file": "tests/fixtures/shl/full/statistics-v2__stats-info__teams_result__iuzqg7dqk9.json",
+          "sha256": "99a35f187f3b9822ac1bcef00e2e1bfb904765bfc1e12a6af7a837c0dd768ac2",
+          "endpoint": "shl.stats_info"
+        },
+        {
+          "event": "statistics-v2__stats-info__goalkeepers_summary__iuzqg7dqk9.json",
+          "file": "tests/fixtures/shl/full/statistics-v2__stats-info__goalkeepers_summary__iuzqg7dqk9.json",
+          "sha256": "9ee867998f85a4565be5b26b72b387af1cba29a3d7767b12cd0e080307a723c0",
+          "endpoint": "shl.stats_info"
+        }
+      ]
+    },
+    {
+      "provider": "ha",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Full played games and standings, three future games",
+      "captures": [
+        {
+          "event": "all-time-games-stats__2026__played.json",
+          "file": "tests/fixtures/ha/full/all-time-games-stats__2026__played.json",
+          "sha256": "b859b69f92bcfb9847a460933809a281cc00e4f324297a4e8096d60eee9023e8",
+          "endpoint": "ha.games"
+        },
+        {
+          "event": "api__all-time-games-stats@2026-unplayed.json",
+          "file": "tests/fixtures/ha/api__all-time-games-stats@2026-unplayed.json",
+          "sha256": "38e7a08096ee29c55f8c6738461ffd34bc6cff15dd619a3d33dc572ba723f699",
+          "endpoint": "ha.games"
+        },
+        {
+          "event": "api__league-standings-all-time.json",
+          "file": "tests/fixtures/ha/api__league-standings-all-time.json",
+          "sha256": "65d2bb42fd91d9bcb972afcdb739a10902acd175c75c63439fe12626c3bb2995",
+          "endpoint": "ha.standings"
+        },
+        {
+          "event": "api__league-standings-all-time@2005.json",
+          "file": "tests/fixtures/ha/api__league-standings-all-time@2005.json",
+          "sha256": "788d397bd1ba123bf3fdd0953efcfd2b6c972acf39d7ff3888ed8c407ef8bd11",
+          "endpoint": "ha.standings"
+        }
+      ]
+    },
+    {
+      "provider": "bart_wbb",
+      "date": "2026-08-07",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "CSV header and first 15 data rows",
+      "captures": [
+        {
+          "event": "ncaaw_2025_team_results_head.csv",
+          "file": "tests/fixtures/torvik/ncaaw_2025_team_results_head.csv",
+          "sha256": "2c9e45e404a93dbd78d77afb1e376c8b934e6d7976f482d552fff3e3b935399b",
+          "endpoint": "bart_wbb.ratings"
         }
       ]
     }

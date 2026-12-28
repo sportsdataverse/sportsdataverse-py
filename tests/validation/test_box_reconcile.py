@@ -278,3 +278,36 @@ def test_missing_cfb_total_still_counts_the_comparison(cfb_game, section, column
     assert after.samples[0]["section"] == section
     assert after.samples[0]["column"] == column
     assert after.samples[0]["reason"] == "column absent from the box row"
+
+
+def test_cfb_missing_player_rows_keep_the_team_and_denominator(cfb_game):
+    plays, _, box = cfb_game
+    rule = "box.player_sums_match_team"
+    before = _by_rule(plays, box, "cfb")[rule]
+    team = box["pass"][0]["pos_team"]
+    incomplete = {**box, "pass": [row for row in box["pass"] if row["pos_team"] != team]}
+    after = _by_rule(plays, incomplete, "cfb")[rule]
+    assert after.n_checked == before.n_checked > 0
+    assert after.n_violations == before.n_violations + 2
+    assert [(s["section"], s["column"], s["team_id"], s["reason"]) for s in after.samples] == [
+        ("pass", col, int(team), "no box rows for this team") for col in ("Att", "Comp")
+    ]
+
+
+def test_cfb_share_missing_value_and_zero_denominator(cfb_game):
+    plays, _, box = cfb_game
+    rule = "box.usage_shares_sum_to_one"
+    before = _by_rule(plays, box, "cfb")[rule]
+    bad = copy.deepcopy(box)
+    player = next(r for r in bad["player_usage"] if r["targets"] and r["target_share"])
+    player["target_share"] = None
+    after = _by_rule(plays, bad, "cfb")[rule]
+    assert after.n_checked == before.n_checked > 0
+    assert after.n_violations == before.n_violations + 1
+    assert after.samples[0]["player"] == player["player_name"]
+    assert after.samples[0]["team_id"] == int(player["pos_team"])
+    team = next(t for t in bad["team_usage"] if t["pos_team"] == player["pos_team"])
+    team["targets"] = 0
+    skipped = _by_rule(plays, bad, "cfb")[rule]
+    assert skipped.n_checked < before.n_checked
+    assert skipped.n_violations == before.n_violations

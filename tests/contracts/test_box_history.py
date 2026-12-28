@@ -113,6 +113,20 @@ def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
     assert _check_rows(archive(), sources, ledger)["ESPN nba-team"] == counts["counts"]
     (key,) = ledger["ESPN nba"]
     assert key[0] == "team" and "missing_rebuilt_row" in key
+    # Legacy weekly summaries predate per-table hashes. Only the historical
+    # collector may accept them under the enclosing verified Actions digest.
+    from tools.validation.box_audit_summary import summarize
+
+    legacy = {k: v for k, v in counts.items() if k != "sha256"}
+    summary.write_text(json.dumps(legacy))
+    assert _check_rows(archive(), sources, legacy=True)["ESPN nba-team"] == counts["counts"]
+    with pytest.raises(ValueError, match="digest mismatch"):
+        _check_rows(archive(), sources)
+    assert "| ESPN nba | team | | | Not validated |" in summarize(tmp_path)
+    summary.write_text(json.dumps(dict(counts, sha256="0" * 64)))
+    with pytest.raises(ValueError, match="digest mismatch"):
+        _check_rows(archive(), sources, legacy=True)
+    summary.write_text(json.dumps(counts))
     assert not _recurring([[key, key]])
     assert _recurring([[key, key], [key]]) == [{"key": key, "weeks": 2}]
     summary.write_text(json.dumps(dict(counts, counts={})))
@@ -153,7 +167,12 @@ def test_optional_archive_io_failure_keeps_aggregate(tmp_path: Path, monkeypatch
         "artifact",
         lambda *args: (archive.getvalue(), {"artifact_id": 0, "archive_digest": "local replay"}),
     )
-    monkeypatch.setattr(box_history, "_check_rows", lambda *_: {})
+
+    def replay_details(raw, sources, ledger, *, legacy):
+        assert legacy
+        return {}
+
+    monkeypatch.setattr(box_history, "_check_rows", replay_details)
     retain = box_history._retain
     for suffix in (".zip", ".json"):
 

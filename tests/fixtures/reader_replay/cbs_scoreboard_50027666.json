@@ -1,0 +1,172 @@
+{
+  "scoreboard": {
+    "_id": 50027666,
+    "game_status": {
+      "homescore": {
+        "total": "24",
+        "timeouts_remaining": "2",
+        "quarter": {
+          "1": "0",
+          "2": "3",
+          "3": "0",
+          "4": "21"
+        }
+      },
+      "awayscore": {
+        "total": "23",
+        "timeouts_remaining": "0",
+        "quarter": {
+          "1": "10",
+          "2": "10",
+          "3": "3",
+          "4": "0"
+        }
+      },
+      "time_remaining": "0:00",
+      "last_play_event": {},
+      "last_play": {
+        "side": "OHIOST",
+        "home_timeouts_remaining": "2",
+        "distance": "15",
+        "real_clock": "2026-09-13T03:12:58Z",
+        "drive_id": "22",
+        "subplays": {
+          "subplay": [
+            {
+              "interception": {
+                "yards_to_endzone": "20",
+                "yards_on_play": "0",
+                "passer": "28904779",
+                "team_in_possession": "853",
+                "intercepted_by_name": "G. Littleton",
+                "passer_name": "J. Sayin",
+                "intercepted_by": "29277173"
+              },
+              "type": "Interception",
+              "order": "1"
+            },
+            {
+              "type": "InterceptionReturn",
+              "interception_return": {
+                "returned_by": "29277173",
+                "yards_to_endzone": "60",
+                "returned_by_name": "G. Littleton",
+                "yards_on_play": "0",
+                "team_in_possession": "853"
+              },
+              "order": "2"
+            }
+          ]
+        },
+        "yardline": "20",
+        "description": "J.Sayin pass INTERCEPTED at TEX 40. Intercepted by G.Littleton at TEX 40. Tackled by OSU at TEX 40.",
+        "medium": "J. Sayin pass intercepted, No gain",
+        "away_timeouts_remaining": "0",
+        "down": "2",
+        "team_in_possession": "853",
+        "score_type": null,
+        "time_remaining": "0:00",
+        "score_on_play": "No",
+        "under_review": "No",
+        "short_score": "",
+        "short": "Int ret for no gain",
+        "id": "1789269215136",
+        "game_id": "50027666",
+        "quarter": "4"
+      },
+      "players_of_the_game": [
+        {
+          "TD": "1",
+          "AVG": "20.5",
+          "initial": "J",
+          "Fumb": "0",
+          "jersey": "4",
+          "last_name": "Smith",
+          "id": "29388894",
+          "position": "WR",
+          "team_id": "758",
+          "YD": "164",
+          "first_name": "Jeremiah",
+          "team_abbr": "OHIOST"
+        },
+        {
+          "TD": "2",
+          "AVG": "3.5",
+          "initial": "H",
+          "Fumb": "1",
+          "jersey": "2",
+          "last_name": "Smothers",
+          "id": "29125012",
+          "position": "RB",
+          "team_id": "853",
+          "YD": "74",
+          "first_name": "Hollywood",
+          "team_abbr": "TEX"
+        }
+      ],
+      "current_drive": {
+        "ending_yardline": "TEXAS 40",
+        "yards_on_drive": "5",
+        "inside_the_20": "No",
+        "ending_time": "0:00",
+        "time_of_possession": "0:25",
+        "starting_yardline": "OHIOST 25",
+        "team_id": "758",
+        "drive_yards_total": "-5",
+        "penalty_yards": "-10",
+        "result": "End of Game",
+        "ending_play_id": "1789269215136",
+        "score_on_drive": "No",
+        "starting_time": "0:25",
+        "id": "22",
+        "starting_play_id": "1789269018643",
+        "first_downs_on_drive": "0",
+        "quarter": "4",
+        "drive_plays": "2"
+      },
+      "last_score": {
+        "time_remaining": "0:25",
+        "scoring_team": "853",
+        "drive_yds": "73",
+        "home_score": "24",
+        "away_score": "23",
+        "description": "H.Smothers rushed for 1 yard. TOUCHDOWN. G.Spetic extra point is good.",
+        "medium": "PAT by G. Spetic is good",
+        "id": "1789268940582",
+        "drive_time": "3:51",
+        "type": "Touchdown",
+        "drive_plays": "12",
+        "quarter": "4"
+      },
+      "field_position": {
+        "side": "TEXAS",
+        "distance": "10",
+        "nextplay": "",
+        "redzone": "No",
+        "yardline": "40",
+        "down": "1",
+        "team_in_possession": "853",
+        "goal_to_go": "No"
+      },
+      "quarter": "4",
+      "status": "FINAL"
+    },
+    "enhanced": "Yes",
+    "change_dt": "2026-09-13T03:20:05.619Z",
+    "away_key_player": {},
+    "awayteam": {
+      "wins": 1,
+      "ties": 0,
+      "id": 758,
+      "losses": 1
+    },
+    "home_key_player": {},
+    "source": "spl.feed.football.ncaaf",
+    "hometeam": {
+      "wins": 2,
+      "ties": 0,
+      "id": 853,
+      "losses": 0
+    }
+  }
+}

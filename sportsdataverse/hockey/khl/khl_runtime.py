@@ -180,7 +180,9 @@ def _prime(http: Any, site: str, timeout: Any) -> str:
 
 def _form(route: str, params: dict[str, Any] | None) -> dict[str, str]:
     """The POST form: ``None`` dropped, ``season`` / ``stage`` resolved to ``values[tournament]``."""
-    form = {k: v for k, v in (params or {}).items() if v is not None}
+    # The transport owns this field. A stale form value would override
+    # the freshly primed token on both attempts.
+    form = {k: v for k, v in (params or {}).items() if v is not None and k != "sessid"}
     season, stage = form.pop("season", None), form.pop("stage", None)
     if season is not None and TOURNAMENT not in form:
         form[TOURNAMENT] = _wc.stage_for(season, stage)["tournament_id"]
@@ -309,17 +311,19 @@ def _post(
             session = _sessions[site] = [http, _prime(http, site, timeout)]
         for attempt in (0, 1):  # one recovery: a re-prime after a 307 or after an invalid_csrf
             http, sessid = session
-            resp = _send(
-                url,
-                lambda: http.post(
+
+            # A 307 rotates just the token. A stale token rotates the session too.
+            def post(client: Any = http, token: str = sessid) -> Any:
+                return client.post(
                     url,
-                    data={"sessid": sessid, **form},
+                    data={"sessid": token, **form},
                     headers={**_headers(site), **(headers or {})},
                     allow_redirects=False,
                     timeout=timeout,
                     **kwargs,
-                ),
-            )
+                )
+
+            resp = _send(url, post)
             if getattr(resp, "status_code", None) == 307:
                 if attempt:
                     raise AssetFetchError(f"{_rt._where(url)} answered 307 again after re-priming the session")

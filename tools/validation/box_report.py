@@ -536,6 +536,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     waiting = {name: {"error": "not reached before the run stopped"} for name in SOURCES}
     report: dict[str, Any] = {"date": date.today().isoformat(), "complete": False, "sources": waiting}
+    if args.audit_dir:
+        # Bind the historical verifier to the same checks as the producing job.
+        report["detail_format"] = "sha256"
     _write(report, args.out)
     if args.audit_dir:
         for name in SOURCES:

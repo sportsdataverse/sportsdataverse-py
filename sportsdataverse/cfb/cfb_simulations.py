@@ -837,6 +837,54 @@ def _game_summary(games: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _simulation_inputs(
+    games: FrameLike, teams: FrameLike, simulations: int
+) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, int | None]:
+    """Validate once, retaining the team table for standings and replicating in simulation order."""
+    g = _validate_games(games)
+    t = _validate_teams(teams)
+    if g["sim"].n_unique() != 1:
+        raise ValueError("`games` must contain exactly one season")
+    # a `season`-keyed input names the season whose rules apply; plain `sim` = current rules
+    season = int(g["sim"][0]) if "sim" not in list(games.columns) and "season" in list(games.columns) else None
+    base = g.drop("sim")
+    sims_idx = pl.DataFrame({"sim": pl.int_range(1, simulations + 1, eager=True).cast(pl.Int64)})
+    games_all = sims_idx.join(base, how="cross")
+    teams_all = sims_idx.join(t, how="cross")
+    return t, teams_all, games_all, season
+
+
+def _simulation_probabilities(standings: pl.DataFrame, champions: pl.DataFrame, simulations: int) -> pl.DataFrame:
+    """Aggregate pre-bracket records and optional postseason outcomes across simulations."""
+    champ_probs = champions.group_by("team").agg((pl.len() / simulations).cast(pl.Float64).alias("won_cfp"))
+    agg_cols = [
+        pl.col("wins").mean().cast(pl.Float64).alias("wins"),
+        pl.col("losses").mean().cast(pl.Float64).alias("losses"),
+        pl.col("ties").mean().cast(pl.Float64).alias("ties"),
+        pl.col("win_pct").mean().cast(pl.Float64).alias("win_pct"),
+        pl.col("conf_champ").cast(pl.Float64).mean().alias("won_conf"),
+    ]
+    if "seed" in standings.columns:
+        agg_cols += [
+            pl.col("seed").is_not_null().cast(pl.Float64).mean().alias("made_playoff"),
+            (pl.col("seed") <= pl.col("_bye_cut")).fill_null(False).cast(pl.Float64).mean().alias("first_round_bye"),
+        ]
+    overall = (
+        (standings.join(_bye_cutoffs(standings), on="sim") if "seed" in standings.columns else standings)
+        .group_by("team", "conference")
+        .agg(agg_cols)
+        .join(champ_probs, on="team", how="left")
+        .with_columns(pl.col("won_cfp").fill_null(0.0))
+        .sort("won_cfp", "won_conf", "win_pct", descending=[True, True, True])
+    )
+    if "made_playoff" not in overall.columns:
+        overall = overall.with_columns(
+            pl.lit(0.0).alias("made_playoff"),
+            pl.lit(0.0).alias("first_round_bye"),
+        )
+    return overall
+
+
 def cfb_simulations(
     games: FrameLike,
     teams: FrameLike,
@@ -933,19 +981,14 @@ def cfb_simulations(
         raise ValueError(f"`sim_include` must be one of {_SIM_INCLUDES}; got {sim_include!r}")
     cr: ComputeResultsFn = compute_results if compute_results is not None else cfb_compute_results
     rng = np.random.default_rng(seed)
-    g = _validate_games(games)
-    t = _validate_teams(teams)
-    if g["sim"].n_unique() != 1:
-        raise ValueError("`games` must contain exactly one season")
-    # a `season`-keyed input names the season whose rules apply; plain `sim` = current rules
-    season = int(g["sim"][0]) if "sim" not in list(games.columns) and "season" in list(games.columns) else None
-    st_kwargs: dict[str, Any] = {"tiebreaker_depth": tiebreaker_depth, "tiebreaker_data": tiebreaker_data}
-    st_kwargs.update(season=season, rng=rng)
-
-    base = g.drop("sim")
-    sims_idx = pl.DataFrame({"sim": pl.int_range(1, simulations + 1, eager=True).cast(pl.Int64)})
-    games_all = sims_idx.join(base, how="cross")
-    teams_all = sims_idx.join(t, how="cross")
+    t, teams_all, games_all, season = _simulation_inputs(games, teams, simulations)
+    # Results, tiebreakers and the bracket consume this one stream in that order.
+    st_kwargs: dict[str, Any] = {
+        "tiebreaker_depth": tiebreaker_depth,
+        "tiebreaker_data": tiebreaker_data,
+        "season": season,
+        "rng": rng,
+    }
 
     # Regular season week loop -------------------------------------------------
     for w in _unplayed_weeks(games_all, "REG"):
@@ -988,32 +1031,7 @@ def cfb_simulations(
         champions, teams_all, games_all = _simulate_bracket(field, teams_all, games_all, cr, week_start, rng)
 
     # Aggregation ---------------------------------------------------------------
-    champ_probs = champions.group_by("team").agg((pl.len() / simulations).cast(pl.Float64).alias("won_cfp"))
-    agg_cols = [
-        pl.col("wins").mean().cast(pl.Float64).alias("wins"),
-        pl.col("losses").mean().cast(pl.Float64).alias("losses"),
-        pl.col("ties").mean().cast(pl.Float64).alias("ties"),
-        pl.col("win_pct").mean().cast(pl.Float64).alias("win_pct"),
-        pl.col("conf_champ").cast(pl.Float64).mean().alias("won_conf"),
-    ]
-    if "seed" in standings.columns:
-        agg_cols += [
-            pl.col("seed").is_not_null().cast(pl.Float64).mean().alias("made_playoff"),
-            (pl.col("seed") <= pl.col("_bye_cut")).fill_null(False).cast(pl.Float64).mean().alias("first_round_bye"),
-        ]
-    overall = (
-        (standings.join(_bye_cutoffs(standings), on="sim") if "seed" in standings.columns else standings)
-        .group_by("team", "conference")
-        .agg(agg_cols)
-        .join(champ_probs, on="team", how="left")
-        .with_columns(pl.col("won_cfp").fill_null(0.0))
-        .sort("won_cfp", "won_conf", "win_pct", descending=[True, True, True])
-    )
-    if "made_playoff" not in overall.columns:
-        overall = overall.with_columns(
-            pl.lit(0.0).alias("made_playoff"),
-            pl.lit(0.0).alias("first_round_bye"),
-        )
+    overall = _simulation_probabilities(standings, champions, simulations)
     game_summary = _game_summary(games_all)
     games_out = games_all.sort(["sim", "week", "game_type", "home_team"])
 

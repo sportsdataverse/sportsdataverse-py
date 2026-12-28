@@ -1,6 +1,9 @@
 """Real step conclusions and last notebook log line from Actions run 51378869830."""
 
+import hashlib
 import io
+import subprocess
+import sys
 import json
 import zipfile
 from pathlib import Path
@@ -117,8 +120,6 @@ def test_optional_inventory_cannot_label_provider_drift():
 
 
 def test_downloaded_partition_receipts_require_the_exact_attempt(request):
-    import hashlib
-
     from tools.live_inventory import Inventory
     from tools.live_status import inventory_result, notebook_result
     from tools.weekly_checks import Audit
@@ -170,21 +171,72 @@ def test_downloaded_partition_receipts_require_the_exact_attempt(request):
     assert "digest" in inventory_result(run, audit, files)["unverified"]
 
 
-def test_preclosure_check_requires_all_receipts_on_the_first_attempt(monkeypatch):
+def test_preclosure_rejects_retries():
     from tools import live_status
     from tools.weekly_checks import Audit
 
     run, _, _ = json.loads((Path(__file__).parents[1] / "fixtures/ci/live-51378869830.json").read_bytes())
-    audit = Audit(request=lambda _: b'{"artifacts":[]}')
     with pytest.raises(ValueError, match="first attempt"):
-        live_status.check_delivery(dict(run, run_attempt=2), audit)
-    first = dict(run, run_attempt=1)
-    assert not live_status.check_delivery(first, audit)["verified"]
-    good = dict(reference_checked=True, both_partitions_succeeded=True)
-    monkeypatch.setattr(live_status, "inventory_result", lambda *_: good)
-    assert not live_status.check_delivery(first, audit)["verified"]
-    result = notebook_summary(_log("32 passed in 804.37s (0:13:24)"))
-    monkeypatch.setattr(live_status, "_notebook_archive", lambda *_: result)
-    assert live_status.check_delivery(first, audit)["verified"]
-    good["reference_checked"] = False
-    assert not live_status.check_delivery(first, audit)["verified"]
+        live_status.check_delivery(dict(run, run_attempt=2), Audit())
+
+
+@pytest.mark.parametrize("fault", [None, "mlb", "other", "reference", "notebooks", "stale", "all_skipped"])
+def test_delivery_cli_on_captured_split(monkeypatch, capsys, fault):
+    """Replay Actions reads through the actual delivery entry point, without write access.
+
+    Local pytest selections at ede2a9c6119 used the run number as a namespace:
+    tests/mlb/test_mlb_run_values_oracle.py and this file's first test, then
+    both selectors with --collect-only. Only the notebook summary comes from
+    the actual run (artifact 17985438818). This does not attest to recovery.
+    """
+    from tools import live_status
+
+    data = json.loads((Path(__file__).parents[1] / "fixtures/ci/split-delivery.json").read_bytes())
+    reference = data["reference"]
+    rid = int(reference["run"])
+    owner = {"id": rid, "head_sha": reference["revision"]}
+    monkeypatch.setenv("GITHUB_RUN_ID", str(rid))
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", reference["attempt"])
+    monkeypatch.setenv("GITHUB_SHA", owner["head_sha"])
+    monkeypatch.setattr(sys, "argv", ["tools.live_status", "--check-delivery"])
+    if fault == "stale":
+        data["other"]["revision"] = "75ee68429154b4bab4d33968dc07fb8344a871cb"
+    if fault == "all_skipped":
+        data["mlb"]["tests"] = dict.fromkeys(data["mlb"]["tests"], "skipped")
+
+    files = []
+    responses = {}
+    for key, lane in enumerate(("mlb", "other", "reference", "notebooks"), start=1):
+        if lane == fault:
+            continue
+        if lane == "notebooks":
+            stem = "pytest-notebooks-log"
+            blob = _log(data["notebook_summary"])
+        else:
+            stem = f"inventory-{lane}"
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as archive:
+                archive.writestr(stem + ".json", json.dumps(data[lane]))
+            blob = buf.getvalue()
+        files.append(
+            dict(
+                name=f"{stem}-{rid}-1",
+                id=key,
+                expired=False,
+                workflow_run=owner,
+                digest="sha256:" + hashlib.sha256(blob).hexdigest(),
+            )
+        )
+        responses[f"artifacts/{key}/zip"] = blob
+    responses[f"runs/{rid}/artifacts?per_page=100&page=1"] = json.dumps({"artifacts": files}).encode()
+
+    def read_only(command, **kwargs):
+        assert command[:2] == ["gh", "api"] and len(command) == 3
+        return responses[command[2].removeprefix("repos/{owner}/{repo}/actions/")]
+
+    monkeypatch.setattr(subprocess, "check_output", read_only)
+    assert live_status.main() == int(fault is not None)
+    result = json.loads(capsys.readouterr().out)
+    assert result["verified"] is (fault is None)
+    if fault is None:
+        assert len(result["inventory"]["receipts"]) == 3 and result["notebook"]["passed"]

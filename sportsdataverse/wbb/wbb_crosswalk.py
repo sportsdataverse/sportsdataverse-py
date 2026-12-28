@@ -293,7 +293,7 @@ def _assemble_schedule_crosswalk(
     """
     lookup = team_xwalk.filter(pl.col("bart_team").is_not_null())
     resolve: dict[str, int] = {}
-    for key, tid in zip(_bart_keys(lookup["bart_team"].to_list()), lookup["espn_team_id"].to_list()):
+    for key, tid in zip(_bart_keys(lookup["bart_team"].to_list()), lookup["espn_team_id"].to_list(), strict=True):
         resolve.setdefault(key, tid)
 
     espn2 = espn_games.select(
@@ -323,7 +323,7 @@ def _assemble_schedule_crosswalk(
         pl.col("team1").cast(pl.Utf8).alias("bart_team1"),
         pl.col("team2").cast(pl.Utf8).alias("bart_team2"),
         pl.col("winner").cast(pl.Utf8).alias("bart_winner"),
-    ).with_columns(pl.Series("pair_key", [pair_key(a, b) for a, b in zip(t1, t2)], dtype=pl.Utf8))
+    ).with_columns(pl.Series("pair_key", [pair_key(a, b) for a, b in zip(t1, t2, strict=True)], dtype=pl.Utf8))
     bart2 = bart2.unique(subset=["bart_muid"], keep="first", maintain_order=True)
 
     return (

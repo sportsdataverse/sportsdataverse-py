@@ -189,3 +189,57 @@ def test_coverage_requires_consistent_raw_totals_and_a_verified_archive():
     assert receipt(totals)["handwritten_percent"] == 94.52
     assert "unverified" in receipt(dict(totals, covered_lines=True))
     assert "unverified" in receipt(dict(totals, covered_lines=205462, missing_lines=14654))
+
+
+def test_cancelled_progress_is_not_a_mutation_result(monkeypatch):
+    """Two final observations and the next scheduled case from job 161182273863."""
+    from tools import nightly_status
+
+    lines = (
+        b"2026-12-27T15:41:12.4634227Z KILLED    epa-two-point-try-attempt-fails            lane-A-pr3-r5    9.0s rc=1  [OK]\n"
+        b"2026-12-27T15:41:23.9569547Z KILLED    two-for-one-split-diff-oversampled         ACC-2026-0354   11.5s rc=1  [OK]\n"
+        b"2026-12-27T15:41:32.4607800Z ##[error]The operation was canceled.\n"
+    )
+    keys = ["epa-two-point-try-attempt-fails", "two-for-one-split-diff-oversampled", "fd-distance-zero-derived"]
+    progress = nightly_status._progress(lines, keys)
+    assert progress["logged_seconds"] == {keys[0]: 9, keys[1]: 11.5}
+    assert progress["unobserved"] == keys[2:]
+    assert "unverified" in nightly_status._progress(lines + lines, keys)
+
+    run, jobs, reports, registry = _capture()
+    reports.pop(1)
+    for _, rows in reports:
+        rows[0]["seconds"] = 9.0
+    result = audit_nightly(run, jobs, reports, registry, 12)
+    original = json.dumps(result)
+    assert (
+        "unverified" in nightly_status.timing_diagnostics(run, jobs, registry, 12, result)["mutation registry (2/12)"]
+    )
+    next(job for job in jobs if job["name"] == "mutation registry (2/12)")["id"] = 158702144986
+    requests = []
+
+    def logs(argv, **kwargs):
+        requests.append(argv)
+        return lines
+
+    monkeypatch.setattr(nightly_status.subprocess, "check_output", logs)
+    # These lines belong to a different selection. Reject them even as progress.
+    diagnostics = nightly_status.timing_diagnostics(run, jobs, registry, 12, result)
+    assert len(requests) == 1
+    assert diagnostics["mutation registry (1/12)"]["source"] == "archive"
+    assert diagnostics["mutation registry (2/12)"]["unverified"] == "unexpected case sequence"
+    assert original == json.dumps(result)
+    assert not result["recovered"] and result["missing_cases"] == ["cfb-fumble-teams-kicker"]
+
+    # A partial archive always wins over the less precise log. Loss of
+    # log access must not discard an archived timing.
+    subset = [{"id": key} for key in keys]
+    first = dict(jobs[0], name="mutation registry (1/1)", id=161182273863)
+    detail = dict(case_seconds={keys[0]: 9.043}, missing_cases=keys[1:])
+    mixed = nightly_status.timing_diagnostics(run, [first], subset, 1, detail)[first["name"]]
+    assert mixed["source"] == "archive and job log"
+    assert mixed["case_seconds"] == {keys[0]: 9.043, keys[1]: 11.5}
+    assert mixed["from_log"] == [keys[1]]
+    assert mixed["unobserved"] == [keys[2]] and mixed["verified_outcomes"] == 1
+    expired = nightly_status.timing_diagnostics(run, [], subset, 1, detail)[first["name"]]
+    assert expired["case_seconds"] == detail["case_seconds"] and expired["unverified"]

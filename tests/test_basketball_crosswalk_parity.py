@@ -139,7 +139,7 @@ def same_players(got: pl.DataFrame, want: pl.DataFrame, keys: list[str]) -> int:
 
     unrecoverable = 0
     for mine, theirs in zip(
-        g.filter(~matched)["match_confidence"].to_list(), w.filter(~matched)["match_confidence"].to_list()
+        g.filter(~matched)["match_confidence"].to_list(), w.filter(~matched)["match_confidence"].to_list(), strict=True
     ):
         if mine == theirs:
             continue
@@ -603,7 +603,8 @@ def test_player_crosswalk_match_rate_floor(league: str) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_wbb_schedule_crosswalk_parity() -> None:
+@pytest.fixture
+def wbb_schedule_inputs():
     want = golden("wbb_schedule")
     espn_games = want.filter(pl.col("espn_game_id").is_not_null()).select(
         "espn_game_id", "game_date", "home_espn_team_id", "away_espn_team_id"
@@ -615,8 +616,24 @@ def test_wbb_schedule_crosswalk_parity() -> None:
         pl.col("bart_team2").alias("team2"),
         pl.col("bart_winner").alias("winner"),
     )
-    got = wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, golden("wbb_team"), SEASON)
+    return want, espn_games, bart_games, golden("wbb_team")
+
+
+def test_wbb_schedule_crosswalk_parity(wbb_schedule_inputs) -> None:
+    want, espn_games, bart_games, teams = wbb_schedule_inputs
+    got = wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, teams, SEASON)
     same(got, want, ["espn_game_id", "bart_muid"])
+    # A repeated batch of team records cannot multiply games or change the first match.
+    repeated = wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, pl.concat([teams, teams]), SEASON)
+    assert_frame_equal(got, repeated)
+
+
+def test_wbb_schedule_rejects_a_dropped_normalized_name(monkeypatch, wbb_schedule_inputs) -> None:
+    _, espn_games, bart_games, teams = wbb_schedule_inputs
+    keys = wbb_crosswalk._bart_keys
+    monkeypatch.setattr(wbb_crosswalk, "_bart_keys", lambda names: keys(names)[:-1])
+    with pytest.raises(ValueError, match="zip"):
+        wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, teams, SEASON)
 
 
 def test_wnba_schedule_crosswalk_parity() -> None:

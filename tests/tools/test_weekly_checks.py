@@ -106,7 +106,9 @@ def test_artifact_statuses_and_empty_selection_include_checkout(tmp_path):
     write_outcomes(
         path,
         [a, b],
-        [(a, {"status": "error", "rc": None}, ""), (b, {"status": "error", "rc": 1}, "")],
+        [(a, {"status": "error", "rc": None, "seconds": 30.1234}, ""), (b, {"status": "error", "rc": 1}, "")],
         checkout=checkout,
     )
-    assert [r["status"] for r in json.loads(path.read_text())["rows"]] == ["timeout", "invalid"]
+    rows = json.loads(path.read_text())["rows"]
+    assert [r["status"] for r in rows] == ["timeout", "invalid"]
+    assert rows[0]["seconds"] == 30.123 and "seconds" not in rows[1]

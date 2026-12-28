@@ -577,6 +577,10 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
             own = _plan_in_child(src, src)  # its own fixtures: one that head deleted is still a case
             # Both revisions read the same request context with the same fixture bytes.
             # Keep the base implementation for cases it knows, even if head repointed them.
+            # Replay the union on identical bytes, but measure coverage against
+            # the original checkout before adding cases or replacing metadata.
+            if own.get("coverage"):
+                own["coverage_index"] = _fixture_index(src, own["replay_cases"])
             merged = {c["id"]: c for c in plan["replay_cases"]}
             for case in own["replay_cases"]:
                 head = merged.get(case["id"])
@@ -870,6 +874,7 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
             "error": res["error"],
             "frames": [],
             "module": res["case"].get("module"),
+            "reader_label": res["case"].get("parser"),
             "parser": res.get("parser"),
             "skipped": res.get("skipped", []),
             "warnings": res.get("warnings", []),
@@ -1019,6 +1024,7 @@ def profile(
         "src": str(src),
         "fixture_revision": _git_sha(fixtures),
         "fixture_index": _fixture_index(fixtures, cases),
+        "coverage_index": plan.get("coverage_index"),
         "git_sha": _git_sha(src),
         "sportsdataverse_file": sdv_file,
         "import_error": import_error,
@@ -1070,6 +1076,7 @@ class Report:
     panels: dict[str, int] = field(default_factory=dict)
     coverage: dict[str, Any] | None = None
     new_active: list[str] = field(default_factory=list)
+    reader_changes: dict[str, list[str]] = field(default_factory=dict)
     generated: dict[str, dict] = field(default_factory=dict)
     trace_findings: dict[str, list[str]] | None = None
 
@@ -1311,6 +1318,67 @@ def _unmatched_inputs(base: dict[str, str | None], head: dict[str, str | None]) 
     return None
 
 
+def _captures_by_reader(manifest: dict, inputs: dict) -> dict[str, set[tuple[str, str | None]]]:
+    """Compare capture identities, independent of case IDs and backend multiplicity."""
+    if manifest.get("coverage_index") is not None:
+        inputs = _case_inputs({"fixture_index": manifest["coverage_index"]})
+    captures: dict[str, set[tuple[str, str | None]]] = {}
+    for case, record in manifest["cases"].items():
+        if label := record.get("reader_label"):
+            captures.setdefault(label, set()).update(inputs.get(case, {}).items())
+    return captures
+
+
+def _reader_changes(base: dict, head: dict, before: dict, after: dict) -> dict[str, list[str]]:
+    """Keep gap churn visible even if the overall gap count does not change."""
+    old, new = base.get("coverage"), head.get("coverage")
+    if not old or not new:
+        return {}
+    previous, current = old["gaps"], new["gaps"]
+    changes: dict[str, list[str]] = {}
+    for label in sorted(previous.keys() | current.keys()):
+        a, b = previous.get(label), current.get(label)
+        if a is None:
+            changes.setdefault("Added gaps", []).append(f"{label} ({b['status']}, {b['missing']})")
+        elif b is None:
+            state = (
+                "removed from registry"
+                if label not in head["mapped"]
+                else "alias"
+                if label in new["aliases"]
+                else "direct"
+            )
+            changes.setdefault("Removed gaps", []).append(f"{label} ({a['status']} → {state})")
+        elif a != b:
+            fields = [f"{k}: {a.get(k)} → {b.get(k)}" for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
+            changes.setdefault("Changed gap reasons", []).append(f"{label} ({', '.join(fields)})")
+    for label in sorted(old["aliases"].keys() | new["aliases"].keys()):
+        src, dst = old["aliases"].get(label), new["aliases"].get(label)
+        if src != dst:
+            changes.setdefault("Alias changes", []).append(f"{label} ({src or 'none'} → {dst or 'none'})")
+    if "fixture_index" in base and "fixture_index" in head:
+        changes.update(_capture_changes(base, head, before, after))
+    return changes
+
+
+def _capture_changes(base: dict, head: dict, before: dict, after: dict) -> dict[str, list[str]]:
+    changes: dict[str, list[str]] = {}
+    # Older manifests omitted the public label. Do not infer it from a
+    # shared parser or turn an upgrade of the launcher into a coverage loss.
+    if any("reader_label" not in c for m in (base, head) for c in m["cases"].values()):
+        return changes
+    left, right = _captures_by_reader(base, before), _captures_by_reader(head, after)
+    for label in sorted(left.keys() | right.keys()):
+        old, new = left.get(label, set()), right.get(label, set())
+        for title, delta in (
+            ("Removed captures", old - new),
+            ("Added captures", new - old),
+        ):
+            for path, digest in sorted(delta):
+                changes.setdefault(title, []).append(f"{label} ({path} @ {digest or 'unverified'})")
+    return changes
+
+
 def diff_profiles(base: Path, head: Path) -> Report:
     """Compare two ``profile`` outputs: what changed, what could not be compared, and the head's id dtypes."""
     bm, hm = _load_manifest(base), _load_manifest(head)
@@ -1400,11 +1468,16 @@ def diff_profiles(base: Path, head: Path) -> Report:
         mapped=hm["mapped"],
         uncovered=set(hm["uncovered"]),
         coverage=hm.get("coverage"),
+        reader_changes=_reader_changes(bm, hm, before, after),
         panels={k: n for k, n in panels.items() if k in feeds.PANELS},
         new_active=sorted(
             label
             for label, reason in (hm.get("coverage") or {}).get("gaps", {}).items()
-            if reason["status"] == "active" and label not in bm["uncovered"]
+            if reason["status"] == "active"
+            and (
+                label not in bm["uncovered"]
+                or (bm.get("coverage") or {}).get("gaps", {}).get(label, {}).get("status", "active") != "active"
+            )
         ),
         remapped=remapped,
         ran=ran,
@@ -1535,6 +1608,8 @@ def _coverage_lines(r: Report, cap: int | None) -> list[str]:
     lines.append(
         f"- {r.coverage['direct']} labels have direct cases, {len(aliases)} are schema aliases and {len(reasons)} have no case. Sharing a parser does not exercise another endpoint."
     )
+    for title, values in r.reader_changes.items():
+        lines.append(f"- **{title} ({len(values)})** {_listed(list(map(_tick, values)), cap)}")
     ordered = sorted(reasons, key=lambda k: (reasons[k]["status"] != "active", bool(reasons[k]["shared_target"]), k))
     for status, count in Counter(reasons[k]["status"] for k in ordered).items():
         labels = [k for k in ordered if reasons[k]["status"] == status]

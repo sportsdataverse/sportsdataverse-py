@@ -651,6 +651,28 @@ def _team_totals(
     )
 
 
+def _player_totals(rows: list[dict[str, Any]], column: str) -> dict[int, float]:
+    """Only numeric player entries establish a team total, including a genuine zero."""
+    totals: dict[int, float] = {}
+    for row in rows:
+        tid = _tid(row.get("pos_team"))
+        value = _num(row.get(column))
+        if tid is not None and value is not None:
+            totals[tid] = totals.get(tid, 0.0) + value
+    return totals
+
+
+def _compare_player_totals(
+    tally: _Tally, section: str, column: str, ours: dict[int, float], totals: dict[int, float]
+) -> None:
+    for tid, value in sorted(ours.items()):
+        sample = {"section": section, "column": column, "team_id": tid}
+        if tid not in totals:
+            tally.miss({**sample, "reason": "no box rows for this team", "plays": value})
+        else:
+            tally.compare(_TOL, sample, value, totals[tid])
+
+
 def _player_sums(plays: pl.DataFrame, box: dict[str, Any] | None, league: str = "nfl") -> Any:
     """``box.player_sums_match_team`` -- a per-player section sums to the same rows."""
     full = _is_full_box(box)
@@ -672,19 +694,7 @@ def _player_sums(plays: pl.DataFrame, box: dict[str, Any] | None, league: str = 
             if full:
                 tally.miss({"section": section, "column": column, "reason": "section missing"})
             continue
-        sums: dict[int, float] = {}
-        for row in rows:
-            tid = _tid(row.get("pos_team"))
-            value = _num(row.get(column))
-            if tid is None or value is None:
-                continue
-            sums[tid] = sums.get(tid, 0.0) + value
-        for tid, value in sorted(ours.items()):
-            sample = {"section": section, "column": column, "team_id": tid}
-            if tid not in sums:
-                tally.miss({**sample, "reason": "no box rows for this team", "plays": value})
-                continue
-            tally.compare(_TOL, sample, value, sums[tid])
+        _compare_player_totals(tally, section, column, ours, _player_totals(rows, column))
     return tally.result(
         "box.player_sums_match_team",
         "a per-player advBoxScore section sums, per team, to the plays it aggregates",
@@ -868,6 +878,39 @@ def _drives(plays: pl.DataFrame, box: dict[str, Any] | None, standing: pl.DataFr
     )
 
 
+def _share_inputs(
+    row: dict[str, Any], totals: dict[int, dict[str, Any]], share_col: str, num_col: str, team_col: str
+) -> tuple[int, float, float | None] | None:
+    """Skip legacy absent shares and undefined ratios. A present null share still fails."""
+    tid = _tid(row.get("pos_team"))
+    if tid is None or share_col not in row:
+        return None
+    num = _num(row.get(num_col))
+    den = _num(totals.get(tid, {}).get(team_col))
+    if num is None or den is None or den == 0:
+        return None
+    return tid, num / den, _num(row[share_col])
+
+
+def _compare_shares(tally: _Tally, players: list[dict[str, Any]], teams: list[dict[str, Any]]) -> None:
+    totals = _by_team(teams, "pos_team")
+    for share_col, num_col, team_col in _SHARE_CHECKS:
+        running: dict[int, float] = {}
+        for row in players:
+            inputs = _share_inputs(row, totals, share_col, num_col, team_col)
+            if inputs is None:
+                continue
+            tid, expected, share = inputs
+            sample = {"section": "player_usage", "column": share_col, "team_id": tid, "player": row.get("player_name")}
+            tally.compare(_RATE_TOL, sample, expected, share)
+            if share is not None:
+                running[tid] = running.get(tid, 0.0) + share
+        for tid, total in sorted(running.items()):
+            tally.checked += 1
+            if total > 1.0 + _RATE_TOL:
+                tally.bad.append({"section": "player_usage", "column": share_col, "team_id": tid, "sum": total})
+
+
 def _shares(box: dict[str, Any] | None) -> Any:
     """``box.usage_shares_sum_to_one`` -- a usage share is the player's count over the team's.
 
@@ -890,35 +933,8 @@ def _shares(box: dict[str, Any] | None) -> Any:
                         "reason": "no player rows although team_usage counted plays",
                     }
                 )
-    if not players or not teams:
-        return tally.result(
-            "box.usage_shares_sum_to_one",
-            "each player's usage share is his own count over the team's total, and the team's shares sum to at most one",
-            Severity.WARN,
-        )
-    totals = _by_team(teams, "pos_team")
-    for share_col, num_col, team_col in _SHARE_CHECKS:
-        running: dict[int, float] = {}
-        for row in players:
-            tid = _tid(row.get("pos_team"))
-            share, num = _num(row.get(share_col)), _num(row.get(num_col))
-            den = _num((totals.get(tid) or {}).get(team_col)) if tid is not None else None
-            # a box built before share_col existed has its counts but not the share: skip it, as
-            # _rates does; a share that is present but null still fails
-            if share_col not in row or tid is None or num is None or den is None or den == 0:
-                continue
-            tally.compare(
-                _RATE_TOL,
-                {"section": "player_usage", "column": share_col, "team_id": tid, "player": row.get("player_name")},
-                num / den,
-                share,
-            )
-            if share is not None:
-                running[tid] = running.get(tid, 0.0) + share
-        for tid, total in sorted(running.items()):
-            tally.checked += 1
-            if total > 1.0 + _RATE_TOL:
-                tally.bad.append({"section": "player_usage", "column": share_col, "team_id": tid, "sum": total})
+    elif players and teams:
+        _compare_shares(tally, players, teams)
     return tally.result(
         "box.usage_shares_sum_to_one",
         "each player's usage share is his own count over the team's total, and the team's shares sum to at most one",

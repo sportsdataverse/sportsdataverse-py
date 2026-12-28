@@ -1,0 +1,223 @@
+"""Public route and source identity checks for the nonstandard reader captures."""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import pandas as pd
+import polars as pl
+import pytest
+import yaml
+from polars.testing import assert_frame_equal
+
+from sportsdataverse import wbb
+from sportsdataverse.cfb import on3
+from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.hockey.ha import ha_parsers
+from sportsdataverse.hockey.shl import shl_parsers
+from sportsdataverse.providers.cbs import cbs_napi
+from sportsdataverse.soccer.nwsl import nwsl_api
+from sportsdataverse.wbb import bart_wbb
+from tests.codegen.test_runtime_errors import _serve
+from tools import _feed_replay
+
+ROOT = Path(__file__).resolve().parents[2]
+FIX = ROOT / "tests/fixtures"
+SEASON = "nwsl::Football_Season::0b6761e4701749f593690c0f338da74c"
+
+
+def _load(filename):
+    return json.loads((FIX / filename).read_bytes())
+
+
+def _replay(reader, payload, url, *args, null_columns=()):
+    """Verify the exact route and equivalent public returns, including nulls and row order."""
+    frames = []
+    for pandas in (False, True):
+        with patch(f"{reader.__module__}._get", return_value=payload) as get:
+            result = reader(*args, return_as_pandas=pandas)
+        get.assert_called_once()
+        assert get.call_args.args == (url,)
+        params = get.call_args.kwargs.get("params", {})
+        assert {k: v for k, v in params.items() if v is not None} == (
+            {"locale": "en-US"} if "nwslsoccer" in url else {}
+        )
+        assert isinstance(result, pd.DataFrame if pandas else pl.DataFrame)
+        if pandas and null_columns:
+            assert all(str(result[name].dtype) == "object" and result[name].isna().all() for name in null_columns)
+            frames.append(pl.from_pandas(result, schema_overrides=dict.fromkeys(null_columns, pl.Null)))
+        else:
+            frames.append(pl.from_pandas(result) if pandas else result)
+    if null_columns:
+        assert set(frames[0].select(pl.col(pl.Null)).columns) == set(null_columns)
+    assert_frame_equal(*frames, check_exact=True)
+    return frames[0]
+
+
+def test_cbs_ncaaf_event_order_and_keys():
+    root = "https://api.cbssports.com/napi/resource/"
+    payload = _load("cbs/game_scoring_plays_ncaaf.json")
+    plays = _replay(cbs_napi.cbs_game_scoring_plays, payload, root + "game/scoring/plays/50027666", 50027666)
+    assert plays["id"].to_list() == [int(play["id"]) for play in payload["plays"]]
+    assert plays["game_id"].to_list() == [50027666] * 10
+    registry = _replay(cbs_napi.cbs_endpoint_registry, _load("cbs/endpoint_registry.json"), root + "endpoint/registry")
+    assert registry.filter(pl.col("key") == "BoxscoreResource")["path"].item() == "/resource/game/boxscore/{gameId}"
+
+
+@pytest.mark.parametrize(
+    ("reader", "path"),
+    [
+        (cbs_napi.cbs_event, "event"),
+        (cbs_napi.cbs_event_entrants, "event/entrants"),
+        (cbs_napi.cbs_event_venues, "event/venues"),
+        (cbs_napi.cbs_venue, "venue"),
+    ],
+)
+def test_cbs_refusal_is_never_event_coverage(monkeypatch, reader, path):
+    # The shared app-only refusal tests error handling, not successful records.
+    body = (FIX / "cbs_napi/auth_401.json").read_text(encoding="utf-8")
+    _serve(monkeypatch, 401, body)
+    with pytest.raises(AssetFetchError, match=rf"resource/{path}/1.*HTTP 401"):
+        reader(1)
+
+
+def test_cbs_failures_are_not_successful_replays():
+    rejected = {"tests/fixtures/cbs_napi/auth_401.json", "tests/fixtures/cbs_napi/warnings_404.json"}
+    assert rejected.isdisjoint(path for _, path in _feed_replay.native_inputs())
+
+
+def test_cbs_game_and_scoreboard_keep_the_original_venue_and_team_keys():
+    with gzip.open(FIX.parent / "cfb/fixtures/cbs_cfb/cbs_cfb_401856682.json.gz", "rt", encoding="utf-8") as source:
+        bundle = json.load(source)
+    for key in ("game", "scoreboard"):
+        assert _load(f"reader_replay/cbs_{key}_50027666.json") == bundle[key]
+    root = "https://api.cbssports.com/napi/resource/game/"
+    game = _replay(
+        cbs_napi.cbs_game,
+        bundle["game"],
+        root + "50027666",
+        50027666,
+        null_columns=(
+            "home_team away_team venue league home_team_shootout_outcome away_team_shootout_outcome "
+            "lineup odds game_odds game_outcomes boxscore probable_players scoring season_league"
+        ).split(),
+    )
+    assert game.select("game_id", "home_team_id", "away_team_id", "venue_id").row(0) == (50027666, 853, 758, 26457322)
+    board = _replay(
+        cbs_napi.cbs_game_scoring_scoreboard,
+        bundle["scoreboard"],
+        root + "scoring/scoreboard/50027666",
+        50027666,
+        null_columns=["game_status_last_play_score_type"],
+    )
+    assert board.select("_id", "game_status_homescore_total", "game_status_awayscore_total").row(0) == (
+        50027666,
+        "24",
+        "23",
+    )
+
+
+def _on3(reader, short, key):
+    payload = _load("reader_replay/" + short.replace("/", "_") + ".json")
+    return _replay(reader, payload, "https://api.on3.com/public/rdb/v1/" + short, key)
+
+
+def test_on3_person_and_org_keys_are_not_interchangeable():
+    coach = _on3(on3.on3_coaches_profile, "coaches/134971/profile", 134971)
+    assert coach.select("key", "organization_key", "full_name").row(0) == (134971, 17954, "Kirby Smart")
+    org = _on3(on3.on3_player_organizations, "player/89617/organizations", 89617)
+    assert json.loads(org["organizations"].item())[0]["organization"]["key"] == 869
+    targets = _on3(on3.on3_player_team_targets, "player/89617/team-targets", 89617)
+    assert targets.height == targets["team_key"].n_unique() == 16
+    assert targets.filter(pl.col("committed_date").is_not_null()).select(
+        "team_key", "year", "committed_date"
+    ).rows() == [(8288, 2023, "2022-07-16T00:00:00")]
+    visits = _on3(on3.on3_player_visit_center, "player/89617/visit-center", 89617)
+    groups = json.loads(visits["visits"].item())
+    assert [v["organization"]["key"] for v in groups] == targets["team_key"].head(5).to_list()
+    assert [v["count"] for v in groups] == [2, 1, 1, 1, 1]
+    assert groups[0]["officialVisits"][0]["key"] == 51523
+    assert groups[0]["unofficialVisits"][0]["key"] == 51526
+
+
+@pytest.mark.parametrize(
+    ("reader", "suffix", "column"),
+    [
+        (on3.on3_commits_organizations_org_key, "", "commits"),
+        (on3.on3_commits_organizations_latest_commits, "/latest-commits", "commits_list"),
+    ],
+)
+def test_on3_commit_status_groups_keep_dated_recruitments(reader, suffix, column):
+    path = "commits/organizations/1867" + suffix
+    result = _on3(reader, path, 1867)
+    groups = json.loads(result[column].item())
+    source = _load("reader_replay/" + path.replace("/", "_") + ".json")["commits"]
+    assert groups == (source["list"] if suffix else source)
+    keys = [(p["key"], p["recruitmentKey"], p["commitStatus"]["date"]) for g in groups for p in g["players"]]
+    assert len(set(keys)) == len(keys) == (5 if suffix else 4)
+    assert keys[0] == ((249064, 221531, "2026-07-10T13:15:00") if suffix else (238147, 198854, "2025-06-26T19:24:00"))
+
+
+def test_nwsl_null_stages_and_standings_are_separate():
+    base = f"https://api-sdp.nwslsoccer.com/v1/nwsl/football/seasons/{SEASON}/"
+    stages = _load("reader_replay/stages.json")
+    assert stages["stages"] is None
+    assert _replay(nwsl_api.nwsl_stages, stages, base + "stages", SEASON).is_empty()
+    matchdays = _load("reader_replay/matchdays.json")
+    days = _replay(nwsl_api.nwsl_matchdays, matchdays, base + "matchdays", SEASON)
+    assert days["season_id"].to_list() == [SEASON] * 30
+    assert days["stage_id"].to_list() == [day["stageId"] for day in matchdays["matchdays"]]
+    assert days["stage_id"].n_unique() == 4
+    assert days["name"].tail(3).to_list() == [
+        "Play-offs - Quarter-finals",
+        "Play-offs - Semi-finals",
+        "Championship - Final",
+    ]
+    payload = _load("reader_replay/standings_overall.json")
+    table = _replay(nwsl_api.nwsl_standings, payload, base + "standings/overall", SEASON)
+    assert table.height == 48
+    for split in payload["standings"]:
+        assert split["competition"]["seasonId"] == SEASON
+        rows = table.filter(pl.col("split_type") == split["type"])
+        assert rows["team_id"].to_list() == [team["teamId"] for team in split["teams"]]
+        assert rows["rank"].to_list() == list(range(1, 17))
+    assert table.filter((pl.col("split_type") == "table") & (pl.col("points") == 47))["rank"].to_list() == [7, 8]
+
+
+def test_swedish_hockey_plays_only_completed_games_and_keeps_ranks():
+    games = shl_parsers.parse_shl_schedule(_load("shl/sports-v2__next-game-day.json"))
+    assert (
+        games.select("ssgt_uuid", "start_date_time", "state").rows()
+        == [("qa98unlbd6", "2026-10-15T17:00:00.000Z", "pre-game")] * 3
+    )
+    stats = "shl/full/statistics-v2__stats-info__"
+    teams = shl_parsers.parse_shl_stats_info(_load(stats + "teams_result__iuzqg7dqk9.json"))
+    assert teams["rank"].to_list() == [1, 2, 3, 4, 5, 5, 5, 8, 9, 10, 10, 10, 13, 14]
+    goalies = shl_parsers.parse_shl_stats_info(_load(stats + "goalkeepers_summary__iuzqg7dqk9.json"))
+    assert goalies.height == 36 and goalies["rank"].null_count() == 21
+    played = ha_parsers.parse_ha_games(_load("ha/full/all-time-games-stats__2026__played.json"))
+    future = ha_parsers.parse_ha_games(_load("ha/api__all-time-games-stats@2026-unplayed.json"))
+    assert played.height == 68 and played["is_played"].all()
+    assert future.select("home_score", "away_score", "is_played").rows() == [(0, 0, False)] * 3
+    table = ha_parsers.parse_ha_standings(_load("ha/api__league-standings-all-time.json"))
+    assert table.filter(pl.col("total_points") == 72).select("rank", "team_code").rows() == [(8, "IKO"), (9, "AIS")]
+    old = ha_parsers.parse_ha_standings(_load("ha/api__league-standings-all-time@2005.json"))
+    assert old.height == 15 and old["team_code"][0] == "MIF"
+
+
+def test_wbb_public_ratings_match_the_womens_csv_and_schema():
+    body = (FIX / "torvik/ncaaw_2025_team_results_head.csv").read_text(encoding="utf-8")
+    url = "https://barttorvik.com/ncaaw/2025_team_results.csv"
+    direct = _replay(bart_wbb.bart_wbb_ratings, body, url, 2025)
+    assert_frame_equal(direct, _replay(wbb.bart_wbb_ratings, body, url, 2025), check_exact=True)
+    schema = yaml.safe_load((ROOT / "tools/codegen/schemas/native/bart_wbb/ratings.yaml").read_bytes())
+    types = {"integer": pl.Int64, "character": pl.String, "numeric": pl.Float64}
+    assert list(direct.schema.items()) == [(c["name"], types[c["type"]]) for c in schema["columns"]]
+    source = list(csv.DictReader(body.splitlines()))
+    assert direct.select("rank", "team", "conf").rows() == [(int(r["rank"]), r["team"], r["conf"]) for r in source]
+    assert direct["rank"].to_list() == list(range(1, 16))
+    assert sum(direct.null_count().row(0)) == 0

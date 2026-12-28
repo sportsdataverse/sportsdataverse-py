@@ -763,7 +763,7 @@ def _check_shared_schema_captures(plan, absent):
     inputs = {row["file"]: row["endpoint"] for g in groups for row in g["captures"] if "endpoint" in row}
     assert inputs == {path: label for label, path in dd.feeds.native_inputs()}
     labels = set(inputs.values())
-    assert len(inputs) == 52 and len(labels) == 50
+    assert len(inputs) == 73 and len(labels) == 68
     assert labels.isdisjoint(plan["uncovered"])
     assert labels <= set(absent["uncovered"])
     for label in labels:
@@ -779,7 +779,13 @@ def _check_shared_schema_captures(plan, absent):
         assert result["native"][0].split(".")[0] == case["mode"]
         frames[case["fixture"], case["mode"]] = result["frames"][""]
     for path in inputs:
-        assert_frame_equal(frames[path, "polars"], frames[path, "pandas"], check_exact=True)
+        expected = frames[path, "polars"]
+        if inputs[path] in {"cbs_napi.game", "cbs_napi.game_scoring_scoreboard"}:
+            # Both one-row captures have untyped nulls. They round-trip
+            # through pandas object as String. Pin these columns independently
+            # in test_reader_replay, and compare every value including nulls.
+            expected = expected.with_columns(pl.col(pl.Null).cast(pl.String))
+        assert_frame_equal(expected, frames[path, "pandas"], check_exact=True)
 
     def frame(name):
         return frames[f"tests/fixtures/{name}.json", "polars"]
@@ -1137,3 +1143,52 @@ def _check_replay_coverage(tmp_path, plan, ran, gaps):
     assert all(f"| `{k}` |" in text for k in gaps)
     with pytest.raises(ValueError, match="case labels"):
         dd._coverage({**missing, "replay_cases": plan["replay_cases"]}, coverage["aliases"])
+
+
+def test_equal_gap_count_does_not_hide_reader_or_capture_changes(tmp_path, monkeypatch):
+    """Compare two subsets of the same real replay inventory, with one path renamed."""
+    plan = dd.build_plan(ROOT)
+    labels = ("afl.competitions", "espn.summary", "kbl.teams")
+    samples = [next(c for c in plan["replay_cases"] if c["parser"] == k) for k in labels]
+    actual = dd.run_cases(samples, ROOT, ROOT)
+    assert all(not r["error"] for r in actual.values())
+    left, right = tmp_path / "base", tmp_path / "head"
+    for out, removed in [(left, labels[0]), (right, labels[2])]:
+        subset = [c for c in samples if c["parser"] != removed]
+        aliases = {"espn.parse_summary": "espn.summary"} if out == left else {}
+        missing = {removed, "espn.calendar_offseason"}
+        if not aliases:
+            missing.add("espn.parse_summary")
+            missing.remove("espn.calendar_offseason")
+        mapped = {k: plan["mapped"][k] for k in {*labels, *missing, *aliases}}
+        coverage = dd._coverage(dict(mapped=mapped, replay_cases=subset, uncovered=missing), aliases)
+        index = dd._fixture_index(ROOT, subset)
+        meta = dict(mapped=mapped, uncovered=sorted(missing), coverage=coverage)
+        if out == right:
+            path = samples[1]["fixture"]
+            index["renamed/" + path] = index.pop(path)
+        else:
+            # The base replays head-only cases too. They must not count as
+            # captures that were already present in the base checkout.
+            src = _checkout(tmp_path / "original", {}, replay_cases=subset, **meta)
+            for fixture in index:
+                (src / fixture).parent.mkdir(parents=True, exist_ok=True)
+                (src / fixture).write_bytes((ROOT / fixture).read_bytes())
+            checkout = _checkout(tmp_path / "candidate", {}, replay_cases=samples)
+            monkeypatch.setattr(dd, "ROOT", checkout)
+            joined = dd._plan_for(src, checkout)
+            subset = joined["replay_cases"]
+            assert len(subset) == 3
+            meta["coverage_index"] = joined["coverage_index"]
+            index = dd._fixture_index(ROOT, subset)
+        dd.write_profile(out, {c["id"]: actual[c["id"]] for c in subset}, dict(meta, fixture_index=index))
+    report = dd.diff_profiles(left, right)
+    changes = report.reader_changes
+    assert any("kbl.teams" in v for v in changes["Added gaps"])
+    assert any("afl.competitions" in v for v in changes["Removed gaps"])
+    assert any("retired → removed from registry" in v for v in changes["Removed gaps"])
+    assert "espn.parse_summary" in changes["Alias changes"][0]
+    assert any(samples[1]["fixture"] in v for v in changes["Removed captures"])
+    assert any("renamed/" in v for v in changes["Added captures"])
+    assert any("afl.competitions" in v for v in changes["Added captures"])
+    assert all(t in dd.render(report, cap=None) for t in changes)

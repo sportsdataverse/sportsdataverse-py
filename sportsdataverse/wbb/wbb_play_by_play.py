@@ -615,7 +615,7 @@ def _repair_running_score(df: pl.DataFrame, competitors: list[dict[str, Any]]) -
         return df.with_columns([*rebuilt.get_columns(), pl.lit("rebuilt").alias("score_source")])
     posted = df.select("home_score", "away_score")
     if (
-        any(total > official for total, official in zip(ends, final))
+        any(total > official for total, official in zip(ends, final, strict=True))
         or posted.row(posted.height - 1) != final
         or sum(posted.null_count().row(0)) > 0
         or not any((col.diff() < 0).any() for col in posted)
@@ -623,6 +623,6 @@ def _repair_running_score(df: pl.DataFrame, competitors: list[dict[str, Any]]) -
         return espn
     patched = [
         pl.Series(col, _fill_missing_points(posted[col].to_numpy(), rebuilt[col].to_numpy(), official), pl.Int32)
-        for col, official in zip(posted.columns, final)
+        for col, official in zip(posted.columns, final, strict=True)
     ]
     return df.with_columns([*patched, pl.lit("patched").alias("score_source")])
