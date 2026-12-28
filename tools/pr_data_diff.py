@@ -1379,6 +1379,23 @@ def _captures_by_reader(manifest: dict, inputs: dict) -> dict[str, set[tuple[str
     return captures
 
 
+def _positive_changes(base: dict, head: dict) -> dict[str, list[str]]:
+    """Compare labels with any populated case only when both profiles recorded outcomes."""
+    if "reader_evidence" not in base or "reader_evidence" not in head:
+        return {}
+
+    def populated(profile: dict) -> set[str]:
+        return {label for label, cases in profile["reader_evidence"].items() if "nonempty" in cases.values()}
+
+    old, new = populated(base), populated(head)
+    changes = {}
+    if old - new:
+        changes["Lost nonempty coverage"] = sorted(old - new)
+    if new - old:
+        changes["Gained nonempty coverage"] = sorted(new - old)
+    return changes
+
+
 def _reader_changes(base: dict, head: dict, before: dict, after: dict) -> dict[str, list[str]]:
     """Keep gap churn visible even if the overall gap count does not change."""
     old, new = base.get("coverage"), head.get("coverage")
@@ -1518,7 +1535,7 @@ def diff_profiles(base: Path, head: Path) -> Report:
         mapped=hm["mapped"],
         uncovered=set(hm["uncovered"]),
         coverage=hm.get("coverage"),
-        reader_changes=_reader_changes(bm, hm, before, after),
+        reader_changes={**_positive_changes(bm, hm), **_reader_changes(bm, hm, before, after)},
         reader_evidence=hm.get("reader_evidence", {}),
         panels={k: n for k, n in panels.items() if k in feeds.PANELS},
         new_active=sorted(

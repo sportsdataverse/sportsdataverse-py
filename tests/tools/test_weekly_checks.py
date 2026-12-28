@@ -141,3 +141,16 @@ def test_pending_push_has_age_and_no_inherited_duration():
     )
     assert row["pending_seconds"] == 1162 and row["first_job_seconds"] is None
     assert row["verified_by"] is None and not row["job_seconds"]
+
+
+def test_only_report_unobserved_revisions_between_observed_heads():
+    from tools.weekly_checks import receipt_gaps
+
+    records = json.loads((Path(__file__).parents[1] / "fixtures/ci/main-2203-2205.json").read_bytes())
+    runs = [r for r, _ in records]
+    commits = [r["head_sha"] for r in runs]
+    assert not receipt_gaps(commits, runs)  # cancellation is still an observed receipt
+    assert receipt_gaps(commits, [runs[-1], runs[0]]) == [commits[1]]
+    assert not receipt_gaps(commits, runs[1:])
+    assert not receipt_gaps(commits, runs[:1])
+    assert not receipt_gaps(commits, [])

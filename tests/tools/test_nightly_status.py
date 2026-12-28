@@ -263,3 +263,10 @@ def test_forecast_excludes_changed_definitions_and_preserves_partial_timings():
     changed = forecast_shards(scheduled, current, 2, {"shard": source})
     assert changed["shards"][1]["unknown"] == [scheduled[0]["id"]]
     assert changed["shards"][1]["observed_seconds"] == 0
+    assert first["unknown_by_reason"]["added"] == [registry[0]["id"]]
+    assert changed["shards"][1]["unknown_by_reason"]["changed"] == [scheduled[0]["id"]]
+    assert not changed["shards"][1]["slowest_observed"]
+    unmeasured = forecast_shards(scheduled, scheduled, 1, {})["shards"][0]
+    assert unmeasured["unknown_by_reason"]["unmeasured"] == [case["id"] for case in scheduled]
+    ranked = forecast_shards(scheduled, scheduled, 1, {"shard": source})["shards"][0]["slowest_observed"]
+    assert [case["seconds"] for case in ranked] == sorted(source["case_seconds"].values(), reverse=True)[:5]
