@@ -224,9 +224,13 @@ def _fetch_possessions(
     )
 
 
+class _UnexpectedGame(ValueError):
+    """A cache or fetched payload is empty or belongs to another game."""
+
+
 def _validate_game(frame: pl.DataFrame, gid: str) -> None:
-    if frame.is_empty() or "game_id" not in frame or not (frame["game_id"] == gid).fill_null(False).all():
-        raise ValueError(f"expected possessions for game {gid} only")
+    if "game_id" not in frame or frame["game_id"].unique().to_list() != [gid]:
+        raise _UnexpectedGame(f"expected possessions for game {gid} only")
 
 
 def _cache_game(frame: pl.DataFrame, gid: str, destination: Path) -> None:
@@ -280,7 +284,11 @@ def _compile_games(
             _LOG.info("skip game %s (%d/%d): no possessions", gid, i, total)
             continue
 
-        _cache_game(poss, gid, cache_path)
+        try:
+            _cache_game(poss, gid, cache_path)
+        except _UnexpectedGame as exc:
+            _LOG.warning("skip game %s (%d/%d): invalid possessions: %s", gid, i, total, exc)
+            continue
         frames.append(poss)
         _LOG.info("compiled %s (%d/%d)", gid, i, total)
 

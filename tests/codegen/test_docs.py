@@ -14,7 +14,6 @@ import pytest
 
 from tools.codegen import generate
 
-
 # ===========================================================================
 # Reference block -- the 8-section per-function page (Task 1 contract)
 # ===========================================================================
@@ -443,9 +442,54 @@ def test_preview_since_uses_repo_root_and_shared_changelog(monkeypatch):
         assert kwargs["cwd"] == generate.ROOT
         if args[1] == "merge-base":
             return "abc123\n"
-        assert "abc123" in args and "CHANGELOG.md" in args and "tools/hooks/sync_docs_changelog.py" in args
+        assert "CHANGELOG.md" in args and "tools/hooks/sync_docs_changelog.py" in args
+        if args[1] == "ls-files":
+            assert "--exclude-standard" in args
+            return b""
+        assert "abc123" in args
         return b"CHANGELOG.md\0"
 
     monkeypatch.setattr(preview.subprocess, "check_output", git)
     monkeypatch.setattr(generate, "_docs_stale", lambda: ["changelog.md"])
     assert preview.main(["--since", "origin/main"]) == 1
+
+
+def test_preview_since_includes_an_untracked_orphan(tmp_path, monkeypatch):
+    import subprocess
+
+    from tools.hooks import check_changed_docs as preview
+
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
+        monkeypatch.delenv(key, raising=False)
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+
+    git("init", "-q")
+    git(
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "core.hooksPath=disabled-hooks",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-q",
+        "-m",
+        "base",
+    )
+    docs = tmp_path / "docs/docs"
+    orphan = docs / "nba/orphan.md"
+    orphan.parent.mkdir(parents=True)
+    monkeypatch.setattr(generate, "ROOT", tmp_path)
+    monkeypatch.setattr(generate, "DOCS", docs)
+    monkeypatch.setattr(generate, "_doc_leagues", lambda: ["nba"])
+    monkeypatch.setattr(preview, "render_scopes", lambda *_: {})
+    assert preview.main(["--since", "HEAD"]) == 0
+    orphan.write_bytes(b"orphan")
+    assert preview.main(["--since", "HEAD"]) == 1
+    git("add", "docs")
+    assert preview.main(["--since", "HEAD"]) == 1

@@ -422,3 +422,20 @@ def test_failed_refresh_keeps_the_previous_game(tmp_path, monkeypatch):
         C._cache_game(game, gid, path)
     assert path.read_bytes() == original
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_wrong_game_does_not_stop_season_or_replace_cache(tmp_path, caplog):
+    fixtures = pathlib.Path(__file__).resolve().parents[1] / "fixtures"
+    season = pl.read_parquet(fixtures / "bb_team_season_rates" / "nba_possessions_2024.parquet")
+    first, second = season["game_id"].unique(maintain_order=True).head(2).to_list()
+    cached = tmp_path / C._game_cache_key(first)
+    season.filter(pl.col("game_id") == first).write_parquet(cached)
+    original = cached.read_bytes()
+    other = season.filter(pl.col("game_id") == second)
+    frames = C._compile_games(
+        [first, second], tmp_path, resume=False, lineup_source="auto", delay_s=0, fetch=lambda _: other
+    )
+    assert f"skip game {first}" in caplog.text
+    assert len(frames) == 1 and frames[0].equals(other)
+    assert cached.read_bytes() == original
+    assert pl.read_parquet(tmp_path / C._game_cache_key(second)).equals(other)

@@ -75,25 +75,20 @@ def main(paths: list[str]) -> int:
         base = subprocess.check_output(
             ["git", "merge-base", "--", args.since, "HEAD"], cwd=generate.ROOT, text=True
         ).strip()
-        changes = subprocess.check_output(
-            [
-                "git",
-                "diff",
-                "--no-renames",
-                "--name-only",
-                "-z",
-                base,
-                "--",
-                ":(glob)sportsdataverse/**/*.py",
-                "docs/docs",
-                "tools/codegen",
-                "tools/hooks/sync_docs_changelog.py",
-                "CHANGELOG.md",
-                "changelog.d",
-            ],
-            cwd=generate.ROOT,
-        )
-        paths.extend(path.decode("utf-8") for path in changes.split(b"\0") if path)
+        inputs = [
+            ":(glob)sportsdataverse/**/*.py",
+            "docs/docs",
+            "tools/codegen",
+            "tools/hooks/sync_docs_changelog.py",
+            "CHANGELOG.md",
+            "changelog.d",
+        ]
+        for command in (
+            ["git", "diff", "--no-renames", "--name-only", "-z", base],
+            ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+        ):
+            changes = subprocess.check_output([*command, "--", *inputs], cwd=generate.ROOT)
+            paths.extend(path.decode("utf-8") for path in changes.split(b"\0") if path)
         if not paths:
             return 0
 
