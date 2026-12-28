@@ -298,6 +298,18 @@ def test_unattributed_group_points_attributed_to_scoring_team() -> None:
 
 
 @pytest.mark.parametrize("game_id", GAMES)
+def test_possession_windows_match_source_clocks(game_id: str) -> None:
+    """Both ends of each emitted window must refer to the actual events in the feed."""
+    events = _enh(game_id)
+    poss = build_possessions(events)
+    assert poss["possession_number"].to_list() == list(range(1, len(poss) + 1))
+    clocks = {r["order_index"]: r["seconds_remaining"] for r in events.iter_rows(named=True)}
+    for side in ("start", "end"):
+        expected = [float(clocks[i] or 0) for i in poss[f"{side}_order_index"]]
+        assert poss[f"{side}_seconds_remaining"].to_list() == expected
+
+
+@pytest.mark.parametrize("game_id", GAMES)
 def test_possessions_reconcile_boxscore_points(game_id: str) -> None:
     """Total possession points per offense team MUST equal boxscore points.
 

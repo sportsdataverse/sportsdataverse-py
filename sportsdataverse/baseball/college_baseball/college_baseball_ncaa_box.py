@@ -245,6 +245,16 @@ def parse_college_baseball_ncaa_player_stats(
 # --- situational stats (batting / pitching splits) ------------------------
 
 
+def _situational_kind(header: list[str]) -> str:
+    """Select the split family before assigning team order within it."""
+    columns = set(header)
+    if columns & {"vs LHP", "vs RHP"}:
+        return "batting"
+    if columns & {"vs LHB", "vs RHB"}:
+        return "pitching"
+    return "fielding" if "Field Pct" in columns else "other"
+
+
 def parse_college_baseball_ncaa_situational_stats(
     html: str, contest_id: str | int | None = None, *, return_as_pandas: bool = False
 ) -> dict[str, pl.DataFrame | pd.DataFrame]:
@@ -266,15 +276,7 @@ def parse_college_baseball_ncaa_situational_stats(
         header = _cells(trs[0])
         if not header or header[0] != "Player":
             continue
-        hset = set(header)
-        if "vs LHP" in hset or "vs RHP" in hset:
-            kind = "batting"
-        elif "vs LHB" in hset or "vs RHB" in hset:
-            kind = "pitching"
-        elif "Field Pct" in hset:
-            kind = "fielding"
-        else:
-            kind = "other"
+        kind = _situational_kind(header)
         team_seq = seq.get(kind, 0)
         seq[kind] = team_seq + 1
         split_cols = [_snake(c) for c in header[2:]]

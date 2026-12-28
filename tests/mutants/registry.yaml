@@ -13440,8 +13440,8 @@
   group: bb-runner-clauses
   finding: bb-runner-clause-split
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: '                _THEN_SCORED_RE.search(c)'
-  mutant: '                False'
+  snippet: '            _THEN_SCORED_RE.search(c)'
+  mutant: '            False'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k runner_clauses"
   expected: kill
   note: "An 'advanced to third, scored on an error' clause counts no run."
