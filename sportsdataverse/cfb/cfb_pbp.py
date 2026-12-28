@@ -6929,8 +6929,23 @@ def _restore_touchdown_start(plays: pl.DataFrame) -> pl.DataFrame:
     # a 2007-13 touchdown filed as its own kick and retyped to its snap (below), or a 2010-13
     # snap ESPN itself filed with the try's no-down sentinel (-1, -1): a pass completion, an
     # interception-return or fumble-recovery touchdown (NM-0293: 9 rows the repair missed)
+    # 332782638134 was filed as its own PAT. Recover the punt only when
+    # the preceding snap hands the same team an exact down, distance and
+    # spot. Never default a punt to first down on incomplete evidence.
+    punt = (
+        pl.col("orig_play_type").is_in(["Extra Point Good", "Extra Point Missed"])
+        & (pl.col("type.text") == "Punt Team Fumble Recovery Touchdown")
+        & (pl.col("start.down") == -1)
+        & (pl.col("start.distance") == -1)
+        & (pl.col("start.pos_team.id") == pl.col("end.pos_team.id").shift(1))
+        & (pl.col("period.number") == pl.col("period.number").shift(1))
+        & (pl.col("start.yardsToEndzone") == pl.col("end.yardsToEndzone").shift(1))
+        & (pl.col("end.down").shift(1) == 4)
+        & (pl.col("end.distance").shift(1) > 0)
+    ).fill_null(False)
     _merged_td = pl.when(
-        (
+        punt
+        | (
             pl.col("orig_play_type").is_in(["Extra Point Good", "Extra Point Missed", "2pt Conversion"])
             & pl.col("type.text").is_in(["Pass Completion", "Rush"])
         )

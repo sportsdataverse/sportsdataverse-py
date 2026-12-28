@@ -67,3 +67,22 @@ def test_partial_context_is_not_proof_of_a_conversion():
         window.with_columns(pl.col("text").shift(1)),
     ):
         assert _separate_folded_try(partial).equals(partial)
+
+
+def test_punt_fumble_touchdown_filed_as_its_kick_inherits_fourth_down():
+    plays = _process(332782638)
+    punt = plays.filter(pl.col("play_id") == 332782638134)
+    assert punt.select("type.text", "start.down", "start.distance", "start.yardsToEndzone").rows() == [
+        ("Punt Team Fumble Recovery Touchdown", 4, 7, 61)
+    ]
+
+
+def test_2013_standalone_extra_points_keep_their_no_down_sentinel():
+    raw = Path(__file__).parent / "fixtures" / "summary_332570254.json"
+    proc = CFBPlayProcess(gameId=332570254, join_participants=False)
+    proc.espn_cfb_pbp(summary=json.loads(raw.read_bytes()))
+    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    plays = proc.plays_frame
+    tries = plays.filter(pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed"]))
+    assert tries.height > 0 and (tries["start.down"] == -1).all()
+    assert tries["EP_start"].to_list() == pytest.approx([0.92] * tries.height)
