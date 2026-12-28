@@ -526,6 +526,99 @@ def _starters(pbp: pl.DataFrame) -> pl.DataFrame:
     return _on_court(first).group_by(["team", "player"]).agg(pl.col("game_id").n_unique().cast(pl.Int64).alias("gs"))
 
 
+def _player_counts(pbp: pl.DataFrame, rim_types: Sequence[str], simple: bool) -> pl.DataFrame:
+    """Group credited events only. A roster or minutes entry alone never creates a player line."""
+    work = pbp
+    if not simple:
+        lag_u = pl.col("event_type").shift(1)  # UNGROUPED lag (all_functions.R:2851-2853)
+        blocked = (pl.col("event_type") == "Blocked Shot").cast(pl.Int64)
+        work = work.with_columns(
+            (blocked * lag_u.is_in(list(rim_types)).fill_null(False).cast(pl.Int64)).alias("_blk_rim"),
+            (blocked * (lag_u == "Two Point Jumper").cast(pl.Int64)).alias("_blk_mid"),
+            (blocked * (lag_u == "Three Point Jumper").cast(pl.Int64)).alias("_blk_three"),
+            pl.col("event_type").shift(1).over(list(_G6)).alias("_lag_grp"),  # within-group lag (R:2868-2873)
+        )
+
+    return (
+        work.group_by(list(_G6))
+        .agg(_count_aggs(rim_types, simple))
+        # all_functions.R:2844/:2942 — `Player_1 != "TEAM"` also drops NA.
+        .filter(pl.col("player_1") != "TEAM")
+        .rename({"event_team": "team", "player_1": "player"})
+    )
+
+
+def _game_player_totals(pbp: pl.DataFrame, rim_types: Sequence[str], simple: bool) -> pl.DataFrame:
+    """Left join assists and minutes to the player-event grain before computing rates."""
+    stats = _player_counts(pbp, rim_types, simple)
+    t = pl.col("is_transition").cast(pl.Int64)
+    assist_aggs: list[pl.Expr] = [pl.len().cast(pl.Int64).alias("ast")]
+    if not simple:
+        # all_functions.R:2961-2962 — sums WITHOUT na.rm (NA poisons).
+        assist_aggs += [_sum_na(t).alias("ast_trans"), _sum_na(1 - t).alias("ast_half")]
+    assists = _assist_plays(pbp, stats).group_by(["game_id", "team", "player"]).agg(assist_aggs)
+
+    return (
+        stats.join(assists, on=["game_id", "team", "player"], how="left")
+        .join(_get_mins(pbp), on=["game_id", "team", "player"], how="left")
+        .with_columns(pl.col("ast").fill_null(0))  # all_functions.R:2975
+    )
+
+
+def _detailed_rates(*, per_game: bool) -> list[pl.Expr]:
+    rates = [*_rate_exprs(), (pl.col("pbackm") / pl.col("pbacka")).alias("pback_pct")]
+    if per_game:
+        # bigballR sums each game's midm_ast instead of deriving it a second time.
+        rates.append((pl.col("fgm_ast") - pl.col("tpm_ast") - pl.col("rimm_ast")).alias("midm_ast"))
+    return [*rates, *_rate_exprs("_unast", ft_ts=False), *_rate_exprs("_trans"), *_rate_exprs("_half"), *_pct_exprs()]
+
+
+def _game_player_lines(game: pl.DataFrame, simple: bool, game_stats: Sequence[str]) -> pl.DataFrame:
+    game_cols = PLAYER_GAME_STATS_SIMPLE_COLUMNS if simple else PLAYER_GAME_STATS_COLUMNS
+    game = game.with_columns(_rate_exprs() if simple else _detailed_rates(per_game=True))
+
+    # all_functions.R:2989/:3045 round-3 -> :2990/:3046 select -> :2993/:3060
+    # NA->0 on the stat columns.
+    return (
+        # Cast counters to Float64 first — _fround passes 0 through as-is, so
+        # an Int64 input would leak an int into the Float64 map output.
+        game.with_columns([_r_round(pl.col(c).cast(pl.Float64), 3).alias(c) for c in game_stats])
+        .with_columns(_zero_na(game_stats))
+        .select(list(game_cols))
+        .sort(list(_GAME_KEYS), nulls_last=True)
+    )
+
+
+def _multi_game_player_lines(
+    pbp: pl.DataFrame, game: pl.DataFrame, simple: bool, game_stats: Sequence[str]
+) -> pl.DataFrame:
+    # all_functions.R:3064-3173 — sum the (rounded) game rows per
+    # (player, team), recompute every rate from the summed counters.
+    multi = _fsum_groups(game, ["player", "team"], game_stats)
+    if simple:
+        multi = multi.with_columns(
+            *_rate_exprs(),
+            (pl.col("fga_trans") / pl.col("fga")).alias("pct_fga_trans"),
+            (pl.col("fgm_ast") / pl.col("fgm")).alias("pct_fgm_ast"),
+        )
+        out_cols = PLAYER_STATS_SIMPLE_COLUMNS
+        round_cols = [*game_stats, "pct_fga_trans", "pct_fgm_ast"]
+    else:
+        multi = multi.with_columns(_detailed_rates(per_game=False))
+        out_cols = PLAYER_STATS_COLUMNS
+        round_cols = list(game_stats)
+
+    stat_cols = [c for c in out_cols if c not in ("player", "team", "gp", "gs")]
+    return (
+        multi.with_columns([_r_round(pl.col(c).cast(pl.Float64), 3).alias(c) for c in round_cols])
+        .join(_starters(pbp), on=["player", "team"], how="left")  # all_functions.R:3156
+        .with_columns(pl.col("gs").fill_null(0))  # multi_game[is.na(...)] <- 0 (R:3172)
+        .with_columns(_zero_na(stat_cols))
+        .select(list(out_cols))
+        .sort(["player", "team"], nulls_last=True)
+    )
+
+
 @overload
 def ncaa_mbb_player_stats(
     pbp: pl.DataFrame,
@@ -625,104 +718,11 @@ def ncaa_mbb_player_stats(
     """
     rim_types = RIM_TYPES_FIXED if fix_tip_in else RIM_TYPES_LITERAL
 
-    work = pbp
-    if not simple:
-        lag_u = pl.col("event_type").shift(1)  # UNGROUPED lag (all_functions.R:2851-2853)
-        blocked = (pl.col("event_type") == "Blocked Shot").cast(pl.Int64)
-        work = work.with_columns(
-            (blocked * lag_u.is_in(list(rim_types)).fill_null(False).cast(pl.Int64)).alias("_blk_rim"),
-            (blocked * (lag_u == "Two Point Jumper").cast(pl.Int64)).alias("_blk_mid"),
-            (blocked * (lag_u == "Three Point Jumper").cast(pl.Int64)).alias("_blk_three"),
-            pl.col("event_type").shift(1).over(list(_G6)).alias("_lag_grp"),  # within-group lag (R:2868-2873)
-        )
-
-    stats = (
-        work.group_by(list(_G6))
-        .agg(_count_aggs(rim_types, simple))
-        # all_functions.R:2844/:2942 — `Player_1 != "TEAM"` also drops NA.
-        .filter(pl.col("player_1") != "TEAM")
-        .rename({"event_team": "team", "player_1": "player"})
-    )
-
-    t = pl.col("is_transition").cast(pl.Int64)
-    assist_aggs: list[pl.Expr] = [pl.len().cast(pl.Int64).alias("ast")]
-    if not simple:
-        # all_functions.R:2961-2962 — sums WITHOUT na.rm (NA poisons).
-        assist_aggs += [_sum_na(t).alias("ast_trans"), _sum_na(1 - t).alias("ast_half")]
-    assists = _assist_plays(pbp, stats).group_by(["game_id", "team", "player"]).agg(assist_aggs)
-
-    game = (
-        stats.join(assists, on=["game_id", "team", "player"], how="left")
-        .join(_get_mins(pbp), on=["game_id", "team", "player"], how="left")
-        .with_columns(pl.col("ast").fill_null(0))  # all_functions.R:2975
-    )
-
-    if simple:
-        game = game.with_columns(_rate_exprs())
-        game_cols = PLAYER_GAME_STATS_SIMPLE_COLUMNS
-        game_stats = _SIMPLE_GAME_STATS
-    else:
-        game = game.with_columns(
-            *_rate_exprs(),
-            (pl.col("pbackm") / pl.col("pbacka")).alias("pback_pct"),
-            (pl.col("fgm_ast") - pl.col("tpm_ast") - pl.col("rimm_ast")).alias("midm_ast"),
-            *_rate_exprs("_unast", ft_ts=False),
-            *_rate_exprs("_trans"),
-            *_rate_exprs("_half"),
-            *_pct_exprs(),
-        )
-        game_cols = PLAYER_GAME_STATS_COLUMNS
-        game_stats = _FULL_STATS
-
-    # all_functions.R:2989/:3045 round-3 -> :2990/:3046 select -> :2993/:3060
-    # NA->0 on the stat columns.
-    game = (
-        # Cast counters to Float64 first — _fround passes 0 through as-is, so
-        # an Int64 input would leak an int into the Float64 map output.
-        game.with_columns([_r_round(pl.col(c).cast(pl.Float64), 3).alias(c) for c in game_stats])
-        .with_columns(_zero_na(game_stats))
-        .select(list(game_cols))
-        .sort(list(_GAME_KEYS), nulls_last=True)
-    )
-
-    if not multi_games:
-        return game.to_pandas() if return_as_pandas else game
-
-    # all_functions.R:3064-3173 — sum the (rounded) game rows per
-    # (player, team), recompute every rate from the summed counters.
-    multi = _fsum_groups(game, ["player", "team"], game_stats)
-    if simple:
-        multi = multi.with_columns(
-            *_rate_exprs(),
-            (pl.col("fga_trans") / pl.col("fga")).alias("pct_fga_trans"),
-            (pl.col("fgm_ast") / pl.col("fgm")).alias("pct_fgm_ast"),
-        )
-        out_cols = PLAYER_STATS_SIMPLE_COLUMNS
-        round_cols = [*game_stats, "pct_fga_trans", "pct_fgm_ast"]
-    else:
-        # NOTE: midm_ast is NOT recomputed in the multi pass (R:3106-3153) —
-        # it stays the sum of the per-game values (integers, so equivalent).
-        multi = multi.with_columns(
-            *_rate_exprs(),
-            (pl.col("pbackm") / pl.col("pbacka")).alias("pback_pct"),
-            *_rate_exprs("_unast", ft_ts=False),
-            *_rate_exprs("_trans"),
-            *_rate_exprs("_half"),
-            *_pct_exprs(),
-        )
-        out_cols = PLAYER_STATS_COLUMNS
-        round_cols = list(game_stats)
-
-    stat_cols = [c for c in out_cols if c not in ("player", "team", "gp", "gs")]
-    multi = (
-        multi.with_columns([_r_round(pl.col(c).cast(pl.Float64), 3).alias(c) for c in round_cols])
-        .join(_starters(pbp), on=["player", "team"], how="left")  # all_functions.R:3156
-        .with_columns(pl.col("gs").fill_null(0))  # multi_game[is.na(...)] <- 0 (R:3172)
-        .with_columns(_zero_na(stat_cols))
-        .select(list(out_cols))
-        .sort(["player", "team"], nulls_last=True)
-    )
-    return multi.to_pandas() if return_as_pandas else multi
+    game_stats = _SIMPLE_GAME_STATS if simple else _FULL_STATS
+    totals = _game_player_totals(pbp, rim_types, simple)
+    game = _game_player_lines(totals, simple, game_stats)
+    output = _multi_game_player_lines(pbp, game, simple, game_stats) if multi_games else game
+    return output.to_pandas() if return_as_pandas else output
 
 
 @overload

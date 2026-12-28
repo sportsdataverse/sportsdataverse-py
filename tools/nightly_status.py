@@ -144,11 +144,19 @@ def forecast_shards(scheduled: list[dict], current: list[dict], width: int, diag
     for offset in range(width):
         keys = [case["id"] for case in current[offset::width]]
         known = [times[key] for key in keys if key in times]
+        unknown = [key for key in keys if key not in times]
+        slowest = sorted((key for key in keys if key in times), key=lambda key: (-times[key][0], key))[:5]
         shards.append(
             {
                 "shard": offset + 1,
                 "expected": len(keys),
-                "unknown": [key for key in keys if key not in times],
+                "unknown": unknown,
+                "unknown_by_reason": {
+                    "added": [key for key in unknown if key not in previous],
+                    "changed": [key for key in unknown if key in previous and previous[key] != definitions[key]],
+                    "unmeasured": [key for key in unknown if previous.get(key) == definitions[key]],
+                },
+                "slowest_observed": [{"id": key, "seconds": times[key][0]} for key in slowest],
                 "observed_seconds": round(sum(t for t, _ in known), 3),
                 "lower_bound_seconds": round(sum(t for _, t in known), 3),
             }

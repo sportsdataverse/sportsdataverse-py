@@ -452,6 +452,104 @@ def _get_val_for_key(field: Any, value_key: ValueKey) -> float:
     return candidate if candidate else 0.0
 
 
+def _weak_priors(
+    players_baseline: dict[PlayerId, IndivStatSet],
+    col_to_player: list[str],
+    get_val: Callable[[Any], float],
+    avg_efficiency: float,
+    off_basis: float,
+    def_basis: float,
+) -> list[dict[str, float]]:
+    """Build one weak prior for each design column, even without a baseline."""
+    # NOTE (landmine 1): no `if stats:` gate below -- see module docstring.
+    # `stats = players_baseline.get(player) or {}` is always a dict, and the
+    # upstream JS equivalent (`playersBaseline[player] || {}`) is *always*
+    # truthy, so the JS `if (stats) {...} else return {}` always takes the
+    # true branch -- this port always runs the computation to match.
+    players_weak: list[dict[str, float]] = []
+    for player in col_to_player:
+        stats = players_baseline.get(player) or {}
+        o_rtg_factor = avg_efficiency / (get_val(stats.get("def_adj_opp")) or avg_efficiency)
+        off_usage = get_val(stats.get("off_usage"))
+        alt_off_rating = off_usage * (get_val(stats.get("off_rtg")) * o_rtg_factor - avg_efficiency)
+        players_weak.append(
+            {
+                "off_adj_ppp": get_val(stats.get("off_adj_rtg")) + off_basis,
+                "def_adj_ppp": get_val(stats.get("def_adj_rtg")) + def_basis,
+                "off_adj_ppp_alt": alt_off_rating + off_basis,
+                "off_usage": off_usage,
+            }
+        )
+
+    return players_weak
+
+
+def _strong_priors(
+    players_baseline: dict[PlayerId, IndivStatSet],
+    col_to_player: list[str],
+    get_val: Callable[[Any], float],
+    stats_averages: PureStatSet,
+    off_basis: float,
+) -> list[dict[str, float | None]]:
+    """Missing averages suppress a metric without dropping the player."""
+
+    def with_avg_or_undef(
+        field: str,
+        stats: PureStatSet,
+        fn: Callable[[float, float], float],
+        avg_weight: float = 1.0,
+    ) -> float | None:
+        """Port of ``withAvgOrUndef`` (``RapmUtils.ts:286-299``)."""
+        if stats_averages.get(field) is None or stats.get(field) is None:
+            return None
+        avg = get_val(stats_averages.get(field))
+        player = get_val(stats.get(field))
+        return fn(avg * avg_weight, player)
+
+    def default_prior(
+        field: str,
+        stats: PureStatSet,
+        usage: float,
+        avg_weight: float = 1.0,
+    ) -> float | None:
+        """Port of ``defaultPrior`` (``RapmUtils.ts:300-312``)."""
+        return with_avg_or_undef(field, stats, lambda avg, player: (player - avg) * usage, avg_weight)
+
+    players_strong: list[dict[str, float | None]] = []
+    for player in col_to_player:
+        stats = players_baseline.get(player) or {}
+        off_usage = get_val(stats.get("off_usage"))
+        raw_efg = default_prior("off_efg", stats, off_usage)
+        players_strong.append(
+            {
+                "off_adj_ppp": get_val(stats.get("off_adj_rtg")) + off_basis,
+                # THESE PRIORS ARE VERY ARBITRARY -- "directionally correct" only (upstream comment):
+                "off_efg": (raw_efg + max(0.0, get_val(stats.get("off_assist")) - 0.15) * 0.08 if raw_efg else None),
+                "off_to": default_prior("off_to", stats, off_usage),
+                # (arbitrary chosen average steal rate)
+                "def_to": get_val(stats.get("def_to")) - 0.01,
+                # (semi-arbitrary weights to avoid this prior being too strong)
+                "off_orb": default_prior("off_orb", stats, 0.25, 0.2),
+                "off_ftr": default_prior("off_ftr", stats, 0.5 * off_usage),
+                "def_orb": default_prior("def_orb", stats, -0.2, 0.25),
+                # (e.g. 5 fouls (==0.05) / 50 -> ~0.1 increase in FTR)
+                "def_ftr": (get_val(stats.get("def_ftr")) - 0.025) * 2.0,
+                # peripherals:
+                "off_assist": default_prior("off_assist", stats, off_usage, 0.2),
+                "off_3pr": default_prior("off_3pr", stats, off_usage),
+                "off_2pmidr": default_prior("off_2pmidr", stats, off_usage),
+                "off_2primr": default_prior("off_2primr", stats, off_usage),
+                # shot making:
+                "off_3p": default_prior("off_3p", stats, off_usage * get_val(stats.get("off_3pr"))),
+                "off_2p": default_prior("off_2p", stats, off_usage * (1.0 - get_val(stats.get("off_3pr")))),
+                "off_2pmid": default_prior("off_2pmid", stats, off_usage * get_val(stats.get("off_2pmid"))),
+                "off_2prim": default_prior("off_2prim", stats, off_usage * get_val(stats.get("off_2prim"))),
+            }
+        )
+
+    return players_strong
+
+
 def build_priors(
     players_baseline: dict[PlayerId, IndivStatSet],
     stats_averages: PureStatSet,
@@ -529,80 +627,8 @@ def build_priors(
     off_basis = 0.0 if no_weak_prior else get_prior_basis("off")
     def_basis = 0.0 if no_weak_prior else get_prior_basis("def")
 
-    def with_avg_or_undef(
-        field: str,
-        stats: PureStatSet,
-        fn: Callable[[float, float], float],
-        avg_weight: float = 1.0,
-    ) -> float | None:
-        """Port of ``withAvgOrUndef`` (``RapmUtils.ts:286-299``)."""
-        if stats_averages.get(field) is None or stats.get(field) is None:
-            return None
-        avg = get_val(stats_averages.get(field))
-        player = get_val(stats.get(field))
-        return fn(avg * avg_weight, player)
-
-    def default_prior(
-        field: str,
-        stats: PureStatSet,
-        usage: float,
-        avg_weight: float = 1.0,
-    ) -> float | None:
-        """Port of ``defaultPrior`` (``RapmUtils.ts:300-312``)."""
-        return with_avg_or_undef(field, stats, lambda avg, player: (player - avg) * usage, avg_weight)
-
-    # NOTE (landmine 1): no `if stats:` gate below -- see module docstring.
-    # `stats = players_baseline.get(player) or {}` is always a dict, and the
-    # upstream JS equivalent (`playersBaseline[player] || {}`) is *always*
-    # truthy, so the JS `if (stats) {...} else return {}` always takes the
-    # true branch -- this port always runs the computation to match.
-    players_weak: list[dict[str, float]] = []
-    for player in col_to_player:
-        stats = players_baseline.get(player) or {}
-        o_rtg_factor = avg_efficiency / (get_val(stats.get("def_adj_opp")) or avg_efficiency)
-        off_usage = get_val(stats.get("off_usage"))
-        alt_off_rating = off_usage * (get_val(stats.get("off_rtg")) * o_rtg_factor - avg_efficiency)
-        players_weak.append(
-            {
-                "off_adj_ppp": get_val(stats.get("off_adj_rtg")) + off_basis,
-                "def_adj_ppp": get_val(stats.get("def_adj_rtg")) + def_basis,
-                "off_adj_ppp_alt": alt_off_rating + off_basis,
-                "off_usage": off_usage,
-            }
-        )
-
-    players_strong: list[dict[str, float | None]] = []
-    for player in col_to_player:
-        stats = players_baseline.get(player) or {}
-        off_usage = get_val(stats.get("off_usage"))
-        raw_efg = default_prior("off_efg", stats, off_usage)
-        players_strong.append(
-            {
-                "off_adj_ppp": get_val(stats.get("off_adj_rtg")) + off_basis,
-                # THESE PRIORS ARE VERY ARBITRARY -- "directionally correct" only (upstream comment):
-                "off_efg": (raw_efg + max(0.0, get_val(stats.get("off_assist")) - 0.15) * 0.08 if raw_efg else None),
-                "off_to": default_prior("off_to", stats, off_usage),
-                # (arbitrary chosen average steal rate)
-                "def_to": get_val(stats.get("def_to")) - 0.01,
-                # (semi-arbitrary weights to avoid this prior being too strong)
-                "off_orb": default_prior("off_orb", stats, 0.25, 0.2),
-                "off_ftr": default_prior("off_ftr", stats, 0.5 * off_usage),
-                "def_orb": default_prior("def_orb", stats, -0.2, 0.25),
-                # (e.g. 5 fouls (==0.05) / 50 -> ~0.1 increase in FTR)
-                "def_ftr": (get_val(stats.get("def_ftr")) - 0.025) * 2.0,
-                # peripherals:
-                "off_assist": default_prior("off_assist", stats, off_usage, 0.2),
-                "off_3pr": default_prior("off_3pr", stats, off_usage),
-                "off_2pmidr": default_prior("off_2pmidr", stats, off_usage),
-                "off_2primr": default_prior("off_2primr", stats, off_usage),
-                # shot making:
-                "off_3p": default_prior("off_3p", stats, off_usage * get_val(stats.get("off_3pr"))),
-                "off_2p": default_prior("off_2p", stats, off_usage * (1.0 - get_val(stats.get("off_3pr")))),
-                "off_2pmid": default_prior("off_2pmid", stats, off_usage * get_val(stats.get("off_2pmid"))),
-                "off_2prim": default_prior("off_2prim", stats, off_usage * get_val(stats.get("off_2prim"))),
-            }
-        )
-
+    players_weak = _weak_priors(players_baseline, col_to_player, get_val, avg_efficiency, off_basis, def_basis)
+    players_strong = _strong_priors(players_baseline, col_to_player, get_val, stats_averages, off_basis)
     return {
         "include_strong": {},
         "strong_weight": 0.0 if no_weak_prior else prior_mode,
@@ -613,6 +639,91 @@ def build_priors(
         "key_used": value_key,
         "basis": {"off": off_basis, "def": def_basis},
     }
+
+
+def _removed_players(
+    players: list[PlayerOnOffStats], players_baseline: dict[PlayerId, IndivStatSet], removal_pct: float
+) -> dict[str, list[Any]]:
+    """Retain exposure and baseline information for players below the two-sided cutoff."""
+    first_on = (players[0].get("on") if players else None) or {}
+    first_off = (players[0].get("off") if players else None) or {}
+    total_lineups = (
+        _num(first_on, "off_poss", 0.0)
+        + _num(first_off, "off_poss", 0.0)
+        + _num(first_on, "def_poss", 0.0)
+        + _num(first_off, "def_poss", 0.0)
+    )
+    # NOTE (landmine 3): falsy-coalesce on the *product*, not a per-factor guard.
+    removal_product = removal_pct * total_lineups
+    removal_threshold = removal_product if removal_product else 1.0
+
+    removed_players: dict[str, list[Any]] = {}
+    for p in players:
+        player_id = p.get("playerId") or ""
+        on = p.get("on") or {}
+        # NOTE (landmine 2): unguarded division, matches upstream -- see module docstring.
+        orig_poss = _num(on, "off_poss", 0.0) + _num(on, "def_poss", 0.0)
+        if orig_poss < removal_threshold:
+            # NOTE: `is None` (not `or`) -- `playersBaseline[playerId] ||
+            # StatModels.emptyIndiv()` in JS only substitutes on
+            # missing/null/undefined, and an *empty* dict is truthy in JS
+            # (unlike Python's falsy `{}`). Using `or` here would wrongly
+            # discard a legitimately-empty-but-present baseline entry.
+            baseline = players_baseline.get(player_id)
+            if baseline is None:
+                baseline = _empty_indiv()
+            removed_players[player_id] = [
+                orig_poss / total_lineups,
+                0.0,  # (unused now)
+                {
+                    **baseline,
+                    "off_poss": on.get("off_poss") or {},
+                    "def_poss": on.get("def_poss") or {},
+                },
+            ]
+
+    return removed_players
+
+
+def _retained_lineups(
+    lineups: list[LineupStatSet], removed_players: dict[str, list[Any]]
+) -> Callable[[str], list[LineupStatSet]]:
+    """Stamp the caller's lineup rows before aggregation, retaining side-specific filters."""
+    # Now go through lineups, dropping any composed entirely of removed
+    # players -- THIS LOOP HAS SIDE EFFECTS: it stamps `rapmRemove` onto the
+    # caller's own lineup dicts (see module docstring landmine 5), which
+    # `calculate_aggregated_lineup_stats(lineups)` below relies on.
+    curr_filtered_lineup_set: list[LineupStatSet] = []
+    for lineup in lineups:
+        lineup_player_ids = _lineup_get_player_set(lineup).keys()
+        should_remove_lineup = all(pid in removed_players for pid in lineup_player_ids)
+        if should_remove_lineup:
+            lineup["rapmRemove"] = True
+        else:
+            curr_filtered_lineup_set.append(lineup)
+
+    def filtered_lineups(prefix: str) -> list[LineupStatSet]:
+        """Port of the ``filteredLineups`` closure (``RapmUtils.ts:516-519``)
+        -- see the module docstring's closure-shape note.
+        """
+        return [lineup for lineup in curr_filtered_lineup_set if _num(lineup, f"{prefix}_poss", 0.0)]
+
+    return filtered_lineups
+
+
+def _player_columns(players: list[PlayerOnOffStats], removed_players: dict[str, list[Any]]) -> list[str]:
+    """Order columns by descending offensive possessions, preserving input order on ties."""
+
+    def _player_id(p: PlayerOnOffStats) -> str:
+        return p.get("playerId") or ""
+
+    return [
+        _player_id(p)
+        for p in sorted(
+            (p for p in players if _player_id(p) not in removed_players),
+            key=lambda p: -_num(p.get("on") or {}, "off_poss", 0.0),
+        )
+    ]
 
 
 def build_player_context(
@@ -684,88 +795,14 @@ def build_player_context(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    # The `unbiasWeight` constructor param was removed upstream (RapmUtils.ts:435-436
-    # "REMOVED CODE" comment) -- it is now always this hardcoded local, not a
-    # function parameter.
-    unbias_weight = 0.0
-
-    first_on = (players[0].get("on") if players else None) or {}
-    first_off = (players[0].get("off") if players else None) or {}
-    total_lineups = (
-        _num(first_on, "off_poss", 0.0)
-        + _num(first_off, "off_poss", 0.0)
-        + _num(first_on, "def_poss", 0.0)
-        + _num(first_off, "def_poss", 0.0)
-    )
-    # NOTE (landmine 3): falsy-coalesce on the *product*, not a per-factor guard.
-    removal_product = config["removal_pct"] * total_lineups
-    removal_threshold = removal_product if removal_product else 1.0
-
-    removed_players: dict[str, list[Any]] = {}
-    for p in players:
-        player_id = p.get("playerId") or ""
-        on = p.get("on") or {}
-        # NOTE (landmine 2): unguarded division, matches upstream -- see module docstring.
-        orig_poss = _num(on, "off_poss", 0.0) + _num(on, "def_poss", 0.0)
-        if orig_poss < removal_threshold:
-            # NOTE: `is None` (not `or`) -- `playersBaseline[playerId] ||
-            # StatModels.emptyIndiv()` in JS only substitutes on
-            # missing/null/undefined, and an *empty* dict is truthy in JS
-            # (unlike Python's falsy `{}`). Using `or` here would wrongly
-            # discard a legitimately-empty-but-present baseline entry.
-            baseline = players_baseline.get(player_id)
-            if baseline is None:
-                baseline = _empty_indiv()
-            removed_players[player_id] = [
-                orig_poss / total_lineups,
-                0.0,  # (unused now)
-                {
-                    **baseline,
-                    "off_poss": on.get("off_poss") or {},
-                    "def_poss": on.get("def_poss") or {},
-                },
-            ]
-
-    # Now go through lineups, dropping any composed entirely of removed
-    # players -- THIS LOOP HAS SIDE EFFECTS: it stamps `rapmRemove` onto the
-    # caller's own lineup dicts (see module docstring landmine 5), which
-    # `calculate_aggregated_lineup_stats(lineups)` below relies on.
-    curr_filtered_lineup_set: list[LineupStatSet] = []
-    for lineup in lineups:
-        lineup_player_ids = _lineup_get_player_set(lineup).keys()
-        should_remove_lineup = all(pid in removed_players for pid in lineup_player_ids)
-        if should_remove_lineup:
-            lineup["rapmRemove"] = True
-        else:
-            curr_filtered_lineup_set.append(lineup)
-
-    # Calculate the aggregated team stats (note: includes pre-luck-adjusted
-    # stats if the main stats are luck adjusted) -- must run AFTER the
-    # rapmRemove-flagging loop above, on the same (now-flagged) `lineups`.
+    removed_players = _removed_players(players, players_baseline, config["removal_pct"])
+    filtered_lineups = _retained_lineups(lineups, removed_players)
+    # Aggregate the caller's original lineups *after* _retained_lineups marks rapmRemove.
     team_info = calculate_aggregated_lineup_stats(lineups)
-
-    def _player_id(p: PlayerOnOffStats) -> str:
-        return p.get("playerId") or ""
-
-    sorted_player_ids = [
-        _player_id(p)
-        for p in sorted(
-            (p for p in players if _player_id(p) not in removed_players),
-            key=lambda p: -_num(p.get("on") or {}, "off_poss", 0.0),
-        )
-    ]
-
-    def filtered_lineups(prefix: str) -> list[LineupStatSet]:
-        """Port of the ``filteredLineups`` closure (``RapmUtils.ts:516-519``)
-        -- see the module docstring's closure-shape note.
-        """
-        return [lineup for lineup in curr_filtered_lineup_set if _num(lineup, f"{prefix}_poss", 0.0)]
-
-    num_off_lineups = len(filtered_lineups("off"))
-    num_def_lineups = len(filtered_lineups("def"))
+    sorted_player_ids = _player_columns(players, removed_players)
 
     return {
-        "unbias_weight": unbias_weight,
+        "unbias_weight": 0.0,  # Fixed upstream since RapmUtils.ts:435-436
         "removed_players": removed_players,
         "player_to_col": {pid: idx for idx, pid in enumerate(sorted_player_ids)},
         "col_to_player": sorted_player_ids,
@@ -773,17 +810,12 @@ def build_player_context(
         "team_info": team_info,
         "avg_efficiency": avg_efficiency,
         "num_players": len(sorted_player_ids),
-        "num_off_lineups": num_off_lineups,
-        "num_def_lineups": num_def_lineups,
+        "num_off_lineups": len(filtered_lineups("off")),
+        "num_def_lineups": len(filtered_lineups("def")),
         "off_lineup_poss": _num(team_info, "off_poss", 0.0),
         "def_lineup_poss": _num(team_info, "def_poss", 0.0),
         "prior_info": build_priors(
-            players_baseline,
-            stats_averages,
-            avg_efficiency,
-            sorted_player_ids,
-            config["prior_mode"],
-            agg_value_key,
+            players_baseline, stats_averages, avg_efficiency, sorted_player_ids, config["prior_mode"], agg_value_key
         ),
         "config": config,
     }
@@ -2324,6 +2356,45 @@ def _calc_player_correlations(weight_matrix: NDArray[np.float64], ctx: RapmPlaye
     return correl_matrix
 
 
+def _variance_decomposition(
+    weight_matrix: NDArray[np.float64], col_to_player: list[str]
+) -> tuple[list[float], dict[str, list[float]]]:
+    """Map the available singular directions back to player ids, in condition-index order."""
+    _, q, vt = np.linalg.svd(weight_matrix, full_matrices=False)
+
+    # A short window has one singular value per lineup, not per player.
+    sorted_q_with_index = sorted((value, index) for index, value in enumerate(q.tolist()))
+
+    # NOTE (landmine 13): `zip[0] || 0` / `zip[0] || 1` falsy-coalesce --
+    # not reachable via either oracle fixture (finite, well-conditioned
+    # singular values in both cases).
+    largest_eig = sorted_q_with_index[len(sorted_q_with_index) - 1][0] or 0.0
+
+    cond_indices_with_index = [
+        [largest_eig / (zi[0] if zi[0] else 1.0), zi[1] or 0] for zi in sorted_q_with_index if (zi[0] or 0) > 0
+    ]
+
+    lambda_inv_array = [(1.0 / (eig * eig)) if eig > 0 else 0.0 for eig in q]
+
+    v_matrix_t = vt  # numpy's `Vh` already IS `transpose(matrix(v))` -- see docstring.
+    phi_matrix = np.array(
+        [[val * val * lambda_inv_array[index] for val in row] for index, row in enumerate(v_matrix_t)]
+    )
+    phi_matrix_inv_sum_array = [1.0 / v for v in phi_matrix.sum(axis=0)]
+
+    vdp_matrix = np.array(
+        [[val * phi_matrix_inv_sum_array[index] for index, val in enumerate(row)] for row in phi_matrix]
+    )
+
+    cond_indices_sorted_index = [zi[1] for zi in cond_indices_with_index]
+    lineup_combos = [float(zi[0]) for zi in cond_indices_with_index]
+    player_combos = {
+        player: [float(vdp_matrix[index][player_index]) for index in cond_indices_sorted_index]
+        for player_index, player in enumerate(col_to_player)
+    }
+    return lineup_combos, player_combos
+
+
 def calc_collinearity_diag(weight_matrix: NDArray[np.float64], ctx: RapmPlayerContext) -> RapmPreProcDiagnostics:
     """Multi-collinearity diagnostic between the players in an off/def design matrix.
 
@@ -2397,33 +2468,7 @@ def calc_collinearity_diag(weight_matrix: NDArray[np.float64], ctx: RapmPlayerCo
         raise ValueError("Expected a two-dimensional weight matrix with one column per player")
     if not weight_matrix.size:
         raise ValueError("Expected at least one lineup and one player")
-    _, q, vt = np.linalg.svd(weight_matrix, full_matrices=False)
-
-    # A short window has one singular value per lineup, not per player.
-    sorted_q_with_index = sorted((value, index) for index, value in enumerate(q.tolist()))
-
-    # NOTE (landmine 13): `zip[0] || 0` / `zip[0] || 1` falsy-coalesce --
-    # not reachable via either oracle fixture (finite, well-conditioned
-    # singular values in both cases).
-    largest_eig = sorted_q_with_index[len(sorted_q_with_index) - 1][0] or 0.0
-
-    cond_indices_with_index = [
-        [largest_eig / (zi[0] if zi[0] else 1.0), zi[1] or 0] for zi in sorted_q_with_index if (zi[0] or 0) > 0
-    ]
-
-    lambda_inv_array = [(1.0 / (eig * eig)) if eig > 0 else 0.0 for eig in q]
-
-    v_matrix_t = vt  # numpy's `Vh` already IS `transpose(matrix(v))` -- see docstring.
-    phi_matrix = np.array(
-        [[val * val * lambda_inv_array[index] for val in row] for index, row in enumerate(v_matrix_t)]
-    )
-    phi_matrix_inv_sum_array = [1.0 / v for v in phi_matrix.sum(axis=0)]
-
-    vdp_matrix = np.array(
-        [[val * phi_matrix_inv_sum_array[index] for index, val in enumerate(row)] for row in phi_matrix]
-    )
-
-    cond_indices_sorted_index = [zi[1] for zi in cond_indices_with_index]
+    lineup_combos, player_combos = _variance_decomposition(weight_matrix, ctx["col_to_player"])
 
     off_poss_correl = weight_matrix.T @ weight_matrix
     correl_matrix = _calc_player_correlations(weight_matrix, ctx)
@@ -2438,13 +2483,8 @@ def calc_collinearity_diag(weight_matrix: NDArray[np.float64], ctx: RapmPlayerCo
         adaptive_correl_row.append(float(weighted_abs_correl))
 
     return {
-        "lineup_combos": [float(zi[0]) for zi in cond_indices_with_index],
-        "player_combos": {
-            player: [
-                float(vdp_matrix[lineup_combo_index][player_index]) for lineup_combo_index in cond_indices_sorted_index
-            ]
-            for player_index, player in enumerate(ctx["col_to_player"])
-        },
+        "lineup_combos": lineup_combos,
+        "player_combos": player_combos,
         "correl_matrix": correl_matrix,
         "poss_correl_matrix": off_poss_correl,
         "adaptive_correl_weights": adaptive_correl_row,

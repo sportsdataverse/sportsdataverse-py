@@ -59,6 +59,16 @@ def _sweep(root, season: int, answers: list, *, refresh: bool = False, league: s
 # -- what is asked for ---------------------------------------------------------
 
 
+def test_leagueleaders_sweeps_modes_within_each_season_type() -> None:
+    calls = season_variants(nba_stats.nba_stats_leagueleaders, 2019, "00")
+    assert [(slug, kw["season"], kw["season_type_all_star"], kw["per_mode48"]) for slug, kw in calls] == [
+        ("regular-season_totals", "2019-20", "Regular Season", "Totals"),
+        ("regular-season_pergame", "2019-20", "Regular Season", "PerGame"),
+        ("playoffs_totals", "2019-20", "Playoffs", "Totals"),
+        ("playoffs_pergame", "2019-20", "Playoffs", "PerGame"),
+    ]
+
+
 def test_playoffpicture_is_asked_for_its_own_season() -> None:
     """Without ``season_id`` every store year kept the wrapper's default, 2022-23."""
     calls = list(season_variants(nba_stats.nba_stats_playoffpicture, 2004, "00"))

@@ -26,3 +26,12 @@ def test_empty_stages_cannot_supply_positive_evidence(tmp_path):
     key = next(iter(evidence["nwsl_api.standings"]))
     manifest["cases"][key]["error"] = "read failed"
     assert set(dd._reader_evidence(manifest)["nwsl_api.standings"].values()) == {"nonempty", "unverified"}
+    mixed = {"reader_evidence": dd._reader_evidence(manifest)}
+    assert not dd._positive_changes(manifest, mixed)
+    remaining = next(cid for cid in evidence["nwsl_api.standings"] if cid != key)
+    manifest["cases"][remaining]["error"] = "read failed"
+    lost = {"reader_evidence": dd._reader_evidence(manifest)}
+    assert dd._positive_changes(mixed, lost) == {"Lost nonempty coverage": ["nwsl_api.standings"]}
+    assert dd._positive_changes(lost, mixed) == {"Gained nonempty coverage": ["nwsl_api.standings"]}
+    assert not dd._positive_changes({}, mixed)
+    assert not dd._positive_changes(mixed, {})

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Optional, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from sportsdataverse.football.cbs_common import _admin_row, _int, _type_object
 from sportsdataverse.football.drive_start import _drive_start_yard_line
@@ -38,7 +39,7 @@ def _admin_row_between(
 
 def _synthesize_admin_rows(
     emitted: list[dict[str, Any]],
-    timeouts: list[tuple[Optional[int], Optional[int]]],
+    timeouts: list[tuple[int | None, int | None]],
     home_id: str,
     away_id: str,
     abbrs: Mapping[str, str],
@@ -205,7 +206,7 @@ def _drive(
     cbs_drive: Mapping[str, Any],
     plays: list[dict[str, Any]],
     abbrs: Mapping[str, str],
-    espn_team_id: Optional[str],
+    espn_team_id: str | None,
 ) -> dict[str, Any]:
     """One ``drives.previous[]`` entry: ESPN's drive id is ``{espn_event_id}{cbs drive id}``."""
     result = cbs_drive.get("result")

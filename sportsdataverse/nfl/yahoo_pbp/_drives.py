@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Mapping, Optional, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from sportsdataverse.football.drive_start import _drive_start_yard_line
 
@@ -114,7 +115,7 @@ def _fill_end_state(plays: list[dict[str, Any]], home_id: str, scoring_teams: Ma
 # drives
 # --------------------------------------------------------------------------------------
 def _drive(
-    event_id: str, index: int, drive: Mapping[str, Any], plays: list[dict[str, Any]], abbr: Optional[str]
+    event_id: str, index: int, drive: Mapping[str, Any], plays: list[dict[str, Any]], abbr: str | None
 ) -> dict[str, Any]:
     """One ``drives.previous[]`` / ``drives.current`` entry; ESPN's drive id is ``{event}{1-based index}``."""
     result = drive.get("result")
@@ -152,7 +153,7 @@ def _drive(
 def _elapsed(first: Mapping[str, Any], last: Mapping[str, Any]) -> str:
     """``"3:41"`` -- wall time between two plays' period+clock, for a synthesized drive."""
 
-    def seconds(play: Mapping[str, Any]) -> Optional[int]:
+    def seconds(play: Mapping[str, Any]) -> int | None:
         period = play.get("period", {}).get("number")
         match = _CLOCK_PARTS_RE.match(str(play.get("clock", {}).get("displayValue") or ""))
         if not period or not match:
@@ -195,7 +196,7 @@ def _synthesize_drives(emitted: Sequence[dict[str, Any]]) -> list[list[dict[str,
     """
     groups: list[list[dict[str, Any]]] = []
     current: list[dict[str, Any]] = []
-    possession: Optional[str] = None
+    possession: str | None = None
     for play in emitted:
         stoppage = play["type"]["text"] in _STOPPAGE
         kickoff = play["type"]["id"] in _KICKOFF_TYPES

@@ -347,6 +347,19 @@ def _job_durations(required: list[dict]) -> dict[str, float]:
     return durations
 
 
+def receipt_gaps(commits: list[str], pushes: list[dict]) -> list[str]:
+    """First-parent revisions between observed push heads with no test receipt.
+
+    A push can include several commits. Absence between two observed heads
+    describes a gap in evidence, not proof that a workflow failed to run.
+    """
+    heads = {run["head_sha"] for run in pushes}
+    positions = [i for i, sha in enumerate(commits) if sha in heads]
+    if len(positions) < 2:
+        return []
+    return [sha for sha in commits[positions[0] : positions[-1]] if sha not in heads]
+
+
 def queue(
     runs: list[dict],
     commits: list[str],
@@ -563,6 +576,7 @@ def main() -> int:
                 "pending_by_outcome": dict(Counter(row.get("outcome", "unobserved") for row in pending)),
                 "verified_main_lag": None if audit.errors else lag,
                 "pushes": timings,
+                "unobserved_between_pushes": receipt_gaps(commits, pushes),
                 "no_mutation_artifact": sorted(
                     run["id"]
                     for run in runs.values()
