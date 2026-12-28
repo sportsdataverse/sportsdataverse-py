@@ -206,7 +206,7 @@ def test_recovery_keeps_each_post_bound_to_its_own_session(monkeypatch):
         return send(url, call)
 
     monkeypatch.setattr(R, "_send", trace)
-    assert R._get(f"{REST}/game/header/", HEADER)["data"]["game"]["id"] == 898236
+    assert R._get(f"{REST}/game/header/", {**HEADER, "sessid": SID})["data"]["game"]["id"] == 898236
     assert len(calls) == 2
     assert [c[0] for c in old.calls] == [c[0] for c in fresh.calls] == ["GET", "POST"]
     assert old.calls[1][2]["sessid"] == SID

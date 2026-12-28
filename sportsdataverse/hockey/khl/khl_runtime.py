@@ -180,7 +180,9 @@ def _prime(http: Any, site: str, timeout: Any) -> str:
 
 def _form(route: str, params: dict[str, Any] | None) -> dict[str, str]:
     """The POST form: ``None`` dropped, ``season`` / ``stage`` resolved to ``values[tournament]``."""
-    form = {k: v for k, v in (params or {}).items() if v is not None}
+    # The transport owns this field. A stale form value would override
+    # the freshly primed token on both attempts.
+    form = {k: v for k, v in (params or {}).items() if v is not None and k != "sessid"}
     season, stage = form.pop("season", None), form.pop("stage", None)
     if season is not None and TOURNAMENT not in form:
         form[TOURNAMENT] = _wc.stage_for(season, stage)["tournament_id"]

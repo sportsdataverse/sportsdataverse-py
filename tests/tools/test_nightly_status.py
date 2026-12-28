@@ -230,3 +230,16 @@ def test_cancelled_progress_is_not_a_mutation_result(monkeypatch):
     assert diagnostics["mutation registry (2/12)"]["unverified"] == "unexpected case sequence"
     assert original == json.dumps(result)
     assert not result["recovered"] and result["missing_cases"] == ["cfb-fumble-teams-kicker"]
+
+    # A partial archive always wins over the less precise log. Loss of
+    # log access must not discard an archived timing.
+    subset = [{"id": key} for key in keys]
+    first = dict(jobs[0], name="mutation registry (1/1)", id=161182273863)
+    detail = dict(case_seconds={keys[0]: 9.043}, missing_cases=keys[1:])
+    mixed = nightly_status.timing_diagnostics(run, [first], subset, 1, detail)[first["name"]]
+    assert mixed["source"] == "archive and job log"
+    assert mixed["case_seconds"] == {keys[0]: 9.043, keys[1]: 11.5}
+    assert mixed["from_log"] == [keys[1]]
+    assert mixed["unobserved"] == [keys[2]] and mixed["verified_outcomes"] == 1
+    expired = nightly_status.timing_diagnostics(run, [], subset, 1, detail)[first["name"]]
+    assert expired["case_seconds"] == detail["case_seconds"] and expired["unverified"]

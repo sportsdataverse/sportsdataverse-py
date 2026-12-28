@@ -294,6 +294,8 @@ jobs:
           tests/tools/test_pr_data_diff.py::test_equal_gap_count_does_not_hide_reader_or_capture_changes
           tests/tools/test_reader_replay.py
           tests/football/test_participant_precedence.py
+          tests/mbb/test_ncaa_schedule_and_credits.py
+          tests/hockey/khl/test_khl_runtime.py::test_recovery_keeps_each_post_bound_to_its_own_session
           tests/test_download_replay.py
           tests/tools/test_live_inventory.py
 

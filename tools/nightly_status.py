@@ -73,6 +73,26 @@ def _progress(log: bytes, expected: list[str]) -> dict:
     return {"logged_seconds": elapsed, "unobserved": expected[len(elapsed) :]}
 
 
+def _job_progress(valid: list[dict], name: str, keys: list[str]) -> dict:
+    matching = [job.get("id") for job in valid if job["name"] == name]
+    if len(matching) != 1 or type(matching[0]) is not int or matching[0] <= 0:
+        return {"unverified": "missing or ambiguous job"}
+    try:
+        log = subprocess.check_output(
+            [
+                "gh",
+                "api",
+                "--allow-escape-sequences",
+                f"repos/{{owner}}/{{repo}}/actions/jobs/{matching[0]}/logs",
+            ],
+            stderr=subprocess.PIPE,
+            timeout=45,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {"unverified": "job log unavailable"}
+    return _progress(log, keys)
+
+
 def timing_diagnostics(run: dict, jobs: list[dict], registry: list[dict], shards: int, result: dict) -> dict:
     """Fetch job logs for gaps in timing data only. Results cannot affect recovery."""
     timings = result["case_seconds"]
@@ -81,35 +101,18 @@ def timing_diagnostics(run: dict, jobs: list[dict], registry: list[dict], shards
     for index in range(shards):
         name = f"mutation registry ({index + 1}/{shards})"
         keys = [r["id"] for r in registry[index::shards]]
-        source = "archive"
-        observed = {key: timings[key] for key in keys if key in timings}
-        if len(observed) != len(keys):
-            matching = [job.get("id") for job in valid if job["name"] == name]
-            if len(matching) != 1 or type(matching[0]) is not int or matching[0] <= 0:
-                diagnostics[name] = {"unverified": "missing or ambiguous job"}
-                continue
-            source = "job log"
-            try:
-                log = subprocess.check_output(
-                    [
-                        "gh",
-                        "api",
-                        "--allow-escape-sequences",
-                        f"repos/{{owner}}/{{repo}}/actions/jobs/{matching[0]}/logs",
-                    ],
-                    stderr=subprocess.PIPE,
-                    timeout=45,
-                )
-            except (OSError, subprocess.SubprocessError):
-                diagnostics[name] = {"unverified": "job log unavailable"}
-                continue
-            progress = _progress(log, keys)
-            if "unverified" in progress:
-                diagnostics[name] = progress
-                continue
-            observed = progress["logged_seconds"]
+        archived = {key: timings[key] for key in keys if key in timings}
+        progress = _job_progress(valid, name, keys) if len(archived) < len(keys) else {}
+        # Logs round to tenths. Keep every verified timing, even on a partial
+        # report or when the runner log has expired.
+        supplement = {key: value for key, value in progress.get("logged_seconds", {}).items() if key not in archived}
+        observed = {**archived, **supplement}
+        source = "archive" if archived else "unavailable"
+        if supplement:
+            source = "archive and job log" if archived else "job log"
         diagnostics[name] = dict(
             source=source,
+            from_log=sorted(supplement),
             expected=len(keys),
             verified_outcomes=len(set(keys).difference(result["missing_cases"])),
             seconds=round(sum(observed.values()), 3),
@@ -117,6 +120,8 @@ def timing_diagnostics(run: dict, jobs: list[dict], registry: list[dict], shards
             unobserved=[key for key in keys if key not in observed],
             case_seconds=observed,
         )
+        if "unverified" in progress:
+            diagnostics[name]["unverified"] = progress["unverified"]
     return diagnostics
 
 

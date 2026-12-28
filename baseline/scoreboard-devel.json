@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 217,
+      "value": 215,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -48,12 +48,12 @@
       "label": "Loops and calls that should be comprehensions (ruff C4)"
     },
     "lint_simplifiable_code": {
-      "value": 79,
+      "value": 78,
       "better": "lower",
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
     "lint_likely_bugs": {
-      "value": 83,
+      "value": 75,
       "better": "lower",
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
@@ -98,7 +98,7 @@
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 95,
+      "value": 91,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },
@@ -108,7 +108,7 @@
       "label": "Functions with over 12 branches (ruff PLR0912)"
     },
     "lint_too_many_statements": {
-      "value": 22,
+      "value": 20,
       "better": "lower",
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
