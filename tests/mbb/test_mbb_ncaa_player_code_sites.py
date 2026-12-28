@@ -44,7 +44,7 @@ _ALLOWED: "dict[tuple[str, str], tuple[int, str]]" = {
     ("mbb/mbb_ncaa_names.py", "code_from_box"): (1, "fallback for a name absent from the roster"),
     ("mbb/mbb_ncaa_names.py", "tidy_player"): (1, "builds a lookup key, not an emitted code"),
     ("mbb/mbb_ncaa_pbp_glue.py", "extract_player_from_ev"): (1, "opponent path -- team is None, no roster"),
-    ("mbb/mbb_ncaa_roster_parser.py", "_roster_player"): (1, "parses the roster PAGE; it is the source"),
+    ("mbb/mbb_ncaa_roster_parser.py", "_roster_player"): (1, "parses one row of the roster PAGE; it is the source"),
     ("mbb/mbb_ncaa_shot_parser.py", "parse_shot_html"): (1, "opponent path -- team is None, no roster"),
     ("mbb/mbb_ncaa_stints.py", "_code"): (1, "fallback only when the caller has no box lineup"),
     ("scrape/ncaa/identity.py", "load_roster_index"): (1, "runs off a name list, not a box lineup"),
