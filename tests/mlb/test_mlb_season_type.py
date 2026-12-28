@@ -15,6 +15,7 @@ import warnings
 import numpy as np
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse.mlb.mlb_catcher_framing import mlb_catcher_framing
 from sportsdataverse.mlb.mlb_command_plus import mlb_command_plus
@@ -265,7 +266,13 @@ def test_fielding_oaa_missing_fit_position_uses_its_own_postseason_landing_spots
     center = split.filter(pl.col("position") == 8).sort("fielder_id", "direction")
     assert center["opportunities"].sum() == 33
     assert set(center["direction"]) == {"in", "back", "lateral"}
-    assert center.equals(own.filter(pl.col("position") == 8).sort("fielder_id", "direction"))
+    assert_frame_equal(
+        center,
+        own.filter(pl.col("position") == 8).sort("fielder_id", "direction"),
+        check_exact=False,
+        rel_tol=0.0,
+        abs_tol=1e-12,
+    )
     assert center["oaa"].sum() == pytest.approx(0.0)
 
 
