@@ -38,7 +38,11 @@ def test_missing_week_cannot_reuse_local_reports(tmp_path: Path):
     (tmp_path / path.name).write_bytes(path.read_bytes())
     audit = Audit(request=lambda _: b'{"artifacts":[{"name":"validation-findings-50892489224"}]}')
     result = collect([run], audit, tmp_path)
-    assert "unverified" in result["runs"][0]
+    entry = result["runs"][0]
+    assert entry["unverified"] == "missing box-report-50892489224"
+    assert entry["attempt"] == 1 and entry["workflow"] == run["path"]
+    assert entry["expected_report"] == "box-report-50892489224"
+    assert entry["expected_details"] == "box-audit-50892489224-1"
     assert all(not row["reports"] and not row["review_eligible"] for row in result["sources"].values())
 
     assert not result["missing_detail_runs"]  # No aggregate to audit.

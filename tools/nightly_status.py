@@ -125,6 +125,40 @@ def timing_diagnostics(run: dict, jobs: list[dict], registry: list[dict], shards
     return diagnostics
 
 
+def forecast_shards(scheduled: list[dict], current: list[dict], width: int, diagnostics: dict) -> dict:
+    """Project the current round-robin split. Logged seconds are rounded to tenths."""
+    if width < 1:
+        raise ValueError("expected a positive shard count")
+    previous = _digests(scheduled)
+    definitions = _digests(current)
+    times = {}
+    if len(previous) != len(scheduled) or len(definitions) != len(current):
+        raise ValueError("duplicate mutation ID")
+    for part in diagnostics.values():
+        rounded = set(part["from_log"])
+        for key, seconds in part["case_seconds"].items():
+            if key in definitions and previous.get(key) == definitions[key]:
+                times[key] = (seconds, max(0.0, seconds - 0.05) if key in rounded else seconds)
+
+    shards = []
+    for offset in range(width):
+        keys = [case["id"] for case in current[offset::width]]
+        known = [times[key] for key in keys if key in times]
+        shards.append(
+            {
+                "shard": offset + 1,
+                "expected": len(keys),
+                "unknown": [key for key in keys if key not in times],
+                "observed_seconds": round(sum(t for t, _ in known), 3),
+                "lower_bound_seconds": round(sum(t for _, t in known), 3),
+            }
+        )
+    return {
+        "shards": shards,
+        "largest_observed_shard": max(shards, key=lambda row: row["observed_seconds"])["shard"] if times else None,
+    }
+
+
 def audit_nightly(
     run: dict, jobs: list[dict], reports: Iterable[tuple[dict, list[dict]]], registry: list[dict], shards: int
 ) -> dict:
@@ -312,7 +346,20 @@ def main() -> int:
     shards = shards_at(run["head_sha"])
     result = audit_nightly(run, jobs, reports, scheduled, shards)
     if args.timings:
-        result["shard_diagnostics"] = timing_diagnostics(run, jobs, scheduled, shards, result)
+        diagnostics = timing_diagnostics(run, jobs, scheduled, shards, result)
+        result["shard_diagnostics"] = diagnostics
+        try:
+            result["forecast"] = forecast_shards(scheduled, registry_at("HEAD"), shards_at("HEAD"), diagnostics)
+        except (
+            OSError,
+            subprocess.CalledProcessError,
+            yaml.YAMLError,
+            KeyError,
+            ValueError,
+            TypeError,
+            SystemExit,
+        ) as exc:
+            result["forecast_unavailable"] = str(exc)
     result.update(compare_current(result, scheduled))
     receipt = coverage_receipt(run, audit, files)
     result["coverage_receipt"] = receipt

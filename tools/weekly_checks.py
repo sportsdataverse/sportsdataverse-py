@@ -196,7 +196,7 @@ def artifact(run: dict, audit: Audit, files: list[dict], name: str) -> tuple[byt
     if not matches:
         raise ValueError(f"missing {name}")
     if len(matches) != 1 or matches[0]["expired"]:
-        raise ValueError(f"duplicate or expired {name}")
+        raise ValueError(f"duplicate {name}" if len(matches) != 1 else f"expired {name}")
     item = matches[0]
     raw = verified_archive(run, item, audit)
     return raw, {"artifact_id": item["id"], "archive_digest": item["digest"]}
@@ -336,25 +336,56 @@ def reconcile(
     return sorted((case for cases in deferred.values() for case in cases.values()), key=lambda c: c["since"])
 
 
-def queue(runs: list[dict], commits: list[str], fetch_jobs: Callable[[dict], list[dict]] = jobs) -> list[dict]:
+def _job_durations(required: list[dict]) -> dict[str, float]:
+    """Job runtime excludes workflow and runner queue delays."""
+    durations = {}
+    for job in required:
+        if job.get("started_at") and job.get("completed_at") and job["conclusion"] != "skipped":
+            elapsed = (timestamp(job["completed_at"]) - timestamp(job["started_at"])).total_seconds()
+            if elapsed >= 0:
+                durations[job["name"]] = elapsed
+    return durations
+
+
+def queue(
+    runs: list[dict],
+    commits: list[str],
+    fetch_jobs: Callable[[dict], list[dict]] = jobs,
+    *,
+    observed_at: datetime | None = None,
+) -> list[dict]:
     """Time each main push through the earliest observed verified descendant."""
     positions = {sha: index for index, sha in enumerate(commits)}
     verified = {}
     result: list[dict] = []
-    for run in latest_attempts(runs):
+    observed_at = observed_at or datetime.now(timezone.utc)
+    ordered = latest_attempts(runs)
+    for index, run in enumerate(ordered):
         sha = run["head_sha"]
         start = timestamp(run["created_at"])
         attempt = attempt_jobs(run, fetch_jobs(run))
         required = [job for job in attempt if job["name"] in REQUIRED]
         started = [timestamp(j["started_at"]) for j in required if j.get("started_at") and j["conclusion"] != "skipped"]
-        if sha in positions and run["conclusion"] == "success":
-            if next(history([sha], [run], lambda _: attempt))[2] == "verified":
-                verified[sha] = max(timestamp(j["completed_at"]) for j in required)
+        exact = (
+            sha in positions
+            and run["conclusion"] == "success"
+            and next(history([sha], [run], lambda _: attempt))[2] == "verified"
+        )
+        if exact:
+            verified[sha] = max(timestamp(j["completed_at"]) for j in required)
         first = run["run_attempt"] == 1
         result.append(
             {
                 "run": run["id"],
                 "revision": sha,
+                "attempt": run["run_attempt"],
+                "previous_push_run": ordered[index + 1]["id"] if index + 1 < len(ordered) else None,
+                "next_push_run": ordered[index - 1]["id"] if index else None,
+                "exact_verified": exact,
+                "job_seconds": _job_durations(required),
+                "pending_seconds": max(0.0, (observed_at - start).total_seconds())
+                if first and not started and run.get("status") in ("queued", "pending", "waiting", "requested")
+                else None,
                 "workflow_start_seconds": (timestamp(run["run_started_at"]) - start).total_seconds()
                 if first and run.get("run_started_at")
                 else None,

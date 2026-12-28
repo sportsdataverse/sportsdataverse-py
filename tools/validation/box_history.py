@@ -86,7 +86,12 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
     day = date.fromisoformat(report["date"])
     if not timestamp(run["created_at"]).date() <= day <= timestamp(run["updated_at"]).date():
         raise ValueError("report outside run dates")
-    if not isinstance(report["complete"], bool) or set(report["sources"]) != set(SOURCES):
+    if (
+        not isinstance(report["complete"], bool)
+        or not isinstance(report["sources"], dict)
+        or set(report["sources"]) != set(SOURCES)
+        or not all(isinstance(row, dict) for row in report["sources"].values())
+    ):
         raise ValueError("inconsistent sources or completion flag")
     # Keep the aggregate even when the optional row audit failed or was not yet published.
     try:
@@ -116,6 +121,8 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
         pl.exceptions.PanicException,
     ) as exc:
         provenance["details_unverified"] = str(exc)
+    provenance["report_complete"] = report["complete"]
+    provenance["source_errors"] = {name: row["error"] for name, row in report["sources"].items() if row.get("error")}
     return day, content, provenance
 
 
@@ -144,6 +151,12 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
             raise ValueError("expected scheduled validation on main")
         entry = {"run": run["id"], "revision": run["head_sha"], "created": run["created_at"]}
         entries.append(entry)
+        entry.update(
+            workflow=run["path"],
+            attempt=run["run_attempt"],
+            expected_report=f"box-report-{run['id']}",
+            expected_details=f"box-audit-{run['id']}-{run['run_attempt']}",
+        )
         try:
             ledger: Ledger = {}
             day, content, provenance = _report(run, audit, directory, ledger)
@@ -153,7 +166,9 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
             path = directory / f"box-{day}-{int(run['id'])}.json"
             _retain(path, content)
             manifest = {
-                **entry,
+                "run": entry["run"],
+                "revision": entry["revision"],
+                "created": entry["created"],
                 "archive_digest": provenance["archive_digest"],
                 "artifact_id": provenance["artifact_id"],
                 "attempt": run["run_attempt"],
@@ -168,13 +183,15 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
             ledgers.append(ledger)
             entry.update(manifest)
             entry.update(provenance)
+            if not provenance["report_complete"] or provenance["source_errors"]:
+                entry["incomplete"] = "incomplete report or unavailable source"
         except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
             entry["unverified"] = str(exc)
 
     result = trend(paths)
     # Missing the newest week must not leave an earlier window looking current.
     full = len(entries) == len(paths) == 4 and not audit.errors
-    full_details = full and all("details" in entry for entry in entries)
+    full_details = full and all("details" in entry and entry["report_complete"] for entry in entries)
     for source, row in result.items():
         row["review_eligible"] = row["review_eligible"] and full_details
         row["weeks_short"] = max(0, 4 - row["comparable_weeks"])
