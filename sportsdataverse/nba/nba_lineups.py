@@ -790,6 +790,23 @@ def _keep_pending(
     return lineup
 
 
+def _rotation_fives(
+    boundaries: np.ndarray, in_times: np.ndarray, out_times: np.ndarray, person_ids: np.ndarray
+) -> list[list[int | None]]:
+    """One five per half-open interval, then the five at the inclusive game end."""
+
+    def five(active: np.ndarray) -> list[int | None]:
+        # hoopR keeps the five smallest distinct IDs when stints overlap.
+        players: list[int] = sorted(set(active.tolist()))[:5]
+        return players + [None] * (5 - len(players))
+
+    midpoints = (boundaries[:-1] + boundaries[1:]) / 2.0
+    lineups = [five(person_ids[(in_times <= mid) & (out_times > mid)]) for mid in midpoints]
+    end = boundaries[-1]
+    lineups.append(five(person_ids[(in_times <= end) & (out_times >= end)]))
+    return lineups
+
+
 def _resolve_team_oncourt(
     stints: list[dict],
     pbp_rows: list[dict],
@@ -842,31 +859,7 @@ def _resolve_team_oncourt(
         return [lineup_edge] * len(pbp_times)
 
     n_intervals = n_bounds - 1
-    midpoints = (boundaries[:-1] + boundaries[1:]) / 2.0
-
-    # Build lineup for each interval k via its midpoint.
-    all_lineups: list[list[int | None]] = []
-    for k in range(n_intervals):
-        mid = float(midpoints[k])
-        mask = (in_times <= mid) & (out_times > mid)
-        active_raw = person_ids[mask].tolist()
-        active_dedup = list(dict.fromkeys(active_raw))
-        # [:5] matches hoopR: if >5 stints overlap a midpoint (a rare NBA-API
-        # data quirk), keep the first 5 by ascending id.
-        active_sorted: list[int] = sorted(active_dedup)[:5]
-        row_lineup: list[int | None] = active_sorted + [None] * (5 - len(active_sorted))
-        all_lineups.append(row_lineup)
-
-    # Game-end lineup: players with in_time <= max_t AND out_time >= max_t.
-    max_t = float(boundaries[n_bounds - 1])
-    mask_end = (in_times <= max_t) & (out_times >= max_t)
-    active_end_raw = person_ids[mask_end].tolist()
-    active_end_dedup = list(dict.fromkeys(active_end_raw))
-    # [:5] matches hoopR: keep the first 5 by ascending id if >5 stints overlap
-    # the game-end boundary (same rare NBA-API quirk as the per-interval case).
-    active_end_sorted: list[int] = sorted(active_end_dedup)[:5]
-    final_lineup: list[int | None] = active_end_sorted + [None] * (5 - len(active_end_sorted))
-    all_lineups.append(final_lineup)
+    all_lineups = _rotation_fives(boundaries, in_times, out_times, person_ids)
 
     # Build a fast boundary-membership set for O(1) lookup.
     boundary_set: set[float] = set(boundaries.tolist())
@@ -876,13 +869,9 @@ def _resolve_team_oncourt(
     for row, elapsed, is_ps in zip(pbp_rows, pbp_times, pbp_period_start, strict=True):
         an = int(row["_order"])
 
-        if elapsed not in boundary_set:
-            # Interior of an interval — standard right-biased searchsorted.
-            idx = int(np.searchsorted(boundaries, elapsed, side="right") - 1)
-        elif is_ps:
-            # Exactly on a boundary AND this is the period-start event.
-            # The rotation boundary here was created by the period transition,
-            # so this event sees the POST-boundary (new-period) lineup.
+        if elapsed not in boundary_set or is_ps:
+            # Right-biased within a stint. A period start also takes the NEW
+            # period's lineup, even when it shares an elapsed time with a sub.
             idx = int(np.searchsorted(boundaries, elapsed, side="right") - 1)
         else:
             # Exactly on a boundary; use same-team substitution ordering to
@@ -1018,6 +1007,67 @@ def _ordered_rotation_rows(enhanced_pbp: pl.DataFrame) -> tuple[list[dict], bool
     return pbp_rows, has_order
 
 
+def _validated_rotation_stints(rotation: dict[str, list[dict]]) -> tuple[list[dict], list[dict]] | None:
+    """Reject empty or inconsistent minutes before constructing a lineup for either side."""
+    # Accept both capitalization variants.
+    home_stints = rotation.get("HomeTeam") or rotation.get("homeTeam") or []
+    away_stints = rotation.get("AwayTeam") or rotation.get("awayTeam") or []
+
+    if not home_stints and not away_stints:
+        logger.warning("players_on_court_from_rotation: rotation dict has no stints — returning empty frame")
+        return None
+
+    # Overlapping, dropped, negative or inverted stints map to plausible-looking
+    # but wrong lineups with every slot filled, so no downstream null check sees them.
+    coverage_err = _rotation_coverage_error(rotation)
+    if coverage_err > _ROTATION_COVERAGE_TOLERANCE:
+        logger.warning(
+            "players_on_court_from_rotation: stints off five players' game time by %.1f%% — returning empty frame",
+            coverage_err * 100,
+        )
+        return None
+
+    return home_stints, away_stints
+
+
+def _rotation_boundaries(pbp_rows: list[dict], league_id: str | None) -> tuple[list[float], list[bool]]:
+    """Compute elapsed times and period starts once for both teams."""
+    # The rotation clock runs on the game's own period lengths (WNBA quarters
+    # are 600 s, its pre-2006 halves 1200 s) -- never assume the NBA's 720 s.
+    clock = _regulation_clock(pbp_rows[0]["game_id"], league_id)
+    pbp_times: list[float] = []
+    pbp_period_start: list[bool] = []
+    for r in pbp_rows:
+        period = int(r["period"])
+        sr = float(r["seconds_remaining"] or 0.0)
+        pbp_times.append(_elapsed_time(period, sr, clock))
+        pbp_period_start.append(_is_period_start(period, sr, clock))
+
+    return pbp_times, pbp_period_start
+
+
+def _rotation_lineup_frame(
+    pbp_rows: list[dict],
+    has_order: bool,
+    home_lineups: list[list[int | None]],
+    away_lineups: list[list[int | None]],
+) -> pl.DataFrame:
+    """Keep original row order and pad unavailable lineup slots through the fifth player."""
+    out_rows: list[dict] = []
+    for event, home, away in zip(pbp_rows, home_lineups, away_lineups, strict=True):
+        row: dict = {
+            "game_id": event["game_id"],
+            "action_number": int(event["action_number"]),
+            "order_index": event.get("order_index") if has_order else None,
+            "period": int(event["period"]),
+        }
+        for side, five in (("home", home), ("away", away)):
+            for j in range(5):
+                row[f"{side}_player_{j + 1}"] = five[j] if j < len(five) else None
+        out_rows.append(row)
+    return pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)
+
+
 def players_on_court_from_rotation(
     enhanced_pbp: pl.DataFrame,
     rotation: dict[str, list[dict]],
@@ -1092,37 +1142,12 @@ def players_on_court_from_rotation(
     if enhanced_pbp.is_empty():
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
-    # Accept both capitalization variants.
-    home_stints = rotation.get("HomeTeam") or rotation.get("homeTeam") or []
-    away_stints = rotation.get("AwayTeam") or rotation.get("awayTeam") or []
-
-    if not home_stints and not away_stints:
-        logger.warning("players_on_court_from_rotation: rotation dict has no stints — returning empty frame")
+    stints = _validated_rotation_stints(rotation)
+    if stints is None:
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
-
-    # Overlapping, dropped, negative or inverted stints map to plausible-looking
-    # but wrong lineups with every slot filled, so no downstream null check sees them.
-    coverage_err = _rotation_coverage_error(rotation)
-    if coverage_err > _ROTATION_COVERAGE_TOLERANCE:
-        logger.warning(
-            "players_on_court_from_rotation: stints off five players' game time by %.1f%% — returning empty frame",
-            coverage_err * 100,
-        )
-        return pl.DataFrame(schema=LINEUPS_SCHEMA)
-
-    # Fetch per-row elapsed times, period-start flags, and team-separated sub maps.
+    home_stints, away_stints = stints
     pbp_rows, has_order = _ordered_rotation_rows(enhanced_pbp)
-
-    # The rotation clock runs on the game's own period lengths (WNBA quarters
-    # are 600 s, its pre-2006 halves 1200 s) -- never assume the NBA's 720 s.
-    clock = _regulation_clock(pbp_rows[0]["game_id"], league_id)
-    pbp_times: list[float] = []
-    pbp_period_start: list[bool] = []
-    for r in pbp_rows:
-        period = int(r["period"])
-        sr = float(r["seconds_remaining"] or 0.0)
-        pbp_times.append(_elapsed_time(period, sr, clock))
-        pbp_period_start.append(_is_period_start(period, sr, clock))
+    pbp_times, pbp_period_start = _rotation_boundaries(pbp_rows, league_id)
 
     # Build per-team substitution maps (elapsed → [(order, outgoing id, incoming name), ...]).
     # Kept separate so that an away sub at time T does not affect home boundary
@@ -1134,24 +1159,7 @@ def players_on_court_from_rotation(
     home_lineups = _resolve_team_oncourt(home_stints, pbp_rows, pbp_times, pbp_period_start, home_sub_map)
     away_lineups = _resolve_team_oncourt(away_stints, pbp_rows, pbp_times, pbp_period_start, away_sub_map)
 
-    out_rows: list[dict] = []
-    for i, r in enumerate(pbp_rows):
-        h = home_lineups[i]
-        a = away_lineups[i]
-        row: dict = {
-            "game_id": r["game_id"],
-            "action_number": int(r["action_number"]),
-            # the pbp row key only when it is one (complete, unique, integer); else null, never a broken key
-            "order_index": r.get("order_index") if has_order else None,
-            "period": int(r["period"]),
-        }
-        for j in range(5):
-            row[f"home_player_{j + 1}"] = h[j] if j < len(h) and h[j] is not None else None
-        for j in range(5):
-            row[f"away_player_{j + 1}"] = a[j] if j < len(a) and a[j] is not None else None
-        out_rows.append(row)
-
-    return pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)
+    return _rotation_lineup_frame(pbp_rows, has_order, home_lineups, away_lineups)
 
 
 def players_on_court(

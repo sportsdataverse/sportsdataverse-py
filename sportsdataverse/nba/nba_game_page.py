@@ -213,8 +213,10 @@ def _margin_to_prob(lg: str, margin: float) -> float:
     if lg in _NCAA:
         from sportsdataverse.mbb.mbb_game_predict import win_prob_from_margin as ncaa_win_prob_from_margin
 
-        return ncaa_win_prob_from_margin(margin, league=_NCAA[lg])
-    return win_prob_from_margin(margin, league_id=_NBA_FAMILY_IDS[lg])
+        probability: float = ncaa_win_prob_from_margin(margin, league=_NCAA[lg])
+    else:
+        probability = win_prob_from_margin(margin, league_id=_NBA_FAMILY_IDS[lg])
+    return probability
 
 
 def _hfa(lg: str) -> float:
@@ -222,8 +224,10 @@ def _hfa(lg: str) -> float:
     if lg in _NCAA:
         from sportsdataverse.mbb.mbb_prediction_constants import get_constants as ncaa_constants
 
-        return ncaa_constants(_NCAA[lg]).hfa
-    return get_constants(_NBA_FAMILY_IDS[lg]).hfa
+        advantage: float = ncaa_constants(_NCAA[lg]).hfa
+    else:
+        advantage = get_constants(_NBA_FAMILY_IDS[lg]).hfa
+    return advantage
 
 
 def _is_neutral(neutral_site: object) -> bool:
@@ -358,6 +362,51 @@ def ot_adjusted_seconds(pbp: pl.DataFrame, *, regulation_periods: int = REGULATI
     )
 
 
+def _check_scoring_input(pbp: pl.DataFrame) -> None:
+    """Validate the clock and single-game contract even for an empty frame."""
+    for c in _SCORE_COLS:
+        if c not in pbp.columns:
+            raise pl.exceptions.ColumnNotFoundError(f"score_win_prob needs column {c!r}")
+    _period_clock(pbp)  # raises before the empty-frame return, like the column loop
+    if "game_id" in pbp.columns and pbp.height and pbp["game_id"].n_unique() > 1:
+        raise ValueError(f"score_win_prob scores one game; got {pbp['game_id'].n_unique()} game_id values")
+
+
+def _empty_scored_plays(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Preserve input columns and append the five typed scoring columns."""
+    return pbp.with_columns(
+        pl.lit(None, dtype=pl.Float64).alias("pregame_home_prob"),
+        pl.lit(None, dtype=pl.String).alias("prior_source"),
+        pl.lit(None, dtype=pl.String).alias("wp_regime"),
+        pl.lit(None, dtype=pl.Float64).alias("home_win_prob"),
+        pl.lit(None, dtype=pl.Float64).alias("wp_delta"),
+    )
+
+
+def _opening_prior(
+    filled: pl.DataFrame, lg: str, neutral_site: bool | None, rated_home_prob: float | None
+) -> tuple[float, str]:
+    """Use the opening play's line and availability together, even if either changes midgame."""
+    first = filled.row(0, named=True)
+    return home_prior(
+        first["home_team_spread"],
+        first["game_spread_available"],
+        league=lg,
+        neutral_site=neutral_site,
+        rated_home_prob=rated_home_prob,
+    )
+
+
+def _settled_win_prob(filled: pl.DataFrame, tagged: pl.DataFrame, lg: str, reg: int, prior: float) -> pl.Series:
+    """Settle only a final play, using the same filled scores as the model."""
+    wp = _in_game_win_prob(lg, tagged, prior)
+    if "type_text" in filled.columns:
+        ends = filled.select(_game_end(reg)).to_series()
+        settled = (filled["home_score"] > filled["away_score"]).cast(pl.Float64)
+        wp = pl.select(pl.when(ends).then(settled).otherwise(wp).alias("w")).to_series()
+    return wp
+
+
 def score_win_prob(
     pbp: pl.DataFrame,
     *,
@@ -434,39 +483,17 @@ def score_win_prob(
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     lg = _resolve_league(league, league_id)
-    for c in _SCORE_COLS:
-        if c not in pbp.columns:
-            raise pl.exceptions.ColumnNotFoundError(f"score_win_prob needs column {c!r}")
-    _period_clock(pbp)  # raises before the empty-frame return, like the column loop
-    if "game_id" in pbp.columns and pbp.height and pbp["game_id"].n_unique() > 1:
-        raise ValueError(f"score_win_prob scores one game; got {pbp['game_id'].n_unique()} game_id values")
+    _check_scoring_input(pbp)
     if pbp.height == 0:
-        return pbp.with_columns(
-            pl.lit(None, dtype=pl.Float64).alias("pregame_home_prob"),
-            pl.lit(None, dtype=pl.String).alias("prior_source"),
-            pl.lit(None, dtype=pl.String).alias("wp_regime"),
-            pl.lit(None, dtype=pl.Float64).alias("home_win_prob"),
-            pl.lit(None, dtype=pl.Float64).alias("wp_delta"),
-        )
+        return _empty_scored_plays(pbp)
     season = _box_season(pbp)  # the first non-null, non-NaN season, or None
     reg = regulation_periods if regulation_periods is not None else game_regulation_periods(lg, season=season)
     # a null score on a play means the score did not change; a null before the first score is 0-0.
     # Only the model input is filled: the returned score columns stay as given.
     filled = pbp.with_columns(pl.col("home_score", "away_score").forward_fill().fill_null(0))
-    first = filled.row(0, named=True)
-    prior, source = home_prior(
-        first["home_team_spread"],
-        first["game_spread_available"],
-        league=lg,
-        neutral_site=neutral_site,
-        rated_home_prob=rated_home_prob,
-    )
+    prior, source = _opening_prior(filled, lg, neutral_site, rated_home_prob)
     tagged = ot_adjusted_seconds(filled, regulation_periods=reg)
-    wp = _in_game_win_prob(lg, tagged, prior)
-    if "type_text" in pbp.columns:
-        ends = filled.select(_game_end(reg)).to_series()
-        settled = (filled["home_score"] > filled["away_score"]).cast(pl.Float64)
-        wp = pl.select(pl.when(ends).then(settled).otherwise(wp).alias("w")).to_series()
+    wp = _settled_win_prob(filled, tagged, lg, reg, prior)
     return pbp.with_columns(
         pl.lit(prior, dtype=pl.Float64).alias("pregame_home_prob"),
         pl.lit(source, dtype=pl.String).alias("prior_source"),
@@ -607,7 +634,8 @@ def _exhibition_ids(schedule: pl.DataFrame | None) -> list[int]:
         hit = hit | (pl.col("type_abbreviation") == "ALLSTAR").fill_null(False)
     if "notes_headline" in cols:
         hit = hit | pl.col("notes_headline").str.contains(_EXHIBITION_HEADLINE).fill_null(False)
-    return schedule.filter(hit)["game_id"].cast(pl.Int64).to_list()
+    game_ids: list[int] = schedule.filter(hit)["game_id"].cast(pl.Int64).to_list()
+    return game_ids
 
 
 def season_game_excitement(
@@ -935,6 +963,19 @@ def _check_two_teams(team_box: pl.DataFrame, who: str) -> None:
         raise ValueError(f"{who} needs two different teams of the same game_id")
 
 
+def _pair_team_boxes(team_box: pl.DataFrame, poss: pl.Expr) -> pl.DataFrame:
+    """Attach opponent points, defensive rebounds and the opposing estimate of possessions."""
+    own = team_box.with_columns(poss.cast(pl.Float64).alias("_own_poss"))
+    opp = own.select(
+        pl.col("game_id"),
+        pl.col("team_id").alias("_opp_id"),
+        pl.col("team_score").alias("_opp_score"),
+        pl.col("defensive_rebounds").alias("_opp_drb"),
+        pl.col("_own_poss").alias("_opp_poss"),
+    )
+    return own.join(opp, on="game_id", how="inner").filter(pl.col("team_id") != pl.col("_opp_id"))
+
+
 def team_game_rates(
     team_box: pl.DataFrame,
     *,
@@ -1013,24 +1054,12 @@ def team_game_rates(
     _check_two_teams(team_box, "team_game_rates")
     season = _box_season(team_box)
     reg = regulation_periods if regulation_periods is not None else game_regulation_periods(lg, season=season)
-    if lg == "nba":
-        team_box = _repair_shifted_rebounds(team_box)
+    team_box = _repair_shifted_rebounds(team_box) if lg == "nba" else team_box
     tov = _tov(team_box, lg, season)
     fga, fta = pl.col("field_goals_attempted"), pl.col("free_throws_attempted")
     w = ft_possession_weight(lg)
-    own = team_box.with_columns(
-        (fga - pl.col("offensive_rebounds") + tov + w * fta).cast(pl.Float64).alias("_own_poss"),
-    )
-    opp = own.select(
-        pl.col("game_id"),
-        pl.col("team_id").alias("_opp_id"),
-        pl.col("team_score").alias("_opp_score"),
-        pl.col("defensive_rebounds").alias("_opp_drb"),
-        pl.col("_own_poss").alias("_opp_poss"),
-    )
-    joined = own.join(opp, on="game_id", how="inner").filter(pl.col("team_id") != pl.col("_opp_id"))
+    joined = _pair_team_boxes(team_box, (fga - pl.col("offensive_rebounds") + tov + w * fta))
     minutes = game_minutes(periods if periods is not None else reg, league=lg, regulation_periods=reg)
-    regulation = _REGULATION_MINUTES[lg]
     poss = (pl.col("_own_poss") + pl.col("_opp_poss")) / 2.0
     return joined.select(
         "game_id",
@@ -1042,7 +1071,7 @@ def team_game_rates(
         poss.alias("possessions"),
         _ratio(100.0 * pl.col("team_score"), poss).alias("off_rtg"),
         _ratio(100.0 * pl.col("_opp_score"), poss).alias("def_rtg"),
-        (float(regulation) * poss / float(minutes)).alias("pace"),
+        (float(_REGULATION_MINUTES[lg]) * poss / float(minutes)).alias("pace"),
         tov.alias("total_turnovers"),
         pl.lit(minutes, dtype=pl.Int64).alias("game_minutes"),
     )
@@ -1133,6 +1162,70 @@ def player_game_rates(
     )
 
 
+def _score_page_plays(
+    pbp: pl.DataFrame, lg: str, reg: int, neutral_site: bool | None, rated_home_prob: float | None
+) -> tuple[pl.DataFrame, dict[str, object]]:
+    """Score available plays or recover only the prior before tip-off."""
+    if pbp.height:  # a game with 10 or fewer plays parses to a zero-column frame; nothing to score yet
+        # the builder makes a participant column only once a play fills it: a live college game can run past 30
+        # plays before one names a second player, and the player splits read both
+        pbp = pbp.with_columns(
+            pl.lit(None, dtype=pl.Int32).alias(c) for c in ("athlete_id_1", "athlete_id_2") if c not in pbp.columns
+        )
+        pbp = shot_coordinates(
+            score_win_prob(
+                pbp, league=lg, regulation_periods=reg, neutral_site=neutral_site, rated_home_prob=rated_home_prob
+            )
+        )
+        prior_prob, prior_source = pbp["pregame_home_prob"][0], pbp["prior_source"][0]
+        spread, available = pbp["home_team_spread"][0], bool(pbp["game_spread_available"][0] or False)
+    else:
+        prior_prob, prior_source = home_prior(
+            None, None, league=lg, neutral_site=neutral_site, rated_home_prob=rated_home_prob
+        )
+        spread, available = None, False
+    return pbp, {
+        "home_win_prob": prior_prob,
+        "source": prior_source,
+        "home_team_spread": spread,
+        "game_spread_available": available,
+    }
+
+
+def _assemble_page_tables(
+    pbp: pl.DataFrame,
+    team_box: pl.DataFrame,
+    player_box: pl.DataFrame,
+    *,
+    lg: str,
+    periods: int,
+    reg: int,
+    shot_cells: pl.DataFrame | None,
+    prior: dict[str, object],
+) -> dict[str, object]:
+    """Build rates only with two boxed teams. Keep play-based splits independently available."""
+    two_teams = team_box.height == 2
+    from sportsdataverse.nba.nba_game_expected import team_game_expected  # these import this module
+    from sportsdataverse.nba.nba_game_splits import player_game_splits, team_game_splits
+
+    return {
+        "pbp": pbp,
+        "team_game_rates": team_game_rates(team_box, periods=periods, league=lg, regulation_periods=reg)
+        if two_teams
+        else pl.DataFrame(schema=_TEAM_RATES_SCHEMA),
+        "player_game_rates": player_game_rates(player_box, team_box, periods=periods, league=lg, regulation_periods=reg)
+        if two_teams and not player_box.is_empty()
+        else pl.DataFrame(schema=_PLAYER_RATES_SCHEMA),
+        "team_game_splits": team_game_splits(pbp, player_box, league=lg, regulation_periods=reg),
+        "player_game_splits": player_game_splits(pbp, player_box, league=lg, regulation_periods=reg),
+        "team_game_expected": team_game_expected(pbp, league=lg, regulation_periods=reg, cells=shot_cells),
+        "periods": periods,
+        "regulation_periods": reg,
+        "period_kind": "half" if reg == 2 else "quarter",
+        "prior": prior,
+    }
+
+
 def game_page_tables(
     pbp: pl.DataFrame,
     team_box: pl.DataFrame,
@@ -1220,57 +1313,19 @@ def game_page_tables(
     season = _box_season(pbp) or _box_season(team_box)  # before tip-off the pbp is empty
     reg = regulation_periods if regulation_periods is not None else game_regulation_periods(lg, season=season)
     periods = int(pbp["period_number"].max() or reg) if pbp.height else reg
-    if pbp.height:  # a game with 10 or fewer plays parses to a zero-column frame; nothing to score yet
-        # the builder makes a participant column only once a play fills it: a live college game can run past 30
-        # plays before one names a second player, and the player splits read both
-        pbp = pbp.with_columns(
-            pl.lit(None, dtype=pl.Int32).alias(c) for c in ("athlete_id_1", "athlete_id_2") if c not in pbp.columns
-        )
-        pbp = shot_coordinates(
-            score_win_prob(
-                pbp, league=lg, regulation_periods=reg, neutral_site=neutral_site, rated_home_prob=rated_home_prob
-            )
-        )
-        prior_prob, prior_source = pbp["pregame_home_prob"][0], pbp["prior_source"][0]
-        spread, available = pbp["home_team_spread"][0], bool(pbp["game_spread_available"][0] or False)
-    else:
-        (prior_prob, prior_source), spread, available = (
-            home_prior(None, None, league=lg, neutral_site=neutral_site, rated_home_prob=rated_home_prob),
-            None,
-            False,
-        )
-    two_teams = team_box.height == 2
-    from sportsdataverse.nba.nba_game_expected import team_game_expected  # these import this module
-    from sportsdataverse.nba.nba_game_splits import player_game_splits, team_game_splits
-
+    pbp, prior = _score_page_plays(pbp, lg, reg, neutral_site, rated_home_prob)
     if season is not None and "season" not in team_box.columns:  # D12: _tov reads the season from the box
         team_box = team_box.with_columns(pl.lit(season).alias("season"))
-    return {
-        "pbp": pbp,
-        "team_game_rates": team_game_rates(team_box, periods=periods, league=lg, regulation_periods=reg)
-        if two_teams
-        else pl.DataFrame(schema=_TEAM_RATES_SCHEMA),
-        "player_game_rates": player_game_rates(player_box, team_box, periods=periods, league=lg, regulation_periods=reg)
-        if two_teams and not player_box.is_empty()
-        else pl.DataFrame(schema=_PLAYER_RATES_SCHEMA),
-        "team_game_splits": team_game_splits(pbp, player_box, league=lg, regulation_periods=reg),
-        "player_game_splits": player_game_splits(pbp, player_box, league=lg, regulation_periods=reg),
-        "team_game_expected": team_game_expected(pbp, league=lg, regulation_periods=reg, cells=shot_cells),
-        "periods": periods,
-        "regulation_periods": reg,
-        "period_kind": "half" if reg == 2 else "quarter",
-        "prior": {
-            "home_win_prob": prior_prob,
-            "source": prior_source,
-            "home_team_spread": spread,
-            "game_spread_available": available,
-        },
-    }
+    return _assemble_page_tables(
+        pbp, team_box, player_box, lg=lg, periods=periods, reg=reg, shot_cells=shot_cells, prior=prior
+    )
 
 
 def _converter(lg: str, kind: str) -> Callable[..., pl.DataFrame]:
     """``helper_<lg>_<kind>`` from ``sportsdataverse.<lg>.<lg>_<kind>`` (play_by_play / team_box / player_box)."""
-    return getattr(importlib.import_module(f"sportsdataverse.{lg}.{lg}_{kind}"), f"helper_{lg}_{kind}")
+    module = importlib.import_module(f"sportsdataverse.{lg}.{lg}_{kind}")
+    convert: Callable[..., pl.DataFrame] = getattr(module, f"helper_{lg}_{kind}")
+    return convert
 
 
 def _payload_regulation(final: dict, lg: str) -> int:
