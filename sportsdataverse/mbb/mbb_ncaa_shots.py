@@ -132,6 +132,63 @@ def _empty_shots() -> pl.DataFrame:
     return pl.DataFrame(schema=SHOTS_SCHEMA)
 
 
+def _shot_clock(desc: str, period_model: tuple[int, int, int]) -> tuple[int | None, str | None, int | None]:
+    """Interpret the clock in the game's own regulation and overtime periods."""
+    n_reg, reg_len, ot_len = period_model
+    digit_m = _DIGIT_RE.search(desc)
+    period = int(digit_m.group(0)) if digit_m else None
+
+    clock_m = _CLOCK_RE.search(desc)
+    if clock_m is None or period is None:
+        clock = None
+        secs: int | None = None
+    else:
+        clock = clock_m.group(0)
+        elapsed_end = min(period, n_reg) * reg_len + max(period - n_reg, 0) * ot_len
+        # ponytail: R (:45-53) hardcodes halves 1200/2400 then flat 4200
+        # for period >= 8; the formula agrees through period 8 and only
+        # diverges at the unreachable 7-OT+ tail.
+        secs = elapsed_end - (int(clock_m.group(1)) * 60 + int(clock_m.group(2)))
+
+    return period, clock, secs
+
+
+def _shot_row(call: str, game_id: str, period_model: tuple[int, int, int]) -> dict[str, object] | None:
+    """Parse one chart entry in source order. A malformed call does not discard the rest of the game."""
+    text = call
+    for old, new in _SUFFIX_FIXES:
+        text = text.replace(old, new)  # R gsub = replace-all (:17-21)
+    parts = text.split(", ")
+    if len(parts) != 8:
+        # R's strsplit + rbind would mangle the whole game here; skip the
+        # one bad row instead and let parity tests surface any real drift.
+        logger.warning("game %s: skipping malformed addShot call: %r", game_id, call)
+        return None
+
+    raw_x = _float_or_none(parts[0])
+    raw_y = _float_or_none(parts[1])
+    desc = parts[5]  # single quotes kept, exactly as R's field split sees it
+
+    period, clock, secs = _shot_clock(desc, period_model)
+    player_m = _PLAYER_RE.search(desc)
+    team_m = _TEAM_RE.search(desc)
+    team = team_m.group(1) if team_m else None
+    if team is not None:
+        team = team.replace("&amp;", "&", 1)  # R str_replace = first hit (:36-39)
+
+    return {
+        "game_id": game_id,
+        "period": period,
+        "clock": clock,
+        "game_seconds": secs,
+        "team": team,
+        "player": player_m.group(1) if player_m else None,
+        "shot_result": "made" if parts[3] == "true" else "missed",
+        "x": raw_x / 100 * 94 if raw_x is not None else None,
+        "y": 50 - raw_y / 100 * 50 if raw_y is not None else None,
+    }
+
+
 def parse_ncaa_bb_shots(
     html: str,
     game_id: str,
@@ -186,81 +243,16 @@ def parse_ncaa_bb_shots(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    n_reg, reg_len, ot_len = period_model
-
-    periods: list[int | None] = []
-    clocks: list[str | None] = []
-    game_seconds: list[int | None] = []
-    teams: list[str | None] = []
-    players: list[str | None] = []
-    results: list[str] = []
-    xs: list[float | None] = []
-    ys: list[float | None] = []
-
+    rows = []
     if isinstance(html, bytes):  # parse_html (the other ports) reads bytes too
         html = html.decode("utf-8", "replace")
     for call in _ADD_SHOT_RE.findall(html if isinstance(html, str) else ""):  # None/list/dict -> zero rows
-        text = call
-        for old, new in _SUFFIX_FIXES:
-            text = text.replace(old, new)  # R gsub = replace-all (:17-21)
-        parts = text.split(", ")
-        if len(parts) != 8:
-            # R's strsplit + rbind would mangle the whole game here; skip the
-            # one bad row instead and let parity tests surface any real drift.
-            logger.warning("game %s: skipping malformed addShot call: %r", game_id, call)
-            continue
-
-        raw_x = _float_or_none(parts[0])
-        raw_y = _float_or_none(parts[1])
-        desc = parts[5]  # single quotes kept, exactly as R's field split sees it
-
-        digit_m = _DIGIT_RE.search(desc)
-        period = int(digit_m.group(0)) if digit_m else None
-
-        clock_m = _CLOCK_RE.search(desc)
-        if clock_m is None or period is None:
-            clock = None
-            secs: int | None = None
-        else:
-            clock = clock_m.group(0)
-            elapsed_end = min(period, n_reg) * reg_len + max(period - n_reg, 0) * ot_len
-            # ponytail: R (:45-53) hardcodes halves 1200/2400 then flat 4200
-            # for period >= 8; the formula agrees through period 8 and only
-            # diverges at the unreachable 7-OT+ tail.
-            secs = elapsed_end - (int(clock_m.group(1)) * 60 + int(clock_m.group(2)))
-
-        player_m = _PLAYER_RE.search(desc)
-        team_m = _TEAM_RE.search(desc)
-        team = team_m.group(1) if team_m else None
-        if team is not None:
-            team = team.replace("&amp;", "&", 1)  # R str_replace = first hit (:36-39)
-
-        periods.append(period)
-        clocks.append(clock)
-        game_seconds.append(secs)
-        teams.append(team)
-        players.append(player_m.group(1) if player_m else None)
-        results.append("made" if parts[3] == "true" else "missed")  # R :44
-        xs.append(raw_x / 100 * 94 if raw_x is not None else None)  # R :32
-        ys.append(50 - raw_y / 100 * 50 if raw_y is not None else None)  # R :33
-
-    if not periods:
+        row = _shot_row(call, game_id, period_model)
+        if row is not None:
+            rows.append(row)
+    if not rows:
         return _empty_shots()
-
-    df = pl.DataFrame(
-        {
-            "game_id": [game_id] * len(periods),
-            "period": periods,
-            "clock": clocks,
-            "game_seconds": game_seconds,
-            "team": teams,
-            "player": players,
-            "shot_result": results,
-            "x": xs,
-            "y": ys,
-        },
-        schema={k: v for k, v in SHOTS_SCHEMA.items() if k != "shot_dist"},
-    )
+    df = pl.DataFrame(rows, schema={k: v for k, v in SHOTS_SCHEMA.items() if k != "shot_dist"})
 
     # Side heuristic per (team, period): "right" needs >= 3 shots with x > 50
     # (R :78-79; game_id is constant within one parse, so the R group
@@ -388,6 +380,26 @@ def _shot_locations(
     return out.to_pandas() if return_as_pandas else out
 
 
+def _check_shot_join(pbp: pl.DataFrame, shots: pl.DataFrame) -> None:
+    """Reject different game populations or incompatible key types before numbering shots."""
+    # R sort(unique(...)) drops NAs before the identical() guard (:94-99).
+    pbp_ids = sorted(pbp["game_id"].drop_nulls().unique().to_list())
+    shot_ids = sorted(shots["game_id"].drop_nulls().unique().to_list())
+    if pbp_ids != shot_ids:
+        raise ValueError("PBP and Shot Locations do not match.")
+
+    for left_key, right_key in (
+        ("game_id", "game_id"),
+        ("game_seconds", "game_seconds"),
+        ("event_result", "shot_result"),
+    ):
+        if pbp.schema[left_key] != shots.schema[right_key]:
+            raise ValueError(
+                f"join key dtype mismatch: pbp[{left_key!r}]={pbp.schema[left_key]} "
+                f"!= shots[{right_key!r}]={shots.schema[right_key]}"
+            )
+
+
 @overload
 def ncaa_mbb_join_pbp_shots(
     pbp: pl.DataFrame,
@@ -472,23 +484,7 @@ def ncaa_mbb_join_pbp_shots(
 
     .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    # R sort(unique(...)) drops NAs before the identical() guard (:94-99).
-    pbp_ids = sorted(pbp["game_id"].drop_nulls().unique().to_list())
-    shot_ids = sorted(shots["game_id"].drop_nulls().unique().to_list())
-    if pbp_ids != shot_ids:
-        raise ValueError("PBP and Shot Locations do not match.")
-
-    for left_key, right_key in (
-        ("game_id", "game_id"),
-        ("game_seconds", "game_seconds"),
-        ("event_result", "shot_result"),
-    ):
-        if pbp.schema[left_key] != shots.schema[right_key]:
-            raise ValueError(
-                f"join key dtype mismatch: pbp[{left_key!r}]={pbp.schema[left_key]} "
-                f"!= shots[{right_key!r}]={shots.schema[right_key]}"
-            )
-
+    _check_shot_join(pbp, shots)
     pbp_rowed = pbp.with_columns(pl.int_range(pl.len()).over("game_id").alias("__row"))
     shot_att = pbp_rowed.filter(pl.col("shot_value").is_in([2, 3]))
     no_shot_att = pbp_rowed.filter(pl.col("shot_value").is_null() | (pl.col("shot_value") == 1))

@@ -4378,6 +4378,116 @@ def _unmirror_kick_landings(play_df: pl.DataFrame, next_start: pl.Expr | None = 
     )
 
 
+def _punt_distance_from_field_position(
+    text: pl.Expr, start: pl.Expr, end: pl.Expr, punt_ok: pl.Expr, punt_return: pl.Expr
+) -> pl.Expr:
+    """Recover the kick length only when a touchback or landing can be identified."""
+    punt_landing = 100 - end - punt_return
+    ambiguous_touchback = (
+        (punt_return == 0) & (end == 80) & ~text.str.contains(_PUNT_FIELD_OUTCOME_RE).fill_null(False)
+    ).fill_null(False)
+    punt_yds = pl.when(pl.col("punt_tb") == True).then(start).otherwise(start - punt_landing)
+    return (
+        pl.when(
+            punt_ok
+            & pl.col("yds_punted").is_null()
+            & ((pl.col("punt_tb") == True) | ((punt_landing >= -10) & ~ambiguous_touchback))
+            & punt_yds.is_between(0, 80)
+        )
+        .then(punt_yds)
+        .otherwise(None)
+    )
+
+
+def _kickoff_distance_from_field_position(text: pl.Expr, start: pl.Expr, end: pl.Expr, clean: pl.Expr) -> pl.Expr:
+    """Infer kickoff distance under the feed's season-specific spot convention."""
+    touchback_text = text.str.contains(r"(?i)touchback").fill_null(False) & ~text.str.contains(
+        r"(?i)fair catch|fair caught"
+    ).fill_null(False)
+
+    # 2004 cannot read the spot, so a kick the previous two rows may have moved (a flag
+    # enforced on the kickoff, a free kick after a safety) is not assumed to be from the
+    # 35. Measured on 2005, where ESPN does store the spot: the 35 assumption is exact on
+    # 97.9% of non-touchback kickoffs without such a row and 64.6% with one.
+    prior_flag_or_safety = pl.any_horizontal(
+        pl.col(c).shift(n).cast(pl.Utf8, strict=False).str.contains(r"(?i)penalty|safety").fill_null(False)
+        for c in ("text", "type.text")
+        for n in (1, 2)
+    )
+    kick_spot = pl.when(pl.col("season") <= 2004).then(pl.lit(65, pl.Int64)).otherwise(start)
+    kick_landing = 100 - end - pl.col("yds_kickoff_return").cast(pl.Int64)
+    kick_yds = (
+        pl.when(touchback_text)
+        .then(kick_spot)
+        .when(
+            (pl.col("kickoff_tb") == False)
+            & (kick_landing >= -10)
+            & ((pl.col("season") > 2004) | (kick_landing == start))
+        )
+        .then(kick_spot - kick_landing)
+        .otherwise(None)
+    )
+    return (
+        pl.when(
+            (pl.col("kickoff_play") == True)
+            & clean
+            & (pl.col("kickoff_oob") == False)
+            & pl.col("yds_kickoff").is_null()
+            & ((pl.col("season") > 2004) | ~prior_flag_or_safety)
+            & kick_spot.is_between(50, 85)
+            & kick_yds.is_between(0, 75)
+        )
+        .then(kick_yds)
+        .otherwise(None)
+    )
+
+
+def _punt_return_from_field_position(
+    text: pl.Expr, start: pl.Expr, end: pl.Expr, punt_ok: pl.Expr, punt_return: pl.Expr
+) -> pl.Expr:
+    """Require independent confirmation of the receiver's spot on the next live play."""
+    return_yds = 100 - end - (start - pl.col("yds_punted").cast(pl.Int64))
+    return (
+        pl.when(
+            punt_ok
+            & (pl.col("punt_tb") == False)
+            & punt_return.is_null()
+            & pl.col("yds_punted").is_not_null()
+            # no outcome stated at all, or the one outcome that states no yardage: the
+            # returner stepped out of bounds ("returned by X, out of bounds")
+            & (
+                ~text.str.contains(_PUNT_OUTCOME_RE).fill_null(True)
+                | text.str.contains(_RETURNER_STEPPED_OUT_RE).fill_null(False)
+            )
+            & end.is_between(1, 99)
+            & (start - pl.col("yds_punted") >= -10)
+            # the ball reached the end zone and the receiver starts at the 20: an
+            # unmarked touchback, not a 20-yard return
+            & ~((end == 80) & (start - pl.col("yds_punted") <= 0))
+            & (return_yds > 0)
+            # exactly 5 or 15 is what an unrecorded flag enforced at the end of the play
+            # looks like: 64 of 201 false returns on simulated bare punts (2005-2025),
+            # against 7.1% of parsed positive returns
+            & ~return_yds.is_in([5, 15])
+            & (_next_real_play("start.yardsToEndzone") == end).fill_null(False)
+            & (_next_real_play("start.pos_team.id") == pl.col("end.pos_team.id")).fill_null(False)
+        )
+        .then(return_yds)
+        .otherwise(None)
+    )
+
+
+def _kick_yardage_source(col: str, derived: pl.Expr) -> pl.Expr:
+    return (
+        pl.when(pl.col(col).is_not_null())
+        .then(pl.lit("text"))
+        .when(derived.is_not_null())
+        .then(pl.lit("derived"))
+        .otherwise(pl.lit(None, pl.Utf8))
+        .alias(f"{col}_source")
+    )
+
+
 def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataFrame:
     """Fill kick distances and bare-punt returns the play text does not state, and say which.
 
@@ -4441,10 +4551,6 @@ def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataF
         text.str.contains(_ST_DERIVE_EXCLUDE_RE).fill_null(True)
         | pl.col("type.text").cast(pl.Utf8, strict=False).str.contains(_ST_DERIVE_EXCLUDE_RE).fill_null(True)
     )
-    touchback_text = text.str.contains(r"(?i)touchback").fill_null(False) & ~text.str.contains(
-        r"(?i)fair catch|fair caught"
-    ).fill_null(False)
-
     punt_ok = (
         (pl.col("punt") == True)
         & (pl.col("punt_blocked") == False)
@@ -4452,102 +4558,14 @@ def _derive_special_teams_from_field_position(play_df: pl.DataFrame) -> pl.DataF
         & (pl.col("start.pos_team.id") != pl.col("end.pos_team.id")).fill_null(False)
     )
     punt_return = pl.col("yds_punt_return").cast(pl.Int64)
-    punt_landing = 100 - end - punt_return
-    ambiguous_touchback = (
-        (punt_return == 0) & (end == 80) & ~text.str.contains(_PUNT_FIELD_OUTCOME_RE).fill_null(False)
-    ).fill_null(False)
-    punt_yds = pl.when(pl.col("punt_tb") == True).then(start).otherwise(start - punt_landing)
-    punt_yds = (
-        pl.when(
-            punt_ok
-            & pl.col("yds_punted").is_null()
-            & ((pl.col("punt_tb") == True) | ((punt_landing >= -10) & ~ambiguous_touchback))
-            & punt_yds.is_between(0, 80)
-        )
-        .then(punt_yds)
-        .otherwise(None)
-    )
-
-    # 2004 cannot read the spot, so a kick the previous two rows may have moved (a flag
-    # enforced on the kickoff, a free kick after a safety) is not assumed to be from the
-    # 35. Measured on 2005, where ESPN does store the spot: the 35 assumption is exact on
-    # 97.9% of non-touchback kickoffs without such a row and 64.6% with one.
-    prior_flag_or_safety = pl.any_horizontal(
-        pl.col(c).shift(n).cast(pl.Utf8, strict=False).str.contains(r"(?i)penalty|safety").fill_null(False)
-        for c in ("text", "type.text")
-        for n in (1, 2)
-    )
-    kick_spot = pl.when(pl.col("season") <= 2004).then(pl.lit(65, pl.Int64)).otherwise(start)
-    kick_landing = 100 - end - pl.col("yds_kickoff_return").cast(pl.Int64)
-    kick_yds = (
-        pl.when(touchback_text)
-        .then(kick_spot)
-        .when(
-            (pl.col("kickoff_tb") == False)
-            & (kick_landing >= -10)
-            & ((pl.col("season") > 2004) | (kick_landing == start))
-        )
-        .then(kick_spot - kick_landing)
-        .otherwise(None)
-    )
-    kick_yds = (
-        pl.when(
-            (pl.col("kickoff_play") == True)
-            & clean
-            & (pl.col("kickoff_oob") == False)
-            & pl.col("yds_kickoff").is_null()
-            & ((pl.col("season") > 2004) | ~prior_flag_or_safety)
-            & kick_spot.is_between(50, 85)
-            & kick_yds.is_between(0, 75)
-        )
-        .then(kick_yds)
-        .otherwise(None)
-    )
-
-    return_yds = 100 - end - (start - pl.col("yds_punted").cast(pl.Int64))
-    return_yds = (
-        pl.when(
-            punt_ok
-            & (pl.col("punt_tb") == False)
-            & punt_return.is_null()
-            & pl.col("yds_punted").is_not_null()
-            # no outcome stated at all, or the one outcome that states no yardage: the
-            # returner stepped out of bounds ("returned by X, out of bounds")
-            & (
-                ~text.str.contains(_PUNT_OUTCOME_RE).fill_null(True)
-                | text.str.contains(_RETURNER_STEPPED_OUT_RE).fill_null(False)
-            )
-            & end.is_between(1, 99)
-            & (start - pl.col("yds_punted") >= -10)
-            # the ball reached the end zone and the receiver starts at the 20: an
-            # unmarked touchback, not a 20-yard return
-            & ~((end == 80) & (start - pl.col("yds_punted") <= 0))
-            & (return_yds > 0)
-            # exactly 5 or 15 is what an unrecorded flag enforced at the end of the play
-            # looks like: 64 of 201 false returns on simulated bare punts (2005-2025),
-            # against 7.1% of parsed positive returns
-            & ~return_yds.is_in([5, 15])
-            & (_next_real_play("start.yardsToEndzone") == end).fill_null(False)
-            & (_next_real_play("start.pos_team.id") == pl.col("end.pos_team.id")).fill_null(False)
-        )
-        .then(return_yds)
-        .otherwise(None)
-    )
-
-    def _source(col: str, derived: pl.Expr) -> pl.Expr:
-        return (
-            pl.when(pl.col(col).is_not_null())
-            .then(pl.lit("text"))
-            .when(derived.is_not_null())
-            .then(pl.lit("derived"))
-            .otherwise(pl.lit(None, pl.Utf8))
-            .alias(f"{col}_source")
-        )
+    punt_yds = _punt_distance_from_field_position(text, start, end, punt_ok, punt_return)
+    kick_yds = _kickoff_distance_from_field_position(text, start, end, clean)
+    return_yds = _punt_return_from_field_position(text, start, end, punt_ok, punt_return)
 
     return play_df.with_columns(
-        _source("yds_punted", punt_yds),
-        _source("yds_kickoff", kick_yds),
-        _source("yds_punt_return", return_yds),
+        _kick_yardage_source("yds_punted", punt_yds),
+        _kick_yardage_source("yds_kickoff", kick_yds),
+        _kick_yardage_source("yds_punt_return", return_yds),
         pl.coalesce(pl.col("yds_punted"), punt_yds).cast(pl.Int32).alias("yds_punted"),
         pl.coalesce(pl.col("yds_kickoff"), kick_yds).cast(pl.Int32).alias("yds_kickoff"),
         pl.coalesce(pl.col("yds_punt_return"), return_yds).cast(pl.Int32).alias("yds_punt_return"),
@@ -9542,15 +9560,11 @@ class CFBPlayProcess:
         return home, away
 
     def __add_team_score_variables(self, play_df: pl.DataFrame) -> pl.DataFrame:
-        """
-        Creates the following columns in play_df:
-            * Team Score variables
-            * Fix change of poss variables
-        """
+        """Repair the running scores before measuring either team's margin or a change of possession."""
         home, away = self._repaired_running_scores(play_df)
         _scores._credit_bundled_conversion(play_df, home, away)
         _scores._credit_overtime_scores(play_df, home, away)
-        play_df = (
+        return (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
                 def_pos_team=pl.col("start.def_pos_team.id"),
@@ -9611,7 +9625,15 @@ class CFBPlayProcess:
                 lag_homeScore=pl.when(pl.col("lag_homeScore").is_null()).then(0).otherwise(pl.col("lag_homeScore")),
                 lag_awayScore=pl.when(pl.col("lag_awayScore").is_null()).then(0).otherwise(pl.col("lag_awayScore")),
             )
-            .with_columns(
+            .pipe(self.__possession_scores)
+            .pipe(self.__score_transitions)
+        )
+
+    @staticmethod
+    def __possession_scores(play_df: pl.DataFrame) -> pl.DataFrame:
+        """Express both ends of a play from the starting team's perspective."""
+        return (
+            play_df.with_columns(
                 pl.when(pl.col("game_play_number") == 1)
                 .then(0)
                 .otherwise(pl.col("lag_homeScore"))
@@ -9656,7 +9678,13 @@ class CFBPlayProcess:
                 (pl.col("end.pos_team_score") - pl.col("end.def_pos_team_score")).alias("end.pos_score_diff"),
                 pl.col("pos_team").shift(1).alias("lag_pos_team"),
             )
-            .with_columns(
+        )
+
+    @staticmethod
+    def __score_transitions(play_df: pl.DataFrame) -> pl.DataFrame:
+        """Track possession across rows and orient the previous margin for kickoffs and turnovers."""
+        return (
+            play_df.with_columns(
                 pl.when(pl.col("lag_pos_team").is_null())
                 .then(pl.col("pos_team"))
                 .otherwise(pl.col("lag_pos_team"))
@@ -9716,8 +9744,6 @@ class CFBPlayProcess:
                 .alias("change_of_poss"),
             )
         )
-
-        return play_df
 
     def __add_new_play_types(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Resolve labels before finalizing the provider score and touchdown flags."""
@@ -9920,8 +9946,8 @@ class CFBPlayProcess:
         return self.__scoring_results(play_df)
 
     @staticmethod
-    def __scrimmage_flags(play_df: pl.DataFrame) -> pl.DataFrame:
-        """Derive scrimmage and possession after the repaired snap and turnover flags."""
+    def __snap_and_kneel_flags(play_df: pl.DataFrame) -> pl.DataFrame:
+        """Classify eligible plays and kneels from the ruling text, preserving the original text for direction."""
         return (
             play_df.with_columns(
                 **_categories.units_and_special_teams(),
@@ -9999,6 +10025,13 @@ class CFBPlayProcess:
                 .then(True)
                 .otherwise(False),
             )
+        )
+
+    @staticmethod
+    def __scrimmage_flags(play_df: pl.DataFrame) -> pl.DataFrame:
+        """Derive scrimmage and possession after the repaired snap and turnover flags."""
+        return (
+            CFBPlayProcess.__snap_and_kneel_flags(play_df)
             .with_columns(
                 scrimmage_play=pl.when(
                     (pl.col("sp") == False)
