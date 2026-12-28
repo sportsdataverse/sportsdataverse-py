@@ -432,7 +432,9 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
     assert "kbl.teams" in ran
     assert not any(label.startswith("kbl.") for label in gaps)
     # Missing capture directories must stay visible as coverage gaps.
-    missing = set(dd.build_plan(tmp_path)["uncovered"])
+    absent = dd.build_plan(tmp_path)
+    _check_shared_schema_captures(everything, absent)
+    missing = set(absent["uncovered"])
     assert "kbl.teams" in missing
     for prefix in ("wjbl.", "easl.", "scb."):
         covered = {label for label in ran if label.startswith(prefix)}
@@ -755,6 +757,44 @@ def test_provider_captures_cover_both_return_modes(tmp_path):
     assert dd._case_rows(sample, {**sample, "native": sample["native"][:-1]})
 
 
+def _check_shared_schema_captures(plan, absent):
+    # Independent route pins catch swapped captures even when both routes use the same parser.
+    groups = json.loads((ROOT / "tests/fixtures/replay_sources.json").read_bytes())["groups"]
+    inputs = {row["file"]: row["endpoint"] for g in groups for row in g["captures"] if "endpoint" in row}
+    assert inputs == {path: label for label, path in dd.feeds.native_inputs()}
+    labels = set(inputs.values())
+    assert len(inputs) == 52 and len(labels) == 50
+    assert labels.isdisjoint(plan["uncovered"])
+    assert labels <= set(absent["uncovered"])
+    for label in labels:
+        assert absent["coverage"]["gaps"][label]["missing"] == "replay input in fixture checkout"
+
+    cases = [c for c in plan["replay_cases"] if c["fixture"] in inputs]
+    assert len(cases) == 2 * len(inputs)
+    frames = {}
+    for result in dd.run_cases(cases, ROOT, ROOT).values():
+        case = result["case"]
+        assert not result["error"], (case["id"], result["error"])
+        assert case["parser"] == inputs[case["fixture"]]
+        assert result["native"][0].split(".")[0] == case["mode"]
+        frames[case["fixture"], case["mode"]] = result["frames"][""]
+    for path in inputs:
+        assert_frame_equal(frames[path, "polars"], frames[path, "pandas"], check_exact=True)
+
+    def frame(name):
+        return frames[f"tests/fixtures/{name}.json", "polars"]
+
+    teams = frame("sports247/sports247_teams_football")
+    assert teams.height == 139 and teams["name"][0] == "Boston College Eagles"
+    school = frame("sports247_site_pages/institution")
+    assert school.select("name", "latitude", "longitude").row(0) == ("Florida", None, None)
+    tennis = "yahoo_shangrila/tennis/"
+    current = frame(tennis + "tournament_wimbledon_2026")
+    empty = frame(tennis + "tournament_wimbledon_2012")
+    assert current.height == 12 and empty.height == 0 and empty.schema == current.schema
+    assert frame(tennis + "tournaments_by_date_20261014").height == 21
+
+
 def test_acb_plan_matches_every_schema_fixture():
     from tools.codegen import gen_acb
 
@@ -1006,6 +1046,7 @@ def test_replay_provenance_includes_both_crosswalk_inputs_and_provider_modes():
     assert len(index["tests/fixtures/kalshi/events.json"]["uses"]) == 2
     expected = {row["file"]: row["sha256"] for group in sources["groups"] for row in group["captures"]}
     measured = {path: entry["sha256"] for path, entry in index.items()}
+    measured.update({path: dd._capture_digest(ROOT / path) for _, path in dd.feeds.native_inputs()})
     measured.update({path: dd._capture_digest(ROOT / path) for path in dd.http.captures()})
     assert measured == expected
 

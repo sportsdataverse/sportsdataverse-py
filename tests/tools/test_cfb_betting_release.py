@@ -111,3 +111,18 @@ def test_receipt_must_match_independent_schedule(tmp_path: Path) -> None:
     path.write_text(json.dumps(receipt), encoding="utf8")
     (rejected,) = receipt_candidates(games, tmp_path, schedule=schedule)
     assert rejected["status"] == "invalid" and "differs from schedule" in rejected["reason"]
+
+
+def test_observation_alone_does_not_date_the_decision(tmp_path: Path) -> None:
+    pair = json.loads(CAPTURE.with_name("pregame_401874417.json").read_bytes())
+    receipt = pair["receipt"]
+    schedule = pl.DataFrame([pair["schedule"]])
+    path = tmp_path / "401874417.json"
+    games = [{"season": 2026, "game": 401874417}]
+    path.write_text(json.dumps(receipt), encoding="utf8")
+    (missing,) = receipt_candidates(games, tmp_path, schedule=schedule, require_decision=True)
+    assert missing["status"] == "invalid" and "timezone-aware" in missing["reason"]
+    for decision in ("2026-12-25T01:41:26Z", "2026-12-26T12:00:00-05:00"):
+        path.write_text(json.dumps({**receipt, "decided_at": decision}), encoding="utf8")
+        (invalid,) = receipt_candidates(games, tmp_path, schedule=schedule, require_decision=True)
+        assert invalid["status"] == "invalid" and "Decision" in invalid["reason"]

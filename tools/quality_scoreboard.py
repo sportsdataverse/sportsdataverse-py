@@ -440,6 +440,11 @@ def main() -> int:
         " The first one is the base branch's.",
     )
     parser.add_argument(
+        "--candidate-baseline",
+        type=Path,
+        help="also require the merged tree to satisfy the baseline that would land on main",
+    )
+    parser.add_argument(
         "--protected-inventory",
         type=Path,
         help="also enforce this destination snapshot's mypy paths, independent of topic metrics",
@@ -451,6 +456,8 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.candidate_baseline and not args.check:
+        parser.error("--candidate-baseline needs --check")
     if args.protected_inventory and not args.check:
         parser.error("--protected-inventory needs --check")
     if args.check and not args.baseline:
@@ -482,6 +489,13 @@ def main() -> int:
 
     base, *upstream = (json.loads(path.read_text(encoding="utf-8")) for path in args.baseline)
     regressions = compare(base, current, *upstream)
+    if args.candidate_baseline:
+        candidate = json.loads(args.candidate_baseline.read_text(encoding="utf-8"))
+        # This is an additional gate. An upstream allowance must never mask a
+        # failure of the exact baseline main will use on its next push.
+        if candidate != base or upstream:
+            print("Checking the proposed main baseline")
+            regressions.extend(compare(candidate, current))
     if args.protected_inventory:
         destination = json.loads(args.protected_inventory.read_text(encoding="utf-8"))
         if destination != base:

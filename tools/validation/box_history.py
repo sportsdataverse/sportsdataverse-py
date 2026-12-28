@@ -8,6 +8,7 @@ The JSON summary is informational. A full window permits review, never a new flo
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterable
 import hashlib
 import io
 import json
@@ -19,26 +20,27 @@ from pathlib import Path
 
 from tools.main_checks import timestamp
 from tools.validation.box_report import SOURCES, trend
-from tools.weekly_checks import Audit, pages
+from tools.weekly_checks import Audit, artifact, pages
 
 
-def _artifact(run, audit, files, name):
-    matches = [item for item in files if item["name"] == name]
-    if not matches:
-        raise ValueError(f"missing {name}")
-    if len(matches) != 1 or matches[0]["expired"]:
-        raise ValueError(f"duplicate or expired {name}")
-    item = matches[0]
-    owner = item["workflow_run"]
-    if owner["head_sha"] != run["head_sha"] or owner["id"] != run["id"]:
-        raise ValueError("artifact from another run")
-    raw = audit.read(f"artifacts/{item['id']}/zip")
-    if raw is None or item.get("digest") != "sha256:" + hashlib.sha256(raw).hexdigest():
-        raise ValueError("artifact download or digest failure")
-    return raw, {"artifact_id": item["id"], "archive_digest": item["digest"]}
+Ledger = dict[str, set[tuple[str, ...]]]
 
 
-def _check_rows(raw, sources):
+def _recurring(ledgers: Iterable[set[tuple[str, ...]]]) -> list[dict]:
+    """Summarize findings present on distinct dates, counting duplicate rows once."""
+    from collections import Counter
+
+    counts: Counter[tuple[str, ...]] = Counter()
+    for records in ledgers:
+        counts.update(set(records))
+    return [
+        {"key": key, "weeks": weeks}
+        for key, weeks in sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
+        if weeks > 1
+    ][:20]
+
+
+def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None) -> dict:
     """Read in memory, never extract paths supplied by an artifact."""
     counts = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -66,17 +68,24 @@ def _check_rows(raw, sources):
                 if observed != summary["counts"] or any(type(v) is not int for v in summary["counts"].values()):
                     raise ValueError(f"row counts differ for {stem}")
                 counts[stem] = observed
+                if ledger is not None:
+                    # Review identity is independent of changes to the reported
+                    # values. Never combine players, teams or finding kinds.
+                    valid = rows.drop_nulls(keys)
+                    ledger.setdefault(name, set()).update(
+                        (level, *map(str, row)) for row in valid.select(*keys, "kind", "stat").unique().iter_rows()
+                    )
     if not counts:
         raise ValueError("no comparable discrepancy tables")
     return counts
 
 
-def _report(run, audit, directory):
+def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[date, bytes, dict]:
     if run["run_attempt"] != 1 or run["status"] != "completed":
         raise ValueError("retried or incomplete run")
     rid = run["id"]
     files = list(pages(f"runs/{rid}/artifacts", "artifacts", audit))
-    raw, provenance = _artifact(run, audit, files, f"box-report-{rid}")
+    raw, provenance = artifact(run, audit, files, f"box-report-{rid}")
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         if archive.namelist() != ["box_report.json"] or archive.infolist()[0].file_size > 4_000_000:
             raise ValueError("unexpected box report archive")
@@ -90,13 +99,13 @@ def _report(run, audit, directory):
     # Keep the aggregate even when the optional row audit failed or was not yet published.
     try:
         name = f"box-audit-{rid}-{run['run_attempt']}"
-        details, proof = _artifact(run, audit, files, name)
+        details, proof = artifact(run, audit, files, name)
         path = directory / f"{name}.zip"
         _retain(path, details)
         verified = dict(
             proof,
             file=path.name,
-            counts=_check_rows(details, report["sources"]),
+            counts=_check_rows(details, report["sources"], ledger),
             revision=run["head_sha"],
             run=rid,
             attempt=run["run_attempt"],
@@ -108,7 +117,7 @@ def _report(run, audit, directory):
     return day, content, provenance
 
 
-def _retain(path, content):
+def _retain(path: Path, content: bytes) -> None:
     """Never replace evidence from an earlier audit or accept a different local copy."""
     try:
         with path.open("xb") as stream:
@@ -118,11 +127,12 @@ def _retain(path, content):
             raise ValueError(f"local copy differs: {path.name}") from None
 
 
-def collect(runs, audit, directory: Path):
+def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
     directory.mkdir(parents=True, exist_ok=True)
     entries = []
     paths = []
     seen = set()
+    ledgers = []
     for run in runs:
         if (run["path"], run["head_branch"], run["event"]) != (
             ".github/workflows/validation-cron.yml",
@@ -133,7 +143,8 @@ def collect(runs, audit, directory: Path):
         entry = {"run": run["id"], "revision": run["head_sha"], "created": run["created_at"]}
         entries.append(entry)
         try:
-            day, content, provenance = _report(run, audit, directory)
+            ledger: Ledger = {}
+            day, content, provenance = _report(run, audit, directory, ledger)
             if day in seen:
                 raise ValueError("duplicate report date")
             seen.add(day)
@@ -152,6 +163,7 @@ def collect(runs, audit, directory: Path):
             proof = directory / f"provenance-{int(run['id'])}.json"
             _retain(proof, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
             paths.append(path)
+            ledgers.append(ledger)
             entry.update(manifest)
             entry.update(provenance)
         except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
@@ -161,9 +173,10 @@ def collect(runs, audit, directory: Path):
     # Missing the newest week must not leave an earlier window looking current.
     full = len(entries) == len(paths) == 4 and not audit.errors
     full_details = full and all("details" in entry for entry in entries)
-    for row in result.values():
+    for source, row in result.items():
         row["review_eligible"] = row["review_eligible"] and full_details
         row["weeks_short"] = max(0, 4 - row["comparable_weeks"])
+        row["recurring_findings"] = _recurring(ledger[source] for ledger in ledgers) if row["review_eligible"] else None
     # Historical observations remain useful even when the latest artifact is absent.
     return {
         "runs": entries,
@@ -177,7 +190,7 @@ def collect(runs, audit, directory: Path):
     }
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()

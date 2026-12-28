@@ -16,9 +16,9 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from tools import check_refit_reliability as refit
 from tools import evaluate_impact_gates as gates
 
-refit = gates.refit
 FIX = refit.RESULTS
 MIN_PLAYERS = 30
 
@@ -77,7 +77,7 @@ def collect(data: Path, releases: Path, *, partial_nba: Path | None = None, wnba
     hashes = json.loads((FIX / manifest).read_bytes())
     for league in ["wnba"] if wnba_history else gates.START:
         priors: dict[str, list[pl.DataFrame]] = {"alternate": [], "seeded": []}
-        years = [2021, 2022, 2023] if wnba_history else [2024, *refit.TEST_SEASONS]
+        years = [2020, 2021, 2022, 2023] if wnba_history else [2024, *refit.TEST_SEASONS]
         if partial_nba is not None and league == "nba":
             years.append(2027)
         for year in years:
@@ -149,7 +149,7 @@ def _select(frame: pl.DataFrame, minimum: int) -> tuple[pl.DataFrame, pl.DataFra
 
 def defensive_roles(pairs: pl.DataFrame, curves: pl.DataFrame, *, wnba_history: bool = False) -> pl.DataFrame:
     """Compute each role, split and period separately. Historical data cannot qualify a holdout."""
-    _validate(pairs, {2022, 2023} if wnba_history else {*refit.TEST_SEASONS, 2027})
+    _validate(pairs, {2021, 2022, 2023} if wnba_history else {*refit.TEST_SEASONS, 2027})
     if wnba_history and set(pairs["league"]) != {"wnba"}:
         raise ValueError("Historical diagnostics only cover WNBA")
     if set(pairs["role"]).difference(ROLES):
@@ -165,7 +165,7 @@ def defensive_roles(pairs: pl.DataFrame, curves: pl.DataFrame, *, wnba_history: 
         league = gate["league"]
         if wnba_history and league != "wnba":
             continue
-        years = {2022, 2023} if wnba_history else set(refit.TEST_SEASONS)
+        years = {2021, 2022, 2023} if wnba_history else set(refit.TEST_SEASONS)
         if league == "nba":
             years.add(2027)
         for split in ("alternate", "seeded"):

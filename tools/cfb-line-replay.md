@@ -94,6 +94,14 @@ Omitting the schedule checks only the collector's own clock. A dated candidate
 still needs a separate replay. This audit
 leaves the original 590 games and their scores unchanged.
 
+For a decision audit add `--require-decision` to either command alongside
+`--captures` and `--schedule`. Each trusted envelope must then include a
+timezone-aware `decided_at` from the processor decision for that exact
+response. Observation must be at or before the decision and both must
+precede the independently confirmed kickoff. Never copy the observation
+time into a missing decision field. Even without this flag, an explicit
+decision outside that interval invalidates a candidate.
+
 None of those 43 historical files had a dated receipt. Keep rollout on
 hold. For future games use the raw producer's pregame quote collector
 before kickoff and verify the full response as described above.

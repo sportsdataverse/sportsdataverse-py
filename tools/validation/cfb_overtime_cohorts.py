@@ -44,8 +44,8 @@ def opening_snaps(frame: pl.DataFrame) -> pl.DataFrame:
         if key in ordered.columns and not _starts(ordered, key).equals(starts):
             raise ValueError(f"Possession order disagrees with {key}")
     p = ot_live_wp(*ot_inputs(starts))
-    if not np.isfinite(p).all():
-        raise ValueError("Non-finite opening probability")
+    if not np.isfinite(p).all() or np.any((p < 0) | (p > 1)):
+        raise ValueError("Invalid opening probability")
     return starts.with_columns(predicted=pl.Series(p))
 
 
@@ -74,6 +74,14 @@ def summarize(starts: pl.DataFrame) -> dict:
     }
 
 
+def _reliability(frame: pl.DataFrame) -> dict:
+    """Report occupied prediction deciles, bootstrapping complete games within each bin."""
+    # Include p=1 with the last decile. Never collapse sparse strata into another rule era.
+    bins = (pl.col("predicted") * 10).floor().clip(0, 9).cast(pl.Int8)
+    groups = frame.with_columns(decile=bins).sort("decile").partition_by("decile", maintain_order=True)
+    return {str(group["decile"][0]): summarize(group) for group in groups}
+
+
 def _strata(frame: pl.DataFrame) -> dict:
     # All supplied seasons are post-2021. From the third overtime onward
     # these rows are not normal drives, even when filed as scrimmage plays.
@@ -90,14 +98,25 @@ def _strata(frame: pl.DataFrame) -> dict:
         "at_25": yard == 25,
         "beyond_25": yard > 25,
     }
-    return {name: summarize(frame.filter(mask)) for name, mask in strata.items()}
+    report = {name: summarize(frame.filter(mask)) for name, mask in strata.items()}
+    report["reliability_by_decile"] = {
+        name: _reliability(frame.filter(strata[name])) for name in ("ordinary", "forced_try", "shootout_period")
+    }
+    return report
 
 
 def _check_independence(holdout: pl.DataFrame, *calibration: pl.DataFrame) -> None:
     """Use game IDs alone so a changed year cannot hide a reused game."""
-    seen = set(holdout["game_id"])
+
+    def ids(frame: pl.DataFrame) -> set[int]:
+        values = frame["game_id"]
+        if values.null_count() or not (values.dtype.is_integer() or values.dtype == pl.String):
+            raise ValueError("Missing or malformed game ID")
+        return set(values.cast(pl.Int64))
+
+    seen = ids(holdout)
     for earlier in calibration:
-        overlap = seen.intersection(earlier["game_id"])
+        overlap = seen.intersection(ids(earlier))
         if overlap:
             raise ValueError(f"Holdout overlaps calibration games: {sorted(overlap)}")
 

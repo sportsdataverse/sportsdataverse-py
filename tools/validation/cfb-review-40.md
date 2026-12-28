@@ -36,7 +36,17 @@ show an empty drives block under `2nd OT` before parsing in all 16 games.
 Two were in 2022, six in 2023, three in 2024 and five in 2025. Add
 `--check-empty-pages "$NCAA_RAW/mfb/raw"` to the ledger command to verify
 the original pages. The check distinguishes new content requiring review
-from a missing or ambiguous section.
+from a missing or ambiguous section. Add
+`--openings tests/cfb/fixtures/wp_overtime/ot2_2022_2025.csv` to require
+all missing sides exactly once with the correct scores. Repeating both
+checks at NCAA raw revision `4b846db4e5d4` reproduced the 20 rows.
+
+`python -m tools.validation.cfb_overtime_cohorts` reports occupied prediction
+deciles within each rule category. The independent 2026 fixture has one
+ordinary start in the 60–70% bin (a loss) and five in the 80–90% bin
+(all wins). The game bootstrap only reflects the observed games. There
+are no eligible forced-try or shootout starts in that holdout, and no
+independent test of the separate shootout API.
 
 ## Play attribution
 
@@ -63,6 +73,18 @@ then check offense, period, down, distance, starting spot and result.
   on drive 2, play 9. This cannot support
   credit for the reported 12-yard loss.
 
+Run `python -m tools.validation.cfb_passer_trace ESPN/cfb/json/raw NCAA/mfb/json`
+at ESPN `1b2d45a4b63d` and NCAA `4b846db4e5d4` for all 15 unresolved
+passer keys within the archive years. It compares named passes on drives
+confined to the recorded period, matching offense, down, distance, field
+position, completion and signed gain. Only the Ball State play has a
+candidate. None of Sacramento State's five disputed passes in contest
+61559, USC's four in 1521810 or San Diego State's five in 1977250
+qualify. In 61559, drive 24 plays 7 and 18 record Eastern Washington
+gaining 12 and 30 yards from EWU29 and SAC36. The disputed Sacramento
+State completions from those spots lose 12 and 30 yards. Matching yard
+markers alone would attribute passes to the wrong offense.
+
 NCAA coverage in this archive starts in 2013, too late for the three
 negative distances in 2012. Keep the uncorroborated passers and distances
 unknown. Even the Ball State candidate needs a source correction and
@@ -78,7 +100,10 @@ changed team inputs in 549 of 607 games. The first reported discrepancy
 is team 8, through week 3, game 401752708. The frozen away input is
 0.37762296410857593 and the weekly value is 0.3776229641085759. They
 already differ before evaluation, upstream of public file delivery.
-The input generation step still needs provenance. Keep exact equality.
+The same check on the overlapping 2024 training season finds 767
+changed team inputs in 514 of 595 games (maximum 6.66e-16). Ordered by
+time instead of game ID, both seasons show differences in ratings
+through week 2. The input generation step still needs provenance. Keep exact equality.
 
 The [opening replay](../cfb-line-replay.md) lists 43 missing prices.
 All 43 game IDs matched the schedule master at raw revision

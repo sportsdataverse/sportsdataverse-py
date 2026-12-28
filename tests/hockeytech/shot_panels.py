@@ -27,11 +27,22 @@ DECEMBER = {
     "qmjhl": (32822, 32759, 32921, 33082, 32697),
 }
 
+LATE = {
+    "ahl": (1029509, 1029510, 1029508, 1029506, 1029507),
+    "echl": (26089, 25841, 25846, 25847, 25843),
+    "ohl": (29314, 29315, 29316, 29317, 29318),
+    "qmjhl": (32762, 32728, 32699, 32793, 32923),
+}
+WINDOWS = {"december": DECEMBER, "late": LATE}
+
 # The original canonical totals include the historical and first forward windows.
 PANELS = {
     "original": [ROOT / f"{lg}_{game}.json.gz" for lg, game in GAMES]
     + [ROOT / "2027" / f"{lg}_{game}.json.gz" for lg, (_, games) in FORWARD.items() for game in games],
-    "december": [ROOT / "2027/december" / f"{lg}_{game}.json.gz" for lg, games in DECEMBER.items() for game in games],
+    **{
+        name: [ROOT / "2027" / name / f"{lg}_{game}.json.gz" for lg, games in leagues.items() for game in games]
+        for name, leagues in WINDOWS.items()
+    },
 }
 
 

@@ -148,3 +148,29 @@ def test_scoring_trace_rejects_duplicate_source_baskets(tmp_path, name, key, eve
     directory, archive = (CAPTURE, tmp_path) if key == "event_num" else (tmp_path, CAPTURE)
     with pytest.raises(ValueError, match=error):
         scoring_trace(directory, archive, 1997, gid)
+
+
+def test_period_differences_separate_final_score_conflicts_from_observed_baskets():
+    from tools.nba_disputed_games import quarter_trace, review_periods
+
+    changes = []
+    for year, ids in GAMES.items():
+        for gid in ids:
+            game = inspect_game(CAPTURE, year, gid)
+            periods = quarter_trace(CAPTURE, game)
+            trace = scoring_trace(CAPTURE, CAPTURE, year, gid)
+            changes.extend(
+                (gid, r["side"], r["period"], r["change"], r["candidate_events"])
+                for r in review_periods(game, periods, trace)
+            )
+            periods[-1]["home_gap"] += 1
+            with pytest.raises(ValueError, match="do not reconcile"):
+                review_periods(game, periods, trace)
+    assert changes == [
+        ("0029600070", "home", None, 7, []),
+        ("0029600070", "away", None, -7, []),
+        ("0029600332", "away", 4, 2, []),
+        ("0029600370", "home", 4, 2, []),
+        ("0029600370", "away", 4, 3, []),
+        ("0020300778", "away", 4, -3, [462]),
+    ]

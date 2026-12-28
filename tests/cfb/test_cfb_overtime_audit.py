@@ -62,3 +62,22 @@ def test_raw_second_overtime_requires_a_real_section():
     first_ot = FIX.parents[2] / "fixtures/cfb_ncaa/mfb_play_by_play_6386512.html"
     with pytest.raises(ValueError, match="Unrecognized"):
         _check_empty_section(first_ot.read_text(encoding="utf-8"), 6386512)
+
+
+def test_ncaa_reconciliation_checks_missing_sides_and_new_play_rows():
+    import pytest
+
+    from tools.validation.cfb_overtime_ncaa import check_openings
+
+    ledger = FIX / "ot2_2022_2025.csv"
+    drives = pl.read_csv(FIX / "ot2_ncaa_drives.csv").to_dicts()
+    check_openings(drives, ledger)
+    with pytest.raises(ValueError, match="Unaccounted"):
+        check_openings(drives[1:], ledger)
+    with pytest.raises(ValueError, match="score disagrees"):
+        check_openings(drives + drives[:1], ledger)
+    peach = next(row for row in drives if row["game"] == 401677182)
+    with pytest.raises(ValueError, match="score disagrees"):
+        check_openings([{**peach, "team_id": peach["mapped_team_id"]}], ledger)
+    with pytest.raises(ValueError, match="new second-overtime plays"):
+        check_openings([{**peach, "play_rows": 1}], ledger)

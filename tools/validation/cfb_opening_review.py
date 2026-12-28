@@ -61,7 +61,7 @@ def review(path: Path) -> dict:
     if not pairs:
         raise ValueError("No scored games")
 
-    def summarize(rows):
+    def summarize(rows: list[tuple[float, float]]) -> dict[str, int | float]:
         if not rows:
             return {"games": 0}
         before = math.fsum(a for a, _ in rows)
@@ -94,7 +94,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--schedule", type=Path, help="Independent cfb_schedule_master.parquet for capture verification"
     )
+    parser.add_argument("--require-decision", action="store_true", help="Require a dated pregame decision per receipt")
     args = parser.parse_args()
+    if args.require_decision and not args.schedule:
+        parser.error("--require-decision requires --schedule and --captures")
     if args.schedule and not args.captures:
         parser.error("--schedule requires --captures")
     report = review(args.replay)
@@ -105,7 +108,9 @@ if __name__ == "__main__":
 
         schedule = pl.read_parquet(args.schedule) if args.schedule else None
         report["schedule_checked"] = schedule is not None
-        report["receipt_audit"] = receipt_candidates(report["needs_dated_quotes"], args.captures, schedule=schedule)
+        report["receipt_audit"] = receipt_candidates(
+            report["needs_dated_quotes"], args.captures, schedule=schedule, require_decision=args.require_decision
+        )
     print(json.dumps(report, indent=2, allow_nan=False))
     if any(entry["status"] != "candidate" for entry in report.get("receipt_audit", [])):
         raise SystemExit(1)

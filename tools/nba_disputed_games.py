@@ -283,6 +283,38 @@ def quarter_trace(directory: Path, game: dict) -> list[dict]:
     return trace
 
 
+def review_periods(game: dict, quarters: list[dict], trace: list[_ScoringEvent]) -> list[dict]:
+    """Locate changes in the official-minus-event gap without inventing corrections."""
+    if [row["period"] for row in quarters] != [1, 2, 3, 4]:
+        raise ValueError("expected all four periods in order")
+    result = []
+    for side in ("home", "away"):
+        team = game[side]
+        previous = 0
+        for row in quarters:
+            change = row[side + "_gap"] - previous
+            previous += change
+            if not change:
+                continue
+            # Only excess points can be linked to an observed scoring play.
+            # A compatible shot is a review candidate, never a correction.
+            candidates = [
+                event["event_num"]
+                for event in trace
+                if event["team_id"] == team["team_id"]
+                and event["period"] == row["period"]
+                and event["points"] == -change
+                and team["official_minus_events_by_player"].get(str(event["person_id"])) == change
+            ]
+            result.append(dict(side=side, period=row["period"], change=change, candidate_events=candidates))
+        residual = quarters[-1][side + "_final_minus_quarters"]
+        if residual:
+            result.append(dict(side=side, period=None, change=residual, candidate_events=[]))
+        if previous + residual != team["official"] - team["events"]:
+            raise ValueError(f"{game['game_id']}: period differences do not reconcile for {side}")
+    return result
+
+
 def disputed(game: dict) -> bool:
     """Never let equal team totals hide player or lineup discrepancies."""
     return bool(game["review_order_indices"] or game["review_possession_numbers"]) or any(
@@ -303,6 +335,7 @@ if __name__ == "__main__":
             year = next(year for year, ids in GAMES.items() if game["game_id"] in ids)
             game["scoring_trace"] = scoring_trace(args.directory, args.v2, year, game["game_id"])
             game["disputed_credits"] = disputed_credits(game, game["scoring_trace"])
+            game["review_periods"] = review_periods(game, game["quarters"], game["scoring_trace"])
     print(json.dumps(results, indent=2))
     unresolved = any(disputed(result) for result in results)
     if args.v2:

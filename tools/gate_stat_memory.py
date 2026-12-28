@@ -284,7 +284,8 @@ def _score(job: tuple) -> pl.DataFrame:
         }
         day, y = p["game_date"].to_numpy(), p["points"].to_numpy().astype(np.float64)
         for d in dates[s]:
-            a, b = np.searchsorted(day, [np.datetime64(d), np.datetime64(d + dt.timedelta(days=_ci.HORIZON_DAYS))])
+            a = int(np.searchsorted(day, np.datetime64(d)))
+            b = int(np.searchsorted(day, np.datetime64(d + dt.timedelta(days=_ci.HORIZON_DAYS))))
             masks = {"all": np.ones(b - a, bool), **{k: m[a:b] for k, m in flag.items()}}
             if (d - data.dates[s][0]).days < EARLY_DAYS:
                 masks["early"] = masks["all"]
@@ -297,7 +298,18 @@ def _score(job: tuple) -> pl.DataFrame:
 
 def compare(scores: pl.DataFrame, group: str) -> dict:
     """The per-stat version's gain over the published one (basis points of squared error) in one group."""
-    q = scores.filter(pl.col("group") == group).group_by("season", "version").agg(pl.col("sse", "n").sum())
+    rows = scores.filter(pl.col("group") == group)
+    # Equal season totals can conceal duplicated or missing weeks on either side.
+    weeks = rows.group_by("season", "as_of").agg(
+        pl.len().alias("rows"), pl.col("version").n_unique(), pl.col("n").n_unique()
+    )
+    if (
+        set(rows["version"]) != {"published", "stat"}
+        or rows.drop_nulls().height != rows.height
+        or weeks.filter((pl.col("rows") != 2) | (pl.col("version") != 2) | (pl.col("n") != 1)).height
+    ):
+        raise ValueError("Expected one pair of equal weekly possession counts per scoring date")
+    q = rows.group_by("season", "version").agg(pl.col("sse", "n").sum())
     q = q.pivot("version", index="season", values=["sse", "n"]).sort("season")
     old, new, n = (q[c].to_numpy() for c in ("sse_published", "sse_stat", "n_stat"))
     if not np.array_equal(n, q["n_published"].to_numpy()):
@@ -340,7 +352,7 @@ def gate(out: Path, raw: str, seasons: range, since: dt.date | None) -> dict:
         scores = pl.concat(ex.map(_score, [(league, v, out, seasons, since, raw) for v in PARAMS[league]]))
     res = {k: compare(scores, k) for k in GROUPS if k in set(scores["group"])}
     rules = verdict(res)
-    body = {"seasons": [seasons[0], seasons[-1]], "since": since and str(since), "groups": res, "rules": rules}
+    body: dict = {"seasons": [seasons[0], seasons[-1]], "since": since and str(since), "groups": res, "rules": rules}
     body["pass"] = all(rules.values())
     f = out / f"gate_{seasons[0]}_{seasons[-1]}.json"
     scores.write_parquet(f.with_suffix(".parquet"))

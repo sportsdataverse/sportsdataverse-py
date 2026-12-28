@@ -113,3 +113,57 @@ def test_optional_inventory_cannot_label_provider_drift():
         steps[-1]["conclusion"] = "success"
         assert _delivery([{"steps": steps}], lane) == "failure"
         assert _delivery([], lane) is None
+
+
+def test_downloaded_partition_receipts_require_the_exact_attempt(request):
+    import hashlib
+
+    from tools.live_inventory import Inventory
+    from tools.live_status import inventory_result, notebook_result
+    from tools.weekly_checks import Audit
+
+    run, _, line = json.loads((Path(__file__).parents[1] / "fixtures/ci/live-51378869830.json").read_bytes())
+    run = dict(run, run_attempt=2, status="completed")
+    files, objects = [], {}
+
+    def upload(name, data):
+        key = len(files) + 1
+        files.append(
+            dict(
+                name=name, id=key, expired=False, workflow_run=run, digest="sha256:" + hashlib.sha256(data).hexdigest()
+            )
+        )
+        objects[f"artifacts/{key}/zip"] = data
+
+    audit = Audit(request=objects.__getitem__)
+    upload("pytest-notebooks-log", _log(line))
+    assert "unverified" in notebook_result(run, audit, files)
+    upload(f"pytest-notebooks-log-{run['id']}-2", _log(line))
+    assert notebook_result(run, audit, files)["counts"]["failed"] == 1
+
+    cases = {
+        "mlb": Inventory.identity(
+            "tests/mlb/test_mlb_run_values_oracle.py::test_count_strike_run_value_sane_vs_real_capture"
+        ),
+        "other": Inventory.identity(request.node.nodeid),
+    }
+    for lane in ("mlb", "other", "reference"):
+        # Preserve the actual node IDs. An unexecuted selection must never certify success.
+        data = dict(
+            lane=lane,
+            run=str(run["id"]),
+            revision=run["head_sha"],
+            attempt="2",
+            exit_code=0,
+            tests=dict.fromkeys(cases.values() if lane == "reference" else [cases[lane]], "not_run"),
+        )
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as archive:
+            archive.writestr(f"inventory-{lane}.json", json.dumps(data))
+        upload(f"inventory-{lane}-{run['id']}-2", buf.getvalue())
+    result = inventory_result(run, audit, files)
+    assert result["reference_checked"] and not result["both_partitions_succeeded"]
+    assert "unverified" in inventory_result(run, audit, files[:-1])
+    assert "duplicate" in inventory_result(run, audit, files + files[-1:])["unverified"]
+    files[-1]["digest"] = files[0]["digest"]
+    assert "digest" in inventory_result(run, audit, files)["unverified"]

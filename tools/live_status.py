@@ -7,15 +7,15 @@ Run from a full checkout with python -m tools.live_status.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import json
 import re
 import zipfile
 
+from tools.live_inventory import compare
 from tools.main_checks import api, attempt_jobs, has_attempt, timestamp
 from tools.torvik_status import scheduled_result
-from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, included, pages, scheduled_exports
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, artifact, included, pages, scheduled_exports
 
 
 # A partial notebook collection can be green even when a tutorial disappeared.
@@ -48,27 +48,56 @@ def parse_summary(log: str) -> dict:
     return {"counts": counts, "seconds": float(result[2]), "passed": clean}
 
 
-def notebook_result(run, audit):
-    # Notebook artifacts have no attempt suffix. Never attribute an earlier log to a rerun.
-    if not has_attempt(run) or run["run_attempt"] != 1 or run["status"] != "completed":
-        return {"unverified": "not a completed first attempt"}
-    files = [f for f in pages(f"runs/{run['id']}/artifacts", "artifacts", audit) if f["name"] == "pytest-notebooks-log"]
-    if len(files) != 1 or files[0]["expired"]:
-        return {"unverified": "missing, duplicate or expired notebook log"}
-    artifact = files[0]
-    source = artifact["workflow_run"]
-    if source["id"] != run["id"] or source["head_sha"] != run["head_sha"]:
-        return {"unverified": "notebook revision mismatch"}
-    blob = audit.read(f"artifacts/{artifact['id']}/zip")
-    if blob is None or artifact.get("digest") != "sha256:" + hashlib.sha256(blob).hexdigest():
-        return {"unverified": "notebook download or checksum failure"}
+_ARCHIVE_ERRORS = (ValueError, TypeError, KeyError, OSError, zipfile.BadZipFile, RuntimeError)
+
+
+def notebook_result(run: dict, audit: Audit, files: list[dict]) -> dict:
+    if not has_attempt(run) or run["status"] != "completed":
+        return {"unverified": "incomplete run"}
+    name = f"pytest-notebooks-log-{run['id']}-{run['run_attempt']}"
+    # Old unscoped logs can attest only to the first attempt.
+    if run["run_attempt"] == 1 and not any(item["name"] == name for item in files):
+        name = "pytest-notebooks-log"
     try:
-        return notebook_summary(blob)
-    except (ValueError, zipfile.BadZipFile, RuntimeError) as exc:
+        blob, proof = artifact(run, audit, files, name)
+        return {**notebook_summary(blob), **proof}
+    except _ARCHIVE_ERRORS as exc:
         return {"unverified": str(exc)}
 
 
-def _job_evidence(rows, step_name):
+def _unique(pairs: list[tuple[str, object]]) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate inventory key")
+    return result
+
+
+def inventory_result(run: dict, audit: Audit, files: list[dict]) -> dict:
+    """Require both scheduled partitions to cover the independent collection exactly."""
+    reports = {}
+    proofs = {}
+    try:
+        for lane in ("mlb", "other", "reference"):
+            stem = f"inventory-{lane}"
+            name = f"{stem}-{run['id']}-{run['run_attempt']}"
+            blob, proofs[lane] = artifact(run, audit, files, name)
+            with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+                if archive.namelist() != [stem + ".json"] or archive.infolist()[0].file_size > 32_000_000:
+                    raise ValueError(f"unexpected {lane} inventory archive")
+                data = json.loads(archive.read(stem + ".json"), object_pairs_hook=_unique)
+            if not isinstance(data, dict) or (data.get("run"), data.get("attempt"), data.get("revision")) != (
+                str(run["id"]),
+                str(run["run_attempt"]),
+                run["head_sha"],
+            ):
+                raise ValueError(f"wrong {lane} run, attempt or revision")
+            reports[lane] = data
+        return dict(compare(**reports), receipts=proofs)
+    except _ARCHIVE_ERRORS as exc:
+        return {"unverified": str(exc)}
+
+
+def _job_evidence(rows: list[dict], step_name: str) -> dict | None:
     """Only a unique job with a unique test step can attest to a scheduled result."""
     if len(rows) != 1:
         return None
@@ -82,7 +111,7 @@ def _job_evidence(rows, step_name):
     }
 
 
-def _delivery(jobs, label):
+def _delivery(jobs: list[dict], label: str) -> str | None:
     """An optional upload failure is evidence loss, independent of provider status."""
     missing = [step for job in jobs for step in job["steps"] if step["name"] == f"Report missing {label} inventory"]
     if any(step.get("conclusion") == "success" for step in missing):
@@ -93,7 +122,7 @@ def _delivery(jobs, label):
     return steps[0].get("conclusion") if len(steps) == 1 else None
 
 
-def live_report(run, jobs, notebook):
+def live_report(run: dict, jobs: list[dict], notebook: dict, inventory: dict | None = None) -> dict:
     if run["path"] != ".github/workflows/live-tests-cron.yml":
         raise ValueError("unexpected live workflow")
     jobs = attempt_jobs(run, jobs)
@@ -117,13 +146,17 @@ def live_report(run, jobs, notebook):
     repaired = included("77495af7d3b6", run.get("head_sha"))
     export = scheduled_exports(run, jobs, matching)
     includes_wbb = included(WBB_EXPORT_REPAIR, run.get("head_sha"))
+    inventory = inventory or {}
     passed = (
-        repaired
+        inventory.get("both_partitions_succeeded") is True
+        and inventory.get("reference_checked") is True
+        and repaired
         and includes_wbb
         and export == "success"
         and result["suite"] == "success"
         and result["torvik"] == "passed"
         and live == "success"
+        and mlb_job is not None
         and mlb == "success"
         and mlb_job["step"] == "success"
         and notebook.get("passed") is True
@@ -139,6 +172,7 @@ def live_report(run, jobs, notebook):
         wbb_export=export,
         live=live,
         mlb=mlb,
+        inventory=inventory,
         inventory_steps={lane: _delivery(jobs, lane) for lane in ("mlb", "other")},
         live_job=live_job,
         mlb_job=mlb_job,
@@ -149,7 +183,7 @@ def live_report(run, jobs, notebook):
     )
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-log", type=argparse.FileType("r", encoding="utf-8"))
     args = parser.parse_args()
@@ -160,7 +194,13 @@ def main():
         return 0 if result["passed"] else 1
     run = api("actions/workflows/live-tests-cron.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
     audit = Audit()
-    result = live_report(run, audit.jobs(run), notebook_result(run, audit))
+    files = list(pages(f"runs/{run['id']}/artifacts", "artifacts", audit))
+    result = live_report(run, audit.jobs(run), notebook_result(run, audit, files), inventory_result(run, audit, files))
+    if has_attempt(run) and run["run_attempt"] > 1:
+        first = dict(run, run_attempt=1)
+        result["first_attempt_jobs"] = [
+            {"id": job["id"], "name": job["name"], "conclusion": job["conclusion"]} for job in audit.jobs(first)
+        ]
     if audit.errors:
         result.update(recovered=False, unavailable=audit.errors)
     print(json.dumps(result, indent=2))

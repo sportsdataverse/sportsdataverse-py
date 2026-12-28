@@ -22,6 +22,7 @@ the tool runs head's list, and the report says so. The case list covers these so
 
 - every native endpoint on every committed capture (``tools/codegen/native_captures.py``, shared with
   ``tests/codegen/test_native_schema_sweep.py``);
+- 247Sports RDB, 247Sports site pages and Yahoo tennis matches with shared or prefixed schemas in both modes;
 - VTB Infobasket, FIBA GDAP, Sportpress, CBA, TBF and KZS schema captures in both output modes;
 - every ESPN ``ENDPOINT_PARSERS`` entry on its per-league captures ``tests/fixtures/espn/<short>_<league>.json``
   (the leagues ``generate.py --schemas`` reads), plus the curated returns-schema parsers
@@ -363,6 +364,13 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
 def _supplemental_cases(fixtures: Path, cases: list[dict[str, str]], mapped: dict[str, str], covered: set[str]) -> None:
     from sportsdataverse._common_espn_parsers import SUMMARY_SECTION_PARSERS
 
+    for label, path in feeds.native_inputs():
+        if label in mapped and (fixtures / path).is_file():
+            module, attr = mapped[label].split(":")
+            covered.add(label)
+            for mode in ("polars", "pandas"):
+                cases.append(dict(parser=label, module=module, attr=attr, fixture=path, mode=mode))
+
     # Retain these mappings even when a capture is deleted from the checkout.
     for label, (module, attr, _) in feeds.PANELS.items():
         mapped[label] = f"{module}:{attr}"
@@ -407,6 +415,8 @@ def _reader_gaps(gaps: set[str], mapped: dict[str, str]) -> dict[str, dict[str, 
     from tools.codegen import generate, native_captures
 
     reasons: dict[str, dict[str, Any]] = {}
+    supplemental = {label for label, _ in feeds.native_inputs()}
+    available = {label for label, path in feeds.native_inputs() if (ROOT / path).is_file()}
     for stem, prefix in generate.FLAT_APIS:
         if not any(k.startswith(stem + ".") for k in gaps):
             continue
@@ -420,9 +430,12 @@ def _reader_gaps(gaps: set[str], mapped: dict[str, str]) -> dict[str, dict[str, 
                 continue
             reader = item.fn_name if f"def {item.fn_name}(" in source else None
             missing = []
-            if not (native_captures.NATIVE / stem / f"{short}.yaml").is_file():
+            schema = native_captures.NATIVE / stem / f"{short}.yaml"
+            if label in supplemental and item.ep.returns_schema:
+                schema = native_captures.NATIVE.parent / f"{item.ep.returns_schema}.yaml"
+            if not schema.is_file():
                 missing.append("returns schema")
-            if not native_captures.captures(stem, short):
+            if label not in available and not native_captures.captures(stem, short):
                 missing.append("registered capture")
             reasons[label] = {
                 "registry": stem,
@@ -830,7 +843,7 @@ def _frame_key(case_id: str, section: str) -> str:
     return f"{case_id} [{section}]" if section else case_id
 
 
-def _unwritable(dtype: pl.DataType) -> bool:
+def _unwritable(dtype: pl.DataType | pl.datatypes.DataTypeClass) -> bool:
     """An Object column, or a struct with no fields at any depth: the dtypes parquet refuses."""
     if dtype == pl.Object:
         return True
@@ -967,6 +980,7 @@ def verify_replay_sources(root: Path, manifest: dict[str, Any]) -> None:
     required.update(path for producer in _PRODUCERS.values() for path in producer.captures)
     required.add(_XWALK_SCHEDULE)
     required.update(path for c in feeds.extra_cases(ROOT) for path in [c["fixture"], *feeds.secondary(c)])
+    required.update(path for _, path in feeds.native_inputs())
     required.update(http.captures())
     if paths != required:
         raise ValueError(f"unmatched replay inputs: {sorted(paths ^ required)}")

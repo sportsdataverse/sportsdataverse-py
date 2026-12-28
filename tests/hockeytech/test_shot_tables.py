@@ -1,4 +1,4 @@
-"""The AHL, OHL, QMJHL and ECHL shot, team and goalie tables against the leagues' own box scores, 17 real games.
+"""The AHL, OHL, QMJHL and ECHL shot, team and goalie tables against the leagues' own box scores, 77 real games.
 
 ``tests/fixtures/hockeytech/shot_games`` holds each game's play-by-play beside the box its league published: regulation
 games, overtimes, shootouts, a game without a goal, penalty shots, a triple-overtime playoff game and a 13-second goalie change.
@@ -10,9 +10,11 @@ import gzip
 import json
 import math
 from collections import Counter
+from itertools import product
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -37,7 +39,7 @@ from sportsdataverse.hockeytech._strength import (
 )
 from sportsdataverse.nhl.nhl_shot_value import nhl_shot_value
 
-from tests.hockeytech.shot_panels import DECEMBER, FORWARD, GAMES, ROOT as FIX
+from tests.hockeytech.shot_panels import FORWARD, GAMES, ROOT as FIX, WINDOWS
 
 _N = ("one", "two", "three", "four", "five")
 _FIVE = ["game_id", "event", "penalty_length", "_home", "_period", "_t"]
@@ -57,7 +59,12 @@ def _load(league: str, game: int, folder: Path = FIX) -> tuple[dict[str, Any], p
     scope="module",
     params=[(lg, g, FIX) for lg, g in GAMES]
     + [(lg, g, FIX / "2027") for lg, (_, games) in FORWARD.items() for g in games]
-    + [(lg, g, FIX / "2027" / "december") for lg, games in DECEMBER.items() for g in games],
+    + [
+        (lg, g, FIX / "2027" / name)
+        for name, leagues in WINDOWS.items()
+        for lg, games in leagues.items()
+        for g in games
+    ],
     ids=lambda g: f"{g[0]}-{g[1]}",
 )
 def game(request: pytest.FixtureRequest) -> tuple[str, dict[str, Any], pl.DataFrame]:
@@ -395,13 +402,19 @@ def test_coverage_of_shot_model_and_frozen_game_panel() -> None:
         ids = [game_id for key, game_id in GAMES if key == league]
         assert len(set(ids)) == len(ids) >= 3, league
 
-    assert set(DECEMBER) == set(FORWARD) == set(SHOT_LEAGUES)
-    for league, games in DECEMBER.items():
-        assert len(set(games)) == len(games) == 5
-        assert set(games).isdisjoint(FORWARD[league][1])
-    assert {p.name for p in (FIX / "2027" / "december").glob("*.json.gz")} == {
-        f"{league}_{game}.json.gz" for league, games in DECEMBER.items() for game in games
-    }
+    for name, leagues in WINDOWS.items():
+        assert set(leagues) == set(FORWARD) == set(SHOT_LEAGUES)
+        assert all(len(set(games)) == len(games) == 5 for games in leagues.values())
+        assert {p.name for p in (FIX / "2027" / name).glob("*.json.gz")} == {
+            f"{league}_{game}.json.gz" for league, games in leagues.items() for game in games
+        }
+    for league, (_, games) in FORWARD.items():
+        last = ""
+        for name, ids in [("", games), *((key, window[league]) for key, window in WINDOWS.items())]:
+            paths = [FIX / "2027" / name / f"{league}_{game}.json.gz" for game in ids]
+            dates = [json.loads(gzip.decompress(p.read_bytes()))["summary"]["meta"]["date_played"] for p in paths]
+            assert min(dates) > last
+            last = max(dates)
     assert all(len(set(games)) == 5 for _, games in FORWARD.values())
     assert max(card["training_seasons"]) < 2027
     assert {path.name for path in (FIX / "2027").glob("*.json.gz")} == {
@@ -431,17 +444,22 @@ def _check_forward_periods(pbp: pl.DataFrame, box: dict[str, Any]) -> None:
         ("echl", "december", 300, 1, 36, 28.487854, 0.097899, 0.332142, 16, 16),
         ("ohl", "december", 326, 4, 28, 34.507898, 0.075923, 0.274698, 1, 193),
         ("qmjhl", "december", 271, 4, 33, 28.850708, 0.095604, 0.309376, 0, 174),
+        ("ahl", "late", 273, 4, 30, 27.016786, 0.089793, 0.313408, 15, 15),
+        ("echl", "late", 258, 1, 21, 23.258897, 0.071723, 0.251750, 15, 15),
+        ("ohl", "late", 351, 1, 35, 38.021318, 0.086048, 0.297162, 0, 197),
+        ("qmjhl", "late", 321, 3, 41, 36.514366, 0.104582, 0.347233, 0, 189),
     ],
 )
 def test_forward_shots(league, window, n, empty, goals, xg, brier, loss, no_last, no_team) -> None:
     """Replay the shipped booster only on its rows. Constants stay in the official box comparisons."""
     season_id, games = FORWARD[league]
     folder = FIX / "2027"
-    if window == "december":
-        games = DECEMBER[league]
-        folder /= "december"
+    if window in WINDOWS:
+        games = WINDOWS[window][league]
+        folder /= window
     missing: Counter[str] = Counter()
     outcomes = []
+    game_losses = []
     excluded = 0
     for game_id in games:
         box, pbp = _load(league, game_id, folder)
@@ -457,7 +475,9 @@ def test_forward_shots(league, window, n, empty, goals, xg, brier, loss, no_last
         excluded += constants.height
         predictions = inputs.join(shots.select("_row", "_xg"), on="_row", validate="1:1")
         assert predictions.height == inputs.height == shots.height - constants.height
-        outcomes.extend(predictions.select("goal", "_xg").rows())
+        pairs = predictions.select("goal", "_xg").rows()
+        outcomes.extend(pairs)
+        game_losses.append((len(pairs), sum((y - p) ** 2 for y, p in pairs)))
 
     expected = dict.fromkeys(("seconds_since_last", "distance_from_last", "last_x", "last_y"), no_last)
     expected["last_same_team"] = no_team
@@ -466,3 +486,15 @@ def test_forward_shots(league, window, n, empty, goals, xg, brier, loss, no_last
     assert sum(p for _, p in outcomes) == pytest.approx(xg, abs=1e-6)
     assert sum((y - p) ** 2 for y, p in outcomes) / n == pytest.approx(brier, abs=1e-6)
     assert -sum(math.log(p if y else 1 - p) for y, p in outcomes) / n == pytest.approx(loss, abs=1e-6)
+
+    if window == "late":
+        # Exhaust all 5^5 whole-game bootstrap samples, retaining the original shot weighting.
+        samples = np.asarray(game_losses)[list(product(range(5), repeat=5))].sum(axis=1)
+        interval = np.quantile(samples[:, 1] / samples[:, 0], [0.025, 0.975])
+        expected_brier = {
+            "ahl": (0.057469, 0.125965),
+            "echl": (0.058034, 0.083638),
+            "ohl": (0.060585, 0.118860),
+            "qmjhl": (0.083286, 0.126269),
+        }
+        assert interval == pytest.approx(expected_brier[league], abs=1e-6)
