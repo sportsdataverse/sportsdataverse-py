@@ -280,13 +280,12 @@ def _resolve_providers(providers: Sequence[str] | None, allowed: Sequence[str]) 
 # ---------------------------------------------------------------------------
 
 
-def _rows(df: DataFrameT) -> list[dict[str, Any]]:
+def _rows(df: DataFrameT | None) -> list[dict[str, Any]]:
     """Coerce a polars/pandas frame (or ``None``) to a list of row dicts."""
     if df is None:
         return []
-    if isinstance(df, pl.DataFrame):
-        return df.to_dicts()
-    return df.to_dict(orient="records")  # pandas fallback
+    rows: list[dict[str, Any]] = df.to_dicts() if isinstance(df, pl.DataFrame) else df.to_dict(orient="records")
+    return rows
 
 
 def _espn_team_dir(**kwargs: Any) -> list[dict[str, Any]]:
@@ -597,7 +596,8 @@ def _yahoo_team_id(espn_team_id: int | str, season: int, **kwargs: Any) -> str |
     keys = _espn_team_name_keys(espn_team_id, **kwargs)
     for t in _yahoo_team_dir(season, 1, **kwargs):
         if t["norm_key"] in keys:
-            return t["team_id"]
+            team_id = t["team_id"]
+            return str(team_id) if team_id is not None else None
     return None
 
 
@@ -928,7 +928,8 @@ def _match_yahoo(
     """
 
     def nk(r: Mapping[str, Any]) -> str:
-        return normalize_name(r.get("person_key"))
+        key: str = normalize_name(r.get("person_key"))
+        return key
 
     out: list[Mapping[str, Any] | None] = [None] * len(anchors)
     left_nj = Counter((nk(a), a.get("jersey_key") or "") for a in anchors)
