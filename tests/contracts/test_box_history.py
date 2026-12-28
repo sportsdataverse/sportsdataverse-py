@@ -53,6 +53,7 @@ def test_missing_week_cannot_reuse_local_reports(tmp_path: Path):
 
 def test_an_empty_listing_cannot_make_a_complete_window(tmp_path):
     result = collect([], Audit(), tmp_path)
+    assert not result["all_inputs_documented"]
     assert not result["all_artifacts_verified"]
     assert result["verified_reports"] == 0
     assert result["unverified_runs"] == []
@@ -187,8 +188,44 @@ def test_optional_archive_io_failure_keeps_aggregate(tmp_path: Path, monkeypatch
 
         monkeypatch.setattr(box_history, "_retain", fail_optional)
         result = collect([run], Audit(), tmp_path)
+        assert not result["all_inputs_documented"]
+        assert result["runs"][0]["input_errors"]
+        assert result["sources"]["NBA.com"]["invalid_input_runs"] == [run["id"]]
         assert result["verified_reports"] == 1 and result["verified_details"] == 0
         assert result["missing_detail_runs"] == [result["runs"][0]["run"]]
         assert result["runs"][0]["details_unverified"] == "detail write failed"
         assert (tmp_path / result["runs"][0]["report"]).read_bytes() == capture
         assert not any(r["review_eligible"] for r in result["sources"].values())
+
+
+def test_release_receipts_require_each_tag_once_and_current():
+    import json
+    from tools.validation.box_history import SOURCES, _input_problem
+
+    captured = json.loads((Path(__file__).parents[1] / "fixtures/ci/box-inputs-2026-12-27.json").read_bytes())
+    assert captured.keys() == SOURCES.keys()
+    for name, source in captured.items():
+        inputs = source["inputs"]
+        assert _input_problem(name, source) is None
+        assert _input_problem(name, dict(source, inputs=inputs[::-1])) is None
+        assert _input_problem(name, dict(source, newest=source["season"] + 1)) == "missing or stale season"
+        assert _input_problem(name, dict(source, inputs=None)) == "missing receipts"
+        assert "duplicate" in _input_problem(name, dict(source, inputs=[*inputs, inputs[0]]))
+        assert inputs[-1]["tag"] in _input_problem(name, dict(source, inputs=inputs[:-1]))
+        assert _input_problem(name, dict(source, inputs=[None])) == "unexpected receipt"
+        relabelled = [inputs[0], dict(inputs[0], tag=inputs[1]["tag"]), *inputs[2:]]
+        assert "filename" in _input_problem(name, dict(source, inputs=relabelled))
+        for change in (
+            {"digest": inputs[1]["digest"]},
+            {"name": inputs[1]["name"]},
+            {"size": True},
+            {"size": 0},
+            {"digest": inputs[0]["digest"][:-1]},
+            {"name": "../" + inputs[0]["name"]},
+            {"name": inputs[0]["name"].replace(str(source["season"]), "1999")},
+            {"rows": False},
+            {"rows": 0},
+            {"tag": []},
+        ):
+            damaged = [inputs[0] | change, *inputs[1:]]
+            assert _input_problem(name, dict(source, inputs=damaged))

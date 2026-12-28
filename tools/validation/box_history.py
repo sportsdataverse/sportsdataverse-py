@@ -20,7 +20,7 @@ from pathlib import Path
 
 from tools.main_checks import timestamp
 from tools.validation.box_audit import verified_detail
-from tools.validation.box_report import SOURCES, trend
+from tools.validation.box_report import SOURCES, trend, valid_asset_metadata
 from tools.weekly_checks import Audit, artifact, pages
 
 
@@ -70,6 +70,57 @@ def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None, *, lega
     if not counts:
         raise ValueError("no comparable discrepancy tables")
     return counts
+
+
+# Stems in the same order as the release tags in SOURCES. A relabelled
+# play file must never count as evidence of a team or player box.
+_STEMS = {
+    "NBA.com": ("nba_play_by_play", "team_boxscores", "player_boxscores"),
+    "WNBA.com": ("wnba_play_by_play", "team_boxscores", "player_boxscores"),
+    "NHL.com": ("play_by_play", "team_box", "skater_box"),
+    "PWHL": ("play_by_play", "team_box", "skater_box"),
+    "NCAA baseball": ("ncaa_baseball_pbp", "ncaa_baseball_player_stats"),
+    "ESPN NFL players": ("play_by_play", "player_box"),
+}
+
+
+def _input_problem(name: str, source: dict) -> str | None:
+    """Validate recorded release metadata. The Actions digest covers the report, not the source bytes."""
+    if "error" in source:
+        return "source unavailable"
+    season = source.get("season")
+    if (
+        type(season) is not int
+        or not 1000 <= season <= 9999
+        or type(source.get("newest")) is not int
+        or season != source["newest"]
+    ):
+        return "missing or stale season"
+    inputs = source.get("inputs")
+    if not isinstance(inputs, list) or not inputs:
+        return "missing receipts"
+    tags, _ = SOURCES[name]
+    stems = dict(zip(tags, _STEMS[name], strict=True))
+    digests: set[str] = set()
+    seen: set[str] = set()
+    for item in inputs:
+        if not isinstance(item, dict) or item.get("tag") not in tags:
+            return "unexpected receipt"
+        tag = item["tag"]
+        if tag in seen:
+            return f"duplicate receipt for {tag}"
+        seen.add(tag)
+        if item.get("name") != f"{stems[tag]}_{season}.parquet":
+            return f"invalid filename or wrong season for {tag}"
+        if not valid_asset_metadata(item.get("size"), item.get("digest")):
+            return f"invalid size or digest for {tag}"
+        if item["digest"] in digests:
+            return f"duplicate file digest for {tag}"
+        digests.add(item["digest"])
+        if type(item.get("rows")) is not int or item["rows"] <= 0:
+            return f"missing or invalid row count for {tag}"
+    missing = sorted(set(tags) - seen)
+    return "missing receipts for " + ", ".join(missing) if missing else None
 
 
 def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[date, bytes, dict]:
@@ -123,6 +174,9 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
         provenance["details_unverified"] = str(exc)
     provenance["report_complete"] = report["complete"]
     provenance["source_errors"] = {name: row["error"] for name, row in report["sources"].items() if row.get("error")}
+    provenance["input_errors"] = {
+        name: problem for name, row in report["sources"].items() if (problem := _input_problem(name, row))
+    }
     return day, content, provenance
 
 
@@ -183,8 +237,8 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
             ledgers.append(ledger)
             entry.update(manifest)
             entry.update(provenance)
-            if not provenance["report_complete"] or provenance["source_errors"]:
-                entry["incomplete"] = "incomplete report or unavailable source"
+            if not provenance["report_complete"] or provenance["source_errors"] or provenance["input_errors"]:
+                entry["incomplete"] = "incomplete report, unavailable source or invalid inputs"
         except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
             entry["unverified"] = str(exc)
 
@@ -193,7 +247,8 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
     full = len(entries) == len(paths) == 4 and not audit.errors
     full_details = full and all("details" in entry and entry["report_complete"] for entry in entries)
     for source, row in result.items():
-        row["review_eligible"] = row["review_eligible"] and full_details
+        row["invalid_input_runs"] = [entry["run"] for entry in entries if source in entry.get("input_errors", {})]
+        row["review_eligible"] = row["review_eligible"] and full_details and not row["invalid_input_runs"]
         row["weeks_short"] = max(0, 4 - row["comparable_weeks"])
         row["recurring_findings"] = _recurring(ledger[source] for ledger in ledgers) if row["review_eligible"] else None
     # Historical observations remain useful even when the latest artifact is absent.
@@ -205,6 +260,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
         "missing_detail_runs": [entry["run"] for entry in entries if "details_unverified" in entry],
         "unverified_runs": [entry["run"] for entry in entries if "unverified" in entry],
         "all_artifacts_verified": full_details,
+        "all_inputs_documented": full and all(not entry["input_errors"] for entry in entries),
         "verified_details": sum("details" in entry for entry in entries),
     }
 
