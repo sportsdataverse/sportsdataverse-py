@@ -479,6 +479,19 @@ def _check_team_games(where: str, raw: Any, key: str, team: str) -> None:
             _refuse(where, f"game {_dict(g).get('uuid')!r} does not involve team {team!r}: not the data asked for")
 
 
+def _check_scope(where: str, route: str, raw: Any, expected: Dict[str, Any]) -> None:
+    for field, source in _SCOPE.get(route, []):
+        want = expected.get(source)
+        if not want:
+            continue
+        values = _pluck(raw, field)
+        if not values or ("[]" in field and len(values) != len(_pluck(raw, field.rsplit(".", 1)[0]))):
+            _refuse(where, f"the body lacks {field!r}, so {want!r} cannot be verified")
+        wrong = [v for v in values if v != want]
+        if wrong:
+            _refuse(where, f"answered {field}={wrong[0]!r} for {want!r}: not the data asked for")
+
+
 def _check(url: str, route: Optional[str], raw: Any, query: Dict[str, Any], ssgt: Optional[str]) -> None:
     where = _rt._where(url)
     if isinstance(raw, dict) and raw and set(raw) <= _ERROR_KEYS:
@@ -506,16 +519,7 @@ def _check(url: str, route: Optional[str], raw: Any, query: Dict[str, Any], ssgt
         "path1": segments[-2],
         "path2": segments[-1],
     }
-    for field, source in _SCOPE.get(route, []):
-        want = expected.get(source)
-        if not want:
-            continue
-        values = _pluck(raw, field)
-        if not values or ("[]" in field and len(values) != len(_pluck(raw, field.rsplit(".", 1)[0]))):
-            _refuse(where, f"the body lacks {field!r}, so {want!r} cannot be verified")
-        wrong = [v for v in values if v != want]
-        if wrong:
-            _refuse(where, f"answered {field}={wrong[0]!r} for {want!r}: not the data asked for")
+    _check_scope(where, route, raw, expected)
     checks: Dict[str, Callable[[], None]] = {
         r"/gameday/boxscore/[^/]+": lambda: _check_box(where, raw),
         r"/gameday/player-stats/[^/]+": lambda: _check_box(where, raw),

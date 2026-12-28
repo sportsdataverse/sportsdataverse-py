@@ -230,6 +230,29 @@ def _error_envelope(body: Dict[str, Any]) -> bool:
     return bool(body) and set(body) <= _ERROR_KEYS
 
 
+def _check_overview(where: str, block: Dict[str, Any]) -> None:
+    comps = block.get("COMPETITIONS")
+    if not isinstance(comps, list) or not comps:
+        raise NoDataError(f"{where}: no competitions have games in the window")
+    for c in comps:
+        games = c.get("GAMES") if isinstance(c, dict) else None
+        if not isinstance(games, list) or any(
+            not isinstance(g, dict) or not _same(g.get("CompID"), c.get("id")) for g in games
+        ):
+            raise _fail(f"{where}: a game lies outside its competition")
+
+
+def _check_play_ids(where: str, block: Dict[str, Any], game_id: Optional[int]) -> None:
+    lines = block.get("LINES")
+    if not isinstance(lines, list) or not lines:
+        raise _fail(f"{where}: PLAYBYPLAY without a LINES list")
+    want_id = f"{game_id:012d}" if game_id is not None else None
+    for ln in lines:
+        m = _GAME_GUID.match(str(ln.get("logParam1") or "")) if isinstance(ln, dict) else None
+        if m and m.group(2) != want_id:
+            raise _fail(f"{where}: out of scope: a play of game {int(m.group(2))}, asked for {game_id}")
+
+
 def _validate(kind: str, filled: Tuple[str, ...], main: str, body: Any, game_id: Optional[int], where: str) -> None:
     """Refuse everything that is not this route's envelope. Raises ``AssetFetchError`` / ``NoDataError``."""
     if not isinstance(body, dict):
@@ -246,29 +269,14 @@ def _validate(kind: str, filled: Tuple[str, ...], main: str, body: Any, game_id:
     if not isinstance(block, dict) or not block:
         raise _fail(f"{where}: the {main} block is empty")
     if kind == "overview":
-        comps = block.get("COMPETITIONS")
-        if not isinstance(comps, list) or not comps:
-            raise NoDataError(f"{where}: no competitions have games in the window")
-        for c in comps:
-            games = c.get("GAMES") if isinstance(c, dict) else None
-            if not isinstance(games, list) or any(
-                not isinstance(g, dict) or not _same(g.get("CompID"), c.get("id")) for g in games
-            ):
-                raise _fail(f"{where}: a game lies outside its competition")
+        _check_overview(where, block)
         return
     head = body["HEADER"]
     teams = head.get("TEAM") if isinstance(head, dict) else None
     if not isinstance(teams, list) or len(teams) != 2 or not all(isinstance(t, dict) and t.get("id") for t in teams):
         raise _fail(f"{where}: HEADER without two teams")
     if kind == "keyfacts":
-        lines = block.get("LINES")
-        if not isinstance(lines, list) or not lines:
-            raise _fail(f"{where}: PLAYBYPLAY without a LINES list")
-        want_id = f"{game_id:012d}" if game_id is not None else None
-        for ln in lines:
-            m = _GAME_GUID.match(str(ln.get("logParam1") or "")) if isinstance(ln, dict) else None
-            if m and m.group(2) != want_id:
-                raise _fail(f"{where}: out of scope: a play of game {int(m.group(2))}, asked for {game_id}")
+        _check_play_ids(where, block, game_id)
 
 
 def _api(path: str, name: str, game_id: Optional[int]) -> Dict[str, Any]:

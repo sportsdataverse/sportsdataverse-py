@@ -195,24 +195,7 @@ def _is_empty(value: Any) -> bool:
     return value is None
 
 
-def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]) -> None:
-    """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
-    where = _rt._where(url)
-    if route == _CALENDAR:
-        _stage(where, params, body)
-    path = ROWS.get(route)
-    if path is not None:
-        (got,) = _values(body, path)
-        if got is _MISSING or _is_empty(got):
-            rounds = _values(body, "filters.days")[0]
-            asked = params.get("d") is not None or params.get("ph_id") is not None
-            if route == _CALENDAR and not asked and isinstance(rounds, list) and rounds:
-                if not _same(_values(body, "competition.id")[0], int(params["id"])):
-                    raise AssetFetchError(f"{where}: not the calendar of championship {params['id']}")
-                if not all(map(_round_number, rounds)):
-                    raise AssetFetchError(f"{where}: a round of championship {params['id']} has no number")
-                return  # a finished championship without a current round: no games, but the list of its rounds
-            raise NoDataError(f"{where}: the site answered no rows at {path!r}")
+def _check_scope(where: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]) -> None:
     for dotted, key in SCOPE.get(route, []):
         if params.get(key) is None:
             continue
@@ -231,6 +214,32 @@ def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]
                 raise AssetFetchError(
                     f"{where}: asked for season {params[key]}, the body has {dotted}={None if got is _MISSING else got!r}"
                 )
+
+
+def _check_empty_rounds(where: str, route: str, params: Mapping[str, Any], body: Dict[str, Any], path: str) -> None:
+    rounds = _values(body, "filters.days")[0]
+    asked = params.get("d") is not None or params.get("ph_id") is not None
+    if route == _CALENDAR and not asked and isinstance(rounds, list) and rounds:
+        if not _same(_values(body, "competition.id")[0], int(params["id"])):
+            raise AssetFetchError(f"{where}: not the calendar of championship {params['id']}")
+        if not all(map(_round_number, rounds)):
+            raise AssetFetchError(f"{where}: a round of championship {params['id']} has no number")
+        return  # a finished championship without a current round: no games, but the list of its rounds
+    raise NoDataError(f"{where}: the site answered no rows at {path!r}")
+
+
+def _check(url: str, route: str, params: Mapping[str, Any], body: Dict[str, Any]) -> None:
+    """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
+    where = _rt._where(url)
+    if route == _CALENDAR:
+        _stage(where, params, body)
+    path = ROWS.get(route)
+    if path is not None:
+        (got,) = _values(body, path)
+        if got is _MISSING or _is_empty(got):
+            _check_empty_rounds(where, route, params, body, path)
+            return
+    _check_scope(where, route, params, body)
     if route == "/championships/get-championship-ranking" and params.get("d") is not None:
         _round(where, body, int(params["d"]))
     if route in _FINAL_ONLY:

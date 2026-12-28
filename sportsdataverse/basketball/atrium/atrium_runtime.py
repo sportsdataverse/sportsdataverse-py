@@ -136,62 +136,50 @@ def atrium_season_id(website_id: int, season: int, competition_id: Optional[str]
     return rows[0]["season_id"]
 
 
+def _nonempty(v: Any) -> bool:
+    return isinstance(v, list) and any(isinstance(r, dict) and r for r in v)
+
+
+def _fixture_rows_missing(sub: Any, data: Dict[str, Any]) -> bool:
+    periods = [x for x in data.get("periodData") or [] if isinstance(x, dict)]
+    if sub == "statistics":
+        base = _dict(_dict(_dict(data.get("statistics")).get("data")).get("base"))
+        return not any(
+            _nonempty(_dict(g).get("rows"))
+            for side in ("home", "away")
+            for g in _dict(base.get(side)).get("persons") or []
+        )
+    if sub in ("pbp", "shot_chart"):
+        return not any(_nonempty(x.get("events" if sub == "pbp" else "shots")) for x in periods)
+    return False
+
+
 def _rows_missing(typ: str, p: Dict[str, Any], data: Dict[str, Any]) -> bool:
     """True when a well-formed body has no rows of the kind the route exists to serve."""
-
-    def nonempty(v: Any) -> bool:
-        return isinstance(v, list) and any(isinstance(r, dict) and r for r in v)
-
     sub = p.get("sub")
     if typ in ("fixtures", "fixtures_ribbon"):
-        return not nonempty(data.get("fixtures"))
+        return not _nonempty(data.get("fixtures"))
     if typ == "fixture_detail":
-        periods = [x for x in data.get("periodData") or [] if isinstance(x, dict)]
-        if sub == "statistics":
-            base = _dict(_dict(_dict(data.get("statistics")).get("data")).get("base"))
-            return not any(
-                nonempty(_dict(g).get("rows"))
-                for side in ("home", "away")
-                for g in _dict(base.get(side)).get("persons") or []
-            )
-        if sub in ("pbp", "shot_chart"):
-            return not any(nonempty(x.get("events" if sub == "pbp" else "shots")) for x in periods)
-        return False
+        return _fixture_rows_missing(sub, data)
     if typ in ("standings", "standings_fragment"):
-        return not any(nonempty(_dict(g).get("rows")) for g in data.get("standings") or [])
+        return not any(_nonempty(_dict(g).get("rows")) for g in data.get("standings") or [])
     if typ == "entities":
-        return not nonempty(data.get("teams"))
+        return not _nonempty(data.get("teams"))
     if typ == "persons":
-        return not nonempty(_dict(data.get("persons")).get("rows"))
+        return not _nonempty(_dict(data.get("persons")).get("rows"))
     if typ == "person_detail":
-        return not (nonempty(_dict(data.get("log")).get("rows")) if sub == "log" else _dict(data.get("person")))
+        return not (_nonempty(_dict(data.get("log")).get("rows")) if sub == "log" else _dict(data.get("person")))
     if typ == "entity_detail":
         return not _dict(data.get("team"))
     if typ.startswith("statistics_"):
         tables = data.get("statistics") or []
         if typ == "statistics_leaders":
-            return not any(nonempty(_dict(t).get("data")) for t in tables)
-        return not any(nonempty(_dict(t).get("statistics")) for t in tables)
+            return not any(_nonempty(_dict(t).get("data")) for t in tables)
+        return not any(_nonempty(_dict(t).get("statistics")) for t in tables)
     return False
 
 
-def _check(url: str, website_id: int, typ: str, p: Dict[str, Any], body: Any, rows: bool = True) -> None:
-    """Raise unless ``body`` is a real answer to the request (see the module docstring)."""
-    where = _rt._where(url)
-    if not isinstance(body, dict):
-        raise AssetFetchError(f"{where}: the answer is not a JSON object")
-    if "error" in body:
-        raise AssetFetchError(f"{where}: the API answered an error object: {str(body['error'])[:120]}")
-    data = body.get("data")
-    code = _dict(body.get("meta")).get("code")
-    if not isinstance(data, dict) or not (type(code) is int and code == 200):
-        raise AssetFetchError(f"{where}: no data object / meta.code {code!r} (a stub or an answer of unknown meaning)")
-    m = _SELF.search(str(_dict(body.get("links")).get("self") or ""))
-    if not m:
-        raise AssetFetchError(f"{where}: the body does not echo its request in links.self (scope unknown)")
-    if int(m.group(1)) != website_id or m.group(2) != typ:
-        raise AssetFetchError(f"{where}: asked for /{website_id}/{typ}, the body is /{m.group(1)}/{m.group(2)}")
-
+def _check_request(where: str, website_id: int, typ: str, p: Dict[str, Any], data: Dict[str, Any]) -> None:
     def echo(field: str, got: Any, want: Any) -> None:
         if want is not None and not (type(got) is type(want) and got == want):
             raise AssetFetchError(f"{where}: asked for {field}={want!r}, the body has {got!r}")
@@ -212,6 +200,25 @@ def _check(url: str, website_id: int, typ: str, p: Dict[str, Any], body: Any, ro
     if typ == "entity_detail" and "entityId" in p:
         tabs = data.get("tabs") or []
         echo("entityId", _link_ids(_dict(tabs[0]).get("link")).get("e") if tabs else None, p["entityId"])
+
+
+def _check(url: str, website_id: int, typ: str, p: Dict[str, Any], body: Any, rows: bool = True) -> None:
+    """Raise unless ``body`` is a real answer to the request (see the module docstring)."""
+    where = _rt._where(url)
+    if not isinstance(body, dict):
+        raise AssetFetchError(f"{where}: the answer is not a JSON object")
+    if "error" in body:
+        raise AssetFetchError(f"{where}: the API answered an error object: {str(body['error'])[:120]}")
+    data = body.get("data")
+    code = _dict(body.get("meta")).get("code")
+    if not isinstance(data, dict) or not (type(code) is int and code == 200):
+        raise AssetFetchError(f"{where}: no data object / meta.code {code!r} (a stub or an answer of unknown meaning)")
+    m = _SELF.search(str(_dict(body.get("links")).get("self") or ""))
+    if not m:
+        raise AssetFetchError(f"{where}: the body does not echo its request in links.self (scope unknown)")
+    if int(m.group(1)) != website_id or m.group(2) != typ:
+        raise AssetFetchError(f"{where}: asked for /{website_id}/{typ}, the body is /{m.group(1)}/{m.group(2)}")
+    _check_request(where, website_id, typ, p, data)
     if typ == "fixtures" and "seasonId" not in p:
         listed = {s.get("seasonId") for s in _dict(data.get("seasons")).get("seasons") or [] if isinstance(s, dict)}
         if listed and data.get("seasonId") not in listed:

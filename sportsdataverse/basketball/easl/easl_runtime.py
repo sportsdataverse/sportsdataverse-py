@@ -307,60 +307,64 @@ def _period_table(fid: str, ctx: Mapping[str, Any], **kw: Any) -> List[Mapping[s
     return rows
 
 
+def _boxscore(where: str, fid: str, ctx: Mapping[str, Any], /, **kw: Any) -> Mapping[str, Any]:
+    teams, scores = ctx["teams"], ctx["scores"]
+    body = _obj(_fetch(f"/matches/{fid}/boxscore", None, **kw))
+    rows, tms = _rows(body.get("boxScore")), _rows(body.get("teams"))
+    if not rows or {t.get("teamId") for t in tms} != set(teams):
+        raise AssetFetchError(f"{where}/boxscore: no boxScore, or teams that are not this fixture's")
+    if any(not _same(r.get("fixtureId"), fid) for r in rows) or any(r.get("entityId") not in scores for r in rows):
+        raise AssetFetchError(f"{where}/boxscore: a row belongs to another fixture or to a team outside it")
+    for t in teams:
+        pts = sum(
+            _int(_obj(r.get("statistics")).get("points")) or 0 for r in rows if r["entityId"] == t and r.get("isPlayer")
+        )
+        if pts != scores[t]:
+            raise AssetFetchError(
+                f"{where}/boxscore: player points {pts} != the fixture score {scores[t]} (an incomplete box?)"
+            )
+    return body
+
+
+def _playbyplay(where: str, fid: str, ctx: Mapping[str, Any], /, **kw: Any) -> Mapping[str, Any]:
+    teams, scores = ctx["teams"], ctx["scores"]
+    body = _obj(_fetch(f"/matches/{fid}/playbyplay", None, **kw))
+    ev, tms = _rows(body.get("playbyplay")), _rows(body.get("teams"))
+    if not ev or {t.get("teamId") for t in tms} != set(teams):
+        raise AssetFetchError(f"{where}/playbyplay: no events, or teams that are not this fixture's")
+    if any(set(_obj(e.get("scores"))) != set(teams) for e in ev):
+        raise AssetFetchError(f"{where}/playbyplay: an event's running score is not keyed by the fixture's two teams")
+    last = ev[-1]
+    if {t: last["scores"][t] for t in teams} != scores:
+        raise AssetFetchError(f"{where}/playbyplay: the last event does not carry the final score: cut short or live")
+    pids = [_int(e.get("periodId")) if isinstance(e.get("periodId"), int) else None for e in ev]
+    known = [p for p in pids if p is not None]
+    if len(known) != len(pids) or pids[-1] != max(known) or max(known) < 4:
+        raise AssetFetchError(
+            f"{where}/playbyplay: the last event is in period {pids[-1]!r}, not the final period (4 or more)"
+        )
+    # the per-period route's own answer elsewhere; here a check of the play-by-play, so its 204 is unknown (R4.1b-d-11)
+    with _rt._no_content_unknown(f"{where}/teamstats/by/period (the play-by-play's period check)"):
+        table = _period_table(fid, ctx, **kw)
+    if max(_periods(table)) != max(known):
+        raise AssetFetchError(
+            f"{where}/playbyplay: ends in period {max(known)}, the period table in {max(_periods(table))}"
+        )
+    return body
+
+
 def _game_route(name: str, fid: str, **kw: Any) -> Any:
     if name == "match":  # the header IS the answer here; on the other routes it is a lookup
         return _header(fid, **kw)["body"]
     with _rt._no_content_unknown(f"easl.joshricha.com/api/v1/matches/{fid} (the header check)"):
         ctx = _header(fid, **kw)
-    teams, scores = ctx["teams"], ctx["scores"]
     where = f"easl.joshricha.com/api/v1/matches/{fid}"
     if name == "boxscore":
-        body = _obj(_fetch(f"/matches/{fid}/boxscore", None, **kw))
-        rows, tms = _rows(body.get("boxScore")), _rows(body.get("teams"))
-        if not rows or {t.get("teamId") for t in tms} != set(teams):
-            raise AssetFetchError(f"{where}/boxscore: no boxScore, or teams that are not this fixture's")
-        if any(not _same(r.get("fixtureId"), fid) for r in rows) or any(r.get("entityId") not in scores for r in rows):
-            raise AssetFetchError(f"{where}/boxscore: a row belongs to another fixture or to a team outside it")
-        for t in teams:
-            pts = sum(
-                _int(_obj(r.get("statistics")).get("points")) or 0
-                for r in rows
-                if r["entityId"] == t and r.get("isPlayer")
-            )
-            if pts != scores[t]:
-                raise AssetFetchError(
-                    f"{where}/boxscore: player points {pts} != the fixture score {scores[t]} (an incomplete box?)"
-                )
-        return body
+        return _boxscore(where, fid, ctx, **kw)
     if name == "playbyplay":
-        body = _obj(_fetch(f"/matches/{fid}/playbyplay", None, **kw))
-        ev, tms = _rows(body.get("playbyplay")), _rows(body.get("teams"))
-        if not ev or {t.get("teamId") for t in tms} != set(teams):
-            raise AssetFetchError(f"{where}/playbyplay: no events, or teams that are not this fixture's")
-        if any(set(_obj(e.get("scores"))) != set(teams) for e in ev):
-            raise AssetFetchError(
-                f"{where}/playbyplay: an event's running score is not keyed by the fixture's two teams"
-            )
-        last = ev[-1]
-        if {t: last["scores"][t] for t in teams} != scores:
-            raise AssetFetchError(
-                f"{where}/playbyplay: the last event does not carry the final score: cut short or live"
-            )
-        pids = [_int(e.get("periodId")) if isinstance(e.get("periodId"), int) else None for e in ev]
-        known = [p for p in pids if p is not None]
-        if len(known) != len(pids) or pids[-1] != max(known) or max(known) < 4:
-            raise AssetFetchError(
-                f"{where}/playbyplay: the last event is in period {pids[-1]!r}, not the final period (4 or more)"
-            )
-        # the per-period route's own answer elsewhere; here a check of the play-by-play, so its 204 is unknown (R4.1b-d-11)
-        with _rt._no_content_unknown(f"{where}/teamstats/by/period (the play-by-play's period check)"):
-            table = _period_table(fid, ctx, **kw)
-        if max(_periods(table)) != max(known):
-            raise AssetFetchError(
-                f"{where}/playbyplay: ends in period {max(known)}, the period table in {max(_periods(table))}"
-            )
-        return body
+        return _playbyplay(where, fid, ctx, **kw)
     if name == "teamstats":
+        teams, scores = ctx["teams"], ctx["scores"]
         rows = _rows(_list(where, _fetch(f"/matches/{fid}/teamstats", None, **kw)))
         if (
             len(rows) != 2
@@ -377,6 +381,39 @@ def _game_route(name: str, fid: str, **kw: Any) -> Any:
 # --- seasons, teams, players ----------------------------------------------------------------------------------------
 
 
+def _team_matches(where: str, sid: str, tid: Optional[str], /, **kw: Any) -> List[Mapping[str, Any]]:
+    rows = _rows(_list(where, _fetch(f"/teams/{tid}/matches", {"seasonId": sid}, **kw)))
+    for r in rows:
+        own = _obj(r.get("stage")).get("id")
+        ok = _same(r["seasonId"], sid) if "seasonId" in r else (isinstance(own, str) and own.startswith(sid + ":"))
+        if not ok:
+            raise AssetFetchError(f"{where}: a fixture carries neither this season's seasonId nor a stage id of it")
+        if tid not in {c.get("teamId") for c in _rows(r.get("competitors"))}:
+            raise AssetFetchError(f"{where}: a fixture does not involve team {tid}")
+    return rows
+
+
+def _standings(where: str, sid: str, row: Mapping[str, Any], /, **kw: Any) -> List[Mapping[str, Any]]:
+    rows = _rows(_list(where, _fetch("/standings", {"seasonId": sid}, **kw)))
+    lo, hi = str(row.get("startDate")), str(row.get("endDate"))
+    for r in rows:
+        for m in _rows(r.get("lastFiveMatches")):
+            if not lo <= str(m.get("startTimeUTC"))[:10] <= hi:
+                raise AssetFetchError(f"{where}: a last-five match is outside the season ({lo}..{hi})")
+    return rows
+
+
+def _leaders(where: str, sid: str, tid: Optional[str], end: int, /, **kw: Any) -> Mapping[str, Any]:
+    body = _obj(_fetch(f"/teams/{tid}/leaders" if tid else "/leaders", {"seasonId": sid}, **kw))
+    cats = {k: _rows(v) for k, v in body.items() if isinstance(v, list)}
+    if not cats or any(not v for v in cats.values()):
+        raise NoDataError(f"{where}: empty leader categories for season {end}")
+    for r in (r for v in cats.values() for r in v):
+        if not _same(r.get("seasonId"), sid) or (tid and _obj(r.get("team")).get("teamId") != tid):
+            raise AssetFetchError(f"{where}: a leader row belongs to another season or team")
+    return body
+
+
 def _season_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **kw: Any) -> Tuple[Any, Dict[str, Any]]:
     row, end = _season(wire.get("season"), **kw)
     sid = row["seasonId"]
@@ -386,33 +423,18 @@ def _season_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **
     tid = ids.get("team_id")
     if tid:
         stamp["team_id"] = tid
-    if name == "matches":
-        rows = _rows(_list(where, _fetch("/matches", {"seasonId": sid}, **kw)))
-        if any(not _same(r.get("seasonId"), sid) for r in rows):
-            raise AssetFetchError(f"{where}: a fixture belongs to another season")
-        if rows and active:
-            _no_stale(rows, **kw)
-        return rows, stamp
-    if name == "team_matches":
-        rows = _rows(_list(where, _fetch(f"/teams/{tid}/matches", {"seasonId": sid}, **kw)))
-        for r in rows:
-            own = _obj(r.get("stage")).get("id")
-            ok = _same(r["seasonId"], sid) if "seasonId" in r else (isinstance(own, str) and own.startswith(sid + ":"))
-            if not ok:
-                raise AssetFetchError(f"{where}: a fixture carries neither this season's seasonId nor a stage id of it")
-            if tid not in {c.get("teamId") for c in _rows(r.get("competitors"))}:
-                raise AssetFetchError(f"{where}: a fixture does not involve team {tid}")
+    if name in ("matches", "team_matches"):
+        if name == "team_matches":
+            rows = _team_matches(where, sid, tid, **kw)
+        else:
+            rows = _rows(_list(where, _fetch("/matches", {"seasonId": sid}, **kw)))
+            if any(not _same(r.get("seasonId"), sid) for r in rows):
+                raise AssetFetchError(f"{where}: a fixture belongs to another season")
         if rows and active:
             _no_stale(rows, **kw)
         return rows, stamp
     if name == "standings":
-        rows = _rows(_list(where, _fetch("/standings", {"seasonId": sid}, **kw)))
-        lo, hi = str(row.get("startDate")), str(row.get("endDate"))
-        for r in rows:
-            for m in _rows(r.get("lastFiveMatches")):
-                if not lo <= str(m.get("startTimeUTC"))[:10] <= hi:
-                    raise AssetFetchError(f"{where}: a last-five match is outside the season ({lo}..{hi})")
-        return rows, stamp
+        return _standings(where, sid, row, **kw), stamp
     if name == "team_stats":
         body = _obj(_fetch(f"/teams/{tid}/stats", {"seasonId": sid}, **kw))
         games = body.get("games")
@@ -421,15 +443,45 @@ def _season_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **
         if games == 0:
             raise NoDataError(f"{where}: team {tid} played no game in season {end}")
         return body, stamp
-    # leaders and team_leaders
-    body = _obj(_fetch(f"/teams/{tid}/leaders" if tid else "/leaders", {"seasonId": sid}, **kw))
-    cats = {k: _rows(v) for k, v in body.items() if isinstance(v, list)}
-    if not cats or any(not v for v in cats.values()):
-        raise NoDataError(f"{where}: empty leader categories for season {end}")
-    for r in (r for v in cats.values() for r in v):
-        if not _same(r.get("seasonId"), sid) or (tid and _obj(r.get("team")).get("teamId") != tid):
-            raise AssetFetchError(f"{where}: a leader row belongs to another season or team")
-    return body, stamp
+    return _leaders(where, sid, tid, end, **kw), stamp
+
+
+def _players(where: str, wire: Mapping[str, Any], /, **kw: Any) -> Tuple[Any, Dict[str, Any]]:
+    params: Dict[str, Any] = {}
+    stamp: Dict[str, Any] = {}
+    if wire.get("season") is not None:
+        row, end = _season(wire["season"], **kw)
+        params["seasonId"] = stamp["season_id"] = row["seasonId"]
+        stamp["season"] = end
+    if wire.get("teamId") is not None:
+        if not _UUID_RE.fullmatch(str(wire["teamId"])):
+            raise ValueError(f"team_id must be a DataCore team UUID; got {wire['teamId']!r}")
+        params["teamId"] = stamp["team_id"] = str(wire["teamId"])
+    rows = _rows(_list(where, _fetch("/players", params, **kw)))
+    if any(not isinstance(r.get("playerId"), str) or not r["playerId"] for r in rows):
+        raise AssetFetchError(f"{where}: a player row lacks playerId")
+    return rows, stamp
+
+
+def _player_route(
+    where: str, name: str, ids: Mapping[str, str], wire: Mapping[str, Any], /, **kw: Any
+) -> Tuple[Any, Dict[str, Any]]:
+    if name == "player":
+        body = _obj(_fetch(f"/players/{ids['player_id']}", None, **kw))
+        if not _same(body.get("playerId"), ids["player_id"]):
+            raise AssetFetchError(
+                f"{where}: asked for {ids['player_id']}, the body has playerId={body.get('playerId')!r}"
+            )
+        return body, {"player_id": ids["player_id"]}
+    if name == "player_stats":
+        body = _obj(_fetch(f"/players/{ids['player_id']}/stats", None, **kw))
+        games = body.get("games")
+        if not body or not isinstance(games, int) or isinstance(games, bool):
+            raise AssetFetchError(f"{where}: no integer games count to tie the body to player {ids['player_id']}")
+        if games < 1:
+            raise NoDataError(f"{where}: player {ids['player_id']} has no games (an unknown id answers the same way)")
+        return body, {"player_id": ids["player_id"]}
+    return _players(where, wire, **kw)
 
 
 def _simple_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **kw: Any) -> Tuple[Any, Dict[str, Any]]:
@@ -451,36 +503,7 @@ def _simple_route(name: str, ids: Mapping[str, str], wire: Mapping[str, Any], **
         if not _same(body.get("teamId"), ids["team_id"]):
             raise AssetFetchError(f"{where}: asked for {ids['team_id']}, the body has teamId={body.get('teamId')!r}")
         return body, {"team_id": ids["team_id"]}
-    if name == "player":
-        body = _obj(_fetch(f"/players/{ids['player_id']}", None, **kw))
-        if not _same(body.get("playerId"), ids["player_id"]):
-            raise AssetFetchError(
-                f"{where}: asked for {ids['player_id']}, the body has playerId={body.get('playerId')!r}"
-            )
-        return body, {"player_id": ids["player_id"]}
-    if name == "player_stats":
-        body = _obj(_fetch(f"/players/{ids['player_id']}/stats", None, **kw))
-        games = body.get("games")
-        if not body or not isinstance(games, int) or isinstance(games, bool):
-            raise AssetFetchError(f"{where}: no integer games count to tie the body to player {ids['player_id']}")
-        if games < 1:
-            raise NoDataError(f"{where}: player {ids['player_id']} has no games (an unknown id answers the same way)")
-        return body, {"player_id": ids["player_id"]}
-    # players
-    params: Dict[str, Any] = {}
-    stamp: Dict[str, Any] = {}
-    if wire.get("season") is not None:
-        row, end = _season(wire["season"], **kw)
-        params["seasonId"] = stamp["season_id"] = row["seasonId"]
-        stamp["season"] = end
-    if wire.get("teamId") is not None:
-        if not _UUID_RE.fullmatch(str(wire["teamId"])):
-            raise ValueError(f"team_id must be a DataCore team UUID; got {wire['teamId']!r}")
-        params["teamId"] = stamp["team_id"] = str(wire["teamId"])
-    rows = _rows(_list(where, _fetch("/players", params, **kw)))
-    if any(not isinstance(r.get("playerId"), str) or not r["playerId"] for r in rows):
-        raise AssetFetchError(f"{where}: a player row lacks playerId")
-    return rows, stamp
+    return _player_route(where, name, ids, wire, **kw)
 
 
 # --- the getter -----------------------------------------------------------------------------------------------------

@@ -234,16 +234,9 @@ def _whole(where: str, items: List[Any], limit: Optional[int]) -> None:
         raise AssetFetchError(f"{where}: truncated page ({len(items)} rows at limit={cap}); ask for a larger limit")
 
 
-def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, **kw: Any) -> None:
-    """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
-    where = f"api.kzs.si{route}"
-    if route in _LIST_ROUTES:
-        items = _obj(data).get("items")
-        if not isinstance(items, list):
-            raise AssetFetchError(f"{where}: a list route answered no items[]")
-        _whole(where, items, params.get("limit"))
-        if not items:
-            raise NoDataError(f"{where}: the API answered no rows")
+def _check_competition(
+    where: str, route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, /, **kw: Any
+) -> None:
     if route == "/competitions/" and params.get("seasonId") is not None:
         for c in _rows(data["items"]):
             if not _same(_obj(c.get("season")).get("id"), params["seasonId"]):
@@ -263,7 +256,12 @@ def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: 
             )
     elif route.endswith(("/playerStats", "/teamStats")):
         _leaderboard(where, ids["competition_id"], params, _rows(data["items"]), **kw)
-    elif route == "/matches/":
+
+
+def _check_match(
+    where: str, route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, /, **kw: Any
+) -> None:
+    if route == "/matches/":
         _matches(where, params, _rows(data["items"]))
     elif route == "/matches/{match_id}":
         _id(where, data, ids["match_id"], "match")
@@ -281,7 +279,12 @@ def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: 
             raise NoDataError(f"{where}: the competition has no standings rows")
     elif route == "/matches/{competition_id}/playingDays":
         _days(where, ids["competition_id"], data, **kw)
-    elif route == "/teams/":
+
+
+def _check_participant(
+    where: str, route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, /, **kw: Any
+) -> None:
+    if route == "/teams/":
         teams = _team_ids(params["competitionId"], **kw)
         bad = [r.get("id") for r in _rows(data["items"]) if r.get("id") not in teams]
         if bad:
@@ -298,6 +301,24 @@ def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: 
         bad = [r.get("competitionId") for r in rows if r.get("competitionId") not in comps]
         if bad:
             raise AssetFetchError(f"{where}: competitions {bad} are not in season {params['seasonId']}")
+
+
+def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, **kw: Any) -> None:
+    """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
+    where = f"api.kzs.si{route}"
+    if route in _LIST_ROUTES:
+        items = _obj(data).get("items")
+        if not isinstance(items, list):
+            raise AssetFetchError(f"{where}: a list route answered no items[]")
+        _whole(where, items, params.get("limit"))
+        if not items:
+            raise NoDataError(f"{where}: the API answered no rows")
+    if route.startswith("/competitions/"):
+        _check_competition(where, route, ids, params, data, **kw)
+    elif route.startswith("/matches/"):
+        _check_match(where, route, ids, params, data, **kw)
+    else:
+        _check_participant(where, route, ids, params, data, **kw)
 
 
 def _id(where: str, data: Any, want: int, what: str) -> None:

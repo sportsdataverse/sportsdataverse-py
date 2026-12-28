@@ -216,6 +216,39 @@ def _teams(head: Mapping[str, Any]) -> Tuple[Any, Any]:
     return _obj(head.get("home")).get("team_id"), _obj(head.get("away")).get("team_id")
 
 
+def _check_plays(where: str, gid: int, body: Mapping[str, Any], home: Any, away: Any) -> None:
+    plays = _rows(body.get("play_by_plays"))
+    if not plays:
+        raise NoDataError(f"{where}: no plays for game {gid}")
+    sides = {1: home, 2: away}
+    for p in plays:
+        side, team = p.get("home_away"), p.get("team_id")
+        if side is not None and (side not in sides or team != sides[side]):
+            raise AssetFetchError(
+                f"{where}: play {p.get('no')!r} has team_id={team!r} on side {side!r}, not game {gid}'s ({home}, {away})"
+            )
+    if not _same(plays[-1].get("end_game_flg"), 1):
+        raise AssetFetchError(f"{where}: truncated play-by-play (it does not end with the end-of-game line)")
+
+
+def _check_game_teams(where: str, route: str, gid: int, body: Mapping[str, Any], home: Any, away: Any) -> None:
+    if route == "/pbp/play-by-play":
+        _check_plays(where, gid, body, home, away)
+        return
+    if route in ("/boxscore", "/play-schedule"):
+        got = (_obj(body.get("home")).get("team_id"), _obj(body.get("away")).get("team_id"))
+    elif route in ("/pbp/team-stats", "/pbp/player-stats"):
+        got = (body.get("home_team_id"), body.get("away_team_id"))
+    else:
+        return
+    if got != (home, away):
+        raise AssetFetchError(f"{where}: teams {got} are not game {gid}'s ({home}, {away}) in home/away order")
+    if route == "/boxscore" and not all(_rows(_obj(body.get(s)).get("players")) for s in ("home", "away")):
+        raise NoDataError(f"{where}: the game has no player lines")
+    if route in ("/pbp/team-stats", "/pbp/player-stats") and not _obj(body.get("periods")):
+        raise NoDataError(f"{where}: no period rows for game {gid}")
+
+
 def _check_game(route: str, gid: int, data: Any, **kw: Any) -> None:
     where = f"api.wjbl.01core.app/api{route}"
     head = _final_header(gid, **kw)
@@ -231,31 +264,36 @@ def _check_game(route: str, gid: int, data: Any, **kw: Any) -> None:
         )
     if "game_status" in body and not _same(body.get("game_status"), "fixed"):
         raise AssetFetchError(f"{where}: the game is not final (game_status={body.get('game_status')!r})")
-    if route == "/boxscore" or route == "/play-schedule":
-        got = (_obj(body.get("home")).get("team_id"), _obj(body.get("away")).get("team_id"))
-        if got != (home, away):
-            raise AssetFetchError(f"{where}: teams {got} are not game {gid}'s ({home}, {away}) in home/away order")
-        if route == "/boxscore" and not all(_rows(_obj(body.get(s)).get("players")) for s in ("home", "away")):
-            raise NoDataError(f"{where}: the game has no player lines")
-    elif route in ("/pbp/team-stats", "/pbp/player-stats"):
-        got = (body.get("home_team_id"), body.get("away_team_id"))
-        if got != (home, away):
-            raise AssetFetchError(f"{where}: teams {got} are not game {gid}'s ({home}, {away}) in home/away order")
-        if not _obj(body.get("periods")):
-            raise NoDataError(f"{where}: no period rows for game {gid}")
-    elif route == "/pbp/play-by-play":
-        plays = _rows(body.get("play_by_plays"))
-        if not plays:
-            raise NoDataError(f"{where}: no plays for game {gid}")
-        sides = {1: home, 2: away}
-        for p in plays:
-            side, team = p.get("home_away"), p.get("team_id")
-            if side is not None and (side not in sides or team != sides[side]):
-                raise AssetFetchError(
-                    f"{where}: play {p.get('no')!r} has team_id={team!r} on side {side!r}, not game {gid}'s ({home}, {away})"
-                )
-        if not _same(plays[-1].get("end_game_flg"), 1):
-            raise AssetFetchError(f"{where}: truncated play-by-play (it does not end with the end-of-game line)")
+    _check_game_teams(where, route, gid, body, home, away)
+
+
+def _check_roster(where: str, wire: Mapping[str, Any], data: Any) -> None:
+    body = _obj(data)
+    if not body:
+        raise NoDataError(f"{where}: no roster for team {wire['team_id']} in season {wire.get('season_id')}")
+    if not _same(body.get("team_id"), wire["team_id"]) or (
+        "season_id" in wire and not _same(body.get("season_id"), wire["season_id"])
+    ):
+        raise AssetFetchError(
+            f"{where}: asked for team {wire['team_id']} season {wire.get('season_id')}, "
+            f"got team {body.get('team_id')!r} season {body.get('season_id')!r}"
+        )
+
+
+def _check_player(where: str, wire: Mapping[str, Any], data: Any) -> None:
+    body = _obj(data)
+    if not body:
+        raise NoDataError(f"{where}: the API has no player {wire['player_id']}")
+    if not _same(body.get("player_id"), wire["player_id"]):
+        raise AssetFetchError(f"{where}: asked for player {wire['player_id']}, the body has {body.get('player_id')!r}")
+
+
+def _check_months(where: str, wire: Mapping[str, Any], data: Any) -> None:
+    body = _obj(data)
+    if str(body.get("league_id")) != str(wire["league_id"]) or not isinstance(body.get("league_id"), str):
+        raise AssetFetchError(f"{where}: asked for league_id={wire['league_id']}, got {body.get('league_id')!r}")
+    if not _rows(body.get("game_months")):
+        raise NoDataError(f"{where}: league {wire['league_id']} has no game months")
 
 
 def _check(route: str, wire: Mapping[str, Any], data: Any, **kw: Any) -> None:
@@ -269,34 +307,15 @@ def _check(route: str, wire: Mapping[str, Any], data: Any, **kw: Any) -> None:
         if not _rows(data):
             raise NoDataError(f"{where}: the API answered no rows")
     elif route == "/play-schedule-months":
-        body = _obj(data)
-        if str(body.get("league_id")) != str(wire["league_id"]) or not isinstance(body.get("league_id"), str):
-            raise AssetFetchError(f"{where}: asked for league_id={wire['league_id']}, got {body.get('league_id')!r}")
-        if not _rows(body.get("game_months")):
-            raise NoDataError(f"{where}: league {wire['league_id']} has no game months")
+        _check_months(where, wire, data)
     elif route == "/play-schedules":
         _schedules(where, wire, data)
     elif route in ("/team-standings", "/team-ranking"):
         _seasons(where, route, wire["season_ids"], data)
     elif route == "/team/roster":
-        body = _obj(data)
-        if not body:
-            raise NoDataError(f"{where}: no roster for team {wire['team_id']} in season {wire.get('season_id')}")
-        if not _same(body.get("team_id"), wire["team_id"]) or (
-            "season_id" in wire and not _same(body.get("season_id"), wire["season_id"])
-        ):
-            raise AssetFetchError(
-                f"{where}: asked for team {wire['team_id']} season {wire.get('season_id')}, "
-                f"got team {body.get('team_id')!r} season {body.get('season_id')!r}"
-            )
+        _check_roster(where, wire, data)
     elif route == "/player":
-        body = _obj(data)
-        if not body:
-            raise NoDataError(f"{where}: the API has no player {wire['player_id']}")
-        if not _same(body.get("player_id"), wire["player_id"]):
-            raise AssetFetchError(
-                f"{where}: asked for player {wire['player_id']}, the body has {body.get('player_id')!r}"
-            )
+        _check_player(where, wire, data)
 
 
 def _schedules(where: str, wire: Mapping[str, Any], data: Any) -> None:
@@ -333,6 +352,22 @@ def _seasons(where: str, route: str, ids: str, data: Any) -> None:
 
 
 # --- the getter -----------------------------------------------------------------------------------------------------
+
+
+def _require_params(route: str, wire: Mapping[str, Any]) -> None:
+    needs = {
+        "/play-schedule-months": ("league_id",),
+        "/team-standings": ("season_ids",),
+        "/team-ranking": ("season_ids",),
+        "/team/roster": ("team_id",),
+        "/player": ("player_id",),
+        **{r: ("play_schedule_id",) for r in (*_GAME_ROUTES, "/play-schedule/detail")},
+    }.get(route, ())
+    missing = [n for n in needs if n not in wire]
+    if missing:
+        raise ValueError(f"{route} needs {', '.join(missing)}")
+    if route == "/play-schedules" and "league_id" not in wire:
+        raise ValueError("/play-schedules needs a season (END year) or league_id")
 
 
 @_rt._no_content_is_empty
@@ -374,19 +409,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         wire["season_ids"] = _season_ids(wire["season_ids"])
     if "game_month" in wire and not _MONTH.match(str(wire["game_month"])):
         raise ValueError(f"game_month must be 'YYYY-MM' (see wjbl_game_months); got {wire['game_month']!r}")
-    needs = {
-        "/play-schedule-months": ("league_id",),
-        "/team-standings": ("season_ids",),
-        "/team-ranking": ("season_ids",),
-        "/team/roster": ("team_id",),
-        "/player": ("player_id",),
-        **{r: ("play_schedule_id",) for r in (*_GAME_ROUTES, "/play-schedule/detail")},
-    }.get(route, ())
-    missing = [n for n in needs if n not in wire]
-    if missing:
-        raise ValueError(f"{route} needs {', '.join(missing)}")
-    if route == "/play-schedules" and "league_id" not in wire:
-        raise ValueError("/play-schedules needs a season (END year) or league_id")
+    _require_params(route, wire)
     if route == "/leagues":
         wire.setdefault("target", "play_schedule")
     kwargs.setdefault("session", _bb.SESSION)

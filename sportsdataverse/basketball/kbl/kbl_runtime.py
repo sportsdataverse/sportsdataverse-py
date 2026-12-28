@@ -439,6 +439,45 @@ def _match_list(params: Mapping[str, Any], **kw: Any) -> Tuple[List[Any], Dict[s
     return rows, stamp
 
 
+def _team_tracks(where: str, code: int, glkey: str, /, **kw: Any) -> Any:
+    body = _fetch(f"/league/rank/{glkey}/team-tracks", None, **kw)
+    lo, hi = next((r[3], r[4]) for r in codes.SEASONS if r[0] == code)
+    rounds = _rows(_obj(body).get("rounds"))
+    if not rounds:
+        raise NoDataError(f"{where}: no rounds for {glkey}")
+    for rd in rounds:
+        if not (isinstance(rd.get("fromDate"), str) and lo <= rd["fromDate"] <= hi):
+            raise AssetFetchError(f"{where}: round {rd!r} is outside season {code} ({lo}..{hi})")
+    return body
+
+
+def _playoff(where: str, code: int, glkey: str, /, **kw: Any) -> Tuple[Any, str]:
+    new = code >= _NEW_PLAYOFF_FROM
+    body = _fetch(f"/league/playoff/{'new/' if new else ''}{glkey}", None, **kw)
+    seeds = _rows(_obj(body).get("defaultRank"))
+    if not seeds:
+        raise NoDataError(f"{where}: no playoff bracket for {glkey}")
+    bad = [s.get("seasonCode") for s in seeds if not _same(s.get("seasonCode"), code)]
+    for key, games in _obj(_obj(body).get("result")).items():
+        if str(key).startswith("game") and isinstance(games, list):
+            bad += [
+                g["gmkey"].get("seasonCode") for g in _rows(games) if _obj(g.get("gmkey")).get("seasonCode") != code
+            ]
+    if bad:
+        raise AssetFetchError(f"{where}: asked for seasonCode {code}, the bracket has {bad[:3]}")
+    return body, "new" if new else "old"
+
+
+def _rank(where: str, code: int, glkey: str, gc: str, /, **kw: Any) -> List[Any]:
+    rows = _list(where, _fetch(f"/league/rank/{glkey}", None, **kw))
+    for r in _rows(rows):
+        if not (_same(r.get("seasonCode"), code) and _same(r.get("gameCode"), gc)):
+            raise AssetFetchError(
+                f"{where}: asked for {glkey}, got seasonCode={r.get('seasonCode')!r} gameCode={r.get('gameCode')!r}"
+            )
+    return rows
+
+
 def _season_route(name: str, season: Any, params: Mapping[str, Any], **kw: Any) -> Tuple[Any, Dict[str, Any]]:
     division = params.get("division") or "kbl"
     if name in ("playoff", "round_mvp"):
@@ -454,37 +493,11 @@ def _season_route(name: str, season: Any, params: Mapping[str, Any], **kw: Any) 
     if name == "season_players":
         rows = _list(where, _fetch(f"/leagues/{glkey}/stats/players", None, **kw))
     elif name == "rank":
-        rows = _list(where, _fetch(f"/league/rank/{glkey}", None, **kw))
-        for r in _rows(rows):
-            if not (_same(r.get("seasonCode"), code) and _same(r.get("gameCode"), gc)):
-                raise AssetFetchError(
-                    f"{where}: asked for {glkey}, got seasonCode={r.get('seasonCode')!r} gameCode={r.get('gameCode')!r}"
-                )
+        rows = _rank(where, code, glkey, gc, **kw)
     elif name == "team_tracks":
-        body = _fetch(f"/league/rank/{glkey}/team-tracks", None, **kw)
-        lo, hi = next((r[3], r[4]) for r in codes.SEASONS if r[0] == code)
-        rounds = _rows(_obj(body).get("rounds"))
-        if not rounds:
-            raise NoDataError(f"{where}: no rounds for {glkey}")
-        for rd in rounds:
-            if not (isinstance(rd.get("fromDate"), str) and lo <= rd["fromDate"] <= hi):
-                raise AssetFetchError(f"{where}: round {rd!r} is outside season {code} ({lo}..{hi})")
-        return body, stamp
+        return _team_tracks(where, code, glkey, **kw), stamp
     elif name == "playoff":
-        new = code >= _NEW_PLAYOFF_FROM
-        body = _fetch(f"/league/playoff/{'new/' if new else ''}{glkey}", None, **kw)
-        seeds = _rows(_obj(body).get("defaultRank"))
-        if not seeds:
-            raise NoDataError(f"{where}: no playoff bracket for {glkey}")
-        bad = [s.get("seasonCode") for s in seeds if not _same(s.get("seasonCode"), code)]
-        for key, games in _obj(_obj(body).get("result")).items():
-            if str(key).startswith("game") and isinstance(games, list):
-                bad += [
-                    g["gmkey"].get("seasonCode") for g in _rows(games) if _obj(g.get("gmkey")).get("seasonCode") != code
-                ]
-        if bad:
-            raise AssetFetchError(f"{where}: asked for seasonCode {code}, the bracket has {bad[:3]}")
-        stamp["format"] = "new" if new else "old"
+        body, stamp["format"] = _playoff(where, code, glkey, **kw)
         return body, stamp
     else:  # round_mvp
         rows = _list(where, _fetch(f"/league/round-mvp/{code}", None, **kw))
