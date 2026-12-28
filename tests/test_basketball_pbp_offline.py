@@ -454,3 +454,42 @@ def test_release_builder_keeps_a_stored_line() -> None:
         final["pickcenter"] = pickcenter
         df = _release_builder("mbb")(final)
         assert df.select("game_spread", "home_team_spread").unique().rows() == [(-7.0, 7.0)]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_missing_team_abbreviation_preserves_scoring_and_sides(reverse: bool) -> None:
+    raw = _raw("mbb_400507280.json.gz")
+    if reverse:
+        raw["header"]["competitions"][0]["competitors"].reverse()
+    frame = _release_builder("mbb")(mbb_pbp.helper_mbb_pbp(400507280, raw))
+    assert frame.height == 316
+    assert frame.select("home_score", "away_score").row(-1) == (62, 65)
+    assert frame.select("home_team_id", "away_team_id").unique().rows() == [(2379, 95026)]
+    assert frame["home_team_abbrev"].unique().to_list() == ["UMES"]
+    assert frame["away_team_abbrev"].null_count() == frame.height
+    assert frame.schema["away_team_abbrev"] == pl.String
+
+
+@pytest.mark.parametrize(("lg", "game_id"), NO_LINE_GAMES)
+def test_basketball_abbreviations_are_optional_on_both_sides(lg: str, game_id: int) -> None:
+    raw = _raw(f"{lg}_{game_id}.json.gz")
+    first, second = raw["header"]["competitions"][0]["competitors"]
+    first["team"]["abbreviation"] = None
+    second["team"].pop("abbreviation", None)
+    helper = getattr(MODULES[lg], f"helper_{lg}_pbp")
+    frame = _release_builder(lg)(helper(game_id, raw))
+    assert frame.height > 0
+    for side in ("home", "away"):
+        abbr = frame[f"{side}_team_abbrev"]
+        assert abbr.dtype == pl.String and abbr.null_count() == frame.height
+
+
+def test_missing_abbreviation_does_not_relax_team_id_requirements() -> None:
+    raw = _raw("mbb_400507280.json.gz")
+    team = raw["header"]["competitions"][0]["competitors"][1]["team"]
+    team["id"] = "unknown"
+    with pytest.raises(ValueError):
+        mbb_pbp.helper_mbb_pbp(400507280, copy.deepcopy(raw))
+    del team["id"]
+    with pytest.raises(KeyError, match="id"):
+        mbb_pbp.helper_mbb_pbp(400507280, raw)

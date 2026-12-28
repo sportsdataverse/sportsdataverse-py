@@ -146,6 +146,10 @@ def helper_wbb_player_box(final: dict, *, allow_partial: bool = False) -> pl.Dat
     set, order, and dtypes match the R-released
     ``espn_womens_college_basketball_player_boxscores`` parquet.
 
+    ``active`` copies ESPN's nullable athlete flag. A player can record positive
+    minutes with ``active=False``. Check ``did_not_play`` and ``minutes`` together
+    for participation and retain conflicting or missing evidence for review.
+
     Args:
         final: One game's ESPN summary JSON (the ``final.json`` payload the
             ``wehoop-wbb-raw`` scraper persists) as a dict.
