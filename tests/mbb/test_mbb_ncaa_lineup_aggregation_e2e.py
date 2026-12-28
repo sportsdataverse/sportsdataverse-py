@@ -70,6 +70,24 @@ def _load_and_enrich_one_game() -> list[LineupEvent]:
     return lineup_events
 
 
+def test_shot_clocks_stay_paired_with_the_original_shooters() -> None:
+    """Use the same game's SVG shot map, including the final sub-second precision."""
+    from sportsdataverse.mbb.mbb_ncaa_shot_parser import create_shot_event_data
+    from sportsdataverse.mbb.mbb_shots_adapter import shot_events_to_frame
+
+    box = get_box_lineup("individual_stats_5722355.html", _BOX_HTML, TeamId(_TEAM), format_version=1)
+    assert not isinstance(box, list)
+    name = "box_5722355.html"
+    shots = create_shot_event_data(name, (_FIX / name).read_text(encoding="utf-8"), box)
+    assert len(shots) == 129
+    frame = shot_events_to_frame(shots, season=2025, league="womens")
+    assert frame.group_by("period").len().sort("period").rows() == [(1, 31), (2, 35), (3, 30), (4, 33)]
+    clocks = frame.select("period", "sec_left", "shooter_id")
+    assert clocks.row(0) == (1, 590.0, "ChKitts")
+    assert clocks.row(-1) == (4, 8.4, "AnJones")
+    assert shot_events_to_frame(shots[-1:], season=2025, league="womens").equals(frame.tail(1))
+
+
 def test_same_clock_free_throws_stay_with_the_fouled_lineup() -> None:
     """Game 5722355, Q1 03:48. Hall leaves for McDaniel at the foul's score."""
     stints = _load_and_enrich_one_game()

@@ -890,8 +890,11 @@ def create_lineup_data(
 
     # Get good and bad lineups (together with context). Use the context to
     # fix the bad lineups if possible.
-    next_events: list[LineupEvent | None] = list(lineups_with_poss[1:]) + [None]
-    zip_lineups: list[tuple[LineupEvent, LineupEvent | None]] = list(zip(lineups_with_poss, next_events))
+    # Retain the last lineup even though it has no following event.
+    zip_lineups = [
+        (event, lineups_with_poss[i + 1] if i + 1 < len(lineups_with_poss) else None)
+        for i, event in enumerate(lineups_with_poss)
+    ]
 
     good_pairs = [pair for pair in zip_lineups if not validate_lineup(pair[0], box_lineup, player_codes)]
     bad_pairs = [pair for pair in zip_lineups if validate_lineup(pair[0], box_lineup, player_codes)]

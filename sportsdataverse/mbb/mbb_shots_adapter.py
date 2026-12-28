@@ -267,6 +267,7 @@ def shot_events_to_frame(
         x, y, dist = float(e.loc.y), float(e.loc.x), float(e.dist)
         # e.team is the team UNDER ANALYSIS; the shooter's team follows is_off
         shooting = e.team if e.is_off else e.opponent
+        period, sec_left = period_and_sec_left(e.min, league=league, season=season)
         rows.append(
             {
                 "game_id": None,
@@ -280,12 +281,8 @@ def shot_events_to_frame(
                 "shot_type": "unknown",
                 "made": e.pts == 1,
                 "point_value": classify_point_value(dist, x, y, league=league, season=season),
-                **dict(
-                    zip(
-                        ("period", "sec_left"),
-                        period_and_sec_left(e.min, league=league, season=season),
-                    )
-                ),
+                "period": period,
+                "sec_left": sec_left,
                 "source": "ncaa",
             }
         )

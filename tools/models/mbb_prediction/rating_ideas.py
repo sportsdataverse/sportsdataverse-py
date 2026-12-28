@@ -177,7 +177,8 @@ def luck_shift(tpa: np.ndarray, tpm: np.ndarray, shooter: np.ndarray, n: int, k:
         return np.zeros(len(a))
     team_a, team_m = np.bincount(shooter, weights=a, minlength=n), np.bincount(shooter, weights=m, minlength=n)
     p = (team_m[shooter] - m + k * m.sum() / a.sum()) / (team_a[shooter] - a + k)
-    return 3.0 * (a * p - m)
+    points: np.ndarray = 3.0 * (a * p - m)
+    return points
 
 
 def halved_margin(pts: np.ndarray, opp: np.ndarray, line: float) -> tuple[np.ndarray, np.ndarray]:
@@ -245,7 +246,8 @@ def rate_season(lg: str, season: int, options: tuple[str, ...], k: float, cache:
     n = len(ids)
 
     def codes(s: pl.Series) -> np.ndarray:
-        return np.array([code[t] for t in s.to_list()], dtype=np.int64)
+        indices: np.ndarray = np.array([code[t] for t in s.to_list()], dtype=np.int64)
+        return indices
 
     ti, oi = codes(eff["team_id"]), codes(eff["opp_team_id"])
     poss, pts, opp = (eff[x].to_numpy() for x in ("poss", "pts", "opp_pts"))
@@ -311,7 +313,8 @@ def rate_season(lg: str, season: int, options: tuple[str, ...], k: float, cache:
 def log_loss(p: np.ndarray, y: np.ndarray) -> np.ndarray:
     """Per-game log loss of a home win probability."""
     p = np.clip(p, EPS, 1 - EPS)
-    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    loss: np.ndarray = -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    return loss
 
 
 def by_date(d: np.ndarray, date: np.ndarray) -> tuple[float, float]:
@@ -343,7 +346,8 @@ class Games:
         return Games(self.frame.filter(pl.col("season").is_in(list(seasons))), self.league)
 
     def gap(self, option: str) -> np.ndarray:
-        return self.frame[option].to_numpy()
+        values: np.ndarray = self.frame[option].to_numpy()
+        return values
 
     def slope(self, option: str) -> float:
         """Least-squares points of margin (beyond home court) per point of rating gap."""
@@ -351,10 +355,12 @@ class Games:
         return float((g * (self.margin - self.edge)).sum() / (g**2).sum())
 
     def expected(self, option: str, ratio: float = 1.0) -> np.ndarray:
-        return self.scale * ratio * self.gap(option) + self.edge
+        margin: np.ndarray = self.scale * ratio * self.gap(option) + self.edge
+        return margin
 
     def prob(self, margin: np.ndarray, k: float | None = None) -> np.ndarray:
-        return norm.cdf((self.k if k is None else k) * margin / self.sd)
+        probability: np.ndarray = norm.cdf((self.k if k is None else k) * margin / self.sd)
+        return probability
 
     def loss(self, margin: np.ndarray, k: float | None = None) -> np.ndarray:
         return log_loss(self.prob(margin, k), self.y)
@@ -362,7 +368,8 @@ class Games:
 
 def past_line(margin: np.ndarray) -> np.ndarray:
     """The part of an expected margin past :data:`LOPSIDED` points, with its sign."""
-    return np.sign(margin) * np.maximum(np.abs(margin) - LOPSIDED, 0.0)
+    excess: np.ndarray = np.sign(margin) * np.maximum(np.abs(margin) - LOPSIDED, 0.0)
+    return excess
 
 
 def _best_k(g: Games, margin: np.ndarray) -> float:

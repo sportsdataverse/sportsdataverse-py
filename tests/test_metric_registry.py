@@ -111,6 +111,28 @@ def test_a_value_pyyaml_would_read_as_a_comment_raises():
     assert yaml.safe_load("- key: EPAplay\n  label: #x\n") == [{"key": "EPAplay", "label": None}]
 
 
+def test_every_packaged_identifier_round_trips_in_order(entries):
+    assert list(registry._index()) == [e["key"] for e in entries]
+    for entry in entries:
+        key = entry["key"]
+        assert resolve(key)["key"] == key
+        for suffix in registry._SUFFIXES:
+            assert registry._split(key + suffix) == (key, None, None, suffix)
+
+
+def test_validation_preserves_duplicate_and_reference_diagnostics(entries):
+    first = entries[0]
+    with pytest.raises(ValueError) as duplicate:
+        registry._validate([*entries, first])
+    assert str(duplicate.value) == f"metrics.yaml: duplicate key {first['key']!r}"
+    # Remove a real variant target and retain the first referring entry.
+    source = next(e for e in entries if set(e["variants"].values()) - {e["key"]})
+    missing = next(k for k in source["variants"].values() if k != source["key"])
+    with pytest.raises(ValueError) as unknown:
+        registry._validate([source, *(e for e in entries if e["key"] not in (source["key"], missing))])
+    assert str(unknown.value) == f"metrics.yaml entry {source['key']!r}: variants name unknown metrics {[missing]}"
+
+
 def test_resolve_splits_side_phase_and_suffix():
     r = resolve("EPAplay_off_pass_rank")
     assert (r["key"], r["side"], r["phase"], r["suffix"], r["polarity"]) == (

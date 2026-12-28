@@ -114,33 +114,38 @@ def _redact_exception(exc: BaseException) -> None:
         if err is None or id(err) in seen:
             continue
         seen.add(id(err))
-        try:
-            text = str(err)
-        except Exception:  # noqa: BLE001 -- a broken __str__ must not mask the real failure
-            text = ""
-        clean = _redact_secrets(text)
-        if clean != text:
-            err.args = (clean,)
-        # String attributes: urllib3's ``url`` and the ``_message`` its ``__reduce__``
-        # pickles (a QueueHandler or a worker process would carry it on).
-        for name, value in list(getattr(err, "__dict__", {}).items()):
-            if isinstance(value, str):
-                err.__dict__[name] = _redact_secrets(value)
-        request = getattr(err, "request", None)
-        url = getattr(request, "url", None)
-        if request is not None and isinstance(url, str):
-            try:
-                request.url = _redact_secrets(url)
-            except (AttributeError, TypeError):
-                pass
-        headers = getattr(request, "headers", None)
-        if headers is not None:
-            try:
-                for name in [h for h in headers if _SECRET_HEADER.search(str(h))]:
-                    del headers[name]
-            except (AttributeError, TypeError):
-                pass
+        _redact_error_fields(err)
         todo += [err.__cause__, err.__context__]
+
+
+def _redact_error_fields(err: BaseException) -> None:
+    """Clean one exception without replacing it or any attached request."""
+    try:
+        text = str(err)
+    except Exception:  # noqa: BLE001 -- a broken __str__ must not mask the real failure
+        text = ""
+    clean = _redact_secrets(text)
+    if clean != text:
+        err.args = (clean,)
+    # String attributes: urllib3's ``url`` and the ``_message`` its ``__reduce__``
+    # pickles (a QueueHandler or a worker process would carry it on).
+    for name, value in list(getattr(err, "__dict__", {}).items()):
+        if isinstance(value, str):
+            err.__dict__[name] = _redact_secrets(value)
+    request = getattr(err, "request", None)
+    url = getattr(request, "url", None)
+    if request is not None and isinstance(url, str):
+        try:
+            request.url = _redact_secrets(url)
+        except (AttributeError, TypeError):
+            pass
+    headers = getattr(request, "headers", None)
+    if headers is not None:
+        try:
+            for name in [h for h in headers if _SECRET_HEADER.search(str(h))]:
+                del headers[name]
+        except (AttributeError, TypeError):
+            pass
 
 
 class SportsDataverseError(Exception):
