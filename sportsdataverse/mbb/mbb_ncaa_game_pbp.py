@@ -548,6 +548,31 @@ def _period_lineups(
     return _PeriodLineups(fives, list(end))
 
 
+def _lineup_columns(rows: list[dict[str, Any]], status: str) -> dict[str, list[Any]]:
+    """Prepare the lineup and game-state columns in bigballR order before aggregation."""
+    n = len(rows)
+    data: dict[str, list[Any]] = {}
+    if status == "NO_PLAYER":
+        # ponytail: R's NO_PLAYER select (all_functions.R:502-519) drops
+        # isTransition/isGarbageTime and ships all-NA lineups; bind_rows then
+        # unions them back as NA — the uniform 35-column contract does the
+        # same with nulls.
+        data["is_transition"] = [None] * n
+        for k in range(5):
+            data[f"home_{k + 1}"] = [None] * n
+            data[f"away_{k + 1}"] = [None] * n
+        data["status"] = [status] * n
+        data["is_garbage_time"] = [None] * n
+    else:
+        data["is_transition"] = [r["is_transition"] for r in rows]
+        for k in range(5):
+            data[f"home_{k + 1}"] = [r["home_lineup"][k] for r in rows]
+            data[f"away_{k + 1}"] = [r["away_lineup"][k] for r in rows]
+        data["status"] = [status] * n
+        data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
+    return data
+
+
 def _assemble(
     rows: list[dict[str, Any]],
     game_id: str,
@@ -557,7 +582,6 @@ def _assemble(
     status: str,
     sub_deviate: int,
     *,
-    no_player: bool,
     order_repairs: bool = False,
     mens: bool = False,
     final: tuple[int, int] | None = None,
@@ -587,24 +611,7 @@ def _assemble(
         "poss_team": [r["poss_team"] for r in rows],
         "poss_length": [r["poss_length"] for r in rows],
     }
-    if no_player:
-        # ponytail: R's NO_PLAYER select (all_functions.R:502-519) drops
-        # isTransition/isGarbageTime and ships all-NA lineups; bind_rows then
-        # unions them back as NA — the uniform 35-column contract does the
-        # same with nulls.
-        data["is_transition"] = [None] * n
-        for k in range(5):
-            data[f"home_{k + 1}"] = [None] * n
-            data[f"away_{k + 1}"] = [None] * n
-        data["status"] = [status] * n
-        data["is_garbage_time"] = [None] * n
-    else:
-        data["is_transition"] = [r["is_transition"] for r in rows]
-        for k in range(5):
-            data[f"home_{k + 1}"] = [r["home_lineup"][k] for r in rows]
-            data[f"away_{k + 1}"] = [r["away_lineup"][k] for r in rows]
-        data["status"] = [status] * n
-        data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
+    data.update(_lineup_columns(rows, status))
     data["sub_deviate"] = [sub_deviate] * n
     out = add_ncaa_pbp_columns(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)), mens=mens)
     return out.with_columns(*_order_series(rows, home_team, away_team, final)) if order_repairs else out
@@ -1120,7 +1127,6 @@ def parse_ncaa_bb_game_pbp(
         away_team,
         status,
         n_mistakes,
-        no_player=status == "NO_PLAYER",
         mens=mens,
         order_repairs=order_repairs,
         final=final,
@@ -1147,7 +1153,7 @@ def _contest_id(game_id: object) -> str:
     builds ``contests/6470186/``, never ``contests/6470186.0/``.
     """
     out = _utf8_id(game_id)
-    if out is None:
+    if not isinstance(out, str):
         raise ValueError(f"not an NCAA contest id: {game_id!r}")
     return out
 

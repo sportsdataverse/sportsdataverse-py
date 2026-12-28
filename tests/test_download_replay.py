@@ -104,3 +104,27 @@ def test_download_replay(monkeypatch, tmp_path, mode, sequence, outcomes, retrie
         directory.mkdir()
         with monkeypatch.context() as isolated:
             _replay(isolated, directory, view, mode, sequence, outcomes, retries)
+
+
+@pytest.mark.parametrize("mode", ["off", "memory"])
+def test_download_preserves_caller_response_and_session(monkeypatch, mode):
+    """A successful cache write must not consume ownership of the caller's resources."""
+    raw = (_CAPTURES / f"{_VIEWS[0]}.json").read_bytes()
+    transport = Transport(raw, (200,))
+    response = transport.get(_URL)
+    monkeypatch.setattr(cache, "_MODE", mode)
+    monkeypatch.setattr(cache, "_MEMORY_CACHE", {})
+    with requests.Session() as session:
+        send = Mock(return_value=response)
+        monkeypatch.setattr(session, "get", send)
+        monkeypatch.setattr(session, "close", Mock(wraps=session.close))
+        monkeypatch.setattr(response, "close", Mock(wraps=response.close))
+
+        answer = dl_utils.download(_URL, params={"missing": None}, cache_ttl=3600, session=session)
+        assert answer is response
+        assert answer.content == raw
+        second = dl_utils.download(_URL, cache_ttl=3600, session=session)
+        assert second.json() == json.loads(raw)
+        assert send.call_count == (1 if mode == "memory" else 2)
+        session.close.assert_not_called()
+        response.close.assert_not_called()

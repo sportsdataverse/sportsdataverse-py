@@ -161,6 +161,7 @@ def test_the_drift_hooks_skip_unrelated_files(hook_id):
 def test_incremental_check_runs_before_the_required_full_check():
     preview = _hook("changed-league-docs")
     assert "--before-full" in preview["entry"]
+    assert set(preview["stages"]) == {"pre-commit", "pre-push"}
     assert re.search(preview["files"], "sportsdataverse/nba/nba_play_context.py")
     config = PRECOMMIT.read_text(encoding="utf8")
     assert config.index("id: changed-league-docs") < config.index("id: codegen-drift-prepush")

@@ -1,0 +1,272 @@
+{
+  "pagination": {
+    "count": 94,
+    "offset": 60,
+    "limit": 20,
+    "itemsPerPage": 20,
+    "currentPage": 4,
+    "pageCount": 5
+  },
+  "list": [
+    {
+      "organization": {
+        "key": 13004
+      },
+      "conferenceAbbreviation": "AAC",
+      "rank": 61,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 6188
+      },
+      "conferenceAbbreviation": null,
+      "rank": 62,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 6713
+      },
+      "conferenceAbbreviation": "C-USA",
+      "rank": 63,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 1,
+      "fourthThroughSeventhRound": 0,
+      "total": 1,
+      "draftScore": 4
+    },
+    {
+      "organization": {
+        "key": 24655
+      },
+      "conferenceAbbreviation": null,
+      "rank": 64,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 6591
+      },
+      "conferenceAbbreviation": "MAC",
+      "rank": 65,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 21361
+      },
+      "conferenceAbbreviation": "MW",
+      "rank": 66,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 1875
+      },
+      "conferenceAbbreviation": null,
+      "rank": 67,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 24752
+      },
+      "conferenceAbbreviation": "MW",
+      "rank": 68,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 8158
+      },
+      "conferenceAbbreviation": null,
+      "rank": 69,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 20036
+      },
+      "conferenceAbbreviation": "AAC",
+      "rank": 70,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 15675
+      },
+      "conferenceAbbreviation": "AAC",
+      "rank": 71,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 16499
+      },
+      "conferenceAbbreviation": "AAC",
+      "rank": 72,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 24966
+      },
+      "conferenceAbbreviation": "IND",
+      "rank": 73,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 16828
+      },
+      "conferenceAbbreviation": null,
+      "rank": 74,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 17760
+      },
+      "conferenceAbbreviation": "MW",
+      "rank": 75,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 24417
+      },
+      "conferenceAbbreviation": "MAC",
+      "rank": 76,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 21351
+      },
+      "conferenceAbbreviation": "MW",
+      "rank": 77,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 16839
+      },
+      "conferenceAbbreviation": null,
+      "rank": 78,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 8786
+      },
+      "conferenceAbbreviation": "B1G",
+      "rank": 79,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    },
+    {
+      "organization": {
+        "key": 21058
+      },
+      "conferenceAbbreviation": "SEC",
+      "rank": 80,
+      "firstRound": 0,
+      "secondRound": 0,
+      "thirdRound": 0,
+      "fourthThroughSeventhRound": 1,
+      "total": 1,
+      "draftScore": 2
+    }
+  ]
+}

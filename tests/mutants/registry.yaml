@@ -3482,8 +3482,10 @@
   group: codegen-runtime
   finding: A-M8
   file: sportsdataverse/dl_utils.py
-  snippet: 'if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):'
-  mutant: 'if get_cache_mode() != "off" and status is not None and 200 <= status < 300 and _may_be_json(response):'
+  snippet: 'if self.cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):'
+  mutant: |-
+    from sportsdataverse.cache import get_cache_mode
+            if get_cache_mode() != "off" and status is not None and 200 <= status < 300 and _may_be_json(response):
   test: tests/test_cache.py -k not_decoded_for_the_cache
   expected: kill
   note: R897-2, every 2xx body was JSON-decoded for the cache even when it could not be stored

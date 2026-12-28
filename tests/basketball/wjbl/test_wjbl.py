@@ -455,6 +455,32 @@ def test_the_season_maps_to_the_league_edition_through_the_live_league_list(tran
     assert len([c for c in t.calls if c["route"] == "/leagues"]) == 1  # cached
 
 
+@pytest.mark.parametrize("status", [204, 205])
+def test_lookup_caches_refill_only_on_success(transport, status):
+    header = "/play-schedule/detail"
+    routes = _game_routes()
+    routes[header] = [routes[header], _response(status), _ok("full/play-schedule__detail@7987.json")]
+    routes["/leagues"] = [_ok("full/leagues.json"), _response(status), _ok("full/leagues.json")]
+    router = transport(routes)
+
+    def lookup():
+        assert rt.league_id(2026) == 45
+        return _get("/boxscore", {"play_schedule_id": GID})
+
+    first = lookup()
+    assert first["play_schedule_id"] == GID
+    assert lookup() == first
+    assert [c["route"] for c in router.calls] == ["/leagues", header, "/boxscore", "/boxscore"]
+
+    rt.clear_cache()
+    with pytest.raises(AssetFetchError, match="unknown"):
+        rt.league_id(2026)
+    with pytest.raises(AssetFetchError, match="unknown"):
+        _get("/boxscore", {"play_schedule_id": GID})
+    assert lookup() == lookup() == first
+    assert [c["route"] for c in router.calls[4:]] == ["/leagues", header, "/leagues", header, "/boxscore", "/boxscore"]
+
+
 def test_every_league_season_maps_to_one_edition(transport):
     transport({"/leagues": _ok("full/leagues.json")})
     rows = _body("full/leagues.json")
