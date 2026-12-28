@@ -85,7 +85,7 @@ def core_index_ids(label: str, fetch: Callable[[dict[str, Any]], Any], kind: str
     return ids
 
 
-def schedule_loader(league: str) -> Callable[..., Any]:
+def schedule_loader(league: str) -> Callable[[int], pl.DataFrame]:
     """``load_{league}_schedule`` for ``"mbb"`` / ``"wbb"``."""
     if league == "mbb":
         from sportsdataverse.mbb.mbb_loaders import load_mbb_schedule as loader
@@ -93,10 +93,11 @@ def schedule_loader(league: str) -> Callable[..., Any]:
         from sportsdataverse.wbb.wbb_loaders import load_wbb_schedule as loader
     else:
         raise ValueError(f"no NCAA schedule for league {league!r}")
-    return loader
+    load: Callable[[int], pl.DataFrame] = loader
+    return load
 
 
-def season_team_profile(league: str) -> Callable[..., Any]:
+def season_team_profile(league: str) -> Callable[..., pl.DataFrame]:
     """``espn_{league}_season_team`` for ``"mbb"`` / ``"wbb"``."""
     if league == "mbb":
         from sportsdataverse.mbb.mbb_espn_ext import espn_mbb_season_team as profile
@@ -104,7 +105,8 @@ def season_team_profile(league: str) -> Callable[..., Any]:
         from sportsdataverse.wbb.wbb_espn_ext import espn_wbb_season_team as profile
     else:
         raise ValueError(f"no NCAA season team profile for league {league!r}")
-    return profile
+    fetch: Callable[..., pl.DataFrame] = profile
+    return fetch
 
 
 def _schedule_teams(league: str, season: int) -> pl.DataFrame:
@@ -173,6 +175,14 @@ def _with_current_names(out: pl.DataFrame, league: str, **kwargs: Any) -> pl.Dat
     )
 
 
+def _active_team_ids(games: pl.DataFrame) -> list[str]:
+    """Return qualifying IDs from one season, counting repeated games only once per team."""
+    per_team = games.unique(subset=["team_id", "game_id"]).group_by("team_id").len()
+    # _schedule_teams normalized these IDs to strings and removed nulls.
+    ids: list[str] = per_team.filter(pl.col("len") >= MIN_CONFERENCE_GAMES)["team_id"].to_list()
+    return ids
+
+
 def ncaa_season_directory(league: str, season: int, **kwargs: Any) -> pl.DataFrame:
     """Division I members AS OF *season*, with current names where ESPN has them.
 
@@ -210,18 +220,13 @@ def ncaa_season_directory(league: str, season: int, **kwargs: Any) -> pl.DataFra
     teams = _schedule_teams(league, season)
     played = teams.filter(pl.col("game_id").is_not_null())
 
-    def _busy(games: pl.DataFrame) -> list[str]:
-        # Filter first, then count distinct games: a game listed twice counts once.
-        per_team = games.unique(subset=["team_id", "game_id"]).group_by("team_id").len()
-        return per_team.filter(pl.col("len") >= MIN_CONFERENCE_GAMES)["team_id"].to_list()
-
     # Each side carries its OWN conference: the opponent's never counts.
-    active = _busy(played.filter(pl.col("conference_id").is_in(conferences)))
+    active = _active_team_ids(played.filter(pl.col("conference_id").is_in(conferences)))
     if league == "mbb":
         # ESPN's men's group keeps departed programs (Hartford 2024-2027, St.
         # Francis Brooklyn 2024), so a group team the reference does not list
         # needs ten games of its own that season (hoopR #304).
-        busy = set(_busy(played))
+        busy = set(_active_team_ids(played))
         core = [t for t in core if t in busy]
 
     conf = src.sdv_conference_map(league, season)
@@ -243,4 +248,6 @@ def ncaa_season_directory(league: str, season: int, **kwargs: Any) -> pl.DataFra
     rows = [_profile_row(league, season, t, **kwargs) for t in listed if t not in seen]
     if rows:
         out = pl.concat([out, pl.DataFrame(rows, schema=out.schema)])
-    return _with_current_names(out, league, **kwargs).join(conf, on="team_id", how="left", maintain_order="left")
+    return _with_current_names(out, league, **kwargs).join(
+        conf, on="team_id", how="left", maintain_order="left", validate="1:1"
+    )

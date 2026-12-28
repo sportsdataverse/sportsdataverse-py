@@ -34,6 +34,35 @@ def _idx(ids: list, dates: list) -> pl.DataFrame:
     )
 
 
+def test_resume_after_interrupted_fetch_preserves_captured_order(tmp_path, monkeypatch):
+    fixtures = pathlib.Path(__file__).resolve().parents[1] / "fixtures"
+    possessions = pl.read_parquet(fixtures / "bb_team_season_rates" / "nba_possessions_2024.parquet").drop("season")
+    games = possessions["game_id"].unique(maintain_order=True).head(3).to_list()
+    dates = pl.read_parquet(fixtures / "bb_coach_seasons" / "nba_schedule.parquet").select("game_id", "game_date")
+    index = pl.DataFrame({"game_id": games}).join(dates, on="game_id", how="left", maintain_order="left")
+    monkeypatch.setattr(C, "_season_game_index", lambda *a, **kw: index)
+    calls = []
+
+    def fetch(gid, *args, **kwargs):
+        calls.append(gid)
+        if len(calls) == 2:
+            raise KeyboardInterrupt
+        return possessions.filter(pl.col("game_id") == gid)
+
+    monkeypatch.setattr(C, "_fetch_possessions", fetch)
+    with pytest.raises(KeyboardInterrupt):
+        C.compile_nba_season(2024, cache_dir=str(tmp_path), delay_s=0)
+    first = tmp_path / C._game_cache_key(games[0])
+    original = first.read_bytes()
+
+    resumed = C.compile_nba_season(2024, cache_dir=str(tmp_path), delay_s=0)
+    assert calls == games[:2] + games[1:]
+    assert first.read_bytes() == original
+    fresh = C.compile_nba_season(2024, cache_dir=str(tmp_path / "fresh"), delay_s=0)
+    assert resumed.equals(fresh)
+    assert resumed["game_id"].unique(maintain_order=True).to_list() == games
+
+
 def test_compile_dedups_gameids_and_tags_season(tmp_path, monkeypatch):
     monkeypatch.setattr(
         C,

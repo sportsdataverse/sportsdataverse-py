@@ -1204,6 +1204,31 @@ def _patch_membership(monkeypatch: pytest.MonkeyPatch, **over: Any) -> dict:
     return calls
 
 
+@pytest.mark.parametrize(("season", "conference"), [(2024, "8"), (2025, "23")])
+def test_active_membership_by_school_and_season(season: int, conference: str) -> None:
+    # Two projected ESPN schedules straddling Oklahoma and Texas moving from Big 12 to SEC.
+    schedule = pl.read_parquet(
+        Path(__file__).parent / "fixtures" / "bb_college_season" / f"mbb_schedule_{season}.parquet"
+    )
+    games = pl.concat(
+        schedule.select(
+            "game_id",
+            pl.col(f"{side}_team_id").alias("team_id"),
+            pl.col(f"{side}_conference_id").alias("conference_id"),
+        )
+        for side in ("home", "away")
+    )
+
+    def members(cid: str) -> set[str]:
+        return set(membership._active_team_ids(games.filter(pl.col("conference_id") == cid)))
+
+    assert {"201", "251"} <= members(conference)
+    assert not {"201", "251"} & members("23" if conference == "8" else "8")
+    # Miami and Miami (OH) have separate IDs and conferences throughout.
+    assert members("2") & {"2390", "193"} == {"2390"}
+    assert members("14") & {"2390", "193"} == {"193"}
+
+
 def test_season_directory_membership_rules(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = _patch_membership(monkeypatch)
 

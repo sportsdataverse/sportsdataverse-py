@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections.abc import Callable as _Callable
 from typing import Any as _Any
 
 import numpy as np
@@ -10,8 +11,6 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import play_context as _play_context, timeout_ids as _timeout_ids
-
-
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
 from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates as _hoopr_coordinates
@@ -22,6 +21,46 @@ from sportsdataverse._codegen_runtime import _download_json
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, flatten_json_iterative
 from sportsdataverse.wbb.wbb_play_by_play import helper_wbb_play_by_play
+
+
+_SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary"
+
+# WBB's legacy defaults differ from WNBA's. Keep raw key order and fresh containers on every read.
+_SUMMARY_DEFAULTS: dict[str, _Callable[[], list | dict]] = {
+    "boxscore": list,
+    "format": list,
+    "gameInfo": list,
+    "leaders": dict,
+    "broadcasts": dict,
+    "predictor": list,
+    "pickcenter": dict,
+    "againstTheSpread": dict,
+    "odds": dict,
+    "winprobability": dict,
+    "header": list,
+    "plays": dict,
+    "article": list,
+    "videos": dict,
+    "standings": list,
+    "teamInfo": dict,
+    "espnWP": dict,
+    "season": list,
+    "timeouts": list,
+}
+
+
+def _summary_fields(summary: dict[str, _Any], *, raw: bool) -> dict[str, _Any]:
+    """Keep the public raw key order and the legacy game's timeouts-first order."""
+    fields: dict[str, _Any] = {} if raw else {"timeouts": {}}
+    for key, default in _SUMMARY_DEFAULTS.items():
+        fields[key] = summary[key] if key in summary else default()
+    return fields
+
+
+def _wbb_frame(game: dict[str, _Any], *, order_repairs: bool, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
+    plays = _release_frame(helper_wbb_play_by_play(game, order_repairs=order_repairs), game, "load_wbb_pbp")
+    # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
+    return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 
 
 def espn_wbb_pbp(
@@ -112,72 +151,15 @@ def espn_wbb_pbp(
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
         .. _ESPN: https://www.espn.com
     """
-    # play by play
-    pbp_txt: dict[str, _Any] = {"timeouts": {}}
-    # summary endpoint for pickcenter array
-    summary_url = (
-        f"https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event={game_id}"
-    )
-    summary = _download_json(download, summary_url, **kwargs)
-    incoming_keys_expected = [
-        "boxscore",
-        "format",
-        "gameInfo",
-        "leaders",
-        "broadcasts",
-        "predictor",
-        "pickcenter",
-        "againstTheSpread",
-        "odds",
-        "winprobability",
-        "header",
-        "plays",
-        "article",
-        "videos",
-        "standings",
-        "teamInfo",
-        "espnWP",
-        "season",
-        "timeouts",
-    ]
-    dict_keys_expected = [
-        "plays",
-        "videos",
-        "broadcasts",
-        "pickcenter",
-        "againstTheSpread",
-        "odds",
-        "winprobability",
-        "teamInfo",
-        "espnWP",
-        "leaders",
-    ]
-    # array_keys_expected = ["boxscore", "format", "gameInfo", "predictor", "article", "header", "season", "standings"]
+    summary = _download_json(download, f"{_SUMMARY_URL}?event={game_id}", **kwargs)
+    pbp_txt = _summary_fields(summary, raw=raw)
     if raw:
-        # reorder keys in raw format, appending empty keys which are defined later to the end
-        pbp_json = {}
-        for k in incoming_keys_expected:
-            if k in summary.keys():
-                pbp_json[k] = summary[k]
-            else:
-                pbp_json[k] = {} if k in dict_keys_expected else []
-        return pbp_json
-
-    for k in incoming_keys_expected:
-        if k in summary.keys():
-            pbp_txt[k] = summary[k]
-        else:
-            pbp_txt[k] = {} if k in dict_keys_expected else []
-
-    for k in ["news", "shop"]:
-        pbp_txt.pop(f"{k}", None)
+        return pbp_txt
 
     game = helper_wbb_pbp(game_id, pbp_txt)
     if not return_parsed:
         return game
-    plays = _release_frame(helper_wbb_play_by_play(game, order_repairs=order_repairs), game, "load_wbb_pbp")
-    # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
-    return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
+    return _wbb_frame(game, order_repairs=order_repairs, return_as_pandas=return_as_pandas)
 
 
 def wbb_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> dict[str, _Any]:
@@ -195,7 +177,7 @@ def wbb_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> di
         FileNotFoundError: There is no ``{game_id}.json`` in ``path_to_json``.
     """
     with open(os.path.join(path_to_json, f"{game_id}.json"), encoding="utf-8") as json_file:
-        pbp_txt = json.load(json_file)
+        pbp_txt: dict[str, _Any] = json.load(json_file)
     return pbp_txt
 
 
@@ -293,7 +275,8 @@ def helper_wbb_game_data(pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> tup
 
 def helper_wbb_pickcenter(pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     # No line: null spread / over-under / favorite, as wehoop/hoopR have it (no invented 2.5 / 130.5 / home favored).
-    return _pickcenter_odds(pbp_txt.get("pickcenter"), None, default_spread=None)
+    odds: dict[str, _Any] = _pickcenter_odds(pbp_txt.get("pickcenter"), None, default_spread=None)
+    return odds
 
 
 def helper_wbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> dict[str, _Any]:
