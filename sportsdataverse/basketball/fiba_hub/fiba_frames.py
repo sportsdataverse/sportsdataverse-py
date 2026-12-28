@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from typing import Any, Iterable, Mapping, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -57,13 +57,13 @@ def _code_for(col: str) -> str:
     return "s"
 
 
-def _dtypes(parser: str) -> Dict[str, str]:
+def _dtypes(parser: str) -> dict[str, str]:
     return fiba_dtypes.DTYPES.get(parser, {})
 
 
-def _flatten(obj: Any, prefix: str = "") -> Dict[str, Any]:
+def _flatten(obj: Any, prefix: str = "") -> dict[str, Any]:
     """One flat row: nested objects join their keys with ``_``, a list becomes a JSON string."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     if not isinstance(obj, dict):
         return out
     for key, value in obj.items():
@@ -77,15 +77,15 @@ def _flatten(obj: Any, prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _snake(row: Mapping[str, Any]) -> Dict[str, Any]:
+def _snake(row: Mapping[str, Any]) -> dict[str, Any]:
     """The row with snake_case keys (``dl_utils.underscore``); a later duplicate key never overwrites."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in row.items():
         out.setdefault(underscore(str(key)), value)
     return out
 
 
-def _rows(raw: Any) -> List[Dict[str, Any]]:
+def _rows(raw: Any) -> list[dict[str, Any]]:
     """The object rows of a body: a list is its objects, an object with one list key is that list, any other object is one row."""
     if isinstance(raw, list):
         return [r for r in raw if isinstance(r, dict)]
@@ -121,6 +121,36 @@ def _frame(rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     return _from_rows(rows)
 
 
+def _lossless_casts(df: pl.DataFrame, pinned: dict[str, str]) -> list[pl.Expr]:
+    casts = []
+    for col in df.columns:
+        series = df[col]
+        allnull = series.null_count() == df.height
+        code = pinned.get(col)
+        if code is None:  # a column no fixture carries: keep what the body says, except rates and all-null columns
+            guess = _code_for(col)
+            if allnull or (guess == "f" and series.dtype.is_numeric()):
+                code = guess
+            else:
+                continue
+        want = _DTYPE[code]
+        if df.schema[col] == want:
+            continue
+        if allnull:
+            casts.append(pl.col(col).cast(want))
+            continue
+        if code == "i" and series.dtype == pl.String:  # "12.0" is the number 12
+            series = series.str.replace(r"^\s*([+-]?\d+)\.0+\s*$", "${1}")
+        try:
+            ok = series.cast(want, strict=True)
+        except Exception:  # noqa: BLE001 -- keep the column as parsed rather than null the values
+            continue
+        if code == "i" and not series.dtype.is_integer() and not ok.cast(series.dtype, strict=False).equals(series):
+            continue  # a fractional number is not an id
+        casts.append(pl.lit(ok).alias(col))
+    return casts
+
+
 def _finish(
     df: pl.DataFrame, parser: str, columns: Optional[Sequence[str]], return_as_pandas: bool, *, order: bool = True
 ) -> Frame:
@@ -135,32 +165,7 @@ def _finish(
     if df.width == 0:
         df = pl.DataFrame(schema={c: _DTYPE[pinned.get(c) or _code_for(c)] for c in names})
     else:
-        casts = []
-        for col in df.columns:
-            series = df[col]
-            allnull = series.null_count() == df.height
-            code = pinned.get(col)
-            if code is None:  # a column no fixture carries: keep what the body says, except rates and all-null columns
-                guess = _code_for(col)
-                if allnull or (guess == "f" and series.dtype.is_numeric()):
-                    code = guess
-                else:
-                    continue
-            want = _DTYPE[code]
-            if df.schema[col] == want:
-                continue
-            if allnull:
-                casts.append(pl.col(col).cast(want))
-                continue
-            if code == "i" and series.dtype == pl.String:  # "12.0" is the number 12
-                series = series.str.replace(r"^\s*([+-]?\d+)\.0+\s*$", "${1}")
-            try:
-                ok = series.cast(want, strict=True)
-            except Exception:  # noqa: BLE001 -- keep the column as parsed rather than null the values
-                continue
-            if code == "i" and not series.dtype.is_integer() and not ok.cast(series.dtype, strict=False).equals(series):
-                continue  # a fractional number is not an id
-            casts.append(pl.lit(ok).alias(col))
+        casts = _lossless_casts(df, pinned)
         if casts:
             df = df.with_columns(casts)
         missing = [

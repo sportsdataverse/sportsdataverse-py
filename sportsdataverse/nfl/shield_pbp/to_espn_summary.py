@@ -38,13 +38,14 @@ Documented divergences from a real ESPN summary (measured, see the Stage 2 Phase
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _id_text
-from sportsdataverse.nfl.shield_pbp.live import game_phase, is_final
 from sportsdataverse.nfl.shield_pbp.game_id import _RELOCATED
+from sportsdataverse.nfl.shield_pbp.live import game_phase, is_final
 from sportsdataverse.nfl.shield_pbp.parse import _GAMEBOOK_TO_NFLVERSE, _SCORING_POINTS, _impute_clock
 
 #: ESPN NFL ``type.id`` -> ``(type.text, type.abbreviation)``. Enumerated from every ESPN
@@ -310,8 +311,7 @@ def _touchdown_type_id(play_type: str, row: Mapping[str, Any], text: str) -> str
     return "67"
 
 
-def _scrimmage_type_id(play_type: str, row: Mapping[str, Any], text: str) -> Optional[str]:
-    """ESPN ``type.id`` for a non-scoring scrimmage / special-teams row, or None if undecidable."""
+def _kick_type_id(play_type: str, row: Mapping[str, Any], text: str) -> str | None:
     fumble_lost, fumble = row.get("fumble_lost"), row.get("fumble")
     if play_type == "FIELD_GOAL" or row.get("field_goal_attempt"):
         if row.get("field_goal_made"):
@@ -325,6 +325,15 @@ def _scrimmage_type_id(play_type: str, row: Mapping[str, Any], text: str) -> Opt
         return "9" if fumble else "52"
     if play_type == "KICK_OFF" or row.get("kickoff_attempt"):
         return "53"
+    return None
+
+
+def _scrimmage_type_id(play_type: str, row: Mapping[str, Any], text: str) -> Optional[str]:
+    """ESPN ``type.id`` for a non-scoring scrimmage / special-teams row, or None if undecidable."""
+    kick_type = _kick_type_id(play_type, row, text)
+    if kick_type is not None:
+        return kick_type
+    fumble_lost, fumble = row.get("fumble_lost"), row.get("fumble")
     if play_type == "SACK" or row.get("sack"):
         if fumble_lost:
             return "80"
@@ -344,7 +353,7 @@ def _scrimmage_type_id(play_type: str, row: Mapping[str, Any], text: str) -> Opt
     return None
 
 
-def _espn_type(play: Mapping[str, Any], row: Mapping[str, Any], text: str, has_overtime: bool) -> Dict[str, Any]:
+def _espn_type(play: Mapping[str, Any], row: Mapping[str, Any], text: str, has_overtime: bool) -> dict[str, Any]:
     """The ESPN ``type`` object (``id`` / ``text`` / ``abbreviation``) for one Shield play.
 
     Game on Paper dereferences ``type.id`` and ``type.abbreviation`` unguarded, so both keys
@@ -368,7 +377,7 @@ def _espn_type(play: Mapping[str, Any], row: Mapping[str, Any], text: str, has_o
     return {"id": type_id, "text": label, "abbreviation": abbreviation}
 
 
-def _point_after(row: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+def _point_after(row: Mapping[str, Any]) -> Optional[dict[str, Any]]:
     """ESPN's ``pointAfterAttempt`` for a folded PAT row (``abbreviation`` + ``value`` are what is read)."""
     if row.get("two_point_attempt"):
         good = row.get("two_point_conv_result") == "success"
@@ -391,13 +400,13 @@ def _point_after(row: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     }
 
 
-def _team_names(shield_team: Mapping[str, Any], abbreviation: Optional[str]) -> Tuple[str, str, str, str]:
+def _team_names(shield_team: Mapping[str, Any], abbreviation: Optional[str]) -> tuple[str, str, str, str]:
     """``(abbreviation, location, mascot, name_alt)`` -- the tuple the timeout-side parser wants."""
     location, mascot = _split_name(shield_team, abbreviation)
     return (abbreviation or mascot, location, mascot, location)
 
 
-def _split_name(shield_team: Mapping[str, Any], abbreviation: Optional[str]) -> Tuple[str, str]:
+def _split_name(shield_team: Mapping[str, Any], abbreviation: Optional[str]) -> tuple[str, str]:
     """``"Jacksonville Jaguars"`` -> ``("Jacksonville", "Jaguars")``.
 
     Every NFL club's mascot is a single token ("49ers", "Commanders"), so the split is exact.
@@ -419,7 +428,7 @@ def _competitor(
     score: Mapping[str, Any],
     winner: Optional[bool],
     has_possession: bool,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """One ``header.competitions[0].competitors[]`` entry, home first."""
     full_name = str(shield_team.get("fullName") or "").strip()
     location, mascot = _split_name(shield_team, abbreviation or espn_team_id)
@@ -462,7 +471,7 @@ _STATUS_BY_PHASE = {
 }
 
 
-def _status(summary: Mapping[str, Any], phase: Optional[str], period: Optional[int]) -> Dict[str, Any]:
+def _status(summary: Mapping[str, Any], phase: Optional[str], period: Optional[int]) -> dict[str, Any]:
     """``header.competitions[0].status`` -- the only freshness signal Shield gives is ``summary.phase``."""
     type_id, name, state, completed, description = _STATUS_BY_PHASE.get(
         str(phase or ""), ("1", "STATUS_SCHEDULED", "pre", False, "Scheduled")
@@ -490,7 +499,7 @@ def _status(summary: Mapping[str, Any], phase: Optional[str], period: Optional[i
     }
 
 
-def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+def _pickcenter(odds: Optional[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """The stored closing line as a one-provider ``pickcenter`` array (the offline odds path)."""
     if not odds or odds.get("gameSpread") is None or odds.get("overUnder") is None:
         return []
@@ -518,6 +527,293 @@ def _drive_index(sequences: Sequence[float], play_seq: Optional[float]) -> int:
         if play_seq is not None and start <= play_seq:
             index = i + 1
     return index
+
+
+@dataclass(frozen=True)
+class _Game:
+    """Chronological Shield rows and the crosswalks used to project a single game."""
+
+    event_id: str
+    home_id: str
+    away_id: str
+    abbrs: Mapping[str, str | None]
+    rows: Mapping[Any, dict[str, Any]]
+    home_abbr: str | None
+    away_abbr: str | None
+    drives_raw: Sequence[Mapping[str, Any]]
+    drive_starts: Sequence[float]
+    plays_raw: Sequence[Mapping[str, Any]]
+    has_overtime: bool
+    shield_team_ids: Mapping[Any, str]
+    home_names: tuple[str, str, str, str]
+    away_names: tuple[str, str, str, str]
+
+    def clock(self, index: int) -> str:
+        # ESPN stamps a scoring play with the clock the score went up at -- the *next* row's
+        # snap clock -- while every other row carries its own. (Measured on the crosswalked
+        # 2025 finals: the only rows whose clock disagrees are the scoring ones.)
+        play = self.plays_raw[index]
+        clock = play.get("clockTime")
+        if play.get("playScored") and index + 1 < len(self.plays_raw):
+            following = self.plays_raw[index + 1]
+            if following.get("clockTime") and following.get("quarter") == play.get("quarter"):
+                clock = following["clockTime"]
+        return _clock(_impute_clock(clock, play.get("playDescription")))
+
+
+def _game_context(
+    game_detail: Mapping[str, Any],
+    game: Mapping[str, Any],
+    idmap_row: Mapping[str, Any],
+    parsed: pl.DataFrame | None,
+    notes: list[str],
+) -> _Game:
+    event_id = _id_text(idmap_row["espn_event_id"])
+    home_id, away_id = _id_text(idmap_row["home_espn_team_id"]), _id_text(idmap_row["away_espn_team_id"])
+    if not (home_id and away_id):  # a "" abbrs key would credit both clubs' plays to one
+        raise ValueError("id-map row states no ESPN team ids: possession cannot be attributed")
+    abbrs = {
+        home_id: _espn_abbr(idmap_row, "home", home_id),
+        away_id: _espn_abbr(idmap_row, "away", away_id),
+    }
+
+    if parsed is None:
+        from sportsdataverse.nfl.shield_pbp.build import shield_nfl_pbp
+
+        parsed = shield_nfl_pbp(game_detail=dict(game_detail), enrich=False)
+    rows: dict[Any, dict[str, Any]] = {}
+    home_abbr = away_abbr = None
+    if parsed is not None and parsed.height:
+        home_abbr, away_abbr = parsed.item(0, "home_team"), parsed.item(0, "away_team")
+        rows = {r["play_id"]: r for r in parsed.to_dicts() if r.get("play_id") is not None}
+
+    summary_block = game.get("summary") or {}
+    drive_chart = game.get("driveChart") or {}
+    drives_raw = [d for d in (drive_chart.get("drives") or []) if d.get("startedPlaySequenceNumber") is not None]
+    drives_raw.sort(key=lambda d: d["startedPlaySequenceNumber"])
+    drive_starts = [float(d["startedPlaySequenceNumber"]) for d in drives_raw]
+
+    plays_raw = [p for p in (drive_chart.get("plays") or []) if not p.get("playDeleted")]
+    plays_raw.sort(key=lambda p: p.get("playSequenceNumber") or 0)
+    has_overtime = any((p.get("quarter") or 0) >= 5 for p in plays_raw)
+
+    # A null ``teamId`` must not become a dict KEY: with both sides null the mapping collapses
+    # to one entry, every play's ``start.team.id`` is None (the processor then forward-fills them
+    # all to the home club) and the whole scoreboard is credited to the away side -- silently,
+    # since the contract's all-null test only fires at a rate of 1.0. Skip the side instead and
+    # say so in the notes.
+    shield_team_ids = {
+        shield_id: espn_id
+        for shield_id, espn_id in (
+            ((summary_block.get("homeTeam") or {}).get("teamId"), home_id),
+            ((summary_block.get("awayTeam") or {}).get("teamId"), away_id),
+        )
+        if shield_id is not None
+    }
+    if len(shield_team_ids) < 2:
+        notes.append("summary.homeTeam/awayTeam teamId missing: possession and scoring cannot be attributed")
+
+    # (abbreviation, location, mascot, name_alt) per side -- what ``_nfl_timeout_side`` matches.
+    home_names, away_names = (
+        _team_names(game.get("homeTeam") or {}, abbrs.get(home_id)),
+        _team_names(game.get("awayTeam") or {}, abbrs.get(away_id)),
+    )
+    return _Game(
+        event_id=event_id,
+        home_id=home_id,
+        away_id=away_id,
+        abbrs=abbrs,
+        rows=rows,
+        home_abbr=home_abbr,
+        away_abbr=away_abbr,
+        drives_raw=drives_raw,
+        drive_starts=drive_starts,
+        plays_raw=plays_raw,
+        has_overtime=has_overtime,
+        shield_team_ids=shield_team_ids,
+        home_names=home_names,
+        away_names=away_names,
+    )
+
+
+def _pass_yardage(espn_play: dict[str, Any], row: Mapping[str, Any]) -> None:
+    # ESPN ships ``yardsAfterCatch`` on a completion and on nothing else; the processor reads its
+    # air yards, YAC and CP off it. ``airYards`` is Shield's own extra: the depth of every charted
+    # throw, incompletions included, which ESPN never states.
+    after_catch, air_yards = row.get("yards_after_catch"), row.get("air_yards")
+    if air_yards is not None:
+        espn_play["airYards"] = int(air_yards)
+    # A lateral's ``statYardage`` is the last runner's and its yards after the catch are the receiver's, so
+    # the two don't add up to the throw: the processor would read 26 air yards off a 5-yard one.
+    adds_up = air_yards is None or espn_play["statYardage"] - (after_catch or 0) == air_yards
+    if after_catch is not None and adds_up and not row.get("lateral_reception"):
+        espn_play["yardsAfterCatch"] = int(after_catch)
+
+
+@dataclass
+class _PlayLog:
+    """Track the score and last known yard line across drives and administrative rows."""
+
+    emitted: list[tuple[int, dict[str, Any]]] = field(default_factory=list)
+    scoring_teams: dict[str, str] = field(default_factory=dict)
+    home_points: int = 0
+    away_points: int = 0
+    last_touchdown: int | None = None
+    last_yard_line: int | None = None
+
+    def fold_try(
+        self, play: Mapping[str, Any], row: Mapping[str, Any], text: str, play_type: str, notes: list[str]
+    ) -> None:
+        # ESPN folds the try into its touchdown: same play id, one text, one score step.
+        # The try is NOT always the row right before it: a timeout or a penalty on the
+        # try itself sits between them on 735 of the 30,279 PAT rows in nfl-raw (459 of
+        # them from 2014 on, 424 games), and folding onto ``self.emitted[-1]`` there hangs
+        # ``pointAfterAttempt`` off a Timeout row and leaves the touchdown stepping the
+        # scoreboard by 6. Anchor on the newest touchdown instead, and carry the
+        # post-try score onto the rows in between -- the scoreboard never steps back.
+        if self.last_touchdown is None:
+            notes.append(f"play {play.get('playId')}: {play_type} with no touchdown to fold into")
+            return
+        target = self.emitted[self.last_touchdown][1]
+        target["text"] = f"{target['text']} {text}".strip()
+        for _drive_ix, later in self.emitted[self.last_touchdown :]:
+            later["homeScore"], later["awayScore"] = self.home_points, self.away_points
+        after = _point_after(row)
+        if after is not None:
+            target["pointAfterAttempt"] = after
+
+    def emit(self, context: _Game, raw_index: int, play: Mapping[str, Any], notes: list[str]) -> None:
+        """Update the score before deciding whether this play belongs to a prior touchdown."""
+        play_type = play.get("playType") or "UNSPECIFIED"
+        if play_type in _SKIP_PLAY_TYPES:
+            return
+        row = context.rows.get(play.get("playId")) or {}
+        text = _text(play.get("playDescription"))
+        scoring_type = play.get("scoringPlayType") if play.get("playScored") else None
+        points = _SCORING_POINTS.get(scoring_type, 0) if scoring_type is not None else 0
+        scored_home = context.shield_team_ids.get(play.get("scoringTeamId")) == context.home_id
+        self.home_points += points if scored_home else 0
+        self.away_points += points if points and not scored_home else 0
+
+        if play_type in _PAT_PLAY_TYPES:
+            self.fold_try(play, row, text, play_type, notes)
+            return
+
+        clock = context.clock(raw_index)
+        quarter = play.get("quarter")
+        admin = play_type in ("TIMEOUT", "END_QUARTER", "END_GAME")
+        down = 0 if admin else int(play.get("down") or 0)
+        distance = 0 if admin else int(play.get("yardsRemaining") or 0)
+        # A clock-stoppage row states no yard line; ESPN carries the ball's spot onto it.
+        # Carrying it keeps the column an integer -- one null turns pandas' json_normalize
+        # column into float64, and the processor's incompletion UDF is declared Int64.
+        yard_line = _abs_yard_line(play.get("yardLine"), context.home_abbr)
+        if yard_line is None:
+            yard_line = self.last_yard_line
+        else:
+            self.last_yard_line = yard_line
+        team_id = context.shield_team_ids.get(
+            _possession_team_id(
+                play,
+                row,
+                context.shield_team_ids,
+                context.home_id,
+                context.away_id,
+                context.drives_raw,
+                (context.home_abbr, context.away_abbr),
+            )
+        )
+        goal_to_go = bool(play.get("playIsGoalToGo"))
+        espn_play: Dict[str, Any] = {
+            "id": f"{context.event_id}{play.get('playId')}",
+            "sequenceNumber": str(int((play.get("playSequenceNumber") or 0) * 100)),
+            "type": _espn_type(play, row, text, context.has_overtime),
+            "text": text,
+            "awayScore": self.away_points,
+            "homeScore": self.home_points,
+            "period": {"number": quarter},
+            "clock": {"displayValue": clock},
+            "scoringPlay": bool(play.get("playScored")),
+            "priority": False,
+            "statYardage": _stat_yardage(play_type, play, row),
+            "start": {
+                "down": down,
+                "distance": distance,
+                "yardLine": yard_line,
+                "yardsToEndzone": _to_endzone(yard_line, team_id, context.home_id),
+                "downDistanceText": _down_distance_text(down, distance, goal_to_go, play.get("yardLine")),
+                "team": {"id": team_id},
+            },
+            "end": {},
+        }
+        _pass_yardage(espn_play, row)
+        scoring_team = context.shield_team_ids.get(play.get("scoringTeamId"))
+        if scoring_team:
+            self.scoring_teams[espn_play["id"]] = scoring_team
+        if play.get("scoringPlayType") not in (None, "UNSPECIFIED"):
+            espn_play["scoringType"] = _SCORING_TYPES.get(play["scoringPlayType"], {})
+        if espn_play["type"]["text"] == "Timeout":
+            # A Shield timeout row carries no team id -- the charged club is only in the text,
+            # exactly as it is in ESPN's. Reuse the processor's own parser (imported here, not
+            # at module scope: it pulls nfl_pbp, which loads the EP/WP models) so the adapter
+            # and the pipeline can never disagree about who was charged.
+            from sportsdataverse.nfl.nfl_pbp import _nfl_timeout_side
+
+            side = _nfl_timeout_side(text, context.home_names, context.away_names)
+            espn_play["homeTimeoutCalled"] = side == "home"
+            espn_play["awayTimeoutCalled"] = side == "away"
+        self.emitted.append((_drive_index(context.drive_starts, play.get("playSequenceNumber")), espn_play))
+        if play.get("scoringPlayType") == "TOUCHDOWN":
+            # the anchor the next PAT row folds into (Shield's own scoring type, not the
+            # ESPN type: a sack-fumble-recovery touchdown is typed "SFOP", not "TD")
+            self.last_touchdown = len(self.emitted) - 1
+
+
+def _drives(
+    game: Mapping[str, Any], context: _Game, phase: str | None, notes: list[str]
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    log = _PlayLog()
+    for raw_index, play in enumerate(context.plays_raw):
+        log.emit(context, raw_index, play, notes)
+    emitted, scoring_teams = log.emitted, log.scoring_teams
+    summary_block = game.get("summary") or {}
+    _order_stoppages(emitted, context.event_id)
+    _fill_end_state(emitted, context.home_id, scoring_teams)
+
+    season = game.get("season")
+    if season is not None and int(season) < 2014:
+        # Stage 3 coverage study: ESPN's own play ids only line up with the GSIS ones from
+        # 2014. The id emitted here is still stable and unique -- it just will not join an
+        # ESPN-sourced frame, which a shadow-mode comparison has to know.
+        notes.append(
+            f"season {season} < 2014: play ids are Shield-native "
+            f"({{espn_event_id}}{{playId}}); they do not join ESPN's own play ids"
+        )
+    if not (summary_block.get("homeTeam") or {}).get("timeouts"):
+        notes.append("summary.timeouts absent: live timeouts-remaining fall back to the play-derived count")
+
+    grouped: dict[int, list[dict[str, Any]]] = {}
+    for index, play in emitted:
+        grouped.setdefault(index, []).append(play)
+
+    previous = [
+        _drive(
+            context.event_id,
+            i + 1,
+            drive,
+            grouped.get(i + 1, []),
+            context.shield_team_ids,
+            context.home_abbr,
+            context.home_id,
+            context.abbrs,
+        )
+        for i, drive in enumerate(context.drives_raw)
+    ]
+    orphans = sorted(k for k in grouped if k > len(context.drives_raw))
+    if orphans:
+        notes.append(f"{sum(len(grouped[k]) for k in orphans)} plays fell outside the drive chart")
+    current = previous.pop() if (previous and not is_final(game) and phase is not None and phase != "PREGAME") else None
+    return previous, current
 
 
 def shield_to_espn_summary(
@@ -581,208 +877,14 @@ def shield_to_espn_summary(
     """
     game = game_detail.get("data") if ("driveChart" not in game_detail and "data" in game_detail) else game_detail
     game = game or {}
-    notes: List[str] = []
-
-    event_id = _id_text(idmap_row["espn_event_id"])
-    home_id, away_id = _id_text(idmap_row["home_espn_team_id"]), _id_text(idmap_row["away_espn_team_id"])
-    if not (home_id and away_id):  # a "" abbrs key would credit both clubs' plays to one
-        raise ValueError("id-map row states no ESPN team ids: possession cannot be attributed")
-    abbrs = {
-        home_id: _espn_abbr(idmap_row, "home", home_id),
-        away_id: _espn_abbr(idmap_row, "away", away_id),
-    }
-
-    if parsed is None:
-        from sportsdataverse.nfl.shield_pbp.build import shield_nfl_pbp
-
-        parsed = shield_nfl_pbp(game_detail=dict(game_detail), enrich=False)
-    rows: Dict[Any, Dict[str, Any]] = {}
-    home_abbr = away_abbr = None
-    if parsed is not None and parsed.height:
-        home_abbr, away_abbr = parsed.item(0, "home_team"), parsed.item(0, "away_team")
-        rows = {r["play_id"]: r for r in parsed.to_dicts() if r.get("play_id") is not None}
-
+    notes: list[str] = []
+    context = _game_context(game_detail, game, idmap_row, parsed, notes)
     summary_block = game.get("summary") or {}
     phase = game_phase(game)
-    drive_chart = game.get("driveChart") or {}
-    drives_raw = [d for d in (drive_chart.get("drives") or []) if d.get("startedPlaySequenceNumber") is not None]
-    drives_raw.sort(key=lambda d: d["startedPlaySequenceNumber"])
-    drive_starts = [float(d["startedPlaySequenceNumber"]) for d in drives_raw]
-
-    plays_raw = [p for p in (drive_chart.get("plays") or []) if not p.get("playDeleted")]
-    plays_raw.sort(key=lambda p: p.get("playSequenceNumber") or 0)
-    # ESPN stamps a scoring play with the clock the score went up at -- the *next* row's
-    # snap clock -- while every other row carries its own. (Measured on the crosswalked
-    # 2025 finals: the only rows whose clock disagrees are the scoring ones.)
-    next_clock = [
-        (plays_raw[i + 1].get("clockTime") if i + 1 < len(plays_raw) else None) for i in range(len(plays_raw))
-    ]
-    has_overtime = any((p.get("quarter") or 0) >= 5 for p in plays_raw)
-
-    # A null ``teamId`` must not become a dict KEY: with both sides null the mapping collapses
-    # to one entry, every play's ``start.team.id`` is None (the processor then forward-fills them
-    # all to the home club) and the whole scoreboard is credited to the away side -- silently,
-    # since the contract's all-null test only fires at a rate of 1.0. Skip the side instead and
-    # say so in the notes.
-    shield_team_ids = {
-        shield_id: espn_id
-        for shield_id, espn_id in (
-            ((summary_block.get("homeTeam") or {}).get("teamId"), home_id),
-            ((summary_block.get("awayTeam") or {}).get("teamId"), away_id),
-        )
-        if shield_id is not None
-    }
-    if len(shield_team_ids) < 2:
-        notes.append("summary.homeTeam/awayTeam teamId missing: possession and scoring cannot be attributed")
-
-    # (abbreviation, location, mascot, name_alt) per side -- what ``_nfl_timeout_side`` matches.
-    home_names, away_names = (
-        _team_names(game.get("homeTeam") or {}, abbrs.get(home_id)),
-        _team_names(game.get("awayTeam") or {}, abbrs.get(away_id)),
+    previous, current = _drives(game, context, phase, notes)
+    header = _header(
+        game, summary_block, phase, context.event_id, context.home_id, context.away_id, context.abbrs, previous, current
     )
-    emitted: List[Tuple[int, Dict[str, Any]]] = []  # (drive index, play)
-    scoring_teams: Dict[str, str] = {}  # play id -> the ESPN team id credited with the score
-    home_points = away_points = 0
-    last_touchdown: Optional[int] = None  # index in ``emitted`` of the newest touchdown row
-    last_yard_line: Optional[int] = None
-    for raw_index, play in enumerate(plays_raw):
-        play_type = play.get("playType") or "UNSPECIFIED"
-        if play_type in _SKIP_PLAY_TYPES:
-            continue
-        row = rows.get(play.get("playId")) or {}
-        text = _text(play.get("playDescription"))
-        points = _SCORING_POINTS.get(play.get("scoringPlayType"), 0) if play.get("playScored") else 0
-        scored_home = shield_team_ids.get(play.get("scoringTeamId")) == home_id
-        home_points += points if scored_home else 0
-        away_points += points if points and not scored_home else 0
-
-        if play_type in _PAT_PLAY_TYPES:
-            # ESPN folds the try into its touchdown: same play id, one text, one score step.
-            # The try is NOT always the row right before it: a timeout or a penalty on the
-            # try itself sits between them on 735 of the 30,279 PAT rows in nfl-raw (459 of
-            # them from 2014 on, 424 games), and folding onto ``emitted[-1]`` there hangs
-            # ``pointAfterAttempt`` off a Timeout row and leaves the touchdown stepping the
-            # scoreboard by 6. Anchor on the newest touchdown instead, and carry the
-            # post-try score onto the rows in between -- the scoreboard never steps back.
-            if last_touchdown is None:
-                notes.append(f"play {play.get('playId')}: {play_type} with no touchdown to fold into")
-                continue
-            target = emitted[last_touchdown][1]
-            target["text"] = f"{target['text']} {text}".strip()
-            for _drive_ix, later in emitted[last_touchdown:]:
-                later["homeScore"], later["awayScore"] = home_points, away_points
-            after = _point_after(row)
-            if after is not None:
-                target["pointAfterAttempt"] = after
-            continue
-
-        clock = play.get("clockTime")
-        if (
-            play.get("playScored")
-            and next_clock[raw_index]
-            and plays_raw[raw_index + 1].get("quarter") == play.get("quarter")
-        ):
-            clock = next_clock[raw_index]
-        clock = _impute_clock(clock, play.get("playDescription"))
-        quarter = play.get("quarter")
-        admin = play_type in ("TIMEOUT", "END_QUARTER", "END_GAME")
-        down = 0 if admin else int(play.get("down") or 0)
-        distance = 0 if admin else int(play.get("yardsRemaining") or 0)
-        # A clock-stoppage row states no yard line; ESPN carries the ball's spot onto it.
-        # Carrying it keeps the column an integer -- one null turns pandas' json_normalize
-        # column into float64, and the processor's incompletion UDF is declared Int64.
-        yard_line = _abs_yard_line(play.get("yardLine"), home_abbr)
-        if yard_line is None:
-            yard_line = last_yard_line
-        else:
-            last_yard_line = yard_line
-        team_id = shield_team_ids.get(
-            _possession_team_id(play, row, shield_team_ids, home_id, away_id, drives_raw, (home_abbr, away_abbr))
-        )
-        goal_to_go = bool(play.get("playIsGoalToGo"))
-        espn_play: Dict[str, Any] = {
-            "id": f"{event_id}{play.get('playId')}",
-            "sequenceNumber": str(int((play.get("playSequenceNumber") or 0) * 100)),
-            "type": _espn_type(play, row, text, has_overtime),
-            "text": text,
-            "awayScore": away_points,
-            "homeScore": home_points,
-            "period": {"number": quarter},
-            "clock": {"displayValue": _clock(clock)},
-            "scoringPlay": bool(play.get("playScored")),
-            "priority": False,
-            "statYardage": _stat_yardage(play_type, play, row),
-            "start": {
-                "down": down,
-                "distance": distance,
-                "yardLine": yard_line,
-                "yardsToEndzone": _to_endzone(yard_line, team_id, home_id),
-                "downDistanceText": _down_distance_text(down, distance, goal_to_go, play.get("yardLine")),
-                "team": {"id": team_id},
-            },
-            "end": {},
-        }
-        # ESPN ships ``yardsAfterCatch`` on a completion and on nothing else; the processor reads its
-        # air yards, YAC and CP off it. ``airYards`` is Shield's own extra: the depth of every charted
-        # throw, incompletions included, which ESPN never states.
-        after_catch, air_yards = row.get("yards_after_catch"), row.get("air_yards")
-        if air_yards is not None:
-            espn_play["airYards"] = int(air_yards)
-        # A lateral's ``statYardage`` is the last runner's and its yards after the catch are the receiver's, so
-        # the two don't add up to the throw: the processor would read 26 air yards off a 5-yard one.
-        adds_up = air_yards is None or espn_play["statYardage"] - (after_catch or 0) == air_yards
-        if after_catch is not None and adds_up and not row.get("lateral_reception"):
-            espn_play["yardsAfterCatch"] = int(after_catch)
-        scoring_team = shield_team_ids.get(play.get("scoringTeamId"))
-        if scoring_team:
-            scoring_teams[espn_play["id"]] = scoring_team
-        if play.get("scoringPlayType") not in (None, "UNSPECIFIED"):
-            espn_play["scoringType"] = _SCORING_TYPES.get(play["scoringPlayType"], {})
-        if espn_play["type"]["text"] == "Timeout":
-            # A Shield timeout row carries no team id -- the charged club is only in the text,
-            # exactly as it is in ESPN's. Reuse the processor's own parser (imported here, not
-            # at module scope: it pulls nfl_pbp, which loads the EP/WP models) so the adapter
-            # and the pipeline can never disagree about who was charged.
-            from sportsdataverse.nfl.nfl_pbp import _nfl_timeout_side
-
-            side = _nfl_timeout_side(text, home_names, away_names)
-            espn_play["homeTimeoutCalled"] = side == "home"
-            espn_play["awayTimeoutCalled"] = side == "away"
-        emitted.append((_drive_index(drive_starts, play.get("playSequenceNumber")), espn_play))
-        if play.get("scoringPlayType") == "TOUCHDOWN":
-            # the anchor the next PAT row folds into (Shield's own scoring type, not the
-            # ESPN type: a sack-fumble-recovery touchdown is typed "SFOP", not "TD")
-            last_touchdown = len(emitted) - 1
-
-    _order_stoppages(emitted, event_id)
-    _fill_end_state(emitted, home_id, scoring_teams)
-
-    season = game.get("season")
-    if season is not None and int(season) < 2014:
-        # Stage 3 coverage study: ESPN's own play ids only line up with the GSIS ones from
-        # 2014. The id emitted here is still stable and unique -- it just will not join an
-        # ESPN-sourced frame, which a shadow-mode comparison has to know.
-        notes.append(
-            f"season {season} < 2014: play ids are Shield-native "
-            f"({{espn_event_id}}{{playId}}); they do not join ESPN's own play ids"
-        )
-    if not (summary_block.get("homeTeam") or {}).get("timeouts"):
-        notes.append("summary.timeouts absent: live timeouts-remaining fall back to the play-derived count")
-
-    grouped: Dict[int, List[Dict[str, Any]]] = {}
-    for index, play in emitted:
-        grouped.setdefault(index, []).append(play)
-
-    previous = [
-        _drive(event_id, i + 1, drive, grouped.get(i + 1, []), shield_team_ids, home_abbr, home_id, abbrs)
-        for i, drive in enumerate(drives_raw)
-    ]
-    orphans = sorted(k for k in grouped if k > len(drives_raw))
-    if orphans:
-        notes.append(f"{sum(len(grouped[k]) for k in orphans)} plays fell outside the drive chart")
-    current = previous.pop() if (previous and not is_final(game) and phase is not None and phase != "PREGAME") else None
-
-    header = _header(game, summary_block, phase, event_id, home_id, away_id, abbrs, previous, current)
     # Shield says neutralSite False for most neutral games before 2023 (Super Bowls, the 2021 Ida
     # relocation). ``_nfl_roof`` resolves the venue uuids it knows first; for one it does not, the
     # id map's flag keeps a neutral game off the home team's roof. Compared as text so a pandas NA
@@ -814,8 +916,8 @@ def _boxscore(
     player_stats: Optional[Mapping[str, Any]],
     team_stats: Optional[Mapping[str, Any]],
     drives: Sequence[Mapping[str, Any]],
-    notes: List[str],
-) -> Dict[str, List[Dict[str, Any]]]:
+    notes: list[str],
+) -> dict[str, list[dict[str, Any]]]:
     """``summary.boxscore`` from Shield's player/team statistics, or ESPN's empty shape.
 
     The ESPN team blocks are taken straight off the header's competitors, so the box and
@@ -825,7 +927,7 @@ def _boxscore(
         return {"teams": [], "players": []}
     competitors = ((header.get("competitions") or [{}])[0]).get("competitors") or []
     teams = {f"{c.get('homeAway')}Team": (c.get("team") or {}) for c in competitors}
-    drive_counts: Dict[str, int] = {}
+    drive_counts: dict[str, int] = {}
     for drive in drives:
         tid = (drive.get("team") or {}).get("id")
         if tid:
@@ -860,7 +962,7 @@ def _possession_team_id(
     home_id: str,
     away_id: str,
     drives_raw: Sequence[Mapping[str, Any]],
-    abbrs: Tuple[Optional[str], Optional[str]],
+    abbrs: tuple[Optional[str], Optional[str]],
 ) -> Any:
     """The Shield team id ESPN would put in ``start.team`` (the kicking team on a kickoff).
 
@@ -892,7 +994,7 @@ def _possession_team_id(
 _STOPPAGE_MOVES = frozenset({"Timeout", "Official Timeout", "Two-minute warning"})
 
 
-def _order_stoppages(emitted: List[Tuple[int, Dict[str, Any]]], event_id: str) -> None:
+def _order_stoppages(emitted: list[tuple[int, dict[str, Any]]], event_id: str) -> None:
     """Move a timeout row ahead of the plays that snapped at its clock, and renumber it.
 
     Shield emits a stoppage *after* the play it interrupted; ESPN emits it *before* -- an
@@ -930,7 +1032,7 @@ def _order_stoppages(emitted: List[Tuple[int, Dict[str, Any]]], event_id: str) -
             play["id"] = f"{event_id}{numbers[i]}"
 
 
-def _fill_end_state(emitted: List[Tuple[int, Dict[str, Any]]], home_id: str, scoring_teams: Mapping[str, str]) -> None:
+def _fill_end_state(emitted: list[tuple[int, dict[str, Any]]], home_id: str, scoring_teams: Mapping[str, str]) -> None:
     """Fill every play's ``end`` from the **next** play's start, across drive boundaries.
 
     Shield states a play's pre-snap situation and nothing else, so the end state is the next
@@ -979,7 +1081,7 @@ def _fill_end_state(emitted: List[Tuple[int, Dict[str, Any]]], home_id: str, sco
         }
 
 
-def _venue(game: Mapping[str, Any]) -> Dict[str, Any]:
+def _venue(game: Mapping[str, Any]) -> dict[str, Any]:
     """``gameInfo.venue`` -- Shield never states ``indoor``; ``_nfl_roof`` reads the roof off the venue
     uuid, and for a uuid it does not know, the home team's roof (outdoors at a neutral site)."""
     venue = game.get("venue") or {}
@@ -994,12 +1096,12 @@ def _drive(
     event_id: str,
     index: int,
     drive: Mapping[str, Any],
-    plays: List[Dict[str, Any]],
+    plays: list[dict[str, Any]],
     shield_team_ids: Mapping[Any, str],
     home_abbr: Optional[str],
     home_id: str,
     abbrs: Mapping[str, Optional[str]],
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """One ``drives.previous[]`` entry: ESPN's drive id is ``{espn_event_id}{1-based index}``."""
     result = drive.get("endedDescription")
     espn_team_id = shield_team_ids.get(drive.get("teamId"))
@@ -1045,9 +1147,9 @@ def _header(
     home_id: str,
     away_id: str,
     abbrs: Mapping[str, Optional[str]],
-    previous: List[Dict[str, Any]],
-    current: Optional[Dict[str, Any]],
-) -> Dict[str, Any]:
+    previous: list[dict[str, Any]],
+    current: Optional[dict[str, Any]],
+) -> dict[str, Any]:
     """The renderable ``header``: season / week / competitors / status, all from the payload."""
     home_summary = summary_block.get("homeTeam") or {}
     away_summary = summary_block.get("awayTeam") or {}
@@ -1109,18 +1211,7 @@ def _header(
     }
 
 
-def _shield_adapter(league: str, espn_id: int, ctx: Any) -> Any:
-    """Dispatch adapter for ``source="shield"`` (NFL). Registered in :mod:`...sources.dispatch`.
-
-    Hands over to the next source (``SourceUnavailable``) when the game is not mapped to a
-    Shield uuid, when the fetch fails, or when Shield has no drive chart for it -- the state
-    every pre-kickoff game is in, and the state a **canceled** game stays in (2022 week 17
-    BUF-CIN has a Shield payload and no nflverse row; ESPN then serves it).
-    """
-    from sportsdataverse.football.sources.dispatch import AdaptedGame, SourceUnavailable
-    from sportsdataverse.football.sources.idmap import _odds_override_from_row
-    from sportsdataverse.nfl.shield_pbp.build import shield_nfl_pbp
-
+def _shield_row(espn_id: int, ctx: Any) -> tuple[dict[str, Any], str]:
     row = dict(ctx.idmap_row or {})
     row.setdefault("espn_event_id", str(espn_id))
     # Game on Paper calls dispatch with the ESPN event id alone, so the row can arrive empty
@@ -1136,6 +1227,22 @@ def _shield_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             for key, value in from_schedule.items():
                 if row.get(key) is None or (key.endswith("_espn_team_id") and not _id_text(row.get(key))):
                     row[key] = value
+    return row, resolved_by
+
+
+def _shield_adapter(league: str, espn_id: int, ctx: Any) -> Any:
+    """Dispatch adapter for ``source="shield"`` (NFL). Registered in :mod:`...sources.dispatch`.
+
+    Hands over to the next source (``SourceUnavailable``) when the game is not mapped to a
+    Shield uuid, when the fetch fails, or when Shield has no drive chart for it -- the state
+    every pre-kickoff game is in, and the state a **canceled** game stays in (2022 week 17
+    BUF-CIN has a Shield payload and no nflverse row; ESPN then serves it).
+    """
+    from sportsdataverse.football.sources.dispatch import AdaptedGame, SourceUnavailable
+    from sportsdataverse.football.sources.idmap import _odds_override_from_row
+    from sportsdataverse.nfl.shield_pbp.build import shield_nfl_pbp
+
+    row, resolved_by = _shield_row(espn_id, ctx)
     shield_game_id = row.get("shield_game_id")
     payload = ctx.payload
     fetch_box = payload is None
@@ -1204,7 +1311,7 @@ def _shield_adapter(league: str, espn_id: int, ctx: Any) -> Any:
 _SCHEDULE_CACHE: Dict[Tuple[int, ...], pl.DataFrame] = {}
 
 
-def _nflverse_schedule(seasons: Tuple[int, ...]) -> Optional[pl.DataFrame]:
+def _nflverse_schedule(seasons: tuple[int, ...]) -> Optional[pl.DataFrame]:
     """The nflverse schedule for ``seasons``, read at most once per process, or None.
 
     ``load_nfl_schedule`` retries a failed release-asset fetch 15 times at a 30 s timeout
@@ -1222,7 +1329,7 @@ def _nflverse_schedule(seasons: Tuple[int, ...]) -> Optional[pl.DataFrame]:
     return schedule
 
 
-def _idmap_row_from_schedule(espn_id: int) -> Optional[Dict[str, Any]]:
+def _idmap_row_from_schedule(espn_id: int) -> Optional[dict[str, Any]]:
     """Partial id-map row for one ESPN event id, from the nflverse schedule (offline, cached).
 
     The schedule carries ``espn`` (the event id), ``game_id``, both clubs and the closing line,

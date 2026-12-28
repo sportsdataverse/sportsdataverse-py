@@ -32,7 +32,7 @@ list. Measured against the live host (2026-10-12):
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -71,10 +71,7 @@ def _fetch(url: str) -> Any:
         )
 
 
-def _vendor(kind: str, route: str, uuid: str, ctx: Dict[str, Any]) -> Dict[str, Any]:
-    """One checked vendor body (the one game object) for ``kind``."""
-    url = f"{HOST}{route}{uuid}"
-    where = _rt._where(url)
+def _vendor_json(url: str, where: str) -> Any:
     resp = _fetch(url)
     status = getattr(resp, "status_code", None)
     _rt._check_no_content(status)  # a 204 / 205 is {} (EX-SYNC-a)
@@ -95,6 +92,14 @@ def _vendor(kind: str, route: str, uuid: str, ctx: Dict[str, Any]) -> Dict[str, 
         raise AssetFetchError(f"{where} answered a body that is not JSON") from None
     if body == []:
         raise NoDataError(f"{where}: the vendor answered [] (an unknown uuid, or a game with no data)")
+    return body
+
+
+def _vendor(kind: str, route: str, uuid: str, ctx: dict[str, Any]) -> dict[str, Any]:
+    """One checked vendor body (the one game object) for ``kind``."""
+    url = f"{HOST}{route}{uuid}"
+    where = _rt._where(url)
+    body = _vendor_json(url, where)
     body = V.scrub(body)
     if V.has_secret(body):
         raise AssetFetchError(f"{where}: a vendor access key survived in the body")
@@ -114,7 +119,7 @@ def _vendor(kind: str, route: str, uuid: str, ctx: Dict[str, Any]) -> Dict[str, 
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
     """GET one Preciser route, refuse every wrong answer, return the game object with the request stamped.
 
     Args:
@@ -145,7 +150,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     if not _UUID.match(uuid):
         raise ValueError(f"uuid must be a Preciser game uuid (see the uuid column of pleague_game); got {uuid!r}")
     gid = SITE._int_arg(q["gid"], "gid") if "gid" in q else None
-    ctx: Dict[str, Any] = {}
+    ctx: dict[str, Any] = {}
     if gid is not None:
         game = SITE.game_record(gid)
         if game.get("uuid") != uuid:

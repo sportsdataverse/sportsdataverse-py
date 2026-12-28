@@ -654,6 +654,69 @@ def _player_games_error(body: list[Any], player_id: int) -> str | None:
 
 
 # ----------------------------------------------------------------------------- entry point
+def _standings_route(division: int) -> dict[str, Any]:
+    url = f"{API}/divisions/{division}/games/standings"
+    rows = _standings_rows(division)
+    if not rows:
+        raise NoDataError(
+            f"{_rt._where(url)}: the division has no standings (a playoff bracket can answer an empty list); "
+            "read its games from the season list instead"
+        )
+    return _stamp(rows, division_id=division)
+
+
+def _team_route(division: int, team: int, endpoint: str, q: dict[str, Any]) -> dict[str, Any]:
+    rounds = _rounds_arg(q.get("rounds")) if endpoint == "shooting-spots" else None
+    route = f"{API}/divisions/{division}/teams/{team}/{endpoint}"
+    body = _list_body(route, {"rounds[]": rounds} if rounds else None)
+    if endpoint == "players":
+        _refuse(route, _roster_error(body, team))
+        stamp: dict[str, Any] = {"division_id": division, "team_id": team}
+    else:
+        _refuse(route, _shots_error(body))
+        stamp = {"division_id": division, "team_id": team, "rounds": rounds}
+    if not body:
+        raise NoDataError(f"{_rt._where(route)}: the API answered an empty list")
+    return _stamp(body, **stamp)
+
+
+def _player_shots_route(division: int, player: int) -> dict[str, Any]:
+    route = f"{API}/divisions/{division}/players/{player}/shooting-spots"
+    body = _list_body(route)
+    _refuse(route, _shots_error(body))
+    if not body:
+        raise NoDataError(f"{_rt._where(route)}: the API answered an empty list")
+    return _stamp(body, division_id=division, player_id=player)
+
+
+def _player_games_route(player: int, q: dict[str, Any]) -> dict[str, Any]:
+    if q.get("division_id") is None:
+        raise ValueError("tpbl_player_games needs division_id (the API answers HTTP 422 without it)")
+    division = _int_arg(q["division_id"], "division_id")
+    route = f"{API}/players/{player}/games/stats"
+    try:
+        body = _list_body(route, {"division_id": division}, RETRY_NO_500)
+    except AssetFetchError as exc:
+        if "HTTP 500" in str(exc):
+            raise AssetFetchError(
+                f"{_rt._where(route)}: HTTP 500 (an unknown division_id answers 500 deterministically; it is not retried)"
+            ) from None
+        raise
+    _refuse(route, _player_games_error(body, player))
+    if not body:
+        raise NoDataError(f"{_rt._where(route)}: the player has no games in division {division}")
+    return _stamp(body, player_id=player, division_id=division)
+
+
+def _route_segments(url: str) -> tuple[str, ...]:
+    parts = urlsplit(url)
+    base = urlsplit(API)
+    if parts.netloc != base.netloc or not parts.path.startswith(base.path + "/"):
+        raise ValueError(f"not a TPBL route: {_rt._where(url)}")
+    segs: tuple[str, ...] = tuple(s for s in parts.path[len(base.path) :].split("/") if s)
+    return segs
+
+
 @_rt._no_content_is_empty
 def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a TPBL route, refuse every wrong answer, return the body with the request stamped.
@@ -682,69 +745,22 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     if kwargs:
         raise TypeError(f"unsupported argument(s) for a TPBL request: {sorted(kwargs)}")
     q = {k: v for k, v in (params or {}).items() if v is not None}
-    parts = urlsplit(url)
-    base = urlsplit(API)
-    if parts.netloc != base.netloc or not parts.path.startswith(base.path + "/"):
-        raise ValueError(f"not a TPBL route: {_rt._where(url)}")
-    segs: tuple[str, ...] = tuple(s for s in parts.path[len(base.path) :].split("/") if s)
+    segs = _route_segments(url)
     n = len(segs)
     if segs == ("seasons",):
         return _seasons_route()
-    if n == 3 and segs[0] in ("events", "seasons") and segs[2] in ("divisions", "teams", "games"):
-        if (segs[0], segs[2]) in (("events", "divisions"), ("events", "teams"), ("seasons", "games")):
-            return _season_route(_int_arg(segs[1], "season"), segs[2], q)
+    if n == 3 and (segs[0], segs[2]) in (("events", "divisions"), ("events", "teams"), ("seasons", "games")):
+        return _season_route(_int_arg(segs[1], "season"), segs[2], q)
     if n == 2 and segs[0] == "games":
         return _game_route(_int_arg(segs[1], "game id"))
     if n == 3 and segs[0] == "games" and segs[2] in ("stats", "broadcasts"):
         return _game_route(_int_arg(segs[1], "game id"), segs[2])
     if n == 4 and segs[0] == "divisions" and segs[2:] == ("games", "standings"):
-        division = _int_arg(segs[1], "division id")
-        url = f"{API}/divisions/{division}/games/standings"
-        rows = _standings_rows(division)
-        if not rows:
-            raise NoDataError(
-                f"{_rt._where(url)}: the division has no standings (a playoff bracket can answer an empty list); "
-                "read its games from the season list instead"
-            )
-        return _stamp(rows, division_id=division)
+        return _standings_route(_int_arg(segs[1], "division id"))
     if n == 5 and segs[0] == "divisions" and segs[2] == "teams" and segs[4] in ("players", "shooting-spots"):
-        division, team = _int_arg(segs[1], "division id"), _int_arg(segs[3], "team id")
-        rounds = _rounds_arg(q.get("rounds")) if segs[4] == "shooting-spots" else None
-        route = f"{API}/divisions/{division}/teams/{team}/{segs[4]}"
-        body = _list_body(route, {"rounds[]": rounds} if rounds else None)
-        if segs[4] == "players":
-            _refuse(route, _roster_error(body, team))
-            stamp: dict[str, Any] = {"division_id": division, "team_id": team}
-        else:
-            _refuse(route, _shots_error(body))
-            stamp = {"division_id": division, "team_id": team, "rounds": rounds}
-        if not body:
-            raise NoDataError(f"{_rt._where(route)}: the API answered an empty list")
-        return _stamp(body, **stamp)
+        return _team_route(_int_arg(segs[1], "division id"), _int_arg(segs[3], "team id"), segs[4], q)
     if n == 5 and segs[0] == "divisions" and segs[2] == "players" and segs[4] == "shooting-spots":
-        division, player = _int_arg(segs[1], "division id"), _int_arg(segs[3], "player id")
-        route = f"{API}/divisions/{division}/players/{player}/shooting-spots"
-        body = _list_body(route)
-        _refuse(route, _shots_error(body))
-        if not body:
-            raise NoDataError(f"{_rt._where(route)}: the API answered an empty list")
-        return _stamp(body, division_id=division, player_id=player)
+        return _player_shots_route(_int_arg(segs[1], "division id"), _int_arg(segs[3], "player id"))
     if n == 4 and segs[0] == "players" and segs[2:] == ("games", "stats"):
-        player = _int_arg(segs[1], "player id")
-        if q.get("division_id") is None:
-            raise ValueError("tpbl_player_games needs division_id (the API answers HTTP 422 without it)")
-        division = _int_arg(q["division_id"], "division_id")
-        route = f"{API}/players/{player}/games/stats"
-        try:
-            body = _list_body(route, {"division_id": division}, RETRY_NO_500)
-        except AssetFetchError as exc:
-            if "HTTP 500" in str(exc):
-                raise AssetFetchError(
-                    f"{_rt._where(route)}: HTTP 500 (an unknown division_id answers 500 deterministically; it is not retried)"
-                ) from None
-            raise
-        _refuse(route, _player_games_error(body, player))
-        if not body:
-            raise NoDataError(f"{_rt._where(route)}: the player has no games in division {division}")
-        return _stamp(body, player_id=player, division_id=division)
+        return _player_games_route(_int_arg(segs[1], "player id"), q)
     raise ValueError(f"not a TPBL route: {_rt._where(url)}")

@@ -93,12 +93,18 @@ _DEFAULT_LIMIT = 150
 
 #: Dependency bodies (a competition, its team set, a FINISHED header, a season's competition ids), cached for the
 #: process. Only a successful, final answer is cached. ``clear_cache()`` empties it.
-_CACHE: Dict[Tuple[Any, ...], Any] = {}
+_COMPETITIONS: dict[tuple[Any, ...], Mapping[str, Any]] = {}
+_TEAMS: dict[tuple[Any, ...], set[Any]] = {}
+_HEADERS: dict[tuple[Any, ...], Mapping[str, Any]] = {}
+_SEASONS: dict[tuple[Any, ...], set[Any]] = {}
 
 
 def clear_cache() -> None:
     """Forget the cached dependency bodies (competitions, standings team sets, finished match headers)."""
-    _CACHE.clear()
+    _COMPETITIONS.clear()
+    _TEAMS.clear()
+    _HEADERS.clear()
+    _SEASONS.clear()
 
 
 def season_id(season: Any) -> int:
@@ -121,7 +127,7 @@ def season_id(season: Any) -> int:
     return SEASON_IDS[end]
 
 
-def _route(url: str) -> Tuple[str, Dict[str, int]]:
+def _route(url: str) -> tuple[str, dict[str, int]]:
     """The route template of ``url`` and its path ids; ``ValueError`` for a path the family does not wrap."""
     path = urlsplit(url).path
     tail = path.split("/api/v1/public", 1)[1] if "/api/v1/public" in path else path
@@ -141,7 +147,7 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _rows(value: Any) -> List[Mapping[str, Any]]:
+def _rows(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
@@ -170,40 +176,40 @@ def _fetch(url: str, params: Optional[Mapping[str, Any]], **kwargs: Any) -> Any:
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
 def _competition(competition_id: int, **kwargs: Any) -> Mapping[str, Any]:
     key = ("competition", competition_id)
-    if key not in _CACHE:
+    if key not in _COMPETITIONS:
         data = _obj(_fetch(f"{BASE}/competitions/{competition_id}", None, **kwargs))
         if not _same(data.get("id"), competition_id):
             raise AssetFetchError(f"competition {competition_id}: the header answered id {data.get('id')!r}")
-        _CACHE[key] = data
-    return _CACHE[key]
+        _COMPETITIONS[key] = data
+    return _COMPETITIONS[key]
 
 
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
 def _team_ids(competition_id: int, **kwargs: Any) -> set:
     """Team ids in the standings of a competition (the competition's entrants)."""
     key = ("teams", competition_id)
-    if key not in _CACHE:
+    if key not in _TEAMS:
         data = _obj(_fetch(f"{BASE}/matches/standings", {"competitionId": competition_id}, **kwargs))
         if not _same(_obj(data.get("competition")).get("id"), competition_id):
             raise AssetFetchError(f"competition {competition_id}: the standings dependency is another competition")
-        _CACHE[key] = {
+        _TEAMS[key] = {
             r.get("teamId")
             for ph in _rows(data.get("phases"))
             for block in (ph, *_rows(ph.get("groups")))
             for r in _rows(block.get("standings"))
         }
-    return _CACHE[key]
+    return _TEAMS[key]
 
 
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
 def _header(match_id: int, **kwargs: Any) -> Mapping[str, Any]:
     """The match header, which must be FINISHED (cached once it is)."""
     key = ("header", match_id)
-    if key not in _CACHE:
+    if key not in _HEADERS:
         head = _obj(_fetch(f"{BASE}/matches/{match_id}", None, **kwargs))
         _need_final(match_id, head)
-        _CACHE[key] = head
-    return _CACHE[key]
+        _HEADERS[key] = head
+    return _HEADERS[key]
 
 
 def _need_final(match_id: int, head: Mapping[str, Any]) -> None:
@@ -216,34 +222,27 @@ def _need_final(match_id: int, head: Mapping[str, Any]) -> None:
 @_rt._no_content_is_unknown  # a lookup: its 204 / 205 is an unknown answer (R4.1b-d-8)
 def _season_competitions(sid: int, **kwargs: Any) -> set:
     key = ("season", sid)
-    if key not in _CACHE:
+    if key not in _SEASONS:
         data = _obj(_fetch(f"{BASE}/competitions/", {"seasonId": sid, "limit": 10000}, **kwargs))
         items = _rows(data.get("items"))
         _whole(f"competitions of season {sid}", items, 10000)
-        _CACHE[key] = {c.get("id") for c in items if _same(_obj(c.get("season")).get("id"), sid)}
-    return _CACHE[key]
+        _SEASONS[key] = {c.get("id") for c in items if _same(_obj(c.get("season")).get("id"), sid)}
+    return _SEASONS[key]
 
 
 # --- checks ---------------------------------------------------------------------------------------------------------
 
 
-def _whole(where: str, items: List[Any], limit: Optional[int]) -> None:
+def _whole(where: str, items: list[Any], limit: Optional[int]) -> None:
     """A page that comes back full was cut: the API gives no other sign."""
     cap = _DEFAULT_LIMIT if limit is None else limit
     if len(items) >= cap:
         raise AssetFetchError(f"{where}: truncated page ({len(items)} rows at limit={cap}); ask for a larger limit")
 
 
-def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, **kw: Any) -> None:
-    """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
-    where = f"api.kzs.si{route}"
-    if route in _LIST_ROUTES:
-        items = _obj(data).get("items")
-        if not isinstance(items, list):
-            raise AssetFetchError(f"{where}: a list route answered no items[]")
-        _whole(where, items, params.get("limit"))
-        if not items:
-            raise NoDataError(f"{where}: the API answered no rows")
+def _check_competition(
+    where: str, route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, /, **kw: Any
+) -> None:
     if route == "/competitions/" and params.get("seasonId") is not None:
         for c in _rows(data["items"]):
             if not _same(_obj(c.get("season")).get("id"), params["seasonId"]):
@@ -263,7 +262,12 @@ def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: 
             )
     elif route.endswith(("/playerStats", "/teamStats")):
         _leaderboard(where, ids["competition_id"], params, _rows(data["items"]), **kw)
-    elif route == "/matches/":
+
+
+def _check_match(
+    where: str, route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, /, **kw: Any
+) -> None:
+    if route == "/matches/":
         _matches(where, params, _rows(data["items"]))
     elif route == "/matches/{match_id}":
         _id(where, data, ids["match_id"], "match")
@@ -281,7 +285,12 @@ def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: 
             raise NoDataError(f"{where}: the competition has no standings rows")
     elif route == "/matches/{competition_id}/playingDays":
         _days(where, ids["competition_id"], data, **kw)
-    elif route == "/teams/":
+
+
+def _check_participant(
+    where: str, route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, /, **kw: Any
+) -> None:
+    if route == "/teams/":
         teams = _team_ids(params["competitionId"], **kw)
         bad = [r.get("id") for r in _rows(data["items"]) if r.get("id") not in teams]
         if bad:
@@ -300,13 +309,31 @@ def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: 
             raise AssetFetchError(f"{where}: competitions {bad} are not in season {params['seasonId']}")
 
 
+def _check(route: str, ids: Mapping[str, int], params: Mapping[str, Any], data: Any, **kw: Any) -> None:
+    """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial or out-of-scope one."""
+    where = f"api.kzs.si{route}"
+    if route in _LIST_ROUTES:
+        items = _obj(data).get("items")
+        if not isinstance(items, list):
+            raise AssetFetchError(f"{where}: a list route answered no items[]")
+        _whole(where, items, params.get("limit"))
+        if not items:
+            raise NoDataError(f"{where}: the API answered no rows")
+    if route.startswith("/competitions/"):
+        _check_competition(where, route, ids, params, data, **kw)
+    elif route.startswith("/matches/"):
+        _check_match(where, route, ids, params, data, **kw)
+    else:
+        _check_participant(where, route, ids, params, data, **kw)
+
+
 def _id(where: str, data: Any, want: int, what: str) -> None:
     got = _obj(data).get("id", _MISSING)
     if not _same(got, want):
         raise AssetFetchError(f"{where}: asked for {what} {want}, the body has id={None if got is _MISSING else got!r}")
 
 
-def _leaderboard(where: str, cid: int, params: Mapping[str, Any], rows: List[Mapping[str, Any]], **kw: Any) -> None:
+def _leaderboard(where: str, cid: int, params: Mapping[str, Any], rows: list[Mapping[str, Any]], **kw: Any) -> None:
     teams = _team_ids(cid, **kw)
     bad = [r.get("teamId") for r in rows if r.get("teamId") not in teams]
     if bad:
@@ -314,7 +341,7 @@ def _leaderboard(where: str, cid: int, params: Mapping[str, Any], rows: List[Map
     col, direction = SORT_COLUMN.get(str(params.get("sortBy"))), params.get("sort")
     if col is None or direction not in ("ASC", "DESC"):
         return  # only a request that sent both sortBy and sort can be checked (the rows echo neither)
-    vals: List[float] = []
+    vals: list[float] = []
     for r in rows:
         v = r.get(col)
         if not isinstance(v, (int, float)) or isinstance(v, bool):
@@ -324,7 +351,7 @@ def _leaderboard(where: str, cid: int, params: Mapping[str, Any], rows: List[Map
         raise AssetFetchError(f"{where}: rows are not ordered {direction} by {col}: sortBy/sort ignored?")
 
 
-def _matches(where: str, params: Mapping[str, Any], rows: List[Mapping[str, Any]]) -> None:
+def _matches(where: str, params: Mapping[str, Any], rows: list[Mapping[str, Any]]) -> None:
     cid = params.get("competitionId")
     lo, hi = params.get("from"), params.get("to")
     for m in rows:
@@ -390,8 +417,8 @@ def _days(where: str, cid: int, data: Any, **kw: Any) -> None:
 # --- the getter -----------------------------------------------------------------------------------------------------
 
 
-def _context(ids: Mapping[str, int], params: Mapping[str, Any]) -> Dict[str, Any]:
-    ctx: Dict[str, Any] = dict(ids)
+def _context(ids: Mapping[str, int], params: Mapping[str, Any]) -> dict[str, Any]:
+    ctx: dict[str, Any] = dict(ids)
     if params.get("competitionId") is not None:
         ctx["competition_id"] = params["competitionId"]
     if params.get("teamId") is not None:

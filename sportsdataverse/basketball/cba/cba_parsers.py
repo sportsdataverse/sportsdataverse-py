@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal, InvalidOperation
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -121,17 +121,34 @@ def _cast(value: Any, code: str) -> Any:
     return round(float(num) / 100, 6) if code == "p" and text else float(num)
 
 
-def _flat(row: Dict[str, Any]) -> Dict[str, Any]:
+def _flat(row: dict[str, Any]) -> dict[str, Any]:
     return {underscore(k): v for k, v in row.items() if k not in JUNK and k != REQUEST_KEY}
 
 
-def _rows(short: str, raw: Any) -> List[Dict[str, Any]]:
+def _side_rows(short: str, raw: dict[str, Any], keys: tuple[str, ...], extra: dict[str, Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for side, key in zip(_SIDES_HOME_AWAY, keys):
+        block = raw.get(key)
+        block = [block] if isinstance(block, dict) else block
+        seen = set()
+        for r in block if isinstance(block, list) else []:
+            if not isinstance(r, dict):
+                continue
+            if short in _DEDUPE:
+                if r.get("playerId") is None or r["playerId"] in seen:
+                    continue
+                seen.add(r["playerId"])
+            out.append({**extra, "side": side, **_flat(r)})
+    return out
+
+
+def _rows(short: str, raw: Any) -> list[dict[str, Any]]:
     """The flat row dicts of ``raw`` under the route's row rule (``[]`` for an unrecognized body)."""
     rule, keys = ROUTES[short]
     req = raw.get(REQUEST_KEY) if isinstance(raw, dict) else None
     sid = req.get("schedule_id") if isinstance(req, dict) else None
     extra = {"schedule_id": sid} if isinstance(raw, dict) and "schedule_id" in DTYPES.get(short, {}) else {}
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     if rule == "list":
         out = [_flat(r) for r in raw if isinstance(r, dict)] if isinstance(raw, list) else []
     elif rule == "records":
@@ -141,18 +158,7 @@ def _rows(short: str, raw: Any) -> List[Dict[str, Any]]:
         out = [_flat(raw)] if isinstance(raw, dict) and set(_flat(raw)) & set(DTYPES.get(short, {})) else []
         out = [{**extra, **r} for r in out]
     elif rule in ("sides", "sideobj") and isinstance(raw, dict):
-        for side, key in zip(_SIDES_HOME_AWAY, keys):
-            block = raw.get(key)
-            block = [block] if isinstance(block, dict) else block
-            seen = set()
-            for r in block if isinstance(block, list) else []:
-                if not isinstance(r, dict):
-                    continue
-                if short in _DEDUPE:
-                    if r.get("playerId") is None or r["playerId"] in seen:
-                        continue
-                    seen.add(r["playerId"])
-                out.append({**extra, "side": side, **_flat(r)})
+        return _side_rows(short, raw, keys, extra)
     elif rule == "periods" and isinstance(raw, dict):
         for side, key in zip(_SIDES_HOME_AWAY, keys):
             block = raw.get(key)
