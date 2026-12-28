@@ -235,8 +235,48 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
     return findings
 
 
+def _wp_check(baseline: Path, candidate: Path) -> str:
+    """Verify a probability-only rescore against an independent play snapshot."""
+    if baseline.samefile(candidate):
+        raise ValueError("probability baseline aliases the release")
+    digest = _digest(baseline)
+    before = pl.read_parquet(baseline)
+    after = pl.read_parquet(candidate)
+    if digest != _digest(baseline):
+        raise ValueError("probability baseline changed while reading")
+    probabilities = ["pregame_home_prob", "home_win_prob"]
+    allowed = [*probabilities, "wp_pace_prior"]
+    kept = [c for c in before.columns if c not in allowed]
+    if (
+        set(after.columns) != set(kept + allowed)
+        or any(before.schema[c] != after.schema[c] for c in kept)
+        or not before.select(kept).equals(after.select(kept))
+    ):
+        raise ValueError("probability rescore changed unrelated fields, types or row order")
+    if after.schema["wp_pace_prior"] != pl.Boolean or after["wp_pace_prior"].null_count():
+        raise ValueError("invalid pace prior flag")
+    for name in probabilities:
+        values = after[name]
+        if not values.dtype.is_float() or values.null_count() or not values.is_between(0, 1).all():
+            raise ValueError(f"invalid probability {name}")
+    if (
+        after.group_by("game_id")
+        .agg(pl.col("pregame_home_prob").n_unique())
+        .filter(pl.col("pregame_home_prob") != 1)
+        .height
+    ):
+        raise ValueError("pregame probability varies within a game")
+    return digest
+
+
 def audit(
-    manifest: Path, schedule: Path, releases: Path, mirrors: Path | None = None, *, require_rosters: bool = False
+    manifest: Path,
+    schedule: Path,
+    releases: Path,
+    mirrors: Path | None = None,
+    *,
+    require_rosters: bool = False,
+    wp_baseline: Path | None = None,
 ) -> dict:
     """Read one complete season. No network or production state is accessed."""
     plan = json.loads(manifest.read_bytes(), object_pairs_hook=_unique)
@@ -272,6 +312,13 @@ def audit(
             checks[name]["mirror_sha256"] = observed
             if observed != digest:
                 findings[name + ".mirror_digest"] = {"expected": digest, "actual": observed}
+    if wp_baseline is not None:
+        if plan["league"] not in {"mbb", "wbb"}:
+            raise ValueError("probability baseline requires mbb or wbb")
+        plays = _inside(releases, files["pbp"]["path"])
+        checks["pbp"]["wp_baseline_sha256"] = _wp_check(wp_baseline, plays)
+        if _digest(plays) != checks["pbp"]["sha256"]:
+            raise ValueError("plays changed during probability checks")
     findings.update(_compare(games, data, plan["league"]))
     return dict(
         status="review" if findings else "clean",
@@ -298,9 +345,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--require-rosters", action="store_true", help="Require both daily roster files in the manifest"
     )
+    parser.add_argument("--wp-baseline", type=Path, help="Independent college PBP before a probability-only rescore")
     args = parser.parse_args(argv)
     try:
-        result = audit(args.manifest, args.schedule, args.releases, args.mirrors, require_rosters=args.require_rosters)
+        result = audit(
+            args.manifest,
+            args.schedule,
+            args.releases,
+            args.mirrors,
+            require_rosters=args.require_rosters,
+            wp_baseline=args.wp_baseline,
+        )
         if args.out.suffix != ".json":
             raise ValueError("--out requires a new .json file")
         with args.out.open("x", encoding="utf8") as f:

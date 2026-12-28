@@ -202,3 +202,23 @@ def test_missing_zero_points_is_not_a_dnp(tmp_path):
     findings = audit(*args)["findings"]
     assert findings["player_box.invalid_points"]["rows"] == 1
     assert findings["player_box.points"]["examples"][0]["points"] is None
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb"])
+def test_college_rescore_preserves_other_columns_and_types(tmp_path, league):
+    plan, schedule, release = _bundle(tmp_path, league)
+    path = release / "pbp.parquet"
+    before = CAPTURE / f"{league}_pbp.parquet"
+    assert audit(plan, schedule, release, wp_baseline=before)["status"] == "clean"
+    with pytest.raises(ValueError, match="aliases"):
+        audit(plan, schedule, release, wp_baseline=path)
+    raw = pl.read_parquet(before)
+    for change, error in [
+        (pl.col("home_score").cast(pl.Int32 if raw.schema["home_score"] != pl.Int32 else pl.Int64), "unrelated"),
+        (pl.col("home_score").shift(1), "unrelated"),
+        (pl.lit(float("nan")).alias("home_win_prob"), "invalid probability"),
+        (pl.col("home_win_prob").alias("pregame_home_prob"), "varies"),
+    ]:
+        raw.with_columns(change).write_parquet(path)
+        with pytest.raises(ValueError, match=error):
+            audit(plan, schedule, release, wp_baseline=before)

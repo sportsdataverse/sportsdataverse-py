@@ -4,6 +4,9 @@
 
 - [ESPN basketball publication readback](#espn-basketball-publication-readback)
   - [Test evidence](#test-evidence)
+  - [College probability changes](#college-probability-changes)
+  - [College rates and staff](#college-rates-and-staff)
+  - [Situational team totals](#situational-team-totals)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -72,3 +75,51 @@ CSV columns are the original season, team and athlete IDs from
 `mbb/rosters/parquet/rosters_2026.parquet` for those four teams and the
 same keys plus game ID from `mbb/game_rosters/parquet/game_rosters_2026.parquet`
 for the two captured games.
+
+
+## College probability changes
+
+Use `--wp-baseline PATH` with the original, independent MBB or WBB play
+file. Use the same schedule and team boxes that went into the rescore.
+The command checks the two probabilities and the Boolean pace flag,
+preserves every other column's type and value in row order, and records
+the baseline digest. Capture the three input hashes and the installed
+library revision separately. A clean comparison does not measure model
+calibration.
+
+## College rates and staff
+
+Save the published Parquets under `releases/TAG/NAME`. Export the six tags'
+asset metadata as a JSON array. Each entry needs `tag`, `name`, `size` in bytes
+and a `digest` of the form `sha256:HEX` from GitHub. The tags use prefixes
+`mbb_` and `wbb_` with suffixes `adjusted_breakdowns`, `head_coaches` and
+`assistant_coaches`. Include only the Parquet entries.
+
+```sh
+python -m tools.validation.college_release --through 2026 --assets assets.json --directory releases
+```
+
+This checks exact season ranges, attribution fields, keys, schema, file
+integrity, both public reader formats and the behavior on a missing
+rate season. The inventory must come from a trusted release. A digest
+alone cannot tell whether a source omitted a team.
+
+## Situational team totals
+
+For each league, export one season of `situational_team` with numeric
+counts. Supply an independent list of final games with one row per
+`season, game_id, team_id` and a separate team box with the same keys and
+integer `fga, fgm, fg3a, fg3m, fta, ftm, tov`. Use the same team IDs and
+season definition across all three inputs. Each game needs both sides.
+
+```sh
+python -m tools.validation.situational_readback --season 2026 \
+  --table team.parquet --finals schedule.parquet --box team_box.parquet
+```
+
+The report derives opponent counts from the other team. It compares
+the all-games row with those boxes and checks that each split family
+sums to that row. Inspect each difference, including technical free
+throws outside possessions. A missing column or a partial season needs
+investigation even when the remaining totals reconcile. Exit 0 means
+the supplied inputs agree, 1 flags differences and 2 means invalid input.
