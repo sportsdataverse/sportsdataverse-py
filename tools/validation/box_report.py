@@ -336,17 +336,22 @@ def newest_season(assets: list[list[str]]) -> tuple[int, list[str], int]:
     return season, [f[season][0] for f in found], max(max(f) for f in found)
 
 
+def valid_asset_metadata(size: object, digest: object) -> bool:
+    """Apply the same byte and digest requirements during download and historical review."""
+    return (
+        type(size) is int
+        and size > 0
+        and isinstance(digest, str)
+        and re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is not None
+    )
+
+
 def _checked_asset(tag: str, asset: dict, folder: Path) -> pl.DataFrame:
     """Require exact byte evidence before parsing the asset selected by the release listing."""
     name, size, digest = asset["name"], asset.get("size"), asset.get("digest")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*_[0-9]{4}\.parquet", name):
         raise ValueError(f"unsafe asset name for {tag}")
-    if (
-        type(size) is not int
-        or size <= 0
-        or not isinstance(digest, str)
-        or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
-    ):
+    if not valid_asset_metadata(size, digest):
         raise ValueError(f"missing size or SHA-256 for {tag}/{name}")
     path = folder / tag / name
     _gh("release", "download", tag, "-R", REPO, "-p", name, "-D", str(path.parent), "--clobber")
