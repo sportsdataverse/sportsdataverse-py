@@ -165,7 +165,7 @@ def end_year(org: str, year: int, start_date: Optional[str] = None) -> Optional[
     return 1999 if int(month.group(1)) >= 7 else 1998
 
 
-def _route(path: str) -> Tuple[str, "re.Match[str]"]:
+def _route(path: str) -> tuple[str, "re.Match[str]"]:
     for name, pattern in ROUTES.items():
         m = pattern.match(path)
         if m:
@@ -180,7 +180,7 @@ def _dig(row: Any, dotted: str) -> Any:
     return row
 
 
-def _scope(where: str, route: str, groups: Mapping[str, str], rows: List[Any]) -> None:
+def _scope(where: str, route: str, groups: Mapping[str, str], rows: list[Any]) -> None:
     """Raise :class:`AssetFetchError` unless every row proves it answers the request (type-strict, fail-closed)."""
     for field, group in SCOPES.get(route, []):
         want = groups.get("year") if group == "year_str" else groups.get(group)
@@ -192,7 +192,7 @@ def _scope(where: str, route: str, groups: Mapping[str, str], rows: List[Any]) -
                 raise AssetFetchError(f"{where}: out of scope: {field}={got[0]!r}, asked for {want!r}")
 
 
-def _check(url: str, route: str, groups: Mapping[str, str], body: Any, sent_limit: Optional[int]) -> List[Any]:
+def _check(url: str, route: str, groups: Mapping[str, str], body: Any, sent_limit: int | None) -> list[Any]:
     """Validate an envelope; return its rows. Raises as the module docstring says."""
     where = _rt._where(url)
     if isinstance(body, dict) and ("error" in body or body.get("code") == "MISSING_API_KEY"):
@@ -225,7 +225,7 @@ def _check(url: str, route: str, groups: Mapping[str, str], body: Any, sent_limi
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a Rosetta route as JSON: gate headers, END->START season mapping, refusals, request stamp.
 
     Args:
@@ -257,7 +257,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         raise ValueError(f"org must be one of {ORGS!r}; got {org!r}")
     if groups.get("type") is not None and groups["type"] not in TYPES:
         raise ValueError(f"type must be one of {TYPES!r}; got {groups['type']!r}")
-    stamp: Dict[str, Any] = {k: v for k, v in groups.items() if k in ("org", "match_id")}
+    stamp: dict[str, Any] = {k: v for k, v in groups.items() if k in ("org", "match_id")}
     if "year" in groups:
         end = int(groups["year"])
         year = start_year(org or "nbl", end)
@@ -266,7 +266,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         groups["year"] = str(year)
         url = urlunsplit((parts.scheme, parts.netloc, "/get" + path, parts.query, ""))
     params = dict(params or {})
-    sent_limit: Optional[int] = None
+    sent_limit: int | None = None
     if route in PAGING:
         if params.get("limit") is None:
             params["limit"] = sent_limit = PAGING[route][0]

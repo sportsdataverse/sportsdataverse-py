@@ -46,7 +46,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple, Union
+from typing import Any, Dict, Iterable, List, Mapping, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -88,14 +88,14 @@ Spec = List[Tuple[str, str, Any]]  # (column, wire path or "" for a derived colu
 # --- value coercion (the boundary: one dtype per column) ----------------------------------------------------------
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A string as sent; an int becomes its decimal text; a float or bool (never an id) is refused."""
     if isinstance(v, str):
         return v
     return str(v) if isinstance(v, int) and not isinstance(v, bool) else None
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, int):
@@ -107,7 +107,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
@@ -121,11 +121,11 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _d(v: Any) -> Optional[dt.date]:
+def _d(v: Any) -> dt.date | None:
     if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}.*", v):
         try:
             return dt.date.fromisoformat(v[:10])
@@ -524,7 +524,7 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Mapping[str, Any]]:
+def _list(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
@@ -532,7 +532,7 @@ def _request(raw: Any) -> Mapping[str, Any]:
     return _obj(_obj(raw).get(_REQUEST))
 
 
-def _items(raw: Any) -> List[Mapping[str, Any]]:
+def _items(raw: Any) -> list[Mapping[str, Any]]:
     """Rows of a list route: a bare list, or ``items`` of the wrapped body."""
     return _list(raw) if isinstance(raw, list) else _list(_obj(raw).get("items"))
 
@@ -545,9 +545,9 @@ def _path(obj: Any, path: str) -> Any:
     return obj
 
 
-def _row(name: str, obj: Mapping[str, Any], **derived: Any) -> Dict[str, Any]:
+def _row(name: str, obj: Mapping[str, Any], **derived: Any) -> dict[str, Any]:
     """One row of parser ``name``: every column of its spec, coerced to the column's dtype."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for col, wire, dtype in SPECS[name]:
         value = derived[col] if col in derived else (_path(obj, wire) if wire else None)
         out[col] = _COERCE[dtype](value)
@@ -568,7 +568,7 @@ def _finish(df: pl.DataFrame, return_as_pandas: bool) -> Frame:
 _DURATION = re.compile(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?")
 
 
-def _minutes(value: Any) -> Optional[float]:
+def _minutes(value: Any) -> float | None:
     """Minutes of an ISO 8601 duration with unwrapped minutes (``PT27M53S`` -> 27.8833); ``None`` if absent."""
     m = _DURATION.fullmatch(value) if isinstance(value, str) else None
     if not m or not any(m.groups()):
@@ -577,7 +577,7 @@ def _minutes(value: Any) -> Optional[float]:
     return round(h * 60 + mi + s / 60, 4)
 
 
-def _period_label(period: Optional[int]) -> Optional[str]:
+def _period_label(period: int | None) -> str | None:
     """``Q1``-``Q4`` for periods 1-4; ``OT1``, ``OT2`` ... for overtimes.
 
     The server numbers the first overtime 11 in team totals (and the second 12); no sampled body has a period 5-10, so
@@ -590,7 +590,7 @@ def _period_label(period: Optional[int]) -> Optional[str]:
     return f"OT{period - 10}" if period >= 11 else f"OT{period - 4}"
 
 
-def _fixture_ctx(raw: Any, r: Mapping[str, Any]) -> Dict[str, Any]:
+def _fixture_ctx(raw: Any, r: Mapping[str, Any]) -> dict[str, Any]:
     """Derived columns of a fixture row: the request's season and the two competitors by ``isHome``."""
     req = _request(raw)
     comps = _list(r.get("competitors"))
@@ -598,7 +598,7 @@ def _fixture_ctx(raw: Any, r: Mapping[str, Any]) -> Dict[str, Any]:
         "home": next((c for c in comps if c.get("isHome") is True), {}),
         "away": next((c for c in comps if c.get("isHome") is False), {}),
     }
-    out: Dict[str, Any] = {"season": req.get("season")}
+    out: dict[str, Any] = {"season": req.get("season")}
     if not isinstance(r.get("seasonId"), str) and isinstance(req.get("season_id"), str):
         out["season_id"] = req["season_id"]
     for side, comp in sides.items():
@@ -607,12 +607,12 @@ def _fixture_ctx(raw: Any, r: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def _shape_fixtures(name: str, raw: Any) -> List[Dict[str, Any]]:
+def _shape_fixtures(name: str, raw: Any) -> list[dict[str, Any]]:
     rows = [raw] if isinstance(raw, dict) and "fixtureId" in raw else _items(raw)
     return [_row(name, r, **_fixture_ctx(raw, r)) for r in rows]
 
 
-def _shape_box(raw: Any) -> List[Dict[str, Any]]:
+def _shape_box(raw: Any) -> list[dict[str, Any]]:
     body = _obj(raw)
     teams = {t.get("teamId"): t for t in _list(body.get("teams"))}
     fid = _request(raw).get("fixture_id")
@@ -640,20 +640,20 @@ _SHOT = re.compile(r"^(2pt|3pt)\b", re.IGNORECASE)
 _CLOCK = re.compile(r"^PT(?:(\d{1,3})M)?(?:(\d{1,5})(?:\.\d+)?S)?$")
 
 
-def _clock_seconds(value: Any) -> Optional[int]:
+def _clock_seconds(value: Any) -> int | None:
     """``PT8M58S`` (time left in the period) -> 538; ``None`` for anything else."""
     m = _CLOCK.match(value) if isinstance(value, str) else None
     return int(m[1] or 0) * 60 + int(m[2] or 0) if m and (m[1] or m[2]) else None
 
 
-def _shape_pbp(raw: Any) -> List[Dict[str, Any]]:
+def _shape_pbp(raw: Any) -> list[dict[str, Any]]:
     """One row per event in DELIVERED order (the only usable order). ``points_scored`` is the change of the event
     team's running score since the previous event, because the description always says ``missed``."""
     body = _obj(raw)
     ids = [t.get("teamId") for t in _list(body.get("teams"))]
     t1, t2 = (ids + [None, None])[:2]
     fid = _request(raw).get("fixture_id")
-    last: Dict[Any, int] = {}
+    last: dict[Any, int] = {}
     out = []
     for n, e in enumerate(_list(body.get("playbyplay")), start=1):
         scores = {k: _i(v) for k, v in _obj(e.get("scores")).items()}
@@ -683,11 +683,11 @@ def _shape_pbp(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _shape_team_box(raw: Any) -> List[Dict[str, Any]]:
+def _shape_team_box(raw: Any) -> list[dict[str, Any]]:
     return [_row("parse_easl_team_box", r) for r in _items(raw)]
 
 
-def _shape_team_box_by_period(raw: Any) -> List[Dict[str, Any]]:
+def _shape_team_box_by_period(raw: Any) -> list[dict[str, Any]]:
     fid = _request(raw).get("fixture_id")
     out = []
     for r in _items(raw):
@@ -708,7 +708,7 @@ def _shape_team_box_by_period(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _shape_standings(raw: Any) -> List[Dict[str, Any]]:
+def _shape_standings(raw: Any) -> list[dict[str, Any]]:
     req = _request(raw)
     out = []
     for r in _items(raw):
@@ -725,7 +725,7 @@ def _shape_standings(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _shape_leaders(name: str, raw: Any) -> List[Dict[str, Any]]:
+def _shape_leaders(name: str, raw: Any) -> list[dict[str, Any]]:
     body = _obj(raw)
     req = _request(raw)
     out = []
@@ -737,14 +737,14 @@ def _shape_leaders(name: str, raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _shape_players(raw: Any) -> List[Dict[str, Any]]:
+def _shape_players(raw: Any) -> list[dict[str, Any]]:
     req = _request(raw)
     return [
         _row("parse_easl_players", r, season=req.get("season"), season_id=req.get("season_id")) for r in _items(raw)
     ]
 
 
-def _shape_one(name: str, raw: Any, **derived: Any) -> List[Dict[str, Any]]:
+def _shape_one(name: str, raw: Any, **derived: Any) -> list[dict[str, Any]]:
     """A single-object route (team, player, stats): the body itself minus the request stamp.
 
     A body none of whose wire keys is present (an empty object, an envelope) is no row.

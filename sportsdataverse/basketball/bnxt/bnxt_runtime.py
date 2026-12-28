@@ -108,7 +108,7 @@ def _valid_key(value: Any) -> bool:
 
 
 # --------------------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:
+def _fetch(url: str, params: dict[str, Any] | None = None, headers: dict[str, str] | None = None) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries 429 / 5xx up to :data:`ATTEMPTS` times with a ``Retry-After``-aware
@@ -135,7 +135,7 @@ def _read_key(*, renew: bool = False) -> str:
     with _key_lock:
         if _key["value"] is not None and not renew:
             return str(_key["value"])
-        found: Optional[str] = None
+        found: str | None = None
         try:
             home = _fetch(SITE + "/")
             m = _APP_JS.search(getattr(home, "text", "") or "") if getattr(home, "status_code", None) == 200 else None
@@ -154,7 +154,7 @@ def _read_key(*, renew: bool = False) -> str:
         return str(_key["value"])
 
 
-def _call(path: str, params: Optional[Dict[str, Any]] = None) -> Any:
+def _call(path: str, params: dict[str, Any] | None = None) -> Any:
     """GET ``API + path`` with the key; one key renewal on a 401. Returns the parsed JSON body.
 
     Raises:
@@ -227,7 +227,7 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
-def _data_list(body: Any, where: str) -> List[Dict[str, Any]]:
+def _data_list(body: Any, where: str) -> list[dict[str, Any]]:
     """``body["data"]`` as a non-empty list of objects.
 
     Raises:
@@ -246,7 +246,7 @@ def _data_list(body: Any, where: str) -> List[Dict[str, Any]]:
     return rows
 
 
-def _data_obj(body: Any, where: str) -> Dict[str, Any]:
+def _data_obj(body: Any, where: str) -> dict[str, Any]:
     """``body["data"]`` as a non-empty object (``NoDataError`` when it is an empty list / object)."""
     if isinstance(body, dict) and "data" not in body and _ERROR_KEYS & set(body):
         raise _fail(f"{where}: the body is an error envelope")
@@ -260,7 +260,7 @@ def _data_obj(body: Any, where: str) -> Dict[str, Any]:
     return d
 
 
-def _sides(game: Any) -> Dict[int, Dict[str, Any]]:
+def _sides(game: Any) -> dict[int, dict[str, Any]]:
     """``{1: home competitor, 2: away competitor}`` of a game object; ``{}`` when malformed."""
     comps = game.get("competitors") if isinstance(game, dict) else None
     if not isinstance(comps, list) or len(comps) != 2 or not all(isinstance(c, dict) for c in comps):
@@ -274,7 +274,7 @@ def _team_id(competitor: Any) -> Any:
 
 
 # --------------------------------------------------------------------------------------- game identity
-def _ident(g: Dict[str, Any]) -> Dict[str, Any]:
+def _ident(g: dict[str, Any]) -> dict[str, Any]:
     sides = _sides(g)
     return {
         "competition_id": _get_in(g, "competition", "id"),
@@ -284,7 +284,7 @@ def _ident(g: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _game(gid: int) -> Dict[str, Any]:
+def _game(gid: int) -> dict[str, Any]:
     """Identity of FINISHED game ``gid`` from ``/schedule/find``; cached once finished.
 
     Raises:
@@ -300,7 +300,7 @@ def _game(gid: int) -> Dict[str, Any]:
     return _finished[gid]
 
 
-def _check_game_find(g: Dict[str, Any], gid: int, where: str) -> None:
+def _check_game_find(g: dict[str, Any], gid: int, where: str) -> None:
     sides = _sides(g)
     if not _same(g.get("id"), gid):
         raise _fail(f"{where}: out of scope: the body is game {g.get('id')}, asked for {gid}")
@@ -313,7 +313,7 @@ def _check_game_find(g: Dict[str, Any], gid: int, where: str) -> None:
 Check = Callable[[Any, Dict[str, int], Dict[str, Any], str], None]
 
 
-def _c_server_config(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_server_config(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     langs = body.get("available_lang_array") if isinstance(body, dict) else None
     if not isinstance(langs, list) or not {"en", "fr", "nl"} <= {_get_in(x, "alpha2") for x in langs}:
         raise _fail(f"{where}: no en / fr / nl language tables")
@@ -321,19 +321,19 @@ def _c_server_config(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: s
         raise _fail(f"{where}: an empty language table")
 
 
-def _c_club_seasons(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_club_seasons(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     if not all(_is_int(r.get("season")) for r in _data_list(body, where)):
         raise _fail(f"{where}: a row without an integer season")
 
 
-def _c_referees(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_referees(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     want = q.get("title_id")
     if want is not None and any(not _same(_get_in(r, "title", "id"), want) for r in _data_list(body, where)):
         raise _fail(f"{where}: out of scope: a staff member is not of title {want}")
     _data_list(body, where)
 
 
-def _c_phase_season(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_phase_season(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     for r in _data_list(body, where):
         if not _same(_get_in(r, "competition", "season"), ids["season"]):
             raise _fail(f"{where}: out of scope: a competition is not of season {ids['season']}")
@@ -341,20 +341,20 @@ def _c_phase_season(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: st
             raise _fail(f"{where}: a competition without a phases list")
 
 
-def _c_competition_teams(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_competition_teams(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     cid = q.get("competition_id")
     for r in _data_list(body, where):
         if not (_same(r.get("competition_id"), cid) and _same(_get_in(r, "competition", "id"), cid)):
             raise _fail(f"{where}: out of scope: team {r.get('id')} is not of competition {cid}")
 
 
-def _c_standings(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_standings(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     for r in _data_list(body, where):
         if not (_is_int(_get_in(r, "team", "id")) and _is_int(r.get("played"))):
             raise _fail(f"{where}: a standings row without team.id / played")
 
 
-def _c_schedule_club(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_schedule_club(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     seen = set()
     for g in _data_list(body, where):
         if not _same(_get_in(g, "competition", "season"), ids["season"]):
@@ -366,7 +366,7 @@ def _c_schedule_club(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: s
         seen.add(g["id"])
 
 
-def _c_game_slider(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_game_slider(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     for g in _data_list(body, where):
         if not _same(_get_in(g, "competition", "id"), ids["competitionId"]):
             raise _fail(f"{where}: out of scope: game {g.get('id')} is not of competition {ids['competitionId']}")
@@ -394,7 +394,7 @@ def _ranking(who: str) -> Check:
     return check
 
 
-def _c_roster_rows(key: Optional[Tuple[str, str]]) -> Check:
+def _c_roster_rows(key: tuple[str, str] | None) -> Check:
     def check(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
         for r in _data_list(body, where):
             if key and not _same(r.get(key[0]), ids[key[1]]):
@@ -405,25 +405,25 @@ def _c_roster_rows(key: Optional[Tuple[str, str]]) -> Check:
     return check
 
 
-def _c_nationality_codes(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_nationality_codes(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     if body == []:
         raise NoDataError(f"{where}: no nationality codes for the season")
     if not isinstance(body, list) or not all(isinstance(x, str) for x in body):
         raise _fail(f"{where}: not a list of codes")
 
 
-def _c_team_find(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_team_find(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     d = _data_obj(body, where)
     if not _same(d.get("id"), ids["competitionTeamId"]):
         raise _fail(f"{where}: out of scope: the body is team {d.get('id')}, asked for {ids['competitionTeamId']}")
 
 
-def _c_player_averages(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_player_averages(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     if any(not (_is_int(r.get("roster_id")) and isinstance(r.get("player"), dict)) for r in _data_list(body, where)):
         raise _fail(f"{where}: a row without roster_id / player")
 
 
-def _c_team_games(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_team_games(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     tid = ids["competitionTeamId"]
     for g in _data_list(body, where):
         if not any(_same(_team_id(c), tid) for c in _sides(g).values()) or g.get("status") != "finished":
@@ -432,13 +432,13 @@ def _c_team_games(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str)
             raise _fail(f"{where}: game {g.get('id')} has no team total")
 
 
-def _c_roster_find(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_roster_find(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     d = _data_obj(body, where)
     if not _same(d.get("id"), ids["rosterId"]):
         raise _fail(f"{where}: out of scope: the body is roster {d.get('id')}, asked for {ids['rosterId']}")
 
 
-def _c_player_career(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_player_career(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     if any(
         not (isinstance(r.get("competition"), dict) and isinstance(r.get("team"), dict))
         for r in _data_list(body, where)
@@ -446,21 +446,21 @@ def _c_player_career(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: s
         raise _fail(f"{where}: a career row without competition / team")
 
 
-def _c_player_games(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_player_games(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     for r in _data_list(body, where):
         g = r.get("game")
         if not (_sides(g) and any(_same(_team_id(c), r.get("competition_team_id")) for c in _sides(g).values())):
             raise _fail(f"{where}: a line whose team did not play its game")
 
 
-def _c_game_find(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_game_find(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     g = _data_obj(body, where)
     _check_game_find(g, ids["gameId"], where)
     if g.get("status") == "finished":
         _finished[ids["gameId"]] = _ident(g)
 
 
-def _c_overview(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_overview(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     ident = _game(ids["gameId"])
     d = body.get("data") if isinstance(body, dict) else None
     keys = ("team_totals", "top_performer", "game_leaders")
@@ -481,7 +481,7 @@ def _c_overview(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -
                 raise _fail(f"{where}: out of scope: {k} final score differs from game {ids['gameId']}")
 
 
-def _c_box(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_box(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     ident = _game(ids["gameId"])
     rows = _data_list(body, where)
     if len(rows) != 2 or sorted(r.get("is_home") is True for r in rows) != [False, True]:
@@ -502,7 +502,7 @@ _PERIOD_MARKER = 1101
 _TIMEOUT = 1011
 
 
-def _c_film(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> None:
+def _c_film(body: Any, ids: dict[str, int], q: dict[str, Any], where: str) -> None:
     ident = _game(ids["gameId"])
     rows = _data_list(body, where)
     orders = [r.get("order") for r in rows]
@@ -605,8 +605,17 @@ def _int_arg(value: Any, what: str) -> int:
 
 
 # --------------------------------------------------------------------------------------- the getter
+def _require_finished_game(ids: dict[str, int], where: str, host: str) -> None:
+    with _rt._no_content_unknown(f"{host}/schedule/find/{ids['gameId']} (the finished-game check)"):
+        ident = _game(ids["gameId"])
+    if "competitionId" in ids and not _same(ident["competition_id"], ids["competitionId"]):
+        if ident["competition_id"] is None:
+            _finished.pop(ids["gameId"], None)  # sent without its competition: ask again next time
+        raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
+
+
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a Sportpress route, refuse every wrong answer, return the body with the request stamped.
 
     Args:
@@ -647,13 +656,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     canonical = pattern.pattern.strip("^$")
     path = re.sub(r"\(\?P<(\w+)>\[\^/\]\+\)", lambda mm: str(ids[mm.group(1)]), canonical)
     where = f"{base.netloc}{path}"
-    if check in _GATED:  # the gate reads the game first: an unfinished game or another competition's costs one request
-        with _rt._no_content_unknown(f"{base.netloc}/schedule/find/{ids['gameId']} (the finished-game check)"):
-            ident = _game(ids["gameId"])
-        if "competitionId" in ids and not _same(ident["competition_id"], ids["competitionId"]):
-            if ident["competition_id"] is None:
-                _finished.pop(ids["gameId"], None)  # sent without its competition: ask again next time
-            raise _fail(f"{where}: out of scope: game {ids['gameId']} is of competition {ident['competition_id']}")
+    if check in _GATED:
+        _require_finished_game(ids, where, base.netloc)
     body = _scrub_personal(_call(path, q or None))
     check(body, ids, q, where)
     if isinstance(body, list):

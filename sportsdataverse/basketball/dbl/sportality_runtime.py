@@ -54,7 +54,7 @@ from __future__ import annotations
 
 import functools
 import re
-from typing import Any, Callable, Dict, List, NoReturn, Optional, Set, Tuple, Union
+from typing import Any, Callable, Dict, List, NoReturn, Set, Tuple, Union
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -153,7 +153,7 @@ _SEASON_ROUTES = frozenset(
 )
 
 
-def _route(url: str, table: dict[str, Any]) -> Optional[str]:
+def _route(url: str, table: dict[str, Any]) -> str | None:
     """The ``table`` key whose pattern matches ``url``'s path below ``/api``."""
     path = urlsplit(url).path.split("/api", 1)[-1].rstrip("/")
     return next((k for k in table if re.fullmatch(k, path)), None)
@@ -202,7 +202,7 @@ def _transport(url: str, **kwargs: Any) -> Any:
     return resp
 
 
-def _fetch(url: str, params: Optional[dict[str, Any]] = None, **kwargs: Any) -> Any:
+def _fetch(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> Any:
     clean = {k: v for k, v in (params or {}).items() if v is not None}
     return _scrub(_rt._download_json(_transport, url, params=clean, **kwargs))
 
@@ -242,7 +242,7 @@ def _directory() -> tuple[dict[tuple[int, str], dict[str, Any]], str]:
     return out, active
 
 
-def _by_ssgt(ssgt: Optional[str]) -> Optional[dict[str, Any]]:
+def _by_ssgt(ssgt: str | None) -> dict[str, Any] | None:
     """The directory entry of an ssgt uuid, or ``None``."""
     return next((v for v in _directory()[0].values() if v["ssgt"] == ssgt), None)
 
@@ -293,7 +293,7 @@ def sportality_ssgt_uuid(season: int, game_type: str = "regular") -> str:
     return str(_resolve(season, game_type)["ssgt"])
 
 
-def _map_query(route: str, params: dict[str, Any]) -> tuple[dict[str, Any], Optional[str]]:
+def _map_query(route: str, params: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
     """Rewrite the wrappers' ``season`` / ``gameType`` into the provider's keys; also return the ssgt."""
     q = dict(params)
     if route not in _SEASON_ROUTES:
@@ -418,7 +418,7 @@ def _check_team_stats(where: str, raw: Any) -> None:
         _refuse(where, "the home and away blocks name different Genius match ids")
 
 
-def _check_schedule(where: str, raw: Any, ssgt: Optional[str]) -> None:
+def _check_schedule(where: str, raw: Any, ssgt: str | None) -> None:
     """Dated rows in the season window and a team list equal to layout-info's for the ssgt.
 
     A fixture that was never played has no date (Denmark 2019-20 lists 12); it says nothing about the window.
@@ -439,7 +439,7 @@ def _check_schedule(where: str, raw: Any, ssgt: Optional[str]) -> None:
         _refuse(where, f"the team list ({len(teams)}) is not layout-info's ({len(entry['teams'])}) for this ssgt")
 
 
-def _check_stats_info(where: str, url: str, raw: Any, ssgt: Optional[str]) -> None:
+def _check_stats_info(where: str, url: str, raw: Any, ssgt: str | None) -> None:
     rec = raw[0] if isinstance(raw, list) and len(raw) == 1 and isinstance(raw[0], dict) else None
     if rec is None:
         _refuse(where, "stats-info did not answer a one-item list")
@@ -492,7 +492,7 @@ def _check_scope(where: str, route: str, raw: Any, expected: dict[str, Any]) -> 
             _refuse(where, f"answered {field}={wrong[0]!r} for {want!r}: not the data asked for")
 
 
-def _check(url: str, route: Optional[str], raw: Any, query: dict[str, Any], ssgt: Optional[str]) -> None:
+def _check(url: str, route: str | None, raw: Any, query: dict[str, Any], ssgt: str | None) -> None:
     where = _rt._where(url)
     if isinstance(raw, dict) and raw and set(raw) <= _ERROR_KEYS:
         raise AssetFetchError(f"{where} answered an error envelope {sorted(raw)}")
@@ -537,7 +537,7 @@ def _check(url: str, route: Optional[str], raw: Any, query: dict[str, Any], ssgt
         checks[route]()
 
 
-def _check_career(where: str, raw: Any, athlete: Optional[str]) -> None:
+def _check_career(where: str, raw: Any, athlete: str | None) -> None:
     players = _dict(_dict(raw[0] if isinstance(raw, list) and raw else None).get("players"))
     if athlete and {_dict(p).get("uuid") for p in players.values()} != {athlete}:
         _refuse(where, "the player map is not (only) the requested athlete: not the data asked for")
@@ -554,7 +554,7 @@ def _check_sites(where: str, raw: Any, ssgt: str) -> None:
 
 @_one_proxy
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a Basketligaen route: map the season, fetch politely, then refuse an unusable answer.
 
     Args:
