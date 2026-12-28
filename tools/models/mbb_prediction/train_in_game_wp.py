@@ -17,8 +17,9 @@ applied to college. The features and monotone constraints are the NBA ones excep
 season, the holdout scored through the serving path (``nba_game_page.score_win_prob``) and the late-game
 metrics are the NBA script's, imported rather than re-implemented. College specifics:
 
-1. Prior. The weekly as-of ratings prior the college release enrichment serves
-   (``mbb_win_prob._pregame_probs``: games rated on games strictly before the Monday of their week).
+1. Prior. The weekly as-of ratings prior (``mbb_win_prob._pregame_probs``: games rated on games strictly
+   before the Monday of their week), which the published play-by-play used until 2026-12-28; since then
+   only women's seasons through 2008 do, and the rest use the prior-blended projection.
    Without a line the game page serves ``home_prior``'s HFA-only prior (0.5 at a neutral site). The
    scored seasons carried none when this was fit (MBB 2024-2026 and every WBB season had no
    ``game_spread_available``), but MBB 2026 was republished on 2026-12-12 with real lines for 4,759 of
@@ -194,7 +195,7 @@ def _load_pbp(lg: str, season: int) -> pl.DataFrame:
 
 
 def _priors(lg: str, season: int) -> dict[str, float]:
-    """The release enrichment's leakage-free weekly as-of prior per rated game_id (module docstring, 1)."""
+    """The leakage-free weekly as-of prior per rated game_id (module docstring, 1)."""
     from sportsdataverse.mbb.mbb_team_ratings import _league_loaders
     from sportsdataverse.mbb.mbb_win_prob import _pregame_probs
 
@@ -429,7 +430,7 @@ def serve(lg: str, pbp: pl.DataFrame, model: Model, priors: Optional[dict[str, f
 
     Each game passes its ``neutral_site`` (a frame without the column is not neutral), as the game
     page does. ``priors`` (game_id -> pregame home prob) replaces the game page's ``home_prior`` (HFA,
-    ``_load_pbp`` having blanked any lines) with the release enrichment's prior; a game absent from it
+    ``_load_pbp`` having blanked any lines) with the weekly as-of prior; a game absent from it
     takes the enrichment's flat HFA fallback. The output carries ``home_possession`` for every model, so the
     final-minute gate can hold the possession each booster reads (:func:`late_metrics`).
     """

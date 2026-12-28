@@ -1,0 +1,150 @@
+{
+  "NBA.com": {
+    "season": 2027,
+    "newest": 2027,
+    "inputs": [
+      {
+        "tag": "nba_stats_pbp",
+        "name": "nba_play_by_play_2027.parquet",
+        "size": 7725133,
+        "digest": "sha256:8f017e1a9ad847d2e07670e8ce2fc19551913af81ed5e159c4889e6c1abe2cb2",
+        "rows": 239051
+      },
+      {
+        "tag": "nba_stats_team_boxscores",
+        "name": "team_boxscores_2027.parquet",
+        "size": 34962,
+        "digest": "sha256:5e006c94d20471a28c2349e2a56f12437f406850360b5b8f7a6321e38e599f2e",
+        "rows": 932
+      },
+      {
+        "tag": "nba_stats_player_boxscores",
+        "name": "player_boxscores_2027.parquet",
+        "size": 257265,
+        "digest": "sha256:9c0f87e28fcf5c22e71845c5209559a08d82004a310e927fa9175e46e24d98ee",
+        "rows": 12545
+      }
+    ]
+  },
+  "WNBA.com": {
+    "season": 2026,
+    "newest": 2026,
+    "inputs": [
+      {
+        "tag": "wnba_stats_pbp",
+        "name": "wnba_play_by_play_2026.parquet",
+        "size": 3565703,
+        "digest": "sha256:a098bc45892d407a144eafbf2bab6ac27ee6a69161ce077e859c538ee80675e5",
+        "rows": 150317
+      },
+      {
+        "tag": "wnba_stats_team_boxscores",
+        "name": "team_boxscores_2026.parquet",
+        "size": 26733,
+        "digest": "sha256:7836bd899f3429d84d44f3ea822e3ba5c04797efae3aec6adaaffbb616480497",
+        "rows": 706
+      },
+      {
+        "tag": "wnba_stats_player_boxscores",
+        "name": "player_boxscores_2026.parquet",
+        "size": 157145,
+        "digest": "sha256:90014c4de750fbdce70a448984d6415d7bd78d85e27dadf5b3054341e5c29cd1",
+        "rows": 8566
+      }
+    ]
+  },
+  "NHL.com": {
+    "season": 2027,
+    "newest": 2027,
+    "inputs": [
+      {
+        "tag": "nhl_pbp_full",
+        "name": "play_by_play_2027.parquet",
+        "size": 23962234,
+        "digest": "sha256:3b141787ac08ce6094e2e2b6f312c676a616bf2a57fa5567549cd2a38d21b404",
+        "rows": 478836
+      },
+      {
+        "tag": "nhl_team_boxscores",
+        "name": "team_box_2027.parquet",
+        "size": 28167,
+        "digest": "sha256:dadd90078ff9919d53f0192deae0daa88e1a7c61c086e9706e2e88963eb1b2bc",
+        "rows": 1222
+      },
+      {
+        "tag": "nhl_skater_boxscores",
+        "name": "skater_box_2027.parquet",
+        "size": 175971,
+        "digest": "sha256:d286fd9315ef078d63e28c7f3935287f05e6112926c3a9b87fc044c104b99937",
+        "rows": 21996
+      }
+    ]
+  },
+  "PWHL": {
+    "season": 2027,
+    "newest": 2027,
+    "inputs": [
+      {
+        "tag": "pwhl_pbp",
+        "name": "play_by_play_2027.parquet",
+        "size": 355087,
+        "digest": "sha256:2f488f02bb0f43354137fa650d2c9bd4b4d3af29ff432090c66b6fe9673a7a47",
+        "rows": 5975
+      },
+      {
+        "tag": "pwhl_team_boxscores",
+        "name": "team_box_2027.parquet",
+        "size": 10770,
+        "digest": "sha256:413aa0a658dbe8f304c0a08cd93e7f05c2d9692639702614529e27c4810c2e1f",
+        "rows": 64
+      },
+      {
+        "tag": "pwhl_skater_boxscores",
+        "name": "skater_box_2027.parquet",
+        "size": 24690,
+        "digest": "sha256:0148e637aa219188868ee34bcfd7a6427f54c5d38a7f27a0c1958fac25715840",
+        "rows": 1213
+      }
+    ]
+  },
+  "NCAA baseball": {
+    "season": 2026,
+    "newest": 2026,
+    "inputs": [
+      {
+        "tag": "ncaa_baseball_pbp",
+        "name": "ncaa_baseball_pbp_2026.parquet",
+        "size": 18064233,
+        "digest": "sha256:c9b4b05cdb9a8965cf008681fc18d674c006dd7ec6e581a2124eeadd5e3887ad",
+        "rows": 848005
+      },
+      {
+        "tag": "ncaa_baseball_player_stats",
+        "name": "ncaa_baseball_player_stats_2026.parquet",
+        "size": 4366163,
+        "digest": "sha256:8ef5257a2a41ec5d7a8f645dfdc9889d189cd0dc5274a7dc46d6ea9fe940ee3a",
+        "rows": 489198
+      }
+    ]
+  },
+  "ESPN NFL players": {
+    "season": 2026,
+    "newest": 2026,
+    "inputs": [
+      {
+        "tag": "espn_nfl_pbp",
+        "name": "play_by_play_2026.parquet",
+        "size": 19653570,
+        "digest": "sha256:65ee954d31f4de12c41c75c4850ec87d3a0d2a93f7bba5246ee8b783d4c817eb",
+        "rows": 49866
+      },
+      {
+        "tag": "espn_nfl_player_box",
+        "name": "player_box_2026.parquet",
+        "size": 268051,
+        "digest": "sha256:e2a9a66bd876decbaedd3e4d3b29349955eff710c1f7f1fe0af44d5b9a68a730",
+        "rows": 24504
+      }
+    ]
+  }
+}
