@@ -186,7 +186,8 @@ def _offense_from_events(
 
 def _ft_made(ev: dict) -> bool:
     """A made free throw carries a real score string (same signal as boundary detection)."""
-    return is_made_ft_row(ev)
+    made: bool = is_made_ft_row(ev)
+    return made
 
 
 def _event_detail(
@@ -351,7 +352,8 @@ def _resolve_teams(df: pl.DataFrame) -> tuple[int, int]:
     by_side: dict[str, dict[int, int]] = {"h": {}, "v": {}}
     for loc, team, n in counts.iter_rows():
         by_side[loc][int(team)] = int(n)
-    return _pick_home_away(by_side)
+    teams: tuple[int, int] = _pick_home_away(by_side)
+    return teams
 
 
 def _clock(row: dict) -> float:
@@ -1044,6 +1046,25 @@ def _lineup_actions(possessions: pl.DataFrame, enhanced_pbp: pl.DataFrame) -> li
     return actions
 
 
+def _oriented_lineups(
+    possessions: pl.DataFrame, oncourt: pl.DataFrame, lineup_actions: list[int | None], home_team_id: int
+) -> pl.DataFrame:
+    """Project each action into offense/defense order. Last coverage wins for a repeated action."""
+    home = [f"home_player_{i}" for i in range(1, 6)]
+    away = [f"away_player_{i}" for i in range(1, 6)]
+    coverage = {int(action): players for action, *players in oncourt.select("action_number", *home, *away).iter_rows()}
+    rows = []
+    for offense, action_num in zip(possessions["offense_team_id"], lineup_actions, strict=True):
+        offense_is_home = int(offense) == home_team_id
+        players = coverage.get(action_num) if action_num is not None else None
+        if players is None:
+            rows.append([None] * len(_LINEUP_ATTACHMENT_SCHEMA))
+        else:
+            # A partial stint keeps the other nine slots, even after flipping.
+            rows.append(players if offense_is_home else players[5:] + players[:5])
+    return pl.DataFrame(rows, schema=_LINEUP_ATTACHMENT_SCHEMA, orient="row")
+
+
 def attach_possession_lineups(
     possessions: pl.DataFrame,
     oncourt: pl.DataFrame,
@@ -1128,70 +1149,18 @@ def attach_possession_lineups(
         .. _nba_api: https://github.com/swar/nba_api
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    # Never-raise contract: ONLY genuinely empty/malformed input is tolerated.
-    if possessions is None or possessions.height == 0:
-        return (
-            possessions.with_columns([pl.lit(None).cast(pl.Int64).alias(c) for c in _LINEUP_ATTACHMENT_SCHEMA])
-            if possessions is not None
-            else pl.DataFrame(schema={**POSSESSIONS_SCHEMA, **_LINEUP_ATTACHMENT_SCHEMA})
-        )
-
-    if oncourt is None or oncourt.height == 0 or enhanced_pbp is None or enhanced_pbp.height == 0:
-        # Genuinely empty oncourt / pbp → null lineup columns (no source data).
-        null_cols = [pl.lit(None).cast(pl.Int64).alias(c) for c in _LINEUP_ATTACHMENT_SCHEMA]
-        return possessions.with_columns(null_cols)
-
-    # ----------------------------------------------------------------------
-    # Step 1: the action whose lineup each possession takes.
-    # ----------------------------------------------------------------------
-    lineup_actions = _lineup_actions(possessions, enhanced_pbp)
-
-    # ----------------------------------------------------------------------
-    # Step 2: build action_number → lineup dict from oncourt frame.
-    # ----------------------------------------------------------------------
-    home_cols = [f"home_player_{i}" for i in range(1, 6)]
-    away_cols = [f"away_player_{i}" for i in range(1, 6)]
-    action_to_lineup: dict[int, dict] = {
-        int(r["action_number"]): r for r in oncourt.select(["action_number", *home_cols, *away_cols]).to_dicts()
-    }
-
-    # ----------------------------------------------------------------------
-    # Step 3: for each possession, resolve the lineup and flip to
-    #         offense/defense orientation using the explicit home_team_id.
-    # ----------------------------------------------------------------------
-    off_cols_data: dict[str, list[int | None]] = {f"off_player_{i}": [] for i in range(1, 6)}
-    def_cols_data: dict[str, list[int | None]] = {f"def_player_{i}": [] for i in range(1, 6)}
-
-    for offense_team, action_num in zip(possessions["offense_team_id"].to_list(), lineup_actions, strict=True):
-        offense_id = int(offense_team)
-        lineup = action_to_lineup.get(action_num) if action_num is not None else None
-
-        if lineup is None:
-            # No on-court coverage for this action — leave null (test catches it).
-            for i in range(1, 6):
-                off_cols_data[f"off_player_{i}"].append(None)
-                def_cols_data[f"def_player_{i}"].append(None)
-            continue
-
-        # Deterministic flip: offense is home iff offense_team_id == home_team_id.
-        offense_is_home = offense_id == home_team_id
-
-        if offense_is_home:
-            for i in range(1, 6):
-                off_cols_data[f"off_player_{i}"].append(lineup[f"home_player_{i}"])
-                def_cols_data[f"def_player_{i}"].append(lineup[f"away_player_{i}"])
-        else:
-            for i in range(1, 6):
-                off_cols_data[f"off_player_{i}"].append(lineup[f"away_player_{i}"])
-                def_cols_data[f"def_player_{i}"].append(lineup[f"home_player_{i}"])
-
-    # ----------------------------------------------------------------------
-    # Step 4: build the lineup DataFrame and hstack onto possessions.
-    # ----------------------------------------------------------------------
-    lineup_df = pl.DataFrame(
-        {**off_cols_data, **def_cols_data},
-        schema=_LINEUP_ATTACHMENT_SCHEMA,
-    )
+    if possessions is None:
+        return pl.DataFrame(schema={**POSSESSIONS_SCHEMA, **_LINEUP_ATTACHMENT_SCHEMA})
+    if (
+        possessions.is_empty()
+        or oncourt is None
+        or oncourt.is_empty()
+        or enhanced_pbp is None
+        or enhanced_pbp.is_empty()
+    ):
+        return possessions.with_columns(pl.lit(None, dtype=pl.Int64).alias(c) for c in _LINEUP_ATTACHMENT_SCHEMA)
+    actions = _lineup_actions(possessions, enhanced_pbp)
+    lineup_df = _oriented_lineups(possessions, oncourt, actions, home_team_id)
     return possessions.hstack(lineup_df)
 
 
@@ -1245,7 +1214,8 @@ def _is_url_root(root: str) -> bool:
     than a local checkout — e.g. ``raw.githubusercontent.com/.../nba_stats/json`` or
     a CDN like ``cdn.jsdelivr.net/gh/...``. URL roots make the compile clone-free in
     CI: the committed per-game JSON is fetched over HTTP instead of read off disk."""
-    return raw_source.is_url(root)
+    is_url: bool = raw_source.is_url(root)
+    return is_url
 
 
 def _season_dir_for_game(game_id: str) -> str:
@@ -1275,6 +1245,11 @@ def _raw_store_relpath(endpoint: str, game_id: str, suffix: str = "") -> str:
     return f"{endpoint}/{_season_dir_for_game(game_id)}/{game_id}{suffix}.json"
 
 
+def _decode_capture(content: bytes) -> dict:
+    payload: dict = json.loads(raw_source.decompress(content))
+    return payload
+
+
 def _http_get_json(url: str, *, timeout: float | None = None) -> dict | None:
     """GET a committed raw JSON over HTTP; ``None`` on 404 / error / non-JSON.
 
@@ -1301,7 +1276,7 @@ def _http_get_json(url: str, *, timeout: float | None = None) -> dict | None:
         logger.warning("raw store: HTTP %s for %s", resp.status_code, url)
         return None
     try:
-        return json.loads(raw_source.decompress(resp.content))
+        return _decode_capture(resp.content)
     except ValueError:
         logger.warning("raw store: undecodable JSON at %s", url)
         return None
@@ -1324,7 +1299,7 @@ def _store_get_json(root: str, relpath: str) -> dict | None:
         if not path.exists():
             continue
         try:
-            return json.loads(raw_source.decompress(path.read_bytes()))
+            return _decode_capture(path.read_bytes())
         except (OSError, ValueError):
             logger.warning("raw store: unreadable %s", path)
     return None

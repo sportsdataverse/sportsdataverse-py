@@ -423,11 +423,64 @@ def projected_scoreboard(root: Path, original: str, configured: list[str], files
     return json.dumps(board, indent=2) + "\n"
 
 
+def reconcile(base: dict, incoming: dict, combined: dict) -> list[str]:
+    """Show the strict union of both ratchets without writing a replacement baseline."""
+    failures = []
+    print("| Metric | Base | Incoming | Combined | Required |")
+    print("|---|---:|---:|---:|---:|")
+    for name in sorted(base["metrics"].keys() | incoming["metrics"].keys()):
+        rows = [s["metrics"].get(name) for s in (base, incoming, combined)]
+        values = [r["value"] if r else None for r in rows]
+        directions = {r["better"] for r in rows if r}
+        if directions == {"info"}:
+            continue
+        if len(directions) != 1 or not directions <= {"lower", "higher"}:
+            failures.append(f"{name}: conflicting metric directions")
+            continue
+        choose = min if "lower" in directions else max
+        limit = choose(v for v in values[:2] if v is not None)
+        actual = values[2]
+        print(f"| {name} | {values[0]} | {values[1]} | {actual} | {limit} |")
+        if actual is None or choose(limit, actual) != actual:
+            failures.append(f"{name}: combined {actual} misses {limit}")
+
+    missing = [
+        f"{label}: no protected mypy target inventory"
+        for label, snapshot in (("base", base), ("incoming", incoming), ("combined", combined))
+        if not isinstance(snapshot.get("details", {}).get("mypy_targets"), list)
+    ]
+    if missing:
+        return failures + missing
+    required = set(base["details"]["mypy_targets"]) | set(incoming["details"]["mypy_targets"])
+    inventory = combined["details"]["mypy_targets"]
+    present = set(inventory)
+    if len(present) != len(inventory):
+        failures.append("Duplicate mypy targets in combined inventory")
+    measured = combined["metrics"]
+    if "mypy_checked_files" in measured and measured["mypy_checked_files"]["value"] != len(present):
+        failures.append(f"mypy_checked_files must match the {len(present)} distinct protected paths")
+    outside = combined["details"].get("handwritten_files_outside_mypy")
+    if outside is not None and "handwritten_files" in measured and "mypy_handwritten_files" in measured:
+        expected = measured["handwritten_files"]["value"] - len(outside)
+        if measured["mypy_handwritten_files"]["value"] != expected:
+            failures.append(f"mypy_handwritten_files must match the {expected} checked library paths")
+    print(f"Protected mypy paths: {len(required)} required, {len(present)} measured")
+    failures.extend(f"Missing protected path: {path}" for path in sorted(required - present))
+    return failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument(
         "--protect-mypy-additions", action="store_true", help="record only new mypy paths and their two counts"
+    )
+    action.add_argument(
+        "--reconcile",
+        nargs=2,
+        type=Path,
+        metavar=("BASE", "INCOMING"),
+        help="read-only report comparing both snapshots with the combined checkout or --current",
     )
     action.add_argument("--write", type=Path, help="write a snapshot JSON to this path")
     action.add_argument("--check", action="store_true", help="fail when any metric is worse than --baseline")
@@ -462,9 +515,11 @@ def main() -> int:
         parser.error("--protected-inventory needs --check")
     if args.check and not args.baseline:
         parser.error("--check needs --baseline <snapshot.json>")
+    if args.reconcile and args.baseline:
+        parser.error("--reconcile takes its two snapshots directly")
     if args.current:
-        if not args.check:
-            parser.error("--current only works with --check")
+        if not (args.check or args.reconcile):
+            parser.error("--current needs --check or --reconcile")
         current = json.loads(args.current.read_text(encoding="utf-8"))
     else:
         root = args.root.resolve()
@@ -479,6 +534,13 @@ def main() -> int:
                 parser.error(str(exc))
             return 0
         current = snapshot(root, args.coverage_json)
+
+    if args.reconcile:
+        base, incoming = (json.loads(path.read_text(encoding="utf-8")) for path in args.reconcile)
+        failures = reconcile(base, incoming, current)
+        for failure in failures:
+            print(failure, file=sys.stderr)
+        return int(bool(failures))
 
     if args.write:
         args.write.write_text(json.dumps(current, indent=2) + "\n", encoding="utf-8", newline="\n")

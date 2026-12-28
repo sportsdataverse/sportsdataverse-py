@@ -40,26 +40,29 @@ _GLEAGUE_LEAGUE_ID = "20"
 # ---------------------------------------------------------------------------
 
 
+def _raw_payload(value: object) -> dict:
+    """The NBA engine reads the raw JSON object, never an already parsed frame."""
+    if not isinstance(value, dict):
+        raise TypeError(f"Expected a raw NBA Stats object, got {type(value).__name__}")
+    return value
+
+
 def _fetch_pbp(game_id: str) -> dict:
     from sportsdataverse.nba.nba_stats import nba_stats_playbyplayv3
 
-    return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    return _raw_payload(nba_stats_playbyplayv3(game_id=game_id, return_parsed=False))
 
 
 def _fetch_rotation(game_id: str) -> dict:
     from sportsdataverse.nba.nba_stats import nba_stats_gamerotation
 
-    return nba_stats_gamerotation(
-        game_id=game_id,
-        league_id=_GLEAGUE_LEAGUE_ID,
-        return_parsed=False,
-    )
+    return _raw_payload(nba_stats_gamerotation(game_id=game_id, league_id=_GLEAGUE_LEAGUE_ID, return_parsed=False))
 
 
 def _fetch_box(game_id: str) -> dict:
     from sportsdataverse.nba.nba_stats import nba_stats_boxscoretraditionalv3
 
-    return nba_stats_boxscoretraditionalv3(game_id=game_id, return_parsed=False)
+    return _raw_payload(nba_stats_boxscoretraditionalv3(game_id=game_id, return_parsed=False))
 
 
 # ---------------------------------------------------------------------------

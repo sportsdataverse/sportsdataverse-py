@@ -1,0 +1,828 @@
+{
+  "pagination": {
+    "count": 51,
+    "offset": 0,
+    "limit": 51,
+    "itemsPerPage": 51,
+    "currentPage": 1,
+    "pageCount": 1
+  },
+  "list": [
+    {
+      "state": {
+        "key": 1,
+        "name": "Alabama",
+        "abbreviation": "AL",
+        "countryKey": 1
+      },
+      "blueChipPercent": 2.5210084033613445,
+      "populationPercent": 1.5185212363673801,
+      "talentRatio": 166.0173294245211,
+      "fiveStars": 0,
+      "fourStars": 3,
+      "threeStars": 5,
+      "zeroStars": 1,
+      "total": 9
+    },
+    {
+      "state": {
+        "key": 2,
+        "name": "Alaska",
+        "abbreviation": "AK",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.22075529022097118,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    },
+    {
+      "state": {
+        "key": 3,
+        "name": "Arizona",
+        "abbreviation": "AZ",
+        "countryKey": 1
+      },
+      "blueChipPercent": 4.201680672268908,
+      "populationPercent": 2.192363101028011,
+      "talentRatio": 191.65076580146405,
+      "fiveStars": 0,
+      "fourStars": 5,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 5
+    },
+    {
+      "state": {
+        "key": 4,
+        "name": "Arkansas",
+        "abbreviation": "AR",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.9117047385150329,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 1,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 5,
+        "name": "California",
+        "abbreviation": "CA",
+        "countryKey": 1
+      },
+      "blueChipPercent": 5.042016806722689,
+      "populationPercent": 11.8224090062318,
+      "talentRatio": 42.64796459050734,
+      "fiveStars": 0,
+      "fourStars": 6,
+      "threeStars": 7,
+      "zeroStars": 2,
+      "total": 15
+    },
+    {
+      "state": {
+        "key": 6,
+        "name": "Colorado",
+        "abbreviation": "CO",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0.8403361344537815,
+      "populationPercent": 1.7511836506590386,
+      "talentRatio": 47.986750797812114,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 2,
+      "zeroStars": 0,
+      "total": 3
+    },
+    {
+      "state": {
+        "key": 7,
+        "name": "Connecticut",
+        "abbreviation": "CT",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 1.0863708805358776,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    },
+    {
+      "state": {
+        "key": 8,
+        "name": "Delaware",
+        "abbreviation": "DE",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.30232085271748643,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    },
+    {
+      "state": {
+        "key": 9,
+        "name": "District Of Columbia",
+        "abbreviation": "DC",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.2018869020866904,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 1,
+      "zeroStars": 0,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 10,
+        "name": "Florida",
+        "abbreviation": "FL",
+        "countryKey": 1
+      },
+      "blueChipPercent": 11.764705882352942,
+      "populationPercent": 6.562681077342991,
+      "talentRatio": 179.26676222267494,
+      "fiveStars": 4,
+      "fourStars": 10,
+      "threeStars": 9,
+      "zeroStars": 3,
+      "total": 26
+    },
+    {
+      "state": {
+        "key": 11,
+        "name": "Georgia",
+        "abbreviation": "GA",
+        "countryKey": 1
+      },
+      "blueChipPercent": 9.243697478991596,
+      "populationPercent": 3.2539227275886144,
+      "talentRatio": 284.07858000493536,
+      "fiveStars": 5,
+      "fourStars": 6,
+      "threeStars": 7,
+      "zeroStars": 4,
+      "total": 22
+    },
+    {
+      "state": {
+        "key": 12,
+        "name": "Hawaii",
+        "abbreviation": "HI",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.434341719817588,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 2,
+      "zeroStars": 0,
+      "total": 2
+    },
+    {
+      "state": {
+        "key": 13,
+        "name": "Idaho",
+        "abbreviation": "ID",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0.8403361344537815,
+      "populationPercent": 0.5727504747038845,
+      "talentRatio": 146.71941300236205,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 14,
+        "name": "Illinois",
+        "abbreviation": "IL",
+        "countryKey": 1
+      },
+      "blueChipPercent": 1.680672268907563,
+      "populationPercent": 3.8179294400381063,
+      "talentRatio": 44.0205167566111,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 2,
+      "zeroStars": 0,
+      "total": 4
+    },
+    {
+      "state": {
+        "key": 15,
+        "name": "Indiana",
+        "abbreviation": "IN",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0.8403361344537815,
+      "populationPercent": 2.0506517831482483,
+      "talentRatio": 40.978977579687445,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 2,
+      "zeroStars": 1,
+      "total": 4
+    },
+    {
+      "state": {
+        "key": 16,
+        "name": "Iowa",
+        "abbreviation": "IA",
+        "countryKey": 1
+      },
+      "blueChipPercent": 1.680672268907563,
+      "populationPercent": 0.9620786917813109,
+      "talentRatio": 174.69176723951338,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 1,
+      "zeroStars": 1,
+      "total": 4
+    },
+    {
+      "state": {
+        "key": 17,
+        "name": "Kansas",
+        "abbreviation": "KS",
+        "countryKey": 1
+      },
+      "blueChipPercent": 1.680672268907563,
+      "populationPercent": 0.8841932227436223,
+      "talentRatio": 190.0797501809042,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 2,
+      "zeroStars": 1,
+      "total": 5
+    },
+    {
+      "state": {
+        "key": 18,
+        "name": "Kentucky",
+        "abbreviation": "KY",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 1.3586860457403318,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 1,
+      "zeroStars": 0,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 19,
+        "name": "Louisiana",
+        "abbreviation": "LA",
+        "countryKey": 1
+      },
+      "blueChipPercent": 5.042016806722689,
+      "populationPercent": 1.3932311378751654,
+      "talentRatio": 361.8937784015029,
+      "fiveStars": 0,
+      "fourStars": 6,
+      "threeStars": 4,
+      "zeroStars": 0,
+      "total": 10
+    },
+    {
+      "state": {
+        "key": 20,
+        "name": "Maine",
+        "abbreviation": "ME",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.4134597354343029,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    },
+    {
+      "state": {
+        "key": 21,
+        "name": "Maryland",
+        "abbreviation": "MD",
+        "countryKey": 1
+      },
+      "blueChipPercent": 3.361344537815126,
+      "populationPercent": 1.857561069733327,
+      "talentRatio": 180.9547256660414,
+      "fiveStars": 0,
+      "fourStars": 4,
+      "threeStars": 3,
+      "zeroStars": 1,
+      "total": 8
+    },
+    {
+      "state": {
+        "key": 22,
+        "name": "Massachusetts",
+        "abbreviation": "MA",
+        "countryKey": 1
+      },
+      "blueChipPercent": 2.5210084033613445,
+      "populationPercent": 2.1045057658438244,
+      "talentRatio": 119.79099531478445,
+      "fiveStars": 0,
+      "fourStars": 3,
+      "threeStars": 2,
+      "zeroStars": 0,
+      "total": 5
+    },
+    {
+      "state": {
+        "key": 23,
+        "name": "Michigan",
+        "abbreviation": "MI",
+        "countryKey": 1
+      },
+      "blueChipPercent": 3.361344537815126,
+      "populationPercent": 3.028321910676563,
+      "talentRatio": 110.99693615676946,
+      "fiveStars": 1,
+      "fourStars": 3,
+      "threeStars": 4,
+      "zeroStars": 1,
+      "total": 9
+    },
+    {
+      "state": {
+        "key": 24,
+        "name": "Minnesota",
+        "abbreviation": "MN",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 1.719643737184622,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 3,
+      "zeroStars": 0,
+      "total": 3
+    },
+    {
+      "state": {
+        "key": 25,
+        "name": "Mississippi",
+        "abbreviation": "MS",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0.8403361344537815,
+      "populationPercent": 0.8888281398614487,
+      "talentRatio": 94.54427653300601,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 2,
+      "zeroStars": 0,
+      "total": 3
+    },
+    {
+      "state": {
+        "key": 26,
+        "name": "Missouri",
+        "abbreviation": "MO",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0.8403361344537815,
+      "populationPercent": 1.8584824489536553,
+      "talentRatio": 45.21625345059887,
+      "fiveStars": 1,
+      "fourStars": 0,
+      "threeStars": 3,
+      "zeroStars": 0,
+      "total": 4
+    },
+    {
+      "state": {
+        "key": 27,
+        "name": "Montana",
+        "abbreviation": "MT",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.33271823185459554,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 1,
+      "zeroStars": 1,
+      "total": 2
+    },
+    {
+      "state": {
+        "key": 28,
+        "name": "Nebraska",
+        "abbreviation": "NE",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0.8403361344537815,
+      "populationPercent": 0.5916628528205616,
+      "talentRatio": 142.0295579564866,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 0,
+      "zeroStars": 1,
+      "total": 2
+    },
+    {
+      "state": {
+        "key": 29,
+        "name": "Nevada",
+        "abbreviation": "NV",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0.8403361344537815,
+      "populationPercent": 0.9472884160561689,
+      "talentRatio": 88.70963902972021,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 30,
+        "name": "New Hampshire",
+        "abbreviation": "NH",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.41850502485366214,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    },
+    {
+      "state": {
+        "key": 31,
+        "name": "New Jersey",
+        "abbreviation": "NJ",
+        "countryKey": 1
+      },
+      "blueChipPercent": 1.680672268907563,
+      "populationPercent": 2.7921978463318133,
+      "talentRatio": 60.19173287149076,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 4,
+      "zeroStars": 1,
+      "total": 7
+    },
+    {
+      "state": {
+        "key": 32,
+        "name": "New Mexico",
+        "abbreviation": "NM",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.6375163834437434,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 1,
+      "zeroStars": 0,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 33,
+        "name": "New York",
+        "abbreviation": "NY",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 5.9765853677055585,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 1,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 34,
+        "name": "North Carolina",
+        "abbreviation": "NC",
+        "countryKey": 1
+      },
+      "blueChipPercent": 3.361344537815126,
+      "populationPercent": 3.1790782920600087,
+      "talentRatio": 105.733304719495,
+      "fiveStars": 0,
+      "fourStars": 4,
+      "threeStars": 4,
+      "zeroStars": 0,
+      "total": 8
+    },
+    {
+      "state": {
+        "key": 35,
+        "name": "North Dakota",
+        "abbreviation": "ND",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.23349280053470126,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    },
+    {
+      "state": {
+        "key": 36,
+        "name": "Ohio",
+        "abbreviation": "OH",
+        "countryKey": 1
+      },
+      "blueChipPercent": 1.680672268907563,
+      "populationPercent": 3.5493338387561355,
+      "talentRatio": 47.351766423204495,
+      "fiveStars": 1,
+      "fourStars": 1,
+      "threeStars": 4,
+      "zeroStars": 1,
+      "total": 7
+    },
+    {
+      "state": {
+        "key": 37,
+        "name": "Oklahoma",
+        "abbreviation": "OK",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 1.2011793111677955,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 1,
+      "zeroStars": 0,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 38,
+        "name": "Oregon",
+        "abbreviation": "OR",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 1.2793718061785104,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 1,
+      "zeroStars": 0,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 39,
+        "name": "Pennsylvania",
+        "abbreviation": "PA",
+        "countryKey": 1
+      },
+      "blueChipPercent": 1.680672268907563,
+      "populationPercent": 3.906086268664087,
+      "talentRatio": 43.02701357085916,
+      "fiveStars": 1,
+      "fourStars": 1,
+      "threeStars": 3,
+      "zeroStars": 0,
+      "total": 5
+    },
+    {
+      "state": {
+        "key": 40,
+        "name": "Rhode Island",
+        "abbreviation": "RI",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.33010866173449577,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    },
+    {
+      "state": {
+        "key": 41,
+        "name": "South Carolina",
+        "abbreviation": "SC",
+        "countryKey": 1
+      },
+      "blueChipPercent": 3.361344537815126,
+      "populationPercent": 1.5639659011952756,
+      "talentRatio": 214.9244133293563,
+      "fiveStars": 1,
+      "fourStars": 3,
+      "threeStars": 4,
+      "zeroStars": 1,
+      "total": 9
+    },
+    {
+      "state": {
+        "key": 42,
+        "name": "South Dakota",
+        "abbreviation": "SD",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.26977790738418406,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 1,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 43,
+        "name": "Tennessee",
+        "abbreviation": "TN",
+        "countryKey": 1
+      },
+      "blueChipPercent": 2.5210084033613445,
+      "populationPercent": 2.101641897469324,
+      "talentRatio": 119.95423227891474,
+      "fiveStars": 1,
+      "fourStars": 2,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 3
+    },
+    {
+      "state": {
+        "key": 44,
+        "name": "Texas",
+        "abbreviation": "TX",
+        "countryKey": 1
+      },
+      "blueChipPercent": 17.647058823529413,
+      "populationPercent": 8.896805512258148,
+      "talentRatio": 198.35275480862248,
+      "fiveStars": 4,
+      "fourStars": 17,
+      "threeStars": 14,
+      "zeroStars": 2,
+      "total": 37
+    },
+    {
+      "state": {
+        "key": 45,
+        "name": "Utah",
+        "abbreviation": "UT",
+        "countryKey": 1
+      },
+      "blueChipPercent": 1.680672268907563,
+      "populationPercent": 1.0057360375984188,
+      "talentRatio": 167.10868518948706,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 0,
+      "zeroStars": 1,
+      "total": 3
+    },
+    {
+      "state": {
+        "key": 46,
+        "name": "Vermont",
+        "abbreviation": "VT",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.19451104750407394,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    },
+    {
+      "state": {
+        "key": 47,
+        "name": "Virginia",
+        "abbreviation": "VA",
+        "countryKey": 1
+      },
+      "blueChipPercent": 3.361344537815126,
+      "populationPercent": 2.60392795290553,
+      "talentRatio": 129.08746319438106,
+      "fiveStars": 1,
+      "fourStars": 3,
+      "threeStars": 5,
+      "zeroStars": 1,
+      "total": 10
+    },
+    {
+      "state": {
+        "key": 48,
+        "name": "Washington",
+        "abbreviation": "WA",
+        "countryKey": 1
+      },
+      "blueChipPercent": 2.5210084033613445,
+      "populationPercent": 2.331677567469673,
+      "talentRatio": 108.11994070420005,
+      "fiveStars": 2,
+      "fourStars": 1,
+      "threeStars": 1,
+      "zeroStars": 1,
+      "total": 5
+    },
+    {
+      "state": {
+        "key": 49,
+        "name": "West Virginia",
+        "abbreviation": "WV",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0.8403361344537815,
+      "populationPercent": 0.537207774132652,
+      "talentRatio": 156.42665183141568,
+      "fiveStars": 0,
+      "fourStars": 1,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 1
+    },
+    {
+      "state": {
+        "key": 50,
+        "name": "Wisconsin",
+        "abbreviation": "WI",
+        "countryKey": 1
+      },
+      "blueChipPercent": 1.680672268907563,
+      "populationPercent": 1.7764444460982536,
+      "talentRatio": 94.60877161675151,
+      "fiveStars": 0,
+      "fourStars": 2,
+      "threeStars": 2,
+      "zeroStars": 0,
+      "total": 4
+    },
+    {
+      "state": {
+        "key": 51,
+        "name": "Wyoming",
+        "abbreviation": "WY",
+        "countryKey": 1
+      },
+      "blueChipPercent": 0,
+      "populationPercent": 0.17439406699273588,
+      "talentRatio": 0,
+      "fiveStars": 0,
+      "fourStars": 0,
+      "threeStars": 0,
+      "zeroStars": 0,
+      "total": 0
+    }
+  ]
+}

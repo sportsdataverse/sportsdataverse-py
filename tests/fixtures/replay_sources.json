@@ -1701,6 +1701,118 @@
           "endpoint": "on3.organizations_drafted_players"
         }
       ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "All 2025 rounds and draft ranks, star summaries and organization 1867. Players projected to pick, player, position, state, school and rating fields. Organization objects reduced to their keys.",
+      "captures": [
+        {
+          "event": "draft-organization-rank_1_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-organization-rank_1_2025.json",
+          "sha256": "7027b793dc866394e909341de7b33abf287589ff4277a25e9b95553ee2236800",
+          "endpoint": "on3.draft_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_1_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_1_2025.json",
+          "sha256": "c38b97fbd5d5e587d27c545279bba85495a609c25984cbfef7cc4f5567de8d3a",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_2_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_2_2025.json",
+          "sha256": "9883e305803b59d53213830c9287566ba1f4a3fa42b618a641f25b2710c46e8c",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_3_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_3_2025.json",
+          "sha256": "684731ef9fef63f9e81026c5770961584ef62262a8806ab9f1b6127c0d21660a",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_4_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_4_2025.json",
+          "sha256": "1bdacc71963aacdb69d0d37eeff1317edb03bcdaf6460dc048d584583d9ab8c2",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_5_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_5_2025.json",
+          "sha256": "a01a534889ee58b3f07b9e23aaf9f283439004e7e53b405cea0dc03f7fd7f971",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "drafts_round_1_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_1_2025.json",
+          "sha256": "cd689ada90a32fa6c56220e2d9bb3db97b0c766eac28a82c0735142fbd15f31e",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_2_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_2_2025.json",
+          "sha256": "0995ea29718fd02d0d0786e2a08620b36eda7f29fa8ea0037b046b070652176c",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_3_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_3_2025.json",
+          "sha256": "f2b4a45cc4348d876882d400faa94c42ec8b4803c5393dbf4af6be83b161609d",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_4_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_4_2025.json",
+          "sha256": "e48ba1d582451725e2c712b276ef2fae458c7932f80329a582fbe9e9f5b8788a",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_5_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_5_2025.json",
+          "sha256": "178bcefaf10200f6cfce1fcdb03032441c1b6b50c910651c1aa23b1508b83410",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_6_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_6_2025.json",
+          "sha256": "3add72e7ec8452632eac0b69e94b83be9177ab0bf0378b3e48d86303b0852fc3",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_7_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_7_2025.json",
+          "sha256": "2f91182ef0cd3ab2e66c24061c6b21ca50d5dc6eea899dd5a382634a6b6e75c7",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts-by-stars_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts-by-stars_2025.json",
+          "sha256": "dcfdd12d02f008fc8743a29ba7ff1822a5f7df4b19297ddf139770ec3e7d3e71",
+          "endpoint": "on3.drafts_by_stars"
+        },
+        {
+          "event": "drafts-by-stars-summary_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts-by-stars-summary_2025.json",
+          "sha256": "6ffe531dc254583bc4bd3301e1c456f16432cf513f9fe911f4975a29a3fafc4d",
+          "endpoint": "on3.drafts_by_stars_summary"
+        },
+        {
+          "event": "drafts_1867_players_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_1867_players_2025.json",
+          "sha256": "1b415e8c484c66a15382964430fbe93dd1f26cfb5da4ec65d87466aee2de546f",
+          "endpoint": "on3.drafts_players"
+        },
+        {
+          "event": "org_1867_drafts-by-stars-summary_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_drafts-by-stars-summary_2025.json",
+          "sha256": "24924df184aa405d85b99e8bda68d560a2cb9e66fb9cf3afbebb424a03eb513e",
+          "endpoint": "on3.organizations_drafts_by_stars_summary"
+        }
+      ]
     }
   ]
 }
