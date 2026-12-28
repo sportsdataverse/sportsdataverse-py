@@ -530,6 +530,110 @@ def _net_point_inputs(shots: _ShotProduction) -> ORtgDiagnostics:
     }
 
 
+class _OffensiveInputs(NamedTuple):
+    stat_set: LineupStatSet
+    roster_stats_by_code: dict[str, LineupStatSet] | None
+    extra_team_stat_info: LineupStatSet
+    avg_efficiency: float
+
+
+class _Production(NamedTuple):
+    box: _OffensiveBox
+    shooting: _ShootingStats
+    assists: _AssistProduction
+    possessions: _OffensivePossessions
+    points: _PointsProduced
+
+
+def _offensive_line(inputs: _OffensiveInputs, override_adjusted: bool) -> _Production:
+    """Credit shots and assists before assigning possessions, then value those possessions."""
+    stat_set, roster_stats_by_code, extra_team_stat_info, avg_efficiency = inputs
+    roster = roster_stats_by_code or {}
+
+    stat_get = _offensive_stat_reader(stat_set, override_adjusted)
+    box = _offensive_box(stat_set, roster, extra_team_stat_info, stat_get, avg_efficiency)
+    shooting = _shooting_stats(stat_set, stat_get)
+    assists = _assist_production(box, shooting, roster)
+    poss = _offensive_possessions(box, assists)
+    points = _points_produced(box, shooting, assists, poss)
+    return _Production(box, shooting, assists, poss, points)
+
+
+def _offensive_result(
+    inputs: _OffensiveInputs,
+    line: _Production,
+    calc_diags: bool,
+    override_adjusted: bool,
+) -> tuple[
+    dict[str, float] | None,
+    dict[str, float] | None,
+    dict[str, float] | None,
+    dict[str, float] | None,
+    ORtgDiagnostics | None,
+]:
+    """Use the same possession denominator for rating and usage, preserving the raw comparison."""
+    stat_set, avg_efficiency = inputs.stat_set, inputs.avg_efficiency
+    box, shooting, assists, poss, points = line
+    o_rtg = 100 * (points.pprod / poss.tot_poss) if poss.tot_poss > 0 else 0.0
+
+    # Calculate actual ORtg usage and use that in all ORtg calcs:
+    usage = (100 * poss.tot_poss) / (box.team_poss or 1.0)
+
+    o_adj = avg_efficiency / box.def_sos
+    # (not used any more, kept for display parity)
+    sd_at_usage = usage * -0.144 + 13.023
+    sds_above_mean = (o_rtg - avg_efficiency) / sd_at_usage if sd_at_usage > 0 else 0.0
+    sd_at_usage_20 = 10.143
+    regressed_o_rtg = avg_efficiency + sds_above_mean * sd_at_usage_20
+
+    productivity = build_productivity(o_rtg, o_adj, usage, avg_efficiency)
+    adj_o_rtg = productivity["Adj_ORtg"]
+    adj_o_rtg_plus = productivity["Adj_ORtgPlus"]
+    usage_bonus = productivity["Usage_Bonus"]
+    sos_bonus = productivity["SoS_Bonus"]
+
+    # If the values have been overridden, also calculate the un-overridden values:
+    raw_o_rtg: dict[str, float] | None
+    raw_adj_rating: dict[str, float] | None
+    raw_usage: dict[str, float] | None
+    if override_adjusted:
+        raw_result = build_o_rtg(*inputs, False, False)
+        raw_o_rtg, raw_adj_rating, raw_usage = raw_result[0], raw_result[1], raw_result[2]
+    else:
+        raw_o_rtg = raw_adj_rating = raw_usage = None
+
+    diags: ORtgDiagnostics | None = None
+    if calc_diags:
+        raw_usage_val = None if raw_usage is None else max(raw_usage["value"], 0.0)
+        diags = {
+            **_offensive_diagnostics(stat_set, box, shooting, assists, poss, points),
+            # Adjusted calcs:
+            "oRtg": o_rtg,
+            "oRtg_Classic": points.o_rtg_classic,
+            "defSos": box.def_sos,
+            "avgEff": avg_efficiency,
+            "SD_at_Usage": sd_at_usage,  # (these 4 aren't used any more but kept for info)
+            "SDs_Above_Mean": sds_above_mean,
+            "SD_at_Usage_20": sd_at_usage_20,
+            "Regressed_ORtg": regressed_o_rtg,
+            "Usage": max(usage, 0.0),  # (sane in edge cases; can replace off_usage)
+            "Raw_Usage": raw_usage_val,
+            "Usage_Bonus": usage_bonus,
+            "SoS_Bonus": sos_bonus,
+            "adjORtg": adj_o_rtg,
+            "adjORtgPlus": adj_o_rtg_plus,
+            **_net_point_inputs(points.shots),
+        }
+
+    return (
+        {"value": o_rtg} if poss.tot_poss > 0 else None,
+        {"value": adj_o_rtg_plus} if poss.tot_poss > 0 else None,
+        raw_o_rtg if (calc_diags or override_adjusted) else {"value": usage},
+        raw_adj_rating,
+        diags,
+    )
+
+
 def build_o_rtg(
     stat_set: LineupStatSet | None,
     roster_stats_by_code: dict[str, LineupStatSet] | None,
@@ -623,78 +727,11 @@ def build_o_rtg(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    # TS `if (!statSet)` (RatingUtils.ts:412) -- only null/undefined are
-    # falsy for an object-typed arg; `{}` is truthy in JS and falls through:
-    if stat_set is None:
-        return (None, None, None, None, None)
-
-    roster = roster_stats_by_code or {}
-
-    stat_get = _offensive_stat_reader(stat_set, override_adjusted)
-    box = _offensive_box(stat_set, roster, extra_team_stat_info, stat_get, avg_efficiency)
-    shooting = _shooting_stats(stat_set, stat_get)
-    assists = _assist_production(box, shooting, roster)
-    poss = _offensive_possessions(box, assists)
-    points = _points_produced(box, shooting, assists, poss)
-
-    o_rtg = 100 * (points.pprod / poss.tot_poss) if poss.tot_poss > 0 else 0.0
-
-    # Calculate actual ORtg usage and use that in all ORtg calcs:
-    usage = (100 * poss.tot_poss) / (box.team_poss or 1.0)
-
-    o_adj = avg_efficiency / box.def_sos
-    # (not used any more, kept for display parity)
-    sd_at_usage = usage * -0.144 + 13.023
-    sds_above_mean = (o_rtg - avg_efficiency) / sd_at_usage if sd_at_usage > 0 else 0.0
-    sd_at_usage_20 = 10.143
-    regressed_o_rtg = avg_efficiency + sds_above_mean * sd_at_usage_20
-
-    productivity = build_productivity(o_rtg, o_adj, usage, avg_efficiency)
-    adj_o_rtg = productivity["Adj_ORtg"]
-    adj_o_rtg_plus = productivity["Adj_ORtgPlus"]
-    usage_bonus = productivity["Usage_Bonus"]
-    sos_bonus = productivity["SoS_Bonus"]
-
-    # If the values have been overridden, also calculate the un-overridden values:
-    raw_o_rtg: dict[str, float] | None
-    raw_adj_rating: dict[str, float] | None
-    raw_usage: dict[str, float] | None
-    if override_adjusted:
-        raw_result = build_o_rtg(stat_set, roster_stats_by_code, extra_team_stat_info, avg_efficiency, False, False)
-        raw_o_rtg, raw_adj_rating, raw_usage = raw_result[0], raw_result[1], raw_result[2]
-    else:
-        raw_o_rtg = raw_adj_rating = raw_usage = None
-
-    diags: ORtgDiagnostics | None = None
-    if calc_diags:
-        raw_usage_val = None if raw_usage is None else max(raw_usage["value"], 0.0)
-        diags = {
-            **_offensive_diagnostics(stat_set, box, shooting, assists, poss, points),
-            # Adjusted calcs:
-            "oRtg": o_rtg,
-            "oRtg_Classic": points.o_rtg_classic,
-            "defSos": box.def_sos,
-            "avgEff": avg_efficiency,
-            "SD_at_Usage": sd_at_usage,  # (these 4 aren't used any more but kept for info)
-            "SDs_Above_Mean": sds_above_mean,
-            "SD_at_Usage_20": sd_at_usage_20,
-            "Regressed_ORtg": regressed_o_rtg,
-            "Usage": max(usage, 0.0),  # (sane in edge cases; can replace off_usage)
-            "Raw_Usage": raw_usage_val,
-            "Usage_Bonus": usage_bonus,
-            "SoS_Bonus": sos_bonus,
-            "adjORtg": adj_o_rtg,
-            "adjORtgPlus": adj_o_rtg_plus,
-            **_net_point_inputs(points.shots),
-        }
-
-    return (
-        {"value": o_rtg} if poss.tot_poss > 0 else None,
-        {"value": adj_o_rtg_plus} if poss.tot_poss > 0 else None,
-        raw_o_rtg if (calc_diags or override_adjusted) else {"value": usage},
-        raw_adj_rating,
-        diags,
-    )
+    if stat_set is None:  # Empty dicts are present objects in the source implementation.
+        return None, None, None, None, None
+    inputs = _OffensiveInputs(stat_set, roster_stats_by_code, extra_team_stat_info, avg_efficiency)
+    line = _offensive_line(inputs, override_adjusted)
+    return _offensive_result(inputs, line, calc_diags, override_adjusted)
 
 
 def _build_def_overrides(stat_set: LineupStatSet) -> dict[str, dict[str, float]]:
