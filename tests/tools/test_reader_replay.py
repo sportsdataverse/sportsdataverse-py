@@ -393,8 +393,8 @@ def test_on3_draft_cohorts_and_picks():
     assert sorted(set(counts["year"]) - set(classes["year"])) == [2008]
 
 
-_DRAFT_URL = "https://api.on3.com/public/rdb/v1/"
-_DRAFT_QUERY = {"sportKey": 1, "year": 2025}
+_ON3_URL = "https://api.on3.com/public/rdb/v1/"
+_FOOTBALL_2025 = {"sportKey": 1, "year": 2025}
 
 
 @pytest.fixture(scope="module")
@@ -406,11 +406,11 @@ def on3_picks():
         rows = _replay(
             on3.on3_drafts,
             raw,
-            _DRAFT_URL + "drafts",
+            _ON3_URL + "drafts",
             sport_key=1,
             year=2025,
             round=number,
-            query={**_DRAFT_QUERY, "round": number},
+            query={**_FOOTBALL_2025, "round": number},
         )
         assert rows.height == size
         assert set(rows.select("year", "round", "sport_key").rows()) == {(2025, number, 1)}
@@ -453,12 +453,12 @@ def _rankings(reader, route, count):
         table = _replay(
             reader,
             raw,
-            _DRAFT_URL + route,
+            _ON3_URL + route,
             sport_key=1,
             year=2025,
             page=page,
             page_size=150,
-            query={**_DRAFT_QUERY, "page": page, "pageSize": 150},
+            query={**_FOOTBALL_2025, "page": page, "pageSize": 150},
         )
         assert table["organization_key"].to_list() == [r["organization"]["key"] for r in raw["list"]]
         rows.extend(table.to_dicts())
@@ -499,10 +499,10 @@ def test_on3_national_and_state_star_populations(on3_picks):
     national = _replay(
         on3.on3_drafts_by_stars_summary,
         _load("reader_replay/drafts-by-stars-summary_2025.json"),
-        _DRAFT_URL + "drafts-by-stars-summary",
+        _ON3_URL + "drafts-by-stars-summary",
         year=2025,
         sport_key=1,
-        query=_DRAFT_QUERY,
+        query=_FOOTBALL_2025,
     ).row(0, named=True)
     grades = _grades(on3_picks)
     assert grades == {5: 22, 4: 97, 3: 110, 0: 8, None: 20}
@@ -515,11 +515,11 @@ def test_on3_national_and_state_star_populations(on3_picks):
     states = _replay(
         on3.on3_drafts_by_stars,
         _load("reader_replay/drafts-by-stars_2025.json"),
-        _DRAFT_URL + "drafts-by-stars",
+        _ON3_URL + "drafts-by-stars",
         year=2025,
         sport_key=1,
         year_span=1,
-        query={**_DRAFT_QUERY, "yearSpan": 1},
+        query={**_FOOTBALL_2025, "yearSpan": 1},
     )
     assert states["state_key"].n_unique() == states.height == 51
     by_state = defaultdict(list)
@@ -539,11 +539,11 @@ def test_on3_organization_grades_against_rounds_and_drafted_players(on3_picks):
     grouped = _replay(
         on3.on3_drafts_players,
         _load("reader_replay/drafts_1867_players_2025.json"),
-        _DRAFT_URL + "drafts/1867/players",
+        _ON3_URL + "drafts/1867/players",
         1867,
         year=2025,
         sportKey=1,
-        query=_DRAFT_QUERY,
+        query=_FOOTBALL_2025,
     )
     players = [p for group in grouped["players"] for p in json.loads(group)]
     prior = _draft(on3.on3_organizations_drafted_players, "drafted-players")
@@ -561,7 +561,7 @@ def test_on3_organization_grades_against_rounds_and_drafted_players(on3_picks):
     summary = _replay(
         on3.on3_organizations_drafts_by_stars_summary,
         _load("reader_replay/org_1867_drafts-by-stars-summary_2025.json"),
-        _DRAFT_URL + "organizations/1867/drafts-by-stars-summary",
+        _ON3_URL + "organizations/1867/drafts-by-stars-summary",
         1867,
         year=2025,
         query={"year": 2025},
@@ -572,3 +572,151 @@ def test_on3_organization_grades_against_rounds_and_drafted_players(on3_picks):
     grades = _grades(picks)
     for label, stars in (("five", 5), ("four", 4), ("three", 3)):
         assert summary[label + "_star_summary_drafted"] == grades[stars]
+
+
+def _team_rank_pages(reader, slug, variant, sizes):
+    """The blue-chip feed advertises all schools but only returns ranked ones."""
+    rows = []
+    for page, size in enumerate(sizes, 1):
+        raw = _load(f"reader_replay/team-ranking_{variant}_{page}_2025.json")
+        assert raw["relatedModel"] == {"key": 250, "sportKey": 1, "year": 2025, "averageCommits": 20}
+        assert raw["pagination"]["currentPage"] == page
+        assert raw["pagination"]["pageCount"] == len(sizes)
+        assert raw["pagination"]["count"] == 238
+        query = {} if page == 1 else {"page": page}
+        table = _replay(
+            reader,
+            raw,
+            f"{_ON3_URL}team-ranking/{slug}-2025/{variant}-team-rankings",
+            slug,
+            2025,
+            query=query,
+            **query,
+        )
+        assert table.height == len(raw["list"]) == size
+        if size:
+            assert table["organization_key"].to_list() == [r["organization"]["key"] for r in raw["list"]]
+        rows.extend(table.to_dicts())
+    by_school = {r["organization_key"]: r for r in rows}
+    assert len(by_school) == len(rows)
+    return by_school
+
+
+@pytest.fixture(scope="module")
+def on3_team_ranks():
+    # The blue-chip route rejects the word football. The sport identifier is a path component.
+    consensus = _team_rank_pages(
+        on3.on3_team_ranking_consensus_team_rankings, "football", "consensus", (50, 50, 50, 50, 38)
+    )
+    bluechips = _team_rank_pages(on3.on3_team_ranking_bluechips_team_rankings, "1", "bluechips", (50, 50, 50, 27, 0))
+    return consensus, bluechips
+
+
+def test_on3_blue_chips_follow_consensus_not_provider_rank(on3_team_ranks):
+    consensus, bluechips = on3_team_ranks
+    assert len(consensus) == 238
+    assert {r["year"] for r in consensus.values()} == {2025}
+    ranked = [key for key, row in consensus.items() if row["overall_consensus_rank"] is not None]
+    assert list(bluechips) == ranked
+    assert len(consensus.keys() - bluechips.keys()) == 61
+    assert sum(r["deductions"] > 0 for key, r in consensus.items() if key in bluechips) == 87
+    for rank, key in enumerate(ranked, 1):
+        team, row = consensus[key], bluechips[key]
+        assert team["overall_consensus_rank"] == row["overall_rank"] == rank
+        assert team["conference_consensus_rank"] == row["conference_rank"]
+        assert team["dispay_consensus_score"] == row["score"]
+        assert row["score"] == pytest.approx(team["applied_average_consensus_rating"] - team["deductions"], abs=1e-10)
+        count = team["consensus_five_stars"] + team["consensus_four_stars"]
+        assert row["blue_chips"] == pytest.approx(100 * count / team["commits"], abs=1e-10)
+
+
+def test_on3_recruiting_summary_is_the_full_class(on3_team_ranks):
+    consensus, bluechips = on3_team_ranks
+    team, row = consensus[1867], bluechips[1867]
+    summary = _replay(
+        on3.on3_team_ranking_organizations_summary,
+        _load("reader_replay/team-ranking_org_1867_summary_2025.json"),
+        _ON3_URL + "team-ranking/organizations/1867/summary",
+        1867,
+        query=_FOOTBALL_2025,
+        **_FOOTBALL_2025,
+    ).row(0, named=True)
+    assert (summary["year"], summary["conference"]) == (2025, "SEC")
+    assert summary["total_commits"] == team["commits"] == 21
+    assert team["applied_commits"] == 20
+    assert team["overall_rank"] == 4
+    assert summary["national_rank_current"] == team["overall_consensus_rank"] == 3
+    assert summary["conference_consensus_rank_current"] == team["conference_consensus_rank"]
+    assert summary["class_rating_current"] == row["score"]
+    assert summary["avg_distance"] == row["average_distance"]
+    assert summary["in_state"] == row["in_state_count"]
+    # Summary percentages have seven decimals of precision.
+    assert summary["blue_chips"] == pytest.approx(row["blue_chips"], abs=1e-7)
+
+
+def test_on3_draft_ranking_summary_tracks_selected_year(on3_picks):
+    summary = _replay(
+        on3.on3_organizations_draft_ranking_summary,
+        _load("reader_replay/org_1867_draft-ranking-summary_2025.json"),
+        _ON3_URL + "organizations/1867/draft-ranking-summary",
+        1867,
+        query=_FOOTBALL_2025,
+        **_FOOTBALL_2025,
+    ).row(0, named=True)
+    assert summary["year_summary_name"] == "2025"
+    assert summary["conference_abbreviation"] == "SEC"
+    assert summary["span_summary"] is None
+    picks = [r for r in on3_picks if r["college_organization_key"] == 1867]
+    assert summary["year_summary_total_picks"] == len(picks) == 7
+    assert summary["year_summary_first_round_picks"] == sum(r["round"] == 1 for r in picks) == 2
+    assert summary["year_summary_first_three_round_picks"] == sum(r["round"] <= 3 for r in picks) == 3
+    ranked = _rankings(on3.on3_draft_organization_rank, "draft-organization-rank", 20)
+    school = next(r for r in ranked if r["organization_key"] == 1867)
+    assert summary["year_summary_total_picks_rank"] == school["rank"] == 10
+
+
+def test_on3_draft_state_counts_span_all_classes():
+    states = _draft(on3.on3_organizations_draft_class_by_state, "draft-class-by-state")
+    classes = _draft(on3.on3_organizations_draft_class_by_year, "draft-class-by-year")
+    assert states.height == states["state_key"].n_unique() == 28
+    assert states.select("state_key", "state_abbreviation", "count").head(3).rows() == [
+        (1, "AL", 62),
+        (10, "FL", 28),
+        (11, "GA", 14),
+    ]
+    assert states["count"].sum() == classes["total"].sum() == 176
+    assert classes.filter(pl.col("year") == 2025)["total"].item() == 7
+
+
+@pytest.mark.parametrize(
+    ("short", "route", "fixture", "query", "rows"),
+    [
+        (
+            "team_ranking_bluechips_team_rankings",
+            "team-ranking/1-2025/bluechips-team-rankings",
+            "team-ranking_bluechips_1",
+            {},
+            50,
+        ),
+        (
+            "organizations_draft_class_by_state",
+            "organizations/1867/draft-class-by-state",
+            "org_1867_draft-class-by-state",
+            _FOOTBALL_2025,
+            28,
+        ),
+        (
+            "organizations_draft_ranking_summary",
+            "organizations/1867/draft-ranking-summary",
+            "org_1867_draft-ranking-summary",
+            _FOOTBALL_2025,
+            1,
+        ),
+    ],
+)
+def test_on3_documented_example_requests_match_public_captures(short, route, fixture, query, rows):
+    api = yaml.safe_load((ROOT / "tools/codegen/endpoints/on3.yaml").read_bytes())
+    example = next(ep["example_args"] for ep in api["endpoints"] if ep["short"] == short)
+    payload = _load(f"reader_replay/{fixture}_2025.json")
+    result = _replay(getattr(on3, f"on3_{short}"), payload, _ON3_URL + route, query=query, **example)
+    assert result.height == rows

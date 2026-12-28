@@ -404,10 +404,14 @@ def test_changed_docs_fall_back_to_full_for_shared_inputs(monkeypatch):
     # A mixed push still gets a fast diagnosis for known leagues.
     source = r"sportsdataverse\nba\nba_play_context.py"
     observed = []
-    monkeypatch.setattr(preview, "check", lambda paths: observed.append(paths) or marker)
+    leagues = generate._doc_leagues()
+    resolve = generate._league_module
+    monkeypatch.setattr(generate, "_league_module", lambda name: observed.append(name) or resolve(name))
+    monkeypatch.setattr(preview, "render_scopes", lambda scopes, _: {marker[0]: "stale"} if scopes == {"nba"} else {})
     assert preview.main(["--before-full", shared]) == 0
-    assert preview.main(["--before-full", shared, source]) == 1
-    assert observed == [[source]]
+    observed.clear()
+    assert preview.main(["--before-full", shared, *([source] * 100)]) == 1
+    assert observed == leagues
 
 
 def test_preview_maps_nested_package_and_changed_reference_pages(tmp_path, monkeypatch):

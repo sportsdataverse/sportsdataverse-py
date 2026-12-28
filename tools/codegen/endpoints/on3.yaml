@@ -338,12 +338,20 @@ endpoints:
   summary: GET /rdb/v1/nil-rankings
 - example_args:
     organization_key: 1867
+    sport_key: 1
+    year: 2025
   extra_params:
   - name: page
     query_key: page
     type: int
   - name: page_size
     query_key: pageSize
+    type: int
+  - name: year
+    query_key: year
+    type: int
+  - name: sport_key
+    query_key: sportKey
     type: int
   parser: parse_on3_rdb
   path: /organizations/{organization_key}/draft-class-by-state
@@ -403,9 +411,14 @@ endpoints:
   summary: GET /rdb/v1/organizations/{organizationKey}/draft-count-by-year
 - example_args:
     organization_key: 1867
+    sport_key: 1
+    year: 2025
   extra_params:
   - name: year
     query_key: year
+    type: int
+  - name: sport_key
+    query_key: sportKey
     type: int
   parser: parse_on3_rdb
   path: /organizations/{organization_key}/draft-ranking-summary
@@ -970,7 +983,7 @@ endpoints:
   short: team_ranking
   summary: GET /rdb/v1/team-ranking
 - example_args:
-    sport_slug: football
+    sport_slug: '1'
     year: 2025
   parser: parse_on3_rdb
   path: /team-ranking/{sport_slug}-{year}/bluechips-team-rankings

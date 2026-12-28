@@ -74,3 +74,28 @@ def test_find_athlete_forbidden_roster_raises(espn, team):
 def test_unknown_league_is_a_value_error(call):
     with pytest.raises(ValueError, match="Unknown league 'xfl'"):
         call("x", league="xfl")
+
+
+def test_find_event_preserves_real_nba_scoreboard_order(monkeypatch):
+    source = ESPN.parent / "market_join/nba/espn_scoreboard.json"
+    payload = json.loads(source.read_bytes())
+    first = payload["events"][0]
+    date = first["date"][:10]
+    monkeypatch.setattr(rt, "download", lambda *args, **kwargs: _Resp(200, payload))
+    assert find_event(date, league="nba") == first
+    assert find_event(date, league="nba", multi=True) == payload["events"]
+
+
+def test_reader_lookup_rejects_non_callable_exports():
+    from sportsdataverse.find import _resolve_league_callable
+
+    with pytest.raises(TypeError, match="not callable"):
+        _resolve_league_callable("nba", "__name__")
+
+
+def test_find_event_reports_malformed_scoreboard_containers(monkeypatch):
+    capture = json.loads((ESPN.parent / "market_join/nba/espn_scoreboard.json").read_bytes())
+    for malformed in (capture["events"], {"events": capture}, {"events": [None]}):
+        monkeypatch.setattr(rt, "download", lambda *args, body=malformed, **kwargs: _Resp(200, body))
+        with pytest.raises(TypeError, match="scoreboard"):
+            find_event("20261119", league="nba")
