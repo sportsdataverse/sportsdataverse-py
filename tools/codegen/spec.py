@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, TypedDict
 
 import yaml
 
@@ -60,6 +60,11 @@ class Param:
         if self.transform == "bool_str":  # its ValueError names the parameter (A-M17)
             return f'bool_str({arg}, name="{self.python_name}")'
         return f"{self.transform}({', '.join((arg, *self.transform_with))})"
+
+
+class ConditionalDefault(TypedDict):
+    value: object
+    when: list[str]
 
 
 @dataclass(frozen=True)
@@ -116,12 +121,12 @@ class Endpoint:
     # (``{"cfb": {"season_type": {"value": 2, "when": [week]}}}``). ESPN's CDN football pages look a week up in
     # the CURRENT season phase unless told which, yet a plain call must stay bare to get the current games.
     # Not in the signature (the argument stays ``None``): the wrapper fills it after merging ``params=``.
-    league_defaults_when: Dict[str, Dict[str, Dict[str, object]]] = field(default_factory=dict)
+    league_defaults_when: Dict[str, Dict[str, ConditionalDefault]] = field(default_factory=dict)
     # ``{replacement: <short>, note: <text>}``: the wrapper still works but warns
     # DeprecationWarning on every call (removed in LOADER_DEPRECATION_REMOVED_IN).
     # ``replacement`` names an ESPN endpoint short in any family; the generator resolves
     # it to that league's wrapper name. Omit it when nothing replaces the route.
-    deprecated: Dict[str, object] = field(default_factory=dict)
+    deprecated: Dict[str, str] = field(default_factory=dict)
     # ``{<endpoint short>: <one-line note>}``: the sibling wrappers the docstring's ``See Also`` names (the
     # same resource served by another ESPN API, or its league-wide / per-athlete counterpart). Declared on
     # BOTH sides of a pair (validate_league_keys checks that); a league that does not emit the sibling, or
@@ -376,7 +381,10 @@ YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
 def _read_yaml(path: Path) -> dict:
-    return yaml.load(Path(path).read_text(encoding="utf-8"), Loader=YAML_LOADER)
+    raw = yaml.load(Path(path).read_text(encoding="utf-8"), Loader=YAML_LOADER)
+    if not isinstance(raw, dict):
+        raise SpecError(f"{path}: expected a YAML mapping")
+    return raw
 
 
 def load_parameters(path: Path) -> Dict[str, Param]:
@@ -507,6 +515,8 @@ def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, obje
     stays out of the other sports' docstrings (generate.py checks the sports against leagues.yaml).
     A flat family has no sports, so it takes strings only. ``summary_lead`` (the lead of a deprecated
     wrapper's summary) and ``_family_opted_in`` are the generator's own keys, refused in the YAML."""
+    if raw is not None and not isinstance(raw, dict):
+        raise SpecError(f"{where}: docstring must be a mapping")
     doc = dict(raw or {})
     for key in ("summary_lead", "_family_opted_in"):
         if key in doc:
@@ -801,14 +811,14 @@ def _validate_related(api: "EspnApi", ep: Endpoint, by_short: Dict[str, Endpoint
 
 def _on_missing(ld: dict) -> str:
     value = ld.get("on_missing", "skip")
-    if value not in ("skip", "raise"):
+    if not isinstance(value, str) or value not in ("skip", "raise"):
         raise ValueError(f"{ld['fn']}: on_missing must be 'skip' or 'raise', got {value!r}")
     return value
 
 
 def _season_column(ld: dict) -> str:
     value = ld.get("season_column", "end")
-    if value not in ("end", "start"):
+    if not isinstance(value, str) or value not in ("end", "start"):
         raise ValueError(f"{ld['fn']}: season_column must be 'end' or 'start', got {value!r}")
     match = SEASON_TOKEN.search(ld["url"])
     if value == "start" and not (match and match.group(1)):

@@ -432,3 +432,35 @@ def test_reconcile_rejects_corrupted_inventories_on_either_side():
     current["details"]["handwritten_files_outside_mypy"] = []
     current["metrics"]["handwritten_files"]["value"] = current["metrics"]["mypy_handwritten_files"]["value"] + 1
     assert any("checked library paths" in message for message in qs.reconcile(snapshot, snapshot, current))
+
+
+def test_measured_paths_distinguish_legacy_information_from_protected_limits():
+    from copy import deepcopy
+
+    baseline = json.loads((Path(qs.__file__).parents[1] / "baseline/scoreboard-devel.json").read_bytes())
+    current = deepcopy(baseline)
+    current["kind"] = "measurement"
+    paths = current["details"]["mypy_targets"]
+    library = [p for p in paths if p.startswith("sportsdataverse/")]
+    current["details"].update(handwritten_paths=library, handwritten_files_outside_mypy=[])
+    current["metrics"]["handwritten_files"]["value"] = len(library)
+    current["metrics"]["mypy_handwritten_files"]["value"] = len(library)
+    assert not qs._measurement_errors(current)
+    assert not qs.reconcile(baseline, baseline, current)
+    for name in ("handwritten_paths", "handwritten_files_outside_mypy", "mypy_targets"):
+        corrupted = deepcopy(current)
+        del corrupted["details"][name]
+        assert qs.compare(baseline, corrupted)
+        assert qs.compare(corrupted, current)
+        assert qs.compare(baseline, current, corrupted)
+        assert qs.reconcile(corrupted, baseline, current)
+    corrupted = deepcopy(current)
+    corrupted["details"]["handwritten_paths"].append(library[0])
+    assert qs.compare(baseline, corrupted)
+    del corrupted["kind"]
+    assert qs.compare(baseline, corrupted)
+    current["details"]["handwritten_files_outside_mypy"] = [library[0]]
+    assert qs.compare(baseline, current)
+    current["details"]["handwritten_files_outside_mypy"] = []
+    current["metrics"]["handwritten_files"]["value"] += 1
+    assert qs.compare(baseline, current)

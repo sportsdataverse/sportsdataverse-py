@@ -33,6 +33,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TypeGuard
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -231,7 +232,10 @@ def measure_coverage(coverage_json: Path, files: dict[str, Path]) -> dict:
 def mypy_targets(root: Path) -> list[str]:
     """Read the explicit file list, which also includes tools, the CLI and the docs server."""
     config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    return config.get("tool", {}).get("mypy", {}).get("files", [])
+    paths = config.get("tool", {}).get("mypy", {}).get("files", [])
+    if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
+        raise ValueError("tool.mypy.files must be a list of paths")
+    return paths
 
 
 def metric(value: float, better: str, label: str) -> dict:
@@ -267,6 +271,7 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         "largest_modules": size["largest_modules"],
         "unparsable_files": size["unparsable"],
         "mypy_targets": sorted(checked),
+        "handwritten_paths": sorted(files),
         "handwritten_files_outside_mypy": unchecked,
         "most_lint_findings_by_file": [
             {"file": f, "total": sum(counts.values()), **counts}
@@ -288,6 +293,7 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         ["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True, text=True
     ).stdout.strip()
     return {
+        "kind": "measurement",
         "commit": commit,
         "measured_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "metrics": metrics,
@@ -339,6 +345,11 @@ def compare(baseline: dict, current: dict, *upstream: dict) -> list[str]:
     than. A metric the BASE tracks may never be dropped, whatever the upstream holds.
     """
     baselines = [baseline, *upstream]
+    invalid = [error for board in [current, *baselines] for error in _measurement_errors(board)]
+    if invalid:
+        return invalid
+    if baseline.get("kind") != "measurement" and "handwritten_files" in baseline["metrics"]:
+        print("Baseline module and line totals are historical. Only the current column describes the checkout.")
     regressions = _target_regressions(baseline, current)
     if upstream:
         for i, b in enumerate(baselines):
@@ -423,6 +434,42 @@ def projected_scoreboard(root: Path, original: str, configured: list[str], files
     return json.dumps(board, indent=2) + "\n"
 
 
+def _path_list(value: object) -> TypeGuard[list[str]]:
+    return isinstance(value, list) and all(isinstance(p, str) and p.strip() for p in value)
+
+
+def _measurement_errors(board: dict) -> list[str]:
+    """New measurements must prove both counts from paths. Legacy limits omit the file list."""
+    details = board.get("details")
+    if board.get("kind") != "measurement":
+        if isinstance(details, dict) and "handwritten_paths" in details:
+            return ["handwritten_paths requires a measurement marker"]
+        return []
+    if not isinstance(details, dict):
+        return ["missing measurement details"]
+    for key in ("mypy_targets", "handwritten_paths", "handwritten_files_outside_mypy"):
+        values = details.get(key)
+        if not _path_list(values) or len(set(values)) != len(values):
+            return [f"missing, invalid or duplicate paths in {key}"]
+    library = set(details["handwritten_paths"])
+    checked = set(details["mypy_targets"])
+    if library - checked != set(details["handwritten_files_outside_mypy"]):
+        return ["handwritten_files_outside_mypy disagrees with measured paths"]
+    expected = {
+        "handwritten_files": len(library),
+        "mypy_checked_files": len(checked),
+        "mypy_handwritten_files": len(library & checked),
+    }
+    metrics = board.get("metrics")
+    if not isinstance(metrics, dict):
+        return ["missing measurement metrics"]
+    return [
+        f"{name} must match the {count} measured paths"
+        for name, count in expected.items()
+        if not isinstance(metrics.get(name), dict) or metrics[name].get("value") != count
+    ]
+
+
 def _check_handwritten_counts(snapshot: dict, checked: set[str]) -> list[str]:
     measured = snapshot["metrics"]
     if "handwritten_files" not in measured or "mypy_handwritten_files" not in measured:
@@ -431,7 +478,7 @@ def _check_handwritten_counts(snapshot: dict, checked: set[str]) -> list[str]:
     if "handwritten_files_outside_mypy" not in snapshot["details"]:
         return []
     outside = snapshot["details"]["handwritten_files_outside_mypy"]
-    if not isinstance(outside, list) or any(not isinstance(p, str) or not p.strip() for p in outside):
+    if not _path_list(outside):
         return ["combined: missing or invalid handwritten_files_outside_mypy"]
     if len(set(outside)) != len(outside) or checked.intersection(outside):
         return ["combined: duplicate or already protected paths in handwritten_files_outside_mypy"]
@@ -442,15 +489,16 @@ def _check_handwritten_counts(snapshot: dict, checked: set[str]) -> list[str]:
 
 
 def _protected_inventories(base: dict, incoming: dict, combined: dict) -> tuple[list[set[str]], list[str]]:
-    failures = []
-    inventories = []
+    failures: list[str] = []
+    inventories: list[set[str]] = []
     for label, snapshot in (("base", base), ("incoming", incoming), ("combined", combined)):
+        failures.extend(f"{label}: {error}" for error in _measurement_errors(snapshot))
         details = snapshot.get("details")
         inventory = details.get("mypy_targets") if isinstance(details, dict) else None
         if not isinstance(inventory, list):
             failures.append(f"{label}: no protected mypy target inventory")
             continue
-        if any(not isinstance(path, str) or not path.strip() for path in inventory):
+        if not _path_list(inventory):
             failures.append(f"{label}: invalid protected mypy path")
             continue
         paths = set(inventory)
@@ -466,6 +514,7 @@ def _protected_inventories(base: dict, incoming: dict, combined: dict) -> tuple[
 def reconcile(base: dict, incoming: dict, combined: dict) -> list[str]:
     """Show the strict union of both ratchets without writing a replacement baseline."""
     failures = []
+    print("Required limits exclude historical informational totals. Inventory counts come from measured paths.")
     print("| Metric | Base | Incoming | Combined | Required |")
     print("|---|---:|---:|---:|---:|")
     for name in sorted(base["metrics"].keys() | incoming["metrics"].keys()):

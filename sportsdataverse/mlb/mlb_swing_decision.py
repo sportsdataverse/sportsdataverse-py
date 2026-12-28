@@ -158,7 +158,7 @@ def _score_swing_decisions(pitches: pl.DataFrame) -> pl.DataFrame:
             + (1.0 - pl.col("league_swing_rate").fill_null(0.0)) * pl.col("rv_take")
         ).alias("rv_neutral")
     )
-    scored = scored.with_columns(
+    return scored.with_columns(
         # swing_take_runs credits each decision the pitch's ACTUAL run value
         # (delta_run_exp), matching Savant's swing/take methodology. Using the
         # surface-average rv_chosen here instead averages away the batter's own
@@ -172,7 +172,6 @@ def _score_swing_decisions(pitches: pl.DataFrame) -> pl.DataFrame:
         ),
         pl.col("zone").cast(pl.Int64).is_in(list(_CHASE_ZONES)).alias("_is_chase_pitch"),
     )
-    return scored
 
 
 def _batter_decision_totals(scored: pl.DataFrame) -> pl.DataFrame:

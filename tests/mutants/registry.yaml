@@ -4098,7 +4098,7 @@
   group: codegen-runtime
   finding: A-L10
   file: tools/codegen/generate.py
-  snippet: '    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--parsed-and-docs"], check=True)'
+  snippet: '    _fresh_stage("--parsed-and-docs")'
   mutant: '    main(["--parsed-and-docs"])'
   test: tests/codegen/test_check.py::test_a_full_run_renders_parsed_and_docs_in_a_fresh_interpreter
   expected: kill

@@ -342,8 +342,7 @@ def _with_direction(scored: pl.DataFrame, f_fit: pl.DataFrame) -> pl.DataFrame:
         pl.coalesce(pl.col("_ref_med_dist"), pl.col("hit_dist").median().over("position")).alias("_ref_med_dist"),
         pl.coalesce(pl.col("_ref_med_spray"), pl.col("spray_angle").median().over("position")).alias("_ref_med_spray"),
     )
-    scored = scored.with_columns(_direction_expr())
-    return scored
+    return scored.with_columns(_direction_expr())
 
 
 def _fielding_totals(scored: pl.DataFrame, f_fit: pl.DataFrame, by_direction: bool) -> pl.DataFrame:
