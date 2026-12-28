@@ -763,7 +763,7 @@ def _check_shared_schema_captures(plan, absent):
     inputs = {row["file"]: row["endpoint"] for g in groups for row in g["captures"] if "endpoint" in row}
     assert inputs == {path: label for label, path in dd.feeds.native_inputs()}
     labels = set(inputs.values())
-    assert len(inputs) == 52 and len(labels) == 50
+    assert len(inputs) == 73 and len(labels) == 68
     assert labels.isdisjoint(plan["uncovered"])
     assert labels <= set(absent["uncovered"])
     for label in labels:
@@ -779,7 +779,13 @@ def _check_shared_schema_captures(plan, absent):
         assert result["native"][0].split(".")[0] == case["mode"]
         frames[case["fixture"], case["mode"]] = result["frames"][""]
     for path in inputs:
-        assert_frame_equal(frames[path, "polars"], frames[path, "pandas"], check_exact=True)
+        expected = frames[path, "polars"]
+        if inputs[path] in {"cbs_napi.game", "cbs_napi.game_scoring_scoreboard"}:
+            # Both one-row captures have untyped nulls. They round-trip
+            # through pandas object as String. Pin these columns independently
+            # in test_reader_replay, and compare every value including nulls.
+            expected = expected.with_columns(pl.col(pl.Null).cast(pl.String))
+        assert_frame_equal(expected, frames[path, "pandas"], check_exact=True)
 
     def frame(name):
         return frames[f"tests/fixtures/{name}.json", "polars"]
