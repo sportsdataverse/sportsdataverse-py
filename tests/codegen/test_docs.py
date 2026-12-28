@@ -434,3 +434,18 @@ def test_preview_maps_nested_package_and_changed_reference_pages(tmp_path, monke
     assert preview.check(paths) == [orphan + " (orphan)"]
     pages["cfb/reference/new.md"] = "new export"
     assert preview.check(paths[:1]) == ["cfb/reference/new.md"]
+
+
+def test_preview_since_uses_repo_root_and_shared_changelog(monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    def git(args, **kwargs):
+        assert kwargs["cwd"] == generate.ROOT
+        if args[1] == "merge-base":
+            return "abc123\n"
+        assert "abc123" in args and "CHANGELOG.md" in args and "tools/hooks/sync_docs_changelog.py" in args
+        return b"CHANGELOG.md\0"
+
+    monkeypatch.setattr(preview.subprocess, "check_output", git)
+    monkeypatch.setattr(generate, "_docs_stale", lambda: ["changelog.md"])
+    assert preview.main(["--since", "origin/main"]) == 1

@@ -472,14 +472,11 @@ class _DownloadCache:
         from sportsdataverse.cache import CachedResponse, cache_get
 
         cached = cache_get(self.url, self.params, ttl=self.ttl)
-        if cached is None:
-            return None
-        return CachedResponse(cached, url=self.url, status_code=200, from_cache=True)
+        return None if cached is None else CachedResponse(cached, url=self.url, status_code=200, from_cache=True)
 
     def finish(self, response: requests.Response, status: int | None) -> requests.Response:
         """Leave the original response and its stream with the caller, including on a cache write."""
-        cacheable = self.cacheable
-        if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
+        if self.cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
             _cache_json(response, self.url, self.params, self.ttl)
         return response
 

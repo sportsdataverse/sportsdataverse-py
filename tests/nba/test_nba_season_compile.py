@@ -399,3 +399,26 @@ def test_cache_key_separates_lineup_sources(tmp_path, monkeypatch):
     C.compile_nba_season(2024, cache_dir=str(tmp_path), delay_s=0.0, lineup_source="rotation")
     C.compile_nba_season(2024, cache_dir=str(tmp_path), delay_s=0.0, lineup_source="pbp")  # its own cache hit
     assert sources == ["pbp", "rotation"]
+
+
+def test_failed_refresh_keeps_the_previous_game(tmp_path, monkeypatch):
+    fixtures = pathlib.Path(__file__).resolve().parents[1] / "fixtures"
+    season = pl.read_parquet(fixtures / "bb_team_season_rates" / "nba_possessions_2024.parquet")
+    gid = season["game_id"][0]
+    game = season.filter(pl.col("game_id") == gid)
+    path = tmp_path / C._game_cache_key(gid)
+    C._cache_game(game, gid, path)
+    original = path.read_bytes()
+
+    with pytest.raises(ValueError, match="expected possessions"):
+        C._cache_game(season, gid, path)
+
+    def interrupt(self, output):
+        output.write_bytes(original[:100])
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(pl.DataFrame, "write_parquet", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        C._cache_game(game, gid, path)
+    assert path.read_bytes() == original
+    assert list(tmp_path.iterdir()) == [path]

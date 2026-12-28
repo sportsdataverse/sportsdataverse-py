@@ -444,8 +444,26 @@ def reconcile(base: dict, incoming: dict, combined: dict) -> list[str]:
         if actual is None or choose(limit, actual) != actual:
             failures.append(f"{name}: combined {actual} misses {limit}")
 
+    missing = [
+        f"{label}: no protected mypy target inventory"
+        for label, snapshot in (("base", base), ("incoming", incoming), ("combined", combined))
+        if not isinstance(snapshot.get("details", {}).get("mypy_targets"), list)
+    ]
+    if missing:
+        return failures + missing
     required = set(base["details"]["mypy_targets"]) | set(incoming["details"]["mypy_targets"])
-    present = set(combined["details"]["mypy_targets"])
+    inventory = combined["details"]["mypy_targets"]
+    present = set(inventory)
+    if len(present) != len(inventory):
+        failures.append("Duplicate mypy targets in combined inventory")
+    measured = combined["metrics"]
+    if "mypy_checked_files" in measured and measured["mypy_checked_files"]["value"] != len(present):
+        failures.append(f"mypy_checked_files must match the {len(present)} distinct protected paths")
+    outside = combined["details"].get("handwritten_files_outside_mypy")
+    if outside is not None and "handwritten_files" in measured and "mypy_handwritten_files" in measured:
+        expected = measured["handwritten_files"]["value"] - len(outside)
+        if measured["mypy_handwritten_files"]["value"] != expected:
+            failures.append(f"mypy_handwritten_files must match the {expected} checked library paths")
     print(f"Protected mypy paths: {len(required)} required, {len(present)} measured")
     failures.extend(f"Missing protected path: {path}" for path in sorted(required - present))
     return failures

@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import logging
 import os
+import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
-from collections.abc import Callable
 
 if TYPE_CHECKING:
     from .nba_possessions import RawStoreDir
@@ -223,6 +224,23 @@ def _fetch_possessions(
     )
 
 
+def _validate_game(frame: pl.DataFrame, gid: str) -> None:
+    if frame.is_empty() or "game_id" not in frame or not (frame["game_id"] == gid).fill_null(False).all():
+        raise ValueError(f"expected possessions for game {gid} only")
+
+
+def _cache_game(frame: pl.DataFrame, gid: str, destination: Path) -> None:
+    """Never truncate the last valid game if a refresh is interrupted."""
+    _validate_game(frame, gid)
+    with tempfile.NamedTemporaryFile(dir=destination.parent, suffix=".tmp", delete=False) as stream:
+        pending = Path(stream.name)
+    try:
+        frame.write_parquet(pending)
+        pending.replace(destination)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
 def _compile_games(
     game_ids: list[str],
     cdir: Path,
@@ -242,7 +260,9 @@ def _compile_games(
         # --- cache hit ---
         if resume and cache_path.exists():
             try:
-                frames.append(pl.read_parquet(cache_path))
+                cached = pl.read_parquet(cache_path)
+                _validate_game(cached, gid)
+                frames.append(cached)
                 continue
             except Exception as exc:  # corrupt cache -> fall through to re-fetch
                 _LOG.warning("re-fetch %s: bad cache (%s)", gid, exc)
@@ -260,7 +280,7 @@ def _compile_games(
             _LOG.info("skip game %s (%d/%d): no possessions", gid, i, total)
             continue
 
-        poss.write_parquet(cache_path)
+        _cache_game(poss, gid, cache_path)
         frames.append(poss)
         _LOG.info("compiled %s (%d/%d)", gid, i, total)
 

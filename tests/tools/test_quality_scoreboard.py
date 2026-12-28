@@ -382,7 +382,7 @@ def test_reconciliation_preserves_both_limits_and_both_inventories(tmp_path, mon
             "metrics": {
                 "complexity": qs.metric(complexity, "lower", "complexity"),
                 "branches": qs.metric(branches, "lower", "branches"),
-                "checked": qs.metric(len(paths), "higher", "checked"),
+                "mypy_checked_files": qs.metric(len(paths), "higher", "checked"),
             },
             "details": {"mypy_targets": paths},
         }
@@ -401,3 +401,12 @@ def test_reconciliation_preserves_both_limits_and_both_inventories(tmp_path, mon
     assert {p: p.read_bytes() for p in tmp_path.iterdir()} == before
     write("combined", 26, 9, ["a", "b"])
     assert qs.main() == 0
+    combined = json.loads(Path("combined").read_text())
+    combined["metrics"]["mypy_checked_files"]["value"] = 1
+    Path("combined").write_text(json.dumps(combined))
+    assert qs.main() == 1
+    assert "2 distinct protected paths" in capsys.readouterr().err
+    combined["details"]["mypy_targets"].append("a")
+    assert any("Duplicate" in issue for issue in qs.reconcile(combined, combined, combined))
+    historical = {"metrics": combined["metrics"], "details": {}}
+    assert "base: no protected mypy target inventory" in qs.reconcile(historical, combined, combined)

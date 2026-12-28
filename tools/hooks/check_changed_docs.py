@@ -72,7 +72,9 @@ def main(paths: list[str]) -> int:
     args = parser.parse_args(paths)
     paths = args.files
     if args.since:
-        base = subprocess.check_output(["git", "merge-base", "--", args.since, "HEAD"], text=True).strip()
+        base = subprocess.check_output(
+            ["git", "merge-base", "--", args.since, "HEAD"], cwd=generate.ROOT, text=True
+        ).strip()
         changes = subprocess.check_output(
             [
                 "git",
@@ -85,13 +87,17 @@ def main(paths: list[str]) -> int:
                 ":(glob)sportsdataverse/**/*.py",
                 "docs/docs",
                 "tools/codegen",
+                "tools/hooks/sync_docs_changelog.py",
+                "CHANGELOG.md",
+                "changelog.d",
             ],
+            cwd=generate.ROOT,
         )
         paths.extend(path.decode("utf-8") for path in changes.split(b"\0") if path)
         if not paths:
             return 0
 
-    # pre-commit runs the mandatory, full drift hook immediately after this
+    # The pre-push stage runs the mandatory full drift hook after this
     # preview. Running the entire corpus twice on shared changes buys nothing.
     if args.before_full:
         leagues = generate._doc_leagues()

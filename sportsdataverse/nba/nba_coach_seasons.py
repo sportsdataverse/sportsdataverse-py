@@ -456,10 +456,12 @@ def _staff_loader(league_id: str) -> _SeasonListLoader:
     if league_id == "10":
         from sportsdataverse.wnba.wnba_loaders import load_wnba_stats_coaches
 
-        return load_wnba_stats_coaches
-    from sportsdataverse.nba.nba_loaders import load_nba_stats_coaches
+        loader: _SeasonListLoader = load_wnba_stats_coaches
+    else:
+        from sportsdataverse.nba.nba_loaders import load_nba_stats_coaches
 
-    return load_nba_stats_coaches
+        loader = load_nba_stats_coaches
+    return loader
 
 
 @overload
