@@ -140,6 +140,90 @@ def _state_is_before_play(result_rows: list[dict[str, Any]]) -> bool:
     return len(halves) > 1
 
 
+def _appearance_records(result_rows: list[dict[str, Any]], before: bool) -> list[dict[str, Any]]:
+    """Pair each at-bat's initial base state with its terminal score in feed order."""
+    first: dict[str, dict[str, Any]] = {}
+    first_key: dict[str, tuple] = {}
+    terminal: dict[str, dict[str, Any]] = {}
+    terminal_key: dict[str, tuple] = {}
+    for row in result_rows:
+        ab = row.get("atBatId")
+        if ab is None:
+            continue
+        key = (int(row.get("outs") or 0), int(row.get("sequenceNumber") or 0))
+        if ab not in terminal_key or key > terminal_key[ab]:
+            terminal_key[ab] = key
+            terminal[ab] = row
+        if ab not in first_key or key < first_key[ab]:
+            first_key[ab] = key
+            first[ab] = row
+
+    recs = []
+    for ab, row in terminal.items():  # insertion order: the payload's
+        period = row.get("period") or {}
+        ptype = period.get("type")
+        half = "top" if ptype == "Top" else "bottom" if ptype == "Bottom" else None
+        if half is None:
+            continue
+        state_row = first[ab] if before else row
+        p_types = {p.get("type") for p in state_row.get("participants") or []}
+        team_id_match = _TEAM_ID_RE.search(((row.get("team") or {}).get("$ref")) or "")
+        recs.append(
+            {
+                "inning": int(period.get("number") or 0),
+                "half": half,
+                "row_outs": int(state_row.get("outs") or 0),
+                "on_first": "onFirst" in p_types,
+                "on_second": "onSecond" in p_types,
+                "on_third": "onThird" in p_types,
+                "away_score": int(row.get("awayScore") or 0),
+                "home_score": int(row.get("homeScore") or 0),
+                "batting_team_id": team_id_match.group(1) if team_id_match else None,
+            }
+        )
+    return recs
+
+
+def _state_frame(recs: list[dict[str, Any]], game_id: str | None, before: bool) -> pl.DataFrame:
+    """Shift post-play feeds within each half, retaining game-wide score changes."""
+    df = pl.DataFrame(recs).with_row_index("play_seq")
+    half_grp = ["inning", "half"]
+    df = df.with_columns(
+        *(
+            (
+                pl.col(c).cast(pl.Int64) if before else pl.col(c).cast(pl.Int64).shift(1, fill_value=0).over(half_grp)
+            ).alias(a)
+            for c, a in (("row_outs", "outs"), ("on_first", "pre_1"), ("on_second", "pre_2"), ("on_third", "pre_3"))
+        ),
+        (pl.col("away_score") + pl.col("home_score")).alias("runs_after"),
+        (pl.col("home_score").shift(1, fill_value=0) - pl.col("away_score").shift(1, fill_value=0)).alias("score_diff"),
+    )
+    df = df.with_columns(
+        (pl.col("away_score").shift(1, fill_value=0) + pl.col("home_score").shift(1, fill_value=0)).alias("runs_before")
+    )
+    df = df.with_columns(
+        (
+            pl.col("pre_1").cast(pl.Utf8).str.replace("0", "_")
+            + pl.col("pre_2").cast(pl.Utf8).str.replace("1", "2").str.replace("0", "_")
+            + pl.col("pre_3").cast(pl.Utf8).str.replace("1", "3").str.replace("0", "_")
+        ).alias("base_state"),
+        pl.lit(game_id).alias("game_id"),
+        pl.col("play_seq").cast(pl.Int64),
+    )
+    return df.select(
+        "game_id",
+        "inning",
+        "half",
+        "base_state",
+        "outs",
+        "runs_before",
+        "runs_after",
+        "batting_team_id",
+        "play_seq",
+        "score_diff",
+    ).with_columns(pl.col("game_id").cast(pl.Utf8), pl.col("batting_team_id").cast(pl.Utf8))
+
+
 def college_baseball_state(plays: dict[str, Any], *, league: str) -> pl.DataFrame:
     """Reconstruct pre-play base-out state from an ESPN college game_plays payload.
 
@@ -202,84 +286,11 @@ def college_baseball_state(plays: dict[str, Any], *, league: str) -> pl.DataFram
         started = {it.get("atBatId") for it in items if (it.get("type") or {}).get("text") == "Start Batter/Pitcher"}
         result_rows = [row for row in result_rows if not started or row.get("atBatId") in started]
 
-    first: dict[str, dict[str, Any]] = {}
-    first_key: dict[str, tuple] = {}
-    terminal: dict[str, dict[str, Any]] = {}
-    terminal_key: dict[str, tuple] = {}
-    for row in result_rows:
-        ab = row.get("atBatId")
-        if ab is None:
-            continue
-        key = (int(row.get("outs") or 0), int(row.get("sequenceNumber") or 0))
-        if ab not in terminal_key or key > terminal_key[ab]:
-            terminal_key[ab] = key
-            terminal[ab] = row
-        if ab not in first_key or key < first_key[ab]:
-            first_key[ab] = key
-            first[ab] = row
-
-    recs = []
-    for ab, row in terminal.items():  # insertion order: the payload's
-        period = row.get("period") or {}
-        ptype = period.get("type")
-        half = "top" if ptype == "Top" else "bottom" if ptype == "Bottom" else None
-        if half is None:
-            continue
-        state_row = first[ab] if before else row
-        p_types = {p.get("type") for p in state_row.get("participants") or []}
-        team_id_match = _TEAM_ID_RE.search(((row.get("team") or {}).get("$ref")) or "")
-        recs.append(
-            {
-                "inning": int(period.get("number") or 0),
-                "half": half,
-                "row_outs": int(state_row.get("outs") or 0),
-                "on_first": "onFirst" in p_types,
-                "on_second": "onSecond" in p_types,
-                "on_third": "onThird" in p_types,
-                "away_score": int(row.get("awayScore") or 0),
-                "home_score": int(row.get("homeScore") or 0),
-                "batting_team_id": team_id_match.group(1) if team_id_match else None,
-            }
-        )
+    recs = _appearance_records(result_rows, before)
     if not recs:
         return pl.DataFrame(schema=_STATE_SCHEMA)
 
-    df = pl.DataFrame(recs).with_row_index("play_seq")
-    half_grp = ["inning", "half"]
-    df = df.with_columns(
-        *(
-            (
-                pl.col(c).cast(pl.Int64) if before else pl.col(c).cast(pl.Int64).shift(1, fill_value=0).over(half_grp)
-            ).alias(a)
-            for c, a in (("row_outs", "outs"), ("on_first", "pre_1"), ("on_second", "pre_2"), ("on_third", "pre_3"))
-        ),
-        (pl.col("away_score") + pl.col("home_score")).alias("runs_after"),
-        (pl.col("home_score").shift(1, fill_value=0) - pl.col("away_score").shift(1, fill_value=0)).alias("score_diff"),
-    )
-    df = df.with_columns(
-        (pl.col("away_score").shift(1, fill_value=0) + pl.col("home_score").shift(1, fill_value=0)).alias("runs_before")
-    )
-    df = df.with_columns(
-        (
-            pl.col("pre_1").cast(pl.Utf8).str.replace("0", "_")
-            + pl.col("pre_2").cast(pl.Utf8).str.replace("1", "2").str.replace("0", "_")
-            + pl.col("pre_3").cast(pl.Utf8).str.replace("1", "3").str.replace("0", "_")
-        ).alias("base_state"),
-        pl.lit(game_id).alias("game_id"),
-        pl.col("play_seq").cast(pl.Int64),
-    )
-    return df.select(
-        "game_id",
-        "inning",
-        "half",
-        "base_state",
-        "outs",
-        "runs_before",
-        "runs_after",
-        "batting_team_id",
-        "play_seq",
-        "score_diff",
-    ).with_columns(pl.col("game_id").cast(pl.Utf8), pl.col("batting_team_id").cast(pl.Utf8))
+    return _state_frame(recs, game_id, before)
 
 
 def college_baseball_re24(
@@ -364,6 +375,67 @@ def college_baseball_re24(
     return out.to_pandas() if return_as_pandas else out
 
 
+def _run_values(state: pl.DataFrame, matrix: pl.DataFrame) -> pl.DataFrame:
+    """Compute changes in expected runs without crossing half-inning boundaries."""
+    ordered = state.sort(["game_id", "play_seq"]).with_columns(
+        (pl.col("runs_after") - pl.col("runs_before")).alias("runs_on_play")
+    )
+    lut = {(r["base_state"], r["outs"]): r["run_expectancy"] for r in matrix.to_dicts()}
+
+    def _re(base_state: str, outs: int) -> float:
+        return 0.0 if outs >= 3 else lut.get((base_state, outs), 0.0)
+
+    rows = ordered.to_dicts()
+    re_before = [_re(r["base_state"], r["outs"]) for r in rows]
+    # after-state of PA i is the before-state of PA i+1 within the same half;
+    # the last PA of a half (or game) has no observed after-state -> 0 RE
+    # (inning/game over), matching mlb_run_expectancy.run_value's convention.
+    re_after = []
+    for i, r in enumerate(rows):
+        nxt = rows[i + 1] if i + 1 < len(rows) else None
+        if (
+            nxt is not None
+            and nxt["game_id"] == r["game_id"]
+            and nxt["inning"] == r["inning"]
+            and nxt["half"] == r["half"]
+        ):
+            re_after.append(_re(nxt["base_state"], nxt["outs"]))
+        else:
+            re_after.append(0.0)
+    run_val = [ra - rb + r["runs_on_play"] for ra, rb, r in zip(re_after, re_before, rows)]
+
+    return ordered.with_columns(
+        pl.Series("re_before", re_before, dtype=pl.Float64),
+        pl.Series("re_after", re_after, dtype=pl.Float64),
+        pl.Series("run_value", run_val, dtype=pl.Float64),
+    )
+
+
+def _play_wpa(out: pl.DataFrame, results: pl.DataFrame, innings: int) -> pl.DataFrame:
+    """Append each game's final outcome before differencing win expectancy."""
+    half = ["game_id", "inning", "half"]
+    we_input = out.rename({"outs": "outs_start"}).with_columns(
+        pl.col("play_seq").alias("at_bat_index"),
+        (pl.col("runs_on_play").sum().over(half) - pl.col("runs_on_play").cum_sum().over(half) + pl.col("runs_on_play"))
+        .cast(pl.Int64)
+        .alias("runs_rest_of_inning"),
+    )
+    we = add_home_win_exp(we_input, default_innings=innings, prior_weight=_PRIOR_WEIGHT).select(
+        "game_id", "at_bat_index", "home_win_exp"
+    )
+    # One row past each game's last PA carries the result, which is what that PA's WPA is measured against.
+    results = _one_result_per_game(results)
+    assert we.schema["game_id"] == results.schema["game_id"], (
+        f"game_id dtype mismatch: state={we.schema['game_id']} results={results.schema['game_id']}"
+    )
+    terminal = (
+        we.group_by("game_id")
+        .agg(pl.col("at_bat_index").max() + 1)
+        .join(results.select("game_id", _terminal_win_exp()), on="game_id", how="inner")
+    )
+    return mlb_win_probability_added(pl.concat([we, terminal]))
+
+
 def college_baseball_wpa(
     seasons: int | list[int] | None = None,
     *,
@@ -419,60 +491,8 @@ def college_baseball_wpa(
         return out.to_pandas() if return_as_pandas else out
 
     matrix = college_baseball_re24(league=league, state=state)
-    ordered = state.sort(["game_id", "play_seq"]).with_columns(
-        (pl.col("runs_after") - pl.col("runs_before")).alias("runs_on_play")
-    )
-    lut = {(r["base_state"], r["outs"]): r["run_expectancy"] for r in matrix.to_dicts()}
-
-    def _re(base_state: str, outs: int) -> float:
-        return 0.0 if outs >= 3 else lut.get((base_state, outs), 0.0)
-
-    rows = ordered.to_dicts()
-    re_before = [_re(r["base_state"], r["outs"]) for r in rows]
-    # after-state of PA i is the before-state of PA i+1 within the same half;
-    # the last PA of a half (or game) has no observed after-state -> 0 RE
-    # (inning/game over), matching mlb_run_expectancy.run_value's convention.
-    re_after = []
-    for i, r in enumerate(rows):
-        nxt = rows[i + 1] if i + 1 < len(rows) else None
-        if (
-            nxt is not None
-            and nxt["game_id"] == r["game_id"]
-            and nxt["inning"] == r["inning"]
-            and nxt["half"] == r["half"]
-        ):
-            re_after.append(_re(nxt["base_state"], nxt["outs"]))
-        else:
-            re_after.append(0.0)
-    run_val = [ra - rb + r["runs_on_play"] for ra, rb, r in zip(re_after, re_before, rows)]
-
-    out = ordered.with_columns(
-        pl.Series("re_before", re_before, dtype=pl.Float64),
-        pl.Series("re_after", re_after, dtype=pl.Float64),
-        pl.Series("run_value", run_val, dtype=pl.Float64),
-    )
-
-    half = ["game_id", "inning", "half"]
-    we_input = out.rename({"outs": "outs_start"}).with_columns(
-        pl.col("play_seq").alias("at_bat_index"),
-        (pl.col("runs_on_play").sum().over(half) - pl.col("runs_on_play").cum_sum().over(half) + pl.col("runs_on_play"))
-        .cast(pl.Int64)
-        .alias("runs_rest_of_inning"),
-    )
-    we = add_home_win_exp(we_input, default_innings=innings, prior_weight=_PRIOR_WEIGHT).select(
-        "game_id", "at_bat_index", "home_win_exp"
-    )
-    # One row past each game's last PA carries the result, which is what that PA's WPA is measured against.
-    results = _one_result_per_game(results)
-    assert we.schema["game_id"] == results.schema["game_id"], (
-        f"game_id dtype mismatch: state={we.schema['game_id']} results={results.schema['game_id']}"
-    )
-    terminal = (
-        we.group_by("game_id")
-        .agg(pl.col("at_bat_index").max() + 1)
-        .join(results.select("game_id", _terminal_win_exp()), on="game_id", how="inner")
-    )
-    wpa = mlb_win_probability_added(pl.concat([we, terminal]))
+    out = _run_values(state, matrix)
+    wpa = _play_wpa(out, results, innings)
 
     result = out.join(wpa.rename({"at_bat_index": "play_seq"}), on=["game_id", "play_seq"], how="left").select(
         "game_id", "play_seq", "re_before", "re_after", "run_value", "wpa"

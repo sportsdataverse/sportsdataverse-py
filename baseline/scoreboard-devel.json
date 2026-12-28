@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 154,
+      "value": 146,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1406,
+      "value": 1407,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -1754,6 +1754,7 @@
       "tools/codegen/loader_render.py",
       "tools/codegen/output_plan.py",
       "tools/codegen/request_examples.py",
+      "tools/codegen/spec.py",
       "tools/fit_football_hockey_stabilization.py",
       "tools/fit_nhl_goals_per_win.py",
       "tools/hooks/check_changed_docs.py",
@@ -1811,7 +1812,7 @@
       "tools/validation/release_check.py",
       "tools/validation/situational_readback.py"
     ],
-    "mypy_provenance": "Protect all 1,406 explicit mypy targets, including 1,324 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,407 explicit mypy targets, including 1,324 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

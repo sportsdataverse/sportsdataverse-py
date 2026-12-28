@@ -13,7 +13,7 @@ Nil 100.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/nil-100`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/nil-100](https://api.on3.com/public/rdb/v1/nil-100)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/nil-100?year=2025](https://api.on3.com/public/rdb/v1/nil-100?year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -38,7 +38,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_nil_100-example}
 
 ```python
-on3_nil_100()
+on3_nil_100(year=2025)
 ```
 
 ## on3_nil_100_v2
@@ -238,11 +238,12 @@ Nil compliances state.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/nil-compliances/state`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/nil-compliances/state](https://api.on3.com/public/rdb/v1/nil-compliances/state)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/nil-compliances/state?abr=AL](https://api.on3.com/public/rdb/v1/nil-compliances/state?abr=AL)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `stateKey` | `state_key` |  |  | `Y` | stateKey query parameter. |
+| `abr` | `abr` |  |  | `Y` | abr query parameter. |
 
 ### Returns {#on3_nil_compliances_state-returns}
 
@@ -263,7 +264,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_nil_compliances_state-example}
 
 ```python
-on3_nil_compliances_state()
+on3_nil_compliances_state(abr='AL')
 ```
 
 ## on3_nil_rankings
@@ -272,7 +273,7 @@ Nil rankings.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/nil-rankings`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/nil-rankings](https://api.on3.com/public/rdb/v1/nil-rankings)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/nil-rankings?sportKey=1&year=2025](https://api.on3.com/public/rdb/v1/nil-rankings?sportKey=1&year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -446,5 +447,5 @@ Nil rankings.
 ### Example {#on3_nil_rankings-example}
 
 ```python
-on3_nil_rankings()
+on3_nil_rankings(sport_key=1, year=2025)
 ```

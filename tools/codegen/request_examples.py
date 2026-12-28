@@ -61,11 +61,13 @@ def _transform(name: str, module: str = "sportsdataverse._codegen_runtime") -> C
 
     from sportsdataverse import _codegen_runtime
 
-    found = getattr(importlib.import_module(module), name, None)
+    candidate = getattr(importlib.import_module(module), name, None)
     # ponytail: nfl_api_runtime._bool_str is a copy of the shared bool_str.
-    found = found or getattr(_codegen_runtime, {"_bool_str": "bool_str"}.get(name, name), None)
+    found: object = candidate or getattr(_codegen_runtime, {"_bool_str": "bool_str"}.get(name, name), None)
     if found is None:
         raise ValueError(f"runtime name {name!r} is in neither {module} nor sportsdataverse._codegen_runtime")
+    if not callable(found):
+        raise ValueError(f"runtime transform {name!r} is not callable")
     return found
 
 
@@ -73,6 +75,8 @@ def _apply_transform(p: spec.Param, value: object, vals: dict, getter_module: st
     """What the wrapper computes for ``p`` from ``value`` (see :meth:`spec.Param.transform_call`)."""
     if p.transform_offset is not None:
         return None if value is None else int(cast(SupportsInt | str, value)) + p.transform_offset
+    if p.transform is None:
+        raise spec.SpecError(f"{p.python_name}: missing transform or offset")
     return _transform(p.transform, getter_module)(value, *[vals[w] for w in p.transform_with])
 
 

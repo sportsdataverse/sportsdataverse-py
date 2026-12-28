@@ -480,48 +480,32 @@ blocking.filter(pl.col("block_opps") >= 1000).sort("blocking_runs", descending=T
 
 Per-catcher framing runs from a smooth called-strike logistic (Savant method).
 
-A logistic P(called strike | zone location) is fit on all takes (the T6.4
-zone model, `sportsdataverse.mlb.mlb_umpire_zone.mlb_umpire_called_strike_prob`);
-then, over **shadow-zone** takes only -- those with `shadow_lo <=
-P_strike <= shadow_hi`, i.e. near the rulebook edge where receiving
-actually moves the call -- `framing_run = (actual_strike - P_strike) *
-strike_run_value(count)`. `strike_run_value` is the count's defensive
-run value from
-`sportsdataverse.mlb.mlb_run_values.count_strike_run_value`. Summed
-per catcher (Savant's `fielder_2`, cast `Utf8` at the boundary). The
-`takes` column counts *all* takes handled (workload), while the runs sum
-only over the frameable shadow-zone subset.
+The zone model estimates `P_strike` for each take. Only shadow-zone
+pitches (`shadow_lo <= P_strike <= shadow_hi`) contribute to the raw
+sums. Each is worth `(actual_strike - P_strike) * strike_run_value(count)`
+defensive runs. Workload counts every take. See
+`sportsdataverse.mlb.mlb_umpire_zone.mlb_umpire_called_strike_prob` and
+`sportsdataverse.mlb.mlb_run_values.count_strike_run_value`.
 
-Both sums are centered on the league: the regular season's mean per take is
-subtracted once for every take the catcher received, so a regular season's
-catchers add up to zero. The zone logistic calls near-edge pitches strikes
-slightly too often (0.508 against 0.499 actual over 2024's shadow zone, and
-more so with two strikes, where a strike is worth most), which charged
-every catcher about 0.9 runs per 1,000 takes. On full seasons against
-Savant's `rv_tot` (catchers with 500+ takes), centering moved the
-correlation from 0.885 to 0.945 in 2024 (n=58) and from 0.898 to 0.945 in
-2019 (n=64), and the mean gap from -5.2 to -0.2 and from -4.8 to 0.0 runs.
+Both sums subtract the regular-season mean per take for every take received.
+The model overcalled 2024 shadow strikes (0.508 predicted vs 0.499 actual),
+especially with two strikes, costing about 0.9 runs per 1,000 takes.
+Centering improved correlation with Savant's `rv_tot` for catchers with
+500+ takes from 0.885 to 0.945 in 2024 (n=58) and 0.898 to 0.945 in 2019
+(n=64). Mean errors fell from -5.2 to -0.2 and -4.8 to 0.0 runs respectively.
 
-From 2026 every call is challengeable and Savant's location frame moves to
-the middle of the plate (`rules/mlb.yaml#mlb-2026-abs-challenge-system`,
-`#mlb-2026-savant-plate-location-middle-of-plate`): the location logistic
-is fit on pre-2026 takes only (a `UserWarning` when 2026+ rows are
-present) and a catcher's 2026+ takes are summed on their own row,
-`abs_era = True`, so framing runs earned against challengeable calls are
-never added to pre-2026 ones. Each era is centered on its own takes.
+In 2026, challengeable calls and middle-of-plate locations begin. The zone
+fit uses pre-2026 takes only and warns on later data. Each era is centered
+separately. See `rules/mlb.yaml#mlb-2026-abs-challenge-system` and
+`#mlb-2026-savant-plate-location-middle-of-plate`.
 
-Season type: the frame is first cut to one season type by Savant's
-`game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
-so spring training, exhibition and All-Star takes never count. The
-called-strike logistic and the count run values are always FIT on the
-frame's regular-season pitches. A `season_type="postseason"` table scores
-postseason takes against that regular-season zone and those run values:
-a postseason has only about 5,000 takes, the zone an umpire calls does not
-change in October, and a postseason-only fit would let one series' umpires
-define "expected". The league mean that centers the table is the regular
-season's too, so a postseason table need not add up to zero. A frame with
-no regular-season rows falls back to fitting on the postseason rows, with a
-`UserWarning`.
+`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type` uses Savant's `game_type` to exclude
+spring training, exhibition and All-Star pitches. For `season_type="postseason"`, pass both regular-season
+and postseason pitches. A postseason has only about 5,000 takes. Using the regular-season zone, count values
+and centering avoids letting the umpires from one short series set the baseline for that series.
+The regular-season table sums to zero within each era. A postseason table can have a nonzero total.
+If an era has no regular-season reference takes, its postseason takes supply its own centering mean.
+If the entire input lacks regular-season rows, the fit uses postseason data with a `UserWarning`.
 
 **Parameters**
 
@@ -669,17 +653,17 @@ empirical bin surface, roughly halving the gap to Savant's leaderboard
 dynamically from the responsible position's `fielder_{position}` column
 (cast `Utf8` at the boundary).
 
-Season type: the frame is first cut to one season type by Savant's
-`game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
-so spring training, exhibition and All-Star balls in play never count. The
-per-position catch logistic is always FIT on the frame's regular-season
-balls in play. A `season_type="postseason"` table scores postseason
-balls in play against that regular-season fit, and splits directions
-against the regular-season median landing spots: a postseason has about
-2,000 balls in play over nine positions, so a per-position fit on it would
-be noise, and a catch's difficulty does not change in October. A frame
-with no regular-season rows falls back to fitting on the postseason rows,
-with a `UserWarning`.
+`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type` selects balls in play by Savant's
+`game_type` and excludes spring training, exhibition and All-Star games. Regular-season probabilities
+are in-sample estimates. For `season_type="postseason"`, pass both regular-season and postseason rows.
+The regular season supplies a larger sample for each position's catch model and median landing spot.
+Only about 2,000 balls in play across nine positions are available in a typical postseason.
+
+If a position has regular-season data but fewer than `min_fit` observations, its regular-season out rate
+supplies the expected probability for every ball at that position. A position missing entirely from the
+regular-season fit uses its postseason out rate and median landing spot, with a `UserWarning`. Its OAA
+then sums to zero across fielders. If the entire input lacks regular-season rows, the model fits on
+postseason balls in play with a `UserWarning`.
 
 **Parameters**
 
@@ -694,7 +678,7 @@ with a `UserWarning`.
 
 **Returns**
 
-one row per `(fielder_id, position)` -- or per `(fielder_id, position, direction)` when `by_direction=True` -- with `opportunities` and `oaa`, over the chosen season type's balls in play only. The rendered column table comes from the committed returns schema (`tools/codegen/schemas/autodoc/mlb/mlb_fielding_oaa.yaml`); a Markdown table written here would be collapsed onto one line by the docs renderer, which joins the lines of a `Returns:` block.
+one row per `(fielder_id, position)` -- or per `(fielder_id, position, direction)` when `by_direction=True` -- with `opportunities` and `oaa`, over the chosen season type's balls in play only.
 
 | col_name | type | description |
 |---|---|---|

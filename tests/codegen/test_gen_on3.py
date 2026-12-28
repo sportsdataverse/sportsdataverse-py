@@ -83,3 +83,40 @@ def test_idempotent(tmp_path, monkeypatch):
     assert first == second
     assert b"api.on3.com/public/rdb/v1" in first
     assert first == (_GEN.parent / "endpoints/on3.yaml").read_bytes()
+
+
+def test_every_on3_public_example_has_a_matching_request_receipt(monkeypatch):
+    """Compare the rendered URL and the actual wrapper request with independent public GET receipts."""
+    import json
+    from urllib.parse import urlencode
+
+    from sportsdataverse.cfb import on3
+    from tools.codegen import generate, spec
+
+    root = _GEN.parents[2]
+    recorded = json.loads((root / "tests/fixtures/reader_replay/on3_examples.json").read_bytes())["examples"]
+    api = spec.load_flat_api(generate.ENDPOINTS / "on3.yaml", {})
+    views = generate._flat_views(api, league_prefix="cfb")
+    assert {view.fn_name for view in views} == {"on3_" + short for short in recorded}
+    assert len(views) == len(recorded) == 78
+
+    def observe(url, *, params):
+        wire = {k: v for k, v in params.items() if v is not None}
+        return url + ("?" + urlencode(wire) if wire else "")
+
+    monkeypatch.setattr(on3, "_get", observe)
+    for view in views:
+        receipt = recorded[view.fn_name.removeprefix("on3_")]
+        expected = "https://api.on3.com/public/rdb/" + receipt["request"]
+        actual = getattr(on3, view.fn_name)(return_parsed=False, **view.example_args)
+        assert actual == view.valid_url == expected, view.fn_name
+        assert expected in view.docstring, view.fn_name
+        assert receipt.get("status") in {200, 204, 400, 404}, view.fn_name
+        if receipt["status"] == 200:
+            assert type(receipt.get("rows")) is int and receipt["rows"] >= 0, view.fn_name
+        else:
+            assert "rows" not in receipt, view.fn_name
+
+    # Make regressions in observed responses visible when refreshing request receipts.
+    assert sum(r["status"] == 200 for r in recorded.values()) >= 72
+    assert sum(r.get("rows", 0) > 0 for r in recorded.values()) >= 67

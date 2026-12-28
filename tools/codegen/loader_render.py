@@ -74,7 +74,7 @@ def build_loader_docstring(ld: spec.Loader, schemas: dict) -> str:
         lines.append("       the ``seasons`` argument, although the asset is named for the END year.")
         lines.append("       Most sibling loaders stamp the END year, so normalize before joining")
         lines.append("       on ``season`` across the two.")
-    elif shifted:
+    elif shifted and token is not None:
         off = int(token.group(1))
         lines.append("")
         lines.append("    .. warning:: The ``season`` COLUMN carries the END year -- it is the")
@@ -185,4 +185,7 @@ def render_loader_module(league: str, loaders: list[spec.Loader], bases: dict, s
     """Render a league's 404-safe dataset-loader module."""
     views = [_LoaderView(ld, bases, schemas) for ld in loaders]
     template = render.ENV.get_template("load_module.py.jinja")
-    return template.render(league=league, loaders=views)
+    source: object = template.render(league=league, loaders=views)
+    if not isinstance(source, str):
+        raise TypeError("loader template must produce Python source text")
+    return source

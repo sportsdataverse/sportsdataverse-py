@@ -1,0 +1,12 @@
+{
+  "key": 44,
+  "stateKey": 44,
+  "state": {
+    "key": 44,
+    "name": "Texas",
+    "abbreviation": "TX",
+    "countryKey": 1
+  },
+  "organizationType": "HighSchool",
+  "monetizationAllowed": true
+}

@@ -69,7 +69,7 @@ endpoints:
   short: collective_groups_deals
   summary: GET /rdb/v1/collective-groups/{key}/deals
 - example_args:
-    key: 1
+    key: 221
   parser: parse_on3_rdb
   path: /collective-groups/{key}
   path_params:
@@ -116,7 +116,10 @@ endpoints:
   returns_schema: native/on3/commits_organizations_org_key
   short: commits_organizations_org_key
   summary: GET /rdb/v1/commits/organizations/{orgKey}
-- extra_params:
+- example_args:
+    sport_key: 1
+    year: 2025
+  extra_params:
   - name: sport_key
     query_key: sportKey
     type: int
@@ -134,7 +137,10 @@ endpoints:
   returns_schema: native/on3/draft_organization_rank
   short: draft_organization_rank
   summary: GET /rdb/v1/draft-organization-rank
-- extra_params:
+- example_args:
+    sport_key: 1
+    year: 2025
+  extra_params:
   - name: sport_key
     query_key: sportKey
     type: int
@@ -152,7 +158,11 @@ endpoints:
   returns_schema: native/on3/draft_pick_organization_rank
   short: draft_pick_organization_rank
   summary: GET /rdb/v1/draft-pick-organization-rank
-- extra_params:
+- example_args:
+    round: 1
+    sport_key: 1
+    year: 2025
+  extra_params:
   - name: sport_key
     query_key: sportKey
     type: int
@@ -167,7 +177,11 @@ endpoints:
   returns_schema: native/on3/drafts
   short: drafts
   summary: GET /rdb/v1/drafts
-- extra_params:
+- example_args:
+    sport_key: 1
+    year: 2025
+    year_span: 1
+  extra_params:
   - name: sport_key
     query_key: sportKey
     type: int
@@ -182,7 +196,10 @@ endpoints:
   returns_schema: native/on3/drafts_by_stars
   short: drafts_by_stars
   summary: GET /rdb/v1/drafts-by-stars
-- extra_params:
+- example_args:
+    sport_key: 1
+    year: 2025
+  extra_params:
   - name: sport_key
     query_key: sportKey
     type: int
@@ -196,9 +213,14 @@ endpoints:
   summary: GET /rdb/v1/drafts-by-stars-summary
 - example_args:
     org_key: 1867
+    sport_key: 1
+    year: 2025
   extra_params:
   - name: year
     query_key: year
+    type: int
+  - name: sport_key
+    query_key: sportKey
     type: int
   parser: parse_on3_rdb
   path: /drafts/{org_key}/players
@@ -275,7 +297,9 @@ endpoints:
   returns_schema: native/on3/filters_years
   short: filters_years
   summary: GET /rdb/v1/filters/years
-- extra_params:
+- example_args:
+    year: 2025
+  extra_params:
   - name: year
     query_key: year
     type: int
@@ -303,16 +327,24 @@ endpoints:
   returns_schema: native/on3/nil_100_v2
   short: nil_100_v2
   summary: GET /rdb/v2/nil-100
-- extra_params:
+- example_args:
+    abr: AL
+  extra_params:
   - name: state_key
     query_key: stateKey
     type: int
+  - name: abr
+    query_key: abr
+    type: str
   parser: parse_on3_rdb
   path: /nil-compliances/state
   returns_schema: native/on3/nil_compliances_state
   short: nil_compliances_state
   summary: GET /rdb/v1/nil-compliances/state
-- extra_params:
+- example_args:
+    sport_key: 1
+    year: 2025
+  extra_params:
   - name: sport_key
     query_key: sportKey
     type: int
@@ -364,12 +396,20 @@ endpoints:
   summary: GET /rdb/v1/organizations/{organizationKey}/draft-class-by-state
 - example_args:
     organization_key: 1867
+    sport_key: 1
+    year: 2025
   extra_params:
   - name: page
     query_key: page
     type: int
   - name: page_size
     query_key: pageSize
+    type: int
+  - name: year
+    query_key: year
+    type: int
+  - name: sport_key
+    query_key: sportKey
     type: int
   parser: parse_on3_rdb
   path: /organizations/{organization_key}/draft-class-by-year
@@ -382,6 +422,15 @@ endpoints:
   summary: GET /rdb/v1/organizations/{organizationKey}/draft-class-by-year
 - example_args:
     organization_key: 1867
+    sport_key: 1
+    year: 2025
+  extra_params:
+  - name: year
+    query_key: year
+    type: int
+  - name: sport_key
+    query_key: sportKey
+    type: int
   parser: parse_on3_rdb
   path: /organizations/{organization_key}/draft-count-by-stars
   path_params:
@@ -393,12 +442,20 @@ endpoints:
   summary: GET /rdb/v1/organizations/{organizationKey}/draft-count-by-stars
 - example_args:
     organization_key: 1867
+    sport_key: 1
+    year: 2025
   extra_params:
   - name: page
     query_key: page
     type: int
   - name: page_size
     query_key: pageSize
+    type: int
+  - name: year
+    query_key: year
+    type: int
+  - name: sport_key
+    query_key: sportKey
     type: int
   parser: parse_on3_rdb
   path: /organizations/{organization_key}/draft-count-by-year
@@ -431,12 +488,20 @@ endpoints:
   summary: GET /rdb/v1/organizations/{organizationKey}/draft-ranking-summary
 - example_args:
     organization_key: 1867
+    sport_key: 1
+    year: 2025
   extra_params:
   - name: page
     query_key: page
     type: int
   - name: page_size
     query_key: pageSize
+    type: int
+  - name: year
+    query_key: year
+    type: int
+  - name: sport_key
+    query_key: sportKey
     type: int
   parser: parse_on3_rdb
   path: /organizations/{organization_key}/drafted-players
@@ -449,6 +514,7 @@ endpoints:
   summary: GET /rdb/v1/organizations/{organizationKey}/drafted-players
 - example_args:
     organization_key: 1867
+    year: 2025
   extra_params:
   - name: year
     query_key: year
@@ -464,6 +530,8 @@ endpoints:
   summary: GET /rdb/v1/organizations/{organizationKey}/drafts-by-stars-summary
 - example_args:
     organization_key: 1867
+    sport_key: 1
+    year: 2025
   extra_params:
   - name: sport_key
     query_key: sportKey
@@ -661,7 +729,10 @@ endpoints:
   returns_schema: native/on3/person_sport_profile_recruit
   short: person_sport_profile_recruit
   summary: GET /rdb/v1/person-sport/{psKey}/profile-recruit
-- extra_params:
+- example_args:
+    sport_key: 1
+    year: 2025
+  extra_params:
   - name: sport_key
     query_key: sportKey
     type: int
@@ -881,7 +952,7 @@ endpoints:
   short: quotes
   summary: GET /rdb/v1/quotes
 - example_args:
-    key: 1
+    key: 26
   parser: parse_on3_rdb
   path: /quotes/{key}
   path_params:
@@ -1093,7 +1164,7 @@ endpoints:
   short: transfers_latest
   summary: GET /rdb/v1/transfers/latest
 - example_args:
-    video_key: 1
+    video_key: 159962
   parser: parse_on3_rdb
   path: /videos/{video_key}
   path_params:

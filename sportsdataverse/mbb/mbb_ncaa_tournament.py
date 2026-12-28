@@ -121,7 +121,7 @@ def _seed_field(
     falls back to four per line in score order, the overflow on 16.
     ``units`` passes :func:`_seed_units` already computed for this field.
     """
-    seeds = np.zeros(score.shape[0], dtype=np.int64)
+    seeds: np.ndarray[tuple[int], np.dtype[np.int64]] = np.zeros(score.shape[0], dtype=np.int64)
     units = _seed_units(score, bid, auto) if units is None else units
     if units is None:
         field = np.flatnonzero(bid)
@@ -150,7 +150,8 @@ def _bracket_order(size: int) -> np.ndarray:
     while len(order) < size:
         n = 2 * len(order)
         order = [x for s in order for x in (s, n + 1 - s)]
-    return np.array(order)
+    slots: np.ndarray[tuple[int], np.dtype[np.int_]] = np.array(order, dtype=np.int_)
+    return slots
 
 
 def _knockout(
@@ -194,12 +195,10 @@ _NCAA_TOURNEY_NOTE = r"(?i)\bmen's basketball championship|ncaa women's (basketb
 
 def _ncaa_tournament_started(played: pl.DataFrame) -> bool:
     """Whether any NCAA tournament game (opening games on) is among the played games."""
-    return (
-        played.filter(
-            (pl.col("season_type") == 3) & pl.col("notes_headline").fill_null("").str.contains(_NCAA_TOURNEY_NOTE)
-        ).height
-        > 0
+    games = played.filter(
+        (pl.col("season_type") == 3) & pl.col("notes_headline").fill_null("").str.contains(_NCAA_TOURNEY_NOTE)
     )
+    return not games.is_empty()
 
 
 def _bracket_slots(units: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:

@@ -234,6 +234,20 @@ MLB_SEASON_TYPE_GAME_TYPES: dict[str, tuple[str, ...]] = {
 }
 
 
+def _with_batter_season(pitches: pl.DataFrame) -> pl.DataFrame:
+    """Normalize batter IDs and prefer Savant's game year over a date-derived year."""
+    from sportsdataverse._temporal import as_date
+
+    pitches = pitches.with_columns(pl.col("batter").cast(pl.Int64))
+    if "game_year" in pitches.columns:
+        season_expr = pl.col("game_year").cast(pl.Int64)
+    elif pitches.schema["game_date"] == pl.Utf8:
+        season_expr = pl.col("game_date").str.to_date().dt.year().cast(pl.Int64)
+    else:
+        season_expr = as_date(pl.col("game_date")).dt.year().cast(pl.Int64)
+    return pitches.with_columns(season_expr.alias("season"))
+
+
 def season_type_game_types(season_type: str) -> tuple[str, ...]:
     """Savant ``game_type`` codes for a season type, after validating the name.
 

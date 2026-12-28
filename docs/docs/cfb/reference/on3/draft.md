@@ -13,7 +13,7 @@ Draft organization rank.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/draft-organization-rank`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/draft-organization-rank](https://api.on3.com/public/rdb/v1/draft-organization-rank)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/draft-organization-rank?sportKey=1&year=2025](https://api.on3.com/public/rdb/v1/draft-organization-rank?sportKey=1&year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -41,7 +41,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_draft_organization_rank-example}
 
 ```python
-on3_draft_organization_rank()
+on3_draft_organization_rank(sport_key=1, year=2025)
 ```
 
 ## on3_draft_pick_organization_rank
@@ -50,7 +50,7 @@ Draft pick organization rank.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/draft-pick-organization-rank`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/draft-pick-organization-rank](https://api.on3.com/public/rdb/v1/draft-pick-organization-rank)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/draft-pick-organization-rank?sportKey=1&year=2025](https://api.on3.com/public/rdb/v1/draft-pick-organization-rank?sportKey=1&year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -78,7 +78,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_draft_pick_organization_rank-example}
 
 ```python
-on3_draft_pick_organization_rank()
+on3_draft_pick_organization_rank(sport_key=1, year=2025)
 ```
 
 ## on3_drafts
@@ -87,7 +87,7 @@ Drafts.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/drafts`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/drafts](https://api.on3.com/public/rdb/v1/drafts)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/drafts?sportKey=1&round=1&year=2025](https://api.on3.com/public/rdb/v1/drafts?sportKey=1&round=1&year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -114,7 +114,7 @@ No returns table is published for this endpoint: its committed capture has 0 row
 ### Example {#on3_drafts-example}
 
 ```python
-on3_drafts()
+on3_drafts(round=1, sport_key=1, year=2025)
 ```
 
 ## on3_drafts_by_stars
@@ -123,7 +123,7 @@ Drafts by stars.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/drafts-by-stars`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/drafts-by-stars](https://api.on3.com/public/rdb/v1/drafts-by-stars)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/drafts-by-stars?sportKey=1&year=2025&yearSpan=1](https://api.on3.com/public/rdb/v1/drafts-by-stars?sportKey=1&year=2025&yearSpan=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -163,7 +163,7 @@ Drafts by stars.
 ### Example {#on3_drafts_by_stars-example}
 
 ```python
-on3_drafts_by_stars()
+on3_drafts_by_stars(sport_key=1, year=2025, year_span=1)
 ```
 
 ## on3_drafts_by_stars_summary
@@ -172,7 +172,7 @@ Drafts by stars summary.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/drafts-by-stars-summary`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/drafts-by-stars-summary](https://api.on3.com/public/rdb/v1/drafts-by-stars-summary)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/drafts-by-stars-summary?sportKey=1&year=2025](https://api.on3.com/public/rdb/v1/drafts-by-stars-summary?sportKey=1&year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -198,7 +198,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_drafts_by_stars_summary-example}
 
 ```python
-on3_drafts_by_stars_summary()
+on3_drafts_by_stars_summary(sport_key=1, year=2025)
 ```
 
 ## on3_drafts_players
@@ -207,12 +207,13 @@ Drafts players.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/drafts/{org_key}/players`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/drafts/1867/players](https://api.on3.com/public/rdb/v1/drafts/1867/players)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/drafts/1867/players?year=2025&sportKey=1](https://api.on3.com/public/rdb/v1/drafts/1867/players?year=2025&sportKey=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `org_key` | `org_key` |  | `Y` |  | org_key path parameter. |
 | `year` | `year` |  |  | `Y` | year query parameter. |
+| `sportKey` | `sport_key` |  |  | `Y` | sportKey query parameter. |
 
 ### Returns {#on3_drafts_players-returns}
 
@@ -233,5 +234,5 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_drafts_players-example}
 
 ```python
-on3_drafts_players(org_key=1867)
+on3_drafts_players(org_key=1867, sport_key=1, year=2025)
 ```

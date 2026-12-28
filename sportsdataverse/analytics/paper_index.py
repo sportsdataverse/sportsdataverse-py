@@ -409,6 +409,49 @@ def paper_index_game(
     }
 
 
+def _completed_games(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Take the last recorded state of each completed game with a winner."""
+    home_score, away_score = (
+        pl.coalesce(final, running) if final in pbp.columns else pl.col(running)
+        for final, running in zip(FINAL_SCORE_COLUMNS, ("homeScore", "awayScore"))
+    )
+    return (
+        pbp.sort("game_play_number")
+        .group_by("game_id")
+        .agg(
+            pl.col("season").last(),
+            pl.col("seasonType").last().alias("season_type"),
+            pl.col("week").last(),
+            pl.col("status_type_completed").last().alias("completed"),
+            pl.col("homeTeamId").last().alias("home_id"),
+            pl.col("awayTeamId").last().alias("away_id"),
+            home_score.last().alias("home_score"),
+            away_score.last().alias("away_score"),
+        )
+        .filter((pl.col("completed") == True) & (pl.col("home_score") != pl.col("away_score")))  # noqa: E712
+    )
+
+
+def _pair_game_views(finals: pl.DataFrame, inputs: pl.DataFrame) -> pl.DataFrame:
+    """Attach each team's and its opponent's inputs to both perspectives of a game."""
+    home_view = finals.select(
+        "game_id", "season", "season_type", "week",
+        pl.col("home_id").alias("team_id"), pl.col("away_id").alias("opp_id"),
+        (pl.col("home_score") > pl.col("away_score")).alias("won"),
+    )  # fmt: skip
+    away_view = finals.select(
+        "game_id", "season", "season_type", "week",
+        pl.col("away_id").alias("team_id"), pl.col("home_id").alias("opp_id"),
+        (pl.col("away_score") > pl.col("home_score")).alias("won"),
+    )  # fmt: skip
+    opp_inputs = inputs.rename(lambda c: c if c == "game_id" else f"{c}_opp")
+    return (
+        pl.concat([home_view, away_view])
+        .join(inputs, on=["game_id", "team_id"], how="inner")
+        .join(opp_inputs, left_on=["game_id", "opp_id"], right_on=["game_id", "team_id_opp"], how="inner")
+    )
+
+
 def paper_index_games(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     """Paper Index of every completed game in a pbp frame, one row per team per game.
 
@@ -479,45 +522,12 @@ def paper_index_games(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
         if pbp.schema[c] != pbp.schema["pos_team_id"]:
             raise TypeError(f"{c} is {pbp.schema[c]} but pos_team_id is {pbp.schema['pos_team_id']}")
     keys = ["game_id", "pos_team_id"]
-    home_score, away_score = (
-        pl.coalesce(final, running) if final in pbp.columns else pl.col(running)
-        for final, running in zip(FINAL_SCORE_COLUMNS, ("homeScore", "awayScore"))
-    )
-    finals = (
-        pbp.sort("game_play_number")
-        .group_by("game_id")
-        .agg(
-            pl.col("season").last(),
-            pl.col("seasonType").last().alias("season_type"),
-            pl.col("week").last(),
-            pl.col("status_type_completed").last().alias("completed"),
-            pl.col("homeTeamId").last().alias("home_id"),
-            pl.col("awayTeamId").last().alias("away_id"),
-            home_score.last().alias("home_score"),
-            away_score.last().alias("away_score"),
-        )
-        .filter((pl.col("completed") == True) & (pl.col("home_score") != pl.col("away_score")))  # noqa: E712
-    )
+    finals = _completed_games(pbp)
     if league == "nfl":
         ids = pl.Series(_NFL_FRANCHISE_IDS).cast(pbp.schema["pos_team_id"]).to_list()
         finals = finals.filter(pl.col("home_id").is_in(ids) & pl.col("away_id").is_in(ids))
-    home_view = finals.select(
-        "game_id", "season", "season_type", "week",
-        pl.col("home_id").alias("team_id"), pl.col("away_id").alias("opp_id"),
-        (pl.col("home_score") > pl.col("away_score")).alias("won"),
-    )  # fmt: skip
-    away_view = finals.select(
-        "game_id", "season", "season_type", "week",
-        pl.col("away_id").alias("team_id"), pl.col("home_id").alias("opp_id"),
-        (pl.col("away_score") > pl.col("home_score")).alias("won"),
-    )  # fmt: skip
     inputs = _team_inputs(pbp, league, keys).rename({"pos_team_id": "team_id"})
-    opp_inputs = inputs.rename(lambda c: c if c == "game_id" else f"{c}_opp")
-    paired = (
-        pl.concat([home_view, away_view])
-        .join(inputs, on=["game_id", "team_id"], how="inner")
-        .join(opp_inputs, left_on=["game_id", "opp_id"], right_on=["game_id", "team_id_opp"], how="inner")
-    )
+    paired = _pair_game_views(finals, inputs)
     scored = paired["game_id"].n_unique()
     if scored < _KEEP_FLOOR * finals.height:
         warnings.warn(

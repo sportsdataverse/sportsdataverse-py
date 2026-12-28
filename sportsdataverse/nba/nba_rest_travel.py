@@ -275,9 +275,9 @@ def rest_travel_margin(diffs: pl.DataFrame, league_id: str = "00", coefs: dict[s
         One value per row; zeros when the league has no fitted entry.
     """
     c = REST_TRAVEL_CONSTANTS.get(league_id) if coefs is None else coefs
+    out: np.ndarray[tuple[int], np.dtype[np.float64]] = np.zeros(diffs.height, dtype=np.float64)
     if not c:
-        return np.zeros(diffs.height)
-    out = np.zeros(diffs.height)
+        return out
     for f in FEATURES:
         out = out + c[f] * diffs.get_column(f"d_{f}").fill_null(0.0).to_numpy()
     return out
