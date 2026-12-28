@@ -998,3 +998,28 @@ class TestSigma2UnderFitWeight:
         per = {2023: empty, 2024: _season_stints()}
         with pytest.raises(ValueError, match=r"seasons \[2023\] have no usable possessions"):
             stack_seasons(per, 2024, 0.5)
+
+
+def test_big_east_prior_uncertainty_preserves_keyed_estimates() -> None:
+    """Transfer one captured half-season's estimates and uncertainty to the other half."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "cbb_blended_rating"
+    rosters = pl.read_parquet(root / "team_rosters_2020.parquet")
+    possessions = pl.read_parquet(root / "possessions_2020.parquet")
+    resolved = resolve_possessions(possessions, build_player_xwalk(rosters))
+    even = pl.col("contest_id").cast(pl.Int64) % 2 == 0
+    previous, _ = solve_rapm_league(aggregate_stints(resolved.filter(even)))
+    prior = previous.select(
+        "player_id",
+        pl.col("orapm").alias("orapm_prior"),
+        pl.col("drapm").alias("drapm_prior"),
+        pl.col("orapm_se").alias("orapm_prior_se"),
+        pl.col("drapm_se").alias("drapm_prior_se"),
+        ((pl.col("rapm_net_se") ** 2 - pl.col("orapm_se") ** 2 - pl.col("drapm_se") ** 2) / 2).alias("prior_od_cov"),
+    ).reverse()
+    stints = aggregate_stints(resolved.filter(~even))
+    fixed, _ = solve_rapm_league(stints, prior_mean=prior)
+    propagated, _ = solve_rapm_league(stints, prior_mean=prior, prior_variance=True)
+    assert propagated.drop(*_SE6).equals(fixed.drop(*_SE6))
+    for column in _SE6:
+        assert (propagated[column] >= fixed[column]).all()
+        assert (propagated[column] > fixed[column]).any()

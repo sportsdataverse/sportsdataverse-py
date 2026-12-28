@@ -337,7 +337,7 @@ Phase-3 (manual-override UI) territory, not this task's.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, NamedTuple
 
 from sportsdataverse.mbb.mbb_lineup_stats import LineupStatSet, _field_val, _num
 
@@ -832,6 +832,123 @@ def _expected_team_threes(
     return player_3p_info, sample_base_3p
 
 
+class _TeamThrees(NamedTuple):
+    possessions: float
+    pct: float
+    attempts: float
+    base_attempts: float
+    players: dict[str, OffLuckShotTypeAndAdj3P]
+    expected: float
+    regressed: float
+
+
+def _team_threes(
+    sample_team: LineupStatSet,
+    sample_players: list[LineupStatSet],
+    base_team: LineupStatSet,
+    base_players_map: dict[str, LineupStatSet],
+    sample_3pa_override: float | None,
+    manual_overrides: list[ManualOverride] | None,
+) -> _TeamThrees:
+    """Combine shooter-specific expectations with the sample, weighted by attempts."""
+    manual_3p_pct: dict[str, float] = {
+        row["rowId"]: row["newVal"] for row in (manual_overrides or []) if row.get("statName") == "off_3p"
+    }
+
+    sample_poss = _luck_get(sample_team.get("off_poss"), 0.0)
+    sample_3p = _luck_get(sample_team.get("off_3p"), 0.0)
+    sample_3pa = (
+        sample_3pa_override
+        if sample_3pa_override is not None
+        else _luck_get(sample_team.get("total_off_3p_attempts"), 0.0)
+    )
+    base_3pa = _luck_get(base_team.get("total_off_3p_attempts"), 0.0)
+
+    player_3p_info, sample_base_3p = _expected_team_threes(
+        sample_players, base_players_map, _lineup_shots(sample_team), manual_3p_pct
+    )
+
+    total_3pa = (sample_3pa + base_3pa) or 1.0
+    regress_3p = (sample_base_3p * base_3pa + sample_3p * sample_3pa) / total_3pa
+
+    return _TeamThrees(sample_poss, sample_3p, sample_3pa, base_3pa, player_3p_info, sample_base_3p, regress_3p)
+
+
+def _manual_delta(team: LineupStatSet, field: str, manual: bool) -> float:
+    """Only team overrides have a delta. Unlike luck inputs, they use plain JS value-or-zero."""
+    adjusted: float = _num(team, field, 0.0)
+    if not manual:
+        return 0.0
+    previous: float = _field_val(team.get(field), "old_value", adjusted)
+    return adjusted - previous
+
+
+def _rebound_adjustment(miss_delta: float, orb: float, ppp: float, direct_delta: float) -> tuple[float, float]:
+    """Solve the recursive points from extra misses. The upstream division is unguarded."""
+    rebound_delta = miss_delta * orb
+    factor = rebound_delta / (1.0 - rebound_delta)
+    return factor, factor * (ppp + direct_delta)
+
+
+def _offensive_luck(
+    sample_team: LineupStatSet, threes: _TeamThrees, avg_eff: float, manual: bool
+) -> OffLuckAdjustmentDiags:
+    sample_off_3p_rate = _luck_get(sample_team.get("off_3pr"), 0.0)
+    sample_off_fga = _luck_get(sample_team.get("total_off_2p_attempts"), 0.0) + _luck_get(
+        sample_team.get("total_off_3p_attempts"), 0.0
+    )
+    sample_off_fta = _luck_get(sample_team.get("total_off_fta"), 0.0)
+    raw_sample_off_orb = _luck_get(sample_team.get("off_orb"), 0.0)
+    sample_off_orb = 0.66 if raw_sample_off_orb > 0.66 else raw_sample_off_orb
+
+    sample_off_efg = _luck_get(sample_team.get("off_efg"), 0.0)
+    sample_off_ppp = _luck_get(sample_team.get("off_ppp"), 0.0)
+    sample_def_sos = _luck_get(sample_team.get("def_adj_opp"), 0.0)
+
+    delta_to = _manual_delta(sample_team, "off_to", manual)
+    delta_2p = _manual_delta(sample_team, "off_2p", manual)
+    delta_ft = _manual_delta(sample_team, "off_ft", manual)
+    delta_3p = threes.regressed - threes.pct
+    delta_off_efg = 1.5 * delta_3p * sample_off_3p_rate + delta_2p * (1 - sample_off_3p_rate)
+    delta_misses_pct = -1 * (delta_3p * sample_off_3p_rate + delta_2p * (1 - sample_off_3p_rate))
+    delta_off_ppp_no_orb = (200 * delta_off_efg * sample_off_fga + 100 * delta_ft * sample_off_fta) / (
+        threes.possessions or 1.0
+    )
+    delta_off_orb_factor, delta_pts_off_misses = _rebound_adjustment(
+        delta_misses_pct, sample_off_orb, sample_off_ppp, delta_off_ppp_no_orb
+    )
+    delta_off_ppp_pre_to = delta_off_ppp_no_orb + delta_pts_off_misses
+    # (again plain `.value || 0`, not `_luck_get`):
+    delta_pts_lost_from_tos = delta_to * (_num(sample_team, "off_ppp", 0.0) + delta_off_ppp_pre_to)
+    delta_off_ppp = delta_off_ppp_pre_to - delta_pts_lost_from_tos
+    delta_off_adj_eff = (delta_off_ppp * avg_eff) / (sample_def_sos or 1.0)
+
+    return {
+        "avgEff": avg_eff,
+        "samplePoss": threes.possessions,
+        "sample3P": threes.pct,
+        "sample3PA": threes.attempts,
+        "base3PA": threes.base_attempts,
+        "player3PInfo": threes.players,
+        "sampleBase3P": threes.expected,
+        "regress3P": threes.regressed,
+        "sampleOff3PRate": sample_off_3p_rate,
+        "sampleOffFGA": sample_off_fga,
+        "sampleOffOrb": sample_off_orb,
+        "sampleOffEfg": sample_off_efg,
+        "sampleOffPpp": sample_off_ppp,
+        "sampleDefSos": sample_def_sos,
+        "delta3P": delta_3p,
+        "deltaOffEfg": delta_off_efg,
+        "deltaMissesPct": delta_misses_pct,
+        "deltaOffPppNoOrb": delta_off_ppp_no_orb,
+        "deltaOffOrbFactor": delta_off_orb_factor,
+        "deltaPtsOffMisses": delta_pts_off_misses,
+        "deltaOffPpp": delta_off_ppp,
+        "deltaOffAdjEff": delta_off_adj_eff,
+    }
+
+
 def calc_off_team_luck_adj(
     sample_team: LineupStatSet,
     sample_players: list[LineupStatSet],
@@ -918,103 +1035,10 @@ def calc_off_team_luck_adj(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    manual_3p_pct: dict[str, float] = {
-        row["rowId"]: row["newVal"] for row in (manual_overrides or []) if row.get("statName") == "off_3p"
-    }
-
-    sample_poss = _luck_get(sample_team.get("off_poss"), 0.0)
-    sample_3p = _luck_get(sample_team.get("off_3p"), 0.0)
-    sample_3pa = (
-        sample_3pa_override
-        if sample_3pa_override is not None
-        else _luck_get(sample_team.get("total_off_3p_attempts"), 0.0)
+    threes = _team_threes(
+        sample_team, sample_players, base_team, base_players_map, sample_3pa_override, manual_overrides
     )
-    base_3pa = _luck_get(base_team.get("total_off_3p_attempts"), 0.0)
-
-    player_3p_info, sample_base_3p = _expected_team_threes(
-        sample_players, base_players_map, _lineup_shots(sample_team), manual_3p_pct
-    )
-
-    total_3pa = (sample_3pa + base_3pa) or 1.0
-    regress_3p = (sample_base_3p * base_3pa + sample_3p * sample_3pa) / total_3pa
-
-    sample_off_3p_rate = _luck_get(sample_team.get("off_3pr"), 0.0)
-    sample_off_fga = _luck_get(sample_team.get("total_off_2p_attempts"), 0.0) + _luck_get(
-        sample_team.get("total_off_3p_attempts"), 0.0
-    )
-    sample_off_fta = _luck_get(sample_team.get("total_off_fta"), 0.0)
-    raw_sample_off_orb = _luck_get(sample_team.get("off_orb"), 0.0)
-    sample_off_orb = 0.66 if raw_sample_off_orb > 0.66 else raw_sample_off_orb
-
-    sample_off_efg = _luck_get(sample_team.get("off_efg"), 0.0)
-    sample_off_ppp = _luck_get(sample_team.get("off_ppp"), 0.0)
-    sample_def_sos = _luck_get(sample_team.get("def_adj_opp"), 0.0)
-
-    # Team only -- checks manual overrides, which is unset for a player
-    # call by construction. NOTE: plain `field?.value || 0` here, NOT
-    # `_luck_get` (see module docstring's `_luck_get` note):
-    adjusted_to = _num(sample_team, "off_to", 0.0)
-    delta_to = (
-        (adjusted_to - (_field_val(sample_team.get("off_to"), "old_value", 0.0) or adjusted_to))
-        if manual_overrides is not None
-        else 0.0
-    )
-
-    adjusted_2p = _num(sample_team, "off_2p", 0.0)
-    delta_2p = (
-        (adjusted_2p - (_field_val(sample_team.get("off_2p"), "old_value", 0.0) or adjusted_2p))
-        if manual_overrides is not None
-        else 0.0
-    )
-
-    adjusted_ft = _num(sample_team, "off_ft", 0.0)
-    delta_ft = (
-        (adjusted_ft - (_field_val(sample_team.get("off_ft"), "old_value", 0.0) or adjusted_ft))
-        if manual_overrides is not None
-        else 0.0
-    )
-
-    delta_3p = regress_3p - sample_3p
-    delta_off_efg = 1.5 * delta_3p * sample_off_3p_rate + delta_2p * (1 - sample_off_3p_rate)
-    delta_misses_pct = -1 * (delta_3p * sample_off_3p_rate + delta_2p * (1 - sample_off_3p_rate))
-    delta_off_ppp_no_orb = (200 * delta_off_efg * sample_off_fga + 100 * delta_ft * sample_off_fta) / (
-        sample_poss or 1.0
-    )
-    # pts_off_misses = delta_misses*ORB*(ppp_no_orb + pts_off_misses)
-    # ie pts_off_misses = delta_misses*ORB*ppp_no_orb/(1 - delta_misses*ORB)
-    # NOTE: unguarded division (matches upstream) -- see module docstring landmine list.
-    delta_off_orb_factor = (delta_misses_pct * sample_off_orb) / (1 - delta_misses_pct * sample_off_orb)
-    delta_pts_off_misses = delta_off_orb_factor * (sample_off_ppp + delta_off_ppp_no_orb)
-    delta_off_ppp_pre_to = delta_off_ppp_no_orb + delta_pts_off_misses
-    # (again plain `.value || 0`, not `_luck_get`):
-    delta_pts_lost_from_tos = delta_to * (_num(sample_team, "off_ppp", 0.0) + delta_off_ppp_pre_to)
-    delta_off_ppp = delta_off_ppp_pre_to - delta_pts_lost_from_tos
-    delta_off_adj_eff = (delta_off_ppp * avg_eff) / (sample_def_sos or 1.0)
-
-    return {
-        "avgEff": avg_eff,
-        "samplePoss": sample_poss,
-        "sample3P": sample_3p,
-        "sample3PA": sample_3pa,
-        "base3PA": base_3pa,
-        "player3PInfo": player_3p_info,
-        "sampleBase3P": sample_base_3p,
-        "regress3P": regress_3p,
-        "sampleOff3PRate": sample_off_3p_rate,
-        "sampleOffFGA": sample_off_fga,
-        "sampleOffOrb": sample_off_orb,
-        "sampleOffEfg": sample_off_efg,
-        "sampleOffPpp": sample_off_ppp,
-        "sampleDefSos": sample_def_sos,
-        "delta3P": delta_3p,
-        "deltaOffEfg": delta_off_efg,
-        "deltaMissesPct": delta_misses_pct,
-        "deltaOffPppNoOrb": delta_off_ppp_no_orb,
-        "deltaOffOrbFactor": delta_off_orb_factor,
-        "deltaPtsOffMisses": delta_pts_off_misses,
-        "deltaOffPpp": delta_off_ppp,
-        "deltaOffAdjEff": delta_off_adj_eff,
-    }
+    return _offensive_luck(sample_team, threes, avg_eff, manual_overrides is not None)
 
 
 def calc_off_player_luck_adj(
@@ -1083,6 +1107,65 @@ def _field_value_is_nil(field: Any) -> bool:
     return not isinstance(field, dict) or field.get("value") is None
 
 
+class _DefensiveThrees(NamedTuple):
+    pct: float
+    opponent_pct: float
+    possessions: float
+    adjustment: float
+
+
+def _defensive_threes(team: LineupStatSet) -> _DefensiveThrees:
+    """An absent opponent rate implies zero schedule adjustment."""
+    pct = _luck_get(team.get("def_3p"), 0.0)
+    opponent_pct = pct if _field_value_is_nil(team.get("def_3p_opp")) else 0.01 * _luck_get(team.get("def_3p_opp"), 0.0)
+    possessions = _luck_get(team.get("def_poss"), 0.0)
+    return _DefensiveThrees(pct, opponent_pct, possessions, (1.0 - LUCK_PCT) * (pct - opponent_pct))
+
+
+def _defensive_effect(
+    sample: LineupStatSet, threes: _DefensiveThrees, avg_eff: float, avg_3p_sos_adj: float
+) -> dict[str, float]:
+    adj_def_3p = threes.opponent_pct + avg_3p_sos_adj
+    sample_def_efg = _luck_get(sample.get("def_efg"), 0.0)
+    sample_def_ppp = _luck_get(sample.get("def_ppp"), 0.0)
+    sample_off_sos = _luck_get(sample.get("off_adj_opp"), 0.0)
+    sample_def_3p_rate = _luck_get(sample.get("def_3pr"), 0.0)
+    sample_def_fga = _luck_get(sample.get("total_def_2p_attempts"), 0.0) + _luck_get(
+        sample.get("total_def_3p_attempts"), 0.0
+    )
+    raw_sample_def_orb = _luck_get(sample.get("def_orb"), 0.0)
+    sample_def_orb = 0.66 if raw_sample_def_orb > 0.66 else raw_sample_def_orb
+
+    delta_3p = adj_def_3p - threes.pct
+    delta_def_efg = 1.5 * delta_3p * sample_def_3p_rate
+    delta_misses_pct = -1.0 * delta_3p * sample_def_3p_rate
+    delta_def_ppp_no_orb = (200.0 * delta_def_efg * sample_def_fga) / (threes.possessions or 1.0)
+    delta_def_orb_factor, delta_pts_off_misses = _rebound_adjustment(
+        delta_misses_pct, sample_def_orb, sample_def_ppp, delta_def_ppp_no_orb
+    )
+    delta_def_ppp = delta_def_ppp_no_orb + delta_pts_off_misses
+    delta_def_adj_eff = (delta_def_ppp * avg_eff) / (sample_off_sos or 1.0)
+
+    return {
+        "sampleDefEfg": sample_def_efg,
+        "sampleDefPpp": sample_def_ppp,
+        "sampleOffSos": sample_off_sos,
+        "sampleDef3PRate": sample_def_3p_rate,
+        "sampleDefFGA": sample_def_fga,
+        "sampleDefOrb": sample_def_orb,
+        "avg3PSosAdj": avg_3p_sos_adj,
+        "adjDef3P": adj_def_3p,
+        "delta3P": delta_3p,
+        "deltaDefEfg": delta_def_efg,
+        "deltaDefPppNoOrb": delta_def_ppp_no_orb,
+        "deltaMissesPct": delta_misses_pct,
+        "deltaDefOrbFactor": delta_def_orb_factor,
+        "deltaPtsOffMisses": delta_pts_off_misses,
+        "deltaDefPpp": delta_def_ppp,
+        "deltaDefAdjEff": delta_def_adj_eff,
+    }
+
+
 def calc_def_team_luck_adj(
     sample: LineupStatSet,
     base: LineupStatSet,
@@ -1135,85 +1218,34 @@ def calc_def_team_luck_adj(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    base_def_3p = _luck_get(base.get("def_3p"), 0.0)
-    base_def_3p_sos = (
-        base_def_3p if _field_value_is_nil(base.get("def_3p_opp")) else 0.01 * _luck_get(base.get("def_3p_opp"), 0.0)
-    )
-    base_poss = _luck_get(base.get("def_poss"), 0.0)
+    baseline = _defensive_threes(base)
     base_def_3pa = _luck_get(base.get("total_def_3p_attempts"), 0.0)
-    base_3p_sos_adj = (1.0 - LUCK_PCT) * (base_def_3p - base_def_3p_sos)
-
-    sample_def_3p = _luck_get(sample.get("def_3p"), 0.0)
-    sample_def_3p_sos = (
-        sample_def_3p
-        if _field_value_is_nil(sample.get("def_3p_opp"))
-        else 0.01 * _luck_get(sample.get("def_3p_opp"), 0.0)
-    )
-    sample_poss = _luck_get(sample.get("def_poss"), 0.0)
-    sample_3p_sos_adj = (1.0 - LUCK_PCT) * (sample_def_3p - sample_def_3p_sos)
-
-    sample_def_efg = _luck_get(sample.get("def_efg"), 0.0)
-    sample_def_ppp = _luck_get(sample.get("def_ppp"), 0.0)
-    sample_off_sos = _luck_get(sample.get("off_adj_opp"), 0.0)
+    threes = _defensive_threes(sample)
     sample_def_3pa = (
         sample_def_3pa_override
         if sample_def_3pa_override is not None
         else _luck_get(sample.get("total_def_3p_attempts"), 0.0)
     )
 
-    avg_3p_sos_adj = (sample_def_3pa * sample_3p_sos_adj + base_def_3pa * base_3p_sos_adj) / (
+    avg_3p_sos_adj = (sample_def_3pa * threes.adjustment + base_def_3pa * baseline.adjustment) / (
         (sample_def_3pa + base_def_3pa) or 1.0
     )
-    adj_def_3p = sample_def_3p_sos + avg_3p_sos_adj
 
-    sample_def_3p_rate = _luck_get(sample.get("def_3pr"), 0.0)
-    sample_def_fga = _luck_get(sample.get("total_def_2p_attempts"), 0.0) + _luck_get(
-        sample.get("total_def_3p_attempts"), 0.0
-    )
-    raw_sample_def_orb = _luck_get(sample.get("def_orb"), 0.0)
-    sample_def_orb = 0.66 if raw_sample_def_orb > 0.66 else raw_sample_def_orb
-
-    delta_3p = adj_def_3p - sample_def_3p
-    delta_def_efg = 1.5 * delta_3p * sample_def_3p_rate
-    delta_misses_pct = -1.0 * delta_3p * sample_def_3p_rate
-    delta_def_ppp_no_orb = (200.0 * delta_def_efg * sample_def_fga) / (sample_poss or 1.0)
-    # pts_off_misses = delta_misses*ORB*(ppp_no_orb + pts_off_misses)
-    # ie pts_off_misses = delta_misses*ORB*ppp_no_orb/(1 - delta_misses*ORB)
-    # NOTE: unguarded division (matches upstream) -- see module docstring landmine list.
-    delta_def_orb_factor = (delta_misses_pct * sample_def_orb) / (1.0 - delta_misses_pct * sample_def_orb)
-    delta_pts_off_misses = delta_def_orb_factor * (sample_def_ppp + delta_def_ppp_no_orb)
-    delta_def_ppp = delta_def_ppp_no_orb + delta_pts_off_misses
-    delta_def_adj_eff = (delta_def_ppp * avg_eff) / (sample_off_sos or 1.0)
-
+    deltas = _defensive_effect(sample, threes, avg_eff, avg_3p_sos_adj)
     return {
         "avgEff": avg_eff,
         "luckPct": LUCK_PCT,
-        "baseDef3P": base_def_3p,
-        "baseDef3PSos": base_def_3p_sos,
+        "baseDef3P": baseline.pct,
+        "baseDef3PSos": baseline.opponent_pct,
         "baseDef3PA": base_def_3pa,
-        "basePoss": base_poss,
-        "base3PSosAdj": base_3p_sos_adj,
-        "sampleDef3P": sample_def_3p,
-        "sampleDef3PSos": sample_def_3p_sos,
+        "basePoss": baseline.possessions,
+        "base3PSosAdj": baseline.adjustment,
+        "sampleDef3P": threes.pct,
+        "sampleDef3PSos": threes.opponent_pct,
         "sampleDef3PA": sample_def_3pa,
-        "samplePoss": sample_poss,
-        "sample3PSosAdj": sample_3p_sos_adj,
-        "sampleDefEfg": sample_def_efg,
-        "sampleDefPpp": sample_def_ppp,
-        "sampleOffSos": sample_off_sos,
-        "sampleDef3PRate": sample_def_3p_rate,
-        "sampleDefFGA": sample_def_fga,
-        "sampleDefOrb": sample_def_orb,
-        "avg3PSosAdj": avg_3p_sos_adj,
-        "adjDef3P": adj_def_3p,
-        "delta3P": delta_3p,
-        "deltaDefEfg": delta_def_efg,
-        "deltaDefPppNoOrb": delta_def_ppp_no_orb,
-        "deltaMissesPct": delta_misses_pct,
-        "deltaDefOrbFactor": delta_def_orb_factor,
-        "deltaPtsOffMisses": delta_pts_off_misses,
-        "deltaDefPpp": delta_def_ppp,
-        "deltaDefAdjEff": delta_def_adj_eff,
+        "samplePoss": threes.possessions,
+        "sample3PSosAdj": threes.adjustment,
+        **deltas,
     }
 
 
@@ -1408,6 +1440,18 @@ def _maybe_delta(val: float | None) -> dict[str, float] | None:
     return None if val is None else {"delta": val}
 
 
+def _inject_factors(
+    mutable_stats: LineupStatSet, side: str, luck: OffLuckAdjustmentDiags | DefLuckAdjustmentDiags | None
+) -> None:
+    """Apply each side's three-point adjustment before its derived efficiencies."""
+    title = side.capitalize()
+    change = _maybe_delta(_diag(luck, "delta3P")) if side == "off" else _diag(luck, "adjDef3P")
+    _override_mutable_val(mutable_stats, f"{side}_3p", change, "Luck adjusted")
+    for field, metric in (("efg", "Efg"), ("ppp", "Ppp"), ("adj_ppp", "AdjEff")):
+        delta = _maybe_delta(_diag(luck, f"delta{title}{metric}"))
+        _override_mutable_val(mutable_stats, f"{side}_{field}", delta, f"Adjusted from {title} 3P%")
+
+
 def inject_luck(
     mutable_stats: LineupStatSet,
     off_luck: OffLuckAdjustmentDiags | None,
@@ -1466,33 +1510,8 @@ def inject_luck(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    # Offense - 3P
-    _override_mutable_val(mutable_stats, "off_3p", _maybe_delta(_diag(off_luck, "delta3P")), "Luck adjusted")
-
-    # Offense - derived 4 factors and efficiency
-    _override_mutable_val(
-        mutable_stats, "off_efg", _maybe_delta(_diag(off_luck, "deltaOffEfg")), "Adjusted from Off 3P%"
-    )
-    _override_mutable_val(
-        mutable_stats, "off_ppp", _maybe_delta(_diag(off_luck, "deltaOffPpp")), "Adjusted from Off 3P%"
-    )
-    _override_mutable_val(
-        mutable_stats, "off_adj_ppp", _maybe_delta(_diag(off_luck, "deltaOffAdjEff")), "Adjusted from Off 3P%"
-    )
-
-    # Defense - 3P (NOTE: absolute value, not a delta -- see module docstring landmine #1)
-    _override_mutable_val(mutable_stats, "def_3p", _diag(def_luck, "adjDef3P"), "Luck adjusted")
-
-    # Defense - derived 4 factors and efficiency
-    _override_mutable_val(
-        mutable_stats, "def_efg", _maybe_delta(_diag(def_luck, "deltaDefEfg")), "Adjusted from Def 3P%"
-    )
-    _override_mutable_val(
-        mutable_stats, "def_ppp", _maybe_delta(_diag(def_luck, "deltaDefPpp")), "Adjusted from Def 3P%"
-    )
-    _override_mutable_val(
-        mutable_stats, "def_adj_ppp", _maybe_delta(_diag(def_luck, "deltaDefAdjEff")), "Adjusted from Def 3P%"
-    )
+    _inject_factors(mutable_stats, "off", off_luck)
+    _inject_factors(mutable_stats, "def", def_luck)
 
     # Player defense (JS object-truthiness gate -- see module docstring landmine #2)
     if mutable_stats.get("oppo_total_def_3p_made") is not None:

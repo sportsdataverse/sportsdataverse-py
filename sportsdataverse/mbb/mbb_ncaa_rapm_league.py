@@ -773,7 +773,9 @@ def _prior_error_terms(
         """Row-wise ``left[i] V0 right[i]'`` with V0's per-player 2x2 O/D blocks."""
         lo, ld, ro, rd = left[:, o], left[:, d], right[:, o], right[:, d]
         out = np.einsum("ij,ij,j->i", lo, ro, var_o) + np.einsum("ij,ij,j->i", ld, rd, var_d)
-        return ridge_lambda**2 * (out + np.einsum("ij,ij,j->i", lo, rd, cov) + np.einsum("ij,ij,j->i", ld, ro, cov))
+        cross = out + np.einsum("ij,ij,j->i", lo, rd, cov) + np.einsum("ij,ij,j->i", ld, ro, cov)
+        covariance: np.ndarray = ridge_lambda**2 * cross
+        return covariance
 
     return quad(m[o], m[o]), quad(m[d], m[d]), quad(m[o], m[d]), float(quad(m[-1:], m[-1:])[0])
 
@@ -856,7 +858,8 @@ def _posterior_se(
     add_o, add_d, add_od, add_hca = _prior_error_terms(m, ridge_lambda, prior_var, n_players)
 
     def _se(var: np.ndarray, add: np.ndarray) -> np.ndarray:
-        return np.sqrt(np.maximum(sigma2 * var, 0.0) + np.maximum(add, 0.0))
+        standard_error: np.ndarray = np.sqrt(np.maximum(sigma2 * var, 0.0) + np.maximum(add, 0.0))
+        return standard_error
 
     add_net = add_o + add_d + 2.0 * add_od
     se = {
@@ -876,6 +879,26 @@ def _posterior_se(
     if prior_var is not None:
         info["prior_se_mean"] = float(np.sqrt(np.concatenate(prior_var[:2])).mean())
     return se, info
+
+
+_SPLIT_ESTIMATES = ("orapm", "drapm", "rapm_net")
+
+
+def _split_half_summary(per_player: pl.DataFrame, n_a: int, n_b: int) -> dict[str, float]:
+    """Report coverage and dispersion for both posterior and sampling standard errors."""
+    summary: dict[str, float] = {
+        "n_players": per_player.height,
+        "n_games_a": n_a,
+        "n_games_b": n_b,
+    }
+    for c in _SPLIT_ESTIMATES:
+        for sfx in ("", "_sampling"):
+            key = sfx.lstrip("_") + "_" if sfx else ""
+            cov = per_player[f"{c}_covered{sfx}"]
+            summary[f"coverage_{key}{c}"] = float(cov.mean()) if per_player.height else float("nan")
+            z_sd = per_player[f"{c}_z{sfx}"].std()
+            summary[f"z_sd_{key}{c}"] = float(z_sd) if z_sd is not None else float("nan")
+    return summary
 
 
 def split_half_se_check(
@@ -951,12 +974,11 @@ def split_half_se_check(
     (pa, n_a), (pb, n_b) = fits
     assert isinstance(pa, pl.DataFrame) and isinstance(pb, pl.DataFrame)
     j = pa.join(pb, on="player_id", how="inner", suffix="_b")
-    cols = ("orapm", "drapm", "rapm_net")
-    exprs = [pl.col(f"{c}_b") for c in cols]
-    for c in cols:
+    exprs = [pl.col(f"{c}_b") for c in _SPLIT_ESTIMATES]
+    for c in _SPLIT_ESTIMATES:
         exprs.append(pl.col(c).alias(f"{c}_a"))
-        for kind, sfx in (("", ""), ("_sampling", "_sampling")):
-            se_a, se_b = pl.col(f"{c}_se{kind}"), pl.col(f"{c}_se{kind}_b")
+        for sfx in ("", "_sampling"):
+            se_a, se_b = pl.col(f"{c}_se{sfx}"), pl.col(f"{c}_se{sfx}_b")
             z = (pl.col(c) - pl.col(f"{c}_b")) / (se_a**2 + se_b**2).sqrt()
             exprs += [
                 z.alias(f"{c}_z{sfx}"),
@@ -967,19 +989,7 @@ def split_half_se_check(
         (pl.col("off_poss") + pl.col("def_poss") + pl.col("off_poss_b") + pl.col("def_poss_b")).alias("poss"),
         *exprs,
     ).sort("player_id")
-    summary: dict[str, float] = {
-        "n_players": per_player.height,
-        "n_games_a": n_a,
-        "n_games_b": n_b,
-    }
-    for c in cols:
-        for sfx in ("", "_sampling"):
-            key = sfx.lstrip("_") + "_" if sfx else ""
-            cov = per_player[f"{c}_covered{sfx}"]
-            summary[f"coverage_{key}{c}"] = float(cov.mean()) if per_player.height else float("nan")
-            z_sd = per_player[f"{c}_z{sfx}"].std()
-            summary[f"z_sd_{key}{c}"] = float(z_sd) if z_sd is not None else float("nan")
-    return per_player, summary
+    return per_player, _split_half_summary(per_player, n_a, n_b)
 
 
 def possession_deciles(players: pl.DataFrame, *, n_bins: int = 10) -> pl.DataFrame:

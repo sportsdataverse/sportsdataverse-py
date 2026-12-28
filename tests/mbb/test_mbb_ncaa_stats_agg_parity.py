@@ -144,3 +144,19 @@ def test_empty_input_carries_schema(pbp: pl.DataFrame) -> None:
     empty_t = ncaa_mbb_team_stats(pbp.head(0))
     assert empty_t.height == 0
     assert empty_t.columns == list(TEAM_STATS_COLUMNS)
+
+
+@pytest.mark.parametrize("simple", [True, False])
+def test_lineup_slots_without_events_do_not_create_player_lines(pbp: pl.DataFrame, simple: bool) -> None:
+    """All ten starters played the opening 43 seconds. Only four have an event."""
+    opening = pbp.filter(pl.col("game_id") == "6470186").head(5)
+    assert opening["event_length"].sum() == 43
+    expected = set(opening["player_1"].drop_nulls()) - {"TEAM"}
+    assert len(expected) == 4
+    game = ncaa_mbb_player_stats(opening, simple=simple)
+    assert game.height == len(expected)
+    assert set(game["player"]) == expected
+    assert game["mins"].to_list() == [round(43 / 60, 3)] * 4
+    combined = ncaa_mbb_player_stats(opening, simple=simple, multi_games=True)
+    assert set(combined["player"]) == expected
+    assert combined["gs"].to_list() == [1] * 4

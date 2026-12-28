@@ -25,6 +25,7 @@ enriched.
 from __future__ import annotations
 
 from dataclasses import replace
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -37,6 +38,7 @@ from sportsdataverse.mbb.mbb_lineup_stats import (
     lineup_to_team_report,
     weighted_avg,
 )
+from sportsdataverse.mbb.mbb_luck import calc_off_team_luck_adj
 from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
 from sportsdataverse.mbb.mbb_ncaa_data_quality import ParseError
 from sportsdataverse.mbb.mbb_ncaa_lineup_enrich import create_player_events
@@ -142,6 +144,14 @@ def test_rapm_uses_each_sides_captured_possessions() -> None:
     config = {**DEFAULT_RAPM_CONFIG, "removal_pct": 0.30}
     ctx = build_player_context(players, buckets, {}, {}, 100.0, "value", config)
     assert ctx["unbias_weight"] == 0 and ctx["num_players"] == 8
+    by_player = {player["playerId"]: player["on"] for player in players}
+    assert ctx["player_to_col"] == {pid: i for i, pid in enumerate(ctx["col_to_player"])}
+    assert set(ctx["removed_players"]) == by_player.keys() - ctx["player_to_col"].keys()
+    for pid, (fraction, _, baseline) in ctx["removed_players"].items():
+        totals = by_player[pid]
+        assert baseline["off_poss"] == totals["off_poss"]
+        assert baseline["def_poss"] == totals["def_poss"]
+        assert fraction == pytest.approx((totals["off_poss"]["value"] + totals["def_poss"]["value"]) / 135)
     off, defense = calc_player_weights(ctx)
     assert (off.shape, defense.shape) == ((18, 8), (19, 8))
     offense_result, defense_result = pick_ridge_regression(off, defense, ctx, None, False)
@@ -153,9 +163,8 @@ def test_rapm_uses_each_sides_captured_possessions() -> None:
         assert short["prev_attempts"] == full["prev_attempts"][3:]
         assert short["ridge_lambda"] == full["ridge_lambda"]
         assert short["rapm_adj_ppp"] == full["rapm_adj_ppp"]
-    by_id = {p["playerId"]: p["on"] for p in players}
     for key, total, result in (("off_poss", 67, offense_result), ("def_poss", 68, defense_result)):
-        expected = [by_id[pid][key]["value"] / total for pid in ctx["col_to_player"]]
+        expected = [by_player[pid][key]["value"] / total for pid in ctx["col_to_player"]]
         assert result["player_poss_pcts"] == pytest.approx(expected)
 
 
@@ -296,13 +305,12 @@ def test_captured_zero_attempts_against_rating_utils() -> None:
     for event in [*_load_and_enrich_one_game(), box]:
         team, roster = _rating_buckets(event, box)
         for player in roster.values():
-            for override in (False, True):
-                for diags in (True, False):
-                    result = build_o_rtg(player, roster, team, 100.0, diags, override)
-                    if diags and player["team_total_off_fta"]["value"] == 0:
-                        assert math.isnan(result[4]["teamProbFtHitOnePlus"])
-                        undefined_rates += 1
-                    results.append(result)
+            for override, diags in product((False, True), (True, False)):
+                result = build_o_rtg(player, roster, team, 100.0, diags, override)
+                if diags and player["team_total_off_fta"]["value"] == 0:
+                    assert math.isnan(result[4]["teamProbFtHitOnePlus"])
+                    undefined_rates += 1
+                results.append(result)
 
     # Node JSON replacer maps undefined to null and NaN to "NaN". Canonicalize
     # integral JS numbers and signed zeros before hashing the complete tuples.
@@ -320,3 +328,34 @@ def test_captured_zero_attempts_against_rating_utils() -> None:
     assert (len(results), undefined_rates) == (508, 174)
     payload = json.dumps(canonical(results), sort_keys=True, allow_nan=False).encode()
     assert hashlib.sha256(payload).hexdigest() == "7d77c1dca9bf4a441a05c4104f089021ee74fb523f9d4afd2cd430d03aea40b7"
+
+
+def test_shooting_and_usage_follow_the_captured_stint_denominators() -> None:
+    """Cover lineups with no threes and players with no offensive possessions."""
+    box = get_box_lineup("individual_stats_5722355.html", _BOX_HTML, TeamId(_TEAM), format_version=1)
+    assert not isinstance(box, list)
+    events = _load_and_enrich_one_game()
+    baseline = calculate_aggregated_lineup_stats(agg.lineup_stats_buckets(events))
+    attempts = no_usage = 0
+    for event in events:
+        team, roster = _rating_buckets(event, box)
+        players = [{**stats, "key": code} for code, stats in roster.items()]
+        luck = calc_off_team_luck_adj(team, players, baseline, {}, 100.0)
+        attempts += luck["sample3PA"]
+        shooters = {
+            p["key"]: p["total_off_3p_attempts"]["value"] for p in players if p["total_off_3p_attempts"]["value"]
+        }
+        assert {code: stats["shot_info_total_3p"] for code, stats in luck["player3PInfo"].items()} == shooters
+        assert luck["sample3PA"] == sum(shooters.values())
+        assert luck["base3PA"] == 24
+        for stats in roster.values():
+            rating, adjusted, _, _, diag = build_o_rtg(stats, roster, team, 100.0, True, False)
+            poss = diag["adjPoss"]
+            if poss <= 0:
+                assert rating is None and adjusted is None
+                no_usage += 1
+            else:
+                assert rating["value"] == pytest.approx(100 * diag["ptsProd"] / poss)
+                assert diag["Usage"] == pytest.approx(100 * poss / (diag["teamPoss"] or 1.0))
+    assert attempts == 24
+    assert no_usage > 0

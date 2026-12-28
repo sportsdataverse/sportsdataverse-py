@@ -396,3 +396,8 @@ class TestOptionalGameColumns:
         assert {"home_points", "away_points", "conf_game"} <= set(g.columns)
         assert g.filter(pl.col("game_type") == "CONF_CHAMP").height == 5 * 2  # ACC + SEC title games per sim
         assert g["result"].null_count() == 0
+
+        # A postseason consumes draws only after the regular season, so the same
+        # seed must reproduce every team's regular-season results across formats.
+        regular = cfb_simulations(games, teams, simulations=5, seed=SEED, sim_include="REG")
+        assert regular["games"].equals(g.filter(pl.col("game_type") == "REG"))

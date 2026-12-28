@@ -129,6 +129,33 @@ class _Resp:
         return self._payload
 
 
+def test_wnba_raw_projection_keeps_field_order_and_fills_missing_sections(monkeypatch) -> None:
+    summary = json.loads((FIX / "summary_wnba.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(wnba_pbp, "download", lambda url, **kwargs: _Resp(copy.deepcopy(summary)))
+    raw = wnba_pbp.espn_wnba_pbp(int(summary["header"]["id"]), raw=True, return_as_pandas=True)
+
+    # The archived game has the complete projection in its original key order.
+    assert list(raw) == list(_raw("wnba_250603003.json.gz"))
+    assert raw["predictor"] == raw["season"] == {}
+    assert raw["teamInfo"] == raw["timeouts"] == []
+    assert raw["plays"] == summary["plays"]
+
+
+def test_wnba_reader_preserves_nullable_ids_and_row_order_in_pandas(monkeypatch) -> None:
+    summary = json.loads((FIX / "summary_wnba.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(wnba_pbp, "download", lambda url, **kwargs: _Resp(copy.deepcopy(summary)))
+    game_id = int(summary["header"]["id"])
+    plays = wnba_pbp.espn_wnba_pbp(game_id)
+    as_pandas = wnba_pbp.espn_wnba_pbp(game_id, return_as_pandas=True)
+
+    assert plays.height == 418
+    assert plays["athlete_id_1"].dtype == pl.Int32
+    assert plays["athlete_id_1"].null_count() == 48
+    restored = pl.from_pandas(as_pandas)
+    assert restored.schema == plays.schema
+    assert restored.equals(plays)
+
+
 def _expected_timeouts(plays: list, team_ids: list, first_half_periods: int) -> dict:
     out = {t: {"1": [], "2": []} for t in team_ids}
     for p in plays:

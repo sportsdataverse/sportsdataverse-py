@@ -118,6 +118,27 @@ def fox_scoreboard_games(league: str, dates: Sequence[date], **kwargs: Any) -> p
     return out.filter(pl.col("fox_game_id").is_not_null()).unique("fox_game_id", keep="first", maintain_order=True)
 
 
+def _linked_fox_teams(team_xwalk: pl.DataFrame) -> dict[str, int]:
+    out: dict[str, int] = {}
+    if "fox_team_id" in team_xwalk.columns:
+        ids = team_xwalk.select(str_id(team_xwalk, "fox_team_id")).to_series().to_list()
+        for fox_id, espn_id in zip(ids, team_xwalk["espn_team_id"].to_list(), strict=True):
+            if fox_id is not None and espn_id is not None:
+                out.setdefault(fox_id, int(espn_id))
+    return out
+
+
+def _unique_espn_names(team_xwalk: pl.DataFrame) -> dict[str, int | None]:
+    by_name: dict[str, int | None] = {}
+    for name, espn_id in zip(
+        team_xwalk["espn_display_name"].to_list(), team_xwalk["espn_team_id"].to_list(), strict=True
+    ):
+        key = normalize_team(name)
+        if key and espn_id is not None:
+            by_name[key] = None if key in by_name else int(espn_id)
+    return by_name
+
+
 def fox_team_map(
     team_xwalk: pl.DataFrame, fox_games: pl.DataFrame, alias: Mapping[str, str] | None = None
 ) -> dict[str, int]:
@@ -136,19 +157,8 @@ def fox_team_map(
         lands on an ESPN team the crosswalk already gave another Fox id.
     """
     alias = alias or {}
-    out: dict[str, int] = {}
-    if "fox_team_id" in team_xwalk.columns:
-        ids = team_xwalk.select(str_id(team_xwalk, "fox_team_id")).to_series().to_list()
-        for fox_id, espn_id in zip(ids, team_xwalk["espn_team_id"].to_list(), strict=True):
-            if fox_id is not None and espn_id is not None:
-                out.setdefault(fox_id, int(espn_id))
-    by_name: dict[str, int | None] = {}
-    for name, espn_id in zip(
-        team_xwalk["espn_display_name"].to_list(), team_xwalk["espn_team_id"].to_list(), strict=True
-    ):
-        key = normalize_team(name)
-        if key and espn_id is not None:
-            by_name[key] = None if key in by_name else int(espn_id)
+    out = _linked_fox_teams(team_xwalk)
+    by_name = _unique_espn_names(team_xwalk)
     claimed = set(out.values())
     named: dict[str, int] = {}
     for side in ("home", "away"):

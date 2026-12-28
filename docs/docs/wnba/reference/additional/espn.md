@@ -325,21 +325,19 @@ rosters_pd[["athlete_display_name", "team_abbreviation", "did_not_play"]].head()
 
 espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoint.
 
-By default the plays come back as the frame the `espn_wnba_pbp` release publishes (what
-`~sportsdataverse.wnba.load_wnba_pbp` reads): snake_case columns, Int32 team / athlete /
-game ids, the Int64 play `id` and its `play_id` copy, sub-second Float64 clocks,
-`game_date` / `game_date_time`, the wehoop shot coordinates, `athlete_name_{1,2,3}`, and
-`home_score` / `away_score` rebuilt from the scoring plays when that reproduces the final
-(`score_source` says which).
+The default frame matches `~sportsdataverse.wnba.load_wnba_pbp`. It includes snake_case
+columns, Int32 team, athlete and game IDs, Int64 `id` and `play_id`, Float64 subsecond clocks,
+`game_date`, `game_date_time`, wehoop shot coordinates and `athlete_name_{1,2,3}`.
+`score_source` records whether the scoring plays reconstructed the final score.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `game_id` | `int` |  | Unique game_id, can be obtained from wnba_schedule(). |
-| `raw` | `bool` | `False` | If True, returns the raw json from the API endpoint (wins over `return_parsed`). |
-| `return_parsed` | `bool` | `True` | If True (default), returns the release play-by-play frame. If False, returns the game dictionary (the shape before 0.2.0, which `helper_wnba_play_by_play` / `helper_wnba_team_box` / `helper_wnba_player_box` and `game_page_frames` read). |
-| `return_as_pandas` | `bool` | `False` | If True, returns the frame as pandas instead of polars. Ignored with `raw=True` or `return_parsed=False`, which return a dict. |
+| `game_id` | `int` |  | ESPN game ID from `wnba_schedule()`. |
+| `raw` | `bool` | `False` | Return the unparsed summary fields with defaults for missing keys. Takes precedence over `return_parsed`. |
+| `return_parsed` | `bool` | `True` | False returns the pre-0.2.0 game dictionary used by `helper_wnba_play_by_play`, `helper_wnba_team_box`, `helper_wnba_player_box` and `game_page_frames`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame. Ignored for dictionary outputs. |
 | `order_repairs` | `bool` | `False` | If True, apply the in-tick order repairs R1 / R2 (`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see `helper_wnba_play_by_play`). Default False returns ESPN's array order, as the release does. |
 | `v3_placement` | `bool` | `False` | If True, place the rows inside each clock tick by the stats.wnba.com v3 event order (`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`; see `helper_wnba_play_by_play`), falling back to R1 / R2. Reads the season's v3 release and schedule crosswalk. A game whose ESPN scores are kept or patched (`score_source` `"espn"` / `"patched"`) stays in array order even where placement or a repair would move a row (`order_source` `"espn_array+scores_kept"`). Default False. |
 
@@ -529,17 +527,10 @@ plays = espn_wnba_pbp(game_id=401620238)  # MIN at CON, 2024-05-23
 print(plays.shape)
 print(plays.select(["period_number", "clock_display_value", "type_text", "text"]).head(5))
 
-# As pandas
-
 plays_pd = espn_wnba_pbp(game_id=401620238, return_as_pandas=True)
 
-# The game dictionary (box score, header, pickcenter, ...)
+# Read the game dictionary or unparsed summary fields
 
 game = espn_wnba_pbp(game_id=401620238, return_parsed=False)
-list(game.keys())  # ['gameId', 'plays', 'winprobability', ...]
-
-# Fetch the unparsed payload for custom downstream parsing
-
 raw = espn_wnba_pbp(game_id=401620238, raw=True)
-sorted(raw.keys())[:5]  # raw ESPN summary keys, no flattening
 ```

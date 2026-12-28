@@ -402,44 +402,17 @@ print(oc.shape)
 
 Reconstruct the 5-on-5 on-court lineup, seeding each period exactly where possible.
 
-A structural sibling of `players_on_court_from_pbp` — same
-`LINEUPS_SCHEMA` output, same sub-batching walk / ffill-bfill / ascending
-sort tail — whose only difference is *how each period is seeded*: when
-that period's range-boxscore (`_period_box_oncourt`) narrows to
-exactly 5 on-court candidates for a team, the period is seeded EXACTLY
-from it; otherwise it falls back to what `players_on_court_from_pbp`
-does: the listed starters of `raw_box` for the first period, and for the
-others first-appearance inference (`_period_starters`, carrying the
-prior period's ending lineup as the silent-starter fallback). It also falls
-back when the five from the box leave more of the period's plays to players
-off the floor than that inference does: a few games' range boxes list the
-wrong players (WNBA 1020700066). See `_period_box_oncourt` for the
-narrowing recipe (empirically re-derived against pbpstats'
-`StartOfPeriod._get_starters_from_boxscore_request` — see that
-function's docstring for the concrete evidence behind its zero-sentinel
-polarity).
+This uses the same substitution walk, forward and backward filling, and sort order as
+`players_on_court_from_pbp`. Each team starts a period with the five players identified
+by `_period_box_oncourt` when possible. The inferred lineup wins if the box does not
+identify exactly five players or if the inferred lineup leaves fewer actions attributed to
+players off the floor (as in WNBA game 1020700066). Ties favor the box.
 
-Substitution name resolution merges up to three sources via
-`_merge_name_maps`: `_name_map_from_period_boxes` (the union
-of every period's range-box roster), `_name_map_from_pbp_actors`
-(every row's own actor identity — covers bench players who never touch a
-period boundary but do record at least one action), and — when the
-caller supplies it — `_boxscore_name_map` over the full-game
-`raw_box` payload, the SAME full-roster source
-`players_on_court_from_pbp` uses. That third source is what fixes
-the one residual name-resolution gap the first two cannot cover: a
-player who is subbed in and then records **zero** further pbp actions for
-the rest of the game (so never appears in `_name_map_from_pbp_actors`)
-and never happens to be on court at an exact period-opening tick (so
-never appears in `_name_map_from_period_boxes`) is still present in the
-full-game boxscore roster — which lists every player on both teams
-regardless of playing time — and therefore still resolvable. Passing
-`raw_box` is optional (`None` preserves the pre-existing two-source
-behavior) but strongly recommended: without it this producer's per-game
-agreement with the gamerotation oracle can regress well below
-`players_on_court_from_pbp`'s own floor on a fixture with a
-late, stat-less bench appearance (see
-`tests/nba/test_nba_lineups.py::test_quarter_box_agreement_floors`).
+For the fallback, the first period uses listed starters when available. Otherwise
+`_period_starters` uses first appearances and carries over the previous period's
+closing lineup to fill gaps. Supply `raw_box` to identify substitutes who appear in
+neither a period-opening box nor a recorded action, such as a late bench player who
+records no stats. Without the full roster these substitutions may remain unresolved.
 
 **Parameters**
 
