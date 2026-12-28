@@ -7,8 +7,8 @@ description: "Live win probability for the NBA, WNBA and college basketball: wha
 
 # Basketball live win probability
 
-After every play, how likely is the home team to win? Four models of the same design answer that, one each for the NBA,
-the WNBA, and men's and women's college basketball.
+After every play, how likely is the home team to win? Four models answer that, one each for the NBA, the WNBA, and men's
+and women's college basketball. The NBA's is a short formula. The other three are gradient-boosted trees of one design.
 
 ## Use it
 
@@ -29,8 +29,8 @@ print(wp.select("sec_left", "score_diff", "home_win_prob").tail(3))
 `wnba_in_game_win_prob`, `mbb_in_game_win_prob` and `wbb_in_game_win_prob` work the same way. Without
 `ot_adjusted_seconds`, every overtime play counts as no time left. Some games have two halves, not four quarters: all men's
 college games, women's college games before 2015-16 and WNBA games before 2006. Call it with `regulation_periods=2` for
-those, or let `game_regulation_periods("wbb", season=2015)` say which it is. The models need XGBoost
-(`pip install "sportsdataverse[models]"`).
+those, or let `game_regulation_periods("wbb", season=2015)` say which it is. The models other than the
+NBA's need XGBoost (`pip install "sportsdataverse[models]"`).
 
 `score_win_prob(game, league="nba")` does it in one step, for any of the four leagues. It takes the pregame chance from
 the game's betting line where there is one and handles overtime. It sets the last play to the result when the plays carry
@@ -45,29 +45,30 @@ The college team rating rows below are for `pregame="weekly"`. The projection is
 
 ## What goes in
 
-Five numbers: the margin, the time left, the margin against the square root of the time left, a possession mark, and
-the pregame chance. All but the time left can push only one way, so a bigger home lead never lowers the home team's
-chance.
+**NBA:** the margin, the time left and the pregame chance. The formula has five fitted numbers. The lead counts for more as
+the clock runs down, and the pregame chance for less. A bigger home lead never lowers the home team's chance.
 
-The possession mark differs. The college models work out who has the ball after each play. The NBA and WNBA models only
-read whether the play belongs to the home team, so right after a home basket it still says home.
+**The other three:** those, the margin against the square root of the time left, and a possession mark. All but the time
+left can push only one way, so a bigger home lead never lowers the home team's chance there either. The college models
+work out who has the ball after each play. The WNBA model only reads whether the play belongs to the home team, so right
+after a home basket it still says home. In the NBA's tests possession added next to nothing, so the formula leaves it out.
 
 | League | Fitted on | Held out |
 |---|---|---|
-| NBA | 2022, 2023, 2025 (1,863,631 plays) | 2026 |
+| NBA | 2013 to 2023 and 2025 (7,136,402 plays, each game counted once) | 2026 |
 | WNBA | 2021 to 2024 (377,343 plays) | 2025 |
 | Men's college | 2022, 2023, 2025 (5,370,793 plays) | 2026 |
 | Women's college | 2022, 2023, 2025 (5,069,311 plays) | 2026 |
 
 ## How it did
 
-The plays of the held-out season, scored once for each pregame number we could give them:
+The plays of the held-out season, scored for each pregame number we could give them:
 
 | League | Pregame number | Games | Brier score | Log loss | Calibration slope |
 |---|---|---|---|---|---|
-| NBA | Betting line | 1,321 | 0.145 | 0.438 | 0.92 |
-| NBA | Team rating | 1,321 | 0.149 | 0.460 | 0.87 |
-| NBA | Home court only | 1,321 | 0.164 | 0.482 | 1.14 |
+| NBA | Betting line | 1,321 | 0.144 | 0.433 | 0.95 |
+| NBA | Team rating | 1,321 | 0.147 | 0.442 | 0.95 |
+| NBA | Home court only | 1,321 | 0.163 | 0.479 | 1.08 |
 | WNBA | Team rating | 312 | 0.155 | 0.459 | 0.94 |
 | WNBA | Home court only | 312 | 0.164 | 0.483 | 0.92 |
 | Men's college | Team rating | 6,275 | 0.120 | 0.367 | 0.96 |
@@ -95,33 +96,47 @@ The model wins, by little, and with a rating on the women's side its Brier score
 more than the model.** In the men's game, going from home court to a team rating lowers the Brier score by 0.0123, about
 five times what the model gains on the formula.
 
-No such comparison is saved for the NBA and the WNBA. There we only have the score of the model each replaced, with no
-95% range: when they were fitted, log loss went from 0.455 to 0.437 in the NBA (betting line) and from 0.553 to 0.484 in
-the WNBA (home court only). A later scoring gave the slightly different numbers in the first table.
+No such comparison is saved for the WNBA. There we only have the score of the model it replaced, with no 95% range: log
+loss went from 0.553 to 0.484 (home court only).
+
+**The NBA formula against the trees it replaced** (December 2026). The trees went by the pregame number alone when a team
+started under about 17% or over about 91%: a 10% underdog up 25 with five minutes left still showed 15%. The formula
+shows 99.6%. Here each game counts once, so the log loss differs from the first table:
+
+| Season | Games | Formula | Trees | Difference (two standard errors) |
+|---|---|---|---|---|
+| 2025-26 | 1,325 | 0.426 | 0.431 | -0.005 (0.009) |
+| 2026-27 through late December | 478 | 0.443 | 0.446 | -0.003 (0.006) |
+| 2023-24 | 1,320 | 0.424 | 0.435 | -0.011 (0.009) |
+
+Neither model was fitted on these seasons. The formula missed two checks set before it was scored. On 2025-26 alone the
+gain had to be clear of noise, and it wasn't. And on a sample of 399 games from 2023-24 its largest calibration gap was
+5.6 points, over the limit of 5. On that whole season the gap is 3.6 points, against 5.9 for the trees. It shipped as an
+accepted exception.
 
 **By quarter**, NBA with the betting line:
 
 | Quarter | Plays | Brier score |
 |---|---|---|
-| 1st | 151,800 | 0.193 |
-| 2nd | 163,932 | 0.171 |
-| 3rd | 158,329 | 0.137 |
-| 4th | 161,378 | 0.083 |
-| Overtime | 3,846 | 0.162 |
+| 1st | 151,800 | 0.192 |
+| 2nd | 163,932 | 0.170 |
+| 3rd | 158,329 | 0.136 |
+| 4th | 161,378 | 0.082 |
+| Overtime | 3,846 | 0.154 |
 
 ## What to know before using it
 
 - **It doesn't see** fouls, timeouts, the bonus or who is on the floor. For the college models we tried the bonus and the
   timeouts left. They missed the gain our rule asked for, so they stayed out.
-- **It is too sure of itself in NBA and women's college overtime.** The calibration slope there is 0.70, from 3,846
+- **It is too sure of itself in NBA and women's college overtime.** The calibration slope there is 0.83, from 3,846
   plays, in the NBA with the betting line, and 0.71, from 18,699 plays, in the women's college game with a team rating.
   The men's college model is closer (0.90), and 431 plays are too few to say for the WNBA.
 - **The men's college model missed one of its checks.** With a team rating, its average in the first half is further off
   than that of the model it replaced (0.011 against 0.007). Its Brier score was better, and it shipped as an accepted
   exception.
-- **NBA long shots win a little more often than it says.** On the plays where, with the betting line, it gave the home
-  team under 10% (2.6% on average), the home team won 4.4% of the time. The 95% range of that gap only just leaves out
-  zero.
+- **NBA home favorites win a little less often than it says.** On the 2025-26 plays where, with the betting line, it gave
+  the home team 80% to 90% (85% on average), the home team won 81% of the time. The 95% range of that gap only just leaves
+  out zero.
 - **The `_in_game_win_prob` functions don't look up a pregame number.** Bring the best one you have.
   `nba_rated_priors(2026)` gives the NBA ratings used here, and `nba_rated_priors(2025, league_id="10")` the WNBA's.
 - **They never read the result either.** After the last play the number is close to 0 or 1, not exactly there.

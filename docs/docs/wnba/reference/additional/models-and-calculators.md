@@ -329,7 +329,7 @@ WNBA in-game win probability (league_id='10'). See sportsdataverse.nba.nba_game_
 
 **Returns**
 
-One row per play: the `in_game_features` columns plus `home_win_prob`.
+One row per play: the `in_game_features` columns plus `home_win_prob`. For the NBA it is null on a play with no score or clock.
 
 | col_name | type | description |
 |---|---|---|
