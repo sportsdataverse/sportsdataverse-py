@@ -972,7 +972,9 @@ def verify_replay_sources(root: Path, manifest: dict[str, Any]) -> None:
         raise ValueError(f"unmatched replay inputs: {sorted(paths ^ required)}")
 
 
-def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None) -> Dict[str, Any]:
+def profile(
+    src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None, *, require_source_plan: bool = False
+) -> Dict[str, Any]:
     """Profile ``src``'s parsers on the cases of ``plan_file`` (default: :func:`_plan_for`) into ``out``."""
     t0 = time.perf_counter()
     src, fixtures = src.resolve(), fixtures.resolve()
@@ -991,6 +993,8 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
         plan["note"] = f"it ran only the {len(plan['replay_cases'])} cases of `{plan_file.name}`"
     else:
         plan = _plan_for(src, fixtures)
+        if require_source_plan and plan.get("note"):
+            raise SystemExit(f"pr_data_diff: source inventory required for {src}. Refusing fallback: {plan['note']}")
     cases = plan["replay_cases"]
     sdv_file, import_error = import_from(src)
     if import_error:
@@ -1648,7 +1652,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--src", type=Path, required=True, help="the checkout whose sportsdataverse is profiled")
     p.add_argument("--fixtures", type=Path, default=ROOT, help="the checkout whose committed fixtures are read")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--plan", type=Path, help="a saved build_plan JSON file (use the same launcher for both revisions)")
+    plans = p.add_mutually_exclusive_group()
+    plans.add_argument(
+        "--require-source-plan",
+        action="store_true",
+        help="stop before profiling if the source inventory is unavailable or incompatible",
+    )
+    plans.add_argument(
+        "--plan", type=Path, help="a saved build_plan JSON file (use the same launcher for both revisions)"
+    )
     d = sub.add_parser("diff", help="compare two profiles and write a markdown report")
     d.add_argument("--base", type=Path, required=True)
     d.add_argument("--head", type=Path, required=True)
@@ -1668,7 +1680,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         a.out.write_text(json.dumps(build_plan(a.fixtures.resolve())), encoding="utf-8")
         return 0
     if a.cmd == "profile":
-        m = profile(a.src, a.fixtures, a.out, a.plan)
+        m = profile(a.src, a.fixtures, a.out, a.plan, require_source_plan=a.require_source_plan)
         raised = sum(1 for c in m["cases"].values() if c["error"])
         print(f"profiled {m['n_cases']} cases -> {len(m['frames'])} frames ({raised} raised) in {m['elapsed_s']}s")
         return 0

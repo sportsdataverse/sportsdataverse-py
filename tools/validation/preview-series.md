@@ -26,12 +26,14 @@ repeat ancestor changes. Overlapping or invalid patches may fail even if GitHub
 could combine them. Investigate the overlap before retrying with a fresh directory.
 
 Use the same locked environment for both profiles. From the original checkout,
-point the profiler at a clean checkout of the pinned base and the exported source.
+use the exported candidate's launcher and captured inputs for both revisions.
+An older launcher can silently miss newly added panels. The strict flag stops
+a rehearsal when the source inventory cannot be joined.
 
 ```sh
-python tools/pr_data_diff.py profile --src ../base --out ../before
-python tools/pr_data_diff.py profile --src ../candidate --out ../after
-python tools/pr_data_diff.py diff --base ../before --head ../after --md ../summary.md --full ../details.md
+python ../candidate/tools/pr_data_diff.py profile --require-source-plan --src ../base --out ../before
+python ../candidate/tools/pr_data_diff.py profile --require-source-plan --src ../candidate --out ../after
+python ../candidate/tools/pr_data_diff.py diff --base ../before --head ../after --md ../summary.md --full ../details.md
 (cd ../candidate && python tools/codegen/generate.py --check)
 ```
 

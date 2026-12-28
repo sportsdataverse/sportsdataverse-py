@@ -498,6 +498,7 @@ files = [
     "tools/maintainer_inventory.py",
     "tools/pr_preflight.py",
     "tools/benchmark_import.py",
+    "tools/hooks/check_changed_docs.py",
     "tools/hooks/run_cfb_regressions.py",
     "tools/hooks/run_provider_regressions.py",
     "sportsdataverse/discover.py",
