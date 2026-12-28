@@ -364,7 +364,8 @@ def _ep(features: pl.DataFrame) -> np.ndarray:
     probs = np.asarray(predict_from_card(features, "ep_model", _booster_for("ep_model")))
     probs = probs.reshape(len(features), -1)
     scores = np.array([ep_class_to_score_mapping[i] for i in range(probs.shape[1])], dtype=float)
-    return probs @ scores
+    expected: np.ndarray = probs @ scores
+    return expected
 
 
 def _ep_features(df: pl.DataFrame) -> pl.DataFrame:
@@ -398,7 +399,8 @@ def _wp_features(df: pl.DataFrame, psd: pl.Expr, ep: pl.Expr) -> pl.DataFrame:
 def _wp(features: pl.DataFrame, second: np.ndarray, forced: np.ndarray) -> np.ndarray:
     """``wp_naive`` through the ESPN path's overtime correction."""
     raw = predict_from_card(features, "wp_naive", _booster_for("wp_naive"))
-    return adjust_wp(raw, features, second=second, forced=forced)
+    adjusted: np.ndarray = adjust_wp(raw, features, second=second, forced=forced)
+    return adjusted
 
 
 def _ot_try_wp(s: pl.DataFrame, live: pl.Expr, second: np.ndarray, forced: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -647,7 +649,7 @@ def _try_board(s: pl.DataFrame) -> np.ndarray:
     live = _LIVE
     kick_next = (_next_live("_kick", live) & (_next_live("_half", live) == pl.col("_half"))).fill_null(False)
     s = s.with_columns(_board_rows=(pl.col("_try") == True) & kick_next & live)
-    board = np.full(s.height, np.nan)
+    board: np.ndarray = np.full(s.height, np.nan)
     rows = s["_board_rows"].to_numpy()
     if not rows.any():
         return board
@@ -666,7 +668,8 @@ def _try_board(s: pl.DataFrame) -> np.ndarray:
         k = nxt.with_columns(_psd=k_sign * (pl.col("_psd") + pts))
         k = k.with_columns(_k_ep=pl.Series(_ep(_ep_features(k)), dtype=pl.Float64))
         w = _wp(_wp_features(k, pl.col("_psd"), pl.col("_k_ep")), np.full(k.height, np.nan), np.zeros(k.height))
-        return np.where(k["_k_same"].to_numpy(), w, 1.0 - w)
+        try_wp: np.ndarray = np.where(k["_k_same"].to_numpy(), w, 1.0 - w)
+        return try_wp
 
     two = nxt["play_type"].is_in(_TWO_POINT_TYPES).to_numpy()
     w0 = _w(0.0)

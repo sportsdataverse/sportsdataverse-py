@@ -309,17 +309,19 @@ def _post(
             session = _sessions[site] = [http, _prime(http, site, timeout)]
         for attempt in (0, 1):  # one recovery: a re-prime after a 307 or after an invalid_csrf
             http, sessid = session
-            resp = _send(
-                url,
-                lambda: http.post(
+
+            # A 307 rotates just the token. A stale token rotates the session too.
+            def post(client: Any = http, token: str = sessid) -> Any:
+                return client.post(
                     url,
-                    data={"sessid": sessid, **form},
+                    data={"sessid": token, **form},
                     headers={**_headers(site), **(headers or {})},
                     allow_redirects=False,
                     timeout=timeout,
                     **kwargs,
-                ),
-            )
+                )
+
+            resp = _send(url, post)
             if getattr(resp, "status_code", None) == 307:
                 if attempt:
                     raise AssetFetchError(f"{_rt._where(url)} answered 307 again after re-priming the session")

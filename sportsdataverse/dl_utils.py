@@ -666,8 +666,24 @@ class _RetryBudget:
         return True
 
     def retry_transport(
-        self, response: requests.Response | None, error: OSError, attempt: int, params: _Mapping[str, object]
+        self,
+        response: requests.Response | None,
+        error: Exception,
+        attempt: int,
+        plan: _DownloadPlan,
+        route: _DownloadRoute,
     ) -> bool:
+        """Retry transport faults only. A malformed payload must never be sent again."""
+        _redact_exception(error)
+        # InvalidJSONError (e.g. NaN) inherits OSError, but a retry cannot fix it.
+        if isinstance(error, requests.exceptions.InvalidJSONError) or (
+            isinstance(error, TypeError) and "json" in plan.body
+        ):
+            raise ValueError(f"the request body is not valid JSON: {error}") from error
+        if not isinstance(error, OSError):
+            return False
+        route.on_transport_error()
+        params = plan.params
         if getattr(error, "code", None) == 404:
             self.logger.error(_redact_secrets(f"404: {self.url} \nparams: {params}"))
         delay = self.delay(response, attempt)
@@ -708,10 +724,30 @@ class _DownloadPlan:
     cache_params: dict[str, object]
     cache_ttl: _timedelta | float | None
 
+    def request_args(self) -> dict[str, object]:
+        """Use the original request parameters and payload on every fallback leg."""
+        return {"params": self.params, "headers": self.headers, "timeout": self.timeout, **self.body}
+
+    def resolve_response(
+        self,
+        response: requests.Response,
+        send: _Callable[..., requests.Response],
+        route: _DownloadRoute,
+        logger: logging.Logger,
+        attempt: int,
+    ) -> tuple[requests.Response, int | None] | None:
+        """Return the selected answer, or None to immediately retry a failed remembered route."""
+        response, status = _read_download_response(response)
+        if route.drop_unanswered(response, status) and attempt < self.attempts - 1:
+            return None
+        if status == 403:
+            return route.resolve_refusal(send, response, logger, **self.request_args())
+        return response, status
+
 
 def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Logger) -> requests.Response:
     """Run one cache miss with its own fallback route and shared retry budget."""
-    url, params, headers, timeout, body = plan.url, plan.params, plan.headers, plan.timeout, plan.body
+    url = plan.url
     route = _DownloadRoute(url, plan.proxy)
     attempts = plan.attempts
     budget = _RetryBudget(url, logger, attempts, _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT)))
@@ -721,17 +757,12 @@ def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Lo
         # be honored again and spend the wait budget on a stale answer.
         response = None
         try:
-            send = session.post if body else session.get
-            response = send(
-                route.fetch_url, params=params, proxies=route.proxy, headers=headers, timeout=timeout, **body
-            )
-            response, status = _read_download_response(response)
-            if route.drop_unanswered(response, status) and attempt < attempts - 1:
+            send = session.post if plan.body else session.get
+            response = send(route.fetch_url, proxies=route.proxy, **plan.request_args())
+            selected = plan.resolve_response(response, send, route, logger, attempt)
+            if selected is None:
                 continue
-            if status == 403:
-                response, status = route.resolve_refusal(
-                    send, response, logger, params=params, headers=headers, timeout=timeout, **body
-                )
+            response, status = selected
             if _retryable_status(status, plan.retry_statuses, permanent_403) and budget.retry_status(
                 response, status, attempt
             ):
@@ -749,23 +780,8 @@ def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Lo
             # now instead of retrying it with backoff for ~50 s (A-L30).
             _redact_exception(e)
             raise
-        except (requests.exceptions.InvalidJSONError, TypeError) as e:
-            # An unencodable ``json_body`` is a bad request that fails the same way on every retry:
-            # ``float("nan")`` is requests' InvalidJSONError (an OSError), a ``date`` / ``Decimal``
-            # json's TypeError. Any other TypeError is a programming error: raised now, not retried.
-            _redact_exception(e)
-            if isinstance(e, TypeError) and "json" not in body:
-                raise
-            raise ValueError(f"the request body is not valid JSON: {e}") from e
         except Exception as e:
-            # Before anything logs or re-raises it: requests quotes the URL, key and all.
-            _redact_exception(e)
-            # requests.RequestException inherits OSError. Do not replay implementation
-            # defects, especially after a write may already have reached the provider.
-            if not isinstance(e, OSError):
-                raise
-            route.on_transport_error()
-            if not budget.retry_transport(response, e, attempt, params):
+            if not budget.retry_transport(response, e, attempt, plan, route):
                 raise
 
     raise RuntimeError("Request ended without a response or exception")  # pragma: no cover

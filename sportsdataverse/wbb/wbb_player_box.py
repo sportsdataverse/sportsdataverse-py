@@ -126,7 +126,7 @@ __all__ = ["helper_wbb_player_box"]
 def _stat_dict(stat_cols: list[str], stats: list[Any]) -> dict[str, Any]:
     """Pivot one athlete's stats vector to snake columns, splitting "M-A" pairs."""
     out: dict[str, Any] = {}
-    for name, val in zip(stat_cols, stats):
+    for name, val in zip(stat_cols, stats, strict=True):
         if name in _SPLIT_STATS:
             made_key, att_key = _SPLIT_STATS[name]
             made, dash, attempted = (str(val) if val is not None else "").partition("-")
