@@ -44,7 +44,11 @@ historical seasons without rosters, omit both roster entries and
 
 Every scheduled final counts, including games with no advertised play feed.
 The report checks file digests, expected game and team coverage, team UID,
-player keys, final scores, play sequence and roster membership. A player on
+player keys, final scores, play sequence and roster membership. Each side
+must have at least five distinct participants. Their points must add up to
+the schedule score. Only an explicit did_not_play flag permits null points.
+An athlete on both sides of a game or a difference between the player box
+and game roster in either direction requires review. A player on
 a game roster but absent from that team's season snapshot needs review for
 transfers or trades. Findings count affected rows per check and show up to
 ten examples. Findings can overlap.

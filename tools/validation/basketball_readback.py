@@ -24,7 +24,7 @@ _PERSON = [*_SIDE, "athlete_id"]
 _COLUMNS = {
     "pbp": [*_SIDE, "game_play_number", "id", "home_team_id", "away_team_id", "home_score", "away_score"],
     "team_box": [*_SIDE, "team_score", "team_uid"],
-    "player_box": [*_PERSON, "team_score"],
+    "player_box": [*_PERSON, "team_score", "points", "did_not_play"],
     "game_rosters": _PERSON,
     "rosters": ["team_id", "athlete_id"],
 }
@@ -80,6 +80,10 @@ def _read(path: Path, cols: list[str], year: int) -> pl.DataFrame:
     if df.is_empty():
         raise ValueError(f"{path.name} has no rows")
     for key, dtype in df.schema.items():
+        if key == "did_not_play":
+            if dtype != pl.Boolean:
+                raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
+            continue
         if key in ("status_type_completed", "team_uid") or dtype.is_integer():
             continue
         if key in ("game_id", "athlete_id") and dtype == pl.String and not df[key].str.contains(r"[^0-9]").any():
@@ -87,7 +91,9 @@ def _read(path: Path, cols: list[str], year: int) -> pl.DataFrame:
         raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
     if df["season"].null_count() or not (df["season"] == year).all():
         raise ValueError("invalid season")
-    return df.drop("season").with_columns(pl.all().exclude("status_type_completed", "team_uid").cast(pl.Int64))
+    return df.drop("season").with_columns(
+        pl.all().exclude("status_type_completed", "team_uid", "did_not_play").cast(pl.Int64)
+    )
 
 
 def _finals(schedule: Path, year: int) -> pl.DataFrame:
@@ -120,6 +126,9 @@ def _flag(findings: dict, name: str, bad: pl.DataFrame) -> None:
                 *_PERSON,
                 "game_play_number",
                 "team_score",
+                "points",
+                "did_not_play",
+                "players",
                 "expected",
                 "home_score",
                 "away_score",
@@ -129,6 +138,26 @@ def _flag(findings: dict, name: str, bad: pl.DataFrame) -> None:
             if k in bad.columns
         ]
         findings[name] = {"rows": bad.height, "examples": bad.select(keys).unique().sort(keys).head(10).to_dicts()}
+
+
+def _player_scores(findings: dict, players: pl.DataFrame, sides: pl.DataFrame) -> None:
+    # ESPN active is not a participation flag. A DNP may have null or zero
+    # points. Reject unknown statuses and incomplete lines before summing:
+    # a missing zero-point player would otherwise leave a plausible total.
+    points = pl.col("points")
+    dnp = pl.col("did_not_play")
+    invalid = dnp.is_null() | (~dnp & (points.is_null() | (points < 0))) | (dnp & (points.fill_null(0) != 0))
+    _flag(findings, "player_box.invalid_points", players.filter(invalid))
+    totals = players.group_by(_SIDE).agg(
+        pl.col("athlete_id").filter(~dnp).drop_nulls().n_unique().alias("players"),
+        pl.when(~invalid.any()).then(points.filter(~dnp).sum()).alias("points"),
+    )
+    _flag(findings, "player_box.incomplete", totals.filter(pl.col("players") < 5))
+    _flag(
+        findings,
+        "player_box.points",
+        totals.join(sides, on=_SIDE).filter(points.ne_missing(pl.col("expected"))),
+    )
 
 
 def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) -> dict:
@@ -146,6 +175,12 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
         _flag(findings, name + ".duplicate", frame.filter(pl.struct(keys).is_duplicated()))
         if name == "rosters":
             continue
+        if "athlete_id" in frame.columns:
+            _flag(
+                findings,
+                name + ".both_sides",
+                frame.filter(pl.col("team_id").n_unique().over("game_id", "athlete_id") > 1),
+            )
         _flag(findings, name + ".missing_side", sides.join(frame, on=_SIDE, how="anti"))
         _flag(findings, name + ".unexpected_side", frame.join(sides, on=_SIDE, how="anti"))
         if "team_score" in frame.columns:
@@ -154,8 +189,10 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
                 name + ".score",
                 frame.join(sides, on=_SIDE).filter(pl.col("team_score").ne_missing(pl.col("expected"))),
             )
+    players = data["player_box"]
+    _player_scores(findings, players, sides)
     if "game_rosters" in data:
-        players = data["player_box"]
+        _flag(findings, "player_box.missing_player", data["game_rosters"].join(players, on=_PERSON, how="anti"))
         _flag(findings, "game_rosters.missing_player", players.join(data["game_rosters"], on=_PERSON, how="anti"))
         _flag(
             findings, "rosters.missing_player", data["game_rosters"].join(data["rosters"], on=_PERSON[1:], how="anti")

@@ -148,3 +148,57 @@ def test_cli_clean_and_corrupt(tmp_path, capsys):
     assert main([*argv, "--out", str(tmp_path / "bad.json")]) == 2
     assert "Invalid basketball readback" in capsys.readouterr().err
     assert not (tmp_path / "bad.json").exists()
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_partial_player_boxes_even_when_staging_matches(tmp_path, league):
+    manifest, schedule, release = _bundle(tmp_path, league, rosters=league == "mbb")
+    path = release / "player_box.parquet"
+    players = pl.read_parquet(path)
+    players.unique(["game_id", "team_id"]).write_parquet(path)
+    plan = json.loads(manifest.read_bytes())
+    plan["files"]["player_box"]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(plan))
+    findings = audit(manifest, schedule, release)["findings"]
+    assert "player_box.release_digest" not in findings
+    assert findings["player_box.incomplete"]["rows"] == 4
+    assert findings["player_box.points"]["rows"] == 4
+    if league == "mbb":
+        assert findings["player_box.missing_player"]["rows"] == players.height - 4
+
+
+def test_opposing_player_identity_not_hidden_by_team_keys(tmp_path):
+    args = _bundle(tmp_path, rosters=True)
+    for name in ("player_box", "game_rosters"):
+        path = args[2] / f"{name}.parquet"
+        df = pl.read_parquet(path)
+        first = df.row(0, named=True)
+        opponent = df.filter((pl.col("game_id") == first["game_id"]) & (pl.col("team_id") != first["team_id"])).row(
+            0, named=True
+        )
+        df.with_columns(
+            pl.when((pl.col("game_id") == first["game_id"]) & (pl.col("athlete_id") == opponent["athlete_id"]))
+            .then(pl.lit(first["athlete_id"]))
+            .otherwise("athlete_id")
+            .alias("athlete_id")
+        ).write_parquet(path)
+    findings = audit(*args)["findings"]
+    for name in ("player_box", "game_rosters"):
+        assert findings[name + ".both_sides"]["rows"] == 2
+        assert name + ".duplicate" not in findings
+
+
+def test_missing_zero_points_is_not_a_dnp(tmp_path):
+    args = _bundle(tmp_path)
+    path = args[2] / "player_box.parquet"
+    players = pl.read_parquet(path)
+    zero = players.filter((pl.col("points") == 0) & ~pl.col("did_not_play")).row(0, named=True)
+    players.with_columns(
+        pl.when((pl.col("game_id") == zero["game_id"]) & (pl.col("athlete_id") == zero["athlete_id"]))
+        .then(None)
+        .otherwise("points")
+        .alias("points")
+    ).write_parquet(path)
+    findings = audit(*args)["findings"]
+    assert findings["player_box.invalid_points"]["rows"] == 1
+    assert findings["player_box.points"]["examples"][0]["points"] is None
