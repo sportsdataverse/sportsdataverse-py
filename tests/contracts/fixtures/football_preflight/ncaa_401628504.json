@@ -93,133 +93,177 @@
         "contest_id": "5336807",
         "drive_number": 1,
         "period": 1,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 6,
+        "end_how": "PUNT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 2,
         "period": 1,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 14,
+        "end_how": "TD"
       },
       {
         "contest_id": "5336807",
         "drive_number": 3,
         "period": 1,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 10,
+        "end_how": "FGA"
       },
       {
         "contest_id": "5336807",
         "drive_number": 4,
         "period": 2,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 6,
+        "end_how": "DOWNS"
       },
       {
         "contest_id": "5336807",
         "drive_number": 5,
         "period": 2,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 3,
+        "end_how": "PUNT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 6,
         "period": 2,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 2,
+        "end_how": "FUMB"
       },
       {
         "contest_id": "5336807",
         "drive_number": 7,
         "period": 2,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 6,
+        "end_how": "PUNT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 8,
         "period": 2,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 8,
+        "end_how": "PUNT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 9,
         "period": 2,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 3,
+        "end_how": "PUNT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 10,
         "period": 2,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 2,
+        "end_how": "INT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 11,
         "period": 2,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 3,
+        "end_how": "HALF"
       },
       {
         "contest_id": "5336807",
         "drive_number": 12,
         "period": 3,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 9,
+        "end_how": "TD"
       },
       {
         "contest_id": "5336807",
         "drive_number": 13,
         "period": 3,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 1,
+        "end_how": "FUMB"
       },
       {
         "contest_id": "5336807",
         "drive_number": 14,
         "period": 3,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 3,
+        "end_how": "TD"
       },
       {
         "contest_id": "5336807",
         "drive_number": 15,
         "period": 3,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 7,
+        "end_how": "INT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 16,
         "period": 3,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 6,
+        "end_how": "TD"
       },
       {
         "contest_id": "5336807",
         "drive_number": 17,
         "period": 3,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 2,
+        "end_how": "FUMB"
       },
       {
         "contest_id": "5336807",
         "drive_number": 18,
         "period": 4,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 7,
+        "end_how": "TD"
       },
       {
         "contest_id": "5336807",
         "drive_number": 19,
         "period": 4,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 5,
+        "end_how": "TD"
       },
       {
         "contest_id": "5336807",
         "drive_number": 20,
         "period": 4,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 3,
+        "end_how": "PUNT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 21,
         "period": 4,
-        "team": "Iowa"
+        "team": "Iowa",
+        "n_plays": 3,
+        "end_how": "PUNT"
       },
       {
         "contest_id": "5336807",
         "drive_number": 22,
         "period": 4,
-        "team": "Ohio St."
+        "team": "Ohio St.",
+        "n_plays": 5,
+        "end_how": "HALF"
       }
     ],
     "linescore": [

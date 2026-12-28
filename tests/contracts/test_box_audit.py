@@ -264,3 +264,18 @@ def test_suffix_alignment_preserves_collisions_and_mismatches():
     ) == {"smith", "smithiv"}
     assert matched.filter(pl.col("player_id") == "jamie").select("sb", "sb_official").rows() == [(1, 2)]
     assert matched.filter(pl.col("player_id") == "soukup").select("sf", "sf_official").rows() == [(0, 1)]
+
+
+def test_runner_only_collision_blocks_suffix_link():
+    # Corrupt one captured scoring list with a different given name. The
+    # aggregate already owns the run, so moving the whole line would be unsafe.
+    plays = pl.read_parquet(FIX.parent / "ncaa_suffix_plays.parquet")
+    stats = pl.read_parquet(FIX.parent / "ncaa_suffix_stats.parquet")
+    collision = plays.with_columns(
+        scoring_runners=pl.when((pl.col("batting") == "UCF") & (pl.col("scoring_runners").list.first() == "Rogers,JD"))
+        .then(pl.lit(["SmithIII,JD"]))
+        .otherwise(pl.col("scoring_runners"))
+    )
+    ours, _, _ = box_report._college_baseball(collision, stats)["player"]
+    names = ours.filter((pl.col("team_id") == "UCF") & pl.col("player_id").str.starts_with("smith"))
+    assert names.select("player_id", "r").rows() == [("smithiii", 1)]

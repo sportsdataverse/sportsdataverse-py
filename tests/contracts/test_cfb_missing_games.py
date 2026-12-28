@@ -11,7 +11,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.validation.cfb_missing_games import _compare
+from tools.validation.cfb_missing_games import _compare, _drive_flags
 
 DATA = Path(__file__).parent / "fixtures" / "football_preflight"
 
@@ -67,3 +67,26 @@ def test_invalid_yardage_components_cannot_cancel_out() -> None:
         row["home_value"] = str(int(row["home_value"]) - offset)
     with pytest.raises(ValueError, match="invalid NCAA totals"):
         _compare(**capture)
+
+
+def test_punt_missing_from_tail_cannot_pass_on_offensive_totals() -> None:
+    capture = _capture()
+    plays = capture["tables"]["pbp"]
+    punt = plays.pop(8)
+    assert (punt["drive_number"], punt["play_number"], punt["play_type"]) == (1, 9, "punt")
+    result = _compare(**capture)
+    assert result["flags"] == ["drive_ending"]
+    assert not result["differences"]
+
+
+def test_drive_needs_independent_count() -> None:
+    capture = _capture()
+    capture["tables"]["drives"][0]["n_plays"] = None
+    assert _compare(**capture)["flags"] == ["drive_play_count"]
+
+
+def test_enforced_fourth_down_penalty_is_terminal_but_not_a_live_attempt() -> None:
+    data = json.loads((DATA / "ncaa_401644689_drive27.json").read_bytes())
+    drive, plays = data["drive"], data["plays"]
+    assert drive["n_plays"] == 10 and not _drive_flags(drive, plays)
+    assert _drive_flags(drive, [p for p in plays if p["play_number"] != 13]) == {"drive_ending"}

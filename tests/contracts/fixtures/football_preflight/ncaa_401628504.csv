@@ -1,173 +1,173 @@
-contest_id,drive_number,play_number,offense,play_type,no_play,yards_gained,pass_complete,description_length
-5336807,1,1,Iowa,kickoff,false,,,58
-5336807,1,2,Iowa,drive_start,,,,26
-5336807,1,3,Iowa,rush,false,4,,85
-5336807,1,4,Iowa,rush,false,0,,66
-5336807,1,5,Iowa,pass,false,11,true,158
-5336807,1,6,Iowa,rush,false,2,,85
-5336807,1,7,Iowa,pass,false,-1,true,117
-5336807,1,8,Iowa,pass,false,0,false,81
-5336807,1,9,Iowa,punt,false,,,38
-5336807,2,1,Ohio St.,drive_start,,,,32
-5336807,2,2,Ohio St.,rush,false,4,,84
-5336807,2,3,Ohio St.,pass,false,5,true,146
-5336807,2,4,Ohio St.,rush,false,12,,106
-5336807,2,5,Ohio St.,rush,false,2,,91
-5336807,2,6,Ohio St.,pass,false,0,true,150
-5336807,2,7,Ohio St.,pass,false,8,true,388
-5336807,2,8,Ohio St.,rush,false,5,,98
-5336807,2,9,Ohio St.,pass,false,12,true,142
-5336807,2,10,Ohio St.,rush,false,7,,106
-5336807,2,11,Ohio St.,pass,false,7,true,154
-5336807,2,12,Ohio St.,rush,false,7,,85
-5336807,2,13,Ohio St.,rush,false,0,,87
-5336807,2,14,Ohio St.,rush,false,5,,119
-5336807,2,15,Ohio St.,pass,false,14,true,150
-5336807,2,16,Ohio St.,extra_point,false,,,70
-5336807,3,1,Iowa,kickoff,false,,,58
-5336807,3,2,Iowa,drive_start,,,,26
-5336807,3,3,Iowa,rush,false,4,,84
-5336807,3,4,Iowa,pass,false,-2,true,132
-5336807,3,5,Iowa,pass,false,22,true,123
-5336807,3,6,Iowa,rush,false,4,,93
-5336807,3,7,Iowa,pass,false,3,true,140
-5336807,3,8,Iowa,pass,false,4,true,130
-5336807,3,9,Iowa,period_marker,,,,34
-5336807,3,10,Iowa,rush,false,0,,79
-5336807,3,11,Iowa,pass,false,6,true,117
-5336807,3,12,Iowa,pass,false,1,true,129
-5336807,3,13,Iowa,field_goal,false,,,98
-5336807,4,1,Ohio St.,drive_start,,,,32
-5336807,4,2,Ohio St.,rush,false,5,,95
-5336807,4,3,Ohio St.,pass,false,12,true,155
-5336807,4,4,Ohio St.,pass,false,2,true,149
-5336807,4,5,Ohio St.,rush,false,2,,84
-5336807,4,6,Ohio St.,pass,false,4,true,131
-5336807,4,7,Ohio St.,rush,false,1,,118
-5336807,5,1,Iowa,drive_start,,,,26
-5336807,5,2,Iowa,rush,false,1,,84
-5336807,5,3,Iowa,rush,false,-2,,128
-5336807,5,4,Iowa,pass,false,10,true,205
-5336807,5,5,Iowa,timeout,,,,26
-5336807,5,6,Iowa,punt,false,,,62
-5336807,6,1,Ohio St.,drive_start,,,,32
-5336807,6,2,Ohio St.,rush,false,21,,109
-5336807,6,3,Ohio St.,pass,false,23,true,228
-5336807,7,1,Iowa,drive_start,,,,26
-5336807,7,2,Iowa,rush,false,5,,88
-5336807,7,3,Iowa,pass,false,0,false,70
-5336807,7,4,Iowa,pass,false,14,true,144
-5336807,7,5,Iowa,rush,false,4,,72
-5336807,7,6,Iowa,pass,false,0,false,85
-5336807,7,7,Iowa,pass,false,0,false,111
-5336807,7,8,Iowa,punt,false,,,49
-5336807,8,1,Ohio St.,drive_start,,,,32
-5336807,8,2,Ohio St.,pass,false,0,false,108
-5336807,8,3,Ohio St.,rush,false,13,,104
-5336807,8,4,Ohio St.,rush,false,14,,109
-5336807,8,5,Ohio St.,pass,false,-2,true,141
-5336807,8,6,Ohio St.,rush,false,12,,112
-5336807,8,7,Ohio St.,timeout,,,,27
-5336807,8,8,Ohio St.,pass,false,2,true,128
-5336807,8,9,Ohio St.,pass,false,0,false,91
-5336807,8,10,Ohio St.,pass,false,0,false,93
-5336807,8,11,Ohio St.,punt,false,,,77
-5336807,9,1,Iowa,drive_start,,,,26
-5336807,9,2,Iowa,rush,false,-2,,108
-5336807,9,3,Iowa,timeout,,,,32
-5336807,9,4,Iowa,rush,false,0,,66
-5336807,9,5,Iowa,timeout,,,,32
-5336807,9,6,Iowa,pass,false,4,true,123
-5336807,9,7,Iowa,timeout,,,,32
-5336807,9,8,Iowa,punt,false,,,76
-5336807,10,1,Ohio St.,drive_start,,,,32
-5336807,10,2,Ohio St.,pass,false,2,true,149
-5336807,10,3,Ohio St.,pass,false,0,false,166
-5336807,11,1,Iowa,drive_start,,,,26
-5336807,11,2,Iowa,pass,false,0,false,96
-5336807,11,3,Iowa,sack,false,-5,,91
-5336807,11,4,Iowa,rush,false,3,,85
-5336807,11,5,Iowa,period_marker,,,,25
-5336807,11,6,Iowa,coin_toss,,,,49
-5336807,11,7,Iowa,period_marker,,,,34
-5336807,12,1,Ohio St.,kickoff,false,,,103
-5336807,12,2,Ohio St.,drive_start,,,,32
-5336807,12,3,Ohio St.,rush,false,7,,82
-5336807,12,4,Ohio St.,rush,false,4,,103
-5336807,12,5,Ohio St.,rush,false,4,,102
-5336807,12,6,Ohio St.,rush,false,5,,84
-5336807,12,7,Ohio St.,rush,false,5,,107
-5336807,12,8,Ohio St.,pass,false,9,true,142
-5336807,12,9,Ohio St.,sack,false,-5,,84
-5336807,12,10,Ohio St.,pass,false,53,true,144
-5336807,12,11,Ohio St.,pass,false,4,true,132
-5336807,12,12,Ohio St.,extra_point,false,,,70
-5336807,13,1,Iowa,kickoff,false,,,107
-5336807,13,2,Iowa,drive_start,,,,26
-5336807,13,3,Iowa,sack,false,0,,163
-5336807,14,1,Ohio St.,drive_start,,,,32
-5336807,14,2,Ohio St.,rush,false,4,,101
-5336807,14,3,Ohio St.,rush,false,11,,120
-5336807,14,4,Ohio St.,rush,false,4,,84
-5336807,14,5,Ohio St.,extra_point,false,,,70
-5336807,15,1,Iowa,kickoff,false,,,58
-5336807,15,2,Iowa,drive_start,,,,26
-5336807,15,3,Iowa,rush,false,-2,,82
-5336807,15,4,Iowa,pass,false,4,true,141
-5336807,15,5,Iowa,pass,false,9,true,129
-5336807,15,6,Iowa,rush,false,28,,102
-5336807,15,7,Iowa,rush,false,-1,,69
-5336807,15,8,Iowa,pass,false,13,true,132
-5336807,15,9,Iowa,pass,false,0,false,157
-5336807,16,1,Ohio St.,drive_start,,,,32
-5336807,16,2,Ohio St.,rush,true,12,,161
-5336807,16,3,Ohio St.,rush,false,3,,80
-5336807,16,4,Ohio St.,pass,false,6,true,131
-5336807,16,5,Ohio St.,pass,false,9,true,152
-5336807,16,6,Ohio St.,pass,false,21,true,149
-5336807,16,7,Ohio St.,rush,false,-4,,158
-5336807,16,8,Ohio St.,pass,false,15,true,149
-5336807,16,9,Ohio St.,extra_point,false,,,70
-5336807,17,1,Iowa,kickoff,false,,,58
-5336807,17,2,Iowa,drive_start,,,,26
-5336807,17,3,Iowa,rush,false,4,,98
-5336807,17,4,Iowa,period_marker,,,,34
-5336807,17,5,Iowa,sack,false,-2,,245
-5336807,18,1,Ohio St.,drive_start,,,,32
-5336807,18,2,Ohio St.,rush,false,10,,121
-5336807,18,3,Ohio St.,rush,false,2,,93
-5336807,18,4,Ohio St.,rush,false,6,,95
-5336807,18,5,Ohio St.,rush,false,4,,122
-5336807,18,6,Ohio St.,rush,false,1,,85
-5336807,18,7,Ohio St.,rush,false,1,,92
-5336807,18,8,Ohio St.,timeout,,,,32
-5336807,18,9,Ohio St.,pass,false,3,true,128
-5336807,18,10,Ohio St.,extra_point,false,,,70
-5336807,19,1,Iowa,kickoff,false,,,58
-5336807,19,2,Iowa,drive_start,,,,26
-5336807,19,3,Iowa,rush,false,3,,80
-5336807,19,4,Iowa,rush,false,30,,100
-5336807,19,5,Iowa,pass,false,12,true,148
-5336807,19,6,Iowa,penalty,true,,,76
-5336807,19,7,Iowa,rush,false,7,,96
-5336807,19,8,Iowa,rush,false,28,,98
-5336807,19,9,Iowa,extra_point,false,,,62
-5336807,20,1,Ohio St.,kickoff,false,,,81
-5336807,20,2,Ohio St.,drive_start,,,,32
-5336807,20,3,Ohio St.,rush,false,1,,89
-5336807,20,4,Ohio St.,rush,false,6,,99
-5336807,20,5,Ohio St.,rush,false,2,,97
-5336807,20,6,Ohio St.,punt,false,,,108
-5336807,21,1,Iowa,drive_start,,,,26
-5336807,21,2,Iowa,rush,false,6,,105
-5336807,21,3,Iowa,rush,false,0,,79
-5336807,21,4,Iowa,sack,false,-3,,90
-5336807,21,5,Iowa,punt,false,,,97
-5336807,22,1,Ohio St.,drive_start,,,,32
-5336807,22,2,Ohio St.,rush,false,5,,103
-5336807,22,3,Ohio St.,rush,false,7,,103
-5336807,22,4,Ohio St.,timeout,,,,27
-5336807,22,5,Ohio St.,rush,false,0,,87
-5336807,22,6,Ohio St.,rush,false,10,,84
-5336807,22,7,Ohio St.,kneel,false,0,,55
-5336807,22,8,Ohio St.,period_marker,,,,25
+contest_id,drive_number,play_number,offense,play_type,no_play,yards_gained,pass_complete,description_length,turnover_type,is_touchdown,fg_made,down,penalty_flag
+5336807,1,1,Iowa,kickoff,false,,,58,,false,,1,false
+5336807,1,2,Iowa,drive_start,,,,26,,,,1,
+5336807,1,3,Iowa,rush,false,4,,85,,false,,1,false
+5336807,1,4,Iowa,rush,false,0,,66,,false,,2,false
+5336807,1,5,Iowa,pass,false,11,true,158,,false,,3,false
+5336807,1,6,Iowa,rush,false,2,,85,,false,,1,false
+5336807,1,7,Iowa,pass,false,-1,true,117,,false,,2,false
+5336807,1,8,Iowa,pass,false,0,false,81,,false,,3,false
+5336807,1,9,Iowa,punt,false,,,38,,false,,4,false
+5336807,2,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,2,2,Ohio St.,rush,false,4,,84,,false,,1,false
+5336807,2,3,Ohio St.,pass,false,5,true,146,,false,,2,false
+5336807,2,4,Ohio St.,rush,false,12,,106,,false,,3,false
+5336807,2,5,Ohio St.,rush,false,2,,91,,false,,1,false
+5336807,2,6,Ohio St.,pass,false,0,true,150,,false,,2,false
+5336807,2,7,Ohio St.,pass,false,8,true,388,,false,,3,false
+5336807,2,8,Ohio St.,rush,false,5,,98,,false,,1,false
+5336807,2,9,Ohio St.,pass,false,12,true,142,,false,,2,false
+5336807,2,10,Ohio St.,rush,false,7,,106,,false,,1,false
+5336807,2,11,Ohio St.,pass,false,7,true,154,,false,,2,false
+5336807,2,12,Ohio St.,rush,false,7,,85,,false,,1,false
+5336807,2,13,Ohio St.,rush,false,0,,87,,false,,2,false
+5336807,2,14,Ohio St.,rush,false,5,,119,,false,,3,false
+5336807,2,15,Ohio St.,pass,false,14,true,150,,true,,1,false
+5336807,2,16,Ohio St.,extra_point,false,,,70,,false,,1,false
+5336807,3,1,Iowa,kickoff,false,,,58,,false,,1,false
+5336807,3,2,Iowa,drive_start,,,,26,,,,1,
+5336807,3,3,Iowa,rush,false,4,,84,,false,,1,false
+5336807,3,4,Iowa,pass,false,-2,true,132,,false,,2,false
+5336807,3,5,Iowa,pass,false,22,true,123,,false,,3,false
+5336807,3,6,Iowa,rush,false,4,,93,,false,,1,false
+5336807,3,7,Iowa,pass,false,3,true,140,,false,,2,false
+5336807,3,8,Iowa,pass,false,4,true,130,,false,,3,false
+5336807,3,9,Iowa,period_marker,,,,34,,,,1,
+5336807,3,10,Iowa,rush,false,0,,79,,false,,1,false
+5336807,3,11,Iowa,pass,false,6,true,117,,false,,2,false
+5336807,3,12,Iowa,pass,false,1,true,129,,false,,3,false
+5336807,3,13,Iowa,field_goal,false,,,98,,false,false,4,false
+5336807,4,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,4,2,Ohio St.,rush,false,5,,95,,false,,1,false
+5336807,4,3,Ohio St.,pass,false,12,true,155,,false,,2,false
+5336807,4,4,Ohio St.,pass,false,2,true,149,,false,,1,false
+5336807,4,5,Ohio St.,rush,false,2,,84,,false,,2,false
+5336807,4,6,Ohio St.,pass,false,4,true,131,,false,,3,false
+5336807,4,7,Ohio St.,rush,false,1,,118,downs,false,,4,false
+5336807,5,1,Iowa,drive_start,,,,26,,,,1,
+5336807,5,2,Iowa,rush,false,1,,84,,false,,1,false
+5336807,5,3,Iowa,rush,false,-2,,128,,false,,2,false
+5336807,5,4,Iowa,pass,false,10,true,205,,false,,3,false
+5336807,5,5,Iowa,timeout,,,,26,,,,4,
+5336807,5,6,Iowa,punt,false,,,62,,false,,4,false
+5336807,6,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,6,2,Ohio St.,rush,false,21,,109,,false,,1,false
+5336807,6,3,Ohio St.,pass,false,23,true,228,fumble,false,,1,false
+5336807,7,1,Iowa,drive_start,,,,26,,,,1,
+5336807,7,2,Iowa,rush,false,5,,88,,false,,1,false
+5336807,7,3,Iowa,pass,false,0,false,70,,false,,2,false
+5336807,7,4,Iowa,pass,false,14,true,144,,false,,3,false
+5336807,7,5,Iowa,rush,false,4,,72,,false,,1,false
+5336807,7,6,Iowa,pass,false,0,false,85,,false,,2,false
+5336807,7,7,Iowa,pass,false,0,false,111,,false,,3,false
+5336807,7,8,Iowa,punt,false,,,49,,false,,4,false
+5336807,8,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,8,2,Ohio St.,pass,false,0,false,108,,false,,1,false
+5336807,8,3,Ohio St.,rush,false,13,,104,,false,,2,false
+5336807,8,4,Ohio St.,rush,false,14,,109,,false,,1,false
+5336807,8,5,Ohio St.,pass,false,-2,true,141,,false,,1,false
+5336807,8,6,Ohio St.,rush,false,12,,112,,false,,2,false
+5336807,8,7,Ohio St.,timeout,,,,27,,,,1,
+5336807,8,8,Ohio St.,pass,false,2,true,128,,false,,1,false
+5336807,8,9,Ohio St.,pass,false,0,false,91,,false,,2,false
+5336807,8,10,Ohio St.,pass,false,0,false,93,,false,,3,false
+5336807,8,11,Ohio St.,punt,false,,,77,,false,,4,false
+5336807,9,1,Iowa,drive_start,,,,26,,,,1,
+5336807,9,2,Iowa,rush,false,-2,,108,,false,,1,false
+5336807,9,3,Iowa,timeout,,,,32,,,,2,
+5336807,9,4,Iowa,rush,false,0,,66,,false,,2,false
+5336807,9,5,Iowa,timeout,,,,32,,,,3,
+5336807,9,6,Iowa,pass,false,4,true,123,,false,,3,false
+5336807,9,7,Iowa,timeout,,,,32,,,,4,
+5336807,9,8,Iowa,punt,false,,,76,,false,,4,false
+5336807,10,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,10,2,Ohio St.,pass,false,2,true,149,,false,,1,false
+5336807,10,3,Ohio St.,pass,false,0,false,166,interception,false,,2,false
+5336807,11,1,Iowa,drive_start,,,,26,,,,1,
+5336807,11,2,Iowa,pass,false,0,false,96,,false,,1,false
+5336807,11,3,Iowa,sack,false,-5,,91,,false,,2,false
+5336807,11,4,Iowa,rush,false,3,,85,,false,,3,false
+5336807,11,5,Iowa,period_marker,,,,25,,,,4,
+5336807,11,6,Iowa,coin_toss,,,,49,,,,1,
+5336807,11,7,Iowa,period_marker,,,,34,,,,1,
+5336807,12,1,Ohio St.,kickoff,false,,,103,,false,,1,false
+5336807,12,2,Ohio St.,drive_start,,,,32,,,,1,
+5336807,12,3,Ohio St.,rush,false,7,,82,,false,,1,false
+5336807,12,4,Ohio St.,rush,false,4,,103,,false,,2,false
+5336807,12,5,Ohio St.,rush,false,4,,102,,false,,1,false
+5336807,12,6,Ohio St.,rush,false,5,,84,,false,,2,false
+5336807,12,7,Ohio St.,rush,false,5,,107,,false,,3,false
+5336807,12,8,Ohio St.,pass,false,9,true,142,,false,,1,false
+5336807,12,9,Ohio St.,sack,false,-5,,84,,false,,2,false
+5336807,12,10,Ohio St.,pass,false,53,true,144,,false,,3,false
+5336807,12,11,Ohio St.,pass,false,4,true,132,,true,,1,false
+5336807,12,12,Ohio St.,extra_point,false,,,70,,false,,1,false
+5336807,13,1,Iowa,kickoff,false,,,107,,false,,1,false
+5336807,13,2,Iowa,drive_start,,,,26,,,,1,
+5336807,13,3,Iowa,sack,false,0,,163,fumble,false,,1,false
+5336807,14,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,14,2,Ohio St.,rush,false,4,,101,,false,,1,false
+5336807,14,3,Ohio St.,rush,false,11,,120,,false,,2,false
+5336807,14,4,Ohio St.,rush,false,4,,84,,true,,1,false
+5336807,14,5,Ohio St.,extra_point,false,,,70,,false,,1,false
+5336807,15,1,Iowa,kickoff,false,,,58,,false,,1,false
+5336807,15,2,Iowa,drive_start,,,,26,,,,1,
+5336807,15,3,Iowa,rush,false,-2,,82,,false,,1,false
+5336807,15,4,Iowa,pass,false,4,true,141,,false,,2,false
+5336807,15,5,Iowa,pass,false,9,true,129,,false,,3,false
+5336807,15,6,Iowa,rush,false,28,,102,,false,,1,false
+5336807,15,7,Iowa,rush,false,-1,,69,,false,,1,false
+5336807,15,8,Iowa,pass,false,13,true,132,,false,,2,false
+5336807,15,9,Iowa,pass,false,0,false,157,interception,false,,1,false
+5336807,16,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,16,2,Ohio St.,rush,true,12,,161,,false,,1,true
+5336807,16,3,Ohio St.,rush,false,3,,80,,false,,1,false
+5336807,16,4,Ohio St.,pass,false,6,true,131,,false,,2,false
+5336807,16,5,Ohio St.,pass,false,9,true,152,,false,,3,false
+5336807,16,6,Ohio St.,pass,false,21,true,149,,false,,4,false
+5336807,16,7,Ohio St.,rush,false,-4,,158,,false,,1,false
+5336807,16,8,Ohio St.,pass,false,15,true,149,,true,,2,false
+5336807,16,9,Ohio St.,extra_point,false,,,70,,false,,1,false
+5336807,17,1,Iowa,kickoff,false,,,58,,false,,1,false
+5336807,17,2,Iowa,drive_start,,,,26,,,,1,
+5336807,17,3,Iowa,rush,false,4,,98,,false,,1,false
+5336807,17,4,Iowa,period_marker,,,,34,,,,2,
+5336807,17,5,Iowa,sack,false,-2,,245,fumble,false,,2,false
+5336807,18,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,18,2,Ohio St.,rush,false,10,,121,,false,,1,false
+5336807,18,3,Ohio St.,rush,false,2,,93,,false,,1,false
+5336807,18,4,Ohio St.,rush,false,6,,95,,false,,2,false
+5336807,18,5,Ohio St.,rush,false,4,,122,,false,,3,false
+5336807,18,6,Ohio St.,rush,false,1,,85,,false,,1,false
+5336807,18,7,Ohio St.,rush,false,1,,92,,false,,2,false
+5336807,18,8,Ohio St.,timeout,,,,32,,,,3,
+5336807,18,9,Ohio St.,pass,false,3,true,128,,true,,3,false
+5336807,18,10,Ohio St.,extra_point,false,,,70,,false,,1,false
+5336807,19,1,Iowa,kickoff,false,,,58,,false,,1,false
+5336807,19,2,Iowa,drive_start,,,,26,,,,1,
+5336807,19,3,Iowa,rush,false,3,,80,,false,,1,false
+5336807,19,4,Iowa,rush,false,30,,100,,false,,2,false
+5336807,19,5,Iowa,pass,false,12,true,148,,false,,1,false
+5336807,19,6,Iowa,penalty,true,,,76,,false,,1,true
+5336807,19,7,Iowa,rush,false,7,,96,,false,,1,false
+5336807,19,8,Iowa,rush,false,28,,98,,true,,2,false
+5336807,19,9,Iowa,extra_point,false,,,62,,false,,1,false
+5336807,20,1,Ohio St.,kickoff,false,,,81,,false,,1,false
+5336807,20,2,Ohio St.,drive_start,,,,32,,,,1,
+5336807,20,3,Ohio St.,rush,false,1,,89,,false,,1,false
+5336807,20,4,Ohio St.,rush,false,6,,99,,false,,2,false
+5336807,20,5,Ohio St.,rush,false,2,,97,,false,,3,false
+5336807,20,6,Ohio St.,punt,false,,,108,,false,,4,false
+5336807,21,1,Iowa,drive_start,,,,26,,,,1,
+5336807,21,2,Iowa,rush,false,6,,105,,false,,1,false
+5336807,21,3,Iowa,rush,false,0,,79,,false,,2,false
+5336807,21,4,Iowa,sack,false,-3,,90,,false,,3,false
+5336807,21,5,Iowa,punt,false,,,97,,false,,4,false
+5336807,22,1,Ohio St.,drive_start,,,,32,,,,1,
+5336807,22,2,Ohio St.,rush,false,5,,103,,false,,1,false
+5336807,22,3,Ohio St.,rush,false,7,,103,,false,,2,false
+5336807,22,4,Ohio St.,timeout,,,,27,,,,1,
+5336807,22,5,Ohio St.,rush,false,0,,87,,false,,1,false
+5336807,22,6,Ohio St.,rush,false,10,,84,,false,,2,false
+5336807,22,7,Ohio St.,kneel,false,0,,55,,false,,1,false
+5336807,22,8,Ohio St.,period_marker,,,,25,,,,2,

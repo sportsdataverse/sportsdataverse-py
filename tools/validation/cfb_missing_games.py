@@ -21,7 +21,7 @@ import polars as pl
 from tools.validation.football_preflight import PANEL, _require, _rows
 
 _FIELDS = {
-    "drives": ("drive_number", "period", "team"),
+    "drives": ("drive_number", "period", "team", "n_plays", "end_how"),
     "linescore": ("team", "home_away", "period", "points", "final"),
     "team_stats": ("period", "stat", "home_team", "away_team", "home_value", "away_value"),
     "pbp": (
@@ -32,6 +32,11 @@ _FIELDS = {
         "no_play",
         "yards_gained",
         "pass_complete",
+        "penalty_flag",
+        "turnover_type",
+        "is_touchdown",
+        "fg_made",
+        "down",
         "play_text",
     ),
 }
@@ -81,6 +86,45 @@ def _boxes(side: str, rows: list[Row], team: Row) -> tuple[tuple[int, ...], tupl
     )
 
 
+def _lost_on_downs(rows: list[Row]) -> bool:
+    # An enforced penalty on fourth down may end possession without
+    # contributing a live pass or rush (Kent State, 401644689 drive 27).
+    snaps = [p for p in rows if p["play_type"] in _RUSH | {"pass", "punt", "field_goal"}]
+    last = max(snaps, key=lambda p: p["play_number"], default={})
+    return bool(
+        last.get("turnover_type") == "downs"
+        and last.get("down") == 4
+        and last.get("play_type") in _RUSH | {"pass"}
+        and (last.get("no_play") is False or (last.get("no_play") is True and last.get("penalty_flag") is True))
+    )
+
+
+def _drive_flags(drive: Row, rows: list[Row]) -> set[str]:
+    """Check the independent drive summary, including kicks outside offensive totals."""
+    live = [p for p in rows if p["no_play"] is False and p["play_type"] in _RUSH | {"pass", "field_goal", "punt"}]
+    # NCAA counts field goals as plays, but excludes punts and conversions.
+    count = sum(p["play_type"] != "punt" for p in live)
+    flags = set()
+    if type(drive["n_plays"]) is not int or count != drive["n_plays"]:
+        flags.add("drive_play_count")
+    last = max(live, key=lambda p: p["play_number"], default={})
+    kind = last.get("play_type")
+    end = drive["end_how"]
+    evidence = {
+        "PUNT": kind == "punt",
+        "FG": kind == "field_goal" and last.get("fg_made") is True,
+        "FGA": kind == "field_goal" and last.get("fg_made") is False,
+        "HALF": any(p["play_type"] == "period_marker" and p["play_number"] > last.get("play_number", 0) for p in rows),
+        "TD": last.get("is_touchdown") is True,
+        "INT": last.get("turnover_type") == "interception",
+        "FUMB": last.get("turnover_type") == "fumble",
+        "DOWNS": _lost_on_downs(rows),
+    }
+    if not evidence.get(end, False):
+        flags.add("drive_ending")
+    return flags
+
+
 def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
     game = int(summary["game_id"])
     teams = PANEL[game]
@@ -121,6 +165,8 @@ def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
         drive = by_drive.get(p["drive_number"])
         if not drive or drive["team"] != p["offense"] or _school(p["offense"]) not in teams:
             flags.add("offense")
+    for number, drive in by_drive.items():
+        flags.update(_drive_flags(drive, [p for p in plays if p["drive_number"] == number]))
     deltas = []
     for side, name in zip(_SIDES, teams, strict=True):
         (competitor,) = [t for t in competitors if t["homeAway"] == side]

@@ -170,7 +170,7 @@ def _college_baseball(plays: pl.DataFrame, stats: pl.DataFrame) -> dict[str, Pai
     ours_team, ours_player = _align_baseball(ours_team, ours_player, team)
     # _align_baseball preserves team order. Use the same proven aliases for
     # batter tokens, without copying the season's full play descriptions.
-    tokens = plays.select("contest_id", "batting", "batter").unique()
+    tokens = plays.select("contest_id", "batting", "batter", "scoring_runners")
     aliases = original.with_columns(school=ours_team["team_id"]).filter(c("team_id") != c("school"))
     if not aliases.is_empty():
         tokens = (

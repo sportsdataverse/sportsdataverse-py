@@ -707,15 +707,24 @@ def align_ncaa_suffixes(
         )
         .explode("token", empty_as_null=False)
     )
-    seen = (
-        plays.select(
-            game_id="contest_id",
-            team_id="batting",
-            player_id=_surname(c("batter")),
-            token=_fold(c("batter")).str.replace(r",\s+", ","),
-        )
+    # Runs enter the same surname aggregate, including runners who never
+    # batted. Require one identity across both role sets and an actual batter.
+    batters = plays.select(game_id="contest_id", team_id="batting", raw="batter").unique()
+    runners = (
+        plays.select(game_id="contest_id", team_id="batting", raw="scoring_runners")
+        .explode("raw", empty_as_null=False)
+        .drop_nulls("raw")
         .unique()
-        .filter(pl.len().over(_PLAYER) == 1)
+    )
+    seen = (
+        pl.concat(
+            [batters.with_columns(batted=pl.lit(True)), runners.with_columns(batted=pl.lit(False))],
+            how="vertical_relaxed",
+        )
+        .with_columns(player_id=_surname(c("raw")), token=_fold(c("raw")).str.replace(r",\s+", ","))
+        .group_by(_PLAYER)
+        .agg(batted=c("batted").any(), identities=c("token").n_unique(), token=c("token").first())
+        .filter(c("batted") & (c("identities") == 1))
     )
     mapping = (
         seen.join(candidates, on=[*_TEAM, "token"])
