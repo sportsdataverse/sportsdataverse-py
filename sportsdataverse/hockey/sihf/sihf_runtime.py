@@ -105,14 +105,7 @@ def _build_query(params: dict[str, Any] | None) -> tuple[dict[str, Any], list[tu
     return clean, filters
 
 
-def _check_table(url: str, raw: Any, filters: list[tuple[str, str]]) -> None:
-    """Raise unless the table body serves exactly what was asked (see the module docstring)."""
-    if not filters:
-        return
-    echoed = raw.get("filters") if isinstance(raw, dict) else None
-    if not isinstance(echoed, list):
-        raise AssetFetchError(f"{_rt._where(url)}: the body carries no filter echo, so the answer cannot be verified")
-    by_alias = {str(f.get("alias")): f for f in echoed if isinstance(f, dict)}
+def _check_filters(url: str, filters: list[tuple[str, str]], by_alias: dict[str, dict]) -> None:
     for name, value in filters:
         if name == "Phase" and value == "":
             if not isinstance((by_alias.get(name) or {}).get("entries"), list):
@@ -145,6 +138,17 @@ def _check_table(url: str, raw: Any, filters: list[tuple[str, str]]) -> None:
                     f"{_rt._where(url)}: SIHF lists no Phase={value} for this table; it echoed the id back "
                     "but serves another phase's rows"
                 )
+
+
+def _check_table(url: str, raw: Any, filters: list[tuple[str, str]]) -> None:
+    """Raise unless the table body serves exactly what was asked (see the module docstring)."""
+    if not filters:
+        return
+    echoed = raw.get("filters") if isinstance(raw, dict) else None
+    if not isinstance(echoed, list):
+        raise AssetFetchError(f"{_rt._where(url)}: the body carries no filter echo, so the answer cannot be verified")
+    by_alias = {str(f.get("alias")): f for f in echoed if isinstance(f, dict)}
+    _check_filters(url, filters, by_alias)
     rows = raw.get("data")
     if isinstance(rows, list) and rows and all(isinstance(r, list) and len(r) == 1 for r in rows):
         raise NoDataError(f"{_rt._where(url)}: SIHF answered {rows[0][0]!r} (no table for that league and season)")

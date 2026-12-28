@@ -202,6 +202,30 @@ def espn_wbb_team_stats(
     )
 
 
+def _category_frames(categories_raw: Any, team_id: int, season: int) -> dict[str, pl.DataFrame]:
+    parsed: dict[str, pl.DataFrame] = {}
+
+    if isinstance(categories_raw, list):
+        for idx, cat in enumerate(categories_raw):
+            if not isinstance(cat, dict):
+                continue
+            key, frame = _parse_category(cat, idx, team_id, season)
+            if frame.is_empty() and key in parsed and not parsed[key].is_empty():
+                continue
+            parsed[key] = frame
+
+    empty = pl.DataFrame(schema=_PER_CATEGORY_SCHEMA)
+    out: dict[str, pl.DataFrame] = {}
+    for key in _CANONICAL_CATEGORIES:
+        out[key] = parsed.pop(key, empty)
+
+    if parsed:
+        leftovers = [f for f in parsed.values() if not f.is_empty()]
+        if leftovers:
+            out["Other"] = pl.concat(leftovers, how="vertical")
+    return out
+
+
 def _espn_basketball_team_stats(
     league: str,
     team_id: int,
@@ -260,26 +284,7 @@ def _espn_basketball_team_stats(
         or payload.get("categories")
     )
 
-    parsed: dict[str, pl.DataFrame] = {}
-
-    if isinstance(categories_raw, list):
-        for idx, cat in enumerate(categories_raw):
-            if not isinstance(cat, dict):
-                continue
-            key, frame = _parse_category(cat, idx, team_id, season)
-            if frame.is_empty() and key in parsed and not parsed[key].is_empty():
-                continue
-            parsed[key] = frame
-
-    empty = pl.DataFrame(schema=_PER_CATEGORY_SCHEMA)
-    out: dict[str, pl.DataFrame] = {}
-    for key in _CANONICAL_CATEGORIES:
-        out[key] = parsed.pop(key, empty)
-
-    if parsed:
-        leftovers = [f for f in parsed.values() if not f.is_empty()]
-        if leftovers:
-            out["Other"] = pl.concat(leftovers, how="vertical")
+    out = _category_frames(categories_raw, team_id, season)
 
     if return_as_pandas:
         return {k: _as_pandas(v) for k, v in out.items()}

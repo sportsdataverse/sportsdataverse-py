@@ -198,23 +198,7 @@ def _dig(obj: Any, path: tuple[Any, ...]) -> Any:
     return obj
 
 
-def _check(url: str, route: str, raw: Any, form: dict[str, str]) -> None:
-    """Raise on an error envelope, an empty answer, or one scoped to something not requested."""
-    where = _rt._where(url)
-    if not isinstance(raw, dict) or "status" not in raw:
-        raise AssetFetchError(f"{where}: the body is not a khl.ru envelope")
-    errors = raw.get("errors")
-    if str(raw.get("status")).lower() != "success" or errors:
-        first = errors[0] if isinstance(errors, list) and errors and isinstance(errors[0], dict) else {}
-        detail = " ".join(str(first.get(k)) for k in ("code", "message") if first.get(k))
-        raise AssetFetchError(f"{where}: khl.ru answered status={raw.get('status')!r}: {_rt._excerpt(detail)}")
-    data = raw.get("data")
-    if not isinstance(data, (dict, list)) or not data:
-        raise NoDataError(f"{where}: khl.ru answered success with no data")
-    rows = _dig(data, ROWS[route]) if route in ROWS else data
-    if not isinstance(rows, (dict, list)) or not rows:
-        raise NoDataError(f"{where}: khl.ru answered success with no rows")
-    page: dict[str, Any] = data if isinstance(data, dict) else {}
+def _check_scope(where: str, route: str, page: dict[str, Any], form: dict[str, str]) -> None:
     game, tn = form.get("values[gameid]"), form.get(TOURNAMENT)
     if route in ("/game/header/", "/game/text/"):
         echo = _dig(page, ("game",) if route == "/game/header/" else ("game", "info", "data"))
@@ -248,6 +232,26 @@ def _check(url: str, route: str, raw: Any, form: dict[str, str]) -> None:
             raise AssetFetchError(
                 f"{where}: asked for tournament {tn}, but most of its games are of another tournament"
             )
+
+
+def _check(url: str, route: str, raw: Any, form: dict[str, str]) -> None:
+    """Raise on an error envelope, an empty answer, or one scoped to something not requested."""
+    where = _rt._where(url)
+    if not isinstance(raw, dict) or "status" not in raw:
+        raise AssetFetchError(f"{where}: the body is not a khl.ru envelope")
+    errors = raw.get("errors")
+    if str(raw.get("status")).lower() != "success" or errors:
+        first = errors[0] if isinstance(errors, list) and errors and isinstance(errors[0], dict) else {}
+        detail = " ".join(str(first.get(k)) for k in ("code", "message") if first.get(k))
+        raise AssetFetchError(f"{where}: khl.ru answered status={raw.get('status')!r}: {_rt._excerpt(detail)}")
+    data = raw.get("data")
+    if not isinstance(data, (dict, list)) or not data:
+        raise NoDataError(f"{where}: khl.ru answered success with no data")
+    rows = _dig(data, ROWS[route]) if route in ROWS else data
+    if not isinstance(rows, (dict, list)) or not rows:
+        raise NoDataError(f"{where}: khl.ru answered success with no rows")
+    page: dict[str, Any] = data if isinstance(data, dict) else {}
+    _check_scope(where, route, page, form)
 
 
 @_rt._no_content_is_empty
@@ -352,6 +356,27 @@ def _goalie_key(row: Any) -> tuple[float, float, str, str]:
     return (-num(cols.get("gp")), -num(cols.get("w")), str(who.get("val") or ""), str(who.get("link") or ""))
 
 
+def _goalie_pages(nav: dict, where: str) -> int | None:
+    """Missing or malformed pagination falls back to the first short page."""
+    try:
+        total = int(nav["max"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if total > MAX_PAGES:
+        raise AssetFetchError(f"{where}: {total} goalie pages, more than the {MAX_PAGES}-page guard")
+    return total
+
+
+def _check_goalie_pages(rows: list[Any], total: int | None, per_page: int, where: str) -> None:
+    if total is not None and not (total - 1) * per_page < len(rows) <= total * per_page:
+        raise AssetFetchError(
+            f"{where}: {len(rows)} goalies do not fill {total} pages of {per_page}; refusing a partial list"
+        )
+    links = [_goalie_key(r)[3] for r in rows]
+    if len(set(links)) != len(links):
+        raise AssetFetchError(f"{where}: a goalie is on two pages (the list shifted while paging)")
+
+
 def _all_goalies(
     url: str, form: dict[str, str], headers: dict[str, str] | None, timeout: Any, kwargs: dict[str, Any]
 ) -> Any:
@@ -388,23 +413,12 @@ def _all_goalies(
         got = group.get("list") or [] if isinstance(group, dict) else []
         nav = group.get("nav") if isinstance(group, dict) else None
         if total is None and isinstance(nav, dict):
-            try:
-                total = int(nav["max"])
-            except (KeyError, TypeError, ValueError):
-                total = None
-            if total is not None and total > MAX_PAGES:
-                raise AssetFetchError(f"{where}: {total} goalie pages, more than the {MAX_PAGES}-page guard")
+            total = _goalie_pages(nav, where)
         first = first if first is not None else raw
         rows.extend(got)
         if (total is not None and page >= total) or (total is None and len(got) < per_page):
             break
-    if total is not None and not (total - 1) * per_page < len(rows) <= total * per_page:
-        raise AssetFetchError(
-            f"{where}: {len(rows)} goalies do not fill {total} pages of {per_page}; refusing a partial list"
-        )
-    links = [_goalie_key(r)[3] for r in rows]
-    if len(set(links)) != len(links):
-        raise AssetFetchError(f"{where}: a goalie is on two pages (the list shifted while paging)")
+    _check_goalie_pages(rows, total, per_page, where)
     merged = _dig(first, ("data", "list", 0))
     merged["list"] = sorted(rows, key=_goalie_key)
     merged["sort"] = {"gp": "desc", "w": "desc", "name": "asc"}

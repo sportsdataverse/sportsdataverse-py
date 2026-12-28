@@ -231,6 +231,12 @@ def _route(url: str) -> tuple[str, int]:
     raise ValueError(f"not a VHL route: {_rt._where(url)}")
 
 
+def _report_id(game_id: Any) -> int:
+    if game_id is None or isinstance(game_id, bool) or not str(game_id).strip().isdigit():
+        raise ValueError(f"the VHL report needs an integer game id (idgame); got {game_id!r}")
+    return int(game_id)
+
+
 @_rt._no_content_is_empty
 def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a VHL page, refuse every wrong answer, return its parsed record with the request stamped.
@@ -266,10 +272,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         if kind == "standings" and stage != "regular":
             raise ValueError("VHL standings exist for the regular season only (stage='regular')")
         if kind == "report":  # checked before any request
-            game_id = q.get("idgame")
-            if game_id is None or isinstance(game_id, bool) or not str(game_id).strip().isdigit():
-                raise ValueError(f"the VHL report needs an integer game id (idgame); got {game_id!r}")
-            q["idgame"] = int(game_id)
+            q["idgame"] = _report_id(q.get("idgame"))
         season = number
         tn = vhl_tn(season, stage)
         parts = urlsplit(url)

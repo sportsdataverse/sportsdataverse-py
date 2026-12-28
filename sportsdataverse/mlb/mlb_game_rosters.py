@@ -169,6 +169,21 @@ def _entry_row(e: dict, game_id: Any, team_id: Any, home_away: Any) -> dict:
     }
 
 
+def _unmatched_entries(refs: list[tuple[int, dict]], athletes: pl.DataFrame, joined: pl.DataFrame) -> int:
+    # An entry left out by the join whose athlete was not read at all 404'd (already warned by athlete_items);
+    # one whose athlete WAS read, or that has no id to join on, is a silent loss without this warning (M-2).
+    read = set(athletes["athlete_id"].drop_nulls().to_list())
+    joined_orders = set(joined["_order"].to_list())
+    unmatched = 0
+    for i, r in refs:
+        if i in joined_orders:
+            continue
+        href_id = _ref_id(r["_href"], _ATHLETE_ID_RE)
+        if r["athlete_id"] is None or href_id is None or href_id in read:
+            unmatched += 1
+    return unmatched
+
+
 def _resolve_athletes(rows: list, **kwargs: Any) -> pl.DataFrame:
     """The documented frame: inline athletes as they came, ``$ref`` athletes read through the shared step.
 
@@ -225,17 +240,7 @@ def _resolve_athletes(rows: list, **kwargs: Any) -> pl.DataFrame:
         joined = pl.concat([fields, entries.select("player_id", "_order")], how="horizontal").join(
             athletes, left_on="player_id", right_on="athlete_id", how="inner", maintain_order="left"
         )
-        # An entry left out by the join whose athlete was not read at all 404'd (already warned by athlete_items);
-        # one whose athlete WAS read, or that has no id to join on, is a silent loss without this warning (M-2).
-        read = set(athletes["athlete_id"].drop_nulls().to_list())
-        joined_orders = set(joined["_order"].to_list())
-        unmatched = 0
-        for i, r in refs:
-            if i in joined_orders:
-                continue
-            href_id = _ref_id(r["_href"], _ATHLETE_ID_RE)
-            if r["athlete_id"] is None or href_id is None or href_id in read:
-                unmatched += 1
+        unmatched = _unmatched_entries(refs, athletes, joined)
         if unmatched:
             warnings.warn(
                 f"{unmatched} ESPN MLB roster entries match no athlete record read (no athlete id, or an id that "

@@ -26,7 +26,7 @@ from itertools import pairwise
 from typing import TYPE_CHECKING
 
 import polars as pl
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.cfb.cfb_ncaa_text_flags import add_ncaa_text_flags
 
@@ -967,6 +967,36 @@ def _settle_recoveries(rows: list[dict], own: dict[str, str]) -> None:
         r["turnover_type"] = "fumble" if turnover else None
 
 
+def _drive_play_rows(child: Tag, drive: dict, cid: str | None) -> list[dict]:
+    """Read one NCAA play list. Number only rows carrying both field position and text."""
+    rows = []
+    play_number = 0
+    for play in child.find_all("div", recursive=False):
+        spans = play.find_all("span")
+        if len(spans) < 2:
+            continue
+        ddm = _DD_RE.match(_spaces(spans[0].get_text(" ", strip=True)))
+        play_number += 1
+        dist = ddm.group("distance") if ddm else None
+        yl = ddm.group("yard_line") if ddm else None
+        play_text = _spaces(spans[1].get_text(" ", strip=True))
+        row = {
+            "contest_id": cid,
+            "drive_number": drive.get("drive_number"),
+            "play_number": play_number,
+            "offense": drive.get("offense"),
+            "drive_result": drive.get("drive_result"),
+            "drive_scored": drive.get("drive_scored"),
+            "down": _DOWN.get(ddm.group("down").lower()) if ddm else None,
+            "distance": int(dist) if dist and dist.isdigit() else None,
+            "yard_line": yl,
+            "play_text": play_text,
+        }
+        row.update(_decompose_play_text(play_text))
+        rows.append(row)
+    return rows
+
+
 def parse_cfb_ncaa_pbp(
     html: str,
     contest_id: str | int | None = None,
@@ -1043,30 +1073,7 @@ def parse_cfb_ncaa_pbp(
                 }
             elif child.select_one(".headerRight") is None:
                 # play-list div (the header-body div has .headerRight; skip it)
-                play_number = 0
-                for play in child.find_all("div", recursive=False):
-                    spans = play.find_all("span")
-                    if len(spans) < 2:
-                        continue
-                    ddm = _DD_RE.match(_spaces(spans[0].get_text(" ", strip=True)))
-                    play_number += 1
-                    dist = ddm.group("distance") if ddm else None
-                    yl = ddm.group("yard_line") if ddm else None
-                    play_text = _spaces(spans[1].get_text(" ", strip=True))
-                    row = {
-                        "contest_id": cid,
-                        "drive_number": drive.get("drive_number"),
-                        "play_number": play_number,
-                        "offense": drive.get("offense"),
-                        "drive_result": drive.get("drive_result"),
-                        "drive_scored": drive.get("drive_scored"),
-                        "down": _DOWN.get(ddm.group("down").lower()) if ddm else None,
-                        "distance": int(dist) if dist and dist.isdigit() else None,
-                        "yard_line": yl,
-                        "play_text": play_text,
-                    }
-                    row.update(_decompose_play_text(play_text))
-                    rows.append(row)
+                rows.extend(_drive_play_rows(child, drive, cid))
 
     _split_by_known_names(rows)
     _name_the_breakups(rows)

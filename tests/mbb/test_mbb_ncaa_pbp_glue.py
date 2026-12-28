@@ -501,3 +501,47 @@ def test_inject_starting_lineup_into_box_smoke():
     result = inject_starting_lineup_into_box(pbp, box, ([], []), 1)
     # Long (the inferred starter) leads; Smith (excluded) trails.
     assert [p.id.name for p in result.players] == ["Long, Jahari", "Smith, Jalen"]
+
+
+def test_wisconsin_overtime_shot_credits() -> None:
+    """Pin all shot and assist assignments from 28a379e7b09 for NCAA contest 6479592."""
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
+    from sportsdataverse.mbb.mbb_ncaa_pbp_parser import create_lineup_data, get_sorted_pbp_events
+    from sportsdataverse.mbb.mbb_ncaa_shot_parser import create_shot_event_data
+
+    captures = Path(__file__).parents[1] / "fixtures" / "ncaa" / "bigballr" / "html"
+    stats = captures / "individual_stats_6479592.html"
+    pbp = captures / "pbp_6479592.html"
+    chart = captures / "box_6479592.html"
+    box = get_box_lineup(stats.name, stats.read_text(encoding="utf-8"), TeamId("Wisconsin"), format_version=1)
+    assert not isinstance(box, list)
+    plays = pbp.read_text(encoding="utf-8")
+    events = get_sorted_pbp_events(pbp.name, plays, box, format_version=1)
+    starters = inject_starting_lineup_into_box(events, box, ([], []), 1)
+    assert [p.code for p in starters.players[:5]] == ["AlBieliauska", "JoBlackwell", "NiBoyd", "AnRohde", "NoWinter"]
+    good, bad = create_lineup_data(pbp.name, plays, box, format_version=1)
+    shots = create_shot_event_data(chart.name, chart.read_text(encoding="utf-8"), box)
+    enriched = enrich_shot_events_with_pbp(shots, events, good, bad, box)
+    assert (len(events), len(good), len(bad), len(enriched)) == (502, 23, 1, 136)
+    assert sum(shot.lineup_id is None for shot in enriched) == 1
+    credits = [
+        (
+            shot.lineup_id.value if shot.lineup_id else None,
+            [p.code for p in shot.players],
+            shot.player.code if shot.player else None,
+            shot.pts,
+            shot.value,
+            shot.is_ast,
+            shot.ast_by.code if shot.ast_by else None,
+            shot.is_trans,
+        )
+        for shot in enriched
+    ]
+    assert (
+        hashlib.sha256(json.dumps(credits).encode()).hexdigest()
+        == "dbf30f2e53c8f05ff740b6a7f33bb7a32395b38030e0dfaf6a084dd17a41baf3"
+    )

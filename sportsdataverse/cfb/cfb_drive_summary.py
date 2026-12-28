@@ -660,6 +660,25 @@ def _record_turnover_points(
         teams[tid]["points_off_turnovers"] += own_delta
 
 
+def _long_plays(scrim: pl.DataFrame, team_ids: set[str]) -> dict[str, list[dict]]:
+    """Up to five positive scrimmage gains per team, in descending yardage order."""
+    long_plays = {}
+    for tid in team_ids:
+        top5 = (
+            scrim.filter(pl.col("pos_team").cast(pl.Utf8) == tid)
+            .sort("statYardage", descending=True, nulls_last=True)
+            .head(5)
+            .select(["statYardage", "period", "text"])
+            .to_dicts()
+        )
+        long_plays[tid] = [
+            {"yards": p["statYardage"], "period": p["period"], "text": p["text"]}
+            for p in top5
+            if (p["statYardage"] or 0) > 0
+        ]
+    return long_plays
+
+
 def create_drive_summary(
     drives: list[dict] | dict,
     frame: pl.DataFrame,
@@ -754,21 +773,7 @@ def create_drive_summary(
     for tid, t in teams.items():
         t.update(clock[tid])
 
-    # long plays: top 5 scrimmage gains per team
-    long_plays = {}
-    for tid in team_ids:
-        top5 = (
-            scrim.filter(pl.col("pos_team").cast(pl.Utf8) == tid)
-            .sort("statYardage", descending=True, nulls_last=True)
-            .head(5)
-            .select(["statYardage", "period", "text"])
-            .to_dicts()
-        )
-        long_plays[tid] = [
-            {"yards": p["statYardage"], "period": p["period"], "text": p["text"]}
-            for p in top5
-            if (p["statYardage"] or 0) > 0
-        ]
+    long_plays = _long_plays(scrim, team_ids)
 
     if periods is not None and not chart:
         return None  # nothing happened in this window

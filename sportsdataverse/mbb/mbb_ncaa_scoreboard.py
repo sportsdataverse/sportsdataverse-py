@@ -216,6 +216,55 @@ def _extract_int(pattern: re.Pattern[str], raw: str | None) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _scoreboard_rows(html: str) -> list[list[str]]:
+    """Preserve nested score rows, since each game consumes a block of five."""
+    soup = parse_html(html)
+    table = soup.find("table")
+    if table is None:
+        # R: stop("No Games Table Found") (M:1337).
+        raise ValueError("No Games Table Found")
+
+    # Rows = every descendant <tr> that has direct <td> children (the th-only
+    # header row drops out; the nested line-score tables' rows stay, matching
+    # both R engines' recursive row walk that makes the 5-row block math work).
+    rows: list[list[str]] = []
+    for tr in table.find_all("tr"):
+        tds = tr.find_all("td", recursive=False)
+        if tds:
+            rows.append([jsoup_text(td) for td in tds])
+
+    return rows
+
+
+def _scoreboard_game_ids(
+    html: str, season_id: int | None, away_scores: list[str | None], box_present: list[bool]
+) -> list[str | None]:
+    """Map contest links only to games with an available box score."""
+    game_ids = _GAME_ID_RE.findall(html)
+    if season_id is not None:
+        game_ids = [g for g in game_ids if g != str(season_id)]
+
+    # R: id_found[!away_score %in% c("Canceled","Ppd") & box_score_present]
+    #    <- game_ids (M:1366-1367). NA away_score passes the %in% filter in R
+    # (NA %in% c(...) is FALSE), so None passes here too.
+    assignable = [a not in ("Canceled", "Ppd") and b for a, b in zip(away_scores, box_present)]
+    n_assignable = sum(assignable)
+    if len(game_ids) != n_assignable:
+        # Deliberate divergence: R silently recycles on mismatch (spec §2
+        # R-gotcha) — that can only mis-key games, so fail loudly instead.
+        raise ValueError(
+            f"scoreboard game-id count mismatch: {len(game_ids)} /contests/ links "
+            f"vs {n_assignable} assignable games — page layout drift?"
+        )
+    id_found: list[str | None] = [None] * len(away_scores)
+    id_iter = iter(game_ids)
+    for i, ok in enumerate(assignable):
+        if ok:
+            id_found[i] = next(id_iter)
+
+    return id_found
+
+
 def parse_ncaa_bb_scoreboard(
     html: str,
     date: str,
@@ -273,21 +322,12 @@ def parse_ncaa_bb_scoreboard(
 
             df.filter(pl.col("game_id").is_not_null()).select("game_id", "home", "away")
     """
-    soup = parse_html(html)
-    table = soup.find("table")
-    if table is None:
-        # R: stop("No Games Table Found") (M:1337).
-        raise ValueError("No Games Table Found")
+    rows = _scoreboard_rows(html)
+    return _scoreboard_frame(rows, html, season_id)
 
-    # Rows = every descendant <tr> that has direct <td> children (the th-only
-    # header row drops out; the nested line-score tables' rows stay, matching
-    # both R engines' recursive row walk that makes the 5-row block math work).
-    rows: list[list[str]] = []
-    for tr in table.find_all("tr"):
-        tds = tr.find_all("td", recursive=False)
-        if tds:
-            rows.append([jsoup_text(td) for td in tds])
 
+def _scoreboard_frame(rows: list[list[str]], html: str, season_id: int | None) -> pl.DataFrame:
+    """Read five-row game blocks, dropping a ragged tail before assigning contest ids."""
     n_games = len(rows) // 5  # R: 1:(nrow(table)/5) truncates a ragged tail.
     if n_games == 0:
         return _empty_scoreboard()
@@ -317,27 +357,7 @@ def parse_ncaa_bb_scoreboard(
         home_scores.append(cell(s + 3, 2))  # V3[start+3] (M:1354)
         box_present.append(cell(s + 4, 0) == "Box Score")  # V1[start+4] (M:1358)
 
-    game_ids = _GAME_ID_RE.findall(html)
-    if season_id is not None:
-        game_ids = [g for g in game_ids if g != str(season_id)]
-
-    # R: id_found[!away_score %in% c("Canceled","Ppd") & box_score_present]
-    #    <- game_ids (M:1366-1367). NA away_score passes the %in% filter in R
-    # (NA %in% c(...) is FALSE), so None passes here too.
-    assignable = [a not in ("Canceled", "Ppd") and b for a, b in zip(away_scores, box_present)]
-    n_assignable = sum(assignable)
-    if len(game_ids) != n_assignable:
-        # Deliberate divergence: R silently recycles on mismatch (spec §2
-        # R-gotcha) — that can only mis-key games, so fail loudly instead.
-        raise ValueError(
-            f"scoreboard game-id count mismatch: {len(game_ids)} /contests/ links "
-            f"vs {n_assignable} assignable games — page layout drift?"
-        )
-    id_found: list[str | None] = [None] * n_games
-    id_iter = iter(game_ids)
-    for i, ok in enumerate(assignable):
-        if ok:
-            id_found[i] = next(id_iter)
+    id_found = _scoreboard_game_ids(html, season_id, away_scores, box_present)
 
     return pl.DataFrame(
         {

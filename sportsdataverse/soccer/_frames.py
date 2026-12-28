@@ -137,6 +137,25 @@ def _kind(value: Any) -> str:
     return "str"
 
 
+def _column_names(flat: list[dict[str, Any]]) -> dict[str, str]:
+    # Column names: union of raw keys in first-seen order, snake_cased, suffixed
+    # when two raw keys collapse to one snake name.
+    seen: dict[str, int] = {}
+    names: dict[str, str] = {}
+    for record in flat:
+        for raw_name in record:
+            if raw_name in names:
+                continue
+            name = underscore(raw_name)
+            if name in seen:
+                seen[name] += 1
+                name = f"{name}_{seen[name]}"
+            else:
+                seen[name] = 1
+            names[raw_name] = name
+    return names
+
+
 def rows_to_frame(rows: Sequence[Any]) -> pl.DataFrame:
     """Flatten a list of JSON records into a tidy polars frame.
 
@@ -172,21 +191,7 @@ def rows_to_frame(rows: Sequence[Any]) -> pl.DataFrame:
     if not any(isinstance(r, dict) for r in kept):
         return pl.DataFrame({"value": [str(r) for r in kept]})
     flat = [_flatten(r if isinstance(r, dict) else {"value": r}) for r in kept]
-    # Column names: union of raw keys in first-seen order, snake_cased, suffixed
-    # when two raw keys collapse to one snake name.
-    seen: dict[str, int] = {}
-    names: dict[str, str] = {}
-    for record in flat:
-        for raw_name in record:
-            if raw_name in names:
-                continue
-            name = underscore(raw_name)
-            if name in seen:
-                seen[name] += 1
-                name = f"{name}_{seen[name]}"
-            else:
-                seen[name] = 1
-            names[raw_name] = name
+    names = _column_names(flat)
     columns: dict[str, list[Any]] = {name: [None] * len(flat) for name in names.values()}
     for i, record in enumerate(flat):
         for raw_name, value in record.items():

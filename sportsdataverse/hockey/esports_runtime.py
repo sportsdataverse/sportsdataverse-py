@@ -82,16 +82,7 @@ def _dig(obj: Any, *keys: str) -> Any:
     return obj
 
 
-def _check(url: str, body: Any) -> None:
-    """Raise unless ``body`` holds rows for exactly what ``url`` asked (see the module docstring)."""
-    where = _rt._where(url)
-    if isinstance(body, dict) and body and set(body) <= ERROR_KEYS:
-        raise AssetFetchError(f"{where}: answered an error envelope {sorted(body)}")
-    if not _has_rows(body):
-        raise NoDataError(f"{where}: answered a body with no rows")
-    path = url.split("?", 1)[0]
-    if any(r.search(path) for r in _OBJECT_ROUTES) and not isinstance(body, dict):
-        raise AssetFetchError(f"{where}: expected a JSON object, the body is a {type(body).__name__}")
+def _check_route(where: str, path: str, body: Any) -> None:
     if m := _SCHEDULE.search(path):
         matches = _dig(body, "matches")
         if not (isinstance(matches, list) and matches):
@@ -113,6 +104,19 @@ def _check(url: str, body: Any) -> None:
             raise AssetFetchError(f"{where}: asked for match {m.group(1)}, the body is match {got}")
     elif _EVENTS.search(path) and not any(isinstance(v, list) and v for v in body.values()):
         raise NoDataError(f"{where}: the game has no events")
+
+
+def _check(url: str, body: Any) -> None:
+    """Raise unless ``body`` holds rows for exactly what ``url`` asked (see the module docstring)."""
+    where = _rt._where(url)
+    if isinstance(body, dict) and body and set(body) <= ERROR_KEYS:
+        raise AssetFetchError(f"{where}: answered an error envelope {sorted(body)}")
+    if not _has_rows(body):
+        raise NoDataError(f"{where}: answered a body with no rows")
+    path = url.split("?", 1)[0]
+    if any(r.search(path) for r in _OBJECT_ROUTES) and not isinstance(body, dict):
+        raise AssetFetchError(f"{where}: expected a JSON object, the body is a {type(body).__name__}")
+    _check_route(where, path, body)
 
 
 @_rt._no_content_is_empty

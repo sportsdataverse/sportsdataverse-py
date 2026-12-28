@@ -518,3 +518,28 @@ class TestReviewRegressions:
         )
         assert _pid(out, "2023", "KATELYNN.LIMARDO") == _pid(out, "2024", "KATELYNN.MARTIN")
         assert _pid(out, "2019", "KATELYNN.LIMARDO") != _pid(out, "2024", "KATELYNN.MARTIN")
+
+
+def test_captured_indiana_game_time_spelling() -> None:
+    """The 2026 WBB crosswalk links Stotjin to Stotijn only with the recorded name change."""
+    from pathlib import Path
+
+    fixtures = Path(__file__).resolve().parents[1] / "fixtures"
+    changes = pl.read_parquet(fixtures / "ncaa_rapm" / "ncaa_wbb_name_changes.parquet").filter(
+        (pl.col("team") == "Indiana") & (pl.col("season") == "2026")
+    )
+    # The captured Indiana roster uses ESPN team 84 and space-separated names.
+    roster = (
+        pl.read_parquet(fixtures / "wbb_player_value" / "rosters_2025_2026.parquet")
+        .filter((pl.col("team_id") == "84") & (pl.col("season") == 2026))
+        .with_columns(
+            pl.lit("Indiana").alias("team"),
+            pl.col("player").str.replace_all(" ", "."),
+        )
+    )
+    xwalk = build_player_xwalk(roster)
+    observed = changes.select("team", pl.col("name_game_time").alias("player"))
+    assert observed.rows() == [("Indiana", "PHOENIX.STOTJIN")]
+    assert expand_xwalk_aliases(xwalk, observed).equals(xwalk)
+    resolved = expand_xwalk_aliases(xwalk, observed, name_changes=changes)
+    assert resolved.slice(xwalk.height).rows() == [("Indiana", "PHOENIX.STOTJIN", "5239065")]
