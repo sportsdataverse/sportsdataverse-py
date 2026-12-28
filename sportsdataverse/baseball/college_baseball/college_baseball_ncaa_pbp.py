@@ -501,6 +501,38 @@ def _record_advances(out: dict, clauses: list[str], present: bool) -> None:
                 out["runners_advanced"].append(f"{name}->{base}")
 
 
+def _apply_runner_action(out: dict, c: str) -> tuple[str, str] | None:
+    """Apply advances, steals and outs. Return any steal attempt or pickoff credited to a named runner."""
+    ac = _ADVANCED_RE.match(c)
+    if ac:
+        is_out = _OUT_RE.search(c.lower()) is not None
+        if (
+            _THEN_SCORED_RE.search(c)
+            or _name_closes(ac.group(1), c)
+            or (ac.group(2) == "home" and not is_out)  # "KEETER, Nathan advanced to home on a fielder's choice."
+        ):
+            out["runs_scored"] += 1
+            out["scoring_runners"].append(ac.group(1))
+        elif is_out:  # "BIRKOFER advanced to third, out at home rf to ss to c."
+            out["outs_on_play"] += 1
+        return None
+    sh = re.match(rf"^({_NAME})\s+stole home", c)  # a steal of home is a run
+    if sh:
+        out["runs_scored"] += 1
+        out["scoring_runners"].append(sh.group(1))
+        return None
+    lr = _LEADNAME_RE.match(c)
+    if lr and _THEN_SCORED_RE.search(c):  # "Mitchell,Mack advanced from second base, scored on play ..." (2026)
+        out["runs_scored"] += 1
+        out["scoring_runners"].append(lr.group(1))
+        return None
+    if how := _runner_out(c):
+        out["outs_on_play"] += 1
+        if how != "out" and lr:
+            return how, lr.group(1)
+    return None
+
+
 def _runner_outcomes(out: dict, clauses: list[str], lead_runner: bool) -> list[tuple[int, str]]:
     """Count explicit runs and outs, retaining unresolved names in scoring order."""
     # runner clauses; a row led by a runner's advance ("Fogel, A. advanced to second Kaler, K. ...") counts it too
@@ -516,41 +548,17 @@ def _runner_outcomes(out: dict, clauses: list[str], lead_runner: bool) -> list[t
             out["runs_scored"] += 1
             out["scoring_runners"].append(sc.group(1))
             continue
-        if _COMMENT_RE.search(c.lower()) and _NAME_ONLY_RE.match(c):  # "Review." names nobody
-            continue
         if nameless := _NAME_ONLY_RE.match(c):
+            if _COMMENT_RE.search(c.lower()):  # "Review." names nobody
+                continue
             # the row's own last period is not the name's: "McCabe, G.." ends in two (2013), "Schultz,A." in one (2016)
             ends_row = c is clauses[-1] and not nameless.group(2)
             name = nameless.group(1).removesuffix("." if ends_row else "")
             no_verb.append((len(out["scoring_runners"]), name))
             continue
-        ac = _ADVANCED_RE.match(c)
-        if ac:
-            is_out = _OUT_RE.search(c.lower()) is not None
-            if (
-                _THEN_SCORED_RE.search(c)
-                or _name_closes(ac.group(1), c)
-                or (ac.group(2) == "home" and not is_out)  # "KEETER, Nathan advanced to home on a fielder's choice."
-            ):
-                out["runs_scored"] += 1
-                out["scoring_runners"].append(ac.group(1))
-            elif is_out:  # "BIRKOFER advanced to third, out at home rf to ss to c."
-                out["outs_on_play"] += 1
-            continue
-        sh = re.match(rf"^({_NAME})\s+stole home", c)  # a steal of home is a run
-        if sh:
-            out["runs_scored"] += 1
-            out["scoring_runners"].append(sh.group(1))
-            continue
-        lr = _LEADNAME_RE.match(c)
-        if lr and _THEN_SCORED_RE.search(c):  # "Mitchell,Mack advanced from second base, scored on play ..." (2026)
-            out["runs_scored"] += 1
-            out["scoring_runners"].append(lr.group(1))
-            continue
-        if how := _runner_out(c):
-            out["outs_on_play"] += 1
-            if how != "out" and lr and put_out is None:
-                put_out = (how, lr.group(1))
+        runner_out = _apply_runner_action(out, c)
+        if put_out is None:
+            put_out = runner_out
     if put_out and out["play_type"] == "runner_advance":
         # "Mach advanced to second Champagne out at third c to 3b, caught stealing.": the row is Champagne's out
         out["play_type"], out["batter"] = put_out

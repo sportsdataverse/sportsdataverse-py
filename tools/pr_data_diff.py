@@ -864,6 +864,53 @@ def _as_text(df: pl.DataFrame) -> Tuple[pl.DataFrame, List[str]]:
     return df.with_columns(text), cols
 
 
+def _negative_examples(fixtures: Path) -> dict[str, dict[str, str]]:
+    """Document recorded refusals separately. These must never become replay cases."""
+    observations = {}
+    for label, name, status in (
+        ("cbs_napi.league", "cbs_napi/auth_401", "refused"),
+        ("cbs_napi.game_scoring_plays", "cbs_napi/warnings_404", "no data"),
+        ("cbs_napi.game_boxscore", "cbs_napi/boxscore_auth_401", "refused"),
+        ("cbs_napi.game_lineup", "cbs_napi/auth_401", "refused"),
+        ("cbs_napi.game_outcomes", "cbs_napi/auth_401", "refused"),
+        ("nhl_api_web.smartlinks", "reader_replay/smartlinks_empty", "empty"),
+    ):
+        path = fixtures / "tests/fixtures" / (name + ".json")
+        if not path.is_file():
+            continue
+        payload = json.loads(path.read_bytes())
+        if status == "empty":
+            valid = payload == []
+        elif status == "refused":
+            valid = isinstance(payload, dict) and payload.get("code") == 401
+        else:
+            valid = isinstance(payload, dict) and any(
+                isinstance(w, dict) and w.get("code") == 404 for w in payload.get("warnings", [])
+            )
+        observations[label] = {path.stem: status if valid else "unverified"}
+    return observations
+
+
+def _reader_evidence(manifest: dict) -> dict[str, dict[str, str]]:
+    """Preserve mixed outcomes by case, including return modes and zero-row tables."""
+    records: dict[str, dict[str, str]] = {}
+    for cid, case in manifest["cases"].items():
+        label = case.get("reader_label")
+        if not label:
+            continue
+        frames = [manifest["frames"][key] for key in case["frames"]]
+        if case.get("error") or not frames or any(f.get("write_error") for f in frames):
+            state = "unverified"
+        elif any(f["height"] > 0 for f in frames):
+            state = "nonempty"
+        else:
+            state = "empty"
+        records.setdefault(label, {})[cid] = state
+    for key, row in manifest.get("negative_examples", {}).items():
+        records.setdefault(key, {}).update(row)
+    return records
+
+
 def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str, Any]) -> Dict[str, Any]:
     """Write one parquet per frame plus ``manifest.json`` (schema, height, null counts) into ``out``."""
     out.mkdir(parents=True, exist_ok=True)
@@ -905,6 +952,7 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
                     entry["write_error"] = _error(exc)
             frames[key] = entry
     manifest = {**meta, "cases": cases, "frames": frames}
+    manifest["reader_evidence"] = _reader_evidence(manifest)
     (out / MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
     return manifest
 
@@ -1023,6 +1071,7 @@ def profile(
     meta = {
         "src": str(src),
         "fixture_revision": _git_sha(fixtures),
+        "negative_examples": _negative_examples(fixtures) if not plan_file else {},
         "fixture_index": _fixture_index(fixtures, cases),
         "coverage_index": plan.get("coverage_index"),
         "git_sha": _git_sha(src),
@@ -1077,6 +1126,7 @@ class Report:
     coverage: dict[str, Any] | None = None
     new_active: list[str] = field(default_factory=list)
     reader_changes: dict[str, list[str]] = field(default_factory=dict)
+    reader_evidence: dict[str, dict[str, str]] = field(default_factory=dict)
     generated: dict[str, dict] = field(default_factory=dict)
     trace_findings: dict[str, list[str]] | None = None
 
@@ -1469,6 +1519,7 @@ def diff_profiles(base: Path, head: Path) -> Report:
         uncovered=set(hm["uncovered"]),
         coverage=hm.get("coverage"),
         reader_changes=_reader_changes(bm, hm, before, after),
+        reader_evidence=hm.get("reader_evidence", {}),
         panels={k: n for k, n in panels.items() if k in feeds.PANELS},
         new_active=sorted(
             label
@@ -1608,6 +1659,16 @@ def _coverage_lines(r: Report, cap: int | None) -> list[str]:
     lines.append(
         f"- {r.coverage['direct']} labels have direct cases, {len(aliases)} are schema aliases and {len(reasons)} have no case. Sharing a parser does not exercise another endpoint."
     )
+    if r.reader_evidence:
+        lines.append(
+            "- **Reader evidence** · A label can have several outcomes. Empty frames and refusals provide no positive row evidence."
+        )
+        for state in ("nonempty", "empty", "refused", "no data", "unverified"):
+            labels = sorted(label for label, records in r.reader_evidence.items() if state in records.values())
+            suffix = ""
+            if labels and (state != "nonempty" or cap is None):
+                suffix = " " + _listed([_tick(k) for k in labels], cap)
+            lines.append(f"  - {state} ({len(labels)}){suffix}")
     for title, values in r.reader_changes.items():
         lines.append(f"- **{title} ({len(values)})** {_listed(list(map(_tick, values)), cap)}")
     ordered = sorted(reasons, key=lambda k: (reasons[k]["status"] != "active", bool(reasons[k]["shared_target"]), k))

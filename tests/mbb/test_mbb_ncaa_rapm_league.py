@@ -452,6 +452,24 @@ def test_weighted_design_matches_dense_big_east_lineups():
     assert players == ids
     np.testing.assert_array_equal(sparse.toarray(), dense * weights[:, None])
 
+    # Fit the same four games with dense normal equations. Offset first,
+    # then center with decayed weights, but count unweighted exposure.
+    w = n_poss * stints["fit_weight"].to_numpy()
+    y = 100.0 * stints["pts"].to_numpy() / n_poss - stints["y_offset"].to_numpy()
+    mu = np.average(y, weights=w)
+    gram = dense.T @ (w[:, None] * dense)
+    beta = np.linalg.solve(gram + DEFAULT_RIDGE_LAMBDA * np.eye(len(gram)), dense.T @ (w * (y - mu)))
+    ratings, info = solve_rapm_league(stints)
+    assert ratings["player_id"].to_list() == ids
+    assert info["intercept"] == pytest.approx(mu)
+    assert info["n_poss"] == n_poss.sum()
+    assert info["n_stints"] == len(stints)
+    fitted = np.r_[ratings["orapm"].to_numpy(), ratings["drapm"].to_numpy(), info["hca"]]
+    np.testing.assert_allclose(fitted, beta, rtol=0, atol=1e-3)
+    split = len(ids)
+    np.testing.assert_array_equal(ratings["off_poss"].to_numpy(), dense[:, :split].T @ n_poss)
+    np.testing.assert_array_equal(ratings["def_poss"].to_numpy(), -dense[:, split:-1].T @ n_poss)
+
 
 _SE6 = (
     "orapm_se",

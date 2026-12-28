@@ -243,3 +243,23 @@ def test_cancelled_progress_is_not_a_mutation_result(monkeypatch):
     assert mixed["unobserved"] == [keys[2]] and mixed["verified_outcomes"] == 1
     expired = nightly_status.timing_diagnostics(run, [], subset, 1, detail)[first["name"]]
     assert expired["case_seconds"] == detail["case_seconds"] and expired["unverified"]
+
+
+def test_forecast_excludes_changed_definitions_and_preserves_partial_timings():
+    from tools.nightly_status import forecast_shards
+
+    _, _, _, registry = _capture()
+    archived = json.loads((Path(__file__).parents[1] / "fixtures/ci/shard8-timing.json").read_bytes())
+    # Reorder an actual subset to check that durations follow the definition, not the position.
+    scheduled = archived["cases"]
+    current = [scheduled[1], scheduled[0], registry[0]]
+    source = archived["timing"]
+    forecast = forecast_shards(scheduled, current, 2, {"shard": source})
+    first, second = forecast["shards"]
+    assert first["unknown"] == [registry[0]["id"]]
+    assert second["observed_seconds"] == source["case_seconds"][scheduled[0]["id"]]
+    assert second["lower_bound_seconds"] < second["observed_seconds"]
+    current[1] = dict(current[1], finding="changed")
+    changed = forecast_shards(scheduled, current, 2, {"shard": source})
+    assert changed["shards"][1]["unknown"] == [scheduled[0]["id"]]
+    assert changed["shards"][1]["observed_seconds"] == 0

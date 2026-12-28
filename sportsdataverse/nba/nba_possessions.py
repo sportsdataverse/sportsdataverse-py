@@ -663,6 +663,41 @@ def _group_clock_counts(
     return _count_as_possession(prev_poss_end_seconds, end_seconds, events, rows_after_in_period)
 
 
+def _possession_row(
+    events: list[dict],
+    *,
+    game_id: str,
+    offense: int,
+    defense: int,
+    points: int,
+    possession_number: int,
+    number_in_period: int,
+    is_second_chance: bool,
+    start_type: str,
+    count_flag: bool,
+    detail: dict,
+) -> dict:
+    """Build an emitted record without advancing chronology or applying defensive credits."""
+    start, end = events[0], events[-1]
+    return {
+        "game_id": game_id,
+        "period": int(start.get("period") or 0),
+        "possession_number": possession_number,
+        "offense_team_id": int(offense),
+        "defense_team_id": int(defense),
+        "start_order_index": int(start.get("order_index") or 0),
+        "end_order_index": int(end.get("order_index") or 0),
+        "start_seconds_remaining": float(start.get("seconds_remaining") or 0.0),
+        "end_seconds_remaining": float(end.get("seconds_remaining") or 0.0),
+        "points": int(points),
+        "is_second_chance": bool(is_second_chance),
+        "number_in_period": number_in_period,
+        "possession_start_type": start_type,
+        "count_as_possession": count_flag,
+        **detail,
+    }
+
+
 def _possession_records(rows: list[dict], game_id: str, home_id: int, away_id: int) -> tuple[list[dict], list[dict]]:
     """Track raw group chronology separately from the numbering of emitted possessions."""
     groups = _build_possession_groups(rows, home_id, away_id)
@@ -718,33 +753,25 @@ def _possession_records(rows: list[dict], game_id: str, home_id: int, away_id: i
                 continue
             offense = home_id if home_delta > 0 else away_id
         defense = away_id if offense == home_id else home_id
-        start_ev, end_ev = events[0], events[-1]
         pts = home_delta if offense == home_id else away_delta
         poss_num += 1
         number_in_period = number_in_period + 1 if prev_record_period == cur_period else 1
         prev_record_period = cur_period
-        start_seconds = float(start_ev.get("seconds_remaining") or 0.0)
-        end_seconds = float(end_ev.get("seconds_remaining") or 0.0)
         count_flag = _group_clock_counts(events, rows, period_end_index, cur_period, previous_period, previous_end)
-        detail = _event_detail(events, int(offense), home_id, away_id)
         records.append(
-            {
-                "game_id": game_id,
-                "period": int(start_ev.get("period") or 0),
-                "possession_number": poss_num,
-                "offense_team_id": int(offense),
-                "defense_team_id": int(defense),
-                "start_order_index": int(start_ev.get("order_index") or 0),
-                "end_order_index": int(end_ev.get("order_index") or 0),
-                "start_seconds_remaining": start_seconds,
-                "end_seconds_remaining": end_seconds,
-                "points": int(pts),
-                "is_second_chance": bool(is_sc),
-                "number_in_period": number_in_period,
-                "possession_start_type": start_type,
-                "count_as_possession": count_flag,
-                **detail,
-            }
+            _possession_row(
+                events,
+                game_id=game_id,
+                offense=offense,
+                defense=defense,
+                points=pts,
+                possession_number=poss_num,
+                number_in_period=number_in_period,
+                is_second_chance=is_sc,
+                start_type=start_type,
+                count_flag=count_flag,
+                detail=_event_detail(events, int(offense), home_id, away_id),
+            )
         )
         shooting.extend(_shooting_rows(events, game_id, poss_num, home_id, away_id))
         def_pts = home_delta if defense == home_id else away_delta
@@ -1795,148 +1822,16 @@ def _resolve_lineup_source(
     return pbp()
 
 
-def nba_possessions(
+def _game_inputs(
     game_id: str,
-    league_id: str = "00",
-    *,
-    lineup_source: str = "auto",
-    period_boxscores: dict[int, dict] | None = None,
-    proxy_url: str | None = None,
-    raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: bool | None = None,
-    return_as_pandas: bool = False,
-) -> pl.DataFrame | pd.DataFrame:
-    """Fetch and build the possession-level lineup stint matrix for a single game.
-
-    Makes two to four live network calls (play-by-play v3, optionally game
-    rotation, boxscore traditional v3, and optionally one
-    ``boxscoretraditionalv3`` range call per period) then chains
-    :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`,
-    :func:`~sportsdataverse.nba.nba_lineups.boxscore_home_away`,
-    the selected on-court lineup producer,
-    :func:`build_possessions`, and :func:`attach_possession_lineups` to
-    produce the RAPM stint design matrix.
-
-    The four module-level fetchers (:func:`_fetch_pbp`, :func:`_fetch_rotation`,
-    :func:`_fetch_box`, :func:`_fetch_box_periods`) are monkeypatchable for
-    offline tests.
-
-    Args:
-        game_id: Ten-character NBA game identifier (e.g. ``"0022200001"``).
-        league_id: League identifier (default ``"00"`` for NBA).  In Phase 2,
-            only ``nba_gamerotation`` forwards ``league_id``; ``playbyplayv3``
-            and ``boxscoretraditionalv3`` have no ``league_id`` parameter, so
-            a non-``"00"`` value does not change the pbp or boxscore output.
-            Full WNBA/G-League support is a later phase.
-        lineup_source: Which on-court lineup producer to use.  One of:
-
-            - ``"rotation"`` — fetch ``gamerotation`` and use
-              :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`.
-              **Strict mode**: raises :exc:`ValueError` if the gamerotation
-              endpoint returns no on-court data; there is no fallback.
-            - ``"quarter_box"`` — fetch one ``boxscoretraditionalv3`` range
-              payload per period (or use *period_boxscores* if supplied) and
-              use
-              :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_quarter_boxscores`
-              (exact-seeds a period from its range-box when unambiguous,
-              otherwise falls back to the same pbp inference as ``"pbp"`` —
-              never raises on a missing/empty period map, so this mode has
-              no strict failure case of its own).
-            - ``"pbp"`` — skip the rotation and per-period-box fetches
-              entirely and use
-              :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_pbp`
-              (~96.7 % agreement with rotation; requires no extra network call).
-            - ``"auto"`` (default) — try rotation first; on failure or an
-              empty/degraded on-court frame, try quarter_box; on failure or an
-              empty on-court frame there, fall back to pbp.
-
-            The returned frame gains a constant ``lineup_source`` column
-            (``"rotation"``, ``"quarter_box"``, or ``"pbp"``) recording which
-            producer was used.
-        period_boxscores: Optional pre-fetched ``{period:
-            raw_boxscoretraditionalv3_range_payload}`` map for
-            ``lineup_source="quarter_box"`` (or the ``"auto"`` chain's
-            quarter_box step). When ``None`` (default) and quarter_box is
-            reached, :func:`_fetch_box_periods` fetches it. Ignored for
-            ``"rotation"``/``"pbp"``.
-        proxy_url: Optional proxy URL forwarded to every network call this
-            function makes (pbp, rotation, box, and the per-period boxes).
-            ``stats.nba.com`` hangs rather than errors on datacenter/cloud
-            IPs, so an unattended host (CI, a droplet) MUST supply a proxy;
-            see :func:`~sportsdataverse.nba.nba_season_compile.compile_nba_season`'s
-            ``proxy_provider`` to rotate one per game across a season.
-        raw_store_dir: Explicit raw JSON store root for the payloads this
-            function fetches — a single path for every endpoint, or a
-            per-endpoint mapping (keys ``playbyplayv3`` /
-            ``boxscoretraditionalv3`` / ``gamerotation`` /
-            ``boxscoretraditionalv3_period``, ``"*"`` as default) so payload
-            families can live in independent trees. ``None`` (default) falls
-            back to the env vars (``SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}``,
-            then ``SDV_PY_NBA_RAW_JSON_DIR``); ``""`` force-disables.
-            Mapping entry > scalar arg > per-endpoint env > generic env —
-            same spirit as ``compile_nba_season``'s ``cache_dir``.
-        raw_store_readonly: If ``True``, the store is the ONLY source: hits are
-            read and a miss raises :class:`~sportsdataverse.errors.RawStoreMissError`
-            rather than falling back to the live API (pure-consumer, fully
-            offline mode); with no store root set, every fetch raises.
-            ``None`` (default) defers to ``SDV_PY_NBA_RAW_JSON_READONLY``
-            (on for ``1`` / ``true`` / ``yes`` only).
-        return_as_pandas: If ``True``, return a :class:`pandas.DataFrame`
-            instead of :class:`polars.DataFrame`.
-
-    Returns:
-        Polars (or pandas) DataFrame with schema combining
-        :data:`POSSESSIONS_SCHEMA`, the ten lineup columns
-        ``off_player_1..5`` / ``def_player_1..5``, and a ``lineup_source``
-        Utf8 column.  One row per possession.
-        Empty or malformed payloads return a zero-row frame.
-
-    Raises:
-        ValueError: *lineup_source* is not one of ``"auto"`` / ``"rotation"`` /
-            ``"pbp"`` / ``"quarter_box"``.
-        RawStoreMissError: Read-only raw store with no capture for a payload
-            this call needs. Under ``lineup_source="auto"`` an uncaptured
-            ``gamerotation`` only triggers the quarter_box / pbp fallback; the
-            error escapes when the pbp or boxscore payload itself is absent.
-
-    Example:
-        Quick start (rotation, default)::
-
-            from sportsdataverse.nba.nba_possessions import nba_possessions
-            df = nba_possessions("0022200001")
-            print(df.shape, df["off_player_1"].dtype)
-
-        Pure-pbp lineups (no rotation fetch)::
-
-            df_pbp = nba_possessions("0022200001", lineup_source="pbp")
-            print(df_pbp["lineup_source"].unique())
-
-        Quarter-box lineups (per-period range-boxscore exact seeding)::
-
-            df_qb = nba_possessions("0022200001", lineup_source="quarter_box")
-            print(df_qb["lineup_source"].unique())
-
-        Pandas output::
-
-            df_pd = nba_possessions("0022200001", return_as_pandas=True)
-            print(type(df_pd))
-
-        RAPM stint aggregation::
-
-            import polars as pl
-            stints = df.group_by(
-                [f"off_player_{i}" for i in range(1, 6)]
-                + [f"def_player_{i}" for i in range(1, 6)]
-            ).agg(pl.col("points").sum(), pl.len().alias("possessions"))
-            print(stints.head())
-
-        See Also:
-            * `nba_api`_ -- reference Python client for stats.nba.com
-            * `hoopR`_ -- R package providing equivalent lineup utilities
-
-        .. _nba_api: https://github.com/swar/nba_api
-        .. _hoopR: https://hoopR.sportsdataverse.org
-    """
+    league_id: str,
+    lineup_source: str,
+    period_boxscores: dict[int, dict] | None,
+    proxy_url: str | None,
+    raw_store_dir: RawStoreDir,
+    raw_store_readonly: bool | None,
+) -> tuple[pl.DataFrame, pl.DataFrame, int, str]:
+    """Fetch the required events and box, resolving lineup providers only as needed."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
     from sportsdataverse.nba.nba_lineups import (
         boxscore_home_away,
@@ -1985,7 +1880,83 @@ def nba_possessions(
         return _quarter_lineup(enh, pb, raw_box, home, away)
 
     oc, used = _resolve_lineup_source(game_id, lineup_source, _from_rotation, _from_quarter_box, _from_pbp)
+    return enh, oc, home, used
 
+
+def nba_possessions(
+    game_id: str,
+    league_id: str = "00",
+    *,
+    lineup_source: str = "auto",
+    period_boxscores: dict[int, dict] | None = None,
+    proxy_url: str | None = None,
+    raw_store_dir: RawStoreDir = None,
+    raw_store_readonly: bool | None = None,
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | pd.DataFrame:
+    """Fetch and build the possession-level lineup stint matrix for a single game.
+
+    Fetch play-by-play and the traditional box score, then select a lineup source.
+    The rotation and period box requests are lazy. To avoid extra calls, choose
+    play-by-play inference or supply period boxes.
+
+    Args:
+        game_id: Ten-character NBA game identifier, such as ``"0022200001"``.
+        league_id: League code, default ``"00"``. Only the rotation endpoint
+            accepts it. The play-by-play and traditional box endpoints do not.
+        lineup_source: ``"auto"`` tries rotation, quarter boxes, then play-by-play.
+            Explicit ``"rotation"`` requires valid on-court data. ``"quarter_box"``
+            seeds each unambiguous period from its range box and infers the
+            rest from plays. ``"pbp"`` infers every period from plays.
+        period_boxscores: Optional map of period numbers to raw range box
+            payloads. Without it the quarter-box step fetches each period.
+        proxy_url: Forward to every network request. Unattended data-center
+            hosts may need a proxy to reach stats.nba.com.
+        raw_store_dir: One root path or a mapping keyed by ``playbyplayv3``,
+            ``boxscoretraditionalv3``, ``gamerotation``, ``boxscoretraditionalv3_period``
+            or ``"*"`` as default. Explicit roots override
+            ``SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}``, then ``SDV_PY_NBA_RAW_JSON_DIR``.
+            An empty string disables storage.
+        raw_store_readonly: Read only captured inputs. Defaults to
+            ``SDV_PY_NBA_RAW_JSON_READONLY`` (1, true or yes).
+        return_as_pandas: Return a pandas frame instead of Polars.
+
+    Returns:
+        One row per possession with :data:`POSSESSIONS_SCHEMA`, ``off_player_1..5``,
+        ``def_player_1..5`` and the actual ``lineup_source``. No possessions
+        produce an empty frame.
+
+    Raises:
+        ValueError: Unknown lineup source or an unusable explicit source.
+        RawStoreMissError: A required capture is absent in read-only mode.
+            Automatic selection can recover from missing lineup inputs,
+            but still needs the game box and play-by-play.
+
+    Example:
+        Compare lineup sources and aggregate stints::
+
+            import polars as pl
+            from sportsdataverse.nba.nba_possessions import nba_possessions
+            df = nba_possessions("0022200001")
+            df_pbp = nba_possessions("0022200001", lineup_source="pbp")
+            df_qb = nba_possessions("0022200001", lineup_source="quarter_box")
+            df_pd = nba_possessions("0022200001", return_as_pandas=True)
+            stints = df.group_by(
+                [f"off_player_{i}" for i in range(1, 6)]
+                + [f"def_player_{i}" for i in range(1, 6)]
+            ).agg(pl.col("points").sum(), pl.len().alias("possessions"))
+            print(stints.head())
+
+    See Also:
+        * `nba_api`_ -- reference Python client for stats.nba.com
+        * `hoopR`_ -- R package providing equivalent lineup utilities
+
+    .. _nba_api: https://github.com/swar/nba_api
+    .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    enh, oc, home, used = _game_inputs(
+        game_id, league_id, lineup_source, period_boxscores, proxy_url, raw_store_dir, raw_store_readonly
+    )
     poss = build_possessions(enh)
     df = attach_possession_lineups(poss, oc, enh, home_team_id=home).with_columns(pl.lit(used).alias("lineup_source"))
 

@@ -129,6 +129,7 @@ jobs:
           tests/f1/test_f1.py::test_package_keeps_its_name_and_exports_only_the_public_surface
           tests/tools/test_live_status.py tests/tools/test_notebook_schedule.py
           tests/tools/test_nightly_status.py tests/tools/test_weekly_checks.py tests/contracts/test_box_history.py
+          tests/mbb/test_mbb_ncaa_player_code_sites.py tests/tools/test_reader_evidence.py
       - name: Verify the proposed merge against the event
         id: verify-merge-inputs
         if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}

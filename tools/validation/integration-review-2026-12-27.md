@@ -94,6 +94,23 @@ case time. The next expected ID was `fd-distance-zero-derived`.
 The log does not establish whether that case started. All 135 results
 remain unverified. The other 13 archives account for 1,762 results.
 
+With `--timings`, `forecast.shards` reassigns timings to today's matrix only
+for unchanged mutation definitions. Read `unknown` alongside the largest
+observed total. The lower bound covers recorded case time, allowing half
+a tenth of a second for log rounding. It excludes job setup, unobserved
+cases and future variation. The forecast cannot satisfy the nightly gate.
+
+For main pushes, inspect `pushes` in `python -m tools.weekly_checks`.
+`previous_push_run` and `next_push_run` identify adjacent observed pushes.
+A newer push is a possible replacement, not proof of why GitHub cancelled
+a job. `exact_verified` requires both jobs on that push. `verified_by` may
+instead name a descendant. Compare `pending_seconds`, `first_job_seconds`
+and `job_seconds` to separate waiting from execution.
+
+The parser profile records outcomes per case in `reader_evidence`.
+A nonempty table proves only that rows were emitted. Null stages, recorded
+CBS refusals and no-data responses do not verify positive row fields.
+
 The direct comparison covers five baseball captures (532 events) and
 five football captures (1,085 events). Two football captures contain the
 same bytes under different names. The replay manifest records the alias.

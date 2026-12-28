@@ -481,8 +481,8 @@ def _source_game(payload: Mapping[str, Any]) -> int:
     return game_id
 
 
-def _convert_one(payload: Mapping[str, Any], shifts: Iterable[_Shift], source_ids: bool) -> pl.DataFrame:
-    game = _Game(payload)
+def _source_plays(game: _Game, payload: Mapping[str, Any], source_ids: bool) -> list[Row]:
+    """Validate source identities in provider order before inserting shift events."""
     rows: list[Row] = []
     seen: set[int] = set()
     for play in payload["plays"]:
@@ -501,6 +501,11 @@ def _convert_one(payload: Mapping[str, Any], shifts: Iterable[_Shift], source_id
     _turn_rink(rows)
     for row in rows:
         _measure(row)
+    return rows
+
+
+def _merge_changes(game: _Game, rows: list[Row], shifts: Iterable[_Shift]) -> list[Row]:
+    """Order a game's feed and shift events together, breaking ties by event type."""
     changes = _change_rows(game, shifts, {row["period"]: row["period_type"] for row in rows})
     # A play without a clock stays where the feed has it: after the play before it.
     last = 0
@@ -508,7 +513,12 @@ def _convert_one(payload: Mapping[str, Any], shifts: Iterable[_Shift], source_id
         last = row["_at"] = last if row["game_seconds"] is None else row["game_seconds"]
     for row in changes:
         row["_at"] = row["game_seconds"]
-    rows = sorted([*rows, *changes], key=lambda r: (r["period"], r["_at"], _PRIORITY.get(r["event_type"], 9)))
+    return sorted([*rows, *changes], key=lambda r: (r["period"], r["_at"], _PRIORITY.get(r["event_type"], 9)))
+
+
+def _convert_one(payload: Mapping[str, Any], shifts: Iterable[_Shift], source_ids: bool) -> pl.DataFrame:
+    game = _Game(payload)
+    rows = _merge_changes(game, _source_plays(game, payload, source_ids), shifts)
     _put_on_ice(game, rows)
     if payload.get("gameState", "OFF") not in _FINAL:
         rows = _until_charted(rows)

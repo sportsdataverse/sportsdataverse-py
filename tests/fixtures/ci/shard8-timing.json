@@ -1,0 +1,38 @@
+{
+  "revision": "19cd0973882fe07ad8503eab2823ccc18687a8b7",
+  "run": 52126216455,
+  "cases": [
+    {
+      "id": "cfb-ot-untyped-attempt-not-retyped",
+      "group": "cfb-ot-shootout-attempts",
+      "finding": "R792-7",
+      "file": "sportsdataverse/cfb/cfb_pbp.py",
+      "snippet": "& pl.col(\"text\").str.contains(r\"(?i)two-point (?:pass|rush) attempt failed\").fill_null(False)",
+      "mutant": "& pl.lit(False)",
+      "test": "tests/cfb/test_cfb_overtime_eras.py -k \"untyped_shootout\"",
+      "expected": "kill",
+      "note": "the pre-fix state; 401112489's three untyped missed attempts stay Unknown scrimmage snaps"
+    },
+    {
+      "id": "cfb-game-play-number-after-final-sort",
+      "group": "cfb-row-order",
+      "finding": "C-L1",
+      "file": "sportsdataverse/cfb/cfb_pbp.py",
+      "snippet": "game_play_number=pl.col(\"game_play_number\").sort(),",
+      "mutant": "game_play_number=pl.col(\"game_play_number\"),",
+      "test": "tests/cfb/test_cfb_whole_game_oracle.py -k \"game_play_number_and_lag_half and 401525903\"",
+      "expected": "kill",
+      "note": "the two-point try the re-sort moves ahead of its kickoff keeps its larger number (row 117)"
+    }
+  ],
+  "timing": {
+    "from_log": [
+      "cfb-ot-untyped-attempt-not-retyped",
+      "cfb-game-play-number-after-final-sort"
+    ],
+    "case_seconds": {
+      "cfb-ot-untyped-attempt-not-retyped": 14.7,
+      "cfb-game-play-number-after-final-sort": 16.4
+    }
+  }
+}

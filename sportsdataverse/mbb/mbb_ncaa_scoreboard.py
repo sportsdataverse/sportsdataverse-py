@@ -247,7 +247,7 @@ def _scoreboard_game_ids(
     # R: id_found[!away_score %in% c("Canceled","Ppd") & box_score_present]
     #    <- game_ids (M:1366-1367). NA away_score passes the %in% filter in R
     # (NA %in% c(...) is FALSE), so None passes here too.
-    assignable = [a not in ("Canceled", "Ppd") and b for a, b in zip(away_scores, box_present)]
+    assignable = [a not in ("Canceled", "Ppd") and b for a, b in zip(away_scores, box_present, strict=True)]
     n_assignable = sum(assignable)
     if len(game_ids) != n_assignable:
         # Deliberate divergence: R silently recycles on mismatch (spec §2

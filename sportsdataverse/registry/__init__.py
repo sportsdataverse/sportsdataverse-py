@@ -252,6 +252,23 @@ def parse(text: str) -> list[dict[str, Any]]:
     return entries
 
 
+def _validate_fields(e: dict[str, Any]) -> None:
+    """Validate a complete entry before resolving references to other entries."""
+    key = e["key"]
+    for field in ("key", "label", "short", "axis"):
+        if not isinstance(e[field], str) or not e[field]:
+            raise ValueError(f"metrics.yaml entry {key!r}: {field} must be a non-empty string")
+    for field, allowed in (("format", FORMATS), ("polarity", POLARITIES), ("family", FAMILIES)):
+        if e[field] not in allowed:
+            raise ValueError(f"metrics.yaml entry {key!r}: {field} {e[field]!r} not in {allowed}")
+    if e["qualifier"] is not None and e["qualifier"] not in QUALIFIERS:
+        raise ValueError(f"metrics.yaml entry {key!r}: qualifier {e['qualifier']!r} not in {QUALIFIERS}")
+    if e["glossary_slug"] is not None and not isinstance(e["glossary_slug"], str):
+        raise ValueError(f"metrics.yaml entry {key!r}: glossary_slug must be a string or null")
+    if not isinstance(e["variants"], dict) or not all(isinstance(v, str) for v in e["variants"].values()):
+        raise ValueError(f"metrics.yaml entry {key!r}: variants must map basis -> metric key")
+
+
 def _validate(entries: list[dict[str, Any]]) -> None:
     seen: set[str] = set()
     for e in entries:
@@ -261,18 +278,7 @@ def _validate(entries: list[dict[str, Any]]) -> None:
             raise ValueError(f"metrics.yaml entry {key!r}: missing {sorted(missing)}, unexpected {sorted(extra)}")
         if key in seen:
             raise ValueError(f"metrics.yaml: duplicate key {key!r}")
-        for field in ("key", "label", "short", "axis"):
-            if not isinstance(e[field], str) or not e[field]:
-                raise ValueError(f"metrics.yaml entry {key!r}: {field} must be a non-empty string")
-        for field, allowed in (("format", FORMATS), ("polarity", POLARITIES), ("family", FAMILIES)):
-            if e[field] not in allowed:
-                raise ValueError(f"metrics.yaml entry {key!r}: {field} {e[field]!r} not in {allowed}")
-        if e["qualifier"] is not None and e["qualifier"] not in QUALIFIERS:
-            raise ValueError(f"metrics.yaml entry {key!r}: qualifier {e['qualifier']!r} not in {QUALIFIERS}")
-        if e["glossary_slug"] is not None and not isinstance(e["glossary_slug"], str):
-            raise ValueError(f"metrics.yaml entry {key!r}: glossary_slug must be a string or null")
-        if not isinstance(e["variants"], dict) or not all(isinstance(v, str) for v in e["variants"].values()):
-            raise ValueError(f"metrics.yaml entry {key!r}: variants must map basis -> metric key")
+        _validate_fields(e)
         seen.add(e["key"])
     for e in entries:
         unknown = set(e["variants"].values()) - seen
@@ -316,13 +322,27 @@ def _index() -> dict[str, dict[str, Any]]:
     return {e["key"]: e for e in load_metric_registry()}
 
 
-def _split(column: str) -> tuple[str, str | None, str | None, str | None] | None:
-    """``(key, side, phase, suffix)`` for a published column, or None."""
-    index = _index()
+def _adjusted_stem(stem: str, index: dict[str, dict[str, Any]]) -> tuple[str, str] | None:
+    """Resolve alternate side spellings only after an exact lookup fails."""
 
     def adjusted(key: str) -> bool:
         # only the adjusted columns spell their side as a prefix / infix
         return key in index and index[key]["family"] == "adjusted"
+
+    net = re.fullmatch(r"net_(.+)", stem)
+    if net and adjusted(net[1]):
+        return net[1], "margin"
+    infix = re.fullmatch(r"(?:(.+)_)?(off|def)_(.+)", stem)
+    if infix:
+        base = f"{infix[1]}_{infix[3]}" if infix[1] else infix[3]
+        if adjusted(base):
+            return base, infix[2]
+    return None
+
+
+def _split(column: str) -> tuple[str, str | None, str | None, str | None] | None:
+    """``(key, side, phase, suffix)`` for a published column, or None."""
+    index = _index()
 
     # the exact column first, so a registered ``X_pct`` is never read as ``X`` + ``_pct``
     for suffix in (None, *_SUFFIXES):
@@ -338,14 +358,9 @@ def _split(column: str) -> tuple[str, str | None, str | None, str | None] | None
         if stem in index:
             return stem, side, phase, suffix
         if side is None and phase is None:
-            net = re.fullmatch(r"net_(.+)", stem)
-            if net and adjusted(net[1]):
-                return net[1], "margin", None, suffix
-            infix = re.fullmatch(r"(?:(.+)_)?(off|def)_(.+)", stem)
-            if infix:
-                base = f"{infix[1]}_{infix[3]}" if infix[1] else infix[3]
-                if adjusted(base):
-                    return base, infix[2], None, suffix
+            alternate = _adjusted_stem(stem, index)
+            if alternate is not None:
+                return *alternate, None, suffix
     return None
 
 

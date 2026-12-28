@@ -178,21 +178,25 @@ def _arrays(df: pl.DataFrame, league: str) -> dict[str, np.ndarray]:
 
 def p_c1(a: dict[str, np.ndarray], k: float) -> np.ndarray:
     """C1, temperature: Phi(k * margin / margin_sd)."""
-    return norm.cdf(k * a["m"] / a["sd"])
+    probability: np.ndarray = norm.cdf(k * a["m"] / a["sd"])
+    return probability
 
 
 def p_c2(a: dict[str, np.ndarray], tau: float) -> np.ndarray:
     """C2, rating uncertainty: Phi(margin / sqrt(margin_sd^2 + tau^2 * (1/(n_h+w) + 1/(n_a+w))))."""
-    return norm.cdf(a["m"] / np.sqrt(a["sd"] ** 2 + tau**2 * a["inv"]))
+    probability: np.ndarray = norm.cdf(a["m"] / np.sqrt(a["sd"] ** 2 + tau**2 * a["inv"]))
+    return probability
 
 
 def ll(p: np.ndarray, y: np.ndarray) -> np.ndarray:
     p = np.clip(p, EPS, 1 - EPS)
-    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    loss: np.ndarray = -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    return loss
 
 
 def brier(p: np.ndarray, y: np.ndarray) -> np.ndarray:
-    return (p - y) ** 2
+    squared_error: np.ndarray = (p - y) ** 2
+    return squared_error
 
 
 def cal_slope(p: np.ndarray, y: np.ndarray) -> tuple[float, float]:

@@ -258,7 +258,10 @@ class GameModel:
 
     def margin(self, net_home: np.ndarray, net_away: np.ndarray, neutral: np.ndarray | bool = False) -> np.ndarray:
         """Expected home margin in points for home / away net ratings; no home term at a neutral site."""
-        return (net_home - net_away + 2.0 * self.hfa * (1.0 - np.asarray(neutral, dtype=float))) * self.poss / 100.0
+        margin: np.ndarray = (
+            (net_home - net_away + 2.0 * self.hfa * (1.0 - np.asarray(neutral, dtype=float))) * self.poss / 100.0
+        )
+        return margin
 
 
 @dataclass(frozen=True)
@@ -484,7 +487,8 @@ def _noise_sd(model: GameModel, sd_home: np.ndarray, sd_away: np.ndarray, uncert
     """Per-game noise sd: the probit scale less the rating variance the season shift carries."""
     var = model.margin_sd**2 - (sd_home**2 + sd_away**2) * (model.poss / 100.0) ** 2 * float(uncertain)
     # the caller caps sd so var >= margin_sd**2 / 4; the floor only absorbs rounding
-    return np.sqrt(np.maximum(var, 0.25 * model.margin_sd**2))
+    residual_sd: np.ndarray = np.sqrt(np.maximum(var, 0.25 * model.margin_sd**2))
+    return residual_sd
 
 
 def _play_game(model: GameModel, net: np.ndarray, noise: float, home: int, away: int, rng: np.random.Generator) -> bool:
@@ -581,7 +585,8 @@ def _add_cup_games(draws: CupDraws, wins: np.ndarray, point_diff: np.ndarray, ne
         wins[rows, a, h] += live & (m <= 0)
         point_diff[rows, h] += np.where(live, m, 0.0)
         point_diff[rows, a] -= np.where(live, m, 0.0)
-    return np.maximum(need, 0)
+    unfilled: np.ndarray = np.maximum(need, 0)
+    return unfilled
 
 
 def _lottery_setup(
@@ -828,7 +833,7 @@ def _cup_columns(cup: CupInputs, future: pl.DataFrame, teams: list[int], h: np.n
     missing = [g for g in cup.future_ids if g not in pos]
     if missing:
         raise ValueError(f"Cup games to play that the season has played or lacks: {missing[:5]}")
-    cols = np.array([pos[g] for g in cup.future_ids], dtype=np.int64)
+    cols: np.ndarray = np.array([pos[g] for g in cup.future_ids], dtype=np.int64)
     if not (np.array_equal(h[cols], cup.future[0]) and np.array_equal(a[cols], cup.future[1])):
         raise ValueError("the Cup's home and away teams differ from the season's")
     return cols

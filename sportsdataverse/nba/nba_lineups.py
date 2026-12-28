@@ -304,7 +304,8 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
     """
     from sportsdataverse.nba.nba_stats import nba_stats_playbyplayv3
 
-    return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    payload: dict = nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    return payload
 
 
 def _fetch_rotation(game_id: str, league_id: str = "00") -> dict:
@@ -319,7 +320,8 @@ def _fetch_rotation(game_id: str, league_id: str = "00") -> dict:
     """
     from sportsdataverse.nba.nba_stats import nba_stats_gamerotation
 
-    return nba_stats_gamerotation(game_id=game_id, league_id=league_id, return_parsed=False)
+    payload: dict = nba_stats_gamerotation(game_id=game_id, league_id=league_id, return_parsed=False)
+    return payload
 
 
 def _fetch_box(game_id: str, league_id: str = "00") -> dict:
@@ -335,7 +337,8 @@ def _fetch_box(game_id: str, league_id: str = "00") -> dict:
     """
     from sportsdataverse.nba.nba_stats import nba_stats_boxscoretraditionalv3
 
-    return nba_stats_boxscoretraditionalv3(game_id=game_id, return_parsed=False)
+    payload: dict = nba_stats_boxscoretraditionalv3(game_id=game_id, return_parsed=False)
+    return payload
 
 
 # ---------------------------------------------------------------------------
@@ -2076,7 +2079,7 @@ def _sub_name_map(
 
 def _quarter_box_rows(enhanced_pbp: pl.DataFrame) -> list[dict]:
     sort_col = "order_index" if "order_index" in enhanced_pbp.columns else "action_number"
-    return (
+    rows: list[dict] = (
         enhanced_pbp.sort(sort_col)
         .select(
             [
@@ -2096,6 +2099,7 @@ def _quarter_box_rows(enhanced_pbp: pl.DataFrame) -> list[dict]:
         )
         .to_dicts()
     )
+    return rows
 
 
 def players_on_court_from_quarter_boxscores(
