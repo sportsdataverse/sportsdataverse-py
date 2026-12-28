@@ -348,3 +348,27 @@ def test_topic_check_protects_destination_paths_without_using_its_numeric_floors
     protected["details"]["mypy_target_replacements"] = {"b": "c"}
     destination.write_text(json.dumps(protected), encoding="utf-8")
     assert qs.main() == 0
+
+
+def test_proposed_main_baseline_is_an_independent_requirement(tmp_path, monkeypatch):
+    import sys
+
+    # A concurrent merge can fit the old allowance and still fail the new one.
+    def write(name, value):
+        path = tmp_path / name
+        path.write_text(json.dumps(snap(lint_likely_bugs=value)), encoding="utf-8")
+        return str(path)
+
+    old, strict = write("old", 137), write("strict", 136)
+
+    def check(base, current, candidate):
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["scoreboard", "--check", "--baseline", base, "--current", current, "--candidate-baseline", candidate],
+        )
+        return qs.main()
+
+    assert check(old, old, strict) == 1
+    assert check(strict, old, old) == 1
+    assert check(old, strict, strict) == 0

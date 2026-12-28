@@ -6,6 +6,9 @@ Run from a full clone with gh authenticated: python -m tools.nightly_status
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable
+import io
+import zipfile
 import json
 import subprocess
 import tempfile
@@ -16,7 +19,7 @@ import yaml
 
 from tools.main_checks import api, attempt_jobs, has_attempt
 from tools.run_mutants import load_registry
-from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, evidence, included, pages, scheduled_exports
+from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, artifact, evidence, included, pages, scheduled_exports
 
 REPAIR = "77495af7d3b6"
 UAB = "cfb-fumble-teams-kicker"
@@ -28,7 +31,7 @@ FOLLOW_UP = (
 )
 
 
-def registry_at(sha):
+def registry_at(sha: str) -> list[dict]:
     """Read data only. Never import Python from the historical checkout."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "registry.yaml"
@@ -36,19 +39,21 @@ def registry_at(sha):
         return load_registry(path)
 
 
-def shards_at(sha):
+def shards_at(sha: str) -> int:
     """The width of the mutation matrix at that revision, so runs from before a change still verify."""
     text = subprocess.check_output(["git", "show", f"{sha}:.github/workflows/quality.yml"])
     return len(yaml.safe_load(text)["jobs"]["mutants"]["strategy"]["matrix"]["shard"])
 
 
-def _digests(rows):
+def _digests(rows: list[dict]) -> dict[str, str]:
     return {
         row["id"]: hashlib.sha256(json.dumps(row, sort_keys=True, default=str).encode()).hexdigest() for row in rows
     }
 
 
-def audit_nightly(run, jobs, reports, registry, shards):
+def audit_nightly(
+    run: dict, jobs: list[dict], reports: Iterable[tuple[dict, list[dict]]], registry: list[dict], shards: int
+) -> dict:
     """Require all shard names, jobs, case IDs and definitions, even on green runs."""
     if (run["event"], run["head_branch"], run["path"]) != ("schedule", "main", ".github/workflows/quality.yml"):
         raise ValueError("expected a scheduled quality run on main")
@@ -81,10 +86,12 @@ def audit_nightly(run, jobs, reports, registry, shards):
     counts = Counter(job["name"] for job in valid_jobs)
     ok = Counter(job["name"] for job in valid_jobs if job["conclusion"] == "success")
     coverage = [j for j in valid_jobs if j["name"] == "coverage delta (offline suite)"]
+    coverage_steps = [s for job in coverage for s in job["steps"] if s["name"].startswith("coverage delta (")]
     coverage_passed = (
         len(coverage) == 1
         and coverage[0]["conclusion"] == "success"
-        and any(s["name"].startswith("coverage delta (") and s["conclusion"] == "success" for s in coverage[0]["steps"])
+        and len(coverage_steps) == 1
+        and coverage_steps[0]["conclusion"] == "success"
     )
     failures = {k: status for k, status in outcomes.items() if status != "killed"}
     # A selector can change after the scheduled run. Keep its historical
@@ -131,7 +138,7 @@ def audit_nightly(run, jobs, reports, registry, shards):
     }
 
 
-def changed_failures(result, scheduled, current):
+def changed_failures(result: dict, scheduled: list[dict], current: list[dict]) -> dict:
     """Report survivors whose definition differs from the one under review."""
     at_run = _digests(scheduled)
     at_head = _digests(current)
@@ -142,7 +149,7 @@ def changed_failures(result, scheduled, current):
     }
 
 
-def compare_current(result, scheduled):
+def compare_current(result: dict, scheduled: list[dict]) -> dict:
     """Keep the historical decision available if the local comparison cannot run."""
     if not result["not_killed"] and not result.get("follow_up"):
         return {"changed_since_run": {}}
@@ -175,17 +182,51 @@ def compare_current(result, scheduled):
         return {"changed_since_run": None, "comparison_unavailable": str(error)}
 
 
-def main():
+def _coverage_counts(summary: dict) -> tuple[int, ...]:
+    values = tuple(summary[key] for key in ("covered_lines", "missing_lines", "num_statements"))
+    if any(type(n) is not int or n < 0 for n in values) or values[0] + values[1] != values[2]:
+        raise ValueError("invalid coverage counts")
+    return values
+
+
+def coverage_receipt(run: dict, audit: Audit, files: list[dict]) -> dict:
+    """Reconcile the raw file denominators separately from the hand-written metric."""
+    try:
+        blob, proof = artifact(run, audit, files, f"coverage-scoreboard-{run['run_attempt']}")
+        with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+            if sorted(archive.namelist()) != ["coverage.json", "scoreboard-ci.json"] or any(
+                info.file_size > 64_000_000 for info in archive.infolist()
+            ):
+                raise ValueError("unexpected coverage archive")
+            coverage = json.loads(archive.read("coverage.json"))
+            board = json.loads(archive.read("scoreboard-ci.json"))
+        percent = board["metrics"]["coverage_handwritten_percent"]["value"]
+        if type(percent) not in (float, int) or not 0 <= percent <= 100:
+            raise ValueError("invalid hand-written coverage")
+        totals = _coverage_counts(coverage["totals"])
+        rows = [_coverage_counts(row["summary"]) for row in coverage["files"].values()]
+        if not totals[2] or tuple(map(sum, zip(*rows))) != totals:
+            raise ValueError("coverage totals disagree with file counts")
+        return dict(proof, files=len(rows), covered=totals[0], statements=totals[2], handwritten_percent=percent)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError, RuntimeError, zipfile.BadZipFile) as exc:
+        return {"unverified": str(exc)}
+
+
+def main() -> int:
     run = api("actions/workflows/quality.yml/runs?event=schedule&branch=main&per_page=1")["workflow_runs"][0]
     if not has_attempt(run):
         print(json.dumps({"recovered": False, "unavailable": ["incomplete workflow run identity"]}))
         return 1
     audit = Audit()
-    files = pages(f"runs/{run['id']}/artifacts", "artifacts", audit)
+    files = list(pages(f"runs/{run['id']}/artifacts", "artifacts", audit))
     reports = evidence({run["id"]: run}, files, audit)
     scheduled = registry_at(run["head_sha"])
     result = audit_nightly(run, audit.jobs(run), reports, scheduled, shards_at(run["head_sha"]))
     result.update(compare_current(result, scheduled))
+    receipt = coverage_receipt(run, audit, files)
+    result["coverage_receipt"] = receipt
+    if "unverified" in receipt:
+        result["recovered"] = False
     # Historical results remain intact. Report current applicability separately.
     comparisons = result.get("same_follow_up_definitions")
     result["follow_up_verified"] = bool(

@@ -83,10 +83,11 @@ def test_historical_wnba_defense_cannot_qualify_a_holdout():
     curves = pl.read_csv(FIX / "impact_refits.csv")
     roles = defensive_roles(pairs, curves, wnba_history=True)
     assert_frame_equal(roles, pl.read_csv(FIX / "wnba_history_roles.csv"), rel_tol=0, abs_tol=1e-8)
-    assert roles.height == 64 and pairs.height == 2488
+    assert roles.height == 96 and pairs.height == 3656
     rapm = roles.filter(pl.col("metric").is_in(["d_rapm", "d_adj_rapm"]), role="all")
-    assert sorted(rapm["players"]) == [0, 0, 0, 0, 1, 1, 10, 10]
-    assert rapm["lower"].null_count() == 8
+    assert rapm.filter(season=2021)["players"].to_list() == [0] * 4
+    assert sorted(rapm.filter(pl.col("season") > 2021)["players"]) == [0, 0, 0, 0, 1, 1, 10, 10]
+    assert rapm["lower"].null_count() == 12
     assert (rapm["players"] + rapm["players_needed"] == 30).all()
     with pytest.raises(ValueError, match="unique players"):
         defensive_roles(pairs, curves)

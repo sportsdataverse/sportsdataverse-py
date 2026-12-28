@@ -153,3 +153,39 @@ def test_the_shard_count_is_read_from_the_workflow_at_the_revision(monkeypatch):
     count = nightly_status.shards_at("abc123")
     assert asked == [["git", "show", "abc123:.github/workflows/quality.yml"]]
     assert f"shard: {list(range(1, count + 1))}".encode() in workflow
+
+
+def test_coverage_requires_consistent_raw_totals_and_a_verified_archive():
+    import hashlib
+    import io
+    import zipfile
+
+    from tools.nightly_status import coverage_receipt
+    from tools.weekly_checks import Audit
+
+    # Projection of coverage-scoreboard-1, artifact 17987540686 on run 52126216455.
+    run = dict(id=52126216455, run_attempt=1, head_sha="19cd0973882fe07ad8503eab2823ccc18687a8b7")
+    totals = dict(covered_lines=205463, missing_lines=14653, num_statements=220116)
+    board = {"metrics": {"coverage_handwritten_percent": {"value": 94.52}}}
+
+    def receipt(summary):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as archive:
+            archive.writestr("scoreboard-ci.json", json.dumps(board))
+            archive.writestr(
+                "coverage.json", json.dumps(dict(totals=totals, files={"aggregate": {"summary": summary}}))
+            )
+        item = dict(
+            name="coverage-scoreboard-1",
+            id=17987540686,
+            expired=False,
+            workflow_run=run,
+            digest="sha256:" + hashlib.sha256(buf.getvalue()).hexdigest(),
+        )
+        audit = Audit(request=lambda _: buf.getvalue())
+        assert "unverified" in coverage_receipt(dict(run, run_attempt=2), audit, [item])
+        return coverage_receipt(run, audit, [item])
+
+    assert receipt(totals)["handwritten_percent"] == 94.52
+    assert "unverified" in receipt(dict(totals, covered_lines=True))
+    assert "unverified" in receipt(dict(totals, covered_lines=205462, missing_lines=14654))

@@ -107,7 +107,14 @@ def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
     summary = tmp_path / "ESPN nba-team.json"
     counts = json.loads(summary.read_bytes())
     assert counts["counts"] == {"missing_rebuilt_row": 1}
-    assert _check_rows(archive(), sources)["ESPN nba-team"] == counts["counts"]
+    from tools.validation.box_history import _recurring
+
+    ledger = {}
+    assert _check_rows(archive(), sources, ledger)["ESPN nba-team"] == counts["counts"]
+    (key,) = ledger["ESPN nba"]
+    assert key[0] == "team" and "missing_rebuilt_row" in key
+    assert not _recurring([[key, key]])
+    assert _recurring([[key, key], [key]]) == [{"key": key, "weeks": 2}]
     summary.write_text(json.dumps(dict(counts, counts={})))
     with pytest.raises(ValueError, match="counts differ"):
         _check_rows(archive(), sources)
@@ -143,7 +150,7 @@ def test_optional_archive_io_failure_keeps_aggregate(tmp_path: Path, monkeypatch
     monkeypatch.setattr(box_history, "pages", lambda *args: [])
     monkeypatch.setattr(
         box_history,
-        "_artifact",
+        "artifact",
         lambda *args: (archive.getvalue(), {"artifact_id": 0, "archive_digest": "local replay"}),
     )
     monkeypatch.setattr(box_history, "_check_rows", lambda *_: {})

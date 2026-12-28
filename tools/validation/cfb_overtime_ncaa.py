@@ -63,6 +63,28 @@ def check_raw_pages(directory: Path, records: list[dict]) -> None:
         _check_empty_section(game["play_by_play"], contest)
 
 
+def check_openings(records: list[dict], ledger: Path) -> None:
+    """Require exactly the missing ESPN sides, with matching second-overtime points."""
+    missing = {}
+    with ledger.open(encoding="utf-8", newline="") as source:
+        for row in csv.DictReader(source):
+            for side in ("home", "away"):
+                if row[f"{side}_opening_id"]:
+                    continue
+                key = (int(row["game"]), int(row[side]))
+                if key in missing:
+                    raise ValueError(f"Repeated missing opening for {key}")
+                missing[key] = int(row[f"{side}_points"])
+    for record in records:
+        key = (int(record["game"]), int(record["team_id"]))
+        if key not in missing or missing.pop(key) != record["points"]:
+            raise ValueError(f"Missing side or score disagrees with ESPN for {key}")
+        if record["play_rows"]:
+            raise ValueError(f"Review new second-overtime plays for {key}")
+    if missing:
+        raise ValueError(f"Unaccounted ESPN sides: {sorted(missing)}")
+
+
 def audit(directory: Path, mapping: Path) -> list[dict]:
     """Project the archived team drive for each independently mapped missing side."""
     rows = []
@@ -81,12 +103,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("mapping", type=Path)
+    parser.add_argument("--openings", type=Path, help="Cross-check all missing sides against the ESPN ledger")
     parser.add_argument("--check-empty-pages", type=Path, help="Check the original mfb/raw pages for new OT2 content")
     args = parser.parse_args()
 
     records = audit(args.directory, args.mapping)
     if not records:
         parser.error("Expected a nonempty contest mapping")
+    if args.openings:
+        check_openings(records, args.openings)
     if args.check_empty_pages:
         check_raw_pages(args.check_empty_pages, records)
     output = csv.DictWriter(sys.stdout, fieldnames=list(records[0]), lineterminator="\n")

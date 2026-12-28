@@ -78,7 +78,10 @@ jobs:
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2
       - name: Verify WBB export surface
         if: ${{ !cancelled() && github.event_name == 'schedule' }}
-        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
+        run: |
+          set -o pipefail
+          uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports | tee wbb.log
+          grep -Eq '(^|[ =])1 passed(,| in )' wbb.log
 
   lint-typecheck:
     name: ruff + mypy
@@ -125,6 +128,7 @@ jobs:
           tests/common/test_canon_espn_football.py::test_a_touchdown_and_its_try_are_two_events
           tests/f1/test_f1.py::test_package_keeps_its_name_and_exports_only_the_public_surface
           tests/tools/test_live_status.py tests/tools/test_notebook_schedule.py
+          tests/tools/test_nightly_status.py tests/tools/test_weekly_checks.py tests/contracts/test_box_history.py
       - name: Verify the proposed merge against the event
         id: verify-merge-inputs
         if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
@@ -183,10 +187,16 @@ jobs:
           BASE_REF="$base" BASE_SHA="$sha" bash "$GITHUB_WORKSPACE/tools/upstream_baseline.sh" scoreboard-devel.json "$dest/upstream-gate.json"
       - name: quality scoreboard (no metric may get worse than the base branch's baseline)
         if: ${{ !cancelled() && steps.protected-scoreboard.outcome == 'success' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_ref }}
         run: |
           set -o pipefail
           extra=()
-          if [ -f /tmp/baseline/upstream-gate.json ]; then extra=(--baseline /tmp/baseline/upstream-gate.json); fi
+          if [[ "$BASE_REF" == main || "$QUEUE_BASE" == refs/heads/main ]]; then
+            extra+=(--candidate-baseline baseline/scoreboard-devel.json)
+          fi
+          if [ -f /tmp/baseline/upstream-gate.json ]; then extra+=(--baseline /tmp/baseline/upstream-gate.json); fi
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/gate.json --protected-inventory /tmp/baseline/scoreboard-devel.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: warn when this pull request loosens baseline/scoreboard-devel.json
         if: ${{ !cancelled() && steps.protected-scoreboard.outcome == 'success' && github.event_name == 'pull_request' }}

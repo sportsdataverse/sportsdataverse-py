@@ -5,6 +5,7 @@
 - [HockeyTech games with their box scores](#hockeytech-games-with-their-box-scores)
   - [2026–27 forward check](#202627-forward-check)
     - [December 2026](#december-2026)
+    - [December 15–17, 2026](#december-1517-2026)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -12,7 +13,7 @@
 
 The shared inventory in `tests/hockeytech/shot_panels.py` pins games by league and game ID.
 The original canonical record covers the 17 historical games and 20 season openers.
-December has its own 20-game record. To add a window, register its IDs and give its
+Each December window has its own 20-game record. To add a window, register its IDs and give its
 canonical totals a separate test. The recursive scan checks membership and duplicates.
 Each count uses only the IDs assigned to that panel.
 
@@ -94,3 +95,25 @@ counts below. Only `last_same_team` had additional missing values.
 For example, the AHL went from 25 goals against 32.43 expected in the opening sample to 37
 against 28.65 expected in December. All four Brier scores increased. Five games per period are
 too few to conclude a season-wide change or to recalibrate the model.
+
+### December 15–17, 2026
+
+The third window uses the first five 2026–27 finals in each league from
+December 15 onward, in the same schedule order. The window was selected
+before scoring. All 20 boxes and goalie stints reconcile. The 1,212 shots
+include nine empty-net goals at fixed value and no penalty shots. All
+1,203 remaining shots entered the shipped booster. Captured 2026-12-28 UTC.
+Use the same command with the `--late` flag to reproduce the captures.
+
+| League | Dates | Empty net | Model shots | Goals | xG | Brier | 95% interval | Log loss |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| AHL | Dec 15 | 4 | 273 | 30 | 27.017 | 0.089793 | 0.057469–0.125965 | 0.313408 |
+| ECHL | Dec 15–16 | 1 | 258 | 21 | 23.259 | 0.071723 | 0.058034–0.083638 | 0.251750 |
+| OHL | Dec 16–17 | 1 | 351 | 35 | 38.021 | 0.086048 | 0.060585–0.118860 | 0.297162 |
+| QMJHL | Dec 16–17 | 3 | 321 | 41 | 36.514 | 0.104582 | 0.083286–0.126269 | 0.347233 |
+
+The percentile intervals enumerate all 3,125 ordered five-game bootstrap
+draws per league. Each draw divides total squared error by total model
+shots. Relative to early December the Brier score improved in the AHL and
+ECHL and worsened in the OHL and QMJHL. These short windows describe
+game-to-game variation and provide no basis for changing model weights.

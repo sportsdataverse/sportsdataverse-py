@@ -1010,6 +1010,359 @@
           "sha256": "0188937cf169d597d9d378195f4056cd9ee3094e6c96f6244c8d86ae6ca9cfc6"
         }
       ]
+    },
+    {
+      "provider": "sports247",
+      "source": "tests/fixtures/sports247/README.md",
+      "date": "2026-07-07",
+      "date_kind": "captured",
+      "transformation": "Parse the committed response in both Polars and pandas. See the source for any capture trimming.",
+      "season": null,
+      "captures": [
+        {
+          "event": "sports247_teams_football.json",
+          "file": "tests/fixtures/sports247/sports247_teams_football.json",
+          "sha256": "c33bc25904833ff1659695b11a212bf2f83947958706e4e8d7bfb3ab3e3b25e1",
+          "endpoint": "sports247.teams"
+        },
+        {
+          "event": "sports247_institution_rankings_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_institution_rankings_fb_2026.json",
+          "sha256": "79b63507549d9ac9e198d5040bfd5df075901b4fef66155eac1c9d5341f6494c",
+          "endpoint": "sports247.institution_rankings"
+        },
+        {
+          "event": "sports247_recruits_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_recruits_fb_2026.json",
+          "sha256": "81560af063f6f1551cb5df2356ca40b7c5d72a74f5ecfe35cab881b0b0862242",
+          "endpoint": "sports247.recruits"
+        },
+        {
+          "event": "sports247_transfers_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_transfers_fb_2026.json",
+          "sha256": "25f5b494cd58683b551e212f9dbabd363fd28e8c037e5e33f7d3d3519a2ef721",
+          "endpoint": "sports247.transfers"
+        },
+        {
+          "event": "sports247_coaches_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_coaches_fb_2026.json",
+          "sha256": "65f4852d36158eccd5fe4f0d4d21eaa130daf7c116e845fe14edfb5edb0cc9c9",
+          "endpoint": "sports247.coaches"
+        },
+        {
+          "event": "sports247_transfer_portal_player_feed_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_transfer_portal_player_feed_fb_2026.json",
+          "sha256": "30f3def879669a85d58c5a32e8d7601427ca5aca00147355acba83dc77d2192b",
+          "endpoint": "sports247.transfer_portal_player_feed"
+        },
+        {
+          "event": "sports247_composite_team_ranking_feed_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_composite_team_ranking_feed_fb_2026.json",
+          "sha256": "163186c0181c115beb430b3132a09855145559828ba8306c58f9e6de8da47203",
+          "endpoint": "sports247.composite_team_ranking_feed"
+        },
+        {
+          "event": "sports247_transfer_portal_only_team_feed_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_transfer_portal_only_team_feed_fb_2026.json",
+          "sha256": "52e7eb6a1a253155815e6ebb6e9a0aacd617a63155043eecb0c495a3bb030fa0",
+          "endpoint": "sports247.transfer_portal_team_feed"
+        },
+        {
+          "event": "sports247_current_target_predictions_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_current_target_predictions_fb_2026.json",
+          "sha256": "c5717c12383fde9c6944fabfeff763ac75d41556154668891c74980dbb1e125d",
+          "endpoint": "sports247.target_predictions"
+        },
+        {
+          "event": "sports247_sports_year_fb.json",
+          "file": "tests/fixtures/sports247/sports247_sports_year_fb.json",
+          "sha256": "0c3b48853cc35fe06e8094781fc3d2e24b88cdbd047ba1a3166707ee4f2d0509",
+          "endpoint": "sports247.sport_years"
+        },
+        {
+          "event": "sports247_tags_autocomplete.json",
+          "file": "tests/fixtures/sports247/sports247_tags_autocomplete.json",
+          "sha256": "5c30d0835e1dab2350b264f9322ead86e1afd754d9b6e21ee215b607b8728f9b",
+          "endpoint": "sports247.tags_autocomplete"
+        }
+      ]
+    },
+    {
+      "provider": "sports247",
+      "source": "tests/fixtures/sports247/README.md",
+      "date": "2026-07-08",
+      "date_kind": "captured",
+      "transformation": "Parse the committed response in both Polars and pandas. See the source for any capture trimming.",
+      "season": null,
+      "captures": [
+        {
+          "event": "sports247_positions_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_positions_fb_2026.json",
+          "sha256": "8bb64266ddf2969f86428ad1f88c46969fa90cec2c1b231b5b187865435e1025",
+          "endpoint": "sports247.positions"
+        }
+      ]
+    },
+    {
+      "provider": "sports247_site_pages",
+      "source": "tests/fixtures/sports247_site_pages/README.md",
+      "date": "2026-07-08",
+      "date_kind": "captured",
+      "transformation": "Parse the committed response in both Polars and pandas. See the source for any capture trimming.",
+      "season": null,
+      "captures": [
+        {
+          "event": "coach.json",
+          "file": "tests/fixtures/sports247_site_pages/coach.json",
+          "sha256": "c54a9be0f21e057f0fb05a9a5e3d7813b937f6230b4b3aeabbbf26635531c135",
+          "endpoint": "sports247_site_pages.coach"
+        },
+        {
+          "event": "coach_almamater.json",
+          "file": "tests/fixtures/sports247_site_pages/coach_almamater.json",
+          "sha256": "bf6dfdacec92096436eaead371b890b1a172ffc2b0a940780f1c3f7c5fb2d43a",
+          "endpoint": "sports247_site_pages.coach_alma_mater"
+        },
+        {
+          "event": "coach_hometown.json",
+          "file": "tests/fixtures/sports247_site_pages/coach_hometown.json",
+          "sha256": "a909615ff3176d2856bf952611f41d6d8ccd205cc3c5fb8da0a65869b82e44b7",
+          "endpoint": "sports247_site_pages.coach_hometown"
+        },
+        {
+          "event": "coachranking.json",
+          "file": "tests/fixtures/sports247_site_pages/coachranking.json",
+          "sha256": "afecad6402bc3c37774b62b434ce76b787b5706ccc716c62f6deff27d5f9b2fc",
+          "endpoint": "sports247_site_pages.coach_ranking"
+        },
+        {
+          "event": "coach_rankings.json",
+          "file": "tests/fixtures/sports247_site_pages/coach_rankings.json",
+          "sha256": "58f2a6f64cf6ac2cd72fb4e411a0feebde463b8b8e38bf77f6bf36e6694467a6",
+          "endpoint": "sports247_site_pages.coach_rankings"
+        },
+        {
+          "event": "event.json",
+          "file": "tests/fixtures/sports247_site_pages/event.json",
+          "sha256": "8188ac06d108ae72149324c51849e17b41947fbda01f41422e78a91b1fada147",
+          "endpoint": "sports247_site_pages.event"
+        },
+        {
+          "event": "institution.json",
+          "file": "tests/fixtures/sports247_site_pages/institution.json",
+          "sha256": "7f1df243b0b9152a4f414612068e15b30faea5c1d4cb14384e8c472461b74058",
+          "endpoint": "sports247_site_pages.institution"
+        },
+        {
+          "event": "institution_list.json",
+          "file": "tests/fixtures/sports247_site_pages/institution_list.json",
+          "sha256": "a5bf799d40a44493b5199bddf2c245bcd465e296b02aadabfaca7956254fd8e8",
+          "endpoint": "sports247_site_pages.institution_list"
+        },
+        {
+          "event": "institution_location.json",
+          "file": "tests/fixtures/sports247_site_pages/institution_location.json",
+          "sha256": "2673149a1974656cdc91cbd3198a9bdfada0d1bcbd2235ec4bf38b7b96cd944e",
+          "endpoint": "sports247_site_pages.institution_location"
+        },
+        {
+          "event": "institution_timeline.json",
+          "file": "tests/fixtures/sports247_site_pages/institution_timeline.json",
+          "sha256": "6d002b77f595ae94c81781b9db4e69acd8693a53a82e28952fe950fe705463ee",
+          "endpoint": "sports247_site_pages.institution_timeline_events"
+        },
+        {
+          "event": "draft_picks.json",
+          "file": "tests/fixtures/sports247_site_pages/draft_picks.json",
+          "sha256": "2f4c2a39dde8f0f9b4684902cba7708fc0849d06b4d9bc812e692275b47f0622",
+          "endpoint": "sports247_site_pages.league_draft_picks"
+        },
+        {
+          "event": "league_institutions.json",
+          "file": "tests/fixtures/sports247_site_pages/league_institutions.json",
+          "sha256": "b8c6ef6be3d28c8b3275e8ec5807d52a1ea43f601eb6e03c0a3b8a9fc647493d",
+          "endpoint": "sports247_site_pages.league_institutions"
+        },
+        {
+          "event": "page_feeds.json",
+          "file": "tests/fixtures/sports247_site_pages/page_feeds.json",
+          "sha256": "c3c30cb825f999f1e13e408b6a4a63720ade699ac6c710ff19e32436eef50bd7",
+          "endpoint": "sports247_site_pages.page_feeds"
+        },
+        {
+          "event": "player.json",
+          "file": "tests/fixtures/sports247_site_pages/player.json",
+          "sha256": "14c140152f62595a424d3f532bfbf1ac4a0674583c65c02b0379b88bfc352a90",
+          "endpoint": "sports247_site_pages.player"
+        },
+        {
+          "event": "player_currentinst.json",
+          "file": "tests/fixtures/sports247_site_pages/player_currentinst.json",
+          "sha256": "04f5a33d05b3dbc9463df00ec38ad68a4b56e2e4cd8080c8580372bcfd2ca54e",
+          "endpoint": "sports247_site_pages.player_current_institution"
+        },
+        {
+          "event": "player_highschool.json",
+          "file": "tests/fixtures/sports247_site_pages/player_highschool.json",
+          "sha256": "19c946250b3e7241dde42e6c3247a61fafdd2e01c4e45e32c815b37080c2162a",
+          "endpoint": "sports247_site_pages.player_high_school"
+        },
+        {
+          "event": "player_institution.json",
+          "file": "tests/fixtures/sports247_site_pages/player_institution.json",
+          "sha256": "ebe5df719e051936aa35a6473c1d7053c73a1d07ee31c542fbb942c2a1efd38a",
+          "endpoint": "sports247_site_pages.player_institution"
+        },
+        {
+          "event": "pi_evaluation.json",
+          "file": "tests/fixtures/sports247_site_pages/pi_evaluation.json",
+          "sha256": "a0b49e73423e5ba2acbf668fd408976265e16826586835350597df18c03b6987",
+          "endpoint": "sports247_site_pages.player_institution_evaluation"
+        },
+        {
+          "event": "player_primarysport.json",
+          "file": "tests/fixtures/sports247_site_pages/player_primarysport.json",
+          "sha256": "da754f81309bfeb62a9f70e6c5c2ff2bbd78a3e978d64ab7870ed591563aa265",
+          "endpoint": "sports247_site_pages.player_primary_sport"
+        },
+        {
+          "event": "player_search.json",
+          "file": "tests/fixtures/sports247_site_pages/player_search.json",
+          "sha256": "5f0f7f6a05b179ebc4a43f05fe034c56f676211ad67e00c371e7e878ff03daac",
+          "endpoint": "sports247_site_pages.player_search"
+        },
+        {
+          "event": "playersport.json",
+          "file": "tests/fixtures/sports247_site_pages/playersport.json",
+          "sha256": "f32c24b3441feacbd91017abe092e425e94621a32e2614a1c722eeb0ecea5f12",
+          "endpoint": "sports247_site_pages.playersport"
+        },
+        {
+          "event": "playersport_inst.json",
+          "file": "tests/fixtures/sports247_site_pages/playersport_inst.json",
+          "sha256": "d355d2d4039b847369793f61814b3cbcf1e236e44c27d35088edd8e2bb34afbc",
+          "endpoint": "sports247_site_pages.playersport_institution"
+        },
+        {
+          "event": "playersport_rankhist.json",
+          "file": "tests/fixtures/sports247_site_pages/playersport_rankhist.json",
+          "sha256": "00ea8cf2bd9a9c9ce9b0ae0ff55c637b11796562a26ca95d34aa244499340d82",
+          "endpoint": "sports247_site_pages.playersport_rank_history"
+        },
+        {
+          "event": "position_ranks.json",
+          "file": "tests/fixtures/sports247_site_pages/position_ranks.json",
+          "sha256": "0f514de7964f1674eba0abaee64ac6c7bb8411194b74c71ff6e36a33359a87f8",
+          "endpoint": "sports247_site_pages.position_rankings"
+        },
+        {
+          "event": "recruit_interest.json",
+          "file": "tests/fixtures/sports247_site_pages/recruit_interest.json",
+          "sha256": "3f96682ba74ffcdb30fcee32ec6eb92467bbf7551bec28b496f17f26f3ace69a",
+          "endpoint": "sports247_site_pages.recruit_interest"
+        },
+        {
+          "event": "recruitment_finalchoice.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_finalchoice.json",
+          "sha256": "8a4b849f86c7eff164dfb3a71dd6dc267dfbf8245fa941dbb1f48738bb4260f6",
+          "endpoint": "sports247_site_pages.recruitment_final_choice"
+        },
+        {
+          "event": "recruitment_inst.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_inst.json",
+          "sha256": "0813ffeb2065e8076c9f6bc49a3811a22fe70f2bd240a89d64ca0aa2a442e671",
+          "endpoint": "sports247_site_pages.recruitment_institution"
+        },
+        {
+          "event": "recruitment_interests.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_interests.json",
+          "sha256": "13b4b95235fa3529f87ccdd87cfdabd02eab40185c03c1cbebed0959b655163d",
+          "endpoint": "sports247_site_pages.recruitment_interests"
+        },
+        {
+          "event": "recruitment_offers.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_offers.json",
+          "sha256": "13b4b95235fa3529f87ccdd87cfdabd02eab40185c03c1cbebed0959b655163d",
+          "same_payload_as": "tests/fixtures/sports247_site_pages/recruitment_interests.json",
+          "endpoint": "sports247_site_pages.recruitment_offers"
+        },
+        {
+          "event": "recruitment_playersport.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_playersport.json",
+          "sha256": "4040078bc1e473825d05549720c88e6a02d9a6f0b9126ae9b1f4b38c370e0883",
+          "endpoint": "sports247_site_pages.recruitment_player_sport"
+        },
+        {
+          "event": "current_expert_pred.json",
+          "file": "tests/fixtures/sports247_site_pages/current_expert_pred.json",
+          "sha256": "d1151f9d30e6e507d4bc5584415f1efa6af98d568bd0d4d35654ef9943562460",
+          "endpoint": "sports247_site_pages.season_current_expert_predictions"
+        },
+        {
+          "event": "season_recruit_int_ev.json",
+          "file": "tests/fixtures/sports247_site_pages/season_recruit_int_ev.json",
+          "sha256": "fbace181d40ef1b0f64c3d3b294826b7a7e18d49f28b308923a8d94efe55ac96",
+          "endpoint": "sports247_site_pages.season_recruit_interest_events"
+        },
+        {
+          "event": "season_recruit_ints.json",
+          "file": "tests/fixtures/sports247_site_pages/season_recruit_ints.json",
+          "sha256": "726df5527dfaf8da05861144ba4b62eeadfcb70e3231411bd2d8321070f46795",
+          "endpoint": "sports247_site_pages.season_recruit_interests"
+        },
+        {
+          "event": "recruits_season.json",
+          "file": "tests/fixtures/sports247_site_pages/recruits_season.json",
+          "sha256": "773d5ac116a0eba2fef74cd494d6e96127db97d01b73a8ce66ed0f86fb4ccd38",
+          "endpoint": "sports247_site_pages.season_recruits"
+        },
+        {
+          "event": "roster_embed.json",
+          "file": "tests/fixtures/sports247_site_pages/roster_embed.json",
+          "sha256": "6cd2fcc08da9c3b9ef2767ce32051f5aabba6621dadb5904d61aa01366e21549",
+          "endpoint": "sports247_site_pages.season_roster_embed"
+        }
+      ]
+    },
+    {
+      "provider": "yahoo_shangrila",
+      "source": "tests/fixtures/yahoo_shangrila/tennis/README.md",
+      "date": "2026-12-23",
+      "date_kind": "captured",
+      "transformation": "Parse the committed response in both Polars and pandas. See the source for any capture trimming.",
+      "season": null,
+      "captures": [
+        {
+          "event": "matches_by_date_20260701.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/matches_by_date_20260701.json",
+          "sha256": "25e8662d0780f40b3d9ad75458f3353774389d996f5a47f8290fd85282132373",
+          "endpoint": "yahoo_shangrila.tennis_matches_by_date"
+        },
+        {
+          "event": "tournament_wimbledon_2012.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/tournament_wimbledon_2012.json",
+          "sha256": "84ea137ecf16e52dbb5be4636fb55db99df7c2dc1c75d55bd35061be85a15811",
+          "endpoint": "yahoo_shangrila.tennis_tournament"
+        },
+        {
+          "event": "tournament_wimbledon_2026.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/tournament_wimbledon_2026.json",
+          "sha256": "d215eceadcf71d569bd676ad05a7e721c7cf27e17ac5ca9394536fca8c398d28",
+          "endpoint": "yahoo_shangrila.tennis_tournament"
+        },
+        {
+          "event": "tournaments_by_date_20260701.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/tournaments_by_date_20260701.json",
+          "sha256": "193e61d2463a52b612faa0f0718f350b68b099f15028adc0c6f228ce58ba5b45",
+          "endpoint": "yahoo_shangrila.tennis_tournaments_by_date"
+        },
+        {
+          "event": "tournaments_by_date_20261014.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/tournaments_by_date_20261014.json",
+          "sha256": "8e4f3e8d85f5462592b3b304b393dfc6afe5a948a46d89bf6151e37ccb0499ed",
+          "endpoint": "yahoo_shangrila.tennis_tournaments_by_date"
+        }
+      ]
     }
   ]
 }

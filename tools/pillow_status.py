@@ -7,9 +7,12 @@ from pathlib import Path
 
 from packaging.specifiers import SpecifierSet
 
-try:
+import sys
+from collections.abc import Callable
+
+if sys.version_info >= (3, 11):
     import tomllib
-except ImportError:
+else:
     import tomli as tomllib
 
 if __package__:
@@ -18,7 +21,7 @@ else:
     from main_checks import api
 
 
-def resolution_report(alert, packages):
+def resolution_report(alert: dict, packages: list[dict]) -> dict:
     if alert["dependency"]["package"]["name"].lower() != "pillow":
         raise ValueError("unexpected dependency for alert 161")
     advisory = alert["security_vulnerability"]
@@ -42,7 +45,7 @@ def resolution_report(alert, packages):
     }
 
 
-def wheel_matrix(release):
+def wheel_matrix(release: dict) -> dict[str, dict[str, bool]]:
     """Report ordinary CPython wheel availability, independently of the advisory."""
     from packaging.tags import cpython_tags
     from packaging.utils import parse_wheel_filename
@@ -66,7 +69,7 @@ def wheel_matrix(release):
         + ["manylinux2014_x86_64", "manylinux2010_x86_64", "manylinux1_x86_64"],
         "windows_x86_64": ["win_amd64"],
     }
-    result = {}
+    result: dict[str, dict[str, bool]] = {}
     for minor in range(10, 16):
         python = f"3.{minor}"
         result[python] = {}
@@ -86,7 +89,7 @@ def missing_wheels(matrix: dict[str, dict[str, bool]]) -> list[str]:
     ]
 
 
-def patch_wheels(version):
+def patch_wheels(version: str, *, locked: list[dict] | None = None) -> dict[str, dict[str, bool]]:
     from urllib.request import urlopen
 
     from packaging.version import Version
@@ -98,10 +101,30 @@ def patch_wheels(version):
         release = json.load(response)
     if Version(release["info"]["version"]) != expected:
         raise ValueError("unexpected PyPI version")
+    if locked is not None:
+        release = locked_release(release, locked)
     return wheel_matrix(release)
 
 
-def locked_wheel_gaps(resolutions, lookup=patch_wheels):
+def locked_release(release: dict, wheels: list[dict]) -> dict:
+    """Only a PyPI wheel with the exact locked filename and digest can satisfy a lane."""
+    from urllib.parse import unquote, urlsplit
+
+    locked = {(unquote(urlsplit(w["url"]).path.rsplit("/", 1)[-1]), w["hash"]) for w in wheels}
+    return dict(
+        release,
+        urls=[
+            item
+            for item in release["urls"]
+            if item["packagetype"] == "bdist_wheel"
+            and (item["filename"], "sha256:" + item["digests"]["sha256"]) in locked
+        ],
+    )
+
+
+def locked_wheel_gaps(
+    resolutions: list[dict], lookup: Callable[[str], dict[str, dict[str, bool]]] = patch_wheels
+) -> dict[str, str]:
     """Match each supported Python and platform to exactly one usable lock lane.
 
     PyPI's first patched release can drop an older interpreter. Check the
@@ -142,7 +165,10 @@ if __name__ == "__main__":
     with Path(__file__).resolve().parents[1].joinpath("uv.lock").open("rb") as stream:
         lock = tomllib.load(stream)
     report = resolution_report(api("dependabot/alerts/161"), lock["package"])
-    report["locked_wheel_gaps"] = locked_wheel_gaps(report["resolutions"])
+    files = {p["version"]: p["wheels"] for p in lock["package"] if p["name"] == "pillow"}
+    report["locked_wheel_gaps"] = locked_wheel_gaps(
+        report["resolutions"], lambda version: patch_wheels(version, locked=files[version])
+    )
     if report["first_patch"]:
         report["first_patch_wheels"] = patch_wheels(report["first_patch"])
         report["missing_first_patch_wheels"] = missing_wheels(report["first_patch_wheels"])

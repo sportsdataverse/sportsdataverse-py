@@ -1,0 +1,60 @@
+{
+  "play": {
+    "statYardage": -2,
+    "id": "400869336101849907",
+    "text": "- 15 pass complete to - 25 for a loss of 2 yards to the BalSt 48",
+    "start": {
+      "down": 3,
+      "distance": 9,
+      "possessionText": "50"
+    },
+    "type": {
+      "text": "Pass Reception"
+    },
+    "period": {
+      "number": 1
+    }
+  },
+  "scorebook": {
+    "drives": [
+      {
+        "drive_number": 1,
+        "start_period": 1,
+        "end_period": 1,
+        "team": "Ball St."
+      }
+    ],
+    "pbp": [
+      {
+        "drive_number": 1,
+        "play_number": 5,
+        "offense": "Ball St.",
+        "play_type": "pass",
+        "no_play": false,
+        "passer": "NEAL, Riley",
+        "down": 2,
+        "distance": 9,
+        "yard_line_number": 50,
+        "yard_line_side": "BALLST",
+        "pass_complete": false,
+        "yards_gained": 0,
+        "play_text": "NEAL, Riley pass incomplete."
+      },
+      {
+        "drive_number": 1,
+        "play_number": 6,
+        "offense": "Ball St.",
+        "play_type": "pass",
+        "no_play": false,
+        "passer": "NEAL, Riley",
+        "down": 3,
+        "distance": 9,
+        "yard_line_number": 50,
+        "yard_line_side": "BALLST",
+        "pass_complete": true,
+        "yards_gained": -2,
+        "play_text": "NEAL, Riley pass complete to GREEN, Darian for loss of 2 yards to the BALLST48 (DANIELS, D.)."
+      }
+    ]
+  }
+}

@@ -5,7 +5,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.validation.cfb_ratings_stage import _holdout_deltas, check_asset
+from tools.validation.cfb_ratings_stage import _input_deltas, check_asset
 
 FIX = Path(__file__).parents[1] / "fixtures"
 
@@ -23,12 +23,12 @@ def test_stage_requires_the_published_team_week_keys_and_finite_values():
 def test_stage_checks_both_sides_against_the_previous_week():
     games = pl.read_parquet(FIX / "cfb_ratings_review/identified.parquet")
     weekly = pl.read_parquet(FIX / "cfb_ratings_review/ratings.parquet").filter(pl.col("season") == 2025)
-    assert _holdout_deltas(games, weekly) == {"games": 607, "changed_games": 0, "max_abs_change": 0}
+    assert _input_deltas(games, weekly, 2025) == {"games": 607, "changed_games": 0, "max_abs_change": 0}
     with pytest.raises(ValueError, match="preceding-week"):
-        _holdout_deltas(games, weekly.filter(pl.col("through_week") != 5))
+        _input_deltas(games, weekly.filter(pl.col("through_week") != 5), 2025)
     other = weekly.with_columns(adj_net=pl.col("adj_net").reverse())
-    report = _holdout_deltas(games, other)
-    assert report == _holdout_deltas(games.reverse(), other.reverse())
+    report = _input_deltas(games, other, 2025)
+    assert report == _input_deltas(games.reverse(), other.reverse(), 2025)
     changed = report["changed_inputs"]
     assert report["changed_games"] == len({entry["game_id"] for entry in changed}) > 0
     assert {entry["side"] for entry in changed} == {"home", "away"}
@@ -59,6 +59,11 @@ def test_public_audit_keeps_unknown_engines_blocked_even_when_inputs_match(tmp_p
     report = json.loads(capsys.readouterr().out)
     assert len(report["assets"]) == 6
     assert "ratings_engine" in report["assets"]["cfb_ratings_weekly_2024.parquet"]["error"]
+    assert report["training_2024"]["games"] == 595
+    assert report["training_2024"]["changed_games"] > 0
+    assert report["training_2024"]["first_changed_through_week"] == min(
+        item["through_week"] for item in report["training_2024"]["changed_inputs"]
+    )
     assert "error" in report["assets"]["cfb_ratings_2026.parquet"]
     assert report["published_holdout"]["changed_games"] == 0
     assert report["assets"]["cfb_ratings_weekly_2025.parquet"]["engine"] == "adj-epa-margin-2026-11-25"

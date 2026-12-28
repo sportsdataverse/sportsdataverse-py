@@ -12,7 +12,10 @@ import json
 import os
 import sys
 
-import pytest
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pytest
 
 
 class Inventory:
@@ -26,6 +29,8 @@ class Inventory:
         return hashlib.sha256(nodeid.encode()).hexdigest()
 
     def pytest_collection_finish(self, session: pytest.Session) -> None:
+        import pytest
+
         misplaced = [
             item
             for item in session.items
@@ -81,6 +86,8 @@ class Inventory:
 
 
 def pytest_configure(config: pytest.Config) -> None:
+    import pytest
+
     lane = os.environ["SDV_TEST_PARTITION"]
     if lane == "reference" and not config.option.collectonly:
         raise pytest.UsageError("Use --collect-only for the reference selection")
@@ -114,7 +121,13 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
         ):
             raise ValueError("Unknown ID or outcome")
         seen.update(tests)
-        if report["exit_code"] != 0 or "not_run" in tests.values() or "failed" in tests.values():
+        # Pytest exits zero if every selected case was skipped.
+        if (
+            report["exit_code"] != 0
+            or "passed" not in tests.values()
+            or "not_run" in tests.values()
+            or "failed" in tests.values()
+        ):
             succeeded = False
         summary[label] = {
             "exit_code": report["exit_code"],

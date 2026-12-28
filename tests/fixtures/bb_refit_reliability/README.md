@@ -158,11 +158,13 @@ rules.
 
 Run `python -m tools.impact_intervals --data SDV_ROOT --releases DOWNLOADS --out DIRECTORY --wnba-history`
 with the raw revision and possession files pinned in `wnba_history_sources.json`.
-Use 2021 (192 games) for warm-up. The 2022 and 2023 seasons (216 and
-240 games) yield 2,488 anonymous defensive pairs in
-`wnba_history_pairs.parquet`. Replay the 64 rows of
+Use 2020 (132 games) for warm-up. The 2021, 2022 and 2023 seasons (192, 216 and
+240 games) yield 3,656 anonymous defensive pairs in
+`wnba_history_pairs.parquet`. Replay the 96 rows of
 `wnba_history_roles.csv` with the same player minimum and split rules.
-Even before splitting by role, the eight defensive RAPM and adjusted
-RAPM samples contain at most ten eligible players apiece. None supports
+Even before splitting by role, the twelve defensive RAPM and adjusted
+RAPM samples contain at most ten eligible players apiece. Both 2021 splits
+have zero players at either floor. The prior 64 role estimates reproduce to
+within 1e-8 after adding the 1,168 new pairs. No RAPM sample supports
 an interval. These earlier development seasons cannot be pooled with
 the holdouts or used to justify changing the published thresholds.

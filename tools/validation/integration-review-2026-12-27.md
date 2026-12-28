@@ -45,7 +45,14 @@ one attempt before counting either change as verified on main.
   Compare the two final inventories against a reference collection on the
   same revision and check both job results before calling the suite recovered.
 
-Future split jobs upload hashed pytest node IDs with each outcome, including
+Run `python -m tools.live_status` before declaring recovery. It verifies
+the three attempt-specific archives against their owner, revision and digest,
+compares the combined outcomes with an independent collection and checks
+the notebook log. For a rerun, it also lists the original job conclusions.
+Older unsuffixed notebook logs cannot certify a retry. For a local comparison,
+use the commands below.
+
+The split jobs upload hashed pytest node IDs with each outcome, including
 selected tests never reached. A missing file cannot certify a timed-out job.
 Download both inventory artifacts from the same schedule and attempt, keeping
 the original filenames. On the same revision in the runner environment,
@@ -61,7 +68,7 @@ GITHUB_SHA=$(git rev-parse HEAD) SDV_TEST_PARTITION=reference SDV_PY_LIVE_TESTS=
 uv run --frozen python -m tools.live_inventory
 ```
 
-The comparison rejects mixed attempts, overlap and gaps against a supplied
+The local comparison rejects mixed attempts, overlap and gaps against a supplied
 reference. Without the reference it checks overlap only. A local replay
 matched all six selected IDs across two test modules. An offline collection
 selected 69,966 tests with one deselection. Neither result substitutes for a
@@ -84,6 +91,29 @@ Separate tests compare the order and fields of 498 substitution and game
 events, and 432 download traces across three cache modes. These checks run
 in the quality workflow. See the [basketball](basket-review-40.md) and
 [college football](cfb-review-40.md) reviews for release evidence.
+
+**Recheck on main at `5010b09ca8a`.** All five failures from the second
+attempt of live run 52132879469 passed locally. The replay checked the
+three published tendency tables, TGL standings and the documentation
+schema inventory. Neither this replay nor the original WBB pass closes
+the scheduled incident. Retain the runner loss from the first attempt.
+
+Nightly run 52126216455 supplied 13 of 14 mutation archives. One case
+survived, 1,761 were killed and job 8 did not supply a report. The coverage
+archive reconciled 205,463 covered lines across 220,116 statements in
+1,510 files. Its separate hand-written measure was 94.52%. Run
+`python -m tools.nightly_status` to check the next schedule against its
+own registry. Rerunning tests locally cannot fill that missing report.
+
+**Release review, December 27.** The #2173 candidate at `be9cffd1db4`
+built a 0.3.0 wheel. Imports of `sportsdataverse`, `sdv_cli` and `sdv_docs`
+passed from the extracted wheel on Windows. The migration guide exists
+in both the current docs and the 0.3.0 snapshot. The main branch added
+23 changelog fragments since their common ancestor `45228b42393`.
+Review the adjusted college basketball loaders, PWHL scoring default
+(5.20 to 4.84), goalie selection and MLB input requirements when the
+release owner picks a revision. Regenerate the references and check
+the built routes there. These checks confer no release approval.
 
 ## Box comparison window
 

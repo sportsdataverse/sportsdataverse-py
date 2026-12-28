@@ -94,6 +94,47 @@ def secondary(case: dict[str, str]) -> tuple[str, ...]:
     return ()
 
 
+# These native endpoints use shared or prefixed returns schemas. The
+# schema sweep pairs a schema filename with the endpoint of the same name,
+# so it cannot discover their captures. Keep route-specific inputs even
+# where several routes share a parser.
+_RDB = {
+    "teams": "teams_football",
+    "institution_rankings": "institution_rankings_fb_2026",
+    "recruits": "recruits_fb_2026",
+    "transfers": "transfers_fb_2026",
+    "coaches": "coaches_fb_2026",
+    "transfer_portal_player_feed": "transfer_portal_player_feed_fb_2026",
+    "composite_team_ranking_feed": "composite_team_ranking_feed_fb_2026",
+    "transfer_portal_team_feed": "transfer_portal_only_team_feed_fb_2026",
+    "target_predictions": "current_target_predictions_fb_2026",
+    "sport_years": "sports_year_fb",
+    "tags_autocomplete": "tags_autocomplete",
+    "positions": "positions_fb_2026",
+}
+_TENNIS = {
+    "tennis_matches_by_date": ("matches_by_date_20260701",),
+    "tennis_tournament": ("tournament_wimbledon_2012", "tournament_wimbledon_2026"),
+    "tennis_tournaments_by_date": ("tournaments_by_date_20260701", "tournaments_by_date_20261014"),
+}
+
+
+def native_inputs() -> Iterator[tuple[str, str]]:
+    """Pair nonstandard captures with their native endpoint, independent of the parser name."""
+    from tools.codegen.gen_sports247_site_pages import FIXTURE_FOR_SHORT
+
+    for short, name in _RDB.items():
+        yield f"sports247.{short}", f"tests/fixtures/sports247/sports247_{name}.json"
+    for short, names in FIXTURE_FOR_SHORT.items():
+        for name in names:
+            # The empty expert_predictions file has no confirmed request.
+            if name != "expert_predictions":
+                yield f"sports247_site_pages.{short}", f"tests/fixtures/sports247_site_pages/{name}.json"
+    for short, draws in _TENNIS.items():
+        for name in draws:
+            yield f"yahoo_shangrila.{short}", f"tests/fixtures/yahoo_shangrila/tennis/{name}.json"
+
+
 def extra_cases(root: Path) -> Iterator[dict[str, str]]:
     """Resolve nonstandard capture names alongside supplemental probes."""
     # The registry exposes the same season coaches resource under two

@@ -75,3 +75,18 @@ def test_lock_lanes_are_evaluated_on_the_target_not_the_host():
     assert locked_wheel_gaps([current], lookup)["3.10/linux_x86_64"] == "missing resolution"
     assert locked_wheel_gaps([legacy, legacy, current], lookup)["3.10/windows_x86_64"] == "ambiguous resolution"
     assert locked_wheel_gaps([dict(current, markers=[])], lookup)["3.10/windows_x86_64"] == "missing wheel for 13.0.0"
+
+
+def test_locked_files_require_matching_hashes_and_names():
+    from tools.pillow_status import locked_release
+
+    with (Path(__file__).parents[2] / "uv.lock").open("rb") as stream:
+        package = next(p for p in tomllib.load(stream)["package"] if p["name"] == "pillow")
+    first, second = package["wheels"][:2]
+    record = dict(
+        packagetype="bdist_wheel", filename=first["url"].split("/")[-1], digests={"sha256": first["hash"].split(":")[1]}
+    )
+    release = {"urls": [record]}
+    assert locked_release(release, [first]) == release
+    for field in ("hash", "url"):
+        assert not locked_release(release, [dict(first, **{field: second[field]})])["urls"]
