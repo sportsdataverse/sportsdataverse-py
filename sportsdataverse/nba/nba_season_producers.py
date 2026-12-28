@@ -174,6 +174,61 @@ _PLAYER_STATS_COLS: tuple[str, ...] = (
 )
 
 
+def _season_stint(cat: dict, season_int: int) -> dict | None:
+    """Prefer the season total over individual stints, falling back to the final match."""
+    stats_entries: list[dict] = cat.get("statistics") or []
+    matches = [s for s in stats_entries if _rel_int((s.get("season") or {}).get("year")) == season_int]
+    for entry in matches:
+        slug = _rel_chr(entry.get("teamSlug"))
+        if slug and "totals" in slug.lower():
+            return entry
+    return matches[-1] if matches else None
+
+
+def _category_rows(
+    cat: dict, chosen: dict, ident: dict, season_int: int, athlete_id: int | str
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    vals = [_rel_chr(v) for v in (chosen.get("stats") or [])]
+    n = len(vals)
+    if n == 0:
+        return []
+
+    cat_name = _coalesce_chr(cat.get("name"), cat.get("displayName"))
+    labels = _pad(cat.get("labels"), n)
+    names = _pad(cat.get("names"), n)
+    display_names = _pad(cat.get("displayNames"), n)
+    descriptions = _pad(cat.get("descriptions"), n)
+
+    # team for this season: the chosen stint's team, falling back to the
+    # player_box identity (the Totals row carries no teamId).
+    stint_team_id = _rel_int(chosen.get("teamId"))
+    team_id = stint_team_id if stint_team_id is not None else ident.get("team_id")
+    team_slug = _rel_chr(chosen.get("teamSlug"))
+
+    for i in range(n):
+        rows.append(
+            {
+                "season": season_int,
+                "athlete_id": _rel_int(athlete_id),
+                "athlete_display_name": ident.get("display_name"),
+                "athlete_position_abbreviation": ident.get("position_abbreviation"),
+                "athlete_jersey": ident.get("jersey"),
+                "team_id": team_id,
+                "team_slug": team_slug,
+                "team_display_name": ident.get("team_display_name"),
+                "category": cat_name,
+                "stat_label": labels[i],
+                "stat_name": names[i],
+                "stat_display_name": display_names[i],
+                "stat_description": descriptions[i],
+                "display_value": vals[i],
+                "value": _to_num(vals[i]),
+            }
+        )
+    return rows
+
+
 def helper_nba_player_season_stats(
     payload: dict,
     *,
@@ -242,59 +297,9 @@ def helper_nba_player_season_stats(
 
     rows: list[dict[str, Any]] = []
     for cat in categories:
-        stats_entries = cat.get("statistics") or []
-        if not stats_entries:
-            continue
-        matches = [s for s in stats_entries if _rel_int((s.get("season") or {}).get("year")) == season_int]
-        if not matches:
-            continue
-        # Prefer the whole-season Totals stint; else the last (most recent) stint.
-        chosen = None
-        for s in matches:
-            slug = _rel_chr(s.get("teamSlug"))
-            if slug and "totals" in slug.lower():
-                chosen = s
-                break
-        if chosen is None:
-            chosen = matches[-1]
-
-        vals = [_rel_chr(v) for v in (chosen.get("stats") or [])]
-        n = len(vals)
-        if n == 0:
-            continue
-
-        cat_name = _coalesce_chr(cat.get("name"), cat.get("displayName"))
-        labels = _pad(cat.get("labels"), n)
-        names = _pad(cat.get("names"), n)
-        display_names = _pad(cat.get("displayNames"), n)
-        descriptions = _pad(cat.get("descriptions"), n)
-
-        # team for this season: the chosen stint's team, falling back to the
-        # player_box identity (the Totals row carries no teamId).
-        stint_team_id = _rel_int(chosen.get("teamId"))
-        team_id = stint_team_id if stint_team_id is not None else ident.get("team_id")
-        team_slug = _rel_chr(chosen.get("teamSlug"))
-
-        for i in range(n):
-            rows.append(
-                {
-                    "season": season_int,
-                    "athlete_id": _rel_int(athlete_id),
-                    "athlete_display_name": ident.get("display_name"),
-                    "athlete_position_abbreviation": ident.get("position_abbreviation"),
-                    "athlete_jersey": ident.get("jersey"),
-                    "team_id": team_id,
-                    "team_slug": team_slug,
-                    "team_display_name": ident.get("team_display_name"),
-                    "category": cat_name,
-                    "stat_label": labels[i],
-                    "stat_name": names[i],
-                    "stat_display_name": display_names[i],
-                    "stat_description": descriptions[i],
-                    "display_value": vals[i],
-                    "value": _to_num(vals[i]),
-                }
-            )
+        chosen = _season_stint(cat, season_int)
+        if chosen is not None:
+            rows.extend(_category_rows(cat, chosen, ident, season_int, athlete_id))
     return _frame(
         _split_made_attempted(rows),
         _PLAYER_STATS_COLS,

@@ -153,6 +153,21 @@ def test_rapm_excludes_whole_lineups_without_a_retained_player() -> None:
         assert ctx["team_info"][key]["value"] == 49
 
 
+def _rating_buckets(event: LineupEvent, box: LineupEvent) -> tuple[dict, dict]:
+    team = agg.lineup_stats_bucket(event)
+    # The player bucket carries the on-court team totals under team_*.
+    shared = {f"team_{k}": v for k, v in team.items() if k.startswith("total_off_")}
+    shared["oppo_total_def_drb"] = team["total_def_drb"]
+    roster = {
+        row.player.code: {
+            **agg.lineup_stats_bucket(replace(event, team_stats=row.player_stats)),
+            **shared,
+        }
+        for row in create_player_events(event, box)
+    }
+    return team, roster
+
+
 def test_offensive_credit_on_the_short_stints() -> None:
     """A zero-shot stint can still earn free-throw credit. A player with no usage has no rating."""
     box = get_box_lineup("individual_stats_5722355.html", _BOX_HTML, TeamId(_TEAM), format_version=1)
@@ -164,17 +179,7 @@ def test_offensive_credit_on_the_short_stints() -> None:
     ):
         event = events[index]
         assert event.duration_mins * 60 == pytest.approx(seconds)
-        team = agg.lineup_stats_bucket(event)
-        # The player bucket carries the on-court team totals under team_*.
-        shared = {f"team_{k}": v for k, v in team.items() if k.startswith("total_off_")}
-        shared["oppo_total_def_drb"] = team["total_def_drb"]
-        roster = {
-            row.player.code: {
-                **agg.lineup_stats_bucket(replace(event, team_stats=row.player_stats)),
-                **shared,
-            }
-            for row in create_player_events(event, box)
-        }
+        team, roster = _rating_buckets(event, box)
         for code, (attempts, ftm, expected) in cases.items():
             rating, _, _, _, diag = build_o_rtg(roster[code], roster, team, 100.0, True, False)
             assert rating == expected
@@ -257,3 +262,43 @@ def test_lineup_weights_preserve_attempt_and_possession_denominators(regression:
     assert totals["off_ppp"]["value"] == pytest.approx(9000 / (67 + regression))
     assert totals["off_ftr"]["value"] == pytest.approx(18 / (65 + extra_attempts))
     assert totals["def_ftr"]["value"] == pytest.approx(7 / (60 + extra_attempts))
+
+
+def test_captured_zero_attempts_against_rating_utils() -> None:
+    """Replay RatingUtils.buildORtg @ 0252725, including the pre-tip, zero-minute box."""
+    import hashlib
+    import json
+    import math
+
+    box = get_box_lineup("individual_stats_5722355.html", _BOX_HTML, TeamId(_TEAM), format_version=1)
+    assert not isinstance(box, list)
+    assert box.duration_mins == 0
+    results = []
+    undefined_rates = 0
+    for event in [*_load_and_enrich_one_game(), box]:
+        team, roster = _rating_buckets(event, box)
+        for player in roster.values():
+            for override in (False, True):
+                for diags in (True, False):
+                    result = build_o_rtg(player, roster, team, 100.0, diags, override)
+                    if diags and player["team_total_off_fta"]["value"] == 0:
+                        assert math.isnan(result[4]["teamProbFtHitOnePlus"])
+                        undefined_rates += 1
+                    results.append(result)
+
+    # Node JSON replacer maps undefined to null and NaN to "NaN". Canonicalize
+    # integral JS numbers and signed zeros before hashing the complete tuples.
+    def canonical(value):
+        if isinstance(value, (list, tuple)):
+            return [canonical(v) for v in value]
+        if isinstance(value, dict):
+            return {key: canonical(v) for key, v in value.items()}
+        if isinstance(value, (float, int)):
+            if math.isnan(value):
+                return "NaN"
+            return float(value) if value else 0.0
+        return value
+
+    assert (len(results), undefined_rates) == (508, 174)
+    payload = json.dumps(canonical(results), sort_keys=True, allow_nan=False).encode()
+    assert hashlib.sha256(payload).hexdigest() == "7d77c1dca9bf4a441a05c4104f089021ee74fb523f9d4afd2cd430d03aea40b7"

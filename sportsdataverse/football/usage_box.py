@@ -107,7 +107,7 @@ import json
 import re
 import tokenize
 from importlib.resources import files
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -208,7 +208,7 @@ def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
 _OLDER_CURVES = {"nfl": ((2014, "nfl_third_down_conversion_2002_2014"),)}
 
 
-def load_third_down_curve(league: str, season: Optional[int] = None) -> pl.DataFrame:
+def load_third_down_curve(league: str, season: int | None = None) -> pl.DataFrame:
     """Load the bundled third-down conversion curve for ``league`` and ``season``.
 
     The NFL has two, because short third downs convert more often since 2015: one fitted on 2002-2014, which earlier
@@ -242,7 +242,7 @@ def load_third_down_curve(league: str, season: Optional[int] = None) -> pl.DataF
 # --------------------------------------------------------------------------
 # frame preparation
 # --------------------------------------------------------------------------
-def _col(frame: pl.DataFrame, *names: str) -> Optional[str]:
+def _col(frame: pl.DataFrame, *names: str) -> str | None:
     for n in names:
         if n in frame.columns:
             return n
@@ -333,7 +333,7 @@ def _team_col(df: pl.DataFrame, side: str) -> str:
 # --------------------------------------------------------------------------
 # sections
 # --------------------------------------------------------------------------
-def _player_rows(df: pl.DataFrame, curve: Optional[pl.DataFrame], positions: dict[str, Any]) -> pl.DataFrame:
+def _player_rows(df: pl.DataFrame, curve: pl.DataFrame | None, positions: dict[str, Any]) -> pl.DataFrame:
     """Long (play, player, role) rows for rushers and receivers."""
     parts = []
     if "rusher_player_id" in df.columns or "rusher_player_name" in df.columns:
@@ -418,7 +418,7 @@ def _usage_agg(long: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
     )
 
 
-def _usage_rates(df: pl.DataFrame, team_totals: Optional[pl.DataFrame]) -> pl.DataFrame:
+def _usage_rates(df: pl.DataFrame, team_totals: pl.DataFrame | None) -> pl.DataFrame:
     def _rate(num: str, den: str) -> pl.Expr:
         return pl.when(pl.col(den) > 0).then(pl.col(num) / pl.col(den)).otherwise(None)
 
@@ -482,7 +482,7 @@ def _repr_items(text: str) -> list[str]:
     return out
 
 
-def _decode_list_cell(v: Any) -> Optional[list[str]]:
+def _decode_list_cell(v: Any) -> list[str] | None:
     """A list cell as stored in a final.json: JSON, a Python / numpy repr, or already a list."""
     if v is None:
         return None
@@ -504,7 +504,7 @@ def _tackle_rows(
     participants: pl.DataFrame,
     plays: pl.DataFrame,
     positions: dict[str, Any],
-    teams: Optional[dict[str, str]] = None,
+    teams: dict[str, str] | None = None,
 ) -> pl.DataFrame:
     """Long (play, tackler, kind) rows from the participants' tackler / assist lists.
 
@@ -1252,6 +1252,40 @@ def _st_block_rows(st: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _st_team_rates(out: pl.DataFrame) -> pl.DataFrame:
+    out = _fill_counts(out.filter(pl.col("pos_team").is_not_null()), ("pos_team",))
+    for c in (
+        "kickoffs",
+        "kickoff_touchbacks",
+        "kickoff_returns_allowed",
+        "kickoff_return_yards_allowed",
+        "punts",
+        "punt_yards",
+        "punt_touchbacks",
+        "punt_returns_allowed",
+        "punt_return_yards_allowed",
+        "kick_returns",
+        "kick_return_yards",
+        "punt_returns",
+        "punt_return_yards",
+        "fg_attempts",
+        "fg_made",
+    ):
+        if c not in out.columns:
+            out = out.with_columns(pl.lit(0).alias(c))
+    return out.with_columns(
+        punt_net_yards=pl.col("punt_yards") - pl.col("punt_return_yards_allowed") - 20 * pl.col("punt_touchbacks")
+    ).with_columns(
+        kickoff_touchback_rate=_st_rate("kickoff_touchbacks", "kickoffs"),
+        kickoff_return_avg_allowed=_st_rate("kickoff_return_yards_allowed", "kickoff_returns_allowed"),
+        punt_net_avg=_st_rate("punt_net_yards", "punts"),
+        punt_return_avg_allowed=_st_rate("punt_return_yards_allowed", "punt_returns_allowed"),
+        kick_return_avg=_st_rate("kick_return_yards", "kick_returns"),
+        punt_return_avg=_st_rate("punt_return_yards", "punt_returns"),
+        fg_pct=_st_rate("fg_made", "fg_attempts"),
+    )
+
+
 def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
     """Per team: own kicking / punting / returns and the coverage and blocks against."""
     ko = st.filter(pl.col("s_kickoff_play"))
@@ -1330,37 +1364,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
         out = f if out is None else out.join(f, on="pos_team", how="full", coalesce=True)
     if out is None:
         return pl.DataFrame()
-    out = _fill_counts(out.filter(pl.col("pos_team").is_not_null()), ("pos_team",))
-    for c in (
-        "kickoffs",
-        "kickoff_touchbacks",
-        "kickoff_returns_allowed",
-        "kickoff_return_yards_allowed",
-        "punts",
-        "punt_yards",
-        "punt_touchbacks",
-        "punt_returns_allowed",
-        "punt_return_yards_allowed",
-        "kick_returns",
-        "kick_return_yards",
-        "punt_returns",
-        "punt_return_yards",
-        "fg_attempts",
-        "fg_made",
-    ):
-        if c not in out.columns:
-            out = out.with_columns(pl.lit(0).alias(c))
-    return out.with_columns(
-        punt_net_yards=pl.col("punt_yards") - pl.col("punt_return_yards_allowed") - 20 * pl.col("punt_touchbacks")
-    ).with_columns(
-        kickoff_touchback_rate=_st_rate("kickoff_touchbacks", "kickoffs"),
-        kickoff_return_avg_allowed=_st_rate("kickoff_return_yards_allowed", "kickoff_returns_allowed"),
-        punt_net_avg=_st_rate("punt_net_yards", "punts"),
-        punt_return_avg_allowed=_st_rate("punt_return_yards_allowed", "punt_returns_allowed"),
-        kick_return_avg=_st_rate("kick_return_yards", "kick_returns"),
-        punt_return_avg=_st_rate("punt_return_yards", "punt_returns"),
-        fg_pct=_st_rate("fg_made", "fg_attempts"),
-    )
+    return _st_team_rates(out)
 
 
 _ST_SECTIONS = ("st_kickers", "st_punters", "st_returners", "st_blocks", "st_team")
@@ -1432,7 +1436,7 @@ def _roster_teams(rosters: Any) -> dict[str, str]:
     return out
 
 
-def _position_map(participants: Optional[pl.DataFrame], rosters: Any = None) -> dict[str, Any]:
+def _position_map(participants: pl.DataFrame | None, rosters: Any = None) -> dict[str, Any]:
     """athlete id -> position group.
 
     Every ``{type}_position_id`` column on the participants wins (the position
@@ -1478,12 +1482,79 @@ def _to_rows(df: pl.DataFrame, section: str) -> list[dict[str, Any]]:
     return (df.sort(keys, nulls_last=True, maintain_order=True) if keys else df).to_dicts()
 
 
+def _usage_by_player(
+    df: pl.DataFrame,
+    curve: pl.DataFrame | None,
+    positions: dict[str, Any],
+    league: str,
+    official_players: list[dict[str, Any]] | None,
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Aggregate eligible opportunities by player and position against the same team totals."""
+    long = _player_rows(df, curve, positions).drop("_usage_yard_delta", strict=False)
+    if long.height:
+        if league == "nfl" and official_players:
+            long = reconcile_usage_yards(long, official_players)
+        totals = _team_totals(df)
+        player = _usage_rates(_usage_agg(long, ["pos_team", "player_key"]), totals)
+        names = long.group_by("player_key").agg(
+            player_id=pl.col("player_id").drop_nulls().first(),
+            player_name=pl.col("player_name").drop_nulls().first(),
+        )
+        player = player.join(names, on="player_key", how="left").drop("player_key")
+        player = _attach_group(player, positions)
+        if "position_group" in player.columns:
+            grouped_src = long.with_columns(
+                position_group=pl.col("player_id").map_elements(lambda pid: positions.get(pid), return_dtype=pl.Utf8)
+            ).filter(pl.col("position_group").is_not_null())
+            group = (
+                _usage_rates(_usage_agg(grouped_src, ["pos_team", "position_group"]), totals)
+                if grouped_src.height
+                else pl.DataFrame()
+            )
+        else:
+            group = pl.DataFrame()
+    else:
+        player, group = pl.DataFrame(), pl.DataFrame()
+    if league == "nfl" and not _misses_have_air_yards(df):
+        # ESPN's own air_yards are on completions only, so a per-target aDOT would really be air yards
+        # per reception: leave the three null (aggregate_usage_box then nulls the season) instead
+        no_air = [
+            pl.lit(None, pl.Float64).alias("air_yards"),
+            pl.lit(None, pl.Int64).alias("air_yards_targets"),
+            pl.lit(None, pl.Float64).alias("adot"),
+        ]
+        player, group = (f.with_columns(no_air) if f.height else f for f in (player, group))
+    return player, group
+
+
+def _usage_by_tackler(
+    plays: pl.DataFrame, participants: pl.DataFrame | None, positions: dict[str, Any], rosters: Any
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    tackles_long = (
+        _tackle_rows(participants, plays, positions, _roster_teams(rosters))
+        if participants is not None
+        else pl.DataFrame()
+    )
+    if tackles_long.height:
+        tackles = _tackle_agg(tackles_long, ["def_pos_team", "player_id"])
+        names = tackles_long.group_by("player_id").agg(
+            player_name=pl.col("player_name").drop_nulls().first(),
+            position_group=pl.col("position_group").drop_nulls().first(),
+        )
+        tackles = tackles.join(names, on="player_id", how="left")
+        grouped = tackles_long.filter(pl.col("position_group").is_not_null())
+        group_tackles = _tackle_agg(grouped, ["def_pos_team", "position_group"]) if grouped.height else pl.DataFrame()
+    else:
+        tackles, group_tackles = pl.DataFrame(), pl.DataFrame()
+    return tackles, group_tackles
+
+
 def create_usage_box(
     plays: pl.DataFrame,
-    participants: Optional[pl.DataFrame] = None,
+    participants: pl.DataFrame | None = None,
     *,
     league: str = "cfb",
-    third_down_curve: Optional[pl.DataFrame] = None,
+    third_down_curve: pl.DataFrame | None = None,
     rosters: Any = None,
     official_players: list[dict[str, Any]] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
@@ -1537,57 +1608,8 @@ def create_usage_box(
         return empty
     positions = _position_map(participants, rosters)
 
-    long = _player_rows(df, curve, positions).drop("_usage_yard_delta", strict=False)
-    if long.height:
-        if league == "nfl" and official_players:
-            long = reconcile_usage_yards(long, official_players)
-        totals = _team_totals(df)
-        player = _usage_rates(_usage_agg(long, ["pos_team", "player_key"]), totals)
-        names = long.group_by("player_key").agg(
-            player_id=pl.col("player_id").drop_nulls().first(),
-            player_name=pl.col("player_name").drop_nulls().first(),
-        )
-        player = player.join(names, on="player_key", how="left").drop("player_key")
-        player = _attach_group(player, positions)
-        if "position_group" in player.columns:
-            grouped_src = long.with_columns(
-                position_group=pl.col("player_id").map_elements(lambda pid: positions.get(pid), return_dtype=pl.Utf8)
-            ).filter(pl.col("position_group").is_not_null())
-            group = (
-                _usage_rates(_usage_agg(grouped_src, ["pos_team", "position_group"]), totals)
-                if grouped_src.height
-                else pl.DataFrame()
-            )
-        else:
-            group = pl.DataFrame()
-    else:
-        player, group = pl.DataFrame(), pl.DataFrame()
-    if league == "nfl" and not _misses_have_air_yards(df):
-        # ESPN's own air_yards are on completions only, so a per-target aDOT would really be air yards
-        # per reception: leave the three null (aggregate_usage_box then nulls the season) instead
-        no_air = [
-            pl.lit(None, pl.Float64).alias("air_yards"),
-            pl.lit(None, pl.Int64).alias("air_yards_targets"),
-            pl.lit(None, pl.Float64).alias("adot"),
-        ]
-        player, group = (f.with_columns(no_air) if f.height else f for f in (player, group))
-
-    tackles_long = (
-        _tackle_rows(participants, plays, positions, _roster_teams(rosters))
-        if participants is not None
-        else pl.DataFrame()
-    )
-    if tackles_long.height:
-        tackles = _tackle_agg(tackles_long, ["def_pos_team", "player_id"])
-        names = tackles_long.group_by("player_id").agg(
-            player_name=pl.col("player_name").drop_nulls().first(),
-            position_group=pl.col("position_group").drop_nulls().first(),
-        )
-        tackles = tackles.join(names, on="player_id", how="left")
-        grouped = tackles_long.filter(pl.col("position_group").is_not_null())
-        group_tackles = _tackle_agg(grouped, ["def_pos_team", "position_group"]) if grouped.height else pl.DataFrame()
-    else:
-        tackles, group_tackles = pl.DataFrame(), pl.DataFrame()
+    player, group = _usage_by_player(df, curve, positions, league, official_players)
+    tackles, group_tackles = _usage_by_tackler(plays, participants, positions, rosters)
 
     drv = _drive_frame(df)
     team = _team_rows(df, drv, curve, _nfl_kneel_attempts(plays) if league == "nfl" else None)
@@ -1696,42 +1718,8 @@ def _late_groups(df: pl.DataFrame) -> tuple[pl.DataFrame, list[list[tuple[str, A
     return (df.with_columns(pl.col(c).cast(dt) for g in late for c, dt in g) if late else df), late
 
 
-def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFrame:
-    """Sum per-game section rows over games and recompute every rate.
-
-    The season leaderboard for a section is its per-game rows (with a
-    ``season`` / ``game_id`` stamp) summed on the section's identity keys,
-    rates recomputed from the sums so a leaderboard never averages averages:
-    a season ``adot`` is the summed ``air_yards`` over the summed
-    ``air_yards_targets``, and a season share is the player's count over the
-    team totals of the games he played. A count added after the first
-    releases (the rush / target EPA split, aDOT's halves, the red-zone team
-    totals, ``team_usage``'s touches) is null on a season row whose games
-    include one built before it, and so are the rates read from it.
-
-    Args:
-        section: one of :data:`SECTIONS`.
-        frames: per-game frames of that section (the released
-            ``espn_{league}_adv_*`` rows, or ``pl.from_dicts(box[section])``).
-
-    Returns:
-        One row per identity key with the summed counts and recomputed rates;
-        an empty frame when nothing was passed.
-
-    Raises:
-        KeyError: ``section`` is not one of :data:`SECTIONS`.
-
-    Example:
-        Season target-share leaderboard::
-
-            from sportsdataverse.football.usage_box import aggregate_usage_box
-            lb = aggregate_usage_box("player_usage", season_frames)
-            lb.sort("target_share", descending=True).head(10)
-    """
-    keep = [f for f in frames if f is not None and f.height]
-    if not keep:
-        return pl.DataFrame()
-    df = pl.concat(keep, how="diagonal_relaxed")
+def _season_counts(section: str, df: pl.DataFrame) -> tuple[pl.DataFrame, list[str]]:
+    """Keep missing split counts null and group ID-less players by name."""
     if "scrimmage_tackle_points" in df.columns and df["scrimmage_tackle_points"].null_count():
         # rows built before scrimmage_tackle_points existed can't split their credits: a season
         # mixing them with newer rows aggregates as the old rows do, sharing on every credit
@@ -1780,11 +1768,14 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
     if labels:
         g = g.select(*ident, pl.exclude(*ident, "_player"))
         keys = [k for k in ident if k not in labels]
+    return g, keys
 
-    def _rate(num: str, den: str) -> pl.Expr:
-        return pl.when(pl.col(den) > 0).then(pl.col(num) / pl.col(den)).otherwise(None)
 
-    have = set(g.columns)
+def _rate(num: str, den: str) -> pl.Expr:
+    return pl.when(pl.col(den) > 0).then(pl.col(num) / pl.col(den)).otherwise(None)
+
+
+def _season_player_rates(have: set[str]) -> list[pl.Expr]:
     exprs = []
     if {"fd_or_td", "opportunities"} <= have:
         exprs += [
@@ -1817,30 +1808,11 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
                 _rate("rz_touches", "team_rz_touches").alias("rz_touch_share"),
                 _rate("rz_targets", "team_rz_targets").alias("rz_target_share"),
             ]
-    if {"tackles", "assists"} <= have:
-        g = g.with_columns(tackle_points=pl.col("tackles") + 0.5 * pl.col("assists"))
-        team_key = [k for k in keys if k != "player_id" and k != "player_name" and k != "position_group"]
-        # rows built before scrimmage_tackle_points existed share on every credit, as they did
-        share = "scrimmage_tackle_points" if "scrimmage_tackle_points" in have else "tackle_points"
-        team = g.group_by(team_key).agg(
-            team_tackle_points=pl.col("tackle_points").sum(), team_share_points=pl.col(share).sum()
-        )
-        g = g.join(team, on=team_key, how="left")
-        if share != "tackle_points":
-            g = g.rename({"team_share_points": "team_scrimmage_tackle_points"})
-            exprs.append(_rate(share, "team_scrimmage_tackle_points").alias("tackle_share"))
-        else:
-            g = g.drop("team_share_points")
-            exprs.append(_rate("tackle_points", "team_tackle_points").alias("tackle_share"))
-    if {"drives", "plays", "points"} <= have:
-        exprs += [
-            _rate("epa", "plays").alias("epa_per_play"),
-            _rate("successes", "plays").alias("success_rate"),
-            _rate("yards", "plays").alias("yards_per_play"),
-            _rate("points", "drives").alias("points_per_drive"),
-            _rate("touchdowns", "drives").alias("touchdown_rate"),
-            _rate("scoring_opps", "drives").alias("scoring_opp_rate"),
-        ]
+    return exprs
+
+
+def _season_kicking_rates(g: pl.DataFrame, have: set[str]) -> tuple[pl.DataFrame, list[pl.Expr]]:
+    exprs = []
     if "kickoffs" in have or "fg_attempts" in have:
         for num, den, name in (
             ("kickoff_yards", "kickoffs", "kickoff_avg"),
@@ -1870,6 +1842,11 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
     ):
         if {num, den} <= have:
             exprs.append(_rate(num, den).alias(name))
+    return g, exprs
+
+
+def _season_team_rates(have: set[str]) -> list[pl.Expr]:
+    exprs = []
     if {"plays", "successful_plays", "third_down_opportunities"} <= have and "drives" not in have:
         exprs += [
             _rate("successful_plays", "plays").alias("success_rate"),
@@ -1886,4 +1863,73 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
                     _rate(f"{pfx}_successes", f"{pfx}_plays").alias(f"{pfx}_success_rate"),
                     _rate(f"{pfx}_epa", f"{pfx}_plays").alias(f"{pfx}_epa_per_play"),
                 ]
+    return exprs
+
+
+def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFrame:
+    """Sum per-game section rows over games and recompute every rate.
+
+    The season leaderboard for a section is its per-game rows (with a
+    ``season`` / ``game_id`` stamp) summed on the section's identity keys,
+    rates recomputed from the sums so a leaderboard never averages averages:
+    a season ``adot`` is the summed ``air_yards`` over the summed
+    ``air_yards_targets``, and a season share is the player's count over the
+    team totals of the games he played. A count added after the first
+    releases (the rush / target EPA split, aDOT's halves, the red-zone team
+    totals, ``team_usage``'s touches) is null on a season row whose games
+    include one built before it, and so are the rates read from it.
+
+    Args:
+        section: one of :data:`SECTIONS`.
+        frames: per-game frames of that section (the released
+            ``espn_{league}_adv_*`` rows, or ``pl.from_dicts(box[section])``).
+
+    Returns:
+        One row per identity key with the summed counts and recomputed rates;
+        an empty frame when nothing was passed.
+
+    Raises:
+        KeyError: ``section`` is not one of :data:`SECTIONS`.
+
+    Example:
+        Season target-share leaderboard::
+
+            from sportsdataverse.football.usage_box import aggregate_usage_box
+            lb = aggregate_usage_box("player_usage", season_frames)
+            lb.sort("target_share", descending=True).head(10)
+    """
+    keep = [f for f in frames if f is not None and f.height]
+    if not keep:
+        return pl.DataFrame()
+    df = pl.concat(keep, how="diagonal_relaxed")
+    g, keys = _season_counts(section, df)
+    have = set(g.columns)
+    exprs = _season_player_rates(have)
+    if {"tackles", "assists"} <= have:
+        g = g.with_columns(tackle_points=pl.col("tackles") + 0.5 * pl.col("assists"))
+        team_key = [k for k in keys if k != "player_id" and k != "player_name" and k != "position_group"]
+        # rows built before scrimmage_tackle_points existed share on every credit, as they did
+        share = "scrimmage_tackle_points" if "scrimmage_tackle_points" in have else "tackle_points"
+        team = g.group_by(team_key).agg(
+            team_tackle_points=pl.col("tackle_points").sum(), team_share_points=pl.col(share).sum()
+        )
+        g = g.join(team, on=team_key, how="left")
+        if share != "tackle_points":
+            g = g.rename({"team_share_points": "team_scrimmage_tackle_points"})
+            exprs.append(_rate(share, "team_scrimmage_tackle_points").alias("tackle_share"))
+        else:
+            g = g.drop("team_share_points")
+            exprs.append(_rate("tackle_points", "team_tackle_points").alias("tackle_share"))
+    if {"drives", "plays", "points"} <= have:
+        exprs += [
+            _rate("epa", "plays").alias("epa_per_play"),
+            _rate("successes", "plays").alias("success_rate"),
+            _rate("yards", "plays").alias("yards_per_play"),
+            _rate("points", "drives").alias("points_per_drive"),
+            _rate("touchdowns", "drives").alias("touchdown_rate"),
+            _rate("scoring_opps", "drives").alias("scoring_opp_rate"),
+        ]
+    g, kicking = _season_kicking_rates(g, have)
+    exprs += kicking
+    exprs += _season_team_rates(have)
     return g.with_columns(exprs) if exprs else g

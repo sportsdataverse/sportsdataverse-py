@@ -6,6 +6,8 @@ environment at call time -- never hardcoded, never logged in cleartext (use
 :func:`redact` before putting a proxy URL in a log line or error message).
 """
 
+from __future__ import annotations
+
 import io
 import json
 import os
@@ -14,10 +16,10 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Optional
+from typing import Any
 
 
-def classify(status: Optional[int], text: str, error: Optional[str]) -> str:
+def classify(status: int | None, text: str, error: str | None) -> str:
     """Bucket a fetch outcome for health/observability.
 
     - ``transport_err``: the request raised (timeout / connection / proxy dead).
@@ -68,7 +70,7 @@ class ProxyHealth:
         self,
         quarantine_fails: int = 5,
         quarantine_secs: float = 120.0,
-        error_log: Optional[str] = None,
+        error_log: str | None = None,
     ) -> None:
         self._lock = threading.Lock()
         self._per: dict[str, dict[str, Any]] = {}
@@ -84,7 +86,7 @@ class ProxyHealth:
         # Optional append-only JSONL of every non-ok outcome (the queryable
         # by-endpoint/type/resource drill-down). One line: ts, endpoint,
         # resource (game_id/season), status, cat, latency, proxy.
-        self._elog: Optional[io.TextIOBase] = None
+        self._elog: io.TextIOBase | None = None
         if error_log:
             try:
                 self._elog = open(error_log, "a", encoding="utf-8")  # noqa: SIM115
@@ -93,15 +95,15 @@ class ProxyHealth:
 
     def record(
         self,
-        proxy_url: Optional[str],
+        proxy_url: str | None,
         category: str,
         latency_ms: float = 0.0,
         endpoint: str = "?",
         resource: str = "",
-        status: Optional[int] = None,
-        params: Optional[dict[str, Any]] = None,
-        session_id: Optional[int] = None,
-        session_req: Optional[int] = None,
+        status: int | None = None,
+        params: dict[str, Any] | None = None,
+        session_id: int | None = None,
+        session_req: int | None = None,
     ) -> None:
         key = redact(proxy_url) if proxy_url else "direct"
         with self._lock:
@@ -156,7 +158,7 @@ class ProxyHealth:
                 self._elog.write(json.dumps(entry) + "\n")
                 self._elog.flush()
 
-    def is_quarantined(self, proxy_url: Optional[str]) -> bool:
+    def is_quarantined(self, proxy_url: str | None) -> bool:
         key = redact(proxy_url) if proxy_url else "direct"
         with self._lock:
             d = self._per.get(key)
@@ -294,7 +296,7 @@ class RoundRobin:
             ``password``), e.g. from :func:`load_proxies`.
     """
 
-    def __init__(self, proxies: list[dict[str, Any]], health: "Optional[ProxyHealth]" = None) -> None:
+    def __init__(self, proxies: list[dict[str, Any]], health: "ProxyHealth | None" = None) -> None:
         self._proxies = list(proxies)
         self._order = list(range(len(self._proxies)))
         random.shuffle(self._order)
@@ -306,7 +308,7 @@ class RoundRobin:
         p = self._proxies[self._order[idx % len(self._order)]]
         return f"http://{p['login']}:{p['password']}@{p['ip']}:{p['port']}"
 
-    def next(self) -> Optional[str]:
+    def next(self) -> str | None:
         """Return the next non-quarantined proxy URL, or ``None`` if the pool is empty.
 
         Skips proxies the health tracker has quarantined (too many consecutive

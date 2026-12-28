@@ -931,6 +931,19 @@ from sportsdataverse.cfb.cfb_wp_overtime import (
 )
 
 
+def _play_array(value: object) -> np.ndarray:
+    """Preserve the source dtype, including nullable overtime masks."""
+    if not isinstance(value, np.ndarray):
+        raise TypeError(f"expected a play array, got {type(value).__name__}")
+    return value
+
+
+def _summary_block(value: object) -> dict | None:
+    if value is not None and not isinstance(value, dict):
+        raise TypeError(f"expected a summary dictionary or None, got {type(value).__name__}")
+    return value
+
+
 def _ot_drive_ep_on(play_df: pl.DataFrame, state: tuple[str, str, str], ep: np.ndarray) -> np.ndarray:
     """``ep`` with each overtime drive row (:func:`ot_drive_rows`) replaced by the drive model at the
     ``state`` columns (yards to goal, down, distance); a row with no yards to goal (the drive model's
@@ -938,7 +951,7 @@ def _ot_drive_ep_on(play_df: pl.DataFrame, state: tuple[str, str, str], ep: np.n
     is_ot = play_df.select(_ot_drive_rows(pl.col("period"), pl.col("season"))).to_series().to_numpy()
     ot_ep = _ot_drive_ep(*(play_df[c].cast(pl.Float64).to_numpy() for c in state))
     # keep ep's dtype (float32) so a game's regulation rows match a run without the override
-    return np.where(is_ot & ~np.isnan(ot_ep), ot_ep, ep).astype(ep.dtype)
+    return _play_array(np.where(is_ot & ~np.isnan(ot_ep), ot_ep, ep).astype(ep.dtype))
 
 
 # Feature orders come from each booster's published card, not restated here. The DMatrix
@@ -1337,9 +1350,11 @@ def _ot_second(play_df: pl.DataFrame, team_col: str) -> np.ndarray | None:
     if not {"period", "start.pos_team.id", team_col}.issubset(play_df.columns):
         return None
     first = _ot_first_team(play_df.columns)
-    return play_df.select(
-        pl.when((pl.col("period") >= 5) & first.is_not_null()).then(pl.col(team_col) != first).alias("s")
-    )["s"].to_numpy()
+    return _play_array(
+        play_df.select(
+            pl.when((pl.col("period") >= 5) & first.is_not_null()).then(pl.col(team_col) != first).alias("s")
+        )["s"].to_numpy()
+    )
 
 
 def _ot_first_scored(play_df: pl.DataFrame, inclusive: bool = False) -> np.ndarray | None:
@@ -1361,16 +1376,18 @@ def _ot_first_scored(play_df: pl.DataFrame, inclusive: bool = False) -> np.ndarr
         _ot_first_scored_expr(play_df.columns, inclusive=True).alias("any"),
         (pl.col("start.pos_team.id") != _ot_first_team(play_df.columns)).fill_null(False).alias("second"),
     )
-    return flags.select(pl.col("s") | (pl.col("any").any().over(keys) & pl.col("second")))["s"].to_numpy()
+    return _play_array(flags.select(pl.col("s") | (pl.col("any").any().over(keys) & pl.col("second")))["s"].to_numpy())
 
 
 def _ot_forced(play_df: pl.DataFrame) -> np.ndarray | None:
     """Per row: must a touchdown in this period be followed by a two-point try? None when unknown."""
     if not {"season", "period"}.issubset(play_df.columns):
         return None
-    return _ot_forced_two_point(
-        play_df["season"].cast(pl.Float64, strict=False).to_numpy(),
-        play_df["period"].cast(pl.Float64, strict=False).to_numpy(),
+    return _play_array(
+        _ot_forced_two_point(
+            play_df["season"].cast(pl.Float64, strict=False).to_numpy(),
+            play_df["period"].cast(pl.Float64, strict=False).to_numpy(),
+        )
     )
 
 
@@ -2692,7 +2709,7 @@ def _qb_hurrier_cols() -> list[pl.Expr]:
     ]
 
 
-def _box_recoverer_side(text: str, start: int, box_sides: dict) -> _Side | None:
+def _box_recoverer_side(text: str, start: int, box_sides: dict[str | None, _Side]) -> _Side | None:
     """ "home" / "away" for the recoverer named at ``text[start:]``, from the box score, or None.
 
     Reads the jersey form ("UKY #91 J.Williams") first, then a full name: the longest run of
@@ -3255,7 +3272,7 @@ def _ot_witnesses(own: list[int], later: list[int], key: dict, needed: int, sour
     return matched if len(matched) >= needed else None
 
 
-def _glued_witness(value: tuple, key: dict, sources: dict) -> int | None:
+def _glued_witness(value: tuple, key: dict, sources: dict[tuple, list[int]]) -> int | None:
     for j in sources.get((*value[1:3], *value[4:7]), []):
         words = key[j][-1]
         if value[-1].startswith(words + " ") and value[-1].count(words) >= 2:
@@ -3739,7 +3756,7 @@ def _full_ot_possession(df: pl.DataFrame, drive: list, group: list[int]) -> bool
     if not group or len({drive[i] for i in group}) != 1:
         return False
     first = group[0]
-    return df["start.down"][first] == 1 and df["start.yardsToEndzone"][first] == 25
+    return bool(df["start.down"][first] == 1 and df["start.yardsToEndzone"][first] == 25)
 
 
 def _anchor_regulation_kicks(
@@ -4623,7 +4640,7 @@ class _OvertimeRows:
         return self.teams[i] is not None and self.types[i] is not None and self.types[i] not in _OT_NOT_A_SNAP
 
     def at_25(self, i: int) -> bool:
-        return self.downs[i] == 1 and self.to_go[i] == 25
+        return bool(self.downs[i] == 1 and self.to_go[i] == 25)
 
     def fresh(self, i: int) -> bool:
         """An overtime possession's first snap: 1st and 10 from the 25."""
@@ -8534,6 +8551,170 @@ class _PlayerNames:
         return {"name": name, "id": None}
 
 
+def _flipped_wp(play_df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    # B14: the same end-state prediction with the score differential restated in
+    # the END team's perspective (see _apply_wp_derivation). Consumed on the last row
+    # of a game in progress, and handed to the try after a return or defensive
+    # touchdown as that touchdown's end state for the scorer.
+    #
+    # On such a touchdown (a scoring play whose end.team ESPN flipped to the scorer)
+    # the expected margin is restated too: end.ExpScoreDiff sits in whichever frame
+    # pos_score_diff_end landed in, and before 2014 it subtracts the try as the start
+    # team's loss (defense_score_vec) or leaves it out (a pick-six typed "Interception
+    # Return"). The scorer's board is its lead plus, before 2014, the try it is about
+    # to attempt -- what an offensive touchdown's end.ExpScoreDiff carries.
+    _flipped_td = (
+        (pl.col("scoringPlay") == True)
+        & (pl.col("td_play") == True)
+        & (pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
+    )
+    _flip_df = play_df.with_columns((-pl.col("end.pos_score_diff")).alias("end.pos_score_diff")).with_columns(
+        pl.when(_flipped_td)
+        .then(
+            (
+                pl.col("end.pos_score_diff")
+                + pl.when(pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM).then(0.92).otherwise(0.0)
+            )
+            / (pl.col("end.adj_TimeSecsRem") + 1)
+        )
+        .otherwise(pl.col("end.ExpScoreDiff_Time_Ratio"))
+        .alias("end.ExpScoreDiff_Time_Ratio"),
+    )
+    _, _, WP_end_flip = _wp_predict(
+        _flip_df, wp_model, wp_final_names, wp_start_touchback_columns, wp_start_columns, wp_end_columns
+    )
+    _, _, WP_end_flip_naive = _wp_predict(
+        _flip_df,
+        wp_naive_model,
+        wp_naive_final_names,
+        wp_naive_start_touchback_columns,
+        wp_naive_start_columns,
+        wp_naive_end_columns,
+    )
+    return WP_end_flip, WP_end_flip_naive
+
+
+def _before_try_kickoff(play_df: pl.DataFrame) -> pl.DataFrame:
+    # Before a standalone try the touchdown's end state is the kickoff to come: the
+    # receiver's touchback view, with the scorer's lead plus the try's expected 0.92,
+    # restated for the scorer. ESPN ends the touchdown at down -1 on the scorer's own 1,
+    # which the model read as the scorer pinned at its goal line, so every 2004-13 try
+    # started below its board (made-XP WPA median +0.016, and +0.007 on a miss). The
+    # try's wp_after is the same view with the try's realized points
+    # (_apply_wp_derivation): the touchdown, the try and the kickoff read one board, and
+    # the try's WPA is its result. A try filed without a kickoff after it (overtime, the
+    # end of regulation) keeps the touchdown's own end state.
+    t = pl.col("type.text")
+    start_team, end_team = pl.col("start.pos_team.id"), pl.col("end.pos_team.id")
+    stop = t.is_in(_CLOCK_STOPPAGES)
+    dead = stop | _penalty_before_try()
+    kick = (t.is_in(kickoff_vec) | (pl.col("penalty_assessed_on_kickoff") == True)).fill_null(False)
+    kick_team = _next(start_team, ~kick)
+    # The scorer's lead before the try, read off the kickoff row the try hands to: the
+    # receiver's margin there is -(lead + the try's points), or lead + the try's points when
+    # the scorer itself receives (a try that ends the first half). Where ESPN counts the kick
+    # on the touchdown row already, end.pos_score_diff sits a point high; the kickoff's
+    # margin is the one the try's wp_after is restated from, so the board is built on it.
+    _try_type = _next(t, dead)
+    _realised = (
+        pl.when(_try_type == "Extra Point Good")
+        .then(1.0)
+        .when(_try_type == "Two-Point Conversion Good")
+        .then(2.0)
+        .when(_try_type.is_in(["Extra Point Missed", "Two-Point Conversion Missed", "Blocked PAT"]))
+        .then(0.0)
+        .otherwise(None)
+    )
+    _kick_psd = _next(pl.col("pos_score_diff_start"), ~kick)
+    lead = (
+        pl.when(_realised.is_not_null() & _kick_psd.is_not_null())
+        .then(
+            pl.when(kick_team == end_team).then(_kick_psd).otherwise(-_kick_psd).cast(pl.Float64) - _realised,
+        )
+        .otherwise(
+            pl.when(start_team == end_team)
+            .then(pl.col("end.pos_score_diff"))
+            .otherwise(-pl.col("end.pos_score_diff"))
+            .cast(pl.Float64)
+        )
+    )
+    before_try = (
+        ~t.is_in(_TRY_TYPES)
+        & _next(t, dead).is_in(_TRY_TYPES)
+        & (_next(start_team, dead) == end_team)
+        & _next(_next(kick, stop), dead)
+        & ((start_team == end_team) | (pl.col("scoringPlay") == True))
+        & kick_team.is_not_null()
+    ).fill_null(False)
+    return play_df.with_columns(
+        lead.alias("_lead"),
+        _next(pl.col("EP_start_touchback"), ~kick).alias("_ko_ep"),
+        (kick_team == end_team).fill_null(False).alias("_ko_is_end"),
+        before_try.alias("_before_try"),
+        (start_team == end_team).fill_null(False).alias("_kept"),
+        # a two by the try row's type, or by the touchdown's own attempt text when the
+        # try that follows is the defense's (a Defensive 2pt Conversion names no attempt)
+        (
+            _next(t, dead).is_in(
+                ["Two-Point Conversion Good", "Two-Point Conversion Missed", "Two Point Pass", "Two Point Rush"]
+            )
+            | (
+                pl.col("pointAfterAttempt.text").cast(pl.Utf8).str.contains("(?i)two point")
+                if "pointAfterAttempt.text" in play_df.columns
+                else pl.lit(False)
+            )
+        )
+        .fill_null(False)
+        .alias("_two"),
+    ).with_columns([_next(pl.col(c), ~kick).alias(c) for c in wp_start_touchback_columns])
+
+
+def _apply_try_boards(
+    _ko_df: pl.DataFrame,
+    WP_end: np.ndarray,
+    WP_end_flip: np.ndarray,
+    WP_end_naive: np.ndarray,
+    WP_end_flip_naive: np.ndarray,
+) -> None:
+    """Update end probabilities in place for touchdowns with a standalone try."""
+
+    def _view(pos_pts: float, exp_pts: float) -> pl.DataFrame:
+        sign = pl.when(pl.col("_ko_is_end")).then(1.0).otherwise(-1.0)
+        return _ko_df.with_columns(
+            (sign * (pl.col("_lead") + pos_pts)).alias("pos_score_diff_start"),
+            ((sign * (pl.col("_lead") + exp_pts) + pl.col("_ko_ep")) / (pl.col("start.adj_TimeSecsRem") + 1)).alias(
+                "start.ExpScoreDiff_Time_Ratio_touchback"
+            ),
+        )
+
+    # The board before the try is its expectation over the try's outcomes: a kick lands
+    # 1 point 92% of the time, a two-point try 2 points 46% of the time (the corpus rates
+    # the 0.92 pin encodes). Scoring the kickoff view at each outcome and weighting keeps
+    # the try's own WPA to its result -- a made kick a little above the board, a miss well
+    # below it -- instead of a single 0.92 board that reads every kick as a gain.
+    is_end = _ko_df["_ko_is_end"].to_numpy()
+    two = _ko_df["_two"].to_numpy()
+    kept_before_try = (_ko_df["_before_try"] & _ko_df["_kept"]).to_numpy()
+    flipped_before_try = (_ko_df["_before_try"] & ~_ko_df["_kept"]).to_numpy()
+    for model, names, cols, arrays in (
+        (wp_model, wp_final_names, wp_start_touchback_columns, (WP_end, WP_end_flip)),
+        (wp_naive_model, wp_naive_final_names, wp_naive_start_touchback_columns, (WP_end_naive, WP_end_flip_naive)),
+    ):
+
+        def _board_at(
+            pos_pts: float, exp_pts: float, model: Booster = model, names: list[str] = names, cols: list[str] = cols
+        ) -> np.ndarray:
+            ko = _view(pos_pts, exp_pts).select(cols)
+            ko.columns = names
+            return _play_array(_adjust_wp(model.predict(DMatrix(ko)), ko).astype(np.float32))
+
+        w0, w1, w2 = _board_at(0.0, 0.0), _board_at(1.0, 1.0), _board_at(2.0, 2.0)
+        board = np.where(two, 0.46 * w2 + 0.54 * w0, 0.92 * w1 + 0.08 * w0).astype(np.float32)
+        board = np.where(is_end, board, 1 - board)
+        arrays[0][kept_before_try] = board[kept_before_try]
+        arrays[1][flipped_before_try] = board[flipped_before_try]
+
+
 class CFBPlayProcess:
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -9273,7 +9454,10 @@ class CFBPlayProcess:
         return play_df
 
     def _repaired_running_scores(self, play_df: pl.DataFrame) -> tuple[list, list]:
-        return _scores.repaired_running_scores(play_df, (self.json or {}).get("scoringPlays"), self.gameId)
+        home, away = _scores.repaired_running_scores(play_df, (self.json or {}).get("scoringPlays"), self.gameId)
+        if not isinstance(home, list) or not isinstance(away, list):
+            raise TypeError("expected home and away running-score lists")
+        return home, away
 
     def __add_team_score_variables(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """
@@ -10322,14 +10506,16 @@ class CFBPlayProcess:
         return play_df
 
     def __calculate_ep_exp_val(self, matrix: np.ndarray) -> np.ndarray:
-        return (
-            matrix[:, 0] * ep_class_to_score_mapping[0]
-            + matrix[:, 1] * ep_class_to_score_mapping[1]
-            + matrix[:, 2] * ep_class_to_score_mapping[2]
-            + matrix[:, 3] * ep_class_to_score_mapping[3]
-            + matrix[:, 4] * ep_class_to_score_mapping[4]
-            + matrix[:, 5] * ep_class_to_score_mapping[5]
-            + matrix[:, 6] * ep_class_to_score_mapping[6]
+        return _play_array(
+            (
+                matrix[:, 0] * ep_class_to_score_mapping[0]
+                + matrix[:, 1] * ep_class_to_score_mapping[1]
+                + matrix[:, 2] * ep_class_to_score_mapping[2]
+                + matrix[:, 3] * ep_class_to_score_mapping[3]
+                + matrix[:, 4] * ep_class_to_score_mapping[4]
+                + matrix[:, 5] * ep_class_to_score_mapping[5]
+                + matrix[:, 6] * ep_class_to_score_mapping[6]
+            )
         )
 
     def __score_ep(self, features: pl.DataFrame) -> np.ndarray:
@@ -10622,73 +10808,77 @@ class CFBPlayProcess:
             .drop("_qb_row", "_qb_epa")
         )
 
-    def __process_wpa(self, play_df: pl.DataFrame) -> pl.DataFrame:
+    @staticmethod
+    def _wp_before_state(play_df: pl.DataFrame) -> pl.DataFrame:
         # ---- prepare variables for wp_before calculations ----
-        play_df = (
-            play_df.with_columns(
-                # B5: the penalty-assessed-on-kickoff play takes the touchback wp_before
-                # (see _apply_wp_derivation); its touchback ExpScoreDiff must reflect the
-                # real score state (like a kickoff), not the neutral 0.0 default, or the
-                # substituted wp_before would imply an even game on a non-even one.
-                pl.when((pl.col("type.text").is_in(kickoff_vec)).or_(pl.col("penalty_assessed_on_kickoff") == True))
-                .then(pl.col("pos_score_diff_start") + pl.col("EP_start_touchback"))
-                .otherwise(0.000)
-                .alias("start.ExpScoreDiff_touchback"),
-                pl.when((pl.col("penalty_in_text") == True).and_(pl.col("type.text").is_in(["Penalty"]) == False))
-                .then(pl.col("pos_score_diff_start") + pl.col("EP_start") - pl.col("EP_between"))
-                .when((pl.col("type.text") == "Timeout").and_(pl.col("lag_scoringPlay") == True))
-                .then(pl.col("pos_score_diff_start") + 0.92)
-                .otherwise(pl.col("pos_score_diff_start") + pl.col("EP_start"))
-                .alias("start.ExpScoreDiff"),
-            )
-            .with_columns(
-                (pl.col("start.ExpScoreDiff_touchback") / (pl.col("start.adj_TimeSecsRem") + 1)).alias(
-                    "start.ExpScoreDiff_Time_Ratio_touchback",
-                ),
-                (pl.col("start.ExpScoreDiff") / (pl.col("start.adj_TimeSecsRem") + 1)).alias(
-                    "start.ExpScoreDiff_Time_Ratio",
-                ),
-                # ---- prepare variables for wp_after calculations ----
-                pl.when(
-                    ((pl.col("type.text").is_in(end_change_vec)).or_(pl.col("downs_turnover") == True))
-                    .and_(pl.col("kickoff_play") == False)
-                    .and_(pl.col("scoringPlay") == False),
-                )
-                .then(pl.col("pos_score_diff_end") - pl.col("EP_end"))
-                .when(pl.col("type.text").is_in(kickoff_turnovers).and_(pl.col("scoringPlay") == False))
-                .then(pl.col("pos_score_diff_end") + pl.col("EP_end"))
-                .when((pl.col("scoringPlay") == False).and_(pl.col("type.text") != "Timeout"))
-                .then(pl.col("pos_score_diff_end") + pl.col("EP_end"))
-                .when((pl.col("scoringPlay") == False).and_(pl.col("type.text") == "Timeout"))
-                .then(pl.col("pos_score_diff_end") + pl.col("EP_end"))
-                .when(
-                    (pl.col("scoringPlay") == True)
-                    .and_(pl.col("td_play") == True)
-                    .and_(pl.col("type.text").is_in(defense_score_vec))
-                    .and_(pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM),
-                )
-                .then(pl.col("pos_score_diff_end") - 0.92)
-                .when(
-                    (pl.col("scoringPlay") == True)
-                    .and_(pl.col("td_play") == True)
-                    .and_(pl.col("type.text").is_in(offense_score_vec))
-                    .and_(pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM),
-                )
-                .then(pl.col("pos_score_diff_end") + 0.92)
-                .when(
-                    (pl.col("type.text") == "Timeout")
-                    .and_(pl.col("lag_scoringPlay") == True)
-                    .and_(pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM),
-                )
-                .then(pl.col("pos_score_diff_end") + 0.92)
-                .otherwise(pl.col("pos_score_diff_end"))
-                .alias("end.ExpScoreDiff"),
-            )
-            .with_columns(
-                (pl.col("end.ExpScoreDiff") / (pl.col("end.adj_TimeSecsRem") + 1)).alias("end.ExpScoreDiff_Time_Ratio"),
-            )
+        return play_df.with_columns(
+            # B5: the penalty-assessed-on-kickoff play takes the touchback wp_before
+            # (see _apply_wp_derivation); its touchback ExpScoreDiff must reflect the
+            # real score state (like a kickoff), not the neutral 0.0 default, or the
+            # substituted wp_before would imply an even game on a non-even one.
+            pl.when((pl.col("type.text").is_in(kickoff_vec)).or_(pl.col("penalty_assessed_on_kickoff") == True))
+            .then(pl.col("pos_score_diff_start") + pl.col("EP_start_touchback"))
+            .otherwise(0.000)
+            .alias("start.ExpScoreDiff_touchback"),
+            pl.when((pl.col("penalty_in_text") == True).and_(pl.col("type.text").is_in(["Penalty"]) == False))
+            .then(pl.col("pos_score_diff_start") + pl.col("EP_start") - pl.col("EP_between"))
+            .when((pl.col("type.text") == "Timeout").and_(pl.col("lag_scoringPlay") == True))
+            .then(pl.col("pos_score_diff_start") + 0.92)
+            .otherwise(pl.col("pos_score_diff_start") + pl.col("EP_start"))
+            .alias("start.ExpScoreDiff"),
         )
 
+    @staticmethod
+    def _wp_after_state(play_df: pl.DataFrame) -> pl.DataFrame:
+        """Project the after-state margin and normalize both margins by remaining time."""
+        return play_df.with_columns(
+            (pl.col("start.ExpScoreDiff_touchback") / (pl.col("start.adj_TimeSecsRem") + 1)).alias(
+                "start.ExpScoreDiff_Time_Ratio_touchback",
+            ),
+            (pl.col("start.ExpScoreDiff") / (pl.col("start.adj_TimeSecsRem") + 1)).alias(
+                "start.ExpScoreDiff_Time_Ratio",
+            ),
+            # ---- prepare variables for wp_after calculations ----
+            pl.when(
+                ((pl.col("type.text").is_in(end_change_vec)).or_(pl.col("downs_turnover") == True))
+                .and_(pl.col("kickoff_play") == False)
+                .and_(pl.col("scoringPlay") == False),
+            )
+            .then(pl.col("pos_score_diff_end") - pl.col("EP_end"))
+            .when(pl.col("type.text").is_in(kickoff_turnovers).and_(pl.col("scoringPlay") == False))
+            .then(pl.col("pos_score_diff_end") + pl.col("EP_end"))
+            .when((pl.col("scoringPlay") == False).and_(pl.col("type.text") != "Timeout"))
+            .then(pl.col("pos_score_diff_end") + pl.col("EP_end"))
+            .when((pl.col("scoringPlay") == False).and_(pl.col("type.text") == "Timeout"))
+            .then(pl.col("pos_score_diff_end") + pl.col("EP_end"))
+            .when(
+                (pl.col("scoringPlay") == True)
+                .and_(pl.col("td_play") == True)
+                .and_(pl.col("type.text").is_in(defense_score_vec))
+                .and_(pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM),
+            )
+            .then(pl.col("pos_score_diff_end") - 0.92)
+            .when(
+                (pl.col("scoringPlay") == True)
+                .and_(pl.col("td_play") == True)
+                .and_(pl.col("type.text").is_in(offense_score_vec))
+                .and_(pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM),
+            )
+            .then(pl.col("pos_score_diff_end") + 0.92)
+            .when(
+                (pl.col("type.text") == "Timeout")
+                .and_(pl.col("lag_scoringPlay") == True)
+                .and_(pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM),
+            )
+            .then(pl.col("pos_score_diff_end") + 0.92)
+            .otherwise(pl.col("pos_score_diff_end"))
+            .alias("end.ExpScoreDiff"),
+        ).with_columns(
+            (pl.col("end.ExpScoreDiff") / (pl.col("end.adj_TimeSecsRem") + 1)).alias("end.ExpScoreDiff_Time_Ratio"),
+        )
+
+    def __process_wpa(self, play_df: pl.DataFrame) -> pl.DataFrame:
+        play_df = self._wp_after_state(self._wp_before_state(play_df))
         # ---- raw model predictions: spread (13-feat) + naive / spread-free (12-feat) ----
         WP_start_touchback, WP_start, WP_end = _wp_predict(
             play_df,
@@ -10719,158 +10909,12 @@ class CFBPlayProcess:
                 start[so_mask] = so_before[so_mask]
                 end[so_mask] = so_after[so_mask]
 
+        WP_end_flip, WP_end_flip_naive = _flipped_wp(play_df)
+        _apply_try_boards(_before_try_kickoff(play_df), WP_end, WP_end_flip, WP_end_naive, WP_end_flip_naive)
+
         # ---- derive wp_before / wp_after / wpa (+ home/away/def) for each model ----
         # The spread surface keeps the canonical un-suffixed column names; the
         # spread-free surface mirrors it under the ``_naive`` suffix.
-        # B14: the same end-state prediction with the score differential restated in
-        # the END team's perspective (see _apply_wp_derivation). Consumed on the last row
-        # of a game in progress, and handed to the try after a return or defensive
-        # touchdown as that touchdown's end state for the scorer.
-        #
-        # On such a touchdown (a scoring play whose end.team ESPN flipped to the scorer)
-        # the expected margin is restated too: end.ExpScoreDiff sits in whichever frame
-        # pos_score_diff_end landed in, and before 2014 it subtracts the try as the start
-        # team's loss (defense_score_vec) or leaves it out (a pick-six typed "Interception
-        # Return"). The scorer's board is its lead plus, before 2014, the try it is about
-        # to attempt -- what an offensive touchdown's end.ExpScoreDiff carries.
-        _flipped_td = (
-            (pl.col("scoringPlay") == True)
-            & (pl.col("td_play") == True)
-            & (pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
-        )
-        _flip_df = play_df.with_columns((-pl.col("end.pos_score_diff")).alias("end.pos_score_diff")).with_columns(
-            pl.when(_flipped_td)
-            .then(
-                (
-                    pl.col("end.pos_score_diff")
-                    + pl.when(pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM).then(0.92).otherwise(0.0)
-                )
-                / (pl.col("end.adj_TimeSecsRem") + 1)
-            )
-            .otherwise(pl.col("end.ExpScoreDiff_Time_Ratio"))
-            .alias("end.ExpScoreDiff_Time_Ratio"),
-        )
-        _, _, WP_end_flip = _wp_predict(
-            _flip_df, wp_model, wp_final_names, wp_start_touchback_columns, wp_start_columns, wp_end_columns
-        )
-        _, _, WP_end_flip_naive = _wp_predict(
-            _flip_df,
-            wp_naive_model,
-            wp_naive_final_names,
-            wp_naive_start_touchback_columns,
-            wp_naive_start_columns,
-            wp_naive_end_columns,
-        )
-
-        # Before a standalone try the touchdown's end state is the kickoff to come: the
-        # receiver's touchback view, with the scorer's lead plus the try's expected 0.92,
-        # restated for the scorer. ESPN ends the touchdown at down -1 on the scorer's own 1,
-        # which the model read as the scorer pinned at its goal line, so every 2004-13 try
-        # started below its board (made-XP WPA median +0.016, and +0.007 on a miss). The
-        # try's wp_after is the same view with the try's realized points
-        # (_apply_wp_derivation): the touchdown, the try and the kickoff read one board, and
-        # the try's WPA is its result. A try filed without a kickoff after it (overtime, the
-        # end of regulation) keeps the touchdown's own end state.
-        t = pl.col("type.text")
-        start_team, end_team = pl.col("start.pos_team.id"), pl.col("end.pos_team.id")
-        stop = t.is_in(_CLOCK_STOPPAGES)
-        dead = stop | _penalty_before_try()
-        kick = (t.is_in(kickoff_vec) | (pl.col("penalty_assessed_on_kickoff") == True)).fill_null(False)
-        kick_team = _next(start_team, ~kick)
-        # The scorer's lead before the try, read off the kickoff row the try hands to: the
-        # receiver's margin there is -(lead + the try's points), or lead + the try's points when
-        # the scorer itself receives (a try that ends the first half). Where ESPN counts the kick
-        # on the touchdown row already, end.pos_score_diff sits a point high; the kickoff's
-        # margin is the one the try's wp_after is restated from, so the board is built on it.
-        _try_type = _next(t, dead)
-        _realised = (
-            pl.when(_try_type == "Extra Point Good")
-            .then(1.0)
-            .when(_try_type == "Two-Point Conversion Good")
-            .then(2.0)
-            .when(_try_type.is_in(["Extra Point Missed", "Two-Point Conversion Missed", "Blocked PAT"]))
-            .then(0.0)
-            .otherwise(None)
-        )
-        _kick_psd = _next(pl.col("pos_score_diff_start"), ~kick)
-        lead = (
-            pl.when(_realised.is_not_null() & _kick_psd.is_not_null())
-            .then(
-                pl.when(kick_team == end_team).then(_kick_psd).otherwise(-_kick_psd).cast(pl.Float64) - _realised,
-            )
-            .otherwise(
-                pl.when(start_team == end_team)
-                .then(pl.col("end.pos_score_diff"))
-                .otherwise(-pl.col("end.pos_score_diff"))
-                .cast(pl.Float64)
-            )
-        )
-        before_try = (
-            ~t.is_in(_TRY_TYPES)
-            & _next(t, dead).is_in(_TRY_TYPES)
-            & (_next(start_team, dead) == end_team)
-            & _next(_next(kick, stop), dead)
-            & ((start_team == end_team) | (pl.col("scoringPlay") == True))
-            & kick_team.is_not_null()
-        ).fill_null(False)
-        _ko_df = play_df.with_columns(
-            lead.alias("_lead"),
-            _next(pl.col("EP_start_touchback"), ~kick).alias("_ko_ep"),
-            (kick_team == end_team).fill_null(False).alias("_ko_is_end"),
-            before_try.alias("_before_try"),
-            (start_team == end_team).fill_null(False).alias("_kept"),
-            # a two by the try row's type, or by the touchdown's own attempt text when the
-            # try that follows is the defense's (a Defensive 2pt Conversion names no attempt)
-            (
-                _next(t, dead).is_in(
-                    ["Two-Point Conversion Good", "Two-Point Conversion Missed", "Two Point Pass", "Two Point Rush"]
-                )
-                | (
-                    pl.col("pointAfterAttempt.text").cast(pl.Utf8).str.contains("(?i)two point")
-                    if "pointAfterAttempt.text" in play_df.columns
-                    else pl.lit(False)
-                )
-            )
-            .fill_null(False)
-            .alias("_two"),
-        ).with_columns([_next(pl.col(c), ~kick).alias(c) for c in wp_start_touchback_columns])
-
-        def _view(pos_pts: float, exp_pts: float) -> pl.DataFrame:
-            sign = pl.when(pl.col("_ko_is_end")).then(1.0).otherwise(-1.0)
-            return _ko_df.with_columns(
-                (sign * (pl.col("_lead") + pos_pts)).alias("pos_score_diff_start"),
-                ((sign * (pl.col("_lead") + exp_pts) + pl.col("_ko_ep")) / (pl.col("start.adj_TimeSecsRem") + 1)).alias(
-                    "start.ExpScoreDiff_Time_Ratio_touchback"
-                ),
-            )
-
-        # The board before the try is its expectation over the try's outcomes: a kick lands
-        # 1 point 92% of the time, a two-point try 2 points 46% of the time (the corpus rates
-        # the 0.92 pin encodes). Scoring the kickoff view at each outcome and weighting keeps
-        # the try's own WPA to its result -- a made kick a little above the board, a miss well
-        # below it -- instead of a single 0.92 board that reads every kick as a gain.
-        is_end = _ko_df["_ko_is_end"].to_numpy()
-        two = _ko_df["_two"].to_numpy()
-        kept_before_try = (_ko_df["_before_try"] & _ko_df["_kept"]).to_numpy()
-        flipped_before_try = (_ko_df["_before_try"] & ~_ko_df["_kept"]).to_numpy()
-        for model, names, cols, arrays in (
-            (wp_model, wp_final_names, wp_start_touchback_columns, (WP_end, WP_end_flip)),
-            (wp_naive_model, wp_naive_final_names, wp_naive_start_touchback_columns, (WP_end_naive, WP_end_flip_naive)),
-        ):
-
-            def _board_at(
-                pos_pts: float, exp_pts: float, model: Booster = model, names: list[str] = names, cols: list[str] = cols
-            ) -> np.ndarray:
-                ko = _view(pos_pts, exp_pts).select(cols)
-                ko.columns = names
-                return _adjust_wp(model.predict(DMatrix(ko)), ko).astype(np.float32)
-
-            w0, w1, w2 = _board_at(0.0, 0.0), _board_at(1.0, 1.0), _board_at(2.0, 2.0)
-            board = np.where(two, 0.46 * w2 + 0.54 * w0, 0.92 * w1 + 0.08 * w0).astype(np.float32)
-            board = np.where(is_end, board, 1 - board)
-            arrays[0][kept_before_try] = board[kept_before_try]
-            arrays[1][flipped_before_try] = board[flipped_before_try]
-
         play_df = _apply_wp_derivation(
             play_df, WP_start, WP_start_touchback, WP_end, suffix="", wp_after_flip_raw=WP_end_flip
         )
@@ -11105,8 +11149,8 @@ class CFBPlayProcess:
             or not {"homeTeamId", "awayTeamId"}.issubset(play_df.columns)
         ):
             return None
-        return create_drive_summary(
-            drives, play_df, play_df["homeTeamId"][0], play_df["awayTeamId"][0], periods=periods
+        return _summary_block(
+            create_drive_summary(drives, play_df, play_df["homeTeamId"][0], play_df["awayTeamId"][0], periods=periods)
         )
 
     def create_situational_stats(self, play_df: pl.DataFrame, window_expr: pl.Expr | None = None) -> dict | None:
@@ -11134,8 +11178,10 @@ class CFBPlayProcess:
             or not {"homeTeamId", "awayTeamId"}.issubset(play_df.columns)
         ):
             return None
-        return create_situational_stats(
-            play_df, play_df["homeTeamId"][0], play_df["awayTeamId"][0], window_expr=window_expr
+        return _summary_block(
+            create_situational_stats(
+                play_df, play_df["homeTeamId"][0], play_df["awayTeamId"][0], window_expr=window_expr
+            )
         )
 
     def __join_participants(self, play_df: pl.DataFrame) -> pl.DataFrame:
@@ -11820,7 +11866,7 @@ class CFBPlayProcess:
         frame = getattr(self, "plays_frame", None)
         if not isinstance(frame, pl.DataFrame) or frame.height == 0:
             return {}
-        return validate_game(
+        report = validate_game(
             frame,
             league,
             header=self.json.get("header"),
@@ -11828,6 +11874,9 @@ class CFBPlayProcess:
             summary=self.json,
             box=self.json.get("advBoxScore"),
         ).to_dict()
+        if not isinstance(report, dict):
+            raise TypeError("expected a validation report dictionary")
+        return report
 
     def add_fourth_down_probs(self) -> pl.DataFrame:
         """Add the cfb4th 4th-down decision surface to the processed plays.

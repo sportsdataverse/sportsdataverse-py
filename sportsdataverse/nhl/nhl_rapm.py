@@ -446,6 +446,28 @@ def build_design(stints: pl.DataFrame) -> tuple[sp.csr_matrix, np.ndarray, np.nd
     return X, np.array(y), np.array(w), player_index
 
 
+def _player_coefficients(stints: pl.DataFrame, player_index: list[int], beta: np.ndarray) -> pl.DataFrame:
+    n = len(player_index)
+    off_coef = beta[:n]
+    def_coef = beta[n : 2 * n]
+
+    toi_seconds = {p: 0.0 for p in player_index}
+    for rec in stints.to_dicts():
+        for pid in (rec["home_ids"] or []) + (rec["away_ids"] or []):
+            if pid in toi_seconds:
+                toi_seconds[pid] += float(rec["duration"])
+
+    out = pl.DataFrame(
+        {
+            "player_id": player_index,
+            "xg_rapm_off": off_coef.tolist(),
+            "xg_rapm_def": (-def_coef).tolist(),
+            "toi_minutes": [toi_seconds[p] / 60.0 for p in player_index],
+        }
+    ).with_columns(xg_rapm=(pl.col("xg_rapm_off") + pl.col("xg_rapm_def")))
+    return out.select("player_id", "xg_rapm_off", "xg_rapm_def", "xg_rapm", "toi_minutes")
+
+
 def nhl_skater_rapm(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
@@ -543,25 +565,7 @@ def nhl_skater_rapm(
         best_lam = _cv_select_lambda(X, y, w, cfg.rapm_lambda_grid, groups=_design_groups(stints))
 
     beta = weighted_ridge(X, y, w, best_lam)
-    n = len(player_index)
-    off_coef = beta[:n]
-    def_coef = beta[n : 2 * n]
-
-    toi_seconds = {p: 0.0 for p in player_index}
-    for rec in stints.to_dicts():
-        for pid in (rec["home_ids"] or []) + (rec["away_ids"] or []):
-            if pid in toi_seconds:
-                toi_seconds[pid] += float(rec["duration"])
-
-    out = pl.DataFrame(
-        {
-            "player_id": player_index,
-            "xg_rapm_off": off_coef.tolist(),
-            "xg_rapm_def": (-def_coef).tolist(),
-            "toi_minutes": [toi_seconds[p] / 60.0 for p in player_index],
-        }
-    ).with_columns(xg_rapm=(pl.col("xg_rapm_off") + pl.col("xg_rapm_def")))
-    out = out.select("player_id", "xg_rapm_off", "xg_rapm_def", "xg_rapm", "toi_minutes")
+    out = _player_coefficients(stints, player_index, beta)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

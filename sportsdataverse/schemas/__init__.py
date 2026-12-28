@@ -147,6 +147,31 @@ def load_raw_schema(name: str) -> dict[str, Any]:
     return schema
 
 
+def _nested_problems(name: str, schema: dict[str, Any], payload: dict[str, Any]) -> list[str]:
+    problems: list[str] = []
+    # `values_of`: every present value must itself match another declared
+    # family. Without it a period map validates as long as its four keys hold
+    # *some* dict, so `{"1": {}, "2": {}, "3": {}, "4": {}}` -- a capture that
+    # lost every payload body -- passes as a complete game.
+    nested = schema.get("values_of")
+    if nested:
+        if nested == name:
+            raise ValueError(f"raw schema {name!r} declares itself as values_of")
+        # Only DECLARED keys. Unknown keys stay ignored, as everywhere else --
+        # `additional_properties: true` must keep meaning the same thing here,
+        # or a new top-level field would be reported as a malformed period.
+        declared_keys = [
+            key for key in list(schema.get("required") or {}) + list(schema.get("optional") or {}) if key in payload
+        ]
+        for key in declared_keys:
+            value = payload[key]
+            if not isinstance(value, dict):
+                problems.append(f"{name}: {key!r} is {type(value).__name__}, expected dict")
+                continue
+            problems.extend(f"{name}[{key}] -> {p}" for p in validate_payload(nested, value))
+    return problems
+
+
 def validate_payload(name: str, payload: Any) -> list[str]:
     """Check a payload against its declared shape.
 
@@ -220,26 +245,7 @@ def validate_payload(name: str, payload: Any) -> list[str]:
         if payload.get(key) is not None:
             problems.extend(_check(name, key, payload[key], declared))
 
-    # `values_of`: every present value must itself match another declared
-    # family. Without it a period map validates as long as its four keys hold
-    # *some* dict, so `{"1": {}, "2": {}, "3": {}, "4": {}}` -- a capture that
-    # lost every payload body -- passes as a complete game.
-    nested = schema.get("values_of")
-    if nested:
-        if nested == name:
-            raise ValueError(f"raw schema {name!r} declares itself as values_of")
-        # Only DECLARED keys. Unknown keys stay ignored, as everywhere else --
-        # `additional_properties: true` must keep meaning the same thing here,
-        # or a new top-level field would be reported as a malformed period.
-        declared_keys = [
-            key for key in list(schema.get("required") or {}) + list(schema.get("optional") or {}) if key in payload
-        ]
-        for key in declared_keys:
-            value = payload[key]
-            if not isinstance(value, dict):
-                problems.append(f"{name}: {key!r} is {type(value).__name__}, expected dict")
-                continue
-            problems.extend(f"{name}[{key}] -> {p}" for p in validate_payload(nested, value))
+    problems.extend(_nested_problems(name, schema, payload))
     return problems
 
 

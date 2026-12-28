@@ -1,5 +1,5 @@
 {
-  "revision": "e27fc39f41992ee2e9878096f9be17456273f231",
+  "revision": "28a379e7b09997a9ae243e2c74b387a941b9228c",
   "scope": "Committed scoring inputs and direct provider responses. Rebuild from the Git object at revision:path. JSON and HTML use LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
   "expected": "tests/tools/test_pr_data_diff.py",
   "exclusions": [],
@@ -576,7 +576,7 @@
       "source": "tests/cfb/fixtures/fox/README.md",
       "date": "2026-06-11",
       "date_kind": "first_commit",
-      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "transformation": "Replay the summary and box score. On separate box score copies, drop the middle cell, duplicate its index or remove that index.",
       "season": null,
       "captures": [
         {
@@ -918,6 +918,96 @@
           "event": "college_softball_game_plays_regular_season.json",
           "file": "tests/fixtures/league_ports/college_softball_game_plays_regular_season.json",
           "sha256": "0596e52f05915ed010d05eae0b5eb3b4b25a6fb340ea27d99519fb857d618cf8"
+        }
+      ]
+    },
+    {
+      "provider": "Fox NFL Bifrost",
+      "source": "tests/cfb/test_cfb_fox_ext.py",
+      "date": "2026-10-08",
+      "date_kind": "first_commit",
+      "transformation": "Shared table layouts exercised through CFB readers. Team argument 11 follows the contract test. Odds event 11195 comes from contentUri. Drop the middle cell on a copy and test duplicate and absent indices where indexed.",
+      "season": null,
+      "captures": [
+        {
+          "event": "team_roster.json",
+          "file": "tests/fixtures/fox_api/team_roster.json",
+          "sha256": "fb643fad8fbce13e4baf3d703bb2c535d27ba8e44ae66790e611ee078ddb78f6"
+        },
+        {
+          "event": "team_gamelog.json",
+          "file": "tests/fixtures/fox_api/team_gamelog.json",
+          "sha256": "90587bdd97173b6cc2cd4dae35832b78e64c5795dac2dcea29cd2b58686f310b"
+        },
+        {
+          "event": "event_odds.json",
+          "file": "tests/fixtures/fox_api/event_odds.json",
+          "sha256": "5c1bf59d9e0f70c5e9ca1ba02bd480a6fd2968457b584c7e255963c0a8301aaa"
+        }
+      ]
+    },
+    {
+      "provider": "NCAA men's basketball",
+      "source": "tests/fixtures/ncaa/bigballr/README.md",
+      "date": "2026-07-12",
+      "date_kind": "captured",
+      "transformation": "Replay both event and possession lineups with the contest ID from the capture name.",
+      "season": null,
+      "captures": [
+        {
+          "event": "pbp_6470186.html",
+          "file": "tests/fixtures/ncaa/bigballr/html/pbp_6470186.html",
+          "sha256": "4c326592bd922845a541bfa3c691942ecffe098f30549ea8fb483b95653406a8"
+        },
+        {
+          "event": "pbp_6479639.html",
+          "file": "tests/fixtures/ncaa/bigballr/html/pbp_6479639.html",
+          "sha256": "2ad92230a255a8c8f723509017f7c6ee8bf8cf740b3098420bfcb772ce20d8dc"
+        },
+        {
+          "event": "pbp_6479592.html",
+          "file": "tests/fixtures/ncaa/bigballr/html/pbp_6479592.html",
+          "sha256": "8713578f1ee1e8dad86bb2f3ae929369433216c555a7fee8f251cd05961affe7"
+        },
+        {
+          "event": "pbp_1613299.html",
+          "file": "tests/fixtures/ncaa/bigballr/html/pbp_1613299.html",
+          "sha256": "9eea81eb664a482deb3100539192e1a6c55300ead8aefa8c25885201181d1a52"
+        }
+      ]
+    },
+    {
+      "provider": "NHL player impact",
+      "source": "tests/fixtures/nhl_player_impact/README.md",
+      "date": "2026-07-08",
+      "date_kind": "captured",
+      "transformation": "Score the captured plays with the local xG models and build shift intervals at full time and either side of the first goal.",
+      "season": 2025,
+      "captures": [
+        {
+          "event": "pbp_sample.parquet",
+          "file": "tests/fixtures/nhl_player_impact/pbp_sample.parquet",
+          "sha256": "f88e752cf5e9ca99e4f8b19cf9cd11b1aa0df38ddaebd18a8eeb997ebea8784f"
+        },
+        {
+          "event": "shifts_sample.parquet",
+          "file": "tests/fixtures/nhl_player_impact/shifts_sample.parquet",
+          "sha256": "ecf54e61a49929a05225b9e8202bb4bed49afdb282e62c246bbf74e1604963bd"
+        },
+        {
+          "event": "xg_model_5v5.json",
+          "file": "tests/fixtures/nhl_player_impact/xg_models/xg_model_5v5.json",
+          "sha256": "4e06e490155e97e587a6d706e151f8f08e66816ac53621321384116e69494cd4"
+        },
+        {
+          "event": "xg_model_st.json",
+          "file": "tests/fixtures/nhl_player_impact/xg_models/xg_model_st.json",
+          "sha256": "d17ee8785c0a0a587a7b9042673edb6e2d0ba0726acfd02fb37184a563b7c317"
+        },
+        {
+          "event": "xg_model_meta.json",
+          "file": "tests/fixtures/nhl_player_impact/xg_models/xg_model_meta.json",
+          "sha256": "0188937cf169d597d9d378195f4056cd9ee3094e6c96f6244c8d86ae6ca9cfc6"
         }
       ]
     }

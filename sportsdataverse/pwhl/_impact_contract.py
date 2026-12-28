@@ -311,9 +311,7 @@ def _adapted_plays(pbp: pl.DataFrame, xg_model: Any) -> pl.DataFrame:
     return hockeytech_contract(pbp.join(on_net.select("_row").with_columns(_xg=scored["xg"]), on="_row", how="left"))
 
 
-def hockeytech_contract(pbp: pl.DataFrame, what: str = "adapted PWHL pbp") -> pl.DataFrame:
-    """The mapping behind :func:`adapt_pwhl_pbp`, for a frame that already carries ``_row`` and each shot's ``_xg``."""
-    period, elapsed = _period_clock()
+def _season_end_year(pbp: pl.DataFrame) -> pl.Expr:
     # `game_season` is the calendar year of the game, so an autumn game carries the year before its season's end:
     # read the season off the date where there is one
     end_year = pl.col("game_season").cast(pl.Int64)
@@ -322,6 +320,13 @@ def hockeytech_contract(pbp: pl.DataFrame, what: str = "adapted PWHL pbp") -> pl
             pl.col("game_date").cast(pl.Utf8).str.slice(a, n).cast(pl.Int64, strict=False) for a, n in ((0, 4), (5, 2))
         )
         end_year = pl.coalesce(year + (month >= 9).cast(pl.Int64), end_year)
+    return end_year
+
+
+def hockeytech_contract(pbp: pl.DataFrame, what: str = "adapted PWHL pbp") -> pl.DataFrame:
+    """The mapping behind :func:`adapt_pwhl_pbp`, for a frame that already carries ``_row`` and each shot's ``_xg``."""
+    period, elapsed = _period_clock()
+    end_year = _season_end_year(pbp)
     is_home = pl.col("team_id") == pl.col("home_team_id")
     side_abbr = pl.when(is_home).then(pl.col("home_team")).otherwise(pl.col("away_team"))
     shot = pl.col("event").is_in(["shot", "penaltyshot"])

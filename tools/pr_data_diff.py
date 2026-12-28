@@ -82,7 +82,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
-PLAN_VERSION = 8  # add capture-specific adapters and generated-reader traces
+PLAN_VERSION = 9  # sparse Fox, NCAA lineup and NHL stint adapters
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -239,6 +239,14 @@ def _validate_producer(case: dict[str, str], version: int) -> None:
         or (label not in _PRODUCERS and (version < 8 or label not in feeds.INVOKES))
     ):
         raise ValueError(f"unsupported producer {label!r} for plan version {version}")
+    if label in feeds.PANELS:
+        module, attr, paths = feeds.PANELS[label]
+        if (
+            version < 9
+            or case.get("fixture") not in paths
+            or (case.get("parser"), case.get("module"), case.get("attr")) != (label, module, attr)
+        ):
+            raise ValueError(f"unsupported capture or reader for {label}")
     if any(key in case for key in ("mode", "transform", "metadata", "registry")):
         raise ValueError(f"producer {label} cannot use endpoint parser options")
 
@@ -254,7 +262,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     """
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from sportsdataverse._common_espn_parsers import ENDPOINT_PARSERS, SUMMARY_SECTION_PARSERS
+    from sportsdataverse._common_espn_parsers import ENDPOINT_PARSERS
     from tools.codegen import espn_captures, gen_acb, native_captures
 
     cases: List[Dict[str, str]] = []
@@ -294,7 +302,8 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     def rel(p: Path) -> str:
         return p.resolve().relative_to(ROOT).as_posix()
 
-    reached = set()  # (fixture, function): a curated schema parser already reached through the registry
+    reached: dict[tuple[str, str, str], str] = {}  # exact (capture, function) to endpoint label
+    aliases: dict[str, str] = {}
     for short in sorted(ENDPOINT_PARSERS):
         fn = ENDPOINT_PARSERS[short]
         label = f"espn.{short}"
@@ -303,7 +312,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
             fx = rel(espn_captures.capture_path(short, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
-                reached.add((fx, fn.__module__, fn.__qualname__))
+                reached[(fx, fn.__module__, fn.__qualname__)] = label
                 cases.append(
                     {
                         "parser": label,
@@ -322,7 +331,9 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
             fx = rel(espn_captures.capture_path(name, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
-                if (fx, fn.__module__, fn.__qualname__) not in reached:
+                if (fx, fn.__module__, fn.__qualname__) in reached:
+                    aliases[label] = reached[(fx, fn.__module__, fn.__qualname__)]
+                else:
                     cases.append({"parser": label, "module": fn.__module__, "attr": fn.__name__, "fixture": fx})
     for sport, _prefix, sport_leagues, endpoints, modpath in espn_captures.SPORT_SCHEMAS:
         for schema_key, (attr, _kind) in endpoints.items():
@@ -343,6 +354,18 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     for case in _producer_cases(fixtures):
         covered.add(case["parser"])
         cases.append(case)
+    _supplemental_cases(fixtures, cases, mapped, covered)
+    plan = _complete_plan(cases, mapped, covered)
+    plan["coverage"] = _coverage(plan, aliases)
+    return plan
+
+
+def _supplemental_cases(fixtures: Path, cases: list[dict[str, str]], mapped: dict[str, str], covered: set[str]) -> None:
+    from sportsdataverse._common_espn_parsers import SUMMARY_SECTION_PARSERS
+
+    # Retain these mappings even when a capture is deleted from the checkout.
+    for label, (module, attr, _) in feeds.PANELS.items():
+        mapped[label] = f"{module}:{attr}"
     for case in feeds.extra_cases(ROOT):
         attr = case["attr"]
         if case.get("registry") == "SUMMARY_SECTION_PARSERS":
@@ -354,7 +377,104 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
         if all((fixtures / f).is_file() for f in [case["fixture"], *feeds.secondary(case)]):
             covered.add(case["parser"])
             cases.append(case)
-    return _complete_plan(cases, mapped, covered)
+
+
+def _coverage(plan: dict[str, Any], aliases: dict[str, str]) -> dict[str, Any]:
+    """Separate direct cases and schema aliases from endpoints that merely share their parser."""
+    mapped = plan["mapped"]
+    gaps = set(plan["uncovered"])
+    direct = {case["parser"] for case in plan["replay_cases"]}
+    if direct & gaps or not (direct | gaps) <= mapped.keys():
+        raise ValueError("case labels disagree with parser mapping")
+    examples = {mapped[k]: k for k in sorted(direct, reverse=True)}
+    aliases = {k: v for k, v in aliases.items() if k not in direct}
+    if aliases.keys() != mapped.keys() - direct - gaps or any(
+        v not in direct or mapped[k] != mapped[v] for k, v in aliases.items()
+    ):
+        raise ValueError("alias lacks a matching capture and parser")
+    for c in plan["replay_cases"]:
+        if c["parser"] in feeds.PANELS:
+            _validate_case(c, PLAN_VERSION)
+    reasons = _reader_gaps(gaps, mapped)
+    for k, reason in reasons.items():
+        reason["owner"] = mapped[k].partition(":")[0]
+        reason["shared_target"] = examples.get(mapped[k])
+    return {"direct": len(direct), "aliases": aliases, "gaps": reasons}
+
+
+def _reader_gaps(gaps: set[str], mapped: dict[str, str]) -> dict[str, dict[str, Any]]:
+    """Resolve generated names with the same reservations and deprecations as codegen."""
+    from tools.codegen import generate, native_captures
+
+    reasons: dict[str, dict[str, Any]] = {}
+    for stem, prefix in generate.FLAT_APIS:
+        if not any(k.startswith(stem + ".") for k in gaps):
+            continue
+        api = native_captures.api(stem)
+        path = generate._flat_dest(prefix, api.module)
+        source = path.read_text(encoding="utf-8") if path.is_file() else ""
+        for item in generate.flat_endpoints(api):
+            short = item.ep.short
+            label = f"{stem}.{short}"
+            if label not in gaps:
+                continue
+            reader = item.fn_name if f"def {item.fn_name}(" in source else None
+            missing = []
+            if not (native_captures.NATIVE / stem / f"{short}.yaml").is_file():
+                missing.append("returns schema")
+            if not native_captures.captures(stem, short):
+                missing.append("registered capture")
+            reasons[label] = {
+                "registry": stem,
+                "status": "deprecated" if item.deprecation else "active" if reader else "no reader",
+                "reader": reader if not item.deprecation else None,
+                "missing": ", ".join(missing) or "replay input in fixture checkout",
+            }
+    shared = {
+        k for k in gaps if k.startswith("espn.") and mapped[k].startswith("sportsdataverse._common_espn_parsers:")
+    }
+    if shared:
+        reasons.update(_espn_gaps(shared, mapped))
+    for label in gaps - reasons.keys():
+        retired = label in {f"espn.calendar_{s}" for s in ("offseason", "ondays", "postseason", "regular_season")}
+        reasons[label] = {
+            "registry": "ENDPOINT_PARSERS" if label in shared else "direct",
+            "status": "retired" if retired else "unmapped" if label in shared else "direct",
+            "reader": None,
+            "missing": "endpoint mapping" if label in shared else "required capture or secondary input",
+        }
+    return reasons
+
+
+def _espn_gaps(shared: set[str], mapped: dict[str, str]) -> dict[str, dict[str, Any]]:
+    from tools.codegen import generate, spec
+
+    reasons: dict[str, dict[str, Any]] = {}
+    endpoints = generate.ENDPOINTS
+    leagues = spec.load_leagues(endpoints / "leagues.yaml")
+    params = spec.load_parameters(endpoints / "parameters.yaml")
+    apis = [spec.load_espn_api(endpoints / f"{a}.yaml", params) for a in generate.ESPN_APIS]
+    for api in apis:
+        for ep in api.endpoints:
+            label = f"espn.{ep.short}"
+            if label in shared and ep.parser == mapped[label].partition(":")[2]:
+                reasons[label] = {
+                    "registry": api.api,
+                    "status": "deprecated" if ep.deprecated else "no reader",
+                    "reader": None,
+                    "missing": f"espn/{ep.short}_<league>.json",
+                }
+    # One package-visible reader is enough to establish an active route.
+    pending = {k for k, v in reasons.items() if v["status"] == "no reader"}
+    for league in leagues.leagues:
+        if not pending:
+            break
+        for item in generate.documented_espn_endpoints(league, apis, leagues.hosts):
+            label = f"espn.{item.ep.short}"
+            if label in pending and not item.deprecation and item.ep.parser == mapped[label].partition(":")[2]:
+                reasons[label].update(status="active", reader=item.fn_name)
+                pending.remove(label)
+    return reasons
 
 
 def _complete_plan(cases: list[dict[str, str]], mapped: dict[str, str], covered: set[str]) -> dict[str, Any]:
@@ -376,6 +496,8 @@ def _validate_case(case: object, version: int) -> None:
     """Check explicit replay inputs before importing a checkout or writing any output."""
     if not isinstance(case, dict):
         raise ValueError("expected a replay case object")
+    if case.get("parser") in feeds.PANELS and case.get("invoke") != case["parser"]:
+        raise ValueError("missing replay adapter")
     if "invoke" in case:
         _validate_producer(case, version)
     if "mode" in case and case["mode"] not in ("polars", "pandas"):
@@ -397,7 +519,7 @@ def _read_plan(path: Path) -> Dict[str, Any]:
         raise ValueError("expected a JSON plan object")
     # Unversioned explicit subsets used the same case format as v4.
     version = plan.get("version", 4)
-    if type(version) is not int or version not in (2, 3, 4, 5, 6, 7, PLAN_VERSION):
+    if type(version) is not int or version not in (2, 3, 4, 5, 6, 7, 8, PLAN_VERSION):
         raise ValueError(f"unsupported replay plan version {version!r}")
     field = "replay_cases" if version >= 5 else "cases"
     cases = plan.get(field)
@@ -409,7 +531,13 @@ def _read_plan(path: Path) -> Dict[str, Any]:
         if case["id"] in seen:
             raise ValueError(f"duplicate case id: {case['id']}")
         seen.add(case["id"])
-    return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": plan["mapped"], "uncovered": plan["uncovered"]}
+    return {
+        "version": PLAN_VERSION,
+        "replay_cases": cases,
+        "mapped": plan["mapped"],
+        "uncovered": plan["uncovered"],
+        "coverage": plan.get("coverage"),
+    }
 
 
 def _plan_in_child(checkout: Path, fixtures: Path) -> Dict[str, Any]:
@@ -649,6 +777,8 @@ def _invoke_producer(label: str, parser: Callable[..., Any], payload: dict, fixt
 
 
 def _read_capture(path: Path) -> Any:
+    if path.suffix == ".parquet":
+        return pl.read_parquet(path)
     if path.name.endswith(".json.gz"):
         with gzip.open(path, "rt", encoding="utf-8") as stream:
             return json.load(stream)
@@ -842,7 +972,9 @@ def verify_replay_sources(root: Path, manifest: dict[str, Any]) -> None:
         raise ValueError(f"unmatched replay inputs: {sorted(paths ^ required)}")
 
 
-def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None) -> Dict[str, Any]:
+def profile(
+    src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None, *, require_source_plan: bool = False
+) -> Dict[str, Any]:
     """Profile ``src``'s parsers on the cases of ``plan_file`` (default: :func:`_plan_for`) into ``out``."""
     t0 = time.perf_counter()
     src, fixtures = src.resolve(), fixtures.resolve()
@@ -861,6 +993,8 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
         plan["note"] = f"it ran only the {len(plan['replay_cases'])} cases of `{plan_file.name}`"
     else:
         plan = _plan_for(src, fixtures)
+        if require_source_plan and plan.get("note"):
+            raise SystemExit(f"pr_data_diff: source inventory required for {src}. Refusing fallback: {plan['note']}")
     cases = plan["replay_cases"]
     sdv_file, import_error = import_from(src)
     if import_error:
@@ -879,6 +1013,7 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
         "case_list_note": plan.get("note"),
         "mapped": plan["mapped"],
         "uncovered": plan["uncovered"],
+        "coverage": plan.get("coverage") if not plan_file else None,
         "http_traces": http.collect(fixtures) if not plan_file and not import_error else None,
         "elapsed_s": round(time.perf_counter() - t0, 1),
     }
@@ -918,6 +1053,9 @@ class Report:
     failure: Optional[str]  # why this diff shows nothing
     id_conflicts: Dict[str, Dict[str, int]]  # at head: id name -> {dtype: frame count}
     new_id_conflicts: List[str]
+    panels: dict[str, int] = field(default_factory=dict)
+    coverage: dict[str, Any] | None = None
+    new_active: list[str] = field(default_factory=list)
     generated: dict[str, dict] = field(default_factory=dict)
     trace_findings: dict[str, list[str]] | None = None
 
@@ -1024,6 +1162,21 @@ def _value_changes(
     return {c: n for c in shared if c not in text and (n := _changed_rows(bsorted[c], hsorted[c]))}, reordered
 
 
+def _first_event(b: dict, h: dict, bdir: Path, hdir: Path) -> str | None:
+    """Find the first differing event in source order, including a dropped substitution."""
+    from itertools import zip_longest
+
+    base = pl.read_parquet(bdir / b["file"])
+    head = pl.read_parquet(hdir / h["file"])
+    for old, new in zip_longest(base.iter_rows(named=True), head.iter_rows(named=True)):
+        if not _same(old, new):
+            return " → ".join(
+                f"game {r['game_id']}, event {r['event_index']} (P{r['period']} {r['clock']})" if r else "absent"
+                for r in (old, new)
+            )
+    return None
+
+
 def _compare_frames(
     key: str, b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path
 ) -> Tuple[FrameDiff, Optional[str], bool]:
@@ -1067,11 +1220,31 @@ def _compare_frames(
         else:
             not_compared = f"all values: {_tick(b.get('write_error') or h.get('write_error') or 'no parquet')}"
     fd.rows += [(_tick(c), "; ".join(v)) for c, v in per_col.items()]
+    _describe_changes(fd, b, h, bdir, hdir, not_compared)
+    return fd, not_compared, compared
+
+
+def _describe_changes(fd: FrameDiff, b: dict, h: dict, bdir: Path, hdir: Path, not_compared: str | None) -> None:
+    key, hs = fd.key, dict(h["schema"])
+    shared = hs.keys() & dict(b["schema"]).keys()
+    if (
+        fd.rows
+        and key.startswith("mbb.ncaa_lineups @")
+        and "event_index" in shared
+        and b["file"]
+        and h["file"]
+        and not not_compared
+    ):
+        try:
+            event = _first_event(b, h, bdir, hdir)
+        except _RAISES as exc:  # noqa: BLE001 -- retain the finding when a frame cannot be read
+            event = f"event unavailable ({_error(exc)})"
+        if event:
+            fd.rows.insert(0, ("(first difference)", event))
     if fd.rows:
         ids_at_head = [f"{_tick(c)} {t}" for c, t in hs.items() if ID_RE.search(c)]
         if ids_at_head:
             fd.rows.append(("(ids at head)", " · ".join(ids_at_head)))
-    return fd, not_compared, compared
 
 
 def _id_dtypes(m: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
@@ -1135,6 +1308,7 @@ def diff_profiles(base: Path, head: Path) -> Report:
     not_compared: List[Tuple[str, str]] = []
     comparable: set[str] = set()
     generated = {}
+    panels: Counter[str] = Counter()
     n_frames = n_compared = 0
     ids = sorted(set(bm["cases"]) | set(hm["cases"]))
     for cid in ids:
@@ -1171,6 +1345,8 @@ def diff_profiles(base: Path, head: Path) -> Report:
             n_compared += compared
             if compared and not why:
                 comparable.add(cid)
+                label = cid.partition(" @ ")[0]
+                panels[label] += 1
                 if hc.get("runtime") and bc.get("runtime") and hm["frames"][key]["height"]:
                     generated[cid] = hc["runtime"]
             if fd.rows:
@@ -1209,6 +1385,13 @@ def diff_profiles(base: Path, head: Path) -> Report:
         notes=[f"{side}: {m['case_list_note']}" for side, m in (("Base", bm), ("Head", hm)) if m.get("case_list_note")],
         mapped=hm["mapped"],
         uncovered=set(hm["uncovered"]),
+        coverage=hm.get("coverage"),
+        panels={k: n for k, n in panels.items() if k in feeds.PANELS},
+        new_active=sorted(
+            label
+            for label, reason in (hm.get("coverage") or {}).get("gaps", {}).items()
+            if reason["status"] == "active" and label not in bm["uncovered"]
+        ),
         remapped=remapped,
         ran=ran,
         generated=generated,
@@ -1326,31 +1509,43 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
     return lines
 
 
-def _shared_gaps(r: Report, cap: int | None) -> list[str]:
-    """Keep deprecated routes visible and separate from missing mappings."""
-    labels = {k for k in r.uncovered if r.mapped[k].startswith("sportsdataverse._common_espn_parsers:")}
-    if not labels:
+def _coverage_lines(r: Report, cap: int | None) -> list[str]:
+    if not r.coverage:
         return []
-    deprecated: set[str] = set()
-    for name in ("espn_core_v2", "espn_site_v2"):
-        schema = yaml.safe_load((ROOT / f"tools/codegen/endpoints/{name}.yaml").read_text(encoding="utf-8"))
-        specs = schema["endpoints"] if isinstance(schema, dict) else schema
-        deprecated.update(f"espn.{spec['short']}" for spec in specs if spec.get("deprecated"))
-    retired = {k for k in labels if k.startswith("espn.calendar_")}
-    groups = {
-        "Deprecated ESPN routes without captures": labels & deprecated,
-        "Retired Site calendar variants without mappings": retired - deprecated,
-        "Other shared ESPN labels without captures": labels - deprecated - retired,
-    }
-    return [
-        f"- {title} ({len(keys)}): {_listed([_tick(k) for k in sorted(keys)], cap)}."
-        for title, keys in groups.items()
-        if keys
-    ]
+    reasons, aliases = r.coverage["gaps"], r.coverage["aliases"]
+    lines = []
+    if r.new_active:
+        lines.append(
+            f"- **Newly uncovered active readers ({len(r.new_active)})** {_listed(list(map(_tick, r.new_active)), cap)}"
+        )
+    lines.append(
+        f"- {r.coverage['direct']} labels have direct cases, {len(aliases)} are schema aliases and {len(reasons)} have no case. Sharing a parser does not exercise another endpoint."
+    )
+    ordered = sorted(reasons, key=lambda k: (reasons[k]["status"] != "active", bool(reasons[k]["shared_target"]), k))
+    for status, count in Counter(reasons[k]["status"] for k in ordered).items():
+        labels = [k for k in ordered if reasons[k]["status"] == status]
+        lines.append(f"- {status.capitalize()} ({count}) — {_listed(list(map(_tick, labels)), cap)}")
+    if aliases:
+        lines.append(f"- Schema aliases — {_listed([f'{_tick(k)} → {_tick(v)}' for k, v in aliases.items()], cap)}")
+    if cap is None:
+        lines += [
+            "",
+            "| Label | Status | Registry | Example active reader | Parser owner | Missing input | Shares target with |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for k in ordered:
+            fields = ("status", "registry", "reader", "owner", "missing", "shared_target")
+            lines.append("| " + " | ".join([_tick(k), *[_code(reasons[k][f] or "—") for f in fields]]) + " |")
+    return lines
 
 
 def _supplemental_lines(r: Report, paths: list[str] | None, cap: int | None) -> list[str]:
     lines = []
+    for label, count in sorted(r.panels.items()):
+        module, attr, _ = feeds.PANELS[label]
+        path = module.replace(".", "/") + ".py"
+        if cap is None or paths is None or path in paths:
+            lines.append(f"- {_tick(path)} · {_tick(attr)} · {count} frames compared")
     if r.generated:
         lines += ["", "**Generated readers through the shared runtime**", ""]
         for cid, trace in sorted(r.generated.items()):
@@ -1430,13 +1625,16 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[
     planned = {target for label, target in r.mapped.items() if label not in r.uncovered}
     lines.append(f"- {len(planned)} of {len(targets)} distinct parser targets are in the fixture plan.")
     line = f"- {len(r.uncovered)} of {len(r.mapped)} endpoint labels have no case in the fixture plan"
-    lines.append(line + (f": {_listed([_tick(k) for k in sorted(r.uncovered)], None)}." if cap is None else "."))
+    lines.append(
+        line
+        + (f": {_listed([_tick(k) for k in sorted(r.uncovered)], None)}." if cap is None and not r.coverage else ".")
+    )
     extra = {k for k in r.mapped if feeds.supplemental(k)}
     if extra:
         lines.append(
             f"- On the original inventory, {len(r.uncovered - extra)} of {len(r.mapped) - len(extra)} labels have no case. The supplemental panel adds {len(extra)} labels."
         )
-        lines.extend(_shared_gaps(r, cap))
+    lines.extend(_coverage_lines(r, cap))
     if changed_files is not None:
         fixtures = [_tick(f) for f in sorted(changed_files) if _FIXTURE.match(f)]
         lines += ["", f"Fixtures changed in this PR ({len(fixtures)}; both sides read head's copies)"]
@@ -1454,7 +1652,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--src", type=Path, required=True, help="the checkout whose sportsdataverse is profiled")
     p.add_argument("--fixtures", type=Path, default=ROOT, help="the checkout whose committed fixtures are read")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--plan", type=Path, help="a saved build_plan JSON file (use the same launcher for both revisions)")
+    plans = p.add_mutually_exclusive_group()
+    plans.add_argument(
+        "--require-source-plan",
+        action="store_true",
+        help="stop before profiling if the source inventory is unavailable or incompatible",
+    )
+    plans.add_argument(
+        "--plan", type=Path, help="a saved build_plan JSON file (use the same launcher for both revisions)"
+    )
     d = sub.add_parser("diff", help="compare two profiles and write a markdown report")
     d.add_argument("--base", type=Path, required=True)
     d.add_argument("--head", type=Path, required=True)
@@ -1474,7 +1680,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         a.out.write_text(json.dumps(build_plan(a.fixtures.resolve())), encoding="utf-8")
         return 0
     if a.cmd == "profile":
-        m = profile(a.src, a.fixtures, a.out, a.plan)
+        m = profile(a.src, a.fixtures, a.out, a.plan, require_source_plan=a.require_source_plan)
         raised = sum(1 for c in m["cases"].values() if c["error"])
         print(f"profiled {m['n_cases']} cases -> {len(m['frames'])} frames ({raised} raised) in {m['elapsed_s']}s")
         return 0

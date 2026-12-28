@@ -318,6 +318,15 @@ def parse_esports_schedule(raw: Any, *, return_as_pandas: bool = False, columns:
     return _frame(rows, columns, return_as_pandas)
 
 
+def _attendant_ids(attendants: Any) -> Row:
+    """Skaters credited with a plus or minus, in the feed's order."""
+    out: Row = {}
+    for side, label in (("positive", "plus"), ("negative", "minus")):
+        people = _dicts(attendants.get(side)) if isinstance(attendants, dict) else []
+        out[f"{label}_player_ids"] = ",".join(str(p.get("playerId")) for p in people) or None
+    return out
+
+
 def _event_data(data: Any) -> Row:
     out: Row = {}
     if not isinstance(data, dict):
@@ -330,9 +339,7 @@ def _event_data(data: Any) -> Row:
             for i, p in enumerate(_dicts(v), 1):
                 out.update(_person(f"assist{i}", p))
         elif k == "attendants":
-            for side, label in (("positive", "plus"), ("negative", "minus")):
-                people = _dicts(v.get(side)) if isinstance(v, dict) else []
-                out[f"{label}_player_ids"] = ",".join(str(p.get("playerId")) for p in people) or None
+            out.update(_attendant_ids(v))
         elif k in _PEOPLE:
             out.update(_person(_PEOPLE[k], v))
         elif isinstance(v, dict):

@@ -1010,6 +1010,42 @@ def _get_first_off_ev_set(
     return (ev_list, [ev2.info for ev2 in ev_list], debug_context)
 
 
+def _previous_offense_time(maybe_prev_clump: ConcurrentClump | None, event_parser: PossessionEvent) -> float | None:
+    """Only a miss or live offensive rebound starts the scramble clock."""
+    prev_evs = maybe_prev_clump.evs if maybe_prev_clump is not None else []
+    for ev in prev_evs:
+        s = event_parser.attacking_team(ev)
+        if s is None:
+            continue
+        if (
+            parse_free_throw_missed(s) is not None
+            or parse_shot_missed(s) is not None
+            or parse_live_offensive_rebound(s) is not None
+        ):
+            return ev.min
+
+    return None
+
+
+def _first_scramble(
+    curr_clump: ConcurrentClump, event_parser: PossessionEvent
+) -> tuple[Callable[[RawGameEvent], bool], str]:
+    """After a recent miss, credit only the first offensive sequence."""
+    # 1ab] the _1st_ event set is a scramble, but others aren't
+    off_evs = [ev for ev in curr_clump.evs if _is_off_ev(ev, event_parser)]
+    first_off_ev_set, first_off_ev_list, _ctx = _get_first_off_ev_set(
+        curr_clump, event_parser, off_evs, allow_tos=True, skip_2nd_chance=False
+    )
+    # Look for dangling FT - ignore if so, timing error in PbP
+    if len(first_off_ev_list) == 1 and parse_free_throw_attempt(first_off_ev_list[0]) is not None:
+        first_off_ev_set = []
+
+    def _predicate_1ab(ev: RawGameEvent) -> bool:
+        return ev in first_off_ev_set
+
+    return (_predicate_1ab, "1ab")
+
+
 def is_scramble(
     curr_clump: ConcurrentClump,
     prev_clumps: list[ConcurrentClump],
@@ -1055,19 +1091,7 @@ def is_scramble(
 
     curr_clump_has_orb = _clump_has_event(curr_clump.evs, event_parser, parse_live_offensive_rebound)
 
-    prev_evs = maybe_prev_clump.evs if maybe_prev_clump is not None else []
-    last_clump_offense_time: float | None = None
-    for ev in prev_evs:
-        s = event_parser.attacking_team(ev)
-        if s is None:
-            continue
-        if (
-            parse_free_throw_missed(s) is not None
-            or parse_shot_missed(s) is not None
-            or parse_live_offensive_rebound(s) is not None
-        ):
-            last_clump_offense_time = ev.min
-            break
+    last_clump_offense_time = _previous_offense_time(maybe_prev_clump, event_parser)
 
     threshold = 6.5 / 60
     # (6.5s, leads to about 60% of ORBs being categorized as scrambles - Synergy has 50% being called "putback"s)
@@ -1081,19 +1105,7 @@ def is_scramble(
                 # 1aa] all happened within threshold, so everything "now" is a scramble
                 return (lambda ev: True, "1aa")
 
-            # 1ab] the _1st_ event set is a scramble, but others aren't
-            off_evs = [ev for ev in curr_clump.evs if _is_off_ev(ev, event_parser)]
-            first_off_ev_set, first_off_ev_list, _ctx = _get_first_off_ev_set(
-                curr_clump, event_parser, off_evs, allow_tos=True, skip_2nd_chance=False
-            )
-            # Look for dangling FT - ignore if so, timing error in PbP
-            if len(first_off_ev_list) == 1 and parse_free_throw_attempt(first_off_ev_list[0]) is not None:
-                first_off_ev_set = []
-
-            def _predicate_1ab(ev: RawGameEvent) -> bool:
-                return ev in first_off_ev_set
-
-            return (_predicate_1ab, "1ab")
+            return _first_scramble(curr_clump, event_parser)
         # else: 1b] longer than threshold ago -- fall through to case 2 below
         # (the first event _won't_ be a scramble, though subsequent events will be)
 
@@ -1372,6 +1384,29 @@ def _player_tidier(
     return []
 
 
+def _base_player_event(player_id: PlayerCodeId, lineup_event: LineupEvent) -> PlayerEvent:
+    return PlayerEvent(
+        player=player_id,
+        player_stats=LineupEventStats.empty(),
+        date=lineup_event.date,
+        location_type=lineup_event.location_type,
+        start_min=lineup_event.start_min,
+        end_min=lineup_event.end_min,
+        duration_mins=lineup_event.duration_mins,
+        score_info=lineup_event.score_info,
+        team=lineup_event.team,
+        opponent=lineup_event.opponent,
+        lineup_id=lineup_event.lineup_id,
+        players=lineup_event.players,
+        players_in=lineup_event.players_in,
+        players_out=lineup_event.players_out,
+        raw_game_events=lineup_event.raw_game_events,
+        team_stats=lineup_event.team_stats,
+        opponent_stats=lineup_event.opponent_stats,
+        player_count_error=lineup_event.player_count_error,
+    )
+
+
 def create_player_events(lineup_event_maybe_bad: LineupEvent, box_lineup: LineupEvent) -> list[PlayerEvent]:
     """Split a lineup event into one :class:`~sportsdataverse.mbb
     .mbb_ncaa_models.PlayerEvent` per player on the floor
@@ -1421,28 +1456,6 @@ def create_player_events(lineup_event_maybe_bad: LineupEvent, box_lineup: Lineup
 
     team_event_filter = PossessionEvent(Direction.TEAM)
 
-    def base_player_event(player_id: PlayerCodeId) -> PlayerEvent:
-        return PlayerEvent(
-            player=player_id,
-            player_stats=LineupEventStats.empty(),
-            date=lineup_event.date,
-            location_type=lineup_event.location_type,
-            start_min=lineup_event.start_min,
-            end_min=lineup_event.end_min,
-            duration_mins=lineup_event.duration_mins,
-            score_info=lineup_event.score_info,
-            team=lineup_event.team,
-            opponent=lineup_event.opponent,
-            lineup_id=lineup_event.lineup_id,
-            players=lineup_event.players,
-            players_in=lineup_event.players_in,
-            players_out=lineup_event.players_out,
-            raw_game_events=lineup_event.raw_game_events,
-            team_stats=lineup_event.team_stats,
-            opponent_stats=lineup_event.opponent_stats,
-            player_count_error=lineup_event.player_count_error,
-        )
-
     def player_filter(player_id: PlayerCodeId) -> PlayerFilterCoder:
         def f(player_str: str) -> tuple[bool, str]:
             code = code_from_box(tidy_player(player_str, tidy_ctx)[0], lineup_event, lineup_event.team.team).code
@@ -1453,7 +1466,7 @@ def create_player_events(lineup_event_maybe_bad: LineupEvent, box_lineup: Lineup
     results: list[PlayerEvent] = []
     for player_index, player in enumerate(lineup_event.players):
         this_player_filter = player_filter(player)
-        player_event = base_player_event(player)
+        player_event = _base_player_event(player, lineup_event)
 
         player_raw_game_events: list[RawGameEvent] = []
         for ev in lineup_event.raw_game_events:

@@ -866,6 +866,47 @@ def _calc_harmonic_mean(w1: float, w2: float) -> float:
     return 2.0 / (1.0 / w1 + 1.0 / w2)
 
 
+def _replacement_weights(my_lineup: LineupStatSet, off_lineups: LineupStatSet, harmonic_weights: set[str]) -> None:
+    """Replace totals and possessions in place before differencing the remaining fields."""
+    for key in harmonic_weights:
+        existing = my_lineup.get(key)
+        old_val_override = existing.get("override") if isinstance(existing, dict) else None
+        my_val = _num(my_lineup, key, 0.0)
+        off_val = _num(off_lineups, key, 0.0)
+        if my_val > 0 and off_val > 0:
+            my_lineup[key] = {"value": _calc_harmonic_mean(my_val, off_val)}
+        else:
+            my_lineup[key] = {"value": 0.0}
+        if old_val_override:
+            # (bug-for-bug: reads my_lineup[key]["old_value"] off the
+            # object just reassigned above -- see _combine_replacement_on_off)
+            cur_old_val = _field_val(my_lineup.get(key), "old_value", 0.0)
+            off_old_val = _field_val(off_lineups.get(key), "old_value", 0.0)
+            if cur_old_val > 0 and off_old_val > 0:
+                my_lineup[key]["old_value"] = _calc_harmonic_mean(cur_old_val, off_old_val)
+                my_lineup[key]["override"] = old_val_override
+            else:
+                my_lineup[key]["old_value"] = 0.0
+
+
+def _replacement_diffs(my_lineup: LineupStatSet, off_lineups: LineupStatSet, harmonic_weights: set[str]) -> None:
+    """Subtract the complementary lineup, preserving any override and pre-override difference."""
+    for key, field in list(my_lineup.items()):
+        if key in IGNORE_FIELDS or key in harmonic_weights:
+            continue
+        val = _field_val(field, "value", 0.0)
+        off_field = off_lineups.get(key)
+        off_val = _field_val(off_field, "value", 0.0)
+        new_field: LineupStatSet = {"value": val - off_val}
+        override = field.get("override") if isinstance(field, dict) else None
+        if override:
+            old_val = _field_val(field, "old_value", 0.0)
+            off_old_val = _field_val(off_field, "old_value", 0.0)
+            new_field["old_value"] = old_val - off_old_val
+            new_field["override"] = override
+        my_lineup[key] = new_field
+
+
 def _combine_replacement_on_off(
     mutable_replacement_obj: LineupStatSet,
     key_source: list[str],
@@ -933,40 +974,8 @@ def _combine_replacement_on_off(
         off_lineups = my_lineup.get("offLineups") or _empty_lineup()
         complete_weighted_avg(off_lineups)  # mutates off_lineups in place
 
-        for key in harmonic_weights:
-            existing = my_lineup.get(key)
-            old_val_override = existing.get("override") if isinstance(existing, dict) else None
-            my_val = _num(my_lineup, key, 0.0)
-            off_val = _num(off_lineups, key, 0.0)
-            if my_val > 0 and off_val > 0:
-                my_lineup[key] = {"value": _calc_harmonic_mean(my_val, off_val)}
-            else:
-                my_lineup[key] = {"value": 0.0}
-            if old_val_override:
-                # (bug-for-bug: reads my_lineup[key]["old_value"] off the
-                # object just reassigned above -- see docstring)
-                cur_old_val = _field_val(my_lineup.get(key), "old_value", 0.0)
-                off_old_val = _field_val(off_lineups.get(key), "old_value", 0.0)
-                if cur_old_val > 0 and off_old_val > 0:
-                    my_lineup[key]["old_value"] = _calc_harmonic_mean(cur_old_val, off_old_val)
-                    my_lineup[key]["override"] = old_val_override
-                else:
-                    my_lineup[key]["old_value"] = 0.0
-
-        for key, field in list(my_lineup.items()):
-            if key in IGNORE_FIELDS or key in harmonic_weights:
-                continue
-            val = _field_val(field, "value", 0.0)
-            off_field = off_lineups.get(key)
-            off_val = _field_val(off_field, "value", 0.0)
-            new_field: LineupStatSet = {"value": val - off_val}
-            override = field.get("override") if isinstance(field, dict) else None
-            if override:
-                old_val = _field_val(field, "old_value", 0.0)
-                off_old_val = _field_val(off_field, "old_value", 0.0)
-                new_field["old_value"] = old_val - off_old_val
-                new_field["override"] = override
-            my_lineup[key] = new_field
+        _replacement_weights(my_lineup, off_lineups, harmonic_weights)
+        _replacement_diffs(my_lineup, off_lineups, harmonic_weights)
 
     if rep_on_off_diag_mode == 0:
         mutable_replacement_obj.pop("myLineups", None)

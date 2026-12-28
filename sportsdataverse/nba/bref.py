@@ -248,11 +248,7 @@ def _bref_table(html: str, table_id: str | None = None) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame()
 
-    keys: list[str] = []
-    for row in rows:
-        for key in row:
-            if key not in keys:
-                keys.append(key)
+    keys = dict.fromkeys(key for row in rows for key in row)
     return pl.DataFrame(
         {key: [row.get(key) for row in rows] for key in keys},
         schema={key: pl.Utf8 for key in keys},

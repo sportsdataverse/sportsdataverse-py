@@ -244,6 +244,9 @@ jobs:
         # File list comes from [tool.mypy] in pyproject.toml; it is a ratchet
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
+      - name: mypy (isolated raw-source check from the Windows wheel job)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: uv run --frozen python -m mypy sportsdataverse/raw_source.py
       - name: Follow provider and loader imports without skipping their return types
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen --with pandas-stubs==3.1.2.261202 mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py

@@ -5599,6 +5599,78 @@ def render_providers_json(autodoc_by_scope: dict[str | None, list[str]]) -> str:
     return json.dumps({"total": len(seen), "sports": sports}, indent=2)
 
 
+def _render_league_docs(prefix: str, i: int, out: dict[str, str], anchor_map: dict[str, dict[str, str]]) -> list[str]:
+    """Render a league with its original sidebar position and report the names used by the intro."""
+    apis = _apis_for(prefix)
+    loaders = _loader_doc_views(prefix)
+    out[f"{prefix}/_category_.json"] = render_category(_doc_display_name(prefix), 10 + i, True)
+    # Sidebar order within a league's Reference category: Loaders first (1),
+    # then native/flat APIs (NHL/MLB API; 10+), then ESPN APIs (site/web/core;
+    # 20+). _apis_for returns ESPN first then flat, so assign position by kind
+    # rather than by iteration order.
+    espn_n = flat_n = 0
+    for a in apis:
+        if a["kind"] == "espn":
+            pos = 20 + espn_n
+            espn_n += 1
+        else:
+            pos = 10 + flat_n
+            flat_n += 1
+        out[f"{prefix}/reference/{a['slug']}.md"] = render_reference_page(prefix, a["name"], pos)
+    if loaders:
+        out[f"{prefix}/reference/loaders.md"] = render_loaders_page(prefix, 1)
+    # Autodoc page for hand-written functions not covered by the generated
+    # endpoint/loader pages above. "Already documented" is judged against the
+    # other rendered pages for THIS league only (everything emitted so far
+    # under `{prefix}/`), never against the autodoc page itself -- avoids
+    # circularity and matches the coverage gate's per-league corpus
+    # (`_docs_corpus(league)` = `docs/docs/{league}/**` only). Conceptual pages
+    # outside the league dir are deliberately NOT consulted here so the autodoc
+    # set stays in lockstep with what `--coverage` counts as missing.
+    # Compute autodoc names from the reference-pages corpus (index excluded) so
+    # the function count is available for the index table link.  The index
+    # contains only table links, not function names, so excluding it from this
+    # corpus does not change which names are "already documented".
+    ref_corpus = "\n".join(c for rel, c in out.items() if rel.startswith(f"{prefix}/") and rel.endswith(".md"))
+    autodoc_names_list = _autodoc_names(prefix, ref_corpus)
+    # {slug: content} for this league's reference pages (already in `out`), used
+    # to anchor each Python function in the parity table to its doc page.
+    ref_prefix = f"{prefix}/reference/"
+    ref_pages = {
+        rel[len(ref_prefix) : -3]: c for rel, c in out.items() if rel.startswith(ref_prefix) and rel.endswith(".md")
+    }
+    # Compute the autodoc page against the reference-pages corpus only -- the
+    # SAME corpus as autodoc_names_list above -- NOT the index. The index now
+    # carries the Python<->R parity table, which mentions autodoc function names;
+    # including it here would make render_autodoc_page consider those functions
+    # "already documented" and drop them from additional.md, breaking the parity
+    # links that point at additional#<fn>. Excluding the index keeps the autodoc
+    # page in lockstep with autodoc_names_list (the index has no function-name
+    # headers of its own, so this doesn't lose any real documentation signal).
+    # Rendered before the index so the family split below covers it and the
+    # parity table can link each function's family page.
+    autodoc = render_autodoc_page(prefix, ref_corpus)
+    if autodoc is not None:
+        out[f"{prefix}/reference/{_AUTODOC_PAGE}"] = autodoc
+    moved = _split_family_pages(out, prefix, anchor_map)
+    highlights_count = len(_highlighted_names(prefix, autodoc_names_list))
+    remaining_count = len(autodoc_names_list) - highlights_count
+    out[f"{prefix}/index.md"] = render_league_index(
+        prefix,
+        has_additional=bool(remaining_count),
+        additional_count=remaining_count,
+        has_highlights=bool(highlights_count),
+        highlights_count=highlights_count,
+        r_parity=_r_parity_rows(prefix, ref_pages, autodoc_names_list, moved),
+        r_pkg=_R_PARITY_PACKAGE.get(prefix),
+        source_rows=_league_source_rows(prefix, autodoc_names=autodoc_names_list, moved=moved),
+        category_rows=_league_category_rows(prefix, autodoc_names_list, moved),
+    )
+    if apis or loaders or autodoc is not None:
+        out[f"{prefix}/reference/_category_.json"] = render_category("Reference", 1, True)
+    return autodoc_names_list
+
+
 def _render_docs_all() -> dict[str, str]:
     """{relpath: content} for the full generated docs staging tree.
 
@@ -5608,76 +5680,7 @@ def _render_docs_all() -> dict[str, str]:
     autodoc_by_scope: dict[str | None, list[str]] = {}
     preserved = _preserved_docs_corpus()
     for i, prefix in enumerate(_doc_leagues()):
-        apis = _apis_for(prefix)
-        loaders = _loader_doc_views(prefix)
-        out[f"{prefix}/_category_.json"] = render_category(_doc_display_name(prefix), 10 + i, True)
-        # Sidebar order within a league's Reference category: Loaders first (1),
-        # then native/flat APIs (NHL/MLB API; 10+), then ESPN APIs (site/web/core;
-        # 20+). _apis_for returns ESPN first then flat, so assign position by kind
-        # rather than by iteration order.
-        espn_n = flat_n = 0
-        for a in apis:
-            if a["kind"] == "espn":
-                pos = 20 + espn_n
-                espn_n += 1
-            else:
-                pos = 10 + flat_n
-                flat_n += 1
-            out[f"{prefix}/reference/{a['slug']}.md"] = render_reference_page(prefix, a["name"], pos)
-        if loaders:
-            out[f"{prefix}/reference/loaders.md"] = render_loaders_page(prefix, 1)
-        # Autodoc page for hand-written functions not covered by the generated
-        # endpoint/loader pages above. "Already documented" is judged against the
-        # other rendered pages for THIS league only (everything emitted so far
-        # under `{prefix}/`), never against the autodoc page itself -- avoids
-        # circularity and matches the coverage gate's per-league corpus
-        # (`_docs_corpus(league)` = `docs/docs/{league}/**` only). Conceptual pages
-        # outside the league dir are deliberately NOT consulted here so the autodoc
-        # set stays in lockstep with what `--coverage` counts as missing.
-        # Compute autodoc names from the reference-pages corpus (index excluded) so
-        # the function count is available for the index table link.  The index
-        # contains only table links, not function names, so excluding it from this
-        # corpus does not change which names are "already documented".
-        ref_corpus = "\n".join(c for rel, c in out.items() if rel.startswith(f"{prefix}/") and rel.endswith(".md"))
-        autodoc_names_list = _autodoc_names(prefix, ref_corpus)
-        # Kept for intro.md's table below: it must count the SAME hand-written names this
-        # league's own index counts, or the two pages report different totals.
-        autodoc_by_scope[prefix] = autodoc_names_list
-        # {slug: content} for this league's reference pages (already in `out`), used
-        # to anchor each Python function in the parity table to its doc page.
-        ref_prefix = f"{prefix}/reference/"
-        ref_pages = {
-            rel[len(ref_prefix) : -3]: c for rel, c in out.items() if rel.startswith(ref_prefix) and rel.endswith(".md")
-        }
-        # Compute the autodoc page against the reference-pages corpus only -- the
-        # SAME corpus as autodoc_names_list above -- NOT the index. The index now
-        # carries the Python<->R parity table, which mentions autodoc function names;
-        # including it here would make render_autodoc_page consider those functions
-        # "already documented" and drop them from additional.md, breaking the parity
-        # links that point at additional#<fn>. Excluding the index keeps the autodoc
-        # page in lockstep with autodoc_names_list (the index has no function-name
-        # headers of its own, so this doesn't lose any real documentation signal).
-        # Rendered before the index so the family split below covers it and the
-        # parity table can link each function's family page.
-        autodoc = render_autodoc_page(prefix, ref_corpus)
-        if autodoc is not None:
-            out[f"{prefix}/reference/{_AUTODOC_PAGE}"] = autodoc
-        moved = _split_family_pages(out, prefix, anchor_map)
-        highlights_count = len(_highlighted_names(prefix, autodoc_names_list))
-        remaining_count = len(autodoc_names_list) - highlights_count
-        out[f"{prefix}/index.md"] = render_league_index(
-            prefix,
-            has_additional=bool(remaining_count),
-            additional_count=remaining_count,
-            has_highlights=bool(highlights_count),
-            highlights_count=highlights_count,
-            r_parity=_r_parity_rows(prefix, ref_pages, autodoc_names_list, moved),
-            r_pkg=_R_PARITY_PACKAGE.get(prefix),
-            source_rows=_league_source_rows(prefix, autodoc_names=autodoc_names_list, moved=moved),
-            category_rows=_league_category_rows(prefix, autodoc_names_list, moved),
-        )
-        if apis or loaders or autodoc is not None:
-            out[f"{prefix}/reference/_category_.json"] = render_category("Reference", 1, True)
+        autodoc_by_scope[prefix] = _render_league_docs(prefix, i, out, anchor_map)
     for scope in _SUBPACKAGE_HOMES:
         # Nothing else documents a subpackage, so its page holds every in-scope name.
         autodoc_by_scope[scope] = _autodoc_names(scope, "")

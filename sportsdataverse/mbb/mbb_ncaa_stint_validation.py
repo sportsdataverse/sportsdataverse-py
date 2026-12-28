@@ -148,7 +148,7 @@ from enum import Enum
 
 from sportsdataverse.mbb.mbb_ncaa_events import parse_any_play
 from sportsdataverse.mbb.mbb_ncaa_models import LineupEvent, PlayerCodeId
-from sportsdataverse.mbb.mbb_ncaa_names import build_tidy_player_context, code_from_box, tidy_player
+from sportsdataverse.mbb.mbb_ncaa_names import TidyPlayerContext, build_tidy_player_context, code_from_box, tidy_player
 from sportsdataverse.mbb.mbb_ncaa_stints import (
     build_lineup_id,
     build_new_player_list,
@@ -510,6 +510,45 @@ def handle_common_sub_bug(
     return ([], BadLineupClump([fixed_lineup_ev], good))
 
 
+def _unaccounted_players(
+    clump: BadLineupClump, candidates: list[PlayerCodeId], expected_size_diff: int, tidy_ctx: TidyPlayerContext
+) -> tuple[list[PlayerCodeId], int | None]:
+    """Freeze the first exact match, or retain the final shortlist if it overshoots."""
+    head = clump.evs[0]
+    for index, ev in enumerate(clump.evs):
+        # The upstream head check uses structural equality, even for later events.
+        subbed_out = [] if ev == head else ev.players_out
+        seen = []
+        for raw in ev.raw_game_events:
+            if raw.team is None:
+                continue
+            player = parse_any_play(raw.team)
+            if player is not None:
+                seen.append(code_from_box(tidy_player(player, tidy_ctx)[0], tidy_ctx.box_lineup, ev.team.team))
+        candidates = [p for p in candidates if p not in subbed_out and p not in seen]
+        if len(candidates) == expected_size_diff:
+            return candidates, index
+    return candidates, None
+
+
+def _rebuild_clump(
+    clump: BadLineupClump, filtered_candidates: list[PlayerCodeId], matching_index: int | None
+) -> list[LineupEvent]:
+    """Remove absent players through the match, then propagate substitutions from the repaired lineup."""
+    tidied_evs: list[LineupEvent] = []
+    last_ev: LineupEvent | None = None
+    for index, ev in enumerate(clump.evs):
+        if matching_index is not None and index > matching_index:
+            prev_ev = last_ev if last_ev is not None else ev
+            new_ev = replace(ev, players=build_new_player_list(ev, prev_ev))
+        else:
+            new_ev = replace(ev, players=[p for p in ev.players if p not in filtered_candidates])
+        tidied_evs.append(new_ev)
+        last_ev = new_ev
+
+    return tidied_evs
+
+
 def find_missing_subs(
     clump: BadLineupClump,
     box_lineup: LineupEvent,
@@ -582,50 +621,13 @@ def find_missing_subs(
         return ([], clump)
 
     expected_size_diff = len(candidates) - 5
-    tidy_ctx = build_tidy_player_context(box_lineup)
-    head = clump.evs[0]
-
-    curr_candidates = candidates
-    matching_index: int | None = None
-    for index, ev in enumerate(clump.evs):
-        if matching_index is not None:
-            # Phase 2: candidate already matched -- freeze and skip.
-            continue
-        if ev == head:
-            candidates_who_sub_out: list[PlayerCodeId] = []
-        else:
-            candidates_who_sub_out = [p for p in ev.players_out if p in curr_candidates]
-        candidates_who_are_in_plays: list[PlayerCodeId] = []
-        for raw in ev.raw_game_events:
-            if raw.team is None:
-                continue
-            player = parse_any_play(raw.team)
-            if player is None:
-                continue
-            code = code_from_box(tidy_player(player, tidy_ctx)[0], tidy_ctx.box_lineup, ev.team.team)
-            if code in curr_candidates:
-                candidates_who_are_in_plays.append(code)
-        curr_candidates = [
-            p for p in curr_candidates if p not in candidates_who_sub_out and p not in candidates_who_are_in_plays
-        ]
-        if len(curr_candidates) == expected_size_diff:
-            matching_index = index
-
-    filtered_candidates = curr_candidates
+    filtered_candidates, matching_index = _unaccounted_players(
+        clump, candidates, expected_size_diff, build_tidy_player_context(box_lineup)
+    )
     if not (filtered_candidates and len(filtered_candidates) <= expected_size_diff):
         return ([], clump)
 
-    tidied_evs: list[LineupEvent] = []
-    last_ev: LineupEvent | None = None
-    for index, ev in enumerate(clump.evs):
-        if matching_index is not None and index > matching_index:
-            prev_ev = last_ev if last_ev is not None else ev
-            new_ev = replace(ev, players=build_new_player_list(ev, prev_ev))
-        else:
-            new_ev = replace(ev, players=[p for p in ev.players if p not in filtered_candidates])
-        tidied_evs.append(new_ev)
-        last_ev = new_ev
-
+    tidied_evs = _rebuild_clump(clump, filtered_candidates, matching_index)
     good_lineups: list[LineupEvent] = []
     bad_lineups: list[LineupEvent] = []
     for ev in tidied_evs:

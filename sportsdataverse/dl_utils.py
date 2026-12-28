@@ -30,7 +30,15 @@ import requests
 
 from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse._proxy_connect import ProxyHostAdapter
-from sportsdataverse.errors import NoDataError, _is_data_body, _may_be_json, _redact_secrets, no_espn_data
+from sportsdataverse.errors import (
+    _SECRET_HEADER,
+    _redact_exception,
+    NoDataError,
+    _is_data_body,
+    _may_be_json,
+    _redact_secrets,
+    no_espn_data,
+)
 
 
 if _TYPE_CHECKING:
@@ -63,12 +71,6 @@ _URLLIB3_LOGGERS = ("urllib3.connectionpool", "urllib3.connection", "urllib3.uti
 for _urllib3_logger in _URLLIB3_LOGGERS:
     logging.getLogger(_urllib3_logger).addFilter(_RedactSecretsFilter())
 
-# A request header that carries a credential (``Authorization``, ``Cookie``, ``X-Api-Key``,
-# ``x-api-secret``, ``X-Authorization``, ...): dropped from an exception's request, and a
-# request that sends one is never cached. ponytail: name-based; a credential under an unrelated
-# header name would still be cached -- add the name here.
-_SECRET_HEADER = re.compile(r"auth|cookie|key|secret|token|password", re.IGNORECASE)
-
 
 def _carries_credential(headers: Any, session: Any) -> bool:
     """True when the request authenticates outside its URL: a credential header, or a caller's
@@ -84,53 +86,6 @@ def _carries_credential(headers: Any, session: Any) -> bool:
             return True
         names += [str(h) for h in (getattr(session, "headers", None) or {})]
     return any(_SECRET_HEADER.search(n) for n in names)
-
-
-def _redact_exception(exc: BaseException) -> None:
-    """Redact credentials from ``exc`` and every exception chained to it, in place.
-
-    requests' ``ConnectionError`` quotes the request path, query string and all, and
-    chains urllib3's ``MaxRetryError``, which quotes it again; re-raising it, or a
-    wrapper's ``raise ... from exc``, would print both. Their attributes hold the same
-    URL (``err.url``, ``err.request.url``) and the request's ``Authorization`` /
-    ``Cookie`` headers, which an error reporter that serializes attributes would send
-    on; the URLs are redacted and those headers dropped, as sportsdataverse-js
-    ``safeCause`` does.
-    """
-    seen: set[int] = set()
-    todo: list[BaseException | None] = [exc]
-    while todo:
-        err = todo.pop()
-        if err is None or id(err) in seen:
-            continue
-        seen.add(id(err))
-        try:
-            text = str(err)
-        except Exception:  # noqa: BLE001 -- a broken __str__ must not mask the real failure
-            text = ""
-        clean = _redact_secrets(text)
-        if clean != text:
-            err.args = (clean,)
-        # String attributes: urllib3's ``url`` and the ``_message`` its ``__reduce__``
-        # pickles (a QueueHandler or a worker process would carry it on).
-        for name, value in list(getattr(err, "__dict__", {}).items()):
-            if isinstance(value, str):
-                err.__dict__[name] = _redact_secrets(value)
-        request = getattr(err, "request", None)
-        url = getattr(request, "url", None)
-        if request is not None and isinstance(url, str):
-            try:
-                request.url = _redact_secrets(url)
-            except (AttributeError, TypeError):
-                pass
-        headers = getattr(request, "headers", None)
-        if headers is not None:
-            try:
-                for name in [h for h in headers if _SECRET_HEADER.search(str(h))]:
-                    del headers[name]
-            except (AttributeError, TypeError):
-                pass
-        todo += [err.__cause__, err.__context__]
 
 
 # Module-level pooled session: reuses TCP connections across the many small
@@ -737,6 +692,85 @@ def _store_download(
         _cache_json(response, url, cache_params, cache_ttl)
 
 
+@_dataclass(frozen=True, repr=False)
+class _DownloadPlan:
+    """Transport settings resolved once, before the first network attempt."""
+
+    url: str
+    params: _Mapping[str, object]
+    headers: _Mapping[str, str] | None
+    proxy: _Mapping[str, str] | None
+    timeout: float | tuple[float, float] | None | _Unset
+    attempts: int
+    retry_statuses: _Container[int]
+    body: dict[str, object]
+    cacheable: bool
+    cache_params: dict[str, object]
+    cache_ttl: _timedelta | float | None
+
+
+def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Logger) -> requests.Response:
+    """Run one cache miss with its own fallback route and shared retry budget."""
+    url, params, headers, timeout, body = plan.url, plan.params, plan.headers, plan.timeout, plan.body
+    route = _DownloadRoute(url, plan.proxy)
+    attempts = plan.attempts
+    budget = _RetryBudget(url, logger, attempts, _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT)))
+    permanent_403 = urlsplit(str(url)).hostname in _PERMANENT_403_HOSTS
+    for attempt in range(attempts):
+        # A connection error must not reuse the previous attempt's response: its Retry-After would
+        # be honored again and spend the wait budget on a stale answer.
+        response = None
+        try:
+            send = session.post if body else session.get
+            response = send(
+                route.fetch_url, params=params, proxies=route.proxy, headers=headers, timeout=timeout, **body
+            )
+            response, status = _read_download_response(response)
+            if route.drop_unanswered(response, status) and attempt < attempts - 1:
+                continue
+            if status == 403:
+                response, status = route.resolve_refusal(
+                    send, response, logger, params=params, headers=headers, timeout=timeout, **body
+                )
+            if _retryable_status(status, plan.retry_statuses, permanent_403) and budget.retry_status(
+                response, status, attempt
+            ):
+                continue
+            _store_download(response, status, url, plan.cacheable, plan.cache_params, plan.cache_ttl)
+            return response
+        except NoDataError:
+            # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
+            # answer — retrying cannot change it and only amplifies load against a
+            # rate-limited host. Fail fast instead of burning the retry budget.
+            raise
+        except ValueError as e:
+            # A malformed request (requests' MissingSchema / InvalidURL / InvalidSchema /
+            # InvalidHeader are all ValueErrors) fails the same way every time: raise it
+            # now instead of retrying it with backoff for ~50 s (A-L30).
+            _redact_exception(e)
+            raise
+        except (requests.exceptions.InvalidJSONError, TypeError) as e:
+            # An unencodable ``json_body`` is a bad request that fails the same way on every retry:
+            # ``float("nan")`` is requests' InvalidJSONError (an OSError), a ``date`` / ``Decimal``
+            # json's TypeError. Any other TypeError is a programming error: raised now, not retried.
+            _redact_exception(e)
+            if isinstance(e, TypeError) and "json" not in body:
+                raise
+            raise ValueError(f"the request body is not valid JSON: {e}") from e
+        except Exception as e:
+            # Before anything logs or re-raises it: requests quotes the URL, key and all.
+            _redact_exception(e)
+            # requests.RequestException inherits OSError. Do not replay implementation
+            # defects, especially after a write may already have reached the provider.
+            if not isinstance(e, OSError):
+                raise
+            route.on_transport_error()
+            if not budget.retry_transport(response, e, attempt, params):
+                raise
+
+    raise RuntimeError("Request ended without a response or exception")  # pragma: no cover
+
+
 # A caller explicitly disabling the cache can use the full requests API.
 @_overload
 def download(
@@ -941,63 +975,20 @@ def download(
     if cached is not None:
         return CachedResponse(cached, url=url, status_code=200, from_cache=True)
 
-    route = _DownloadRoute(url, proxy)
-    attempts = max(int(num_retries), 0) + 1
-    budget = _RetryBudget(url, logger, attempts, _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT)))
-    permanent_403 = urlsplit(str(url)).hostname in _PERMANENT_403_HOSTS
-    for attempt in range(attempts):
-        # A connection error must not reuse the previous attempt's response: its Retry-After would
-        # be honored again and spend the wait budget on a stale answer.
-        response = None
-        try:
-            send = session.post if body else session.get
-            response = send(
-                route.fetch_url, params=params, proxies=route.proxy, headers=headers, timeout=timeout, **body
-            )
-            response, status = _read_download_response(response)
-            if route.drop_unanswered(response, status) and attempt < attempts - 1:
-                continue
-            if status == 403:
-                response, status = route.resolve_refusal(
-                    send, response, logger, params=params, headers=headers, timeout=timeout, **body
-                )
-            if _retryable_status(status, retry_statuses, permanent_403) and budget.retry_status(
-                response, status, attempt
-            ):
-                continue
-            _store_download(response, status, url, cacheable, cache_params, cache_ttl)
-            return response
-        except NoDataError:
-            # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
-            # answer — retrying cannot change it and only amplifies load against a
-            # rate-limited host. Fail fast instead of burning the retry budget.
-            raise
-        except ValueError as e:
-            # A malformed request (requests' MissingSchema / InvalidURL / InvalidSchema /
-            # InvalidHeader are all ValueErrors) fails the same way every time: raise it
-            # now instead of retrying it with backoff for ~50 s (A-L30).
-            _redact_exception(e)
-            raise
-        except (requests.exceptions.InvalidJSONError, TypeError) as e:
-            # An unencodable ``json_body`` is a bad request that fails the same way on every retry:
-            # ``float("nan")`` is requests' InvalidJSONError (an OSError), a ``date`` / ``Decimal``
-            # json's TypeError. Any other TypeError is a programming error: raised now, not retried.
-            _redact_exception(e)
-            if isinstance(e, TypeError) and json_body is None:
-                raise
-            raise ValueError(f"the request body is not valid JSON: {e}") from e
-        except Exception as e:
-            # Before anything logs or re-raises it: requests quotes the URL, key and all.
-            _redact_exception(e)
-            # requests.RequestException inherits OSError. Do not replay implementation
-            # defects, especially after a write may already have reached the provider.
-            if not isinstance(e, OSError):
-                raise
-            route.on_transport_error()
-            if not budget.retry_transport(response, e, attempt, params):
-                raise
-
-    raise RuntimeError("Request ended without a response or exception")  # pragma: no cover
+    plan = _DownloadPlan(
+        url=url,
+        params=params,
+        headers=headers,
+        proxy=proxy,
+        timeout=timeout,
+        attempts=max(int(num_retries), 0) + 1,
+        retry_statuses=retry_statuses,
+        body=body,
+        cacheable=cacheable,
+        cache_params=cache_params,
+        cache_ttl=cache_ttl,
+    )
+    return _execute_download(plan, session, logger)
 
 
 def init_request_settings(

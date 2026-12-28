@@ -979,6 +979,42 @@ def parse_rotation_resultsets(raw_rotation: dict) -> dict[str, list[dict]]:
     return out
 
 
+def _group_periods(rows: list[dict]) -> dict[int, list[dict]]:
+    periods: list[int] = sorted({int(r["period"]) for r in rows})
+    rows_by_period: dict[int, list[dict]] = {p: [] for p in periods}
+    for r in rows:
+        rows_by_period[int(r["period"])].append(r)
+    return rows_by_period
+
+
+def _ordered_rotation_rows(enhanced_pbp: pl.DataFrame) -> tuple[list[dict], bool]:
+    need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
+    # person_id (the outgoing player) and description (the incoming name) place each sub per player.
+    need_cols += [c for c in ("person_id", "description") if c in enhanced_pbp.columns]
+    # order_index is carried onto each lineup row as the pbp row key (null when the frame has none).
+    need_cols += [c for c in ("order_index",) if c in enhanced_pbp.columns]
+    pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
+    # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
+    # carries a complete, unique integer one, else row position. Never ``action_number``
+    # (typing order). The pbp and quarter-box paths below still fall back to ``action_number``.
+    has_order = (
+        "order_index" in enhanced_pbp.columns
+        and enhanced_pbp["order_index"].dtype.is_integer()
+        and enhanced_pbp["order_index"].null_count() == 0
+        and enhanced_pbp["order_index"].n_unique() == enhanced_pbp.height
+    )
+    if "order_index" in enhanced_pbp.columns and not has_order:
+        logger.warning(
+            "players_on_court_from_rotation: order_index is not a complete, unique integer column "
+            "(dtype %s); same-clock ties follow the row order instead",
+            enhanced_pbp["order_index"].dtype,
+        )
+    order = enhanced_pbp["order_index"].to_list() if has_order else range(enhanced_pbp.height)
+    for r, o in zip(pbp_rows, order, strict=True):
+        r["_order"] = int(o)
+    return pbp_rows, has_order
+
+
 def players_on_court_from_rotation(
     enhanced_pbp: pl.DataFrame,
     rotation: dict[str, list[dict]],
@@ -1072,30 +1108,7 @@ def players_on_court_from_rotation(
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
     # Fetch per-row elapsed times, period-start flags, and team-separated sub maps.
-    need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
-    # person_id (the outgoing player) and description (the incoming name) place each sub per player.
-    need_cols += [c for c in ("person_id", "description") if c in enhanced_pbp.columns]
-    # order_index is carried onto each lineup row as the pbp row key (null when the frame has none).
-    need_cols += [c for c in ("order_index",) if c in enhanced_pbp.columns]
-    pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
-    # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
-    # carries a complete, unique integer one, else row position. Never ``action_number``
-    # (typing order). The pbp and quarter-box paths below still fall back to ``action_number``.
-    has_order = (
-        "order_index" in enhanced_pbp.columns
-        and enhanced_pbp["order_index"].dtype.is_integer()
-        and enhanced_pbp["order_index"].null_count() == 0
-        and enhanced_pbp["order_index"].n_unique() == enhanced_pbp.height
-    )
-    if "order_index" in enhanced_pbp.columns and not has_order:
-        logger.warning(
-            "players_on_court_from_rotation: order_index is not a complete, unique integer column "
-            "(dtype %s); same-clock ties follow the row order instead",
-            enhanced_pbp["order_index"].dtype,
-        )
-    order = enhanced_pbp["order_index"].to_list() if has_order else range(enhanced_pbp.height)
-    for r, o in zip(pbp_rows, order, strict=True):
-        r["_order"] = int(o)
+    pbp_rows, has_order = _ordered_rotation_rows(enhanced_pbp)
 
     # The rotation clock runs on the game's own period lengths (WNBA quarters
     # are 600 s, its pre-2006 halves 1200 s) -- never assume the NBA's 720 s.
@@ -1634,10 +1647,8 @@ def players_on_court_from_pbp(
     name_map = _sub_name_map(rows, raw_box, _boxscore_name_map(raw_box), _name_map_from_pbp_actors(rows))
 
     # Group rows by period, preserving the sorted (order_index) order within each.
-    periods: list[int] = sorted({int(r["period"]) for r in rows})
-    rows_by_period: dict[int, list[dict]] = {p: [] for p in periods}
-    for r in rows:
-        rows_by_period[int(r["period"])].append(r)
+    rows_by_period = _group_periods(rows)
+    periods = list(rows_by_period)
 
     out_rows: list[dict] = []
     for pi, period in enumerate(periods):
@@ -1992,6 +2003,20 @@ def _loose_name_matches(name: str, people: Sequence[tuple[int, str, str]]) -> li
     return []
 
 
+def _box_score_names(raw_box: dict | None) -> tuple[dict[int, list[tuple[int, str, str]]], dict[int, str]]:
+    people: dict[int, list[tuple[int, str, str]]] = {}
+    firsts: dict[int, str] = {}
+    bt = (raw_box or {}).get("boxScoreTraditional") or {}
+    for side in ("homeTeam", "awayTeam"):
+        team = bt.get(side) or {}
+        for p in team.get("players") or []:
+            if team.get("teamId") and p.get("personId"):
+                firsts[int(p["personId"])] = _fold_name(p.get("firstName"))
+                person = (int(p["personId"]), _fold_name(p.get("firstName")), _fold_name(p.get("familyName")))
+                people.setdefault(int(team["teamId"]), []).append(person)
+    return people, firsts
+
+
 def _sub_name_map(
     rows: list[dict],
     raw_box: dict | None,
@@ -2017,16 +2042,7 @@ def _sub_name_map(
         ``{team_id: {name: [person_id, ...]}}``. A name nobody fits stays absent.
     """
     merged = _merge_name_maps(*maps)
-    people: dict[int, list[tuple[int, str, str]]] = {}
-    firsts: dict[int, str] = {}
-    bt = (raw_box or {}).get("boxScoreTraditional") or {}
-    for side in ("homeTeam", "awayTeam"):
-        team = bt.get(side) or {}
-        for p in team.get("players") or []:
-            if team.get("teamId") and p.get("personId"):
-                firsts[int(p["personId"])] = _fold_name(p.get("firstName"))
-                person = (int(p["personId"]), _fold_name(p.get("firstName")), _fold_name(p.get("familyName")))
-                people.setdefault(int(team["teamId"]), []).append(person)
+    people, firsts = _box_score_names(raw_box)
 
     outgoing: dict[int, dict[str, list[int]]] = {}
     subs = [r for r in rows if r["is_substitution"] and r["team_id"]]
@@ -2056,6 +2072,30 @@ def _sub_name_map(
         if ids:
             names[name] = ids
     return merged
+
+
+def _quarter_box_rows(enhanced_pbp: pl.DataFrame) -> list[dict]:
+    sort_col = "order_index" if "order_index" in enhanced_pbp.columns else "action_number"
+    return (
+        enhanced_pbp.sort(sort_col)
+        .select(
+            [
+                "game_id",
+                "action_number",
+                "period",
+                "seconds_remaining",
+                "team_id",
+                "person_id",
+                "player_name",
+                "player_name_i",
+                "description",
+                "is_substitution",
+                *_event_kind_columns(enhanced_pbp),
+                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
+            ]
+        )
+        .to_dicts()
+    )
 
 
 def players_on_court_from_quarter_boxscores(
@@ -2163,27 +2203,7 @@ def players_on_court_from_quarter_boxscores(
     if enhanced_pbp is None or enhanced_pbp.is_empty():
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
-    sort_col = "order_index" if "order_index" in enhanced_pbp.columns else "action_number"
-    rows = (
-        enhanced_pbp.sort(sort_col)
-        .select(
-            [
-                "game_id",
-                "action_number",
-                "period",
-                "seconds_remaining",
-                "team_id",
-                "person_id",
-                "player_name",
-                "player_name_i",
-                "description",
-                "is_substitution",
-                *_event_kind_columns(enhanced_pbp),
-                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
-            ]
-        )
-        .to_dicts()
-    )
+    rows = _quarter_box_rows(enhanced_pbp)
 
     # Merge the period-box roster union with names learned from every row's
     # own actor identity across the whole game — the latter covers bench
@@ -2202,10 +2222,8 @@ def players_on_court_from_quarter_boxscores(
         _boxscore_name_map(raw_box) if raw_box else {},
     )
 
-    periods: list[int] = sorted({int(r["period"]) for r in rows})
-    rows_by_period: dict[int, list[dict]] = {p: [] for p in periods}
-    for r in rows:
-        rows_by_period[int(r["period"])].append(r)
+    rows_by_period = _group_periods(rows)
+    periods = list(rows_by_period)
 
     def _seed_period(period: int, team_id: int, pbp_seed: list[int | None]) -> list[int | None]:
         """Prefer the period's exact range-box seed, unless its plays fit *pbp_seed* better."""

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import sys
+from copy import deepcopy
+from inspect import signature
 from pathlib import Path
 from typing import Any, Callable, Iterator
 from unittest.mock import patch
@@ -28,7 +30,34 @@ _GENERATED = {
     "generated.news": ("espn_nba_news", "parse_news", "news_nba.json", {}),
     "generated.plays": ("espn_nba_game_plays", "parse_event_plays", "event_plays_nba.json", {"event_id": "401584793"}),
 }
+_FOX = "sportsdataverse.cfb.cfb_fox_ext"
+# The roster, log and unindexed odds captures are shared NFL Bifrost tables.
+# Exercise the CFB readers with the team argument from test_cfb_fox_ext.
+_FOX_TABLES = {
+    "cfb.fox_roster": ("fox_cfb_team_roster", "tests/fixtures/fox_api/team_roster.json", "11"),
+    "cfb.fox_gamelog": ("fox_cfb_team_gamelog", "tests/fixtures/fox_api/team_gamelog.json", "11"),
+    "cfb.fox_boxscore": ("fox_cfb_boxscore", "tests/cfb/fixtures/fox_cfb_event_41616_data.json", "41616"),
+    "cfb.fox_odds": ("fox_cfb_odds", "tests/fixtures/fox_api/event_odds.json", "11195"),
+}
+_NHL = "tests/fixtures/nhl_player_impact"
+_NHL_INPUTS = (
+    f"{_NHL}/shifts_sample.parquet",
+    *(f"{_NHL}/xg_models/xg_model_{suffix}.json" for suffix in ("5v5", "st", "meta")),
+)
+PANELS = {
+    **{label: (_FOX, attr, (path,)) for label, (attr, path, _) in _FOX_TABLES.items()},
+    "mbb.ncaa_lineups": (
+        "sportsdataverse.mbb.mbb_ncaa_game_pbp",
+        "parse_ncaa_bb_game_pbp",
+        tuple(
+            f"tests/fixtures/ncaa/bigballr/html/pbp_{game}.html"
+            for game in ("6470186", "6479639", "6479592", "1613299")
+        ),
+    ),
+    "nhl.stints": ("sportsdataverse.nhl.nhl_rapm", "build_stints", (f"{_NHL}/pbp_sample.parquet",)),
+}
 _ADAPTERS = {
+    **PANELS,
     "cfb.fox_summary": (
         "sportsdataverse.cfb.cfb_pbp_fox",
         "fox_to_espn_summary",
@@ -58,6 +87,8 @@ INVOKES = set(_ADAPTERS) | set(_GENERATED)
 
 
 def secondary(case: dict[str, str]) -> tuple[str, ...]:
+    if case.get("invoke") == "nhl.stints":
+        return _NHL_INPUTS
     if case.get("invoke") == "hockeytech.events" and "pwhl" in case["fixture"]:
         return HOCKEY_INPUTS
     return ()
@@ -162,6 +193,107 @@ def _hockey(parser: Callable, payload: dict, case: dict[str, str], root: Path) -
     return frames
 
 
+def _fox_variants(label: str, payload: dict) -> Iterator[tuple[str, dict]]:
+    """Damage one real row at a time. Never compact or invent the surviving indices."""
+    yield "complete", payload
+    raw = deepcopy(payload)
+    if label == "cfb.fox_odds":
+        # Prices have no vendor indices. A short row cannot be aligned at all.
+        raw["sixPack"]["odds"]["rows"][0]["values"].pop(1)
+        yield "sparse", raw
+        return
+    if label == "cfb.fox_roster":
+        table = raw["groups"][0]
+    elif label == "cfb.fox_gamelog":
+        table = raw["sectionList"][0]["tables"][0]
+    else:
+        table = raw["boxscore"]["boxscoreSections"][0]["boxscoreItems"][0]["boxscoreTable"]
+    cells = table["rows"][0]["columns"]
+    middle = len(cells) // 2
+    cell = cells.pop(middle)
+    yield "sparse", raw
+    cells.insert(middle, cell)
+    cell["index"] = cells[middle - 1]["index"]
+    yield "duplicate_index", raw
+    del cell["index"]
+    yield "missing_index", raw
+
+
+def _fox_tables(parser: Callable, payload: dict, label: str, result: dict[str, Any]) -> dict[str, Any]:
+    import requests
+
+    frames = {}
+    result["native"] = {}
+    for variant, raw in _fox_variants(label, payload):
+        for mode in _MODES:
+            section = f"{variant}_{mode}"
+            with (
+                patch.object(sys.modules[_FOX], "_fox_get", return_value=deepcopy(raw)) as fetch,
+                patch.object(requests.Session, "send", side_effect=AssertionError("network disabled")),
+            ):
+                frame = parser(_FOX_TABLES[label][2], return_as_pandas=mode == "pandas")
+            fetch.assert_called_once()
+            result["native"][section] = [type(frame).__module__, type(frame).__name__, *map(str, frame.dtypes)]
+            frames[section] = frame
+    return frames
+
+
+def _mbb_lineups(parser: Callable, html: str, fixture: str) -> dict[str, pl.DataFrame]:
+    """Keep the inferred order before the walk and possession freeze can change it."""
+    game = Path(fixture).stem.rsplit("_", 1)[1]
+    module = sys.modules[parser.__module__]
+    infer: Callable[..., list[str | None]] = module._infer_starters
+    parameters = signature(infer)
+    starters: list[dict] = []
+
+    def record(*args: Any, **kwargs: Any) -> list:
+        five = infer(*args, **kwargs)
+        bound = parameters.bind(*args, **kwargs).arguments
+        starters.append(
+            {"game_id": game, "period": bound["period"], "team": bound["side_team"], "starters": list(five)}
+        )
+        return five
+
+    frames = {}
+    for mode, event in (("event", True), ("possession", False)):
+        starters.clear()
+        with patch.object(module, "_infer_starters", record):
+            plays = parser(html, game, event_lineups=event).with_row_index("event_index", offset=1)
+        frames[f"{mode}_plays"] = plays
+        frames[f"{mode}_starters"] = pl.DataFrame(starters)
+        # These pages identify players by name. Preserve the unresolved name or
+        # empty slot at its event, without assigning a fabricated athlete ID.
+        lineup = [f"{side}_{i}" for side in ("home", "away") for i in range(1, 6)]
+        evidence = plays.select(
+            "game_id", "event_index", "period", "clock", "event_team", "event_type", "player_1", *lineup
+        )
+        subs = evidence.filter(pl.col("event_type").is_in(["Enters Game", "Leaves Game"]))
+        frames[f"{mode}_substitutions"] = subs
+        frames[f"{mode}_first_appearances"] = evidence.filter(
+            pl.col("player_1").is_not_null() & ~pl.col("player_1").is_in(list(module._TEAM_PLAYER_SENTINELS))
+        ).unique(["period", "event_team", "player_1"], maintain_order=True)
+        unresolved = pl.col("player_1").is_null() | pl.col("player_1").str.contains(r"\.TEAM$|\.\d+")
+        frames[f"{mode}_unresolved"] = evidence.filter(
+            pl.any_horizontal(pl.col(lineup).is_null())
+            | (pl.col("event_type").is_in(["Enters Game", "Leaves Game"]) & unresolved)
+        )
+    return frames
+
+
+def _nhl_stints(parser: Callable, pbp: pl.DataFrame, root: Path) -> dict[str, pl.DataFrame]:
+    from sportsdataverse.nhl.nhl_xg import nhl_xg
+
+    shifts = pl.read_parquet(root / _NHL_INPUTS[0])
+    with patch.object(sys.modules[nhl_xg.__module__], "download", side_effect=AssertionError("network disabled")):
+        scored = nhl_xg(pbp, model_dir=str(root / _NHL / "xg_models"))
+    goal = scored.filter(pl.col("event_type") == "GOAL")["game_seconds"][0]
+    return {
+        "full": parser(shifts, scored),
+        f"before_{goal}": parser(shifts, scored, as_of=goal),
+        f"through_{goal}": parser(shifts, scored, as_of=goal + 1),
+    }
+
+
 def _generated(reader: Callable, payload: dict, label: str, result: dict[str, Any]) -> Any:
     import requests
     from sportsdataverse import _codegen_runtime as runtime
@@ -193,6 +325,12 @@ def _generated(reader: Callable, payload: dict, label: str, result: dict[str, An
 
 def invoke(parser: Callable, payload: Any, case: dict[str, str], root: Path, result: dict[str, Any]) -> Any:
     label = case["invoke"]
+    if label in _FOX_TABLES:
+        return _fox_tables(parser, payload, label, result)
+    if label == "mbb.ncaa_lineups":
+        return _mbb_lineups(parser, payload, case["fixture"])
+    if label == "nhl.stints":
+        return _nhl_stints(parser, payload, root)
     if label == "cfb.fox_summary":
         return {"plays": _plays(parser(payload))}
     if label == "cfb.ncaa_summary":

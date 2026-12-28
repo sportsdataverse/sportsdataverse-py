@@ -156,3 +156,12 @@ def test_the_prepush_hook_matches_a_changelog_fragment():
 def test_the_drift_hooks_skip_unrelated_files(hook_id):
     for path in ("tools/codegen/notes/x.md", "tools/hooks/check_commit_msg.py", "tests/codegen/test_x.py"):
         assert not re.search(_hook(hook_id)["files"], path), f"{hook_id} fires on {path}"
+
+
+def test_incremental_check_runs_before_the_required_full_check():
+    preview = _hook("changed-league-docs")
+    assert "--before-full" in preview["entry"]
+    assert re.search(preview["files"], "sportsdataverse/nba/nba_play_context.py")
+    config = PRECOMMIT.read_text(encoding="utf8")
+    assert config.index("id: changed-league-docs") < config.index("id: codegen-drift-prepush")
+    assert "test_codegen_drift_clean" in _hook("codegen-drift-prepush")["entry"]

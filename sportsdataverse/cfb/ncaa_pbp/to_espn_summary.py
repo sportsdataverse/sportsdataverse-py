@@ -182,7 +182,10 @@ def _norm(name: str | None) -> str:
     """Normalize a team label for cross-surface matching (the mapper's own rule)."""
     from sportsdataverse.cfb.cfb_ncaa_cfbfastr import _norm_team
 
-    return _norm_team(name)
+    normalized = _norm_team(name)
+    if not isinstance(normalized, str):
+        raise TypeError("expected a normalized team label")
+    return normalized
 
 
 def _parse_bundle(
@@ -939,6 +942,58 @@ def _drive_sections(event_id: str, drives: list[_DriveGroup], final: bool, notes
     return {"previous": previous, **({"current": current} if current else {})}
 
 
+def _contest_summary(
+    contest: _Contest,
+    idmap_row: Mapping[str, Any],
+    sections: dict[str, Any],
+    full_names: Mapping[str, str | None],
+    last_play: Mapping[str, Any],
+    venue: Mapping[str, Any],
+    final: bool,
+    odds: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Project the last known clock and score into the response header."""
+    event_id, home_id, away_id = contest.event_id, contest.home_id, contest.away_id
+    home_name, away_name = contest.home_name, contest.away_name
+    season = idmap_row.get("season")
+    period = (last_play.get("period") or {}).get("number")
+    clock = (last_play.get("clock") or {}).get("displayValue") or "0:00"
+    home_score = int(last_play.get("homeScore") or 0)
+    away_score = int(last_play.get("awayScore") or 0)
+    return {
+        "boxscore": {"teams": [], "players": []},
+        "format": {"regulation": {"periods": 4}},
+        "gameInfo": {"venue": {"fullName": venue.get("venue")}, "attendance": venue.get("attendance")},
+        "drives": sections,
+        "leaders": [],
+        "broadcasts": [],
+        "predictor": {},
+        "pickcenter": _pickcenter(odds),
+        "againstTheSpread": [],
+        "odds": [],
+        "winprobability": [],
+        "header": _header(
+            event_id,
+            int(season) if season is not None else None,
+            idmap_row.get("week"),
+            home_id,
+            away_id,
+            home_name,
+            away_name,
+            full_names,
+            home_score,
+            away_score,
+            final,
+            period,
+            clock,
+            venue.get("game_date"),
+        ),
+        "scoringPlays": [],
+        "videos": [],
+        "standings": {},
+    }
+
+
 def _ncaa_to_espn_summary(
     bundle: Mapping[str, Any],
     idmap_row: Mapping[str, Any],
@@ -1024,43 +1079,8 @@ def _ncaa_to_espn_summary(
     contest = _Contest(event_id, home_id, away_id, home_name, away_name)
     drives, last_play = _project_plays(contest, cfbfastr.to_dicts(), drive_titles, page_yards, notes, participants)
     sections = _drive_sections(event_id, drives, final, notes)
-    period = (last_play.get("period") or {}).get("number")
-    clock = (last_play.get("clock") or {}).get("displayValue") or "0:00"
-    home_score = int(last_play.get("homeScore") or 0)
-    away_score = int(last_play.get("awayScore") or 0)
     venue = linescore.row(0, named=True) if linescore.height else {}
-    return {
-        "boxscore": {"teams": [], "players": []},
-        "format": {"regulation": {"periods": 4}},
-        "gameInfo": {"venue": {"fullName": venue.get("venue")}, "attendance": venue.get("attendance")},
-        "drives": sections,
-        "leaders": [],
-        "broadcasts": [],
-        "predictor": {},
-        "pickcenter": _pickcenter(odds),
-        "againstTheSpread": [],
-        "odds": [],
-        "winprobability": [],
-        "header": _header(
-            event_id,
-            int(season) if season is not None else None,
-            idmap_row.get("week"),
-            home_id,
-            away_id,
-            home_name,
-            away_name,
-            full_names,
-            home_score,
-            away_score,
-            final,
-            period,
-            clock,
-            venue.get("game_date"),
-        ),
-        "scoringPlays": [],
-        "videos": [],
-        "standings": {},
-    }, notes
+    return _contest_summary(contest, idmap_row, sections, full_names, last_play, venue, final, odds), notes
 
 
 def _resolve_bundle(espn_id: int, contest_id: str | None, row: Mapping[str, Any]) -> tuple[dict[str, Any], str]:
