@@ -261,6 +261,43 @@ def _emit_path(path: str, is_v2: bool) -> str:
     return _TOKEN.sub(lambda m: "{" + _snake_token(m.group(1)) + "}", rest)
 
 
+# The public gateway accepts these calls even where the frozen spec lacks
+# parameters. See reader_replay/on3_examples.json for the actual requests.
+_FOOTBALL_CLASS = {"sport_key": 1, "year": 2025}
+_EXAMPLES = {
+    "collective_groups_key": {"key": 221},
+    "draft_organization_rank": _FOOTBALL_CLASS,
+    "draft_pick_organization_rank": _FOOTBALL_CLASS,
+    "drafts": {**_FOOTBALL_CLASS, "round": 1},
+    "drafts_by_stars": {**_FOOTBALL_CLASS, "year_span": 1},
+    "drafts_by_stars_summary": _FOOTBALL_CLASS,
+    "drafts_players": _FOOTBALL_CLASS,
+    "nil_100": {"year": 2025},
+    "nil_compliances_state": {"abr": "AL"},
+    "nil_rankings": _FOOTBALL_CLASS,
+    "organizations_draft_class_by_state": _FOOTBALL_CLASS,
+    "organizations_draft_class_by_year": _FOOTBALL_CLASS,
+    "organizations_draft_count_by_stars": _FOOTBALL_CLASS,
+    "organizations_draft_count_by_year": _FOOTBALL_CLASS,
+    "organizations_draft_ranking_summary": _FOOTBALL_CLASS,
+    "organizations_drafted_players": _FOOTBALL_CLASS,
+    "organizations_drafts_by_stars_summary": {"year": 2025},
+    "organizations_roster": _FOOTBALL_CLASS,
+    "person_sport_rankings": _FOOTBALL_CLASS,
+    "quotes_key": {"key": 26},
+    "team_ranking_bluechips_team_rankings": {"sport_slug": "1"},
+    "videos_video_key": {"video_key": 159962},
+}
+
+
+def _extend_query(short: str, qps: list[dict]) -> None:
+    """Append missing wire fields without shifting existing positional parameters."""
+    overrides = _EXAMPLES.get(short, {})
+    for name, wire, kind in (("year", "year", "int"), ("sport_key", "sportKey", "int"), ("abr", "abr", "str")):
+        if name in overrides and not any(param["query_key"] == wire for param in qps):
+            qps.append({"name": name, "query_key": wire, "type": kind})
+
+
 def _endpoint_entry(path: str, op: dict, spec: dict) -> Dict[str, Any]:
     is_v2 = path.startswith("/rdb/v2")
     short = _short_from_path(path)
@@ -279,15 +316,8 @@ def _endpoint_entry(path: str, op: dict, spec: dict) -> Dict[str, Any]:
         entry["path_params"] = pps
     qps = _query_params(op, path_names=path_names, pytypes=_PYTYPE, description=None)
     example = {p["name"]: _EXAMPLE[p["name"]] for p in pps if p["name"] in _EXAMPLE}
-    # The public examples in tests/fixtures/reader_replay were verified on 2026-12-28.
-    # Both organization routes require year and sportKey, even where the spec omits them.
-    if short in {"organizations_draft_class_by_state", "organizations_draft_ranking_summary"}:
-        for name, wire in (("year", "year"), ("sport_key", "sportKey")):
-            if not any(param["query_key"] == wire for param in qps):
-                qps.append({"name": name, "query_key": wire, "type": "int"})
-        example.update(year=2025, sport_key=1)
-    if short == "team_ranking_bluechips_team_rankings":
-        example["sport_slug"] = "1"  # Only this ranking route rejects the football slug.
+    _extend_query(short, qps)
+    example.update(_EXAMPLES.get(short, {}))
     if qps:
         entry["extra_params"] = qps
     if "/coaches/" in path and "person_key" in example:

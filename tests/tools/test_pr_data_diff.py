@@ -763,7 +763,7 @@ def _check_shared_schema_captures(plan, absent):
     inputs = {row["file"]: row["endpoint"] for g in groups for row in g["captures"] if "endpoint" in row}
     assert inputs == {path: label for label, path in dd.feeds.native_inputs()}
     labels = set(inputs.values())
-    assert len(inputs) == 115 and len(labels) == 92
+    assert len(inputs) == 125 and len(labels) == 96
     assert labels.isdisjoint(plan["uncovered"])
     assert labels <= set(absent["uncovered"])
     for label in labels:

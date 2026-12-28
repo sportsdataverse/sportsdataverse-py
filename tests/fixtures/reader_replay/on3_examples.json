@@ -1,0 +1,389 @@
+{
+  "observed": "2026-12-28",
+  "examples": {
+    "coaches_history": {
+      "request": "v1/coaches/134971/history",
+      "status": 200,
+      "rows": 8
+    },
+    "coaches_profile": {
+      "request": "v1/coaches/134971/profile",
+      "status": 200,
+      "rows": 1
+    },
+    "collective_groups": {
+      "request": "v1/collective-groups",
+      "status": 200,
+      "rows": 25
+    },
+    "collective_groups_deals": {
+      "request": "v1/collective-groups/1/deals",
+      "status": 200,
+      "rows": 25
+    },
+    "collective_groups_key": {
+      "request": "v1/collective-groups/221",
+      "status": 200,
+      "rows": 1
+    },
+    "commits_latest": {
+      "request": "v1/commits/latest",
+      "status": 200,
+      "rows": 50
+    },
+    "commits_organizations_latest_commits": {
+      "request": "v1/commits/organizations/1867/latest-commits",
+      "status": 200,
+      "rows": 1
+    },
+    "commits_organizations_org_key": {
+      "request": "v1/commits/organizations/1867",
+      "status": 200,
+      "rows": 1
+    },
+    "draft_organization_rank": {
+      "request": "v1/draft-organization-rank?sportKey=1&year=2025",
+      "status": 200,
+      "rows": 20
+    },
+    "draft_pick_organization_rank": {
+      "request": "v1/draft-pick-organization-rank?sportKey=1&year=2025",
+      "status": 200,
+      "rows": 20
+    },
+    "drafts": {
+      "request": "v1/drafts?sportKey=1&round=1&year=2025",
+      "status": 200,
+      "rows": 32
+    },
+    "drafts_by_stars": {
+      "request": "v1/drafts-by-stars?sportKey=1&year=2025&yearSpan=1",
+      "status": 200,
+      "rows": 51
+    },
+    "drafts_by_stars_summary": {
+      "request": "v1/drafts-by-stars-summary?sportKey=1&year=2025",
+      "status": 200,
+      "rows": 1
+    },
+    "drafts_players": {
+      "request": "v1/drafts/1867/players?year=2025&sportKey=1",
+      "status": 200,
+      "rows": 4
+    },
+    "filters_conferences": {
+      "request": "v1/filters/conferences",
+      "status": 200,
+      "rows": 19
+    },
+    "filters_draft_rounds": {
+      "request": "v1/filters/draft-rounds",
+      "status": 200,
+      "rows": 7
+    },
+    "filters_positions": {
+      "request": "v1/filters/positions",
+      "status": 200,
+      "rows": 236
+    },
+    "filters_sports": {
+      "request": "v1/filters/sports",
+      "status": 200,
+      "rows": 22
+    },
+    "filters_status": {
+      "request": "v1/filters/status",
+      "status": 200,
+      "rows": 4
+    },
+    "filters_teams": {
+      "request": "v1/filters/teams",
+      "status": 200,
+      "rows": 152
+    },
+    "filters_years": {
+      "request": "v1/filters/years",
+      "status": 200,
+      "rows": 32
+    },
+    "nil_100": {
+      "request": "v1/nil-100?year=2025",
+      "status": 200,
+      "rows": 100
+    },
+    "nil_100_v2": {
+      "request": "v2/nil-100",
+      "status": 200,
+      "rows": 100
+    },
+    "nil_compliances_state": {
+      "request": "v1/nil-compliances/state?abr=AL",
+      "status": 200,
+      "rows": 1
+    },
+    "nil_rankings": {
+      "request": "v1/nil-rankings?sportKey=1&year=2025",
+      "status": 200,
+      "rows": 100
+    },
+    "organizations_draft_class_by_state": {
+      "request": "v1/organizations/1867/draft-class-by-state?year=2025&sportKey=1",
+      "status": 200,
+      "rows": 28
+    },
+    "organizations_draft_class_by_year": {
+      "request": "v1/organizations/1867/draft-class-by-year?year=2025&sportKey=1",
+      "status": 200,
+      "rows": 27
+    },
+    "organizations_draft_count_by_stars": {
+      "request": "v1/organizations/1867/draft-count-by-stars?year=2025&sportKey=1",
+      "status": 200,
+      "rows": 1
+    },
+    "organizations_draft_count_by_year": {
+      "request": "v1/organizations/1867/draft-count-by-year?year=2025&sportKey=1",
+      "status": 200,
+      "rows": 28
+    },
+    "organizations_draft_ranking_summary": {
+      "request": "v1/organizations/1867/draft-ranking-summary?year=2025&sportKey=1",
+      "status": 200,
+      "rows": 1
+    },
+    "organizations_drafted_players": {
+      "request": "v1/organizations/1867/drafted-players?year=2025&sportKey=1",
+      "status": 200,
+      "rows": 4
+    },
+    "organizations_drafts_by_stars_summary": {
+      "request": "v1/organizations/1867/drafts-by-stars-summary?year=2025",
+      "status": 200,
+      "rows": 1
+    },
+    "organizations_roster": {
+      "request": "v1/organizations/1867/roster?sportKey=1&year=2025",
+      "status": 200,
+      "rows": 72
+    },
+    "organizations_roster_header": {
+      "request": "v1/organizations/1867/roster-header",
+      "status": 200,
+      "rows": 1
+    },
+    "people_combine_measurements": {
+      "request": "v1/people/89617/combine-measurements",
+      "status": 200,
+      "rows": 0
+    },
+    "people_latest_valuation": {
+      "request": "v1/people/89617/latest-valuation",
+      "status": 200,
+      "rows": 1
+    },
+    "people_measurements": {
+      "request": "v1/people/89617/measurements",
+      "status": 200,
+      "rows": 1
+    },
+    "people_measurements_averages": {
+      "request": "v1/people/89617/measurements/averages",
+      "status": 200,
+      "rows": 13
+    },
+    "people_person_connections": {
+      "request": "v1/people/89617/person-connections",
+      "status": 200,
+      "rows": 0
+    },
+    "people_social": {
+      "request": "v1/people/89617/social",
+      "status": 200,
+      "rows": 3
+    },
+    "people_social_post_summary": {
+      "request": "v1/people/89617/social-post-summary",
+      "status": 200,
+      "rows": 3
+    },
+    "people_track_and_field_measurements": {
+      "request": "v1/people/89617/track-and-field-measurements",
+      "status": 200,
+      "rows": 0
+    },
+    "people_valuation_growth": {
+      "request": "v1/people/89617/valuation-growth",
+      "status": 200,
+      "rows": 10
+    },
+    "person_connections_connection_key": {
+      "request": "v1/person-connections/89617",
+      "status": 400
+    },
+    "person_primary_recruitment_evaluation": {
+      "request": "v1/person/89617/primary-recruitment-evaluation",
+      "status": 200,
+      "rows": 1
+    },
+    "person_recruitment_evaluations": {
+      "request": "v1/person/89617/recruitment-evaluations",
+      "status": 200,
+      "rows": 1
+    },
+    "person_sport_profile_recruit": {
+      "request": "v1/person-sport/89617/profile-recruit",
+      "status": 404
+    },
+    "person_sport_rankings": {
+      "request": "v1/person-sport-rankings?sportKey=1&year=2025",
+      "status": 200,
+      "rows": 50
+    },
+    "player_all_rankings": {
+      "request": "v1/player/89617/all-rankings",
+      "status": 200,
+      "rows": 6
+    },
+    "player_database_updates": {
+      "request": "v1/player/89617/database-updates",
+      "status": 200,
+      "rows": 10
+    },
+    "player_images": {
+      "request": "v1/player/89617/images",
+      "status": 200,
+      "rows": 4
+    },
+    "player_organizations": {
+      "request": "v1/player/89617/organizations",
+      "status": 200,
+      "rows": 1
+    },
+    "player_organizations_org_key": {
+      "request": "v1/player/89617/organizations/1867",
+      "status": 404
+    },
+    "player_person_rankings": {
+      "request": "v1/player/89617/rankings",
+      "status": 200,
+      "rows": 1
+    },
+    "player_profile": {
+      "request": "v1/player/89617/profile",
+      "status": 200,
+      "rows": 1
+    },
+    "player_team_targets": {
+      "request": "v1/player/89617/team-targets",
+      "status": 200,
+      "rows": 16
+    },
+    "player_verified": {
+      "request": "v1/player/verified",
+      "status": 200,
+      "rows": 25
+    },
+    "player_videos": {
+      "request": "v1/player/89617/videos",
+      "status": 200,
+      "rows": 1
+    },
+    "player_visit_center": {
+      "request": "v1/player/89617/visit-center",
+      "status": 200,
+      "rows": 1
+    },
+    "players_industry_comparision": {
+      "request": "v1/players/industry-comparision",
+      "status": 200,
+      "rows": 50
+    },
+    "players_industry_comparision_list": {
+      "request": "v1/players/industry-comparision-list",
+      "status": 200,
+      "rows": 50
+    },
+    "predictions_user_key": {
+      "request": "v1/predictions/89617",
+      "status": 400
+    },
+    "quotes": {
+      "request": "v1/quotes",
+      "status": 200,
+      "rows": 25
+    },
+    "quotes_key": {
+      "request": "v1/quotes/26",
+      "status": 200,
+      "rows": 1
+    },
+    "recruitment_primary_recruitment_evaluation": {
+      "request": "v1/recruitment/270036/primary-recruitment-evaluation",
+      "status": 204
+    },
+    "recruitment_recruitment_evaluations": {
+      "request": "v1/recruitment/270036/recruitment-evaluations",
+      "status": 200,
+      "rows": 0
+    },
+    "recruitments_latest_rpm_picks": {
+      "request": "v1/recruitments/latest-rpm-picks",
+      "status": 200,
+      "rows": 50
+    },
+    "recruitments_profile": {
+      "request": "v1/recruitments/270036/profile",
+      "status": 200,
+      "rows": 1
+    },
+    "recruitments_rpm_picks": {
+      "request": "v1/recruitments/270036/rpm-picks",
+      "status": 200,
+      "rows": 0
+    },
+    "recruitments_rpm_summary": {
+      "request": "v1/recruitments/270036/rpm-summary",
+      "status": 200,
+      "rows": 1
+    },
+    "team_ranking": {
+      "request": "v1/team-ranking",
+      "status": 404
+    },
+    "team_ranking_bluechips_team_rankings": {
+      "request": "v1/team-ranking/1-2025/bluechips-team-rankings",
+      "status": 200,
+      "rows": 50
+    },
+    "team_ranking_consensus_team_rankings": {
+      "request": "v1/team-ranking/football-2025/consensus-team-rankings",
+      "status": 200,
+      "rows": 50
+    },
+    "team_ranking_organizations_summary": {
+      "request": "v1/team-ranking/organizations/1867/summary",
+      "status": 200,
+      "rows": 1
+    },
+    "team_ranking_team_rankings": {
+      "request": "v1/team-ranking/football-2025/team-rankings",
+      "status": 200,
+      "rows": 50
+    },
+    "transfers_best_available": {
+      "request": "v1/transfers/best-available",
+      "status": 200,
+      "rows": 50
+    },
+    "transfers_latest": {
+      "request": "v1/transfers/latest",
+      "status": 200,
+      "rows": 50
+    },
+    "videos_video_key": {
+      "request": "v1/videos/159962",
+      "status": 200,
+      "rows": 1
+    }
+  }
+}

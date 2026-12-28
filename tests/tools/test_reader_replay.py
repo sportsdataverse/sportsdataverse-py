@@ -576,6 +576,7 @@ def test_on3_organization_grades_against_rounds_and_drafted_players(on3_picks):
 
 def _team_rank_pages(reader, slug, variant, sizes):
     """The blue-chip feed advertises all schools but only returns ranked ones."""
+    route = "team-rankings" if variant == "team" else f"{variant}-team-rankings"
     rows = []
     for page, size in enumerate(sizes, 1):
         raw = _load(f"reader_replay/team-ranking_{variant}_{page}_2025.json")
@@ -587,7 +588,7 @@ def _team_rank_pages(reader, slug, variant, sizes):
         table = _replay(
             reader,
             raw,
-            f"{_ON3_URL}team-ranking/{slug}-2025/{variant}-team-rankings",
+            f"{_ON3_URL}team-ranking/{slug}-2025/{route}",
             slug,
             2025,
             query=query,
@@ -720,3 +721,54 @@ def test_on3_documented_example_requests_match_public_captures(short, route, fix
     payload = _load(f"reader_replay/{fixture}_2025.json")
     result = _replay(getattr(on3, f"on3_{short}"), payload, _ON3_URL + route, query=query, **example)
     assert result.height == rows
+
+
+def test_on3_team_rank_pages_agree_by_school_across_ranking_orders(on3_team_ranks):
+    consensus, bluechips = on3_team_ranks
+    teams = _team_rank_pages(on3.on3_team_ranking_team_rankings, "football", "team", (50, 50, 50, 50, 38))
+    # The same seasons, IDs, ratings and ranks appear in different orders.
+    assert teams == consensus
+    assert list(teams) != list(consensus)
+    assert [row["overall_rank"] for row in teams.values()] == list(range(1, 178)) + [None] * 61
+    assert {key for key, row in teams.items() if row["overall_consensus_rank"] is not None} == set(bluechips)
+
+
+def test_on3_nil_100_distinguishes_global_and_group_rank():
+    raw = _load("reader_replay/nil_100_2025.json")
+    table = _replay(on3.on3_nil_100, raw, _ON3_URL + "nil-100", year=2025, query={"year": 2025})
+    assert table.height == table["person_key"].n_unique() == 100
+    assert table["valuation_rank"].to_list() == list(range(1, 101))
+    assert table.select("person_key", "valuation_group_rank").rows() == [
+        (record["person"]["key"], record["valuation"]["groupRank"]) for record in raw
+    ]
+    assert table.filter(pl.col("valuation_group_rank") == 1).height == 6
+
+
+@pytest.mark.parametrize(("abbr", "key", "allowed"), [("AL", 1, None), ("FL", 10, True), ("TX", 44, True)])
+def test_on3_state_abbreviation_overrides_and_nullable_flag(abbr, key, allowed):
+    raw = _load(f"reader_replay/nil_compliances_{abbr}.json")
+    # The public route requires abr. Verify a caller override takes precedence over the typed value.
+    table = _replay(
+        on3.on3_nil_compliances_state,
+        raw,
+        _ON3_URL + "nil-compliances/state",
+        abr="AL",
+        params={"abr": abbr} if abbr != "AL" else {},
+        query={"abr": abbr},
+    )
+    assert table.select("state_key", "state_key_2", "state_abbreviation").rows() == [(key, key, abbr)]
+    assert table["monetization_allowed"].item() is allowed
+
+
+def test_on3_collective_detail_matches_recorded_list():
+    listing = _load("on3/collective_groups.json")["list"]
+    source = next(row for row in listing if row["key"] == 221)
+    raw = _load("reader_replay/collective_group_221.json")
+    table = _replay(on3.on3_collective_groups_key, raw, _ON3_URL + "collective-groups/221", 221)
+    assert table.select(
+        "key", "name", "organization_key", "organization_type", "slug", "merged_into_group_key"
+    ).rows() == [
+        tuple(
+            source[key] for key in ("key", "name", "organizationKey", "organizationType", "slug", "mergedIntoGroupKey")
+        )
+    ]
