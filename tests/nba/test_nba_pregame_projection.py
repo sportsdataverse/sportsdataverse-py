@@ -15,7 +15,7 @@ import pytest
 from sportsdataverse._common.rate_gates import NBA_LEVEL
 from sportsdataverse._common.team_season_rates import team_season_rates
 from sportsdataverse._common.team_strength import GAMES_SCHEMA, RIDGE_LAMBDA, possession_ridge_ratings, team_strength
-from sportsdataverse.nba import nba_pregame_projection
+from sportsdataverse.nba import nba_loaders, nba_pregame_projection, nba_rated_prior
 from sportsdataverse.nba.nba_game_predict import predict_margin, win_prob_from_margin
 from sportsdataverse.nba.nba_pregame_projection import (
     PREGAME_PROJECTION_SCHEMA,
@@ -151,6 +151,24 @@ def test_another_seasons_espn_game_is_dropped(monkeypatch: pytest.MonkeyPatch) -
     full = nba_pregame_projections(2025, league_id="10")
     assert full.height == GAMES.height - 1 and 401_000_000 not in full["game_id"].to_list()
     assert (full["season"] == 2025).all()
+
+
+@pytest.mark.parametrize("season", [2006, 2007])
+def test_teams_the_sources_name_differently_match(monkeypatch: pytest.MonkeyPatch, season: int) -> None:
+    """Real 2005-06 and 2006-07 games: ESPN's "LA Clippers" and "NO/Oklahoma City Hornets" (a line break
+    inside in 2005-06) are the stats "Los Angeles Clippers" and "New Orleans/Oklahoma City Hornets"."""
+    espn = pl.read_parquet(FIX / "nba_rated_prior_names_espn.parquet").filter(pl.col("season") == season)
+    stats = pl.read_parquet(FIX / "nba_rated_prior_names_stats.parquet").filter(pl.col("season") == season)
+    monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: espn)
+    out = nba_rated_prior._espn_matched(season, "00", nba_rated_prior._stats_games(stats))
+    unmatched = out.filter(pl.col("stats_game_id").is_null())
+    assert out.height == espn.height == 6
+    assert unmatched["_h"].to_list() == ["western conf all-stars"]  # nothing else is left out
+    stats_id = {3: 1610612740, 12: 1610612746}  # ESPN id: Hornets, Clippers
+    for espn_col, stats_col in (("home_team_id", "_hs"), ("away_team_id", "_as")):
+        rows = out.filter(pl.col(espn_col).is_in(list(stats_id)))
+        assert rows.height == 3
+        assert rows[stats_col].to_list() == [stats_id[i] for i in rows[espn_col].to_list()]
 
 
 def test_wp_prior_columns_are_the_boosters_prior(monkeypatch: pytest.MonkeyPatch) -> None:
