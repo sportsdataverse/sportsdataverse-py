@@ -130,7 +130,7 @@ class _Route(NamedTuple):
     kind: str  # ``list`` or ``dict``: the body type
 
 
-def _r(template: str, season: Optional[str] = None, kind: str = "dict") -> _Route:
+def _r(template: str, season: str | None = None, kind: str = "dict") -> _Route:
     m = re.search(r"\{([a-z_]+)\}", template)
     regex = "^" + re.sub(r"\\\{[a-z_]+\\\}", r"(\\d+)", re.escape(template)).rstrip("/") + "/?$"
     return _Route(template, re.compile(regex), m.group(1) if m else None, season, kind)
@@ -206,7 +206,7 @@ def _int_arg(value: Any, name: str) -> int:
     return int(value)
 
 
-def _year(ddmmyyyy: Any) -> Optional[int]:
+def _year(ddmmyyyy: Any) -> int | None:
     m = re.fullmatch(r"\d\d\.\d\d\.(\d{4})", ddmmyyyy) if isinstance(ddmmyyyy, str) else None
     return int(m.group(1)) if m else None
 
@@ -214,7 +214,7 @@ def _year(ddmmyyyy: Any) -> Optional[int]:
 # --- fetching -----------------------------------------------------------------------------------------------------------
 
 
-def _fetch(url: str, params: Optional[Mapping[str, Any]], **kwargs: Any) -> Any:
+def _fetch(url: str, params: Mapping[str, Any] | None, **kwargs: Any) -> Any:
     """GET ``url`` through the polite session; an Infobasket error answer is ``AssetFetchError``."""
     kwargs.setdefault("session", _bb.SESSION)
     # a 400 / 422 stays ValueError: the request is wrong (EX-SYNC-b, the repo-wide vocabulary)
@@ -317,7 +317,7 @@ def _check_online(where: str, game_id: int, body: Mapping[str, Any]) -> None:
                 )
 
 
-def _check_competition(where: str, t: str, ids: Mapping[str, int], comp: Optional[int], body: Any) -> None:
+def _check_competition(where: str, t: str, ids: Mapping[str, int], comp: int | None, body: Any) -> None:
     if t == "/Widget/CompIssue/{season}":
         if not (
             _same(body.get("ParentCompID"), comp)
@@ -338,7 +338,7 @@ def _check_competition(where: str, t: str, ids: Mapping[str, int], comp: Optiona
 
 
 def _check_profile(
-    where: str, t: str, ids: Mapping[str, int], params: Mapping[str, Any], comp: Optional[int], body: Any
+    where: str, t: str, ids: Mapping[str, int], params: Mapping[str, Any], comp: int | None, body: Any
 ) -> None:
     if "{person_id}" in t:
         if not _same(body.get("PersonID"), ids["person_id"]):
@@ -371,8 +371,8 @@ def _check(
     route: _Route,
     ids: Mapping[str, int],
     params: Mapping[str, Any],
-    comp: Optional[int],
-    season: Optional[int],
+    comp: int | None,
+    season: int | None,
     body: Any,
 ) -> None:
     """Raise ``NoDataError`` for a row-less body, ``AssetFetchError`` for a partial, non-final or out-of-scope one."""
@@ -450,7 +450,7 @@ def _all_pages(url: str, wire: Mapping[str, Any], body: Any, **kwargs: Any) -> A
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[Mapping[str, Any]] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: Mapping[str, Any] | None = None, **kwargs: Any) -> Any:
     """GET one wrapped route; return its (scrubbed) body with the request stamped under ``_request``.
 
     Args:
@@ -474,8 +474,8 @@ def _get(url: str, params: Optional[Mapping[str, Any]] = None, **kwargs: Any) ->
     route, ids = _route(url)
     p = {k: v for k, v in (params or {}).items() if v is not None}
     tag = str(p.get("tag", DEFAULT_TAG))
-    season: Optional[int] = None
-    comp: Optional[int] = None
+    season: int | None = None
+    comp: int | None = None
     wire_url = url
     if route.season == "path":
         season = ids["season"]

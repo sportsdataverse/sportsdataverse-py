@@ -1547,6 +1547,51 @@ def espn_team_stats(summary: dict[str, Any] | None) -> dict[int, dict[str, int |
     return out
 
 
+def _box_play_totals(df: pl.DataFrame, league: str) -> pl.DataFrame:
+    live = ~_t("penalty_no_play") if "penalty_no_play" in df.columns else pl.lit(True)
+    # the rushes the box counts: CFB's `_ran` (a run ESPN typed "Penalty" too, its yards credited to the spot of the
+    # foul, on any row, as create_box_score sums it); NFL's live scrimmage rushes
+    if league == "cfb" and "type.text" in df.columns:
+        ran = _t("rush") & (_t("scrimmage_play") | (c("type.text") == "Penalty").fill_null(False))
+    else:
+        ran = live & _t("rush") & _t("scrimmage_play")
+    return df.group_by(c("pos_team").cast(pl.Int64)).agg(
+        comp=(live & _t("completion") & ~_t("sack")).sum(),
+        att=(live & _t("pass_attempt") & ~_t("sack")).sum(),
+        sacks=(live & _t("sack")).sum(),
+        rush_att=ran.sum(),
+        rush_yds=pl.when(ran).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
+        pass_yds=pl.when(live & _t("pass") & _t("scrimmage_play"))
+        .then(c("yds_receiving").fill_null(0))
+        .otherwise(0)
+        .sum(),
+    )
+
+
+def _advanced_team_rows(box: dict[str, Any] | None) -> dict[int, dict[str, Any]]:
+    adv = {}
+    for row in (box or {}).get("team") or []:
+        try:
+            adv[int(row.get("pos_team"))] = row
+        except (TypeError, ValueError):
+            continue
+    return adv
+
+
+def _espn_passing_and_rush_attempts(e: dict[str, int | None], league: str, sacks: int) -> tuple[int | None, int | None]:
+    # NFL: ESPN rushing excludes sacks and netPassingYards is net of sack
+    # yardage; NCAA charges sacks (attempts and yards) to rushing.
+    if league == "nfl":
+        espn_pass_gross = (
+            None if e["pass_yds_net"] is None or e["sack_yds"] is None else e["pass_yds_net"] + e["sack_yds"]
+        )
+        espn_rush_att = e["rush_att"]
+    else:
+        espn_pass_gross = e["pass_yds_net"]
+        espn_rush_att = None if e["rush_att"] is None else e["rush_att"] - sacks
+    return espn_pass_gross, espn_rush_att
+
+
 def _box(
     df: pl.DataFrame, summary: dict[str, Any] | None, box: dict[str, Any] | None, league: str
 ) -> list[RuleResult | None]:
@@ -1564,30 +1609,8 @@ def _box(
     )
     if not espn or not _has(df, *need):
         return []
-    live = ~_t("penalty_no_play") if "penalty_no_play" in df.columns else pl.lit(True)
-    # the rushes the box counts: CFB's `_ran` (a run ESPN typed "Penalty" too, its yards credited to the spot of the
-    # foul, on any row, as create_box_score sums it); NFL's live scrimmage rushes
-    if league == "cfb" and "type.text" in df.columns:
-        ran = _t("rush") & (_t("scrimmage_play") | (c("type.text") == "Penalty").fill_null(False))
-    else:
-        ran = live & _t("rush") & _t("scrimmage_play")
-    agg = df.group_by(c("pos_team").cast(pl.Int64)).agg(
-        comp=(live & _t("completion") & ~_t("sack")).sum(),
-        att=(live & _t("pass_attempt") & ~_t("sack")).sum(),
-        sacks=(live & _t("sack")).sum(),
-        rush_att=ran.sum(),
-        rush_yds=pl.when(ran).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
-        pass_yds=pl.when(live & _t("pass") & _t("scrimmage_play"))
-        .then(c("yds_receiving").fill_null(0))
-        .otherwise(0)
-        .sum(),
-    )
-    adv = {}
-    for row in (box or {}).get("team") or []:
-        try:
-            adv[int(row.get("pos_team"))] = row
-        except (TypeError, ValueError):
-            continue
+    agg = _box_play_totals(df, league)
+    adv = _advanced_team_rows(box)
     comparisons: dict[str, list[dict[str, Any]]] = {}
     checked: dict[str, int] = {}
 
@@ -1605,16 +1628,7 @@ def _box(
         e = espn.get(tid)
         if e is None:
             continue
-        # NFL: ESPN rushing excludes sacks and netPassingYards is net of sack
-        # yardage; NCAA charges sacks (attempts and yards) to rushing.
-        if league == "nfl":
-            espn_pass_gross = (
-                None if e["pass_yds_net"] is None or e["sack_yds"] is None else e["pass_yds_net"] + e["sack_yds"]
-            )
-            espn_rush_att = e["rush_att"]
-        else:
-            espn_pass_gross = e["pass_yds_net"]
-            espn_rush_att = None if e["rush_att"] is None else e["rush_att"] - row["sacks"]
+        espn_pass_gross, espn_rush_att = _espn_passing_and_rush_attempts(e, league, row["sacks"])
         cmp("box.plays_pass_yards_vs_espn", tid, row["pass_yds"], espn_pass_gross)
         cmp("box.plays_completions_vs_espn", tid, row["comp"], e["comp"])
         cmp("box.plays_pass_attempts_vs_espn", tid, row["att"], e["att"])

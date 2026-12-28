@@ -198,24 +198,24 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
-def _int_text(s: Optional[str]) -> Optional[int]:
+def _int_text(s: str | None) -> int | None:
     s = (s or "").strip()
     return int(s) if re.fullmatch(r"[+-]?\d+", s) else None
 
 
-def _num_text(s: Optional[str]) -> Optional[float]:
+def _num_text(s: str | None) -> float | None:
     """``'57.1'`` -> 57.1, ``'50'`` -> 50.0 (percentages are always numbers), ``''`` -> None."""
     s = (s or "").strip()
     return float(s) if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", s) else None
 
 
-def _path_ids(href: Optional[str], kind: str) -> Optional[tuple[int, int, int]]:
+def _path_ids(href: str | None, kind: str) -> tuple[int, int, int] | None:
     """``'/team/22/25/1/0/slug/'`` -> (22, 25, 1); ``'/player/4807/25/1/x/'`` -> (4807, 25, 1); else None."""
     m = re.search(rf"/{kind}/(\d+)/(\d+)/(\d+)(?:/|$)", href or "")
     return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
 
 
-def _iso(dmy: Optional[str]) -> Optional[str]:
+def _iso(dmy: str | None) -> str | None:
     m = re.fullmatch(r"(\d{2})\.(\d{2})\.(\d{4})", (dmy or "").strip())
     if not m:
         return None
@@ -233,13 +233,13 @@ _WHEN = re.compile(
 )
 
 
-def _when(text: str) -> dict[str, Optional[str]]:
+def _when(text: str) -> dict[str, str | None]:
     """``'Monday, 06.10.2025 17:00 CET (19:00 Dubai local time)'`` -> date / time fields.
 
     ``'TBA'`` and ``'Match cancelled'`` -> all null but ``when``.
     """
     text = re.sub(r"\s+", " ", text or "").strip()
-    out: dict[str, Optional[str]] = {
+    out: dict[str, str | None] = {
         "when": text,
         "date": None,
         "date_to": None,
@@ -269,7 +269,7 @@ def _cells(tr: _Node) -> list[_Node]:
     return tr.kids("td", "th")
 
 
-def _season_select(root: _Node) -> tuple[Optional[str], list[dict[str, Any]]]:
+def _season_select(root: _Node) -> tuple[str | None, list[dict[str, Any]]]:
     """The ``select#season`` options: (selected value, ``[{sez, lea, label}]``)."""
     sel = root.find("select", id="season")
     _need(sel is not None, "no season select")
@@ -446,13 +446,13 @@ def _box_teams(table: _Node, want: dict[str, int]) -> list[dict[str, Any]]:
 # Each period tab (#q1..#q4, #q5 = overtime(s)) holds two tables: the desktop ``.match_table_play_by_play``
 # (home | minute+score | away) and the mobile ``#playbyplay-res`` copy that drops the home/away split. The desktop
 # table is parsed. Rows are listed newest first; the record reverses them into game order.
-def _team_img(cell: _Node) -> Optional[int]:
+def _team_img(cell: _Node) -> int | None:
     img = cell.find("img")
     m = re.search(r"/images/club/50x50/(\d+)\.png", img.attrs.get("src") or "") if img else None
     return int(m.group(1)) if m else None
 
 
-def _split_event(text: Optional[str]) -> tuple[Optional[str], Optional[str]]:
+def _split_event(text: str | None) -> tuple[str | None, str | None]:
     """``'missed 3 points (jump shot)'`` -> (``'missed 3 points'``, ``'jump shot'``); ``'(offensive)'`` -> (None, ...)."""
     m = re.fullmatch(r"(.*?)\s*\(([^()]*)\)", text or "")
     if not m:
@@ -540,7 +540,7 @@ def _pbp(root: _Node, home_id: int, away_id: int) -> list[dict[str, Any]]:
                 mark = None if tid is None else ("home" if tid == home_id else "away" if tid == away_id else "?")
                 _need(mark != "?", f"pbp q{period}: timeout badge {tid}")
                 _need(text or clock, f"pbp q{period}: empty row")
-                ptext: Optional[str] = text or None  # a bare-clock row ('10:00' and nothing else) opens some periods
+                ptext: str | None = text or None  # a bare-clock row ('10:00' and nothing else) opens some periods
                 action, qualifier = _split_event(ptext) if ptext else (None, None)
                 ev.update(
                     {
@@ -579,7 +579,7 @@ def _last_score(pbp: list[dict[str, Any]]) -> tuple[Any, Any]:
 _ROUND = re.compile(r"^(?P<head>.+), Season (?P<season>\d{4}/\d{2})(?: - (?P<group>.+))?$")
 
 
-def _hidden(root: _Node, ident: str) -> Optional[str]:
+def _hidden(root: _Node, ident: str) -> str | None:
     n = root.find("input", id=ident)
     return n.attrs.get("value") if n is not None else None
 
@@ -650,7 +650,7 @@ def _read_final_score(root: _Node, game: dict[str, Any], want: dict[str, int]) -
     clubs = root.find("div", id="match_clubs_and_results_info_table")
     _need(clubs is not None, "no clubs table")
     assert clubs is not None
-    teams: list[tuple[int, str, Optional[str]]] = []
+    teams: list[tuple[int, str, str | None]] = []
     for td in clubs.findall("td", cls="hidden-xs"):
         club = td.find("span", cls="club")
         a = club.find("a") if club else None
@@ -756,7 +756,7 @@ def _match_record(html: str, want: dict[str, int]) -> dict[str, Any]:
 _CAL_HEAD = (["Game", "Result", "Date and Time", "Info"], ["Game", "Result", "Date and Time", "Info", "Group"])
 
 
-def _pair(a: _Node, what: str) -> list[Optional[str]]:
+def _pair(a: _Node, what: str) -> list[str | None]:
     """``'<a>Home <span>:</span> Away</a>'`` -> [home, away]; an unset playoff pairing (``' : '``) -> [None, None]."""
     spans = [c for c in a.children if isinstance(c, _Node) and c.tag == "span"]
     _need(len(spans) == 1 and spans[0].text() == ":", f"calendar: {what} {a.text()!r}")
@@ -768,7 +768,7 @@ def _pair(a: _Node, what: str) -> list[Optional[str]]:
     return [side(a.children[:i]), side(a.children[i + 1 :])]
 
 
-def _season_label(chosen: Optional[str], seasons: list[dict[str, Any]]) -> str:
+def _season_label(chosen: str | None, seasons: list[dict[str, Any]]) -> str:
     return next(o["label"] for o in seasons if f"{o['sez']}/{o['lea']}/" == chosen)
 
 
@@ -851,8 +851,8 @@ def _standings_record(html: str, want: dict[str, int]) -> dict[str, Any]:
     _need(main is not None, "no #main_content")
     assert main is not None
     rows: list[dict[str, Any]] = []
-    title: Optional[str] = None
-    stage: Optional[str] = None
+    title: str | None = None
+    stage: str | None = None
     for n in main.iter():
         if n.tag == "h2" and "main_title" in n.classes():
             t = n.text()
@@ -936,7 +936,7 @@ def _read_player_seasons(root: _Node, want: dict[str, int]) -> list[dict[str, An
     _need(sel is not None, "no season select")
     assert sel is not None
     seasons: list[dict[str, Any]] = []
-    chosen: Optional[tuple[int, int, int]] = None
+    chosen: tuple[int, int, int] | None = None
     for o in sel.findall("option"):
         m = re.fullmatch(r"(\d+)/(\d+)/(\d+)/[\w-]+/", o.attrs.get("value") or "")
         _need(m, f"player season option {o.attrs.get('value')!r}")
@@ -1086,7 +1086,7 @@ def _shot_tally_error(
     return None
 
 
-def _shot_scope_error(body: list[dict[str, Any]], match: dict[str, Any]) -> Optional[str]:
+def _shot_scope_error(body: list[dict[str, Any]], match: dict[str, Any]) -> str | None:
     """Tally the chart per shooter and compare it with that shooter's box row (the chart echoes no game id).
 
     Rows must equal field-goal attempts and made shots within one per shooter; the summed absolute differences and
@@ -1163,7 +1163,7 @@ def helper_scope_error(kind: str, body: Any, match: Dict[str, Any]) -> Optional[
 Spec = Dict[str, pl.DataType]
 
 
-def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
@@ -1175,24 +1175,24 @@ def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[st
     return _as_pandas(df) if as_pandas else df
 
 
-def _date_or_none(v: Any) -> Optional[date]:
+def _date_or_none(v: Any) -> date | None:
     try:
         return date.fromisoformat(v) if isinstance(v, str) else None
     except ValueError:
         return None
 
 
-def _seconds(v: Any) -> Optional[int]:
+def _seconds(v: Any) -> int | None:
     """``"08:34"`` -> 514; None for anything that is not ``mm:ss``."""
     m = re.fullmatch(r"\s*(\d+):(\d{2})\s*", v) if isinstance(v, str) else None
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
-def _joined(v: Any) -> Optional[str]:
+def _joined(v: Any) -> str | None:
     return "; ".join(str(x) for x in v) if isinstance(v, list) and v else None
 
 
-def _record(raw: Any, key: Optional[str] = None) -> Optional[dict[str, Any]]:
+def _record(raw: Any, key: str | None = None) -> dict[str, Any] | None:
     """``raw`` (or ``raw[key]``) when it is a non-empty dict, else ``None``."""
     if not isinstance(raw, dict):
         return None
@@ -1519,7 +1519,7 @@ _SHOT_SPEC: Spec = {
 }
 
 
-def _float_any(v: Any) -> Optional[float]:
+def _float_any(v: Any) -> float | None:
     """A coordinate from the site's string or number, else None."""
     if isinstance(v, bool) or v is None:
         return None

@@ -90,7 +90,7 @@ _FIRST_SEASON = 1950
 # ---------------------------------------------------------------------------
 
 
-def _int_id(value: Any) -> Optional[int]:
+def _int_id(value: Any) -> int | None:
     """An id as ``int`` (an int or a digit string); ``None`` passes through.
 
     Raises:
@@ -107,7 +107,7 @@ def _int_id(value: Any) -> Optional[int]:
     raise ValueError(f"an id must be an integer; got {value!r}")
 
 
-def _season(season: Any) -> Optional[int]:
+def _season(season: Any) -> int | None:
     """Validate a season year; FIBA's native key equals the sdv key, so nothing is mapped.
 
     Club competitions key a season by its END year, national-team events by the event year,
@@ -126,7 +126,7 @@ def _season(season: Any) -> Optional[int]:
     return year
 
 
-def _window_date(value: Any) -> Optional[str]:
+def _window_date(value: Any) -> str | None:
     """A ``YYYY-MM-DD`` date (or ``date`` / ``datetime`` / ISO string) as the API's ``YYYY-MM-DDT00:00:00Z``.
 
     GDAP compares the venue-local ``gameDateTime`` and ignores the ``Z``; ``dateTo`` is exclusive.
@@ -245,7 +245,7 @@ def _method(url: str) -> str:
     return urlsplit(url).path.rsplit("/", 1)[-1]
 
 
-def _scope_error(method: str, body: Any, params: Mapping[str, Any]) -> Optional[str]:
+def _scope_error(method: str, body: Any, params: Mapping[str, Any]) -> str | None:
     """Why ``body`` is not about what was asked, or ``None``."""
     rows = body if isinstance(body, list) else [body]
     alts = _SCOPES.get(method)
@@ -398,7 +398,7 @@ def _slugify(name: str) -> str:
 
 
 @functools.lru_cache(maxsize=256)
-def _competition_family(comp: int) -> Optional[tuple[int, str]]:
+def _competition_family(comp: int) -> tuple[int, str] | None:
     """``(family id, marketing name)`` of a competition from getGdapCompetitionById, or ``None`` when GDAP gives none."""
     body = _gdap(f"{GDAP_URL}/getGdapCompetitionById", {"gdapCompetitionId": comp})
     name = _dig(body, ("competitionMarketingName", "marketingName"))
@@ -506,7 +506,7 @@ class _NotFoundShell(AssetFetchError):
 _EVENT_RE = re.compile(r"/en/events/([A-Za-z0-9._~%-]+)")
 
 
-def _event_slug(comp: int) -> Optional[str]:
+def _event_slug(comp: int) -> str | None:
     """The ``eventSlug`` of a competition that has an event page: its history URL answers 307 to it."""
     probe = f"{SITE_URL}/en/history/{_competition_slug(comp)}/{comp}"
     resp = _fetch_page(probe, {}, follow=False)
@@ -586,7 +586,7 @@ def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> dict[str, Any]:
 
 @_one_proxy
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a FIBA route: a GDAP method as checked JSON, or a game page as its extracted objects.
 
     Args:

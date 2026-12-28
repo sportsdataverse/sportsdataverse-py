@@ -48,12 +48,12 @@ link beside each name encodes the person (and team) id, which the parser decodes
 from __future__ import annotations
 
 import base64
-import math
 import json
+import math
 import re
 import zlib
 from datetime import date, datetime, timezone
-from typing import Any, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any, Dict, Iterable, Optional, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -139,9 +139,9 @@ def _stat_dtype(key: str) -> Any:
     return N
 
 
-def _stats(keys: Iterable[str], prefix: str = "") -> Dict[str, Any]:
+def _stats(keys: Iterable[str], prefix: str = "") -> dict[str, Any]:
     """``{snake column: dtype}`` for statistic keys, plus ``seconds_*`` beside every ISO duration."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for k in keys:
         out[prefix + _col(k)] = _stat_dtype(k)
         if k in ("minutes", "timeInLead"):
@@ -180,7 +180,7 @@ _SIDE_COLS = ("entity_id", "code", "name", "score", "result_status")
 _SIDE_TYPES = (S, S, S, N, S)
 
 
-def _sides(prefixes: Iterable[str] = ("home", "away"), cols: Iterable[str] = _SIDE_COLS) -> Dict[str, Any]:
+def _sides(prefixes: Iterable[str] = ("home", "away"), cols: Iterable[str] = _SIDE_COLS) -> dict[str, Any]:
     types = dict(zip(_SIDE_COLS, _SIDE_TYPES, strict=True))
     return {f"{p}_{c}": types[c] for p in prefixes for c in cols}
 
@@ -289,25 +289,25 @@ _INT = re.compile(r"^-?\d+$")
 _MAX_STATE_BYTES = 64 * 1024
 
 
-def _dict(v: Any) -> Dict[str, Any]:
+def _dict(v: Any) -> dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
-def _list(v: Any) -> List[Any]:
+def _list(v: Any) -> list[Any]:
     return v if isinstance(v, list) else []
 
 
-def _data(raw: Any) -> Dict[str, Any]:
+def _data(raw: Any) -> dict[str, Any]:
     return _dict(_dict(raw).get("data"))
 
 
-def _site(raw: Any) -> Optional[int]:
+def _site(raw: Any) -> int | None:
     """``website_id`` from the body's ``links.self`` (``.../v1/embed/{site}/{type}``)."""
     m = _SELF.search(str(_dict(_dict(raw).get("links")).get("self") or ""))
     return int(m.group(1)) if m else None
 
 
-def _id(v: Any) -> Optional[str]:
+def _id(v: Any) -> str | None:
     """An id as ``String``: a non-empty string as is, an integer by its digits, anything else null."""
     if isinstance(v, str):
         return v or None
@@ -316,7 +316,7 @@ def _id(v: Any) -> Optional[str]:
     return None
 
 
-def _text(v: Any) -> Optional[str]:
+def _text(v: Any) -> str | None:
     if v is None or v == "":
         return None
     if isinstance(v, str):
@@ -332,7 +332,7 @@ def _num(v: Any) -> Any:
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
-def _int(v: Any) -> Optional[int]:
+def _int(v: Any) -> int | None:
     """An integer from an int or a digit string (scores arrive as ``"87"``); anything else null."""
     if isinstance(v, bool):
         return None
@@ -343,7 +343,7 @@ def _int(v: Any) -> Optional[int]:
     return int(v) if isinstance(v, str) and _INT.match(v.strip()) else None
 
 
-def _seconds(v: Any) -> Optional[int]:
+def _seconds(v: Any) -> int | None:
     """ISO 8601 duration ``PT{h}H{m}M{s}S`` -> whole seconds (null when not a duration)."""
     m = _ISO.match(v) if isinstance(v, str) else None
     if not m or not any(m.groups()):
@@ -352,7 +352,7 @@ def _seconds(v: Any) -> Optional[int]:
     return int(h or 0) * 3600 + int(mi or 0) * 60 + int(float(s or 0))
 
 
-def _dt(v: Any) -> Optional[datetime]:
+def _dt(v: Any) -> datetime | None:
     """A naive datetime from ``YYYY-MM-DDTHH:MM:SS`` (an offset, if any, is converted to UTC)."""
     if not isinstance(v, str):
         return None
@@ -363,14 +363,14 @@ def _dt(v: Any) -> Optional[datetime]:
     return out.astimezone(timezone.utc).replace(tzinfo=None) if out.tzinfo else out
 
 
-def _date(v: Any) -> Optional[date]:
+def _date(v: Any) -> date | None:
     try:
         return date.fromisoformat(v.strip()[:10]) if isinstance(v, str) else None
     except ValueError:
         return None
 
 
-def _series(name: str, values: List[Any], dtype: Any) -> pl.Series:
+def _series(name: str, values: list[Any], dtype: Any) -> pl.Series:
     """A column of ``dtype``; a value it cannot hold widens the column (Float64, then String), never nulls it."""
     if dtype is None:
         try:
@@ -385,9 +385,9 @@ def _series(name: str, values: List[Any], dtype: Any) -> pl.Series:
     return pl.Series(name, [_text(v) for v in values], dtype=S)
 
 
-def _frame(rows: List[Dict[str, Any]], schema: Dict[str, Any], return_as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool) -> Frame:
     """Rows -> the documented columns (null-padded, typed) followed by any column the schema lacks."""
-    extra: List[str] = []
+    extra: list[str] = []
     seen = set(schema)
     for r in rows:
         for k in r:
@@ -400,9 +400,9 @@ def _frame(rows: List[Dict[str, Any]], schema: Dict[str, Any], return_as_pandas:
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _statcols(stats: Any, prefix: str = "") -> Dict[str, Any]:
+def _statcols(stats: Any, prefix: str = "") -> dict[str, Any]:
     """A ``{statKey: value}`` map -> snake columns, with ``seconds_*`` beside every ISO duration."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for k, v in _dict(stats).items():
         out[prefix + _col(k)] = v
         if k in ("minutes", "timeInLead"):
@@ -410,13 +410,13 @@ def _statcols(stats: Any, prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _positional(headers: Any, values: Any) -> Dict[str, Any]:
+def _positional(headers: Any, values: Any) -> dict[str, Any]:
     """Zip a positional ``statistics`` array with ``headers[].key`` into a ``{statKey: value}`` map."""
     keys = [_dict(h).get("key") for h in _list(headers)]
     return {k: v for k, v in zip(keys, _list(values)) if isinstance(k, str)}
 
 
-def _link_ids(link: Any) -> Dict[str, Any]:
+def _link_ids(link: Any) -> dict[str, Any]:
     """Decode a widget link (``queryParams["~w"]`` or ``"&~w=p~<token>"``) into its state object.
 
     The token is ``base64url(zlib(JSON))`` of ``{s: seasonId, p: personId, e: entityId, f: fixtureId}``
@@ -435,9 +435,9 @@ def _link_ids(link: Any) -> Dict[str, Any]:
     return obj if isinstance(obj, dict) else {}
 
 
-def _kv(items: Any) -> Dict[str, Any]:
+def _kv(items: Any) -> dict[str, Any]:
     """``[{key, value}, ...]`` -> ``{snake key: value}`` (items without a string key are skipped)."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for item in _list(items):
         item = _dict(item)
         key = item.get("key")
@@ -446,7 +446,7 @@ def _kv(items: Any) -> Dict[str, Any]:
     return out
 
 
-def _pick_sides(competitors: Any) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def _pick_sides(competitors: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     """``(home, away)`` competitor objects: by ``isHome``, else by list order."""
     comps = [c for c in _list(competitors) if isinstance(c, dict)]
     home = next((c for c in comps if c.get("isHome") is True), None)
@@ -459,7 +459,7 @@ def _pick_sides(competitors: Any) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     return _dict(home), _dict(away)
 
 
-def _side_cols(prefix: str, c: Dict[str, Any]) -> Dict[str, Any]:
+def _side_cols(prefix: str, c: dict[str, Any]) -> dict[str, Any]:
     return {
         f"{prefix}_entity_id": _id(c.get("entityId")),
         f"{prefix}_code": _text(c.get("code")),
@@ -469,11 +469,11 @@ def _side_cols(prefix: str, c: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _season_index(data: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+def _season_index(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """``{season_id: {competition_id, competition_name, season_name, year, abbreviation_local}}`` from ``data.seasons``."""
     seasons = _dict(data.get("seasons"))
     comps = _dict(seasons.get("competitions"))
-    out: Dict[str, Dict[str, Any]] = {}
+    out: dict[str, dict[str, Any]] = {}
     for s in _list(seasons.get("seasons")):
         s = _dict(s)
         sid = _id(s.get("seasonId"))
@@ -490,11 +490,11 @@ def _season_index(data: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     return out
 
 
-def _fixture_id(data: Dict[str, Any]) -> Optional[str]:
+def _fixture_id(data: dict[str, Any]) -> str | None:
     return _id(_dict(data.get("fixture")).get("fixtureId"))
 
 
-def _season_id(data: Dict[str, Any]) -> Optional[str]:
+def _season_id(data: dict[str, Any]) -> str | None:
     return _id(data.get("seasonId")) or _id(_dict(data.get("fixture")).get("seasonId"))
 
 
@@ -1041,7 +1041,7 @@ def parse_atrium_team(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     banner = _dict(team.get("banner"))
     tabs = _list(data.get("tabs"))
     feat = _dict(_dict(team.get("summary")).get("featuredFixtures"))
-    row: Dict[str, Any] = {
+    row: dict[str, Any] = {
         "website_id": _site(raw), "entity_id": _id(_link_ids(_dict(tabs[0]).get("link")).get("e")) if tabs else None,
         "name": _text(banner.get("name")), "color": _text(banner.get("color")), "logo_url": _text(banner.get("logoURL")),
     }  # fmt: skip
@@ -1244,7 +1244,7 @@ def parse_atrium_player_game_log(raw: Any, *, return_as_pandas: bool = False) ->
 # --- leaders and statistic tables -----------------------------------------------------------------
 
 
-def _value(v: Any) -> Tuple[Any, Optional[str]]:
+def _value(v: Any) -> tuple[Any, str | None]:
     """``(numeric, text)``: a number goes to ``value``, anything else (ISO durations) to ``value_text``."""
     return (float(v), None) if isinstance(v, (int, float)) and not isinstance(v, bool) else (None, _text(v))
 

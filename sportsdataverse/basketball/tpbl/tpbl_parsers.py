@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -313,7 +313,7 @@ SPECS: Dict[str, Spec] = {
 
 
 # ----------------------------------------------------------------------------- coercion helpers
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An int from an int, an integral float or a digit string; ``None`` otherwise (a bool is not an id), and for a
     number that does not fit an ``Int64`` column."""
     if isinstance(v, float) and v.is_integer():
@@ -323,7 +323,7 @@ def _i(v: Any) -> Optional[int]:
     return v if type(v) is int and -(2**63) <= v < 2**63 else None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     if isinstance(v, bool) or v is None:
         return None
     if isinstance(v, (int, float)):
@@ -336,22 +336,22 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     return v if isinstance(v, str) else None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _date(v: Any) -> Optional[date]:
+def _date(v: Any) -> date | None:
     try:
         return datetime.strptime(v, "%Y-%m-%d").date() if isinstance(v, str) else None
     except ValueError:
         return None
 
 
-def _datetime(v: Any) -> Optional[datetime]:
+def _datetime(v: Any) -> datetime | None:
     try:
         return datetime.strptime(v, "%Y-%m-%d %H:%M:%S") if isinstance(v, str) else None
     except ValueError:
@@ -366,27 +366,27 @@ def _at(d: Any, *path: str) -> Any:
     return d
 
 
-def _dict(v: Any) -> Dict[str, Any]:
+def _dict(v: Any) -> dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
-def _dicts(v: Any) -> List[Dict[str, Any]]:
+def _dicts(v: Any) -> list[dict[str, Any]]:
     return [r for r in v if isinstance(r, dict)] if isinstance(v, list) else []
 
 
-def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, Any] = dict(spec)
+    full: dict[str, Any] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
     return _as_pandas(df) if as_pandas else df
 
 
-def _body(raw: Any) -> Tuple[Any, Dict[str, Any]]:
+def _body(raw: Any) -> tuple[Any, dict[str, Any]]:
     """``(body, request)``: a wrapped list or dict body with its ``_request`` stamp, or a bare body with ``{}``."""
     if isinstance(raw, dict):
         req = raw.get(_REQUEST)
@@ -397,12 +397,12 @@ def _body(raw: Any) -> Tuple[Any, Dict[str, Any]]:
     return raw, {}
 
 
-def _list(raw: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def _list(raw: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     body, req = _body(raw)
     return _dicts(body), req
 
 
-def _season_ctx(req: Dict[str, Any]) -> Dict[str, Any]:
+def _season_ctx(req: dict[str, Any]) -> dict[str, Any]:
     return {"season": _i(req.get("season")), "season_id": _i(req.get("season_id"))}
 
 
@@ -525,7 +525,7 @@ def parse_tpbl_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _frame(out, _TEAMS_SPEC, columns, return_as_pandas)
 
 
-def _game_row(g: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
+def _game_row(g: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     meta = _dict(g.get("meta"))
     home, away = _dict(g.get("home_team")), _dict(g.get("away_team"))
     visitors = meta.get("visitors")
@@ -755,7 +755,7 @@ def parse_tpbl_standings_against(
 _SIDES = ("home", "away")
 
 
-def _team_head(raw: Any) -> List[Tuple[str, Dict[str, Any], Dict[str, Any], Dict[str, Any]]]:
+def _team_head(raw: Any) -> list[tuple[str, dict[str, Any], dict[str, Any], dict[str, Any]]]:
     """``[(side, team body, identity columns, request)]`` for the two sides of a box score."""
     body, req = _body(raw)
     if not isinstance(body, dict):
@@ -776,8 +776,8 @@ def _team_head(raw: Any) -> List[Tuple[str, Dict[str, Any], Dict[str, Any], Dict
     return out
 
 
-def _player_row(ident: Dict[str, Any], rid: Any, line: Dict[str, Any]) -> Dict[str, Any]:
-    row: Dict[str, Any] = {
+def _player_row(ident: dict[str, Any], rid: Any, line: dict[str, Any]) -> dict[str, Any]:
+    row: dict[str, Any] = {
         **ident,
         "player_id": _i(line.get("id")),
         "gohoops_person_id": _i(line.get("gohoops_id")),
@@ -798,7 +798,7 @@ def _player_row(ident: Dict[str, Any], rid: Any, line: Dict[str, Any]) -> Dict[s
     return row
 
 
-def _stats_row(line: Dict[str, Any], names: Sequence[str]) -> Dict[str, Any]:
+def _stats_row(line: dict[str, Any], names: Sequence[str]) -> dict[str, Any]:
     return {n: (_f(line.get(n)) if _stat_dtype(n) is F else _i(line.get(n))) for n in names}
 
 
@@ -934,13 +934,13 @@ def parse_tpbl_box_team_periods(
 _WORTH = {"FreeThrow": 1, "TwoPointer": 2, "ThreePointer": 3}
 
 
-def _play_points(event: Dict[str, Any]) -> Optional[int]:
+def _play_points(event: dict[str, Any]) -> int | None:
     """The points a play made: 0 for a miss, ``None`` when it is no shot. ``AndOne`` is a made shot with a foul."""
     worth = _WORTH.get(str(event.get("event_type")))
     return None if worth is None else worth if event.get("event_outcome") in ("Made", "AndOne") else 0
 
 
-def _shot_key(shot: Dict[str, Any], period: Any, made: Any) -> str:
+def _shot_key(shot: dict[str, Any], period: Any, made: Any) -> str:
     """What names a shot in both lists of the plays. Two shots of one player can share all of it, mostly two free throws;
     they are then matched in the order of the lists."""
     who = (_at(shot, "team", "id"), _at(shot, "player", "id"))
@@ -976,7 +976,7 @@ def parse_tpbl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
     body, req = _body(raw)
     events = [(q, e) for q in _dicts(_at(body, "rounds")) for e in _dicts(q.get("events"))]
     # the second list has the places; a shot that was entered late can stand elsewhere in it
-    spots: Dict[str, List[Dict[str, Any]]] = {}
+    spots: dict[str, list[dict[str, Any]]] = {}
     for s in _dicts(_at(body, "score_events")):
         spots.setdefault(_shot_key(s, s.get("round"), s.get("is_made")), []).append(s)
     rows = []
@@ -1079,10 +1079,10 @@ def parse_tpbl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _frame(out, _ROSTER_SPEC, columns, return_as_pandas)
 
 
-def _shots(raw: Any, spec: Spec, keys: Dict[str, Any], columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _shots(raw: Any, spec: Spec, keys: dict[str, Any], columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     rows, req = _list(raw)
     rounds = req.get("rounds")
-    ctx: Dict[str, Any] = {k: _i(req.get(v)) for k, v in keys.items()}
+    ctx: dict[str, Any] = {k: _i(req.get(v)) for k, v in keys.items()}
     if "rounds" in spec:
         ctx["rounds"] = ",".join(str(q) for q in rounds) if isinstance(rounds, list) and rounds else None
     out = [
@@ -1201,7 +1201,7 @@ def parse_tpbl_player_games(
             renames.get(k, k): v
             for k, v in {**_dict(r.get("accumulated_stats")), **_dict(r.get("percentage_stats"))}.items()
         }
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "player_id": _i(player.get("id")),
             "gohoops_person_id": _i(player.get("gohoops_id")),
             "gohoops_roster_id": _i(player.get("gohoops_roster_id")),

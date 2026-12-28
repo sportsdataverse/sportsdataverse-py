@@ -121,8 +121,7 @@ def _played_out(info: Dict[str, Any], actions: Any) -> bool:
     return True
 
 
-def _validate(method: str, game_id: int, body: Any, where: str) -> None:
-    """Refuse everything that is not this method's finished-game answer for ``game_id``."""
+def _rpc_result(game_id: int, body: Any, where: str) -> dict[str, Any]:
     if not isinstance(body, dict) or "result" not in body or "error" not in body:
         raise _fail(f"{where}: not a JSON-RPC envelope")
     err = body["error"]
@@ -134,6 +133,12 @@ def _validate(method: str, game_id: int, body: Any, where: str) -> None:
     result = body["result"]
     if not isinstance(result, dict) or result.get("success") is not True:
         raise _fail(f"{where}: result.success is not true")
+    return result
+
+
+def _validate(method: str, game_id: int, body: Any, where: str) -> None:
+    """Refuse everything that is not this method's finished-game answer for ``game_id``."""
+    result = _rpc_result(game_id, body, where)
     if method == "getBoxScore":
         box = result.get("boxscore")
         info = box.get("gameInfo") if isinstance(box, dict) else None

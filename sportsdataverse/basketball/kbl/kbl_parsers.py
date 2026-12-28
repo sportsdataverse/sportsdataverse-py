@@ -97,14 +97,14 @@ Spec = List[Tuple[str, str, Any]]  # (column, wire path or "" for a derived colu
 # --- value coercion (the boundary: one dtype per column) ----------------------------------------------------------
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A string as sent; an int becomes its decimal text; a float or bool (never an id) is refused."""
     if isinstance(v, str):
         return v
     return str(v) if isinstance(v, int) and not isinstance(v, bool) else None
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, int):
@@ -116,7 +116,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
@@ -130,13 +130,13 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     if isinstance(v, bool):
         return v
     return bool(v) if isinstance(v, int) and v in (0, 1) else None
 
 
-def _d(v: Any) -> Optional[dt.date]:
+def _d(v: Any) -> dt.date | None:
     if isinstance(v, str) and re.fullmatch(r"\d{8}", v):
         try:
             return dt.date(int(v[:4]), int(v[4:6]), int(v[6:]))
@@ -561,7 +561,7 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Mapping[str, Any]]:
+def _list(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
@@ -569,7 +569,7 @@ def _request(raw: Any) -> Mapping[str, Any]:
     return _obj(_obj(raw).get(_REQUEST))
 
 
-def _items(raw: Any) -> List[Mapping[str, Any]]:
+def _items(raw: Any) -> list[Mapping[str, Any]]:
     """Rows of a list route: a bare list, or ``items`` of the wrapped body."""
     return _list(raw) if isinstance(raw, list) else _list(_obj(raw).get("items"))
 
@@ -582,9 +582,9 @@ def _path(obj: Any, path: str) -> Any:
     return obj
 
 
-def _row(name: str, obj: Mapping[str, Any], **derived: Any) -> Dict[str, Any]:
+def _row(name: str, obj: Mapping[str, Any], **derived: Any) -> dict[str, Any]:
     """One row of parser ``name``: every column of its spec, coerced to the column's dtype."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for col, wire, dtype in SPECS[name]:
         value = derived[col] if col in derived else (_path(obj, wire) if wire else None)
         out[col] = _COERCE[dtype](value)
@@ -602,11 +602,11 @@ def _finish(df: pl.DataFrame, return_as_pandas: bool) -> Frame:
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _json(value: Any) -> Optional[str]:
+def _json(value: Any) -> str | None:
     return json.dumps(value, ensure_ascii=False) if isinstance(value, list) and value else None
 
 
-def _game_ctx(gmkey: Any) -> Dict[str, Any]:
+def _game_ctx(gmkey: Any) -> dict[str, Any]:
     """The columns every game frame starts with, derived from the ``gmkey`` alone."""
     parts = codes.game_key_parts(gmkey) if isinstance(gmkey, str) else None
     if parts is None:
@@ -620,13 +620,13 @@ def _game_ctx(gmkey: Any) -> Dict[str, Any]:
     }
 
 
-def _game_key(raw: Any) -> Optional[str]:
+def _game_key(raw: Any) -> str | None:
     """The game a body belongs to: the request stamp, else the header's own ``game.gmkey``."""
     key = _request(raw).get("gmkey")
     return key if isinstance(key, str) else _path(raw, "game.gmkey")
 
 
-def _season_ctx(raw: Any, season_code: Any = None, game_code: Any = None) -> Dict[str, Any]:
+def _season_ctx(raw: Any, season_code: Any = None, game_code: Any = None) -> dict[str, Any]:
     """``season`` / ``season_code`` / ``game_code`` / ``glkey`` from the request stamp, else from a row's own."""
     req = _request(raw)
     code = _i(req.get("season_code"))
@@ -638,7 +638,7 @@ def _season_ctx(raw: Any, season_code: Any = None, game_code: Any = None) -> Dic
     return {"season": end, "season_code": code, "game_code": gc, "glkey": glkey}
 
 
-def _minutes(play_min: Any, play_sec: Any) -> Optional[float]:
+def _minutes(play_min: Any, play_sec: Any) -> float | None:
     m, s = _i(play_min), _i(play_sec)
     return round(m + s / 60, 4) if m is not None and s is not None else None
 
@@ -646,21 +646,21 @@ def _minutes(play_min: Any, play_sec: Any) -> Optional[float]:
 # --- shapers -------------------------------------------------------------------------------------------------------
 
 
-def _shape_seasons(raw: Any) -> List[Dict[str, Any]]:
+def _shape_seasons(raw: Any) -> list[dict[str, Any]]:
     return [_row("parse_kbl_seasons", r, season=codes.season_end(_i(r.get("seasonCode")) or 0)) for r in _items(raw)]
 
 
-def _shape_teams(raw: Any) -> List[Dict[str, Any]]:
+def _shape_teams(raw: Any) -> list[dict[str, Any]]:
     return [_row("parse_kbl_teams", r) for r in _items(raw)]
 
 
-def _shape_schedule(raw: Any) -> List[Dict[str, Any]]:
+def _shape_schedule(raw: Any) -> list[dict[str, Any]]:
     return [_row("parse_kbl_schedule", r, season=codes.season_end(_i(r.get("seasonCode")) or 0)) for r in _items(raw)]
 
 
-def _totals(records: Any) -> Tuple[Optional[int], Optional[int]]:
+def _totals(records: Any) -> tuple[int | None, int | None]:
     """Points by side: the sum of the four quarters and every overtime (the header carries no totals)."""
-    out: List[Optional[int]] = []
+    out: list[int | None] = []
     for side in ("home", "away"):
         rec = _obj(_obj(records).get(side))
         quarters = [_i(rec.get(f"scoreq{i}")) for i in range(1, 5)]
@@ -669,7 +669,7 @@ def _totals(records: Any) -> Tuple[Optional[int], Optional[int]]:
     return out[0], out[1]
 
 
-def _overtimes(records: Any) -> Optional[int]:
+def _overtimes(records: Any) -> int | None:
     counts = [
         len(_obj(_obj(records).get(side)).get("scoreeq") or [])
         for side in ("home", "away")
@@ -678,7 +678,7 @@ def _overtimes(records: Any) -> Optional[int]:
     return max(counts) if counts else None
 
 
-def _shape_game(raw: Any) -> List[Dict[str, Any]]:
+def _shape_game(raw: Any) -> list[dict[str, Any]]:
     body = _obj(raw)
     game = _obj(body.get("game"))
     if not game:
@@ -709,7 +709,7 @@ def _shape_game(raw: Any) -> List[Dict[str, Any]]:
     ]
 
 
-def _shape_period_scores(raw: Any) -> List[Dict[str, Any]]:
+def _shape_period_scores(raw: Any) -> list[dict[str, Any]]:
     body = _obj(raw)
     game, records = _obj(body.get("game")), _obj(body.get("teamrecords"))
     ctx = _game_ctx(game.get("gmkey") if game else _game_key(raw))
@@ -737,7 +737,7 @@ def _shape_period_scores(raw: Any) -> List[Dict[str, Any]]:
     return rows if records else []
 
 
-def _shape_pbp(raw: Any) -> List[Dict[str, Any]]:
+def _shape_pbp(raw: Any) -> list[dict[str, Any]]:
     ctx = _game_ctx(_game_key(raw))
     rows = []
     for n, r in enumerate(_items(raw), 1):
@@ -769,7 +769,7 @@ def _shape_pbp(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_box(name: str, raw: Any) -> List[Dict[str, Any]]:
+def _shape_box(name: str, raw: Any) -> list[dict[str, Any]]:
     ctx = _game_ctx(_game_key(raw))
     out = []
     for r in _items(raw):
@@ -778,7 +778,7 @@ def _shape_box(name: str, raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _shape_shots(raw: Any) -> List[Dict[str, Any]]:
+def _shape_shots(raw: Any) -> list[dict[str, Any]]:
     body = _obj(raw)
     ctx = _game_ctx(_game_key(raw))
     rows = []
@@ -800,7 +800,7 @@ def _shape_shots(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_score_track(raw: Any) -> List[Dict[str, Any]]:
+def _shape_score_track(raw: Any) -> list[dict[str, Any]]:
     body = _obj(raw)
     ctx = _game_ctx(_game_key(raw))
     lead, chart = _obj(body.get("leadTrack")), _obj(body.get("scoreChart"))
@@ -809,7 +809,7 @@ def _shape_score_track(raw: Any) -> List[Dict[str, Any]]:
     for key in sorted(keys, key=lambda k: codes.period_of(k)[0] or 0):
         period, label = codes.period_of(key)
         series = [lead.get(key), _obj(chart.get("home")).get(key), _obj(chart.get("away")).get(key)]
-        lists: List[List[Any]] = [s if isinstance(s, list) else [] for s in series]
+        lists: list[list[Any]] = [s if isinstance(s, list) else [] for s in series]
         for i in range(max(len(s) for s in lists)):
             at = [s[i] if i < len(s) else None for s in lists]
             rows.append(
@@ -828,7 +828,7 @@ def _shape_score_track(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_game_leaders(raw: Any) -> List[Dict[str, Any]]:
+def _shape_game_leaders(raw: Any) -> list[dict[str, Any]]:
     ctx = _game_ctx(_game_key(raw))
     rows = []
     for best in _list(_obj(raw).get("bestPlayer")):
@@ -841,7 +841,7 @@ def _shape_game_leaders(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_player_totals(raw: Any) -> List[Dict[str, Any]]:
+def _shape_player_totals(raw: Any) -> list[dict[str, Any]]:
     rows = []
     for r in _items(raw):
         rec = _obj(r.get("records"))
@@ -852,7 +852,7 @@ def _shape_player_totals(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_standings(raw: Any) -> List[Dict[str, Any]]:
+def _shape_standings(raw: Any) -> list[dict[str, Any]]:
     rows = []
     for r in _items(raw):
         ctx = _season_ctx(raw, r.get("seasonCode"), r.get("gameCode"))
@@ -860,29 +860,29 @@ def _shape_standings(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_team_tracks(raw: Any) -> List[Dict[str, Any]]:
+def _shape_team_tracks(raw: Any) -> list[dict[str, Any]]:
     ctx = _season_ctx(raw)
     rows = []
     for team in _list(_obj(raw).get("tracks")):
-        ranks: List[Any] = team["tracks"] if isinstance(team.get("tracks"), list) else []
+        ranks: list[Any] = team["tracks"] if isinstance(team.get("tracks"), list) else []
         rows += [
             _row("parse_kbl_team_tracks", team, **ctx, game_number=n, rank=rank) for n, rank in enumerate(ranks, 1)
         ]
     return rows
 
 
-def _shape_rounds(raw: Any) -> List[Dict[str, Any]]:
+def _shape_rounds(raw: Any) -> list[dict[str, Any]]:
     ctx = _season_ctx(raw)
     return [_row("parse_kbl_rounds", r, **ctx) for r in _list(_obj(raw).get("rounds"))]
 
 
-def _playoff_ctx(raw: Any) -> Dict[str, Any]:
+def _playoff_ctx(raw: Any) -> dict[str, Any]:
     seeds = _list(_obj(raw).get("defaultRank"))
     first = seeds[0] if seeds else {}
     return _season_ctx(raw, first.get("seasonCode"), first.get("gameCode"))
 
 
-def _shape_playoff_seeds(raw: Any) -> List[Dict[str, Any]]:
+def _shape_playoff_seeds(raw: Any) -> list[dict[str, Any]]:
     ctx = _playoff_ctx(raw)
     out = []
     for s in _list(_obj(raw).get("defaultRank")):
@@ -890,16 +890,16 @@ def _shape_playoff_seeds(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _seed_of(raw: Any) -> Dict[str, Optional[int]]:
+def _seed_of(raw: Any) -> dict[str, int | None]:
     return {_s(s.get("teamCode")) or "": _i(s.get("rank")) for s in _list(_obj(raw).get("defaultRank"))}
 
 
-def _shape_playoff_series(raw: Any) -> List[Dict[str, Any]]:
+def _shape_playoff_series(raw: Any) -> list[dict[str, Any]]:
     body = _obj(raw)
     ctx = _playoff_ctx(raw)
     seeds = _seed_of(raw)
     result = _obj(body.get("result"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     if result:  # new format (seasonCode 45 on): the bracket as numbers, teams from the seed slots
         for rnd, no, games_key, (w1, w2), (t1, t2) in _SERIES:
             codes_ = [_s(result.get(t1)), _s(result.get(t2))]
@@ -939,7 +939,7 @@ def _shape_playoff_series(raw: Any) -> List[Dict[str, Any]]:
                 )
             )
     # the opponent: the other team of the same round and series
-    by: Dict[Tuple[Any, Any], List[Any]] = {}
+    by: dict[tuple[Any, Any], list[Any]] = {}
     for row in rows:
         by.setdefault((row["round"], row["series_no"]), []).append(row["team_code"])
     for row in rows:
@@ -948,7 +948,7 @@ def _shape_playoff_series(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_playoff_games(raw: Any) -> List[Dict[str, Any]]:
+def _shape_playoff_games(raw: Any) -> list[dict[str, Any]]:
     result = _obj(_obj(raw).get("result"))
     ctx = _playoff_ctx(raw)
     rows = []
@@ -964,7 +964,7 @@ def _shape_playoff_games(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_round_mvps(raw: Any) -> List[Dict[str, Any]]:
+def _shape_round_mvps(raw: Any) -> list[dict[str, Any]]:
     rows = []
     for r in _items(raw):
         parts = [_i(r.get(k)) for k in ("totalHour", "totalMinute", "totalSecond")]
@@ -974,7 +974,7 @@ def _shape_round_mvps(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_current_standings(raw: Any) -> List[Dict[str, Any]]:
+def _shape_current_standings(raw: Any) -> list[dict[str, Any]]:
     rows = []
     for r in _items(raw):
         last = r.get("lastRecord")
@@ -985,7 +985,7 @@ def _shape_current_standings(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_season_leaders(raw: Any) -> List[Dict[str, Any]]:
+def _shape_season_leaders(raw: Any) -> list[dict[str, Any]]:
     rows = []
     for cat in _items(raw):
         part = _s(cat.get("part"))
@@ -1000,7 +1000,7 @@ def _shape_season_leaders(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _shape_players(raw: Any) -> List[Dict[str, Any]]:
+def _shape_players(raw: Any) -> list[dict[str, Any]]:
     return [_row("parse_kbl_players", r) for r in _items(raw)]
 
 

@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timezone
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, Dict, List, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -71,7 +71,7 @@ _GENIUS = re.compile(r"/u/CEBL/(\d+)(?:/|$)|[?&]id=(\d+)(?:&|$)")
 
 
 # ------------------------------------------------------------------------------------ coercion
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     if v is None:
         return None
     if isinstance(v, (list, tuple)):
@@ -79,7 +79,7 @@ def _s(v: Any) -> Optional[str]:
     return str(v)
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An integer, from an int or a numeric string that is whole ('5', '5.0'); never from a bool."""
     if isinstance(v, bool) or v is None:
         return None
@@ -94,7 +94,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     """A float, from a number or a decimal string ('25.9'); never from a bool."""
     if isinstance(v, bool) or v is None:
         return None
@@ -105,18 +105,18 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _d(v: Any) -> Optional[date]:
+def _d(v: Any) -> date | None:
     try:
         return date.fromisoformat(v) if isinstance(v, str) else None
     except ValueError:
         return None
 
 
-def _dt(v: Any) -> Optional[datetime]:
+def _dt(v: Any) -> datetime | None:
     """An ISO-8601 UTC timestamp ('2025-05-11T22:00:00Z') as an aware datetime."""
     if not isinstance(v, str):
         return None
@@ -130,12 +130,12 @@ def _dt(v: Any) -> Optional[datetime]:
 _COERCE: Dict[Any, Callable[[Any], Any]] = {INT: _i, F: _f, S: _s, B: _b, D: _d, DT: _dt}
 
 
-def _year_of(v: Any) -> Optional[int]:
+def _year_of(v: Any) -> int | None:
     stamp = _dt(v)
     return stamp.year if stamp else None
 
 
-def _genius(*urls: Any) -> Optional[int]:
+def _genius(*urls: Any) -> int | None:
     for u in urls:
         m = _GENIUS.search(u) if isinstance(u, str) else None
         if m:
@@ -396,16 +396,16 @@ SCHEMAS: Dict[str, Dict[str, Any]] = {k: {c: d for c, _s2, d in v} for k, v in S
 
 
 # ------------------------------------------------------------------------------------ shaping
-def _unwrap(raw: Any) -> Tuple[Any, Dict[str, Any]]:
+def _unwrap(raw: Any) -> tuple[Any, dict[str, Any]]:
     """``(body, request stamp)`` from a wrapper's raw record, or ``(raw, {})`` for a bare API body."""
     if isinstance(raw, dict) and _REQUEST in raw and "rows" in raw and isinstance(raw[_REQUEST], dict):
         return raw["rows"], raw[_REQUEST]
     return raw, {}
 
 
-def _frame(short: str, rows: List[Dict[str, Any]], ctx: Dict[str, Any]) -> pl.DataFrame:
+def _frame(short: str, rows: list[dict[str, Any]], ctx: dict[str, Any]) -> pl.DataFrame:
     spec = SPECS[short]
-    data: Dict[str, List[Any]] = {col: [] for col, _src, _dt2 in spec}
+    data: dict[str, list[Any]] = {col: [] for col, _src, _dt2 in spec}
     for row in rows:
         for col, src, dtype in spec:
             value = src(row, ctx) if callable(src) else row.get(src)
@@ -417,7 +417,7 @@ def _finish(df: pl.DataFrame, return_as_pandas: bool) -> Frame:
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _list_rows(body: Any) -> List[Dict[str, Any]]:
+def _list_rows(body: Any) -> list[dict[str, Any]]:
     return [r for r in body if isinstance(r, dict)] if isinstance(body, list) else []
 
 
@@ -692,7 +692,7 @@ def parse_cebl_player_leaders(raw: Any, *, return_as_pandas: bool = False) -> Fr
             cebl_player_leaders(statistics="POINTS,ASSISTS", mode="PER_GAME", season=2025)
     """
     body, ctx = _unwrap(raw)
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     if isinstance(body, dict):
         for statistic, items in body.items():
             rows.extend({**r, "__statistic": str(statistic)} for r in _list_rows(items))

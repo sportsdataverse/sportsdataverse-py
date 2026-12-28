@@ -38,6 +38,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
+
 from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
@@ -158,7 +159,7 @@ ACTIONS: Dict[str, str] = {
 
 
 # ------------------------------------------------------------------------------------------ casts
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An id / count from an integer, an integral float or a digit string, else ``None`` (never via ``str(float)``)."""
     if isinstance(v, bool) or v is None:
         return None
@@ -171,7 +172,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     """A number from a number or a decimal string (``"47.62"``, ``"71.4%"``); ``""`` and ``"-"`` are ``None``."""
     if isinstance(v, bool) or v is None:
         return None
@@ -182,7 +183,7 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A stripped non-empty string, else ``None`` (numbers are stringified, integral floats without ``.0``)."""
     if v is None or isinstance(v, (dict, list, bool)):
         return None
@@ -194,11 +195,11 @@ def _s(v: Any) -> Optional[str]:
     return t or None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _date(v: Any) -> Optional[date]:
+def _date(v: Any) -> date | None:
     """``"2026-09-25"`` or ``"2026-09-25T19:00:00"`` -> a date."""
     try:
         return date.fromisoformat(v[:10]) if isinstance(v, str) and v else None
@@ -206,7 +207,7 @@ def _date(v: Any) -> Optional[date]:
         return None
 
 
-def _dt(v: Any) -> Optional[datetime]:
+def _dt(v: Any) -> datetime | None:
     """An ISO 8601 timestamp without zone (Turkey local time, UTC+3) -> a naive datetime."""
     try:
         return datetime.fromisoformat(v) if isinstance(v, str) and v else None
@@ -214,29 +215,29 @@ def _dt(v: Any) -> Optional[datetime]:
         return None
 
 
-def _clock(v: Any) -> Optional[int]:
+def _clock(v: Any) -> int | None:
     """``"25:19"`` -> 1519 s; ``"01:25:20"`` -> 5120 s (a team row sums its players: ``"200:00"`` -> 12000)."""
     m = re.fullmatch(r"\s*(?:(\d+):)?(\d+):(\d{2})\s*", v) if isinstance(v, str) else None
     return (int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3))) if m else None
 
 
-def _leader_value(v: Any) -> Optional[float]:
+def _leader_value(v: Any) -> float | None:
     """A ranked statistic: a number, or the minutes list's clock in minutes (``"01:51:58"`` -> 111.97)."""
     seconds = _clock(v)
     return _f(v) if seconds is None else seconds / 60
 
 
-def _end_year(v: Any) -> Optional[int]:
+def _end_year(v: Any) -> int | None:
     """Season label ``"2026-2027"`` -> its END year 2027; a bare ``"2027"`` is itself."""
     m = re.search(r"(\d{4})\s*-\s*(\d{4})\s*$", v) if isinstance(v, str) else None
     return int(m.group(2)) if m else None
 
 
-def _side(v: Any) -> Optional[str]:
+def _side(v: Any) -> str | None:
     return "home" if v is True else "away" if v is False else None
 
 
-def _score(idx: int) -> Callable[[Any], Optional[int]]:
+def _score(idx: int) -> Callable[[Any], int | None]:
     """The home (0) or away (1) half of a running score ``"34-30"``."""
 
     def pick(v: Any) -> Optional[int]:
@@ -246,18 +247,18 @@ def _score(idx: int) -> Callable[[Any], Optional[int]]:
     return pick
 
 
-def _dict(v: Any) -> Dict[str, Any]:
+def _dict(v: Any) -> dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
-def _list(v: Any) -> List[Dict[str, Any]]:
+def _list(v: Any) -> list[dict[str, Any]]:
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
 
 
 _CAST: Dict[Any, Callable[[Any], Any]] = {INT: _i, F: _f, S: _s, B: _b, D: _date, DT: _dt}
 
 
-def _get(row: Dict[str, Any], path: str) -> Any:
+def _get(row: dict[str, Any], path: str) -> Any:
     """First non-null value among the ``|``-separated dotted ``path`` alternatives of ``row``."""
     for alt in path.split("|"):
         cur: Any = row
@@ -695,17 +696,17 @@ LEADER_CATEGORIES = (
 SPECS: Dict[str, Spec] = {k: {col: dt for col, _p, dt, _f in v} for k, v in TABLES.items()}
 
 
-def _frame(short: str, rows: List[Dict[str, Any]], columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(short: str, rows: list[dict[str, Any]], columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` projected through ``TABLES[short]`` into a frame with exactly the table's columns and dtypes."""
     table = TABLES[short]
-    data: Dict[str, List[Any]] = {}
+    data: dict[str, list[Any]] = {}
     for col, path, dtype, fn in table:
         vals = []
         for r in rows:
             v = _get(r, path)
             vals.append(fn(v) if fn is not None and v is not None else _CAST[dtype](v) if fn is None else None)
         data[col] = vals
-    schema: Dict[str, Any] = {col: dt for col, _p, dt, _f in table}
+    schema: dict[str, Any] = {col: dt for col, _p, dt, _f in table}
     for extra in columns or ():
         if extra not in schema:
             schema[extra] = S
@@ -714,7 +715,7 @@ def _frame(short: str, rows: List[Dict[str, Any]], columns: Optional[Sequence[st
     return _as_pandas(df) if as_pandas else df
 
 
-def _req(raw: Any) -> Dict[str, Any]:
+def _req(raw: Any) -> dict[str, Any]:
     r = raw.get(_REQUEST) if isinstance(raw, dict) else None
     return {"_" + k: v for k, v in r.items()} if isinstance(r, dict) else {}
 
@@ -723,37 +724,37 @@ def _data(raw: Any) -> Any:
     return raw.get("data") if isinstance(raw, dict) else None
 
 
-def _with(ctx: Dict[str, Any], row: Dict[str, Any], **extra: Any) -> Dict[str, Any]:
+def _with(ctx: dict[str, Any], row: dict[str, Any], **extra: Any) -> dict[str, Any]:
     return {**row, **ctx, **extra}
 
 
 # ------------------------------------------------------------------------------------------ row builders
-def _rows_list(raw: Any) -> List[Dict[str, Any]]:
+def _rows_list(raw: Any) -> list[dict[str, Any]]:
     ctx = _req(raw)
     return [_with(ctx, r) for r in _list(_data(raw))]
 
 
-def _rows_daily(raw: Any) -> List[Dict[str, Any]]:
+def _rows_daily(raw: Any) -> list[dict[str, Any]]:
     ctx = _req(raw)
     return [_with(ctx, m, _group=g.get("groupName")) for g in _list(_data(raw)) for m in _list(g.get("matches"))]
 
 
-def _rows_standings(raw: Any) -> List[Dict[str, Any]]:
+def _rows_standings(raw: Any) -> list[dict[str, Any]]:
     ctx = _req(raw)
     return [_with(ctx, s) for g in _list(_data(raw)) for s in _list(g.get("standings"))]
 
 
-def _rows_one(raw: Any) -> List[Dict[str, Any]]:
+def _rows_one(raw: Any) -> list[dict[str, Any]]:
     d = _data(raw)
     return [_with(_req(raw), d)] if isinstance(d, dict) and d else []
 
 
-def _rows_game_players(raw: Any) -> List[Dict[str, Any]]:
+def _rows_game_players(raw: Any) -> list[dict[str, Any]]:
     ctx = _req(raw)
     return [_with(ctx, p) for p in _list(_dict(_data(raw)).get("players"))]
 
 
-def _rows_player_box(raw: Any) -> List[Dict[str, Any]]:
+def _rows_player_box(raw: Any) -> list[dict[str, Any]]:
     ctx, d = _req(raw), _dict(_data(raw))
     rows = []
     for side in ("home", "away"):
@@ -763,7 +764,7 @@ def _rows_player_box(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _rows_team_box(raw: Any) -> List[Dict[str, Any]]:
+def _rows_team_box(raw: Any) -> list[dict[str, Any]]:
     ctx, d = _req(raw), _dict(_data(raw))
     rows = []
     for side in ("home", "away"):
@@ -781,7 +782,7 @@ def _rows_team_box(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _rows_events(key: str) -> Callable[[Any], List[Dict[str, Any]]]:
+def _rows_events(key: str) -> Callable[[Any], list[dict[str, Any]]]:
     def rows(raw: Any) -> List[Dict[str, Any]]:
         ctx = _req(raw)
         return [_with(ctx, e) for e in _list(_dict(_data(raw)).get(key))]
@@ -789,12 +790,12 @@ def _rows_events(key: str) -> Callable[[Any], List[Dict[str, Any]]]:
     return rows
 
 
-def _rows_period_scores(raw: Any) -> List[Dict[str, Any]]:
+def _rows_period_scores(raw: Any) -> list[dict[str, Any]]:
     ctx, d = _req(raw), _dict(_data(raw))
     return [_with(ctx, p, _side=side) for side in ("home", "away") for p in _list(d.get(f"{side}TeamScore"))]
 
 
-def _rows_game_leaders(raw: Any) -> List[Dict[str, Any]]:
+def _rows_game_leaders(raw: Any) -> list[dict[str, Any]]:
     ctx, rows = _req(raw), []
     for cat in _list(_dict(_data(raw)).get("categories")):
         for n, p in enumerate(_list(cat.get("leaders")), start=1):
@@ -810,27 +811,27 @@ def _rows_game_leaders(raw: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def _rows_leaders(raw: Any) -> List[Dict[str, Any]]:
+def _rows_leaders(raw: Any) -> list[dict[str, Any]]:
     ctx, d, rows = _req(raw), _dict(_data(raw)), []
     for key, kind in (("sum", "total"), ("avg", "average")):
         rows += [_with(ctx, r, _kind=kind, _rank=n) for n, r in enumerate(_list(d.get(key)), start=1)]
     return rows
 
 
-def _rows_career(raw: Any) -> List[Dict[str, Any]]:
+def _rows_career(raw: Any) -> list[dict[str, Any]]:
     ctx, d = _req(raw), _dict(_data(raw))
     prof = _dict(d.get("playerProfile"))
     extra = {"_name": prof.get("fullName"), "_country": prof.get("country"), "_height": prof.get("height")}
     return [_with(ctx, r, **extra) for r in _list(d.get("careerInfo"))]
 
 
-def _rows_team_stats(raw: Any) -> List[Dict[str, Any]]:
+def _rows_team_stats(raw: Any) -> list[dict[str, Any]]:
     ctx, d = _req(raw), _dict(_data(raw))
     avg = {_i(r.get("code")): r for r in _list(d.get("playersAverage")) if _i(r.get("code")) is not None}
     return [_with(ctx, r, avg=avg.get(_i(r.get("code")), {})) for r in _list(d.get("playersTotal"))]
 
 
-def _rows_team_games(raw: Any) -> List[Dict[str, Any]]:
+def _rows_team_games(raw: Any) -> list[dict[str, Any]]:
     ctx = _req(raw)
     return [_with(ctx, r) for r in _list(_dict(_data(raw)).get("maclar"))]
 

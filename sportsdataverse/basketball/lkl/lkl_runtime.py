@@ -80,10 +80,14 @@ _API_ROUTES = {
 _GAMES: Dict[int, Dict[str, Any]] = {}
 
 
+def _redact_personal_record(obj: dict[str, Any]) -> dict[str, Any]:
+    return {k: ("<redacted>" if _PERSONAL.search(str(k)) else _redact_personal(v)) for k, v in obj.items()}
+
+
 def _redact_personal(obj: Any) -> Any:
     """``obj`` with personal contact / birth-date values replaced by ``<redacted>`` by key name, any depth."""
     if isinstance(obj, dict):
-        return {k: ("<redacted>" if _PERSONAL.search(str(k)) else _redact_personal(v)) for k, v in obj.items()}
+        return _redact_personal_record(obj)
     if isinstance(obj, list):
         return [_redact_personal(v) for v in obj]
     return obj
@@ -182,7 +186,7 @@ def _game(game_id: int) -> dict[str, Any]:
         players = (rec.get("players") or {}).get(side) if isinstance(rec.get("players"), dict) else None
         if not isinstance(_team(rec, side).get("id"), int) or not isinstance(players, list) or not players:
             raise AssetFetchError(f"{_rt._where(url)}: game page without a {side} team id or players")
-    rec = _redact_personal(rec)
+    rec = _redact_personal_record(rec)
     _GAMES[game_id] = rec
     return rec
 
@@ -340,7 +344,7 @@ def _api(route: str, game_id: int) -> dict[str, Any]:
     why = _scope_error(kind, body, rec)
     if why:
         raise AssetFetchError(f"{where}: {why}")
-    body = _redact_personal(body)
+    body = _redact_personal_record(body)
     body[REQUEST_KEY] = _request(rec)
     return body
 
@@ -395,7 +399,7 @@ def _results(season: int) -> dict[str, Any]:
             raise NoDataError(f"{_rt._where(url)}: {exc}") from None
         raise AssetFetchError(f"{_rt._where(url)}: not the list asked for: {exc}") from None
     rec[REQUEST_KEY] = {"season": season, "season_id": sid}
-    return _redact_personal(rec)
+    return _redact_personal_record(rec)
 
 
 def _standings(season: int) -> dict[str, Any]:
@@ -412,7 +416,7 @@ def _standings(season: int) -> dict[str, Any]:
             raise NoDataError(f"{_rt._where(url)}: {exc}") from None
         raise AssetFetchError(f"{_rt._where(url)}: not the page asked for: {exc}") from None
     rec[REQUEST_KEY] = {"season": season, "season_id": sid}
-    return _redact_personal(rec)
+    return _redact_personal_record(rec)
 
 
 # ------------------------------------------------------------------------------ the getter

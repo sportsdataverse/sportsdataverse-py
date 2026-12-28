@@ -109,7 +109,7 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """A count / key from an integer or an integer string (``""`` and anything else give ``None``). Never via float."""
     if isinstance(v, bool) or v is None:
         return None
@@ -120,7 +120,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     """A number from a number or a decimal string (``""`` gives ``None``)."""
     if isinstance(v, bool) or v is None:
         return None
@@ -131,7 +131,7 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A stripped non-empty string, else ``None``. Integers are stringified, floats and booleans are not text."""
     if isinstance(v, bool) or v is None:
         return None
@@ -143,12 +143,12 @@ def _s(v: Any) -> Optional[str]:
     return None
 
 
-def _idstr(v: Any) -> Optional[str]:
+def _idstr(v: Any) -> str | None:
     """An id as text: an integer or a non-empty string. A float (``706.0``) is NOT an id and gives ``None``."""
     return _s(v)
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     """A flag from a boolean or 0 / 1 (``""`` and anything else give ``None``)."""
     if isinstance(v, bool):
         return v
@@ -162,7 +162,7 @@ _EPOCH_S = re.compile(r"\d{9,11}")
 _STAMP = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.\d+)?")
 
 
-def _dt(v: Any) -> Optional[datetime]:
+def _dt(v: Any) -> datetime | None:
     """A UTC instant from the feeds' three date forms: ``/Date(ms+0900)/`` (v1 / v2 header), epoch SECONDS as a
     string (the 2016-17 embed) and ``YYYY-MM-DD HH:MM:SS`` (v2 rows, already UTC); anything else gives ``None``."""
     if isinstance(v, bool) or not isinstance(v, str):
@@ -179,7 +179,7 @@ def _dt(v: Any) -> Optional[datetime]:
     return None
 
 
-def _mmss(v: Any) -> Optional[int]:
+def _mmss(v: Any) -> int | None:
     """Seconds in an ``mm:ss`` clock (``"8:50"`` = 530, ``"200:00"`` = 12000); ``"DNP"`` and ``""`` give ``None``."""
     if isinstance(v, str):
         m = re.fullmatch(r"\s*(\d{1,3}):(\d{2})\s*", v)
@@ -204,7 +204,7 @@ def _cast(name: str, dtype: pl.DataType, v: Any) -> Any:
     return _idstr(v) if _is_id_col(name) else _s(v)
 
 
-def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
@@ -235,7 +235,7 @@ def _game(raw: Any) -> dict[str, Any]:
     return g if isinstance(g, dict) else {}
 
 
-def _feed(raw: Any) -> Optional[str]:
+def _feed(raw: Any) -> str | None:
     """``"v1"`` / ``"v2"``: what the runtime stamped, else inferred (v2 sends team ids as strings, v1 as integers)."""
     f = _req(raw).get("feed")
     if f in ("v1", "v2"):
@@ -244,16 +244,16 @@ def _feed(raw: Any) -> Optional[str]:
     return "v2" if isinstance(tid, str) else "v1" if isinstance(tid, int) and not isinstance(tid, bool) else None
 
 
-def _key(raw: Any) -> Optional[int]:
+def _key(raw: Any) -> int | None:
     return _i(_game(raw).get("ScheduleKey")) if _game(raw) else _i(_req(raw).get("schedule_key"))
 
 
-def _side_ids(raw: Any) -> dict[str, Optional[str]]:
+def _side_ids(raw: Any) -> dict[str, str | None]:
     g = _game(raw)
     return {"home": _idstr(g.get("HomeTeamID")), "away": _idstr(g.get("AwayTeamID"))}
 
 
-def _season(year: Any) -> Optional[int]:
+def _season(year: Any) -> int | None:
     y = _i(year)
     return y + 1 if y is not None else None
 
@@ -1050,7 +1050,7 @@ def _dom(html: str) -> _Node:
     return b.root
 
 
-def _options(select: Optional[_Node]) -> list[dict[str, Any]]:
+def _options(select: _Node | None) -> list[dict[str, Any]]:
     if select is None:
         return []
     return [
@@ -1059,7 +1059,7 @@ def _options(select: Optional[_Node]) -> list[dict[str, Any]]:
     ]
 
 
-def _selected(root: _Node, name: str) -> Optional[str]:
+def _selected(root: _Node, name: str) -> str | None:
     sel = [o["value"] for o in _options(root.find("select", name=name)) if o["selected"]]
     return sel[0] if len(sel) == 1 else None
 
@@ -1134,7 +1134,7 @@ _CLUB_LOGO = re.compile(r"/logo/\d{4}/s/[a-z]{2}\.")
 _GUESTS = ("安養KGC",)
 
 
-def _club(name: Optional[str], by_name: Mapping[str, str]) -> Optional[str]:
+def _club(name: str | None, by_name: Mapping[str, str]) -> str | None:
     """The club id of a game card's team name.
 
     Older seasons print another short form than the club select (2020-21: ``横浜BC`` and ``千葉J`` for ``横浜`` and
@@ -1316,7 +1316,7 @@ _LAST_N = {"過去5試合": 5, "過去10試合": 10}
 _SECTIONS = {"東地区": "East", "中地区": "Central", "西地区": "West", "ワイルドカード": "Wild card"}
 
 
-def _num(s: Any) -> Optional[float]:
+def _num(s: Any) -> float | None:
     s = (s or "").strip()
     # games behind the leader can be negative while the clubs have not played equally often
     return float(s) if re.fullmatch(r"-?(?:\d*\.\d+|\d+)", s) else None
@@ -1356,7 +1356,7 @@ def _standings_record(html: str, year: int, tab: int) -> dict[str, Any]:
     _check("active tab", _active_tabs(root), {str(tab)})
     _check("selected year", _selected(root, f"year-b{tab}"), str(year))
     rows: list[dict[str, Any]] = []
-    section: Optional[str] = None
+    section: str | None = None
     for n in root.iter():
         if n.tag == "h3" and "box-container" in n.classes():
             section = n.text()
@@ -1480,7 +1480,7 @@ def parse_bleague_schedule(
     return _frame(rows, _SCHEDULE_SPEC, columns, return_as_pandas)
 
 
-def _date(v: Any) -> Optional[date]:
+def _date(v: Any) -> date | None:
     if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
         return date.fromisoformat(v)
     return None
