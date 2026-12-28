@@ -1145,7 +1145,7 @@ def _check_replay_coverage(tmp_path, plan, ran, gaps):
         dd._coverage({**missing, "replay_cases": plan["replay_cases"]}, coverage["aliases"])
 
 
-def test_equal_gap_count_does_not_hide_reader_or_capture_changes(tmp_path):
+def test_equal_gap_count_does_not_hide_reader_or_capture_changes(tmp_path, monkeypatch):
     """Compare two subsets of the same real replay inventory, with one path renamed."""
     plan = dd.build_plan(ROOT)
     labels = ("afl.competitions", "espn.summary", "kbl.teams")
@@ -1163,14 +1163,25 @@ def test_equal_gap_count_does_not_hide_reader_or_capture_changes(tmp_path):
         mapped = {k: plan["mapped"][k] for k in {*labels, *missing, *aliases}}
         coverage = dd._coverage(dict(mapped=mapped, replay_cases=subset, uncovered=missing), aliases)
         index = dd._fixture_index(ROOT, subset)
+        meta = dict(mapped=mapped, uncovered=sorted(missing), coverage=coverage)
         if out == right:
             path = samples[1]["fixture"]
             index["renamed/" + path] = index.pop(path)
-        dd.write_profile(
-            out,
-            {c["id"]: actual[c["id"]] for c in subset},
-            dict(mapped=mapped, uncovered=sorted(missing), coverage=coverage, fixture_index=index),
-        )
+        else:
+            # The base replays head-only cases too. They must not count as
+            # captures that were already present in the base checkout.
+            src = _checkout(tmp_path / "original", {}, replay_cases=subset, **meta)
+            for fixture in index:
+                (src / fixture).parent.mkdir(parents=True, exist_ok=True)
+                (src / fixture).write_bytes((ROOT / fixture).read_bytes())
+            checkout = _checkout(tmp_path / "candidate", {}, replay_cases=samples)
+            monkeypatch.setattr(dd, "ROOT", checkout)
+            joined = dd._plan_for(src, checkout)
+            subset = joined["replay_cases"]
+            assert len(subset) == 3
+            meta["coverage_index"] = joined["coverage_index"]
+            index = dd._fixture_index(ROOT, subset)
+        dd.write_profile(out, {c["id"]: actual[c["id"]] for c in subset}, dict(meta, fixture_index=index))
     report = dd.diff_profiles(left, right)
     changes = report.reader_changes
     assert any("kbl.teams" in v for v in changes["Added gaps"])
@@ -1179,4 +1190,5 @@ def test_equal_gap_count_does_not_hide_reader_or_capture_changes(tmp_path):
     assert "espn.parse_summary" in changes["Alias changes"][0]
     assert any(samples[1]["fixture"] in v for v in changes["Removed captures"])
     assert any("renamed/" in v for v in changes["Added captures"])
+    assert any("afl.competitions" in v for v in changes["Added captures"])
     assert all(t in dd.render(report, cap=None) for t in changes)

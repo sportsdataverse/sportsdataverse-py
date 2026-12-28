@@ -577,6 +577,10 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
             own = _plan_in_child(src, src)  # its own fixtures: one that head deleted is still a case
             # Both revisions read the same request context with the same fixture bytes.
             # Keep the base implementation for cases it knows, even if head repointed them.
+            # Replay the union on identical bytes, but measure coverage against
+            # the original checkout before adding cases or replacing metadata.
+            if own.get("coverage"):
+                own["coverage_index"] = _fixture_index(src, own["replay_cases"])
             merged = {c["id"]: c for c in plan["replay_cases"]}
             for case in own["replay_cases"]:
                 head = merged.get(case["id"])
@@ -1020,6 +1024,7 @@ def profile(
         "src": str(src),
         "fixture_revision": _git_sha(fixtures),
         "fixture_index": _fixture_index(fixtures, cases),
+        "coverage_index": plan.get("coverage_index"),
         "git_sha": _git_sha(src),
         "sportsdataverse_file": sdv_file,
         "import_error": import_error,
@@ -1315,6 +1320,8 @@ def _unmatched_inputs(base: dict[str, str | None], head: dict[str, str | None]) 
 
 def _captures_by_reader(manifest: dict, inputs: dict) -> dict[str, set[tuple[str, str | None]]]:
     """Compare capture identities, independent of case IDs and backend multiplicity."""
+    if manifest.get("coverage_index") is not None:
+        inputs = _case_inputs({"fixture_index": manifest["coverage_index"]})
     captures: dict[str, set[tuple[str, str | None]]] = {}
     for case, record in manifest["cases"].items():
         if label := record.get("reader_label"):
