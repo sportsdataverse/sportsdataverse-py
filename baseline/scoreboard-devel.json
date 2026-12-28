@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 168,
+      "value": 154,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -38,7 +38,7 @@
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 2510,
+      "value": 1974,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -98,7 +98,7 @@
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 19,
+      "value": 18,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },

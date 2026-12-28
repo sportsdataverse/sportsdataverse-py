@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from typing import Any, Dict, Optional, Sequence, Union
+from typing import Any, Dict, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -185,7 +185,7 @@ _INFO_SPEC: Spec = {
 
 
 def parse_ibba_segev_game_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One row: the game header (tip-off, competition, both teams) of a Segev game.
 
@@ -256,7 +256,7 @@ _ROSTER_SPEC: Spec = {
 
 
 def parse_ibba_segev_rosters(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One row per rostered player of a Segev game, both teams, with English and Hebrew names.
 
@@ -364,7 +364,7 @@ _PLAYER_SPEC: Spec = {
 
 
 def parse_ibba_segev_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Per-player box score of a finished Segev game, plus each team's team-credited line.
 
@@ -451,7 +451,7 @@ def _first(d: dict[str, Any], *keys: str) -> Any:
 
 
 def parse_ibba_segev_team_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team totals of both sides of a finished Segev game, with the final score and the team game stats.
 
@@ -520,7 +520,7 @@ _PERIOD_SPEC: Spec = {
 
 
 def parse_ibba_segev_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Points and team fouls in each period of a finished Segev game.
 
@@ -605,7 +605,7 @@ _PBP_SPEC: Spec = {
 _SCORE = re.compile(r"(\d+)-(\d+)")
 
 
-def parse_ibba_segev_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_segev_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of a finished Segev game: every action, with shot coordinates and running scores.
 
     Args:
@@ -677,7 +677,7 @@ def parse_ibba_segev_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 #: Each parser's column dtypes, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "game_info": _INFO_SPEC,
     "rosters": _ROSTER_SPEC,
     "player_box": _PLAYER_SPEC,

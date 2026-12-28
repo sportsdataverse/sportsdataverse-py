@@ -321,7 +321,7 @@ _ADV = ("Points from Paint", "Points from 2ndCh", "Points from FstBr")
 _BOX_LAYOUTS = (tuple(c[0] for c in _BOX), tuple(c[0] for c in _BOX if c[0] not in _ADV))
 _KIND = {"i": INT, "f": F, "t": S}
 #: stat column -> dtype, in box order (shared by the box score, team totals and the player game log).
-_STAT_SPEC: Dict[str, pl.DataType] = {key: _KIND[kind] for _, key, kind in _BOX}
+_STAT_SPEC: dict[str, pl.DataType] = {key: _KIND[kind] for _, key, kind in _BOX}
 
 
 def _box_header(table: _Node, what: str) -> list[tuple[str, str, str]]:
@@ -769,7 +769,10 @@ def _pair(a: _Node, what: str) -> list[str | None]:
 
 
 def _season_label(chosen: str | None, seasons: list[dict[str, Any]]) -> str:
-    return next(o["label"] for o in seasons if f"{o['sez']}/{o['lea']}/" == chosen)
+    label = next(o["label"] for o in seasons if f"{o['sez']}/{o['lea']}/" == chosen)
+    if not isinstance(label, str):
+        raise _NotParsed("invalid season label")
+    return label
 
 
 def _scoped_season(root: _Node, want: dict[str, int], has_games: bool) -> tuple[str, list[dict[str, Any]]]:
@@ -1034,7 +1037,7 @@ _RECORDS = {
 }
 
 
-def record_for(kind: str, html: str, want: Dict[str, int]) -> Dict[str, Any]:
+def record_for(kind: str, html: str, want: dict[str, int]) -> dict[str, Any]:
     """The page record of one ABA page, scoped to the request.
 
     Args:
@@ -1124,7 +1127,7 @@ def _shot_scope_error(body: list[dict[str, Any]], match: dict[str, Any]) -> str 
     return _shot_tally_error(box, tally)
 
 
-def helper_scope_error(kind: str, body: Any, match: Dict[str, Any]) -> Optional[str]:
+def helper_scope_error(kind: str, body: Any, match: dict[str, Any]) -> str | None:
     """Why a live-match helper body is not this game's (``None`` when it is).
 
     Args:
@@ -1255,7 +1258,7 @@ _GAME_SPEC: Spec = {
 }
 
 
-def parse_aba_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The header of one finished ABA League game, one row (the match page's header, clubs table and officials line).
 
     Args:
@@ -1311,7 +1314,7 @@ def parse_aba_game(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
 _PERIOD_SPEC: Spec = {**_CTX_SPEC, "period": S, "period_no": INT, "home_points": INT, "away_points": INT}
 
 
-def parse_aba_periods(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_periods(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Points each team scored in each period of one finished ABA League game.
 
     Args:
@@ -1365,9 +1368,7 @@ _BOX_PLAYER_SPEC: Spec = {
 _BOX_TEAM_SPEC: Spec = {**_CTX_SPEC, "side": S, "team_id": INT, "team_name": S, **_STAT_SPEC, "plus_minus": F}
 
 
-def parse_aba_box_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_aba_box_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The player box score of one finished ABA League game (both teams, home first).
 
     Args:
@@ -1398,7 +1399,7 @@ def parse_aba_box_players(
     return _frame(rows, _BOX_PLAYER_SPEC, columns, return_as_pandas)
 
 
-def parse_aba_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The team totals ("Team Compare" table) of one finished ABA League game.
 
     Args:
@@ -1448,7 +1449,7 @@ _PBP_SPEC: Spec = {
 }
 
 
-def parse_aba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The play-by-play of one finished ABA League game (2017-18 on), in game order.
 
     Args:
@@ -1528,7 +1529,7 @@ def _float_any(v: Any) -> float | None:
     return _num_text(v) if isinstance(v, str) else None
 
 
-def parse_aba_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The shot chart of one finished ABA League game (2017-18 on): every field-goal attempt with x / y.
 
     Args:
@@ -1600,7 +1601,7 @@ def _score_rows(raw: Any) -> list[dict[str, Any]]:
     return out
 
 
-def parse_aba_score_flow(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_score_flow(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The score after every whole minute of one finished ABA League game (the Result Graph; 2017-18 on).
 
     Args:
@@ -1629,7 +1630,7 @@ def parse_aba_score_flow(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 def parse_aba_score_difference(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The minute-by-minute score of the site's "Score difference" chart (same rows as ``aba_score_flow``).
 
@@ -1680,7 +1681,7 @@ _CALENDAR_SPEC: Spec = {
 }
 
 
-def parse_aba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The full schedule and results of one ABA League or ABA League 2 season, one row per game.
 
     Args:
@@ -1747,7 +1748,7 @@ _STANDINGS_SPEC: Spec = {
 }
 
 
-def parse_aba_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The standings tables of one ABA League or ABA League 2 season, one row per team per table.
 
     Args:
@@ -1804,7 +1805,7 @@ _PLAYER_GAME_SPEC: Spec = {
 }
 
 
-def parse_aba_player(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_aba_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One player's bio for one season and league (the player page's info box and Clubs box), one row.
 
     Args:
@@ -1846,9 +1847,7 @@ def parse_aba_player(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _frame(rows, _PLAYER_SPEC, columns, return_as_pandas)
 
 
-def parse_aba_player_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_aba_player_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One player's game log for one season and league, one row per game (the season Average row is dropped).
 
     Args:
@@ -1881,7 +1880,7 @@ def parse_aba_player_games(
 
 
 #: Each parser's column dtypes, keyed by wrapper short, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "game": _GAME_SPEC,
     "periods": _PERIOD_SPEC,
     "box_players": _BOX_PLAYER_SPEC,

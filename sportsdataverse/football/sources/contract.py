@@ -368,16 +368,7 @@ def _check_competitors(report: ContractReport, competitors: list[dict]) -> set[s
     return team_ids
 
 
-def _check_values(report: ContractReport, summary: dict, plays: list[dict], team_ids: set[str]) -> None:
-    """Value rules the processor silently depends on."""
-    pbp_source = _get(summary, "header.competitions[0].playByPlaySource")
-    if pbp_source == "none":
-        report.warnings.append('playByPlaySource == "none": the processor skips all processing')
-
-    completed = _get(summary, "header.competitions[0].status.type.completed")
-    if completed is True and 0 < len(plays) < 50:
-        report.warnings.append(f"completed game with {len(plays)} plays: corrupt_pbp_check() short-circuits below 50")
-
+def _check_play_ids(report: ContractReport, plays: list[dict]) -> None:
     ids: list[int] = []
     for p in plays:
         try:
@@ -395,6 +386,18 @@ def _check_values(report: ContractReport, summary: dict, plays: list[dict], team
         if dupes:
             report.warnings.append(f"{dupes} duplicate play ids (the dedupe step keeps the first)")
 
+
+def _check_values(report: ContractReport, summary: dict, plays: list[dict], team_ids: set[str]) -> None:
+    """Value rules the processor silently depends on."""
+    pbp_source = _get(summary, "header.competitions[0].playByPlaySource")
+    if pbp_source == "none":
+        report.warnings.append('playByPlaySource == "none": the processor skips all processing')
+
+    completed = _get(summary, "header.competitions[0].status.type.completed")
+    if completed is True and 0 < len(plays) < 50:
+        report.warnings.append(f"completed game with {len(plays)} plays: corrupt_pbp_check() short-circuits below 50")
+
+    _check_play_ids(report, plays)
     bad_clock = sum(
         1 for p in plays if (v := _get(p, "clock.displayValue")) not in (_MISSING, None) and not _CLOCK.match(str(v))
     )

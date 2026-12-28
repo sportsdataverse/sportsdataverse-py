@@ -40,7 +40,7 @@ import json
 import re
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
-from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -80,12 +80,12 @@ INT, F, S, B, D = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date
 DT = pl.Datetime("ms", "UTC")
 
 #: Top-level keys of each feed's game context (drift is refused by the runtime).
-FEED_KEYS: Dict[str, frozenset] = {
+FEED_KEYS: dict[str, frozenset] = {
     "v2": frozenset({"PlayByPlays", "HomeBoxscores", "AwayBoxscores", "Summaries", "Game"}),
     "v1": frozenset({"PlayByPlays", "HomeBoxscores", "AwayBoxscores", "Summaries", "Game", "Leaders", "Points"}),
 }
 #: The S3 feed (and the embed's ``admin_name``) of each feed label.
-FEED_NAMES: Dict[str, str] = {"v2": "v2_genius_contexts", "v1": "v1_contexts"}
+FEED_NAMES: dict[str, str] = {"v2": "v2_genius_contexts", "v1": "v1_contexts"}
 
 PAGE_SIZE = 20  # the schedule pager's page; no league day has that many games (B1: 13 at most)
 
@@ -238,7 +238,7 @@ def _game(raw: Any) -> dict[str, Any]:
 def _feed(raw: Any) -> str | None:
     """``"v1"`` / ``"v2"``: what the runtime stamped, else inferred (v2 sends team ids as strings, v1 as integers)."""
     f = _req(raw).get("feed")
-    if f in ("v1", "v2"):
+    if isinstance(f, str) and f in ("v1", "v2"):
         return f
     tid = _game(raw).get("HomeTeamID")
     return "v2" if isinstance(tid, str) else "v1" if isinstance(tid, int) and not isinstance(tid, bool) else None
@@ -300,7 +300,7 @@ _GAME_TEAM_FIELDS = (
     ("LosingCount", "losing_count", INT),
 )
 #: ``(wire key, column, dtype)`` of the ``Game`` header, in column order.
-_GAME_TABLE: List[Tuple[str, str, pl.DataType]] = (
+_GAME_TABLE: list[tuple[str, str, pl.DataType]] = (
     [
         ("ScheduleKey", "schedule_key", INT),
         ("Year", "year", INT),
@@ -348,9 +348,7 @@ _GAME_ORDER = ["schedule_key", "season", "feed"]
 _GAME_SPEC = {c: _GAME_SPEC[c] for c in _GAME_ORDER + [c for c in _GAME_SPEC if c not in _GAME_ORDER]}
 
 
-def parse_bleague_game_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Game header of one B.LEAGUE game: competition, round, venue, officials, tip-off, both teams and the scores.
 
     Args:
@@ -398,7 +396,7 @@ _PERIOD_SPEC: Spec = {
 
 
 def parse_bleague_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Points each team scored in each period of one game, overtime included (from the ``Game`` header).
 
@@ -436,7 +434,7 @@ def parse_bleague_period_scores(
 
 # ------------------------------------------------------------------------------ box scores
 #: ``(wire key, column, dtype)`` shared by the player and team box frames.
-_BOX_STATS: List[Tuple[str, str, pl.DataType]] = [
+_BOX_STATS: list[tuple[str, str, pl.DataType]] = [
     ("Point", "points", INT),
     ("PT3M", "fg3_made", INT),
     ("PT3A", "fg3_attempted", INT),
@@ -470,7 +468,7 @@ _BOX_STATS: List[Tuple[str, str, pl.DataType]] = [
     ("NETRTG", "net_rtg", F),
     ("POSS", "poss", F),
 ]
-_BOX_IDENT: List[Tuple[str, str, pl.DataType]] = [
+_BOX_IDENT: list[tuple[str, str, pl.DataType]] = [
     ("Category", "category", INT),
     ("PeriodCategory", "period_category", INT),
     ("TeamNameJ", "team_name_j", S),
@@ -514,7 +512,7 @@ def _box_rows(raw: Any, categories: tuple[int, ...]) -> list[dict[str, Any]]:
 
 
 def parse_bleague_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Player box score of one game: one row per (player, period category), both teams.
 
@@ -542,9 +540,7 @@ def parse_bleague_player_box(
     return _frame(_box_rows(raw, (1,)), _BOX_SPEC, columns, return_as_pandas)
 
 
-def parse_bleague_team_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team rows of the box score of one game: the team / coaches row and the team totals, per period category.
 
     Args:
@@ -571,7 +567,7 @@ def parse_bleague_team_box(
 
 
 # --------------------------------------------------------------------------- team summary
-_SUMMARY_FIELDS: List[Tuple[str, str, pl.DataType]] = [
+_SUMMARY_FIELDS: list[tuple[str, str, pl.DataType]] = [
     ("ID", "team_id", S),
     ("NameJ", "team_name_j", S),
     ("NameE", "team_name_e", S),
@@ -619,7 +615,7 @@ _SUMMARY_SPEC: Spec = {
 
 
 def parse_bleague_team_summary(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team summary of one game per period category, in long form (one row per team side).
 
@@ -752,7 +748,7 @@ def _pbp_rows(raw: Any) -> list[dict[str, Any]]:
     return out
 
 
-def parse_bleague_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_bleague_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of one finished game, in game order, every feed in one shape.
 
     Args:
@@ -809,7 +805,7 @@ _SHOT_SPEC: Spec = {
 }
 
 
-def parse_bleague_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_bleague_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Field-goal attempts of one game with their court position (play-by-play rows that carry x / y).
 
     Args:
@@ -866,9 +862,7 @@ _LEADER_SPEC: Spec = {
 }
 
 
-def parse_bleague_leaders(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team leaders of one game per statistic and period category (``v1`` feed only).
 
     Args:
@@ -931,7 +925,7 @@ _TRACK_SPEC: Spec = {
 
 
 def parse_bleague_score_track(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Running score after each scoring event of one game (``v1`` feed only; the site's score-track chart).
 
@@ -1445,9 +1439,7 @@ def _page_base(rec: dict[str, Any]) -> dict[str, Any]:
     return {"season": y + 1 if y is not None else None, "tab": _i(rec.get("tab")), "event": _i(rec.get("event"))}
 
 
-def parse_bleague_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Games of one day of one competition and division from the site's schedule page.
 
     Args:
@@ -1490,7 +1482,7 @@ _CLUB_SPEC: Spec = {"season": INT, "tab": INT, "event": INT, "team_id": S, "name
 
 
 def parse_bleague_schedule_clubs(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The club filter of the schedule page: every club of the season and division with its team id.
 
@@ -1521,7 +1513,7 @@ _EVENT_SPEC: Spec = {"season": INT, "tab": INT, "event_id": INT, "label": S, "se
 
 
 def parse_bleague_schedule_events(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The competitions the schedule page offers for one season and division (the ``event`` filter).
 
@@ -1562,7 +1554,7 @@ _DAY_SPEC: Spec = {"season": INT, "tab": INT, "event": INT, "date": D}
 
 
 def parse_bleague_schedule_days(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The days of the asked month on which the competition has games (the page's date strip).
 
@@ -1623,9 +1615,7 @@ _STANDINGS_SPEC: Spec = {
 }
 
 
-def parse_bleague_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Standings of one season and division, one row per club per table (conference, division or wild card).
 
     Args:
@@ -1664,7 +1654,7 @@ def parse_bleague_standings(
 
 
 #: Each parser's column dtypes, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "game_info": _GAME_SPEC,
     "period_scores": _PERIOD_SPEC,
     "player_box": _BOX_SPEC,

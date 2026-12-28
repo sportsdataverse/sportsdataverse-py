@@ -37,7 +37,7 @@ Percentages are 0-100. ``game_date_time`` is the venue-local wall-clock time wit
 
 from __future__ import annotations
 
-from typing import Any, Optional, Sequence
+from typing import Any, Sequence
 
 from sportsdataverse.basketball.fiba_hub.fiba_frames import Frame, _finish, _flatten, _frame, _id, _rows, _snake
 from sportsdataverse.basketball.fiba_hub.fiba_runtime import _scrub
@@ -257,7 +257,7 @@ def _sh_competition_ids(raw: Any) -> list[dict[str, Any]]:
 
 
 def parse_fiba_gdap_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Schedule and results of one competition (edition): one row per game.
 
@@ -285,7 +285,7 @@ def parse_fiba_gdap_schedule(
 
 
 def parse_fiba_gdap_games_between(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Games of EVERY FIBA competition in a local-time window (how competitions and games are discovered).
 
@@ -312,7 +312,7 @@ def parse_fiba_gdap_games_between(
     return _finish(_frame(_sh_flat(raw)), "parse_fiba_gdap_games_between", columns, return_as_pandas)
 
 
-def parse_fiba_gdap_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_fiba_gdap_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One game's header: teams, score, venue, attendance and status codes (no box score or play-by-play: see fiba_gamepage).
 
     Args:
@@ -339,7 +339,7 @@ def parse_fiba_gdap_game(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 def parse_fiba_gdap_game_periods(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Period scores of one game.
 
@@ -367,7 +367,7 @@ def parse_fiba_gdap_game_periods(
 
 
 def parse_fiba_gdap_game_officials(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Officials nominated to one game (referees, table officials, commissioner).
 
@@ -395,7 +395,7 @@ def parse_fiba_gdap_game_officials(
 
 
 def parse_fiba_gdap_competition(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One competition (edition): season, dates, hosts, zone, category and competition family.
 
@@ -423,7 +423,7 @@ def parse_fiba_gdap_competition(
 
 
 def parse_fiba_gdap_editions(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every edition of a competition family between two seasons.
 
@@ -450,9 +450,7 @@ def parse_fiba_gdap_editions(
     return _finish(_frame(_sh_flat(raw)), "parse_fiba_gdap_editions", columns, return_as_pandas)
 
 
-def parse_fiba_gdap_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_fiba_gdap_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Teams of a competition with their profile (final ranking, per-game averages).
 
     Args:
@@ -479,9 +477,7 @@ def parse_fiba_gdap_teams(
 
 
 @_data_only
-def parse_fiba_gdap_rounds(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_fiba_gdap_rounds(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Rounds of a competition (group stage, knockout rounds).
 
     Args:
@@ -508,7 +504,7 @@ def parse_fiba_gdap_rounds(
 
 
 def parse_fiba_gdap_round_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Group standings of every round of a competition.
 
@@ -536,7 +532,7 @@ def parse_fiba_gdap_round_standings(
 
 
 def parse_fiba_gdap_final_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Final ranking of a competition.
 
@@ -564,7 +560,7 @@ def parse_fiba_gdap_final_standings(
 
 
 def parse_fiba_gdap_round_gamedays(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Rounds of a competition with their game days.
 
@@ -591,9 +587,7 @@ def parse_fiba_gdap_round_gamedays(
     return _finish(_frame(_sh_round_gamedays(raw)), "parse_fiba_gdap_round_gamedays", columns, return_as_pandas)
 
 
-def parse_fiba_gdap_awards(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_fiba_gdap_awards(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Awards of a competition (MVP, All-Star Five...).
 
     Args:
@@ -620,7 +614,7 @@ def parse_fiba_gdap_awards(
 
 
 def parse_fiba_gdap_nominations(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Officials nominated for a competition.
 
@@ -648,7 +642,7 @@ def parse_fiba_gdap_nominations(
 
 
 def parse_fiba_gdap_team_staff(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Coaches of every team of a competition.
 
@@ -675,9 +669,7 @@ def parse_fiba_gdap_team_staff(
     return _finish(_frame(_sh_team_staff(raw)), "parse_fiba_gdap_team_staff", columns, return_as_pandas)
 
 
-def parse_fiba_gdap_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_fiba_gdap_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A team's roster at a competition.
 
     Args:
@@ -704,7 +696,7 @@ def parse_fiba_gdap_roster(
 
 
 def parse_fiba_gdap_roster_coaches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A team's coaches on its roster at a competition.
 
@@ -732,7 +724,7 @@ def parse_fiba_gdap_roster_coaches(
 
 
 def parse_fiba_gdap_roster_latest(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A team's latest roster (same shape as the roster).
 
@@ -760,7 +752,7 @@ def parse_fiba_gdap_roster_latest(
 
 
 def parse_fiba_gdap_team_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A team's per-game averages and totals at a competition, with the bench totals.
 
@@ -788,7 +780,7 @@ def parse_fiba_gdap_team_stats(
 
 
 def parse_fiba_gdap_team_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Per-game averages of every player of a team at a competition.
 
@@ -816,7 +808,7 @@ def parse_fiba_gdap_team_player_stats(
 
 
 def parse_fiba_gdap_team_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A team's games with each team's leaders.
 
@@ -844,7 +836,7 @@ def parse_fiba_gdap_team_games(
 
 
 def parse_fiba_gdap_player_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A player's bio and per-game averages with ranks at a competition.
 
@@ -872,7 +864,7 @@ def parse_fiba_gdap_player_info(
 
 
 def parse_fiba_gdap_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A player's per-game averages, totals and highs at a competition.
 
@@ -900,7 +892,7 @@ def parse_fiba_gdap_player_stats(
 
 
 def parse_fiba_gdap_player_game_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A player's game log (full box lines) at a competition.
 
@@ -928,7 +920,7 @@ def parse_fiba_gdap_player_game_stats(
 
 
 def parse_fiba_gdap_federation_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A federation's recent and upcoming national-team games.
 
@@ -956,7 +948,7 @@ def parse_fiba_gdap_federation_games(
 
 
 def parse_fiba_gdap_national_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every national federation FIBA lists.
 
@@ -984,7 +976,7 @@ def parse_fiba_gdap_national_teams(
 
 
 def parse_fiba_gdap_medal_count(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """All-time medal table of a competition family.
 
@@ -1012,7 +1004,7 @@ def parse_fiba_gdap_medal_count(
 
 
 def parse_fiba_gdap_ranking_zones(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """FIBA world-ranking zones.
 
@@ -1040,7 +1032,7 @@ def parse_fiba_gdap_ranking_zones(
 
 
 def parse_fiba_gdap_federation_ranking(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """FIBA world ranking of national teams.
 
@@ -1068,7 +1060,7 @@ def parse_fiba_gdap_federation_ranking(
 
 
 def parse_fiba_gdap_gateway_federation_ranking(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """FIBA world ranking from the server-side gateway (same items as fiba_gdap_federation_ranking).
 
@@ -1096,7 +1088,7 @@ def parse_fiba_gdap_gateway_federation_ranking(
 
 
 def parse_fiba_gdap_gateway_competition_ids(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Ids of the competitions that run in a date window.
 

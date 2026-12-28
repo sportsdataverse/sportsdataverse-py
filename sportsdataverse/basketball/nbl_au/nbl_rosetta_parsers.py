@@ -52,7 +52,7 @@ from __future__ import annotations
 import json
 import re
 import warnings
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union, cast
+from typing import Any, Callable, Dict, List, Mapping, Sequence, Union, cast
 
 import pandas as pd
 import polars as pl
@@ -389,7 +389,7 @@ def _list_shape(entity: str | None, rename: Mapping[str, str] | None = None) -> 
 
 
 def parse_nbl_rosetta_seasons(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Seasons of an organization (``/{org}/seasons`` and ``/{org}/seasons/current``) -> one row per season.
 
@@ -420,7 +420,7 @@ def parse_nbl_rosetta_seasons(
 
 
 def parse_nbl_rosetta_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Matches of a season year (``/{org}/matches/in/season/{season}/{type}``) -> one row per match.
 
@@ -459,9 +459,7 @@ def parse_nbl_rosetta_matches(
     return _parse(raw, "parse_nbl_rosetta_matches", columns, return_as_pandas, shape)
 
 
-def parse_nbl_rosetta_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_nbl_rosetta_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team directory of an organization (``/{org}/teams``) -> one row per team record.
 
     The directory lists current, defunct, exhibition and development sides, so a club can appear under
@@ -488,7 +486,7 @@ def parse_nbl_rosetta_teams(
 
 
 def parse_nbl_rosetta_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Regular-season ladder (``/{org}/standings/{season}/regular``) -> one row per team.
 
@@ -518,7 +516,7 @@ def parse_nbl_rosetta_standings(
 
 
 def parse_nbl_rosetta_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Roster rows (``/{org}/players/in/season/{season}`` and ``.../players/for/team/{team_id}/...``).
 
@@ -548,7 +546,7 @@ def parse_nbl_rosetta_players(
 
 
 def parse_nbl_rosetta_outcomes(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Win-loss record and form per team (``/match/outcomes/for/{org}/teams/in/season/{season}/{type}``).
 
@@ -576,7 +574,7 @@ def parse_nbl_rosetta_outcomes(
 
 
 def parse_nbl_rosetta_player_game_log(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A player's game log for a season (``/{org}/player_boxscores/for/{player_id}/in/season/{season}/regular``).
 
@@ -606,7 +604,7 @@ def parse_nbl_rosetta_player_game_log(
 
 
 def parse_nbl_rosetta_player_season_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Player season totals and averages (``/{org}/statistics/for/player/{player_id}`` and the leaders routes).
 
@@ -636,7 +634,7 @@ def parse_nbl_rosetta_player_season_stats(
 
 
 def parse_nbl_rosetta_team_season_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team season totals and averages by period (``/{org}/team/stats/for/season/{season}/regular``).
 
@@ -664,7 +662,7 @@ def parse_nbl_rosetta_team_season_stats(
 
 
 def parse_nbl_rosetta_next_match(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The organization's next scheduled match (``/next/match/for/{org}/{season}`` and the per-team variant).
 
@@ -693,7 +691,7 @@ def parse_nbl_rosetta_next_match(
 
 @_data_only
 def parse_nbl_rosetta_next_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Each team's next matches (``/next/matches/for/teams/in/{org}/{season}``) -> one row per team and match.
 
@@ -779,9 +777,7 @@ def _stat_line(row: dict[str, Any]) -> dict[str, Any]:
     return {_RENAME.get(k, k): v for k, v in out.items() if not _DROP.search(k)}
 
 
-def parse_nbl_rosetta_match(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_nbl_rosetta_match(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One match's header (``/match/{match_id}`` and ``/match/{match_id}/live/all``) -> a single row.
 
     Status, scores, clock, round, venue, season and both teams. The box-score, play-by-play and period blocks
@@ -818,7 +814,7 @@ def parse_nbl_rosetta_match(
 
 
 def parse_nbl_rosetta_match_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One match's player box score -> one row per player line (``player_match_statistics`` of the match body).
 
@@ -855,7 +851,7 @@ def parse_nbl_rosetta_match_player_box(
 
 
 def parse_nbl_rosetta_match_team_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One match's team box score by period -> one row per team and period (``team_match_statistics``).
 
@@ -889,7 +885,7 @@ def parse_nbl_rosetta_match_team_box(
 
 
 def parse_nbl_rosetta_match_player_period_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One match's player box score by period -> one row per player and period (``calculated_player_statistics``).
 
@@ -1034,7 +1030,7 @@ def _event(e: dict[str, Any], match: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def parse_nbl_rosetta_match_pbp(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One match's play-by-play -> one row per event, oldest first (``play_by_play`` of the match body).
 

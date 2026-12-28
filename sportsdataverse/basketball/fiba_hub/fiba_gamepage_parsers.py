@@ -53,7 +53,7 @@ __all__ = [
 _SHOT_CODES = {"P2": "2PT", "P3": "3PT", "FT": "FT"}
 
 #: box stat code -> column (player and team lines)
-_STATS: Dict[str, str] = {
+_STATS: dict[str, str] = {
     "PTS": "points",
     "FGM": "fg_made",
     "FGA": "fg_attempted",
@@ -83,7 +83,7 @@ _STATS: Dict[str, str] = {
     "EFF": "efficiency",
 }
 #: extra stat codes only a team line carries
-_TEAM_STATS: Dict[str, str] = {
+_TEAM_STATS: dict[str, str] = {
     "A_BL": "biggest_lead",
     "A_BLS": "biggest_lead_score",
     "A_BR": "biggest_run",
@@ -204,9 +204,7 @@ def _pbp_rows(page: Any) -> list[dict[str, Any]]:
     return rows
 
 
-def parse_fiba_gamepage_pbp(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_fiba_gamepage_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of one FIBA game: every action with period, clock, running score, actor and shot x/y.
 
     Args:
@@ -237,7 +235,7 @@ def parse_fiba_gamepage_pbp(
 
 
 def parse_fiba_gamepage_shots(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Shot attempts of one FIBA game (two- and three-pointers and free throws) with their x/y.
 
@@ -322,7 +320,7 @@ def _box_player_rows(page: Any) -> list[dict[str, Any]]:
 
 
 def parse_fiba_gamepage_box_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Player box score of one FIBA game.
 
@@ -379,7 +377,7 @@ def _box_team_rows(page: Any) -> list[dict[str, Any]]:
 
 
 def parse_fiba_gamepage_box_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team box score of one FIBA game, with the game-level figures.
 
@@ -431,7 +429,7 @@ def _period_rows(page: Any) -> list[dict[str, Any]]:
 
 
 def parse_fiba_gamepage_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Points by period of both teams of one FIBA game.
 
@@ -484,7 +482,7 @@ def _lineup_rows(page: Any) -> list[dict[str, Any]]:
 
 
 def parse_fiba_gamepage_lineup(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Lineup card (the players who were registered for the game) of both teams of one FIBA game.
 

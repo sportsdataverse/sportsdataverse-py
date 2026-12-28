@@ -84,7 +84,7 @@ import datetime
 import functools
 import json
 import re
-from typing import Any, Dict, Iterable, Mapping, Optional, Sequence, Union
+from typing import Any, Iterable, Mapping, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -137,7 +137,7 @@ _STAFF_ROLE = re.compile(_STAFF.pattern + r"|tr(æ|ae)ner|trainer|leder|dommer|p
 # year before 1900 is filler.
 _ISO_DAY = re.compile(r"((?:19|20)\d{2}-\d{2}-\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?")
 # sportality_dtypes dtype codes -> polars dtypes.
-_SCHEMA_DTYPES: Dict[str, pl.DataType] = {
+_SCHEMA_DTYPES: dict[str, pl.DataType] = {
     "str": pl.Utf8(),
     "int": pl.Int64(),
     "float": pl.Float64(),
@@ -146,7 +146,7 @@ _SCHEMA_DTYPES: Dict[str, pl.DataType] = {
     "list[int]": pl.List(pl.Int64),
 }
 # A wrapper's documented column list -> that endpoint's {column: dtype} (lists are unique per endpoint).
-_BY_COLUMNS: Dict[tuple, Dict[str, pl.DataType]] = {
+_BY_COLUMNS: dict[tuple, dict[str, pl.DataType]] = {
     tuple(cols): {c: _SCHEMA_DTYPES[code] for c, code in cols.items()} for cols in SCHEMAS.values()
 }
 
@@ -378,7 +378,7 @@ def _body(raw: Any) -> Any:
 
 
 @_data_only
-def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse any Basketligaen body by the generic row rule (see the module docstring).
 
     Args:
@@ -411,9 +411,7 @@ def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Optio
 
 
 @_data_only
-def parse_sportality_page(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportality_page(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse a page object (a team, a game header or overview, an athlete profile) into ONE row.
 
     Nested objects become prefixed columns (``home_team_names_code``); lists are JSON-encoded
@@ -440,7 +438,7 @@ def parse_sportality_page(
 
 
 def parse_sportality_athlete(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/sports-v2/athlete-details/{athlete_uuid}`` into ONE row with the Genius person id.
 
@@ -485,7 +483,7 @@ def parse_sportality_athlete(
 
 
 def parse_sportality_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse a schedule body: ``game-schedule``, ``last|next-game-day``, ``played|upcoming-games``.
 
@@ -558,7 +556,7 @@ def _wrong_rebounder(ev: Mapping[str, Any]) -> bool:
 _PBP_TEAM_KEYS = ("teamId", "teamCode", "teamName", "abbreviation", "teamNumber", "place", "score")
 
 
-def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/gameday/play-by-play/{game_uuid}``: one row per event, in upstream order (2023/24 on).
 
     ``type`` / ``sub_type`` name the event (``2pt`` / ``layup``, ``3pt`` / ``jumpshot``,
@@ -614,7 +612,7 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 def parse_sportality_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/gameday/boxscore/{game_uuid}`` or ``/gameday/player-stats/{game_uuid}`` (2023/24 on).
 
@@ -686,7 +684,7 @@ def parse_sportality_player_box(
 
 
 def parse_sportality_team_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/gameday/team-stats/{game_uuid}``: one row per side and period (2023/24 on).
 
@@ -732,7 +730,7 @@ def parse_sportality_team_stats(
 
 
 def parse_sportality_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/gameday/team-standings/{ssgt_uuid}``: one row per team.
 
@@ -812,7 +810,7 @@ def _stats_info(info: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_sportality_stats_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/statistics-v2/stats-info/{module}`` and the athlete career log.
 
@@ -885,7 +883,7 @@ def parse_sportality_stats_info(
 
 
 def parse_sportality_player_crosswalk(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse the ``players{}`` map of a stats-info body: one row per player (Genius id -> athlete uuid).
 
@@ -920,9 +918,7 @@ def parse_sportality_player_crosswalk(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_sportality_layout(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportality_layout(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/statistics-v2/layout-info``: one row per ssgt (season + series + game type).
 
     ``season`` is the END year (``season_code`` 2025 = 2025/26 -> 2026); ``game_type`` is
@@ -973,9 +969,7 @@ def parse_sportality_layout(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_sportality_filter(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportality_filter(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/sports-v2/season-series-game-types-filter``: one row per series, season and game type.
 
     ``kind`` is series, season or game_type; ``code`` is the series code (DBL), the season
@@ -1018,9 +1012,7 @@ def parse_sportality_filter(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_sportality_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportality_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/sports-v2/athletes/by-team-uuid/{team_uuid}``: one row per player of the current roster.
 
     ``position`` / ``position_code`` come from the group the player is listed under (Guards,
@@ -1068,7 +1060,7 @@ def parse_sportality_roster(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_sportality_h2h(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_sportality_h2h(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/statistics-v2/player-h2h-v2/...``: one row per player of the head-to-head.
 
     ``uuid`` is the athlete uuid; ``match_stats_*`` the player's stats in the matchup. The API

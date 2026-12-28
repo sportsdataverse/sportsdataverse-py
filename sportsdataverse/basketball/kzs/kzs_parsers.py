@@ -46,7 +46,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Iterable, Mapping, Optional, Sequence, Union
+from typing import Any, Iterable, Mapping, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -240,7 +240,7 @@ def _items(raw: Any) -> list[Mapping[str, Any]]:
 
 
 @_data_only
-def parse_kzs_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/seasons/`` -> one row per season (39: 1991/1992 to 2029/2030).
 
     Args:
@@ -276,9 +276,7 @@ def _competition_row(c: Mapping[str, Any]) -> dict[str, Any]:
 
 
 @_data_only
-def parse_kzs_competitions(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_kzs_competitions(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/competitions/`` -> one row per competition (every league, cup, youth and 3x3 competition).
 
     Args:
@@ -305,9 +303,7 @@ def parse_kzs_competitions(
     )
 
 
-def parse_kzs_competition(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_kzs_competition(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/competitions/{id}`` -> the competition header, one row (its phases are ``kzs_phases``).
 
     Args:
@@ -336,7 +332,7 @@ def parse_kzs_competition(
     return _finish(_frame([row]), columns, return_as_pandas, "parse_kzs_competition")
 
 
-def parse_kzs_phases(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_phases(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/competitions/{id}`` -> one row per phase of the competition (regular season, play-offs, finals ...).
 
     Args:
@@ -367,7 +363,7 @@ def parse_kzs_phases(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame(rows), columns, return_as_pandas, "parse_kzs_phases")
 
 
-def parse_kzs_rounds(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_rounds(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/competitions/{id}/rounds`` -> the number of rounds of each phase.
 
     Args:
@@ -409,7 +405,7 @@ def _leaderboard(raw: Any, parser: str, columns: Sequence[str] | None, as_pandas
 
 @_data_only
 def parse_kzs_player_leaderboard(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/competitions/{id}/playerStats`` -> a player leaderboard for one stat category.
 
@@ -438,7 +434,7 @@ def parse_kzs_player_leaderboard(
 
 @_data_only
 def parse_kzs_team_leaderboard(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/competitions/{id}/teamStats`` -> a team leaderboard for one stat category.
 
@@ -500,7 +496,7 @@ def _match_row(m: Mapping[str, Any], cid: int | None) -> dict[str, Any]:
 
 
 @_data_only
-def parse_kzs_matches(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_matches(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/`` -> one row per match of a competition (optionally inside a from/to window).
 
     Args:
@@ -535,7 +531,7 @@ def _header(raw: Any, key: str = "id") -> Mapping[str, Any]:
     return body if key in body else {}
 
 
-def parse_kzs_match(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_match(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/{id}`` -> the match header, one row.
 
     Args:
@@ -565,9 +561,7 @@ def parse_kzs_match(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return _finish(_frame([_match_row(body, None)]), columns, return_as_pandas, "parse_kzs_match")
 
 
-def parse_kzs_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_kzs_period_scores(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/{id}`` -> the score by match part (quarters and overtimes), one row each.
 
     Args:
@@ -613,7 +607,7 @@ def _pbp_sides(body: Mapping[str, Any]) -> dict[int, str]:
     return sides
 
 
-def parse_kzs_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/{id}/playByPlay`` -> one row per action, in game order (Genius Sports actions relayed by KZS).
 
     Args:
@@ -663,9 +657,7 @@ def parse_kzs_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
     return _finish(_frame(rows), columns, return_as_pandas, "parse_kzs_pbp")
 
 
-def parse_kzs_pbp_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_kzs_pbp_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/{id}/playByPlay`` -> the players the feed lists for each side.
 
     Args:
@@ -709,7 +701,7 @@ def _box_ctx(body: Mapping[str, Any], side: str, block: Mapping[str, Any]) -> di
     }
 
 
-def parse_kzs_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/{id}/stats`` -> one row per player of both teams.
 
     Args:
@@ -743,7 +735,7 @@ def parse_kzs_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 def parse_kzs_team_box_score(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/matches/{id}/stats`` -> the team totals, one row per side.
 
@@ -776,9 +768,7 @@ def parse_kzs_team_box_score(
     return _finish(_frame(rows), columns, return_as_pandas, "parse_kzs_team_box_score")
 
 
-def parse_kzs_score_changes(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_kzs_score_changes(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/{id}/stats`` -> the score at the end of each minute of the game.
 
     Args:
@@ -811,7 +801,7 @@ def parse_kzs_score_changes(
 # --- standings, calendar ------------------------------------------------------------------------------------------
 
 
-def parse_kzs_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/standings`` -> the table of each phase (and group) of a competition.
 
     Args:
@@ -860,9 +850,7 @@ def parse_kzs_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 @_data_only
-def parse_kzs_playing_days(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_kzs_playing_days(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/matches/{id}/playingDays`` -> the match days of a competition and their game counts.
 
     Args:
@@ -905,7 +893,7 @@ def _team_row(t: Mapping[str, Any]) -> dict[str, Any]:
 
 
 @_data_only
-def parse_kzs_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/teams/`` -> the teams entered in a competition.
 
     Args:
@@ -933,7 +921,7 @@ def parse_kzs_teams(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return _finish(_frame(rows), columns, return_as_pandas, "parse_kzs_teams")
 
 
-def parse_kzs_team(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_team(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/teams/{id}`` -> a team profile, one row.
 
     Args:
@@ -969,9 +957,7 @@ def parse_kzs_team(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
     return _finish(_frame([row]), columns, return_as_pandas, "parse_kzs_team")
 
 
-def parse_kzs_team_general(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_kzs_team_general(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/teams/{id}/general`` -> a team's record, form and best players in one competition.
 
     Args:
@@ -1023,7 +1009,7 @@ def _player_row(p: Mapping[str, Any], id_name: str = "player_id") -> dict[str, A
 
 
 @_data_only
-def parse_kzs_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/teamPlayers/`` -> a team's roster in one competition.
 
     Args:
@@ -1062,7 +1048,7 @@ def parse_kzs_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame(rows), columns, return_as_pandas, "parse_kzs_roster")
 
 
-def parse_kzs_player(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_kzs_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/players/{id}`` -> a player profile, one row.
 
     Args:
@@ -1090,9 +1076,7 @@ def parse_kzs_player(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame([_player_row(body)]), columns, return_as_pandas, "parse_kzs_player")
 
 
-def parse_kzs_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_kzs_player_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``/players/{id}/stats`` -> a player's totals and averages per competition of one season.
 
     Args:

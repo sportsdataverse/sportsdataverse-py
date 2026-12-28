@@ -50,7 +50,7 @@ import json
 import re
 from datetime import date
 from html.parser import HTMLParser
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -194,7 +194,7 @@ _FT_OUT = {"罰進": ("ft_made", "made"), "不進": ("ft_missed", "missed")}
 
 #: phrase -> events over 404 games: the regular season, playoffs and finals of 2022-23 to 2025-26, and the first 16
 #: games of 2026-27 (258,432 events); '' = a row with no action text.
-OBSERVED_COUNTS: Dict[str, int] = {
+OBSERVED_COUNTS: dict[str, int] = {
     "搶到防守籃板": 29482,
     "下場休息": 25491,
     "替換上場": 25463,
@@ -309,7 +309,7 @@ def _actions() -> dict[str, tuple[str, str]]:
 
 
 #: The observed vocabulary: Traditional Chinese phrase -> (action code, English meaning).
-ACTIONS: Dict[str, Tuple[str, str]] = _actions()
+ACTIONS: dict[str, tuple[str, str]] = _actions()
 UNLABELLED = (
     "unlabelled",
     "row has a player and shot coordinates but no action text: usually a missed shot (inferred), and a made three "
@@ -320,7 +320,7 @@ _FT_AWARDED = {"一": 1, "兩": 2, "三": 3}  # 得到N次罰球
 _FT_ORDINAL = {"一": 1, "二": 2, "三": 3}  # 第N罰
 
 
-def action_table() -> List[Tuple[str, str, str, int]]:
+def action_table() -> list[tuple[str, str, str, int]]:
     """The observed play-by-play phrase vocabulary, for the docs table.
 
     Returns:
@@ -808,7 +808,7 @@ def _pbp_event(tr: _Node, cls: set, periods: list[str], seq: int) -> dict[str, A
     }
 
 
-def pbp_record(body: Any) -> Dict[str, Any]:
+def pbp_record(body: Any) -> dict[str, Any]:
     """The play-by-play JSON body ``{error, data: '<table ...>'}`` -> ``{periods, final_score_*, events: [...]}``.
 
     Args:
@@ -951,7 +951,10 @@ def _data(td: _Node, attr: str, what: str) -> str | None:
     """A stat cell's ``data-total`` / ``data-avg``. A blank or a dash is the site's null; no attribute is drift."""
     if attr not in td.attrs:
         raise _NotParsed(f"layout drift: the {what} cell has no {attr}")
-    return td.attrs[attr]
+    value = td.attrs[attr]
+    if value is not None and not isinstance(value, str):
+        raise _NotParsed(f"layout drift: invalid {attr} in the {what} cell")
+    return value
 
 
 # --------------------------------------------------------------------------------------- player season table
@@ -1036,7 +1039,7 @@ _STAT_HEADER_BOARD = [
     "TO失誤",
     "PF犯規",
 ]
-_STAT_KEYS_BOARD: List[Optional[str]] = [None, None, "jersey", "team_zh", "games", "minutes", "points", None]
+_STAT_KEYS_BOARD: list[str | None] = [None, None, "jersey", "team_zh", "games", "minutes", "points", None]
 _STAT_KEYS_BOARD += ["fg2_made", "fg2_att", "fg2_pct", None, "fg3_made", "fg3_att", "fg3_pct", None]
 _STAT_KEYS_BOARD += ["ft_made", "ft_att", "ft_pct", "reb", "reb_off", "reb_def", "ast", "stl", "blk", "tov", "pf"]
 _SINGLE = frozenset({"games", "fg2_pct", "fg3_pct", "ft_pct"})
@@ -1159,7 +1162,7 @@ def _season_rows(table: _Node, pid: str) -> list[dict[str, Any]]:
 _CAREER_HEAD_BOARD = ["SEASON賽季", "GP出賽", "MIN上場時間", "PTS得分", "2PT二分", "2PM二分命中", "2PA二分出手"]
 _CAREER_HEAD_BOARD += ["2PT%二分%", "3PT三分", "3PM三分命中", "3PA三分出手", "3PT%三分%", "FT罰球", "FTM罰球命中"]
 _CAREER_HEAD_BOARD += ["FTA罰球出手", "FT%罰球%", "REB籃板", "AST助攻", "STL抄截", "BLK阻攻", "TO失誤", "PF犯規"]
-_CAREER_KEYS_BOARD: List[Optional[str]] = ["season", "games", "minutes", "points", None, "fg2_made", "fg2_att"]
+_CAREER_KEYS_BOARD: list[str | None] = ["season", "games", "minutes", "points", None, "fg2_made", "fg2_att"]
 _CAREER_KEYS_BOARD += ["fg2_pct", None, "fg3_made", "fg3_att", "fg3_pct", None, "ft_made", "ft_att", "ft_pct"]
 _CAREER_KEYS_BOARD += ["reb", "ast", "stl", "blk", "tov", "pf"]
 _BIO_BOARD = {"身高": "height", "體重": "weight", "生日": "birthday", "出生地": "birthplace", "身份": "status_zh"}
@@ -1337,7 +1340,7 @@ def _player_record(html: str, pid: str) -> dict[str, Any]:
     }
 
 
-def record_for(kind: str, html: str, **want: Any) -> Dict[str, Any]:
+def record_for(kind: str, html: str, **want: Any) -> dict[str, Any]:
     """Parse one HTML page into its record and check it against the request.
 
     Args:
@@ -1404,7 +1407,7 @@ def _score(v: Any) -> int | None:
     return int(v) if isinstance(v, str) and re.fullmatch(r"\d+", v) else None
 
 
-def game_error(game: Dict[str, Any], gid: int) -> Optional[str]:
+def game_error(game: dict[str, Any], gid: int) -> str | None:
     """Why the game page record is not a finished game ``gid``.
 
     Args:
@@ -1442,7 +1445,7 @@ def _box_scores_error(d: dict[str, Any], game: dict[str, Any]) -> str | None:
     return None
 
 
-def box_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
+def box_error(body: Any, game: dict[str, Any]) -> str | None:
     """Whether ``body`` is the final box of the game whose page record is ``game``.
 
     The body echoes no game id, so identity is the scores: both finals, every quarter, and the player points
@@ -1468,7 +1471,7 @@ def box_error(body: Any, game: Dict[str, Any]) -> Optional[str]:
     return _box_scores_error(d, game)
 
 
-def expected_periods(game: Dict[str, Any]) -> List[str]:
+def expected_periods(game: dict[str, Any]) -> list[str]:
     """The period labels a game page implies.
 
     Args:
@@ -1481,7 +1484,7 @@ def expected_periods(game: Dict[str, Any]) -> List[str]:
     return ["Q1", "Q2", "Q3", "Q4"] + ot
 
 
-def pbp_error(rec: Dict[str, Any], game: Dict[str, Any]) -> Optional[str]:
+def pbp_error(rec: dict[str, Any], game: dict[str, Any]) -> str | None:
     """Whether the parsed play-by-play closes on the page's final score with the page's periods.
 
     Args:
@@ -1612,9 +1615,7 @@ _SCHEDULE_SPEC: Spec = {
 }
 
 
-def parse_pleague_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_pleague_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The schedule and results of one season and stage of the P. LEAGUE+: one row per game.
 
     Args:
@@ -1690,7 +1691,7 @@ _GAME_SPEC: Spec = {
 }
 
 
-def parse_pleague_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_pleague_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The header of one finished P. LEAGUE+ game: date, venue, both clubs with their score and the Preciser uuid.
 
     Args:
@@ -1746,9 +1747,7 @@ def parse_pleague_game(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 _PERIOD_SPEC: Spec = {"gid": INT, "period": S, "period_no": INT, "home_points": INT, "away_points": INT}
 
 
-def parse_pleague_periods(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_pleague_periods(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Points each team scored in each quarter and overtime of one finished P. LEAGUE+ game.
 
     Args:
@@ -1797,9 +1796,7 @@ _ROLES = {"主裁判": "referee", "第一檢查員": "first_umpire", "第二檢�
 _OFFICIAL_SPEC: Spec = {"gid": INT, "official_no": INT, "role": S, "role_zh": S, "name_zh": S}
 
 
-def parse_pleague_officials(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_pleague_officials(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The officials printed under the header of one finished P. LEAGUE+ game (names only).
 
     Args:
@@ -1906,7 +1903,7 @@ def _box_data(raw: Any) -> dict[str, Any]:
 
 
 def parse_pleague_box_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The player box score of one finished P. LEAGUE+ game: one row per rostered player, did-not-play rows included.
 
@@ -2028,9 +2025,7 @@ _BOX_TEAM_SPEC: Spec = {
 }
 
 
-def parse_pleague_box_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_pleague_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The team totals of one finished P. LEAGUE+ game: the box score's total row, home then away.
 
     Args:
@@ -2137,7 +2132,7 @@ def _period_no(label: Any) -> int | None:
     return None if not m else int(m.group(2)) if m.group(1) == "Q" else 4 + int(m.group(2))
 
 
-def parse_pleague_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_pleague_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The play-by-play of one finished P. LEAGUE+ game (2022-23 on), in game order, with shot x / y.
 
     Args:
@@ -2232,9 +2227,7 @@ _STANDINGS_SPEC: Spec = {
 }
 
 
-def parse_pleague_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_pleague_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The regular-season standings of one P. LEAGUE+ season.
 
     Args:
@@ -2333,7 +2326,7 @@ _STAT_PLAYER_SPEC: Spec = {
 
 
 def parse_pleague_stat_player(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The player season averages and totals of one P. LEAGUE+ season and stage.
 
@@ -2398,7 +2391,7 @@ _PLAYER_SPEC: Spec = {
 }
 
 
-def parse_pleague_player(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_pleague_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The profile of one P. LEAGUE+ player: names, club, position, size and birthplace.
 
     Args:
@@ -2478,7 +2471,7 @@ _PLAYER_SEASON_SPEC: Spec = {
 
 
 def parse_pleague_player_seasons(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One P. LEAGUE+ player's season totals and per-game averages, league and East Asia Super League.
 
@@ -2531,7 +2524,7 @@ def parse_pleague_player_seasons(
 
 
 #: Each parser's column dtypes, keyed by wrapper short, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "schedule": _SCHEDULE_SPEC,
     "game": _GAME_SPEC,
     "periods": _PERIOD_SPEC,

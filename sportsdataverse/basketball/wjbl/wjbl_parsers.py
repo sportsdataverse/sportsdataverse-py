@@ -42,7 +42,7 @@ replaced by ``[redacted-phone]`` and ``[redacted-email]``. Player bio fields and
 from __future__ import annotations
 
 import re
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Union
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Union
 
 import pandas as pd
 import polars as pl
@@ -87,7 +87,7 @@ _NUM = re.compile(r"-?\d+(?:\.\d+)?")
 # --- schemas ------------------------------------------------------------------------------------------------------
 
 
-def _spec(text: str) -> Dict[str, Any]:
+def _spec(text: str) -> dict[str, Any]:
     """``'a:i b:f c:s'`` -> ``{'a': Int64, 'b': Float64, 'c': String}`` (order kept)."""
     kinds = {"i": pl.Int64, "f": pl.Float64, "s": pl.String}
     return {name: kinds[code] for name, code in (tok.split(":") for tok in text.split())}
@@ -115,7 +115,7 @@ _INFO_SIDE = "{s}_team_id:i {s}_season_team_name:s {s}_season_team_short_name:s 
 _ROSTER_KEYS = "league_id:i league_title:s season:i season_id:i season_full_name:s season_team_id:i team_id:i"
 
 #: ``{parser name: {column: dtype}}``: the documented returns schema of each parser.
-SCHEMAS: Dict[str, Dict[str, Any]] = {
+SCHEMAS: dict[str, dict[str, Any]] = {
     "parse_wjbl_leagues": _spec("league_id:i league_title:s season:i"),
     "parse_wjbl_game_months": _spec("league_id:i season:i game_month:s game_month_jpn:s"),
     "parse_wjbl_schedule": _spec(
@@ -206,11 +206,11 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Mapping[str, Any]]:
+def _list(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
-def _items(raw: Any) -> List[Mapping[str, Any]]:
+def _items(raw: Any) -> list[Mapping[str, Any]]:
     """Rows of a list route: ``items`` of the wrapped body, or a bare list."""
     return _list(raw) if isinstance(raw, list) else _list(_obj(raw).get("items"))
 
@@ -219,7 +219,7 @@ def _request(raw: Any) -> Mapping[str, Any]:
     return _obj(_obj(raw).get(_REQUEST))
 
 
-def _int(value: Any) -> Optional[int]:
+def _int(value: Any) -> int | None:
     """An int from an int, an integral float or an integer string; never a bool; else ``None``."""
     if isinstance(value, bool):
         return None
@@ -232,7 +232,7 @@ def _int(value: Any) -> Optional[int]:
     return None
 
 
-def _float(value: Any) -> Optional[float]:
+def _float(value: Any) -> float | None:
     """A float from a number or a numeric string (a trailing ``%`` is dropped); else ``None``."""
     if isinstance(value, bool):
         return None
@@ -244,7 +244,7 @@ def _float(value: Any) -> Optional[float]:
     return None
 
 
-def _clean(value: Any) -> Optional[str]:
+def _clean(value: Any) -> str | None:
     """A string with phone numbers and e-mail addresses replaced; ``None`` stays ``None``."""
     if value is None:
         return None
@@ -252,7 +252,7 @@ def _clean(value: Any) -> Optional[str]:
     return _EMAIL.sub("[redacted-email]", _PHONE.sub("[redacted-phone]", text))
 
 
-def _text(value: Any) -> Optional[str]:
+def _text(value: Any) -> str | None:
     return None if value is None else value if isinstance(value, str) else str(value)
 
 
@@ -264,7 +264,7 @@ _FREE_TEXT = frozenset(
         "player_coach_record", "player_appeal", "player_championships", "player_nickname", "player_home_town",
     }
 )  # fmt: skip
-_CASTS: Dict[Any, Callable[[Any], Any]] = {pl.Int64: _int, pl.Float64: _float, pl.String: _text}
+_CASTS: dict[Any, Callable[[Any], Any]] = {pl.Int64: _int, pl.Float64: _float, pl.String: _text}
 
 
 def _finish(rows: Iterable[Mapping[str, Any]], parser: str, return_as_pandas: bool) -> Frame:
@@ -279,7 +279,7 @@ def _finish(rows: Iterable[Mapping[str, Any]], parser: str, return_as_pandas: bo
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _flat(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flat(obj: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """Nested objects as ``<parent>_<child>``; lists are dropped (each route names the lists it unrolls)."""
     out: Dict[str, Any] = {}
     for key, value in obj.items():
@@ -293,7 +293,7 @@ def _flat(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _keyed(value: Any) -> List[Mapping[str, Any]]:
+def _keyed(value: Any) -> list[Mapping[str, Any]]:
     """The dict values of a map keyed by a position or an id, in numeric key order (non-numeric keys last)."""
     if not isinstance(value, dict):
         return []
@@ -301,13 +301,13 @@ def _keyed(value: Any) -> List[Mapping[str, Any]]:
     return [value[k] for k in order if isinstance(value[k], dict)]
 
 
-def _seconds(clock: Any) -> Optional[int]:
+def _seconds(clock: Any) -> int | None:
     """Seconds in a ``m:ss`` / ``mmm:ss`` clock string, else ``None``."""
     m = re.fullmatch(r"\s*(\d+):(\d{2})\s*", clock) if isinstance(clock, str) else None
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
-def _counter(value: Any) -> Optional[int]:
+def _counter(value: Any) -> int | None:
     """The integer in a counted string (``'6本'``, ``'0回'``), else ``None``."""
     if isinstance(value, str):
         m = re.fullmatch(r"\s*(\d+)\s*\D{0,2}\s*", value)
@@ -315,7 +315,7 @@ def _counter(value: Any) -> Optional[int]:
     return _int(value)
 
 
-def _period_label(category: Optional[int]) -> Optional[str]:
+def _period_label(category: int | None) -> str | None:
     """Q1-Q4, OT1-OT10 (5-14), H1 / H2 (15 / 16), OT (17, all overtimes) and GAME (18) for a period category."""
     if category is None:
         return None
@@ -326,7 +326,7 @@ def _period_label(category: Optional[int]) -> Optional[str]:
     return {15: "H1", 16: "H2", 17: "OT", 18: "GAME"}.get(category)
 
 
-def _game_day(value: Any, year: Any = None) -> Optional[str]:
+def _game_day(value: Any, year: Any = None) -> str | None:
     """ISO date from ``('2026', '04.04')`` or from a Japanese date ``'2026年4月4日(土)'``; else ``None``."""
     if isinstance(value, str):
         m = re.match(r"\s*(\d{4})年(\d{1,2})月(\d{1,2})日", value)
@@ -338,7 +338,7 @@ def _game_day(value: Any, year: Any = None) -> Optional[str]:
     return None
 
 
-def _side_rows(raw: Any) -> List[tuple]:
+def _side_rows(raw: Any) -> list[tuple]:
     body = _obj(raw)
     return [(side, _obj(body.get(side))) for side in ("home", "away")]
 
@@ -674,7 +674,7 @@ def parse_wjbl_pbp(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     return _finish(rows, "parse_wjbl_pbp", return_as_pandas)
 
 
-def _period_rows(raw: Any) -> List[Mapping[str, Any]]:
+def _period_rows(raw: Any) -> list[Mapping[str, Any]]:
     body = _obj(raw)
     base = {k: body.get(k) for k in ("play_schedule_id", "home_team_id", "away_team_id")}
     rows: List[Mapping[str, Any]] = []
@@ -922,7 +922,7 @@ def parse_wjbl_teams(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     return _finish(_items(raw), "parse_wjbl_teams", return_as_pandas)
 
 
-def _roster_head(raw: Any) -> Dict[str, Any]:
+def _roster_head(raw: Any) -> dict[str, Any]:
     body = _obj(raw)
     head = {
         k: body.get(k)

@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
-from typing import Any, Dict, Optional, Sequence, Union
+from typing import Any, Dict, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -291,7 +291,7 @@ _PLAYER_GAMES_SPEC: Spec = {
 }
 
 #: wrapper short -> {column: dtype}: the documented schema of each parser.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "seasons": _SEASONS_SPEC,
     "divisions": _DIVISIONS_SPEC,
     "teams": _TEAMS_SPEC,
@@ -408,7 +408,7 @@ def _season_ctx(req: dict[str, Any]) -> dict[str, Any]:
 
 # ----------------------------------------------------------------------------- season routes
 @_data_only
-def parse_tpbl_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every TPBL season (``/seasons``).
 
     Args:
@@ -449,7 +449,7 @@ def parse_tpbl_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
 
 @_data_only
-def parse_tpbl_divisions(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_divisions(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The divisions (competition phases) of one season (``/events/{season_id}/divisions``).
 
     Args:
@@ -488,7 +488,7 @@ def parse_tpbl_divisions(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 @_data_only
-def parse_tpbl_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The teams of one season (``/events/{season_id}/teams``).
 
     Args:
@@ -567,7 +567,7 @@ def _game_row(g: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
 
 
 @_data_only
-def parse_tpbl_games(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every game of one season, all divisions (``/seasons/{season_id}/games``).
 
     Args:
@@ -596,7 +596,7 @@ def parse_tpbl_games(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _frame([_game_row(g, ctx) for g in rows], _GAMES_SPEC, columns, return_as_pandas)
 
 
-def parse_tpbl_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One finished game's header (``/games/{game_id}``).
 
     Args:
@@ -624,7 +624,7 @@ def parse_tpbl_game(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return _frame([_game_row(body, {})], _GAMES_SPEC, columns, return_as_pandas)
 
 
-def parse_tpbl_referees(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_referees(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The officiating crew of one finished game (``/games/{game_id}``).
 
     Args:
@@ -664,7 +664,7 @@ def parse_tpbl_referees(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 @_data_only
-def parse_tpbl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The standings of one division (``/divisions/{division_id}/games/standings``).
 
     Args:
@@ -710,7 +710,7 @@ def parse_tpbl_standings(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 def parse_tpbl_standings_against(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The head-to-head records of one division's standings (``/divisions/{division_id}/games/standings``).
 
@@ -802,9 +802,7 @@ def _stats_row(line: dict[str, Any], names: Sequence[str]) -> dict[str, Any]:
     return {n: (_f(line.get(n)) if _stat_dtype(n) is F else _i(line.get(n))) for n in names}
 
 
-def parse_tpbl_box_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tpbl_box_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Whole-game player lines of one finished game (``/games/{game_id}/stats``).
 
     Args:
@@ -836,7 +834,7 @@ def parse_tpbl_box_players(
 
 
 def parse_tpbl_box_player_periods(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Per-quarter player lines of one finished game (``/games/{game_id}/stats``).
 
@@ -867,7 +865,7 @@ def parse_tpbl_box_player_periods(
     return _frame(rows, _BOX_PLAYER_PERIODS_SPEC, columns, return_as_pandas)
 
 
-def parse_tpbl_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Whole-game team lines of one finished game (``/games/{game_id}/stats``).
 
     Args:
@@ -899,7 +897,7 @@ def parse_tpbl_box_teams(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 def parse_tpbl_box_team_periods(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Per-quarter team lines of one finished game (``/games/{game_id}/stats``).
 
@@ -948,7 +946,7 @@ def _shot_key(shot: dict[str, Any], period: Any, made: Any) -> str:
 
 
 @_data_only
-def parse_tpbl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of one finished game (``/games/{game_id}/broadcasts``).
 
     Args:
@@ -1023,7 +1021,7 @@ def parse_tpbl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
 
 
 @_data_only
-def parse_tpbl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_tpbl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The roster of one team in one division (``/divisions/{division_id}/teams/{team_id}/players``).
 
     Args:
@@ -1099,9 +1097,7 @@ def _shots(raw: Any, spec: Spec, keys: dict[str, Any], columns: Sequence[str] | 
 
 
 @_data_only
-def parse_tpbl_team_shots(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tpbl_team_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every shot location of one team in one division (``/divisions/{division_id}/teams/{team_id}/shooting-spots``).
 
     Args:
@@ -1131,9 +1127,7 @@ def parse_tpbl_team_shots(
 
 
 @_data_only
-def parse_tpbl_player_shots(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tpbl_player_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every shot location of one player in one division (``/divisions/{division_id}/players/{player_id}/shooting-spots``).
 
     Args:
@@ -1160,9 +1154,7 @@ def parse_tpbl_player_shots(
 
 
 @_data_only
-def parse_tpbl_player_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_tpbl_player_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A player's game log in one division, one row per game (``/players/{player_id}/games/stats``).
 
     Args:
