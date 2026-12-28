@@ -372,3 +372,32 @@ def test_proposed_main_baseline_is_an_independent_requirement(tmp_path, monkeypa
     assert check(old, old, strict) == 1
     assert check(strict, old, old) == 1
     assert check(old, strict, strict) == 0
+
+
+def test_reconciliation_preserves_both_limits_and_both_inventories(tmp_path, monkeypatch, capsys):
+    import sys
+
+    def write(name, complexity, branches, paths):
+        snapshot = {
+            "metrics": {
+                "complexity": qs.metric(complexity, "lower", "complexity"),
+                "branches": qs.metric(branches, "lower", "branches"),
+                "checked": qs.metric(len(paths), "higher", "checked"),
+            },
+            "details": {"mypy_targets": paths},
+        }
+        (tmp_path / name).write_text(json.dumps(snapshot), encoding="utf8")
+
+    write("base", 26, 46, ["a"])
+    write("incoming", 91, 9, ["b"])
+    write("combined", 27, 9, ["b"])
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["scoreboard", "--reconcile", "base", "incoming", "--current", "combined"])
+    before = {p: p.read_bytes() for p in tmp_path.iterdir()}
+    assert qs.main() == 1
+    result = capsys.readouterr()
+    assert "complexity: combined 27 misses 26" in result.err
+    assert "Missing protected path: a" in result.err
+    assert {p: p.read_bytes() for p in tmp_path.iterdir()} == before
+    write("combined", 26, 9, ["a", "b"])
+    assert qs.main() == 0

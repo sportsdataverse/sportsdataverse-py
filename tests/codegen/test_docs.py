@@ -409,3 +409,28 @@ def test_changed_docs_fall_back_to_full_for_shared_inputs(monkeypatch):
     assert preview.main(["--before-full", shared]) == 0
     assert preview.main(["--before-full", shared, source]) == 1
     assert observed == [[source]]
+
+
+def test_preview_maps_nested_package_and_changed_reference_pages(tmp_path, monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    assert preview.changed_leagues(["sportsdataverse/hockey/ahl/ahl_pbp.py"], ["ahl"]) == {"ahl"}
+    pages = {
+        "cfb/reference/additional/models-and-calculators-3.md": "Totals use home pace",
+        "mbb/reference/additional/stats-ncaa-org-5.md": "Weighted sparse joint",
+    }
+    monkeypatch.setattr(generate, "DOCS", tmp_path)
+    monkeypatch.setattr(
+        preview, "render_scopes", lambda scopes, leagues: {k: v for k, v in pages.items() if k.split("/")[0] in scopes}
+    )
+    paths = ["sportsdataverse/cfb/cfb_game_predict.py", "sportsdataverse/mbb/mbb_ncaa_rapm_league.py"]
+    assert preview.check(paths) == list(pages)
+    for rel, text in pages.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(text.encode())
+    assert preview.check(paths) == []
+    orphan = "mbb/reference/additional/old.md"
+    (tmp_path / orphan).touch()
+    assert preview.check(paths) == [orphan + " (orphan)"]
+    pages["cfb/reference/new.md"] = "new export"
+    assert preview.check(paths[:1]) == ["cfb/reference/new.md"]

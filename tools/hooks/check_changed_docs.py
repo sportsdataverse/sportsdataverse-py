@@ -2,11 +2,13 @@
 
 The following codegen-drift-prepush hook is still mandatory. Shared inputs,
 unknown scopes and cross-league effects need that full render. A standalone
-invocation also checks the complete docs tree when no safe scope is known.
+invocation (python -m tools.hooks.check_changed_docs --since origin/main) checks the complete docs tree when no safe scope is known.
 """
 
 from __future__ import annotations
 
+import argparse
+import subprocess
 import sys
 from pathlib import PurePosixPath
 
@@ -16,10 +18,11 @@ from tools.codegen import generate
 def changed_leagues(paths: list[str], leagues: list[str]) -> set[str] | None:
     """A shared generator, top-level export or unknown path needs a full render."""
     scopes = set()
+    homes = {tuple(generate._league_module(league).split(".")): league for league in leagues}
     for path in paths:
         parts = PurePosixPath(path.replace("\\", "/")).parts
         if len(parts) >= 3 and parts[0] == "sportsdataverse":
-            scope = parts[1]
+            scope = homes.get(parts[1:3], parts[1]) if len(parts) >= 4 else parts[1]
         elif len(parts) >= 4 and parts[:2] == ("docs", "docs"):
             scope = parts[2]
         else:
@@ -50,15 +53,49 @@ def check(paths: list[str]) -> list[str]:
     if scopes is None:
         return generate._docs_stale()
     pages = render_scopes(scopes, leagues)
-    return [rel for rel, text in pages.items() if generate._differs(generate.DOCS / rel, text)]
+    stale = [rel for rel, text in pages.items() if generate._differs(generate.DOCS / rel, text)]
+    # A removed export can retire a whole family page. Scope orphan detection to
+    # generated league roots, just like the full generator.
+    for league in sorted(scopes):
+        for path in sorted((generate.DOCS / league).rglob("*")):
+            if path.is_file() and (rel := path.relative_to(generate.DOCS).as_posix()) not in pages:
+                stale.append(f"{rel} (orphan)")
+    return stale
 
 
 def main(paths: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--since", metavar="BASE", help="check the working tree against the merge base, e.g. origin/main")
+    mode.add_argument("--before-full", action="store_true")
+    parser.add_argument("files", nargs="*")
+    args = parser.parse_args(paths)
+    paths = args.files
+    if args.since:
+        base = subprocess.check_output(["git", "merge-base", "--", args.since, "HEAD"], text=True).strip()
+        changes = subprocess.check_output(
+            [
+                "git",
+                "diff",
+                "--no-renames",
+                "--name-only",
+                "-z",
+                base,
+                "--",
+                ":(glob)sportsdataverse/**/*.py",
+                "docs/docs",
+                "tools/codegen",
+            ],
+        )
+        paths.extend(path.decode("utf-8") for path in changes.split(b"\0") if path)
+        if not paths:
+            return 0
+
     # pre-commit runs the mandatory, full drift hook immediately after this
     # preview. Running the entire corpus twice on shared changes buys nothing.
-    if paths[:1] == ["--before-full"]:
+    if args.before_full:
         leagues = generate._doc_leagues()
-        paths = [path for path in paths[1:] if changed_leagues([path], leagues)]
+        paths = [path for path in paths if changed_leagues([path], leagues)]
         if not paths:
             print("Shared or unknown inputs will be verified by the full codegen hook.")
             return 0
