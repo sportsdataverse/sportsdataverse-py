@@ -320,13 +320,15 @@ class _ClockFormula:
         sec = np.clip(sec, 0.0, regulation_seconds)
         r, r60 = sec / regulation_seconds, np.maximum(sec, 60.0) / regulation_seconds
         z = lead / np.sqrt(sec + 1.0)
-        return np.column_stack([z, z * np.sqrt(r), z * r, logit * np.sqrt(r60), logit * r60])
+        out: np.ndarray = np.column_stack([z, z * np.sqrt(r), z * r, logit * np.sqrt(r60), logit * r60])
+        return out
 
     def attr(self, key: str) -> str | None:
         return self.attributes.get(key)
 
     def inplace_predict(self, x: np.ndarray) -> np.ndarray:
-        return expit(self.terms(x, self.regulation_seconds) @ np.asarray(self.coef))
+        p: np.ndarray = expit(self.terms(x, self.regulation_seconds) @ np.asarray(self.coef))
+        return p
 
     @classmethod
     def from_json(cls, block: dict[str, Any]) -> _ClockFormula:

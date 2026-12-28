@@ -15,7 +15,7 @@ was scored:
 **Result.** ``formula`` won the folds. **Check 1 missed its limit on 2026**: -0.0052, standard error 0.0045, so
 +0.0037 at two standard errors. The mean favors the formula, but one upset costs the booster 6.9 on its own and
 sets the noise. 2024, which neither model was fit on, was scored after that miss, so it is extra evidence and not a
-pass: -0.0110, standard error 0.0047. 
+pass: -0.0110, standard error 0.0047.
 **Check 2 missed too.** ``test_in_game_wp_calibration_gate_2024`` read 399 games of 2024 and allows a gap of 0.05;
 the formula's largest was 0.056 (the booster's 0.030). A gap that size is inside the noise of 399 games: resamples
 of the same games centered on no gap at all pass 0.05 three times in four. On the whole season

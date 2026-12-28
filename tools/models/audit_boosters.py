@@ -35,10 +35,7 @@ import xgboost as xgb
 
 ROOT = Path(__file__).resolve().parents[2]
 # The NBA's is a formula in a json file: tools/models/table_lineage.json holds its digest and trainer.
-WP = {
-    f"{pkg}/models/{league}_in_game_wp.ubj"
-    for pkg, league in (("nba", "wnba"), ("mbb", "mbb"), ("mbb", "wbb"))
-}
+WP = {f"{pkg}/models/{league}_in_game_wp.ubj" for pkg, league in (("nba", "wnba"), ("mbb", "mbb"), ("mbb", "wbb"))}
 
 
 EPV_LEAGUES = {

@@ -138,6 +138,12 @@
     "underdog_up_25_5_min": 0.9965,
     "favorite_down_25_5_min": 0.0035
   },
+  "calibration_2024": {
+    "formula": 0.0364,
+    "booster": 0.0591,
+    "games": 1320,
+    "limit": 0.05
+  },
   "check_1_limit": 0.002,
   "check_1_passed": false
 }

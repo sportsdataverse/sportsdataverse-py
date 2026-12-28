@@ -20,7 +20,7 @@ at. "Byte-identical" means the bundled file's sha256 equals the GitHub release
 asset's `digest` (checked 2026-10-22; the CFB column is checked against a pin of the release on
 every PR and against the release itself nightly, see [Publishing a CFB model](#publishing-a-cfb-model)).
 
-## Bundled boosters (35)
+## Bundled boosters (34)
 
 ### CFB (`sportsdataverse/cfb/models/`, 11)
 
@@ -121,7 +121,7 @@ these values on 2026-12-03.
 
 | artifact | fitting script | bundled in |
 |---|---|---|
-| `sportsdataverse/nba/models/nba_in_game_wp.ubj` | sdv-py `tools/models/nba_prediction/train_in_game_wp.py --league-id 00` (`2413d0bfb2`) | `2413d0bfb2` |
+| `sportsdataverse/nba/models/nba_in_game_wp.json` | sdv-py `tools/models/nba_prediction/train_in_game_wp.py --league-id 00` (a five-term logistic, not a booster; train 2013-2023 and 2025, holdout 2026; replaced the booster of #1075 on 2026-12-28; the comparison, with the two checks it missed, is `tools/models/nba_prediction/in_game_wp_design.py` and its json) | #PRNUM |
 | `sportsdataverse/nba/models/wnba_in_game_wp.ubj` | sdv-py `tools/models/nba_prediction/train_in_game_wp.py --league-id 10 --artifact wnba_in_game_wp.ubj` (`2413d0bfb2`) | `2413d0bfb2` |
 | `sportsdataverse/nba/models/nba_play_chance.npz` | sdv-py `tools/models/nba_projected_box/train_play_chance.py` (train 2022-2024, holdout 2025 and 2026, scored once; the chance of playing in `nba_projected_box`) | #1994 |
 | `sportsdataverse/nba/models/nba_epv.ubj` | sdv-py `tools/models/nba_epv/train_epv.py --league-id 00` (train 2022-2024, holdout 2025, confirmation 2026; 8-second transition window since 2026-11-17; shared rim since 2026-12-07; gates, partition and importance beside it) | #1113, refit #1216, #1594 |
