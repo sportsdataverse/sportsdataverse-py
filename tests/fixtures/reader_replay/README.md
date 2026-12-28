@@ -77,6 +77,28 @@ The state table leaves out three three-star players from American Samoa, New Sou
 Wales and Ontario. Eight organizations with no picks remain ranked. These differences
 are checked against all seven round responses.
 
+The 2025 recruiting and Alabama draft summaries were captured on 2026-12-28 UTC.
+Use the same public base with these paths and query parameters.
+
+| Path | Query | Rows |
+| --- | --- | ---: |
+| `team-ranking/football-2025/consensus-team-rankings` | No query, then `page=2` through `5` | 238 |
+| `team-ranking/1-2025/bluechips-team-rankings` | No query, then `page=2` through `5` | 177 |
+| `team-ranking/organizations/1867/summary` | `year=2025&sportKey=1` | 1 |
+| `organizations/1867/draft-ranking-summary` | `year=2025&sportKey=1` | 1 |
+| `organizations/1867/draft-class-by-state` | `year=2025&sportKey=1&page=1&pageSize=25` | 28 |
+
+The blue-chip route requires the numeric sport ID. Both feeds advertise 238 teams.
+Only 177 have consensus ranks. Preserve page four with 27 rows and the empty fifth
+page of the blue-chip feed. Keep the provider spelling `dispayConsensusScore`.
+For each ranking page, preserve pagination, retain only `key`, `sportKey`, `year` and
+`averageCommits` from `relatedModel`, reduce each organization to its key and omit
+`averageNilValue`, `socialNilValues` and `deductionsDescription` where present.
+Drop `headCoach`, `directorPersonnel` and `averageNilValue` from the recruiting summary.
+Keep the conference key, name and abbreviation in the draft summary. Retain state
+rows in full. Their 176 picks span all classes even with the year query. The
+single-year draft summary counts seven picks.
+
 ## NWSL
 
 Full responses from 2026-12-28 UTC. GET

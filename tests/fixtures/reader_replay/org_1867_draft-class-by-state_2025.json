@@ -1,0 +1,40 @@
+{
+  "pagination": {
+    "count": 28,
+    "offset": 0,
+    "limit": 28,
+    "itemsPerPage": 28,
+    "currentPage": 1,
+    "pageCount": 1
+  },
+  "list": [
+    {"state": {"key": 1, "name": "Alabama", "abbreviation": "AL", "countryKey": 1}, "count": 62},
+    {"state": {"key": 10, "name": "Florida", "abbreviation": "FL", "countryKey": 1}, "count": 28},
+    {"state": {"key": 11, "name": "Georgia", "abbreviation": "GA", "countryKey": 1}, "count": 14},
+    {"state": {"key": 19, "name": "Louisiana", "abbreviation": "LA", "countryKey": 1}, "count": 9},
+    {"state": {"key": 25, "name": "Mississippi", "abbreviation": "MS", "countryKey": 1}, "count": 9},
+    {"state": {"key": 44, "name": "Texas", "abbreviation": "TX", "countryKey": 1}, "count": 7},
+    {"state": {"key": 21, "name": "Maryland", "abbreviation": "MD", "countryKey": 1}, "count": 6},
+    {"state": {"key": 5, "name": "California", "abbreviation": "CA", "countryKey": 1}, "count": 5},
+    {"state": {"key": 43, "name": "Tennessee", "abbreviation": "TN", "countryKey": 1}, "count": 5},
+    {"state": {"key": 18, "name": "Kentucky", "abbreviation": "KY", "countryKey": 1}, "count": 4},
+    {"state": {"key": 47, "name": "Virginia", "abbreviation": "VA", "countryKey": 1}, "count": 4},
+    {"state": {"key": 31, "name": "New Jersey", "abbreviation": "NJ", "countryKey": 1}, "count": 3},
+    {"state": {"key": 9, "name": "District Of Columbia", "abbreviation": "DC", "countryKey": 1}, "count": 2},
+    {"state": {"key": 34, "name": "North Carolina", "abbreviation": "NC", "countryKey": 1}, "count": 2},
+    {"state": {"key": 37, "name": "Oklahoma", "abbreviation": "OK", "countryKey": 1}, "count": 2},
+    {"state": {"key": 41, "name": "South Carolina", "abbreviation": "SC", "countryKey": 1}, "count": 2},
+    {"state": {"key": 4, "name": "Arkansas", "abbreviation": "AR", "countryKey": 1}, "count": 1},
+    {"state": {"key": 3, "name": "Arizona", "abbreviation": "AZ", "countryKey": 1}, "count": 1},
+    {"state": {"key": 6, "name": "Colorado", "abbreviation": "CO", "countryKey": 1}, "count": 1},
+    {"state": {"key": 12, "name": "Hawaii", "abbreviation": "HI", "countryKey": 1}, "count": 1},
+    {"state": {"key": 16, "name": "Iowa", "abbreviation": "IA", "countryKey": 1}, "count": 1},
+    {"state": {"key": 17, "name": "Kansas", "abbreviation": "KS", "countryKey": 1}, "count": 1},
+    {"state": {"key": 23, "name": "Michigan", "abbreviation": "MI", "countryKey": 1}, "count": 1},
+    {"state": {"key": 26, "name": "Missouri", "abbreviation": "MO", "countryKey": 1}, "count": 1},
+    {"state": {"key": 33, "name": "New York", "abbreviation": "NY", "countryKey": 1}, "count": 1},
+    {"state": {"key": 36, "name": "Ohio", "abbreviation": "OH", "countryKey": 1}, "count": 1},
+    {"state": {"key": 39, "name": "Pennsylvania", "abbreviation": "PA", "countryKey": 1}, "count": 1},
+    {"state": {"key": 45, "name": "Utah", "abbreviation": "UT", "countryKey": 1}, "count": 1}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "relatedModel": {
+    "key": 250,
+    "sportKey": 1,
+    "year": 2025,
+    "averageCommits": 20
+  },
+  "pagination": {
+    "count": 238,
+    "offset": 200,
+    "limit": 50,
+    "itemsPerPage": 50,
+    "currentPage": 5,
+    "pageCount": 5
+  },
+  "list": []
+}

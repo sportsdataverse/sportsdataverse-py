@@ -1,0 +1,28 @@
+{
+  "conference": "SEC",
+  "year": 2025,
+  "totalCommits": 21,
+  "classRatingCurrent": 93.343096949509,
+  "classRatingPrevious": 94.137312022752,
+  "classRatingChange": {
+    "1": "Decrease"
+  },
+  "nationalRankCurrent": 3,
+  "nationalRankPrevious": 2,
+  "nationalRankChange": {
+    "1": "Decrease"
+  },
+  "conferenceRankCurrent": 3,
+  "conferenceRankPrevious": 1,
+  "conferenceRankChange": {
+    "2": "Decrease"
+  },
+  "conferenceConsensusRankCurrent": 3,
+  "conferenceConsensusRankPrevious": 2,
+  "conferenceConsensusRankChange": {
+    "1": "Decrease"
+  },
+  "inState": 9.523809523809524,
+  "avgDistance": 951.3576741696737,
+  "blueChips": 80.9523809
+}
