@@ -98,6 +98,13 @@ def school_scope(repo: RawRepo, league: str, season: int, lost: pl.DataFrame) ->
         repo.materialize(paths)
         teams, schedule = (pl.read_parquet(repo.root / path) for path in paths)
         return {"school_evidence": _evidence(league, season, lost, teams, schedule)}
-    except (OSError, RuntimeError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
+    except (
+        OSError,
+        RuntimeError,
+        ValueError,
+        TypeError,
+        pl.exceptions.PolarsError,
+        pl.exceptions.PanicException,
+    ) as exc:
         # These optional inputs must never erase the primary missing-game alert.
         return {"school_evidence": f"unavailable ({type(exc).__name__})"}
