@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Union
-
 import pandas as pd
 import polars as pl
 
@@ -128,7 +126,7 @@ def nba_shot_zones(
     league_id: str = "00",
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch enhanced play-by-play and classify every field-goal attempt by shot zone.
 
     Makes a single live network call to ``nba_stats_playbyplayv3``, then

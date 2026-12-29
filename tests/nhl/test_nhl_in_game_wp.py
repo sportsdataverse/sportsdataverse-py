@@ -200,3 +200,32 @@ def test_a_model_file_with_an_unknown_feature_raises():
     feats = in_game_features(pl.DataFrame([_play(1, 0, 600)]), 0.5)
     with pytest.raises(ValueError, match="cannot build"):
         _wp_design(feats, {"features": ["score_diff", "rink_size"], "time_floor_sec": 120.0})
+
+
+@pytest.mark.parametrize("invalid", ["short", "duplicate", "infinite", "boolean", "unknown", "missing_floor"])
+def test_in_game_wp_loader_rejects_damaged_artifact(invalid, tmp_path, monkeypatch):
+    """Reject damaged copies of the shipped model before committing them to the cache."""
+    from sportsdataverse.nhl import nhl_market
+
+    source = Path(nhl_market.__file__).parent / "models" / "nhl_in_game_wp.json"
+    artifact = json.loads(source.read_bytes())
+    if invalid == "short":
+        artifact["coef"].pop()
+    elif invalid == "duplicate":
+        artifact["features"][0] = artifact["features"][1]
+    elif invalid == "infinite":
+        artifact["coef"][0] = float("inf")
+    elif invalid == "boolean":
+        artifact["intercept"] = True
+    elif invalid == "unknown":
+        artifact["features"][0] = "rink_size"
+    else:
+        artifact.pop("time_floor_sec")
+
+    filename = f"{invalid}.json"
+    target = tmp_path / "nhl" / "models" / filename
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps(artifact), encoding="utf-8")
+    monkeypatch.setattr(nhl_market, "_resource_files", lambda package: tmp_path)
+    with pytest.raises(ValueError, match="in-game WP model"):
+        nhl_market._load_in_game_wp_artifact(filename)

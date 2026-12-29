@@ -1,4 +1,4 @@
-"""The HockeyTech map of the shared play-by-play record, on 58 real games of five leagues and their published boxes."""
+"""The HockeyTech map of the shared play-by-play record, on 78 real games of five leagues and their published boxes."""
 
 from __future__ import annotations
 
@@ -76,13 +76,12 @@ def record(records) -> GameRecord:
     return validate_record(concat_records(records.values()))
 
 
-@pytest.fixture(scope="module", params=("original", "december"))
+@pytest.fixture(scope="module", params=tuple(PANELS))
 def panel(request, records):
-    """Keep the first 37 games pinned independently of the 20 December additions."""
-    december = request.param == "december"
+    """Reconcile each window independently."""
     keys = [game_key(path) for path in PANELS[request.param]]
-    assert len(keys) == (20 if december else 37)
-    return december, validate_record(concat_records([records[key] for key in keys]))
+    assert len(keys) == (37 if request.param == "original" else 20)
+    return request.param, validate_record(concat_records([records[key] for key in keys]))
 
 
 @pytest.fixture(scope="module")
@@ -138,12 +137,12 @@ def test_every_row_of_the_feed_is_in_one_event(frames, records):
 
 
 def test_a_goal_is_one_event_and_no_type_is_unknown(frames, panel):
-    december, record = panel
+    name, record = panel
     events = record["events"]
     assert "unknown" not in set(events["event_family"])
     goals = events.filter((pl.col("outcome") == "goal") & (pl.col("event_type") != "shootout_attempt"))
     in_the_feed = sum(frames[key][0].filter(pl.col("event") == "goal").height for key in record["games"]["game_key"])
-    assert goals.height == in_the_feed == (145 if december else 231)
+    assert goals.height == in_the_feed == {"original": 231, "december": 145, "late": 136}[name]
     assert goals["source_row_key"].str.contains(",").all()
     assert goals["points"].to_list() == [1] * in_the_feed
 
@@ -197,9 +196,16 @@ def test_the_score_runs_to_the_final(records):
 
 
 def test_how_the_games_were_decided(panel):
-    december, record = panel
+    name, record = panel
     decided = dict(record["games"].group_by("decided_by").len().iter_rows())
-    assert decided == ({"regulation": 16, "ot": 4} if december else {"regulation": 23, "ot": 7, "so": 7})
+    assert (
+        decided
+        == {
+            "original": {"regulation": 23, "ot": 7, "so": 7},
+            "december": {"regulation": 16, "ot": 4},
+            "late": {"regulation": 20},
+        }[name]
+    )
 
 
 def test_ahl_playoff_overtime(record):
@@ -230,15 +236,17 @@ def test_the_home_team_attacks_the_positive_end(record):
 
 
 def test_a_goal_has_the_skaters_it_names(panel):
-    """Pin the four original exceptions separately from the one in QMJHL game 33082."""
-    december, record = panel
+    """Pin the exceptions separately in each panel."""
+    name, record = panel
     goals = record["hockey_events"].filter(pl.col("on_ice_source") == "goal")
     goals = goals.join(record["events"].filter(pl.col("event_type") == "shot").select("event_key"), on="event_key")
     named = goals.filter(
         *(pl.col(f"on_ice_{side}").list.len() == pl.col(f"skaters_{side}").clip(upper_bound=5) for side in SIDES)
     )
-    assert (named.height, goals.height) == ((144, 145) if december else (222, 226))
-    if december:
+    assert (named.height, goals.height) == {"original": (222, 226), "december": (144, 145), "late": (135, 136)}[name]
+    if name == "late":
+        assert set(goals["event_key"]) - set(named["event_key"]) == {"hockeytech:ohl:29317:112"}
+    if name == "december":
         assert set(goals["event_key"]) - set(named["event_key"]) == {"hockeytech:qmjhl:33082:108"}
 
 
@@ -250,7 +258,7 @@ def test_only_a_shootout_has_no_skaters(record):
 
 def test_the_goalie_in_the_net_faces_the_shot(panel):
     """Every shot has the goalie the replay puts in the net, and a goal into an empty net has none."""
-    december, record = panel
+    name, record = panel
     shots = (
         record["events"].filter(pl.col("event_type").is_in(["shot", "penalty_shot"])).select("event_key", "team_key")
     )
@@ -260,11 +268,12 @@ def test_the_goalie_in_the_net_faces_the_shot(panel):
     in_net = pl.when(pl.col("team_key") == pl.col("home_team_key")).then("away_goalie_key").otherwise("home_goalie_key")
     shots = shots.with_columns(in_net=in_net)
     into_empty = shots.filter(pl.col("empty_net") == True)
-    assert (into_empty.height, into_empty["in_net"].null_count()) == (11, 11)
-    assert into_empty["goalie"].null_count() == 11
+    empty = 9 if name == "late" else 11
+    assert (into_empty.height, into_empty["in_net"].null_count()) == (empty, empty)
+    assert into_empty["goalie"].null_count() == empty
     held = shots.drop_nulls("goalie")
     assert (
-        held.height == (1185 if december else 2313)
+        held.height == {"original": 2313, "december": 1185, "late": 1203}[name]
         and held.filter(pl.col("goalie").ne_missing(pl.col("in_net"))).is_empty()
     )
 
@@ -304,26 +313,29 @@ def test_the_players_of_a_play_are_on_the_right_side(record):
 
 
 def test_penalties_keep_their_words_and_get_a_kind(panel):
-    december, record = panel
+    name, record = panel
     penalties = record["events"].filter(pl.col("event_type") == "penalty").select("event_key", "event_subtype")
     penalties = penalties.join(record["hockey_events"], on="event_key")
     assert penalties["penalty_name"].null_count() == 0
     kinds = dict(penalties.group_by("event_subtype").len().iter_rows())
-    assert kinds == (
-        {"minor": 163, "major": 13, "misconduct": 1, "double_minor": 3, None: 17}
-        if december
-        else {
-            "minor": 418,
-            "major": 28,
-            "double_minor": 6,
-            "misconduct": 5,
-            "game_misconduct": 3,
-            "penalty_shot": 2,
-            "match": 1,
-            None: 6,  # no minutes and no word for the kind
-        }
+    assert (
+        kinds
+        == {
+            "late": {"major": 24, None: 10, "misconduct": 7, "minor": 151},
+            "december": {"minor": 163, "major": 13, "misconduct": 1, "double_minor": 3, None: 17},
+            "original": {
+                "minor": 418,
+                "major": 28,
+                "double_minor": 6,
+                "misconduct": 5,
+                "game_misconduct": 3,
+                "penalty_shot": 2,
+                "match": 1,
+                None: 6,  # no minutes and no word for the kind
+            },
+        }[name]
     )
-    assert penalties["is_bench"].sum() == (4 if december else 12)
+    assert penalties["is_bench"].sum() == {"original": 12, "december": 4, "late": 2}[name]
 
 
 def test_a_pwhl_game_has_its_shifts(pwhl, pwhl_frames):

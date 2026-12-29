@@ -18,7 +18,6 @@ See Also:
 
 from __future__ import annotations
 
-from typing import List, Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -114,7 +113,7 @@ _POST_ON = ("matchup_post_on_first_id", "matchup_post_on_second_id", "matchup_po
 _FROM_2B = r"""["']originBase["']:\s*["']2B["']"""
 
 
-def _pre_on_second(columns: List[str], half_grp: List[str]) -> pl.Expr:
+def _pre_on_second(columns: list[str], half_grp: list[str]) -> pl.Expr:
     """Pre-PA occupancy of 2nd, seeding the extra-inning automatic runner (MLB, 2020+).
 
     He starts the half on 2nd without any PA putting him there, so the shifted
@@ -239,12 +238,12 @@ def pbp_base_out_states(pbp: pl.DataFrame) -> pl.DataFrame:
     return df.select(list(_STATES_SCHEMA.keys()))
 
 
-def _season_game_pks(seasons: Union[int, List[int], None]) -> List[int]:
+def _season_game_pks(seasons: int | list[int] | None) -> list[int]:
     """Regular-season ``gamePk`` list for one or more seasons via ``mlb_schedule``."""
     from sportsdataverse.mlb.mlb_api_extra import mlb_schedule
 
     season_list = [seasons] if isinstance(seasons, int) else list(seasons or [])
-    pks: List[int] = []
+    pks: list[int] = []
     for season in season_list:
         raw = mlb_schedule(season=season, game_type="R")
         for date_entry in raw.get("dates") or []:
@@ -256,11 +255,11 @@ def _season_game_pks(seasons: Union[int, List[int], None]) -> List[int]:
 
 
 def mlb_run_expectancy_matrix(
-    seasons: Union[int, List[int], None] = None,
+    seasons: int | list[int] | None = None,
     *,
-    pbp: Optional[pl.DataFrame] = None,
+    pbp: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Empirical RE24 run-expectancy matrix by base-out state.
 
     ``re[base_state, outs] = mean(runs_rest_of_inning)`` over all plate

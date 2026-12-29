@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — sta
 
 ### BadLineupClump {#BadLineupClump}
 
-`BadLineupClump(evs: 'list[LineupEvent]', next_good: 'Optional[LineupEvent]' = None) -> None`
+`BadLineupClump(evs: 'list[LineupEvent]', next_good: 'LineupEvent | None' = None) -> None`
 
 A run of consecutive bad :class:`~sportsdataverse.mbb.mbb_ncaa_models
 
@@ -26,7 +26,7 @@ leading underscore.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `evs` | `list[LineupEvent]` |  | The clumped lineup events, in chronological order. |
-| `next_good` | `Optional[LineupEvent]` | `None` | The first known-good lineup event following the clump, if any -- used by the lineup fixers to reason about a player who should have subbed back in. |
+| `next_good` | `LineupEvent \| None` | `None` | The first known-good lineup event following the clump, if any -- used by the lineup fixers to reason about a player who should have subbed back in. |
 
 ### FieldAverage {#FieldAverage}
 
@@ -66,7 +66,7 @@ the game (`Model.GameBreakEvent`).
 
 #### GameBreakEvent.with_min
 
-`GameBreakEvent.with_min(new_min: 'float') -> "'GameBreakEvent'"`
+`GameBreakEvent.with_min(new_min: 'float') -> 'GameBreakEvent'`
 
 Return a copy with `min` replaced.
 
@@ -93,7 +93,7 @@ The end of the game (`Model.GameEndEvent`).
 
 #### GameEndEvent.with_min
 
-`GameEndEvent.with_min(new_min: 'float') -> "'GameEndEvent'"`
+`GameEndEvent.with_min(new_min: 'float') -> 'GameEndEvent'`
 
 Return a copy with `min` replaced.
 
@@ -122,7 +122,7 @@ strength-of-schedule adjustment); `hca_per_field` maps `field ->
 
 ### LineupBuildingState {#LineupBuildingState}
 
-`LineupBuildingState(curr: 'LineupEvent', tidy_ctx: "'TidyPlayerContext'", prev: 'list[LineupEvent]' = <factory>, old_format: 'Optional[bool]' = None) -> None`
+`LineupBuildingState(curr: 'LineupEvent', tidy_ctx: 'TidyPlayerContext', prev: 'list[LineupEvent]' = <factory>, old_format: 'bool | None' = None) -> None`
 
 State for building raw lineup data across a fold over play-by-play
 
@@ -139,7 +139,7 @@ rather than mutating `self`.
 | `curr` | `LineupEvent` |  | The lineup event currently being built. |
 | `tidy_ctx` | `TidyPlayerContext` |  | Name-resolution context for the current game (see `~sportsdataverse.mbb.mbb_ncaa_names.TidyPlayerContext`); threaded through `build_partial_lineup_list`, which calls `~sportsdataverse.mbb.mbb_ncaa_names.tidy_player` with it on every sub event. |
 | `prev` | `list[LineupEvent]` | `<factory>` | Completed lineup events, most-recently-completed first (i.e. the reverse of `build`'s output order). |
-| `old_format` | `Optional[bool]` | `None` | `True` once latched onto the legacy (pre-2018-ish) NCAA play-by-play format, `None` until the first sub is seen. |
+| `old_format` | `bool \| None` | `None` | `True` once latched onto the legacy (pre-2018-ish) NCAA play-by-play format, `None` until the first sub is seen. |
 
 **Methods**
 
@@ -193,7 +193,7 @@ needs to look at the opponent side. Ported verbatim, quirk and all.
 
 #### LineupBuildingState.with_latest_score
 
-`LineupBuildingState.with_latest_score(score: 'Score') -> "'LineupBuildingState'"`
+`LineupBuildingState.with_latest_score(score: 'Score') -> 'LineupBuildingState'`
 
 Update `curr`'s running end-of-event score.
 
@@ -205,7 +205,7 @@ Update `curr`'s running end-of-event score.
 
 #### LineupBuildingState.with_opponent_event
 
-`LineupBuildingState.with_opponent_event(min: 'float', event_string: 'str') -> "'LineupBuildingState'"`
+`LineupBuildingState.with_opponent_event(min: 'float', event_string: 'str') -> 'LineupBuildingState'`
 
 Append an opponent-side raw event and bump `end_min`.
 
@@ -218,7 +218,7 @@ Append an opponent-side raw event and bump `end_min`.
 
 #### LineupBuildingState.with_player_in
 
-`LineupBuildingState.with_player_in(player_name: 'str') -> "'LineupBuildingState'"`
+`LineupBuildingState.with_player_in(player_name: 'str') -> 'LineupBuildingState'`
 
 Prepend a new "subbed in" player code onto `curr`.
 
@@ -230,7 +230,7 @@ Prepend a new "subbed in" player code onto `curr`.
 
 #### LineupBuildingState.with_player_out
 
-`LineupBuildingState.with_player_out(player_name: 'str') -> "'LineupBuildingState'"`
+`LineupBuildingState.with_player_out(player_name: 'str') -> 'LineupBuildingState'`
 
 Prepend a new "subbed out" player code onto `curr`.
 
@@ -242,7 +242,7 @@ Prepend a new "subbed out" player code onto `curr`.
 
 #### LineupBuildingState.with_team_event
 
-`LineupBuildingState.with_team_event(min: 'float', event_string: 'str') -> "'LineupBuildingState'"`
+`LineupBuildingState.with_team_event(min: 'float', event_string: 'str') -> 'LineupBuildingState'`
 
 Append a team-side raw event and bump `end_min`.
 
@@ -255,7 +255,7 @@ Append a team-side raw event and bump `end_min`.
 
 ### NcaaFetchConfig {#NcaaFetchConfig}
 
-`NcaaFetchConfig(cache_dir: 'Optional[Path]' = None, proxy_url: 'Optional[str]' = None, proxybonanza_key: 'Optional[str]' = None, proxybonanza_pkg: 'Optional[str]' = None, timeout: 'int' = 45, impersonate: 'str' = 'chrome', max_retries: 'int' = 2, rotation_backoff: 'float' = 1.0, rotate_every: 'int' = 200, terms_backoff: 'float' = 300.0, terms_retries: 'int' = 3, transport: 'Optional[FetchTransport]' = None) -> None`
+`NcaaFetchConfig(cache_dir: 'Path | None' = None, proxy_url: 'str | None' = None, proxybonanza_key: 'str | None' = None, proxybonanza_pkg: 'str | None' = None, timeout: 'int' = 45, impersonate: 'str' = 'chrome', max_retries: 'int' = 2, rotation_backoff: 'float' = 1.0, rotate_every: 'int' = 200, terms_backoff: 'float' = 300.0, terms_retries: 'int' = 3, transport: 'FetchTransport | None' = None) -> None`
 
 Runtime configuration for the stats.ncaa.org fetch layer.
 
@@ -267,10 +267,10 @@ via `proxybonanza_key` + `proxybonanza_pkg` (resolved lazily by
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `cache_dir` | `Optional[Path]` | `None` |  |
-| `proxy_url` | `Optional[str]` | `None` |  |
-| `proxybonanza_key` | `Optional[str]` | `None` |  |
-| `proxybonanza_pkg` | `Optional[str]` | `None` |  |
+| `cache_dir` | `Path \| None` | `None` |  |
+| `proxy_url` | `str \| None` | `None` |  |
+| `proxybonanza_key` | `str \| None` | `None` |  |
+| `proxybonanza_pkg` | `str \| None` | `None` |  |
 | `timeout` | `int` | `45` |  |
 | `impersonate` | `str` | `'chrome'` |  |
 | `max_retries` | `int` | `2` |  |
@@ -278,7 +278,7 @@ via `proxybonanza_key` + `proxybonanza_pkg` (resolved lazily by
 | `rotate_every` | `int` | `200` |  |
 | `terms_backoff` | `float` | `300.0` |  |
 | `terms_retries` | `int` | `3` |  |
-| `transport` | `Optional[FetchTransport]` | `None` |  |
+| `transport` | `FetchTransport \| None` | `None` |  |
 
 **Example**
 
@@ -296,7 +296,7 @@ cfg = NcaaFetchConfig(proxy_url="http://user:pass@1.2.3.4:8080")
 
 ### NcaaFetcher {#NcaaFetcher}
 
-`NcaaFetcher(config: 'Optional[NcaaFetchConfig]' = None, *, proxy_pool: "Optional['list[str]']" = None) -> 'None'`
+`NcaaFetcher(config: 'NcaaFetchConfig | None' = None, *, proxy_pool: 'list[str] | None' = None) -> 'None'`
 
 Cache-first stats.ncaa.org fetcher, proxy-bound per the binding directive.
 
@@ -304,8 +304,8 @@ Cache-first stats.ncaa.org fetcher, proxy-bound per the binding directive.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `config` | `Optional[NcaaFetchConfig]` | `None` |  |
-| `proxy_pool` | `Optional['list[str]']` | `None` |  |
+| `config` | `NcaaFetchConfig \| None` | `None` |  |
+| `proxy_pool` | `list[str] \| None` | `None` |  |
 
 **Example**
 
@@ -458,7 +458,7 @@ legacy shape is by analogy
 
 #### NcaaFetcher.with_browser
 
-`NcaaFetcher.with_browser(config: 'Optional[NcaaFetchConfig]' = None, *, proxy_pool: "Optional['list[str]']" = None, **browser_opts: 'object') -> "'NcaaFetcher'"`
+`NcaaFetcher.with_browser(config: 'NcaaFetchConfig | None' = None, *, proxy_pool: 'list[str] | None' = None, **browser_opts: 'object') -> 'NcaaFetcher'`
 
 Build a fetcher wired to the **suggested** browser transport.
 
@@ -469,8 +469,8 @@ The go-to constructor for scraping game-detail pages
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `config` | `Optional[NcaaFetchConfig]` | `None` |  |
-| `proxy_pool` | `Optional['list[str]']` | `None` |  |
+| `config` | `NcaaFetchConfig \| None` | `None` |  |
+| `proxy_pool` | `list[str] \| None` | `None` |  |
 
 ### OtherOpponentEvent {#OtherOpponentEvent}
 
@@ -490,7 +490,7 @@ A non-sub event belonging to the opponent (`Model.OtherOpponentEvent`).
 
 #### OtherOpponentEvent.with_min
 
-`OtherOpponentEvent.with_min(new_min: 'float') -> "'OtherOpponentEvent'"`
+`OtherOpponentEvent.with_min(new_min: 'float') -> 'OtherOpponentEvent'`
 
 Return a copy with `min` replaced.
 
@@ -520,7 +520,7 @@ A non-sub event belonging to the team under analysis
 
 #### OtherTeamEvent.with_min
 
-`OtherTeamEvent.with_min(new_min: 'float') -> "'OtherTeamEvent'"`
+`OtherTeamEvent.with_min(new_min: 'float') -> 'OtherTeamEvent'`
 
 Return a copy with `min` replaced.
 
@@ -548,7 +548,7 @@ A parse-time error (`ParseError`).
 
 #### ParseError.single
 
-`ParseError.single(location: 'str', id: 'str', message: 'str') -> "'ParseError'"`
+`ParseError.single(location: 'str', id: 'str', message: 'str') -> 'ParseError'`
 
 Single-message convenience constructor (`ParseError.apply` -- the companion object's single-`message`
 
@@ -569,7 +569,7 @@ A `ParseError` with `messages=[message]`.
 
 ### PbpBuilders {#PbpBuilders}
 
-`PbpBuilders(team_finder: 'Callable[[BeautifulSoup], list[str]]', event_finder: 'Callable[[BeautifulSoup], list[Tag]]', event_time_finder: 'Callable[[Tag], Optional[str]]', event_score_finder: 'Callable[[Tag], Optional[str]]', game_event_finder: 'Callable[[Tag], Optional[str]]', event_team_finder: 'Callable[[Tag, bool], Optional[str]]', event_opponent_finder: 'Callable[[Tag, bool], Optional[str]]') -> None`
+`PbpBuilders(team_finder: 'Callable[[BeautifulSoup], list[str]]', event_finder: 'Callable[[BeautifulSoup], list[Tag]]', event_time_finder: 'Callable[[Tag], str | None]', event_score_finder: 'Callable[[Tag], str | None]', game_event_finder: 'Callable[[Tag], str | None]', event_team_finder: 'Callable[[Tag, bool], str | None]', event_opponent_finder: 'Callable[[Tag, bool], str | None]') -> None`
 
 One version-era's HTML finder functions (``PlayByPlayParser
 
@@ -581,11 +581,11 @@ One version-era's HTML finder functions (``PlayByPlayParser
 |---|---|---|---|
 | `team_finder` | `Callable[[BeautifulSoup], list[str]]` |  |  |
 | `event_finder` | `Callable[[BeautifulSoup], list[Tag]]` |  |  |
-| `event_time_finder` | `Callable[[Tag], Optional[str]]` |  |  |
-| `event_score_finder` | `Callable[[Tag], Optional[str]]` |  |  |
-| `game_event_finder` | `Callable[[Tag], Optional[str]]` |  |  |
-| `event_team_finder` | `Callable[[Tag, bool], Optional[str]]` |  |  |
-| `event_opponent_finder` | `Callable[[Tag, bool], Optional[str]]` |  |  |
+| `event_time_finder` | `Callable[[Tag], str \| None]` |  |  |
+| `event_score_finder` | `Callable[[Tag], str \| None]` |  |  |
+| `game_event_finder` | `Callable[[Tag], str \| None]` |  |  |
+| `event_team_finder` | `Callable[[Tag, bool], str \| None]` |  |  |
+| `event_opponent_finder` | `Callable[[Tag, bool], str \| None]` |  |  |
 
 ### PeekableIterator {#PeekableIterator}
 
@@ -607,7 +607,7 @@ Reproduces the three `Iterator` operations `find_pbp_clump` /
 
 #### PeekableIterator.find
 
-`PeekableIterator.find(pred: 'Callable[[_T], bool]') -> 'Optional[_T]'`
+`PeekableIterator.find(pred: 'Callable[[_T], bool]') -> '_T | None'`
 
 First element satisfying `pred`, consuming up to and including
 
@@ -659,7 +659,7 @@ imbalance `(home - away) / total` off these totals.
 
 ### ScheduleBuilders {#ScheduleBuilders}
 
-`ScheduleBuilders(team_name_finder: 'Callable[[BeautifulSoup], Optional[str]]', neutral_game_finder: 'Callable[[BeautifulSoup], list[str]]') -> None`
+`ScheduleBuilders(team_name_finder: 'Callable[[BeautifulSoup], str | None]', neutral_game_finder: 'Callable[[BeautifulSoup], list[str]]') -> None`
 
 One version-era's HTML finder functions (``TeamScheduleParser
 
@@ -669,12 +669,12 @@ One version-era's HTML finder functions (``TeamScheduleParser
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_name_finder` | `Callable[[BeautifulSoup], Optional[str]]` |  |  |
+| `team_name_finder` | `Callable[[BeautifulSoup], str \| None]` |  |  |
 | `neutral_game_finder` | `Callable[[BeautifulSoup], list[str]]` |  |  |
 
 ### ShotEventBuilders {#ShotEventBuilders}
 
-`ShotEventBuilders(team_finder: 'Callable[[BeautifulSoup], list[str]]', shot_event_finder: 'Callable[[BeautifulSoup], list[Tag]]', script_extractor: 'Callable[[str], Optional[str]]', title_extractor: 'Callable[[Tag], Optional[str]]', event_period_finder: 'Callable[[Tag], Optional[int]]', event_time_finder: 'Callable[[Tag], Optional[float]]', event_player_finder: 'Callable[[Tag], Optional[str]]', shot_location_finder: 'Callable[[Tag], Optional[tuple[float, float]]]', event_score_finder: 'Callable[[Tag], Optional[Score]]', shot_result_finder: 'Callable[[Tag], Optional[bool]]', shot_taking_team_finder: 'Callable[[Tag], Optional[str]]') -> None`
+`ShotEventBuilders(team_finder: 'Callable[[BeautifulSoup], list[str]]', shot_event_finder: 'Callable[[BeautifulSoup], list[Tag]]', script_extractor: 'Callable[[str], str | None]', title_extractor: 'Callable[[Tag], str | None]', event_period_finder: 'Callable[[Tag], int | None]', event_time_finder: 'Callable[[Tag], float | None]', event_player_finder: 'Callable[[Tag], str | None]', shot_location_finder: 'Callable[[Tag], tuple[float, float] | None]', event_score_finder: 'Callable[[Tag], Score | None]', shot_result_finder: 'Callable[[Tag], bool | None]', shot_taking_team_finder: 'Callable[[Tag], str | None]') -> None`
 
 The HTML finder-function table (`ShotEventParser.base_builders`). v1-only -- SVG shot maps did not exist in the v0 page
 
@@ -687,15 +687,15 @@ the v0/v1 pairs in every other 5e parser.
 |---|---|---|---|
 | `team_finder` | `Callable[[BeautifulSoup], list[str]]` |  |  |
 | `shot_event_finder` | `Callable[[BeautifulSoup], list[Tag]]` |  |  |
-| `script_extractor` | `Callable[[str], Optional[str]]` |  |  |
-| `title_extractor` | `Callable[[Tag], Optional[str]]` |  |  |
-| `event_period_finder` | `Callable[[Tag], Optional[int]]` |  |  |
-| `event_time_finder` | `Callable[[Tag], Optional[float]]` |  |  |
-| `event_player_finder` | `Callable[[Tag], Optional[str]]` |  |  |
-| `shot_location_finder` | `Callable[[Tag], Optional[tuple[float, float]]]` |  |  |
-| `event_score_finder` | `Callable[[Tag], Optional[Score]]` |  |  |
-| `shot_result_finder` | `Callable[[Tag], Optional[bool]]` |  |  |
-| `shot_taking_team_finder` | `Callable[[Tag], Optional[str]]` |  |  |
+| `script_extractor` | `Callable[[str], str \| None]` |  |  |
+| `title_extractor` | `Callable[[Tag], str \| None]` |  |  |
+| `event_period_finder` | `Callable[[Tag], int \| None]` |  |  |
+| `event_time_finder` | `Callable[[Tag], float \| None]` |  |  |
+| `event_player_finder` | `Callable[[Tag], str \| None]` |  |  |
+| `shot_location_finder` | `Callable[[Tag], tuple[float, float] \| None]` |  |  |
+| `event_score_finder` | `Callable[[Tag], Score \| None]` |  |  |
+| `shot_result_finder` | `Callable[[Tag], bool \| None]` |  |  |
+| `shot_taking_team_finder` | `Callable[[Tag], str \| None]` |  |  |
 
 ### ShotMapDimensions {#ShotMapDimensions}
 
@@ -743,7 +743,7 @@ A player subs into the game (`Model.SubInEvent`).
 
 #### SubInEvent.with_min
 
-`SubInEvent.with_min(new_min: 'float') -> "'SubInEvent'"`
+`SubInEvent.with_min(new_min: 'float') -> 'SubInEvent'`
 
 Return a copy with `min` replaced.
 
@@ -771,7 +771,7 @@ A player subs out of the game (`Model.SubOutEvent`).
 
 #### SubOutEvent.with_min
 
-`SubOutEvent.with_min(new_min: 'float') -> "'SubOutEvent'"`
+`SubOutEvent.with_min(new_min: 'float') -> 'SubOutEvent'`
 
 Return a copy with `min` replaced.
 
@@ -1209,7 +1209,7 @@ print(len(stints))
 
 ### build_player_code {#build_player_code}
 
-`build_player_code(in_name: 'str', team: 'Optional[TeamId]') -> 'PlayerCodeId'`
+`build_player_code(in_name: 'str', team: 'TeamId | None') -> 'PlayerCodeId'`
 
 Build a short player code from a name, in any of the NCAA formats.
 
@@ -1232,7 +1232,7 @@ fragment, which is never dropped for being short.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `in_name` | `str` |  | The raw player name as it appears in the source HTML. |
-| `team` | `Optional[TeamId]` |  | The team, for team-scoped misspelling corrections; `None` uses only the generic corrections. |
+| `team` | `TeamId \| None` |  | The team, for team-scoped misspelling corrections; `None` uses only the generic corrections. |
 
 **Returns**
 
@@ -1325,7 +1325,7 @@ err.id  # '[team]'
 
 ### cached_path {#cached_path}
 
-`cached_path(path: 'str', *, cache_dir: 'Optional[Path]' = None) -> 'Path'`
+`cached_path(path: 'str', *, cache_dir: 'Path | None' = None) -> 'Path'`
 
 Return the on-disk cache file path for *path*, without touching it.
 
@@ -1340,7 +1340,7 @@ the same base path therefore always produce two distinct cache files.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `path` | `str` |  | The stats.ncaa.org URL path (with its query string, if any). |
-| `cache_dir` | `Optional[Path]` | `None` | The cache root; the active config's `cache_dir` when None. |
+| `cache_dir` | `Path \| None` | `None` | The cache root; the active config's `cache_dir` when None. |
 
 **Returns**
 
@@ -1391,7 +1391,7 @@ categorize_bad_lineups([bad_ev])  # {5: (1, bad_ev.team_stats.num_possessions)}
 
 ### clump_bad_lineups {#clump_bad_lineups}
 
-`clump_bad_lineups(lineup_events: 'list[tuple[LineupEvent, Optional[LineupEvent]]]') -> 'list[BadLineupClump]'`
+`clump_bad_lineups(lineup_events: 'list[tuple[LineupEvent, LineupEvent | None]]') -> 'list[BadLineupClump]'`
 
 Groups consecutive bad lineup events into `BadLineupClump`\ s
 
@@ -1445,7 +1445,7 @@ here with this comment in place of an unreachable branch.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `lineup_events` | `list[tuple[LineupEvent, Optional[LineupEvent]]]` |  | `(lineup_event, next_good_or_None)` pairs, in chronological order. |
+| `lineup_events` | `list[tuple[LineupEvent, LineupEvent \| None]]` |  | `(lineup_event, next_good_or_None)` pairs, in chronological order. |
 
 **Returns**
 
@@ -1592,7 +1592,7 @@ print(compute_possession_splits(team).home_off_poss)  # 70.0
 
 ### create_lineup_data {#create_lineup_data}
 
-`create_lineup_data(filename: 'str', in_html: 'str', box_lineup: 'LineupEvent', format_version: 'int') -> 'Union[tuple[list[LineupEvent], list[LineupEvent]], list[ParseError]]'`
+`create_lineup_data(filename: 'str', in_html: 'str', box_lineup: 'LineupEvent', format_version: 'int') -> 'tuple[list[LineupEvent], list[LineupEvent]] | list[ParseError]'`
 
 Combines the different methods to build a set of lineup events
 
@@ -1696,7 +1696,7 @@ player_events[0].player_stats.fg_3p.made.total
 
 ### create_shot_event_data {#create_shot_event_data}
 
-`create_shot_event_data(filename: 'str', in_html: 'str', box_lineup: 'LineupEvent') -> 'Union[list[ShotEvent], list[ParseError]]'`
+`create_shot_event_data(filename: 'str', in_html: 'str', box_lineup: 'LineupEvent') -> 'list[ShotEvent] | list[ParseError]'`
 
 Parses a game page's SVG shot map into a list of :class:`~sportsdataverse
 

@@ -8,7 +8,7 @@ default; raw ``Dict`` when ``return_parsed=False``).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, Literal, Union, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -46,23 +46,23 @@ _ODDS_COLUMNS = ("game_id", "team", "puck_line", "to_win", "total")
 
 @overload
 def fox_nhl_pbp(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_nhl_pbp(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_nhl_pbp(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_nhl_pbp(
-    game_id: Union[int, str], *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+    game_id: int | str, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """NHL play-by-play (one row per play; period-based).
 
     Args:
@@ -90,23 +90,23 @@ def fox_nhl_pbp(
 
 @overload
 def fox_nhl_boxscore(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_nhl_boxscore(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_nhl_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_nhl_boxscore(
-    game_id: Union[int, str], *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+    game_id: int | str, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """NHL boxscore (long: one row per player-stat).
 
     Args:
@@ -134,23 +134,23 @@ def fox_nhl_boxscore(
 
 @overload
 def fox_nhl_odds(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_nhl_odds(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_nhl_odds(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_nhl_odds(
-    game_id: Union[int, str], *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+    game_id: int | str, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """NHL game odds six-pack (spread / to-win / total per team).
 
     Args:
@@ -178,23 +178,23 @@ def fox_nhl_odds(
 
 @overload
 def fox_nhl_team_roster(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_nhl_team_roster(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_nhl_team_roster(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_nhl_team_roster(
-    team_id: Union[int, str], *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+    team_id: int | str, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """NHL team roster (one row per player).
 
     Args:
@@ -222,23 +222,23 @@ def fox_nhl_team_roster(
 
 @overload
 def fox_nhl_team_stats(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_nhl_team_stats(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_nhl_team_stats(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_nhl_team_stats(
-    team_id: Union[int, str], *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+    team_id: int | str, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """NHL team stat leaders by category.
 
     Args:
@@ -266,23 +266,23 @@ def fox_nhl_team_stats(
 
 @overload
 def fox_nhl_team_gamelog(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_nhl_team_gamelog(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_nhl_team_gamelog(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_nhl_team_gamelog(
-    team_id: Union[int, str], *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+    team_id: int | str, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """NHL team game log (long: one row per game-stat).
 
     Args:
@@ -310,23 +310,23 @@ def fox_nhl_team_gamelog(
 
 @overload
 def fox_nhl_standings(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_nhl_standings(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_nhl_standings(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_nhl_standings(
-    team_id: Union[int, str], *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+    team_id: int | str, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """NHL standings for a team's conference/division.
 
     Args:
@@ -361,7 +361,7 @@ def fox_nhl_league_leaders(
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def fox_nhl_league_leaders(
     category: str = ...,
@@ -371,7 +371,7 @@ def fox_nhl_league_leaders(
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def fox_nhl_league_leaders(
     category: str = ...,
@@ -390,7 +390,7 @@ def fox_nhl_league_leaders(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """NHL statistical leaders (``stats-con``); who=player|team.
 
     One page stacks several top-25 leaderboards, and ``leaderboard`` names the stat each row is ranked

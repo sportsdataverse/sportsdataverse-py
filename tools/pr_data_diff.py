@@ -22,6 +22,7 @@ the tool runs head's list, and the report says so. The case list covers these so
 
 - every native endpoint on every committed capture (``tools/codegen/native_captures.py``, shared with
   ``tests/codegen/test_native_schema_sweep.py``);
+- 247Sports RDB, 247Sports site pages and Yahoo tennis matches with shared or prefixed schemas in both modes;
 - VTB Infobasket, FIBA GDAP, Sportpress, CBA, TBF and KZS schema captures in both output modes;
 - every ESPN ``ENDPOINT_PARSERS`` entry on its per-league captures ``tests/fixtures/espn/<short>_<league>.json``
   (the leagues ``generate.py --schemas`` reads), plus the curated returns-schema parsers
@@ -31,6 +32,8 @@ the tool runs head's list, and the report says so. The case list covers these so
 - basketball schema captures in both modes, including ABA helper rows with game metadata;
 - offline CFB cleaning and scoring, WBB bundle persistence and stamped NCAA-to-ESPN game IDs;
 - both output modes on the four provider capture directories below, including nested captures.
+
+NCAA football and baseball HTML producers also receive the contest ID from the capture name.
 
 Each profile records its fixture checkout revision, SHA-256 digest per input and the case IDs and
 transforms that consume it, including the crosswalk schedule. For the scoring, storage and direct
@@ -63,17 +66,24 @@ import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from typing import TYPE_CHECKING, Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 from unittest.mock import patch
 
 import polars as pl
 import yaml
 
+if TYPE_CHECKING or __package__:
+    from . import _download_replay as http
+    from . import _feed_replay as feeds
+else:
+    import _download_replay as http
+    import _feed_replay as feeds
+
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
-PLAN_VERSION = 7  # invoke adapters for multi-step offline producers
+PLAN_VERSION = 9  # sparse Fox, NCAA lineup and NHL stint adapters
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -146,7 +156,40 @@ class _Producer:
 
 _XWALK_SCHEDULE = "tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_espn_schedule.json"
 _CFB_SUMMARIES = ("tests/cfb/fixtures/summary_401856682.json", "tests/cfb/fixtures/summary_401112081.json")
+_NCAA_HTML = {
+    "baseball.ncaa_pbp": _Producer(
+        "sportsdataverse.baseball.college_baseball.college_baseball_ncaa_pbp",
+        "parse_college_baseball_ncaa_pbp",
+        tuple(
+            f"tests/fixtures/college_baseball_ncaa/mba_pbp_{contest}.html"
+            for contest in (
+                "755683",
+                "1829869",
+                "6356679",
+                "6356680",
+                "6357953",
+            )
+        ),
+        (),
+    ),
+    "cfb.ncaa_pbp": _Producer(
+        "sportsdataverse.cfb.cfb_ncaa_pbp",
+        "parse_cfb_ncaa_pbp",
+        tuple(
+            f"tests/fixtures/cfb_ncaa/{name}.html"
+            for name in (
+                "cfb_ncaa_pbp_5336803",
+                "cfb_ncaa_pbp_5361446",
+                "cfb_ncaa_pbp_5362535",
+                "mfb_pbp_5336803",
+                "mfb_pbp_5362431",
+            )
+        ),
+        (),
+    ),
+}
 _PRODUCERS = {
+    **_NCAA_HTML,
     "cfb.clean_plays": _Producer(
         "sportsdataverse.cfb.cfb_pbp",
         "CFBPlayProcess",
@@ -191,8 +234,20 @@ def _producer_cases(fixtures: Path) -> Iterable[dict[str, str]]:
 
 def _validate_producer(case: dict[str, str], version: int) -> None:
     label = case["invoke"]
-    if version < 7 or not isinstance(label, str) or label not in _PRODUCERS:
+    if (
+        version < 7
+        or not isinstance(label, str)
+        or (label not in _PRODUCERS and (version < 8 or label not in feeds.INVOKES))
+    ):
         raise ValueError(f"unsupported producer {label!r} for plan version {version}")
+    if label in feeds.PANELS:
+        module, attr, paths = feeds.PANELS[label]
+        if (
+            version < 9
+            or case.get("fixture") not in paths
+            or (case.get("parser"), case.get("module"), case.get("attr")) != (label, module, attr)
+        ):
+            raise ValueError(f"unsupported capture or reader for {label}")
     if any(key in case for key in ("mode", "transform", "metadata", "registry")):
         raise ValueError(f"producer {label} cannot use endpoint parser options")
 
@@ -248,7 +303,8 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     def rel(p: Path) -> str:
         return p.resolve().relative_to(ROOT).as_posix()
 
-    reached = set()  # (fixture, function): a curated schema parser already reached through the registry
+    reached: dict[tuple[str, str, str], str] = {}  # exact (capture, function) to endpoint label
+    aliases: dict[str, str] = {}
     for short in sorted(ENDPOINT_PARSERS):
         fn = ENDPOINT_PARSERS[short]
         label = f"espn.{short}"
@@ -257,7 +313,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
             fx = rel(espn_captures.capture_path(short, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
-                reached.add((fx, fn.__module__, fn.__qualname__))
+                reached[(fx, fn.__module__, fn.__qualname__)] = label
                 cases.append(
                     {
                         "parser": label,
@@ -276,7 +332,9 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
             fx = rel(espn_captures.capture_path(name, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
-                if (fx, fn.__module__, fn.__qualname__) not in reached:
+                if (fx, fn.__module__, fn.__qualname__) in reached:
+                    aliases[label] = reached[(fx, fn.__module__, fn.__qualname__)]
+                else:
                     cases.append({"parser": label, "module": fn.__module__, "attr": fn.__name__, "fixture": fx})
     for sport, _prefix, sport_leagues, endpoints, modpath in espn_captures.SPORT_SCHEMAS:
         for schema_key, (attr, _kind) in endpoints.items():
@@ -297,7 +355,139 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     for case in _producer_cases(fixtures):
         covered.add(case["parser"])
         cases.append(case)
-    return _complete_plan(cases, mapped, covered)
+    _supplemental_cases(fixtures, cases, mapped, covered)
+    plan = _complete_plan(cases, mapped, covered)
+    plan["coverage"] = _coverage(plan, aliases)
+    return plan
+
+
+def _supplemental_cases(fixtures: Path, cases: list[dict[str, str]], mapped: dict[str, str], covered: set[str]) -> None:
+    from sportsdataverse._common_espn_parsers import SUMMARY_SECTION_PARSERS
+
+    for label, path in feeds.native_inputs():
+        if label in mapped and (fixtures / path).is_file():
+            module, attr = mapped[label].split(":")
+            covered.add(label)
+            for mode in ("polars", "pandas"):
+                cases.append(dict(parser=label, module=module, attr=attr, fixture=path, mode=mode))
+
+    # Retain these mappings even when a capture is deleted from the checkout.
+    for label, (module, attr, _) in feeds.PANELS.items():
+        mapped[label] = f"{module}:{attr}"
+    for case in feeds.extra_cases(ROOT):
+        attr = case["attr"]
+        if case.get("registry") == "SUMMARY_SECTION_PARSERS":
+            parser_name = getattr(SUMMARY_SECTION_PARSERS[attr], "__name__", None)
+            if not isinstance(parser_name, str) or not parser_name:
+                raise ValueError(f"Summary parser {attr!r} has no function name")
+            attr = parser_name
+        mapped.setdefault(case["parser"], f"{case['module']}:{attr}")
+        if all((fixtures / f).is_file() for f in [case["fixture"], *feeds.secondary(case)]):
+            covered.add(case["parser"])
+            cases.append(case)
+
+
+def _coverage(plan: dict[str, Any], aliases: dict[str, str]) -> dict[str, Any]:
+    """Separate direct cases and schema aliases from endpoints that merely share their parser."""
+    mapped = plan["mapped"]
+    gaps = set(plan["uncovered"])
+    direct = {case["parser"] for case in plan["replay_cases"]}
+    if direct & gaps or not (direct | gaps) <= mapped.keys():
+        raise ValueError("case labels disagree with parser mapping")
+    examples = {mapped[k]: k for k in sorted(direct, reverse=True)}
+    aliases = {k: v for k, v in aliases.items() if k not in direct}
+    if aliases.keys() != mapped.keys() - direct - gaps or any(
+        v not in direct or mapped[k] != mapped[v] for k, v in aliases.items()
+    ):
+        raise ValueError("alias lacks a matching capture and parser")
+    for c in plan["replay_cases"]:
+        if c["parser"] in feeds.PANELS:
+            _validate_case(c, PLAN_VERSION)
+    reasons = _reader_gaps(gaps, mapped)
+    for k, reason in reasons.items():
+        reason["owner"] = mapped[k].partition(":")[0]
+        reason["shared_target"] = examples.get(mapped[k])
+    return {"direct": len(direct), "aliases": aliases, "gaps": reasons}
+
+
+def _reader_gaps(gaps: set[str], mapped: dict[str, str]) -> dict[str, dict[str, Any]]:
+    """Resolve generated names with the same reservations and deprecations as codegen."""
+    from tools.codegen import generate, native_captures
+
+    reasons: dict[str, dict[str, Any]] = {}
+    supplemental = {label for label, _ in feeds.native_inputs()}
+    available = {label for label, path in feeds.native_inputs() if (ROOT / path).is_file()}
+    for stem, prefix in generate.FLAT_APIS:
+        if not any(k.startswith(stem + ".") for k in gaps):
+            continue
+        api = native_captures.api(stem)
+        path = generate._flat_dest(prefix, api.module)
+        source = path.read_text(encoding="utf-8") if path.is_file() else ""
+        for item in generate.flat_endpoints(api):
+            short = item.ep.short
+            label = f"{stem}.{short}"
+            if label not in gaps:
+                continue
+            reader = item.fn_name if f"def {item.fn_name}(" in source else None
+            missing = []
+            schema = native_captures.NATIVE / stem / f"{short}.yaml"
+            if label in supplemental and item.ep.returns_schema:
+                schema = native_captures.NATIVE.parent / f"{item.ep.returns_schema}.yaml"
+            if not schema.is_file():
+                missing.append("returns schema")
+            if label not in available and not native_captures.captures(stem, short):
+                missing.append("registered capture")
+            reasons[label] = {
+                "registry": stem,
+                "status": "deprecated" if item.deprecation else "active" if reader else "no reader",
+                "reader": reader if not item.deprecation else None,
+                "missing": ", ".join(missing) or "replay input in fixture checkout",
+            }
+    shared = {
+        k for k in gaps if k.startswith("espn.") and mapped[k].startswith("sportsdataverse._common_espn_parsers:")
+    }
+    if shared:
+        reasons.update(_espn_gaps(shared, mapped))
+    for label in gaps - reasons.keys():
+        retired = label in {f"espn.calendar_{s}" for s in ("offseason", "ondays", "postseason", "regular_season")}
+        reasons[label] = {
+            "registry": "ENDPOINT_PARSERS" if label in shared else "direct",
+            "status": "retired" if retired else "unmapped" if label in shared else "direct",
+            "reader": None,
+            "missing": "endpoint mapping" if label in shared else "required capture or secondary input",
+        }
+    return reasons
+
+
+def _espn_gaps(shared: set[str], mapped: dict[str, str]) -> dict[str, dict[str, Any]]:
+    from tools.codegen import generate, spec
+
+    reasons: dict[str, dict[str, Any]] = {}
+    endpoints = generate.ENDPOINTS
+    leagues = spec.load_leagues(endpoints / "leagues.yaml")
+    params = spec.load_parameters(endpoints / "parameters.yaml")
+    apis = [spec.load_espn_api(endpoints / f"{a}.yaml", params) for a in generate.ESPN_APIS]
+    for api in apis:
+        for ep in api.endpoints:
+            label = f"espn.{ep.short}"
+            if label in shared and ep.parser == mapped[label].partition(":")[2]:
+                reasons[label] = {
+                    "registry": api.api,
+                    "status": "deprecated" if ep.deprecated else "no reader",
+                    "reader": None,
+                    "missing": f"espn/{ep.short}_<league>.json",
+                }
+    # One package-visible reader is enough to establish an active route.
+    pending = {k for k, v in reasons.items() if v["status"] == "no reader"}
+    for league in leagues.leagues:
+        if not pending:
+            break
+        for item in generate.documented_espn_endpoints(league, apis, leagues.hosts):
+            label = f"espn.{item.ep.short}"
+            if label in pending and not item.deprecation and item.ep.parser == mapped[label].partition(":")[2]:
+                reasons[label].update(status="active", reader=item.fn_name)
+                pending.remove(label)
+    return reasons
 
 
 def _complete_plan(cases: list[dict[str, str]], mapped: dict[str, str], covered: set[str]) -> dict[str, Any]:
@@ -315,6 +505,26 @@ def _complete_plan(cases: list[dict[str, str]], mapped: dict[str, str], covered:
     return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": mapped, "uncovered": uncovered}
 
 
+def _validate_case(case: object, version: int) -> None:
+    """Check explicit replay inputs before importing a checkout or writing any output."""
+    if not isinstance(case, dict):
+        raise ValueError("expected a replay case object")
+    if case.get("parser") in feeds.PANELS and case.get("invoke") != case["parser"]:
+        raise ValueError("missing replay adapter")
+    if "invoke" in case:
+        _validate_producer(case, version)
+    if "mode" in case and case["mode"] not in ("polars", "pandas"):
+        raise ValueError(f"unsupported capture mode {case['mode']!r}")
+    if case.get("transform") == "scb_request" and version >= 6:
+        _scb_request(case)
+    elif "transform" in case and (
+        version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages", "aba_rows")
+    ):
+        raise ValueError(f"unsupported capture transform {case['transform']!r} for plan version {version}")
+    if not isinstance(case.get("id"), str) or not case["id"].strip():
+        raise ValueError("expected nonempty id for replay case")
+
+
 def _read_plan(path: Path) -> Dict[str, Any]:
     """Validate replay semantics before importing a checkout or writing any frames."""
     plan = json.loads(path.read_text(encoding="utf-8"))
@@ -322,26 +532,25 @@ def _read_plan(path: Path) -> Dict[str, Any]:
         raise ValueError("expected a JSON plan object")
     # Unversioned explicit subsets used the same case format as v4.
     version = plan.get("version", 4)
-    if type(version) is not int or version not in (2, 3, 4, 5, 6, PLAN_VERSION):
+    if type(version) is not int or version not in (2, 3, 4, 5, 6, 7, 8, PLAN_VERSION):
         raise ValueError(f"unsupported replay plan version {version!r}")
     field = "replay_cases" if version >= 5 else "cases"
     cases = plan.get(field)
     if not isinstance(cases, list) or ("cases" in plan and "replay_cases" in plan):
         raise ValueError(f"expected only {field!r} for plan version {version}")
+    seen: set[str] = set()
     for case in cases:
-        if not isinstance(case, dict):
-            raise ValueError("expected a replay case object")
-        if "invoke" in case:
-            _validate_producer(case, version)
-        if "mode" in case and case["mode"] not in ("polars", "pandas"):
-            raise ValueError(f"unsupported capture mode {case['mode']!r}")
-        if case.get("transform") == "scb_request" and version >= 6:
-            _scb_request(case)
-        elif "transform" in case and (
-            version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages", "aba_rows")
-        ):
-            raise ValueError(f"unsupported capture transform {case['transform']!r} for plan version {version}")
-    return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": plan["mapped"], "uncovered": plan["uncovered"]}
+        _validate_case(case, version)
+        if case["id"] in seen:
+            raise ValueError(f"duplicate case id: {case['id']}")
+        seen.add(case["id"])
+    return {
+        "version": PLAN_VERSION,
+        "replay_cases": cases,
+        "mapped": plan["mapped"],
+        "uncovered": plan["uncovered"],
+        "coverage": plan.get("coverage"),
+    }
 
 
 def _plan_in_child(checkout: Path, fixtures: Path) -> Dict[str, Any]:
@@ -368,6 +577,10 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
             own = _plan_in_child(src, src)  # its own fixtures: one that head deleted is still a case
             # Both revisions read the same request context with the same fixture bytes.
             # Keep the base implementation for cases it knows, even if head repointed them.
+            # Replay the union on identical bytes, but measure coverage against
+            # the original checkout before adding cases or replacing metadata.
+            if own.get("coverage"):
+                own["coverage_index"] = _fixture_index(src, own["replay_cases"])
             merged = {c["id"]: c for c in plan["replay_cases"]}
             for case in own["replay_cases"]:
                 head = merged.get(case["id"])
@@ -422,9 +635,12 @@ def _resolve(case: Dict[str, str], src: Path) -> Callable[..., Any]:
     """The parser a case names; exits nonzero when its module did not come from ``src``."""
     mod = importlib.import_module(case["module"])
     _under(Path(mod.__file__) if mod.__file__ else None, src.resolve(), case["module"])
-    if case.get("registry"):
-        return getattr(mod, case["registry"])[case["attr"]]
-    return getattr(mod, case["attr"])
+    parser: object = (
+        getattr(mod, case["registry"])[case["attr"]] if case.get("registry") else getattr(mod, case["attr"])
+    )
+    if not callable(parser):
+        raise TypeError(f"{case['module']}:{case['attr']} is not a parser")
+    return parser
 
 
 def _as_frames(out: Any) -> Tuple[Dict[str, pl.DataFrame], List[str]]:
@@ -459,9 +675,10 @@ def _scb_request(case: Dict[str, str]) -> Dict[str, Any]:
     if not isinstance(raw, str):
         raise ValueError("SCB capture requires encoded metadata")
     metadata = json.loads(raw)
-    if not isinstance(metadata, dict) or not isinstance(metadata.get("_request"), dict):
+    request = metadata.get("_request") if isinstance(metadata, dict) else None
+    if not isinstance(request, dict):
         raise ValueError("SCB capture requires _request metadata")
-    return metadata["_request"]
+    return request
 
 
 def _prepare_capture(payload: Any, case: Dict[str, str]) -> Any:
@@ -577,6 +794,8 @@ def _invoke_producer(label: str, parser: Callable[..., Any], payload: dict, fixt
 
 
 def _read_capture(path: Path) -> Any:
+    if path.suffix == ".parquet":
+        return pl.read_parquet(path)
     if path.name.endswith(".json.gz"):
         with gzip.open(path, "rt", encoding="utf-8") as stream:
             return json.load(stream)
@@ -606,10 +825,17 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
             else:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
-                    if "invoke" in case:
+                    if case.get("invoke") in _NCAA_HTML:
+                        contest = Path(case["fixture"]).stem.rsplit("_", 1)[1]
+                        output = {"events": parser(payload, contest_id=contest)}
+                    elif case.get("invoke") in feeds.INVOKES:
+                        output = feeds.invoke(parser, payload, case, fixtures, res)
+                    elif "invoke" in case:
                         output = _invoke_producer(case["invoke"], parser, payload, fixtures)
                     else:
                         output = parser(payload)
+            if case.get("parser") == "espn.summary.boxscore_team" and case.get("mode") == "pandas":
+                output = feeds.preserve_mixed_stats(output)
             res["frames"], res["skipped"] = _as_frames(output)
         except _RAISES as exc:  # noqa: BLE001 -- a parser that raises is a finding to report, not a crash
             res["error"] = _error(exc)
@@ -621,7 +847,7 @@ def _frame_key(case_id: str, section: str) -> str:
     return f"{case_id} [{section}]" if section else case_id
 
 
-def _unwritable(dtype: pl.DataType) -> bool:
+def _unwritable(dtype: pl.DataType | pl.datatypes.DataTypeClass) -> bool:
     """An Object column, or a struct with no fields at any depth: the dtypes parquet refuses."""
     if dtype == pl.Object:
         return True
@@ -638,6 +864,60 @@ def _as_text(df: pl.DataFrame) -> Tuple[pl.DataFrame, List[str]]:
     return df.with_columns(text), cols
 
 
+def _negative_examples(fixtures: Path) -> dict[str, dict[str, str]]:
+    """Document recorded refusals separately. These must never become replay cases."""
+    observations = {}
+    for label, name, status in (
+        ("cbs_napi.league", "cbs_napi/auth_401", "refused"),
+        ("cbs_napi.game_scoring_plays", "cbs_napi/warnings_404", "no data"),
+        ("cbs_napi.game_boxscore", "cbs_napi/boxscore_auth_401", "refused"),
+        ("cbs_napi.game_lineup", "cbs_napi/auth_401", "refused"),
+        ("cbs_napi.game_outcomes", "cbs_napi/auth_401", "refused"),
+        ("nhl_api_web.smartlinks", "reader_replay/smartlinks_empty", "empty"),
+    ):
+        path = fixtures / "tests/fixtures" / (name + ".json")
+        if not path.is_file():
+            continue
+        payload = json.loads(path.read_bytes())
+        if status == "empty":
+            valid = payload == []
+        elif status == "refused":
+            valid = isinstance(payload, dict) and payload.get("code") == 401
+        else:
+            valid = isinstance(payload, dict) and any(
+                isinstance(w, dict) and w.get("code") == 404 for w in payload.get("warnings", [])
+            )
+        observations[label] = {path.stem: status if valid else "unverified"}
+    # The bare index returned an empty 404. Its season-specific siblings have real rows,
+    # but those pages cannot supply positive evidence for this distinct route.
+    receipts = fixtures / "tests/fixtures/reader_replay/on3_examples.json"
+    if receipts.is_file():
+        index = json.loads(receipts.read_bytes()).get("examples", {}).get("team_ranking", {})
+        missing = index.get("request") == "v1/team-ranking" and index.get("status") == 404
+        observations["on3.team_ranking"] = {receipts.stem: "no data" if missing else "unverified"}
+    return observations
+
+
+def _reader_evidence(manifest: dict) -> dict[str, dict[str, str]]:
+    """Preserve mixed outcomes by case, including return modes and zero-row tables."""
+    records: dict[str, dict[str, str]] = {}
+    for cid, case in manifest["cases"].items():
+        label = case.get("reader_label")
+        if not label:
+            continue
+        frames = [manifest["frames"][key] for key in case["frames"]]
+        if case.get("error") or not frames or any(f.get("write_error") for f in frames):
+            state = "unverified"
+        elif any(f["height"] > 0 for f in frames):
+            state = "nonempty"
+        else:
+            state = "empty"
+        records.setdefault(label, {})[cid] = state
+    for key, row in manifest.get("negative_examples", {}).items():
+        records.setdefault(key, {}).update(row)
+    return records
+
+
 def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str, Any]) -> Dict[str, Any]:
     """Write one parquet per frame plus ``manifest.json`` (schema, height, null counts) into ``out``."""
     out.mkdir(parents=True, exist_ok=True)
@@ -648,10 +928,12 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
             "error": res["error"],
             "frames": [],
             "module": res["case"].get("module"),
+            "reader_label": res["case"].get("parser"),
             "parser": res.get("parser"),
             "skipped": res.get("skipped", []),
             "warnings": res.get("warnings", []),
             "native": res.get("native"),
+            "runtime": res.get("runtime"),
         }
         for section, df in res["frames"].items():
             key = _frame_key(cid, section)
@@ -677,6 +959,7 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
                     entry["write_error"] = _error(exc)
             frames[key] = entry
     manifest = {**meta, "cases": cases, "frames": frames}
+    manifest["reader_evidence"] = _reader_evidence(manifest)
     (out / MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
     return manifest
 
@@ -692,7 +975,7 @@ def _git_sha(src: Path) -> Optional[str]:
 def _capture_digest(path: Path) -> str:
     """Fingerprint text as committed (LF) and compressed bundles byte for byte."""
     content = path.read_bytes()
-    if path.suffix == ".json":
+    if path.suffix in (".json", ".html"):
         content = content.replace(b"\r\n", b"\n")
     return hashlib.sha256(content).hexdigest()
 
@@ -701,7 +984,7 @@ def _fixture_index(fixtures: Path, cases: list[dict[str, str]]) -> dict[str, Any
     """Record each input once, even when multiple parsers or return modes consume it."""
     index: dict[str, Any] = {}
     for case in cases:
-        paths = [case["fixture"]]
+        paths = [case["fixture"], *feeds.secondary(case)]
         if case.get("invoke") == "ncaa.build_season_xwalk":
             paths.append(_XWALK_SCHEDULE)
         for path in paths:
@@ -756,17 +1039,27 @@ def verify_replay_sources(root: Path, manifest: dict[str, Any]) -> None:
     required = {case["fixture"] for case in _provider_cases(root)}
     required.update(path for producer in _PRODUCERS.values() for path in producer.captures)
     required.add(_XWALK_SCHEDULE)
+    required.update(path for c in feeds.extra_cases(ROOT) for path in [c["fixture"], *feeds.secondary(c)])
+    required.update(path for _, path in feeds.native_inputs())
+    required.update(http.captures())
     if paths != required:
         raise ValueError(f"unmatched replay inputs: {sorted(paths ^ required)}")
 
 
-def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None) -> Dict[str, Any]:
+def profile(
+    src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None, *, require_source_plan: bool = False
+) -> Dict[str, Any]:
     """Profile ``src``'s parsers on the cases of ``plan_file`` (default: :func:`_plan_for`) into ``out``."""
     t0 = time.perf_counter()
     src, fixtures = src.resolve(), fixtures.resolve()
     if plan_file:
         try:
             plan = _read_plan(plan_file)
+            # A checkout can supply a partial mapping for a plan join. Explicit runs need executable cases.
+            for case in plan["replay_cases"]:
+                for key in ("module", "attr", "fixture"):
+                    if not isinstance(case.get(key), str) or not case[key].strip():
+                        raise ValueError(f"expected nonempty {key} for replay case")
         except (KeyError, ValueError) as exc:
             raise SystemExit(
                 f"pr_data_diff: invalid plan {plan_file}: {exc}. Regenerate it with this launcher."
@@ -774,6 +1067,8 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
         plan["note"] = f"it ran only the {len(plan['replay_cases'])} cases of `{plan_file.name}`"
     else:
         plan = _plan_for(src, fixtures)
+        if require_source_plan and plan.get("note"):
+            raise SystemExit(f"pr_data_diff: source inventory required for {src}. Refusing fallback: {plan['note']}")
     cases = plan["replay_cases"]
     sdv_file, import_error = import_from(src)
     if import_error:
@@ -783,7 +1078,9 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
     meta = {
         "src": str(src),
         "fixture_revision": _git_sha(fixtures),
+        "negative_examples": _negative_examples(fixtures) if not plan_file else {},
         "fixture_index": _fixture_index(fixtures, cases),
+        "coverage_index": plan.get("coverage_index"),
         "git_sha": _git_sha(src),
         "sportsdataverse_file": sdv_file,
         "import_error": import_error,
@@ -792,6 +1089,8 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
         "case_list_note": plan.get("note"),
         "mapped": plan["mapped"],
         "uncovered": plan["uncovered"],
+        "coverage": plan.get("coverage") if not plan_file else None,
+        "http_traces": http.collect(fixtures) if not plan_file and not import_error else None,
         "elapsed_s": round(time.perf_counter() - t0, 1),
     }
     return write_profile(out, results, meta)
@@ -830,10 +1129,24 @@ class Report:
     failure: Optional[str]  # why this diff shows nothing
     id_conflicts: Dict[str, Dict[str, int]]  # at head: id name -> {dtype: frame count}
     new_id_conflicts: List[str]
+    panels: dict[str, int] = field(default_factory=dict)
+    coverage: dict[str, Any] | None = None
+    new_active: list[str] = field(default_factory=list)
+    reader_changes: dict[str, list[str]] = field(default_factory=dict)
+    reader_evidence: dict[str, dict[str, str]] = field(default_factory=dict)
+    generated: dict[str, dict] = field(default_factory=dict)
+    trace_findings: dict[str, list[str]] | None = None
 
 
 def _load_manifest(d: Path) -> Dict[str, Any]:
-    return json.loads((d / MANIFEST).read_text(encoding="utf-8"))
+    manifest = json.loads((d / MANIFEST).read_text(encoding="utf-8"))
+    if (
+        not isinstance(manifest, dict)
+        or not isinstance(manifest.get("cases"), dict)
+        or not isinstance(manifest.get("frames"), dict)
+    ):
+        raise ValueError(f"invalid profile manifest in {d}")
+    return manifest
 
 
 def _pct(n: int, d: int) -> float:
@@ -927,6 +1240,21 @@ def _value_changes(
     return {c: n for c in shared if c not in text and (n := _changed_rows(bsorted[c], hsorted[c]))}, reordered
 
 
+def _first_event(b: dict, h: dict, bdir: Path, hdir: Path) -> str | None:
+    """Find the first differing event in source order, including a dropped substitution."""
+    from itertools import zip_longest
+
+    base = pl.read_parquet(bdir / b["file"])
+    head = pl.read_parquet(hdir / h["file"])
+    for old, new in zip_longest(base.iter_rows(named=True), head.iter_rows(named=True)):
+        if not _same(old, new):
+            return " → ".join(
+                f"game {r['game_id']}, event {r['event_index']} (P{r['period']} {r['clock']})" if r else "absent"
+                for r in (old, new)
+            )
+    return None
+
+
 def _compare_frames(
     key: str, b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path
 ) -> Tuple[FrameDiff, Optional[str], bool]:
@@ -970,11 +1298,31 @@ def _compare_frames(
         else:
             not_compared = f"all values: {_tick(b.get('write_error') or h.get('write_error') or 'no parquet')}"
     fd.rows += [(_tick(c), "; ".join(v)) for c, v in per_col.items()]
+    _describe_changes(fd, b, h, bdir, hdir, not_compared)
+    return fd, not_compared, compared
+
+
+def _describe_changes(fd: FrameDiff, b: dict, h: dict, bdir: Path, hdir: Path, not_compared: str | None) -> None:
+    key, hs = fd.key, dict(h["schema"])
+    shared = hs.keys() & dict(b["schema"]).keys()
+    if (
+        fd.rows
+        and key.startswith("mbb.ncaa_lineups @")
+        and "event_index" in shared
+        and b["file"]
+        and h["file"]
+        and not not_compared
+    ):
+        try:
+            event = _first_event(b, h, bdir, hdir)
+        except _RAISES as exc:  # noqa: BLE001 -- retain the finding when a frame cannot be read
+            event = f"event unavailable ({_error(exc)})"
+        if event:
+            fd.rows.insert(0, ("(first difference)", event))
     if fd.rows:
         ids_at_head = [f"{_tick(c)} {t}" for c, t in hs.items() if ID_RE.search(c)]
         if ids_at_head:
             fd.rows.append(("(ids at head)", " · ".join(ids_at_head)))
-    return fd, not_compared, compared
 
 
 def _id_dtypes(m: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
@@ -993,7 +1341,7 @@ def _case_rows(bc: Dict[str, Any], hc: Dict[str, Any]) -> List[Tuple[str, str]]:
     rows, (be, he) = [], (bc["error"], hc["error"])
     if bc["parser"] and hc["parser"] and bc["parser"] != hc["parser"]:
         rows.append(("(parser)", f"{_tick(bc['parser'])} → {_tick(hc['parser'])}"))
-    for key in ("warnings", "native"):
+    for key in ("warnings", "native", "runtime"):
         if bc.get(key) != hc.get(key):
             rows.append((f"({key})", f"{_tick(str(bc.get(key)))} → {_tick(str(hc.get(key)))}"))
     if be and he:
@@ -1006,12 +1354,117 @@ def _case_rows(bc: Dict[str, Any], hc: Dict[str, Any]) -> List[Tuple[str, str]]:
     return rows
 
 
+def _case_inputs(manifest: dict[str, Any]) -> dict[str, dict[str, str | None]]:
+    """Invert the fixture ledger once so secondary inputs such as schedules count too."""
+    inputs: dict[str, dict[str, str | None]] = {}
+    for path, entry in manifest.get("fixture_index", {}).items():
+        digest = entry.get("sha256")
+        for use in entry["uses"]:
+            inputs.setdefault(use["case"], {})[path] = digest
+    return inputs
+
+
+def _unmatched_inputs(base: dict[str, str | None], head: dict[str, str | None]) -> str | None:
+    if not base or not head:
+        return "missing capture fingerprints"
+    for path in sorted(base.keys() | head.keys()):
+        if not base.get(path) or not head.get(path):
+            return f"missing capture fingerprint for {_tick(path)}"
+        if base[path] != head[path]:
+            return f"capture bytes differ for {_tick(path)}"
+    return None
+
+
+def _captures_by_reader(manifest: dict, inputs: dict) -> dict[str, set[tuple[str, str | None]]]:
+    """Compare capture identities, independent of case IDs and backend multiplicity."""
+    if manifest.get("coverage_index") is not None:
+        inputs = _case_inputs({"fixture_index": manifest["coverage_index"]})
+    captures: dict[str, set[tuple[str, str | None]]] = {}
+    for case, record in manifest["cases"].items():
+        if label := record.get("reader_label"):
+            captures.setdefault(label, set()).update(inputs.get(case, {}).items())
+    return captures
+
+
+def _positive_changes(base: dict, head: dict) -> dict[str, list[str]]:
+    """Compare labels with any populated case only when both profiles recorded outcomes."""
+    if "reader_evidence" not in base or "reader_evidence" not in head:
+        return {}
+
+    def populated(profile: dict) -> set[str]:
+        return {label for label, cases in profile["reader_evidence"].items() if "nonempty" in cases.values()}
+
+    old, new = populated(base), populated(head)
+    changes = {}
+    if old - new:
+        changes["Lost nonempty coverage"] = sorted(old - new)
+    if new - old:
+        changes["Gained nonempty coverage"] = sorted(new - old)
+    return changes
+
+
+def _reader_changes(base: dict, head: dict, before: dict, after: dict) -> dict[str, list[str]]:
+    """Keep gap churn visible even if the overall gap count does not change."""
+    old, new = base.get("coverage"), head.get("coverage")
+    if not old or not new:
+        return {}
+    previous, current = old["gaps"], new["gaps"]
+    changes: dict[str, list[str]] = {}
+    for label in sorted(previous.keys() | current.keys()):
+        a, b = previous.get(label), current.get(label)
+        if a is None:
+            changes.setdefault("Added gaps", []).append(f"{label} ({b['status']}, {b['missing']})")
+        elif b is None:
+            state = (
+                "removed from registry"
+                if label not in head["mapped"]
+                else "alias"
+                if label in new["aliases"]
+                else "direct"
+            )
+            changes.setdefault("Removed gaps", []).append(f"{label} ({a['status']} → {state})")
+        elif a != b:
+            fields = [f"{k}: {a.get(k)} → {b.get(k)}" for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)]
+            changes.setdefault("Changed gap reasons", []).append(f"{label} ({', '.join(fields)})")
+    for label in sorted(old["aliases"].keys() | new["aliases"].keys()):
+        src, dst = old["aliases"].get(label), new["aliases"].get(label)
+        if src != dst:
+            changes.setdefault("Alias changes", []).append(f"{label} ({src or 'none'} → {dst or 'none'})")
+    if "fixture_index" in base and "fixture_index" in head:
+        changes.update(_capture_changes(base, head, before, after))
+    return changes
+
+
+def _capture_changes(base: dict, head: dict, before: dict, after: dict) -> dict[str, list[str]]:
+    changes: dict[str, list[str]] = {}
+    # Older manifests omitted the public label. Do not infer it from a
+    # shared parser or turn an upgrade of the launcher into a coverage loss.
+    if any("reader_label" not in c for m in (base, head) for c in m["cases"].values()):
+        return changes
+    left, right = _captures_by_reader(base, before), _captures_by_reader(head, after)
+    for label in sorted(left.keys() | right.keys()):
+        old, new = left.get(label, set()), right.get(label, set())
+        for title, delta in (
+            ("Removed captures", old - new),
+            ("Added captures", new - old),
+        ):
+            for path, digest in sorted(delta):
+                changes.setdefault(title, []).append(f"{label} ({path} @ {digest or 'unverified'})")
+    return changes
+
+
 def diff_profiles(base: Path, head: Path) -> Report:
     """Compare two ``profile`` outputs: what changed, what could not be compared, and the head's id dtypes."""
     bm, hm = _load_manifest(base), _load_manifest(head)
+    # Legacy pairs predate the ledger. Never silently mix a verified input set with an unknown one.
+    indexed = "fixture_index" in bm or "fixture_index" in hm
+    before, after = _case_inputs(bm), _case_inputs(hm)
     changed: List[FrameDiff] = []
     both_raise: List[Tuple[str, str]] = []
     not_compared: List[Tuple[str, str]] = []
+    comparable: set[str] = set()
+    generated = {}
+    panels: Counter[str] = Counter()
     n_frames = n_compared = 0
     ids = sorted(set(bm["cases"]) | set(hm["cases"]))
     for cid in ids:
@@ -1027,6 +1480,12 @@ def diff_profiles(base: Path, head: Path) -> Report:
             both_raise.append((cid, _tick(hc["error"])))
         if bc["error"] or hc["error"]:
             continue
+        if indexed:
+            mismatch = _unmatched_inputs(before.get(cid, {}), after.get(cid, {}))
+            if mismatch:
+                not_compared.append((cid, mismatch))
+                n_frames += len(set(bc["frames"]) | set(hc["frames"]))
+                continue
         skipped = sorted(set(bc["skipped"]) | set(hc["skipped"]))
         if skipped:
             not_compared.append((cid, f"sections that are not frames: {', '.join(map(_tick, skipped))}"))
@@ -1040,6 +1499,12 @@ def diff_profiles(base: Path, head: Path) -> Report:
                 continue
             fd, why, compared = _compare_frames(key, bm["frames"][key], hm["frames"][key], base, head)
             n_compared += compared
+            if compared and not why:
+                comparable.add(cid)
+                label = cid.partition(" @ ")[0]
+                panels[label] += 1
+                if hc.get("runtime") and bc.get("runtime") and hm["frames"][key]["height"]:
+                    generated[cid] = hc["runtime"]
             if fd.rows:
                 changed.append(fd)
             if why:
@@ -1054,7 +1519,13 @@ def diff_profiles(base: Path, head: Path) -> Report:
         was, now = bm["mapped"][k], hm["mapped"].get(k)
         if now != was:
             remapped.append((k, f"{_tick(was)} → {_tick(now)}" if now else f"{_tick(was)}, removed at head"))
-    cases = [*bm["cases"].values(), *hm["cases"].values()]
+    cases = [manifest["cases"][cid] for manifest in (bm, hm) for cid in comparable]
+    ran = {m for c in cases for m in (c["module"], c["parser"], (c["parser"] or "").partition(":")[0]) if m}
+    if generated:
+        ran.add("sportsdataverse._codegen_runtime")
+    traces = None
+    if any(m.get("http_traces") is not None for m in (bm, hm)):
+        traces = http.compare(bm.get("http_traces") or {}, hm.get("http_traces") or {})
     hid, bid = _id_dtypes(hm), _id_dtypes(bm)
     conflicts = {c: t for c, t in sorted(hid.items()) if len(t) > 1}
     new = [c for c in conflicts if len(bid.get(c, {})) < 2 or not set(conflicts[c]) <= set(bid[c])]
@@ -1070,8 +1541,23 @@ def diff_profiles(base: Path, head: Path) -> Report:
         notes=[f"{side}: {m['case_list_note']}" for side, m in (("Base", bm), ("Head", hm)) if m.get("case_list_note")],
         mapped=hm["mapped"],
         uncovered=set(hm["uncovered"]),
+        coverage=hm.get("coverage"),
+        reader_changes={**_positive_changes(bm, hm), **_reader_changes(bm, hm, before, after)},
+        reader_evidence=hm.get("reader_evidence", {}),
+        panels={k: n for k, n in panels.items() if k in feeds.PANELS},
+        new_active=sorted(
+            label
+            for label, reason in (hm.get("coverage") or {}).get("gaps", {}).items()
+            if reason["status"] == "active"
+            and (
+                label not in bm["uncovered"]
+                or (bm.get("coverage") or {}).get("gaps", {}).get(label, {}).get("status", "active") != "active"
+            )
+        ),
         remapped=remapped,
-        ran={m for c in cases for m in (c["module"], c["parser"], (c["parser"] or "").partition(":")[0]) if m},
+        ran=ran,
+        generated=generated,
+        trace_findings=traces,
         base_src=Path(bm["src"]) if bm.get("src") else None,
         failure=failure,
         id_conflicts=conflicts,
@@ -1185,6 +1671,70 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
     return lines
 
 
+def _coverage_lines(r: Report, cap: int | None) -> list[str]:
+    if not r.coverage:
+        return []
+    reasons, aliases = r.coverage["gaps"], r.coverage["aliases"]
+    lines = []
+    if r.new_active:
+        lines.append(
+            f"- **Newly uncovered active readers ({len(r.new_active)})** {_listed(list(map(_tick, r.new_active)), cap)}"
+        )
+    lines.append(
+        f"- {r.coverage['direct']} labels have direct cases, {len(aliases)} are schema aliases and {len(reasons)} have no case. Sharing a parser does not exercise another endpoint."
+    )
+    if r.reader_evidence:
+        lines.append(
+            "- **Reader evidence** · A label can have several outcomes. Empty frames and refusals provide no positive row evidence."
+        )
+        for state in ("nonempty", "empty", "refused", "no data", "unverified"):
+            labels = sorted(label for label, records in r.reader_evidence.items() if state in records.values())
+            suffix = ""
+            if labels and (state != "nonempty" or cap is None):
+                suffix = " " + _listed([_tick(k) for k in labels], cap)
+            lines.append(f"  - {state} ({len(labels)}){suffix}")
+    for title, values in r.reader_changes.items():
+        lines.append(f"- **{title} ({len(values)})** {_listed(list(map(_tick, values)), cap)}")
+    ordered = sorted(reasons, key=lambda k: (reasons[k]["status"] != "active", bool(reasons[k]["shared_target"]), k))
+    for status, count in Counter(reasons[k]["status"] for k in ordered).items():
+        labels = [k for k in ordered if reasons[k]["status"] == status]
+        lines.append(f"- {status.capitalize()} ({count}) — {_listed(list(map(_tick, labels)), cap)}")
+    if aliases:
+        lines.append(f"- Schema aliases — {_listed([f'{_tick(k)} → {_tick(v)}' for k, v in aliases.items()], cap)}")
+    if cap is None:
+        lines += [
+            "",
+            "| Label | Status | Registry | Example active reader | Parser owner | Missing input | Shares target with |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for k in ordered:
+            fields = ("status", "registry", "reader", "owner", "missing", "shared_target")
+            lines.append("| " + " | ".join([_tick(k), *[_code(reasons[k][f] or "—") for f in fields]]) + " |")
+    return lines
+
+
+def _supplemental_lines(r: Report, paths: list[str] | None, cap: int | None) -> list[str]:
+    lines = []
+    for label, count in sorted(r.panels.items()):
+        module, attr, _ = feeds.PANELS[label]
+        path = module.replace(".", "/") + ".py"
+        if cap is None or paths is None or path in paths:
+            lines.append(f"- {_tick(path)} · {_tick(attr)} · {count} frames compared")
+    if r.generated:
+        lines += ["", "**Generated readers through the shared runtime**", ""]
+        for cid, trace in sorted(r.generated.items()):
+            lines.append(
+                f"- {_tick(cid)}: {_tick(trace['reader'])} → {_tick(trace['parser'])}, parameters {_tick(json.dumps(trace['params'], sort_keys=True))}, context {_tick(json.dumps(trace['context'], sort_keys=True))}"
+            )
+    if r.trace_findings is not None and (
+        cap is None or paths is None or set(paths) & http.TRIGGER_PATHS or any(r.trace_findings.values())
+    ):
+        lines += ["", f"**HTTP replay ({http.COUNT} expected traces, separate from parser frames)**", ""]
+        for category, keys in r.trace_findings.items():
+            lines.append(f"- {len(keys)} {category}" + (f": {_listed([_tick(k) for k in keys], cap)}" if keys else ""))
+    return lines
+
+
 def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[List[str]] = None) -> str:
     """The markdown report; ``cap`` bounds the table rows (``None``: the full report, for the artifact).
 
@@ -1235,6 +1785,7 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[
         lines += [
             f"- {_id_line(c, r.id_conflicts[c])}" + (" **new**" if c in r.new_id_conflicts else "") for c in listed
         ]
+    lines.extend(_supplemental_lines(r, changed_files, cap))
     lines += ["", "**Not compared**", ""]
     if changed_files is None:
         lines.append("- The files this PR changes were not given, so a changed parser without a case is not named.")
@@ -1248,7 +1799,16 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[
     planned = {target for label, target in r.mapped.items() if label not in r.uncovered}
     lines.append(f"- {len(planned)} of {len(targets)} distinct parser targets are in the fixture plan.")
     line = f"- {len(r.uncovered)} of {len(r.mapped)} endpoint labels have no case in the fixture plan"
-    lines.append(line + (f": {_listed([_tick(k) for k in sorted(r.uncovered)], None)}." if cap is None else "."))
+    lines.append(
+        line
+        + (f": {_listed([_tick(k) for k in sorted(r.uncovered)], None)}." if cap is None and not r.coverage else ".")
+    )
+    extra = {k for k in r.mapped if feeds.supplemental(k)}
+    if extra:
+        lines.append(
+            f"- On the original inventory, {len(r.uncovered - extra)} of {len(r.mapped) - len(extra)} labels have no case. The supplemental panel adds {len(extra)} labels."
+        )
+    lines.extend(_coverage_lines(r, cap))
     if changed_files is not None:
         fixtures = [_tick(f) for f in sorted(changed_files) if _FIXTURE.match(f)]
         lines += ["", f"Fixtures changed in this PR ({len(fixtures)}; both sides read head's copies)"]
@@ -1266,7 +1826,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--src", type=Path, required=True, help="the checkout whose sportsdataverse is profiled")
     p.add_argument("--fixtures", type=Path, default=ROOT, help="the checkout whose committed fixtures are read")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--plan", type=Path, help="a saved build_plan JSON file (use the same launcher for both revisions)")
+    plans = p.add_mutually_exclusive_group()
+    plans.add_argument(
+        "--require-source-plan",
+        action="store_true",
+        help="stop before profiling if the source inventory is unavailable or incompatible",
+    )
+    plans.add_argument(
+        "--plan", type=Path, help="a saved build_plan JSON file (use the same launcher for both revisions)"
+    )
     d = sub.add_parser("diff", help="compare two profiles and write a markdown report")
     d.add_argument("--base", type=Path, required=True)
     d.add_argument("--head", type=Path, required=True)
@@ -1286,7 +1854,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         a.out.write_text(json.dumps(build_plan(a.fixtures.resolve())), encoding="utf-8")
         return 0
     if a.cmd == "profile":
-        m = profile(a.src, a.fixtures, a.out, a.plan)
+        m = profile(a.src, a.fixtures, a.out, a.plan, require_source_plan=a.require_source_plan)
         raised = sum(1 for c in m["cases"].values() if c["error"])
         print(f"profiled {m['n_cases']} cases -> {len(m['frames'])} frames ({raised} raised) in {m['elapsed_s']}s")
         return 0

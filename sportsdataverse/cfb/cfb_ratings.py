@@ -197,7 +197,7 @@ def _home_into_pos_team_namespace(plays: pl.DataFrame) -> pl.DataFrame:
         return plays
     if plays.schema["pos_team"] == plays.schema["home"]:
         return plays
-    if not plays.schema["pos_team"] == pl.Utf8:
+    if plays.schema["pos_team"] != pl.Utf8:
         return plays
     lookup = (
         plays.select(pl.col("pos_team_id").alias("home"), pl.col("pos_team").alias("_home_name"))
@@ -316,7 +316,7 @@ def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = No
     assert games.schema["team_id"] == pl.Utf8
     assert netted.schema["team_id"] == pl.Utf8
 
-    out = (
+    return (
         games.join(netted, on="team_id", how="left")
         .with_columns(
             # Netted values are centered near zero, so a team with no
@@ -330,7 +330,6 @@ def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = No
         .select("team_id", "adj_off_epa", "adj_def_epa", "adj_net", "games", "off_pace")
         .with_columns(ratings_engine=pl.lit(_RATINGS_ENGINE))
     )
-    return out
 
 
 def special_teams_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> pl.DataFrame:
@@ -514,7 +513,7 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     # The fit's levels are relative to its reference team (the first id as text): one shift per
     # side, over the returned roster, puts its average team at 0 and leaves every rank in place;
     # a team the fit has no coefficient for sits at that average.
-    out = (
+    return (
         roster.join(offense.select("team_id", fei_off="adjmodelOff"), on="team_id", how="left")
         .join(defense.select("team_id", fei_def="adjmodelDef"), on="team_id", how="left")
         .with_columns(
@@ -524,7 +523,111 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
         .with_columns(fei_net=pl.col("fei_off") - pl.col("fei_def"))
         .select("team_id", "fei_off", "fei_def", "fei_net")
     )
-    return out
+
+
+def _prepare_rating_plays(
+    plays: pl.DataFrame, schedule: pl.DataFrame, *, fbs_only: bool, drop_kneels: bool, as_of_date: datetime.date | None
+) -> pl.DataFrame:
+    """Join canonical game keys before filtering teams, kneels and future dates."""
+    plays = plays.with_columns(pl.col("game_id").cast(pl.Utf8))
+    schedule = schedule.with_columns(pl.col("game_id").cast(pl.Utf8))
+    assert plays.schema["game_id"] == schedule.schema["game_id"]
+
+    plays = _alias_released_pbp(plays)
+    plays = _home_into_pos_team_namespace(plays)
+    if "home" in plays.columns and plays.schema["pos_team"] != plays.schema["home"]:
+        # `_prepare` derives HFA from `pos_team == home`; mismatched namespaces
+        # (a name on one side, an id on the other) never compare equal and would
+        # silently mark every play a road play rather than fail.
+        raise KeyError(
+            f"cfb_ratings: `pos_team` ({plays.schema['pos_team']}) and `home` "
+            f"({plays.schema['home']}) must share a namespace for the HFA term."
+        )
+
+    if "date" in schedule.columns:
+        date_expr = as_date(pl.col("date"))
+    else:
+        # Real `load_cfb_schedule` ships `start_date` (an ISO datetime
+        # string), not a bare `date` column -- take the calendar-day prefix.
+        date_expr = pl.col("start_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()
+    sched_cols: list[pl.Expr] = [pl.col("game_id"), date_expr.alias("date")]
+    if "neutral_site" not in plays.columns and "neutral_site" in schedule.columns:
+        # `neutral_site` is a game attribute -- the released pbp omits it, so it
+        # rides the schedule join that already runs for `date`.
+        sched_cols.append(pl.col("neutral_site"))
+    # FBS filter rides the schedule join like `neutral_site` above; a schedule
+    # without division columns (slim fixtures) skips the filter rather than
+    # raising -- the real `load_cfb_schedule` always ships both.
+    apply_fbs = fbs_only and "home_division" in schedule.columns and "away_division" in schedule.columns
+    if apply_fbs:
+        sched_cols.extend([pl.col("home_division"), pl.col("away_division")])
+    schedule_dates = schedule.select(sched_cols)
+
+    dated_plays = plays.join(schedule_dates, on="game_id", how="left")
+    if apply_fbs:
+        dated_plays = dated_plays.filter((pl.col("home_division") == "fbs") & (pl.col("away_division") == "fbs")).drop(
+            "home_division", "away_division"
+        )
+    if drop_kneels:
+        dated_plays = _drop_kneel_downs(dated_plays)
+    if as_of_date is not None:
+        dated_plays = as_of_ratings_split(dated_plays, as_of_date)
+    return dated_plays
+
+
+def _combine_ratings(eff: pl.DataFrame, st: pl.DataFrame, fei: pl.DataFrame, season_list: list[int]) -> pl.DataFrame:
+    """Join the three ratings and standardize net efficiency for this population."""
+    season_value: int | None = season_list[0] if len(season_list) == 1 else None
+
+    out = (
+        eff.join(st, on="team_id", how="left")
+        .join(fei, on="team_id", how="left")
+        .with_columns(
+            pl.col("adj_st_epa").fill_null(0.0),
+            pl.col("fei_off").fill_null(0.0),
+            pl.col("fei_def").fill_null(0.0),
+            pl.col("fei_net").fill_null(0.0),
+            pl.lit(season_value).cast(pl.Int64).alias("season"),
+        )
+        .with_columns(
+            off_rank=pl.col("adj_off_epa").rank(method="dense", descending=True).cast(pl.Int64),
+            def_rank=pl.col("adj_def_epa").rank(method="dense", descending=False).cast(pl.Int64),
+            net_rank=pl.col("adj_net").rank(method="dense", descending=True).cast(pl.Int64),
+            fei_off_rank=pl.col("fei_off").rank(method="dense", descending=True).cast(pl.Int64),
+            fei_def_rank=pl.col("fei_def").rank(method="dense", descending=False).cast(pl.Int64),
+            fei_net_rank=pl.col("fei_net").rank(method="dense", descending=True).cast(pl.Int64),
+        )
+    )
+
+    mean_net = float(out["adj_net"].mean() or 0.0)
+    std_val = out["adj_net"].std()
+    std_net = float(std_val) if std_val else 0.0
+    if std_net == 0.0:
+        out = out.with_columns(net_z=pl.lit(0.0).cast(pl.Float64))
+    else:
+        out = out.with_columns(net_z=(pl.col("adj_net") - mean_net) / std_net)
+
+    return out.select(
+        "season",
+        "team_id",
+        "adj_off_epa",
+        "adj_def_epa",
+        "adj_st_epa",
+        "adj_net",
+        "fei_off",
+        "fei_def",
+        "fei_net",
+        "games",
+        "off_pace",
+        "off_rank",
+        "def_rank",
+        "net_rank",
+        "net_z",
+        "fei_off_rank",
+        "fei_def_rank",
+        "fei_net_rank",
+        "ratings_engine",
+    )
 
 
 @overload
@@ -651,103 +754,13 @@ def cfb_ratings(
         empty = pl.DataFrame(schema=_RATINGS_OUTPUT_SCHEMA)
         return empty.to_pandas() if return_as_pandas else empty
 
-    plays = plays.with_columns(pl.col("game_id").cast(pl.Utf8))
-    schedule = schedule.with_columns(pl.col("game_id").cast(pl.Utf8))
-    assert plays.schema["game_id"] == schedule.schema["game_id"]
-
-    plays = _alias_released_pbp(plays)
-    plays = _home_into_pos_team_namespace(plays)
-    if "home" in plays.columns and plays.schema["pos_team"] != plays.schema["home"]:
-        # `_prepare` derives HFA from `pos_team == home`; mismatched namespaces
-        # (a name on one side, an id on the other) never compare equal and would
-        # silently mark every play a road play rather than fail.
-        raise KeyError(
-            f"cfb_ratings: `pos_team` ({plays.schema['pos_team']}) and `home` "
-            f"({plays.schema['home']}) must share a namespace for the HFA term."
-        )
-
-    if "date" in schedule.columns:
-        date_expr = as_date(pl.col("date"))
-    else:
-        # Real `load_cfb_schedule` ships `start_date` (an ISO datetime
-        # string), not a bare `date` column -- take the calendar-day prefix.
-        date_expr = pl.col("start_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()
-    sched_cols: list[pl.Expr] = [pl.col("game_id"), date_expr.alias("date")]
-    if "neutral_site" not in plays.columns and "neutral_site" in schedule.columns:
-        # `neutral_site` is a game attribute -- the released pbp omits it, so it
-        # rides the schedule join that already runs for `date`.
-        sched_cols.append(pl.col("neutral_site"))
-    # FBS filter rides the schedule join like `neutral_site` above; a schedule
-    # without division columns (slim fixtures) skips the filter rather than
-    # raising -- the real `load_cfb_schedule` always ships both.
-    apply_fbs = fbs_only and "home_division" in schedule.columns and "away_division" in schedule.columns
-    if apply_fbs:
-        sched_cols.extend([pl.col("home_division"), pl.col("away_division")])
-    schedule_dates = schedule.select(sched_cols)
-
-    dated_plays = plays.join(schedule_dates, on="game_id", how="left")
-    if apply_fbs:
-        dated_plays = dated_plays.filter((pl.col("home_division") == "fbs") & (pl.col("away_division") == "fbs")).drop(
-            "home_division", "away_division"
-        )
-    if drop_kneels:
-        dated_plays = _drop_kneel_downs(dated_plays)
-    if as_of_date is not None:
-        dated_plays = as_of_ratings_split(dated_plays, as_of_date)
+    dated_plays = _prepare_rating_plays(
+        plays, schedule, fbs_only=fbs_only, drop_kneels=drop_kneels, as_of_date=as_of_date
+    )
 
     eff = efficiency_ratings(dated_plays, config=cfg)
     st = special_teams_ratings(dated_plays, config=cfg)
     fei = fei_ratings(dated_plays, config=cfg)
 
-    season_value: int | None = season_list[0] if len(season_list) == 1 else None
-
-    out = (
-        eff.join(st, on="team_id", how="left")
-        .join(fei, on="team_id", how="left")
-        .with_columns(
-            pl.col("adj_st_epa").fill_null(0.0),
-            pl.col("fei_off").fill_null(0.0),
-            pl.col("fei_def").fill_null(0.0),
-            pl.col("fei_net").fill_null(0.0),
-            pl.lit(season_value).cast(pl.Int64).alias("season"),
-        )
-        .with_columns(
-            off_rank=pl.col("adj_off_epa").rank(method="dense", descending=True).cast(pl.Int64),
-            def_rank=pl.col("adj_def_epa").rank(method="dense", descending=False).cast(pl.Int64),
-            net_rank=pl.col("adj_net").rank(method="dense", descending=True).cast(pl.Int64),
-            fei_off_rank=pl.col("fei_off").rank(method="dense", descending=True).cast(pl.Int64),
-            fei_def_rank=pl.col("fei_def").rank(method="dense", descending=False).cast(pl.Int64),
-            fei_net_rank=pl.col("fei_net").rank(method="dense", descending=True).cast(pl.Int64),
-        )
-    )
-
-    mean_net = float(out["adj_net"].mean() or 0.0)
-    std_val = out["adj_net"].std()
-    std_net = float(std_val) if std_val else 0.0
-    if std_net == 0.0:
-        out = out.with_columns(net_z=pl.lit(0.0).cast(pl.Float64))
-    else:
-        out = out.with_columns(net_z=(pl.col("adj_net") - mean_net) / std_net)
-
-    out = out.select(
-        "season",
-        "team_id",
-        "adj_off_epa",
-        "adj_def_epa",
-        "adj_st_epa",
-        "adj_net",
-        "fei_off",
-        "fei_def",
-        "fei_net",
-        "games",
-        "off_pace",
-        "off_rank",
-        "def_rank",
-        "net_rank",
-        "net_z",
-        "fei_off_rank",
-        "fei_def_rank",
-        "fei_net_rank",
-        "ratings_engine",
-    )
+    out = _combine_ratings(eff, st, fei, season_list)
     return out.to_pandas() if return_as_pandas else out

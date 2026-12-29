@@ -535,6 +535,57 @@ def _max_conf_pos(confs: dict[str, float], pos_list: list[str]) -> str:
     return best_pos
 
 
+def _guard_rule(position: str, prefix: str, rule: str, assist_rate: float) -> tuple[str, str, str]:
+    """An otherwise eligible point or combo guard still needs enough assists."""
+    if assist_rate >= _MIN_AST_RATE:
+        return position, rule, "G?"
+    return "WG", f"({prefix}:){rule} BUT (AST%[{assist_rate * 100:.1f}] < 9%)", "G?"
+
+
+def _frontcourt_rule(confs: dict[str, float], max_pos: str, three_rate: float) -> tuple[str, str, str]:
+    if max_pos == "pos_sf" and confs["pos_pg"] + confs["pos_sg"] >= confs["pos_pf"] + confs["pos_c"]:
+        return "WG", "(Max[P] == SF) AND (P[PG] + P[SG] >= P[PF] + P[C])", "G?"
+    if max_pos == "pos_sf":
+        return "WF", "(Max[P] == SF) AND (P[PG] + P[SG] < P[PF] + P[C])", "F/C?"
+    if confs["pos_pf"] >= 0.85:
+        return "PF/C", "(P[PF] >= 85%)", "F/C?"
+    if max_pos == "pos_pf" and confs["pos_pg"] + confs["pos_sg"] + confs["pos_sf"] >= confs["pos_c"]:
+        if three_rate >= _MIN_THREE_RATE:
+            return "S-PF", "(Max[P] == PF) AND (P[PG] + P[SG] + P[SF] >= P[C])", "F/C?"
+        return (
+            "PF/C",
+            f"(S4:)(Max[P] == PF) AND (P[PG] + P[SG] + P[SF] >= P[C]) BUT 3PR%[{three_rate * 100:.1f}] < 20%",
+            "F/C?",
+        )
+    if confs["pos_c"] >= 0.85:
+        return "C", "(P[C] >= 85%)", "F/C?"
+    # (else fallback, ts:544-549)
+    return (
+        "PF/C",
+        "(Max[P] == C) OR ((Max[P] == PF) AND (P[PG] + P[SG] + P[SF] < P[C]))",
+        "F/C?",
+    )
+
+
+def _position_rule(confs: dict[str, float], player: dict[str, Any]) -> tuple[str, str, str]:
+    """Apply the ordered thresholds from PositionUtils.ts:460-549 before roster adjustments."""
+    max_pos = _max_conf_pos(confs, TRAD_POS_LIST)
+    assist_rate = _field_value(player, "off_assist") or 0
+    three_rate = _field_value(player, "off_3pr") or 0
+    fwd_conf_sum = confs["pos_sf"] + confs["pos_pf"] + confs["pos_c"]
+    if confs["pos_pg"] > 0.85:
+        return _guard_rule("PG", "PG", "(P[PG] >= 85%)", assist_rate)
+    if confs["pos_pg"] > 0.5:
+        return _guard_rule("s-PG", "pG", "(P[PG] >= 50%)", assist_rate)
+    if max_pos == "pos_pg":
+        return _guard_rule("CG", "CG", "(Max[P] == PG)", assist_rate)
+    if max_pos == "pos_sg" and confs["pos_pg"] >= fwd_conf_sum:
+        return _guard_rule("CG", "CG", "(Max[P] == SG) AND (P[PG] >= P[SF] + P[PF] + P[C])", assist_rate)
+    if max_pos == "pos_sg" and confs["pos_pg"] < fwd_conf_sum:
+        return "WG", "(Max[P] == SG) AND (P[PG] < P[SF] + P[PF] + P[C])", "G?"
+    return _frontcourt_rule(confs, max_pos, three_rate)
+
+
 def build_position(
     confs: dict[str, float],
     confs_no_height: dict[str, float] | None,
@@ -598,78 +649,12 @@ def build_position(
         manual_pos, diag = build_position(confs, confs_no_height, player, "")
         return override["position"], f"Override from [{manual_pos}] which matched rule [{diag}]"
 
-    pos_list = TRAD_POS_LIST
-    max_pos = _max_conf_pos(confs, pos_list)
-
-    # `player?.off_assist?.value || 0` / `player?.off_3pr?.value || 0` (ts:426/428).
-    assist_rate = _field_value(player, "off_assist") or 0
-    three_rate = _field_value(player, "off_3pr") or 0
-    min_ast_rate = _MIN_AST_RATE
-    min_three_rate = _MIN_THREE_RATE
-
-    fwd_conf_sum = confs["pos_sf"] + confs["pos_pf"] + confs["pos_c"]
-
-    def _maybe_ignore_height(in_pos_info: tuple[str, str, str]) -> tuple[str, str, str]:
-        # `if (confsNoHeight)` (ts:434) -- JS object-truthiness: `is not None`,
-        # NOT Python-falsy (an empty dict would still be a truthy JS object).
-        if confs_no_height is not None:
-            pos_with_height = in_pos_info[0]
-            pos_no_height, diag_no_height = build_position(confs_no_height, None, player, team_season)
-            if (pos_no_height == "s-PG" and pos_with_height == "PG") or (
-                pos_no_height == "PG" and pos_with_height == "s-PG"
-            ):
-                return pos_no_height, f"{diag_no_height} ('PG' vs 's-PG', ignore height)", in_pos_info[2]
-            return in_pos_info
-        return in_pos_info
-
-    def _get_position() -> tuple[str, str, str]:
-        # Big if/elif cascade, branch-for-branch from PositionUtils.ts:460-549.
-        if confs["pos_pg"] > 0.85:
-            if assist_rate >= min_ast_rate:
-                return _maybe_ignore_height(("PG", "(P[PG] >= 85%)", "G?"))
-            return "WG", f"(PG:)(P[PG] >= 85%) BUT (AST%[{assist_rate * 100:.1f}] < 9%)", "G?"
-        elif confs["pos_pg"] > 0.5:
-            if assist_rate >= min_ast_rate:
-                return _maybe_ignore_height(("s-PG", "(P[PG] >= 50%)", "G?"))
-            return "WG", f"(pG:)(P[PG] >= 50%) BUT (AST%[{assist_rate * 100:.1f}] < 9%)", "G?"
-        elif max_pos == pos_list[0]:
-            if assist_rate >= min_ast_rate:
-                return "CG", "(Max[P] == PG)", "G?"
-            return "WG", f"(CG:)(Max[P] == PG) BUT (AST%[{assist_rate * 100:.1f}] < 9%)", "G?"
-        elif max_pos == pos_list[1] and confs["pos_pg"] >= fwd_conf_sum:
-            if assist_rate >= min_ast_rate:
-                return "CG", "(Max[P] == SG) AND (P[PG] >= P[SF] + P[PF] + P[C])", "G?"
-            return (
-                "WG",
-                f"(CG:)(Max[P] == SG) AND (P[PG] >= P[SF] + P[PF] + P[C]) BUT (AST%[{assist_rate * 100:.1f}] < 9%)",
-                "G?",
-            )
-        elif max_pos == pos_list[1] and confs["pos_pg"] < fwd_conf_sum:
-            return "WG", "(Max[P] == SG) AND (P[PG] < P[SF] + P[PF] + P[C])", "G?"
-        elif max_pos == pos_list[2] and confs["pos_pg"] + confs["pos_sg"] >= confs["pos_pf"] + confs["pos_c"]:
-            return "WG", "(Max[P] == SF) AND (P[PG] + P[SG] >= P[PF] + P[C])", "G?"
-        elif max_pos == pos_list[2]:
-            return "WF", "(Max[P] == SF) AND (P[PG] + P[SG] < P[PF] + P[C])", "F/C?"
-        elif confs["pos_pf"] >= 0.85:
-            return "PF/C", "(P[PF] >= 85%)", "F/C?"
-        elif max_pos == pos_list[3] and confs["pos_pg"] + confs["pos_sg"] + confs["pos_sf"] >= confs["pos_c"]:
-            if three_rate >= min_three_rate:
-                return "S-PF", "(Max[P] == PF) AND (P[PG] + P[SG] + P[SF] >= P[C])", "F/C?"
-            return (
-                "PF/C",
-                f"(S4:)(Max[P] == PF) AND (P[PG] + P[SG] + P[SF] >= P[C]) BUT 3PR%[{three_rate * 100:.1f}] < 20%",
-                "F/C?",
-            )
-        elif confs["pos_c"] >= 0.85:
-            return "C", "(P[C] >= 85%)", "F/C?"
-        # (else fallback, ts:544-549)
-        return (
-            "PF/C",
-            "(Max[P] == C) OR ((Max[P] == PF) AND (P[PG] + P[SG] + P[SF] < P[C]))",
-            "F/C?",
-        )
-
-    pos, diag, fallback_pos = _get_position()
+    pos, diag, fallback_pos = _position_rule(confs, player)
+    if pos in ("PG", "s-PG") and confs_no_height is not None:
+        pos_no_height, diag_no_height = build_position(confs_no_height, None, player, team_season)
+        if {pos, pos_no_height} == {"PG", "s-PG"}:
+            pos = pos_no_height
+            diag = f"{diag_no_height} ('PG' vs 's-PG', ignore height)"
 
     # `player?.off_usage?.value || 0` / `player?.off_team_poss?.value || 0` (ts:553-554).
     usage = _field_value(player, "off_usage") or 0

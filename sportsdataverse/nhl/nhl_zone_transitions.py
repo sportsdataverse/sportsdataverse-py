@@ -95,6 +95,41 @@ def _actor_id() -> pl.Expr:
     )
 
 
+def _transition_candidates(poss: pl.DataFrame) -> pl.DataFrame:
+    # Sort per game by event order; prior zone is computed per (game, period, team) so
+    # entry/exit detection never leaks across games, periods or teams: a period opens
+    # with a faceoff at center ice, whatever zone the team ended the last one in. The controlled
+    # signal, by contrast, needs the WHOLE-GAME event order (any team) -- see
+    # the module docstring's "event-sequence-aware" note: possession retention
+    # means the entering team wins the very next possession event overall, not
+    # just some later event of its own with an opponent touch in between.
+    poss = poss.sort(["_game", "event_idx"])
+    poss = poss.with_columns(
+        pl.col("zone_code").shift(1).over(["_game", "period", "_team"]).alias("_prev_zone"),
+        pl.col("_team").shift(-1).over("_game").alias("_next_event_team"),
+        pl.col("_secs").shift(-1).over("_game").alias("_next_event_secs"),
+    )
+    # seconds_to_next: elapsed to the next possession event. _secs is
+    # WITHIN-period, so at a period boundary the next event's _secs resets to a
+    # small value and the raw diff goes negative -- that's the tell it crossed a
+    # period (a negative diff <=> period rollover, since inside a period
+    # event-order == increasing elapsed time). Null it there: an entry whose
+    # next possession event is in a later period has no measurable in-period
+    # retention window, so it must not count as controlled below (null <= window
+    # is null -> False), and the output column must not report a bogus negative.
+    _raw_secs_to_next = (pl.col("_next_event_secs") - pl.col("_secs")).cast(pl.Float64)
+    poss = poss.with_columns(
+        pl.when((pl.col("_prev_zone").is_in(["N", "D"])) & (pl.col("zone_code") == "O"))
+        .then(pl.lit("entry"))
+        .when((pl.col("_prev_zone") == "D") & (pl.col("zone_code") == "N"))
+        .then(pl.lit("exit"))
+        .otherwise(pl.lit(None, dtype=pl.Utf8))
+        .alias("transition_type"),
+        pl.when(_raw_secs_to_next >= 0).then(_raw_secs_to_next).otherwise(None).alias("seconds_to_next"),
+    )
+    return poss.filter(pl.col("transition_type").is_not_null())
+
+
 def infer_zone_transitions(
     pbp: pl.DataFrame,
     *,
@@ -146,38 +181,7 @@ def infer_zone_transitions(
     if poss.height == 0:
         return pl.DataFrame(schema=TRANSITION_SCHEMA)
 
-    # Sort per game by event order; prior zone is computed per (game, period, team) so
-    # entry/exit detection never leaks across games, periods or teams: a period opens
-    # with a faceoff at center ice, whatever zone the team ended the last one in. The controlled
-    # signal, by contrast, needs the WHOLE-GAME event order (any team) -- see
-    # the module docstring's "event-sequence-aware" note: possession retention
-    # means the entering team wins the very next possession event overall, not
-    # just some later event of its own with an opponent touch in between.
-    poss = poss.sort(["_game", "event_idx"])
-    poss = poss.with_columns(
-        pl.col("zone_code").shift(1).over(["_game", "period", "_team"]).alias("_prev_zone"),
-        pl.col("_team").shift(-1).over("_game").alias("_next_event_team"),
-        pl.col("_secs").shift(-1).over("_game").alias("_next_event_secs"),
-    )
-    # seconds_to_next: elapsed to the next possession event. _secs is
-    # WITHIN-period, so at a period boundary the next event's _secs resets to a
-    # small value and the raw diff goes negative -- that's the tell it crossed a
-    # period (a negative diff <=> period rollover, since inside a period
-    # event-order == increasing elapsed time). Null it there: an entry whose
-    # next possession event is in a later period has no measurable in-period
-    # retention window, so it must not count as controlled below (null <= window
-    # is null -> False), and the output column must not report a bogus negative.
-    _raw_secs_to_next = (pl.col("_next_event_secs") - pl.col("_secs")).cast(pl.Float64)
-    poss = poss.with_columns(
-        pl.when((pl.col("_prev_zone").is_in(["N", "D"])) & (pl.col("zone_code") == "O"))
-        .then(pl.lit("entry"))
-        .when((pl.col("_prev_zone") == "D") & (pl.col("zone_code") == "N"))
-        .then(pl.lit("exit"))
-        .otherwise(pl.lit(None, dtype=pl.Utf8))
-        .alias("transition_type"),
-        pl.when(_raw_secs_to_next >= 0).then(_raw_secs_to_next).otherwise(None).alias("seconds_to_next"),
-    )
-    transitions = poss.filter(pl.col("transition_type").is_not_null())
+    transitions = _transition_candidates(poss)
     if transitions.height == 0:
         return pl.DataFrame(schema=TRANSITION_SCHEMA)
 

@@ -27,7 +27,7 @@ import re
 import tempfile
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeGuard as _TypeGuard, TypedDict as _TypedDict
 
 import numpy as np
 import polars as pl
@@ -104,20 +104,27 @@ def _sha256(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
 
-def _read_manifest(raw: bytes, name: str = _XG_MANIFEST, boosters: tuple[str, ...] = _XG_BOOSTERS) -> dict:
+class _ReleaseManifest(_TypedDict):
+    files: dict[str, object]
+    xg_model_ps: object
+
+
+def _pins_models(value: object, boosters: tuple[str, ...]) -> _TypeGuard[_ReleaseManifest]:
+    if not isinstance(value, dict) or "xg_model_ps" not in value:
+        return False
+    pins = value.get("files")
+    return isinstance(pins, dict) and all(re.fullmatch(r"[0-9a-f]{64}", str(pins.get(fn, ""))) for fn in boosters)
+
+
+def _read_manifest(raw: bytes, name: str = _XG_MANIFEST, boosters: tuple[str, ...] = _XG_BOOSTERS) -> _ReleaseManifest:
     """Parse a release manifest; raise ``ValueError`` unless it pins every booster."""
-    m = json.loads(raw)
-    pins = m.get("files") if isinstance(m, dict) else None
-    if not (
-        isinstance(pins, dict)
-        and "xg_model_ps" in m
-        and all(re.fullmatch(r"[0-9a-f]{64}", str(pins.get(fn, ""))) for fn in boosters)
-    ):
+    manifest: object = json.loads(raw)
+    if not _pins_models(manifest, boosters):
         raise ValueError(
             f"the nhl_xg_models release manifest {name} is not in the expected format: "
             f"it must carry xg_model_ps and a sha256 for each of {', '.join(boosters)}"
         )
-    return m
+    return manifest
 
 
 def _commit_set(d: Path, files: dict[str, bytes]) -> None:
@@ -215,7 +222,8 @@ def _ensure_release_models(model_dir: str | Path | None, manifest_name: str, boo
             cache_ttl=0,
         )
         r.raise_for_status()  # download returns, rather than raises, a spent retryable status
-        return r.content
+        content: bytes = r.content
+        return content
 
     cached = d / manifest_name
     raw: bytes | None
@@ -448,15 +456,54 @@ def add_shot_geometry(df: pl.DataFrame, *, league: str = "nhl") -> pl.DataFrame:
     )
 
 
-def _feature_matrix(sub: pl.DataFrame, feats: list[str]) -> np.ndarray:
+def _feature_matrix(sub: pl.DataFrame, feats: list[str]) -> np.ndarray[tuple[int, int], np.dtype[np.float32]]:
     """Preserve the producer's row-level null encoding, but require the trained schema."""
     missing = sorted(set(feats) - set(sub.columns))
     if missing:
         raise ValueError(f"Missing required xG booster features: {', '.join(missing)}")
-    arr = np.empty((sub.height, len(feats)), dtype=np.float32)
+    arr: np.ndarray[tuple[int, int], np.dtype[np.float32]] = np.empty((sub.height, len(feats)), dtype=np.float32)
     for j, f in enumerate(feats):
         arr[:, j] = sub[f].cast(pl.Float64).fill_null(0).to_numpy()
     return arr
+
+
+def _join_predictions(pbp: pl.DataFrame, xg_results: pl.DataFrame, penalty_shot: float) -> pl.DataFrame:
+    # event_id is scoped PER-GAME (not globally unique) -- the join key must be the
+    # composite (game_id, event_id), or rows from different games sharing an event_id
+    # fan out into duplicate joined rows.
+    for key in ("game_id", "event_id"):
+        assert pbp.schema[key] == xg_results.schema[key], (
+            f"{key} dtype mismatch: pbp={pbp.schema[key]} vs xg_results={xg_results.schema[key]}"
+        )
+    out = pbp.join(xg_results, on=["game_id", "event_id"], how="left")
+    if "secondary_type" in out.columns:
+        out = out.with_columns(
+            xg=pl.when(pl.col("secondary_type") == "Penalty Shot").then(penalty_shot).otherwise(pl.col("xg")),
+        )
+    if "event_idx" in out.columns:
+        out = out.sort("event_idx")
+    return out
+
+
+def _predict_shots(prep: pl.DataFrame, models: dict) -> pl.DataFrame:
+    import xgboost as xgb
+
+    parts = []
+    for sub, feats, booster in (
+        (prep.filter(pl.col("strength_state") == "5v5"), models["feats_5v5"], models["m5v5"]),
+        (prep.filter(pl.col("strength_state") != "5v5"), models["feats_st"], models["mst"]),
+    ):
+        if sub.height == 0:
+            continue
+        dm = xgb.DMatrix(_feature_matrix(sub, feats), feature_names=list(feats))
+        preds = booster.predict(dm)
+        parts.append(sub.select("game_id", "event_id").with_columns(xg=pl.Series(preds, dtype=pl.Float64)))
+
+    return (
+        pl.concat(parts)
+        if parts
+        else pl.DataFrame(schema={"game_id": pl.Int64, "event_id": pl.Int64, "xg": pl.Float64})
+    )
 
 
 def nhl_xg(
@@ -533,8 +580,6 @@ def nhl_xg(
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    import xgboost as xgb
-
     from sportsdataverse.nhl.nhl_shot_quality import _SCORES  # that module imports this one
 
     # The published play-by-play carries its own `xg`, and `nhl_shot_quality` leaves `x_on_goal` and the outcome
@@ -553,36 +598,7 @@ def nhl_xg(
         out = add_shot_geometry(out, league=league)
         return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
-    parts = []
-    for sub, feats, booster in (
-        (prep.filter(pl.col("strength_state") == "5v5"), models["feats_5v5"], models["m5v5"]),
-        (prep.filter(pl.col("strength_state") != "5v5"), models["feats_st"], models["mst"]),
-    ):
-        if sub.height == 0:
-            continue
-        dm = xgb.DMatrix(_feature_matrix(sub, feats), feature_names=list(feats))
-        preds = booster.predict(dm)
-        parts.append(sub.select("game_id", "event_id").with_columns(xg=pl.Series(preds, dtype=pl.Float64)))
-
-    xg_results = (
-        pl.concat(parts)
-        if parts
-        else pl.DataFrame(schema={"game_id": pl.Int64, "event_id": pl.Int64, "xg": pl.Float64})
-    )
-    # event_id is scoped PER-GAME (not globally unique) -- the join key must be the
-    # composite (game_id, event_id), or rows from different games sharing an event_id
-    # fan out into duplicate joined rows.
-    for key in ("game_id", "event_id"):
-        assert pbp.schema[key] == xg_results.schema[key], (
-            f"{key} dtype mismatch: pbp={pbp.schema[key]} vs xg_results={xg_results.schema[key]}"
-        )
-    out = pbp.join(xg_results, on=["game_id", "event_id"], how="left")
-    if "secondary_type" in out.columns:
-        out = out.with_columns(
-            xg=pl.when(pl.col("secondary_type") == "Penalty Shot").then(models["ps"]).otherwise(pl.col("xg")),
-        )
-    if "event_idx" in out.columns:
-        out = out.sort("event_idx")
+    out = _join_predictions(pbp, _predict_shots(prep, models), models["ps"])
     out = add_shot_geometry(out, league=league)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 

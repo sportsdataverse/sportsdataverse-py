@@ -90,7 +90,7 @@ _FIRST_SEASON = 1950
 # ---------------------------------------------------------------------------
 
 
-def _int_id(value: Any) -> Optional[int]:
+def _int_id(value: Any) -> int | None:
     """An id as ``int`` (an int or a digit string); ``None`` passes through.
 
     Raises:
@@ -107,7 +107,7 @@ def _int_id(value: Any) -> Optional[int]:
     raise ValueError(f"an id must be an integer; got {value!r}")
 
 
-def _season(season: Any) -> Optional[int]:
+def _season(season: Any) -> int | None:
     """Validate a season year; FIBA's native key equals the sdv key, so nothing is mapped.
 
     Club competitions key a season by its END year, national-team events by the event year,
@@ -126,7 +126,7 @@ def _season(season: Any) -> Optional[int]:
     return year
 
 
-def _window_date(value: Any) -> Optional[str]:
+def _window_date(value: Any) -> str | None:
     """A ``YYYY-MM-DD`` date (or ``date`` / ``datetime`` / ISO string) as the API's ``YYYY-MM-DDT00:00:00Z``.
 
     GDAP compares the venue-local ``gameDateTime`` and ignores the ``Z``; ``dateTo`` is exclusive.
@@ -158,6 +158,14 @@ _STAFF_CONTAINERS = frozenset({"coaches", "nominations", "officials", "Officials
 _STAFF_KEYS = frozenset({"dateOfBirth", "birthDate"})
 
 
+def _scrub_mapping(obj: dict[str, Any], staff: bool = False, root_staff: bool = False) -> dict[str, Any]:
+    return {
+        k: _scrub(v, staff or k in _STAFF_CONTAINERS, False)
+        for k, v in obj.items()
+        if k not in _CONTACT_KEYS and not ((staff or root_staff) and k in _STAFF_KEYS)
+    }
+
+
 def _scrub(obj: Any, staff: bool = False, root_staff: bool = False) -> Any:
     """``obj`` without contact details and without coaches' / officials' dates of birth.
 
@@ -167,11 +175,7 @@ def _scrub(obj: Any, staff: bool = False, root_staff: bool = False) -> Any:
     birth (rosters, awards) are public and stay.
     """
     if isinstance(obj, dict):
-        return {
-            k: _scrub(v, staff or k in _STAFF_CONTAINERS, False)
-            for k, v in obj.items()
-            if k not in _CONTACT_KEYS and not ((staff or root_staff) and k in _STAFF_KEYS)
-        }
+        return _scrub_mapping(obj, staff, root_staff)
     if isinstance(obj, list):
         return [_scrub(x, staff, root_staff) for x in obj]
     return obj
@@ -245,7 +249,7 @@ def _method(url: str) -> str:
     return urlsplit(url).path.rsplit("/", 1)[-1]
 
 
-def _scope_error(method: str, body: Any, params: Mapping[str, Any]) -> Optional[str]:
+def _scope_error(method: str, body: Any, params: Mapping[str, Any]) -> str | None:
     """Why ``body`` is not about what was asked, or ``None``."""
     rows = body if isinstance(body, list) else [body]
     alts = _SCOPES.get(method)
@@ -326,6 +330,22 @@ _ANCHORS = {
 _FLIGHT_REF = re.compile(r"\$([0-9a-fA-F]+):(.+)")
 
 
+def _resolve_reference(obj: str, roots: Mapping[str, Any], depth: int) -> Any:
+    match = _FLIGHT_REF.fullmatch(obj)
+    segs = match.group(2).split(":") if match else []
+    if len(segs) >= 2 and segs[0] == "props" and segs[1] in roots:
+        target: Any = roots[segs[1]]
+        for seg in segs[2:]:
+            if isinstance(target, list) and seg.isdigit() and int(seg) < len(target):
+                target = target[int(seg)]
+            elif isinstance(target, dict) and seg in target:
+                target = target[seg]
+            else:
+                raise AssetFetchError(f"fiba.basketball game page: a dangling flight reference {obj!r}")
+        return _resolve(copy.deepcopy(target), roots, depth + 1)
+    raise AssetFetchError(f"fiba.basketball game page: an unhandled flight token {obj[:40]!r}")
+
+
 def _resolve(obj: Any, roots: Mapping[str, Any], depth: int = 0) -> Any:
     """Replace the React flight tokens of ``obj``; any token it does not know raises (fail closed).
 
@@ -346,22 +366,10 @@ def _resolve(obj: Any, roots: Mapping[str, Any], depth: int = 0) -> Any:
         return obj[1:]
     if obj.startswith("$D"):
         return obj[2:]
-    match = _FLIGHT_REF.fullmatch(obj)
-    segs = match.group(2).split(":") if match else []
-    if len(segs) >= 2 and segs[0] == "props" and segs[1] in roots:
-        target: Any = roots[segs[1]]
-        for seg in segs[2:]:
-            if isinstance(target, list) and seg.isdigit() and int(seg) < len(target):
-                target = target[int(seg)]
-            elif isinstance(target, dict) and seg in target:
-                target = target[seg]
-            else:
-                raise AssetFetchError(f"fiba.basketball game page: a dangling flight reference {obj!r}")
-        return _resolve(copy.deepcopy(target), roots, depth + 1)
-    raise AssetFetchError(f"fiba.basketball game page: an unhandled flight token {obj[:40]!r}")
+    return _resolve_reference(obj, roots, depth)
 
 
-def _extract_page(text: str, game_id: int, where: str) -> Dict[str, Any]:
+def _extract_page(text: str, game_id: int, where: str) -> dict[str, Any]:
     """The game objects of a ``text/x-component`` payload, flight tokens resolved.
 
     Raises:
@@ -394,7 +402,7 @@ def _slugify(name: str) -> str:
 
 
 @functools.lru_cache(maxsize=256)
-def _competition_family(comp: int) -> Optional[Tuple[int, str]]:
+def _competition_family(comp: int) -> tuple[int, str] | None:
     """``(family id, marketing name)`` of a competition from getGdapCompetitionById, or ``None`` when GDAP gives none."""
     body = _gdap(f"{GDAP_URL}/getGdapCompetitionById", {"gdapCompetitionId": comp})
     name = _dig(body, ("competitionMarketingName", "marketingName"))
@@ -414,7 +422,7 @@ def _competition_slug(comp: int) -> str:
 _codes: Dict[int, Dict[int, Optional[Tuple[str, str]]]] = {}
 
 
-def _team_codes(comp: int, game_id: int) -> Tuple[str, str]:
+def _team_codes(comp: int, game_id: int) -> tuple[str, str]:
     """``(teamA code, teamB code)`` of a game from its competition's schedule (cached per competition).
 
     A game the schedule does not list is looked up in GDAP: an unknown id is ``NoDataError``, a
@@ -502,7 +510,7 @@ class _NotFoundShell(AssetFetchError):
 _EVENT_RE = re.compile(r"/en/events/([A-Za-z0-9._~%-]+)")
 
 
-def _event_slug(comp: int) -> Optional[str]:
+def _event_slug(comp: int) -> str | None:
     """The ``eventSlug`` of a competition that has an event page: its history URL answers 307 to it."""
     probe = f"{SITE_URL}/en/history/{_competition_slug(comp)}/{comp}"
     resp = _fetch_page(probe, {}, follow=False)
@@ -512,7 +520,7 @@ def _event_slug(comp: int) -> Optional[str]:
     return found.group(1) if found else None
 
 
-def _fetch_game_page(real: str, game_id: int, headers: Mapping[str, str]) -> Dict[str, Any]:
+def _fetch_game_page(real: str, game_id: int, headers: Mapping[str, str]) -> dict[str, Any]:
     """One game-page URL -> its extracted objects; the not-found shell raises :class:`_NotFoundShell`."""
     where = _rt._where(real)
     resp = _fetch_page(real, headers)
@@ -529,7 +537,7 @@ def _fetch_game_page(real: str, game_id: int, headers: Mapping[str, str]) -> Dic
         raise
 
 
-def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> Dict[str, Any]:
+def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> dict[str, Any]:
     """The checked game-page objects of ``/en/games/<game_id>`` for competition ``params['comp']``.
 
     The archive (history) URL is tried first; when it answers the not-found shell the competition's
@@ -572,7 +580,7 @@ def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> Dict[str, Any]:
         raise AssetFetchError(f"{where}: the box score is for game {details.get('id')!r}, asked {game_id}")
     if page["game"].get("isLive") is True:
         raise AssetFetchError(f"{where}: game {game_id} is still live; its box score is not final")
-    return _scrub(page)
+    return _scrub_mapping(page)
 
 
 # ---------------------------------------------------------------------------
@@ -582,7 +590,7 @@ def _page(url: str, params: Mapping[str, Any], **kwargs: Any) -> Dict[str, Any]:
 
 @_one_proxy
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a FIBA route: a GDAP method as checked JSON, or a game page as its extracted objects.
 
     Args:

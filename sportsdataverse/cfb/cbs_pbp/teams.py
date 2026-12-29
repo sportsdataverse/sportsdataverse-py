@@ -27,10 +27,8 @@ leaves one 2015+ FBS/FCS school unmapped: UT Rio Grande Valley (football from 20
 
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
-
 #: ESPN team id -> ``(CBS team id, ESPN abbreviation, location, mascot)``; comment = ESPN display name.
-_CBS_TEAM_BY_ESPN: Dict[str, Tuple[int, str, str, str]] = {
+_CBS_TEAM_BY_ESPN: dict[str, tuple[int, str, str, str]] = {
     "2": (477, "AUB", "Auburn", "Tigers"),  # Auburn Tigers
     "5": (456, "UAB", "UAB", "Blazers"),  # UAB Blazers
     "6": (815, "USA", "South Alabama", "Jaguars"),  # South Alabama Jaguars
@@ -360,9 +358,9 @@ _CBS_TEAM_BY_ESPN: Dict[str, Tuple[int, str, str, str]] = {
 }
 
 #: CBS team id -> ESPN team id (the reverse of the same snapshot).
-_ESPN_TEAM_BY_CBS: Dict[str, str] = {str(v[0]): k for k, v in _CBS_TEAM_BY_ESPN.items()}
+_ESPN_TEAM_BY_CBS: dict[str, str] = {str(v[0]): k for k, v in _CBS_TEAM_BY_ESPN.items()}
 
 
-def _cbs_team(espn_team_id: object) -> Optional[Tuple[int, str, str, str]]:
+def _cbs_team(espn_team_id: object) -> tuple[int, str, str, str] | None:
     """``(CBS team id, ESPN abbreviation, location, mascot)`` for an ESPN team id, or None."""
     return _CBS_TEAM_BY_ESPN.get(str(espn_team_id))

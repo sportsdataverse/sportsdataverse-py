@@ -1,0 +1,164 @@
+{
+  "source": {
+    "ncaa": "5d625d695849f2ac310d11682ea15a181a88a5d3",
+    "espn": "94219e4df99fcce2eaac91357558c89321044bcf",
+    "season": 2026,
+    "scope": "Missing WBB finals and the Navy and Lehigh rows on January 17. NCAA extracts are limited to the two teams."
+  },
+  "missing": [
+    {
+      "game_id": 401823071,
+      "date": "2026-01-17T18:00Z",
+      "home_id": 2426,
+      "away_id": 2329,
+      "play_by_play_available": false,
+      "notes_headline": "Navy wins due to Lehigh forfeit"
+    },
+    {
+      "game_id": 401824238,
+      "date": "2026-01-15T23:00Z",
+      "home_id": 2441,
+      "away_id": 2130,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401824240,
+      "date": "2026-01-24T19:00Z",
+      "home_id": 2130,
+      "away_id": 2385,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401824241,
+      "date": "2026-01-31T18:00Z",
+      "home_id": 2385,
+      "away_id": 2130,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401824243,
+      "date": "2026-02-07T19:00Z",
+      "home_id": 2130,
+      "away_id": 2441,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401825813,
+      "date": "2025-11-12T23:00Z",
+      "home_id": 2441,
+      "away_id": 131731,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401825815,
+      "date": "2025-11-17T23:00Z",
+      "home_id": 2441,
+      "away_id": 131664,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401825818,
+      "date": "2026-01-22T23:00Z",
+      "home_id": 2385,
+      "away_id": 2441,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401825819,
+      "date": "2026-01-29T23:00Z",
+      "home_id": 2441,
+      "away_id": 2385,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401830625,
+      "date": "2025-11-03T20:30Z",
+      "home_id": 2837,
+      "away_id": 123546,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    },
+    {
+      "game_id": 401830626,
+      "date": "2025-11-09T20:30Z",
+      "home_id": 2837,
+      "away_id": 2905,
+      "play_by_play_available": true,
+      "notes_headline": ""
+    }
+  ],
+  "teams": [
+    {
+      "season": "2026",
+      "season_ncaa": "2025-26",
+      "league": "wbb",
+      "ncaa_team_id": "609933",
+      "team": "Navy",
+      "conference": "Patriot",
+      "division": "I",
+      "espn_team_id": "2426",
+      "espn_display_name": "Navy Midshipmen",
+      "espn_mascot": "Midshipmen"
+    },
+    {
+      "season": "2026",
+      "season_ncaa": "2025-26",
+      "league": "wbb",
+      "ncaa_team_id": "610464",
+      "team": "Lehigh",
+      "conference": "Patriot",
+      "division": "I",
+      "espn_team_id": "2329",
+      "espn_display_name": "Lehigh Mountain Hawks",
+      "espn_mascot": "Mountain Hawks"
+    }
+  ],
+  "schedules": [
+    {
+      "season": "2026",
+      "league": "wbb",
+      "team_id": "609933",
+      "team": "Navy",
+      "espn_team_id": "2426",
+      "contest_id": null,
+      "game_date": "01/17/2026 01:00 PM",
+      "home": "Navy",
+      "home_score": null,
+      "away": "Lehigh",
+      "away_score": null,
+      "opponent": "Lehigh",
+      "opponent_id": "610464",
+      "opponent_espn_team_id": "2329",
+      "is_neutral": false,
+      "detail": "Canceled",
+      "attendance": null
+    },
+    {
+      "season": "2026",
+      "league": "wbb",
+      "team_id": "610464",
+      "team": "Lehigh",
+      "espn_team_id": "2329",
+      "contest_id": null,
+      "game_date": "01/17/2026 01:00 PM",
+      "home": "Navy",
+      "home_score": null,
+      "away": "Lehigh",
+      "away_score": null,
+      "opponent": "Navy",
+      "opponent_id": "609933",
+      "opponent_espn_team_id": "2426",
+      "is_neutral": false,
+      "detail": "Canceled",
+      "attendance": null
+    }
+  ]
+}

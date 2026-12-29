@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
-from itertools import pairwise
 from collections import Counter, defaultdict
-from typing import Any, Union
+from itertools import pairwise
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -15,7 +15,6 @@ from sportsdataverse.dl_utils import underscore
 from sportsdataverse.nba import nba_pbp_constants as C
 from sportsdataverse.nba.nba_lineups import _fold_name, _parse_sub_in_name
 from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
-
 
 # ---------------------------------------------------------------------------
 # Network fetchers (injectable for offline tests)
@@ -298,6 +297,35 @@ def _reb_after_its_miss(df: pl.DataFrame) -> dict[int, int]:
     return moves
 
 
+def _free_throw_runs(rows: pl.DataFrame) -> list[tuple[list[dict[str, Any]], int]]:
+    """Find runs eligible for ordering before rejecting overlaps across trips."""
+    runs: list[tuple[list[dict[str, Any]], int]] = []
+    for tick in _ticks(rows, rows.columns):
+        if tick[0]["period"] is None or tick[0]["clock"] is None:
+            continue  # an unknown period or clock does not place the attempts in one tick
+        # an unknown shooter (null or 0 person_id) never joins a trip: two such shooters would share one
+        fts = [r for r in tick if r["event_type"] == "free_throw" and not r["_technical"] and r["person_id"]]
+        trips = _ft_trips(fts)
+        shooters = [trip[0]["person_id"] for trip in trips]
+        for trip in trips:
+            if shooters.count(trip[0]["person_id"]) > 1:
+                continue  # the shooter's attempts split into fragments: N does not rise in typed order, so none moves
+            ids = [r["_order_id"] for r in trip]
+            if ids == sorted(ids) or sum(_posted_score(r) is not None for r in trip) > 1:
+                continue  # listed in attempt order, or the posted scores can judge it (ft_in_typed_order)
+            run = _typed_run(tick, trip)
+            own = {r["payload_position"] for r in trip}
+            if any(
+                r["action_number"] is None
+                or r["event_type"] == "made_shot"
+                or (r["event_type"] == "free_throw" and r["payload_position"] not in own)
+                for r in run
+            ):
+                continue
+            runs.append((run, min(r["_order_id"] for r in run)))
+    return runs
+
+
 def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
     """Named repair ``ft_in_trip_order``: ``{payload_position: run anchor action_id}`` per re-sorted row.
 
@@ -338,30 +366,7 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
         _ft_result(),
         "seconds_remaining",
     )
-    runs: list[tuple[list[dict[str, Any]], int]] = []
-    for tick in _ticks(rows, rows.columns):
-        if tick[0]["period"] is None or tick[0]["clock"] is None:
-            continue  # an unknown period or clock does not place the attempts in one tick
-        # an unknown shooter (null or 0 person_id) never joins a trip: two such shooters would share one
-        fts = [r for r in tick if r["event_type"] == "free_throw" and not r["_technical"] and r["person_id"]]
-        trips = _ft_trips(fts)
-        shooters = [trip[0]["person_id"] for trip in trips]
-        for trip in trips:
-            if shooters.count(trip[0]["person_id"]) > 1:
-                continue  # the shooter's attempts split into fragments: N does not rise in typed order, so none moves
-            ids = [r["_order_id"] for r in trip]
-            if ids == sorted(ids) or sum(_posted_score(r) is not None for r in trip) > 1:
-                continue  # listed in attempt order, or the posted scores can judge it (ft_in_typed_order)
-            run = _typed_run(tick, trip)
-            own = {r["payload_position"] for r in trip}
-            if any(
-                r["action_number"] is None
-                or r["event_type"] == "made_shot"
-                or (r["event_type"] == "free_throw" and r["payload_position"] not in own)
-                for r in run
-            ):
-                continue
-            runs.append((run, min(r["_order_id"] for r in run)))
+    runs = _free_throw_runs(rows)
     # Two trips whose runs share a row (a rebound each run spans) cannot both sort as typed: the row would take
     # whichever anchor came last. Neither moves; disjoint runs move as before.
     claimed = Counter(r["payload_position"] for run, _ in runs for r in run)
@@ -670,7 +675,7 @@ def nba_enhanced_pbp(
     league_id: str = "00",
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch and parse enhanced v3 play-by-play for a single game.
 
     Combines a live network call to ``nba_stats_playbyplayv3`` with
@@ -727,7 +732,7 @@ def _classify_events(df: pl.DataFrame) -> pl.DataFrame:
 
     # 2. Boolean event-flag columns
     et = pl.col("event_type")
-    df = df.with_columns(
+    return df.with_columns(
         (et == "made_shot").alias("is_made_shot"),
         (et == "missed_shot").alias("is_missed_shot"),
         (et == "free_throw").alias("is_free_throw"),
@@ -739,7 +744,6 @@ def _classify_events(df: pl.DataFrame) -> pl.DataFrame:
         (et == "timeout").alias("is_timeout"),
         (et == "period").alias("is_period"),
     )
-    return df
 
 
 #: ``person_id`` the feed's plays give a player whom every box score lists under another id. The WNBA's 1997 and 1998

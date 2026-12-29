@@ -1,0 +1,92 @@
+{
+  "statusType": "Commits",
+  "commits": {
+    "pagination": {
+      "count": 952,
+      "offset": 0,
+      "limit": 25,
+      "itemsPerPage": 25,
+      "currentPage": 1,
+      "pageCount": 39
+    },
+    "list": [
+      {
+        "order": 3,
+        "type": "Committed",
+        "count": 5,
+        "players": [
+          {
+            "key": 249064,
+            "recruitmentKey": 221531,
+            "commitStatus": {
+              "type": "Committed",
+              "date": "2026-07-10T13:15:00",
+              "recruitmentYear": 2028,
+              "recruitmentKey": 0
+            }
+          },
+          {
+            "key": 246498,
+            "recruitmentKey": 215827,
+            "commitStatus": {
+              "type": "Committed",
+              "date": "2026-07-26T15:56:00",
+              "recruitmentYear": 2028,
+              "recruitmentKey": 0
+            }
+          }
+        ]
+      },
+      {
+        "order": 2,
+        "type": "Signed",
+        "count": 19,
+        "players": [
+          {
+            "key": 242306,
+            "recruitmentKey": 209317,
+            "commitStatus": {
+              "type": "Signed",
+              "date": "2026-10-31T09:00:00",
+              "recruitmentYear": 2027,
+              "recruitmentKey": 0
+            }
+          },
+          {
+            "key": 251012,
+            "recruitmentKey": 226544,
+            "commitStatus": {
+              "type": "Signed",
+              "date": "2026-09-09T15:00:00",
+              "recruitmentYear": 2027,
+              "recruitmentKey": 0
+            }
+          }
+        ]
+      },
+      {
+        "order": 1,
+        "type": "Enrolled",
+        "count": 1,
+        "players": [
+          {
+            "key": 291271,
+            "recruitmentKey": 275549,
+            "commitStatus": {
+              "type": "Enrolled",
+              "date": "2026-07-20T14:30:00",
+              "recruitmentYear": 2026,
+              "recruitmentKey": 0
+            }
+          }
+        ]
+      },
+      {
+        "order": 4,
+        "type": "Transferred",
+        "count": 0,
+        "players": []
+      }
+    ]
+  }
+}

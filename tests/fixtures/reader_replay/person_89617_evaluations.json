@@ -1,0 +1,22 @@
+{
+  "pagination": {
+    "count": 1,
+    "offset": 0,
+    "limit": 25,
+    "itemsPerPage": 25,
+    "currentPage": 1,
+    "pageCount": 1
+  },
+  "list": [
+    {
+      "key": 741,
+      "recruitmentKey": 122608,
+      "authorKey": 452275,
+      "primary": true,
+      "category": "Summary",
+      "dateAdded": "2022-05-31T23:51:51Z",
+      "dateUpdatedUnix": 1654041111,
+      "dateUpdated": "2022-05-31T23:51:51Z"
+    }
+  ]
+}

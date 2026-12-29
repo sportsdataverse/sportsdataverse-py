@@ -1,0 +1,156 @@
+"""Compare two aligned counting-stat releases with independent boxes and a final-game list.
+
+See release-check.md for the input contract. Reads local files only. Does not
+publish, bless a baseline, change a floor or suppress known discrepancies.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Literal, TypedDict
+
+import polars as pl
+
+from tools.validation.box_audit import audit, save
+
+
+class _Input(TypedDict):
+    sha256: str
+    rows: int
+    schema: list[list[str]]
+
+
+class _Comparison(TypedDict):
+    """Manifest contract shared by the offline report and CLI exit decision."""
+
+    version: Literal[1]
+    dataset: str
+    level: Literal["team", "player"]
+    stats: list[str]
+    producer: str
+    library: str
+    model: str | None
+    inputs: dict[str, _Input]
+    controls: list[str]
+    readback_checked: bool
+    findings: dict[str, dict[str, int]]
+    status: Literal["review", "clean"]
+
+
+def _revision(value: str) -> str:
+    if not re.fullmatch("[0-9a-fA-F]{40}", value):
+        raise argparse.ArgumentTypeError("supply the full commit SHA")
+    return value.lower()
+
+
+def _read(path: Path) -> tuple[pl.DataFrame, _Input]:
+    # Parse precisely the bytes we hash. Aligned tables, not raw play feeds.
+    data = path.read_bytes()
+    frame = pl.read_parquet(io.BytesIO(data))
+    return frame, {
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "rows": frame.height,
+        "schema": [[k, str(v)] for k, v in frame.schema.items()],
+    }
+
+
+def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, _Input]]:
+    names = ["candidate", "baseline", "official", "finals"]
+    if args.readback:
+        names.append("readback")
+    frames = {}
+    inputs = {}
+    seen: list[Path] = []
+    for name in names:
+        path = getattr(args, name)
+        if not path.is_file() or any(path.samefile(other) for other in seen):
+            raise ValueError(f"{name} must be a separate local file")
+        seen.append(path)
+        frames[name], inputs[name] = _read(path)
+    return frames, inputs
+
+
+def _compare(args: argparse.Namespace) -> _Comparison:
+    frames, inputs = _load(args)
+    controls = []
+    if inputs["candidate"]["schema"] != inputs["baseline"]["schema"]:
+        controls.append("schema_changed")
+    if args.readback and inputs["candidate"]["sha256"] != inputs["readback"]["sha256"]:
+        controls.append("readback_mismatch")
+    issues = {
+        name: audit(
+            frames[name],
+            frames["official"],
+            args.stats,
+            player=args.player,
+            expected=frames["finals"],
+        )
+        for name in ("baseline", "candidate")
+    }
+    args.out.mkdir(parents=True, exist_ok=False)
+    keys = ["game_id", "team_id"] + (["player_id"] if args.player else [])
+    # Dropping the same player from both sources is invisible to a plain
+    # candidate/official join. Preserve every disappearing baseline key.
+    lost = frames["baseline"].select(keys).unique().join(frames["candidate"].select(keys), on=keys, how="anti")
+    if lost.height:
+        controls.append("lost_baseline_keys")
+        lost.sort(keys).write_parquet(args.out / "lost-keys.parquet")
+    sides = frames["candidate"].group_by("game_id").agg(pl.col("team_id").drop_nulls().n_unique().alias("teams"))
+    incomplete = sides.filter(pl.col("teams") != 2)
+    if incomplete.height:
+        controls.append("unexpected_team_count")
+        incomplete.sort("game_id").write_parquet(args.out / "team-counts.parquet")
+    counts = {name: save(args.out / f"{name}.parquet", rows) for name, rows in issues.items()}
+    return {
+        "version": 1,
+        "dataset": args.dataset,
+        "level": "player" if args.player else "team",
+        "stats": args.stats,
+        "producer": args.producer,
+        "library": args.library,
+        "model": args.model,
+        "inputs": inputs,
+        "controls": controls,
+        "readback_checked": args.readback is not None,
+        "findings": counts,
+        "status": "review" if controls or counts["candidate"] else "clean",
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("baseline", "candidate", "official", "finals", "out"):
+        parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--readback", type=Path)
+    parser.add_argument("--dataset", required=True)
+    parser.add_argument("--producer", type=_revision, required=True)
+    parser.add_argument("--library", type=_revision, required=True)
+    parser.add_argument("--model")
+    parser.add_argument("--player", action="store_true")
+    parser.add_argument("--stats", nargs="+", required=True)
+    args = parser.parse_args(argv)
+    if not args.dataset.strip() or any(not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", s) for s in args.stats):
+        parser.error("provide a dataset and ordinary count column names")
+    try:
+        report = _compare(args)
+        # A directory without the final manifest is incomplete. Never reuse one.
+        payload = json.dumps(report, indent=2, allow_nan=False)
+        target = args.out / "manifest.json"
+        partial = args.out / "manifest.tmp"
+        partial.write_text(payload + "\n", encoding="utf-8")
+        partial.replace(target)
+    except (OSError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
+        print(f"Invalid release check: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps({"status": report["status"], "controls": report["controls"], "findings": report["findings"]}))
+    return int(report["status"] != "clean")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

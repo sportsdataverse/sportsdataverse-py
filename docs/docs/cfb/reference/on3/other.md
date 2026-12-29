@@ -528,7 +528,7 @@ Person sport rankings.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/person-sport-rankings`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/person-sport-rankings](https://api.on3.com/public/rdb/v1/person-sport-rankings)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/person-sport-rankings?sportKey=1&year=2025](https://api.on3.com/public/rdb/v1/person-sport-rankings?sportKey=1&year=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -556,7 +556,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_person_sport_rankings-example}
 
 ```python
-on3_person_sport_rankings()
+on3_person_sport_rankings(sport_key=1, year=2025)
 ```
 
 ## on3_predictions_user_key
@@ -654,7 +654,7 @@ Quotes key.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/quotes/{key}`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/quotes/1](https://api.on3.com/public/rdb/v1/quotes/1)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/quotes/26](https://api.on3.com/public/rdb/v1/quotes/26)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -679,7 +679,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_quotes_key-example}
 
 ```python
-on3_quotes_key(key=1)
+on3_quotes_key(key=26)
 ```
 
 ## on3_videos_video_key
@@ -688,7 +688,7 @@ Videos video key.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/videos/{video_key}`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/videos/1](https://api.on3.com/public/rdb/v1/videos/1)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/videos/159962](https://api.on3.com/public/rdb/v1/videos/159962)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -713,5 +713,5 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_videos_video_key-example}
 
 ```python
-on3_videos_video_key(video_key=1)
+on3_videos_video_key(video_key=159962)
 ```

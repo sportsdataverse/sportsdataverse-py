@@ -84,7 +84,7 @@ import datetime
 import functools
 import json
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from typing import Any, Iterable, Mapping, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -137,7 +137,7 @@ _STAFF_ROLE = re.compile(_STAFF.pattern + r"|tr(æ|ae)ner|trainer|leder|dommer|p
 # year before 1900 is filler.
 _ISO_DAY = re.compile(r"((?:19|20)\d{2}-\d{2}-\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?")
 # sportality_dtypes dtype codes -> polars dtypes.
-_SCHEMA_DTYPES: Dict[str, pl.DataType] = {
+_SCHEMA_DTYPES: dict[str, pl.DataType] = {
     "str": pl.Utf8(),
     "int": pl.Int64(),
     "float": pl.Float64(),
@@ -146,7 +146,7 @@ _SCHEMA_DTYPES: Dict[str, pl.DataType] = {
     "list[int]": pl.List(pl.Int64),
 }
 # A wrapper's documented column list -> that endpoint's {column: dtype} (lists are unique per endpoint).
-_BY_COLUMNS: Dict[tuple, Dict[str, pl.DataType]] = {
+_BY_COLUMNS: dict[tuple, dict[str, pl.DataType]] = {
     tuple(cols): {c: _SCHEMA_DTYPES[code] for c, code in cols.items()} for cols in SCHEMAS.values()
 }
 
@@ -209,9 +209,9 @@ def _column(key: str) -> str:
     return re.sub(r"[^0-9a-z_]+", "_", underscore(key)).strip("_")
 
 
-def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flatten(obj: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """Nested dicts -> one flat dict; keys joined by ``_`` (lists stay as values)."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for k, v in obj.items():
         key = f"{prefix}_{k}" if prefix else str(k)
         if isinstance(v, dict) and v:
@@ -221,7 +221,7 @@ def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _dict(v: Any) -> Dict[str, Any]:
+def _dict(v: Any) -> dict[str, Any]:
     """``v`` when it is a dict, else ``{}`` (keeps a malformed body from raising)."""
     return v if isinstance(v, dict) else {}
 
@@ -230,13 +230,13 @@ def _dict(v: Any) -> Dict[str, Any]:
 _SSGT_KEYS = ("originalSeasonSeriesGameTypeTeams", "seasonSeriesGameTypeTeams")
 
 
-def _ssgts(body: Any) -> List[Any]:
+def _ssgts(body: Any) -> list[Any]:
     """The ssgt list of one layout-info item: the first of ``_SSGT_KEYS`` that holds rows."""
     item = _dict(body)
     return next((item[k] for k in _SSGT_KEYS if isinstance(item.get(k), list) and item[k]), [])
 
 
-def _list(v: Any) -> List[Any]:
+def _list(v: Any) -> list[Any]:
     """``v`` when it is a list, else ``[]`` (a wrong-typed value reads as absent)."""
     return v if isinstance(v, list) else []
 
@@ -245,7 +245,7 @@ def _is_number(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def _as_float(v: Any) -> Optional[float]:
+def _as_float(v: Any) -> float | None:
     """A number or numeric string as float; ``None`` when it is neither."""
     if _is_number(v):
         return float(v)
@@ -257,7 +257,7 @@ def _as_float(v: Any) -> Optional[float]:
     return None
 
 
-def _as_int(v: Any) -> Optional[int]:
+def _as_int(v: Any) -> int | None:
     """An integer or an integer-looking string as ``int``; ``None`` otherwise (never ``"123.0"`` -> 123)."""
     if isinstance(v, int) and not isinstance(v, bool):
         return v
@@ -266,7 +266,7 @@ def _as_int(v: Any) -> Optional[int]:
     return None
 
 
-def _text(v: Any) -> Optional[str]:
+def _text(v: Any) -> str | None:
     if v is None:
         return None
     if isinstance(v, (list, dict)):
@@ -276,7 +276,7 @@ def _text(v: Any) -> Optional[str]:
     return str(v)
 
 
-def _as_day(v: Any) -> Optional[datetime.date]:
+def _as_day(v: Any) -> datetime.date | None:
     """An ISO day (``"2001-05-03"``, or midnight of it) as a date; ``None`` for anything else."""
     day = _ISO_DAY.fullmatch(v.strip()) if isinstance(v, str) else None
     try:
@@ -290,7 +290,7 @@ def _blank(v: Any) -> Any:
     return None if isinstance(v, str) and v == "" else v
 
 
-def _series(name: str, values: List[Any], stat: bool) -> pl.Series:
+def _series(name: str, values: list[Any], stat: bool) -> pl.Series:
     """One column with a dtype taken from the Python types of its values (deterministic)."""
     present = [v for v in values if v is not None]
     if stat and present and all(_as_float(v) is not None for v in present):
@@ -312,10 +312,10 @@ def _frame(rows: Iterable[Mapping[str, Any]], stat_keys: Iterable[str] = ()) -> 
     if not rows:
         return pl.DataFrame()
     stats = set(stat_keys)
-    keys: Dict[str, None] = {}
+    keys: dict[str, None] = {}
     for r in rows:
         keys.update(dict.fromkeys(r))
-    cols: Dict[str, pl.Series] = {}
+    cols: dict[str, pl.Series] = {}
     for k in keys:
         name = _column(k)
         if not name or name in cols:
@@ -349,7 +349,7 @@ def _dtype(column: str) -> pl.DataType:
     return pl.Utf8()
 
 
-def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas: bool) -> Frame:
+def _finish(df: pl.DataFrame, columns: Sequence[str] | None, return_as_pandas: bool) -> Frame:
     """Conform ``df`` to the documented ``columns`` (dtypes from the endpoint's returns schema)."""
     if columns:
         schema = _BY_COLUMNS.get(tuple(columns)) or {c: _dtype(c) for c in columns}
@@ -378,7 +378,7 @@ def _body(raw: Any) -> Any:
 
 
 @_data_only
-def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse any Basketligaen body by the generic row rule (see the module docstring).
 
     Args:
@@ -398,7 +398,7 @@ def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Optio
             parse_sportality("genius-basketball")
     """
     raw = _scrub(raw)
-    rows: List[Any] = []
+    rows: list[Any] = []
     if isinstance(raw, str) and re.fullmatch(r"[a-z_-]{1,40}", raw.strip()):
         rows = [{"provider": raw.strip()}]
     elif isinstance(raw, list):
@@ -411,9 +411,7 @@ def parse_sportality(raw: Any, *, return_as_pandas: bool = False, columns: Optio
 
 
 @_data_only
-def parse_sportality_page(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportality_page(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse a page object (a team, a game header or overview, an athlete profile) into ONE row.
 
     Nested objects become prefixed columns (``home_team_names_code``); lists are JSON-encoded
@@ -440,7 +438,7 @@ def parse_sportality_page(
 
 
 def parse_sportality_athlete(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/sports-v2/athlete-details/{athlete_uuid}`` into ONE row with the Genius person id.
 
@@ -485,7 +483,7 @@ def parse_sportality_athlete(
 
 
 def parse_sportality_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse a schedule body: ``game-schedule``, ``last|next-game-day``, ``played|upcoming-games``.
 
@@ -511,14 +509,14 @@ def parse_sportality_schedule(
             from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_schedule
             parse_sportality_schedule({"date": "2026-10-10", "games": [{"uuid": "xoqu2x6851"}]})
     """
-    games: List[Any] = []
+    games: list[Any] = []
     if isinstance(raw, dict):
         games = next((raw[k] for k in _SCHEDULE_KEYS if isinstance(raw.get(k), list)), [])
     rows = []
     for g in games:
         if not isinstance(g, dict):
             continue
-        row: Dict[str, Any] = {}
+        row: dict[str, Any] = {}
         for k, v in _scrub(g).items():
             if k == "uuid":
                 row["gameUuid"] = v
@@ -533,7 +531,7 @@ def parse_sportality_schedule(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def _player(prefix: str, rec: Any) -> Dict[str, Any]:
+def _player(prefix: str, rec: Any) -> dict[str, Any]:
     """A pbp player record -> ``<prefix>player_id`` (Genius) + its names."""
     if not isinstance(rec, dict):
         return {}
@@ -558,7 +556,7 @@ def _wrong_rebounder(ev: Mapping[str, Any]) -> bool:
 _PBP_TEAM_KEYS = ("teamId", "teamCode", "teamName", "abbreviation", "teamNumber", "place", "score")
 
 
-def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/gameday/play-by-play/{game_uuid}``: one row per event, in upstream order (2023/24 on).
 
     ``type`` / ``sub_type`` name the event (``2pt`` / ``layup``, ``3pt`` / ``jumpshot``,
@@ -598,7 +596,7 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
     for ev in raw if isinstance(raw, list) else []:
         if not isinstance(ev, dict):
             continue
-        row: Dict[str, Any] = {}
+        row: dict[str, Any] = {}
         for k, v in _scrub(ev).items():
             if k in ("homeTeam", "awayTeam", "eventTeam") and isinstance(v, dict):
                 prefix = k[: -len("Team")]
@@ -614,7 +612,7 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 def parse_sportality_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/gameday/boxscore/{game_uuid}`` or ``/gameday/player-stats/{game_uuid}`` (2023/24 on).
 
@@ -646,7 +644,7 @@ def parse_sportality_player_box(
             from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_player_box
             parse_sportality_player_box({"stats": {"homeTeamValue": [{"PTS": 12, "info": {"playerId": 7}}]}})
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     stats: set = set()
     body = _scrub(_dict(raw))
     sides = _dict(body.get("stats"))
@@ -665,7 +663,7 @@ def parse_sportality_player_box(
         for rec in recs:
             info = _dict(rec.get("info"))
             pid = _blank(info.get("playerId"))
-            row: Dict[str, Any] = {
+            row: dict[str, Any] = {
                 "teamSide": side,
                 "rowType": _BOX_LABELS.get(str(info.get("label")), "player"),
                 "playerId": pid,
@@ -686,7 +684,7 @@ def parse_sportality_player_box(
 
 
 def parse_sportality_team_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/gameday/team-stats/{game_uuid}``: one row per side and period (2023/24 on).
 
@@ -711,8 +709,8 @@ def parse_sportality_team_stats(
             parse_sportality_team_stats({"home": {"teamId": "153747", "statistics": [
                 {"period": 0, "parsedTotalStatistics": [{"key": "TP", "value": 84}]}]}})
     """
-    rows: List[Dict[str, Any]] = []
-    stat_keys: List[str] = []
+    rows: list[dict[str, Any]] = []
+    stat_keys: list[str] = []
     body = _scrub(_dict(raw))
     for side in ("home", "away"):
         team = body.get(side)
@@ -732,7 +730,7 @@ def parse_sportality_team_stats(
 
 
 def parse_sportality_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/gameday/team-standings/{ssgt_uuid}``: one row per team.
 
@@ -767,7 +765,7 @@ def parse_sportality_standings(
         info = _dict(rec.get("info"))
         team = _dict(info.get("teamInfo"))
         names = _dict(team.get("teamNames"))
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "teamId": info.get("teamId"),
             "teamUuid": team.get("teamUuid"),
             "teamCode": names.get("code"),
@@ -779,9 +777,9 @@ def parse_sportality_standings(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def _genius_by_uuid(players: Any) -> Dict[str, int]:
+def _genius_by_uuid(players: Any) -> dict[str, int]:
     """``players{<genius id>: {uuid}}`` -> ``{uuid: genius id}``."""
-    out: Dict[str, int] = {}
+    out: dict[str, int] = {}
     if isinstance(players, dict):
         for k, v in players.items():
             if isinstance(v, dict) and v.get("uuid") and str(k).isdigit():
@@ -793,7 +791,7 @@ def _genius_by_uuid(players: Any) -> Dict[str, int]:
 _TEAM_INFO_KEYS = ("id", "uuid", "teamCode", "name", "siteDisplayName", "ownerInstanceId", "gender", "nationality")
 
 
-def _stats_info(info: Dict[str, Any]) -> Dict[str, Any]:
+def _stats_info(info: dict[str, Any]) -> dict[str, Any]:
     """A stats-info row's ``info`` record with the team ids named consistently.
 
     Player rows spell the Genius team id ``teamCode`` (an integer) and the team uuid ``teamId``;
@@ -812,7 +810,7 @@ def _stats_info(info: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def parse_sportality_stats_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse ``/statistics-v2/stats-info/{module}`` and the athlete career log.
 
@@ -855,7 +853,7 @@ def parse_sportality_stats_info(
         if not isinstance(rec, dict):
             continue
         info = _stats_info(_dict(rec.get("info")))
-        row: Dict[str, Any] = {}
+        row: dict[str, Any] = {}
         if genius:
             row["playerId"] = genius.get(str(info.get("uuid")))
         cells = {
@@ -885,7 +883,7 @@ def parse_sportality_stats_info(
 
 
 def parse_sportality_player_crosswalk(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse the ``players{}`` map of a stats-info body: one row per player (Genius id -> athlete uuid).
 
@@ -920,9 +918,7 @@ def parse_sportality_player_crosswalk(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_sportality_layout(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportality_layout(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/statistics-v2/layout-info``: one row per ssgt (season + series + game type).
 
     ``season`` is the END year (``season_code`` 2025 = 2025/26 -> 2026); ``game_type`` is
@@ -973,9 +969,7 @@ def parse_sportality_layout(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_sportality_filter(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportality_filter(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/sports-v2/season-series-game-types-filter``: one row per series, season and game type.
 
     ``kind`` is series, season or game_type; ``code`` is the series code (DBL), the season
@@ -1018,9 +1012,7 @@ def parse_sportality_filter(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_sportality_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportality_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/sports-v2/athletes/by-team-uuid/{team_uuid}``: one row per player of the current roster.
 
     ``position`` / ``position_code`` come from the group the player is listed under (Guards,
@@ -1068,7 +1060,7 @@ def parse_sportality_roster(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_sportality_h2h(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_sportality_h2h(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/statistics-v2/player-h2h-v2/...``: one row per player of the head-to-head.
 
     ``uuid`` is the athlete uuid; ``match_stats_*`` the player's stats in the matchup. The API

@@ -38,7 +38,8 @@ putback is classified as part of the overall transition event").
 
 from __future__ import annotations
 
-from typing import Any, Optional, Union
+from bisect import bisect_left as _bisect_left, bisect_right as _bisect_right
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -88,9 +89,7 @@ PLAY_CONTEXT_POSSESSIONS_SCHEMA: dict[str, pl.DataType] = {
 _CTG_ALIASES: dict[str, str] = {"is_transition_ctg": "is_transition", "is_garbage_time_ctg": "is_garbage_time"}
 
 
-def _ctg_alias(
-    possessions: pl.DataFrame, new: str, values: Union[pl.Series, pl.Expr]
-) -> list[Union[pl.Series, pl.Expr]]:
+def _ctg_alias(possessions: pl.DataFrame, new: str, values: pl.Series | pl.Expr) -> list[pl.Series | pl.Expr]:
     """The deprecated plain-name copy of ``new``, unless the input already has that column.
 
     A frame that already carries the plain name (BB-D7's possessions flag) keeps it: the copy never
@@ -289,7 +288,7 @@ def _is_blocked(pbp_rows: list[dict], miss_pos: int, stop_pos: int) -> bool:
     return False
 
 
-def _rebounded_shot_pos(pbp_rows: list[dict], rebound_pos: int) -> Optional[int]:
+def _rebounded_shot_pos(pbp_rows: list[dict], rebound_pos: int) -> int | None:
     """Index of the missed shot / missed FT that the rebound at ``rebound_pos`` collected."""
     for pos in range(rebound_pos - 1, -1, -1):
         et = pbp_rows[pos].get("event_type") or ""
@@ -300,9 +299,30 @@ def _rebounded_shot_pos(pbp_rows: list[dict], rebound_pos: int) -> Optional[int]
     return None
 
 
+def _live_rebound_start(prev_end_row: dict, pbp_rows: list[dict], pos_by_order: dict[int, int]) -> tuple[str, str]:
+    # The boundary event is the defensive rebound; find the shot it collected.
+    rb_order = prev_end_row.get("order_index")
+    rb_pos = pos_by_order.get(int(rb_order)) if rb_order is not None else None
+    if rb_pos is None:
+        return C.START_TYPE_DEADBALL, "off_deadball"
+    shot_pos = _rebounded_shot_pos(pbp_rows, rb_pos)
+    if shot_pos is None:
+        return C.START_TYPE_DEADBALL, "off_deadball"
+    shot = pbp_rows[shot_pos]
+    if (shot.get("event_type") or "") == "free_throw":
+        return C.START_TYPE_FT_MISS, "off_live_rebound"
+    zone = shot.get("ctg_shot_zone")
+    if zone is None:
+        return C.START_TYPE_DEADBALL, "off_deadball"
+    stem = C.START_TYPE_ZONE_STEMS[zone]
+    if _is_blocked(pbp_rows, shot_pos, rb_pos):
+        return f"Off{stem}Block", "off_live_rebound"
+    return f"Off{stem}Miss", "off_live_rebound"
+
+
 def _start_type_detail(
     coarse: str,
-    prev_end_row: Optional[dict],
+    prev_end_row: dict | None,
     pbp_rows: list[dict],
     pos_by_order: dict[int, int],
 ) -> tuple[str, str]:
@@ -333,24 +353,7 @@ def _start_type_detail(
         return f"Off{C.START_TYPE_ZONE_STEMS[zone]}Make", "off_made"
 
     if coarse == "OffMissedShot":
-        # The boundary event is the defensive rebound; find the shot it collected.
-        rb_order = prev_end_row.get("order_index")
-        rb_pos = pos_by_order.get(int(rb_order)) if rb_order is not None else None
-        if rb_pos is None:
-            return C.START_TYPE_DEADBALL, "off_deadball"
-        shot_pos = _rebounded_shot_pos(pbp_rows, rb_pos)
-        if shot_pos is None:
-            return C.START_TYPE_DEADBALL, "off_deadball"
-        shot = pbp_rows[shot_pos]
-        if (shot.get("event_type") or "") == "free_throw":
-            return C.START_TYPE_FT_MISS, "off_live_rebound"
-        zone = shot.get("ctg_shot_zone")
-        if zone is None:
-            return C.START_TYPE_DEADBALL, "off_deadball"
-        stem = C.START_TYPE_ZONE_STEMS[zone]
-        if _is_blocked(pbp_rows, shot_pos, rb_pos):
-            return f"Off{stem}Block", "off_live_rebound"
-        return f"Off{stem}Miss", "off_live_rebound"
+        return _live_rebound_start(prev_end_row, pbp_rows, pos_by_order)
 
     return C.START_TYPE_DEADBALL, "off_deadball"
 
@@ -441,6 +444,85 @@ def add_start_type_detail(
 # ---------------------------------------------------------------------------
 
 
+def _first_play_clocks(poss_rows: list[dict], pbp_rows: list[dict]) -> dict[int, float | None]:
+    # First play-ending event per possession, by order-index window.
+    first_play_clock: dict[int, float | None] = {}
+    for r in poss_rows:
+        lo, hi = r.get("start_order_index"), r.get("end_order_index")
+        if lo is None or hi is None:
+            continue
+        for row in pbp_rows:
+            oi = row.get("order_index")
+            if oi is None or oi < lo:
+                continue
+            if oi > hi:
+                break
+            if (row.get("event_type") or "") in C.PLAY_ENDING_EVENT_TYPES:
+                first_play_clock[r["possession_number"]] = row.get("seconds_remaining")
+                break
+    return first_play_clock
+
+
+def _transition_eligible(variant: str, bucket: str) -> bool:
+    if variant == "haslametrics":
+        return bucket == "off_steal"
+    if variant == "bigballr":
+        return bucket in C.LIVE_START_BUCKETS
+    return bucket not in C.NON_TRANSITION_START_BUCKETS
+
+
+def _transition_columns(
+    poss_rows: list[dict], first_play_clock: dict[int, float | None], variant: str, transition_seconds: float
+) -> tuple[list[float | None], list[bool], list[str | None], list[str]]:
+    _SOURCE = {
+        "off_steal": "steal",
+        "off_live_rebound": "live_rebound",
+        "off_made": "made",
+        "off_deadball": "deadball",
+    }
+
+    secs: list[float | None] = []
+    trans: list[bool] = []
+    source: list[str | None] = []
+    context: list[str] = []
+
+    # The possession's START is the moment the ball changed hands -- i.e. the clock
+    # of the event that ENDED the previous possession -- NOT `start_seconds_remaining`,
+    # which is the clock of this possession's first *row*. Those differ: after a
+    # defensive rebound the group's first row is frequently the shot itself, so
+    # measuring from it makes almost every possession look like transition (85% vs
+    # the Synergy ~15% oracle -- the bug this reference fixes). Same subtlety
+    # documented in `nba_possessions._count_as_possession`.
+    prev_end_clock: dict[int, float] = {}
+    for r in poss_rows:
+        end_clock = r.get("end_seconds_remaining")
+        if end_clock is not None:
+            prev_end_clock[r["possession_number"] + 1] = float(end_clock)
+
+    for r in poss_rows:
+        bucket = r.get("possession_start_type_ctg") or "off_deadball"
+        # A period's opening possession has no prior possession in that period, so
+        # the ball-change reference is the period start itself -- use the group's own
+        # first-row clock (these are never transition; see below).
+        if (r.get("number_in_period") or 0) == 1:
+            start_clock = r.get("start_seconds_remaining")
+        else:
+            start_clock = prev_end_clock.get(r["possession_number"], r.get("start_seconds_remaining"))
+        play_clock = first_play_clock.get(r["possession_number"])
+        elapsed = float(start_clock) - float(play_clock) if start_clock is not None and play_clock is not None else None
+        secs.append(elapsed)
+        eligible = _transition_eligible(variant, bucket)
+        # A period's opening possession is never transition.
+        if (r.get("number_in_period") or 0) == 1:
+            eligible = False
+
+        is_trans = bool(eligible and elapsed is not None and elapsed <= transition_seconds)
+        trans.append(is_trans)
+        source.append(_SOURCE.get(bucket) if is_trans else None)
+        context.append("transition" if is_trans else ("halfcourt" if elapsed is not None else "misc"))
+    return secs, trans, source, context
+
+
 def add_transition(
     possessions: pl.DataFrame,
     enhanced_pbp: pl.DataFrame,
@@ -512,78 +594,9 @@ def add_transition(
         return possessions.with_columns(*empty_cols)
 
     pbp_rows = enhanced_pbp.sort("order_index").to_dicts()
-
-    # First play-ending event per possession, by order-index window.
-    first_play_clock: dict[int, float] = {}
     poss_rows = possessions.sort("possession_number").to_dicts()
-    for r in poss_rows:
-        lo, hi = r.get("start_order_index"), r.get("end_order_index")
-        if lo is None or hi is None:
-            continue
-        for row in pbp_rows:
-            oi = row.get("order_index")
-            if oi is None or oi < lo:
-                continue
-            if oi > hi:
-                break
-            if (row.get("event_type") or "") in C.PLAY_ENDING_EVENT_TYPES:
-                first_play_clock[r["possession_number"]] = row.get("seconds_remaining")
-                break
-
-    _SOURCE = {
-        "off_steal": "steal",
-        "off_live_rebound": "live_rebound",
-        "off_made": "made",
-        "off_deadball": "deadball",
-    }
-
-    secs: list[Optional[float]] = []
-    trans: list[bool] = []
-    source: list[Optional[str]] = []
-    context: list[str] = []
-
-    # The possession's START is the moment the ball changed hands -- i.e. the clock
-    # of the event that ENDED the previous possession -- NOT `start_seconds_remaining`,
-    # which is the clock of this possession's first *row*. Those differ: after a
-    # defensive rebound the group's first row is frequently the shot itself, so
-    # measuring from it makes almost every possession look like transition (85% vs
-    # the Synergy ~15% oracle -- the bug this reference fixes). Same subtlety
-    # documented in `nba_possessions._count_as_possession`.
-    prev_end_clock: dict[int, float] = {}
-    for r in poss_rows:
-        end_clock = r.get("end_seconds_remaining")
-        if end_clock is not None:
-            prev_end_clock[r["possession_number"] + 1] = float(end_clock)
-
-    for r in poss_rows:
-        bucket = r.get("possession_start_type_ctg") or "off_deadball"
-        # A period's opening possession has no prior possession in that period, so
-        # the ball-change reference is the period start itself -- use the group's own
-        # first-row clock (these are never transition; see below).
-        if (r.get("number_in_period") or 0) == 1:
-            start_clock = r.get("start_seconds_remaining")
-        else:
-            start_clock = prev_end_clock.get(r["possession_number"], r.get("start_seconds_remaining"))
-        play_clock = first_play_clock.get(r["possession_number"])
-        elapsed = float(start_clock) - float(play_clock) if start_clock is not None and play_clock is not None else None
-        secs.append(elapsed)
-
-        if variant == "haslametrics":
-            eligible = bucket == "off_steal"
-        elif variant == "bigballr":
-            eligible = bucket in C.LIVE_START_BUCKETS
-        else:  # hoop_math
-            eligible = bucket not in C.NON_TRANSITION_START_BUCKETS
-
-        # A period's opening possession is never transition.
-        if (r.get("number_in_period") or 0) == 1:
-            eligible = False
-
-        is_trans = bool(eligible and elapsed is not None and elapsed <= transition_seconds)
-        trans.append(is_trans)
-        source.append(_SOURCE.get(bucket) if is_trans else None)
-        context.append("transition" if is_trans else ("halfcourt" if elapsed is not None else "misc"))
-
+    clocks = _first_play_clocks(poss_rows, pbp_rows)
+    secs, trans, source, context = _transition_columns(poss_rows, clocks, variant, transition_seconds)
     return possessions.sort("possession_number").with_columns(
         pl.Series("seconds_to_first_play", secs, dtype=pl.Float64),
         pl.Series("is_transition_ctg", trans, dtype=pl.Boolean),
@@ -641,7 +654,7 @@ def flag_garbage_time(
     possessions: pl.DataFrame,
     enhanced_pbp: pl.DataFrame,
     *,
-    starters_on_court: Optional[dict[int, int]] = None,
+    starters_on_court: dict[int, int] | None = None,
 ) -> pl.DataFrame:
     """Flag CTG garbage time (excluded from CTG stats by default).
 
@@ -730,6 +743,135 @@ def flag_garbage_time(
 # ---------------------------------------------------------------------------
 
 
+def _shot_possessions(
+    possessions: pl.DataFrame,
+    pbp_rows: list[dict[str, Any]],
+) -> dict[int, int | None]:
+    """Keep every shot/rebound lookup, including events outside a possession window."""
+    if possessions["possession_number"].n_unique() != possessions.height:
+        raise ValueError("duplicate possession_number in shot context")
+    windows = [
+        (r["start_order_index"], r["end_order_index"], r["possession_number"])
+        for r in possessions.to_dicts()
+        if r.get("start_order_index") is not None and r.get("end_order_index") is not None
+    ]
+    by_event: dict[int, int | None] = {}
+    for row in pbp_rows:
+        if row.get("event_type") not in ("made_shot", "missed_shot", "rebound"):
+            continue
+        order = row["order_index"]
+        if order in by_event:
+            raise ValueError(f"duplicate order_index in shot context: {order}")
+        by_event[order] = None
+
+    # Probe each inclusive window once, without scanning all possessions per event.
+    orders = sorted(by_event)
+    for lo, hi, num in windows:
+        for order in orders[_bisect_left(orders, lo) : _bisect_right(orders, hi)]:
+            if by_event[order] is not None:
+                raise ValueError(f"overlapping possessions at order_index {order}")
+            by_event[order] = num
+    return by_event
+
+
+def _first_rebounds(
+    enhanced_pbp: pl.DataFrame,
+    pbp_rows: list[dict[str, Any]],
+    by_event: dict[int, int | None],
+) -> dict[tuple[int, int], int]:
+    home_id, away_id = _resolve_teams(enhanced_pbp)
+    event_ctx = build_event_context(pbp_rows)
+    first_rebound: dict[tuple[int, int], int] = {}  # (possession, team) -> row of the team's first real rebound in it
+    for i, row in enumerate(pbp_rows):
+        if (row.get("event_type") or "") == "rebound" and is_real_rebound(event_ctx, i):
+            poss_num = by_event[row["order_index"]]
+            if poss_num is not None:
+                first_rebound.setdefault((poss_num, resolve_event_team(row, home_id, away_id)), i)
+    return first_rebound
+
+
+def _putback(
+    pbp_rows: list[dict[str, Any]], i: int, by_event: dict[int, int | None], poss_num: int, putback_seconds: float
+) -> bool:
+    """Find the preceding substantive event within this possession, skipping co-clock fouls."""
+    row = pbp_rows[i]
+    for j in range(i - 1, -1, -1):
+        prev = pbp_rows[j]
+        pet = prev.get("event_type") or ""
+        if pet in ("foul", "other", "replay", "substitution"):
+            continue
+        if pet != "rebound" or not prev.get("person_id") or prev.get("person_id") != row.get("person_id"):
+            return False
+        reb_clock = prev.get("seconds_remaining")
+        shot_clock = row.get("seconds_remaining")
+        return (
+            reb_clock is not None
+            and shot_clock is not None
+            and 0 <= (float(reb_clock) - float(shot_clock)) <= putback_seconds
+            and by_event[prev["order_index"]] == poss_num
+        )
+    return False
+
+
+def _shot_records(
+    pbp_rows: list[dict[str, Any]],
+    by_event: dict[int, int | None],
+    first_rebound: dict[tuple[int, int], int],
+    trans_by_poss: dict[int, bool],
+    putback_seconds: float,
+) -> list[dict[str, Any]]:
+    """Only matched shots enter the public frame. Keep unmatched IDs in by_event for inspection."""
+    records: list[dict[str, Any]] = []
+    for i, row in enumerate(pbp_rows):
+        et = row.get("event_type") or ""
+        if et not in ("made_shot", "missed_shot"):
+            continue
+        oi = row["order_index"]
+        poss_num = by_event[oi]
+        if poss_num is None:
+            continue
+
+        assisted = et == "made_shot" and "AST" in (row.get("description") or "").upper()
+
+        is_putback = (
+            (row.get("shot_value") or 0) == 2
+            and not assisted
+            and _putback(pbp_rows, i, by_event, poss_num, putback_seconds)
+        )
+
+        # Second chance: the shooter's team already rebounded its own miss in this possession.
+        team_id = row.get("team_id")
+        second_chance = team_id is not None and first_rebound.get((poss_num, team_id), i) < i
+
+        in_transition = trans_by_poss.get(poss_num, False)
+        if in_transition:
+            ctx = "transition"  # CTG: transition wins over putback
+        elif is_putback:
+            ctx = "putback"
+        else:
+            ctx = "halfcourt"
+
+        records.append(
+            {
+                "game_id": row.get("game_id"),
+                "possession_number": poss_num,
+                "order_index": oi,
+                "period": row.get("period"),
+                "team_id": row.get("team_id"),
+                "person_id": row.get("person_id"),
+                "shot_value": row.get("shot_value"),
+                "shot_made": et == "made_shot",
+                "ctg_shot_zone": row.get("ctg_shot_zone"),
+                "is_assisted": assisted,
+                "is_putback": is_putback,
+                "is_second_chance_shot": second_chance,
+                "shot_context": ctx,
+            }
+        )
+
+    return records
+
+
 def build_play_context_shots(
     possessions: pl.DataFrame,
     enhanced_pbp: pl.DataFrame,
@@ -762,7 +904,10 @@ def build_play_context_shots(
 
     Returns:
         Polars DataFrame with schema :data:`PLAY_CONTEXT_SHOTS_SCHEMA` — one row
-        per field-goal attempt. Empty input returns the zero-row schema.
+        per matched field-goal attempt. Empty input returns the zero-row schema.
+
+    Raises:
+        ValueError: Duplicate possession numbers or ambiguous shot and rebound joins.
 
     Example:
         Quick start::
@@ -780,91 +925,10 @@ def build_play_context_shots(
         r["possession_number"]: bool(r.get("is_transition_ctg"))
         for r in possessions.select("possession_number", "is_transition_ctg").to_dicts()
     }
-    # order-index window -> possession number
-    windows = [
-        (r["start_order_index"], r["end_order_index"], r["possession_number"], r["offense_team_id"])
-        for r in possessions.sort("possession_number").to_dicts()
-        if r.get("start_order_index") is not None and r.get("end_order_index") is not None
-    ]
+    by_event = _shot_possessions(possessions, pbp_rows)
+    first_rebound = _first_rebounds(enhanced_pbp, pbp_rows, by_event)
 
-    def _poss_of(order_index: int) -> tuple[Optional[int], Optional[int]]:
-        for lo, hi, num, off in windows:
-            if lo <= order_index <= hi:
-                return num, off
-        return None, None
-
-    home_id, away_id = _resolve_teams(enhanced_pbp)
-    event_ctx = build_event_context(pbp_rows)
-    first_rebound: dict[tuple[int, int], int] = {}  # (possession, team) -> row of the team's first real rebound in it
-    for i, row in enumerate(pbp_rows):
-        if (row.get("event_type") or "") == "rebound" and is_real_rebound(event_ctx, i):
-            poss_num, _off_team = _poss_of(row.get("order_index"))
-            if poss_num is not None:
-                first_rebound.setdefault((poss_num, resolve_event_team(row, home_id, away_id)), i)
-
-    records: list[dict[str, Any]] = []
-    for i, row in enumerate(pbp_rows):
-        et = row.get("event_type") or ""
-        if et not in ("made_shot", "missed_shot"):
-            continue
-        oi = row.get("order_index")
-        poss_num, _off_team = _poss_of(oi)
-        if poss_num is None:
-            continue
-
-        assisted = et == "made_shot" and "AST" in (row.get("description") or "").upper()
-
-        # Putback: walk back past co-clock fouls / companion rows to the previous
-        # substantive event; it must be this player's own offensive rebound (one in this
-        # possession: a defensive rebound ended the last one), within the window.
-        is_putback = False
-        if (row.get("shot_value") or 0) == 2 and not assisted:
-            for j in range(i - 1, -1, -1):
-                prev = pbp_rows[j]
-                pet = prev.get("event_type") or ""
-                if pet in ("foul", "other", "replay", "substitution"):
-                    continue
-                if pet == "rebound" and prev.get("person_id") and prev.get("person_id") == row.get("person_id"):
-                    reb_clock = prev.get("seconds_remaining")
-                    shot_clock = row.get("seconds_remaining")
-                    if (
-                        reb_clock is not None
-                        and shot_clock is not None
-                        and 0 <= (float(reb_clock) - float(shot_clock)) <= putback_seconds
-                        and _poss_of(prev.get("order_index"))[0] == poss_num
-                    ):
-                        is_putback = True
-                break
-
-        # Second chance: the shooter's team already rebounded its own miss in this possession.
-        second_chance = first_rebound.get((poss_num, row.get("team_id")), i) < i
-
-        in_transition = trans_by_poss.get(poss_num, False)
-        if in_transition:
-            ctx = "transition"  # CTG: transition wins over putback
-        elif is_putback:
-            ctx = "putback"
-        else:
-            ctx = "halfcourt"
-
-        records.append(
-            {
-                "game_id": row.get("game_id"),
-                "possession_number": poss_num,
-                "order_index": oi,
-                "period": row.get("period"),
-                "team_id": row.get("team_id"),
-                "person_id": row.get("person_id"),
-                "shot_value": row.get("shot_value"),
-                "shot_made": et == "made_shot",
-                "ctg_shot_zone": row.get("ctg_shot_zone"),
-                "is_assisted": assisted,
-                "is_putback": is_putback,
-                "is_second_chance_shot": second_chance,
-                "shot_context": ctx,
-            }
-        )
-
+    records = _shot_records(pbp_rows, by_event, first_rebound, trans_by_poss, putback_seconds)
     if not records:
         return pl.DataFrame(schema=PLAY_CONTEXT_SHOTS_SCHEMA)
     return pl.DataFrame(records, schema=PLAY_CONTEXT_SHOTS_SCHEMA)
@@ -880,7 +944,7 @@ def add_play_context(
     *,
     transition_seconds: float = C.DEFAULT_TRANSITION_SECONDS,
     transition_variant: str = C.DEFAULT_TRANSITION_VARIANT,
-    starters_on_court: Optional[dict[int, int]] = None,
+    starters_on_court: dict[int, int] | None = None,
     corner_min_abs_x: float = C.CORNER_THREE_ABS_X,
 ) -> pl.DataFrame:
     """Build possessions and enrich them with the full CTG play-context surface.
@@ -933,10 +997,10 @@ def add_play_context(
 def team_play_context(
     possessions: pl.DataFrame,
     *,
-    league_non_transition_ppp: Optional[float] = None,
+    league_non_transition_ppp: float | None = None,
     apply_ctg_filters: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Roll possessions up into CTG's team Play-Context table.
 
     Reproduces the offensive half of CTG's ``/stats/league/context`` page.
@@ -1007,7 +1071,7 @@ def _ctg_filtered(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _league_non_transition_ppp(df: pl.DataFrame, supplied: Optional[float]) -> float:
+def _league_non_transition_ppp(df: pl.DataFrame, supplied: float | None) -> float:
     """The Pts+/Poss baseline: league-average PPP on non-transition-start possessions.
 
     Computed from the frame when not supplied — only meaningful on a season-wide
@@ -1179,10 +1243,10 @@ def lineup_play_context(
     possessions: pl.DataFrame,
     *,
     min_poss: int = 0,
-    league_non_transition_ppp: Optional[float] = None,
+    league_non_transition_ppp: float | None = None,
     apply_ctg_filters: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Roll possessions up into a per-5-man-lineup Play-Context table.
 
     The lineup analogue of :func:`team_play_context`: same metric columns, grouped
@@ -1247,10 +1311,10 @@ def lineup_play_context(
 def player_play_context(
     possessions: pl.DataFrame,
     *,
-    league_non_transition_ppp: Optional[float] = None,
+    league_non_transition_ppp: float | None = None,
     apply_ctg_filters: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-player offensive On/Off Play-Context table (CTG's On/Off page, offense half).
 
     For each player: their team's offensive play-context **with them on the floor**
@@ -1365,7 +1429,10 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
     """Fetch the raw play-by-play v3 payload (module-level so tests can monkeypatch)."""
     from sportsdataverse.nba.nba_stats import nba_stats_playbyplayv3
 
-    return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    payload = nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    if not isinstance(payload, dict):
+        raise TypeError("Expected raw play-by-play v3 JSON from return_parsed=False")
+    return payload
 
 
 def nba_play_context(
@@ -1375,7 +1442,7 @@ def nba_play_context(
     transition_seconds: float = C.DEFAULT_TRANSITION_SECONDS,
     transition_variant: str = C.DEFAULT_TRANSITION_VARIANT,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch one game and return its possessions with the full CTG play-context surface.
 
     Single live call to ``nba_stats_playbyplayv3``, then

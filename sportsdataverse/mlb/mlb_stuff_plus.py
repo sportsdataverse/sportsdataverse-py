@@ -11,7 +11,7 @@ copied, so no license obligation).
 from __future__ import annotations
 
 from importlib.resources import files
-from typing import TYPE_CHECKING, List, Literal, Optional, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import numpy as np
 import polars as pl
@@ -45,7 +45,7 @@ _EMPTY_SCHEMA_ARSENAL: dict = {
 
 #: physics + fastball-relative standardized features (no location, no count) --
 #: isolates pitch *stuff* from command/sequencing signal.
-STUFF_FEATURES: List[str] = [
+STUFF_FEATURES: list[str] = [
     "velo_z",
     "spin_z",
     "pfx_x_z",
@@ -86,7 +86,7 @@ def _to_plus(rv_hat: np.ndarray, mean_rv: float, sd_rv: float, *, scale: float =
     return 100.0 - scale * (rv_hat - mean_rv) / sd_rv
 
 
-def _load_stuff_booster(models_dir: Optional[str] = None) -> _BoosterPredictor:
+def _load_stuff_booster(models_dir: str | None = None) -> _BoosterPredictor:
     """Load the bundled Stuff+ booster (or from ``models_dir``); no first-use download."""
     from xgboost import Booster
 
@@ -118,10 +118,10 @@ def mlb_stuff_plus(
 @overload
 def mlb_stuff_plus(
     pitches: pl.DataFrame, *, level: str = "pitch", season_type: str = "regular", return_as_pandas: Literal[True]
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 def mlb_stuff_plus(
     pitches: pl.DataFrame, *, level: str = "pitch", season_type: str = "regular", return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Score pitches with the bundled Stuff+ (①) run-value model.
 
     Season type: the frame is first cut to one season type by Savant's

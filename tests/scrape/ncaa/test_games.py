@@ -477,3 +477,21 @@ def test_real_bundle_round_trip_uses_the_callers_sport_directory(tmp_path):
     site = _Site({})
     assert G.capture_games(["385627"], 2015, out=out, fetcher_factory=site)["skipped"] == 1
     assert site.opened == 0
+
+
+def test_stored_pages_distinguish_missing_tabs_from_damaged_capture(tmp_path):
+    import gzip
+    import json
+
+    source = Path(__file__).resolve().parents[2] / "fixtures/ncaa/wbb_raw/wbb/raw/2015/385627.json.gz"
+    file = tmp_path / source.name
+    bundle = read_bundle(source)
+    assert G._stored_pages(file) is None
+    assert G._stored_pages(source) == bundle["pages"]
+    # An incomplete but readable contest is still useful.
+    del bundle["pages"]["individual_stats"]
+    file.write_bytes(gzip.compress(json.dumps(bundle).encode()))
+    assert G._stored_pages(file) == bundle["pages"]
+    for damaged in (bundle["pages"], {**bundle, "pages": list(bundle["pages"])}, {**bundle, "pages": bundle}):
+        file.write_bytes(gzip.compress(json.dumps(damaged).encode()))
+        assert G._stored_pages(file) is None

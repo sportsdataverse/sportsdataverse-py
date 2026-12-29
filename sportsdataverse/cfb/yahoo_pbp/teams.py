@@ -19,9 +19,7 @@ covered, which is one reason an FCS-hosted game resolves to no Yahoo id at all.
 
 from __future__ import annotations
 
-from typing import Dict, Optional, Union
-
-_YAHOO_TEAM_ID_BY_ESPN: Dict[str, int] = {
+_YAHOO_TEAM_ID_BY_ESPN: dict[str, int] = {
     "2": 75,  # Auburn Tigers
     "5": 207,  # UAB Blazers
     "6": 2549,  # South Alabama Jaguars
@@ -286,7 +284,7 @@ _YAHOO_TEAM_ID_BY_ESPN: Dict[str, int] = {
 }
 
 
-def _yahoo_team_number(espn_team_id: Union[str, int, None]) -> Optional[int]:
+def _yahoo_team_number(espn_team_id: str | int | None) -> int | None:
     """The Yahoo ``ncaaf.t.N`` number for an ESPN team id, or None when Yahoo has no team."""
     if espn_team_id is None:
         return None

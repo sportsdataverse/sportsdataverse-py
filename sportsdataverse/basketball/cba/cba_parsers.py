@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal, InvalidOperation
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -54,7 +54,7 @@ _SIDES_HOME_AWAY = ("home", "away")
 
 #: short -> (row rule, keys). Rules: ``list``, ``records``, ``one``, ``sides`` (list per side), ``sideobj`` (object per
 #: side), ``periods``. ``dedupe`` shorts keep the first row per ``playerId``.
-ROUTES: Dict[str, Tuple[str, Tuple[str, ...]]] = {
+ROUTES: dict[str, tuple[str, tuple[str, ...]]] = {
     "seasons": ("list", ()),
     "match_types": ("list", ()),
     "team_options": ("list", ()),
@@ -121,17 +121,34 @@ def _cast(value: Any, code: str) -> Any:
     return round(float(num) / 100, 6) if code == "p" and text else float(num)
 
 
-def _flat(row: Dict[str, Any]) -> Dict[str, Any]:
+def _flat(row: dict[str, Any]) -> dict[str, Any]:
     return {underscore(k): v for k, v in row.items() if k not in JUNK and k != REQUEST_KEY}
 
 
-def _rows(short: str, raw: Any) -> List[Dict[str, Any]]:
+def _side_rows(short: str, raw: dict[str, Any], keys: tuple[str, ...], extra: dict[str, Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for side, key in zip(_SIDES_HOME_AWAY, keys):
+        block = raw.get(key)
+        block = [block] if isinstance(block, dict) else block
+        seen = set()
+        for r in block if isinstance(block, list) else []:
+            if not isinstance(r, dict):
+                continue
+            if short in _DEDUPE:
+                if r.get("playerId") is None or r["playerId"] in seen:
+                    continue
+                seen.add(r["playerId"])
+            out.append({**extra, "side": side, **_flat(r)})
+    return out
+
+
+def _rows(short: str, raw: Any) -> list[dict[str, Any]]:
     """The flat row dicts of ``raw`` under the route's row rule (``[]`` for an unrecognized body)."""
     rule, keys = ROUTES[short]
     req = raw.get(REQUEST_KEY) if isinstance(raw, dict) else None
     sid = req.get("schedule_id") if isinstance(req, dict) else None
     extra = {"schedule_id": sid} if isinstance(raw, dict) and "schedule_id" in DTYPES.get(short, {}) else {}
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     if rule == "list":
         out = [_flat(r) for r in raw if isinstance(r, dict)] if isinstance(raw, list) else []
     elif rule == "records":
@@ -141,18 +158,7 @@ def _rows(short: str, raw: Any) -> List[Dict[str, Any]]:
         out = [_flat(raw)] if isinstance(raw, dict) and set(_flat(raw)) & set(DTYPES.get(short, {})) else []
         out = [{**extra, **r} for r in out]
     elif rule in ("sides", "sideobj") and isinstance(raw, dict):
-        for side, key in zip(_SIDES_HOME_AWAY, keys):
-            block = raw.get(key)
-            block = [block] if isinstance(block, dict) else block
-            seen = set()
-            for r in block if isinstance(block, list) else []:
-                if not isinstance(r, dict):
-                    continue
-                if short in _DEDUPE:
-                    if r.get("playerId") is None or r["playerId"] in seen:
-                        continue
-                    seen.add(r["playerId"])
-                out.append({**extra, "side": side, **_flat(r)})
+        return _side_rows(short, raw, keys, extra)
     elif rule == "periods" and isinstance(raw, dict):
         for side, key in zip(_SIDES_HOME_AWAY, keys):
             block = raw.get(key)
@@ -162,7 +168,7 @@ def _rows(short: str, raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _frame(short: str, raw: Any, as_pandas: bool, columns: Optional[Sequence[str]]) -> Frame:
+def _frame(short: str, raw: Any, as_pandas: bool, columns: Sequence[str] | None) -> Frame:
     rows = _rows(short, raw)
     spec = dict(DTYPES.get(short, {}))
     for c in columns or ():
@@ -176,7 +182,7 @@ def _frame(short: str, raw: Any, as_pandas: bool, columns: Optional[Sequence[str
 
 
 @_data_only
-def parse_cba_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse every season of the data site, newest first (``cba_seasons``).
 
     Args:
@@ -200,9 +206,7 @@ def parse_cba_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 
 
 @_data_only
-def parse_cba_match_types(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_match_types(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the match types and their ids (``cba_match_types``).
 
     Args:
@@ -226,9 +230,7 @@ def parse_cba_match_types(
 
 
 @_data_only
-def parse_cba_team_options(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_team_options(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the teams of one season as a select list (``cba_team_options``).
 
     Args:
@@ -252,7 +254,7 @@ def parse_cba_team_options(
 
 
 @_data_only
-def parse_cba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the current team list (``cba_teams``).
 
     Args:
@@ -277,7 +279,7 @@ def parse_cba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Option
 
 @_data_only
 def parse_cba_schedule_month(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse game count per day of one month (``cba_schedule_month``).
 
@@ -302,9 +304,7 @@ def parse_cba_schedule_month(
 
 
 @_data_only
-def parse_cba_schedule_day(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_schedule_day(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the games of one day (``cba_schedule_day``).
 
     Args:
@@ -327,7 +327,7 @@ def parse_cba_schedule_day(
     return _frame("schedule_day", raw, return_as_pandas, columns)
 
 
-def parse_cba_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the game report header (``cba_game_info``).
 
     Args:
@@ -350,7 +350,7 @@ def parse_cba_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Op
     return _frame("game_info", raw, return_as_pandas, columns)
 
 
-def parse_cba_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the player box score of a game (``cba_player_box``).
 
     Args:
@@ -373,9 +373,7 @@ def parse_cba_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _frame("player_box", raw, return_as_pandas, columns)
 
 
-def parse_cba_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_period_scores(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse points per period of a game (``cba_period_scores``).
 
     Args:
@@ -400,7 +398,7 @@ def parse_cba_period_scores(
 
 @_data_only
 def parse_cba_game_team_shots(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse the shot-zone profile of the two teams of a game (``cba_game_team_shots``).
 
@@ -425,7 +423,7 @@ def parse_cba_game_team_shots(
 
 
 def parse_cba_player_advanced(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse the advanced player box of a game (``cba_player_advanced``).
 
@@ -449,9 +447,7 @@ def parse_cba_player_advanced(
     return _frame("player_advanced", raw, return_as_pandas, columns)
 
 
-def parse_cba_player_extras(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_player_extras(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse fast-break, dunk and at-rim points per player of a game (``cba_player_extras``).
 
     Args:
@@ -476,7 +472,7 @@ def parse_cba_player_extras(
 
 @_data_only
 def parse_cba_game_team_four(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse the four-factors table of the two teams of a game (``cba_game_team_four``).
 
@@ -500,9 +496,7 @@ def parse_cba_game_team_four(
     return _frame("game_team_four", raw, return_as_pandas, columns)
 
 
-def parse_cba_best_player(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_best_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the best player of each side (``cba_best_player``).
 
     Args:
@@ -525,7 +519,7 @@ def parse_cba_best_player(
     return _frame("best_player", raw, return_as_pandas, columns)
 
 
-def parse_cba_best_stats(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_best_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the single-category leaders of each side (``cba_best_stats``).
 
     Args:
@@ -548,7 +542,7 @@ def parse_cba_best_stats(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _frame("best_stats", raw, return_as_pandas, columns)
 
 
-def parse_cba_rosters(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_rosters(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the registered roster of both sides of a game (``cba_rosters``).
 
     Args:
@@ -571,9 +565,7 @@ def parse_cba_rosters(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _frame("rosters", raw, return_as_pandas, columns)
 
 
-def parse_cba_report_status(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_report_status(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse whether the game report page exists (``cba_report_status``).
 
     Args:
@@ -596,7 +588,7 @@ def parse_cba_report_status(
     return _frame("report_status", raw, return_as_pandas, columns)
 
 
-def parse_cba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the play-by-play of a game (``cba_pbp``).
 
     Args:
@@ -620,9 +612,7 @@ def parse_cba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
 
 
 @_data_only
-def parse_cba_team_counts(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_team_counts(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the team counts of one season by match type (``cba_team_counts``).
 
     Args:
@@ -646,7 +636,7 @@ def parse_cba_team_counts(
 
 
 @_data_only
-def parse_cba_team_basic(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_team_basic(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse a team's per-game averages or totals (``cba_team_basic``).
 
     Args:
@@ -670,7 +660,7 @@ def parse_cba_team_basic(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 @_data_only
-def parse_cba_team_four(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_team_four(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse a team's four-factors table (``cba_team_four``).
 
     Args:
@@ -693,9 +683,7 @@ def parse_cba_team_four(raw: Any, *, return_as_pandas: bool = False, columns: Op
     return _frame("team_four", raw, return_as_pandas, columns)
 
 
-def parse_cba_team_overview(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_team_overview(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse a team's overview table (record, pace, per-100 ratings) (``cba_team_overview``).
 
     Args:
@@ -718,7 +706,7 @@ def parse_cba_team_overview(
     return _frame("team_overview", raw, return_as_pandas, columns)
 
 
-def parse_cba_team_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_cba_team_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse a team's shot-zone profile (``cba_team_shots``).
 
     Args:
@@ -741,9 +729,7 @@ def parse_cba_team_shots(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _frame("team_shots", raw, return_as_pandas, columns)
 
 
-def parse_cba_player_base(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_player_base(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the season player box (``cba_player_base``).
 
     Args:
@@ -767,7 +753,7 @@ def parse_cba_player_base(
 
 
 def parse_cba_player_offensive(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse the season player offensive rates (``cba_player_offensive``).
 
@@ -792,7 +778,7 @@ def parse_cba_player_offensive(
 
 
 def parse_cba_player_defensive(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse the season player defensive rates (``cba_player_defensive``).
 
@@ -816,9 +802,7 @@ def parse_cba_player_defensive(
     return _frame("player_defensive", raw, return_as_pandas, columns)
 
 
-def parse_cba_player_shots(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_cba_player_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse the season player shot-zone profile (``cba_player_shots``).
 
     Args:

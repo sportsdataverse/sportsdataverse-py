@@ -15,7 +15,7 @@ the API is closed.
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Any
 
 from sportsdataverse import _codegen_runtime
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -23,7 +23,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError
 __all__ = ["_get"]
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a NAPI route as JSON (see :func:`sportsdataverse._codegen_runtime._get`).
 
     Raises:

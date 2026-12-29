@@ -145,7 +145,7 @@ class _Chart:
         self.players = sorted(events)
         self.home = np.array([sides[i] for i in self.players], dtype=bool)
         self.goalie = np.array([i in goalies for i in self.players], dtype=bool)
-        self.on: np.ndarray = np.zeros((len(self.players), end + 1), dtype=bool)
+        self.on: np.ndarray[tuple[int, int], np.dtype[np.bool_]] = np.zeros((len(self.players), end + 1), dtype=bool)
         self.shifts: list[tuple[int, int, int]] = []
         for row, i in enumerate(self.players):
             self._add_shifts(row, events[i], end)
@@ -723,7 +723,8 @@ def _labels(c: _Chart, home: bool) -> list[str]:
     names: np.ndarray = np.full(c.on.shape[1], "other", dtype=object)
     for s in SITUATIONS[:3]:
         names[c.masks[home][s]] = s
-    return names.tolist()
+    labels: list[str] = names.tolist()
+    return labels
 
 
 def _after_shifts(sh: pl.DataFrame, p: pl.DataFrame, a: pl.DataFrame) -> pl.DataFrame:

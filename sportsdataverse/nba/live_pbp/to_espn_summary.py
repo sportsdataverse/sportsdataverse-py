@@ -317,7 +317,7 @@ def _espn_type(action: Mapping[str, Any]) -> tuple[str, bool]:
     return _FAMILY.get(kind, "Not Available"), False
 
 
-def _clock(value: Any) -> Optional[str]:
+def _clock(value: Any) -> str | None:
     """``PT11M36.00S`` -> ``11:36``; under a minute ESPN's ``SS.t`` (``PT00M23.10S`` -> ``23.1``)."""
     m = _CLOCK.match(str(value or ""))
     if not m:
@@ -333,7 +333,7 @@ def _period_label(period: int, regulation: int) -> str:
     return "OT" if extra == 1 else f"{extra}OT"
 
 
-def _date(utc: Any) -> Optional[str]:
+def _date(utc: Any) -> str | None:
     """liveData ``2025-10-21T23:30:00Z`` -> ESPN's minute-precision ``2025-10-21T23:30Z``."""
     return f"{str(utc)[:16]}Z" if utc and len(str(utc)) >= 16 else None
 
@@ -343,7 +343,7 @@ class _Ids:
 
     def __init__(self, lookup: IdLookup) -> None:
         self.lookup = lookup
-        self.players: dict[int, tuple[Optional[str], Optional[str]]] = {}
+        self.players: dict[int, tuple[str | None, str | None]] = {}
         self.unmapped: set[int] = set()
 
     def team(self, team_id: Any) -> str:
@@ -352,7 +352,7 @@ class _Ids:
             raise ValueError(f"liveData team {team_id} is not in the id map")
         return str(row["espn_id"])
 
-    def player(self, person_id: Any, live_name: Optional[str] = None) -> tuple[Optional[str], Optional[str]]:
+    def player(self, person_id: Any, live_name: str | None = None) -> tuple[str | None, str | None]:
         """``(ESPN athlete id or None, display name)``; ``person_id`` 0 / None is the team (no athlete)."""
         if not person_id:
             return None, live_name
@@ -367,7 +367,7 @@ class _Ids:
         return espn, name or live_name
 
 
-def _participants(action: Mapping[str, Any], ids: _Ids) -> list[Optional[str]]:
+def _participants(action: Mapping[str, Any], ids: _Ids) -> list[str | None]:
     """ESPN's participant order: actor first, then the assister / blocker / stealer (jump ball: won, lost, recovered)."""
     kind = action.get("actionType")
     keys: tuple[str, ...]
@@ -522,63 +522,69 @@ def _statistics(record: Mapping) -> Mapping:
     return values
 
 
+def _validate_action(action: Mapping) -> None:
+    qualifiers = action.get("qualifiers")
+    if qualifiers is not None and (not isinstance(qualifiers, list) or not all(isinstance(q, str) for q in qualifiers)):
+        raise ValueError("liveData qualifiers must be an array of strings")
+    for key in ("orderNumber", "xLegacy", "yLegacy"):
+        if action.get(key) is not None and not isinstance(action[key], (int, float)):
+            raise ValueError(f"liveData {key} must be numeric")
+    for key in ("actionType", "clock", "timeActual"):
+        if action.get(key) is not None and not isinstance(action[key], str):
+            raise ValueError(f"liveData {key} must be a string")
+    for key in (
+        "teamId",
+        "period",
+        "scoreHome",
+        "scoreAway",
+        "possession",
+        "personId",
+        "assistPersonId",
+        "blockPersonId",
+        "stealPersonId",
+        "foulDrawnPersonId",
+        "jumpBallWonPersonId",
+        "jumpBallLostPersonId",
+        "jumpBallRecoverdPersonId",
+    ):
+        if isinstance(action.get(key), (list, Mapping)):
+            raise ValueError(f"liveData {key} must be scalar")
+
+
+def _validate_live_team(team: Mapping) -> None:
+    _objects(team, "periods")
+    if isinstance(team.get("score"), (list, Mapping)):
+        raise ValueError("liveData score must be scalar")
+    if isinstance(team.get("teamId"), (list, Mapping)):
+        raise ValueError("liveData teamId must be scalar")
+    stats = _statistics(team)
+    for key in (
+        "fieldGoalsMade",
+        "fieldGoalsAttempted",
+        "threePointersMade",
+        "threePointersAttempted",
+        "freeThrowsMade",
+        "freeThrowsAttempted",
+        "foulsTechnical",
+        "foulsTeamTechnical",
+    ):
+        if stats.get(key) is not None and not isinstance(stats[key], (int, float)):
+            raise ValueError(f"liveData {key} must be numeric")
+    for player in _objects(team, "players"):
+        if isinstance(player.get("personId"), (list, Mapping)) or isinstance(
+            _statistics(player).get("plusMinusPoints"), (list, Mapping)
+        ):
+            raise ValueError("liveData personId and plusMinusPoints must be scalar")
+
+
 def _validate_projection_inputs(game: Mapping, box: Mapping, home: Mapping, away: Mapping) -> None:
     """Validate the JSON values we index, order or do arithmetic on before projecting them."""
     for action in _objects(game, "actions"):
-        qualifiers = action.get("qualifiers")
-        if qualifiers is not None and (
-            not isinstance(qualifiers, list) or not all(isinstance(q, str) for q in qualifiers)
-        ):
-            raise ValueError("liveData qualifiers must be an array of strings")
-        for key in ("orderNumber", "xLegacy", "yLegacy"):
-            if action.get(key) is not None and not isinstance(action[key], (int, float)):
-                raise ValueError(f"liveData {key} must be numeric")
-        for key in ("actionType", "clock", "timeActual"):
-            if action.get(key) is not None and not isinstance(action[key], str):
-                raise ValueError(f"liveData {key} must be a string")
-        for key in (
-            "teamId",
-            "period",
-            "scoreHome",
-            "scoreAway",
-            "possession",
-            "personId",
-            "assistPersonId",
-            "blockPersonId",
-            "stealPersonId",
-            "foulDrawnPersonId",
-            "jumpBallWonPersonId",
-            "jumpBallLostPersonId",
-            "jumpBallRecoverdPersonId",
-        ):
-            if isinstance(action.get(key), (list, Mapping)):
-                raise ValueError(f"liveData {key} must be scalar")
+        _validate_action(action)
     if isinstance(box.get("regulationPeriods"), (list, Mapping)):
         raise ValueError("liveData regulationPeriods must be scalar")
     for team in (home, away):
-        _objects(team, "periods")
-        if isinstance(team.get("score"), (list, Mapping)):
-            raise ValueError("liveData score must be scalar")
-        if isinstance(team.get("teamId"), (list, Mapping)):
-            raise ValueError("liveData teamId must be scalar")
-        stats = _statistics(team)
-        for key in (
-            "fieldGoalsMade",
-            "fieldGoalsAttempted",
-            "threePointersMade",
-            "threePointersAttempted",
-            "freeThrowsMade",
-            "freeThrowsAttempted",
-            "foulsTechnical",
-            "foulsTeamTechnical",
-        ):
-            if stats.get(key) is not None and not isinstance(stats[key], (int, float)):
-                raise ValueError(f"liveData {key} must be numeric")
-        for player in _objects(team, "players"):
-            if isinstance(player.get("personId"), (list, Mapping)) or isinstance(
-                _statistics(player).get("plusMinusPoints"), (list, Mapping)
-            ):
-                raise ValueError("liveData personId and plusMinusPoints must be scalar")
+        _validate_live_team(team)
 
 
 def _live_to_espn_summary(
@@ -842,7 +848,7 @@ def _detail(a: Mapping[str, Any], ids: _Ids, by_live_team: dict) -> dict[str, An
     }
 
 
-def _open_sub(row: dict, out: Mapping[str, Any], ids: _Ids, waiting: Optional[list], pending: list) -> None:
+def _open_sub(row: dict, out: Mapping[str, Any], ids: _Ids, waiting: list | None, pending: list) -> None:
     """Start a substitution row at its ``out`` action; pair it with an ``in`` already logged, else wait for one."""
     out_id, out_name = ids.player(out.get("personId"), out.get("playerNameI"))
     row["participants"] = [{"athlete": {"id": None}}, {"athlete": {"id": out_id}}]
@@ -872,9 +878,9 @@ def _idmap_lookup(league: str, idmap: Any = None) -> IdLookup:
     base_url = os.environ.get(IDMAP_BASE_URL_ENV)
     if idmap is None and not base_url:
         raise ValueError(f"no id map: pass payload['idmap'] or set {IDMAP_BASE_URL_ENV}")
-    cache: dict[tuple[str, Any], Optional[Mapping[str, Any]]] = {}
+    cache: dict[tuple[str, Any], Mapping[str, Any] | None] = {}
 
-    def lookup(kind: str, value: Any) -> Optional[Mapping[str, Any]]:
+    def lookup(kind: str, value: Any) -> Mapping[str, Any] | None:
         if (kind, value) not in cache:
             cache[(kind, value)] = _resolve(league, value, kind=kind, frm="source", idmap=idmap, base_url=base_url)
         return cache[(kind, value)]
@@ -924,7 +930,7 @@ def _live_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     )
 
 
-def _resolve_game(league: str, espn_id: int, idmap: Any) -> Optional[Mapping[str, Any]]:
+def _resolve_game(league: str, espn_id: int, idmap: Any) -> Mapping[str, Any] | None:
     from sportsdataverse.basketball.sources.idmap import _resolve
     from sportsdataverse.football.sources.dispatch import IDMAP_BASE_URL_ENV
 

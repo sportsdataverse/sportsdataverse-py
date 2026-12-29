@@ -40,7 +40,7 @@ from __future__ import annotations
 import json
 import re
 from itertools import product
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Iterable, Mapping, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -98,19 +98,19 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Mapping[str, Any]]:
+def _list(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
-def _int(value: Any) -> Optional[int]:
+def _int(value: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
-def _request_season(raw: Any) -> Optional[int]:
+def _request_season(raw: Any) -> int | None:
     return _int(_obj(_obj(raw).get(_REQUEST)).get("season"))
 
 
-def _season(row: Mapping[str, Any], fallback: Optional[int]) -> Optional[int]:
+def _season(row: Mapping[str, Any], fallback: int | None) -> int | None:
     """The END-year season of a row: its own START year + 1, else ``fallback``."""
     for key in _START_YEAR:
         start = _int(row.get(key))
@@ -119,9 +119,9 @@ def _season(row: Mapping[str, Any], fallback: Optional[int]) -> Optional[int]:
     return fallback
 
 
-def _flat(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flat(obj: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """One flat row: nested objects as ``<parent>_<child>``, lists and maps as JSON strings."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in obj.items():
         if key == _REQUEST:
             continue
@@ -136,8 +136,8 @@ def _flat(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
 
 
 def _named(
-    obj: Mapping[str, Any], id_name: Optional[str] = None, rename: Optional[Mapping[str, str]] = None
-) -> Dict[str, Any]:
+    obj: Mapping[str, Any], id_name: str | None = None, rename: Mapping[str, str] | None = None
+) -> dict[str, Any]:
     """Flatten ``obj``; a wire ``id`` becomes ``id_name`` and ``rename`` maps other wire names."""
     row = _flat(obj)
     for old, new in {**({"id": id_name} if id_name else {}), **(rename or {})}.items():
@@ -146,7 +146,7 @@ def _named(
     return row
 
 
-def _dtype_for(col: str, schema: Optional[Mapping[str, str]] = None) -> Any:
+def _dtype_for(col: str, schema: Mapping[str, str] | None = None) -> Any:
     """A column's dtype without a value to go by: the returns schema, else Int64 for an id, else String."""
     code = (schema or {}).get(col)
     if code:
@@ -179,7 +179,7 @@ def _frame(rows: Iterable[Mapping[str, Any]], num_str: Optional["re.Pattern[str]
     return _typed(df, num_str)
 
 
-def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas: bool, parser: str) -> Frame:
+def _finish(df: pl.DataFrame, columns: Sequence[str] | None, return_as_pandas: bool, parser: str) -> Frame:
     """Apply the returns-schema dtypes and the documented columns.
 
     An all-null column (and a whole-number rate) takes the schema dtype; an empty frame keeps the documented
@@ -206,21 +206,19 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _by_id(value: Any) -> Dict[str, Any]:
+def _by_id(value: Any) -> dict[str, Any]:
     """An id-keyed object (``referees``, ``broadcasters``) as ``{str(id): value}``."""
     return {str(k): v for k, v in value.items()} if isinstance(value, dict) else {}
 
 
-def _json(value: Any) -> Optional[str]:
+def _json(value: Any) -> str | None:
     return json.dumps(value, ensure_ascii=False) if value is not None else None
 
 
 # --- competition, calendar, game header ---------------------------------------------------------------------------
 
 
-def parse_lba_championships(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_lba_championships(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-championships`` -> one row per championship (one per phase of a season).
 
     Args:
@@ -248,7 +246,7 @@ def parse_lba_championships(
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_championships")
 
 
-def _round_number(day: Any) -> Optional[int]:
+def _round_number(day: Any) -> int | None:
     """The number of a round in a calendar's ``filters.days``, or None when it has no valid one."""
     text = str(_obj(day).get("event_serial"))
     return (int(text) or None) if text.isdecimal() else None
@@ -262,7 +260,7 @@ def _in_stage(round_name: Any, stage: str) -> bool:
     return len(stage) > 1 and str(round_name).startswith(stage[:-1])
 
 
-def _stages(body: Any) -> Dict[int, str]:
+def _stages(body: Any) -> dict[int, str]:
     """``{id: name}`` of the playoff stages in a calendar's ``filters``: those that its rounds are named for."""
     filters = _obj(_obj(body).get("filters"))
     rounds = [day.get("name") for day in _list(filters.get("days"))]
@@ -270,7 +268,7 @@ def _stages(body: Any) -> Dict[int, str]:
     return {n: name for n, name in named.items() if n is not None and any(_in_stage(r, name) for r in rounds)}
 
 
-def parse_lba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-championships-calendar-by-id`` -> one row per game of one round, or of one stage of the playoffs.
 
     Args:
@@ -312,7 +310,7 @@ def parse_lba_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_calendar")
 
 
-def parse_lba_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-championships-matches-by-id`` -> the game header, one row.
 
     Args:
@@ -349,7 +347,7 @@ def parse_lba_game(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
 # --- box score ----------------------------------------------------------------------------------------------------
 
 
-def _side_rows(raw: Any) -> Iterable[Tuple[str, str, Optional[int], Mapping[str, Any], Dict[str, Any]]]:
+def _side_rows(raw: Any) -> Iterable[tuple[str, str, int | None, Mapping[str, Any], dict[str, Any]]]:
     """``(wire key, side, team_id, side block, context)`` for the home and visitor blocks of a game body."""
     body = _obj(raw)
     match = _obj(body.get("match"))
@@ -364,7 +362,7 @@ def _played(row: Mapping[str, Any]) -> bool:
     return any(v and k != "player_num" and known.get(k) != "s" and not _ID_COL.search(k) for k, v in row.items())
 
 
-def _one_club(raw: Any) -> List[List[Mapping[str, Any]]]:
+def _one_club(raw: Any) -> list[list[Mapping[str, Any]]]:
     """The home and the visiting players, each of them once: the site can list one who changed clubs for both.
 
     The box score proves his club: only with him there do the points of each club's players add up to its final score,
@@ -387,7 +385,7 @@ def _one_club(raw: Any) -> List[List[Mapping[str, Any]]]:
     proven = []
     # Every way to give these players a side (0 home, 1 visitor). More than five are two rosters mixed up, no transfers.
     for at in product((0, 1), repeat=len(unsure)) if len(unsure) <= 5 else ():
-        club: Dict[Optional[int], int] = dict(zip(unsure, at))
+        club: dict[int | None, int] = dict(zip(unsure, at))
         split = [[r for r in side if club.get(_int(r.get("player_id")), n) == n] for n, side in enumerate(rows)]
         if all(sum(_int(r.get(stat)) or 0 for r in split[n]) == total for stat, total, n in wanted):
             proven.append(split)
@@ -397,7 +395,7 @@ def _one_club(raw: Any) -> List[List[Mapping[str, Any]]]:
     raise AssetFetchError(f"game {match.get('id')}: listed for both clubs, and nothing proves which was his: {names}")
 
 
-def parse_lba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The box score of a game -> one row per player, home team first.
 
     Args:
@@ -431,7 +429,7 @@ def parse_lba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 def parse_lba_team_box_score(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The team lines of a game's box score -> two rows per team (``team`` and ``totals``).
 
@@ -466,7 +464,7 @@ def parse_lba_team_box_score(
 # --- play-by-play, shots ------------------------------------------------------------------------------------------
 
 
-def parse_lba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-championships-matches-play-by-play`` -> one row per action, in the order requested.
 
     Args:
@@ -520,7 +518,7 @@ def parse_lba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_pbp")
 
 
-def parse_lba_pbp_legend(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_pbp_legend(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The play-by-play ``legend`` -> one row per qualifier code (Italian label).
 
     Args:
@@ -547,7 +545,7 @@ def parse_lba_pbp_legend(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_pbp_legend")
 
 
-def parse_lba_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-championship-matches-shots-by-id`` -> shooting by court zone, one row per team and zone.
 
     Args:
@@ -600,7 +598,7 @@ def parse_lba_shots(raw: Any, *, return_as_pandas: bool = False, columns: Option
 # --- standings, teams, rosters --------------------------------------------------------------------------------------
 
 
-def parse_lba_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-championship-ranking`` -> the standings after a round, one row per team.
 
     Args:
@@ -630,7 +628,7 @@ def parse_lba_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
     return _finish(_frame(rows, _NUM_STANDINGS), columns, return_as_pandas, "parse_lba_standings")
 
 
-def parse_lba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-teams`` -> the teams of a season, one row each.
 
     Args:
@@ -658,7 +656,7 @@ def parse_lba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_teams")
 
 
-def _team_ctx(raw: Any) -> Dict[str, Any]:
+def _team_ctx(raw: Any) -> dict[str, Any]:
     team = _obj(_obj(raw).get("team"))
     return {
         "team_id": _int(team.get("id")),
@@ -668,7 +666,7 @@ def _team_ctx(raw: Any) -> Dict[str, Any]:
     }
 
 
-def parse_lba_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-team-roster`` players -> one row per player of a team-season.
 
     Args:
@@ -695,9 +693,7 @@ def parse_lba_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_roster")
 
 
-def parse_lba_roster_coach(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_lba_roster_coach(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-team-roster`` head coach -> one row.
 
     Args:
@@ -725,7 +721,7 @@ def parse_lba_roster_coach(
 
 
 def parse_lba_team_players_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``get-team-players-stats`` -> season totals of each player of a team, one row each.
 
@@ -756,7 +752,7 @@ def parse_lba_team_players_stats(
 # --- players ------------------------------------------------------------------------------------------------------
 
 
-def parse_lba_players(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-players`` -> one page of the players of a season.
 
     Args:
@@ -783,7 +779,7 @@ def parse_lba_players(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_players")
 
 
-def parse_lba_player(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-player-by-id`` -> the player bio with current-season totals, highs and averages, one row.
 
     Args:
@@ -815,9 +811,7 @@ def parse_lba_player(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame([row], _NUM_PLAYER), columns, return_as_pandas, "parse_lba_player")
 
 
-def parse_lba_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_lba_player_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-player-stats`` -> a player's career by championship, one row per championship and statistic.
 
     Args:
@@ -850,7 +844,7 @@ def parse_lba_player_stats(
     return _finish(_frame(rows), columns, return_as_pandas, "parse_lba_player_stats")
 
 
-def parse_lba_game_log(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_lba_game_log(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``get-player-matches`` -> a player's game log for one season, one row per game.
 
     Args:
@@ -894,7 +888,7 @@ def parse_lba_game_log(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
 
 def parse_lba_players_leaderboard(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``get-players-statistics`` -> a season leaderboard for one category, one row per player.
 
@@ -922,7 +916,7 @@ def parse_lba_players_leaderboard(
 
 
 def parse_lba_teams_leaderboard(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``get-teams-statistics-by-type`` -> team leaderboards, one row per team and category.
 

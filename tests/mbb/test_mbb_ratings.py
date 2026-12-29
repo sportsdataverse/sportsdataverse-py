@@ -108,11 +108,9 @@ def test_build_o_rtg_empty_stat_set_falls_through_to_landmine():
     through and computes a degenerate result whose ``Team_FTM / Team_FTA``
     is ``0/0 = NaN`` (verified against node; the NaN is contained to the
     ``teamProbFtHitOnePlus`` diagnostic since every downstream use is behind
-    a ``Team_FTA > 0`` guard). This port matches the TS control flow
-    (``is None`` short-circuit only) but, per the module's documented
-    no-NaN-emulation policy (unguarded-division landmine 1,
-    ``RatingUtils.ts:627``), Python raises ``ZeroDivisionError`` at that
-    expression instead of degrading to NaN.
+    a ``Team_FTA > 0`` guard). An empty stat set lacks explicit zero counters,
+    so Python retains its missing-input error. See the lineup aggregation
+    replay for observed no-attempt stints.
     """
     with pytest.raises(ZeroDivisionError):
         build_o_rtg({}, {}, {}, 100.0, True, False)
@@ -165,6 +163,20 @@ def test_build_o_rtg_sparse_assist_targets(inputs):
     assert (diag["fgPart"], diag["astPart"]) == pytest.approx((2.29375, 0.51875))
     assert (diag["ppFg"], diag["ppAssist"]) == pytest.approx((5.38125, 1.29625))
     assert rating["value"] == pytest.approx(189.41534390714207)
+
+
+def test_off_court_free_throw_scoring_and_missed_possessions(inputs):
+    """Cowan missed five of 43 attempts in the captured off-court split."""
+    players = inputs["samplePlayerStatsResponse"]["responses"][0]["aggregations"]["tri_filter"]["buckets"]["off"][
+        "player"
+    ]["buckets"]
+    roster = {p["key"]: p for p in players}
+    _, _, _, _, diag = build_o_rtg(roster["Cowan, Anthony"], roster, {}, 100.0, True, False)
+    assert diag["rawFtm"] == 38
+    assert diag["missedBothFTs"] == pytest.approx((5 / 43) ** 2)
+    assert diag["ftPart"] == pytest.approx(18.903943377148636)
+    assert diag["ftxPoss"] == pytest.approx(0.25910010111223447)
+    assert diag["ftPoss"] == pytest.approx(diag["ftPart"] + diag["ftxPoss"])
 
 
 def test_build_o_rtg_override_call(player_info, inputs):

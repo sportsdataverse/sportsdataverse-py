@@ -52,6 +52,7 @@ Documented divergences from a real ESPN summary (measured, ``s2-cbs-cfb`` gate):
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass as _dataclass, field as _field
 from typing import Any
 from collections.abc import Mapping, Sequence
 
@@ -164,6 +165,51 @@ def _receives_next(following: Sequence[Mapping[str, Any]], quarter: Any, drive_t
     return None
 
 
+def _kick_type_id(first: str, touchdown: bool, text: str) -> str | None:
+    if first == "Kickoff":
+        return "32" if touchdown else "53"
+    if first.endswith("Punt") or first.startswith("BlockedPunt"):
+        # ESPN's college feed types a **returned** punt ``Punt`` (52), not ``Punt Return``:
+        # measured over the evidence capture it emitted 52 on every punt in 2022-2025 (262
+        # rows, zero 14s) and split 57/39 in 2026 only. 14 is therefore never emitted.
+        return "34" if touchdown else "52"
+    if first.endswith("FieldGoal") or first.startswith("BlockedFieldGoal"):
+        if touchdown:
+            return "38"
+        if first == "FieldGoal":
+            return "59"
+        return "18" if _BLOCKED_RE.search(text) else "60"
+    return None
+
+
+def _turnover_type_id(types: Sequence[str], first: str, touchdown: bool, own_recovery: bool) -> str | None:
+    if "Interception" in types or "InterceptionReturn" in types:
+        return "36" if touchdown else "26"
+    if "FumbleReturn" in types or "Fumble" in types:
+        if touchdown:
+            # the offense keeping its own fumble in the end zone is still a normal score
+            if own_recovery:
+                return "67" if first == "CompletePass" else "68"
+            return "39"
+        return "9" if own_recovery else "29"
+    return None
+
+
+def _scrimmage_type_id(first: str, touchdown: bool, text: str) -> str:
+    if first == "Sack":
+        return "7"
+    if first == "IncompletePass":
+        # some sacks from 2019 on carry this type: "J.Salopek sacked at WMC 18 for -5 yards"
+        return "7" if re.search(r"(?i)\bsacked at\b", text) else "3"
+    if first == "CompletePass":
+        return "67" if touchdown else "24"
+    if first == "Rush":
+        return "68" if touchdown else "5"
+    # An unmapped CBS kind must not silently become a snap: Penalty is the processor's own
+    # neutral row (no rush/pass/kick flag fires on it), which is what an unknown row deserves.
+    return "8"
+
+
 def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bool, text: str) -> str:
     """ESPN ``type.id`` for one CBS play, from its subplay types and its scoring type.
 
@@ -180,42 +226,13 @@ def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bo
         return "20"
     if first == "Penalty":
         return "8"
-    if first == "Kickoff":
-        return "32" if touchdown else "53"
-    if first.endswith("Punt") or first.startswith("BlockedPunt"):
-        if touchdown:
-            return "34"
-        # ESPN's college feed types a **returned** punt ``Punt`` (52), not ``Punt Return``:
-        # measured over the evidence capture it emitted 52 on every punt in 2022-2025 (262
-        # rows, zero 14s) and split 57/39 in 2026 only. 14 is therefore never emitted.
-        return "52"
-    if first.endswith("FieldGoal") or first.startswith("BlockedFieldGoal"):
-        if touchdown:
-            return "38"
-        if first == "FieldGoal":
-            return "59"
-        return "18" if _BLOCKED_RE.search(text) else "60"
-    if "Interception" in types or "InterceptionReturn" in types:
-        return "36" if touchdown else "26"
-    if "FumbleReturn" in types or "Fumble" in types:
-        if touchdown:
-            # the offense keeping its own fumble in the end zone is still a normal score
-            if own_recovery:
-                return "67" if first == "CompletePass" else "68"
-            return "39"
-        return "9" if own_recovery else "29"
-    if first == "Sack":
-        return "7"
-    if first == "IncompletePass":
-        # some sacks from 2019 on carry this type: "J.Salopek sacked at WMC 18 for -5 yards"
-        return "7" if re.search(r"(?i)\bsacked at\b", text) else "3"
-    if first == "CompletePass":
-        return "67" if touchdown else "24"
-    if first == "Rush":
-        return "68" if touchdown else "5"
-    # An unmapped CBS kind must not silently become a snap: Penalty is the processor's own
-    # neutral row (no rush/pass/kick flag fires on it), which is what an unknown row deserves.
-    return "8"
+    kick = _kick_type_id(first, touchdown, text)
+    if kick is not None:
+        return kick
+    turnover = _turnover_type_id(types, first, touchdown, own_recovery)
+    if turnover is not None:
+        return turnover
+    return _scrimmage_type_id(first, touchdown, text)
 
 
 def _stat_yardage(types: Sequence[str], subplays: Sequence[Mapping[str, Any]]) -> int:
@@ -595,6 +612,283 @@ def _venue(game: Mapping[str, Any] | None) -> dict[str, Any]:
     }
 
 
+@_dataclass(frozen=True)
+class _Feed:
+    """Ordered source plays and the two independent lookups for team and drive ownership."""
+
+    ordered: Sequence[Mapping[str, Any]]
+    drive_teams: Mapping[str, str]
+    drive_meta: Mapping[str, Mapping[str, Any]]
+    home_cbs: str
+    away_cbs: str
+    espn_of: Mapping[str, str]
+
+
+def _offense_kept_ball(
+    subplays: Sequence[Mapping[str, Any]],
+    types: Sequence[str],
+    score_type: str | None,
+    offense_cbs: str,
+    meta: Mapping[str, Any],
+    feed: _Feed,
+    position: int,
+) -> bool:
+    """Resolve contradictory touchdown attribution before assigning an ESPN play type."""
+    settled = [sub for sub, kind in zip(subplays, types, strict=True) if kind != "Penalty"]
+    ended_with = str(_subplay_body(settled[-1]).get("team_in_possession") or offense_cbs) if settled else offense_cbs
+    own_recovery = ended_with == offense_cbs
+    if score_type == "Touchdown" and meta.get("result"):
+        # CBS's subplays name the club that had the ball on a strip-sack return as the
+        # OFFENSE (2 of the 35 captured games), which types a defensive touchdown as a
+        # rushing one and credits it to the side that lost the ball -- a 14-EPA error on
+        # the row. The drive's own outcome states it without ambiguity: a drive that ends
+        # "Fumble"/"Interception" while the play scored is a score by the defense.
+        own_recovery = meta.get("score_on_drive") == "Yes" and str(meta["result"]).lower() == "touchdown"
+    elif score_type == "Touchdown" and ("Interception" in types or (types and types[0] == "Sack")):
+        # A stored game has the plays without the drives' outcomes, and the subplays of 222 strip sacks scored on
+        # in 2018-26 name the offense. The defense kicks off next on 216, and five of the other six name a defender.
+        own_recovery = False
+    elif score_type == "Touchdown" and "FumbleReturn" in types and own_recovery:
+        # The club that scored kicks off next. That is right on 98% of plain touchdowns, so it only overrules the
+        # subplays when they say the offense kept its own fumble and then the offense receives the kick.
+        own_recovery = (
+            _receives_next(feed.ordered[position + 1 :], feed.ordered[position].get("quarter"), feed.drive_teams)
+            != offense_cbs
+        )
+    return own_recovery
+
+
+@_dataclass
+class _PlayLog:
+    """State carried between CBS snaps, including the touchdown awaiting a try."""
+
+    home_id: str
+    away_id: str
+    collect: list[_CollectedPlay] | None
+    emitted: list[dict[str, Any]] = _field(default_factory=list)
+    timeouts: list[tuple[int | None, int | None]] = _field(default_factory=list)
+    drive_of: list[str] = _field(default_factory=list)
+    home_points: int = 0
+    away_points: int = 0
+    last_touchdown: int | None = None
+    last_yard_line: int | None = None
+
+    def fold_try(self, play: Mapping[str, Any], text: str, two_point: bool, notes: list[str]) -> None:
+        # ESPN folds the try into its touchdown: one row, one text, one score step. The try
+        # is NOT always the row right after the touchdown -- a timeout, a penalty on the try
+        # or a replay review sits between them -- so this anchors on the newest touchdown
+        # rather than on ``self.emitted[-1]``, which would hang the try off a stoppage row and
+        # leave the touchdown stepping the scoreboard by 6.
+        if self.last_touchdown is None:
+            notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
+            return
+        target = self.emitted[self.last_touchdown]
+        if self.collect is not None:
+            self.collect.append((target, play, "try", False))
+        good = play.get("score_on_play") == "Yes"
+        points, after = _point_after(two_point, text, good)
+        suffix = _try_suffix(two_point, text, good)
+        if suffix not in target["text"]:
+            target["text"] = f"{target['text'].rstrip('.')}. {suffix}".strip()
+        if after is not None:
+            target["pointAfterAttempt"] = after
+        if str(target.get("_scoring_team") or "") == self.home_id:
+            self.home_points += points
+        else:
+            self.away_points += points
+        # carry the post-try score onto the touchdown and every row between them, so the
+        # scoreboard never steps backwards
+        for later in self.emitted[self.last_touchdown :]:
+            later["homeScore"], later["awayScore"] = self.home_points, self.away_points
+
+    def start_state(
+        self,
+        play: Mapping[str, Any],
+        subplays: Sequence[Mapping[str, Any]],
+        types: Sequence[str],
+        offense_cbs: str,
+        espn_offense: str | None,
+        text: str,
+    ) -> dict[str, Any]:
+        """Convert field position into the ESPN home-team frame and carry over a missing spot."""
+        to_endzone = _spot(subplays, types, offense_cbs, text)
+        is_home = espn_offense == self.home_id
+        yard_line = None if to_endzone is None else ((100 - to_endzone) if is_home else to_endzone)
+        if yard_line is None:
+            # A row that states no spot carries the ball's last known spot rather than a null:
+            # one null turns pandas' json_normalize column into float64 and the processor's
+            # incompletion UDF, declared Int64, raises SchemaError and loses the whole game.
+            yard_line = self.last_yard_line
+            to_endzone = None if yard_line is None else ((100 - yard_line) if is_home else yard_line)
+        else:
+            self.last_yard_line = yard_line
+        down = _int(play.get("down")) or 0
+        distance_raw = play.get("distance")
+        goal_to_go = str(distance_raw) == "Goal"
+        distance = (to_endzone or 0) if goal_to_go else (_int(distance_raw) or 0)
+        if types and types[0] == "Kickoff":
+            # CBS writes 0/0 on a kickoff; ESPN's own college feed writes 1st & 10.
+            down, distance = 1, 10
+        return {
+            "down": down,
+            "distance": distance,
+            "yardLine": yard_line,
+            "yardsToEndzone": to_endzone,
+            "downDistanceText": _down_distance_text(
+                down, distance, to_endzone, f"{play.get('side')} {play.get('yardline')}"
+            ),
+            "team": {"id": espn_offense},
+        }
+
+    def append(
+        self,
+        play: Mapping[str, Any],
+        drive_id: str,
+        subplays: Sequence[Mapping[str, Any]],
+        types: Sequence[str],
+        score_type: str | None,
+        own_recovery: bool,
+        text: str,
+        start: dict[str, Any],
+    ) -> None:
+        """Emit one snap and retain its drive and timeout counters for the final pass."""
+        espn_offense = start["team"]["id"]
+        type_id = _espn_type_id(types, score_type, own_recovery, text)
+        scored = score_type in _POINTS and play.get("score_on_play") == "Yes"
+        credited: str | None = espn_offense
+        if scored:
+            if score_type == "Safety" or (score_type == "Touchdown" and not own_recovery):
+                credited = self.away_id if espn_offense == self.home_id else self.home_id
+            self.home_points += _POINTS[str(score_type)] if credited == self.home_id else 0
+            self.away_points += _POINTS[str(score_type)] if credited != self.home_id else 0
+        row: dict[str, Any] = {
+            "id": None,
+            "sequenceNumber": None,
+            "type": _type_object(ESPN_PLAY_TYPES, type_id),
+            "text": text,
+            "awayScore": self.away_points,
+            "homeScore": self.home_points,
+            "period": {"number": _int(play.get("quarter"), None)},
+            "clock": {"displayValue": _clock(str(play.get("time_remaining") or "0:00"))},
+            "scoringPlay": bool(scored),
+            "priority": bool(scored),
+            "statYardage": _stat_yardage(types, subplays),
+            "wallclock": play.get("real_clock"),
+            "start": start,
+            "end": {},
+        }
+        if scored:
+            row["_scoring_team"] = credited
+        self.emitted.append(row)
+        if self.collect is not None:
+            self.collect.append((row, play, "play", bool(scored) and score_type == "Touchdown"))
+        home_left = _int(play.get("home_timeouts_remaining"), None)
+        away_left = _int(play.get("away_timeouts_remaining"), None)
+        self.timeouts.append((home_left, away_left))
+        self.drive_of.append(drive_id)
+        if score_type == "Touchdown" and scored:
+            self.last_touchdown = len(self.emitted) - 1
+
+
+def _project_plays(feed: _Feed, log: _PlayLog, notes: list[str]) -> None:
+    """Assign offense and drive in source order, including rows folded into earlier touchdowns."""
+    last_team: str | None = None
+    last_drive: str | None = None
+
+    for position, play in enumerate(feed.ordered):
+        subplays, types = _subplays(play)
+        text = _as_ruled(_norm_text(play.get("description")))
+        score_type = _score_type(play, types, text)
+        drive_id = str(play.get("drive_id") or "")
+        if drive_id not in feed.drive_teams and last_drive is not None:
+            # CBS files the odd row (a try after a blocked-punt return, a dead-ball penalty)
+            # under a drive it never lists. It belongs to the drive it follows; reading its own
+            # post-play possession instead put it in the other club's frame, 100 yards away.
+            drive_id = last_drive
+        last_drive = drive_id
+        kickoff = bool(types) and types[0] == "Kickoff"
+        owner = feed.drive_teams.get(drive_id)
+        if owner:
+            # ESPN credits a kickoff to the KICKING team; CBS files it under the receiving
+            # team's drive, so the kickoff row is the one place the drive's owner is wrong.
+            offense_cbs = (feed.home_cbs if owner == feed.away_cbs else feed.away_cbs) if kickoff else owner
+        else:
+            offense_cbs = str(play.get("team_in_possession") or "")
+        espn_offense = feed.espn_of.get(offense_cbs) or last_team
+        last_team = espn_offense or last_team
+
+        two_point = bool(_TRY_TEXT_RE.search(text))
+        if (types and types[0] in _PAT_SUBPLAYS) or two_point:
+            log.fold_try(play, text, two_point, notes)
+            continue
+        own_recovery = _offense_kept_ball(
+            subplays, types, score_type, offense_cbs, feed.drive_meta.get(drive_id) or {}, feed, position
+        )
+        start = log.start_state(play, subplays, types, offense_cbs, espn_offense, text)
+        log.append(play, drive_id, subplays, types, score_type, own_recovery, text, start)
+
+    if log.emitted and all(pair == (None, None) for pair in log.timeouts):
+        notes.append("payload states no timeouts-remaining counters: no timeout rows were synthesized")
+
+
+def _project_drives(
+    event_id: str,
+    all_rows: Sequence[dict[str, Any]],
+    log: _PlayLog,
+    feed: _Feed,
+    status_block: Mapping[str, Any],
+    final: bool,
+    notes: list[str],
+) -> dict[str, Any]:
+    """Group finalized rows in play order, including drives absent from the CBS metadata."""
+    drive_by_row = {id(row): drive for row, drive in zip(log.emitted, log.drive_of, strict=True)}
+    # a synthesized admin row belongs to the drive of the play it follows
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    current_drive = log.drive_of[0] if log.drive_of else ""
+    for row in all_rows:
+        current_drive = drive_by_row.get(id(row), current_drive)
+        grouped.setdefault(current_drive, []).append(row)
+
+    if not feed.drive_meta:
+        notes.append("drives resource absent: drive meta rebuilt from the plays' own drive_id")
+    orphans = [key for key in grouped if key not in feed.drive_meta]
+    if feed.drive_meta and orphans:
+        notes.append(f"{sum(len(grouped[k]) for k in orphans)} plays are on drives the drives resource omits")
+    # every drive the PLAYS name, in play order, whether or not the drives resource lists it:
+    # dropping the group would silently lose whatever it scored
+    ordered_drives = [(key, feed.drive_meta.get(key) or {"id": key}) for key in grouped]
+
+    stated_home = _int((status_block.get("homescore") or {}).get("total"), None)
+    stated_away = _int((status_block.get("awayscore") or {}).get("total"), None)
+    if (
+        final
+        and (stated_home, stated_away) != (None, None)
+        and (stated_home, stated_away) != (log.home_points, log.away_points)
+    ):
+        notes.append(
+            f"running score rebuilt from the plays ({log.home_points}-{log.away_points}) does not match CBS's own "
+            f"final ({stated_home}-{stated_away})"
+        )
+
+    previous: list[dict[str, Any]] = []
+    for index, (key, meta) in enumerate(ordered_drives, start=1):
+        rows = grouped.get(key) or []
+        owner = feed.espn_of.get(str(meta.get("team_id") or feed.drive_teams.get(key) or ""))
+        previous.append(
+            _drive(event_id, index, meta, rows, (_cbs_team(owner) or (0, None, "", ""))[1] if owner else None)
+        )
+    current: dict[str, Any] | None = None
+    if previous and not final:
+        # a live payload's last drive is still open: it becomes ``drives.current`` so Game on
+        # Paper renders it as the current drive and the processor still sees its plays. The
+        # drive has not ended, so it states no outcome, whatever a stored payload says.
+        current = previous.pop()
+        current["result"] = current["shortDisplayResult"] = current["displayResult"] = "In Progress"
+        current["isScore"] = False
+        notes.append(f"game is {status_block.get('status')}: the open drive was moved to drives.current")
+    return {"previous": previous, **({"current": current} if current else {})}
+
+
 def _cbs_cfb_to_espn_summary(
     plays: Sequence[Mapping[str, Any]],
     drives: Sequence[Mapping[str, Any]] | None,
@@ -660,219 +954,25 @@ def _cbs_cfb_to_espn_summary(
     drive_teams = _drive_teams(ordered, drives)
     drive_meta = {str(d.get("id")): d for d in (drives or []) if isinstance(d, Mapping)}
 
-    emitted: list[dict[str, Any]] = []
-    timeouts: list[tuple[int | None, int | None]] = []
-    drive_of: list[str] = []
-    home_points = away_points = 0
-    last_touchdown: int | None = None
-    last_yard_line: int | None = None
-    last_team: str | None = None
-    last_drive: str | None = None
-    no_counters = True
-
-    for position, play in enumerate(ordered):
-        subplays, types = _subplays(play)
-        text = _as_ruled(_norm_text(play.get("description")))
-        score_type = _score_type(play, types, text)
-        drive_id = str(play.get("drive_id") or "")
-        if drive_id not in drive_teams and last_drive is not None:
-            # CBS files the odd row (a try after a blocked-punt return, a dead-ball penalty)
-            # under a drive it never lists. It belongs to the drive it follows; reading its own
-            # post-play possession instead put it in the other club's frame, 100 yards away.
-            drive_id = last_drive
-        last_drive = drive_id
-        kickoff = bool(types) and types[0] == "Kickoff"
-        owner = drive_teams.get(drive_id)
-        if owner:
-            # ESPN credits a kickoff to the KICKING team; CBS files it under the receiving
-            # team's drive, so the kickoff row is the one place the drive's owner is wrong.
-            offense_cbs = (home_cbs if owner == away_cbs else away_cbs) if kickoff else owner
-        else:
-            offense_cbs = str(play.get("team_in_possession") or "")
-        espn_offense = espn_of.get(offense_cbs) or last_team
-        last_team = espn_offense or last_team
-
-        two_point = bool(_TRY_TEXT_RE.search(text))
-        if (types and types[0] in _PAT_SUBPLAYS) or two_point:
-            # ESPN folds the try into its touchdown: one row, one text, one score step. The try
-            # is NOT always the row right after the touchdown -- a timeout, a penalty on the try
-            # or a replay review sits between them -- so this anchors on the newest touchdown
-            # rather than on ``emitted[-1]``, which would hang the try off a stoppage row and
-            # leave the touchdown stepping the scoreboard by 6.
-            if last_touchdown is None:
-                notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
-                continue
-            target = emitted[last_touchdown]
-            if collect is not None:
-                collect.append((target, play, "try", False))
-            good = play.get("score_on_play") == "Yes"
-            points, after = _point_after(two_point, text, good)
-            suffix = _try_suffix(two_point, text, good)
-            if suffix not in target["text"]:
-                target["text"] = f"{target['text'].rstrip('.')}. {suffix}".strip()
-            if after is not None:
-                target["pointAfterAttempt"] = after
-            if str(target.get("_scoring_team") or "") == home_id:
-                home_points += points
-            else:
-                away_points += points
-            # carry the post-try score onto the touchdown and every row between them, so the
-            # scoreboard never steps backwards
-            for later in emitted[last_touchdown:]:
-                later["homeScore"], later["awayScore"] = home_points, away_points
-            continue
-
-        settled = [s for s, t in zip(subplays, types) if t != "Penalty"]
-        ended_with = (
-            str(_subplay_body(settled[-1]).get("team_in_possession") or offense_cbs) if settled else offense_cbs
-        )
-        own_recovery = ended_with == offense_cbs
-        meta = drive_meta.get(drive_id) or {}
-        if score_type == "Touchdown" and meta.get("result"):
-            # CBS's subplays name the club that had the ball on a strip-sack return as the
-            # OFFENSE (2 of the 35 captured games), which types a defensive touchdown as a
-            # rushing one and credits it to the side that lost the ball -- a 14-EPA error on
-            # the row. The drive's own outcome states it without ambiguity: a drive that ends
-            # "Fumble"/"Interception" while the play scored is a score by the defense.
-            own_recovery = meta.get("score_on_drive") == "Yes" and str(meta["result"]).lower() == "touchdown"
-        elif score_type == "Touchdown" and ("Interception" in types or (types and types[0] == "Sack")):
-            # A stored game has the plays without the drives' outcomes, and the subplays of 222 strip sacks scored on
-            # in 2018-26 name the offense. The defense kicks off next on 216, and five of the other six name a defender.
-            own_recovery = False
-        elif score_type == "Touchdown" and "FumbleReturn" in types and own_recovery:
-            # The club that scored kicks off next. That is right on 98% of plain touchdowns, so it only overrules the
-            # subplays when they say the offense kept its own fumble and then the offense receives the kick.
-            own_recovery = _receives_next(ordered[position + 1 :], play.get("quarter"), drive_teams) != offense_cbs
-        to_endzone = _spot(subplays, types, offense_cbs, text)
-        is_home = espn_offense == home_id
-        yard_line = None if to_endzone is None else ((100 - to_endzone) if is_home else to_endzone)
-        if yard_line is None:
-            # A row that states no spot carries the ball's last known spot rather than a null:
-            # one null turns pandas' json_normalize column into float64 and the processor's
-            # incompletion UDF, declared Int64, raises SchemaError and loses the whole game.
-            yard_line = last_yard_line
-            to_endzone = None if yard_line is None else ((100 - yard_line) if is_home else yard_line)
-        else:
-            last_yard_line = yard_line
-        down = _int(play.get("down")) or 0
-        distance_raw = play.get("distance")
-        goal_to_go = str(distance_raw) == "Goal"
-        distance = (to_endzone or 0) if goal_to_go else (_int(distance_raw) or 0)
-        if kickoff:
-            # CBS writes 0/0 on a kickoff; ESPN's own college feed writes 1st & 10.
-            down, distance = 1, 10
-        type_id = _espn_type_id(types, score_type, own_recovery, text)
-        scored = score_type in _POINTS and play.get("score_on_play") == "Yes"
-        credited: str | None = espn_offense
-        if scored:
-            if score_type == "Safety":
-                credited = away_id if is_home else home_id
-            elif score_type == "Touchdown" and not own_recovery:
-                credited = away_id if is_home else home_id
-            home_points += _POINTS[str(score_type)] if credited == home_id else 0
-            away_points += _POINTS[str(score_type)] if credited != home_id else 0
-        row: dict[str, Any] = {
-            "id": None,
-            "sequenceNumber": None,
-            "type": _type_object(ESPN_PLAY_TYPES, type_id),
-            "text": text,
-            "awayScore": away_points,
-            "homeScore": home_points,
-            "period": {"number": _int(play.get("quarter"), None)},
-            "clock": {"displayValue": _clock(str(play.get("time_remaining") or "0:00"))},
-            "scoringPlay": bool(scored),
-            "priority": bool(scored),
-            "statYardage": _stat_yardage(types, subplays),
-            "wallclock": play.get("real_clock"),
-            "start": {
-                "down": down,
-                "distance": distance,
-                "yardLine": yard_line,
-                "yardsToEndzone": to_endzone,
-                "downDistanceText": _down_distance_text(
-                    down, distance, to_endzone, f"{play.get('side')} {play.get('yardline')}"
-                ),
-                "team": {"id": espn_offense},
-            },
-            "end": {},
-        }
-        if scored:
-            row["_scoring_team"] = credited
-        emitted.append(row)
-        if collect is not None:
-            collect.append((row, play, "play", bool(scored) and score_type == "Touchdown"))
-        home_left = _int(play.get("home_timeouts_remaining"), None)
-        away_left = _int(play.get("away_timeouts_remaining"), None)
-        no_counters = no_counters and home_left is None and away_left is None
-        timeouts.append((home_left, away_left))
-        drive_of.append(drive_id)
-        if score_type == "Touchdown" and scored:
-            last_touchdown = len(emitted) - 1
-
-    if no_counters and emitted:
-        notes.append("payload states no timeouts-remaining counters: no timeout rows were synthesized")
+    log = _PlayLog(home_id, away_id, collect)
+    feed = _Feed(ordered, drive_teams, drive_meta, home_cbs, away_cbs, espn_of)
+    _project_plays(feed, log, notes)
     status_block = scoreboard.get("game_status") or {}
     final = str(status_block.get("status") or "").upper().startswith("FINAL")
-    drive_by_row = {id(row): drive for row, drive in zip(emitted, drive_of)}
-    all_rows = _synthesize_admin_rows(emitted, timeouts, home_id, away_id, names, final, notes)
+    all_rows = _synthesize_admin_rows(log.emitted, log.timeouts, home_id, away_id, names, final, notes)
     _fill_end_state(all_rows, home_id, away_id)
     for number, row in enumerate(all_rows, start=1):
         row["id"] = f"{event_id}{number:04d}"
         row["sequenceNumber"] = str(number * 100)
 
-    # a synthesized admin row belongs to the drive of the play it follows
-    grouped: dict[str, list[dict[str, Any]]] = {}
-    current_drive = drive_of[0] if drive_of else ""
-    for row in all_rows:
-        current_drive = drive_by_row.get(id(row), current_drive)
-        grouped.setdefault(current_drive, []).append(row)
-
-    drives_raw = [d for d in (drives or []) if isinstance(d, Mapping)]
-    if not drives_raw:
-        notes.append("drives resource absent: drive meta rebuilt from the plays' own drive_id")
-    meta_by_id = {str(d.get("id")): d for d in drives_raw}
-    orphans = [key for key in grouped if key not in meta_by_id]
-    if drives_raw and orphans:
-        notes.append(f"{sum(len(grouped[k]) for k in orphans)} plays are on drives the drives resource omits")
-    # every drive the PLAYS name, in play order, whether or not the drives resource lists it:
-    # dropping the group would silently lose whatever it scored
-    ordered_drives = [(key, meta_by_id.get(key) or {"id": key}) for key in grouped]
-
-    stated_home = _int((status_block.get("homescore") or {}).get("total"), None)
-    stated_away = _int((status_block.get("awayscore") or {}).get("total"), None)
-    if (
-        final
-        and (stated_home, stated_away) != (None, None)
-        and (stated_home, stated_away) != (home_points, away_points)
-    ):
-        notes.append(
-            f"running score rebuilt from the plays ({home_points}-{away_points}) does not match CBS's own "
-            f"final ({stated_home}-{stated_away})"
-        )
-
-    previous: list[dict[str, Any]] = []
-    for index, (key, meta) in enumerate(ordered_drives, start=1):
-        rows = grouped.get(key) or []
-        owner = espn_of.get(str(meta.get("team_id") or drive_teams.get(key) or ""))
-        previous.append(
-            _drive(event_id, index, meta, rows, (_cbs_team(owner) or (0, None, "", ""))[1] if owner else None)
-        )
-    current: dict[str, Any] | None = None
-    if previous and not final:
-        # a live payload's last drive is still open: it becomes ``drives.current`` so Game on
-        # Paper renders it as the current drive and the processor still sees its plays. The
-        # drive has not ended, so it states no outcome, whatever a stored payload says.
-        current = previous.pop()
-        current["result"] = current["shortDisplayResult"] = current["displayResult"] = "In Progress"
-        current["isScore"] = False
-        notes.append(f"game is {status_block.get('status')}: the open drive was moved to drives.current")
+    projected = _project_drives(event_id, all_rows, log, feed, status_block, final, notes)
     period = next((r["period"]["number"] for r in reversed(all_rows) if (r.get("period") or {}).get("number")), None)
 
     return {
         "boxscore": {"teams": [], "players": []},
         "format": {"regulation": {"periods": 4}},
         "gameInfo": {"venue": _venue(game), "attendance": None},
-        "drives": {"previous": previous, **({"current": current} if current else {})},
+        "drives": projected,
         "leaders": [],
         "broadcasts": [],
         "predictor": {},
@@ -899,7 +999,7 @@ def _spot(subplays: Sequence[Mapping[str, Any]], types: Sequence[str], offense_c
         return None
     body = _subplay_body(subplays[0])
     value = _int(body.get("yards_to_endzone"), None)
-    if value is None:
+    if not isinstance(value, int):
         return None
     first = types[0] if types else ""
     if first.endswith("FieldGoal") or first.startswith("BlockedFieldGoal"):
@@ -1001,6 +1101,71 @@ def _adapted_participants(
     )
 
 
+def _cbs_source_id(
+    espn_id: int, row: Mapping[str, Any], payload: Mapping[str, Any] | None
+) -> tuple[str | None, str | None, dict[str, Any]]:
+    """Prefer the injected game, then a stored ID. Only a fetch can consult the scoreboard."""
+    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+
+    # a stored id through _id_text: a NaN id-map cell is truthy and would be fetched as "nan" (#930)
+    cbs_game_id = (_id_text(payload.get("cbs_game_id")) or None) if payload is not None else None
+    resolved_by = "payload" if cbs_game_id else None
+    if cbs_game_id is None:
+        cbs_game_id, resolved_by = (stored, "idmap") if (stored := _id_text(row.get("cbs_game_id"))) else (None, None)
+    scoreboard_provenance: dict[str, Any] = {}
+    if cbs_game_id is None and payload is None:
+        from sportsdataverse.cfb.cbs_pbp.game_id import _resolve_cbs_game_id
+
+        if row.get("season") is None or row.get("week") is None:
+            raise SourceUnavailable(f"cfb {espn_id}: no season/week to look the CBS game id up with")
+        cbs_game_id, scoreboard_provenance = _resolve_cbs_game_id(
+            int(row["season"]),
+            int(row["week"]),
+            _id_text(row["home_espn_team_id"]),
+            _id_text(row["away_espn_team_id"]),
+            kickoff_utc=row.get("kickoff_utc"),
+            season_type=int(row.get("season_type") or 2),
+        )
+        resolved_by = "week_scoreboard"
+        if not cbs_game_id:
+            raise SourceUnavailable(
+                f"cfb {espn_id}: no CBS game id resolved (scoreboard unavailable or no matching card)"
+            )
+    return cbs_game_id, resolved_by, scoreboard_provenance
+
+
+def _covered_cbs_game(espn_id: int, cbs_game_id: str | None) -> Mapping[str, Any]:
+    from sportsdataverse.errors import NoDataError
+    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+
+    try:
+        payload = _fetch_cbs_game(str(cbs_game_id), optional=("drives", "game"))
+    except NoDataError as exc:
+        # NAPI's own 404 envelope: CBS states it has no play-by-play for this game.
+        raise SourceUnavailable(f"cfb {espn_id}: cbs carries no play-by-play for game {cbs_game_id}") from exc
+    except Exception as exc:  # network / JSON -> the next source
+        raise SourceUnavailable(f"cbs napi fetch failed: {type(exc).__name__}: {exc}") from exc
+    if not isinstance(payload, Mapping) or not _has_coverage(payload):
+        raise SourceUnavailable(f"cfb {espn_id}: cbs carries no play-by-play for game {cbs_game_id}")
+    return payload
+
+
+def _verified_scoreboard(
+    payload: Mapping[str, Any], espn_id: int, cbs_game_id: str | None
+) -> tuple[Mapping[str, Any], str]:
+    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+
+    scoreboard_body = payload.get("scoreboard")
+    scoreboard = scoreboard_body.get("scoreboard") if isinstance(scoreboard_body, Mapping) else None
+    if not scoreboard:
+        raise SourceUnavailable(f"cfb {espn_id}: cbs carries no scoreboard block for game {cbs_game_id}")
+    served = str(scoreboard.get("_id") or "")
+    if cbs_game_id and served and served != str(cbs_game_id):
+        # Serving it would file another game's plays under this ESPN event.
+        raise SourceUnavailable(f"cfb {espn_id}: cbs served game {served}, not {cbs_game_id}")
+    return scoreboard, served
+
+
 def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     """Dispatch adapter for ``source="cbs"`` (CFB). Registered in :mod:`...sources.dispatch`.
 
@@ -1030,7 +1195,6 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             CBS served a **different** game id than the one asked for; or the drive chart it
             did serve carries no plays yet.
     """
-    from sportsdataverse.errors import NoDataError
     from sportsdataverse.football.sources.dispatch import AdaptedGame, SourceUnavailable
     from sportsdataverse.football.sources.idmap import _odds_override_from_row
 
@@ -1050,50 +1214,11 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     if not (_id_text(row.get("home_espn_team_id")) and _id_text(row.get("away_espn_team_id"))):
         raise SourceUnavailable(f"cfb {espn_id}: id-map row carries no ESPN team ids")
 
-    # a stored id through _id_text: a NaN id-map cell is truthy and would be fetched as "nan" (#930)
-    cbs_game_id = (_id_text(payload.get("cbs_game_id")) or None) if payload is not None else None
-    resolved_by = "payload" if cbs_game_id else None
-    if cbs_game_id is None:
-        cbs_game_id, resolved_by = (stored, "idmap") if (stored := _id_text(row.get("cbs_game_id"))) else (None, None)
-    scoreboard_provenance: dict[str, Any] = {}
-    if cbs_game_id is None and payload is None:
-        from sportsdataverse.cfb.cbs_pbp.game_id import _resolve_cbs_game_id
-
-        if row.get("season") is None or row.get("week") is None:
-            raise SourceUnavailable(f"cfb {espn_id}: no season/week to look the CBS game id up with")
-        cbs_game_id, scoreboard_provenance = _resolve_cbs_game_id(
-            int(row["season"]),
-            int(row["week"]),
-            _id_text(row["home_espn_team_id"]),
-            _id_text(row["away_espn_team_id"]),
-            kickoff_utc=row.get("kickoff_utc"),
-            season_type=int(row.get("season_type") or 2),
-        )
-        resolved_by = "week_scoreboard"
-        if not cbs_game_id:
-            raise SourceUnavailable(
-                f"cfb {espn_id}: no CBS game id resolved (scoreboard unavailable or no matching card)"
-            )
-
+    cbs_game_id, resolved_by, scoreboard_provenance = _cbs_source_id(espn_id, row, payload)
     if payload is None:
-        try:
-            payload = _fetch_cbs_game(str(cbs_game_id), optional=("drives", "game"))
-        except NoDataError as exc:
-            # NAPI's own 404 envelope: CBS states it has no play-by-play for this game.
-            raise SourceUnavailable(f"cfb {espn_id}: cbs carries no play-by-play for game {cbs_game_id}") from exc
-        except Exception as exc:  # network / JSON -> the next source
-            raise SourceUnavailable(f"cbs napi fetch failed: {type(exc).__name__}: {exc}") from exc
-        if not _has_coverage(payload):
-            raise SourceUnavailable(f"cfb {espn_id}: cbs carries no play-by-play for game {cbs_game_id}")
-
-    scoreboard_body = payload.get("scoreboard")
-    scoreboard = scoreboard_body.get("scoreboard") if isinstance(scoreboard_body, Mapping) else None
-    if not scoreboard:
-        raise SourceUnavailable(f"cfb {espn_id}: cbs carries no scoreboard block for game {cbs_game_id}")
-    served = str(scoreboard.get("_id") or "")
-    if cbs_game_id and served and served != str(cbs_game_id):
-        # Serving it would file another game's plays under this ESPN event.
-        raise SourceUnavailable(f"cfb {espn_id}: cbs served game {served}, not {cbs_game_id}")
+        payload = _covered_cbs_game(espn_id, cbs_game_id)
+    scoreboard, served = _verified_scoreboard(payload, espn_id, cbs_game_id)
+    collected: list[_CollectedPlay] = []
 
     game_body = payload.get("game") if isinstance(payload.get("game"), Mapping) else None
     odds = ctx.odds_override or _odds_override_from_row(ctx.idmap_row) or _odds_override_from_row(row)
@@ -1104,8 +1229,7 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         row,
         game=game_body,
         odds=odds,
-        # bound inline: _cbs_adapter sits at the PLR0915 cap of 50 statements
-        collect=(collected := list[_CollectedPlay]()),
+        collect=collected,
     )
     everything = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
     if not any(d.get("plays") for d in everything):

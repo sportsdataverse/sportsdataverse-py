@@ -50,7 +50,7 @@ Team ranking bluechips team rankings.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/team-ranking/{sport_slug}-{year}/bluechips-team-rankings`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/team-ranking/football-2025/bluechips-team-rankings](https://api.on3.com/public/rdb/v1/team-ranking/football-2025/bluechips-team-rankings)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/team-ranking/1-2025/bluechips-team-rankings](https://api.on3.com/public/rdb/v1/team-ranking/1-2025/bluechips-team-rankings)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -76,7 +76,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_team_ranking_bluechips_team_rankings-example}
 
 ```python
-on3_team_ranking_bluechips_team_rankings(sport_slug='football', year=2025)
+on3_team_ranking_bluechips_team_rankings(sport_slug='1', year=2025)
 ```
 
 ## on3_team_ranking_consensus_team_rankings

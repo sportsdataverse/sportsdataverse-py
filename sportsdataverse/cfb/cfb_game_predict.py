@@ -375,6 +375,94 @@ def predict_total(
     return c.total_intercept + c.total_scale * sum4 + c.total_pace_scale * game_pace
 
 
+def _prediction_schedule(games: pl.DataFrame, ratings: pl.DataFrame) -> pl.DataFrame:
+    """Normalize the two schedule dialects to the exact rating key type."""
+    games = align_team_ids(games, ratings, label="cfb_predict_games")
+    key_dtype = ratings.schema["team_id"]
+    assert games.schema["home_team_id"] == key_dtype, (
+        f"home_team_id dtype {games.schema['home_team_id']} != ratings team_id {key_dtype}"
+    )
+    assert games.schema["away_team_id"] == key_dtype, (
+        f"away_team_id dtype {games.schema['away_team_id']} != ratings team_id {key_dtype}"
+    )
+    return games
+
+
+def _prediction_ratings(ratings: pl.DataFrame, c: PredictConfig) -> pl.DataFrame:
+    """Retain games played for margin attenuation and blend tempo as in the totals fit."""
+    _rate = ["team_id", "adj_net", "adj_off_epa", "adj_def_epa", "off_pace"]
+    if "games" in ratings.columns:
+        _rate.append("games")
+    if "prior_off_pace" in ratings.columns:
+        _rate.append("prior_off_pace")
+    rate_cols = ratings.select(_rate)
+    if "prior_off_pace" in rate_cols.columns and "games" in rate_cols.columns:
+        n = pl.col("games").cast(pl.Float64)
+        w = n / (n + c.pace_blend_k)
+        rate_cols = rate_cols.with_columns(
+            pl.when(pl.col("prior_off_pace").is_null())
+            .then(pl.col("off_pace"))  # a first-year team has no prior; leave it raw
+            .otherwise(w * pl.col("off_pace") + (1 - w) * pl.col("prior_off_pace"))
+            .alias("off_pace")
+        ).drop("prior_off_pace")
+    else:
+        warnings.warn(
+            "cfb_predict_games: ratings frame has no 'prior_off_pace' (and/or "
+            "'games'), so tempo is used RAW. total_intercept/total_scale/"
+            "total_pace_scale are fitted on the season-shrunk pace, so totals "
+            "will be mis-scaled -- measured 13.0891 vs 12.9186 MAE on a 2024 "
+            "holdout. Supply prior_off_pace (last season's final off_pace).",
+            UserWarning,
+            stacklevel=3,
+        )
+    return rate_cols
+
+
+def _matchup_inputs(games: pl.DataFrame, rate_cols: pl.DataFrame) -> tuple[pl.DataFrame, float]:
+    """Attach each team once per side. Take league pace before schedule joins."""
+    home = rate_cols.rename({col: f"home_{col}" for col in rate_cols.columns if col != "team_id"})
+    away = rate_cols.rename({col: f"away_{col}" for col in rate_cols.columns if col != "team_id"})
+
+    league_avg_pace = rate_cols["off_pace"].mean()
+    league_avg_pace = float(league_avg_pace) if league_avg_pace else 1.0
+
+    joined = games.join(home, left_on="home_team_id", right_on="team_id", how="left").join(
+        away, left_on="away_team_id", right_on="team_id", how="left"
+    )
+    return joined, league_avg_pace
+
+
+def _closed_form_scores(joined: pl.DataFrame, league_avg_pace: float, c: PredictConfig, era: str) -> pl.DataFrame:
+    """Compute totals for both models and the default margin in one pass."""
+    # `games` if present selects the attenuation-corrected slope per row; the
+    # weaker (smaller) of the two ratings' game counts is the binding one.
+    # Built as a when/then chain rather than map_elements: a per-row Python
+    # lambda defeats polars' vectorization, and the buckets are few and fixed.
+    if "home_games" in joined.columns and "away_games" in joined.columns:
+        gp = pl.min_horizontal("home_games", "away_games")
+        slope_expr = pl.lit(c.net_points_scale, dtype=pl.Float64)
+        for lo, hi, slope in _slope_buckets(era):
+            slope_expr = pl.when(gp.is_between(lo, hi)).then(pl.lit(slope)).otherwise(slope_expr)
+    else:
+        slope_expr = pl.lit(c.net_points_scale)
+
+    return joined.with_columns(
+        exp_margin=(
+            slope_expr * (pl.col("home_adj_net") - pl.col("away_adj_net"))
+            + pl.when(pl.col("neutral_site") == True).then(0.0).otherwise(c.hfa_points)  # noqa: E712
+        ),
+        exp_total=c.total_intercept
+        + c.total_scale
+        * (
+            pl.col("home_adj_off_epa")
+            + pl.col("away_adj_def_epa")
+            + pl.col("away_adj_off_epa")
+            + pl.col("home_adj_def_epa")
+        )
+        + c.total_pace_scale * (pl.col("home_off_pace") * pl.col("away_off_pace") / league_avg_pace),
+    )
+
+
 @overload
 def cfb_predict_games(
     games: pl.DataFrame,
@@ -409,12 +497,8 @@ def cfb_predict_games(
 ) -> pl.DataFrame | pd.DataFrame:
     """Predict a whole schedule of games from a ratings frame (vectorized).
 
-    Applies the three closed-form predictors across every row of ``games`` in
-    one pass. ``ratings`` is joined twice -- once on ``home_team_id`` and once on
-    ``away_team_id`` -- so each game carries both teams' ``adj_net`` / ``adj_off_epa``
-    / ``adj_def_epa`` / ``off_pace``. The totals model's ``game_pace`` factor is
-    computed here as ``home_off_pace * away_off_pace / league_avg_pace``, where the
-    league average is the mean ``off_pace`` of the passed ratings frame.
+    Totals use home pace times away pace divided by the league average.
+    Supply games played and last season's pace to reproduce the fitted blend.
 
     Args:
         games: Schedule frame with ``game_id``, ``home_team_id``, ``away_team_id``,
@@ -447,21 +531,12 @@ def cfb_predict_games(
         ``exp_total``, and on the closed-form path a null ``exp_margin`` and ``home_win_prob``.
 
     Raises:
-        AssertionError: If, after the cast, a team-id join key's dtype still disagrees with
-            ``ratings["team_id"]`` (an internal guard on the cast; not expected to fire).
-        ValueError: If ``games`` has neither ``home_team_id`` / ``away_team_id`` nor
-            ``home_id`` / ``away_id``, or has both and a null ``home_team_id`` /
-            ``away_team_id`` where ESPN's column has an id (a mixed concat); a team id has no
-            safe cast to ``ratings["team_id"]``'s dtype (a non-numeric text id against integer
-            ratings, a fractional id); ``model`` is unknown; a ``hierarchical`` frame is passed
-            without ``model="hierarchical"``, or ``model="hierarchical"`` has no
-            ``hierarchical`` frame; that frame holds more than one as-of fit; a team in
-            ``games`` has no hierarchical strength; or a game is before the fit's slot (or has
-            a null slot).
-            It never falls back to the closed form.
-        polars.exceptions.InvalidOperationError: With ``model="hierarchical"``, if a
-            ``hierarchical`` team id is not integer text while ``ratings["team_id"]`` is an
-            integer.
+        ValueError: Missing, inconsistent or unsafe schedule IDs, a strict engine
+            mismatch, an unknown model, or an incompatible hierarchical fit.
+            The latter requires one fit covering every team and no game before
+            its as-of slot. No fallback is attempted.
+        AssertionError: A team ID still differs from the rating key dtype after casting.
+        polars.exceptions.InvalidOperationError: A hierarchical ID cannot be cast to integer.
 
     Example:
         Quick start::
@@ -487,101 +562,12 @@ def cfb_predict_games(
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    # One dtype per id at the boundary: the package schedule ships ESPN's integer home_id /
-    # away_id while cfb_ratings emits text ids (load_cfb_ratings: Int64), so cast to the ratings'.
-    games = align_team_ids(games, ratings, label="cfb_predict_games")
-    key_dtype = ratings.schema["team_id"]
-    assert games.schema["home_team_id"] == key_dtype, (
-        f"home_team_id dtype {games.schema['home_team_id']} != ratings team_id {key_dtype}"
-    )
-    assert games.schema["away_team_id"] == key_dtype, (
-        f"away_team_id dtype {games.schema['away_team_id']} != ratings team_id {key_dtype}"
-    )
-
+    games = _prediction_schedule(games, ratings)
     c = get_constants(era)
     # Reject incompatible provenance before optional pace warnings or joins.
     assert_rating_scale(ratings, era=era, strict=strict)
-    # `games` must be carried through, or the attenuation curve below can never
-    # fire: without it the renamed join frames have no home_games/away_games,
-    # every row takes the flat-scale fallback, and the games-played slope is
-    # silently inert. (Caught in review -- the feature was dead in this entry
-    # point while every unit test of `predict_margin` passed.)
-    _rate = ["team_id", "adj_net", "adj_off_epa", "adj_def_epa", "off_pace"]
-    if "games" in ratings.columns:
-        _rate.append("games")
-    if "prior_off_pace" in ratings.columns:
-        _rate.append("prior_off_pace")
-    rate_cols = ratings.select(_rate)
-    if "prior_off_pace" in rate_cols.columns and "games" in rate_cols.columns:
-        n = pl.col("games").cast(pl.Float64)
-        w = n / (n + c.pace_blend_k)
-        rate_cols = rate_cols.with_columns(
-            pl.when(pl.col("prior_off_pace").is_null())
-            .then(pl.col("off_pace"))  # a first-year team has no prior; leave it raw
-            .otherwise(w * pl.col("off_pace") + (1 - w) * pl.col("prior_off_pace"))
-            .alias("off_pace")
-        ).drop("prior_off_pace")
-    else:
-        warnings.warn(
-            "cfb_predict_games: ratings frame has no 'prior_off_pace' (and/or "
-            "'games'), so tempo is used RAW. total_intercept/total_scale/"
-            "total_pace_scale are fitted on the season-shrunk pace, so totals "
-            "will be mis-scaled -- measured 13.0891 vs 12.9186 MAE on a 2024 "
-            "holdout. Supply prior_off_pace (last season's final off_pace).",
-            UserWarning,
-            stacklevel=2,
-        )
-
-    home = rate_cols.rename({col: f"home_{col}" for col in rate_cols.columns if col != "team_id"})
-    away = rate_cols.rename({col: f"away_{col}" for col in rate_cols.columns if col != "team_id"})
-
-    # SHRINK the tempo toward last season before using it.
-    #
-    # A raw single-season pace is noisy -- a week-3 team has two games of it --
-    # and a noisy predictor's OLS coefficient attenuates toward zero. Blending
-    # toward the prior season de-noises the input and un-attenuates the
-    # coefficient: `total_pace_scale` moves 0.2246 -> 0.3785 across this
-    # change, and the 2024 holdout improves 13.0891 -> 12.9186.
-    #
-    # `total_*` are fitted ON THE BLEND, so a frame without `prior_off_pace`
-    # gets raw pace against blended-pace coefficients -- mis-scaled, not
-    # merely un-improved. That warrants a warning rather than silence.
-    # League-average tempo for the pace factor, taken from the ratings frame itself
-    # (no magic constant). game_pace = home_off_pace * away_off_pace / league_avg.
-    league_avg_pace = rate_cols["off_pace"].mean()
-    league_avg_pace = float(league_avg_pace) if league_avg_pace else 1.0
-
-    joined = games.join(home, left_on="home_team_id", right_on="team_id", how="left").join(
-        away, left_on="away_team_id", right_on="team_id", how="left"
-    )
-
-    # `games` if present selects the attenuation-corrected slope per row; the
-    # weaker (smaller) of the two ratings' game counts is the binding one.
-    # Built as a when/then chain rather than map_elements: a per-row Python
-    # lambda defeats polars' vectorization, and the buckets are few and fixed.
-    if "home_games" in joined.columns and "away_games" in joined.columns:
-        gp = pl.min_horizontal("home_games", "away_games")
-        slope_expr = pl.lit(c.net_points_scale, dtype=pl.Float64)
-        for lo, hi, slope in _slope_buckets(era):
-            slope_expr = pl.when(gp.is_between(lo, hi)).then(pl.lit(slope)).otherwise(slope_expr)
-    else:
-        slope_expr = pl.lit(c.net_points_scale)
-
-    with_margin = joined.with_columns(
-        exp_margin=(
-            slope_expr * (pl.col("home_adj_net") - pl.col("away_adj_net"))
-            + pl.when(pl.col("neutral_site") == True).then(0.0).otherwise(c.hfa_points)  # noqa: E712
-        ),
-        exp_total=c.total_intercept
-        + c.total_scale
-        * (
-            pl.col("home_adj_off_epa")
-            + pl.col("away_adj_def_epa")
-            + pl.col("away_adj_off_epa")
-            + pl.col("home_adj_def_epa")
-        )
-        + c.total_pace_scale * (pl.col("home_off_pace") * pl.col("away_off_pace") / league_avg_pace),
-    )
+    joined, league_avg_pace = _matchup_inputs(games, _prediction_ratings(ratings, c))
+    with_margin = _closed_form_scores(joined, league_avg_pace, c, era)
     margin_sd = c.margin_sd
     if hierarchical is not None and model != "hierarchical":
         raise ValueError("cfb_predict_games: a hierarchical frame was passed without model='hierarchical'")

@@ -77,8 +77,9 @@ full accounting):
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, NamedTuple, Optional, Sequence
+from typing import Any, NamedTuple
 
 __all__ = [
     "STRENGTH_ADJUSTED_FIELDS",
@@ -227,7 +228,7 @@ def _opponents(team: TeamDetail) -> list[OpponentGame]:
     return list(opps) if opps is not None else []
 
 
-def _adj_side(field_map: Optional[FieldSideMap], field: str, side: str) -> Optional[float]:
+def _adj_side(field_map: FieldSideMap | None, field: str, side: str) -> float | None:
     """Optional-chain ``oppAdj?.[field]?.[side]`` -> the float, or ``None``.
 
     Returns ``None`` if the adj map is absent or lacks the field/side entry
@@ -269,7 +270,7 @@ def field_keys(field: str) -> dict[str, str]:
     return {"off": f"off_{field}", "def": f"def_{field}"}
 
 
-def get_per_game_raw(opp: OpponentGame, field: str, side: str) -> Optional[float]:
+def get_per_game_raw(opp: OpponentGame, field: str, side: str) -> float | None:
     """Per-game raw shooting rate from one opponent row (``getPerGameRaw``, ``ts:82-116``).
 
     ``efg`` is ``(2pmid_made + 2prim_made + 1.5 * 3p_made) / (2pmid_att +
@@ -608,6 +609,176 @@ def compute_opponent_strengths(
     return result
 
 
+def _adjust_game(
+    opp: OpponentGame,
+    field: str,
+    team_by_name: dict[str, TeamDetail],
+    adj_values: AdjValues,
+    league: SideValues,
+    hca: SideValues,
+) -> tuple[float | None, float | None]:
+    """Apply the opponent and location correction, leaving missing rates absent."""
+    league_off = league["league_off"]
+    league_def = league["league_def"]
+    opp_name: Any = opp.get("oppo_name")
+    opp_team = team_by_name.get(opp_name)
+    opp_adj = adj_values.get(opp_name) if opp_team is not None else None
+    opp_def_x = _adj_side(opp_adj, field, "def")
+    if opp_def_x is None and opp_team is not None:
+        opp_def_x = get_team_raw_from_per_game(opp_team, field)["def"]
+    opp_off_x = _adj_side(opp_adj, field, "off")
+    if opp_off_x is None and opp_team is not None:
+        opp_off_x = get_team_raw_from_per_game(opp_team, field)["off"]
+
+    raw_off_g = get_per_game_raw(opp, field, "off")
+    raw_def_g = get_per_game_raw(opp, field, "def")
+
+    # Both sides add HCA away and subtract it at home (ts:376-382).
+    loc = opp.get("location_type")
+    sign = 1 if loc == "Away" else (-1 if loc == "Home" else 0)
+    denom_off = (opp_def_x if opp_def_x is not None else 0.0) + sign * hca["hca_off"]
+    denom_def = (opp_off_x if opp_off_x is not None else 0.0) + sign * hca["hca_def"]
+
+    adj_off_g = raw_off_g
+    adj_def_g = raw_def_g
+    # Cross-guard preserved: OFF branch gated on league_def>0,
+    # DEF branch on league_off>0 (ts:385,388).
+    if denom_off > 0 and league_def > 0 and raw_off_g is not None:
+        adj_off_g = raw_off_g * (league_off / denom_off)
+    if denom_def > 0 and league_off > 0 and raw_def_g is not None:
+        adj_def_g = raw_def_g * (league_def / denom_def)
+
+    return adj_off_g, adj_def_g
+
+
+def _adjust_field(
+    team: TeamDetail,
+    field: str,
+    team_by_name: dict[str, TeamDetail],
+    adj_values: AdjValues,
+    league: SideValues,
+    hca: SideValues,
+) -> tuple[float, float]:
+    """Average one field against the frozen previous iteration."""
+    cur = adj_values[team["team_name"]]
+    sum_off_w = sum_off_wx = sum_def_w = sum_def_wx = 0.0
+
+    for opp in _opponents(team):
+        adj_off_g, adj_def_g = _adjust_game(opp, field, team_by_name, adj_values, league, hca)
+        w_off = get_game_weight(opp, field, "off")
+        w_def = get_game_weight(opp, field, "def")
+        if adj_off_g is not None and w_off > 0:
+            sum_off_w += w_off
+            sum_off_wx += w_off * adj_off_g
+        if adj_def_g is not None and w_def > 0:
+            sum_def_w += w_def
+            sum_def_wx += w_def * adj_def_g
+
+    # No valid games -> keep the CURRENT value, not 0 (ts:408-409).
+    new_off = sum_off_wx / sum_off_w if sum_off_w > 0 else cur[field]["off"]
+    new_def = sum_def_wx / sum_def_w if sum_def_w > 0 else cur[field]["def"]
+    return new_off, new_def
+
+
+def _strength_step(
+    teams: Sequence[TeamDetail],
+    team_by_name: dict[str, TeamDetail],
+    fields: Sequence[str],
+    league_averages: LeagueAverages,
+    adj_values: AdjValues,
+    hca_per_field: HcaPerField,
+) -> tuple[AdjValues, float]:
+    """Return the next Jacobi iterate and its maximum absolute change."""
+    next_values: AdjValues = {}
+    max_change = 0.0
+
+    for team in teams:
+        cur = adj_values[team["team_name"]]
+        next_entry: FieldSideMap = {}
+
+        for field in fields:
+            new_off, new_def = _adjust_field(
+                team, field, team_by_name, adj_values, league_averages[field], hca_per_field[field]
+            )
+            next_entry[field] = {"off": new_off, "def": new_def}
+            max_change = max(
+                max_change,
+                abs(new_off - cur[field]["off"]),
+                abs(new_def - cur[field]["def"]),
+            )
+        next_values[team["team_name"]] = next_entry
+
+    return next_values, max_change
+
+
+def _home_court_step(
+    teams: Sequence[TeamDetail],
+    team_by_name: dict[str, TeamDetail],
+    fields: Sequence[str],
+    league_averages: LeagueAverages,
+    poss_splits: dict[str, PossessionSplits],
+    adj_values: AdjValues,
+) -> HcaPerField:
+    """Estimate residuals against the newly committed team strengths."""
+    hca_per_field: HcaPerField = {}
+    # Re-estimate HCA from residuals (recomputes opponent strengths off the
+    # just-committed adj_values, per team, per field).
+    for field in fields:
+        sum_off_num = sum_off_den = sum_def_num = sum_def_den = 0.0
+        for team in teams:
+            splits = poss_splits[team["team_name"]]
+            imbalance_off = (
+                (splits.home_off_poss - splits.away_off_poss) / splits.total_off_poss
+                if splits.total_off_poss > 0
+                else 0.0
+            )
+            imbalance_def = (
+                (splits.home_def_poss - splits.away_def_poss) / splits.total_def_poss
+                if splits.total_def_poss > 0
+                else 0.0
+            )
+
+            team_raw = get_team_raw_from_per_game(team, field)
+            raw_off = team_raw["off"]
+            raw_def = team_raw["def"]
+            adj = adj_values[team["team_name"]]
+            # (recomputes ALL fields per (field, team) -> O(fields^2 * teams)
+            # per iteration; kept as-is for TS faithfulness, ts:458.)
+            s = compute_opponent_strengths(team, team_by_name, fields, adj_values)[field]
+            league = league_averages[field]
+            league_off = league["league_off"]
+            league_def = league["league_def"]
+
+            # Asymmetric prediction preserved: predOff *= avg_opp_def/league_def,
+            # predDef *= league_off/avg_opp_off (ratio inverts) (ts:463-470).
+            pred_off = (
+                adj[field]["off"] * (s["avg_opp_def"] / league_def)
+                if (s["avg_opp_def"] > 0 and league_def > 0)
+                else raw_off
+            )
+            pred_def = (
+                adj[field]["def"] * (league_off / s["avg_opp_off"])
+                if (s["avg_opp_off"] > 0 and league_off > 0)
+                else raw_def
+            )
+
+            if abs(imbalance_off) >= IMBALANCE_MIN:
+                hca_contrib_off = (raw_off - pred_off) / imbalance_off
+                sum_off_num += hca_contrib_off * abs(imbalance_off)
+                sum_off_den += abs(imbalance_off)
+            if abs(imbalance_def) >= IMBALANCE_MIN:
+                hca_contrib_def = (raw_def - pred_def) / imbalance_def
+                sum_def_num += hca_contrib_def * abs(imbalance_def)
+                sum_def_den += abs(imbalance_def)
+
+        hca_per_field[field] = {
+            "hca_off": sum_off_num / sum_off_den if sum_off_den > 0 else 0.0,
+            "hca_def": sum_def_num / sum_def_den if sum_def_den > 0 else 0.0,
+        }
+
+    return hca_per_field
+
+
 def run_iterative_adjustment_with_hca(
     teams: Sequence[TeamDetail],
     team_by_name: dict[str, TeamDetail],
@@ -684,126 +855,9 @@ def run_iterative_adjustment_with_hca(
     hca_per_field: HcaPerField = {field: {"hca_off": 0.0, "hca_def": 0.0} for field in fields}
 
     for _iteration in range(max_iterations):
-        next_values: AdjValues = {}
-        max_change = 0.0
-
-        for team in teams:
-            cur = adj_values[team["team_name"]]
-            next_entry: FieldSideMap = {}
-
-            for field in fields:
-                league = league_averages[field]
-                league_off = league["league_off"]
-                league_def = league["league_def"]
-                hca = hca_per_field[field]
-                sum_off_w = sum_off_wx = sum_def_w = sum_def_wx = 0.0
-
-                for opp in _opponents(team):
-                    opp_name: Any = opp.get("oppo_name")
-                    opp_team = team_by_name.get(opp_name)
-                    opp_adj = adj_values.get(opp_name) if opp_team is not None else None
-                    opp_def_x = _adj_side(opp_adj, field, "def")
-                    if opp_def_x is None and opp_team is not None:
-                        opp_def_x = get_team_raw_from_per_game(opp_team, field)["def"]
-                    opp_off_x = _adj_side(opp_adj, field, "off")
-                    if opp_off_x is None and opp_team is not None:
-                        opp_off_x = get_team_raw_from_per_game(opp_team, field)["off"]
-
-                    raw_off_g = get_per_game_raw(opp, field, "off")
-                    raw_def_g = get_per_game_raw(opp, field, "def")
-                    w_off = get_game_weight(opp, field, "off")
-                    w_def = get_game_weight(opp, field, "def")
-
-                    raw_loc = opp.get("location_type")
-                    loc = raw_loc if raw_loc is not None else "Neutral"
-                    hca_sign_off = 1 if loc == "Away" else (-1 if loc == "Home" else 0)
-                    hca_sign_def = -1 if loc == "Home" else (1 if loc == "Away" else 0)
-                    denom_off = (opp_def_x if opp_def_x is not None else 0.0) + hca_sign_off * hca["hca_off"]
-                    denom_def = (opp_off_x if opp_off_x is not None else 0.0) + hca_sign_def * hca["hca_def"]
-
-                    adj_off_g = raw_off_g if raw_off_g is not None else 0.0
-                    adj_def_g = raw_def_g if raw_def_g is not None else 0.0
-                    # Cross-guard preserved: OFF branch gated on league_def>0,
-                    # DEF branch on league_off>0 (ts:385,388).
-                    if denom_off > 0 and league_def > 0 and raw_off_g is not None:
-                        adj_off_g = raw_off_g * (league_off / denom_off)
-                    if denom_def > 0 and league_off > 0 and raw_def_g is not None:
-                        adj_def_g = raw_def_g * (league_def / denom_def)
-
-                    if raw_off_g is not None and w_off > 0:
-                        sum_off_w += w_off
-                        sum_off_wx += w_off * adj_off_g
-                    if raw_def_g is not None and w_def > 0:
-                        sum_def_w += w_def
-                        sum_def_wx += w_def * adj_def_g
-
-                # No valid games -> keep the CURRENT value, not 0 (ts:408-409).
-                new_off = sum_off_wx / sum_off_w if sum_off_w > 0 else cur[field]["off"]
-                new_def = sum_def_wx / sum_def_w if sum_def_w > 0 else cur[field]["def"]
-                next_entry[field] = {"off": new_off, "def": new_def}
-                max_change = max(
-                    max_change,
-                    abs(new_off - cur[field]["off"]),
-                    abs(new_def - cur[field]["def"]),
-                )
-            next_values[team["team_name"]] = next_entry
-
-        for name, entry in next_values.items():
-            adj_values[name] = entry
-
-        # Re-estimate HCA from residuals (recomputes opponent strengths off the
-        # just-committed adj_values, per team, per field).
-        for field in fields:
-            sum_off_num = sum_off_den = sum_def_num = sum_def_den = 0.0
-            for team in teams:
-                splits = poss_splits[team["team_name"]]
-                imbalance_off = (
-                    (splits.home_off_poss - splits.away_off_poss) / splits.total_off_poss
-                    if splits.total_off_poss > 0
-                    else 0.0
-                )
-                imbalance_def = (
-                    (splits.home_def_poss - splits.away_def_poss) / splits.total_def_poss
-                    if splits.total_def_poss > 0
-                    else 0.0
-                )
-
-                team_raw = get_team_raw_from_per_game(team, field)
-                raw_off = team_raw["off"]
-                raw_def = team_raw["def"]
-                adj = adj_values[team["team_name"]]
-                # (recomputes ALL fields per (field, team) -> O(fields^2 * teams)
-                # per iteration; kept as-is for TS faithfulness, ts:458.)
-                s = compute_opponent_strengths(team, team_by_name, fields, adj_values)[field]
-                league = league_averages[field]
-                league_off = league["league_off"]
-                league_def = league["league_def"]
-
-                # Asymmetric prediction preserved: predOff *= avg_opp_def/league_def,
-                # predDef *= league_off/avg_opp_off (ratio inverts) (ts:463-470).
-                pred_off = (
-                    adj[field]["off"] * (s["avg_opp_def"] / league_def)
-                    if (s["avg_opp_def"] > 0 and league_def > 0)
-                    else raw_off
-                )
-                pred_def = (
-                    adj[field]["def"] * (league_off / s["avg_opp_off"])
-                    if (s["avg_opp_off"] > 0 and league_off > 0)
-                    else raw_def
-                )
-
-                if abs(imbalance_off) >= IMBALANCE_MIN:
-                    hca_contrib_off = (raw_off - pred_off) / imbalance_off
-                    sum_off_num += hca_contrib_off * abs(imbalance_off)
-                    sum_off_den += abs(imbalance_off)
-                if abs(imbalance_def) >= IMBALANCE_MIN:
-                    hca_contrib_def = (raw_def - pred_def) / imbalance_def
-                    sum_def_num += hca_contrib_def * abs(imbalance_def)
-                    sum_def_den += abs(imbalance_def)
-
-            hca_per_field[field]["hca_off"] = sum_off_num / sum_off_den if sum_off_den > 0 else 0.0
-            hca_per_field[field]["hca_def"] = sum_def_num / sum_def_den if sum_def_den > 0 else 0.0
-
+        adj_values, max_change = _strength_step(teams, team_by_name, fields, league_averages, adj_values, hca_per_field)
+        hca_per_field = _home_court_step(teams, team_by_name, fields, league_averages, poss_splits, adj_values)
+        # Commit HCA even on the final pass. Equality requires another iteration.
         if max_change < tolerance:
             break
 
@@ -883,33 +937,30 @@ def build_strength_adjusted_stats(
             hca_def=hca["hca_def"],
         )
 
-    out_teams: list[TeamStrengthAdjusted] = []
-    for t in unique_teams:
-        raw: FieldSideMap = {}
-        adj: FieldSideMap = {}
-        adj_hca: FieldSideMap = {}
-        adj_for_team = adj_values.get(t["team_name"])
-        if adj_for_team is None:
-            adj_for_team = {}
-        for field in STRENGTH_ADJUSTED_FIELDS:
-            raw[field] = get_team_raw_from_per_game(t, field)
-            team_field = adj_for_team.get(field)
-            adj[field] = team_field if team_field is not None else raw[field]
-            hca = hca_per_field[field]
-            base_off = team_field["off"] if team_field is not None else raw[field]["off"]
-            base_def = team_field["def"] if team_field is not None else raw[field]["def"]
-            adj_hca[field] = {
-                "off": base_off + hca["hca_off"],
-                "def": base_def - hca["hca_def"],
-            }
-        conf = t.get("conf")
-        out_teams.append(
-            TeamStrengthAdjusted(
-                team_name=t["team_name"],
-                conf=conf if conf is not None else "",
-                raw=raw,
-                adj=adj,
-                adj_hca=adj_hca,
-            )
-        )
+    out_teams = [_team_strength(team, adj_values, hca_per_field) for team in unique_teams]
     return StrengthAdjustedResult(averages=averages, teams=out_teams)
+
+
+def _team_strength(team: TeamDetail, adjusted: AdjValues, hca_per_field: HcaPerField) -> TeamStrengthAdjusted:
+    """Apply the final home-court estimate with opposite signs for offense and defense."""
+    raw: FieldSideMap = {}
+    adj: FieldSideMap = {}
+    adj_hca: FieldSideMap = {}
+    by_field = adjusted.get(team["team_name"], {})
+    for field in STRENGTH_ADJUSTED_FIELDS:
+        raw[field] = get_team_raw_from_per_game(team, field)
+        team_field = by_field.get(field)
+        adj[field] = team_field if team_field is not None else raw[field]
+        hca = hca_per_field[field]
+        adj_hca[field] = {
+            "off": adj[field]["off"] + hca["hca_off"],
+            "def": adj[field]["def"] - hca["hca_def"],
+        }
+    conf = team.get("conf")
+    return TeamStrengthAdjusted(
+        team_name=team["team_name"],
+        conf=conf if conf is not None else "",
+        raw=raw,
+        adj=adj,
+        adj_hca=adj_hca,
+    )

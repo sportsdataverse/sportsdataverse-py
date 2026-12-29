@@ -1,0 +1,141 @@
+[
+  {
+    "group": "Florida",
+    "players": [
+      {
+        "key": 7939,
+        "year": 2025,
+        "round": 1,
+        "sportKey": 0,
+        "overallPick": 12,
+        "pick": 12,
+        "player": {
+          "key": 117370
+        },
+        "collegeOrganization": {
+          "key": 1867
+        },
+        "rating": {
+          "consensusStars": 5
+        }
+      },
+      {
+        "key": 7958,
+        "year": 2025,
+        "round": 1,
+        "sportKey": 0,
+        "overallPick": 31,
+        "pick": 31,
+        "player": {
+          "key": 61554
+        },
+        "collegeOrganization": {
+          "key": 1867
+        },
+        "rating": {
+          "consensusStars": 5
+        }
+      },
+      {
+        "key": 8118,
+        "year": 2025,
+        "round": 6,
+        "sportKey": 0,
+        "overallPick": 190,
+        "pick": 14,
+        "player": {
+          "key": 112976
+        },
+        "collegeOrganization": {
+          "key": 1867
+        },
+        "rating": {
+          "consensusStars": 4
+        }
+      }
+    ]
+  },
+  {
+    "group": "Alabama",
+    "players": [
+      {
+        "key": 8057,
+        "year": 2025,
+        "round": 4,
+        "sportKey": 0,
+        "overallPick": 130,
+        "pick": 28,
+        "player": {
+          "key": 81442
+        },
+        "collegeOrganization": {
+          "key": 1867
+        },
+        "rating": {
+          "consensusStars": 4
+        }
+      },
+      {
+        "key": 8061,
+        "year": 2025,
+        "round": 4,
+        "sportKey": 0,
+        "overallPick": 134,
+        "pick": 32,
+        "player": {
+          "key": 97105
+        },
+        "collegeOrganization": {
+          "key": 1867
+        },
+        "rating": {
+          "consensusStars": 4
+        }
+      }
+    ]
+  },
+  {
+    "group": "Texas",
+    "players": [
+      {
+        "key": 8019,
+        "year": 2025,
+        "round": 3,
+        "sportKey": 0,
+        "overallPick": 92,
+        "pick": 28,
+        "player": {
+          "key": 54407
+        },
+        "collegeOrganization": {
+          "key": 1867
+        },
+        "rating": {
+          "consensusStars": 4
+        }
+      }
+    ]
+  },
+  {
+    "group": "South Carolina",
+    "players": [
+      {
+        "key": 8103,
+        "year": 2025,
+        "round": 5,
+        "sportKey": 0,
+        "overallPick": 175,
+        "pick": 39,
+        "player": {
+          "key": 100840
+        },
+        "collegeOrganization": {
+          "key": 1867
+        },
+        "rating": {
+          "consensusStars": 3
+        }
+      }
+    ]
+  }
+]

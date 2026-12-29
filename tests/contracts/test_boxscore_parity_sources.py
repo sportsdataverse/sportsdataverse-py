@@ -245,6 +245,26 @@ def test_pwhl_box_credits_the_right_player_and_team() -> None:
     assert _row(player, player_id=14)["penalty_minutes"] == 2
 
 
+def test_pwhl_block_with_unknown_shooting_side_stays_unassigned() -> None:
+    path = Path(__file__).parents[1] / "fixtures/pwhl_player_impact/play_by_play_2025_slice.parquet"
+    blocks = pl.read_parquet(path).filter(pl.col("event") == "blocked_shot")
+    block = blocks.drop_nulls(["home_team_id", "away_team_id", "player_two_id", "team_id"]).head(1)
+    assert block.height == 1
+    # Game 105 credits the visiting team on this home shot before the identity is removed.
+    assert block["game_id"].item() == 105
+    team, player = src.pwhl_box(block)
+    assert team["team_id"].to_list() == player["team_id"].to_list() == [1]
+    for damaged in (
+        block.with_columns(pl.lit(None).alias("team_id"), pl.lit(None).alias("player_team_id")),
+        block.with_columns(team_id=pl.lit("0")),
+        block.with_columns(away_team_id=pl.col("home_team_id")),
+    ):
+        team, player = src.pwhl_box(damaged)
+        for frame in (team, player):
+            assert frame["team_id"].to_list() == [None]
+            assert frame["blocked_shots"].to_list() == [1]
+
+
 def _move(runner: int, event: str, end: "str | None" = None, out: bool = False, **details: object) -> dict:
     return {
         "movement": {"end": end, "isOut": out},
@@ -411,6 +431,67 @@ def test_ncaa_baseball_player_box_drops_teammates_with_one_name_and_credits_the_
         pl.DataFrame([*lines, {**page, "name": "Rice", "number": None, "position": None}])
     )
     assert official["player_id"].to_list() == ["ruiz"]
+
+
+def _runner_plays() -> pl.DataFrame:
+    # Unedited columns of 19 plays, selected by contest_id and play_number from
+    # ncaa_baseball_pbp_2026.parquet, SHA-256 c9b4b05cdb9a8965cf008681fc18d674c006dd7ec6e581a2124eeadd5e3887ad.
+    path = Path(__file__).parent / "fixtures" / "ncaa_secondary_runners.json"
+    return pl.DataFrame(
+        json.loads(path.read_text(encoding="utf8")),
+        schema_overrides={"sac_type": pl.String, "scoring_runners": pl.List(pl.String)},
+    )
+
+
+def test_ncaa_baseball_secondary_runners_against_official_batting_lines() -> None:
+    # Corresponding sb/cs from ncaa_baseball_player_stats_2026.parquet, SHA-256
+    # 8ef5257a2a41ec5d7a8f645dfdc9889d189cd0dc5274a7dc46d6ea9fe940ee3a.
+    team, player = src.ncaa_baseball_box(_runner_plays())
+    actual = {(r["game_id"], r["player_id"]): (r["sb"], r["cs"]) for r in player.to_dicts()}
+    assert actual["6486554", "newman"] == actual["6486554", "rogers"] == (1, 0)
+    assert actual["6486771", "biddick"] == actual["6486771", "rogers"] == (1, 0)
+    assert actual["6489276", "smith"] == (1, 0)
+    assert actual["6515617", "smith"] == actual["6515617", "tidwell"] == (1, 0)
+    assert actual["6515624", "rogers"] == (0, 1)
+    # An advance followed by another runner stealing home. Only that runner
+    # gets the steal, including where the advancing player stole on another play.
+    assert actual["6512643", "kennedy"] == actual["6512643", "smolinski"] == (1, 0)
+    assert actual["6512643", "vasquez"] == actual["6516281", "ecker"] == (0, 0)
+    assert actual["6516281", "kosuda"] == (0, 1)
+    assert team["sb"].sum() == 10 and team["cs"].sum() == 2
+    # Two Colasantes. The official player key is a surname, so do not infer it.
+    assert actual["6491932", "colasante"] == (0, 0)
+    assert player["sb"].sum() == 9 and player["cs"].sum() == 2
+
+
+def test_ncaa_baseball_preserves_an_explicit_steal_and_credits_a_batter_after_a_walk() -> None:
+    path = Path(__file__).parent / "fixtures" / "ncaa_runner_advances.json"
+    plays = pl.DataFrame(
+        json.loads(path.read_bytes()), schema_overrides={"sac_type": pl.String, "scoring_runners": pl.List(pl.String)}
+    )
+    _, player = src.ncaa_baseball_box(plays)
+    # 2026 official lines. The Fresno scoring text says "stole first base".
+    assert _row(player, game_id="6524647", player_id="young")["sb"] == 1
+    assert _row(player, game_id="6500153", player_id="pomper")["sb"] == 2
+
+
+def test_ncaa_baseball_absent_stealer_cannot_credit_an_advancing_runner() -> None:
+    partial = _runner_plays().filter((pl.col("contest_id") == "6512643") & (pl.col("play_number") != 7))
+    team, player = src.ncaa_baseball_box(partial)
+    assert team["sb"].sum() == 2
+    assert _row(player, game_id="6512643", player_id="smolinski")["sb"] == 1
+    # Kennedy still appears as a scoring runner, with no independent batter line.
+    assert _row(player, game_id="6512643", player_id="kennedy")["sb"] == 0
+
+
+def test_ncaa_baseball_partial_game_cannot_borrow_a_runner_from_another_game() -> None:
+    plays = _runner_plays()
+    # Smith also bats for the same team in 6515617, which cannot identify him in 6489276.
+    partial = plays.filter(~((pl.col("contest_id") == "6489276") & (pl.col("play_number") == 1)))
+    team, player = src.ncaa_baseball_box(partial)
+    assert _row(team, game_id="6489276")["sb"] == 1
+    assert _row(player, game_id="6486554", player_id="rogers")["sb"] == 1
+    assert player.filter(pl.col("game_id") == "6489276")["player_id"].to_list() == ["curley"]
 
 
 def test_compare_counts_rows_only_the_plays_have_and_refuses_bad_input() -> None:

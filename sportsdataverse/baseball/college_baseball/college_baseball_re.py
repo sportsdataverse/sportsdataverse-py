@@ -14,7 +14,7 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -24,7 +24,7 @@ from sportsdataverse.baseball import college_run_expectancy as _core
 __all__ = ["college_baseball_state", "college_baseball_re24", "college_baseball_wpa"]
 
 
-def college_baseball_state(plays: Dict[str, Any]) -> pl.DataFrame:
+def college_baseball_state(plays: dict[str, Any]) -> pl.DataFrame:
     """:func:`sportsdataverse.baseball.college_run_expectancy.college_baseball_state` fixed to ``league="college_baseball"``.
 
     Args:
@@ -43,11 +43,11 @@ def college_baseball_state(plays: Dict[str, Any]) -> pl.DataFrame:
 
 
 def college_baseball_re24(
-    seasons: Union[int, List[int], None] = None,
+    seasons: int | list[int] | None = None,
     *,
-    state: Optional[pl.DataFrame] = None,
+    state: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """:func:`sportsdataverse.baseball.college_run_expectancy.college_baseball_re24` fixed to ``league="college_baseball"``.
 
     Args:
@@ -71,12 +71,12 @@ def college_baseball_re24(
 
 
 def college_baseball_wpa(
-    seasons: Union[int, List[int], None] = None,
+    seasons: int | list[int] | None = None,
     *,
-    state: Optional[pl.DataFrame] = None,
-    results: Optional[pl.DataFrame] = None,
+    state: pl.DataFrame | None = None,
+    results: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """:func:`sportsdataverse.baseball.college_run_expectancy.college_baseball_wpa` fixed to ``league="college_baseball"``.
 
     Args:

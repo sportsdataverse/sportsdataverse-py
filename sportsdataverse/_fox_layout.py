@@ -20,7 +20,8 @@ import os
 import re
 import warnings
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Union
+from typing import TYPE_CHECKING, Any, Dict, Union
+from collections.abc import Sequence
 
 import polars as pl
 
@@ -36,7 +37,7 @@ DATA_KEY = os.getenv("SDV_PY_FOX_DATA_KEY", "jE7yBJVRNAwdDesMgTzTXUUSx1It41Fq")
 _HEADERS = {"Origin": "https://www.foxsports.com", "Referer": "https://www.foxsports.com/"}
 
 
-def fox_get(path: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def fox_get(path: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a Bifrost path with the public data-tier key + api-version.
 
     Args:
@@ -61,8 +62,8 @@ _INT_COLUMNS = ("rank_change", "left_score", "right_score")  # whole numbers tha
 
 
 def frame(
-    rows: List[Dict[str, Any]], return_as_pandas: bool, columns: Optional[Sequence[str]] = None
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+    rows: list[dict[str, Any]], return_as_pandas: bool, columns: Sequence[str] | None = None
+) -> pl.DataFrame | pd.DataFrame:
     """Materialize parsed rows as a polars (default) or pandas DataFrame.
 
     Args:
@@ -95,18 +96,18 @@ def frame(
     return pl.DataFrame(rows, infer_schema_length=None, schema_overrides=dict.fromkeys(_INT_COLUMNS, pl.Int64))
 
 
-def _cells(columns: Any) -> List[Optional[str]]:
+def _cells(columns: Any) -> list[str | None]:
     return [c.get("text") if isinstance(c, dict) else c for c in (columns or [])]
 
 
-def _uri_id(uri: Optional[str]) -> Optional[str]:
+def _uri_id(uri: str | None) -> str | None:
     if not uri:
         return None
     m = re.search(r"(\d+)$", uri)
     return m.group(1) if m else None
 
 
-def _whole(value: Any) -> Optional[int]:
+def _whole(value: Any) -> int | None:
     """``"12"`` or ``12`` as an int, else None (Fox sends a score as text)."""
     return int(value) if str(value).isdecimal() else None
 
@@ -115,18 +116,18 @@ def _clean(name: Any) -> str:
     return re.sub(r"\W+", "_", str(name)).strip("_").lower() or "v"
 
 
-def _table_rows(tbl: Optional[dict], extra: Optional[dict] = None) -> List[Dict]:
+def _table_rows(tbl: dict | None, extra: dict | None = None) -> list[dict]:
     """A Bifrost table ``{headers, rows}`` -> list of wide dict rows."""
     extra = extra or {}
     if not tbl:
         return []
     headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
     names = [_clean(h) if h not in (None, "") else f"v{i}" for i, h in enumerate(headers)]
-    out: List[Dict] = []
+    out: list[dict] = []
     for r in tbl.get("rows", []) or []:
         cells = _cells(r.get("columns"))
         row = dict(extra)
-        for name, val in zip(names, cells):
+        for name, val in zip(names, cells, strict=False):
             row[name] = val
         row["entity_id"] = _uri_id((r.get("entityLink") or {}).get("contentUri"))
         out.append(row)
@@ -134,9 +135,9 @@ def _table_rows(tbl: Optional[dict], extra: Optional[dict] = None) -> List[Dict]
 
 
 # ---- entity/league parsers (generic across sports) ------------------------
-def parse_roster(raw: Dict, team_id: Union[int, str]) -> List[Dict]:
+def parse_roster(raw: dict, team_id: int | str) -> list[dict]:
     """team/{id}/roster groups -> one row per player (athletes only)."""
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for g in raw.get("groups", []) or []:
         headers = _cells((g.get("headers") or [{}])[0].get("columns"))
         group_label = g.get("title") or (headers[0] if headers else None)
@@ -147,16 +148,16 @@ def parse_roster(raw: Dict, team_id: Union[int, str]) -> List[Dict]:
                 continue
             cells = _cells(r.get("columns"))
             row = {"team_id": str(team_id), "position_group": group_label}
-            for name, val in zip(col_names, cells):
+            for name, val in zip(col_names, cells, strict=False):
                 row[name] = val
             row["athlete_id"] = _uri_id(uri)
             rows.append(row)
     return rows
 
 
-def parse_team_stats(raw: Dict, team_id: Union[int, str]) -> List[Dict]:
+def parse_team_stats(raw: dict, team_id: int | str) -> list[dict]:
     """team/{id}/stats leadersSections -> one row per category stat leader."""
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("leadersSections", []) or []:
         for ld in sec.get("leaders", []) or []:
             rows.append(
@@ -172,16 +173,16 @@ def parse_team_stats(raw: Dict, team_id: Union[int, str]) -> List[Dict]:
     return rows
 
 
-def parse_team_gamelog(raw: Dict, team_id: Union[int, str]) -> List[Dict]:
+def parse_team_gamelog(raw: dict, team_id: int | str) -> list[dict]:
     """sectionList -> tables; long: one row per (game, category, stat)."""
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("sectionList", []) or []:
         category = sec.get("id")
         for tbl in sec.get("tables", []) or []:
             headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
             season_type = headers[0] if headers else None
-            stat_names: List[str] = []
-            seen: Dict[str, int] = {}
+            stat_names: list[str] = []
+            seen: dict[str, int] = {}
             for h in headers[2:]:  # skip date + opponent columns
                 base = _clean(h)
                 seen[base] = seen.get(base, 0) + 1
@@ -191,7 +192,7 @@ def parse_team_gamelog(raw: Dict, team_id: Union[int, str]) -> List[Dict]:
                 gid = _uri_id((r.get("entityLink") or {}).get("contentUri"))
                 game_date = cells[0] if len(cells) > 0 else None
                 opponent = cells[1] if len(cells) > 1 else None
-                for name, val in zip(stat_names, cells[2:]):
+                for name, val in zip(stat_names, cells[2:], strict=False):
                     rows.append(
                         {
                             "team_id": str(team_id),
@@ -207,10 +208,10 @@ def parse_team_gamelog(raw: Dict, team_id: Union[int, str]) -> List[Dict]:
     return rows
 
 
-def parse_standings(raw: Dict, team_id: Optional[Union[int, str]] = None) -> List[Dict]:
+def parse_standings(raw: dict, team_id: int | str | None = None) -> list[dict]:
     """team/{id}/standings (or league/standings): standingsSections[].standings
     is a *list* of tables."""
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("standingsSections", []) or []:
         extra = {"section": sec.get("title")}
         if team_id is not None:
@@ -223,7 +224,7 @@ def parse_standings(raw: Dict, team_id: Optional[Union[int, str]] = None) -> Lis
 _MOVE_SIGN = {"up": 1, "down": -1}
 
 
-def parse_polls(raw: Dict) -> List[Dict]:
+def parse_polls(raw: dict) -> list[dict]:
     """league/polls: :func:`parse_standings` rows plus ``team`` and ``rank_change``.
 
     Blank headers are named by position, and poll layouts differ (AP/Coaches:
@@ -237,7 +238,7 @@ def parse_polls(raw: Dict) -> List[Dict]:
     has no change column or the row has no movement marker (Fox renders
     unchanged and newly ranked teams the same way).
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("standingsSections", []) or []:
         for tbl in sec.get("standings", []) or []:
             if not tbl:
@@ -246,7 +247,9 @@ def parse_polls(raw: Dict) -> List[Dict]:
             templates = [c.get("template") if isinstance(c, dict) else None for c in headers]
             ent = templates.index("cell-entity") if "cell-entity" in templates else None
             chg = templates.index("cell-change") if "cell-change" in templates else None
-            for row, r in zip(_table_rows(tbl, extra={"section": sec.get("title")}), tbl.get("rows") or []):
+            for row, r in zip(
+                _table_rows(tbl, extra={"section": sec.get("title")}), tbl.get("rows") or [], strict=False
+            ):
                 cols = [c if isinstance(c, dict) else {"text": c} for c in (r.get("columns") or [])]
                 cell = cols[chg] if chg is not None and chg < len(cols) else {}
                 sign, text = _MOVE_SIGN.get(cell.get("subType") or ""), cell.get("text")
@@ -273,7 +276,7 @@ def _title_case(name: str) -> str:
     return re.sub(r"(?<=[A-Za-z]')[A-Z]|(?<=[0-9])[A-Z]", lambda m: m.group(0).lower(), name.lower().title())
 
 
-def parse_teams(raw: Dict[str, Any]) -> List[Dict[str, Any]]:
+def parse_teams(raw: dict[str, Any]) -> list[dict[str, Any]]:
     """team/{id}/standings -> team directory, the shape the R basketball crosswalks consume.
 
     ``fox_section`` prefers the conference name from
@@ -315,7 +318,7 @@ def parse_teams(raw: Dict[str, Any]) -> List[Dict[str, Any]]:
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _Fox Sports: https://www.foxsports.com
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     seen: set = set()
     for sec in raw.get("standingsSections", []) or []:
         params = (sec.get("metadata") or {}).get("parameters") or {}
@@ -339,14 +342,14 @@ def parse_teams(raw: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
-def parse_league_leaders(raw: Dict) -> List[Dict]:
+def parse_league_leaders(raw: dict) -> list[dict]:
     """league/stats-con sectionList tables -> one row per ranked entity per leaderboard.
 
     One page stacks several leaderboards, each a table of rank, name, the ranked stat and a few
     supporting columns. ``leaderboard`` names the ranked stat by its own column (``ppg``, ``pyds``),
     because Fox's section ids repeat across boards (``rush_100g`` is both ATT/G and 100-yard games).
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("sectionList", []) or []:
         tbl = sec.get("table") or {}
         headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
@@ -355,7 +358,7 @@ def parse_league_leaders(raw: Dict) -> List[Dict]:
     return rows
 
 
-def _odds_table(odds: Any) -> Optional[Dict]:
+def _odds_table(odds: Any) -> dict | None:
     """``odds`` when it is a table, with its malformed rows dropped and its malformed cells empty; else None."""
     if not isinstance(odds, Mapping) or not odds:
         return None
@@ -369,7 +372,7 @@ def _odds_table(odds: Any) -> Optional[Dict]:
     return {**odds, "rows": out}
 
 
-def six_pack_odds(raw: Any) -> Optional[Dict]:
+def six_pack_odds(raw: Any) -> dict | None:
     """The ``odds`` table of an event/{id}/odds reply, from either shape Fox sends.
 
     Football and MLB carry a top-level ``sixPack``; basketball and hockey (nba, wnba, cbk, wcbk,
@@ -393,24 +396,24 @@ def six_pack_odds(raw: Any) -> Optional[Dict]:
     return None
 
 
-def parse_odds(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
+def parse_odds(raw: dict, game_id: int | str) -> list[dict]:
     """event/{id}/odds six-pack -> one row per team (spread/to-win/total)."""
-    rows: List[Dict] = []
+    rows: list[dict] = []
     odds = six_pack_odds(raw)
     if odds:
         names = [_clean(c) for c in _cells(odds.get("columnHeaders"))]
         for r in odds.get("rows", []) or []:
             row = {"game_id": str(game_id), "team": r.get("fullText") or r.get("text")}
-            for name, v in zip(names, r.get("values", []) or []):
+            for name, v in zip(names, r.get("values", []) or [], strict=False):
                 row[name] = (v or {}).get("odds")
             rows.append(row)
     return rows
 
 
-def parse_boxscore(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
+def parse_boxscore(raw: dict, game_id: int | str) -> list[dict]:
     """event/{id}/data boxscore -> long (one row per player-stat). Sections with
     no boxscoreItems (e.g. the "MATCHUP" summary in nba/nhl) are skipped."""
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in (raw.get("boxscore", {}) or {}).get("boxscoreSections", []) or []:
         team = sec.get("title")
         for item in sec.get("boxscoreItems", []) or []:
@@ -424,7 +427,7 @@ def parse_boxscore(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
                 cells = _cells(r.get("columns"))
                 player = cells[0] if cells else None
                 aid = _uri_id((r.get("entityLink") or {}).get("contentUri"))
-                for name, val in zip(stat_names, cells[1:]):
+                for name, val in zip(stat_names, cells[1:], strict=False):
                     rows.append(
                         {
                             "game_id": str(game_id),
@@ -439,7 +442,7 @@ def parse_boxscore(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     return rows
 
 
-def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
+def parse_period_pbp(raw: dict, game_id: int | str) -> list[dict]:
     """event/{id}/data pbp for period sports (nba/mbb/nhl): one row per play.
 
     Structure: ``pbp.sections[0].groups[]`` are periods (1ST QUARTER / 1ST HALF /
@@ -449,7 +452,7 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     basket. So is the score on a missed shootout attempt, which is the shootout's own count. The left team is the away team in
     the NBA, WNBA and NHL; in college it can be either team at a neutral site.
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in (raw.get("pbp", {}) or {}).get("sections", []) or []:
         for grp in sec.get("groups", []) or []:
             period = grp.get("title")
@@ -476,7 +479,7 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     return rows
 
 
-def parse_drive_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
+def parse_drive_pbp(raw: dict, game_id: int | str) -> list[dict]:
     """event/{id}/data pbp for drive sports (cfb/nfl): one row per play.
 
     Structure: ``pbp.sections[]`` are quarters, each ``groups[]`` entry is a
@@ -507,7 +510,7 @@ def parse_drive_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     }
     # never key the map on None: a header team and a drive both missing their uri are not a match
     club.pop(None, None)
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in (raw.get("pbp", {}) or {}).get("sections", []) or []:
         quarter = sec.get("title")
         for drv in sec.get("groups", []) or []:
@@ -538,7 +541,7 @@ def parse_drive_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     return rows
 
 
-def parse_selection_nav(raw: Dict) -> List[Dict]:
+def parse_selection_nav(raw: dict) -> list[dict]:
     """scoreboard/main + league/scores + league/schedule -> one row per nav selection.
 
     Those three endpoints are *navigation* payloads: they enumerate the weeks
@@ -562,9 +565,9 @@ def parse_selection_nav(raw: Dict) -> List[Dict]:
             from sportsdataverse._fox_layout import fox_get, parse_selection_nav
             rows = parse_selection_nav(fox_get("cfb/scoreboard/main"))
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
 
-    def _row(list_name: str, item: Dict[str, Any]) -> Dict[str, Any]:
+    def _row(list_name: str, item: dict[str, Any]) -> dict[str, Any]:
         params = item.get("parameters") or {}
         return {
             "selection_list": list_name,
@@ -586,7 +589,7 @@ def parse_selection_nav(raw: Dict) -> List[Dict]:
     return rows
 
 
-def _full_team_name(team: Optional[dict]) -> Optional[str]:
+def _full_team_name(team: dict | None) -> str | None:
     """A Fox scoreboard team block -> ``"Location Nickname"`` full name."""
     if not team:
         return None
@@ -594,7 +597,7 @@ def _full_team_name(team: Optional[dict]) -> Optional[str]:
     return stacked or team.get("longName") or team.get("name")
 
 
-def section_label(sec: Mapping[str, Any]) -> Optional[str]:
+def section_label(sec: Mapping[str, Any]) -> str | None:
     """The week (or day) a scoreboard section belongs to.
 
     Fox titles only the first section of a segment and leaves the later days' ``title`` blank, but
@@ -604,7 +607,7 @@ def section_label(sec: Mapping[str, Any]) -> Optional[str]:
     return re.sub(r"\s*-\s*$", "", label) or None if label else None
 
 
-def parse_segment_events(raw: Dict, segment_id: Optional[Union[int, str]] = None) -> List[Dict]:
+def parse_segment_events(raw: dict, segment_id: int | str | None = None) -> list[dict]:
     """league/scores-segment + topevents/scoreboard/segment -> one row per game.
 
     Events live either directly under ``sectionList[].events`` (scores-segment,
@@ -627,9 +630,9 @@ def parse_segment_events(raw: Dict, segment_id: Optional[Union[int, str]] = None
             raw = fox_get("cfb/league/scores-segment/2025-1-1")
             rows = parse_segment_events(raw, "2025-1-1")
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("sectionList", []) or []:
-        events: List[Dict[str, Any]] = list(sec.get("events") or [])
+        events: list[dict[str, Any]] = list(sec.get("events") or [])
         for mod in sec.get("modules", []) or []:
             events += list((mod.get("model") or {}).get("events") or [])
         for ev in events:
@@ -668,7 +671,7 @@ def parse_segment_events(raw: Dict, segment_id: Optional[Union[int, str]] = None
     return rows
 
 
-def parse_nav_items(raw: Dict) -> List[Dict]:
+def parse_nav_items(raw: dict) -> list[dict]:
     """league/teamnav + league/conferences + explore/browse -> one row per entity.
 
     All three ship the same nav-item shape; ``teamnav`` puts them in a flat
@@ -693,10 +696,10 @@ def parse_nav_items(raw: Dict) -> List[Dict]:
             from sportsdataverse._fox_layout import fox_get, parse_nav_items
             rows = parse_nav_items(fox_get("nfl/league/teamnav"))
     """
-    buckets: List[tuple] = [(None, raw.get("navItems") or [])]
+    buckets: list[tuple] = [(None, raw.get("navItems") or [])]
     for g in raw.get("groups", []) or []:
         buckets.append(((g.get("header") or {}).get("title"), g.get("items") or []))
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for group_title, items in buckets:
         for it in items:
             link = it.get("entityLink") or {}
@@ -716,7 +719,7 @@ def parse_nav_items(raw: Dict) -> List[Dict]:
     return rows
 
 
-def parse_header(raw: Dict) -> List[Dict]:
+def parse_header(raw: dict) -> list[dict]:
     """league/header + team/{id}/header -> a single summary row.
 
     Args:
@@ -755,7 +758,7 @@ def parse_header(raw: Dict) -> List[Dict]:
     ]
 
 
-def parse_player_news(raw: Dict) -> List[Dict]:
+def parse_player_news(raw: dict) -> list[dict]:
     """league/playernews -> one row per news item.
 
     Args:
@@ -774,7 +777,7 @@ def parse_player_news(raw: Dict) -> List[Dict]:
             from sportsdataverse._fox_layout import fox_get, parse_player_news
             rows = parse_player_news(fox_get("nfl/league/playernews"))
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for it in raw.get("items", []) or []:
         link = it.get("entityLink") or {}
         rows.append(
@@ -795,7 +798,7 @@ def parse_player_news(raw: Dict) -> List[Dict]:
     return rows
 
 
-def parse_stat_leaders(raw: Dict) -> List[Dict]:
+def parse_stat_leaders(raw: dict) -> list[dict]:
     """league/stats leadersSections -> one row per category stat leader.
 
     The league-wide twin of :func:`parse_team_stats` (same ``leadersSections``
@@ -815,7 +818,7 @@ def parse_stat_leaders(raw: Dict) -> List[Dict]:
             from sportsdataverse._fox_layout import fox_get, parse_stat_leaders
             rows = parse_stat_leaders(fox_get("nfl/league/stats"))
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("leadersSections", []) or []:
         for ld in sec.get("leaders", []) or []:
             rows.append(
@@ -830,7 +833,7 @@ def parse_stat_leaders(raw: Dict) -> List[Dict]:
     return rows
 
 
-def parse_odds_board(raw: Dict) -> List[Dict]:
+def parse_odds_board(raw: dict) -> list[dict]:
     """league/odds -> one row per team per game (the six-pack modules).
 
     The league odds board wraps the same ``odds`` table :func:`parse_odds`
@@ -851,7 +854,7 @@ def parse_odds_board(raw: Dict) -> List[Dict]:
             from sportsdataverse._fox_layout import fox_get, parse_odds_board
             rows = parse_odds_board(fox_get("nba/league/odds"))
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("sectionList", []) or []:
         for mod in sec.get("modules", []) or []:
             model = mod.get("model") or {}
@@ -861,20 +864,20 @@ def parse_odds_board(raw: Dict) -> List[Dict]:
             gid = _uri_id(model.get("contentUri")) or _uri_id((model.get("entityLink") or {}).get("contentUri"))
             names = [_clean(c) for c in _cells(odds.get("columnHeaders"))]
             for r in odds.get("rows", []) or []:
-                row: Dict[str, Any] = {
+                row: dict[str, Any] = {
                     "section": sec.get("title"),
                     "game_id": gid,
                     "event_time": model.get("eventTime"),
                     "event_status": model.get("eventStatus"),
                     "team": r.get("fullText") or r.get("text"),
                 }
-                for name, v in zip(names, r.get("values", []) or []):
+                for name, v in zip(names, r.get("values", []) or [], strict=False):
                     row[name] = (v or {}).get("odds")
                 rows.append(row)
     return rows
 
 
-def parse_matchup(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
+def parse_matchup(raw: dict, game_id: int | str) -> list[dict]:
     """event/{id}/matchup teamStatsComparison -> one row per compared stat.
 
     ``teamStatsComparison.items[]`` is the one block that is shape-identical
@@ -899,7 +902,7 @@ def parse_matchup(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     comp = raw.get("teamStatsComparison") or {}
     left_link = comp.get("leftEntityLink") or {}
     right_link = comp.get("rightEntityLink") or {}
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for it in comp.get("items", []) or []:
         left = it.get("leftItemDetails") or {}
         right = it.get("rightItemDetails") or {}
@@ -920,7 +923,7 @@ def parse_matchup(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     return rows
 
 
-def parse_top_performers(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
+def parse_top_performers(raw: dict, game_id: int | str) -> list[dict]:
     """event/{id}/recap topPerformers -> one row per highlighted player.
 
     Args:
@@ -940,7 +943,7 @@ def parse_top_performers(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
             from sportsdataverse._fox_layout import fox_get, parse_top_performers
             rows = parse_top_performers(fox_get("nba/event/1234/recap"), 1234)
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for it in (raw.get("topPerformers") or {}).get("items", []) or []:
         link = it.get("entityLink") or {}
         rows.append(
@@ -957,7 +960,7 @@ def parse_top_performers(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     return rows
 
 
-def parse_search_results(raw: Dict) -> List[Dict]:
+def parse_search_results(raw: dict) -> list[dict]:
     """search/{content,entities,popular} -> one row per result component.
 
     Args:
@@ -977,7 +980,7 @@ def parse_search_results(raw: Dict) -> List[Dict]:
             from sportsdataverse._fox_layout import fox_get, parse_search_results
             rows = parse_search_results(fox_get("search/entities", params={"text": "chiefs"}))
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for res in raw.get("results", []) or []:
         group = res.get("title")
         for comp in res.get("components", []) or []:
@@ -1000,7 +1003,7 @@ def parse_search_results(raw: Dict) -> List[Dict]:
     return rows
 
 
-def parse_trending(raw: Dict) -> List[Dict]:
+def parse_trending(raw: dict) -> list[dict]:
     """general/trending/{articles,videos} -> one row per CMS item.
 
     The trending payloads are full editorial CMS documents (100+ keys per
@@ -1025,7 +1028,7 @@ def parse_trending(raw: Dict) -> List[Dict]:
             raw = fox_get_feed("bifrost/v1/general/trending/videos", params={"duration": 4})
             rows = parse_trending(raw)
     """
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for it in (raw.get("data") or {}).get("results") or []:
         thumb = it.get("thumbnail")
         thumb_url = None
@@ -1057,7 +1060,7 @@ FEED_KEY = os.getenv("SDV_PY_FOX_FEED_KEY", "SuNgfBgmTGS2xozZbnV6FcjGGRQrR8cg")
 HOST = "https://api.foxsports.com"
 
 
-def fox_get_feed(path: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def fox_get_feed(path: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a feed-tier ``api.foxsports.com`` path with the public feed key.
 
     The trending feeds and the fan-poll service sit behind a different Apigee
@@ -1259,7 +1262,7 @@ def fox_topevents_scoreboard(*, return_parsed: bool = True, return_as_pandas: bo
 
 
 def fox_topevents_segment(
-    segment: Union[int, str] = 0, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
+    segment: int | str = 0, *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
 ) -> _Result:
     """Cross-sport top-events board page (``topevents/scoreboard/segment/{segment}``).
 
@@ -1290,7 +1293,7 @@ def fox_topevents_segment(
 def fox_trending_articles(
     *,
     duration: int = 4,
-    tags: Optional[str] = None,
+    tags: str | None = None,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
@@ -1318,7 +1321,7 @@ def fox_trending_articles(
             from sportsdataverse._fox_layout import fox_trending_articles
             df = fox_trending_articles(tags="league:football/cfb/league/1")
     """
-    params: Dict[str, Any] = {"duration": duration}
+    params: dict[str, Any] = {"duration": duration}
     if tags:
         params["tags"] = tags
     raw = fox_get_feed("bifrost/v1/general/trending/articles", params=params, **kwargs)
@@ -1362,7 +1365,7 @@ def fox_trending_videos(
     return frame(parse_trending(raw), return_as_pandas) if return_parsed else raw
 
 
-def fox_polls(entity_ids: str, *, include_answers: bool = True, **kwargs: Any) -> Dict[str, Any]:
+def fox_polls(entity_ids: str, *, include_answers: bool = True, **kwargs: Any) -> dict[str, Any]:
     """Fan polls attached to an entity (``foxpolls/v1/polls``) -- feed-tier key.
 
     Raw-only: the service answers ``{"values": []}`` for every entity the
@@ -1395,7 +1398,7 @@ def fox_polls(entity_ids: str, *, include_answers: bool = True, **kwargs: Any) -
 # ---- per-league endpoint builder -----------------------------------------
 # (short, summary, path template, path-arg name, parser, parser takes the arg,
 #  accepts a groupId filter). ``parser=None`` -> raw-passthrough wrapper.
-_LEAGUE_ENDPOINTS: List[Any] = [
+_LEAGUE_ENDPOINTS: list[Any] = [
     (
         "scoreboard",
         "scoreboard nav selections (weeks / dates / groups)",
@@ -1528,8 +1531,8 @@ def _build_fox_wrapper(
     module: str,
     summary: str,
     path_tmpl: str,
-    arg_name: Optional[str],
-    parser: Optional[Any],
+    arg_name: str | None,
+    parser: Any | None,
     parser_takes_arg: bool,
     supports_group: bool,
 ) -> Any:
@@ -1593,7 +1596,7 @@ def _build_fox_wrapper(
     return wrapper
 
 
-def register_league_endpoints(sport: str, prefix: str, namespace: Dict[str, Any]) -> List[str]:
+def register_league_endpoints(sport: str, prefix: str, namespace: dict[str, Any]) -> list[str]:
     """Register the shared Fox league/event/team wrappers into a league module.
 
     The Bifrost layout API is uniform across sports, so every league gets the
@@ -1622,7 +1625,7 @@ def register_league_endpoints(sport: str, prefix: str, namespace: Dict[str, Any]
             __all__ = [...] + register_league_endpoints("nba", "nba", globals())
     """
     module = ".".join(str(namespace.get("__name__", "sportsdataverse")).split(".")[:2])
-    names: List[str] = []
+    names: list[str] = []
     for short, summary, path_tmpl, arg_name, parser, takes_arg, supports_group in _LEAGUE_ENDPOINTS:
         full_name = f"fox_{prefix}_{short}"
         namespace[full_name] = _build_fox_wrapper(

@@ -380,7 +380,7 @@ Two rows per series with a final game, keyed `(season, series_id, team_id)` with
 
 ### wnba_playtype_ratings {#wnba_playtype_ratings}
 
-`wnba_playtype_ratings(season: 'str', *, off_team: "'Optional[pl.DataFrame]'" = None, def_team: "'Optional[pl.DataFrame]'" = None, schedule: "'Optional[pl.DataFrame]'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`wnba_playtype_ratings(season: 'str', *, off_team: 'pl.DataFrame | None' = None, def_team: 'pl.DataFrame | None' = None, schedule: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA Synergy play-type-adjusted offense/defense (`league_id="10"`).
 
@@ -394,9 +394,9 @@ fetch degrades to a zero-row frame (never raises).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2024"`. |
-| `off_team` | `Optional[DataFrame]` | `None` | Injected Synergy offensive team frame (bypasses the live fetch). |
-| `def_team` | `Optional[DataFrame]` | `None` | Injected Synergy defensive team frame. |
-| `schedule` | `Optional[DataFrame]` | `None` | Injected `team_id`/`opp_team_id` schedule frame. |
+| `off_team` | `DataFrame \| None` | `None` | Injected Synergy offensive team frame (bypasses the live fetch). |
+| `def_team` | `DataFrame \| None` | `None` | Injected Synergy defensive team frame. |
+| `schedule` | `DataFrame \| None` | `None` | Injected `team_id`/`opp_team_id` schedule frame. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -583,7 +583,7 @@ One row per `(season, team_id)` that played: `conference` / `division` (NBA; the
 
 ### wnba_shot_value {#wnba_shot_value}
 
-`wnba_shot_value(player_ids: "'list[int]'", season: 'str', *, include_context: 'bool' = False, return_as_pandas: 'bool' = False) -> "'dict[str, Union[pl.DataFrame, pd.DataFrame]]'"`
+`wnba_shot_value(player_ids: 'list[int]', season: 'str', *, include_context: 'bool' = False, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 WNBA one-call shot-value spine (`league_id="10"`).
 

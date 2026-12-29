@@ -138,8 +138,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass, field
-from typing import Optional, Union
+from dataclasses import dataclass, field, replace
+from typing import NamedTuple, Union
 
 from rapidfuzz import fuzz, utils
 
@@ -202,7 +202,7 @@ def _roster_key_token(tok: str) -> str:
     return re.sub(r"[^A-Za-z]", "", tok).upper()
 
 
-def display_name_to_roster_key(name: Optional[str]) -> str:
+def display_name_to_roster_key(name: str | None) -> str:
     """``"Ballisager Webb, Jermaine"`` -> ``"JERMAINE.BALLISAGER.WEBB"``.
 
     Box-score and shot-chart pages render a player as ``"Surname, First"``,
@@ -251,7 +251,7 @@ def display_name_to_roster_key(name: Optional[str]) -> str:
         return ""
     first, last = parts[-1], " ".join(parts[:-1])
 
-    def _tokens(field: str) -> "list[str]":
+    def _tokens(field: str) -> list[str]:
         out = [_roster_key_token(t) for t in field.split()]
         return [t for t in out if t and not _ROSTER_KEY_SUFFIX.fullmatch(t)]
 
@@ -280,7 +280,7 @@ def _truncate_code_2(code: str) -> str:
     return code if m is None else m.group(1) + m.group(2)
 
 
-def name_is_initials(name: str) -> Optional[tuple[str, str]]:
+def name_is_initials(name: str) -> tuple[str, str] | None:
     """Detect a 2-initial name shorthand, e.g. ``"A B"`` or ``"B, A"``
     (``ExtractorUtils.name_is_initials``).
     Ported here (rather than into ``mbb_ncaa_stints.py``) since
@@ -373,7 +373,7 @@ def build_tidy_player_context(box_lineup: LineupEvent) -> TidyPlayerContext:
     return TidyPlayerContext(box_lineup, all_players_map, alt_all_players_map)
 
 
-def convert_from_initials(name: str, codes_to_names: dict[str, str]) -> Optional[str]:
+def convert_from_initials(name: str, codes_to_names: dict[str, str]) -> str | None:
     """Resolve a 2-initial name (``"A B"`` / ``"B, A"``) to the single
     box-score player whose code starts with those initials
     (``LineupErrorAnalysisUtils.convert_from_initials``).
@@ -405,7 +405,7 @@ def convert_from_initials(name: str, codes_to_names: dict[str, str]) -> Optional
     return None
 
 
-def convert_from_digits(name: str, player_numbers: list[PlayerCodeId]) -> Optional[str]:
+def convert_from_digits(name: str, player_numbers: list[PlayerCodeId]) -> str | None:
     """Resolve a jersey-number-only name to its box-score player
     (``LineupErrorAnalysisUtils.convert_from_digits``).
 
@@ -475,53 +475,47 @@ def tidy_player(p_in: str, ctx: TidyPlayerContext) -> tuple[str, TidyPlayerConte
         return (cached, ctx)
 
     player_id = build_player_code(p_in, ctx.box_lineup.team.team)
-    p = player_id.id.name  # normalized name
+    decision = _resolve_player(player_id, ctx)
+    # Cache by normalized name, retaining the upstream asymmetric lookup.
+    cache = {**ctx.resolution_cache, player_id.id.name: decision.name}
+    return decision.name, replace(ctx, resolution_cache=cache)
 
-    def with_updated_cache(resolved_p: str) -> TidyPlayerContext:
-        return TidyPlayerContext(
-            box_lineup=ctx.box_lineup,
-            all_players_map=ctx.all_players_map,
-            alt_all_players_map=ctx.alt_all_players_map,
-            resolution_cache={**ctx.resolution_cache, p: resolved_p},
-        )
 
-    resolved: Optional[str] = ctx.all_players_map.get(player_id.code)
+class _Resolution(NamedTuple):
+    name: str
+    reason: str
 
-    if resolved is None:
-        alt = ctx.alt_all_players_map.get(player_id.code)
-        if alt is not None and len(alt) == 1:
-            resolved = alt[0]
 
-    if resolved is None:
-        new_p = _DOUBLE_BARREL_RE.sub(r"\1", p)
-        if new_p != p:
-            resolved = tidy_player(new_p, ctx)[0]
+def _resolve_player(player_id: PlayerCodeId, ctx: TidyPlayerContext) -> _Resolution:
+    """Explain the first successful lookup without adding metadata to identity keys."""
+    code, name = player_id.code, player_id.id.name
+    if (exact := ctx.all_players_map.get(code)) is not None:
+        return _Resolution(exact, "code")
+    alternatives = ctx.alt_all_players_map.get(code)
+    if alternatives is not None and len(alternatives) == 1:
+        return _Resolution(alternatives[0], "unique alternate code")
 
-    if resolved is None:
-        resolved = convert_from_initials(p, ctx.all_players_map)
+    shorter = _DOUBLE_BARREL_RE.sub(r"\1", name)
+    if shorter != name:
+        return _Resolution(tidy_player(shorter, ctx)[0], "double barrel")
+    if (initials := convert_from_initials(name, ctx.all_players_map)) is not None:
+        return _Resolution(initials, "initials")
+    if (number := convert_from_digits(name, ctx.box_lineup.players_out)) is not None:
+        return _Resolution(number, "jersey")
 
-    if resolved is None:
-        resolved = convert_from_digits(p, ctx.box_lineup.players_out)
+    truncated = _truncate_code_1(code)
+    options = ctx.alt_all_players_map.get(truncated)
+    if truncated and options is not None and len(options) == 1:
+        junior = truncated[0] + "j" + truncated[1:]
+        if (resolved := ctx.all_players_map.get(junior)) is not None:
+            return _Resolution(resolved, "junior")
+    if name in _TEAM_TOKENS:
+        return _Resolution("Team", "team")
 
-    if resolved is None:
-        truncated_code = _truncate_code_1(player_id.code)
-        alt2 = ctx.alt_all_players_map.get(truncated_code)
-        if alt2 is not None and len(alt2) == 1 and truncated_code:
-            junior = truncated_code[0] + "j" + truncated_code[1:]
-            resolved = ctx.all_players_map.get(junior)
-
-    if resolved is None:
-        if p in _TEAM_TOKENS:
-            resolved = "Team"
-        else:
-            match = fuzzy_box_match(p, list(ctx.all_players_map.values()), str(ctx.box_lineup.team))
-            if not isinstance(match, FuzzyMatchError):
-                resolved = match
-
-    if resolved is None:
-        resolved = p  # rejected later on by the (out-of-scope) validation pass
-
-    return (resolved, with_updated_cache(resolved))
+    match = fuzzy_box_match(name, list(ctx.all_players_map.values()), str(ctx.box_lineup.team))
+    if isinstance(match, FuzzyMatchError):
+        return _Resolution(name, match.message)
+    return _Resolution(match, "fuzzy")
 
 
 @dataclass
@@ -542,8 +536,8 @@ class NoSurnameMatch:
     """
 
     box_name: str
-    exact_first_name: Optional[str]
-    near_first_name: Optional[str]
+    exact_first_name: str | None
+    near_first_name: str | None
     err: str
 
 
@@ -600,6 +594,44 @@ def _remove_jr(fragment: str) -> bool:
     return fragment != "jr."
 
 
+def _fragments(name: str) -> list[str]:
+    return [frag for frag in re.split(r"[, ]+", name) if _remove_jr(frag)]
+
+
+def _box_fragments(box_name: str) -> tuple[str, str | None]:
+    """Use only the longest surname fragment and an unambiguous given name."""
+    parts = re.split(r"\s*,\s*", box_name, maxsplit=1)
+    surname = max((f for f in parts[0].split(" ") if _remove_jr(f)), key=len, default="unknown")
+    given = _fragments(parts[1]) if len(parts) > 1 else []
+    if len(given) == 1 and len(given[0]) >= MIN_USEFUL_FIRST_NAME_LEN:
+        return surname, given[0]
+    return surname, None
+
+
+def _first_name_match(fragments: list[str], given: str | None) -> tuple[str | None, str | None]:
+    if given is None:
+        return None, None
+    if given in fragments:
+        return given, None
+    for frag in fragments:
+        if _weighted_ratio(frag, given) >= MIN_FIRST_NAME_SCORE:
+            return None, frag
+    return None, None
+
+
+def _passes_surname(frag: str, score: int, surname: str, fragments: list[str], given: str | None) -> bool:
+    if len(frag) < MIN_USEFUL_SURNAME_LEN - 1:
+        return False
+    if frag == surname:
+        return True
+    if score <= MIN_SURNAME_SCORE:
+        return False
+    if len(frag) >= MIN_USEFUL_SURNAME_LEN:
+        return True
+    # A short, approximate surname requires an exact *different* first-name fragment.
+    return given != frag and given in fragments
+
+
 def box_aware_compare(candidate_in: str, box_name_in: str) -> MatchResult:
     """Score how well a single play-by-play candidate name fits a single
     box-score name (``NameFixer.box_aware_compare``).
@@ -621,54 +653,13 @@ def box_aware_compare(candidate_in: str, box_name_in: str) -> MatchResult:
             box_aware_compare("Tuitele, Peanut", "Tuitele, Peanut")
             # StrongSurnameMatch(box_name='Tuitele, Peanut', score=100)
     """
-    candidate = candidate_in.lower()
-    box_name = box_name_in.lower()
-
-    box_name_decomp = re.split(r"\s*,\s*", box_name, maxsplit=1)
-    surname_frags = [f for f in box_name_decomp[0].split(" ") if _remove_jr(f)]
-    longest_surname_fragment = max(surname_frags, key=len) if surname_frags else "unknown"
-
-    candidate_frags = [f for f in re.split(r"[, ]+", candidate) if _remove_jr(f)]
-
-    def decompose_first_names(ignore: Optional[str] = None) -> tuple[Optional[str], Optional[str]]:
-        filtered_frags = [f for f in candidate_frags if f != ignore]
-        candidate_frag_set = set(filtered_frags)
-        box_first_names: Optional[list[str]] = None
-        if len(box_name_decomp) > 1:
-            box_first_names = [f for f in re.split(r"[, ]+", box_name_decomp[1]) if _remove_jr(f)]
-
-        exact_first_name: Optional[str] = None
-        if box_first_names is not None and len(box_first_names) == 1:
-            single = box_first_names[0]
-            if len(single) >= MIN_USEFUL_FIRST_NAME_LEN and single in candidate_frag_set:
-                exact_first_name = single
-
-        near_first_name: Optional[str] = None
-        if exact_first_name is None and box_first_names is not None and len(box_first_names) == 1:
-            single = box_first_names[0]
-            if len(single) >= MIN_USEFUL_FIRST_NAME_LEN:
-                for frag in filtered_frags:
-                    if _weighted_ratio(frag, single) >= MIN_FIRST_NAME_SCORE:
-                        near_first_name = frag
-                        break
-
-        return (exact_first_name, near_first_name)
-
-    candidate_frag_scores = [(frag, _weighted_ratio(frag, longest_surname_fragment)) for frag in candidate_frags]
-
-    def passes(frag: str, score: int) -> bool:
-        if frag == longest_surname_fragment and len(frag) >= (MIN_USEFUL_SURNAME_LEN - 1):
-            return True
-        if score > MIN_SURNAME_SCORE and len(frag) >= MIN_USEFUL_SURNAME_LEN:
-            return True
-        if score > MIN_SURNAME_SCORE and len(frag) >= MIN_USEFUL_SURNAME_LEN - 1:
-            exact, near = decompose_first_names(frag)
-            return exact is not None and near is None
-        return False
-
-    filtered = [(frag, score) for frag, score in candidate_frag_scores if passes(frag, score)]
-    filtered.sort(key=lambda pair: pair[1], reverse=True)  # stable, matches Scala's sortWith
-    best_frag_score = filtered[0] if filtered else None
+    candidate, box_name = candidate_in.lower(), box_name_in.lower()
+    surname, given = _box_fragments(box_name)
+    fragments = _fragments(candidate)
+    scores = [(frag, _weighted_ratio(frag, surname)) for frag in fragments]
+    passing = ((frag, score) for frag, score in scores if _passes_surname(frag, score, surname, fragments, given))
+    # max keeps the first equal score, matching the stable descending sort.
+    best_frag_score = max(passing, key=lambda pair: pair[1], default=None)
 
     if best_frag_score is not None:
         frag, frag_score = best_frag_score
@@ -676,17 +667,14 @@ def box_aware_compare(candidate_in: str, box_name_in: str) -> MatchResult:
         if overall_score >= MIN_OVERALL_SCORE:
             return StrongSurnameMatch(box_name_in, overall_score)
         info = (
-            f"[{candidate}] vs [{box_name}]: Matched [{longest_surname_fragment}] "
+            f"[{candidate}] vs [{box_name}]: Matched [{surname}] "
             f"with [Some(({frag},{frag_score}))], but overall score was [{overall_score}]"
         )
         return WeakSurnameMatch(box_name_in, overall_score, info)
 
-    exact_first_name, near_first_name = decompose_first_names()
-    candidates_str = ";".join(f"({frag},{score})" for frag, score in candidate_frag_scores)
-    err = (
-        f"[{candidate}] vs [{box_name}]: Failed to find a fragment matching "
-        f"[{longest_surname_fragment}], candidates={candidates_str}"
-    )
+    exact_first_name, near_first_name = _first_name_match(fragments, given)
+    candidates_str = ";".join(f"({frag},{score})" for frag, score in scores)
+    err = f"[{candidate}] vs [{box_name}]: Failed to find a fragment matching [{surname}], candidates={candidates_str}"
     return NoSurnameMatch(box_name_in, exact_first_name, near_first_name, err)
 
 
@@ -705,7 +693,7 @@ class FuzzyMatchError:
     message: str
 
 
-def fuzzy_box_match(candidate: str, unassigned_box_names: list[str], team_context: str) -> Union[str, FuzzyMatchError]:
+def fuzzy_box_match(candidate: str, unassigned_box_names: list[str], team_context: str) -> str | FuzzyMatchError:
     """Pick the single unassigned box-score name a mis-spelled play-by-play
     name most likely refers to (``NameFixer.fuzzy_box_match``).
 
@@ -739,6 +727,19 @@ def fuzzy_box_match(candidate: str, unassigned_box_names: list[str], team_contex
             # "Suitele, Sirena"
     """
     matches = [box_aware_compare(candidate, box_name) for box_name in unassigned_box_names]
+    return _rank_matches(candidate, matches)
+
+
+def _rank_strong(candidate: str, strong: list[StrongSurnameMatch]) -> str | FuzzyMatchError:
+    ranked = sorted(strong, key=lambda match: match.score, reverse=True)
+    best = ranked[0]
+    if len(ranked) > 1 and ranked[1].score > best.score - 10:
+        return FuzzyMatchError(f"ERROR.1A: multiple strong matches: [{candidate}] vs {ranked}")
+    return best.box_name
+
+
+def _rank_matches(candidate: str, matches: list[MatchResult]) -> str | FuzzyMatchError:
+    """Retain the original candidate order and reject ties at each priority."""
 
     strong: list[StrongSurnameMatch] = []
     weak: list[WeakSurnameMatch] = []
@@ -756,15 +757,7 @@ def fuzzy_box_match(candidate: str, unassigned_box_names: list[str], team_contex
             no_match.append(match)
 
     if strong:
-        if len(strong) == 1:
-            return strong[0].box_name
-        sorted_strong = sorted(strong, key=lambda m: m.score, reverse=True)
-        best = sorted_strong[0]
-        threshold_score = best.score - 10
-        new_candidates = [m for m in sorted_strong[1:] if m.score > threshold_score]
-        if new_candidates:
-            return FuzzyMatchError(f"ERROR.1A: multiple strong matches: [{candidate}] vs {sorted_strong}")
-        return best.box_name
+        return _rank_strong(candidate, strong)
 
     if weak:
         if len(weak) == 1:
@@ -772,49 +765,54 @@ def fuzzy_box_match(candidate: str, unassigned_box_names: list[str], team_contex
         return FuzzyMatchError(f"ERROR.2A: multiple weak matches: [{candidate}] vs {weak}")
 
     if first_name_only:
-        if len(first_name_only) > 1:
-            return FuzzyMatchError(f"ERROR.3A: multiple first name matches: [{candidate}] vs {first_name_only}")
-        if any(m.near_first_name is not None for m in no_match):
-            bad_l2 = [m for m in no_match if m.near_first_name is not None]
-            return FuzzyMatchError(f"ERROR.3B: multiple near first name matches: [{candidate}] vs {bad_l2}")
-        # DELIBERATE DIVERGENCE from Scala ":890-897", which retired this
-        # branch as a false-positive risk and always errored -- even though
-        # it had already established a UNIQUE exact-first-name match with no
-        # near-miss rivals. That rejection is what deletes name-changed
-        # players: the NCAA retro-updates the roster/box to a player's
-        # CURRENT surname while the play-by-play keeps the surname as of the
-        # game, so `EATON, LEXI` (pbp) never matches `Rydalch, Lexi` (box).
-        # The surname gate scores those at zero, so the first name is the
-        # only signal left -- and the two guards above already require it to
-        # be unique and unrivalled.
-        #
-        # Measured before flipping, over an 800-game sample (WBB 2015 + MBB
-        # 2015, ~4.3k and ~4.0k successful matches respectively). The branch
-        # fires on 13 unique (team, pbp_name, box_name) triples, ALL correct:
-        #
-        #   9  surname changes  EATON->Rydalch, BROADHEAD->Devashrayee,
-        #                       FULLER->Nielson, MORRISON->Pulsipher,
-        #                       OWENS->Mitchell, GORDON->Christensen,
-        #                       SIMS->Harris, HERZBERG->Howell,
-        #                       MCDOWELL->Michael
-        #   3  misspellings     QEDAN->Qeden, ADEJINI->Adeniji, GRAY->Gary
-        #   1  scorer typo      `KELLEY,RYAN Enters Game` (once) on a Siena
-        #                       roster carrying `Oliver, Ryan` (31 pbp
-        #                       mentions) and no Kelley on EITHER roster
-        #
-        # Zero false positives. The men's side is the control: far fewer
-        # surname changes, and it fired only twice in 400 games.
-        #
-        # Rejecting these is not the safe option -- it is its own corruption.
-        # An unmatched sub leaves the on-court set at 4 or 6, every stint is
-        # flagged `player_count_error`, and the team yields ZERO good stints
-        # for the game. BYU 2014-15 had three name-changed players at once
-        # and produced lineups for only 9 of 33 games.
-        #
-        # ERROR.3A (ambiguous) and ERROR.3B (near-miss rival) still reject.
-        return first_name_only[0].box_name
-
+        return _rank_first_names(candidate, first_name_only, no_match)
     return FuzzyMatchError("ERROR.4A: no good matches")
+
+
+def _rank_first_names(
+    candidate: str, first_name_only: list[NoSurnameMatch], no_match: list[NoSurnameMatch]
+) -> str | FuzzyMatchError:
+    if len(first_name_only) > 1:
+        return FuzzyMatchError(f"ERROR.3A: multiple first name matches: [{candidate}] vs {first_name_only}")
+    bad_l2 = [m for m in no_match if m.near_first_name is not None]
+    if bad_l2:
+        return FuzzyMatchError(f"ERROR.3B: multiple near first name matches: [{candidate}] vs {bad_l2}")
+    # DELIBERATE DIVERGENCE from Scala ":890-897", which retired this
+    # branch as a false-positive risk and always errored -- even though
+    # it had already established a UNIQUE exact-first-name match with no
+    # near-miss rivals. That rejection is what deletes name-changed
+    # players: the NCAA retro-updates the roster/box to a player's
+    # CURRENT surname while the play-by-play keeps the surname as of the
+    # game, so `EATON, LEXI` (pbp) never matches `Rydalch, Lexi` (box).
+    # The surname gate scores those at zero, so the first name is the
+    # only signal left -- and the two guards above already require it to
+    # be unique and unrivalled.
+    #
+    # Measured before flipping, over an 800-game sample (WBB 2015 + MBB
+    # 2015, ~4.3k and ~4.0k successful matches respectively). The branch
+    # fires on 13 unique (team, pbp_name, box_name) triples, ALL correct:
+    #
+    #   9  surname changes  EATON->Rydalch, BROADHEAD->Devashrayee,
+    #                       FULLER->Nielson, MORRISON->Pulsipher,
+    #                       OWENS->Mitchell, GORDON->Christensen,
+    #                       SIMS->Harris, HERZBERG->Howell,
+    #                       MCDOWELL->Michael
+    #   3  misspellings     QEDAN->Qeden, ADEJINI->Adeniji, GRAY->Gary
+    #   1  scorer typo      `KELLEY,RYAN Enters Game` (once) on a Siena
+    #                       roster carrying `Oliver, Ryan` (31 pbp
+    #                       mentions) and no Kelley on EITHER roster
+    #
+    # Zero false positives. The men's side is the control: far fewer
+    # surname changes, and it fired only twice in 400 games.
+    #
+    # Rejecting these is not the safe option -- it is its own corruption.
+    # An unmatched sub leaves the on-court set at 4 or 6, every stint is
+    # flagged `player_count_error`, and the team yields ZERO good stints
+    # for the game. BYU 2014-15 had three name-changed players at once
+    # and produced lineups for only 9 of 33 games.
+    #
+    # ERROR.3A (ambiguous) and ERROR.3B (near-miss rival) still reject.
+    return first_name_only[0].box_name
 
 
 def _name_key(name: str) -> str:
@@ -826,7 +824,7 @@ def _name_key(name: str) -> str:
     return re.sub(r"\s+", "", name).casefold()
 
 
-def code_from_box(name: str, box_lineup: LineupEvent, team: Optional[TeamId] = None) -> PlayerCodeId:
+def code_from_box(name: str, box_lineup: LineupEvent, team: TeamId | None = None) -> PlayerCodeId:
     """Resolve a tidied player NAME to the box roster's own ``PlayerCodeId``.
 
     :func:`~sportsdataverse.mbb.mbb_ncaa_stints.build_player_code` is a

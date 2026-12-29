@@ -26,6 +26,7 @@ PWHL = (
 )
 WBB_EXPORTS = ("tests/wbb/test_exports.py",)
 FEED_REPLAY = ("tests/contracts/test_feed_parity.py",)
+SHARED_BODIES = ("tests/test_shared_private_bodies.py",)
 NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py", "tests/tools/test_fit_nhl_replacement_level.py")
 HOCKEYTECH = ("tests/common/test_canon_hockeytech.py", "tests/hockeytech/test_shot_tables.py")
 MAIN_HISTORY = (
@@ -42,6 +43,8 @@ TOOL_TESTS = {
     "tools/check_installed.py": "tests/tools/test_check_installed.py",
     "tools/run_mutants.py": "tests/tools/test_run_mutants.py",
     "tools/pr_data_diff.py": "tests/tools/test_pr_data_diff.py",
+    "tools/_feed_replay.py": "tests/tools/test_feed_replay.py",
+    "tools/_download_replay.py": "tests/test_download_replay.py",
     "tools/benchmark_import.py": "tests/tools/test_benchmark_import.py",
     "tools/pillow_status.py": "tests/tools/test_pillow_status.py",
     "tools/live_status.py": "tests/tools/test_live_status.py",
@@ -98,6 +101,7 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
             + WBB_EXPORTS
             + NHL_SCORING
             + FEED_REPLAY
+            + SHARED_BODIES
             + HOCKEYTECH
             + MAIN_HISTORY
             + tuple(TOOL_TESTS.values())
@@ -197,6 +201,21 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     ):
         tests += FEED_REPLAY
+    shared_inputs = (
+        "tests/_body_key.py",
+        "sportsdataverse/scrape/ncaa/_box_html.py",
+        "sportsdataverse/scrape/ncaa/capture.py",
+        "sportsdataverse/scrape/ncaa/parse.py",
+        "sportsdataverse/mbb/mbb_ncaa_roster_parser.py",
+        "sportsdataverse/mbb/mbb_ncaa_boxscore_parser.py",
+        "sportsdataverse/mbb/mbb_ncaa_box_tabs.py",
+        "sportsdataverse/cfb/cfb_ncaa_box.py",
+        "sportsdataverse/baseball/college_baseball/college_baseball_ncaa_box.py",
+        "sportsdataverse/cfb/cfb_fox_ext.py",
+        "sportsdataverse/_common_espn_parsers.py",
+    )
+    if any(path in SHARED_BODIES or path in shared_inputs for path in paths):
+        tests += SHARED_BODIES
     if any(
         path in HOCKEYTECH
         or path == "tests/hockeytech/shot_panels.py"

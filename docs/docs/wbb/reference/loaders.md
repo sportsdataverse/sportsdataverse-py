@@ -20,6 +20,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wbb_team_boxscore` | [espn_womens_college_basketball_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_team_boxscores) | — |
 | `load_wbb_ratings` | [wbb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_ratings) | — |
 | `load_wbb_team_adjustment_ledger` | [wbb_team_adjustment_ledger](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_team_adjustment_ledger) | — |
+| `load_wbb_adjusted_breakdowns` | [wbb_adjusted_breakdowns](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_adjusted_breakdowns) | — |
+| `load_wbb_head_coaches` | [wbb_head_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_head_coaches) | — |
+| `load_wbb_assistant_coaches` | [wbb_assistant_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_assistant_coaches) | — |
 | `load_wbb_player_value` | [wbb_player_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_player_value) | — |
 | `load_wbb_rolling_windows` | [espn_womens_college_basketball_rolling_windows](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_rolling_windows) | — |
 | `load_wbb_game_rosters` | [espn_womens_college_basketball_game_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_game_rosters) | — |
@@ -132,6 +135,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wbb_pbp](loaders/other.md#load_wbb_pbp) | Release: espn_womens_college_basketball_pbp · asset … |
 | [load_wbb_percentiles](loaders/other.md#load_wbb_percentiles) | Release: espn_womens_college_basketball_percentiles · asset … |
 | [load_wbb_ratings](loaders/other.md#load_wbb_ratings) | Release: wbb_ratings · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_ratings/wbb_ratings_{season}.parquet` |
+| [load_wbb_adjusted_breakdowns](loaders/other.md#load_wbb_adjusted_breakdowns) | Release: wbb_adjusted_breakdowns · asset … |
+| [load_wbb_head_coaches](loaders/other.md#load_wbb_head_coaches) | Release: wbb_head_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_head_coaches/wbb_head_coaches.parquet` |
+| [load_wbb_assistant_coaches](loaders/other.md#load_wbb_assistant_coaches) | Release: wbb_assistant_coaches · asset … |
 | [load_wbb_rolling_windows](loaders/other.md#load_wbb_rolling_windows) | Release: espn_womens_college_basketball_rolling_windows · asset … |
 | [load_wbb_officials](loaders/other.md#load_wbb_officials) | Release: espn_womens_college_basketball_officials · asset … |
 | [load_wbb_rosters](loaders/other.md#load_wbb_rosters) | Release: espn_womens_college_basketball_rosters · asset … |
@@ -139,7 +145,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wbb_standings](loaders/other.md#load_wbb_standings) | Release: espn_womens_college_basketball_standings · asset … |
 | [load_wbb_groups](loaders/other.md#load_wbb_groups) | Release: wbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_groups/wbb_groups.parquet` |
 | [load_wbb_group_seasons](loaders/other.md#load_wbb_group_seasons) | Release: wbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_groups/wbb_group_seasons.parquet` |
-| [load_wbb_group_aliases](loaders/other.md#load_wbb_group_aliases) | Release: wbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_groups/wbb_group_aliases.parquet` |
-| [load_wbb_official_seasons](loaders/other.md#load_wbb_official_seasons) | Release: espn_womens_college_basketball_official_seasons · asset … |
+| [load_wbb_group_aliases](loaders/other-2.md#load_wbb_group_aliases) | Release: wbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_groups/wbb_group_aliases.parquet` |
+| [load_wbb_official_seasons](loaders/other-2.md#load_wbb_official_seasons) | Release: espn_womens_college_basketball_official_seasons · asset … |
 | [load_wbb_coaches](loaders/other-2.md#load_wbb_coaches) | Release: espn_wbb_coaches · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wbb_coaches/coaches_{season}.parquet` |
 | [load_wbb_event_odds](loaders/other-2.md#load_wbb_event_odds) | Release: espn_wbb_event_odds · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wbb_event_odds/event_odds_{season}.parquet` |

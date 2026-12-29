@@ -19,7 +19,6 @@ margins).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 import numpy as np
 import polars as pl
@@ -61,13 +60,68 @@ _VINTAGE_SCHEMA: dict[str, type[pl.DataType]] = {
 }
 
 
+def _margin_game_sides(
+    walk: pl.DataFrame, resp_col: str, cap: float | None, close_filter: float | None
+) -> pl.DataFrame:
+    """Filter and cap the observed responses before mirroring each game."""
+    base = walk.filter(pl.col(resp_col).is_not_null())
+    if close_filter is not None:
+        base = base.filter(pl.col(resp_col).abs() <= close_filter)
+    if cap is not None:
+        base = base.with_columns(pl.col(resp_col).clip(-cap, cap))
+    # Symmetrize: each game from both perspectives. With offense always the
+    # home team the HFA indicator would be constant 1 and collinear with the
+    # unpenalized intercept (singular normal equations); the mirrored away
+    # view makes it vary and pins the intercept ~0 by construction.
+    return pl.concat(
+        [
+            base.select(
+                "season",
+                "week",
+                off=pl.col("home_team"),
+                deft=pl.col("away_team"),
+                resp=pl.col(resp_col),
+                homeflag=pl.when(pl.col("neutral_site").eq(True)).then(pl.lit("")).otherwise(pl.col("home_team")),
+            ),
+            base.select(
+                "season",
+                "week",
+                off=pl.col("away_team"),
+                deft=pl.col("home_team"),
+                resp=-pl.col(resp_col),
+                homeflag=pl.lit(""),
+            ),
+        ]
+    )
+
+
+def _margin_training_window(
+    games: pl.DataFrame, season: int, week: int, history_seasons: int, season_decay: float
+) -> pl.DataFrame:
+    """Use only earlier weeks this season, followed by weighted prior seasons in reverse order."""
+    in_season = games.filter((pl.col("season") == season) & (pl.col("week") < week))
+    if history_seasons <= 0:
+        return in_season
+    # integer-replication weighting: current season repeats
+    # `reps` times, each season back one decay step fewer, so the
+    # unweighted shared solver sees the intended relative weights
+    reps = max(1, round(1.0 / max(season_decay, 1e-6) ** history_seasons))
+    parts = [in_season] * reps
+    for back in range(1, history_seasons + 1):
+        prior = games.filter(pl.col("season") == season - back)
+        if prior.height == 0:
+            continue
+        parts += [prior] * max(1, round(reps * season_decay**back))
+    return pl.concat(parts, how="vertical")
+
+
 def ridge_margin_vintages(
     oracle: pl.DataFrame,
     *,
     lam: float,
     resp_col: str = "home_margin",
-    cap: Optional[float] = None,
-    close_filter: Optional[float] = None,
+    cap: float | None = None,
+    close_filter: float | None = None,
     history_seasons: int = 0,
     season_decay: float = 0.5,
 ) -> pl.DataFrame:
@@ -117,54 +171,11 @@ def ridge_margin_vintages(
             store = VintageStore()
             store.register("ridge", ridge_margin_vintages(oracle, lam=100.0), entity_key="team_id")
     """
-    base = normalize_walk_weeks(oracle).filter(pl.col(resp_col).is_not_null())
-    if close_filter is not None:
-        base = base.filter(pl.col(resp_col).abs() <= close_filter)
-    if cap is not None:
-        base = base.with_columns(pl.col(resp_col).clip(-cap, cap))
-    # Symmetrize: each game from both perspectives. With offense always the
-    # home team the HFA indicator would be constant 1 and collinear with the
-    # unpenalized intercept (singular normal equations); the mirrored away
-    # view makes it vary and pins the intercept ~0 by construction.
-    games = pl.concat(
-        [
-            base.select(
-                "season",
-                "week",
-                off=pl.col("home_team"),
-                deft=pl.col("away_team"),
-                resp=pl.col(resp_col),
-                homeflag=pl.when(pl.col("neutral_site") == True).then(pl.lit("")).otherwise(pl.col("home_team")),  # noqa: E712
-            ),
-            base.select(
-                "season",
-                "week",
-                off=pl.col("away_team"),
-                deft=pl.col("home_team"),
-                resp=-pl.col(resp_col),
-                homeflag=pl.lit(""),
-            ),
-        ]
-    )
+    walk = normalize_walk_weeks(oracle)
+    games = _margin_game_sides(walk, resp_col, cap, close_filter)
     frames: list[pl.DataFrame] = []
-    for season, week in (
-        normalize_walk_weeks(oracle).select("season", "week").unique().sort("season", "week").iter_rows()
-    ):
-        in_season = games.filter((pl.col("season") == season) & (pl.col("week") < week))
-        if history_seasons <= 0:
-            fit = in_season
-        else:
-            # integer-replication weighting: current season repeats
-            # `reps` times, each season back one decay step fewer, so the
-            # unweighted shared solver sees the intended relative weights
-            reps = max(1, round(1.0 / max(season_decay, 1e-6) ** history_seasons))
-            parts = [in_season] * reps
-            for back in range(1, history_seasons + 1):
-                prior = games.filter(pl.col("season") == season - back)
-                if prior.height == 0:
-                    continue
-                parts += [prior] * max(1, round(reps * season_decay**back))
-            fit = pl.concat(parts, how="vertical")
+    for season, week in walk.select("season", "week").unique().sort("season", "week").iter_rows():
+        fit = _margin_training_window(games, season, week, history_seasons, season_decay)
         if fit.height == 0:
             continue
         coefs, intercept, hfa = opponent_adjusted_ridge(
@@ -334,7 +345,7 @@ def response_ridge_vintages(
     oracle: pl.DataFrame,
     *,
     lam: float,
-    close_filter: Optional[float] = None,
+    close_filter: float | None = None,
     resp_col: str = "resp",
 ) -> pl.DataFrame:
     """Weekly opponent-adjusted ridge on per-team-game responses (off + def).
@@ -500,15 +511,34 @@ def net_vintages_view(
     return out
 
 
+def _check_vintage_parameters(
+    tbl: pl.DataFrame, table: str, lam: float | None, cap: float | None, close_filter: float | None
+) -> None:
+    # the variant hash claims these build params; refuse a mismatched
+    # table rather than writing wrong-but-plausible leaderboard rows
+    if lam is not None and ("lam" not in tbl.columns or tbl["lam"].unique().to_list() != [lam]):
+        served = tbl["lam"].unique().to_list() if "lam" in tbl.columns else []
+        raise ValueError(f"variant claims lam={lam} but table {table!r} was built with lam={served}")
+    if "cap" in tbl.columns and tbl["cap"].unique().to_list() != [cap]:
+        raise ValueError(
+            f"variant claims cap={cap} but table {table!r} was built with cap={tbl['cap'].unique().to_list()}"
+        )
+    if "close_filter" in tbl.columns and tbl["close_filter"].unique().to_list() != [close_filter]:
+        raise ValueError(
+            f"variant claims close_filter={close_filter} but table {table!r} was built with "
+            f"close_filter={tbl['close_filter'].unique().to_list()}"
+        )
+
+
 def ratings_predictor(
     table: str,
     *,
     wp_map: str = "margin_normal",
     sigma: float = 13.45,
     iso_min_fit: int = 100,
-    lam: Optional[float] = None,
-    cap: Optional[float] = None,
-    close_filter: Optional[float] = None,
+    lam: float | None = None,
+    cap: float | None = None,
+    close_filter: float | None = None,
     join_on: tuple[str, str] = ("home_team", "away_team"),
 ) -> WeekPredictor:
     """Wrap a registered ratings vintage table as a week predictor.
@@ -574,24 +604,11 @@ def ratings_predictor(
             __exp_margin=pl.col("rt_home_off_coef") + pl.col("rt_away_def_coef") + pl.col("rt_home_intercept") + hfa
         )
 
-    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: Optional[VintageStore]) -> pl.Series:
+    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: VintageStore | None) -> pl.Series:
         if store is None:
             raise ValueError("ratings_predictor requires a VintageStore")
         tbl = store.table(table)
-        # the variant hash claims these build params; refuse a mismatched
-        # table rather than writing wrong-but-plausible leaderboard rows
-        if lam is not None and ("lam" not in tbl.columns or tbl["lam"].unique().to_list() != [lam]):
-            served = tbl["lam"].unique().to_list() if "lam" in tbl.columns else []
-            raise ValueError(f"variant claims lam={lam} but table {table!r} was built with lam={served}")
-        if "cap" in tbl.columns and tbl["cap"].unique().to_list() != [cap]:
-            raise ValueError(
-                f"variant claims cap={cap} but table {table!r} was built with cap={tbl['cap'].unique().to_list()}"
-            )
-        if "close_filter" in tbl.columns and tbl["close_filter"].unique().to_list() != [close_filter]:
-            raise ValueError(
-                f"variant claims close_filter={close_filter} but table {table!r} was built with "
-                f"close_filter={tbl['close_filter'].unique().to_list()}"
-            )
+        _check_vintage_parameters(tbl, table, lam, cap, close_filter)
         margins = _expected_margin(slate, store)["__exp_margin"].to_numpy()
         if wp_map == "margin_normal":
             from scipy.stats import norm
@@ -643,10 +660,107 @@ class GSConfig:
     init_sd: float = 5.0
 
 
+def _gs_design(games: pl.DataFrame, idx: dict[str, int], config: GSConfig) -> tuple[np.ndarray, np.ndarray]:
+    m = games.height
+    h_mat = np.zeros((m, len(idx)))
+    rows = games.select("home_team", "away_team", "neutral_site").iter_rows()
+    hfa_vec = np.zeros(m)
+    for i, (home, away, neutral) in enumerate(rows):
+        h_mat[i, idx[home]] = 1.0
+        h_mat[i, idx[away]] = -1.0
+        hfa_vec[i] = 0.0 if neutral else config.hfa
+    return h_mat, hfa_vec
+
+
+def _gs_advance(
+    x: np.ndarray,
+    p_cov: np.ndarray,
+    cur: tuple[int, int] | None,
+    season: int,
+    week: int,
+    idx: dict[str, int],
+    config: GSConfig,
+    priors: dict[tuple[int, str], float],
+    var_events: dict[tuple[int, int, str], float],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Propagate the state to kickoff without reading a margin from the new week."""
+    n = len(idx)
+
+    def shift_vec(season: int) -> np.ndarray:
+        v = np.zeros(n)
+        for (s, team), val in priors.items():
+            if s == season and team in idx:
+                v[idx[team]] = val
+        return v
+
+    if cur is None:
+        x = x + shift_vec(season)  # start-season continuity priors
+    else:
+        s0, w0 = cur
+        if season > s0:
+            for s_new in range(s0 + 1, season + 1):
+                x = config.season_shrink * x + shift_vec(s_new)
+                p_cov = config.season_shrink**2 * p_cov + config.sigma_s**2 * np.eye(n)
+            drift = max(week - 1, 0)
+        else:
+            drift = week - w0
+        p_cov = p_cov + config.sigma_w**2 * drift * np.eye(n)
+    if var_events:
+        # state-uncertainty events for the arrival week (e.g. QB
+        # change): inflate the team's variance, not its mean
+        for (s, w, team), extra in var_events.items():
+            if s == season and w == week and team in idx:
+                p_cov[idx[team], idx[team]] += extra
+    return x, p_cov
+
+
+def _gs_update(
+    x: np.ndarray,
+    p_cov: np.ndarray,
+    group: pl.DataFrame,
+    idx: dict[str, int],
+    config: GSConfig,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Apply one simultaneous Kalman update for a completed week."""
+    h_mat, hfa_vec = _gs_design(group, idx, config)
+    y = group["home_margin"].to_numpy() - hfa_vec
+    s_mat = h_mat @ p_cov @ h_mat.T + config.sigma_y**2 * np.eye(group.height)
+    k_gain = np.linalg.solve(s_mat, h_mat @ p_cov).T
+    x = x + k_gain @ (y - h_mat @ x)
+    p_cov = p_cov - k_gain @ h_mat @ p_cov
+    p_cov = (p_cov + p_cov.T) / 2.0  # enforce symmetry
+    return x, p_cov
+
+
+def _gs_inputs(
+    season_priors: pl.DataFrame | None, variance_events: pl.DataFrame | None
+) -> tuple[dict[tuple[int, str], float], dict[tuple[int, int, str], float]]:
+    """Index only pregame adjustments. The mutable filter state belongs to each prediction."""
+    priors: dict[tuple[int, str], float] = {}
+    if season_priors is not None:
+        n_dup = season_priors.height - season_priors.unique(subset=["season", "team"]).height
+        if n_dup:
+            raise ValueError(f"season_priors has {n_dup} duplicate (season, team) row(s)")
+        priors = {
+            (int(r["season"]), str(r["team"])): float(r["prior_shift"]) for r in season_priors.iter_rows(named=True)
+        }
+    var_events: dict[tuple[int, int, str], float] = {}
+    if variance_events is not None:
+        n_dup = variance_events.height - variance_events.unique(subset=["season", "week", "team"]).height
+        if n_dup:
+            raise ValueError(f"variance_events has {n_dup} duplicate (season, week, team) row(s)")
+        var_events = {
+            (int(r["season"]), int(r["week"]), str(r["team"])): float(r["extra_var"])
+            for r in variance_events.iter_rows(named=True)
+        }
+
+    return priors, var_events
+
+
 def glickman_stern_predictor(
     config: GSConfig = GSConfig(),
-    season_priors: Optional[pl.DataFrame] = None,
-    variance_events: Optional[pl.DataFrame] = None,
+    season_priors: pl.DataFrame | None = None,
+    variance_events: pl.DataFrame | None = None,
 ) -> WeekPredictor:
     """Wrap the Glickman-Stern (1998) Kalman filter as a week predictor.
 
@@ -690,25 +804,9 @@ def glickman_stern_predictor(
             oracle = build_nfl_market_oracle([2022, 2023])
             probs, rows = run_backtest(oracle, glickman_stern_predictor(GSConfig()), model_id="gs")
     """
-    priors: dict[tuple[int, str], float] = {}
-    if season_priors is not None:
-        n_dup = season_priors.height - season_priors.unique(subset=["season", "team"]).height
-        if n_dup:
-            raise ValueError(f"season_priors has {n_dup} duplicate (season, team) row(s)")
-        priors = {
-            (int(r["season"]), str(r["team"])): float(r["prior_shift"]) for r in season_priors.iter_rows(named=True)
-        }
-    var_events: dict[tuple[int, int, str], float] = {}
-    if variance_events is not None:
-        n_dup = variance_events.height - variance_events.unique(subset=["season", "week", "team"]).height
-        if n_dup:
-            raise ValueError(f"variance_events has {n_dup} duplicate (season, week, team) row(s)")
-        var_events = {
-            (int(r["season"]), int(r["week"]), str(r["team"])): float(r["extra_var"])
-            for r in variance_events.iter_rows(named=True)
-        }
+    priors, var_events = _gs_inputs(season_priors, variance_events)
 
-    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: Optional[VintageStore]) -> pl.Series:
+    def predict(history: pl.DataFrame, slate: pl.DataFrame, store: VintageStore | None) -> pl.Series:
         from scipy.stats import norm
 
         teams = sorted(
@@ -729,61 +827,17 @@ def glickman_stern_predictor(
             )
         x = np.zeros(n)
         p_cov = np.eye(n) * config.init_sd**2
-        cur: Optional[tuple[int, int]] = None
-
-        def shift_vec(season: int) -> np.ndarray:
-            v = np.zeros(n)
-            for (s, team), val in priors.items():
-                if s == season and team in idx:
-                    v[idx[team]] = val
-            return v
-
-        def advance(season: int, week: int) -> None:
-            nonlocal x, p_cov, cur
-            if cur is None:
-                x = x + shift_vec(season)  # start-season continuity priors
-            else:
-                s0, w0 = cur
-                if season > s0:
-                    for s_new in range(s0 + 1, season + 1):
-                        x = config.season_shrink * x + shift_vec(s_new)
-                        p_cov = config.season_shrink**2 * p_cov + config.sigma_s**2 * np.eye(n)
-                    drift = max(week - 1, 0)
-                else:
-                    drift = week - w0
-                p_cov = p_cov + config.sigma_w**2 * drift * np.eye(n)
-            if var_events:
-                # state-uncertainty events for the arrival week (e.g. QB
-                # change): inflate the team's variance, not its mean
-                for (s, w, team), extra in var_events.items():
-                    if s == season and w == week and team in idx:
-                        p_cov[idx[team], idx[team]] += extra
-            cur = (season, week)
-
-        def design(games: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-            m = games.height
-            h_mat = np.zeros((m, n))
-            rows = games.select("home_team", "away_team", "neutral_site").iter_rows()
-            hfa_vec = np.zeros(m)
-            for i, (home, away, neutral) in enumerate(rows):
-                h_mat[i, idx[home]] = 1.0
-                h_mat[i, idx[away]] = -1.0
-                hfa_vec[i] = 0.0 if neutral else config.hfa
-            return h_mat, hfa_vec
-
+        cur: tuple[int, int] | None = None
         for season, week in history.select("season", "week").unique().sort("season", "week").iter_rows():
             group = history.filter((pl.col("season") == season) & (pl.col("week") == week))
-            advance(season, week)
-            h_mat, hfa_vec = design(group)
-            y = group["home_margin"].to_numpy() - hfa_vec
-            s_mat = h_mat @ p_cov @ h_mat.T + config.sigma_y**2 * np.eye(group.height)
-            k_gain = np.linalg.solve(s_mat, h_mat @ p_cov).T
-            x = x + k_gain @ (y - h_mat @ x)
-            p_cov = p_cov - k_gain @ h_mat @ p_cov
-            p_cov = (p_cov + p_cov.T) / 2.0  # enforce symmetry
+            x, p_cov = _gs_advance(x, p_cov, cur, season, week, idx, config, priors, var_events)
+            x, p_cov = _gs_update(x, p_cov, group, idx, config)
+            cur = (season, week)
 
-        advance(int(slate["season"][0]), int(slate["week"][0]))
-        h_mat, hfa_vec = design(slate)
+        x, p_cov = _gs_advance(
+            x, p_cov, cur, int(slate["season"][0]), int(slate["week"][0]), idx, config, priors, var_events
+        )
+        h_mat, hfa_vec = _gs_design(slate, idx, config)
         mu = h_mat @ x + hfa_vec
         var = np.einsum("ij,jk,ik->i", h_mat, p_cov, h_mat) + config.sigma_y**2
         return pl.Series(norm.cdf(mu / np.sqrt(var)))
@@ -1008,13 +1062,40 @@ def nfl_qb_change_events(schedule: pl.DataFrame, *, extra_var: float) -> pl.Data
     )
 
 
+def _elo_variant(config: VariantConfig, params: dict[str, float], season_priors: pl.DataFrame | None) -> WeekPredictor:
+    if config.prior == "carryover_continuity" and season_priors is None:
+        raise ValueError("prior='carryover_continuity' requires a season_priors table (cfb_continuity_shifts)")
+    hfa_map: dict[int, float] | None = None
+    if config.hfa == "per_era":
+        # minimal era split: the no-fans COVID season gets its own HFA
+        if "hfa_covid" not in params:
+            raise ValueError("hfa='per_era' requires an 'hfa_covid' entry in params")
+        hfa_map = {2020: params["hfa_covid"]}
+    carryover = 0.0 if config.prior == "flat" else params.get("carryover", 0.67)
+    return elo_predictor(
+        EloConfig(
+            k=params.get("k", 20.0),
+            z=params.get("z", 400.0),
+            hfa=params.get("hfa", 65.0),
+            carryover=carryover,
+            # option A (2026-12-03): regress toward the conference mean, a small or unlabeled conference
+            # toward the division mean; the oracle must carry the group columns
+            # (cfb_market_oracle_from_lines(group_columns=True))
+            season_start_group="conference" if config.prior == "carryover_conference" else None,
+            fallback_group="division" if config.prior == "carryover_conference" else None,
+        ),
+        season_priors=season_priors if config.prior == "carryover_continuity" else None,
+        hfa_by_season=hfa_map,
+    )
+
+
 def build_predictor(
     config: VariantConfig,
     *,
     table: str = "ridge",
     sigma: float = 13.45,
-    season_priors: Optional[pl.DataFrame] = None,
-    variance_events: Optional[pl.DataFrame] = None,
+    season_priors: pl.DataFrame | None = None,
+    variance_events: pl.DataFrame | None = None,
 ) -> WeekPredictor:
     """Dispatch a variant config to its implemented week predictor.
 
@@ -1080,30 +1161,7 @@ def build_predictor(
         and config.prior in ("flat", "carryover", "carryover_continuity", "carryover_conference")
         # market_open_informed: no engine yet
     ):
-        if config.prior == "carryover_continuity" and season_priors is None:
-            raise ValueError("prior='carryover_continuity' requires a season_priors table (cfb_continuity_shifts)")
-        hfa_map: Optional[dict[int, float]] = None
-        if config.hfa == "per_era":
-            # minimal era split: the no-fans COVID season gets its own HFA
-            if "hfa_covid" not in params:
-                raise ValueError("hfa='per_era' requires an 'hfa_covid' entry in params")
-            hfa_map = {2020: params["hfa_covid"]}
-        carryover = 0.0 if config.prior == "flat" else params.get("carryover", 0.67)
-        return elo_predictor(
-            EloConfig(
-                k=params.get("k", 20.0),
-                z=params.get("z", 400.0),
-                hfa=params.get("hfa", 65.0),
-                carryover=carryover,
-                # option A (2026-12-03): regress toward the conference mean, a small or unlabeled conference
-                # toward the division mean; the oracle must carry the group columns
-                # (cfb_market_oracle_from_lines(group_columns=True))
-                season_start_group="conference" if config.prior == "carryover_conference" else None,
-                fallback_group="division" if config.prior == "carryover_conference" else None,
-            ),
-            season_priors=season_priors if config.prior == "carryover_continuity" else None,
-            hfa_by_season=hfa_map,
-        )
+        return _elo_variant(config, params, season_priors)
     if (
         config.core == "ridge_epa"
         and config.response in ("raw", "capped", "garbage_filtered")

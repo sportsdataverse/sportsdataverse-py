@@ -37,7 +37,7 @@ Percentages are 0-100. ``clock`` is the time REMAINING in the period (``m:ss``, 
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Optional, Sequence
 
 from sportsdataverse.basketball.fiba_hub.fiba_frames import Frame, _finish, _frame, _id
 
@@ -53,7 +53,7 @@ __all__ = [
 _SHOT_CODES = {"P2": "2PT", "P3": "3PT", "FT": "FT"}
 
 #: box stat code -> column (player and team lines)
-_STATS: Dict[str, str] = {
+_STATS: dict[str, str] = {
     "PTS": "points",
     "FGM": "fg_made",
     "FGA": "fg_attempted",
@@ -83,7 +83,7 @@ _STATS: Dict[str, str] = {
     "EFF": "efficiency",
 }
 #: extra stat codes only a team line carries
-_TEAM_STATS: Dict[str, str] = {
+_TEAM_STATS: dict[str, str] = {
     "A_BL": "biggest_lead",
     "A_BLS": "biggest_lead_score",
     "A_BR": "biggest_run",
@@ -108,15 +108,15 @@ _TEAM_STATS: Dict[str, str] = {
 _PLAYER_ONLY = {"TP": "minutes", "PM": "plus_minus", "CB": "cb", "Starter": "is_starter", "HasPlayed": "has_played"}
 
 
-def _dict(obj: Any) -> Dict[str, Any]:
+def _dict(obj: Any) -> dict[str, Any]:
     return obj if isinstance(obj, dict) else {}
 
 
-def _list(obj: Any) -> List[Any]:
+def _list(obj: Any) -> list[Any]:
     return obj if isinstance(obj, list) else []
 
 
-def _seconds(clock: Any) -> Optional[int]:
+def _seconds(clock: Any) -> int | None:
     """``m:ss`` -> seconds (``'9:28'`` -> 568); ``None`` for anything else."""
     match = re.fullmatch(r"\s*(\d+):(\d{1,2})\s*", clock) if isinstance(clock, str) else None
     return int(match.group(1)) * 60 + int(match.group(2)) if match else None
@@ -145,9 +145,9 @@ class _Game:
         return self.side_of.get(key) if key is not None else None
 
 
-def _people(page: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
+def _people(page: dict[str, Any]) -> dict[int, dict[str, Any]]:
     """player_id -> lineup-card fields (name, jersey, position, captain) from ``playersTeamA`` / ``playersTeamB``."""
-    out: Dict[int, Dict[str, Any]] = {}
+    out: dict[int, dict[str, Any]] = {}
     for key in ("playersTeamA", "playersTeamB"):
         for p in _list(page.get(key)):
             pid = _id(_dict(p).get("personId"))
@@ -156,14 +156,14 @@ def _people(page: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
     return out
 
 
-def _stat_cols(stats: Dict[str, Any], table: Dict[str, str]) -> Dict[str, Any]:
+def _stat_cols(stats: dict[str, Any], table: dict[str, str]) -> dict[str, Any]:
     return {col: stats.get(code) for code, col in table.items()}
 
 
 # --- play-by-play -------------------------------------------------------------------------------------------------
 
 
-def _pbp_rows(page: Any) -> List[Dict[str, Any]]:
+def _pbp_rows(page: Any) -> list[dict[str, Any]]:
     page, rows = _dict(page), []
     info = _Game(page)
     periods = _dict(_dict(page.get("playByPlay")).get("items"))
@@ -204,9 +204,7 @@ def _pbp_rows(page: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def parse_fiba_gamepage_pbp(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_fiba_gamepage_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of one FIBA game: every action with period, clock, running score, actor and shot x/y.
 
     Args:
@@ -237,7 +235,7 @@ def parse_fiba_gamepage_pbp(
 
 
 def parse_fiba_gamepage_shots(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Shot attempts of one FIBA game (two- and three-pointers and free throws) with their x/y.
 
@@ -278,7 +276,7 @@ def parse_fiba_gamepage_shots(
 # --- box score ------------------------------------------------------------------------------------------------------
 
 
-def _teams(page: Any) -> List[Tuple[_Game, Dict[str, Any], str]]:
+def _teams(page: Any) -> list[tuple[_Game, dict[str, Any], str]]:
     """``(page ids, team object, side)`` for each team of ``gameDetails.c``."""
     page = _dict(page)
     info = _Game(page)
@@ -290,7 +288,7 @@ def _teams(page: Any) -> List[Tuple[_Game, Dict[str, Any], str]]:
     return out
 
 
-def _box_player_rows(page: Any) -> List[Dict[str, Any]]:
+def _box_player_rows(page: Any) -> list[dict[str, Any]]:
     page, rows = _dict(page), []
     people = _people(page)
     for info, team, side in _teams(page):
@@ -322,7 +320,7 @@ def _box_player_rows(page: Any) -> List[Dict[str, Any]]:
 
 
 def parse_fiba_gamepage_box_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Player box score of one FIBA game.
 
@@ -354,7 +352,7 @@ def parse_fiba_gamepage_box_players(
     return _finish(_frame(_box_player_rows(raw)), "parse_fiba_gamepage_box_players", columns, return_as_pandas)
 
 
-def _box_team_rows(page: Any) -> List[Dict[str, Any]]:
+def _box_team_rows(page: Any) -> list[dict[str, Any]]:
     page, rows = _dict(page), []
     details = _dict(page.get("gameDetails"))
     game_stats = _dict(details.get("Stats"))
@@ -379,7 +377,7 @@ def _box_team_rows(page: Any) -> List[Dict[str, Any]]:
 
 
 def parse_fiba_gamepage_box_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team box score of one FIBA game, with the game-level figures.
 
@@ -411,7 +409,7 @@ def parse_fiba_gamepage_box_teams(
     return _finish(_frame(_box_team_rows(raw)), "parse_fiba_gamepage_box_teams", columns, return_as_pandas)
 
 
-def _period_rows(page: Any) -> List[Dict[str, Any]]:
+def _period_rows(page: Any) -> list[dict[str, Any]]:
     rows = []
     for info, team, side in _teams(page):
         for number, per in enumerate(_list(team.get("Periods")), start=1):
@@ -431,7 +429,7 @@ def _period_rows(page: Any) -> List[Dict[str, Any]]:
 
 
 def parse_fiba_gamepage_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Points by period of both teams of one FIBA game.
 
@@ -461,7 +459,7 @@ def parse_fiba_gamepage_period_scores(
     return _finish(_frame(_period_rows(raw)), "parse_fiba_gamepage_period_scores", columns, return_as_pandas)
 
 
-def _lineup_rows(page: Any) -> List[Dict[str, Any]]:
+def _lineup_rows(page: Any) -> list[dict[str, Any]]:
     page, rows = _dict(page), []
     info = _Game(page)
     for side, key in (("A", "playersTeamA"), ("B", "playersTeamB")):
@@ -484,7 +482,7 @@ def _lineup_rows(page: Any) -> List[Dict[str, Any]]:
 
 
 def parse_fiba_gamepage_lineup(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Lineup card (the players who were registered for the game) of both teams of one FIBA game.
 

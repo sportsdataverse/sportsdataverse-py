@@ -102,21 +102,48 @@ def _instant(raw: object) -> datetime:
         parsed = datetime.fromisoformat(raw.removesuffix("Z") + "+00:00" if raw.endswith("Z") else raw)
         if parsed.tzinfo is not None:
             return parsed
-    raise ValueError("Require timezone-aware observed_at and kickoff on each capture")
+    raise ValueError("Require timezone-aware observed_at, kickoff and any decision timestamp")
 
 
-def _capture(directory: Path, game: str) -> dict:
+def _check_schedule(schedule: pl.DataFrame, game: str, capture: dict) -> None:
+    """Cross-check a collector's kickoff against the independent raw schedule master."""
+    rows = schedule.filter(pl.col("game_id").cast(pl.String) == game)
+    if rows.height != 1:
+        raise ValueError(f"Require one schedule entry for {game}, found {rows.height}")
+    row = rows.row(0, named=True)
+    if row.get("date_valid") is not True or row.get("time_valid") is not True:
+        raise ValueError(f"Schedule lacks a confirmed date or time for {game}")
+    if _instant(row.get("start_date")) != _instant(capture.get("kickoff")):
+        raise ValueError(f"Collector kickoff differs from schedule for {game}")
+
+
+def _capture(
+    directory: Path, game: str, schedule: pl.DataFrame | None = None, *, require_decision: bool = False
+) -> dict:
     if not game.isascii() or not game.isdecimal():
         raise ValueError("Expected numeric game ID")
     capture = json.loads((directory / f"{game}.json").read_bytes())
     if not isinstance(capture, dict) or not isinstance(capture.get("response"), dict):
         raise ValueError(f"Missing processor response for {game}")
-    if _instant(capture.get("observed_at")) >= _instant(capture.get("kickoff")):
+    observed = _instant(capture.get("observed_at"))
+    kickoff = _instant(capture.get("kickoff"))
+    if observed >= kickoff:
         raise ValueError(f"Quote was not observed before kickoff for {game}")
+    if require_decision and schedule is None:
+        raise ValueError("Decision audit requires an independent schedule")
+    if require_decision or "decided_at" in capture:
+        if not capture.get("decided_at"):
+            raise ValueError(f"Missing timezone-aware decision timestamp for {game}")
+        if not observed <= _instant(capture.get("decided_at")) < kickoff:
+            raise ValueError(f"Decision must follow observation and precede kickoff for {game}")
+    if schedule is not None:
+        _check_schedule(schedule, game, capture)
     return capture
 
 
-def receipt_candidates(games: list[dict], directory: Path) -> list[dict]:
+def receipt_candidates(
+    games: list[dict], directory: Path, *, schedule: pl.DataFrame | None = None, require_decision: bool = False
+) -> list[dict]:
     """Find dated candidates for a separate replay. Never impute a missing price."""
     if not directory.is_dir():
         raise NotADirectoryError(directory)
@@ -124,7 +151,7 @@ def receipt_candidates(games: list[dict], directory: Path) -> list[dict]:
     for key in games:
         game = str(key["game"])
         try:
-            capture = _capture(directory, game)
+            capture = _capture(directory, game, schedule, require_decision=require_decision)
             quote = _quote(game, capture["response"])
         except FileNotFoundError:
             evidence.append({**key, "status": "missing"})
@@ -137,19 +164,22 @@ def receipt_candidates(games: list[dict], directory: Path) -> list[dict]:
                     "status": "candidate",
                     "observed_at": capture["observed_at"],
                     "kickoff": capture["kickoff"],
+                    "decided_at": capture.get("decided_at"),
                     **quote,
                 }
             )
     return evidence
 
 
-def verify_captures(frame: pl.DataFrame, directory: Path) -> None:
+def verify_captures(
+    frame: pl.DataFrame, directory: Path, *, schedule: pl.DataFrame | None = None, require_decision: bool = False
+) -> None:
     """Require trusted, dated pregame evidence for every staged core row."""
     rows = frame.filter(pl.col("odds_source") == "core_odds_api")
     if not rows.height:
         raise ValueError("No core quotes to verify")
     for row in rows.iter_rows(named=True):
-        capture = _capture(directory, str(row["game_id"]))
+        capture = _capture(directory, str(row["game_id"]), schedule, require_decision=require_decision)
         verify_response(row, capture["response"])
 
 
@@ -160,7 +190,16 @@ def main() -> int:
     parser.add_argument(
         "--captures", type=Path, help="Require dated processor responses (see tools/cfb-line-replay.md)"
     )
+    parser.add_argument(
+        "--schedule", type=Path, help="Independent cfb_schedule_master.parquet for capture verification"
+    )
+    parser.add_argument("--require-decision", action="store_true", help="Require a dated pregame decision per receipt")
     args = parser.parse_args()
+    if args.require_decision and not args.schedule:
+        parser.error("--require-decision requires --schedule and --captures")
+    if args.schedule and not args.captures:
+        parser.error("--schedule requires --captures")
+    schedule = pl.read_parquet(args.schedule) if args.schedule else None
     failed = False
     for season in args.seasons:
         name = f"betting_{season}.parquet"
@@ -168,7 +207,7 @@ def main() -> int:
             frame = pl.read_parquet(args.directory / name) if args.directory else load_cfb_betting([season])
             quotes = verify(frame, season)
             if args.captures:
-                verify_captures(frame, args.captures)
+                verify_captures(frame, args.captures, schedule=schedule, require_decision=args.require_decision)
             print(name, quotes, "core quotes in", frame.height, "games")
         except (ValueError, OSError, pl.exceptions.PolarsError) as exc:
             print(name, "FAILED", exc)

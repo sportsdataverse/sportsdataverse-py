@@ -25,7 +25,7 @@ a module namespace via `globals().update(...)`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `str` |  | HockeyTech league code: `"ahl"`, `"ohl"`, `"whl"`, or `"qmjhl"`. |
+| `league` | `str` |  | HockeyTech league code, for example `"ahl"`, `"ohl"`, `"whl"`, or `"qmjhl"`. |
 
 **Returns**
 
@@ -104,7 +104,7 @@ VIJHL game summary — dict of frames (game/goals/penalties/shots_by_period/thre
 
 ### vijhl_leaders {#vijhl_leaders}
 
-`vijhl_leaders(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`vijhl_leaders(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 VIJHL statistical leaders for a given season.
 
@@ -112,8 +112,8 @@ VIJHL statistical leaders for a given season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -219,7 +219,7 @@ One row per player: `player_id` (Int64), `first_name`, `last_name`, `toi_seconds
 
 ### vijhl_schedule {#vijhl_schedule}
 
-`vijhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`vijhl_schedule(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 VIJHL schedule — one row per game of one season.
 
@@ -227,8 +227,8 @@ VIJHL schedule — one row per game of one season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -260,7 +260,7 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 ### vijhl_standings {#vijhl_standings}
 
-`vijhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`vijhl_standings(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 VIJHL standings — one row per team.
 
@@ -268,8 +268,8 @@ VIJHL standings — one row per team.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -284,7 +284,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `ot_losses` | String | Overtime losses. |
 | `ot_wins` | String | Overtime wins. |
 | `shootout_losses` | String | Shootout losses. |
-| `points` | Int64 | Total points (goals + assists). |
+| `points` | Int64 | Standings points earned by the team. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `goals_for` | String | Goals for. |
 | `goals_against` | String | Goals against. |
@@ -303,7 +303,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 
 ### vijhl_team_roster {#vijhl_team_roster}
 
-`vijhl_team_roster(team_id: 'int', season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`vijhl_team_roster(team_id: 'int', season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 VIJHL team roster for a given team + season.
 
@@ -312,8 +312,8 @@ VIJHL team roster for a given team + season.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team_id` | `int` |  | The HockeyTech team id. |
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -329,7 +329,7 @@ One row per rostered player: `player_id`, `person_id`, names (`first_name`, `las
 
 ### vijhl_teams {#vijhl_teams}
 
-`vijhl_teams(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`vijhl_teams(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 VIJHL teams for a given season.
 
@@ -337,8 +337,8 @@ VIJHL teams for a given season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -383,7 +383,7 @@ The newest regular season's END year (2026 = the 2025-26 season).
 
 ### vijhl_season_id {#vijhl_season_id}
 
-`vijhl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`vijhl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All VIJHL seasons with end-year + game-type labels.
 

@@ -35,8 +35,8 @@ it applies:
   * :func:`mlb_box` -- one Stats API ``feed/live`` payload: ``liveData.plays.allPlays`` only.
     :func:`mlb_official_box` reads the same payload's ``liveData.boxscore``.
   * :func:`ncaa_baseball_box` -- ``ncaa_baseball_pbp`` (stats.ncaa.org text). Batters are names in whatever
-    form the scorer typed, so players are keyed by last name and teams by school name. Only the row's own
-    subject gets a steal or a caught stealing in the player box, so those two run low by design. At bats and
+    form the scorer typed, so players are keyed by last name and teams by school name. Additional runners get a steal or
+    caught stealing when a clause names an unambiguous teammate seen in the game. At bats and
     sacrifices are only as good as the parser's play types: in 2025 team at bats are exact in about half the
     rows, because many ways of writing an out are left unlabeled.
     :func:`ncaa_baseball_official_box` puts the individual stats page on the same keys.
@@ -377,12 +377,14 @@ def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     Returns:
         ``(team, player)`` with the :data:`PWHL_SKATER` stats; both ids are Int64. The league's team box has no
         blocked shots. A shot blocked by the shooter's own teammate (25 of 7,436) goes to the wrong team, because
-        the row names only the shooter's.
+        the row names only the shooter's. When no opponent can be identified the block retains a null team
+        for the invalid-key audit.
     """
-    team, home, away = pl.coalesce("team_id", "player_team_id"), c("home_team_id"), c("away_team_id")
-    p = pbp.with_columns(team=team.cast(pl.Int64)).with_columns(
-        other=pl.when(c("team") == home.cast(pl.Int64)).then(away).otherwise(home).cast(pl.Int64)
-    )
+    home, away = c("home_team_id").cast(pl.Int64), c("away_team_id").cast(pl.Int64)
+    matchup = (home > 0) & (away > 0) & (home != away)
+    # A missing or third-team shooter is not evidence of a home-team block.
+    opponent = pl.when(matchup & (c("team") == home)).then(away).when(matchup & (c("team") == away)).then(home)
+    p = pbp.with_columns(team=pl.coalesce("team_id", "player_team_id").cast(pl.Int64)).with_columns(other=opponent)
     kind = c("event")
     return _credits(
         p,
@@ -556,8 +558,72 @@ def _surname(name: pl.Expr) -> pl.Expr:
     return last.str.replace(r"\s(jr|sr|ii|iii|iv)\.?$", "").str.replace_all(r"[^a-z]", "").replace("", None)
 
 
+def _secondary_steals(named: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame:
+    """Attribute additional NCAA runner clauses without counting the same steal twice."""
+    # Some scorers' semicolons arrive as the literal "3a". Keep punctuation in
+    # player names and require the full Last,First elsewhere on this side.
+    text = c("description").fill_null("")
+    pattern = r"(?:;|3a)\s+([\p{L}'-]+,\s*[\p{L}'-]+) (stole (?:second|third|home)|(?:is )?out caught stealing)\b"
+    plays = named.filter(text.str.contains(pattern)).select(
+        *_TEAM,
+        subject="player_id",
+        kind="play_type",
+        clause=text.str.extract_all(pattern),
+        first=text.str.replace_all(r"(?:;|3a)\s+", ";").str.split(";").list.first(),
+    )
+    if plays.is_empty():
+        return player
+    names = named.select(*_PLAYER, runner=c("batter")).unique().filter(pl.len().over(_PLAYER) == 1)
+    clauses = (
+        plays.with_row_index("_play")
+        .explode("clause", empty_as_null=False)
+        .with_columns(runner=c("clause").str.extract(pattern, 1), steal=c("clause").str.contains("stole "))
+        .with_columns(player_id=_surname(c("runner")))
+        .with_columns(own_clause=(c("subject") == c("player_id")).any().over("_play", "steal"))
+    )
+    # A mislabeled advance loses its credit even if the recipient is absent
+    # from a partial game. The parser may select a subject after the first
+    # clause, so check every matching clause before debiting that subject.
+    others = clauses.filter(c("subject") != c("player_id"))
+    remove = (
+        others.filter(~c("own_clause"))
+        .unique(["_play", "steal"])
+        .select(
+            *_TEAM,
+            player_id="subject",
+            _sb=-(c("steal") & (c("kind") == "stolen_base") & ~c("first").str.contains(r"\bstole\b")).cast(pl.Int64),
+            _cs=-(
+                ~c("steal") & c("kind").is_in(["out", "caught_stealing"]) & ~c("first").str.contains("caught stealing")
+            ).cast(pl.Int64),
+        )
+    )
+    # A runner can steal two different bases. Repeated identical wording
+    # alone is insufficient evidence of another steal.
+    # A plate appearance may also name its own batter stealing later in
+    # the description. Include it only when the base counts gave no credit.
+    credited = (
+        pl.when(c("steal")).then(c("kind") == "stolen_base").otherwise(c("kind").is_in(["out", "caught_stealing"]))
+    )
+    credits = (
+        clauses.filter((c("subject") != c("player_id")) | ~credited)
+        .unique(["_play", "runner", "clause"])
+        .join(names, on=[*_PLAYER, "runner"], how="semi")
+    )
+    add = credits.select(*_PLAYER, _sb=c("steal").cast(pl.Int64), _cs=(~c("steal")).cast(pl.Int64))
+    delta = pl.concat([add, remove]).group_by(_PLAYER).agg(c("_sb", "_cs").sum())
+    return (
+        player.join(delta, on=_PLAYER, how="left")
+        .with_columns(sb=c("sb") + c("_sb").fill_null(0), cs=c("cs") + c("_cs").fill_null(0))
+        .drop("_sb", "_cs")
+    )
+
+
 def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Team and batter box from an ``ncaa_baseball_pbp`` release frame.
+
+    Secondary steal clauses require an exact Last,First token seen for a unique
+    surname on that team in the game. Hyphens and apostrophes are supported.
+    Dotted initials and space-separated surnames are left unattributed.
 
     Args:
         pbp: Plays of one or more games.
@@ -587,8 +653,7 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         "cs": text.str.count_matches("caught stealing").cast(pl.Int64).sum(),
     }
     team = p.group_by(_TEAM).agg(**count, r=c("runs_scored").sum())
-    # A steal or an out on the bases inside another play belongs to the runner that clause names, so the
-    # player box counts only the row's own subject.
+    # Start with the row's subject, then account for runners in later clauses.
     own = {
         **count,
         "sb": _n(kind == "stolen_base"),
@@ -603,7 +668,82 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         .agg(r=pl.len().cast(pl.Int64))
     )
     player = named.group_by(_PLAYER).agg(**own).join(runs, on=_PLAYER, how="full", coalesce=True).fill_null(0)
-    return team, player
+    return team, _secondary_steals(named, player)
+
+
+def align_ncaa_suffixes(
+    plays: pl.DataFrame, stats: pl.DataFrame, rebuilt: pl.DataFrame, official: pl.DataFrame
+) -> pl.DataFrame:
+    """Match a unique scorer spelling to the official batter without using any counts.
+
+    For example, the plays write SmithIII,John for John Smith III. Refuse
+    collisions in either source, including an existing row under the other key.
+    A partial name or a match on a different team is not enough.
+    """
+    batting = stats.filter(c("category") == "batting").rename({"contest_id": "game_id"})
+    total = c("position").is_null() & c("number").is_null()
+    teams = batting.filter(total).select("game_id", "team_id", school="name")
+    names = (
+        batting.filter(~total)
+        .join(teams, on=["game_id", "team_id"])
+        .select("game_id", team_id="school", name=_fold(c("name")))
+    )
+    # Keep suffix-free peers in the ambiguity test. Two different players
+    # called Smith and Smith III on one side must never borrow each other's line.
+    base = c("name").str.replace(r"\s+(?:jr|sr|ii|iii|iv|v|vi)\.?$", "")
+    candidates = (
+        names.with_columns(base=base, target=_surname(c("name")))
+        .with_columns(family=c("base").str.extract(r"^\S+\s+([\p{L}'-]+)$"))
+        .filter((pl.len().over(*_TEAM, "family") == 1) & (c("base") != c("name")))
+        .with_columns(
+            given=c("base").str.extract(r"^([\p{L}'-]+)\s"),
+            suffix=c("name").str.extract(r"\s+(jr|sr|ii|iii|iv|v|vi)\.?$"),
+        )
+        .select(
+            *_TEAM,
+            "target",
+            token=pl.concat_list(
+                pl.concat_str("family", "suffix", pl.lit(","), "given"),
+                pl.concat_str("family", pl.lit(","), "given"),
+            ),
+        )
+        .explode("token", empty_as_null=False)
+    )
+    # Runs enter the same surname aggregate, including runners who never
+    # batted. Require one identity across both role sets and an actual batter.
+    batters = plays.select(game_id="contest_id", team_id="batting", raw="batter").unique()
+    runners = (
+        plays.select(game_id="contest_id", team_id="batting", raw="scoring_runners")
+        .explode("raw", empty_as_null=False)
+        .drop_nulls("raw")
+        .unique()
+    )
+    seen = (
+        pl.concat(
+            [batters.with_columns(batted=pl.lit(True)), runners.with_columns(batted=pl.lit(False))],
+            how="vertical_relaxed",
+        )
+        .with_columns(player_id=_surname(c("raw")), token=_fold(c("raw")).str.replace(r",\s+", ","))
+        .group_by(_PLAYER)
+        .agg(batted=c("batted").any(), identities=c("token").n_unique(), token=c("token").first())
+        .filter(c("batted") & (c("identities") == 1))
+    )
+    mapping = (
+        seen.join(candidates, on=[*_TEAM, "token"])
+        .filter(c("player_id") != c("target"))
+        .join(official, on=_PLAYER, how="anti")
+        .join(official.select(*_TEAM, target="player_id"), on=[*_TEAM, "target"], how="semi")
+        .join(rebuilt.select(*_TEAM, target="player_id"), on=[*_TEAM, "target"], how="anti")
+        .filter((pl.len().over(_PLAYER) == 1) & (pl.len().over(*_TEAM, "target") == 1))
+        .select(*_PLAYER, "target")
+    )
+    if mapping.is_empty():
+        return rebuilt
+    return (
+        rebuilt.join(mapping, on=_PLAYER, how="left", validate="m:1", maintain_order="left")
+        .with_columns(player_id=pl.coalesce("target", "player_id"))
+        .drop("target")
+    )
 
 
 def ncaa_baseball_official_box(stats: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:

@@ -26,6 +26,9 @@ __all__ = [
     "load_mbb_team_boxscore",
     "load_mbb_ratings",
     "load_mbb_team_adjustment_ledger",
+    "load_mbb_adjusted_breakdowns",
+    "load_mbb_head_coaches",
+    "load_mbb_assistant_coaches",
     "load_mbb_player_value",
     "load_mbb_rolling_windows",
     "load_mbb_shots",
@@ -896,6 +899,176 @@ def load_mbb_team_adjustment_ledger(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_mbb_team_adjustment_ledger")
     )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_adjusted_breakdowns(seasons, return_as_pandas: bool = False):
+    """Load mbb_adjusted_breakdowns (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_adjusted_breakdowns
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2005).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name               |type    |
+        |:----------------------|:-------|
+        |season                 |Int32   |
+        |team_id                |Int64   |
+        |team                   |String  |
+        |efg_off_raw            |Float64 |
+        |efg_off_adj            |Float64 |
+        |efg_off_shrunk         |Float64 |
+        |efg_off_n              |Int64   |
+        |efg_off_rank           |Int64   |
+        |efg_def_raw            |Float64 |
+        |efg_def_adj            |Float64 |
+        |efg_def_shrunk         |Float64 |
+        |efg_def_n              |Int64   |
+        |efg_def_rank           |Int64   |
+        |orb_def_raw            |Float64 |
+        |orb_def_adj            |Float64 |
+        |orb_def_shrunk         |Float64 |
+        |orb_def_n              |Int64   |
+        |orb_def_rank           |Int64   |
+        |three_share_def_raw    |Float64 |
+        |three_share_def_adj    |Float64 |
+        |three_share_def_shrunk |Float64 |
+        |three_share_def_n      |Int64   |
+        |three_share_def_rank   |Int64   |
+
+    Note:
+        Effective field-goal percentage on both sides, offensive rebounds allowed and the share of opponents' shots that were threes, adjusted for the opponents each men's Division I team played: one row per team and season, the table mbb_adjusted_breakdowns builds. Compare teams on the _shrunk columns. A team needs 10 rated games, so finished seasons only. The rates describe a season; they are not a forecast. Season is the ending year, so 2025 is 2024-25.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2005.
+
+    Example:
+        Quick start::
+
+            load_mbb_adjusted_breakdowns(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2005:
+            raise SeasonNotFoundError("season cannot be less than 2005")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_adjusted_breakdowns/mbb_adjusted_breakdowns_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_adjusted_breakdowns: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mbb_adjusted_breakdowns")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_head_coaches(return_as_pandas: bool = False):
+    """Load mbb_head_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_head_coaches
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name      |type    |
+        |:-------------|:-------|
+        |season        |Int32   |
+        |team_id       |Int64   |
+        |team          |String  |
+        |coach_id      |String  |
+        |coach_name    |String  |
+        |stint_order   |Int64   |
+        |is_interim    |Boolean |
+        |basis         |String  |
+        |start_date    |Date    |
+        |end_date      |Date    |
+        |games         |Int64   |
+        |wins          |Int64   |
+        |losses        |Int64   |
+        |first_game_id |Int64   |
+        |last_game_id  |Int64   |
+
+    Note:
+        One season-less file: the head coach or coaches of every men's Division I team, 2010 to 2026, one row per coach and spell. A team that changed coaches has a row for each. For the few team seasons two people shared or no source divides (basis co_head or unresolved), the rows are official season records and can add up to more games than the team played. Some change dates, interims and names come from Wikipedia. The table is shared under CC BY-SA 4.0: credit Wikipedia and SportsDataverse, and share anything built from it under the same license. load_mbb_coaches reads ESPN's daily list instead. Season is the ending year, so 2025 is 2024-25.
+
+    Example:
+        Quick start::
+
+            load_mbb_head_coaches()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_head_coaches/mbb_head_coaches.parquet"
+    )
+    if df is None:
+        cli_warn("load_mbb_head_coaches: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mbb_head_coaches")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_assistant_coaches(return_as_pandas: bool = False):
+    """Load mbb_assistant_coaches (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_assistant_coaches
+
+    Args:
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; an absent asset yields an empty frame
+        with a warning rather than raising (404-safe).
+
+        |col_name       |type   |
+        |:--------------|:------|
+        |season         |Int32  |
+        |team_id        |Int64  |
+        |team           |String |
+        |coach_order    |Int64  |
+        |coach_name     |String |
+        |title          |String |
+        |note           |String |
+        |coach_article  |String |
+        |source_article |String |
+        |source_url     |String |
+        |license        |String |
+
+    Note:
+        One season-less file: assistant coaches of men's Division I teams, 2013 to 2026, as Wikipedia's team season articles list them, one row per coach, team and season. Names are as the article prints them, there is no person id, and a coach who left during the season may or may not be listed. Every row links to the exact revision it was read from. The table is shared under CC BY-SA 4.0: credit Wikipedia and SportsDataverse, and share anything built from it under the same license. Season is the ending year, so 2025 is 2024-25.
+
+    Example:
+        Quick start::
+
+            load_mbb_assistant_coaches()
+    """
+    # One asset for the whole dataset (no {season} token in the manifest url), so
+    # there is no season loop: an absent asset is an empty frame plus a warning,
+    # the same 404-safe contract the per-season loaders keep per season.
+    df = _read_release_parquet(
+        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_assistant_coaches/mbb_assistant_coaches.parquet"
+    )
+    if df is None:
+        cli_warn("load_mbb_assistant_coaches: no published asset (returning an empty frame)")
+    out = df if df is not None else _empty_from_schema("loader_schemas:load_mbb_assistant_coaches")
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2857,7 +3030,7 @@ def load_ncaa_mbb_linescore(seasons, return_as_pandas: bool = False):
         |season            |Int64  |
 
     Note:
-        Points by period from the stats.ncaa.org box score of each men's college basketball game: one row per game, team and period. final, game_date, venue and attendance repeat on every row of the game, so take one row per team before adding them up. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box.
+        Points by period from the stats.ncaa.org box score of each men's college basketball game: one row per game, team and period. final repeats on every period of a team's game, and game_date, venue and attendance on every row of the game: take one row per game and team before adding up final, and one row per game for attendance. Only games whose page tab has been captured are in the file. Season is the ending year, so 2027 is 2026-27, the first season published. The ESPN ids are cast to Int32, as in load_ncaa_mbb_team_box.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2027.

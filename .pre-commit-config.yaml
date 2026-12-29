@@ -162,6 +162,13 @@ repos:
         entry: uv run --frozen python tools/hooks/check_commit_msg.py
         language: system
         stages: [commit-msg]
+      - id: maintainer-inventory
+        name: verify protected mypy paths and generated guide
+        entry: uv run --frozen python -m tools.maintainer_inventory --check
+        language: system
+        files: ^(pyproject\.toml|baseline/scoreboard-devel\.json|docs/architecture/maintainability\.md|tools/maintainer_inventory\.py)$
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
       # pre-push: CI parity for manual terminal pushes. Each is self-gating via
       # `files:` (pre-commit's pre-push stage filters by the pushed range), so the
       # slow codegen --check only runs when codegen inputs are actually pushed.
@@ -172,9 +179,26 @@ repos:
         files: ^sportsdataverse/.*\.py$
         pass_filenames: false
         stages: [pre-push]
+      # Check local league pages before paying for the full drift suite below.
+      - id: changed-league-docs
+        name: generated references for changed league modules
+        entry: uv run --frozen python -m tools.hooks.check_changed_docs --before-full
+        language: system
+        files: ^(sportsdataverse/.*\.py|docs/docs/.*\.md|tools/codegen/.*)$
+        require_serial: true
+        stages: [pre-commit, pre-push]
       - id: codegen-drift-prepush
-        name: codegen drift check (pre-push)
-        entry: uv run python tools/codegen/generate.py --check
+        name: codegen drift and public return coverage (pre-push)
+        # Use the real drift test so stale generated pages cannot hide missing tables.
+        entry: >-
+          uv run --frozen python -m pytest -q --tb=short
+          tests/codegen/test_check.py::test_codegen_drift_clean
+          tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_a_schema
+          tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_example_args_or_takes_none
+          tests/codegen/test_manual_descriptions.py
+          tests/test_no_private_references.py
+          tests/test_docstring_sections.py
+          tests/hockeytech/test_parsers.py::test_every_hockeytech_returns_table_documents_its_ids_as_integer
         language: system
         # sportsdataverse/: the reference pages render the package's docstrings and __all__. changelog.d/: the
         # leak gate scans the fragments (pre-push only, so a fragment commit does not pay for --check).

@@ -1,0 +1,59 @@
+{
+  "statusType": "Commits",
+  "commits": [
+    {
+      "order": 1,
+      "type": "Enrolled",
+      "count": 27,
+      "players": [
+        {
+          "key": 238147,
+          "recruitmentKey": 198854,
+          "commitStatus": {
+            "type": "Enrolled",
+            "date": "2025-06-26T19:24:00",
+            "recruitmentYear": 2026,
+            "recruitmentKey": 0
+          }
+        },
+        {
+          "key": 176693,
+          "recruitmentKey": 187385,
+          "commitStatus": {
+            "type": "Enrolled",
+            "date": "2025-06-29T13:46:00",
+            "recruitmentYear": 2026,
+            "recruitmentKey": 0
+          }
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "type": "Transferred",
+      "count": 19,
+      "players": [
+        {
+          "key": 175209,
+          "recruitmentKey": 263237,
+          "commitStatus": {
+            "type": "Enrolled",
+            "date": "2026-01-12T15:23:00",
+            "recruitmentYear": 2026,
+            "recruitmentKey": 0
+          }
+        },
+        {
+          "key": 93725,
+          "recruitmentKey": 261370,
+          "commitStatus": {
+            "type": "Enrolled",
+            "date": "2026-01-12T15:55:00",
+            "recruitmentYear": 2026,
+            "recruitmentKey": 0
+          }
+        }
+      ]
+    }
+  ]
+}

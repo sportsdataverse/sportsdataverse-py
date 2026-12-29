@@ -622,24 +622,24 @@ box.select(
     │ team_name    ┆ person_full ┆ position_ab ┆ stats_batti ┆ stats_batti ┆ stats_batti ┆ stats_batti │
     │ ---          ┆ _name       ┆ breviation  ┆ ng_at_bats  ┆ ng_hits     ┆ ng_home_run ┆ ng_rbi      │
     │ str          ┆ ---         ┆ ---         ┆ ---         ┆ ---         ┆ s           ┆ ---         │
-    │              ┆ str         ┆ str         ┆ f64         ┆ f64         ┆ ---         ┆ f64         │
-    │              ┆             ┆             ┆             ┆             ┆ f64         ┆             │
+    │              ┆ str         ┆ str         ┆ i64         ┆ i64         ┆ ---         ┆ i64         │
+    │              ┆             ┆             ┆             ┆             ┆ i64         ┆             │
     ╞══════════════╪═════════════╪═════════════╪═════════════╪═════════════╪═════════════╪═════════════╡
-    │ Tampa Bay    ┆ Chandler    ┆ LF          ┆ 4.0         ┆ 2.0         ┆ 0.0         ┆ 1.0         │
+    │ Tampa Bay    ┆ Chandler    ┆ LF          ┆ 4           ┆ 2           ┆ 0           ┆ 1           │
     │ Rays         ┆ Simpson     ┆             ┆             ┆             ┆             ┆             │
-    │ Milwaukee    ┆ Cooper      ┆ SS          ┆ 3.0         ┆ 2.0         ┆ 0.0         ┆ 2.0         │
+    │ Milwaukee    ┆ Cooper      ┆ SS          ┆ 3           ┆ 2           ┆ 0           ┆ 2           │
     │ Brewers      ┆ Pratt       ┆             ┆             ┆             ┆             ┆             │
-    │ Milwaukee    ┆ Brice       ┆ 2B          ┆ 4.0         ┆ 2.0         ┆ 0.0         ┆ 0.0         │
+    │ Milwaukee    ┆ Brice       ┆ 2B          ┆ 4           ┆ 2           ┆ 0           ┆ 0           │
     │ Brewers      ┆ Turang      ┆             ┆             ┆             ┆             ┆             │
-    │ Tampa Bay    ┆ Liam Hicks  ┆ C           ┆ 3.0         ┆ 1.0         ┆ 0.0         ┆ 0.0         │
+    │ Tampa Bay    ┆ Liam Hicks  ┆ C           ┆ 3           ┆ 1           ┆ 0           ┆ 0           │
     │ Rays         ┆             ┆             ┆             ┆             ┆             ┆             │
-    │ Tampa Bay    ┆ Junior      ┆ 3B          ┆ 4.0         ┆ 1.0         ┆ 0.0         ┆ 0.0         │
+    │ Tampa Bay    ┆ Junior      ┆ 3B          ┆ 4           ┆ 1           ┆ 0           ┆ 0           │
     │ Rays         ┆ Caminero    ┆             ┆             ┆             ┆             ┆             │
-    │ Milwaukee    ┆ Jackson     ┆ LF          ┆ 4.0         ┆ 1.0         ┆ 0.0         ┆ 0.0         │
+    │ Milwaukee    ┆ Jackson     ┆ LF          ┆ 4           ┆ 1           ┆ 0           ┆ 0           │
     │ Brewers      ┆ Chourio     ┆             ┆             ┆             ┆             ┆             │
-    │ Milwaukee    ┆ Garrett     ┆ CF          ┆ 3.0         ┆ 1.0         ┆ 0.0         ┆ 0.0         │
+    │ Milwaukee    ┆ Garrett     ┆ CF          ┆ 3           ┆ 1           ┆ 0           ┆ 0           │
     │ Brewers      ┆ Mitchell    ┆             ┆             ┆             ┆             ┆             │
-    │ Milwaukee    ┆ David       ┆ 3B          ┆ 4.0         ┆ 1.0         ┆ 0.0         ┆ 1.0         │
+    │ Milwaukee    ┆ David       ┆ 3B          ┆ 4           ┆ 1           ┆ 0           ┆ 1           │
     │ Brewers      ┆ Hamilton    ┆             ┆             ┆             ┆             ┆             │
     └──────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┘
 

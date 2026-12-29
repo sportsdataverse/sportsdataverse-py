@@ -169,7 +169,7 @@ snake_cased).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `stat_set` | `LineupStatSet \| None` |  | The player's `LineupStatSet` (ES-aggregation-shaped per-player doc, "IndivStatSet" upstream). `None` returns an all-`None` 5-tuple (`RatingUtils.ts:412-413`'s `if (!statSet)` -- null/undefined only). An **empty dict does NOT short-circuit** (`{}` is truthy in JS and falls through to compute upstream); in this port it falls into unguarded-division landmine 1 and raises `ZeroDivisionError` where the TS degrades to a NaN-laced degenerate result -- see the module docstring's landmine list. |
+| `stat_set` | `LineupStatSet \| None` |  | The player's `LineupStatSet` (ES-aggregation-shaped per-player doc, "IndivStatSet" upstream). `None` returns an all-`None` 5-tuple (`RatingUtils.ts:412-413`'s `if (!statSet)` -- null/undefined only). An **empty dict does NOT short-circuit** (`{}` is truthy in JS and falls through to compute upstream). Missing team free-throw counters in an empty dict raise `ZeroDivisionError`. Explicit numeric zero makes and attempts yield NaN only in `teamProbFtHitOnePlus`. Convert this diagnostic to null before strict JSON serialization. |
 | `roster_stats_by_code` | `dict[str, LineupStatSet] \| None` |  | `{player_code: LineupStatSet}` for every player on the roster -- used for the approximate team-ORB apportionment and the per-shot-location assisted-eFG fallback. `None` is treated as `{}` (every vendored jest call passes a literal `{}`). |
 | `extra_team_stat_info` | `LineupStatSet` |  | `{"total_off_to": {...}, "sum_total_off_to": {...}}` -- team-level TOV bookkeeping used to compute "unblamed" team turnovers apportioned by `off_team_poss_pct`. |
 | `avg_efficiency` | `float` |  | League/context average efficiency (`100` in every vendored jest call). |
@@ -927,7 +927,7 @@ inject_rapm_into_players(
 
 ### kmeans_fit {#kmeans_fit}
 
-`kmeans_fit(X: 'np.ndarray', k: 'int', seed: 'int', n_init: 'int' = 10, max_iter: 'int' = 100) -> "'tuple[np.ndarray, np.ndarray]'"`
+`kmeans_fit(X: 'np.ndarray', k: 'int', seed: 'int', n_init: 'int' = 10, max_iter: 'int' = 100) -> 'tuple[np.ndarray, np.ndarray]'`
 
 Seeded Lloyd's KMeans, best-of-`n_init` by inertia.
 
@@ -1078,7 +1078,7 @@ L2-penalized logistic regression via L-BFGS (intercept unpenalized).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `X` | `ndarray` |  | Feature matrix `(n, d)`. |
-| `y` | `ndarray` |  | Binary outcomes (0/1). |
+| `y` | `ndarray` |  | Binary outcomes (0/1), shape `(n,)`. |
 | `lam` | `float` | `1.0` | L2 penalty on the non-intercept coefficients. |
 
 **Returns**
@@ -1183,22 +1183,22 @@ Load a season's schedule and team box and build its `adjusted_breakdowns`.
 | `team_id` | String | ESPN team id (text). |
 | `team` | String | ESPN display name (null where the schedule has none). |
 | `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
-| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
 | `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
 | `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
-| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
 | `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
 | `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
-| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
 | `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
 | `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
-| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
 | `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
@@ -1217,7 +1217,7 @@ mbb_adjusted_breakdowns(2025, metrics=["efg"])
 
 ### mbb_adjustment_ledger {#mbb_adjustment_ledger}
 
-`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Load a season's schedule and team box and build its `adjustment_ledger`.
 
@@ -1281,7 +1281,7 @@ ledger = load_mbb_team_adjustment_ledger(2025)
 
 ### mbb_box_bpm {#mbb_box_bpm}
 
-`mbb_box_bpm(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_box_bpm(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-player-season box Plus/Minus (offense, defense, total).
 
@@ -1295,7 +1295,7 @@ average; positive = good on both ends).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`) or list of seasons. |
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025`) or list of seasons. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

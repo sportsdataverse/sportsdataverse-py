@@ -13,12 +13,12 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 314,
+      "value": 125,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
     "functions_over_200_lines": {
-      "value": 56,
+      "value": 16,
       "better": "lower",
       "label": "Functions over 200 lines"
     },
@@ -33,12 +33,12 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1381,
+      "value": 1408,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 10826,
+      "value": 1974,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -48,47 +48,47 @@
       "label": "Loops and calls that should be comprehensions (ruff C4)"
     },
     "lint_simplifiable_code": {
-      "value": 88,
+      "value": 74,
       "better": "lower",
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
     "lint_likely_bugs": {
-      "value": 153,
+      "value": 72,
       "better": "lower",
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 101,
+      "value": 89,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },
     "lint_unnecessary_code": {
-      "value": 15,
+      "value": 7,
       "better": "lower",
       "label": "Unnecessary statements and calls (ruff PIE)"
     },
     "lint_performance_patterns": {
-      "value": 142,
+      "value": 139,
       "better": "lower",
       "label": "Slow loop patterns (ruff PERF)"
     },
     "lint_ruff_specific": {
-      "value": 626,
+      "value": 609,
       "better": "lower",
       "label": "Ruff-specific correctness and style rules (ruff RUF, without RUF100)"
     },
     "lint_stale_noqa_comments": {
-      "value": 4,
+      "value": 3,
       "better": "lower",
       "label": "noqa comments naming an enabled rule that never fires (ruff RUF100)"
     },
     "lint_noqa_for_rules_not_run": {
-      "value": 743,
+      "value": 724,
       "better": "lower",
       "label": "noqa comments naming a rule the project does not run (ruff RUF100)"
     },
     "lint_unused_arguments": {
-      "value": 162,
+      "value": 158,
       "better": "lower",
       "label": "Function arguments never used (ruff ARG)"
     },
@@ -98,22 +98,22 @@
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 223,
+      "value": 18,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },
     "lint_too_many_branches": {
-      "value": 123,
+      "value": 8,
       "better": "lower",
       "label": "Functions with over 12 branches (ruff PLR0912)"
     },
     "lint_too_many_statements": {
-      "value": 68,
+      "value": 7,
       "better": "lower",
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1318,
+      "value": 1324,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -807,6 +807,7 @@
       "sportsdataverse/field_hockey/__init__.py",
       "sportsdataverse/find.py",
       "sportsdataverse/football/__init__.py",
+      "sportsdataverse/football/_fox_header.py",
       "sportsdataverse/football/_nfl_usage_yards.py",
       "sportsdataverse/football/_play_categories.py",
       "sportsdataverse/football/_qbr.py",
@@ -950,6 +951,8 @@
       "sportsdataverse/mbb/__init__.py",
       "sportsdataverse/mbb/_exports.py",
       "sportsdataverse/mbb/_ncaa_browser_profiles.py",
+      "sportsdataverse/mbb/_ncaa_transport.py",
+      "sportsdataverse/mbb/_offensive_production.py",
       "sportsdataverse/mbb/_offensive_shooting.py",
       "sportsdataverse/mbb/kenpom_runtime.py",
       "sportsdataverse/mbb/mbb_adjusted_breakdowns.py",
@@ -1119,6 +1122,7 @@
       "sportsdataverse/mma/ufc_parsers.py",
       "sportsdataverse/mma/ufc_runtime.py",
       "sportsdataverse/nba/__init__.py",
+      "sportsdataverse/nba/_game_page_boxes.py",
       "sportsdataverse/nba/_nba_draft_features.py",
       "sportsdataverse/nba/bref.py",
       "sportsdataverse/nba/live_pbp/__init__.py",
@@ -1245,6 +1249,7 @@
       "sportsdataverse/nfl/_ot_wp.py",
       "sportsdataverse/nfl/cache.py",
       "sportsdataverse/nfl/cbs_pbp/__init__.py",
+      "sportsdataverse/nfl/cbs_pbp/_drives.py",
       "sportsdataverse/nfl/cbs_pbp/game_id.py",
       "sportsdataverse/nfl/cbs_pbp/subplays.py",
       "sportsdataverse/nfl/cbs_pbp/to_espn_summary.py",
@@ -1341,6 +1346,7 @@
       "sportsdataverse/nfl/utils_date.py",
       "sportsdataverse/nfl/vendor_wording.py",
       "sportsdataverse/nfl/yahoo_pbp/__init__.py",
+      "sportsdataverse/nfl/yahoo_pbp/_drives.py",
       "sportsdataverse/nfl/yahoo_pbp/fetch.py",
       "sportsdataverse/nfl/yahoo_pbp/to_espn_summary.py",
       "sportsdataverse/nhl/__init__.py",
@@ -1732,6 +1738,8 @@
       "sportsdataverse/wnba/wnba_win_prob.py",
       "sportsdataverse/wnba/wnba_yahoo_ext.py",
       "sportsdataverse/yahoo_snapshots.py",
+      "tools/_download_replay.py",
+      "tools/_feed_replay.py",
       "tools/benchmark_import.py",
       "tools/build_lahman.py",
       "tools/build_retrosheet.py",
@@ -1746,10 +1754,13 @@
       "tools/codegen/loader_render.py",
       "tools/codegen/output_plan.py",
       "tools/codegen/request_examples.py",
+      "tools/codegen/spec.py",
       "tools/fit_football_hockey_stabilization.py",
       "tools/fit_nhl_goals_per_win.py",
+      "tools/hooks/check_changed_docs.py",
       "tools/hooks/run_cfb_regressions.py",
       "tools/hooks/run_provider_regressions.py",
+      "tools/live_inventory.py",
       "tools/maintainer_inventory.py",
       "tools/models/cbb_blended_rating/capture_fixtures.py",
       "tools/models/cbb_blended_rating/data.py",
@@ -1766,10 +1777,21 @@
       "tools/models/mbb_prediction/site_design.py",
       "tools/models/mbb_prediction/torvik_comparison.py",
       "tools/models/mlb_pitching/fit_era_siera.py",
+      "tools/models/mlb_pitching/type_ranks.py",
+      "tools/models/nba_prediction/in_game_wp_design.py",
+      "tools/nba_disputed_games.py",
       "tools/pr_data_diff.py",
       "tools/pr_preflight.py",
       "tools/preview_worktrees.py",
       "tools/quality_scoreboard.py",
+      "tools/validation/basketball_endings.py",
+      "tools/validation/basketball_readback.py",
+      "tools/validation/basketball_tracking.py",
+      "tools/validation/box_audit.py",
+      "tools/validation/box_audit_summary.py",
+      "tools/validation/cfb_missing_games.py",
+      "tools/validation/cfb_overtime_ncaa.py",
+      "tools/validation/cfb_passer_trace.py",
       "tools/validation/cfb_ratings_conformal.py",
       "tools/validation/checks/boundary_leakage.py",
       "tools/validation/checks/constant_column.py",
@@ -1780,13 +1802,18 @@
       "tools/validation/checks/schema_contract.py",
       "tools/validation/checks/sweep.py",
       "tools/validation/cli.py",
+      "tools/validation/college_release.py",
+      "tools/validation/football_preflight.py",
       "tools/validation/lint/leakage_python.py",
       "tools/validation/lint/leakage_r.py",
       "tools/validation/nfl_rebuild.py",
       "tools/validation/oracles.py",
-      "tools/validation/registry.py"
+      "tools/validation/rds_benchmark.py",
+      "tools/validation/registry.py",
+      "tools/validation/release_check.py",
+      "tools/validation/situational_readback.py"
     ],
-    "mypy_provenance": "Protect all 1,381 explicit mypy targets, including 1,318 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,408 explicit mypy targets, including 1,324 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

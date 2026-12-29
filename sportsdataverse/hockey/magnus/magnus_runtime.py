@@ -52,14 +52,15 @@ import html
 import json
 import re
 import unicodedata
-from typing import Any, Dict, List, Mapping, Optional
+from collections.abc import Mapping
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime as _eh
 
-__all__: List[str] = []
+__all__: list[str] = []
 
 HOST = "https://liguemagnus.com"
 AJAX_URL = f"{HOST}/wp-admin/admin-ajax.php"
@@ -68,7 +69,7 @@ LIGUE_MAGNUS_TYPE = 1
 #: The first season (END year) this backend holds: 2020-21.
 FIRST_SEASON = 2021
 #: season (END year) -> ``competition_id``, from ``get_competition_by_type&id_type=1`` on 2026-10-12.
-_SEASONS: Dict[int, int] = {2021: 1, 2022: 34, 2023: 79, 2024: 120, 2025: 157, 2026: 197, 2027: 240}
+_SEASONS: dict[int, int] = {2021: 1, 2022: 34, 2023: 79, 2024: 120, 2025: 157, 2026: 197, 2027: 240}
 
 _GAME_PATH = re.compile(r"^/rencontre/(\d+)/?$")
 # Anchored on the custom element so a :data attribute elsewhere on the page is never taken for
@@ -86,7 +87,7 @@ def _at(obj: Any, *keys: str) -> Any:
     return obj
 
 
-def _int(value: Any) -> Optional[int]:
+def _int(value: Any) -> int | None:
     """An int or a digit string as ``int``; anything else (a bool, a float, an object) -> ``None``."""
     if isinstance(value, bool):
         return None
@@ -103,13 +104,13 @@ def _int(value: Any) -> Optional[int]:
 
 
 @functools.lru_cache(maxsize=1)
-def _live_seasons() -> Dict[int, int]:
+def _live_seasons() -> dict[int, int]:
     """``{season: competition_id}`` from one ``get_competition_by_type`` request (cached per process)."""
     # a lookup, read past the data getter's {} (an lru_cache never stores a {} made from a 204): unknown
     params = {"action": "get_competition_by_type", "id_type": LIGUE_MAGNUS_TYPE}
     with _rt._no_content_unknown(f"{_rt._where(AJAX_URL)} (the season lookup)"):
         body = _check_ajax(AJAX_URL, _eh._fetch_json(AJAX_URL, params), params)
-    out: Dict[int, int] = {}
+    out: dict[int, int] = {}
     for row in _at(body, "data", "data") or []:
         season, cid = _int(_at(row, "saison")), _int(_at(row, "id"))
         if season is not None and cid is not None:
@@ -117,7 +118,7 @@ def _live_seasons() -> Dict[int, int]:
     return out
 
 
-def _competition_id(season: Any) -> Optional[int]:
+def _competition_id(season: Any) -> int | None:
     """The ``competition_id`` of a Ligue Magnus season given by its END year (2027 = 2026-27).
 
     Args:
@@ -161,7 +162,7 @@ def _rows(action: Any, data: Any) -> Any:
 
 
 #: action -> [(request param, row -> the value that param scopes)].
-_SCOPE: Dict[str, List[Any]] = {
+_SCOPE: dict[str, list[Any]] = {
     "get_competition_by_type": [("id_type", lambda r: _at(r, "type", "id"))],
     "get_rencontres": [
         ("phase_id", lambda r: _at(r, "phase_id")),
@@ -182,23 +183,8 @@ def _is_no_data_message(data: Any) -> bool:
     return isinstance(data, str) and _NO_DATA_MESSAGE in _fold(data)
 
 
-def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
-    """Return ``body`` when it is a complete, in-scope admin-ajax answer; raise otherwise."""
-    where, action = _rt._where(url), params.get("action")
-    if not isinstance(body, dict) or not isinstance(body.get("success"), bool):
-        raise AssetFetchError(f"{where} ({action}): the body is not a {{success, data}} envelope")
-    data = body.get("data")
-    if body["success"] is not True:
-        detail = _rt._excerpt(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
-        if _is_no_data_message(data):
-            raise NoDataError(f"{where} ({action}) answered success=false: {detail}")
-        raise AssetFetchError(f"{where} ({action}) answered success=false with an unknown message: {detail}")
-    if data in ("", None, [], {}):
-        raise NoDataError(f"{where} ({action}) answered an empty data stub (a required parameter missing or unknown)")
-    if isinstance(data, dict) and set(data) <= set(params) and all(isinstance(v, list) for v in data.values()):
-        raise ValueError(
-            f"{where} ({action}) rejected the request: {_rt._excerpt(json.dumps(data, ensure_ascii=False))}"
-        )
+def _scoped_rows(action: Any, data: Any, params: Mapping[str, Any], where: str) -> list[dict[str, Any]]:
+    """Validate row shape and reject records outside the requested filters."""
     rows = _rows(action, data)
     if not isinstance(rows, list):
         raise AssetFetchError(f"{where} ({action}): the body carries no row list")
@@ -213,6 +199,11 @@ def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
         bad = [r.get("id") for r in rows if _int(get(r)) is None or _int(get(r)) != want]
         if bad:
             raise AssetFetchError(f"{where} ({action}): {len(bad)} of {len(rows)} rows are outside {param}={want}")
+    return rows
+
+
+def _check_schedule(action: Any, data: Any, params: Mapping[str, Any], rows: list[dict[str, Any]], where: str) -> None:
+    """Verify the requested round and the completeness of paginated results."""
     if action == "get_rencontrestours":
         rnd = _at(data, "data")
         got = (_int(_at(rnd, "phase_id")), _int(_at(rnd, "tour")))
@@ -230,6 +221,27 @@ def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
                 f"{where} ({action}): page {meta.get('current_page')}/{meta.get('last_page')} of "
                 f"{meta.get('total')} games served {len(rows)}; a partial schedule is not returned as a whole one"
             )
+
+
+def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
+    """Return ``body`` when it is a complete, in-scope admin-ajax answer; raise otherwise."""
+    where, action = _rt._where(url), params.get("action")
+    if not isinstance(body, dict) or not isinstance(body.get("success"), bool):
+        raise AssetFetchError(f"{where} ({action}): the body is not a {{success, data}} envelope")
+    data = body.get("data")
+    if body["success"] is not True:
+        detail = _rt._excerpt(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
+        if _is_no_data_message(data):
+            raise NoDataError(f"{where} ({action}) answered success=false: {detail}")
+        raise AssetFetchError(f"{where} ({action}) answered success=false with an unknown message: {detail}")
+    if data in ("", None, [], {}):
+        raise NoDataError(f"{where} ({action}) answered an empty data stub (a required parameter missing or unknown)")
+    if isinstance(data, dict) and set(data) <= set(params) and all(isinstance(v, list) for v in data.values()):
+        raise ValueError(
+            f"{where} ({action}) rejected the request: {_rt._excerpt(json.dumps(data, ensure_ascii=False))}"
+        )
+    rows = _scoped_rows(action, data, params, where)
+    _check_schedule(action, data, params, rows, where)
     return body
 
 
@@ -238,7 +250,7 @@ def _check_ajax(url: str, body: Any, params: Mapping[str, Any]) -> Any:
 # ---------------------------------------------------------------------------
 
 
-def _extract_game_sheet(page: str) -> Optional[Dict[str, Any]]:
+def _extract_game_sheet(page: str) -> dict[str, Any] | None:
     """The first JSON object in a ``<live-rencontre-container :data="...">`` attribute, unescaped."""
     for match in _DATA_ATTR.finditer(page or ""):
         try:
@@ -250,7 +262,7 @@ def _extract_game_sheet(page: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def _game_sheet(url: str, game_id: str, **kwargs: Any) -> Dict[str, Any]:
+def _game_sheet(url: str, game_id: str, **kwargs: Any) -> dict[str, Any]:
     """Fetch ``/rencontre/{id}/`` and return its checked game sheet (see the module docstring)."""
     where = _rt._where(url)
     sheet = _extract_game_sheet(_eh.get_text(url, no_content=True, **kwargs))
@@ -276,7 +288,7 @@ def _game_sheet(url: str, game_id: str, **kwargs: Any) -> Dict[str, Any]:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a Ligue Magnus route: an admin-ajax action as checked JSON, or a game page's game sheet.
 
     Args:

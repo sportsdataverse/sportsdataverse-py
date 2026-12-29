@@ -15,7 +15,7 @@ zero-row frame on empty / malformed payloads, snake-cased columns via
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -35,7 +35,7 @@ __all__ = [
 _LIST_KEYS = ("players", "results", "rankings", "list", "items")
 
 
-def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
+def _rows_to_frame(rows: list[Any]) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame()
     # Scalar-array payloads (e.g. ``sports/{k}/year`` -> [2007, 2008, ...]) carry
@@ -54,7 +54,7 @@ def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
     return pl.from_pandas(df)
 
 
-def _records_frame(raw: Any, return_as_pandas: bool, where: str) -> Union[pl.DataFrame, pd.DataFrame]:
+def _records_frame(raw: Any, return_as_pandas: bool, where: str) -> pl.DataFrame | pd.DataFrame:
     """For a parser whose documented rows are records: a row that is not an object is drift (R945-3)."""
     # a present collection key holding something that is not a list is drift too, never the flat-object
     # fallback's one invented row (R945-9)
@@ -65,7 +65,7 @@ def _records_frame(raw: Any, return_as_pandas: bool, where: str) -> Union[pl.Dat
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _extract_rows(raw: Any) -> List[Dict[str, Any]]:
+def _extract_rows(raw: Any) -> list[dict[str, Any]]:
     """Pull the row list out of any RDB payload shape (array / envelope / object)."""
     if isinstance(raw, list):
         return raw
@@ -82,10 +82,10 @@ def _extract_rows(raw: Any) -> List[Dict[str, Any]]:
 
 @_data_only
 def parse_sports247_result_set(
-    raw: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]],
+    raw: dict[str, Any] | list[dict[str, Any]] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse any 247Sports RDB payload into a tidy frame.
 
     Resolves the row list from a bare array, a ``{players|results|rankings|
@@ -119,10 +119,10 @@ def parse_sports247_result_set(
 
 @_data_only
 def parse_sports247_teams(
-    raw: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]],
+    raw: dict[str, Any] | list[dict[str, Any]] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the RDB teams directory (bare JSON array).
 
     Args:
@@ -151,10 +151,10 @@ def parse_sports247_teams(
 
 @_data_only
 def parse_sports247_institution_rankings(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the RDB institution (team recruiting-class) rankings feed.
 
     Args:

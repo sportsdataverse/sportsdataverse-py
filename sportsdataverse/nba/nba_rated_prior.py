@@ -1,6 +1,6 @@
 """NBA / WNBA rated pregame prior (BB-D25): home win probability from the as-of team ratings.
 
-The in-game win-probability booster takes a pregame home win probability. Without a betting line
+The in-game win-probability model takes a pregame home win probability. Without a betting line
 :func:`~sportsdataverse.nba.nba_game_page.home_prior` falls back to home-court advantage alone, the
 same number for every game; the WNBA release carries no lines, so every WNBA game got it. This
 module rates each game instead, from the season sim's game model (BB-D18,
@@ -16,21 +16,23 @@ its home term (shrunk toward last season's) and the as-of possessions per game g
 **As of the tip.** A game on date ``d`` is rated from the regular-season possessions of games
 dated strictly before ``d`` (the boundary is exclusive: a same-day game never rates another). The
 holdout that shows this prior beats the home-court fallback is
-``tools/models/nba_prediction/wp_model_cards.py``; its numbers are in the booster cards
+``tools/models/nba_prediction/wp_model_cards.py``; its numbers are in the model cards
 (``sportsdataverse/nba/models/<lg>_in_game_wp.card.json``).
 
 **ESPN games.** The ratings use the stats.nba.com / stats.wnba.com possessions; the game pages use
 ESPN ids. Games are matched on (date, home team name, away team name), which the two sources
-share. A matched game takes :mod:`sportsdataverse.nba.nba_neutral_site`'s flag, not ESPN's, which
-misses the 2020 bubble and the 2023-24 Cup semifinals; an unmatched game keeps ESPN's. An ESPN game with no stats match gets a null probability and the game
-page falls back to home-court advantage: the All-Star games, and the WNBA Commissioner's Cup final,
-which the stats schedule does not list. The holdout's match counts are pinned in
-``tests/nba/test_nba_wp_model_cards.py``.
+share but for three teams (:data:`_NAME_ALIASES`). A matched game takes
+:mod:`sportsdataverse.nba.nba_neutral_site`'s flag, not ESPN's, which misses the 2020 bubble and the
+2023-24 Cup semifinals; an unmatched game keeps ESPN's. An ESPN game with no stats match gets a null
+probability and the game page falls back to home-court advantage: the All-Star games, and the WNBA
+Commissioner's Cup final, which the stats schedule does not list. The holdout's match counts are
+pinned in ``tests/nba/test_nba_wp_model_cards.py``.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, Literal, overload
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 from scipy.stats import norm
@@ -143,6 +145,21 @@ def rated_home_probs(
     return pl.concat(out).sort("game_date", maintain_order=True)
 
 
+#: The stats name of a team ESPN names differently, both lower case: the Clippers from 2001-02 to 2014-15 (the
+#: two sources agree before and since), the 2005-06 and 2006-07 Hornets, and the WNBA's 1997 Charlotte Sting.
+_NAME_ALIASES = {
+    "los angeles clippers": "la clippers",
+    "new orleans/oklahoma city hornets": "no/oklahoma city hornets",
+    "charlotte sting": "charlotte",
+}
+
+
+def _name_key(col: str) -> pl.Expr:
+    """A full team name as the join key: lower case, one space between words (ESPN's 2005-06 Hornets
+    carry a line break), the stats spelling turned into ESPN's."""
+    return pl.col(col).str.replace_all(r"\s+", " ").str.to_lowercase().replace(_NAME_ALIASES)
+
+
 def _stats_games(schedule: pl.DataFrame) -> pl.DataFrame:
     """The stats schedule's real games (no All-Star or preseason), stats ids Int64, date parsed."""
     return schedule.filter(
@@ -152,8 +169,8 @@ def _stats_games(schedule: pl.DataFrame) -> pl.DataFrame:
         pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date().alias("game_date"),
         pl.col("home_team_id").cast(pl.Int64),
         pl.col("away_team_id").cast(pl.Int64),
-        pl.col("home_team_name").str.to_lowercase().alias("_h"),
-        pl.col("away_team_name").str.to_lowercase().alias("_a"),
+        _name_key("home_team_name").alias("_h"),
+        _name_key("away_team_name").alias("_a"),
         "season_type",
     )
 
@@ -213,8 +230,8 @@ def _espn_matched(season: int, league_id: str, games: pl.DataFrame) -> pl.DataFr
             pl.col("home_id").cast(pl.Int32).alias("home_team_id"),
             pl.col("away_id").cast(pl.Int32).alias("away_team_id"),
             pl.col("neutral_site").fill_null(False),
-            pl.col("home_display_name").str.to_lowercase().alias("_h"),
-            pl.col("away_display_name").str.to_lowercase().alias("_a"),
+            _name_key("home_display_name").alias("_h"),
+            _name_key("away_display_name").alias("_a"),
         )
         # a release file can carry another season's games (ESPN filed the 1998-99 lockout games under
         # both 1999 and 2000); the season's table must not, and its partition rejects them

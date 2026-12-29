@@ -18,7 +18,7 @@ Public surface:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -139,8 +139,8 @@ _STATS_SCHEMA = {
 
 def _assemble_team_crosswalk(
     espn: pl.DataFrame,
-    stats: Optional[pl.DataFrame],
-    fox: Optional[pl.DataFrame],
+    stats: pl.DataFrame | None,
+    fox: pl.DataFrame | None,
     season: int,
 ) -> pl.DataFrame:
     """Pure assembler behind :func:`nba_team_crosswalk` (no network).
@@ -232,10 +232,12 @@ def _assemble_schedule_crosswalk(
     Returns:
         ``pl.DataFrame`` with :data:`SCHEDULE_COLUMNS`.
     """
-    resolve: Dict[str, int] = {}
+    # Both columns come from the same rows. Keep the first alias, never a partial mapping.
+    resolve: dict[str, int] = {}
     for stats_id, espn_id in zip(
         team_xwalk.select(str_id(team_xwalk, "nba_team_id")).to_series().to_list(),
         team_xwalk["espn_team_id"].to_list(),
+        strict=True,
     ):
         if stats_id is not None:
             resolve.setdefault(stats_id, espn_id)
@@ -287,7 +289,7 @@ def _assemble_schedule_crosswalk(
     )
 
 
-def _stats_team_tricodes(season: int, **kwargs: Any) -> Dict[str, str]:
+def _stats_team_tricodes(season: int, **kwargs: Any) -> dict[str, str]:
     """``{stats_team_id: tricode}`` from ``leaguegamelog`` (hoopR's join source).
 
     ``leaguestandingsv3`` has no abbreviation column, so hoopR's ``nba_teams()``
@@ -302,7 +304,7 @@ def _stats_team_tricodes(season: int, **kwargs: Any) -> Dict[str, str]:
             rows falls back a season. Throttles are retried only when
             ``SDV_PY_NBA_STATS_RETRIES`` is set (default ``0``).
     """
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for year in (season, season - 1):
         stats_season = f"{year - 1}-{str(year)[-2:]}"
 
@@ -320,7 +322,7 @@ def _stats_team_tricodes(season: int, **kwargs: Any) -> Dict[str, str]:
         if log.height == 0 or "team_abbreviation" not in log.columns:
             continue
         ids = log.select(str_id(log, "team_id")).to_series().to_list()
-        for team_id, abbr in zip(ids, log["team_abbreviation"].cast(pl.Utf8).to_list()):
+        for team_id, abbr in zip(ids, log["team_abbreviation"].cast(pl.Utf8).to_list(), strict=True):
             if team_id is not None and abbr is not None:
                 out.setdefault(team_id, abbr)
         break
@@ -360,7 +362,7 @@ def _stats_team_directory(season: int, espn: pl.DataFrame, **kwargs: Any) -> pl.
     tricode = _stats_team_tricodes(season, **kwargs)
     espn_by_short = {
         normalize_team(name): tid
-        for name, tid in zip(espn["short_name"].to_list(), espn["team_id"].cast(pl.Int32).to_list())
+        for name, tid in zip(espn["short_name"].to_list(), espn["team_id"].cast(pl.Int32).to_list(), strict=True)
         if name is not None
     }
     names = standings.select(pl.col("team_name")).to_series().to_list()
@@ -380,13 +382,13 @@ def _stats_team_directory(season: int, espn: pl.DataFrame, **kwargs: Any) -> pl.
 
 
 def nba_team_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
-    stats: Optional[pl.DataFrame] = None,
-    fox: Optional[pl.DataFrame] = None,
+    stats: pl.DataFrame | None = None,
+    fox: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the NBA cross-source team crosswalk (ESPN / NBA Stats / Fox).
 
     One row per ESPN team, keyed on ``espn_team_id``. ESPN and Stats team
@@ -463,14 +465,14 @@ def nba_team_crosswalk(
 
 
 def nba_schedule_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
-    stats_games: Optional[pl.DataFrame] = None,
+    stats_games: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
     strict: bool = False,
     fox: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the NBA cross-source schedule crosswalk (ESPN / NBA Stats / Fox).
 
     One row per game. Both sides reduce to the Eastern-Time game date before
@@ -535,13 +537,13 @@ def nba_schedule_crosswalk(
 
 
 def nba_player_crosswalk(
-    season: Optional[int] = None,
+    season: int | None = None,
     min_confidence: float = 0.92,
     *,
     return_as_pandas: bool = False,
     strict: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Build the NBA cross-source player crosswalk (ESPN / NBA Stats / Fox).
 
     One row per ESPN athlete per team. ``match_method`` / ``match_confidence``
@@ -605,7 +607,7 @@ def nba_player_crosswalk(
     season = int(season) if season is not None else most_recent_nba_season()
     stats_season = f"{season - 1}-{str(season)[-2:]}"
     team_xwalk = nba_team_crosswalk(season=season, **kwargs)
-    frames: List[pl.DataFrame] = []
+    frames: list[pl.DataFrame] = []
     espn_tally = FetchTally("espn_nba_team_roster", strict=strict)
     fox_tally = FetchTally("fox_nba_team_roster", strict=strict)
     for row in team_xwalk.iter_rows(named=True):
@@ -648,13 +650,13 @@ def nba_crosswalks_from_archive(
     season: int,
     espn_schedule: pl.DataFrame,
     espn_game_rosters: pl.DataFrame,
-    stats_dir: Union[str, Path],
+    stats_dir: str | Path,
     min_confidence: float = 0.92,
     *,
     fox: bool = False,
     fox_games: bool = False,
-    alt_root: Optional[Union[str, Path]] = None,
-) -> Dict[str, pl.DataFrame]:
+    alt_root: str | Path | None = None,
+) -> dict[str, pl.DataFrame]:
     """Build the NBA team, schedule and player crosswalks for a past season, offline.
 
     The live builders read current-season endpoints, so they cannot produce

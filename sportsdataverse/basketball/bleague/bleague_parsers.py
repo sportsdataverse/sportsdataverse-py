@@ -40,7 +40,7 @@ import json
 import re
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
-from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -80,12 +80,12 @@ INT, F, S, B, D = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date
 DT = pl.Datetime("ms", "UTC")
 
 #: Top-level keys of each feed's game context (drift is refused by the runtime).
-FEED_KEYS: Dict[str, frozenset] = {
+FEED_KEYS: dict[str, frozenset] = {
     "v2": frozenset({"PlayByPlays", "HomeBoxscores", "AwayBoxscores", "Summaries", "Game"}),
     "v1": frozenset({"PlayByPlays", "HomeBoxscores", "AwayBoxscores", "Summaries", "Game", "Leaders", "Points"}),
 }
 #: The S3 feed (and the embed's ``admin_name``) of each feed label.
-FEED_NAMES: Dict[str, str] = {"v2": "v2_genius_contexts", "v1": "v1_contexts"}
+FEED_NAMES: dict[str, str] = {"v2": "v2_genius_contexts", "v1": "v1_contexts"}
 
 PAGE_SIZE = 20  # the schedule pager's page; no league day has that many games (B1: 13 at most)
 
@@ -109,7 +109,7 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """A count / key from an integer or an integer string (``""`` and anything else give ``None``). Never via float."""
     if isinstance(v, bool) or v is None:
         return None
@@ -120,7 +120,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     """A number from a number or a decimal string (``""`` gives ``None``)."""
     if isinstance(v, bool) or v is None:
         return None
@@ -131,7 +131,7 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A stripped non-empty string, else ``None``. Integers are stringified, floats and booleans are not text."""
     if isinstance(v, bool) or v is None:
         return None
@@ -143,12 +143,12 @@ def _s(v: Any) -> Optional[str]:
     return None
 
 
-def _idstr(v: Any) -> Optional[str]:
+def _idstr(v: Any) -> str | None:
     """An id as text: an integer or a non-empty string. A float (``706.0``) is NOT an id and gives ``None``."""
     return _s(v)
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     """A flag from a boolean or 0 / 1 (``""`` and anything else give ``None``)."""
     if isinstance(v, bool):
         return v
@@ -162,7 +162,7 @@ _EPOCH_S = re.compile(r"\d{9,11}")
 _STAMP = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.\d+)?")
 
 
-def _dt(v: Any) -> Optional[datetime]:
+def _dt(v: Any) -> datetime | None:
     """A UTC instant from the feeds' three date forms: ``/Date(ms+0900)/`` (v1 / v2 header), epoch SECONDS as a
     string (the 2016-17 embed) and ``YYYY-MM-DD HH:MM:SS`` (v2 rows, already UTC); anything else gives ``None``."""
     if isinstance(v, bool) or not isinstance(v, str):
@@ -179,7 +179,7 @@ def _dt(v: Any) -> Optional[datetime]:
     return None
 
 
-def _mmss(v: Any) -> Optional[int]:
+def _mmss(v: Any) -> int | None:
     """Seconds in an ``mm:ss`` clock (``"8:50"`` = 530, ``"200:00"`` = 12000); ``"DNP"`` and ``""`` give ``None``."""
     if isinstance(v, str):
         m = re.fullmatch(r"\s*(\d{1,3}):(\d{2})\s*", v)
@@ -204,61 +204,61 @@ def _cast(name: str, dtype: pl.DataType, v: Any) -> Any:
     return _idstr(v) if _is_id_col(name) else _s(v)
 
 
-def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, pl.DataType] = dict(spec)
+    full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
     return _as_pandas(df) if as_pandas else df
 
 
-def _row(src: Dict[str, Any], table: Sequence[Tuple[str, str, pl.DataType]]) -> Dict[str, Any]:
+def _row(src: dict[str, Any], table: Sequence[tuple[str, str, pl.DataType]]) -> dict[str, Any]:
     return {out: _cast(out, dt, src.get(k)) for k, out, dt in table}
 
 
-def _req(raw: Any) -> Dict[str, Any]:
+def _req(raw: Any) -> dict[str, Any]:
     r = raw.get(_REQUEST) if isinstance(raw, dict) else None
     return r if isinstance(r, dict) else {}
 
 
-def _dicts(v: Any) -> List[Dict[str, Any]]:
+def _dicts(v: Any) -> list[dict[str, Any]]:
     return [r for r in v if isinstance(r, dict)] if isinstance(v, list) else []
 
 
 # ----------------------------------------------------------------------------------- game context
-def _game(raw: Any) -> Dict[str, Any]:
+def _game(raw: Any) -> dict[str, Any]:
     g = raw.get("Game") if isinstance(raw, dict) else None
     return g if isinstance(g, dict) else {}
 
 
-def _feed(raw: Any) -> Optional[str]:
+def _feed(raw: Any) -> str | None:
     """``"v1"`` / ``"v2"``: what the runtime stamped, else inferred (v2 sends team ids as strings, v1 as integers)."""
     f = _req(raw).get("feed")
-    if f in ("v1", "v2"):
+    if isinstance(f, str) and f in ("v1", "v2"):
         return f
     tid = _game(raw).get("HomeTeamID")
     return "v2" if isinstance(tid, str) else "v1" if isinstance(tid, int) and not isinstance(tid, bool) else None
 
 
-def _key(raw: Any) -> Optional[int]:
+def _key(raw: Any) -> int | None:
     return _i(_game(raw).get("ScheduleKey")) if _game(raw) else _i(_req(raw).get("schedule_key"))
 
 
-def _side_ids(raw: Any) -> Dict[str, Optional[str]]:
+def _side_ids(raw: Any) -> dict[str, str | None]:
     g = _game(raw)
     return {"home": _idstr(g.get("HomeTeamID")), "away": _idstr(g.get("AwayTeamID"))}
 
 
-def _season(year: Any) -> Optional[int]:
+def _season(year: Any) -> int | None:
     y = _i(year)
     return y + 1 if y is not None else None
 
 
-def _base(raw: Any) -> Dict[str, Any]:
+def _base(raw: Any) -> dict[str, Any]:
     """The columns every game frame starts with."""
     g = _game(raw)
     return {"schedule_key": _key(raw), "season": _season(g.get("Year")), "feed": _feed(raw)}
@@ -300,7 +300,7 @@ _GAME_TEAM_FIELDS = (
     ("LosingCount", "losing_count", INT),
 )
 #: ``(wire key, column, dtype)`` of the ``Game`` header, in column order.
-_GAME_TABLE: List[Tuple[str, str, pl.DataType]] = (
+_GAME_TABLE: list[tuple[str, str, pl.DataType]] = (
     [
         ("ScheduleKey", "schedule_key", INT),
         ("Year", "year", INT),
@@ -348,9 +348,7 @@ _GAME_ORDER = ["schedule_key", "season", "feed"]
 _GAME_SPEC = {c: _GAME_SPEC[c] for c in _GAME_ORDER + [c for c in _GAME_SPEC if c not in _GAME_ORDER]}
 
 
-def parse_bleague_game_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Game header of one B.LEAGUE game: competition, round, venue, officials, tip-off, both teams and the scores.
 
     Args:
@@ -398,7 +396,7 @@ _PERIOD_SPEC: Spec = {
 
 
 def parse_bleague_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Points each team scored in each period of one game, overtime included (from the ``Game`` header).
 
@@ -436,7 +434,7 @@ def parse_bleague_period_scores(
 
 # ------------------------------------------------------------------------------ box scores
 #: ``(wire key, column, dtype)`` shared by the player and team box frames.
-_BOX_STATS: List[Tuple[str, str, pl.DataType]] = [
+_BOX_STATS: list[tuple[str, str, pl.DataType]] = [
     ("Point", "points", INT),
     ("PT3M", "fg3_made", INT),
     ("PT3A", "fg3_attempted", INT),
@@ -470,7 +468,7 @@ _BOX_STATS: List[Tuple[str, str, pl.DataType]] = [
     ("NETRTG", "net_rtg", F),
     ("POSS", "poss", F),
 ]
-_BOX_IDENT: List[Tuple[str, str, pl.DataType]] = [
+_BOX_IDENT: list[tuple[str, str, pl.DataType]] = [
     ("Category", "category", INT),
     ("PeriodCategory", "period_category", INT),
     ("TeamNameJ", "team_name_j", S),
@@ -496,9 +494,9 @@ _BOX_SPEC: Spec = {
 }
 
 
-def _box_rows(raw: Any, categories: Tuple[int, ...]) -> List[Dict[str, Any]]:
+def _box_rows(raw: Any, categories: tuple[int, ...]) -> list[dict[str, Any]]:
     ids = _side_ids(raw)
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for side, name in (("home", "HomeBoxscores"), ("away", "AwayBoxscores")):
         for r in _dicts(raw.get(name) if isinstance(raw, dict) else None):
             cat = _i(r.get("Category"))
@@ -514,7 +512,7 @@ def _box_rows(raw: Any, categories: Tuple[int, ...]) -> List[Dict[str, Any]]:
 
 
 def parse_bleague_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Player box score of one game: one row per (player, period category), both teams.
 
@@ -542,9 +540,7 @@ def parse_bleague_player_box(
     return _frame(_box_rows(raw, (1,)), _BOX_SPEC, columns, return_as_pandas)
 
 
-def parse_bleague_team_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team rows of the box score of one game: the team / coaches row and the team totals, per period category.
 
     Args:
@@ -571,7 +567,7 @@ def parse_bleague_team_box(
 
 
 # --------------------------------------------------------------------------- team summary
-_SUMMARY_FIELDS: List[Tuple[str, str, pl.DataType]] = [
+_SUMMARY_FIELDS: list[tuple[str, str, pl.DataType]] = [
     ("ID", "team_id", S),
     ("NameJ", "team_name_j", S),
     ("NameE", "team_name_e", S),
@@ -619,7 +615,7 @@ _SUMMARY_SPEC: Spec = {
 
 
 def parse_bleague_team_summary(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team summary of one game per period category, in long form (one row per team side).
 
@@ -702,7 +698,7 @@ _PBP_SPEC: Spec = {
 }
 
 
-def _pbp_rows(raw: Any) -> List[Dict[str, Any]]:
+def _pbp_rows(raw: Any) -> list[dict[str, Any]]:
     feed = _feed(raw)
     out = []
     for r in _dicts(raw.get("PlayByPlays") if isinstance(raw, dict) else None):
@@ -752,7 +748,7 @@ def _pbp_rows(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def parse_bleague_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_bleague_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of one finished game, in game order, every feed in one shape.
 
     Args:
@@ -809,7 +805,7 @@ _SHOT_SPEC: Spec = {
 }
 
 
-def parse_bleague_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_bleague_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Field-goal attempts of one game with their court position (play-by-play rows that carry x / y).
 
     Args:
@@ -866,9 +862,7 @@ _LEADER_SPEC: Spec = {
 }
 
 
-def parse_bleague_leaders(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team leaders of one game per statistic and period category (``v1`` feed only).
 
     Args:
@@ -931,7 +925,7 @@ _TRACK_SPEC: Spec = {
 
 
 def parse_bleague_score_track(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Running score after each scoring event of one game (``v1`` feed only; the site's score-track chart).
 
@@ -1050,7 +1044,7 @@ def _dom(html: str) -> _Node:
     return b.root
 
 
-def _options(select: Optional[_Node]) -> List[Dict[str, Any]]:
+def _options(select: _Node | None) -> list[dict[str, Any]]:
     if select is None:
         return []
     return [
@@ -1059,7 +1053,7 @@ def _options(select: Optional[_Node]) -> List[Dict[str, Any]]:
     ]
 
 
-def _selected(root: _Node, name: str) -> Optional[str]:
+def _selected(root: _Node, name: str) -> str | None:
     sel = [o["value"] for o in _options(root.find("select", name=name)) if o["selected"]]
     return sel[0] if len(sel) == 1 else None
 
@@ -1084,7 +1078,7 @@ def _check(what: str, got: Any, want: Any) -> None:
 _EMBED = re.compile(r"_contexts_s3id\.data\s*=\s*")
 
 
-def _embed_context(html: str) -> Dict[str, Any]:
+def _embed_context(html: str) -> dict[str, Any]:
     """The object a ``game_detail`` page assigns to ``_contexts_s3id.data`` (a CMS topic row wrapping the context).
 
     Raises:
@@ -1134,7 +1128,7 @@ _CLUB_LOGO = re.compile(r"/logo/\d{4}/s/[a-z]{2}\.")
 _GUESTS = ("安養KGC",)
 
 
-def _club(name: Optional[str], by_name: Mapping[str, str]) -> Optional[str]:
+def _club(name: str | None, by_name: Mapping[str, str]) -> str | None:
     """The club id of a game card's team name.
 
     Older seasons print another short form than the club select (2020-21: ``横浜BC`` and ``千葉J`` for ``横浜`` and
@@ -1149,13 +1143,7 @@ def _club(name: Optional[str], by_name: Mapping[str, str]) -> Optional[str]:
     return near.pop() if len(near) == 1 else None
 
 
-def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: int) -> Dict[str, Any]:
-    """One game day of one competition and division, as the capture record banks it. Fails closed on any scope drift.
-
-    Raises:
-        _NotParsed: another tab / year / event / month / day than asked, a paged list, layout drift, no games.
-    """
-    root = _dom(html)
+def _check_event(root: _Node, html: str, tab: int, year: int, event: int) -> None:
     _check("active tab", _active_tabs(root), {str(tab)})
     _check("selected year", _selected(root, "year"), str(year))
     # Such a page lists the season's events and selects none. A blank list, or a page cut in it, proves nothing.
@@ -1165,6 +1153,9 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
     if whole and str(event) not in held and not any(o["selected"] for o in events):
         raise _NotParsed(f"division {tab} has no event {event} in {year}: its list has {sorted(held)}", empty=True)
     _check("selected event", _selected(root, "event"), str(event))
+
+
+def _check_day(root: _Node, mon: int, day: int) -> None:
     _check("selected month", _selected(root, "mon"), f"{mon:02d}")
     current = set()
     for slide in root.findall("div", cls="is-current"):
@@ -1175,6 +1166,82 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
     _check("current day (month, day)", current, {(f"{mon:02d}", f"{day:02d}")})
     if _paged(root):
         raise _NotParsed("list is paged (a 'more' button is present): truncated, refused")
+
+
+def _schedule_teams(
+    li: _Node, key: int, event: int, by_name: Mapping[str, str]
+) -> dict[str, tuple[str | None, str | None, int | None]]:
+    teams = {}
+    cards = {s: next((n for n in li.findall("span", cls="team") if s in n.classes()), None) for s in ("home", "away")}
+    names, kinds, has_logo = {}, {}, {}
+    for side, span in cards.items():
+        logo, name_node = (span and span.find("img"), span and span.find("span", cls="team-name"))
+        names[side] = name_node.text() if name_node is not None else None
+        kind = _NO_CLUB_LOGO.search(logo.attrs.get("src") or "") if logo is not None else None
+        # both must say that a team is not known yet: a club whose logo is not there keeps its id
+        kinds[side] = kind and (kind.group(1) != "tbd" or names[side] == "未定") and kind.group(1)
+        if logo is None and names[side] == "未定":  # 2018-19 has no logo there
+            kinds[side] = "tbd"
+        has_logo[side] = logo is not None and bool(_CLUB_LOGO.search(logo.attrs.get("src") or ""))
+    no_club = all(kinds.values())  # an All-Star team against a club is a mistake; a club can wait for its opponent
+    clubs_here = {}
+    for side, name in names.items():
+        star = kinds[side] and kinds[side] != "tbd"  # _club would take 長崎 UNITED for the club 長崎
+        clubs_here[side] = None if no_club or star else _club(name, by_name)
+    for side, name in names.items():
+        club, rival = clubs_here[side], "away" if side == "home" else "home"
+        # a guest plays a club of this page: two names that it does not list are a mistake
+        promotion = event in _TWO_DIVISIONS and has_logo[side] and name != "未定"
+        guest = clubs_here[rival] is not None and (promotion or name in _GUESTS)
+        score = li.find("span", cls=f"{side}-score")
+        points = _i(score.text()) if score is not None else None
+        unknown = kinds[side] == "tbd"
+        if club is None and not (name and (no_club or unknown or guest) and not (unknown and points is not None)):
+            raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
+        teams[side] = (club, name, points)
+    return teams
+
+
+def _schedule_game(
+    li: _Node,
+    key: int,
+    game_day: tuple[int, int, int],
+    state: _Node | None,
+    teams: dict[str, tuple[str | None, str | None, int | None]],
+) -> dict[str, Any]:
+    arena = li.find("div", cls="info-arena")
+    spans = [s.text() for s in arena.findall("span")] if arena is not None else []
+    if len(spans) < 2:
+        raise _NotParsed(f"game {key}: info-arena drift {spans!r}")
+    place = spans[1].split("|")
+    rnd = _ROUND.fullmatch(spans[0])
+    return {
+        "schedule_key": key,
+        "date": _season_date(*game_day),
+        "round_label": spans[0],
+        "round": int(rnd.group(1)) if rnd else None,
+        "home_team_id": teams["home"][0],
+        "home_team": teams["home"][1],
+        "home_score": teams["home"][2],
+        "away_team_id": teams["away"][0],
+        "away_team": teams["away"][1],
+        "away_score": teams["away"][2],
+        "prefecture": place[0].strip() if len(place) == 2 else None,
+        "venue": place[-1].strip(),
+        "tip_time": spans[2] if len(spans) > 2 and re.fullmatch(r"\d{1,2}:\d{2}", spans[2]) else None,
+        "state": (state.text() or None) if state is not None else None,
+    }
+
+
+def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: int) -> dict[str, Any]:
+    """One game day of one competition and division, as the capture record banks it. Fails closed on any scope drift.
+
+    Raises:
+        _NotParsed: another tab / year / event / month / day than asked, a paged list, layout drift, no games.
+    """
+    root = _dom(html)
+    _check_event(root, html, tab, year, event)
+    _check_day(root, mon, day)
     clubs = [
         {"team_id": o["value"], "name": o["label"]} for o in _options(root.find("select", name="club")) if o["value"]
     ]
@@ -1195,60 +1262,8 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
             state, href = dead, href if dead is None else f"ScheduleKey={key}&"
         if key is None or f"ScheduleKey={key}&" not in href + "&":
             raise _NotParsed(f"game item {li.attrs.get('id')!r} without a matching game_detail link")
-        teams = {}
-        cards = {
-            s: next((n for n in li.findall("span", cls="team") if s in n.classes()), None) for s in ("home", "away")
-        }
-        names, kinds, has_logo = {}, {}, {}
-        for side, span in cards.items():
-            logo, name_node = (span and span.find("img"), span and span.find("span", cls="team-name"))
-            names[side] = name_node.text() if name_node is not None else None
-            kind = _NO_CLUB_LOGO.search(logo.attrs.get("src") or "") if logo is not None else None
-            # both must say that a team is not known yet: a club whose logo is not there keeps its id
-            kinds[side] = kind and (kind.group(1) != "tbd" or names[side] == "未定") and kind.group(1)
-            if logo is None and names[side] == "未定":  # 2018-19 has no logo there
-                kinds[side] = "tbd"
-            has_logo[side] = logo is not None and bool(_CLUB_LOGO.search(logo.attrs.get("src") or ""))
-        no_club = all(kinds.values())  # an All-Star team against a club is a mistake; a club can wait for its opponent
-        clubs_here = {}
-        for side, name in names.items():
-            star = kinds[side] and kinds[side] != "tbd"  # _club would take 長崎 UNITED for the club 長崎
-            clubs_here[side] = None if no_club or star else _club(name, by_name)
-        for side, name in names.items():
-            club, rival = clubs_here[side], "away" if side == "home" else "home"
-            # a guest plays a club of this page: two names that it does not list are a mistake
-            promotion = event in _TWO_DIVISIONS and has_logo[side] and name != "未定"
-            guest = clubs_here[rival] is not None and (promotion or name in _GUESTS)
-            score = li.find("span", cls=f"{side}-score")
-            points = _i(score.text()) if score is not None else None
-            unknown = kinds[side] == "tbd"
-            if club is None and not (name and (no_club or unknown or guest) and not (unknown and points is not None)):
-                raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
-            teams[side] = (club, name, points)
-        arena = li.find("div", cls="info-arena")
-        spans = [s.text() for s in arena.findall("span")] if arena is not None else []
-        if len(spans) < 2:
-            raise _NotParsed(f"game {key}: info-arena drift {spans!r}")
-        place = spans[1].split("|")
-        rnd = _ROUND.fullmatch(spans[0])
-        games.append(
-            {
-                "schedule_key": key,
-                "date": _season_date(year, mon, day),
-                "round_label": spans[0],
-                "round": int(rnd.group(1)) if rnd else None,
-                "home_team_id": teams["home"][0],
-                "home_team": teams["home"][1],
-                "home_score": teams["home"][2],
-                "away_team_id": teams["away"][0],
-                "away_team": teams["away"][1],
-                "away_score": teams["away"][2],
-                "prefecture": place[0].strip() if len(place) == 2 else None,
-                "venue": place[-1].strip(),
-                "tip_time": spans[2] if len(spans) > 2 and re.fullmatch(r"\d{1,2}:\d{2}", spans[2]) else None,
-                "state": (state.text() or None) if state is not None else None,
-            }
-        )
+        teams = _schedule_teams(li, key, event, by_name)
+        games.append(_schedule_game(li, key, (year, mon, day), state, teams))
     if not games:
         raise _NotParsed("schedule day has zero games", empty=True)
     if len(games) >= PAGE_SIZE:  # a full first page may be a paged list whose button was renamed
@@ -1295,13 +1310,13 @@ _LAST_N = {"過去5試合": 5, "過去10試合": 10}
 _SECTIONS = {"東地区": "East", "中地区": "Central", "西地区": "West", "ワイルドカード": "Wild card"}
 
 
-def _num(s: Any) -> Optional[float]:
+def _num(s: Any) -> float | None:
     s = (s or "").strip()
     # games behind the leader can be negative while the clubs have not played equally often
     return float(s) if re.fullmatch(r"-?(?:\d*\.\d+|\d+)", s) else None
 
 
-def _standings_header(trs: List[_Node]) -> Tuple[List[str], bool]:
+def _standings_header(trs: list[_Node]) -> tuple[list[str], bool]:
     """The checked header of a standings table, and whether it had the two extra columns of a season under way."""
     head = [c.text() for c in trs[0].children if isinstance(c, _Node) and c.tag in ("td", "th")] if trs else []
     under_way = head[13:15] == _STANDINGS_PROGRESS
@@ -1316,7 +1331,7 @@ def _standings_header(trs: List[_Node]) -> Tuple[List[str], bool]:
     return head, under_way
 
 
-def _drop_progress(cells: List[_Node]) -> None:
+def _drop_progress(cells: list[_Node]) -> None:
     """Take the two extra cells of a season under way out of a row; a short row is left for the width check."""
     if len(cells) <= 14:
         return
@@ -1325,7 +1340,7 @@ def _drop_progress(cells: List[_Node]) -> None:
     del cells[13:15]
 
 
-def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
+def _standings_record(html: str, year: int, tab: int) -> dict[str, Any]:
     """Standings of one season and division, as the capture record banks it. Fails closed on any scope drift.
 
     Raises:
@@ -1334,8 +1349,8 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
     root = _dom(html)
     _check("active tab", _active_tabs(root), {str(tab)})
     _check("selected year", _selected(root, f"year-b{tab}"), str(year))
-    rows: List[Dict[str, Any]] = []
-    section: Optional[str] = None
+    rows: list[dict[str, Any]] = []
+    section: str | None = None
     for n in root.iter():
         if n.tag == "h3" and "box-container" in n.classes():
             section = n.text()
@@ -1394,7 +1409,7 @@ def _standings_record(html: str, year: int, tab: int) -> Dict[str, Any]:
 
 
 # ---- the page records as frames
-def _rec(raw: Any) -> Dict[str, Any]:
+def _rec(raw: Any) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else {}
 
 
@@ -1419,14 +1434,12 @@ _SCHEDULE_SPEC: Spec = {
 }
 
 
-def _page_base(rec: Dict[str, Any]) -> Dict[str, Any]:
+def _page_base(rec: dict[str, Any]) -> dict[str, Any]:
     y = _i(rec.get("year"))
     return {"season": y + 1 if y is not None else None, "tab": _i(rec.get("tab")), "event": _i(rec.get("event"))}
 
 
-def parse_bleague_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Games of one day of one competition and division from the site's schedule page.
 
     Args:
@@ -1459,7 +1472,7 @@ def parse_bleague_schedule(
     return _frame(rows, _SCHEDULE_SPEC, columns, return_as_pandas)
 
 
-def _date(v: Any) -> Optional[date]:
+def _date(v: Any) -> date | None:
     if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
         return date.fromisoformat(v)
     return None
@@ -1469,7 +1482,7 @@ _CLUB_SPEC: Spec = {"season": INT, "tab": INT, "event": INT, "team_id": S, "name
 
 
 def parse_bleague_schedule_clubs(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The club filter of the schedule page: every club of the season and division with its team id.
 
@@ -1500,7 +1513,7 @@ _EVENT_SPEC: Spec = {"season": INT, "tab": INT, "event_id": INT, "label": S, "se
 
 
 def parse_bleague_schedule_events(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The competitions the schedule page offers for one season and division (the ``event`` filter).
 
@@ -1541,7 +1554,7 @@ _DAY_SPEC: Spec = {"season": INT, "tab": INT, "event": INT, "date": D}
 
 
 def parse_bleague_schedule_days(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The days of the asked month on which the competition has games (the page's date strip).
 
@@ -1602,9 +1615,7 @@ _STANDINGS_SPEC: Spec = {
 }
 
 
-def parse_bleague_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_bleague_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Standings of one season and division, one row per club per table (conference, division or wild card).
 
     Args:
@@ -1643,7 +1654,7 @@ def parse_bleague_standings(
 
 
 #: Each parser's column dtypes, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "game_info": _GAME_SPEC,
     "period_scores": _PERIOD_SPEC,
     "player_box": _BOX_SPEC,

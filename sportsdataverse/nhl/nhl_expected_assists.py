@@ -89,6 +89,25 @@ def extract_goals_with_assists(pbp: pl.DataFrame, *, xg_model: ShotXGModel | Non
     )
 
 
+def _assist_credits(goals: pl.DataFrame) -> pl.DataFrame:
+    primary = goals.select(
+        pl.col("assist1_player_id").alias("player_id"),
+        pl.lit(1).alias("primary_assists"),
+        pl.lit(0).alias("secondary_assists"),
+        pl.col("goal_xg").alias("x_primary_assists"),
+        pl.lit(0.0).alias("x_secondary_assists"),
+    ).filter(pl.col("player_id").is_not_null())
+    secondary = goals.select(
+        pl.col("assist2_player_id").alias("player_id"),
+        pl.lit(0).alias("primary_assists"),
+        pl.lit(1).alias("secondary_assists"),
+        pl.lit(0.0).alias("x_primary_assists"),
+        pl.col("goal_xg").alias("x_secondary_assists"),
+    ).filter(pl.col("player_id").is_not_null())
+
+    return pl.concat([primary, secondary], how="vertical_relaxed")
+
+
 @overload
 def nhl_expected_assists(
     pbp: pl.DataFrame,
@@ -173,22 +192,7 @@ def nhl_expected_assists(
     else:
         goals = goals.with_columns((pl.col("goal_xg") / mean_goal_xg).alias("goal_xg"))
 
-    primary = goals.select(
-        pl.col("assist1_player_id").alias("player_id"),
-        pl.lit(1).alias("primary_assists"),
-        pl.lit(0).alias("secondary_assists"),
-        pl.col("goal_xg").alias("x_primary_assists"),
-        pl.lit(0.0).alias("x_secondary_assists"),
-    ).filter(pl.col("player_id").is_not_null())
-    secondary = goals.select(
-        pl.col("assist2_player_id").alias("player_id"),
-        pl.lit(0).alias("primary_assists"),
-        pl.lit(1).alias("secondary_assists"),
-        pl.lit(0.0).alias("x_primary_assists"),
-        pl.col("goal_xg").alias("x_secondary_assists"),
-    ).filter(pl.col("player_id").is_not_null())
-
-    combined = pl.concat([primary, secondary], how="vertical_relaxed")
+    combined = _assist_credits(goals)
     agg = combined.group_by("player_id").agg(
         pl.col("primary_assists").sum(),
         pl.col("secondary_assists").sum(),

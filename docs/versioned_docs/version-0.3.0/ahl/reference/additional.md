@@ -209,7 +209,7 @@ rows.filter(pl.col('situation') == 'all').group_by('player_id').agg(pl.col('goal
 
 ### ahl_leaders {#ahl_leaders}
 
-`ahl_leaders(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ahl_leaders(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 AHL statistical leaders for a given season.
 
@@ -217,8 +217,8 @@ AHL statistical leaders for a given season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -377,7 +377,7 @@ One row per player: `player_id` (Int64), `first_name`, `last_name`, `toi_seconds
 
 ### ahl_schedule {#ahl_schedule}
 
-`ahl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ahl_schedule(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 AHL schedule — one row per game of one season.
 
@@ -385,8 +385,8 @@ AHL schedule — one row per game of one season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -558,7 +558,7 @@ rows.sort('xg', descending=True).head()
 
 ### ahl_standings {#ahl_standings}
 
-`ahl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ahl_standings(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 AHL standings — one row per team.
 
@@ -566,8 +566,8 @@ AHL standings — one row per team.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -583,7 +583,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `shootout_losses` | String | Shootout losses. |
 | `regulation_wins` | String | Wins in regulation. |
 | `row` | String |  |
-| `points` | Int64 | Total points (goals + assists). |
+| `points` | Int64 | Standings points earned by the team. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `streak` | String | Current streak value. |
 | `goals_for` | String | Goals for. |
@@ -698,7 +698,7 @@ rows.filter(pl.col('situation') == '5v5').group_by('team_abbr').agg(pl.col('for_
 
 ### ahl_team_roster {#ahl_team_roster}
 
-`ahl_team_roster(team_id: 'int', season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ahl_team_roster(team_id: 'int', season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 AHL team roster for a given team + season.
 
@@ -707,8 +707,8 @@ AHL team roster for a given team + season.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `team_id` | `int` |  | The HockeyTech team id. |
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -724,7 +724,7 @@ One row per rostered player: `player_id`, `person_id`, names (`first_name`, `las
 
 ### ahl_teams {#ahl_teams}
 
-`ahl_teams(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'`
+`ahl_teams(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'Any'`
 
 AHL teams for a given season.
 
@@ -732,8 +732,8 @@ AHL teams for a given season.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -761,7 +761,7 @@ One row per team: `team_id`, `team_name`, `team_code`, `team_nickname`, `team_la
 
 ### ahl_season_id {#ahl_season_id}
 
-`ahl_season_id(return_as_pandas: 'bool' = False) -> 'Any'`
+`ahl_season_id(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 All AHL seasons with end-year + game-type labels.
 

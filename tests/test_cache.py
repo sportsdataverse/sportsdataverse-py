@@ -469,6 +469,28 @@ def _count_gets(monkeypatch, body):
     return calls
 
 
+@pytest.mark.parametrize("mode", ["memory", "filesystem"])
+def test_download_cache_key_omits_none_and_expires(mode, monkeypatch, tmp_cache_dir, reset_cache, cache_clock):
+    from tests.conftest import load_fixture
+
+    from sportsdataverse import cache
+    from sportsdataverse.dl_utils import download
+
+    cache.set_cache_mode(mode)
+    body = load_fixture("espn", "position_nba")
+    url = body["$ref"].split("?")[0]
+    calls = _count_gets(monkeypatch, body)
+    params = {"lang": "en", "region": "us"}
+    ttl = timedelta(minutes=1)
+    assert download(url, params={**params, "limit": None}, cache_ttl=ttl).json() == body
+    cache_clock[0] += timedelta(seconds=59)
+    assert download(url, params=params, cache_ttl=ttl).from_cache
+    assert len(calls) == 1
+    cache_clock[0] += timedelta(seconds=2)
+    assert download(url, params=params, cache_ttl=ttl).json() == body
+    assert len(calls) == 2
+
+
 def test_redact_keyed_thesportsdb_entry_never_reaches_disk(monkeypatch, tmp_cache_dir, reset_cache):
     """A-N1 / A-L66: the premium key rides in the URL path; the filesystem entry holds none of it."""
     from sportsdataverse import cache
@@ -710,3 +732,74 @@ def test_filesystem_clear_cache_skips_a_locked_entry(reset_cache, monkeypatch, t
         assert Path(caught[0].filename).resolve() == Path(__file__).resolve()
     assert [p.name for p in tmp_path.glob("*.json")] == [locked.name]
     assert cache.clear_cache(url="https://x.example/0") == 0  # already gone
+
+
+@pytest.mark.parametrize("mode", ["memory", "filesystem"])
+def test_incomplete_json_does_not_poison_the_next_read(mode, monkeypatch, tmp_cache_dir, reset_cache):
+    from pathlib import Path
+
+    from sportsdataverse import cache
+    from sportsdataverse.dl_utils import download
+
+    raw = (Path(__file__).parent / "fixtures/hockeytech/pwhl_teams_5.json").read_bytes()
+    url = "https://lscluster.hockeytech.com/feed/index.php"
+    responses = []
+    for chunk in (raw[: len(raw) // 2], raw):
+        response = requests.Response()
+        response.status_code = 200
+        response.url = url
+        response._content = chunk
+        responses.append(response)
+    get = Mock(side_effect=responses)
+    monkeypatch.setattr("requests.Session.get", get)
+    cache.set_cache_mode(mode)
+    options = {"params": {"view": "teamsbyseason", "season": 5}, "cache_ttl": timedelta(hours=1)}
+    assert download(url, **options) is responses[0]
+    assert cache.cache_stats()["entries"] == 0
+    assert download(url, **options) is responses[1]
+    hit = download(url, **options)
+    assert hit.from_cache and hit.json() == responses[1].json()
+    assert get.call_count == 2
+
+
+@pytest.mark.parametrize("interruption", ["mid_write", "before_replace"])
+def test_interrupted_download_preserves_previous_file(interruption, monkeypatch, tmp_cache_dir, reset_cache):
+    """A failed refresh must neither truncate a good entry nor expose a temporary response."""
+    import json
+    from pathlib import Path
+
+    from sportsdataverse import cache
+
+    url = "https://lscluster.hockeytech.com/feed/index.php"
+    capture = Path(__file__).parent / "fixtures/hockeytech/pwhl_teams_5.json"
+    payload = json.loads(capture.read_bytes())
+    cache.set_cache_mode("filesystem")
+    cache.cache_set(url, {}, payload)
+    (entry,) = tmp_cache_dir.glob("*.json")
+    original = entry.read_bytes()
+    create = cache._NamedTemporaryFile
+
+    def interrupt(*args, **kwargs):
+        staging = create(*args, **kwargs)
+        write = staging.write
+
+        def partial(text):
+            write(text[: len(text) // 2])
+            staging.flush()
+            assert entry.read_bytes() == original
+            raise OSError("interrupted cache write")
+
+        staging.write = partial
+        return staging
+
+    if interruption == "mid_write":
+        failure = Mock(side_effect=interrupt)
+        monkeypatch.setattr(cache, "_NamedTemporaryFile", failure)
+    else:
+        failure = Mock(side_effect=PermissionError("locked destination"))
+        monkeypatch.setattr(cache.os, "replace", failure)
+    cache.cache_set(url, {}, payload)
+    failure.assert_called_once()
+    assert list(tmp_cache_dir.iterdir()) == [entry]
+    assert entry.read_bytes() == original
+    assert cache.cache_get(url, {}) == payload

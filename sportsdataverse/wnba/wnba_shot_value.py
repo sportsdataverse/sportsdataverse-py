@@ -12,7 +12,7 @@ call ``nba_shot_value(..., league_id="20")``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 from sportsdataverse.nba.nba_shot_value import make_prob_by_context as make_prob_by_context
 from sportsdataverse.nba.nba_shot_value import make_prob_joint as make_prob_joint
@@ -38,12 +38,12 @@ __all__ = [
 
 
 def wnba_shot_value(
-    player_ids: "list[int]",
+    player_ids: list[int],
     season: str,
     *,
     include_context: bool = False,
     return_as_pandas: bool = False,
-) -> "dict[str, Union[pl.DataFrame, pd.DataFrame]]":
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """WNBA one-call shot-value spine (``league_id="10"``).
 
     Thin wrapper binding :func:`sportsdataverse.nba.nba_shot_value.nba_shot_value`

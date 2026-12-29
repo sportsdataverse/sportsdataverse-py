@@ -9,15 +9,15 @@ xHR is used only as a concurrent-validity oracle, never as a model input.
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
-
-from sportsdataverse._temporal import as_date
 
 from sportsdataverse.mlb.mlb_hitting_constants import (
     GRID,
     MLB_TEAM_ID_BY_ABBREV,
+    _with_batter_season,
     filter_season_type,
     season_type_fit_frame,
     season_type_game_types,
@@ -182,9 +182,46 @@ def park_adjust(batted_balls_with_phr: pl.DataFrame, park_factors: pl.DataFrame)
     ).drop("_team_id")
 
 
-def _empty_expected_hr(return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def _empty_expected_hr(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     empty = pl.DataFrame(schema=_EXPECTED_HR_SCHEMA)
     return empty.to_pandas() if return_as_pandas else empty
+
+
+def _eligible_batted_balls(pitches: pl.DataFrame) -> pl.DataFrame:
+    bip_mask = (
+        (pl.col("type") == "X")
+        & pl.col("launch_speed").is_not_null()
+        & pl.col("launch_angle").is_not_null()
+        & pl.col("spray_bin").is_not_null()
+    )
+    return pitches.filter(bip_mask)
+
+
+def _park_predictions(bip: pl.DataFrame, park_factors: pl.DataFrame | None) -> pl.DataFrame:
+    if park_factors is None:
+        pf_raw = mlb_statcast_leaderboard_park_factors()
+        park_factors = pf_raw.select(
+            pl.col("main_team_id").cast(pl.Int64).alias("team_id"),
+            pl.col("index_hr").cast(pl.Float64).alias("hr_factor"),
+        )
+    park_factors = park_factors.with_columns(pl.col("team_id").cast(pl.Int64))
+
+    return park_adjust(bip, park_factors)
+
+
+def _batter_hr_totals(bip: pl.DataFrame) -> pl.DataFrame:
+    return (
+        bip.group_by("batter", "season")
+        .agg(
+            pl.col("_is_hr").sum().alias("hr"),
+            pl.col("p_hr").sum().alias("xhr_neutral"),
+            pl.col("p_hr_park_adj").sum().alias("xhr_park_adj"),
+        )
+        .with_columns((pl.col("hr") - pl.col("xhr_neutral")).alias("hr_above_expected"))
+        .select("batter", "season", "hr", "xhr_neutral", "xhr_park_adj", "hr_above_expected")
+        .cast(_EXPECTED_HR_SCHEMA)
+        .sort("batter", "season")
+    )
 
 
 @overload
@@ -192,8 +229,8 @@ def mlb_expected_home_runs(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = ...,
-    park_factors: Optional[pl.DataFrame] = ...,
+    puller: Callable[..., pl.DataFrame] | None = ...,
+    park_factors: pl.DataFrame | None = ...,
     season_type: str = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
@@ -202,20 +239,20 @@ def mlb_expected_home_runs(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = ...,
-    park_factors: Optional[pl.DataFrame] = ...,
+    puller: Callable[..., pl.DataFrame] | None = ...,
+    park_factors: pl.DataFrame | None = ...,
     season_type: str = ...,
     return_as_pandas: Literal[True],
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 def mlb_expected_home_runs(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = None,
-    park_factors: Optional[pl.DataFrame] = None,
+    puller: Callable[..., pl.DataFrame] | None = None,
+    park_factors: pl.DataFrame | None = None,
     season_type: str = "regular",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per player-season park-neutral xHR, park-adjusted xHR, and HR-above-expected.
 
     Pulls batted balls via ``puller(start_dt, end_dt, player_type="batter")``,
@@ -281,14 +318,7 @@ def mlb_expected_home_runs(
     if pitches is None or pitches.height == 0:
         return _empty_expected_hr(return_as_pandas)
 
-    pitches = pitches.with_columns(pl.col("batter").cast(pl.Int64))
-    if "game_year" in pitches.columns:
-        season_expr = pl.col("game_year").cast(pl.Int64)
-    elif pitches.schema["game_date"] == pl.Utf8:
-        season_expr = pl.col("game_date").str.to_date().dt.year().cast(pl.Int64)
-    else:
-        season_expr = as_date(pl.col("game_date")).dt.year().cast(pl.Int64)
-    pitches = _add_hr_bins(pitches.with_columns(season_expr.alias("season")))
+    pitches = _add_hr_bins(_with_batter_season(pitches))
 
     # Season type by Savant game_type, never by date: the grid is fit on the
     # regular season and scores the chosen season type's batted balls.
@@ -296,15 +326,7 @@ def mlb_expected_home_runs(
     if scored.height == 0:
         return _empty_expected_hr(return_as_pandas)
     grid = build_hr_grid(season_type_fit_frame(pitches, season_type))
-    pitches = scored
-
-    bip_mask = (
-        (pl.col("type") == "X")
-        & pl.col("launch_speed").is_not_null()
-        & pl.col("launch_angle").is_not_null()
-        & pl.col("spray_bin").is_not_null()
-    )
-    bip = pitches.filter(bip_mask)
+    bip = _eligible_batted_balls(scored)
     if bip.height == 0:
         return _empty_expected_hr(return_as_pandas)
 
@@ -316,28 +338,7 @@ def mlb_expected_home_runs(
         )
     bip = bip.with_columns(predict_hr_prob(bip, grid).alias("p_hr"))
 
-    if park_factors is None:
-        pf_raw = mlb_statcast_leaderboard_park_factors()
-        park_factors = pf_raw.select(
-            pl.col("main_team_id").cast(pl.Int64).alias("team_id"),
-            pl.col("index_hr").cast(pl.Float64).alias("hr_factor"),
-        )
-    park_factors = park_factors.with_columns(pl.col("team_id").cast(pl.Int64))
-
-    bip = park_adjust(bip, park_factors)
-
-    result = (
-        bip.group_by("batter", "season")
-        .agg(
-            pl.col("_is_hr").sum().alias("hr"),
-            pl.col("p_hr").sum().alias("xhr_neutral"),
-            pl.col("p_hr_park_adj").sum().alias("xhr_park_adj"),
-        )
-        .with_columns((pl.col("hr") - pl.col("xhr_neutral")).alias("hr_above_expected"))
-        .select("batter", "season", "hr", "xhr_neutral", "xhr_park_adj", "hr_above_expected")
-        .cast(_EXPECTED_HR_SCHEMA)
-        .sort("batter", "season")
-    )
+    result = _batter_hr_totals(_park_predictions(bip, park_factors))
 
     if return_as_pandas:
         return result.to_pandas()

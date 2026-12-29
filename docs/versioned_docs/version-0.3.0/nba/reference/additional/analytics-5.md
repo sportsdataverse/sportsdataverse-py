@@ -408,7 +408,7 @@ styles.group_by("off_archetype").len()
 
 ### nba_player_positions {#nba_player_positions}
 
-`nba_player_positions(season: 'str', *, league_id: 'str' = '00', fetch: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'pl.DataFrame'`
+`nba_player_positions(season: 'str', *, league_id: 'str' = '00', fetch: 'Callable[..., pl.DataFrame] | None' = None) -> 'pl.DataFrame'`
 
 Fetch league-wide listed positions for a season as numeric 1-5.
 
@@ -418,7 +418,7 @@ Fetch league-wide listed positions for a season as numeric 1-5.
 |---|---|---|---|
 | `season` | `str` |  | NBA season, e.g. `"2023-24"`. |
 | `league_id` | `str` | `'00'` | LeagueID (`"00"` NBA, `"10"` WNBA, `"20"` G-League). |
-| `fetch` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable `nba_stats_playerindex` replacement for offline tests. |
+| `fetch` | `Callable[..., DataFrame] \| None` | `None` | Injectable `nba_stats_playerindex` replacement for offline tests. |
 
 **Returns**
 
@@ -506,7 +506,7 @@ ended.join(rapm, on=["season", "player_id"], how="left")
 
 ### nba_player_props {#nba_player_props}
 
-`nba_player_props(season: 'int', game_id: 'str', home_team_id: 'str', away_team_id: 'str', *, league_id: 'str' = '00', as_of_date: 'Union[dt.date, None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_player_props(season: 'int', game_id: 'str', home_team_id: 'str', away_team_id: 'str', *, league_id: 'str' = '00', as_of_date: 'dt.date | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-player expected prop lines + team pace projection for a matchup.
 
@@ -523,7 +523,7 @@ projects each line onto mean minutes and the pace factor `exp_poss / avg_pace`, 
 | `home_team_id` | `str` |  | Home team id. |
 | `away_team_id` | `str` |  | Away team id. |
 | `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. G League box logs are unavailable. |
-| `as_of_date` | `Union[date, None]` | `None` | Only box lines and ratings games with `game_date < as_of_date` (strict) are used. `None` = the target game's date from the box logs, else from the schedule (one extra schedule read, only when the game is missing from the logs); a game in neither gets no cut and an `~sportsdataverse.errors.AsOfCutWarning`. |
+| `as_of_date` | `date \| None` | `None` | Only box lines and ratings games with `game_date < as_of_date` (strict) are used. `None` = the target game's date from the box logs, else from the schedule (one extra schedule read, only when the game is missing from the logs); a game in neither gets no cut and an `~sportsdataverse.errors.AsOfCutWarning`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**

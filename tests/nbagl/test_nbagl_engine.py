@@ -42,6 +42,34 @@ def _raw_rotation(gid: str) -> dict:
     return json.loads((FXR / gid / "gamerotation.json").read_text())
 
 
+@pytest.mark.parametrize("gid", GAMES)
+def test_engine_loads_raw_stats_objects(monkeypatch: pytest.MonkeyPatch, gid: str) -> None:
+    from sportsdataverse.nba import nba_stats
+
+    def captured(game_id, *, return_parsed, league_id=None):
+        assert game_id == gid and return_parsed is False
+        if league_id is not None:
+            assert league_id == "20"
+            return _raw_rotation(gid)
+        return json.loads((FXR / gid / "playbyplayv3.json").read_text())
+
+    monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", captured)
+    monkeypatch.setattr(nba_stats, "nba_stats_gamerotation", captured)
+
+    def box(game_id, *, return_parsed):
+        assert game_id == gid and return_parsed is False
+        return _raw_box(gid)
+
+    monkeypatch.setattr(nba_stats, "nba_stats_boxscoretraditionalv3", box)
+    assert G._fetch_box(gid) == _raw_box(gid)
+    assert G._fetch_rotation(gid) == _raw_rotation(gid)
+    parsed = G.nbagl_enhanced_pbp(gid)
+    assert parsed.height > 0
+    monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", lambda **kw: parsed)
+    with pytest.raises(TypeError, match="raw NBA Stats"):
+        G._fetch_pbp(gid)
+
+
 def test_nbagl_enhanced_pbp_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """nbagl_enhanced_pbp() returns a non-empty frame with the ENHANCED_PBP_SCHEMA columns."""
     _patch(monkeypatch, GAMES[0])

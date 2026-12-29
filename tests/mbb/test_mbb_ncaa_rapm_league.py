@@ -452,6 +452,24 @@ def test_weighted_design_matches_dense_big_east_lineups():
     assert players == ids
     np.testing.assert_array_equal(sparse.toarray(), dense * weights[:, None])
 
+    # Fit the same four games with dense normal equations. Offset first,
+    # then center with decayed weights, but count unweighted exposure.
+    w = n_poss * stints["fit_weight"].to_numpy()
+    y = 100.0 * stints["pts"].to_numpy() / n_poss - stints["y_offset"].to_numpy()
+    mu = np.average(y, weights=w)
+    gram = dense.T @ (w[:, None] * dense)
+    beta = np.linalg.solve(gram + DEFAULT_RIDGE_LAMBDA * np.eye(len(gram)), dense.T @ (w * (y - mu)))
+    ratings, info = solve_rapm_league(stints)
+    assert ratings["player_id"].to_list() == ids
+    assert info["intercept"] == pytest.approx(mu)
+    assert info["n_poss"] == n_poss.sum()
+    assert info["n_stints"] == len(stints)
+    fitted = np.r_[ratings["orapm"].to_numpy(), ratings["drapm"].to_numpy(), info["hca"]]
+    np.testing.assert_allclose(fitted, beta, rtol=0, atol=1e-3)
+    split = len(ids)
+    np.testing.assert_array_equal(ratings["off_poss"].to_numpy(), dense[:, :split].T @ n_poss)
+    np.testing.assert_array_equal(ratings["def_poss"].to_numpy(), -dense[:, split:-1].T @ n_poss)
+
 
 _SE6 = (
     "orapm_se",
@@ -980,3 +998,28 @@ class TestSigma2UnderFitWeight:
         per = {2023: empty, 2024: _season_stints()}
         with pytest.raises(ValueError, match=r"seasons \[2023\] have no usable possessions"):
             stack_seasons(per, 2024, 0.5)
+
+
+def test_big_east_prior_uncertainty_preserves_keyed_estimates() -> None:
+    """Transfer one captured half-season's estimates and uncertainty to the other half."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "cbb_blended_rating"
+    rosters = pl.read_parquet(root / "team_rosters_2020.parquet")
+    possessions = pl.read_parquet(root / "possessions_2020.parquet")
+    resolved = resolve_possessions(possessions, build_player_xwalk(rosters))
+    even = pl.col("contest_id").cast(pl.Int64) % 2 == 0
+    previous, _ = solve_rapm_league(aggregate_stints(resolved.filter(even)))
+    prior = previous.select(
+        "player_id",
+        pl.col("orapm").alias("orapm_prior"),
+        pl.col("drapm").alias("drapm_prior"),
+        pl.col("orapm_se").alias("orapm_prior_se"),
+        pl.col("drapm_se").alias("drapm_prior_se"),
+        ((pl.col("rapm_net_se") ** 2 - pl.col("orapm_se") ** 2 - pl.col("drapm_se") ** 2) / 2).alias("prior_od_cov"),
+    ).reverse()
+    stints = aggregate_stints(resolved.filter(~even))
+    fixed, _ = solve_rapm_league(stints, prior_mean=prior)
+    propagated, _ = solve_rapm_league(stints, prior_mean=prior, prior_variance=True)
+    assert propagated.drop(*_SE6).equals(fixed.drop(*_SE6))
+    for column in _SE6:
+        assert (propagated[column] >= fixed[column]).all()
+        assert (propagated[column] > fixed[column]).any()

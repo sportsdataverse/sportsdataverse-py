@@ -1,0 +1,180 @@
+"""Trace contested CFB passers across ESPN drive plays and NCAA scorebooks.
+
+Run python -m tools.validation.cfb_passer_trace ESPN/cfb/json/raw NCAA/mfb/json.
+Only the independently checked game, team name and play crosswalk is an input.
+No source can be used to assign player credit automatically.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+from collections import Counter
+from pathlib import Path
+
+# ESPN game, NCAA contest, offense IDs and names, and unresolved ESPN play keys
+# within the NCAA archive (2013 onwards). Never infer offense by home/away.
+_CROSSWALK = (
+    (400869336, 200562, 2050, "Ball St.", [400869336101849907]),
+    (
+        400950579,
+        61559,
+        16,
+        "Sacramento St.",
+        [
+            400950579103944921,
+            400950579103944923,
+            400950579104849910,
+            400950579104849912,
+            400950579104849913,
+        ],
+    ),
+    (
+        401012765,
+        1521810,
+        30,
+        "Southern California",
+        [
+            401012765104967604,
+            401012765104967606,
+            401012765104967607,
+            401012765104967608,
+        ],
+    ),
+    (
+        401249031,
+        1977250,
+        21,
+        "San Diego St.",
+        [
+            401249031102868503,
+            401249031102895002,
+            401249031103849924,
+            401249031103868507,
+            401249031103895015,
+        ],
+    ),
+)
+
+
+def _whole(value: object) -> bool:
+    return type(value) is int
+
+
+def _signature(play: dict) -> tuple[str | None, tuple]:
+    start = play["start"]
+    down, distance = start["down"], start["distance"]
+    period, yards = play["period"]["number"], play["statYardage"]
+    if not all(map(_whole, (period, down, distance, yards))) or period < 1 or not 1 <= down <= 4 or distance < 0:
+        raise ValueError(f"Incomplete ESPN pass state for {play['id']}")
+    complete = {"Pass Reception": True, "Pass Incompletion": False}[play["type"]["text"]]
+    # Midfield alone needs no side. Do not compare a bare yard number on another spot.
+    spot = (start.get("possessionText") or "").split()
+    if spot == ["50"]:
+        side, line = None, 50
+    elif len(spot) == 2 and spot[1].isascii() and spot[1].isdigit() and 0 < int(spot[1]) <= 50:
+        side, line = spot[0], int(spot[1])
+    else:
+        raise ValueError(f"Invalid possession spot for {play['id']}")
+    return side, (down, distance, line, complete, yards)
+
+
+def candidates(play: dict, team: str, scorebook: dict) -> list[dict]:
+    """Return named, counted passes on single-period drives with the same state and result."""
+    side, signature = _signature(play)
+    period = play["period"]["number"]
+    drive_counts = Counter(d["drive_number"] for d in scorebook["drives"])
+    play_counts = Counter((p.get("drive_number"), p.get("play_number")) for p in scorebook["pbp"])
+    drives = {
+        d["drive_number"]
+        for d in scorebook["drives"]
+        if d["team"] == team
+        and all(map(_whole, (d["drive_number"], d["start_period"], d["end_period"])))
+        and d["drive_number"] > 0
+        and drive_counts[d["drive_number"]] == 1
+        and d["start_period"] == d["end_period"] == period
+    }
+    results = []
+    numeric = ("drive_number", "play_number", "down", "distance", "yard_line_number", "yards_gained")
+    for p in scorebook["pbp"]:
+        if p.get("drive_number") not in drives or p.get("offense") != team or p.get("play_type") != "pass":
+            continue
+        if p.get("no_play") is not False or not isinstance(p.get("passer"), str) or not p["passer"].strip():
+            continue
+        if type(p.get("pass_complete")) is not bool or not all(_whole(p.get(k)) for k in numeric):
+            continue
+        if p["play_number"] < 1 or play_counts[p["drive_number"], p["play_number"]] != 1:
+            continue
+        if side is not None and side != p.get("yard_line_side"):
+            continue
+        observed = (p["down"], p["distance"], p["yard_line_number"], p["pass_complete"], p["yards_gained"])
+        if observed == signature:
+            results.append({key: p[key] for key in ("drive_number", "play_number", "passer", "play_text")})
+    return results
+
+
+def _tag_claims(rows: list[dict]) -> None:
+    """A seemingly unique scorebook play may also match another ESPN play on the panel."""
+    incomplete = {r["contest"] for r in rows if "issue" in r}
+    claims = Counter((r["contest"], p["drive_number"], p["play_number"]) for r in rows for p in r["candidates"])
+    for row in rows:
+        matches = row["candidates"]
+        if not matches:
+            row["match"] = "invalid_evidence" if "issue" in row else "unmatched"
+        elif len(matches) > 1:
+            row["match"] = "multiple_candidates"
+        else:
+            key = (row["contest"], matches[0]["drive_number"], matches[0]["play_number"])
+            unique = "incomplete_panel" if row["contest"] in incomplete else "unique_on_panel"
+            row["match"] = "shared_candidate" if claims[key] > 1 else unique
+
+
+def _pass_evidence(play: dict, team: str, scorebook: dict) -> dict:
+    try:
+        return {"candidates": candidates(play, team, scorebook)}
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
+        return {"candidates": [], "issue": f"{type(exc).__name__}: {exc}"}
+
+
+def trace(raw: Path, ncaa: Path) -> list[dict]:
+    rows = []
+    for game, contest, team_id, team, ids in _CROSSWALK:
+        summary = json.loads((raw / f"{game}.json").read_bytes())
+        with gzip.open(ncaa / f"{contest}.json.gz", "rt", encoding="utf-8") as source:
+            scorebook = json.load(source)
+        if (
+            int(summary["header"]["id"]) != game
+            or int(scorebook["espn_game_id"]) != game
+            or int(scorebook["contest_id"]) != contest
+            or not scorebook["drives"]
+            or not scorebook["pbp"]
+            or [int(t["espn_team_id"]) for t in scorebook["teams"] if t["team"] == team] != [team_id]
+        ):
+            raise ValueError(f"Missing scorebook or changed crosswalk for {game}")
+        plays = [play for drive in summary["drives"]["previous"] for play in drive.get("plays", [])]
+        for play_id in ids:
+            (play,) = (p for p in plays if int(p["id"]) == play_id)
+            if int(play["start"]["team"]["id"]) != team_id:
+                raise ValueError(f"Offense changed for {play_id}")
+            rows.append(
+                {
+                    "game": game,
+                    "contest": contest,
+                    "play": play_id,
+                    "team": team,
+                    "text": play.get("text"),
+                    "start": play["start"].get("downDistanceText"),
+                    **_pass_evidence(play, team, scorebook),
+                }
+            )
+    _tag_claims(rows)
+    return rows
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("raw", type=Path)
+    parser.add_argument("ncaa", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(trace(args.raw, args.ncaa), indent=2))

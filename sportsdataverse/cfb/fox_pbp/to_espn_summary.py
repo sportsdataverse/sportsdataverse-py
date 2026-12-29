@@ -22,8 +22,8 @@ no codegen or reference-doc regeneration is involved.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Tuple
-
+from collections.abc import Mapping
+from typing import Any
 
 from sportsdataverse._codegen_runtime import _id_text
 from sportsdataverse.cfb.yahoo_pbp.to_espn_summary import ESPN_PLAY_TYPES as _YAHOO_CFB_PLAY_TYPES
@@ -31,8 +31,8 @@ from sportsdataverse.football.fox_common import (
     _fox_event_data,
     _fox_event_odds,
     _fox_odds_override,
-    _fox_to_espn_summary,
     _fox_team_id,
+    _fox_to_espn_summary,
     _has_pbp,
 )
 
@@ -41,7 +41,7 @@ from sportsdataverse.football.fox_common import (
 #: distinguishes: a blocked punt and its touchdown, a muffed punt, the officials' timeout, the
 #: two-minute warning and the end of regulation. A vocabulary may be wider than what the
 #: classifier emits; it is shared rather than re-derived so two CFB adapters cannot drift.
-ESPN_PLAY_TYPES: Dict[str, Tuple[str, Optional[str]]] = {
+ESPN_PLAY_TYPES: dict[str, tuple[str, str | None]] = {
     **_YAHOO_CFB_PLAY_TYPES,
     "17": ("Blocked Punt", "BP"),
     "30": ("Muffed Punt Recovery (Opponent)", None),
@@ -52,7 +52,7 @@ ESPN_PLAY_TYPES: Dict[str, Tuple[str, Optional[str]]] = {
 }
 
 
-def _crosswalk_fox_id(espn_id: Any, seasons: Tuple[int, ...]) -> Optional[str]:
+def _crosswalk_fox_id(espn_id: Any, seasons: tuple[int, ...]) -> str | None:
     """``fox_game_id`` for an ESPN event id from the published ``cfb_crosswalk`` asset, or None.
 
     Fox's CFB ids are opaque monotone integers with no computable form, so unlike Yahoo's there
@@ -68,7 +68,7 @@ def _crosswalk_fox_id(espn_id: Any, seasons: Tuple[int, ...]) -> Optional[str]:
     return _cfb_crosswalk_id(espn_id, seasons, "fox_game_id")
 
 
-def _current_cfb_seasons() -> Tuple[int, ...]:
+def _current_cfb_seasons() -> tuple[int, ...]:
     """``(previous, current)`` CFB seasons -- the window the crosswalk asset is read over."""
     from sportsdataverse.cfb.cfb_schedule import most_recent_cfb_season
 
@@ -76,7 +76,7 @@ def _current_cfb_seasons() -> Tuple[int, ...]:
     return (season - 1, season)
 
 
-def _resolve_fox_event_id(espn_id: Any, idmap_row: Optional[Mapping[str, Any]]) -> Tuple[Optional[str], str]:
+def _resolve_fox_event_id(espn_id: Any, idmap_row: Mapping[str, Any] | None) -> tuple[str | None, str]:
     """``(fox_event_id, provenance)`` for one ESPN event id; ``(None, ...)`` means hand over."""
     # through _id_text: a NaN id-map cell is truthy and would be fetched as "nan" (#930)
     row = idmap_row or {}
@@ -91,8 +91,8 @@ def _resolve_fox_event_id(espn_id: Any, idmap_row: Optional[Mapping[str, Any]]) 
 
 
 def _fox_cfb_to_espn_summary(
-    fox: Mapping[str, Any], idmap_row: Mapping[str, Any], *, odds: Optional[Mapping[str, Any]] = None
-) -> Tuple[Dict[str, Any], List[str]]:
+    fox: Mapping[str, Any], idmap_row: Mapping[str, Any], *, odds: Mapping[str, Any] | None = None
+) -> tuple[dict[str, Any], list[str]]:
     """Project one Fox CFB game onto an ESPN-summary-shaped dict (see ``fox_common``)."""
     return _fox_to_espn_summary(
         fox,
@@ -185,7 +185,7 @@ def _fox_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     )
 
 
-def _fox_odds(payload: Mapping[str, Any], odds_payload: Any, fox_event_id: Optional[str]) -> Optional[Dict[str, Any]]:
+def _fox_odds(payload: Mapping[str, Any], odds_payload: Any, fox_event_id: str | None) -> dict[str, Any] | None:
     """Fox's closing six-pack as ``odds_override``, fetched only when nothing else stated one.
 
     The stored closing line beside the id map wins; this is the fall-back that keeps a Fox

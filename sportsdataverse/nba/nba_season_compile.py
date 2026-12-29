@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import logging
 import os
+import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, List, Optional, Union
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .nba_possessions import RawStoreDir
@@ -80,8 +82,8 @@ def _index_select(frame: pl.DataFrame) -> pl.DataFrame:
 
 
 def _season_index_from_store(
-    season: int, season_type: str, raw_store_dir: "RawStoreDir", league_id: str = "00"
-) -> Optional[pl.DataFrame]:
+    season: int, season_type: str, raw_store_dir: RawStoreDir, league_id: str = "00"
+) -> pl.DataFrame | None:
     """``(game_id, game_date)`` index from a COMMITTED leaguegamelog in the raw
     store (local dir or ``http(s)://`` base), or ``None`` when the store is unset,
     the capture is absent, or it holds no game of *league_id*.
@@ -120,10 +122,10 @@ def _season_game_index(
     season: int,
     season_type: str,
     *,
-    proxy_url: Optional[str] = None,
-    raw_store_dir: "RawStoreDir" = None,
+    proxy_url: str | None = None,
+    raw_store_dir: RawStoreDir = None,
     league_id: str = "00",
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
 ) -> pl.DataFrame:
     """``(game_id, game_date)`` index for a season from leaguegamelog (monkeypatchable).
 
@@ -182,27 +184,14 @@ def _season_game_index(
     return _index_select(log)
 
 
-def _game_ids_for_season(
-    season: int,
-    season_type: str,
-    *,
-    proxy_url: Optional[str] = None,
-    raw_store_dir: "RawStoreDir" = None,
-) -> List[str]:
-    """Return the (deduped) game ids for a season (delegates to :func:`_season_game_index`)."""
-    return _season_game_index(season, season_type, proxy_url=proxy_url, raw_store_dir=raw_store_dir)[
-        "game_id"
-    ].to_list()
-
-
 def _fetch_possessions(
     game_id: str,
     league_id: str,
     *,
     lineup_source: str = "auto",
-    proxy_url: Optional[str] = None,
+    proxy_url: str | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
 ) -> pl.DataFrame:
     """Fetch one game's possession+lineup frame (monkeypatchable).
 
@@ -235,112 +224,148 @@ def _fetch_possessions(
     )
 
 
+class _UnexpectedGame(ValueError):
+    """A cache or fetched payload is empty or belongs to another game."""
+
+
+def _validate_game(frame: pl.DataFrame, gid: str) -> None:
+    if "game_id" not in frame or frame["game_id"].unique().to_list() != [gid]:
+        raise _UnexpectedGame(f"expected possessions for game {gid} only")
+
+
+def _cache_game(frame: pl.DataFrame, gid: str, destination: Path) -> None:
+    """Never truncate the last valid game if a refresh is interrupted."""
+    _validate_game(frame, gid)
+    with tempfile.NamedTemporaryFile(dir=destination.parent, suffix=".tmp", delete=False) as stream:
+        pending = Path(stream.name)
+    try:
+        frame.write_parquet(pending)
+        pending.replace(destination)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def _compile_games(
+    game_ids: list[str],
+    cdir: Path,
+    *,
+    resume: bool,
+    lineup_source: str,
+    delay_s: float,
+    fetch: Callable[[str], pl.DataFrame],
+) -> list[pl.DataFrame]:
+    """Resume in discovery order. Only a successful fetch incurs the throttle delay."""
+    frames: list[pl.DataFrame] = []
+    total = len(game_ids)
+
+    for i, gid in enumerate(game_ids, 1):
+        cache_path = cdir / _game_cache_key(gid, lineup_source)
+
+        # --- cache hit ---
+        if resume and cache_path.exists():
+            try:
+                cached = pl.read_parquet(cache_path)
+                _validate_game(cached, gid)
+                frames.append(cached)
+                continue
+            except Exception as exc:  # corrupt cache -> fall through to re-fetch
+                _LOG.warning("re-fetch %s: bad cache (%s)", gid, exc)
+
+        # --- live fetch (throttle only on successful fetches, not failures) ---
+        try:
+            poss = fetch(gid)
+        except Exception as exc:
+            _LOG.warning("skip game %s (%d/%d): fetch failed: %s", gid, i, total, exc)
+            continue
+        if delay_s:
+            time.sleep(delay_s)
+
+        if poss.is_empty():
+            _LOG.info("skip game %s (%d/%d): no possessions", gid, i, total)
+            continue
+
+        try:
+            _cache_game(poss, gid, cache_path)
+        except _UnexpectedGame as exc:
+            _LOG.warning("skip game %s (%d/%d): invalid possessions: %s", gid, i, total, exc)
+            continue
+        frames.append(poss)
+        _LOG.info("compiled %s (%d/%d)", gid, i, total)
+
+    return frames
+
+
+def _assemble_season(frames: list[pl.DataFrame], index: pl.DataFrame, season: int) -> pl.DataFrame:
+    """Tag compiled possessions and fail if any game lacks a date."""
+    if frames:
+        out = pl.concat(frames, how="diagonal_relaxed").join(index, on="game_id", how="left", maintain_order="left")
+        n_missing = int(out["game_date"].null_count())
+        if n_missing:
+            raise ValueError(f"game_date join failed for {n_missing} possessions — season game index incomplete")
+        out = out.with_columns(pl.lit(season).alias("season"))
+    else:
+        out = pl.DataFrame(schema={"game_id": pl.Utf8, "game_date": pl.Date, "season": pl.Int64})
+
+    return out
+
+
 def compile_nba_season(
     season: int,
     season_type: str = "Regular Season",
     *,
     resume: bool = True,
-    cache_dir: Optional[str] = None,
+    cache_dir: str | None = None,
     delay_s: float = 0.6,
     lineup_source: str = "auto",
-    proxy_provider: Optional[Callable[[], Optional[str]]] = None,
+    proxy_provider: Callable[[], str | None] | None = None,
     raw_store_dir: RawStoreDir = None,
-    raw_store_readonly: Optional[bool] = None,
+    raw_store_readonly: bool | None = None,
     league_id: str = "00",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
-    """Compile a full season's possession stint matrix (cached + resumable + throttled).
+) -> pl.DataFrame | pd.DataFrame:
+    """Compile the season's possession stints, resuming from the per-game cache.
 
-    Discovers game ids, dedupes, then per game loads the cached parquet if present
-    (``resume``), else fetches via :func:`_fetch_possessions`, caches it, and sleeps
-    ``delay_s`` (throttle; only on live fetches). A game that errors or returns no
-    possessions is logged and skipped (best-effort — a per-game failure never
-    raises; see ``Raises`` for the game_date integrity error). The assembled
-    frame is tagged with a ``season`` column.
+    Discover games once and process each distinct ID in schedule order. A failed or
+    empty game is logged and skipped. A missing date on a compiled game is an error.
 
     Args:
-        season: Season END year (e.g. 2024 for 2023-24).
+        season: End year (2024 for 2023-24), or calendar year for the WNBA.
         season_type: ``"Regular Season"`` (default) or ``"Playoffs"``.
-        resume: Reuse per-game cached parquet when present.
-        cache_dir: Cache root; defaults to ``SDV_PY_NBA_CACHE_DIR`` or
+        resume: Reuse existing per-game parquet files.
+        cache_dir: Cache root. Defaults to ``SDV_PY_NBA_CACHE_DIR``, then
             ``~/.sdv_py_nba_cache/possessions``.
-        delay_s: Seconds to sleep after each live fetch (rate-limit throttle).
-        lineup_source: Which on-court lineup producer to use — ``"auto"``
-            (default; tries rotation then falls back to pbp), ``"rotation"``
-            (gamerotation endpoint only), or ``"pbp"`` (pbp-derived, no
-            gamerotation fetch — useful when the gamerotation endpoint is
-            throttled or unavailable).
-        proxy_provider: Optional zero-arg callable returning a proxy URL (or
-            ``None``). **Called once for game discovery, then once per game**
-            (``N + 1`` calls for an ``N``-game season), so a rotating pool
-            spreads a season's fetches across many exit IPs rather than
-            hammering ``stats.nba.com`` from one address. ``stats.nba.com``
-            rejects or hangs on datacenter/cloud IPs, so an unattended host
-            (CI, a droplet) MUST supply one — a proxied request is judged on
-            the proxy's exit IP, which is what makes such a host viable at all.
-            Note discovery is proxied too: an unproxied index call returns no
-            rows there, compiling the season to zero games without an error.
-            Any ``() -> str | None`` works; a round-robin pool's ``.next``
-            matches the signature directly::
-
-                compile_nba_season(2024, proxy_provider=round_robin.next)
-
-        raw_store_dir: Explicit raw JSON store root forwarded to every
-            per-game fetch — a single path, or a per-endpoint mapping
-            (``"*"`` default key) so payload families can live in
-            independent trees. ``None`` -> env vars (per-endpoint
-            ``SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}``, then the generic
-            ``SDV_PY_NBA_RAW_JSON_DIR``); ``""`` force-disables. Same
-            spirit as ``cache_dir``'s arg-over-env precedence.
-        raw_store_readonly: If ``True``, per-game fetches are fully offline —
-            the store is the only source, and a game with no capture raises
-            :class:`~sportsdataverse.errors.RawStoreMissError`, which this
-            loop's per-game handler logs and skips (so an uncaptured game is
-            visibly skipped instead of silently completed from the live API).
-            Discovery is offline too: with no committed leaguegamelog for the
-            season and league, the compile raises ``RawStoreMissError``.
-            ``None`` defers to ``SDV_PY_NBA_RAW_JSON_READONLY``.
-        league_id: stats ``LeagueID`` sent to game discovery and every per-game
-            fetch: ``"00"`` NBA (default), ``"10"`` WNBA (``season`` is then the
-            calendar year; discovery reads stats.wnba.com), ``"20"`` G League.
+        delay_s: Seconds to sleep after a successful fetch. Cache hits and failures skip it.
+        lineup_source: ``"auto"`` tries rotation then play-by-play. ``"rotation"`` uses
+            gamerotation only and ``"pbp"`` avoids that endpoint entirely.
+        proxy_provider: Zero-argument callback returning a proxy URL or ``None``.
+            Called once for discovery and once per uncached game. Hosts without
+            direct stats access need a working route for discovery as well, or
+            the index may be empty. A rotating pool can supply ``round_robin.next``.
+        raw_store_dir: Raw JSON root or endpoint-to-root mapping (``"*"`` for a
+            default). ``""`` disables the store. ``None`` checks
+            ``SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}``, then ``SDV_PY_NBA_RAW_JSON_DIR``.
+        raw_store_readonly: Read only captured data for discovery and per-game fetches.
+            Missing game captures are logged and skipped. A missing index stops the
+            compile. ``None`` defers to ``SDV_PY_NBA_RAW_JSON_READONLY``.
+        league_id: Stats LeagueID for discovery and games. ``"00"`` selects the NBA,
+            ``"10"`` the WNBA (stats.wnba.com), and ``"20"`` the G League.
         return_as_pandas: Return pandas instead of polars.
 
     Returns:
-        The season possession frame (+ ``season`` and ``game_date`` cols). Empty
-        typed frame if no games.
+        Possessions with ``season`` and ``game_date``, or a typed empty frame.
 
     Raises:
-        ValueError: If ``league_id`` is not one of ``"00"``, ``"10"``, ``"20"``.
-        RawStoreMissError: Read-only (``raw_store_readonly`` or the env var) and
-            the store holds no leaguegamelog for this season and league.
-        ValueError: If any compiled possession's ``game_id`` is missing (or has a
-            null) ``game_date`` in the season index — surfaced as an explicit
-            error rather than silently emitting null dates.
+        ValueError: Unsupported league or missing game date in the season index.
+        RawStoreMissError: Read-only discovery lacks a leaguegamelog capture.
 
     Example:
-        Compile the 2023-24 regular season (requires live stats.nba.com access)::
+        Compile 2023-24, then reuse its cache for pandas and select other schedules::
 
             from sportsdataverse.nba.nba_season_compile import compile_nba_season
 
             poss = compile_nba_season(2024)
-            print(poss.shape)          # (n_possessions, n_cols)
-            print(poss["season"][0])   # 2024
-
-        Resume a partially completed run and return as pandas::
-
             poss_pd = compile_nba_season(2024, resume=True, return_as_pandas=True)
-            print(type(poss_pd))       # <class 'pandas.core.frame.DataFrame'>
-
-        Compile Playoffs with a custom cache directory::
-
-            poss = compile_nba_season(
-                2024,
-                season_type="Playoffs",
-                cache_dir="/tmp/nba_cache",
-            )
-
-        Compile a G League season from the same pipeline::
-
+            playoffs = compile_nba_season(2024, season_type="Playoffs", cache_dir="/tmp/nba_cache")
             gl = compile_nba_season(2024, league_id="20")
     """
     if league_id not in _LEAGUE_IDS:
@@ -358,56 +383,26 @@ def compile_nba_season(
         league_id=league_id,
         raw_store_readonly=raw_store_readonly,
     )
-    # dedupe preserving order
-    game_ids = list(dict.fromkeys(index["game_id"].to_list()))
 
-    frames: List[pl.DataFrame] = []
-    total = len(game_ids)
+    def fetch(gid: str) -> pl.DataFrame:
+        # Rotate the proxy only on cache misses, once for each game fetched.
+        return _fetch_possessions(
+            gid,
+            league_id,
+            lineup_source=lineup_source,
+            proxy_url=proxy_provider() if proxy_provider is not None else None,
+            raw_store_dir=raw_store_dir,
+            raw_store_readonly=raw_store_readonly,
+        )
 
-    for i, gid in enumerate(game_ids, 1):
-        cache_path = cdir / _game_cache_key(gid, lineup_source)
-
-        # --- cache hit ---
-        if resume and cache_path.exists():
-            try:
-                frames.append(pl.read_parquet(cache_path))
-                continue
-            except Exception as exc:  # corrupt cache -> fall through to re-fetch
-                _LOG.warning("re-fetch %s: bad cache (%s)", gid, exc)
-
-        # --- live fetch (throttle only on successful fetches, not failures) ---
-        try:
-            # Called PER GAME so a pool (e.g. RoundRobin.next) rotates the exit IP
-            # across the season instead of hammering stats.nba.com from one address.
-            poss = _fetch_possessions(
-                gid,
-                league_id,
-                lineup_source=lineup_source,
-                proxy_url=proxy_provider() if proxy_provider is not None else None,
-                raw_store_dir=raw_store_dir,
-                raw_store_readonly=raw_store_readonly,
-            )
-        except Exception as exc:
-            _LOG.warning("skip game %s (%d/%d): fetch failed: %s", gid, i, total, exc)
-            continue
-        if delay_s:
-            time.sleep(delay_s)
-
-        if poss.is_empty():
-            _LOG.info("skip game %s (%d/%d): no possessions", gid, i, total)
-            continue
-
-        poss.write_parquet(cache_path)
-        frames.append(poss)
-        _LOG.info("compiled %s (%d/%d)", gid, i, total)
-
-    if frames:
-        out = pl.concat(frames, how="diagonal_relaxed").join(index, on="game_id", how="left")
-        n_missing = int(out["game_date"].null_count())
-        if n_missing:
-            raise ValueError(f"game_date join failed for {n_missing} possessions — season game index incomplete")
-        out = out.with_columns(pl.lit(season).alias("season"))
-    else:
-        out = pl.DataFrame(schema={"game_id": pl.Utf8, "game_date": pl.Date, "season": pl.Int64})
-
+    game_ids = index.get_column("game_id").unique(maintain_order=True).to_list()
+    frames = _compile_games(
+        game_ids,
+        cdir,
+        resume=resume,
+        lineup_source=lineup_source,
+        delay_s=delay_s,
+        fetch=fetch,
+    )
+    out = _assemble_season(frames, index, season)
     return out.to_pandas() if return_as_pandas else out

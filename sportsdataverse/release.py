@@ -620,6 +620,44 @@ def sportsdataverse_upload(
     return False  # pragma: no cover - loop always returns or raises
 
 
+def _write_release_formats(
+    df: pl.DataFrame, file_name: str, sportsdataverse_type: str, requested: list[str]
+) -> list[Path]:
+    stamped_at = datetime.now()
+    metadata = {
+        "sportsdataverse_type": sportsdataverse_type,
+        "sportsdataverse_timestamp": str(stamped_at),
+    }
+
+    temp_dir = Path(tempfile.mkdtemp(prefix="sdv_release_"))
+    written: list[Path] = []
+    if "rds" in requested:
+        path = temp_dir / f"{file_name}.rds"
+        # attribute parity with R: attr(df, "sportsdataverse_type"/"..._timestamp")
+        write_rds(
+            df,
+            path,
+            attributes={
+                "sportsdataverse_type": sportsdataverse_type,
+                "sportsdataverse_timestamp": stamped_at,
+            },
+        )
+        written.append(path)
+    if "csv" in requested:
+        path = temp_dir / f"{file_name}.csv"
+        df.write_csv(path)
+        written.append(path)
+    if "csv.gz" in requested:
+        path = temp_dir / f"{file_name}.csv.gz"
+        df.write_csv(path, compression="gzip")
+        written.append(path)
+    if "parquet" in requested:
+        path = temp_dir / f"{file_name}.parquet"
+        df.write_parquet(path, metadata=metadata)
+        written.append(path)
+    return written
+
+
 def sportsdataverse_save(
     data_frame: Any,
     file_name: str,
@@ -706,38 +744,7 @@ def sportsdataverse_save(
                     stacklevel=2,
                 )
 
-    stamped_at = datetime.now()
-    metadata = {
-        "sportsdataverse_type": sportsdataverse_type,
-        "sportsdataverse_timestamp": str(stamped_at),
-    }
-
-    temp_dir = Path(tempfile.mkdtemp(prefix="sdv_release_"))
-    written: list[Path] = []
-    if "rds" in requested:
-        path = temp_dir / f"{file_name}.rds"
-        # attribute parity with R: attr(df, "sportsdataverse_type"/"..._timestamp")
-        write_rds(
-            df,
-            path,
-            attributes={
-                "sportsdataverse_type": sportsdataverse_type,
-                "sportsdataverse_timestamp": stamped_at,
-            },
-        )
-        written.append(path)
-    if "csv" in requested:
-        path = temp_dir / f"{file_name}.csv"
-        df.write_csv(path)
-        written.append(path)
-    if "csv.gz" in requested:
-        path = temp_dir / f"{file_name}.csv.gz"
-        df.write_csv(path, compression="gzip")
-        written.append(path)
-    if "parquet" in requested:
-        path = temp_dir / f"{file_name}.parquet"
-        df.write_parquet(path, metadata=metadata)
-        written.append(path)
+    written = _write_release_formats(df, file_name, sportsdataverse_type, requested)
 
     sportsdataverse_upload(written, tag=release_tag, pkg_function=pkg_function, repo=repo)
     return written

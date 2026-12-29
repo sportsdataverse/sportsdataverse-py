@@ -10,13 +10,12 @@ concurrent-validity oracle, never as a model input.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
-from sportsdataverse._temporal import as_date
-
-from sportsdataverse.mlb.mlb_hitting_constants import SWING_DESCRIPTIONS, TAKE_DESCRIPTIONS
+from sportsdataverse.mlb.mlb_hitting_constants import SWING_DESCRIPTIONS, TAKE_DESCRIPTIONS, _with_batter_season
 from sportsdataverse.mlb.mlb_statcast_extra import mlb_statcast_search
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only import
@@ -139,12 +138,71 @@ def rv_lookup(pitches_with_decision: pl.DataFrame, surfaces: pl.DataFrame) -> pl
     return out.with_columns(rv_chosen=rv_chosen, rv_optimal=rv_optimal)
 
 
+def _score_swing_decisions(pitches: pl.DataFrame) -> pl.DataFrame:
+    """Compare each decision with the league swing rate for the same zone and count."""
+    pitches = _add_decision(pitches)
+    surfaces = swing_take_surfaces(pitches)
+
+    # league swing rate per (zone, count) cell -- the "neutral" decision-maker baseline
+    league_rate = (
+        pitches.filter(pl.col("zone").is_not_null() & pl.col("decision").is_not_null())
+        .with_columns(pl.col("zone").cast(pl.Int64))
+        .group_by("zone", "count")
+        .agg((pl.col("decision") == "swing").mean().alias("league_swing_rate"))
+    )
+
+    scored = rv_lookup(pitches, surfaces).join(league_rate, on=["zone", "count"], how="left")
+    scored = scored.with_columns(
+        (
+            pl.col("league_swing_rate").fill_null(0.0) * pl.col("rv_swing")
+            + (1.0 - pl.col("league_swing_rate").fill_null(0.0)) * pl.col("rv_take")
+        ).alias("rv_neutral")
+    )
+    return scored.with_columns(
+        # swing_take_runs credits each decision the pitch's ACTUAL run value
+        # (delta_run_exp), matching Savant's swing/take methodology. Using the
+        # surface-average rv_chosen here instead averages away the batter's own
+        # outcome signal and tanks the concurrent-validity correlation (0.30 vs
+        # ~0.90 full-season -- see tools/models/mlb_hitting/fit_swing_take.py).
+        pl.when(pl.col("decision").is_not_null()).then(pl.col("delta_run_exp")).otherwise(None).alias("_decision_rv"),
+        (pl.col("rv_chosen") - pl.col("rv_neutral")).alias("_agg_term"),
+        (pl.col("decision") == "swing").alias("_is_swing"),
+        (pl.col("zone").cast(pl.Int64).is_in(list(_CHASE_ZONES)) & (pl.col("decision") == "swing")).alias(
+            "_is_chase_swing"
+        ),
+        pl.col("zone").cast(pl.Int64).is_in(list(_CHASE_ZONES)).alias("_is_chase_pitch"),
+    )
+
+
+def _batter_decision_totals(scored: pl.DataFrame) -> pl.DataFrame:
+    return (
+        scored.group_by("batter", "season")
+        .agg(
+            pl.len().alias("pitches"),
+            pl.col("_decision_rv").fill_null(0.0).sum().alias("swing_take_runs"),
+            pl.col("_agg_term").fill_null(0.0).sum().alias("selective_agg"),
+            pl.col("_is_swing").fill_null(False).sum().alias("n_swings"),
+            pl.col("_is_chase_swing").fill_null(False).sum().alias("_chase_swings"),
+            pl.col("_is_chase_pitch").fill_null(False).sum().alias("_chase_pitches"),
+        )
+        .with_columns(
+            pl.when(pl.col("_chase_pitches") > 0)
+            .then(pl.col("_chase_swings") / pl.col("_chase_pitches"))
+            .otherwise(0.0)
+            .alias("chase_rate")
+        )
+        .select("batter", "season", "pitches", "swing_take_runs", "selective_agg", "chase_rate", "n_swings")
+        .cast(_SWING_DECISION_SCHEMA)
+        .sort("batter", "season")
+    )
+
+
 @overload
 def mlb_swing_decision(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = ...,
+    puller: Callable[..., pl.DataFrame] | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
@@ -152,16 +210,16 @@ def mlb_swing_decision(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = ...,
+    puller: Callable[..., pl.DataFrame] | None = ...,
     return_as_pandas: Literal[True],
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 def mlb_swing_decision(
     start_dt: str,
     end_dt: str,
     *,
-    puller: Optional[Callable[..., pl.DataFrame]] = None,
+    puller: Callable[..., pl.DataFrame] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per player-season swing/take run value + selective-aggression (SEAGER analog).
 
     Pulls pitches via ``puller(start_dt, end_dt, player_type="batter")``,
@@ -217,68 +275,8 @@ def mlb_swing_decision(
             return empty.to_pandas()
         return empty
 
-    pitches = pitches.with_columns(pl.col("batter").cast(pl.Int64))
-    if "game_year" in pitches.columns:
-        season_expr = pl.col("game_year").cast(pl.Int64)
-    elif pitches.schema["game_date"] == pl.Utf8:
-        season_expr = pl.col("game_date").str.to_date().dt.year().cast(pl.Int64)
-    else:
-        season_expr = as_date(pl.col("game_date")).dt.year().cast(pl.Int64)
-    pitches = pitches.with_columns(season_expr.alias("season"))
-
-    pitches = _add_decision(pitches)
-    surfaces = swing_take_surfaces(pitches)
-
-    # league swing rate per (zone, count) cell -- the "neutral" decision-maker baseline
-    league_rate = (
-        pitches.filter(pl.col("zone").is_not_null() & pl.col("decision").is_not_null())
-        .with_columns(pl.col("zone").cast(pl.Int64))
-        .group_by("zone", "count")
-        .agg((pl.col("decision") == "swing").mean().alias("league_swing_rate"))
-    )
-
-    scored = rv_lookup(pitches, surfaces).join(league_rate, on=["zone", "count"], how="left")
-    scored = scored.with_columns(
-        (
-            pl.col("league_swing_rate").fill_null(0.0) * pl.col("rv_swing")
-            + (1.0 - pl.col("league_swing_rate").fill_null(0.0)) * pl.col("rv_take")
-        ).alias("rv_neutral")
-    )
-    scored = scored.with_columns(
-        # swing_take_runs credits each decision the pitch's ACTUAL run value
-        # (delta_run_exp), matching Savant's swing/take methodology. Using the
-        # surface-average rv_chosen here instead averages away the batter's own
-        # outcome signal and tanks the concurrent-validity correlation (0.30 vs
-        # ~0.90 full-season -- see tools/models/mlb_hitting/fit_swing_take.py).
-        pl.when(pl.col("decision").is_not_null()).then(pl.col("delta_run_exp")).otherwise(None).alias("_decision_rv"),
-        (pl.col("rv_chosen") - pl.col("rv_neutral")).alias("_agg_term"),
-        (pl.col("decision") == "swing").alias("_is_swing"),
-        (pl.col("zone").cast(pl.Int64).is_in(list(_CHASE_ZONES)) & (pl.col("decision") == "swing")).alias(
-            "_is_chase_swing"
-        ),
-        pl.col("zone").cast(pl.Int64).is_in(list(_CHASE_ZONES)).alias("_is_chase_pitch"),
-    )
-
-    result = (
-        scored.group_by("batter", "season")
-        .agg(
-            pl.len().alias("pitches"),
-            pl.col("_decision_rv").fill_null(0.0).sum().alias("swing_take_runs"),
-            pl.col("_agg_term").fill_null(0.0).sum().alias("selective_agg"),
-            pl.col("_is_swing").fill_null(False).sum().alias("n_swings"),
-            pl.col("_is_chase_swing").fill_null(False).sum().alias("_chase_swings"),
-            pl.col("_is_chase_pitch").fill_null(False).sum().alias("_chase_pitches"),
-        )
-        .with_columns(
-            pl.when(pl.col("_chase_pitches") > 0)
-            .then(pl.col("_chase_swings") / pl.col("_chase_pitches"))
-            .otherwise(0.0)
-            .alias("chase_rate")
-        )
-        .select("batter", "season", "pitches", "swing_take_runs", "selective_agg", "chase_rate", "n_swings")
-        .cast(_SWING_DECISION_SCHEMA)
-        .sort("batter", "season")
-    )
+    scored = _score_swing_decisions(_with_batter_season(pitches))
+    result = _batter_decision_totals(scored)
 
     if return_as_pandas:
         return result.to_pandas()

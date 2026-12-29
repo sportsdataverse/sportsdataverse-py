@@ -21,7 +21,7 @@ quota.
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Union
 
 from sportsdataverse._codegen_runtime import _check_status, _json_body, _transport_errors
 from sportsdataverse.dl_utils import download
@@ -65,10 +65,10 @@ TOA_BASE = "https://api.the-odds-api.com/v4"
 
 # Most-recent quota snapshot, refreshed from response headers on every call so
 # toa_usage() can report it without spending a request.
-_USAGE: Dict[str, Optional[int]] = {"requests_remaining": None, "requests_used": None, "last_cost": None}
+_USAGE: dict[str, int | None] = {"requests_remaining": None, "requests_used": None, "last_cost": None}
 
 
-def _toa_key(api_key: Optional[str]) -> str:
+def _toa_key(api_key: str | None) -> str:
     """Resolve the API key: explicit ``api_key`` arg, else ``ODDS_API_KEY`` env."""
     key = api_key or os.environ.get("ODDS_API_KEY")
     if not key:
@@ -79,7 +79,7 @@ def _toa_key(api_key: Optional[str]) -> str:
     return key
 
 
-def _bool_str(value: Optional[bool]) -> Optional[str]:
+def _bool_str(value: bool | None) -> str | None:
     """Render a bool as the lowercase ``"true"``/``"false"`` the API expects; pass ``None`` through."""
     if value is None:
         return None
@@ -90,10 +90,10 @@ def _bool_str(value: Optional[bool]) -> Optional[str]:
 
 def _toa_get(
     path: str,
-    params: Optional[Dict] = None,
-    api_key: Optional[str] = None,
+    params: dict | None = None,
+    api_key: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[Dict, List]:
+) -> dict | list:
     """GET a JSON payload from ``api.the-odds-api.com``, injecting the API key.
 
     Args:
@@ -166,13 +166,13 @@ def toa_usage(return_as_pandas: bool = False) -> DataFrameT:
 
 
 def toa_sports(
-    all_sports: Optional[bool] = None,
-    api_key: Optional[str] = None,
+    all_sports: bool | None = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, List]:
+) -> DataFrameT | list:
     """List the sports/leagues available from The Odds API (``/v4/sports``). Quota: free.
 
     Args:
@@ -200,23 +200,23 @@ def toa_sports(
 def toa_sports_odds(
     sport: str = "americanfootball_nfl",
     regions: str = "us",
-    markets: Optional[str] = "h2h",
-    odds_format: Optional[str] = "american",
-    date_format: Optional[str] = "iso",
-    event_ids: Optional[str] = None,
-    bookmakers: Optional[str] = None,
-    commence_time_from: Optional[str] = None,
-    commence_time_to: Optional[str] = None,
-    include_links: Optional[bool] = None,
-    include_sids: Optional[bool] = None,
-    include_bet_limits: Optional[bool] = None,
-    include_rotation_numbers: Optional[bool] = None,
-    api_key: Optional[str] = None,
+    markets: str | None = "h2h",
+    odds_format: str | None = "american",
+    date_format: str | None = "iso",
+    event_ids: str | None = None,
+    bookmakers: str | None = None,
+    commence_time_from: str | None = None,
+    commence_time_to: str | None = None,
+    include_links: bool | None = None,
+    include_sids: bool | None = None,
+    include_bet_limits: bool | None = None,
+    include_rotation_numbers: bool | None = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, List]:
+) -> DataFrameT | list:
     """Current odds for a sport (``/v4/sports/{sport}/odds``), one row per outcome.
 
     Args:
@@ -269,15 +269,15 @@ def toa_sports_odds(
 
 def toa_sports_scores(
     sport: str = "americanfootball_nfl",
-    days_from: Optional[int] = None,
-    date_format: Optional[str] = "iso",
-    event_ids: Optional[str] = None,
-    api_key: Optional[str] = None,
+    days_from: int | None = None,
+    date_format: str | None = "iso",
+    event_ids: str | None = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, List]:
+) -> DataFrameT | list:
     """Live + recently-completed scores for a sport (``/v4/sports/{sport}/scores``).
 
     Quota: 1 credit, or 2 with ``days_from``.
@@ -310,17 +310,17 @@ def toa_sports_scores(
 
 def toa_sports_events(
     sport: str = "americanfootball_nfl",
-    date_format: Optional[str] = "iso",
-    event_ids: Optional[str] = None,
-    commence_time_from: Optional[str] = None,
-    commence_time_to: Optional[str] = None,
-    include_rotation_numbers: Optional[bool] = None,
-    api_key: Optional[str] = None,
+    date_format: str | None = "iso",
+    event_ids: str | None = None,
+    commence_time_from: str | None = None,
+    commence_time_to: str | None = None,
+    include_rotation_numbers: bool | None = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, List]:
+) -> DataFrameT | list:
     """Upcoming + live events for a sport (``/v4/sports/{sport}/events``). Quota: free.
 
     Args:
@@ -360,21 +360,21 @@ def toa_event_odds(
     sport: str,
     event_id: str,
     regions: str = "us",
-    markets: Optional[str] = "h2h",
-    odds_format: Optional[str] = "american",
-    date_format: Optional[str] = "iso",
-    bookmakers: Optional[str] = None,
-    include_links: Optional[bool] = None,
-    include_sids: Optional[bool] = None,
-    include_bet_limits: Optional[bool] = None,
-    include_multipliers: Optional[bool] = None,
-    include_rotation_numbers: Optional[bool] = None,
-    api_key: Optional[str] = None,
+    markets: str | None = "h2h",
+    odds_format: str | None = "american",
+    date_format: str | None = "iso",
+    bookmakers: str | None = None,
+    include_links: bool | None = None,
+    include_sids: bool | None = None,
+    include_bet_limits: bool | None = None,
+    include_multipliers: bool | None = None,
+    include_rotation_numbers: bool | None = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, Dict]:
+) -> DataFrameT | dict:
     """Odds for a single event, incl. player-prop markets
     (``/v4/sports/{sport}/events/{eventId}/odds``).
 
@@ -428,14 +428,14 @@ def toa_event_markets(
     sport: str,
     event_id: str,
     regions: str = "us",
-    bookmakers: Optional[str] = None,
-    date_format: Optional[str] = "iso",
-    api_key: Optional[str] = None,
+    bookmakers: str | None = None,
+    date_format: str | None = "iso",
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, Dict]:
+) -> DataFrameT | dict:
     """Markets available for a single event
     (``/v4/sports/{sport}/events/{eventId}/markets``). Quota: 1 credit per call.
 
@@ -468,12 +468,12 @@ def toa_event_markets(
 
 def toa_sports_participants(
     sport: str = "americanfootball_nfl",
-    api_key: Optional[str] = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, List]:
+) -> DataFrameT | list:
     """Teams / participants for a sport (``/v4/sports/{sport}/participants``). Quota: 1 credit.
 
     Args:
@@ -501,17 +501,17 @@ def toa_sports_odds_history(
     sport: str = "americanfootball_nfl",
     date: str = "2023-11-29T22:45:00Z",
     regions: str = "us",
-    markets: Optional[str] = "h2h",
-    odds_format: Optional[str] = "american",
-    date_format: Optional[str] = "iso",
-    event_ids: Optional[str] = None,
-    bookmakers: Optional[str] = None,
-    api_key: Optional[str] = None,
+    markets: str | None = "h2h",
+    odds_format: str | None = "american",
+    date_format: str | None = "iso",
+    event_ids: str | None = None,
+    bookmakers: str | None = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, Dict]:
+) -> DataFrameT | dict:
     """Historical odds snapshot for a sport
     (``/v4/historical/sports/{sport}/odds``). Paid plans only.
 
@@ -557,17 +557,17 @@ def toa_sports_odds_history(
 def toa_sports_events_history(
     sport: str = "americanfootball_nfl",
     date: str = "2023-11-29T22:45:00Z",
-    date_format: Optional[str] = "iso",
-    event_ids: Optional[str] = None,
-    commence_time_from: Optional[str] = None,
-    commence_time_to: Optional[str] = None,
-    include_rotation_numbers: Optional[bool] = None,
-    api_key: Optional[str] = None,
+    date_format: str | None = "iso",
+    event_ids: str | None = None,
+    commence_time_from: str | None = None,
+    commence_time_to: str | None = None,
+    include_rotation_numbers: bool | None = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, Dict]:
+) -> DataFrameT | dict:
     """Historical events snapshot for a sport
     (``/v4/historical/sports/{sport}/events``). Paid plans only.
 
@@ -612,18 +612,18 @@ def toa_event_odds_history(
     event_id: str,
     date: str = "2023-11-29T22:45:00Z",
     regions: str = "us",
-    markets: Optional[str] = "h2h",
-    odds_format: Optional[str] = "american",
-    date_format: Optional[str] = "iso",
-    bookmakers: Optional[str] = None,
-    include_rotation_numbers: Optional[bool] = None,
-    include_multipliers: Optional[bool] = None,
-    api_key: Optional[str] = None,
+    markets: str | None = "h2h",
+    odds_format: str | None = "american",
+    date_format: str | None = "iso",
+    bookmakers: str | None = None,
+    include_rotation_numbers: bool | None = None,
+    include_multipliers: bool | None = None,
+    api_key: str | None = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> Union[DataFrameT, Dict]:
+) -> DataFrameT | dict:
     """Historical odds snapshot for a single event
     (``/v4/historical/sports/{sport}/events/{eventId}/odds``). Paid plans only.
 

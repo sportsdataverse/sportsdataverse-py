@@ -13,7 +13,8 @@ implementation, nothing ported.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, Optional, Union
+# Keep the legacy typing names exported through nba.__init__.
+from typing import TYPE_CHECKING, Callable, Optional as Optional, Union as Union
 
 import polars as pl
 
@@ -31,7 +32,7 @@ if TYPE_CHECKING:
 # submodule rather than via a star-import.
 
 
-def _season_str(season: "int | str") -> str:
+def _season_str(season: int | str) -> str:
     """Normalize a season to the ``"YYYY-YY"`` string ``stats.nba.com`` expects.
 
     Args:
@@ -66,13 +67,13 @@ def _pin_ids(df: pl.DataFrame) -> pl.DataFrame:
 
 
 def _fetch_leaguedash_tracking(
-    season: "int | str",
+    season: int | str,
     measure: str,
     *,
     league_id: str = "00",
     per_mode: str = "Totals",
     player_or_team: str = "Player",
-    _get_fn: Optional[Callable[..., dict]] = None,
+    _get_fn: Callable[..., dict] | None = None,
 ) -> pl.DataFrame:
     """Fetch + parse one ``leaguedashptstats`` measure, ids pinned to ``Utf8``.
 
@@ -117,10 +118,10 @@ def _position_num_to_bucket(position_num: float) -> str:
 
 def _attach_role_bucket(
     df: pl.DataFrame,
-    season: "int | str",
+    season: int | str,
     *,
     league_id: str = "00",
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
     """Left-join a ``guard``/``wing``/``big`` role bucket onto *df* by ``player_id``.
 
@@ -244,14 +245,14 @@ def _over_expected(
 # ---------------------------------------------------------------------------
 
 
-def _season_label(season: "int | str") -> int:
+def _season_label(season: int | str) -> int:
     """Return the ``Int64`` season-ending-year label for output rows (``"2023-24" -> 2024``)."""
     if isinstance(season, int):
         return season
     return int(season.split("-")[0]) + 1
 
 
-def _as_season_list(seasons: "int | str | list") -> list:
+def _as_season_list(seasons: int | str | list) -> list:
     """Normalize the public ``seasons`` argument to a list, one entry per season label."""
     if not isinstance(seasons, (list, tuple)):
         return [seasons]
@@ -262,7 +263,7 @@ def _as_season_list(seasons: "int | str | list") -> list:
     return list(picked.values())
 
 
-def _finalize_schema(df: pl.DataFrame, schema: "dict[str, pl.DataType]") -> pl.DataFrame:
+def _finalize_schema(df: pl.DataFrame, schema: dict[str, pl.DataType]) -> pl.DataFrame:
     """Add any missing documented columns as typed nulls, then select+cast to *schema*."""
     for col, dtype in schema.items():
         if col not in df.columns:
@@ -270,7 +271,7 @@ def _finalize_schema(df: pl.DataFrame, schema: "dict[str, pl.DataType]") -> pl.D
     return df.select([pl.col(c).cast(t) for c, t in schema.items()])
 
 
-def _expected_from_difficulty(df: pl.DataFrame, spec: MeasureSpec, group_cols: "list[str]") -> pl.DataFrame:
+def _expected_from_difficulty(df: pl.DataFrame, spec: MeasureSpec, group_cols: list[str]) -> pl.DataFrame:
     """Recompute ``{prefix}_expected``/``{prefix}_oe`` as a sum of per-difficulty-bucket
     ``denom * bucket_rate`` contributions (e.g. contested vs uncontested rebound chances).
 
@@ -296,7 +297,7 @@ def _expected_from_difficulty(df: pl.DataFrame, spec: MeasureSpec, group_cols: "
 
     exp_col, oe_col = f"{spec.out_prefix}_expected", f"{spec.out_prefix}_oe"
     gb = group_cols or []
-    total_expected: "Optional[pl.Expr]" = None
+    total_expected: pl.Expr | None = None
     rate_cols: list[str] = []
     for actual_col, denom_col in spec.extra_denoms.values():
         rate_alias = f"__rate_{actual_col}"
@@ -326,7 +327,7 @@ def _expected_from_difficulty(df: pl.DataFrame, spec: MeasureSpec, group_cols: "
 # Phase 1 -- rebounding-over-expected
 # ---------------------------------------------------------------------------
 
-_REB_OE_SCHEMA: "dict[str, pl.DataType]" = {
+_REB_OE_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64,
     "player_id": pl.Utf8,
     "player_name": pl.Utf8,
@@ -347,15 +348,15 @@ _REB_OE_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def nba_tracking_reb_oe(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "00",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """Rebounding-over-expected: ``reb_oe`` plus OREB/DREB splits, per player-season.
 
     Fetches the ``Rebounding`` ``leaguedashptstats`` measure, attaches a
@@ -432,7 +433,7 @@ def nba_tracking_reb_oe(
 
     if by_position:
         df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-        group_cols: "list[str]" = ["position_bucket"]
+        group_cols: list[str] = ["position_bucket"]
     else:
         df = df.with_columns(pl.lit("all").alias("position_bucket"))
         group_cols = []
@@ -463,7 +464,7 @@ def nba_tracking_reb_oe(
 # Phase 2 -- expected assists / passer value
 # ---------------------------------------------------------------------------
 
-_AST_OE_SCHEMA: "dict[str, pl.DataType]" = {
+_AST_OE_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64,
     "player_id": pl.Utf8,
     "player_name": pl.Utf8,
@@ -484,11 +485,11 @@ _AST_OE_SCHEMA: "dict[str, pl.DataType]" = {
 
 def _enrich_potential_assists(
     df: pl.DataFrame,
-    season: "int | str",
+    season: int | str,
     *,
     league_id: str,
     max_players: int,
-    _pass_get_fn: Optional[Callable[..., dict]] = None,
+    _pass_get_fn: Callable[..., dict] | None = None,
 ) -> pl.DataFrame:
     """Left-join a ``potential_assists`` column onto the top-*max_players* passers.
 
@@ -535,18 +536,18 @@ def _enrich_potential_assists(
 
 
 def nba_tracking_pass_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "00",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     fetch_potential_assists: bool = False,
     max_players: int = 0,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-    _pass_get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+    _pass_get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """Expected-assists / passer value: ``ast_oe`` per player-season.
 
     Fetches the ``Passing`` ``leaguedashptstats`` measure (one call) and computes
@@ -621,7 +622,7 @@ def nba_tracking_pass_value(
 
     if by_position:
         df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-        group_cols: "list[str]" = ["position_bucket"]
+        group_cols: list[str] = ["position_bucket"]
     else:
         df = df.with_columns(pl.lit("all").alias("position_bucket"))
         group_cols = []
@@ -647,7 +648,7 @@ def nba_tracking_pass_value(
     return out.to_pandas() if return_as_pandas else out
 
 
-def _zscore_within(df: pl.DataFrame, num: str, denom: str, group_cols: "list[str]", out_col: str) -> pl.DataFrame:
+def _zscore_within(df: pl.DataFrame, num: str, denom: str, group_cols: list[str], out_col: str) -> pl.DataFrame:
     """Add ``out_col`` = z-score of ``num/denom`` within each ``group_cols`` bucket.
 
     Null-safe: rows with ``denom <= 0`` or a zero-variance bucket get a null
@@ -690,7 +691,7 @@ def _zscore_within(df: pl.DataFrame, num: str, denom: str, group_cols: "list[str
 # Phase 3 -- drive value & rim-pressure
 # ---------------------------------------------------------------------------
 
-_DRIVE_OE_SCHEMA: "dict[str, pl.DataType]" = {
+_DRIVE_OE_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64,
     "player_id": pl.Utf8,
     "player_name": pl.Utf8,
@@ -713,15 +714,15 @@ _DRIVE_OE_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def nba_tracking_drive_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "00",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """Drive value over expected + rim-pressure, per player-season.
 
     Fetches the ``Drives`` ``leaguedashptstats`` measure and computes
@@ -781,7 +782,7 @@ def nba_tracking_drive_value(
 
     if by_position:
         df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-        group_cols: "list[str]" = ["position_bucket"]
+        group_cols: list[str] = ["position_bucket"]
     else:
         df = df.with_columns(pl.lit("all").alias("position_bucket"))
         group_cols = []
@@ -808,7 +809,7 @@ def nba_tracking_drive_value(
 # Phase 4 -- catch-&-shoot vs pull-up efficiency
 # ---------------------------------------------------------------------------
 
-_SHOT_DIET_SCHEMA: "dict[str, pl.DataType]" = {
+_SHOT_DIET_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64,
     "player_id": pl.Utf8,
     "player_name": pl.Utf8,
@@ -826,14 +827,14 @@ _SHOT_DIET_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def _fetch_and_score(
-    season_list: "list",
+    season_list: list,
     spec_key: str,
     *,
     league_id: str,
     per_mode: str,
     by_position: bool,
-    positions: Optional[pl.DataFrame],
-    _get_fn: Optional[Callable[..., dict]],
+    positions: pl.DataFrame | None,
+    _get_fn: Callable[..., dict] | None,
 ) -> pl.DataFrame:
     """Fetch one measure across *season_list*, attach role bucket, score OE."""
     spec = MEASURE_SPECS[spec_key]
@@ -863,15 +864,15 @@ def _fetch_and_score(
 
 
 def nba_tracking_shot_diet_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "00",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """Catch-&-shoot vs pull-up points-over-expected, per player-season.
 
     Fetches ``CatchShoot`` and ``PullUpShot`` (two calls), scores each with the
@@ -984,7 +985,7 @@ def nba_tracking_shot_diet_value(
 # Phase 5 -- touch / possession-time value
 # ---------------------------------------------------------------------------
 
-_TOUCH_OE_SCHEMA: "dict[str, pl.DataType]" = {
+_TOUCH_OE_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64,
     "player_id": pl.Utf8,
     "player_name": pl.Utf8,
@@ -1004,15 +1005,15 @@ _TOUCH_OE_SCHEMA: "dict[str, pl.DataType]" = {
 
 
 def nba_tracking_touch_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "00",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """Touch / possession-time value over expected, per player-season.
 
     Fetches the ``Possessions`` ``leaguedashptstats`` measure and computes
@@ -1074,7 +1075,7 @@ def nba_tracking_touch_value(
 
     if by_position:
         df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-        group_cols: "list[str]" = ["position_bucket"]
+        group_cols: list[str] = ["position_bucket"]
     else:
         df = df.with_columns(pl.lit("all").alias("position_bucket"))
         group_cols = []
@@ -1095,7 +1096,7 @@ def nba_tracking_touch_value(
 # Phase 6 -- rim-protection / shot-defend value
 # ---------------------------------------------------------------------------
 
-_RIM_PROTECT_SCHEMA: "dict[str, pl.DataType]" = {
+_RIM_PROTECT_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64,
     "player_id": pl.Utf8,
     "player_name": pl.Utf8,
@@ -1116,11 +1117,11 @@ _RIM_PROTECT_SCHEMA: "dict[str, pl.DataType]" = {
 
 def _enrich_shotdefend_rim_band(
     df: pl.DataFrame,
-    season: "int | str",
+    season: int | str,
     *,
     league_id: str,
     max_players: int,
-    _defend_get_fn: Optional[Callable[..., dict]] = None,
+    _defend_get_fn: Callable[..., dict] | None = None,
 ) -> pl.DataFrame:
     """Replace ``d_fga``/``d_fgm``/``d_fg_pct`` with the Less-Than-6-Ft band from
     ``nba_stats_playerdashptshotdefend`` for the top-*max_players* by ``d_fga``.
@@ -1171,19 +1172,62 @@ def _enrich_shotdefend_rim_band(
     return df.drop(["d_fga", "d_fgm", "d_fg_pct"]).join(enriched, on="player_id", how="inner")
 
 
+def _rim_tracking_frames(
+    season_list: list[int | str],
+    league_id: str,
+    per_mode: str,
+    get_fn: Callable[..., dict] | None,
+) -> list[pl.DataFrame]:
+    """Normalize the Defense measure for each season that returned tracking rows."""
+    spec = MEASURE_SPECS["rim"]
+
+    frames = []
+    for season in season_list:
+        fetched = _fetch_leaguedash_tracking(
+            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=get_fn
+        )
+        if fetched.height == 0:
+            continue
+        rename_map = {spec.denom: "d_fga", spec.actual: "d_fgm"}
+        if "def_rim_fg_pct" in fetched.columns:
+            rename_map["def_rim_fg_pct"] = "d_fg_pct"
+        rename_map = {k: v for k, v in rename_map.items() if k in fetched.columns and k != v}
+        if rename_map:
+            fetched = fetched.rename(rename_map)
+        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
+    return frames
+
+
+def _rim_protection_metrics(df: pl.DataFrame, group_cols: list[str], used_source: str, league_id: str) -> pl.DataFrame:
+    """Translate makes above the selected baseline into points saved and per-36 rates."""
+    out = _over_expected(df, actual="d_fgm", denom="d_fga", group_cols=group_cols, out_prefix="rim")
+    out = out.rename({"rim_baseline_rate": "normal_fg_pct"})
+    out = out.with_columns((-(pl.col("rim_oe")) * 2.0).alias("rim_protect_pts_saved")).drop(
+        [c for c in ("rim_oe", "rim_expected") if c in out.columns]
+    )
+    out = out.with_columns(
+        pl.when(pl.col("min") > 0)
+        .then(pl.col("rim_protect_pts_saved") / (pl.col("min") / 36.0))
+        .otherwise(None)
+        .alias("rim_protect_pts_saved_per_36")
+    )
+    out = out.with_columns(pl.lit(used_source).alias("source"), pl.lit(league_id).alias("league_id"))
+    return _finalize_schema(out, _RIM_PROTECT_SCHEMA)
+
+
 def nba_tracking_rim_protect_value(
-    seasons: "int | str | list",
+    seasons: int | str | list,
     *,
     league_id: str = "00",
     per_mode: str = "Totals",
     by_position: bool = True,
-    positions: Optional[pl.DataFrame] = None,
+    positions: pl.DataFrame | None = None,
     source: str = "leaguedash",
     max_players: int = 0,
     return_as_pandas: bool = False,
-    _get_fn: Optional[Callable[..., dict]] = None,
-    _defend_get_fn: Optional[Callable[..., dict]] = None,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+    _get_fn: Callable[..., dict] | None = None,
+    _defend_get_fn: Callable[..., dict] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """Rim-protection / shot-defend points-saved over expected, per player-season.
 
     Fetches the ``Defense`` ``leaguedashptstats`` measure -- which on the live
@@ -1238,23 +1282,7 @@ def nba_tracking_rim_protect_value(
         .. _nba_api: https://github.com/swar/nba_api
     """
     season_list = _as_season_list(seasons)
-    spec = MEASURE_SPECS["rim"]
-
-    frames = []
-    for season in season_list:
-        fetched = _fetch_leaguedash_tracking(
-            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=_get_fn
-        )
-        if fetched.height == 0:
-            continue
-        rename_map = {spec.denom: "d_fga", spec.actual: "d_fgm"}
-        if "def_rim_fg_pct" in fetched.columns:
-            rename_map["def_rim_fg_pct"] = "d_fg_pct"
-        rename_map = {k: v for k, v in rename_map.items() if k in fetched.columns and k != v}
-        if rename_map:
-            fetched = fetched.rename(rename_map)
-        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
-
+    frames = _rim_tracking_frames(season_list, league_id, per_mode, _get_fn)
     if not frames:
         out = pl.DataFrame(schema=_RIM_PROTECT_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
@@ -1263,7 +1291,7 @@ def nba_tracking_rim_protect_value(
 
     if by_position:
         df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-        group_cols: "list[str]" = ["position_bucket"]
+        group_cols: list[str] = ["position_bucket"]
     else:
         df = df.with_columns(pl.lit("all").alias("position_bucket"))
         group_cols = []
@@ -1276,18 +1304,5 @@ def nba_tracking_rim_protect_value(
     else:
         used_source = "leaguedash"
 
-    out = _over_expected(df, actual="d_fgm", denom="d_fga", group_cols=group_cols, out_prefix="rim")
-    out = out.rename({"rim_baseline_rate": "normal_fg_pct"})
-    out = out.with_columns((-(pl.col("rim_oe")) * 2.0).alias("rim_protect_pts_saved")).drop(
-        [c for c in ("rim_oe", "rim_expected") if c in out.columns]
-    )
-    out = out.with_columns(
-        pl.when(pl.col("min") > 0)
-        .then(pl.col("rim_protect_pts_saved") / (pl.col("min") / 36.0))
-        .otherwise(None)
-        .alias("rim_protect_pts_saved_per_36")
-    )
-    out = out.with_columns(pl.lit(used_source).alias("source"), pl.lit(league_id).alias("league_id"))
-
-    out = _finalize_schema(out, _RIM_PROTECT_SCHEMA)
+    out = _rim_protection_metrics(df, group_cols, used_source, league_id)
     return out.to_pandas() if return_as_pandas else out

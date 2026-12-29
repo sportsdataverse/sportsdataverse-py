@@ -93,7 +93,7 @@ from __future__ import annotations
 
 import datetime as _dt
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal, Union, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -101,6 +101,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_season_list
 
 if TYPE_CHECKING:
+    from sportsdataverse.nhl.nhl_prediction_constants import LeagueConstants
     from sklearn.linear_model import LogisticRegression
 
 _QUALITY_TIERS = ("quality", "non_quality")
@@ -137,6 +138,15 @@ _RATINGS_SCHEMA: dict[str, pl.PolarsDataType] = {
     "net_rank": pl.Int64,
     "net_z": pl.Float64,
 }
+
+# The league wrote the team's name without its accent in 2023-24 only; the team id never changed.
+_TEAM_SPELLINGS = {"Montreal": "Montréal"}
+
+
+def _one_spelling(frame: pl.DataFrame, *columns: str) -> pl.DataFrame:
+    """Write each team in the text columns named (those that `frame` has) as the league spells it now."""
+    names = [c for c in columns if frame.schema.get(c) == pl.String]
+    return frame.with_columns(pl.col(names).replace(_TEAM_SPELLINGS)) if names else frame
 
 
 def _quality_tier_expr() -> pl.Expr:
@@ -671,6 +681,25 @@ class PwhlCoordXGModel:
         return pl.Series("xg", out, dtype=pl.Float64)
 
 
+def _fit_coordinate_shots(shots: pl.DataFrame, calibrate_strength: bool) -> PwhlCoordXGModel:
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+
+    x, feats, _ = _build_xg_features(shots)
+    y = shots["goal"].cast(pl.Int64).to_numpy()
+    if len(np.unique(y)) < 2:
+        return PwhlCoordXGModel(model=None, fallback_rate=float(y.mean()), features=feats)
+
+    clf = LogisticRegression(max_iter=1000)
+    clf.fit(x, y)
+    # Per-strength Platt recalibration (T5 follow-up): shrinks residual within-bucket
+    # per-strength calibration error at ~zero AUC cost. Only earns calibrators when the
+    # frame carried strength cols (is_pp/is_sh in `feats`) AND each bucket is well-sampled
+    # -- else identity (empty dict -> None), so a 2-feature / thin frame is unchanged.
+    cal = _fit_strength_calibrators(x, y, feats, clf) if calibrate_strength else {}
+    return PwhlCoordXGModel(model=clf, fallback_rate=float(y.mean()), features=feats, strength_calibrators=cal or None)
+
+
 def fit_pwhl_coord_xg(pbp: pl.DataFrame, *, calibrate_strength: bool = True) -> PwhlCoordXGModel:
     """Fit a real distance/angle logistic xG on PWHL shot coordinates on demand.
 
@@ -739,9 +768,6 @@ def fit_pwhl_coord_xg(pbp: pl.DataFrame, *, calibrate_strength: bool = True) -> 
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    import numpy as np
-    from sklearn.linear_model import LogisticRegression
-
     if pbp.height == 0:
         return PwhlCoordXGModel(model=None, fallback_rate=0.0)
     if "goal" not in pbp.columns:
@@ -760,24 +786,114 @@ def fit_pwhl_coord_xg(pbp: pl.DataFrame, *, calibrate_strength: bool = True) -> 
         goal_rate = float(shots["goal"].cast(pl.Float64).mean() or 0.0) if shots.height else 0.0
         return PwhlCoordXGModel(model=None, fallback_rate=goal_rate)
 
-    x, feats, _ = _build_xg_features(shots)
-    y = shots["goal"].cast(pl.Int64).to_numpy()
-    if len(np.unique(y)) < 2:
-        return PwhlCoordXGModel(model=None, fallback_rate=float(y.mean()), features=feats)
-
-    clf = LogisticRegression(max_iter=1000)
-    clf.fit(x, y)
-    # Per-strength Platt recalibration (T5 follow-up): shrinks residual within-bucket
-    # per-strength calibration error at ~zero AUC cost. Only earns calibrators when the
-    # frame carried strength cols (is_pp/is_sh in `feats`) AND each bucket is well-sampled
-    # -- else identity (empty dict -> None), so a 2-feature / thin frame is unchanged.
-    cal = _fit_strength_calibrators(x, y, feats, clf) if calibrate_strength else {}
-    return PwhlCoordXGModel(model=clf, fallback_rate=float(y.mean()), features=feats, strength_calibrators=cal or None)
+    return _fit_coordinate_shots(shots, calibrate_strength)
 
 
-def _fit_xg(pbp: pl.DataFrame, xg_method: str) -> Union[ShotQualityXGModel, PwhlCoordXGModel]:
+def _fit_xg(pbp: pl.DataFrame, xg_method: str) -> ShotQualityXGModel | PwhlCoordXGModel:
     """Dispatch the on-demand xG fit for ``xg_method`` (validated by callers)."""
     return fit_shot_quality_xg(pbp) if xg_method == "quality" else fit_pwhl_coord_xg(pbp)
+
+
+def _played_schedule(pbp: pl.DataFrame, schedule: pl.DataFrame, game_info: pl.DataFrame | None) -> pl.DataFrame:
+    # The schedule lists games to come: only those with plays have rates. One without a shot
+    # at even strength counts as 0 to 0.
+    played = pbp.get_column("game_id").cast(pl.Int64).unique()
+    sched = schedule.filter(
+        (pl.col("game_type") == "regular") & pl.col("game_id").cast(pl.Int64).is_in(played.implode())
+    ).select(
+        pl.col("game_id").cast(pl.Int64),
+        pl.col("season").cast(pl.Int64),
+        pl.col("home_team_id").cast(pl.Int64),
+        pl.col("home_team"),
+        pl.col("away_team_id").cast(pl.Int64),
+        pl.col("away_team"),
+    )
+    if sched.is_empty():
+        return sched
+
+    if game_info is not None and not game_info.is_empty():
+        sched = sched.join(_game_dates(game_info), on="game_id", how="left")
+    else:
+        sched = sched.with_columns(pl.lit(None, dtype=pl.Date).alias("date"))
+    return sched
+
+
+def _proxy_game_rates(sched: pl.DataFrame, per_team: pl.DataFrame) -> pl.DataFrame:
+    if sched.is_empty():
+        return pl.DataFrame(schema=GAME_RATES_SCHEMA)
+    rows = []
+    for is_home, id_col, name_col, opp_id_col, opp_name_col in (
+        (True, "home_team_id", "home_team", "away_team_id", "away_team"),
+        (False, "away_team_id", "away_team", "home_team_id", "home_team"),
+    ):
+        side = sched.select(
+            "game_id",
+            "season",
+            "date",
+            pl.col(id_col).alias("team_id"),
+            pl.col(name_col).alias("team"),
+            pl.col(opp_id_col).alias("opp_team_id"),
+            pl.col(opp_name_col).alias("opp_team"),
+            pl.lit(is_home).alias("is_home"),
+            pl.lit(False).alias("neutral_site"),
+        )
+        side = side.join(per_team, on=["game_id", "team_id"], how="left")
+        opp = per_team.rename({"team_id": "opp_team_id", "xgf": "xga", "gf": "ga"})
+        side = side.join(opp, on=["game_id", "opp_team_id"], how="left")
+        rows.append(side.drop("team_id", "opp_team_id"))
+
+    out = pl.concat(rows, how="vertical_relaxed").with_columns(
+        pl.col("game_id").cast(pl.Utf8),
+        pl.col("xgf").fill_null(0.0),
+        pl.col("xga").fill_null(0.0),
+        pl.col("gf").fill_null(0).cast(pl.Int64),
+        pl.col("ga").fill_null(0).cast(pl.Int64),
+    )
+    return out.select(
+        "game_id", "season", "date", "team", "opp_team", "is_home", "neutral_site", "xgf", "xga", "gf", "ga"
+    )
+
+
+def _proxy_shots(pbp: pl.DataFrame, even_strength_only: bool) -> pl.DataFrame:
+    # Context BEFORE the shot filter: the movement features need the surrounding
+    # event sequence, which a shots-only frame no longer has.
+    shots = _add_preshot_context(pbp).filter(pl.col("event") == "shot")
+    if even_strength_only and {"strength_state", "strength_state_valid"}.issubset(shots.columns):
+        # Drop only the shots known to be uneven: `_add_preshot_context` replayed the
+        # strength from the penalties where it could, and a null or invalid state on
+        # any other frame keeps its row, like the legacy power_play path below.
+        non_even = (
+            (pl.col("strength_state_valid") == True) & (pl.col("strength_state").is_in(_EV_STRENGTH_STATES) == False)
+        ).fill_null(False)
+        shots = shots.filter(non_even == False)
+    elif even_strength_only and "power_play" in shots.columns:
+        # Legacy pre-R4 fallback: penalty-window-inferred `power_play` (sparse; see
+        # the module docstring's coverage caveat). Exclude only confidently-tagged
+        # power-play shots. Nulls (the majority) are KEPT -- comparing to null yields
+        # null and filter() drops those rows, so null is filled first.
+        #
+        # Compared AS STRING: load_pwhl_pbp ships `power_play` as Utf8 ("0"/"1"/null),
+        # not an int. The old numeric form (`fill_null(0) != 1`) raised ComputeError
+        # ("cannot compare string with numeric type") on every real pbp frame -- it
+        # only survived tests because the mini fixture hand-builds it as Int32. The
+        # cast handles both.
+        shots = shots.filter(pl.col("power_play").cast(pl.Utf8).fill_null("0") != "1")
+    return shots
+
+
+def _proxy_totals(shots: pl.DataFrame, model: ShotQualityXGModel | PwhlCoordXGModel) -> pl.DataFrame:
+    # Null-coord shot rows need no special-casing here: PwhlCoordXGModel.predict
+    # already substitutes its fallback_rate (the unconditional goal rate) for
+    # rows with null geometry, and realized goals (gf/ga) count every row.
+    shots = shots.with_columns(
+        model.predict(shots).alias("xg"),
+        pl.col("goal").cast(pl.Int64).alias("_goal_i"),
+        pl.col("game_id").cast(pl.Int64),
+        pl.col("team_id").cast(pl.Int64),
+    )
+    return shots.group_by(["game_id", "team_id"]).agg(
+        pl.col("xg").sum().alias("xgf"), pl.col("_goal_i").sum().alias("gf")
+    )
 
 
 def pwhl_team_game_xg_rates(
@@ -785,7 +901,7 @@ def pwhl_team_game_xg_rates(
     schedule: pl.DataFrame,
     *,
     game_info: pl.DataFrame | None = None,
-    xg_model: Union[ShotQualityXGModel, PwhlCoordXGModel, None] = None,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None = None,
     xg_method: Literal["coords", "quality"] = "coords",
     even_strength_only: bool = True,
 ) -> pl.DataFrame:
@@ -870,125 +986,137 @@ def pwhl_team_game_xg_rates(
         return pl.DataFrame(schema=GAME_RATES_SCHEMA)
 
     model = xg_model if xg_model is not None else _fit_xg(pbp, xg_method)
-    # Context BEFORE the shot filter: the movement features need the surrounding
-    # event sequence, which a shots-only frame no longer has.
-    shots = _add_preshot_context(pbp).filter(pl.col("event") == "shot")
-    if even_strength_only and {"strength_state", "strength_state_valid"}.issubset(shots.columns):
-        # Drop only the shots known to be uneven: `_add_preshot_context` replayed the
-        # strength from the penalties where it could, and a null or invalid state on
-        # any other frame keeps its row, like the legacy power_play path below.
-        non_even = (
-            (pl.col("strength_state_valid") == True) & (pl.col("strength_state").is_in(_EV_STRENGTH_STATES) == False)
-        ).fill_null(False)
-        shots = shots.filter(non_even == False)
-    elif even_strength_only and "power_play" in shots.columns:
-        # Legacy pre-R4 fallback: penalty-window-inferred `power_play` (sparse; see
-        # the module docstring's coverage caveat). Exclude only confidently-tagged
-        # power-play shots. Nulls (the majority) are KEPT -- comparing to null yields
-        # null and filter() drops those rows, so null is filled first.
-        #
-        # Compared AS STRING: load_pwhl_pbp ships `power_play` as Utf8 ("0"/"1"/null),
-        # not an int. The old numeric form (`fill_null(0) != 1`) raised ComputeError
-        # ("cannot compare string with numeric type") on every real pbp frame -- it
-        # only survived tests because the mini fixture hand-builds it as Int32. The
-        # cast handles both.
-        shots = shots.filter(pl.col("power_play").cast(pl.Utf8).fill_null("0") != "1")
+    shots = _proxy_shots(pbp, even_strength_only)
     if shots.height == 0:
         return pl.DataFrame(schema=GAME_RATES_SCHEMA)
 
-    # Null-coord shot rows need no special-casing here: PwhlCoordXGModel.predict
-    # already substitutes its fallback_rate (the unconditional goal rate) for
-    # rows with null geometry, and realized goals (gf/ga) count every row.
-    shots = shots.with_columns(
-        model.predict(shots).alias("xg"),
-        pl.col("goal").cast(pl.Int64).alias("_goal_i"),
-        pl.col("game_id").cast(pl.Int64),
-        pl.col("team_id").cast(pl.Int64),
-    )
-    per_team = shots.group_by(["game_id", "team_id"]).agg(
-        pl.col("xg").sum().alias("xgf"), pl.col("_goal_i").sum().alias("gf")
-    )
+    per_team = _proxy_totals(shots, model)
 
-    # The schedule lists games to come: only those with plays have rates. One without a shot
-    # at even strength counts as 0 to 0.
-    played = pbp.get_column("game_id").cast(pl.Int64).unique()
-    sched = schedule.filter(
-        (pl.col("game_type") == "regular") & pl.col("game_id").cast(pl.Int64).is_in(played.implode())
-    ).select(
-        pl.col("game_id").cast(pl.Int64),
-        pl.col("season").cast(pl.Int64),
-        pl.col("home_team_id").cast(pl.Int64),
-        pl.col("home_team"),
-        pl.col("away_team_id").cast(pl.Int64),
-        pl.col("away_team"),
-    )
-    if sched.is_empty():
-        return pl.DataFrame(schema=GAME_RATES_SCHEMA)
+    sched = _played_schedule(pbp, schedule, game_info)
+    return _proxy_game_rates(sched, per_team)
 
-    if game_info is not None and not game_info.is_empty():
-        sched = sched.join(_game_dates(game_info), on="game_id", how="left")
-    else:
-        sched = sched.with_columns(pl.lit(None, dtype=pl.Date).alias("date"))
 
-    rows = []
-    for is_home, id_col, name_col, opp_id_col, opp_name_col in (
-        (True, "home_team_id", "home_team", "away_team_id", "away_team"),
-        (False, "away_team_id", "away_team", "home_team_id", "home_team"),
-    ):
-        side = sched.select(
-            "game_id",
-            "season",
-            "date",
-            pl.col(id_col).alias("team_id"),
-            pl.col(name_col).alias("team"),
-            pl.col(opp_id_col).alias("opp_team_id"),
-            pl.col(opp_name_col).alias("opp_team"),
-            pl.lit(is_home).alias("is_home"),
-            pl.lit(False).alias("neutral_site"),
+def _adjust_proxy_rates(game_rates: pl.DataFrame, const: LeagueConstants) -> pl.DataFrame:
+    from sportsdataverse.nhl.nhl_team_ratings import adjust_rate_opponent
+
+    out_frames = []
+    for season_val in game_rates["season"].unique().sort().to_list():
+        season_rates = game_rates.filter(pl.col("season") == season_val)
+        xg_adj = adjust_rate_opponent(
+            season_rates, for_col="xgf", against_col="xga", hfa=const.hfa, avg=const.avg_xgf, shrink_k=const.shrink_k
         )
-        side = side.join(per_team, on=["game_id", "team_id"], how="left")
-        opp = per_team.rename({"team_id": "opp_team_id", "xgf": "xga", "gf": "ga"})
-        side = side.join(opp, on=["game_id", "opp_team_id"], how="left")
-        rows.append(side.drop("team_id", "opp_team_id"))
+        avg_goals = const.avg_total_goals / 2.0
+        goal_adj = adjust_rate_opponent(
+            season_rates, for_col="gf", against_col="ga", hfa=const.hfa, avg=avg_goals, shrink_k=const.shrink_k
+        )
+        assert xg_adj.schema["team"] == goal_adj.schema["team"]
+        season_out = xg_adj.join(
+            goal_adj.select("team", pl.col("adj_for").alias("adj_gf"), pl.col("adj_against").alias("adj_ga")),
+            on="team",
+            how="left",
+        ).rename({"adj_for": "adj_xgf", "adj_against": "adj_xga", "adj_net": "adj_xg_net"})
+        out_frames.append(season_out)
 
-    out = pl.concat(rows, how="vertical_relaxed").with_columns(
-        pl.col("game_id").cast(pl.Utf8),
-        pl.col("xgf").fill_null(0.0),
-        pl.col("xga").fill_null(0.0),
-        pl.col("gf").fill_null(0).cast(pl.Int64),
-        pl.col("ga").fill_null(0).cast(pl.Int64),
-    )
-    return out.select(
-        "game_id", "season", "date", "team", "opp_team", "is_home", "neutral_site", "xgf", "xga", "gf", "ga"
+    return _one_spelling(pl.concat(out_frames, how="vertical_relaxed"), "team")
+
+
+def _load_proxy_seasons(seasons: int | list[int]) -> list[tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]]:
+    from sportsdataverse.pwhl.pwhl_loaders import load_pwhl_game_info, load_pwhl_pbp, load_pwhl_schedules
+
+    loaded = []
+    for season in _as_season_list(seasons):
+        pbp = load_pwhl_pbp(season)
+        sched = load_pwhl_schedules(season)
+        if pbp.is_empty() or sched.is_empty():
+            continue
+        loaded.append((pbp, sched, load_pwhl_game_info(season)))
+    return loaded
+
+
+def _proxy_history(
+    loaded: list[tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]],
+    as_of_date: _dt.date | None,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None,
+    xg_method: Literal["coords", "quality"],
+) -> pl.DataFrame:
+    from sportsdataverse.nhl.nhl_prediction_constants import as_of_ratings_split
+
+    # Leakage boundary (MERGE-BLOCKER fix): with an as-of cutoff this is a
+    # PREDICTIVE rating, so the xG model must not peek at the games being
+    # rated -- fit it on shots from games strictly BEFORE the cutoff only
+    # (pooled across the requested seasons). Without a cutoff (a descriptive
+    # full-season rating) the per-season full-pbp fit is fine, no boundary to
+    # respect. An explicit xg_model always wins.
+    fit_model = xg_model
+    if fit_model is None and as_of_date is not None:
+        pre = [_pbp_shots_before(pbp, info, as_of_date) for pbp, _sched, info in loaded]
+        fit_model = _fit_xg(pl.concat(pre, how="vertical_relaxed"), xg_method)
+
+    all_rates = []
+    for pbp, sched, info in loaded:
+        model = fit_model if fit_model is not None else _fit_xg(pbp, xg_method)
+        rates = pwhl_team_game_xg_rates(pbp, sched, game_info=info, xg_model=model, xg_method=xg_method)
+        if not rates.is_empty():
+            all_rates.append(rates)
+
+    if not all_rates:
+        return pl.DataFrame(schema=GAME_RATES_SCHEMA)
+    game_rates = pl.concat(all_rates, how="vertical_relaxed")
+    if as_of_date is not None:
+        game_rates = as_of_ratings_split(game_rates, as_of_date)
+    return game_rates
+
+
+def _rank_proxy_teams(out: pl.DataFrame) -> pl.DataFrame:
+    net_mean = out["adj_xg_net"].mean()
+    net_std = out["adj_xg_net"].std()
+    return out.with_columns(
+        pl.col("adj_xgf").rank(method="ordinal", descending=True).over("season").cast(pl.Int64).alias("off_rank"),
+        pl.col("adj_xga").rank(method="ordinal", descending=False).over("season").cast(pl.Int64).alias("def_rank"),
+        pl.col("adj_xg_net").rank(method="ordinal", descending=True).over("season").cast(pl.Int64).alias("net_rank"),
+        (((pl.col("adj_xg_net") - net_mean) / net_std) if net_std else pl.lit(0.0)).alias("net_z"),
+    ).select(
+        "season",
+        "team",
+        "adj_xgf",
+        "adj_xga",
+        "adj_xg_net",
+        "adj_gf",
+        "adj_ga",
+        "games",
+        "off_rank",
+        "def_rank",
+        "net_rank",
+        "net_z",
     )
 
 
 @overload
 def pwhl_ratings_from_proxy(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     as_of_date: _dt.date | None = ...,
-    xg_model: Union[ShotQualityXGModel, PwhlCoordXGModel, None] = ...,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None = ...,
     xg_method: Literal["coords", "quality"] = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
 def pwhl_ratings_from_proxy(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     as_of_date: _dt.date | None = ...,
-    xg_model: Union[ShotQualityXGModel, PwhlCoordXGModel, None] = ...,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None = ...,
     xg_method: Literal["coords", "quality"] = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 def pwhl_ratings_from_proxy(
-    seasons: Union[int, list[int]],
+    seasons: int | list[int],
     *,
     as_of_date: _dt.date | None = None,
-    xg_model: Union[ShotQualityXGModel, PwhlCoordXGModel, None] = None,
+    xg_model: ShotQualityXGModel | PwhlCoordXGModel | None = None,
     xg_method: Literal["coords", "quality"] = "coords",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Best-effort PWHL power ratings from an on-demand-fit xG model.
 
     Loads pbp/schedule/game_info per season (seasons are loaded and processed
@@ -1028,6 +1156,8 @@ def pwhl_ratings_from_proxy(
     Returns:
         A polars (or pandas) DataFrame, one row per (season, team). Same
         shape as :func:`sportsdataverse.nhl.nhl_team_ratings.nhl_team_ratings`.
+        ``team`` is ``"Montréal"`` in every season; the 2023-24 schedule spells
+        it ``"Montreal"``.
         Empty input seasons return a zero-row frame with the documented schema.
 
         |col_name   |type   |
@@ -1058,93 +1188,24 @@ def pwhl_ratings_from_proxy(
             from sportsdataverse.pwhl.pwhl_market import pwhl_predict_games
             preds = pwhl_predict_games(games, ratings)
     """
-    from sportsdataverse.nhl.nhl_prediction_constants import as_of_ratings_split, get_constants
-    from sportsdataverse.nhl.nhl_team_ratings import adjust_rate_opponent
-    from sportsdataverse.pwhl.pwhl_loaders import load_pwhl_game_info, load_pwhl_pbp, load_pwhl_schedules
+    from sportsdataverse.nhl.nhl_prediction_constants import get_constants
 
     if xg_method not in ("coords", "quality"):
         raise ValueError(f"xg_method must be 'coords' or 'quality', got {xg_method!r}")
     const = get_constants("pwhl")
-    loaded = []
-    for season in _as_season_list(seasons):
-        pbp = load_pwhl_pbp(season)
-        sched = load_pwhl_schedules(season)
-        if pbp.is_empty() or sched.is_empty():
-            continue
-        loaded.append((pbp, sched, load_pwhl_game_info(season)))
+    loaded = _load_proxy_seasons(seasons)
     if not loaded:
         return _empty_ratings(return_as_pandas)
 
-    # Leakage boundary (MERGE-BLOCKER fix): with an as-of cutoff this is a
-    # PREDICTIVE rating, so the xG model must not peek at the games being
-    # rated -- fit it on shots from games strictly BEFORE the cutoff only
-    # (pooled across the requested seasons). Without a cutoff (a descriptive
-    # full-season rating) the per-season full-pbp fit is fine, no boundary to
-    # respect. An explicit xg_model always wins.
-    fit_model = xg_model
-    if fit_model is None and as_of_date is not None:
-        pre = [_pbp_shots_before(pbp, info, as_of_date) for pbp, _sched, info in loaded]
-        fit_model = _fit_xg(pl.concat(pre, how="vertical_relaxed"), xg_method)
-
-    all_rates = []
-    for pbp, sched, info in loaded:
-        model = fit_model if fit_model is not None else _fit_xg(pbp, xg_method)
-        rates = pwhl_team_game_xg_rates(pbp, sched, game_info=info, xg_model=model, xg_method=xg_method)
-        if not rates.is_empty():
-            all_rates.append(rates)
-
-    if not all_rates:
-        return _empty_ratings(return_as_pandas)
-    game_rates = pl.concat(all_rates, how="vertical_relaxed")
-    if as_of_date is not None:
-        game_rates = as_of_ratings_split(game_rates, as_of_date)
+    game_rates = _proxy_history(loaded, as_of_date, xg_model, xg_method)
     if game_rates.is_empty():
         return _empty_ratings(return_as_pandas)
 
-    out_frames = []
-    for season_val in game_rates["season"].unique().sort().to_list():
-        season_rates = game_rates.filter(pl.col("season") == season_val)
-        xg_adj = adjust_rate_opponent(
-            season_rates, for_col="xgf", against_col="xga", hfa=const.hfa, avg=const.avg_xgf, shrink_k=const.shrink_k
-        )
-        avg_goals = const.avg_total_goals / 2.0
-        goal_adj = adjust_rate_opponent(
-            season_rates, for_col="gf", against_col="ga", hfa=const.hfa, avg=avg_goals, shrink_k=const.shrink_k
-        )
-        assert xg_adj.schema["team"] == goal_adj.schema["team"]
-        season_out = xg_adj.join(
-            goal_adj.select("team", pl.col("adj_for").alias("adj_gf"), pl.col("adj_against").alias("adj_ga")),
-            on="team",
-            how="left",
-        ).rename({"adj_for": "adj_xgf", "adj_against": "adj_xga", "adj_net": "adj_xg_net"})
-        out_frames.append(season_out)
-
-    out = pl.concat(out_frames, how="vertical_relaxed")
-    net_mean = out["adj_xg_net"].mean()
-    net_std = out["adj_xg_net"].std()
-    out = out.with_columns(
-        pl.col("adj_xgf").rank(method="ordinal", descending=True).over("season").cast(pl.Int64).alias("off_rank"),
-        pl.col("adj_xga").rank(method="ordinal", descending=False).over("season").cast(pl.Int64).alias("def_rank"),
-        pl.col("adj_xg_net").rank(method="ordinal", descending=True).over("season").cast(pl.Int64).alias("net_rank"),
-        (((pl.col("adj_xg_net") - net_mean) / net_std) if net_std else pl.lit(0.0)).alias("net_z"),
-    ).select(
-        "season",
-        "team",
-        "adj_xgf",
-        "adj_xga",
-        "adj_xg_net",
-        "adj_gf",
-        "adj_ga",
-        "games",
-        "off_rank",
-        "def_rank",
-        "net_rank",
-        "net_z",
-    )
+    out = _rank_proxy_teams(_adjust_proxy_rates(game_rates, const))
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def _empty_ratings(return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _empty_ratings(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     out = pl.DataFrame(schema=_RATINGS_SCHEMA)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -1185,7 +1246,7 @@ def pwhl_shot_xg(
     model: PwhlCoordXGModel | None = None,
     calibrate_strength: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Score every on-net PWHL shot with coordinate xG (the `pwhl_xg_pbp` shape).
 
     The shot-level counterpart to :func:`pwhl_team_game_xg_rates`: runs the

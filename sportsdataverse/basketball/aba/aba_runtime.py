@@ -175,11 +175,14 @@ def _page(kind: str, url: str, want: Dict[str, int], final_ok: "re.Pattern[str]"
     if not text.strip():
         raise _fail(f"{where} answered HTTP 200 with an empty body")
     try:
-        return json.loads(_record_json(kind, text, tuple(want.items())))
+        record = json.loads(_record_json(kind, text, tuple(want.items())))
     except P._NotParsed as exc:
         if exc.empty:
             raise NoDataError(f"{where}: {exc}") from None
         raise _fail(f"{where}: not the page asked for: {exc}") from None
+    if not isinstance(record, dict):
+        raise _fail(f"{where}: parsed page is not an object")
+    return record
 
 
 def _helper(kind: str, url: str, game_no: int, sez: int, lea: int, match: Dict[str, Any]) -> Any:

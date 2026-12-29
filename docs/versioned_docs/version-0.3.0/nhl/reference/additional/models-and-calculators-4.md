@@ -250,7 +250,7 @@ print(rates.filter(pl.col("team") == "TOR").head())
 
 ### weighted_ridge {#weighted_ridge}
 
-`weighted_ridge(X: 'Any', y: 'np.ndarray', w: 'np.ndarray', lam: 'float') -> 'np.ndarray'`
+`weighted_ridge(X: 'Any', y: 'np.ndarray', w: 'np.ndarray', lam: 'float') -> 'np.ndarray[tuple[int], np.dtype[np.float64]]'`
 
 Solve the weighted ridge normal equations `(X'WX + lam*I)^-1 X'Wy`.
 

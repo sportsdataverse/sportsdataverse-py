@@ -1,11 +1,11 @@
 ---
-title: "MBB dataset loaders — Other: pbp–coaches"
-sidebar_label: "Other: pbp–coaches"
+title: "MBB dataset loaders — Other: pbp–group_aliases"
+sidebar_label: "Other: pbp–group_aliases"
 sidebar_position: 7
-description: "MBB dataset loaders — Other: pbp–coaches — function reference in sdv-py, the SportsDataverse Python package."
+description: "MBB dataset loaders — Other: pbp–group_aliases — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# MBB dataset loaders — Other: pbp–coaches
+# MBB dataset loaders — Other: pbp–group_aliases
 
 ## load_mbb_pbp
 
@@ -82,7 +82,7 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 | `athlete_name_3` | String | Display name of the third athlete in the ESPN play participants, when present. |
 | `media_id` | String | ESPN id of the video clip attached to the play; null when there is none. |
 | `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it. |
-| `pregame_home_prob` | Float64 | Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2003, 2006-07 to 2019-20 and the 2021+ republishes); absent on other seasons (rules/mbb.yaml#mbb-2003-pbp-wp-columns). |
+| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins, constant within a game: teams are rated on the season's games before that day, with last season's rating blended in. A game with an unrated team, usually from outside Division I, carries a fixed home-court number, as do all 18 games of 2003. Season files for 2006 on downloaded before December 29, 2026 carry an older number without that blend, less accurate early in a season; download them again. |
 | `home_win_prob` | Float64 | Estimated probability that the home team wins the game, given at each play, on a 0 to 1 scale where higher favors the home team. |
 | `order_index` | Int64 | 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position. |
 | `order_repair` | String | The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move. |
@@ -261,6 +261,106 @@ Release: [mbb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/r
 
 ```python
 load_mbb_ratings(seasons=2025)
+```
+
+## load_mbb_adjusted_breakdowns
+
+Release: [mbb_adjusted_breakdowns](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_adjusted_breakdowns) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_adjusted_breakdowns/mbb_adjusted_breakdowns_{season}.parquet`
+
+:::caution[Coverage]
+Effective field-goal percentage on both sides, offensive rebounds allowed and the share of opponents' shots that were threes, adjusted for the opponents each men's Division I team played: one row per team and season, the table mbb_adjusted_breakdowns builds. Compare teams on the _shrunk columns. A team needs 10 rated games, so finished seasons only. The rates describe a season; they are not a forecast. Season is the ending year, so 2025 is 2024-25.
+:::
+
+### Returns {#load_mbb_adjusted_breakdowns-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | Int64 | The team's ESPN id, a whole number (150 is Duke). |
+| `team` | String | ESPN display name (null where the schedule has none). |
+| `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
+| `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
+| `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
+| `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
+| `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
+| `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
+| `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
+| `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
+
+```python
+load_mbb_adjusted_breakdowns(seasons=2025)
+```
+
+## load_mbb_head_coaches
+
+Release: [mbb_head_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_head_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_head_coaches/mbb_head_coaches.parquet`
+
+:::caution[Coverage]
+One season-less file: the head coach or coaches of every men's Division I team, 2010 to 2026, one row per coach and spell. A team that changed coaches has a row for each. For the few team seasons two people shared or no source divides (basis co_head or unresolved), the rows are official season records and can add up to more games than the team played. Some change dates, interims and names come from Wikipedia. The table is shared under CC BY-SA 4.0: credit Wikipedia and SportsDataverse, and share anything built from it under the same license. load_mbb_coaches reads ESPN's daily list instead. Season is the ending year, so 2025 is 2024-25.
+:::
+
+### Returns {#load_mbb_head_coaches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | Int64 | The team's ESPN id, a whole number (150 is Duke). |
+| `team` | String | The team's name as ESPN displays it ("Duke Blue Devils"). |
+| `coach_id` | String | The coach's stats.ncaa.org person id, as text, or the coach's name when stats.ncaa.org has no page for them. |
+| `coach_name` | String | The coach's name. |
+| `stint_order` | Int64 | 1 for the season's first coach, 2 for the next, and so on. |
+| `is_interim` | Boolean | True where a source calls the coach an interim, false for a coach who also had the job the season before or after, null when not known. |
+| `basis` | String | How the games were assigned: season_only (one coach all season), dated_change (a source dates the change), record_split (the coaches' own records fit the results), or co_head / unresolved (the row is the coach's official season record). |
+| `start_date` | Date | Date of the coach's first game of the spell; null for co_head and unresolved rows. |
+| `end_date` | Date | Date of the coach's last game of the spell; null for co_head and unresolved rows. |
+| `games` | Int64 | Games the coach is credited with in the spell. |
+| `wins` | Int64 | Wins in those games. |
+| `losses` | Int64 | Losses in those games. |
+| `first_game_id` | Int64 | ESPN id of the spell's first game; null for co_head and unresolved rows. |
+| `last_game_id` | Int64 | ESPN id of the spell's last game; null for co_head and unresolved rows. |
+
+```python
+load_mbb_head_coaches()
+```
+
+## load_mbb_assistant_coaches
+
+Release: [mbb_assistant_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_assistant_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_assistant_coaches/mbb_assistant_coaches.parquet`
+
+:::caution[Coverage]
+One season-less file: assistant coaches of men's Division I teams, 2013 to 2026, as Wikipedia's team season articles list them, one row per coach, team and season. Names are as the article prints them, there is no person id, and a coach who left during the season may or may not be listed. Every row links to the exact revision it was read from. The table is shared under CC BY-SA 4.0: credit Wikipedia and SportsDataverse, and share anything built from it under the same license. Season is the ending year, so 2025 is 2024-25.
+:::
+
+### Returns {#load_mbb_assistant_coaches-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | Int64 | The team's ESPN id, a whole number (150 is Duke). |
+| `team` | String | The team's name as ESPN displays it ("Duke Blue Devils"). |
+| `coach_order` | Int64 | Position in the article's list, from 1. |
+| `coach_name` | String | The coach's name, as the article prints it. |
+| `title` | String | `associate head coach` where the article marks one, otherwise `assistant coach`. |
+| `note` | String | What the article says in brackets after the name, such as `5th season`; null when nothing. |
+| `coach_article` | String | Title of the coach's own Wikipedia article, when the name links to one; null otherwise. |
+| `source_article` | String | Title of the Wikipedia season article the row was read from. |
+| `source_url` | String | Link to the exact revision of that article. |
+| `license` | String | License of the row: CC BY-SA 4.0. |
+
+```python
+load_mbb_assistant_coaches()
 ```
 
 ## load_mbb_rolling_windows
@@ -518,60 +618,4 @@ One season-less file: every name, abbreviation, slug and source id that a source
 
 ```python
 load_mbb_group_aliases()
-```
-
-## load_mbb_official_seasons
-
-Release: [espn_mens_college_basketball_official_seasons](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_official_seasons) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_official_seasons/official_seasons_{season}.parquet`
-
-:::caution[Coverage]
-One row per official and men's college season: how the regular-season games they worked were played (fouls, free throws, pace, home results), built by sportsdataverse.mbb.mbb_official_seasons. It describes the games, not the official's calls, and the officials of a game share its numbers. ESPN names the officials without an id, so official_id is null: match seasons on official_name. 2009, 2010 and the seasons before 2005 are not published: ESPN has the officials or the fouls of too few games. Season is the ending year, so 2026 is 2025-26.
-:::
-
-### Returns {#load_mbb_official_seasons-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `official_id` | Int64 | ESPN official id where the officials release carries one (WNBA, WBB); null where it has names only (NBA, MBB). |
-| `official_name` | String | Official's name, whitespace-normalized; the key when official_id is null. |
-| `games` | Int64 | Completed games of the season type the officials table lists the official on. |
-| `fouls_per_game` | Float64 | Both teams' fouls per game (ESPN team box fouls), over fouls_per_game_n games. |
-| `fouls_per_game_n` | Int64 | Games with a two-team box behind fouls_per_game. |
-| `fta_per_game` | Float64 | Both teams' free-throw attempts per game, over fta_per_game_n games. |
-| `fta_per_game_n` | Int64 | Games with a two-team box behind fta_per_game. |
-| `pace` | Float64 | Possessions (FGA - ORB + TOV + 0.44 FTA, averaged over the two teams) per regulation length (48 minutes NBA, 40 otherwise), over the games' minutes including overtime. |
-| `pace_n` | Int64 | Games with a box possession estimate and a known last period behind pace. |
-| `home_win_pct` | Float64 | Share of the official's non-neutral-site games with a recorded winner that the home team won. |
-| `home_win_pct_n` | Int64 | Non-neutral-site games with a recorded home winner behind home_win_pct. |
-| `home_minus_away_fouls` | Float64 | Home team's fouls minus the away team's, per non-neutral-site game. |
-| `home_minus_away_fouls_n` | Int64 | Non-neutral-site games with a two-team box behind home_minus_away_fouls. |
-
-```python
-load_mbb_official_seasons(seasons=2026)
-```
-
-## load_mbb_coaches
-
-Release: [espn_mbb_coaches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_coaches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_coaches/coaches_{season}.parquet`
-
-:::caution[Coverage]
-ESPN's men's college basketball head coaches as captured daily: one row per (snapshot day, coach), about 380 a day. A school can have more than one row on a day, and ESPN repeats a coach now and then, so count teams on team_id. Published from the December 21, 2026 snapshot on. Snapshots are only added to; ESPN serves no history. season is the END year like the other MBB loaders, so 2027 is the 2026-27 season and the first one published.
-:::
-
-### Returns {#load_mbb_coaches-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `as_of_date` | Date | Day of the snapshot (Date, UTC). Every coach repeats on every snapshot, so filter to one as_of_date for the current list. |
-| `league` | String | League code ("mbb" on every row). |
-| `season` | Int64 | Season of the snapshot (Int64), keyed by its END year (2027 for the 2026-27 season). |
-| `coach_id` | Int64 | ESPN coach id (Int64). |
-| `first_name` | String | Coach's first name. |
-| `last_name` | String | Coach's last name. |
-| `team_id` | Int64 | ESPN team id of the team they coach (Int64); joins to the ESPN men's college basketball teams and schedule datasets. |
-| `experience` | Int64 | Years of head-coaching experience as ESPN lists it (Int64); null on most rows. |
-
-```python
-load_mbb_coaches(seasons=2027)
 ```

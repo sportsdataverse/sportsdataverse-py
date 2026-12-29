@@ -25,13 +25,13 @@ Requests to the shared host are spaced at least one second apart
 from __future__ import annotations
 
 import re
-from typing import Any, List, Optional
+from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime as _eh
 
-__all__: List[str] = []
+__all__: list[str] = []
 
 #: A 200 whose keys are all of these is an error envelope, not data (refs capture.py).
 ERROR_KEYS = frozenset({"error", "errors", "message", "code", "detail", "status"})
@@ -82,16 +82,7 @@ def _dig(obj: Any, *keys: str) -> Any:
     return obj
 
 
-def _check(url: str, body: Any) -> None:
-    """Raise unless ``body`` holds rows for exactly what ``url`` asked (see the module docstring)."""
-    where = _rt._where(url)
-    if isinstance(body, dict) and body and set(body) <= ERROR_KEYS:
-        raise AssetFetchError(f"{where}: answered an error envelope {sorted(body)}")
-    if not _has_rows(body):
-        raise NoDataError(f"{where}: answered a body with no rows")
-    path = url.split("?", 1)[0]
-    if any(r.search(path) for r in _OBJECT_ROUTES) and not isinstance(body, dict):
-        raise AssetFetchError(f"{where}: expected a JSON object, the body is a {type(body).__name__}")
+def _check_route(where: str, path: str, body: Any) -> None:
     if m := _SCHEDULE.search(path):
         matches = _dig(body, "matches")
         if not (isinstance(matches, list) and matches):
@@ -115,8 +106,21 @@ def _check(url: str, body: Any) -> None:
         raise NoDataError(f"{where}: the game has no events")
 
 
+def _check(url: str, body: Any) -> None:
+    """Raise unless ``body`` holds rows for exactly what ``url`` asked (see the module docstring)."""
+    where = _rt._where(url)
+    if isinstance(body, dict) and body and set(body) <= ERROR_KEYS:
+        raise AssetFetchError(f"{where}: answered an error envelope {sorted(body)}")
+    if not _has_rows(body):
+        raise NoDataError(f"{where}: answered a body with no rows")
+    path = url.split("?", 1)[0]
+    if any(r.search(path) for r in _OBJECT_ROUTES) and not isinstance(body, dict):
+        raise AssetFetchError(f"{where}: expected a JSON object, the body is a {type(body).__name__}")
+    _check_route(where, path, body)
+
+
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET a bucket key as JSON, throttled, and refuse a body without rows for the request.
 
     Args:

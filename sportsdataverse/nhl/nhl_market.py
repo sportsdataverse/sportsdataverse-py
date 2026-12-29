@@ -39,9 +39,12 @@ import math
 from collections.abc import Callable
 from functools import lru_cache, partial
 from importlib.resources import files as _resource_files
-from typing import Literal, Optional, TypeVar, Union, overload
+from typing import Literal, TypeVar, overload
+from typing import TypeGuard as _TypeGuard, TypedDict as _TypedDict, Any as _Any
+from collections.abc import Mapping as _Mapping
 
 import numpy as np
+from numpy.typing import NDArray as _NDArray
 import pandas as pd
 import polars as pl
 import polars.selectors as cs
@@ -209,7 +212,7 @@ def predict_total(
     eg_home, eg_away = expected_goals(adj_xgf_home, adj_xga_home, adj_xgf_away, adj_xga_away, neutral, league=league)
     const = get_constants(league)
     raw_total = eg_home + eg_away
-    return _scale_total(raw_total, const)
+    return float(_scale_total(raw_total, const))
 
 
 @overload
@@ -218,7 +221,7 @@ def nhl_predict_games(
     ratings: pl.DataFrame,
     *,
     league: str = ...,
-    odds: Optional[pl.DataFrame] = ...,
+    odds: pl.DataFrame | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
@@ -229,7 +232,7 @@ def nhl_predict_games(
     ratings: pl.DataFrame,
     *,
     league: str = ...,
-    odds: Optional[pl.DataFrame] = ...,
+    odds: pl.DataFrame | None = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -239,9 +242,9 @@ def nhl_predict_games(
     ratings: pl.DataFrame,
     *,
     league: str = "nhl",
-    odds: Optional[pl.DataFrame] = None,
+    odds: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Vectorized pregame margin/win-prob/total (+ market edge) over a schedule.
 
     Args:
@@ -368,13 +371,21 @@ _HOME_AHEAD = np.tril(np.ones((_MAX_REG_GOALS + 1, _MAX_REG_GOALS + 1)), -1)  # 
 _REG_TOTAL = _GOALS[:, None] + _GOALS[None, :]
 
 
-def _poisson_pmf(lam: np.ndarray) -> np.ndarray:
+def _float_array(values: object) -> _NDArray[np.float64]:
+    """Use the same precision for a scalar, a batch of games and a grid of scorelines."""
+    result: _NDArray[np.float64] = np.asarray(values, dtype=np.float64)
+    return result
+
+
+def _poisson_pmf(lam: _NDArray[np.float64]) -> _NDArray[np.float64]:
     """Poisson pmf at 0..15 goals for each mean, shape ``(n, 16)``."""
     log_lam = np.log(np.maximum(lam, 1e-12))[:, None]
-    return np.exp(_GOALS[None, :] * log_lam - lam[:, None] - _LOG_FACT[None, :])
+    return _float_array(np.exp(_GOALS[None, :] * log_lam - lam[:, None] - _LOG_FACT[None, :]))
 
 
-def _regulation_grid(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueConstants) -> np.ndarray:
+def _regulation_grid(
+    lam_home: _NDArray[np.float64], lam_away: _NDArray[np.float64], const: LeagueConstants
+) -> _NDArray[np.float64]:
     """``P(home = i, away = j)`` after 60 minutes, shape ``(n, 16, 16)``.
 
     Two independent Poissons with every tied cell scaled by ``1 + reg_draw_inflation``, then renormalized.
@@ -382,10 +393,12 @@ def _regulation_grid(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueCo
     """
     grid = _poisson_pmf(lam_home)[:, :, None] * _poisson_pmf(lam_away)[:, None, :]
     grid[:, _GOALS, _GOALS] *= 1.0 + const.reg_draw_inflation
-    return grid / grid.sum(axis=(1, 2), keepdims=True)
+    return _float_array(grid / grid.sum(axis=(1, 2), keepdims=True))
 
 
-def _grid_summary(grid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def _grid_summary(
+    grid: _NDArray[np.float64],
+) -> tuple[_NDArray[np.float64], _NDArray[np.float64], _NDArray[np.float64], _NDArray[np.float64]]:
     """``(P(home ahead), P(tied), P(away ahead), E[regulation goals])`` of a regulation grid."""
     home = (grid * _HOME_AHEAD).sum(axis=(1, 2))
     tie = np.einsum("nii->n", grid)
@@ -439,15 +452,21 @@ def regulation_goal_means(
     return np.where(reached, lam_home, np.nan), np.where(reached, lam_away, np.nan)
 
 
-def _home_prob_at_share(share: np.ndarray, mu: np.ndarray, const: LeagueConstants) -> np.ndarray:
+def _home_prob_at_share(
+    share: _NDArray[np.float64], mu: _NDArray[np.float64], const: LeagueConstants
+) -> _NDArray[np.float64]:
     return _final_home_prob(mu * share, mu * (1 - share), const)
 
 
-def _total_at_mean(mu: np.ndarray, share: np.ndarray, const: LeagueConstants) -> np.ndarray:
+def _total_at_mean(
+    mu: _NDArray[np.float64], share: _NDArray[np.float64], const: LeagueConstants
+) -> _NDArray[np.float64]:
     return _final_total(mu * share, mu * (1 - share), const)
 
 
-def _final_home_prob(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueConstants) -> np.ndarray:
+def _final_home_prob(
+    lam_home: _NDArray[np.float64], lam_away: _NDArray[np.float64], const: LeagueConstants
+) -> _NDArray[np.float64]:
     """``P(home ahead) + P(tied) * q`` with ``q = P(home ahead) / (P(home ahead) + P(away ahead))``.
 
     That is ``ahead / (ahead + behind)``, in which the draw inflation and the grid's normalization cancel, so
@@ -456,10 +475,12 @@ def _final_home_prob(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueCo
     ph, pa = _poisson_pmf(lam_home), _poisson_pmf(lam_away)
     ahead = (ph * (np.cumsum(pa, axis=1) - pa)).sum(axis=1)
     behind = (pa * (np.cumsum(ph, axis=1) - ph)).sum(axis=1)
-    return ahead / (ahead + behind)
+    return _float_array(ahead / (ahead + behind))
 
 
-def _final_total(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueConstants) -> np.ndarray:
+def _final_total(
+    lam_home: _NDArray[np.float64], lam_away: _NDArray[np.float64], const: LeagueConstants
+) -> _NDArray[np.float64]:
     """``E[regulation goals] + P(tied)`` of ``_regulation_grid``, from the marginal pmfs."""
     ph, pa = _poisson_pmf(lam_home), _poisson_pmf(lam_away)
     theta = const.reg_draw_inflation
@@ -470,18 +491,22 @@ def _final_total(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueConsta
 
 
 def _bisect(
-    f: Callable[[np.ndarray], np.ndarray], target: np.ndarray, lo: float, hi: float, iters: int = 50
-) -> np.ndarray:
+    f: Callable[[_NDArray[np.float64]], _NDArray[np.float64]],
+    target: _NDArray[np.float64],
+    lo: float,
+    hi: float,
+    iters: int = 50,
+) -> _NDArray[np.float64]:
     """Vectorized bisection for an increasing ``f``: the ``x`` in ``[lo, hi]`` with ``f(x) == target``."""
     lo_a, hi_a = np.full(target.shape, lo), np.full(target.shape, hi)
     for _ in range(iters):
         mid = 0.5 * (lo_a + hi_a)
         below = f(mid) < target
         lo_a, hi_a = np.where(below, mid, lo_a), np.where(below, hi_a, mid)
-    return 0.5 * (lo_a + hi_a)
+    return _float_array(0.5 * (lo_a + hi_a))
 
 
-def _final_score_grid(preds: pl.DataFrame, league: str) -> tuple[pl.Series, np.ndarray, np.ndarray]:
+def _final_score_grid(preds: pl.DataFrame, league: str) -> tuple[pl.Series, _NDArray[np.float64], _NDArray[np.float64]]:
     """Final-score grid ``P(home = i, away = j)`` and its beyond-regulation part, shape ``(n, 17, 17)``.
 
     Rows without a finite ``home_win_prob`` / ``exp_total``, or whose pair the grid cannot reach, are dropped;
@@ -631,7 +656,7 @@ def nhl_total_goals_distribution(
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def _empty_predictions(return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
+def _empty_predictions(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     out = pl.DataFrame(schema=_PREDICT_SCHEMA)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -675,7 +700,7 @@ def _wp_design_exprs(time_floor_sec: float) -> dict[str, pl.Expr]:
     }
 
 
-def _settle_decided(feats: pl.DataFrame, probs: np.ndarray) -> np.ndarray:
+def _settle_decided(feats: pl.DataFrame, probs: _NDArray[np.float64]) -> _NDArray[np.float64]:
     """1 / 0 where no regulation clock is left and a side leads: the game is over.
 
     Overtime is sudden death and a tie at the end of regulation goes to it, so a lead with the
@@ -683,20 +708,27 @@ def _settle_decided(feats: pl.DataFrame, probs: np.ndarray) -> np.ndarray:
     """
     d = feats["score_diff"].cast(pl.Float64).to_numpy()
     decided = (feats["reg_sec_remaining"].to_numpy() == 0) & np.isfinite(d) & (d != 0)
-    return np.where(decided, (d > 0).astype(float), probs)
+    return _float_array(np.where(decided, (d > 0).astype(float), probs))
 
 
-def _wp_design(feats: pl.DataFrame, artifact: dict) -> np.ndarray:
-    """The model file's design matrix from :func:`in_game_features` (a null input scores NaN)."""
-    floor = float(artifact.get("time_floor_sec", 0.0))
-    if floor <= 0 and any(f.endswith("_per_sqrt_time") for f in artifact["features"]):
+@lru_cache(maxsize=8)
+def _wp_features(features: tuple[str, ...], floor: float) -> tuple[pl.Expr, ...]:
+    """Reject unsupported feature names and unsafe time floors before scoring."""
+    if floor <= 0 and any(f.endswith("_per_sqrt_time") for f in features):
         # a tied play with no regulation clock left would divide 0 by 0
         raise ValueError("in-game WP model divides by the time left but has no positive time_floor_sec")
     exprs = _wp_design_exprs(floor)
-    unknown = [f for f in artifact["features"] if f not in exprs]
+    unknown = [f for f in features if f not in exprs]
     if unknown:
         raise ValueError(f"in-game WP model names features this version cannot build: {unknown}")
-    return feats.select([exprs[f].alias(f) for f in artifact["features"]]).to_numpy().astype(float)
+    return tuple(exprs[f].alias(f) for f in features)
+
+
+def _wp_design(feats: pl.DataFrame, artifact: _Mapping[str, _Any]) -> _NDArray[np.float64]:
+    """The model file's design matrix from :func:`in_game_features` (a null input scores NaN)."""
+    columns = _wp_features(tuple(artifact["features"]), float(artifact.get("time_floor_sec", 0.0)))
+    design = feats.select(columns)
+    return _float_array(design.to_numpy())
 
 
 def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFrame:
@@ -790,8 +822,40 @@ def _log_odds(p: float) -> float:
     return math.log(p / (1 - p))
 
 
+class _WPOptions(_TypedDict, total=False):
+    time_floor_sec: float
+
+
+class _WPArtifact(_WPOptions):
+    features: list[str]
+    coef: list[float]
+    intercept: float
+
+
+def _finite_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _valid_wp_artifact(value: object) -> _TypeGuard[_WPArtifact]:
+    """Validate the score inputs without dropping provenance or changing coefficient order."""
+    if not isinstance(value, dict):
+        return False
+    features = value.get("features")
+    coef = value.get("coef")
+    if not isinstance(features, list) or not features or not all(isinstance(f, str) for f in features):
+        return False
+    if not isinstance(coef, list) or len(coef) != len(features):
+        return False
+    return (
+        len(set(features)) == len(features)
+        and all(_finite_number(x) for x in coef)
+        and _finite_number(value.get("intercept"))
+        and _finite_number(value.get("time_floor_sec", 0.0))
+    )
+
+
 @lru_cache(maxsize=8)
-def _load_in_game_wp_artifact(filename: str) -> dict:
+def _load_in_game_wp_artifact(filename: str) -> _WPArtifact:
     """Load the bundled in-game-WP logistic coefficients (cached, no first-use download).
 
     Resolves ``sportsdataverse/nhl/models/<filename>`` via
@@ -801,7 +865,12 @@ def _load_in_game_wp_artifact(filename: str) -> dict:
     """
     path = _resource_files("sportsdataverse").joinpath(f"nhl/models/{filename}")
     with path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+        artifact: object = json.load(f)
+    if not _valid_wp_artifact(artifact):
+        raise ValueError(f"Invalid in-game WP model parameters in {filename}")
+    floor = artifact.get("time_floor_sec", 0.0)
+    _wp_features(tuple(artifact["features"]), floor)
+    return artifact
 
 
 @overload
@@ -830,7 +899,7 @@ def nhl_in_game_win_prob(
     *,
     league: str = "nhl",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-play live home win probability from the bundled in-game logistic.
 
     Builds :func:`in_game_features` from ``pbp``, scores them with the
@@ -889,7 +958,7 @@ def nhl_in_game_win_prob(
     artifact = _load_in_game_wp_artifact(artifact_name)
     feats = in_game_features(pbp, pregame_home_prob=pregame_home_prob)
     X = _wp_design(feats, artifact)
-    coef = np.asarray(artifact["coef"], dtype=float)
+    coef = _float_array(artifact["coef"])
     logits = X @ coef + float(artifact["intercept"])
     probs = _settle_decided(feats, 1.0 / (1.0 + np.exp(-logits)))
 

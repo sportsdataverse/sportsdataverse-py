@@ -4,6 +4,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
+
 from tests.conftest import skip_if_no_live
 from tools.codegen import generate
 
@@ -655,3 +657,31 @@ def test_pl_to_doc_type_keeps_dates_and_lists() -> None:
         "struct",
         "double",
     ]
+
+
+def test_metadata_file_distinguishes_empty_documents_and_invalid_roots(tmp_path):
+    path = tmp_path / "schema.yaml"
+    path.write_text("", encoding="utf-8")
+    assert generate._yaml_file(path) == {}
+    for raw in ('""', "[]", "false", "0"):
+        path.write_text(raw, encoding="utf-8")
+        with pytest.raises(ValueError, match=r"schema.yaml: expected a mapping"):
+            generate._yaml_file(path)
+
+
+def test_loader_rejects_corrupt_metadata_with_column_context():
+    name, columns = next((k, v) for k, v in generate.loader_schemas().items() if v)
+    column = columns[0]
+    for dtype, error in ((None, SystemExit), ([], ValueError)):
+        with pytest.raises(error) as caught:
+            generate._assert_declared_types_are_strings({name: [dict(column, type=dtype)]})
+        assert f"{name}.{column['name']}" in str(caught.value)
+
+
+def test_example_options_must_be_keyword_mappings(monkeypatch):
+    scope, examples = next((k, v) for k, v in generate._autodoc_example_args().items() if v)
+    name = next(iter(examples))
+    monkeypatch.setattr(generate, "_yaml_file", lambda path: {scope: {name: []}})
+    with pytest.raises(ValueError, match="expected a mapping") as caught:
+        generate._autodoc_example_args.__wrapped__()
+    assert f"{scope}.{name}" in str(caught.value)

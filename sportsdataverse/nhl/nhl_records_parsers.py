@@ -15,7 +15,6 @@ wrappers in :mod:`sportsdataverse.nhl.nhl_records`.
 from __future__ import annotations
 
 from collections.abc import Callable as _Callable
-from typing import Dict
 
 import pandas as pd
 import polars as pl
@@ -38,7 +37,7 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.Da
     return _pandas_ids(out, df) if return_as_pandas else out
 
 
-def parse_nhl_records(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_nhl_records(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse any NHL Records response into a tidy frame.
 
     Every Records endpoint ships ``{data: [{...}, ...], total: N}``.

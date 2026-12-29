@@ -8,7 +8,7 @@ description: "PWHL — additional Python functions — HockeyTech / LeagueStat: 
 
 ### pwhl_schedule {#pwhl_schedule}
 
-`pwhl_schedule(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`pwhl_schedule(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL schedule — one row per game of one season (matches fastRhockey `pwhl_schedule`).
 
@@ -16,8 +16,8 @@ PWHL schedule — one row per game of one season (matches fastRhockey `pwhl_sche
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -61,7 +61,7 @@ df.filter(pl.col("game_status") == "Final").head()
 
 ### pwhl_scorebar {#pwhl_scorebar}
 
-`pwhl_scorebar(return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_scorebar(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL live scorebar (today ± 3 days).
 
@@ -695,7 +695,7 @@ st = pwhl_special_teams_value(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
 
 ### pwhl_standings {#pwhl_standings}
 
-`pwhl_standings(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`pwhl_standings(season: 'int | None' = None, season_id: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL standings — one row per team.
 
@@ -703,8 +703,8 @@ PWHL standings — one row per team.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -716,7 +716,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `team_code` | String | Team abbreviation. |
 | `losses` | String | Losses. |
 | `regulation_wins` | String | Wins in regulation. |
-| `points` | Int64 | Total points (goals + assists). |
+| `points` | Int64 | Standings points earned by the team. |
 | `streak_wl` | String | Present but unpopulated in the sampled PWHL standings (empty string in every row); the name suggests a win/loss streak, but no value was observed to confirm a format. |
 | `goals_for` | String | Goals for. |
 | `goals_against` | String | Goals against. |
@@ -750,7 +750,7 @@ df.sort("team_rank").head()
 
 ### pwhl_stats {#pwhl_stats}
 
-`pwhl_stats(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, position: 'str' = 'skaters', return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_stats(season: 'int | None' = None, season_id: 'int | None' = None, position: 'str' = 'skaters', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL aggregate stats by season and position.
 
@@ -758,8 +758,8 @@ PWHL aggregate stats by season and position.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
+| `season` | `int \| None` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
+| `season_id` | `int \| None` | `None` | The HockeyTech season id, when it is already known. |
 | `position` | `str` | `'skaters'` | `"skaters"` (default) or `"goalies"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -878,7 +878,7 @@ print(df.shape)
 
 ### pwhl_streaks {#pwhl_streaks}
 
-`pwhl_streaks(return_as_pandas: 'bool' = False) -> 'Any'`
+`pwhl_streaks(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Current PWHL player/team streaks — **non-functional: no such upstream view**.
 
@@ -891,6 +891,8 @@ Current PWHL player/team streaks — **non-functional: no such upstream view**.
 **Returns**
 
 An empty frame (the upstream view does not exist).
+
+No returns table is published for this function: the deprecated reader emits a warning and returns a frame without columns because the provider has no streaks view..
 
 **Example**
 

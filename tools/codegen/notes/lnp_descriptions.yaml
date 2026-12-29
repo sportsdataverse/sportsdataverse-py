@@ -85,9 +85,11 @@ lnp_game:
   home_team: Home team name of that season.
   home_team_id: The site's team id of the home team; null when the site gives names
     only (before 2016-17, clock rounds).
-  overtimes: Number of overtimes played.
+  overtimes: Number of overtimes played, from the period line. Where the line is level
+    after four quarters and prints fewer, or there is no whole line, from the minutes
+    both teams played.
   periods_match_final: Whether the points by period add up to the final score; null
-    without a period line.
+    without a whole period line.
   season: Season END year (2026 = 2025-26).
   tipoff_local: Scheduled start in Italian local time, without a time zone; null when
     the site has no time.
@@ -137,7 +139,8 @@ lnp_periods:
   game_id: The site's game id. Ids are numbered anew every season, so a game's key
     is season, competition and game_id.
   home_score: Points the home team scored in the period.
-  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes. In a few games
+    the site prints all overtimes as one row 5, or none of them.'
   season: Season END year (2026 = 2025-26).
 lnp_player:
   birth_date: Player's date of birth, as the league publishes it.

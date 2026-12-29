@@ -32,7 +32,8 @@ is asked.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -223,7 +224,7 @@ _PSEUDO_TEAM_NAMES = {"Durchschnitt": "average", "Total": "total"}
 _THOUSANDS = "[’']"
 # Season-table columns whose dtype neither their header alias nor the ``*_id`` rule gives: the
 # expanded ``result`` / ``periods`` / ``gameStatus`` cells, ``date`` and the echoed ``season``.
-_TABLE_DTYPES: Dict[str, Any] = {
+_TABLE_DTYPES: dict[str, Any] = {
     "season": pl.Int64,
     "date": pl.Date,
     "score_home": pl.Int64,
@@ -247,7 +248,7 @@ _INT_COLS = frozenset(_col(a) for a in _INT_ALIASES)
 _FLOAT_COLS = frozenset(_col(a) for a in _FLOAT_ALIASES)
 
 
-def _table_dtype(col: str) -> Any:
+def _table_dtype(col: str) -> type[pl.DataType] | pl.DataType:
     """The documented dtype of a season-table column (String for one the parser does not type)."""
     if col in _TABLE_DTYPES:
         return _TABLE_DTYPES[col]
@@ -256,7 +257,7 @@ def _table_dtype(col: str) -> Any:
     return pl.Float64 if col in _FLOAT_COLS else pl.String
 
 
-def _raw_cell_dtype(col: str) -> Any:
+def _raw_cell_dtype(col: str) -> type[pl.DataType] | pl.DataType:
     """The dtype a table column holds BEFORE ``_typed``: the parser's own ids, scores, period lists
     and flags keep their dtype; every header cell is still a string (``_typed`` casts it after)."""
     dtype = _table_dtype(col)
@@ -267,7 +268,7 @@ def _raw_cell_dtype(col: str) -> Any:
     return pl.String
 
 
-def _int(value: Any) -> Optional[int]:
+def _int(value: Any) -> int | None:
     """``int(value)`` for an int or a digit string; ``None`` for anything else (incl. ``0`` ids handled by callers)."""
     if isinstance(value, bool):
         return None
@@ -279,13 +280,13 @@ def _int(value: Any) -> Optional[int]:
     return None
 
 
-def _licence(value: Any) -> Optional[int]:
+def _licence(value: Any) -> int | None:
     """A SIHF license number / id as ``int``; ``0`` (the API's "nobody") -> ``None``."""
     n = _int(value)
     return n if n else None
 
 
-def _clock_seconds(value: Any) -> Optional[int]:
+def _clock_seconds(value: Any) -> int | None:
     """``"65:56"`` -> ``3956`` (elapsed game seconds); ``None`` when malformed."""
     m = re.fullmatch(r"(\d+):(\d{2})", str(value or "").strip())
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
@@ -296,12 +297,12 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Any]:
+def _list(value: Any) -> list[Any]:
     """``value`` when it is a list, else ``[]`` (``x or []`` lets a string or a number through)."""
     return value if isinstance(value, list) else []
 
 
-def _joined(values: Iterable[Any], sep: str) -> Optional[str]:
+def _joined(values: Iterable[Any], sep: str) -> str | None:
     """The present values joined by ``sep``; ``None`` when there are none (a missing name never becomes ``"None"``)."""
     text = [str(v) for v in values if v is not None and str(v).strip()]
     return sep.join(text) if text else None
@@ -337,7 +338,7 @@ def _blank(value: Any) -> Any:
 # ---------------------------------------------------------------------------
 
 
-def _expand_cell(col: str, value: Any) -> Dict[str, Any]:
+def _expand_cell(col: str, value: Any) -> dict[str, Any]:
     """One table cell -> ``{column: value}``; a typed object becomes several columns."""
     if not isinstance(value, dict):
         return {col: _blank(value)}
@@ -388,12 +389,12 @@ def _typed(df: pl.DataFrame, aliases: Mapping[str, str]) -> pl.DataFrame:
     return df.with_columns(exprs) if exprs else df
 
 
-def _echoed(raw: Any) -> Dict[str, Optional[int]]:
+def _echoed(raw: Any) -> dict[str, int | None]:
     """``season`` / ``phase_id`` from the body's ``filters[].selected`` echo; null when not echoed.
 
     The league is not among them: it travels in ``searchQuery``, which the body does not echo."""
     names = {"Season": "season", "Phase": "phase_id"}
-    out: Dict[str, Optional[int]] = dict.fromkeys(names.values())
+    out: dict[str, int | None] = dict.fromkeys(names.values())
     for f in _list(raw.get("filters") if isinstance(raw, dict) else None):
         # a list / dict alias is unhashable: only a string can be one of the echoed filter names
         if isinstance(f, dict) and isinstance(f.get("alias"), str) and f["alias"] in names:
@@ -401,7 +402,123 @@ def _echoed(raw: Any) -> Dict[str, Optional[int]]:
     return out
 
 
-def _table_frame(raw: Any, extra: Optional[Mapping[str, Any]] = None) -> pl.DataFrame:
+def _summary_rows(raw: dict[str, Any]) -> dict[int, str]:
+    """Index the highlighted summary styles by zero-based row number."""
+    summary: dict[int, str] = {}
+    for hp in _list(raw.get("highlightedPositions")):
+        if isinstance(hp, dict) and isinstance(hp.get("style"), str) and hp["style"] in _SUMMARY_STYLES:
+            for r in _list(hp.get("rows")):
+                if isinstance(r, int):
+                    summary[r - 1] = str(hp["style"])  # rows are 1-based
+    return summary
+
+
+def _mark_summary(row: dict[str, Any], style: str | None) -> None:
+    """Keep pseudo-team identities out of player and team joins."""
+    # A pseudo-team row is a summary row even when highlightedPositions does not tag it, and its
+    # team id (100000) and acronym are not a team's: null them so they never join to one.
+    team_name = row.get("team_name")
+    name = team_name if isinstance(team_name, str) else ""
+    pseudo = row.get("team_id") == _PSEUDO_TEAM_ID or name in _PSEUDO_TEAM_NAMES
+    row["row_type"] = style or (_PSEUDO_TEAM_NAMES.get(name, "average") if pseudo else "data")
+    if pseudo:
+        row.update({c: None for c in ("team_id", "team_acronym") if c in row})
+
+
+def _goal_details(e: dict[str, Any], text: str) -> dict[str, Any]:
+    """Read scoreboard tags and the on-ice players for a confirmed goal."""
+    row: dict[str, Any] = {}
+    m = _GOAL_HEAD.match(text)
+    if m:
+        tags = m.group("tags").strip()
+        row |= {
+            "goal_tags": tags or None,
+            "strength": tags.split(",")[0].strip() or None,
+            "score_home": int(m.group("home")),
+            "score_away": int(m.group("away")),
+        }
+    row["plus_player_ids"] = [n for i in range(1, 7) if (n := _licence(e.get(f"p{i}LicenceNr")))]
+    row["minus_player_ids"] = [n for i in range(1, 7) if (n := _licence(e.get(f"m{i}LicenceNr")))]
+    return row
+
+
+def _period_event(
+    e: dict[str, Any],
+    kind: str,
+    number: int,
+    period: dict[str, Any],
+    sides: dict[int, str],
+    roster: dict[int, Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Resolve one event with the roster of this game. Only confirmed goals carry a score."""
+
+    def who(prefix: str, licence: Any) -> dict[str, Any]:
+        return _person(roster, licence, prefix)
+
+    tid = _licence(e.get("teamId"))
+    raw_text = e.get("text")
+    text = raw_text if isinstance(raw_text, str) else ""
+    row: dict[str, Any] = {
+        "period_number": number + 1,
+        "period": period.get("name"),
+        "event_type": kind,
+        "time": e.get("time"),
+        "team_id": tid,
+        "team_side": sides.get(tid) if tid is not None else None,
+        "text": text,
+        "_order": (_TYPE_ORDER[kind], _int(e.get("sortOrder")) or 0),
+    }
+    if kind in ("goal", "revoked_goal"):
+        row |= who("player", e.get("scorerLicenceNr"))
+        row |= who("assist1_player", e.get("assist1LicenceNr"))
+        row |= who("assist2_player", e.get("assist2LicenceNr"))
+    if kind == "goal":
+        row.update(_goal_details(e, text))
+    elif kind == "revoked_goal":
+        m = _FIRST_BOLD.match(text)
+        row["revoke_reason"] = m.group("reason").strip() if m else None
+    elif kind == "penalty":
+        row |= who("player", e.get("playerLicenceNr"))
+        row |= {
+            "penalty_id": _int(e.get("id")),
+            "penalty_name": e.get("name"),
+            "penalty_minutes": _int(e.get("minutes")),
+            "penalty_start": e.get("startTime"),
+            "penalty_end": e.get("endTime"),
+        }
+    else:  # goalie
+        row |= who("player", e.get("playerLicenceNr"))
+        m = _GOALIE_CHANGE.search(text)
+        row["goalie_change"] = m.group(1).lower() if m else None
+    return row
+
+
+def _absentee_rows(
+    groups: Any, roster: dict[int, Mapping[str, Any]], gid: int | None, side: str, tid: int | None
+) -> list[dict[str, Any]]:
+    """Keep listed absences separate from on-ice assignments."""
+    rows: list[dict[str, Any]] = []
+    for group in _list(groups):
+        if not isinstance(group, dict):
+            continue
+        for licence in _list(group.get("absentees")):
+            who = _person(roster, licence)
+            if who["player_id"] is None:
+                continue
+            rows.append(
+                {
+                    "game_id": gid,
+                    "team_side": side,
+                    "team_id": tid,
+                    **who,
+                    "absence_code": group.get("acronym"),
+                    "absence_reason": group.get("name"),
+                }
+            )
+    return rows
+
+
+def _table_frame(raw: Any, extra: Mapping[str, Any] | None = None) -> pl.DataFrame:
     """A SIHF table object -> polars frame (zero rows, no columns, when unusable)."""
     if not isinstance(raw, dict):
         return pl.DataFrame()
@@ -410,28 +527,16 @@ def _table_frame(raw: Any, extra: Optional[Mapping[str, Any]] = None) -> pl.Data
     if not header or not isinstance(data, list):
         return pl.DataFrame()
     aliases = {str(h.get("alias")): _col(str(h.get("alias"))) for h in header}
-    summary: Dict[int, str] = {}
-    for hp in _list(raw.get("highlightedPositions")):
-        if isinstance(hp, dict) and isinstance(hp.get("style"), str) and hp["style"] in _SUMMARY_STYLES:
-            for r in _list(hp.get("rows")):
-                if isinstance(r, int):
-                    summary[r - 1] = str(hp["style"])  # rows are 1-based
+    summary = _summary_rows(raw)
     prefix = dict(extra or {})
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for i, cells in enumerate(data):
         if not isinstance(cells, list):
             continue
-        row: Dict[str, Any] = dict(prefix)
-        for h, value in zip(header, cells):
+        row: dict[str, Any] = dict(prefix)
+        for h, value in zip(header, cells, strict=False):
             row.update(_expand_cell(aliases[str(h.get("alias"))], value))
-        # A pseudo-team row is a summary row even when highlightedPositions does not tag it, and its
-        # team id (100000) and acronym are not a team's: null them so they never join to one.
-        team_name = row.get("team_name")
-        name = team_name if isinstance(team_name, str) else ""
-        pseudo = row.get("team_id") == _PSEUDO_TEAM_ID or name in _PSEUDO_TEAM_NAMES
-        row["row_type"] = summary.get(i) or (_PSEUDO_TEAM_NAMES.get(name, "average") if pseudo else "data")
-        if pseudo:
-            row.update({c: None for c in ("team_id", "team_acronym") if c in row})
+        _mark_summary(row, summary.get(i))
         # A cell of the wrong type (a list where a string belongs) becomes null; header string
         # cells stay strings, which _typed casts afterwards.
         rows.append({c: _coerce(v, _raw_cell_dtype(c)) for c, v in row.items()})
@@ -443,7 +548,7 @@ def _table_frame(raw: Any, extra: Optional[Mapping[str, Any]] = None) -> pl.Data
     df = df.with_columns(pl.col(c).cast(pl.Int64, strict=False) for c in ids) if ids else df
     # A column that is blank in every row (or ``season`` when the body does not echo it) infers as
     # Null, and a periods column of empty lists as List(Null): give each its documented dtype.
-    blank: Dict[str, Any] = {}
+    blank: dict[str, Any] = {}
     for c, dtype in df.schema.items():
         doc = _table_dtype(c)
         if dtype == pl.Null or (dtype == pl.List(pl.Null) and isinstance(doc, pl.List)):
@@ -452,10 +557,10 @@ def _table_frame(raw: Any, extra: Optional[Mapping[str, Any]] = None) -> pl.Data
 
 
 def parse_sihf_table(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
+    columns: Sequence[str] | None = None,
 ) -> Frame:
     """Parse a SIHF ``/table`` body (results, standings, player or goalie stats) into a tidy frame.
 
@@ -513,7 +618,7 @@ def parse_sihf_table(
     return _out(df, return_as_pandas)
 
 
-_PHASES_SCHEMA: Dict[str, Any] = {
+_PHASES_SCHEMA: dict[str, Any] = {
     "season": pl.Int64,
     "phase_id": pl.Int64,
     "phase_name": pl.String,
@@ -524,10 +629,10 @@ _PHASE_COUNT = re.compile(r"^(.*?)\s*\((\d+)\)$")
 
 
 def parse_sihf_phases(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
+    columns: Sequence[str] | None = None,
 ) -> Frame:
     """Parse the ``Phase`` filter of a SIHF ``/table`` body into one row per phase.
 
@@ -581,7 +686,7 @@ def parse_sihf_phases(
     counts_games = isinstance(raw, dict) and any(
         isinstance(h, dict) and h.get("alias") == "homeTeam" for h in _list(raw.get("header"))
     )
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for f in _list(raw.get("filters") if isinstance(raw, dict) else None):
         if not (isinstance(f, dict) and f.get("alias") == "Phase"):
             continue
@@ -609,14 +714,14 @@ def parse_sihf_phases(
 # ---------------------------------------------------------------------------
 
 
-def _game(raw: Any) -> Dict[str, Any]:
+def _game(raw: Any) -> dict[str, Any]:
     return raw if isinstance(raw, dict) and raw.get("gameId") else {}
 
 
-def _sides(game: Mapping[str, Any]) -> Dict[int, str]:
+def _sides(game: Mapping[str, Any]) -> dict[int, str]:
     """``{team_id: "home" | "away"}`` from ``details.homeTeam`` / ``awayTeam``."""
     details = _obj(game.get("details"))
-    out: Dict[int, str] = {}
+    out: dict[int, str] = {}
     for side in ("home", "away"):
         tid = _licence(_obj(details.get(f"{side}Team")).get("id"))
         if tid is not None:
@@ -624,14 +729,14 @@ def _sides(game: Mapping[str, Any]) -> Dict[int, str]:
     return out
 
 
-def _roster(game: Mapping[str, Any]) -> Dict[int, Mapping[str, Any]]:
+def _roster(game: Mapping[str, Any]) -> dict[int, Mapping[str, Any]]:
     """``{licence: player}`` from the ``players`` list."""
     return {
         pid: p for p in _list(game.get("players")) if isinstance(p, dict) and (pid := _licence(p.get("id"))) is not None
     }
 
 
-def _person(roster: Mapping[int, Mapping[str, Any]], licence: Any, prefix: str = "player") -> Dict[str, Any]:
+def _person(roster: Mapping[int, Mapping[str, Any]], licence: Any, prefix: str = "player") -> dict[str, Any]:
     """``{prefix}_id`` / ``{prefix}_name`` (+ ``player_jersey`` for the player) for a license number."""
     pid = _licence(licence)
     p = (roster.get(pid) if pid is not None else None) or {}
@@ -641,7 +746,7 @@ def _person(roster: Mapping[int, Mapping[str, Any]], licence: Any, prefix: str =
     return out
 
 
-def _stats_table(game: Mapping[str, Any], alias: str) -> Optional[Mapping[str, Any]]:
+def _stats_table(game: Mapping[str, Any], alias: str) -> Mapping[str, Any] | None:
     """The embedded ``stats`` table with ``alias`` (``gameTeamStats``, ``gamePlayerStatsHome``, ...)."""
     return next((t for t in _list(game.get("stats")) if isinstance(t, dict) and t.get("alias") == alias), None)
 
@@ -653,7 +758,7 @@ def _frame(rows: Iterable[Mapping[str, Any]], schema: Mapping[str, Any]) -> pl.D
     return pl.from_dicts(rows, schema=dict(schema))
 
 
-_PBP_SCHEMA: Dict[str, Any] = {
+_PBP_SCHEMA: dict[str, Any] = {
     "game_id": pl.Int64,
     "event_index": pl.Int64,
     "period_number": pl.Int64,
@@ -698,10 +803,10 @@ _TYPE_ORDER = {"penalty": 0, "goal": 1, "revoked_goal": 2, "goalie": 3}
 
 
 def parse_sihf_pbp(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
+    columns: Sequence[str] | None = None,
 ) -> Frame:
     """Parse a SIHF ``gameoverview`` body into the game's event timeline, one row per event.
 
@@ -753,10 +858,10 @@ def parse_sihf_pbp(
         return _out(_frame([], _PBP_SCHEMA), return_as_pandas)
     gid, sides, roster = _int(game.get("gameId")), _sides(game), _roster(game)
 
-    def who(prefix: str, licence: Any) -> Dict[str, Any]:
+    def who(prefix: str, licence: Any) -> dict[str, Any]:
         return _person(roster, licence, prefix)
 
-    events: List[Dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
     periods = [p for p in _list(_obj(game.get("summary")).get("periods")) if isinstance(p, dict)]
     for number, period in enumerate(periods):
         for kind, key in (
@@ -768,52 +873,7 @@ def parse_sihf_pbp(
             for e in _list(period.get(key)):
                 if not isinstance(e, dict):
                     continue
-                tid = _licence(e.get("teamId"))
-                raw_text = e.get("text")
-                text = raw_text if isinstance(raw_text, str) else ""
-                row: Dict[str, Any] = {
-                    "period_number": number + 1,
-                    "period": period.get("name"),
-                    "event_type": kind,
-                    "time": e.get("time"),
-                    "team_id": tid,
-                    "team_side": sides.get(tid) if tid is not None else None,
-                    "text": text,
-                    "_order": (_TYPE_ORDER[kind], _int(e.get("sortOrder")) or 0),
-                }
-                if kind in ("goal", "revoked_goal"):
-                    row |= who("player", e.get("scorerLicenceNr"))
-                    row |= who("assist1_player", e.get("assist1LicenceNr"))
-                    row |= who("assist2_player", e.get("assist2LicenceNr"))
-                if kind == "goal":
-                    m = _GOAL_HEAD.match(text)
-                    if m:
-                        tags = m.group("tags").strip()
-                        row |= {
-                            "goal_tags": tags or None,
-                            "strength": tags.split(",")[0].strip() or None,
-                            "score_home": int(m.group("home")),
-                            "score_away": int(m.group("away")),
-                        }
-                    row["plus_player_ids"] = [n for i in range(1, 7) if (n := _licence(e.get(f"p{i}LicenceNr")))]
-                    row["minus_player_ids"] = [n for i in range(1, 7) if (n := _licence(e.get(f"m{i}LicenceNr")))]
-                elif kind == "revoked_goal":
-                    m = _FIRST_BOLD.match(text)
-                    row["revoke_reason"] = m.group("reason").strip() if m else None
-                elif kind == "penalty":
-                    row |= who("player", e.get("playerLicenceNr"))
-                    row |= {
-                        "penalty_id": _int(e.get("id")),
-                        "penalty_name": e.get("name"),
-                        "penalty_minutes": _int(e.get("minutes")),
-                        "penalty_start": e.get("startTime"),
-                        "penalty_end": e.get("endTime"),
-                    }
-                else:  # goalie
-                    row |= who("player", e.get("playerLicenceNr"))
-                    m = _GOALIE_CHANGE.search(text)
-                    row["goalie_change"] = m.group(1).lower() if m else None
-                events.append(row)
+                events.append(_period_event(e, kind, number, period, sides, roster))
     events.sort(key=lambda r: (_clock_seconds(r["time"]) is None, _clock_seconds(r["time"]) or 0, r["_order"]))
     shootout = _obj(_obj(game.get("summary")).get("shootout"))
     for s in _list(shootout.get("shoots")):
@@ -847,7 +907,7 @@ def _side_tables(game: Mapping[str, Any], alias: str) -> pl.DataFrame:
     """The per-side ``stats`` tables ``{alias}Home`` + ``{alias}Away``, stacked with side / team / player ids."""
     details = _obj(game.get("details"))
     # (team, jersey) -> license; a jersey two roster players share maps to None rather than a guess.
-    by_jersey: Dict[tuple, Optional[int]] = {}
+    by_jersey: dict[tuple, int | None] = {}
     for pid, p in _roster(game).items():
         tid, jersey = _licence(p.get("teamId")), _int(p.get("jerseyNumber"))
         if tid is not None and jersey is not None:
@@ -870,7 +930,7 @@ def _side_tables(game: Mapping[str, Any], alias: str) -> pl.DataFrame:
     return pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
 
 
-_GAME_PLAYER_SCHEMA: Dict[str, Any] = {
+_GAME_PLAYER_SCHEMA: dict[str, Any] = {
     "game_id": pl.Int64,
     "team_side": pl.String,
     "team_id": pl.Int64,
@@ -898,7 +958,7 @@ _GAME_PLAYER_SCHEMA: Dict[str, Any] = {
     "row_type": pl.String,
     "player_id": pl.Int64,
 }
-_GAME_GOALIE_SCHEMA: Dict[str, Any] = {
+_GAME_GOALIE_SCHEMA: dict[str, Any] = {
     "game_id": pl.Int64,
     "team_side": pl.String,
     "team_id": pl.Int64,
@@ -929,10 +989,10 @@ def _conform(df: pl.DataFrame, schema: Mapping[str, Any]) -> pl.DataFrame:
 
 
 def parse_sihf_game_player_stats(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
+    columns: Sequence[str] | None = None,
 ) -> Frame:
     """Parse a SIHF ``gameoverview`` body into the skater box score, one row per player per side.
 
@@ -975,10 +1035,10 @@ def parse_sihf_game_player_stats(
 
 
 def parse_sihf_game_goalie_stats(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
+    columns: Sequence[str] | None = None,
 ) -> Frame:
     """Parse a SIHF ``gameoverview`` body into the goaltender box score, one row per goalie per side.
 
@@ -1017,7 +1077,7 @@ def parse_sihf_game_goalie_stats(
     return _out(_conform(_side_tables(_game(raw), "gameGoalieStats"), _GAME_GOALIE_SCHEMA), return_as_pandas)
 
 
-_TEAM_STATS_SCHEMA: Dict[str, Any] = {
+_TEAM_STATS_SCHEMA: dict[str, Any] = {
     "game_id": pl.Int64,
     "statistic": pl.String,
     "home_value": pl.String,
@@ -1026,10 +1086,10 @@ _TEAM_STATS_SCHEMA: Dict[str, Any] = {
 
 
 def parse_sihf_game_team_stats(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
+    columns: Sequence[str] | None = None,
 ) -> Frame:
     """Parse a SIHF ``gameoverview`` body into the team stats, one row per statistic.
 
@@ -1084,7 +1144,7 @@ def parse_sihf_game_team_stats(
     return _out(_frame(rows, _TEAM_STATS_SCHEMA), return_as_pandas)
 
 
-_INFO_SCHEMA: Dict[str, Any] = {
+_INFO_SCHEMA: dict[str, Any] = {
     "game_id": pl.Int64,
     "season": pl.Int64,
     "round": pl.Int64,
@@ -1130,10 +1190,10 @@ _INFO_SCHEMA: Dict[str, Any] = {
 
 
 def parse_sihf_game_info(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
+    columns: Sequence[str] | None = None,
 ) -> Frame:
     """Parse a SIHF ``gameoverview`` body into the game header, one row.
 
@@ -1178,7 +1238,7 @@ def parse_sihf_game_info(
     result = _obj(game.get("result"))
     status = _obj(game.get("status"))
     venue = _obj(details.get("venue"))
-    row: Dict[str, Any] = {
+    row: dict[str, Any] = {
         "game_id": _int(game.get("gameId")),
         "season": _int(game.get("season")),
         "round": _int(game.get("round")),
@@ -1227,7 +1287,7 @@ def parse_sihf_game_info(
     return _out(_frame([row], _INFO_SCHEMA), return_as_pandas)
 
 
-_LINEUP_SCHEMA: Dict[str, Any] = {
+_LINEUP_SCHEMA: dict[str, Any] = {
     "game_id": pl.Int64,
     "team_side": pl.String,
     "team_id": pl.Int64,
@@ -1254,10 +1314,10 @@ _UNITS = (
 
 
 def parse_sihf_game_lineups(
-    raw: Optional[Dict[str, Any]],
+    raw: dict[str, Any] | None,
     *,
     return_as_pandas: bool = False,
-    columns: Optional[Sequence[str]] = None,
+    columns: Sequence[str] | None = None,
 ) -> Frame:
     """Parse a SIHF ``gameoverview`` body into both lineups and absentees, one row per player.
 
@@ -1303,7 +1363,7 @@ def parse_sihf_game_lineups(
     gid, roster = _int(game.get("gameId")), _roster(game)
     details = _obj(game.get("details"))
     lineups = _obj(game.get("lineUps"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
 
     for side in ("home", "away"):
         tid = _licence(_obj(details.get(f"{side}Team")).get("id"))
@@ -1332,21 +1392,5 @@ def parse_sihf_game_lineups(
                             "is_first_goalkeeper": who["player_id"] in first_goalies,
                         }
                     )
-        for group in _list(details.get(f"{side}Absentees")):
-            if not isinstance(group, dict):
-                continue
-            for licence in _list(group.get("absentees")):
-                who = _person(roster, licence)
-                if who["player_id"] is None:
-                    continue
-                rows.append(
-                    {
-                        "game_id": gid,
-                        "team_side": side,
-                        "team_id": tid,
-                        **who,
-                        "absence_code": group.get("acronym"),
-                        "absence_reason": group.get("name"),
-                    }
-                )
+        rows.extend(_absentee_rows(details.get(f"{side}Absentees"), roster, gid, side, tid))
     return _out(_frame(rows, _LINEUP_SCHEMA), return_as_pandas)

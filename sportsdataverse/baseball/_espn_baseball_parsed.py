@@ -18,10 +18,11 @@ import json
 import math
 import re
 import unicodedata
+from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 from urllib.parse import quote, urlencode
 from zoneinfo import ZoneInfo
 
@@ -392,6 +393,45 @@ _OPPONENT_COLS = (
 )
 
 
+def _team_stat_columns(tb: Mapping[str, Any]) -> dict[str, Any]:
+    """Preserve ESPN statistic order, disambiguating names reserved by the box schema."""
+    row: dict[str, Any] = {}
+    for grp in (g for g in _arr(tb.get("statistics")) if isinstance(g, Mapping)):
+        gname = grp.get("name")
+        if gname is None or not grp.get("stats"):
+            continue
+        for stat in (x for x in grp["stats"] if isinstance(x, Mapping)):
+            name = stat.get("name")
+            if name is None:
+                continue
+            value = stat.get("displayValue")
+            key = f"{gname}_{name}"
+            if key in TEAM_BOX_SCHEMA:  # janitor keeps both: the stat becomes <name>_2
+                key = f"{key}_2"
+            row[key] = _r_chr(value if value is not None else stat.get("value"))
+    return row
+
+
+def _team_box_row(tb: Mapping[str, Any], meta: dict[str, Any]) -> dict[str, Any]:
+    tm = _obj(tb.get("team"))
+    row: dict[str, Any] = {
+        **meta,
+        "team_id": _to_int(tm.get("id")),
+        "team_uid": tm.get("uid"),
+        "team_slug": tm.get("slug"),
+        "team_location": tm.get("location"),
+        "team_name": tm.get("name"),
+        "team_abbreviation": tm.get("abbreviation"),
+        "team_display_name": tm.get("displayName"),
+        "team_short_display_name": tm.get("shortDisplayName"),
+        "team_color": tm.get("color"),
+        "team_alternate_color": tm.get("alternateColor"),
+        "team_logo": tm.get("logo"),
+    }
+    row.update(_team_stat_columns(tb))
+    return row
+
+
 def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
     """One row per team from a summary payload's ``boxscore.teams`` (``helper_espn_mlb_team_box``).
 
@@ -405,37 +445,7 @@ def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | Non
         return _empty(TEAM_BOX_SCHEMA)
     meta = _game_meta(game)
     competitors = {_to_int(c.get("id")): c for c in _arr(_competition(game).get("competitors")) if isinstance(c, dict)}
-    rows: list[dict[str, Any]] = []
-    for tb in (t for t in teams if isinstance(t, Mapping)):
-        tm = _obj(tb.get("team"))
-        row: dict[str, Any] = {
-            **meta,
-            "team_id": _to_int(tm.get("id")),
-            "team_uid": tm.get("uid"),
-            "team_slug": tm.get("slug"),
-            "team_location": tm.get("location"),
-            "team_name": tm.get("name"),
-            "team_abbreviation": tm.get("abbreviation"),
-            "team_display_name": tm.get("displayName"),
-            "team_short_display_name": tm.get("shortDisplayName"),
-            "team_color": tm.get("color"),
-            "team_alternate_color": tm.get("alternateColor"),
-            "team_logo": tm.get("logo"),
-        }
-        for grp in (g for g in _arr(tb.get("statistics")) if isinstance(g, Mapping)):
-            gname = grp.get("name")
-            if gname is None or not grp.get("stats"):
-                continue
-            for stat in (x for x in grp["stats"] if isinstance(x, Mapping)):
-                name = stat.get("name")
-                if name is None:
-                    continue
-                value = stat.get("displayValue")
-                key = f"{gname}_{name}"
-                if key in TEAM_BOX_SCHEMA:  # janitor keeps both: the stat becomes <name>_2
-                    key = f"{key}_2"
-                row[key] = _r_chr(value if value is not None else stat.get("value"))
-        rows.append(row)
+    rows = [_team_box_row(tb, meta) for tb in teams if isinstance(tb, Mapping)]
     for row in rows:
         comp = _obj(competitors.get(row["team_id"]))
         row["home_away"] = comp.get("homeAway")

@@ -12,8 +12,6 @@ methodology rationale.
 
 from __future__ import annotations
 
-from typing import Optional, Union
-
 import numpy as np
 import pandas as pd
 import polars as pl
@@ -254,11 +252,11 @@ def nba_playtype_ratings(
     season: str,
     *,
     league_id: str = "00",
-    off_team: Optional[pl.DataFrame] = None,
-    def_team: Optional[pl.DataFrame] = None,
-    schedule: Optional[pl.DataFrame] = None,
+    off_team: pl.DataFrame | None = None,
+    def_team: pl.DataFrame | None = None,
+    schedule: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Season play-type-adjusted offensive/defensive team ratings.
 
     Fetches (or uses injected) Synergy offensive/defensive team frames plus the

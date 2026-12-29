@@ -16,6 +16,9 @@ functions), named ``ncaa_mbb_*`` for the module's home package.
 
 Faithful quirks / deliberate deviations (documented, semantics preserved):
 
+* **Team-scoped credits** — the R joins use game and player alone. An
+  opponent deadball rebound can place a player on both sides of a game.
+  Keep assists, minutes, possessions and starts with the side that earned them.
 * **Two lag scopes** in ``get_player_stats``: ``BLK_rim``/``BLK_mid``/
   ``BLK_three`` lag the WHOLE frame UNGROUPED inside a pre-group ``mutate``
   (``all_functions.R:2851-2853``) — in a multi-game frame the lag leaks
@@ -45,7 +48,8 @@ Faithful quirks / deliberate deviations (documented, semantics preserved):
 from __future__ import annotations
 
 import math
-from typing import Literal, Sequence, Union, overload
+from collections.abc import Sequence
+from typing import Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -331,44 +335,76 @@ def _pct_exprs() -> list[pl.Expr]:
     ]
 
 
-def _get_mins(pbp: pl.DataFrame) -> pl.DataFrame:
-    """Port of ``get_mins`` (``all_functions.R:3240-3263``).
-
-    Long-pivots the ten on-court columns and aggregates per (game, player):
-    ``mins`` = summed event lengths / 60 (R ``sum`` without ``na.rm``) and
-    ``o_poss`` = distinct possession numbers while the player's side has the
-    ball (R ``n_distinct`` counts NA as a value; polars ``n_unique`` matches).
-    """
-    long = (
-        pbp.select(
-            "game_id",
-            (pl.col("home") == pl.col("poss_team")).alias("_home_poss"),
-            "event_length",
-            "poss_num",
-            *_LINEUP_COLS,
-        )
-        .unpivot(
+def _on_court(pbp: pl.DataFrame, *columns: str) -> pl.DataFrame:
+    """Attach a team to each lineup slot before grouping by player."""
+    return (
+        pbp.unpivot(
             on=list(_LINEUP_COLS),
-            index=["game_id", "_home_poss", "event_length", "poss_num"],
+            index=["game_id", "home", "away", *columns],
             variable_name="_slot",
             value_name="player",
         )
+        .drop_nulls("player")
         .with_columns(
-            # all_functions.R:3248-3252 case_when — a null home_poss fails
-            # both guarded branches and falls through to FALSE.
-            pl.when((pl.col("_home_poss") == True) & pl.col("_slot").str.starts_with("home"))  # noqa: E712
-            .then(True)
-            .when((pl.col("_home_poss") == False) & pl.col("_slot").str.starts_with("away"))  # noqa: E712
-            .then(True)
-            .otherwise(False)
-            .alias("_offense")
+            pl.col("player").cast(pbp.schema["player_1"]),
+            pl.when(pl.col("_slot").str.starts_with("home"))
+            .then(pl.col("home"))
+            .otherwise(pl.col("away"))
+            .alias("team"),
         )
     )
-    out = long.group_by(["game_id", "player"]).agg(
-        (_sum_na(pl.col("event_length")) / 60).alias("mins"),
-        pl.col("poss_num").filter(pl.col("_offense") == True).n_unique().cast(pl.Int64).alias("o_poss"),  # noqa: E712
+
+
+def _assist_plays(pbp: pl.DataFrame, stats: pl.DataFrame) -> pl.DataFrame:
+    """Use the scoring side unless both the lineup and the box uniquely disagree.
+
+    Some feeds attach a real assist to an opponent basket (e.g. 20348,
+    Jared Sam). Retain that credit only if the assister has exactly one
+    player row and is on that side alone at this play. Never guess between
+    namesakes, or treat a missing event team as the other team.
+    """
+    plays = pbp.filter(pl.col("player_2").is_not_null()).select(
+        "game_id",
+        "home",
+        "away",
+        "event_team",
+        *(["is_transition"] if "is_transition" in pbp.columns else []),
+        *_LINEUP_COLS,
+        pl.col("player_2").cast(pbp.schema["player_1"]).alias("player"),
     )
-    # all_functions.R:3261 — mutate_if(is.numeric, round, 3).
+    sole_side = stats.group_by("game_id", "player").agg(
+        pl.when(pl.len() == 1).then(pl.col("team").first()).alias("_sole_team")
+    )
+    home = pl.col("home")
+    away = pl.col("away")
+    # Preserve a null membership result. An incomplete scoring lineup
+    # cannot establish that the assist belongs to the other side.
+    on_home = pl.any_horizontal([pl.col(c) == pl.col("player") for c in _LINEUP_COLS[:5]])
+    on_away = pl.any_horizontal([pl.col(c) == pl.col("player") for c in _LINEUP_COLS[5:]])
+    event = pl.col("event_team")
+    sole = pl.col("_sole_team")
+    return plays.join(sole_side, on=["game_id", "player"], how="left").with_columns(
+        pl.when(
+            ((event == home) & (sole == away) & on_away & ~on_home)
+            | ((event == away) & (sole == home) & on_home & ~on_away)
+        )
+        .then(sole)
+        .otherwise(event)
+        .alias("team")
+    )
+
+
+def _get_mins(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Get minutes and distinct offensive possessions for each side of a game.
+
+    As in bigballR, a missing duration propagates through the sum and a
+    missing possession number counts once if the team in control is known.
+    """
+    long = _on_court(pbp, "event_length", "poss_num", "poss_team")
+    out = long.group_by(["game_id", "team", "player"]).agg(
+        (_sum_na(pl.col("event_length")) / 60).alias("mins"),
+        pl.col("poss_num").filter(pl.col("team") == pl.col("poss_team")).n_unique().cast(pl.Int64).alias("o_poss"),
+    )
     return out.with_columns(_r_round(pl.col("mins"), 3).alias("mins"))
 
 
@@ -486,12 +522,100 @@ def _fsum_groups(df: pl.DataFrame, keys: Sequence[str], cols: Sequence[str]) -> 
 def _starters(pbp: pl.DataFrame) -> pl.DataFrame:
     """GS: how often a player occupies one of the ten on-court slots of each
     game's FIRST row (``all_functions.R:3065-3073``)."""
-    first = pbp.group_by("game_id", maintain_order=True).agg([pl.col(c).first() for c in _LINEUP_COLS])
+    first = pbp.select("game_id", "home", "away", "player_1", *_LINEUP_COLS).unique("game_id", keep="first")
+    return _on_court(first).group_by(["team", "player"]).agg(pl.col("game_id").n_unique().cast(pl.Int64).alias("gs"))
+
+
+def _player_counts(pbp: pl.DataFrame, rim_types: Sequence[str], simple: bool) -> pl.DataFrame:
+    """Group credited events only. A roster or minutes entry alone never creates a player line."""
+    work = pbp
+    if not simple:
+        lag_u = pl.col("event_type").shift(1)  # UNGROUPED lag (all_functions.R:2851-2853)
+        blocked = (pl.col("event_type") == "Blocked Shot").cast(pl.Int64)
+        work = work.with_columns(
+            (blocked * lag_u.is_in(list(rim_types)).fill_null(False).cast(pl.Int64)).alias("_blk_rim"),
+            (blocked * (lag_u == "Two Point Jumper").cast(pl.Int64)).alias("_blk_mid"),
+            (blocked * (lag_u == "Three Point Jumper").cast(pl.Int64)).alias("_blk_three"),
+            pl.col("event_type").shift(1).over(list(_G6)).alias("_lag_grp"),  # within-group lag (R:2868-2873)
+        )
+
     return (
-        first.unpivot(on=list(_LINEUP_COLS), index="game_id", value_name="player")
-        .drop_nulls("player")
-        .group_by("player")
-        .agg(pl.len().cast(pl.Int64).alias("gs"))
+        work.group_by(list(_G6))
+        .agg(_count_aggs(rim_types, simple))
+        # all_functions.R:2844/:2942 — `Player_1 != "TEAM"` also drops NA.
+        .filter(pl.col("player_1") != "TEAM")
+        .rename({"event_team": "team", "player_1": "player"})
+    )
+
+
+def _game_player_totals(pbp: pl.DataFrame, rim_types: Sequence[str], simple: bool) -> pl.DataFrame:
+    """Left join assists and minutes to the player-event grain before computing rates."""
+    stats = _player_counts(pbp, rim_types, simple)
+    t = pl.col("is_transition").cast(pl.Int64)
+    assist_aggs: list[pl.Expr] = [pl.len().cast(pl.Int64).alias("ast")]
+    if not simple:
+        # all_functions.R:2961-2962 — sums WITHOUT na.rm (NA poisons).
+        assist_aggs += [_sum_na(t).alias("ast_trans"), _sum_na(1 - t).alias("ast_half")]
+    assists = _assist_plays(pbp, stats).group_by(["game_id", "team", "player"]).agg(assist_aggs)
+
+    return (
+        stats.join(assists, on=["game_id", "team", "player"], how="left")
+        .join(_get_mins(pbp), on=["game_id", "team", "player"], how="left")
+        .with_columns(pl.col("ast").fill_null(0))  # all_functions.R:2975
+    )
+
+
+def _detailed_rates(*, per_game: bool) -> list[pl.Expr]:
+    rates = [*_rate_exprs(), (pl.col("pbackm") / pl.col("pbacka")).alias("pback_pct")]
+    if per_game:
+        # bigballR sums each game's midm_ast instead of deriving it a second time.
+        rates.append((pl.col("fgm_ast") - pl.col("tpm_ast") - pl.col("rimm_ast")).alias("midm_ast"))
+    return [*rates, *_rate_exprs("_unast", ft_ts=False), *_rate_exprs("_trans"), *_rate_exprs("_half"), *_pct_exprs()]
+
+
+def _game_player_lines(game: pl.DataFrame, simple: bool, game_stats: Sequence[str]) -> pl.DataFrame:
+    game_cols = PLAYER_GAME_STATS_SIMPLE_COLUMNS if simple else PLAYER_GAME_STATS_COLUMNS
+    game = game.with_columns(_rate_exprs() if simple else _detailed_rates(per_game=True))
+
+    # all_functions.R:2989/:3045 round-3 -> :2990/:3046 select -> :2993/:3060
+    # NA->0 on the stat columns.
+    return (
+        # Cast counters to Float64 first — _fround passes 0 through as-is, so
+        # an Int64 input would leak an int into the Float64 map output.
+        game.with_columns([_r_round(pl.col(c).cast(pl.Float64), 3).alias(c) for c in game_stats])
+        .with_columns(_zero_na(game_stats))
+        .select(list(game_cols))
+        .sort(list(_GAME_KEYS), nulls_last=True)
+    )
+
+
+def _multi_game_player_lines(
+    pbp: pl.DataFrame, game: pl.DataFrame, simple: bool, game_stats: Sequence[str]
+) -> pl.DataFrame:
+    # all_functions.R:3064-3173 — sum the (rounded) game rows per
+    # (player, team), recompute every rate from the summed counters.
+    multi = _fsum_groups(game, ["player", "team"], game_stats)
+    if simple:
+        multi = multi.with_columns(
+            *_rate_exprs(),
+            (pl.col("fga_trans") / pl.col("fga")).alias("pct_fga_trans"),
+            (pl.col("fgm_ast") / pl.col("fgm")).alias("pct_fgm_ast"),
+        )
+        out_cols = PLAYER_STATS_SIMPLE_COLUMNS
+        round_cols = [*game_stats, "pct_fga_trans", "pct_fgm_ast"]
+    else:
+        multi = multi.with_columns(_detailed_rates(per_game=False))
+        out_cols = PLAYER_STATS_COLUMNS
+        round_cols = list(game_stats)
+
+    stat_cols = [c for c in out_cols if c not in ("player", "team", "gp", "gs")]
+    return (
+        multi.with_columns([_r_round(pl.col(c).cast(pl.Float64), 3).alias(c) for c in round_cols])
+        .join(_starters(pbp), on=["player", "team"], how="left")  # all_functions.R:3156
+        .with_columns(pl.col("gs").fill_null(0))  # multi_game[is.na(...)] <- 0 (R:3172)
+        .with_columns(_zero_na(stat_cols))
+        .select(list(out_cols))
+        .sort(["player", "team"], nulls_last=True)
     )
 
 
@@ -525,7 +649,7 @@ def ncaa_mbb_player_stats(
     simple: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_player_stats(
     pbp: pl.DataFrame,
     *,
@@ -533,7 +657,7 @@ def ncaa_mbb_player_stats(
     simple: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate bigballR-contract play-by-play into per-player box stats.
 
     Port of bigballR ``get_player_stats`` (``all_functions.R:2810-3177``) +
@@ -594,109 +718,11 @@ def ncaa_mbb_player_stats(
     """
     rim_types = RIM_TYPES_FIXED if fix_tip_in else RIM_TYPES_LITERAL
 
-    work = pbp
-    if not simple:
-        lag_u = pl.col("event_type").shift(1)  # UNGROUPED lag (all_functions.R:2851-2853)
-        blocked = (pl.col("event_type") == "Blocked Shot").cast(pl.Int64)
-        work = work.with_columns(
-            (blocked * lag_u.is_in(list(rim_types)).fill_null(False).cast(pl.Int64)).alias("_blk_rim"),
-            (blocked * (lag_u == "Two Point Jumper").cast(pl.Int64)).alias("_blk_mid"),
-            (blocked * (lag_u == "Three Point Jumper").cast(pl.Int64)).alias("_blk_three"),
-            pl.col("event_type").shift(1).over(list(_G6)).alias("_lag_grp"),  # within-group lag (R:2868-2873)
-        )
-
-    stats = (
-        work.group_by(list(_G6))
-        .agg(_count_aggs(rim_types, simple))
-        # all_functions.R:2844/:2942 — `Player_1 != "TEAM"` also drops NA.
-        .filter(pl.col("player_1") != "TEAM")
-        .rename({"event_team": "team", "player_1": "player"})
-    )
-
-    t = pl.col("is_transition").cast(pl.Int64)
-    assist_aggs: list[pl.Expr] = [pl.len().cast(pl.Int64).alias("ast")]
-    if not simple:
-        # all_functions.R:2961-2962 — sums WITHOUT na.rm (NA poisons).
-        assist_aggs += [_sum_na(t).alias("ast_trans"), _sum_na(1 - t).alias("ast_half")]
-    assists = (
-        pbp.group_by(["game_id", "player_2"])
-        .agg(assist_aggs)
-        .filter(pl.col("player_2").is_not_null())
-        .rename({"player_2": "player"})
-    )
-
-    game = (
-        stats.join(assists, on=["game_id", "player"], how="left")
-        .join(_get_mins(pbp), on=["game_id", "player"], how="left")
-        .with_columns(pl.col("ast").fill_null(0))  # all_functions.R:2975
-    )
-
-    if simple:
-        game = game.with_columns(_rate_exprs())
-        game_cols = PLAYER_GAME_STATS_SIMPLE_COLUMNS
-        game_stats = _SIMPLE_GAME_STATS
-    else:
-        game = game.with_columns(
-            *_rate_exprs(),
-            (pl.col("pbackm") / pl.col("pbacka")).alias("pback_pct"),
-            (pl.col("fgm_ast") - pl.col("tpm_ast") - pl.col("rimm_ast")).alias("midm_ast"),
-            *_rate_exprs("_unast", ft_ts=False),
-            *_rate_exprs("_trans"),
-            *_rate_exprs("_half"),
-            *_pct_exprs(),
-        )
-        game_cols = PLAYER_GAME_STATS_COLUMNS
-        game_stats = _FULL_STATS
-
-    # all_functions.R:2989/:3045 round-3 -> :2990/:3046 select -> :2993/:3060
-    # NA->0 on the stat columns.
-    game = (
-        # Cast counters to Float64 first — _fround passes 0 through as-is, so
-        # an Int64 input would leak an int into the Float64 map output.
-        game.with_columns([_r_round(pl.col(c).cast(pl.Float64), 3).alias(c) for c in game_stats])
-        .with_columns(_zero_na(game_stats))
-        .select(list(game_cols))
-        .sort(list(_GAME_KEYS), nulls_last=True)
-    )
-
-    if not multi_games:
-        return game.to_pandas() if return_as_pandas else game
-
-    # all_functions.R:3064-3173 — sum the (rounded) game rows per
-    # (player, team), recompute every rate from the summed counters.
-    multi = _fsum_groups(game, ["player", "team"], game_stats)
-    if simple:
-        multi = multi.with_columns(
-            *_rate_exprs(),
-            (pl.col("fga_trans") / pl.col("fga")).alias("pct_fga_trans"),
-            (pl.col("fgm_ast") / pl.col("fgm")).alias("pct_fgm_ast"),
-        )
-        out_cols = PLAYER_STATS_SIMPLE_COLUMNS
-        round_cols = [*game_stats, "pct_fga_trans", "pct_fgm_ast"]
-    else:
-        # NOTE: midm_ast is NOT recomputed in the multi pass (R:3106-3153) —
-        # it stays the sum of the per-game values (integers, so equivalent).
-        multi = multi.with_columns(
-            *_rate_exprs(),
-            (pl.col("pbackm") / pl.col("pbacka")).alias("pback_pct"),
-            *_rate_exprs("_unast", ft_ts=False),
-            *_rate_exprs("_trans"),
-            *_rate_exprs("_half"),
-            *_pct_exprs(),
-        )
-        out_cols = PLAYER_STATS_COLUMNS
-        round_cols = list(game_stats)
-
-    stat_cols = [c for c in out_cols if c not in ("player", "team", "gp", "gs")]
-    multi = (
-        multi.with_columns([_r_round(pl.col(c).cast(pl.Float64), 3).alias(c) for c in round_cols])
-        .join(_starters(pbp), on="player", how="left")  # all_functions.R:3156
-        .with_columns(pl.col("gs").fill_null(0))  # multi_game[is.na(...)] <- 0 (R:3172)
-        .with_columns(_zero_na(stat_cols))
-        .select(list(out_cols))
-        .sort(["player", "team"], nulls_last=True)
-    )
-    return multi.to_pandas() if return_as_pandas else multi
+    game_stats = _SIMPLE_GAME_STATS if simple else _FULL_STATS
+    totals = _game_player_totals(pbp, rim_types, simple)
+    game = _game_player_lines(totals, simple, game_stats)
+    output = _multi_game_player_lines(pbp, game, simple, game_stats) if multi_games else game
+    return output.to_pandas() if return_as_pandas else output
 
 
 @overload
@@ -726,14 +752,14 @@ def ncaa_mbb_team_stats(
     include_transition: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_team_stats(
     pbp: pl.DataFrame,
     *,
     include_transition: bool = False,
     fix_tip_in: bool = True,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate bigballR-contract play-by-play into per-team game stats.
 
     Port of bigballR ``get_team_stats`` (``all_functions.R:2530-2538``): the

@@ -59,7 +59,8 @@ import os
 import re
 import time
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Sequence
+from typing import TYPE_CHECKING, Any
+from collections.abc import Callable, Sequence
 
 import polars as pl
 
@@ -98,7 +99,7 @@ _USER_AGENT = (
 _CHALLENGE_TITLE = re.compile(r"just a moment|attention required|checking your browser", re.IGNORECASE)
 
 #: ``(path, proxy) -> page HTML``. Inject one to run offline.
-Fetcher = Callable[[str, Optional[str]], str]
+Fetcher = Callable[[str, str | None], str]
 
 _TTL_ENV = "SDV_PY_REALGM_TTL"
 _DELAY_ENV = "SDV_PY_REALGM_DELAY"
@@ -107,7 +108,7 @@ _POLL_ENV = "SDV_PY_REALGM_POLL"
 
 # In-process browser session: one launch per idle window, shared by every endpoint, because
 # the Cloudflare clearance cookie lives on the context and re-earning it costs ~2s a page.
-_SESSION: Dict[str, Any] = {}
+_SESSION: dict[str, Any] = {}
 
 _DIVISION_CONFERENCE = {
     "atlantic": "Eastern",
@@ -130,7 +131,7 @@ def _env_float(name: str, default: float) -> float:
     return default
 
 
-def _resolve_proxy(proxy: Optional[str]) -> Optional[str]:
+def _resolve_proxy(proxy: str | None) -> str | None:
     """Explicit ``proxy=`` > ``SDV_PY_REALGM_PROXY`` > ``SDV_PY_PROXY`` > ``None``."""
     return proxy or os.environ.get("SDV_PY_REALGM_PROXY") or os.environ.get("SDV_PY_PROXY") or None
 
@@ -169,7 +170,7 @@ def realgm_close_browser() -> None:
 atexit.register(realgm_close_browser)
 
 
-def _session_page(proxy: Optional[str]) -> Any:
+def _session_page(proxy: str | None) -> Any:
     """Return the shared Playwright page, launching a browser only when needed.
 
     The session is dropped and relaunched when the proxy changes or the idle window
@@ -216,7 +217,7 @@ def _session_page(proxy: Optional[str]) -> Any:
     return _SESSION["page"]
 
 
-def _playwright_html(path: str, proxy: Optional[str] = None) -> str:
+def _playwright_html(path: str, proxy: str | None = None) -> str:
     """Fetch one RealGM page through headless Chromium, clearing the Cloudflare challenge.
 
     Navigates to ``BASE_URL + path`` and polls ``document.title`` until it stops being the
@@ -267,7 +268,7 @@ def _playwright_html(path: str, proxy: Optional[str] = None) -> str:
     return str(html or "")
 
 
-def _fetch(path: str, fetcher: Optional[Fetcher], proxy: Optional[str]) -> str:
+def _fetch(path: str, fetcher: Fetcher | None, proxy: str | None) -> str:
     """Run *fetcher* (default: the headless-browser fetch) and return the page HTML.
 
     Raises:
@@ -284,7 +285,7 @@ def _fetch(path: str, fetcher: Optional[Fetcher], proxy: Optional[str]) -> str:
     return html
 
 
-def _tables(html: str, min_rows: int = 1) -> List[pl.DataFrame]:
+def _tables(html: str, min_rows: int = 1) -> list[pl.DataFrame]:
     """Every parseable ``<table>`` on the page, cleaned, as polars frames.
 
     RealGM pages carry a small nav / filter / legend table ahead of the real data table,
@@ -294,7 +295,7 @@ def _tables(html: str, min_rows: int = 1) -> List[pl.DataFrame]:
     return [frame for frame in frames.values() if isinstance(frame, pl.DataFrame)]
 
 
-def _pick(tables: Sequence[pl.DataFrame], must_have: Sequence[str] = ()) -> Optional[pl.DataFrame]:
+def _pick(tables: Sequence[pl.DataFrame], must_have: Sequence[str] = ()) -> pl.DataFrame | None:
     """The tallest table carrying every ``must_have`` column, else the tallest table.
 
     The counterpart of hoopR's ``.realgm_pick()``: the ``must_have`` predicate is a
@@ -311,7 +312,7 @@ def _pick(tables: Sequence[pl.DataFrame], must_have: Sequence[str] = ()) -> Opti
     return max(candidates, key=lambda t: t.height)
 
 
-def _finish(frame: Optional[pl.DataFrame], return_as_pandas: bool) -> Any:
+def _finish(frame: pl.DataFrame | None, return_as_pandas: bool) -> Any:
     """Return *frame* (or a zero-row frame when ``None``) as polars or pandas."""
     out = pl.DataFrame() if frame is None else frame
     return _as_pandas(out) if return_as_pandas else out
@@ -321,8 +322,8 @@ def _single_table(
     path: str,
     must_have: Sequence[str],
     *,
-    fetcher: Optional[Fetcher],
-    proxy: Optional[str],
+    fetcher: Fetcher | None,
+    proxy: str | None,
     return_as_pandas: bool,
     min_rows: int = 1,
 ) -> Any:
@@ -331,7 +332,7 @@ def _single_table(
     return _finish(_pick(_tables(html, min_rows=min_rows), must_have), return_as_pandas)
 
 
-def _stack(frames: Sequence[pl.DataFrame]) -> Optional[pl.DataFrame]:
+def _stack(frames: Sequence[pl.DataFrame]) -> pl.DataFrame | None:
     """Row-bind frames whose column sets may differ (RealGM stacks near-identical tables)."""
     kept = [f for f in frames if f.width > 0]
     if not kept:
@@ -343,8 +344,8 @@ def _stack(frames: Sequence[pl.DataFrame]) -> Optional[pl.DataFrame]:
 
 def realgm_players(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The active NBA player index from RealGM.
@@ -405,8 +406,8 @@ def realgm_players(
 
 def realgm_players_abroad(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """NBA-affiliated players currently playing overseas.
@@ -453,8 +454,8 @@ def realgm_players_abroad(
 
 def realgm_future_free_agents(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """RealGM's projected future NBA free-agent classes, with each player's agent.
@@ -505,8 +506,8 @@ def realgm_future_free_agents(
 
 def realgm_coaches(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Current NBA head coaches.
@@ -551,8 +552,8 @@ def realgm_coaches(
 
 def realgm_gms(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Current NBA general managers.
@@ -598,8 +599,8 @@ def realgm_gms(
 
 def realgm_standings(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Current NBA standings, both conferences stacked.
@@ -643,7 +644,7 @@ def realgm_standings(
     """
     html = _fetch("/nba/standings", fetcher, proxy)
     labels = ("Eastern", "Western")
-    parts: List[pl.DataFrame] = []
+    parts: list[pl.DataFrame] = []
     for table in _tables(html):
         if table.height < 10 or not all(col in table.columns for col in ("team", "w", "l", "pct")):
             continue
@@ -654,8 +655,8 @@ def realgm_standings(
 
 def realgm_teams(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The NBA team index with division and conference.
@@ -692,9 +693,9 @@ def realgm_teams(
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
     html = _fetch("/nba/teams", fetcher, proxy)
-    teams: List[str] = []
-    divisions: List[str] = []
-    conferences: List[str] = []
+    teams: list[str] = []
+    divisions: list[str] = []
+    conferences: list[str] = []
     for table in _tables(html, min_rows=3):
         if table.width < 2:
             continue
@@ -726,12 +727,12 @@ def _team_sort(stat_type: str) -> str:
 
 
 def realgm_player_stats(
-    season: Optional[int] = None,
+    season: int | None = None,
     stat_type: str = "Averages",
     season_type: str = "Regular_Season",
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Season player-statistics leaderboard for one stat family and season segment.
@@ -784,12 +785,12 @@ def realgm_player_stats(
 
 
 def realgm_team_stats(
-    season: Optional[int] = None,
+    season: int | None = None,
     stat_type: str = "Averages",
     season_type: str = "Regular_Season",
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Season team statistics for one stat family and season segment.
@@ -844,11 +845,11 @@ def _default_season() -> int:
 
 
 def _label_stats(
-    frame: Optional[pl.DataFrame],
+    frame: pl.DataFrame | None,
     season: int,
     stat_type: str,
     season_type: str,
-) -> Optional[pl.DataFrame]:
+) -> pl.DataFrame | None:
     """Echo the request parameters onto a stats frame (no-op when nothing was parsed)."""
     if frame is None:
         return None
@@ -861,8 +862,8 @@ def _label_stats(
 
 def realgm_individual_seasons(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The all-time best individual NBA seasons leaderboard.
@@ -908,8 +909,8 @@ def realgm_individual_seasons(
 
 def realgm_individual_games(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The current regular season's best individual NBA games, by points.
@@ -955,10 +956,10 @@ def realgm_individual_games(
 
 
 def realgm_draft(
-    year: Optional[int] = None,
+    year: int | None = None,
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Results of one past NBA draft.
@@ -1004,7 +1005,7 @@ def realgm_draft(
     """
     draft_year = int(year) if year is not None else _default_season() - 1
     html = _fetch(f"/nba/draft/past-drafts/{draft_year}", fetcher, proxy)
-    parts: List[pl.DataFrame] = []
+    parts: list[pl.DataFrame] = []
     for table in _tables(html, min_rows=3):
         if not all(col in table.columns for col in ("player", "pos", "ht")):
             continue
@@ -1023,8 +1024,8 @@ def realgm_draft(
 
 def realgm_draft_prospects(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Current NBA draft-prospect statistics.
@@ -1070,8 +1071,8 @@ def realgm_draft_prospects(
 
 def realgm_early_entry(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The current NBA draft early-entrant and withdrawal list.
@@ -1114,8 +1115,8 @@ def realgm_early_entry(
 
 def realgm_salary_cap(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """NBA salary-cap history and projections.
@@ -1167,8 +1168,8 @@ def realgm_salary_cap(
 
 def realgm_rookie_scale(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The current NBA rookie-scale salary table.
@@ -1215,8 +1216,8 @@ def realgm_rookie_scale(
 
 def realgm_transactions(
     *,
-    fetcher: Optional[Fetcher] = None,
-    proxy: Optional[str] = None,
+    fetcher: Fetcher | None = None,
+    proxy: str | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The NBA league transactions log.
@@ -1266,8 +1267,8 @@ def _parse_transactions(html: str) -> pl.DataFrame:
 
     soup = BeautifulSoup(html or "", "lxml")
     blocks = soup.select("div.transByMonth div.portal.widget.fullpage") or soup.select("div.portal.widget.fullpage")
-    dates: List[Any] = []
-    texts: List[str] = []
+    dates: list[Any] = []
+    texts: list[str] = []
     for block in blocks:
         heading = block.find("h3")
         if heading is None:
@@ -1286,7 +1287,7 @@ def _parse_transactions(html: str) -> pl.DataFrame:
     )
 
 
-def _parse_date(text: str) -> Optional[Any]:
+def _parse_date(text: str) -> Any | None:
     """Parse RealGM's ``"Aug 26, 2026"`` heading; ``None`` when it is not a date."""
     cleaned = (text or "").strip()
     for fmt in ("%b %d, %Y", "%B %d, %Y"):

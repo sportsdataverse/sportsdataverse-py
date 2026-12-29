@@ -348,3 +348,149 @@ def test_topic_check_protects_destination_paths_without_using_its_numeric_floors
     protected["details"]["mypy_target_replacements"] = {"b": "c"}
     destination.write_text(json.dumps(protected), encoding="utf-8")
     assert qs.main() == 0
+
+
+def test_proposed_main_baseline_is_an_independent_requirement(tmp_path, monkeypatch):
+    import sys
+
+    # A concurrent merge can fit the old allowance and still fail the new one.
+    def write(name, value):
+        path = tmp_path / name
+        path.write_text(json.dumps(snap(lint_likely_bugs=value)), encoding="utf-8")
+        return str(path)
+
+    old, strict = write("old", 137), write("strict", 136)
+
+    def check(base, current, candidate):
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["scoreboard", "--check", "--baseline", base, "--current", current, "--candidate-baseline", candidate],
+        )
+        return qs.main()
+
+    assert check(old, old, strict) == 1
+    assert check(strict, old, old) == 1
+    assert check(old, strict, strict) == 0
+
+
+def test_reconciliation_preserves_both_limits_and_both_inventories(tmp_path, monkeypatch, capsys):
+    import sys
+
+    def write(name, complexity, branches, paths):
+        snapshot = {
+            "metrics": {
+                "complexity": qs.metric(complexity, "lower", "complexity"),
+                "branches": qs.metric(branches, "lower", "branches"),
+                "mypy_checked_files": qs.metric(len(paths), "higher", "checked"),
+            },
+            "details": {"mypy_targets": paths},
+        }
+        (tmp_path / name).write_text(json.dumps(snapshot), encoding="utf8")
+
+    write("base", 26, 46, ["a"])
+    write("incoming", 91, 9, ["b"])
+    write("combined", 27, 9, ["b"])
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["scoreboard", "--reconcile", "base", "incoming", "--current", "combined"])
+    before = {p: p.read_bytes() for p in tmp_path.iterdir()}
+    assert qs.main() == 1
+    result = capsys.readouterr()
+    assert "complexity: combined 27 misses 26" in result.err
+    assert "Missing protected path: a" in result.err
+    assert {p: p.read_bytes() for p in tmp_path.iterdir()} == before
+    write("combined", 26, 9, ["a", "b"])
+    assert qs.main() == 0
+    combined = json.loads(Path("combined").read_text())
+    combined["metrics"]["mypy_checked_files"]["value"] = 1
+    Path("combined").write_text(json.dumps(combined))
+    assert qs.main() == 1
+    assert "2 distinct protected paths" in capsys.readouterr().err
+    combined["details"]["mypy_targets"].append("a")
+    assert any("Duplicate" in issue for issue in qs.reconcile(combined, combined, combined))
+    historical = {"metrics": combined["metrics"], "details": {}}
+    assert "base: no protected mypy target inventory" in qs.reconcile(historical, combined, combined)
+
+
+def test_reconcile_rejects_corrupted_inventories_on_either_side():
+    import copy
+
+    snapshot = json.loads((Path(qs.__file__).parents[1] / "baseline/scoreboard-devel.json").read_bytes())
+    assert not qs.reconcile(snapshot, snapshot, snapshot)
+    for side in range(3):
+        boards = [copy.deepcopy(snapshot) for _ in range(3)]
+        paths = boards[side]["details"]["mypy_targets"]
+        paths.append(paths[0])
+        assert any("Duplicate" in message for message in qs.reconcile(*boards))
+        paths[-1] = None
+        assert any("invalid protected" in message for message in qs.reconcile(*boards))
+        boards[side]["details"] = None
+        assert any("no protected" in message for message in qs.reconcile(*boards))
+    current = copy.deepcopy(snapshot)
+    current["details"]["handwritten_files_outside_mypy"] = [paths[0]]
+    assert any("already protected" in message for message in qs.reconcile(snapshot, snapshot, current))
+    current["details"]["handwritten_files_outside_mypy"] = []
+    current["metrics"]["handwritten_files"]["value"] = current["metrics"]["mypy_handwritten_files"]["value"] + 1
+    assert any("checked library paths" in message for message in qs.reconcile(snapshot, snapshot, current))
+
+
+def test_measured_paths_distinguish_legacy_information_from_protected_limits():
+    from copy import deepcopy
+
+    baseline = json.loads((Path(qs.__file__).parents[1] / "baseline/scoreboard-devel.json").read_bytes())
+    current = deepcopy(baseline)
+    current["kind"] = "measurement"
+    paths = current["details"]["mypy_targets"]
+    library = [p for p in paths if p.startswith("sportsdataverse/")]
+    current["details"].update(handwritten_paths=library, handwritten_files_outside_mypy=[])
+    current["metrics"]["handwritten_files"]["value"] = len(library)
+    current["metrics"]["mypy_handwritten_files"]["value"] = len(library)
+    assert not qs._measurement_errors(current)
+    assert not qs.reconcile(baseline, baseline, current)
+    for name in ("handwritten_paths", "handwritten_files_outside_mypy", "mypy_targets"):
+        corrupted = deepcopy(current)
+        del corrupted["details"][name]
+        assert qs.compare(baseline, corrupted)
+        assert qs.compare(corrupted, current)
+        assert qs.compare(baseline, current, corrupted)
+        assert qs.reconcile(corrupted, baseline, current)
+    corrupted = deepcopy(current)
+    corrupted["details"]["handwritten_paths"].append(library[0])
+    assert qs.compare(baseline, corrupted)
+    del corrupted["kind"]
+    assert qs.compare(baseline, corrupted)
+    current["details"]["handwritten_files_outside_mypy"] = [library[0]]
+    assert qs.compare(baseline, current)
+    current["details"]["handwritten_files_outside_mypy"] = []
+    current["metrics"]["handwritten_files"]["value"] += 1
+    assert qs.compare(baseline, current)
+
+
+@pytest.mark.parametrize("already_present", [True, False])
+def test_projected_measurement_tracks_both_sides_of_an_addition(already_present):
+    root = Path(qs.__file__).parents[1]
+    measured = json.loads((root / "baseline/scoreboard-devel.json").read_bytes())
+    measured["kind"] = "measurement"
+    targets = qs.mypy_targets(root)
+    library = set(qs.handwritten_files(root))
+    new = sorted(library.intersection(targets))[-1]
+    previous = library if already_present else library - {new}
+    measured["details"].update(
+        mypy_targets=sorted(set(targets) - {new}),
+        handwritten_paths=sorted(previous),
+        handwritten_files_outside_mypy=sorted(previous - (set(targets) - {new})),
+    )
+    metrics = measured["metrics"]
+    metrics["handwritten_files"]["value"] = len(previous)
+    metrics["mypy_checked_files"]["value"] = len(targets) - 1
+    metrics["mypy_handwritten_files"]["value"] = len(library.intersection(targets)) - 1
+    assert not qs._measurement_errors(measured)
+
+    result = qs.projected_scoreboard(root, json.dumps(measured), targets, library)
+    projected = json.loads(result)
+    assert not qs.compare(measured, projected)
+    assert not qs.reconcile(measured, projected, projected)
+    assert projected["details"]["handwritten_paths"] == sorted(library)
+    assert projected["details"]["handwritten_files_outside_mypy"] == sorted(library - set(targets))
+    assert projected["metrics"]["functions_over_100_lines"] == metrics["functions_over_100_lines"]
+    assert qs.projected_scoreboard(root, result, targets, library) == result

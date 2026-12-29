@@ -21,7 +21,7 @@ One assist relationship's counts (`LineupEventStats.AssistEvent`).
 
 ### AssistInfo {#AssistInfo}
 
-`AssistInfo(counts: 'ShotClockStats' = <factory>, target: 'Optional[list[AssistEvent]]' = None, source: 'Optional[list[AssistEvent]]' = None) -> None`
+`AssistInfo(counts: 'ShotClockStats' = <factory>, target: 'list[AssistEvent] | None' = None, source: 'list[AssistEvent] | None' = None) -> None`
 
 Detailed assist info, split into given/received
 
@@ -32,8 +32,8 @@ Detailed assist info, split into given/received
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `counts` | `ShotClockStats` | `<factory>` | Raw assist statistics. |
-| `target` | `Optional[list[AssistEvent]]` | `None` | Players "I" assisted, if tracked. |
-| `source` | `Optional[list[AssistEvent]]` | `None` | Players who assisted "me", if tracked. |
+| `target` | `list[AssistEvent] \| None` | `None` | Players "I" assisted, if tracked. |
+| `source` | `list[AssistEvent] \| None` | `None` | Players who assisted "me", if tracked. |
 
 ### ConferenceId {#ConferenceId}
 
@@ -65,7 +65,7 @@ unreferenced companion-object members (see the module docstring's
 
 ### CutdownShotEvent {#CutdownShotEvent}
 
-`CutdownShotEvent(loc: 'Optional[ShotLocation]', geo: 'Optional[ShotGeo]', dist: 'Optional[float]', pts: 'int', value: 'int', is_ast: 'Optional[bool]', is_trans: 'Optional[bool]', is_orb: 'Optional[bool]') -> None`
+`CutdownShotEvent(loc: 'ShotLocation | None', geo: 'ShotGeo | None', dist: 'float | None', pts: 'int', value: 'int', is_ast: 'bool | None', is_trans: 'bool | None', is_orb: 'bool | None') -> None`
 
 A narrowed `ShotEvent`, keeping only the fields needed once a
 
@@ -85,14 +85,14 @@ precedent.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `loc` | `Optional[ShotLocation]` |  | The shot's court location, in feet, if known. |
-| `geo` | `Optional[ShotGeo]` |  | The shot's synthetic lat/lon, if known. |
-| `dist` | `Optional[float]` |  | The shot's distance from the basket, in feet, if known. |
+| `loc` | `ShotLocation \| None` |  | The shot's court location, in feet, if known. |
+| `geo` | `ShotGeo \| None` |  | The shot's synthetic lat/lon, if known. |
+| `dist` | `float \| None` |  | The shot's distance from the basket, in feet, if known. |
 | `pts` | `int` |  | The point value if made (`2`/`3`), else `0`. |
 | `value` | `int` |  | The shot's attempt value (`2`/`3`), regardless of make/miss. |
-| `is_ast` | `Optional[bool]` |  | Whether the shot was assisted, if known. |
-| `is_trans` | `Optional[bool]` |  | Whether the shot was in transition, if known. |
-| `is_orb` | `Optional[bool]` |  | Whether the shot followed an offensive rebound, if known. |
+| `is_ast` | `bool \| None` |  | Whether the shot was assisted, if known. |
+| `is_trans` | `bool \| None` |  | Whether the shot was in transition, if known. |
+| `is_orb` | `bool \| None` |  | Whether the shot followed an offensive rebound, if known. |
 
 ### Direction {#Direction}
 
@@ -102,7 +102,7 @@ Which team is in possession (`RawGameEvent.Direction`).
 
 ### FieldGoalStats {#FieldGoalStats}
 
-`FieldGoalStats(attempts: 'ShotClockStats' = <factory>, made: 'ShotClockStats' = <factory>, ast: 'Optional[ShotClockStats]' = None) -> None`
+`FieldGoalStats(attempts: 'ShotClockStats' = <factory>, made: 'ShotClockStats' = <factory>, ast: 'ShotClockStats | None' = None) -> None`
 
 Field-goal counting stats (`LineupEventStats.FieldGoalStats`).
 
@@ -112,7 +112,7 @@ Field-goal counting stats (`LineupEventStats.FieldGoalStats`).
 |---|---|---|---|
 | `attempts` | `ShotClockStats` | `<factory>` | Shot attempts, successful or not. |
 | `made` | `ShotClockStats` | `<factory>` | Successful shot attempts. |
-| `ast` | `Optional[ShotClockStats]` | `None` | Successful shot attempts that were assisted, if tracked. |
+| `ast` | `ShotClockStats \| None` | `None` | Successful shot attempts that were assisted, if tracked. |
 
 ### LeagueConstants {#LeagueConstants}
 
@@ -140,7 +140,7 @@ number lives here so a WBB caller is a by-reference shim plus this table
 
 ### LineupEvent {#LineupEvent}
 
-`LineupEvent(date: 'datetime', location_type: 'LocationType', start_min: 'float', end_min: 'float', duration_mins: 'float', score_info: 'ScoreInfo', team: 'TeamSeasonId', opponent: 'TeamSeasonId', lineup_id: 'LineupId', players: 'list[PlayerCodeId]', players_in: 'list[PlayerCodeId]', players_out: 'list[PlayerCodeId]', raw_game_events: 'list[RawGameEvent]', team_stats: 'LineupEventStats', opponent_stats: 'LineupEventStats', player_count_error: 'Optional[int]' = None) -> None`
+`LineupEvent(date: 'datetime', location_type: 'LocationType', start_min: 'float', end_min: 'float', duration_mins: 'float', score_info: 'ScoreInfo', team: 'TeamSeasonId', opponent: 'TeamSeasonId', lineup_id: 'LineupId', players: 'list[PlayerCodeId]', players_in: 'list[PlayerCodeId]', players_out: 'list[PlayerCodeId]', raw_game_events: 'list[RawGameEvent]', team_stats: 'LineupEventStats', opponent_stats: 'LineupEventStats', player_count_error: 'int | None' = None) -> None`
 
 A portion of a game during which a given lineup was on the floor
 
@@ -165,11 +165,11 @@ A portion of a game during which a given lineup was on the floor
 | `raw_game_events` | `list[RawGameEvent]` |  | The raw NCAA event strings for both teams. |
 | `team_stats` | `LineupEventStats` |  | Numerical stats extracted for the lineup (team side). |
 | `opponent_stats` | `LineupEventStats` |  | Numerical stats extracted for the lineup (opponent side). |
-| `player_count_error` | `Optional[int]` | `None` | If the lineup is "impossible", the number of players actually seen (for analysis purposes). |
+| `player_count_error` | `int \| None` | `None` | If the lineup is "impossible", the number of players actually seen (for analysis purposes). |
 
 ### LineupEventStats {#LineupEventStats}
 
-`LineupEventStats(num_events: 'int' = 0, num_possessions: 'int' = 0, fg: 'FieldGoalStats' = <factory>, fg_rim: 'FieldGoalStats' = <factory>, fg_mid: 'FieldGoalStats' = <factory>, fg_2p: 'FieldGoalStats' = <factory>, fg_3p: 'FieldGoalStats' = <factory>, ft: 'FieldGoalStats' = <factory>, orb: 'Optional[ShotClockStats]' = None, drb: 'Optional[ShotClockStats]' = None, to: 'ShotClockStats' = <factory>, stl: 'Optional[ShotClockStats]' = None, blk: 'Optional[ShotClockStats]' = None, assist: 'Optional[ShotClockStats]' = None, ast_rim: 'Optional[AssistInfo]' = None, ast_mid: 'Optional[AssistInfo]' = None, ast_3p: 'Optional[AssistInfo]' = None, foul: 'Optional[ShotClockStats]' = None, player_shot_info: 'Optional[PlayerShotInfo]' = None, pts: 'int' = 0, plus_minus: 'int' = 0) -> None`
+`LineupEventStats(num_events: 'int' = 0, num_possessions: 'int' = 0, fg: 'FieldGoalStats' = <factory>, fg_rim: 'FieldGoalStats' = <factory>, fg_mid: 'FieldGoalStats' = <factory>, fg_2p: 'FieldGoalStats' = <factory>, fg_3p: 'FieldGoalStats' = <factory>, ft: 'FieldGoalStats' = <factory>, orb: 'ShotClockStats | None' = None, drb: 'ShotClockStats | None' = None, to: 'ShotClockStats' = <factory>, stl: 'ShotClockStats | None' = None, blk: 'ShotClockStats | None' = None, assist: 'ShotClockStats | None' = None, ast_rim: 'AssistInfo | None' = None, ast_mid: 'AssistInfo | None' = None, ast_3p: 'AssistInfo | None' = None, foul: 'ShotClockStats | None' = None, player_shot_info: 'PlayerShotInfo | None' = None, pts: 'int' = 0, plus_minus: 'int' = 0) -> None`
 
 A lineup event's full counting-stat tree (`LineupEventStats`).
 
@@ -188,17 +188,17 @@ exercised by the possession builder -- see the module docstring's scope note.
 | `fg_2p` | `FieldGoalStats` | `<factory>` | 2pt field-goal stats. |
 | `fg_3p` | `FieldGoalStats` | `<factory>` | 3pt field-goal stats. |
 | `ft` | `FieldGoalStats` | `<factory>` | Free-throw stats. |
-| `orb` | `Optional[ShotClockStats]` | `None` | Offensive-rebound stats, if tracked. |
-| `drb` | `Optional[ShotClockStats]` | `None` | Defensive-rebound stats, if tracked. |
+| `orb` | `ShotClockStats \| None` | `None` | Offensive-rebound stats, if tracked. |
+| `drb` | `ShotClockStats \| None` | `None` | Defensive-rebound stats, if tracked. |
 | `to` | `ShotClockStats` | `<factory>` | Turnover stats. |
-| `stl` | `Optional[ShotClockStats]` | `None` | Steal stats, if tracked. |
-| `blk` | `Optional[ShotClockStats]` | `None` | Block stats, if tracked. |
-| `assist` | `Optional[ShotClockStats]` | `None` | Assist stats, if tracked. |
-| `ast_rim` | `Optional[AssistInfo]` | `None` | Rim-shot assist info, if tracked. |
-| `ast_mid` | `Optional[AssistInfo]` | `None` | Mid-range-shot assist info, if tracked. |
-| `ast_3p` | `Optional[AssistInfo]` | `None` | 3pt-shot assist info, if tracked. |
-| `foul` | `Optional[ShotClockStats]` | `None` | Foul stats, if tracked. |
-| `player_shot_info` | `Optional[PlayerShotInfo]` | `None` | Per-player shot-quality info, if tracked. |
+| `stl` | `ShotClockStats \| None` | `None` | Steal stats, if tracked. |
+| `blk` | `ShotClockStats \| None` | `None` | Block stats, if tracked. |
+| `assist` | `ShotClockStats \| None` | `None` | Assist stats, if tracked. |
+| `ast_rim` | `AssistInfo \| None` | `None` | Rim-shot assist info, if tracked. |
+| `ast_mid` | `AssistInfo \| None` | `None` | Mid-range-shot assist info, if tracked. |
+| `ast_3p` | `AssistInfo \| None` | `None` | 3pt-shot assist info, if tracked. |
+| `foul` | `ShotClockStats \| None` | `None` | Foul stats, if tracked. |
+| `player_shot_info` | `PlayerShotInfo \| None` | `None` | Per-player shot-quality info, if tracked. |
 | `pts` | `int` | `0` | Points scored. |
 | `plus_minus` | `int` | `0` | Point differential while this lineup was on the floor. |
 
@@ -206,7 +206,7 @@ exercised by the possession builder -- see the module docstring's scope note.
 
 #### LineupEventStats.empty
 
-`LineupEventStats.empty() -> "'LineupEventStats'"`
+`LineupEventStats.empty() -> 'LineupEventStats'`
 
 A fresh all-defaults `LineupEventStats`.
 
@@ -232,7 +232,7 @@ Game location (`Game.LocationType`).
 
 ### PlayerCodeId {#PlayerCodeId}
 
-`PlayerCodeId(code: 'str', id: 'PlayerId', ncaa_id: 'Optional[str]' = None) -> None`
+`PlayerCodeId(code: 'str', id: 'PlayerId', ncaa_id: 'str | None' = None) -> None`
 
 A player's within-team-season code paired with their full identity
 
@@ -244,11 +244,11 @@ A player's within-team-season code paired with their full identity
 |---|---|---|---|
 | `code` | `str` |  | The player code, unique within the team/season only. |
 | `id` | `PlayerId` |  | The player's globally-unique identity. |
-| `ncaa_id` | `Optional[str]` | `None` | The player's NCAA-issued id, if known. |
+| `ncaa_id` | `str \| None` | `None` | The player's NCAA-issued id, if known. |
 
 ### PlayerEvent {#PlayerEvent}
 
-`PlayerEvent(player: 'PlayerCodeId', player_stats: 'LineupEventStats', date: 'datetime', location_type: 'LocationType', start_min: 'float', end_min: 'float', duration_mins: 'float', score_info: 'ScoreInfo', team: 'TeamSeasonId', opponent: 'TeamSeasonId', lineup_id: 'LineupId', players: 'list[PlayerCodeId]', players_in: 'list[PlayerCodeId]', players_out: 'list[PlayerCodeId]', raw_game_events: 'list[RawGameEvent]', team_stats: 'LineupEventStats', opponent_stats: 'LineupEventStats', player_count_error: 'Optional[int]' = None) -> None`
+`PlayerEvent(player: 'PlayerCodeId', player_stats: 'LineupEventStats', date: 'datetime', location_type: 'LocationType', start_min: 'float', end_min: 'float', duration_mins: 'float', score_info: 'ScoreInfo', team: 'TeamSeasonId', opponent: 'TeamSeasonId', lineup_id: 'LineupId', players: 'list[PlayerCodeId]', players_in: 'list[PlayerCodeId]', players_out: 'list[PlayerCodeId]', raw_game_events: 'list[RawGameEvent]', team_stats: 'LineupEventStats', opponent_stats: 'LineupEventStats', player_count_error: 'int | None' = None) -> None`
 
 A lineup event's stats, narrowed to one player (`PlayerEvent`). **Scope addition**
 
@@ -293,11 +293,11 @@ to defer; there is no live field to port.
 | `raw_game_events` | `list[RawGameEvent]` |  | The raw NCAA event strings for both teams. |
 | `team_stats` | `LineupEventStats` |  | Numerical stats extracted for the lineup (team side). |
 | `opponent_stats` | `LineupEventStats` |  | Numerical stats extracted for the lineup (opponent side). |
-| `player_count_error` | `Optional[int]` | `None` | If the lineup is "impossible", the number of players actually seen (for analysis purposes). |
+| `player_count_error` | `int \| None` | `None` | If the lineup is "impossible", the number of players actually seen (for analysis purposes). |
 
 ### PlayerShotInfo {#PlayerShotInfo}
 
-`PlayerShotInfo(unknown_3pm: 'Optional[tuple[int, int, int, int, int]]' = None, early_3pa: 'Optional[tuple[int, int, int, int, int]]' = None, unast_3pm: 'Optional[tuple[int, int, int, int, int]]' = None, ast_3pm: 'Optional[tuple[int, int, int, int, int]]' = None) -> None`
+`PlayerShotInfo(unknown_3pm: 'tuple[int, int, int, int, int] | None' = None, early_3pa: 'tuple[int, int, int, int, int] | None' = None, unast_3pm: 'tuple[int, int, int, int, int] | None' = None, ast_3pm: 'tuple[int, int, int, int, int] | None' = None) -> None`
 
 Per-player shot-quality info, keyed by lineup slot
 
@@ -309,10 +309,10 @@ Scala `PlayerTuple[Int] = Tuple5[Int, Int, Int, Int, Int]` alias.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `unknown_3pm` | `Optional[tuple[int, int, int, int, int]]` | `None` | 3pt makes of unknown assist status, per slot. |
-| `early_3pa` | `Optional[tuple[int, int, int, int, int]]` | `None` | Early-shot-clock 3pt attempts, per slot. |
-| `unast_3pm` | `Optional[tuple[int, int, int, int, int]]` | `None` | Unassisted 3pt makes, per slot. |
-| `ast_3pm` | `Optional[tuple[int, int, int, int, int]]` | `None` | Assisted 3pt makes, per slot. |
+| `unknown_3pm` | `tuple[int, int, int, int, int] \| None` | `None` | 3pt makes of unknown assist status, per slot. |
+| `early_3pa` | `tuple[int, int, int, int, int] \| None` | `None` | Early-shot-clock 3pt attempts, per slot. |
+| `unast_3pm` | `tuple[int, int, int, int, int] \| None` | `None` | Unassisted 3pt makes, per slot. |
+| `ast_3pm` | `tuple[int, int, int, int, int] \| None` | `None` | Assisted 3pt makes, per slot. |
 
 ### PlayerValueConstants {#PlayerValueConstants}
 
@@ -367,7 +367,7 @@ Decomposes `RawGameEvent`\ s into attacking/defending sides
 
 #### PossessionEvent.attacking_team
 
-`PossessionEvent.attacking_team(ev: 'RawGameEvent') -> 'Optional[str]'`
+`PossessionEvent.attacking_team(ev: 'RawGameEvent') -> 'str | None'`
 
 The event string for the team in possession, or `None`.
 
@@ -383,7 +383,7 @@ The event string for the team in possession, or `None`.
 
 #### PossessionEvent.defending_team
 
-`PossessionEvent.defending_team(ev: 'RawGameEvent') -> 'Optional[str]'`
+`PossessionEvent.defending_team(ev: 'RawGameEvent') -> 'str | None'`
 
 The event string for the team NOT in possession, or `None`.
 
@@ -455,7 +455,7 @@ return shape).
 
 ### RawGameEvent {#RawGameEvent}
 
-`RawGameEvent(min: 'float', team: 'Optional[str]' = None, opponent: 'Optional[str]' = None) -> None`
+`RawGameEvent(min: 'float', team: 'str | None' = None, opponent: 'str | None' = None) -> None`
 
 A single NCAA play-by-play event line (`LineupEvent.RawGameEvent`).
 
@@ -467,14 +467,14 @@ string is the literal `"date,time,event"` line from the NCAA website.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `min` | `float` |  | The game-clock minute (fractional) this event occurred at. |
-| `team` | `Optional[str]` | `None` | The raw event string, if this event belongs to the team under analysis. |
-| `opponent` | `Optional[str]` | `None` | The raw event string, if this event belongs to the opponent. |
+| `team` | `str \| None` | `None` | The raw event string, if this event belongs to the team under analysis. |
+| `opponent` | `str \| None` | `None` | The raw event string, if this event belongs to the opponent. |
 
 **Methods**
 
 #### RawGameEvent.for_opponent
 
-`RawGameEvent.for_opponent(s: 'str', min: 'float') -> "'RawGameEvent'"`
+`RawGameEvent.for_opponent(s: 'str', min: 'float') -> 'RawGameEvent'`
 
 Build an opponent-side event (Scala ``RawGameEvent.opponent(s,
 
@@ -491,7 +491,7 @@ idiom decisions" module note to avoid colliding with the
 
 #### RawGameEvent.for_team
 
-`RawGameEvent.for_team(s: 'str', min: 'float') -> "'RawGameEvent'"`
+`RawGameEvent.for_team(s: 'str', min: 'float') -> 'RawGameEvent'`
 
 Build a team-side event (Scala `RawGameEvent.team(s, min)` -- renamed per the "Scala idiom
 
@@ -506,7 +506,7 @@ decisions" module note to avoid colliding with the `team` field).
 
 ### RosterEntry {#RosterEntry}
 
-`RosterEntry(player_code_id: 'PlayerCodeId', number: 'str', pos: 'str', height: 'str', height_in: 'Optional[int]', year_class: 'str', gp: 'int', origin: 'Optional[str]', role: 'Optional[str]') -> None`
+`RosterEntry(player_code_id: 'PlayerCodeId', number: 'str', pos: 'str', height: 'str', height_in: 'int | None', year_class: 'str', gp: 'int', origin: 'str | None', role: 'str | None') -> None`
 
 An entry in an NCAA team roster (`RosterEntry`, ``models/ncaa
 
@@ -531,11 +531,11 @@ populates it.
 | `number` | `str` |  | The jersey number, as printed (may be non-numeric text). |
 | `pos` | `str` |  | The listed position. |
 | `height` | `str` |  | The listed height, in `"FT-IN"` text form (e.g. `"6-3"`). |
-| `height_in` | `Optional[int]` |  | `height` parsed to total inches, if it matched `height_regex`. |
+| `height_in` | `int \| None` |  | `height` parsed to total inches, if it matched `height_regex`. |
 | `year_class` | `str` |  | The listed academic year (`"Fr"`/`"So"`/`"Jr"`/ `"Sr"`/etc.). |
 | `gp` | `int` |  | Games played. |
-| `origin` | `Optional[str]` |  | The player's hometown/prior-school text, if the source table has that column (v1 rosters only). |
-| `role` | `Optional[str]` |  | Reserved for a later phase; always `None` from `parse_roster` (see above). |
+| `origin` | `str \| None` |  | The player's hometown/prior-school text, if the source table has that column (v1 rosters only). |
+| `role` | `str \| None` |  | Reserved for a later phase; always `None` from `parse_roster` (see above). |
 
 ### Score {#Score}
 
@@ -571,13 +571,13 @@ Score context at the start/end of a lineup event
 
 #### ScoreInfo.empty
 
-`ScoreInfo.empty() -> "'ScoreInfo'"`
+`ScoreInfo.empty() -> 'ScoreInfo'`
 
 A fresh zeroed `ScoreInfo` (`ScoreInfo.empty`).
 
 ### ShotClockStats {#ShotClockStats}
 
-`ShotClockStats(total: 'int' = 0, early: 'Optional[int]' = None, mid: 'Optional[int]' = None, late: 'Optional[int]' = None, orb: 'Optional[int]' = None) -> None`
+`ShotClockStats(total: 'int' = 0, early: 'int | None' = None, mid: 'int | None' = None, late: 'int | None' = None, orb: 'int | None' = None) -> None`
 
 Counting stats broken down by shot-clock segment
 
@@ -588,14 +588,14 @@ Counting stats broken down by shot-clock segment
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `total` | `int` | `0` | Count across the entire shot clock. |
-| `early` | `Optional[int]` | `None` | Count in the first 10s, if tracked. |
-| `mid` | `Optional[int]` | `None` | Count in the middle 10s, if tracked. |
-| `late` | `Optional[int]` | `None` | Count in the last 10s, if tracked. |
-| `orb` | `Optional[int]` | `None` | Count in the first 10s following an offensive rebound, if tracked (else folded into `mid`/`late` as normal). |
+| `early` | `int \| None` | `None` | Count in the first 10s, if tracked. |
+| `mid` | `int \| None` | `None` | Count in the middle 10s, if tracked. |
+| `late` | `int \| None` | `None` | Count in the last 10s, if tracked. |
+| `orb` | `int \| None` | `None` | Count in the first 10s following an offensive rebound, if tracked (else folded into `mid`/`late` as normal). |
 
 ### ShotEvent {#ShotEvent}
 
-`ShotEvent(player: 'Optional[PlayerCodeId]', date: 'datetime', location_type: 'LocationType', team: 'TeamSeasonId', opponent: 'TeamSeasonId', is_off: 'bool', lineup_id: 'Optional[LineupId]', players: 'list[PlayerCodeId]', score: 'Score', min: 'float', loc: 'ShotLocation', geo: 'ShotGeo', dist: 'float', pts: 'int', value: 'int', ast_by: 'Optional[PlayerCodeId]', is_ast: 'Optional[bool]', is_trans: 'Optional[bool]', raw_event: 'Optional[str]') -> None`
+`ShotEvent(player: 'PlayerCodeId | None', date: 'datetime', location_type: 'LocationType', team: 'TeamSeasonId', opponent: 'TeamSeasonId', is_off: 'bool', lineup_id: 'LineupId | None', players: 'list[PlayerCodeId]', score: 'Score', min: 'float', loc: 'ShotLocation', geo: 'ShotGeo', dist: 'float', pts: 'int', value: 'int', ast_by: 'PlayerCodeId | None', is_ast: 'bool | None', is_trans: 'bool | None', raw_event: 'str | None') -> None`
 
 Info about one shot taken during a game, all distances in feet
 
@@ -629,13 +629,13 @@ enrichment pass builds).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `player` | `Optional[PlayerCodeId]` |  | The shooting player's code + identity, if resolved (`None` is never actually produced by this task's parser, but the type allows for it per the Scala `Option`). |
+| `player` | `PlayerCodeId \| None` |  | The shooting player's code + identity, if resolved (`None` is never actually produced by this task's parser, but the type allows for it per the Scala `Option`). |
 | `date` | `datetime` |  | The date of the game. |
 | `location_type` | `LocationType` |  | Home/away/neutral (etc.) for this game. |
 | `team` | `TeamSeasonId` |  | The team under analysis. |
 | `opponent` | `TeamSeasonId` |  | The opposing team. |
 | `is_off` | `bool` |  | Whether the team under analysis is the one shooting. |
-| `lineup_id` | `Optional[LineupId]` |  | The on-floor lineup id, if/when matched (see above). |
+| `lineup_id` | `LineupId \| None` |  | The on-floor lineup id, if/when matched (see above). |
 | `players` | `list[PlayerCodeId]` |  | The on-floor lineup's players, if/when matched (see above). |
 | `score` | `Score` |  | The score at the time of the shot, team-oriented. |
 | `min` | `float` |  | The ascending game-clock time (minutes) of the shot. |
@@ -644,10 +644,10 @@ enrichment pass builds).
 | `dist` | `float` |  | The shot's distance from the basket, in feet. |
 | `pts` | `int` |  | Made(`1`)/missed(`0`) flag from this task -- NOT the real point value (see above). |
 | `value` | `int` |  | Always `0` from this task (see above). |
-| `ast_by` | `Optional[PlayerCodeId]` |  | The assisting player, if/when matched (see above). |
-| `is_ast` | `Optional[bool]` |  | Whether the shot was assisted, if/when matched (see above). |
-| `is_trans` | `Optional[bool]` |  | Whether the shot was in transition, if/when matched (see above). |
-| `raw_event` | `Optional[str]` |  | The raw SVG `<title>` text this shot was parsed from, for debugging (discarded before writing to disk upstream). |
+| `ast_by` | `PlayerCodeId \| None` |  | The assisting player, if/when matched (see above). |
+| `is_ast` | `bool \| None` |  | Whether the shot was assisted, if/when matched (see above). |
+| `is_trans` | `bool \| None` |  | Whether the shot was in transition, if/when matched (see above). |
+| `raw_event` | `str \| None` |  | The raw SVG `<title>` text this shot was parsed from, for debugging (discarded before writing to disk upstream). |
 
 ### ShotGeo {#ShotGeo}
 
@@ -879,22 +879,22 @@ One row per (season, team) rated, sorted by both: `season`, `team_id`, then for 
 | `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
 | `team_id` | String | ESPN team id (text). |
 | `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
-| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
 | `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
 | `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
-| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
 | `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
 | `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
-| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
 | `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
 | `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
-| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents' level and the home edge. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
 | `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
 | `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
 | `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
@@ -985,7 +985,7 @@ ledger = adjustment_ledger(raw_game_efficiency(sched, box))
 
 ### aggregate_player_seasons {#aggregate_player_seasons}
 
-`aggregate_player_seasons(seasons: "'list[int]'", *, league: 'str' = 'mens') -> 'pl.DataFrame'`
+`aggregate_player_seasons(seasons: 'list[int]', *, league: 'str' = 'mens') -> 'pl.DataFrame'`
 
 Canonical per-player-season counting frame from the boxscore release.
 
@@ -1254,7 +1254,7 @@ prior = as_of_season_split(df, 2026)
 
 ### bootstrap_ari {#bootstrap_ari}
 
-`bootstrap_ari(fit_fn: "'Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]'", X: 'np.ndarray', n_boot: 'int' = 20, seed: 'int' = 0) -> 'float'`
+`bootstrap_ari(fit_fn: 'Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]', X: 'np.ndarray', n_boot: 'int' = 20, seed: 'int' = 0) -> 'float'`
 
 Cluster stability: mean ARI between the full fit and bootstrap refits.
 

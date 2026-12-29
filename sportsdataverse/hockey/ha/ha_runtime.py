@@ -60,8 +60,9 @@ from __future__ import annotations
 import json
 import re
 import time
+from collections.abc import Callable, Mapping
 from datetime import date
-from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
+from typing import Any
 from urllib.parse import urlencode, urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -75,7 +76,7 @@ HOST = "https://hockeyallsvenskan.se"
 #: Game types (``phase``): regular season, playoffs, playout (relegation series).
 PHASES = ("HA", "HAPlayoff", "HAkval")
 #: ``categories`` (column sets) per stats route, from the stats pages' filter config. Anything else: zero rows.
-CATEGORIES: Dict[str, Tuple[str, ...]] = {
+CATEGORIES: dict[str, tuple[str, ...]] = {
     "/api/all-time-skaters-stats": (
         "summary",
         "points",
@@ -126,7 +127,7 @@ _FILTERS = {
     "decided_in": "all",
 }
 #: Default JSON body per POST route (the maintainers' capture-tool bodies, minus ``season``).
-BODIES: Dict[str, Dict[str, Any]] = {
+BODIES: dict[str, dict[str, Any]] = {
     "/api/play-by-play": {},
     "/api/all-time-games-stats": {**_FILTERS, "categories": "all", "page": 1, "page_size": 1000},
     "/api/league-standings-all-time": {"league": "HA", "phase": "HA", "location": "all"},
@@ -179,13 +180,13 @@ _PUSH = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
 # --- seasons ------------------------------------------------------------------------------------
 
 
-def current_season(today: Optional[date] = None) -> int:
+def current_season(today: date | None = None) -> int:
     """END year of the July-June season containing ``today`` (2026-10-12 -> 2027)."""
     today = today or date.today()
     return today.year + 1 if today.month >= 7 else today.year
 
 
-def body_season(season: Optional[int], today: Optional[date] = None) -> Tuple[int, str]:
+def body_season(season: int | None, today: date | None = None) -> tuple[int, str]:
     """``(END year, wire START year)`` for a public ``season`` (``2026`` -> ``(2026, "2025")``).
 
     Raises:
@@ -208,7 +209,7 @@ def body_season(season: Optional[int], today: Optional[date] = None) -> Tuple[in
     return end, str(end - 1)
 
 
-def wire_season(season: Optional[int]) -> str:
+def wire_season(season: int | None) -> str:
     """The site's START-year ``season`` body key for the public END year (``2026`` -> ``"2025"``)."""
     return body_season(season)[1]
 
@@ -240,7 +241,7 @@ def flight_text(page: str) -> str:
     return "".join(out)
 
 
-def extract_game_list(page: str) -> Dict[str, Any]:
+def extract_game_list(page: str) -> dict[str, Any]:
     """Props of the ``games.game-calendar-*`` RSC element: ``{season, team, games: [...], ...}``.
 
     In the flight text the element is ``["$","$L4c","games.game-calendar-265-0",{props}]`` (the
@@ -269,7 +270,7 @@ def extract_game_list(page: str) -> Dict[str, Any]:
     return props
 
 
-def _get_page(url: str, **kwargs: Any) -> Dict[str, Any]:
+def _get_page(url: str, **kwargs: Any) -> dict[str, Any]:
     kwargs.setdefault("session", euro_hockey_runtime.SESSION)  # waits per request, retries included
     with _rt._transport_errors(url):
         resp = _rt.download(url=url, **kwargs)
@@ -309,7 +310,7 @@ def _post(url: str, json: Any = None, timeout: float = 30, attempts: int = 3, **
     raise AssertionError("unreachable")  # pragma: no cover
 
 
-def build_body(path: str, params: Optional[Mapping[str, Any]], today: Optional[date] = None) -> Tuple[Dict, Dict]:
+def build_body(path: str, params: Mapping[str, Any] | None, today: date | None = None) -> tuple[dict, dict]:
     """``(JSON body, request stamp)`` for a POST route: the route's default body, overlaid with the
     non-``None`` params, the END-year season mapped to the START-year wire key, and the
     enumerated fields checked.
@@ -328,7 +329,7 @@ def build_body(path: str, params: Optional[Mapping[str, Any]], today: Optional[d
     if path not in BODIES:
         raise ValueError(f"not a HockeyAllsvenskan POST route: {path!r}")
     body = {**BODIES[path], **{k: v for k, v in (params or {}).items() if v is not None}}
-    stamp: Dict[str, Any] = {}
+    stamp: dict[str, Any] = {}
     if path in SEASONED:
         stamp["season"], body["season"] = body_season(body.get("season"), today)
     if "phase" in body and body["phase"] not in PHASES:
@@ -362,12 +363,12 @@ def _nonempty_str(x: Any) -> bool:
     return type(x) is str and x != ""
 
 
-def _is_int(x: Any, value: Optional[int] = None) -> bool:
+def _is_int(x: Any, value: int | None = None) -> bool:
     """Type-strict integer test: ``True`` and ``1.0`` are not ``1``."""
     return type(x) is int and (value is None or x == value)
 
 
-def _rows(body: Any, key: str) -> List[Dict[str, Any]]:
+def _rows(body: Any, key: str) -> list[dict[str, Any]]:
     """``body[key]`` as a list of objects; ``[]`` when missing or empty; refuses any other shape."""
     rows = body.get(key) if isinstance(body, dict) else None
     if rows is None or rows == [] or rows == {}:
@@ -377,42 +378,53 @@ def _rows(body: Any, key: str) -> List[Dict[str, Any]]:
     return rows
 
 
-def _season_window(end: int) -> Tuple[date, date]:
+def _season_window(end: int) -> tuple[date, date]:
     return date(end - 1, 7, 1), date(end, 6, 30)
 
 
-def _check(path: str, body: Any, request: Mapping[str, Any], stamp: Mapping[str, Any]) -> None:
-    """Raise unless ``body`` is a complete, in-scope answer to the request (see the module docstring)."""
-    if not isinstance(body, dict):
-        raise AssetFetchError(f"answered {type(body).__name__}, not an object")
-    if body.get("error"):
-        raise AssetFetchError(f"answered an error envelope: {str(body.get('error'))[:120]}")
-    if path == "/pages/matcher":
-        games = _rows(body, "games")
-        if not games:
-            raise NoDataError("the schedule page lists no games")
-        seasons = {g.get("season") for g in games}
-        if len(seasons) != 1 or not all(_nonempty_str(s) for s in seasons):
-            raise AssetFetchError(f"the schedule mixes seasons {sorted(map(repr, seasons))[:3]}")
-        if not all(_nonempty_str(g.get("slug")) and _nonempty_str(g.get("statNetGameNumber")) for g in games):
-            raise AssetFetchError("a schedule game has no slug or statNetGameNumber")
-        return
-    if path == "/api/game":
-        rows = _rows(body, "data")
-        if not rows:
-            raise NoDataError(f"no game record for slug {request.get('slug')!r} (records start in 2025/26)")
-        if not all(r.get("slug") == request.get("slug") for r in rows):
-            raise AssetFetchError(f"rows outside slug={request.get('slug')!r}")
-        return
-    if path == "/api/play-by-play":
-        events = [e for p in _rows(body, "game_events") for e in _rows(p, "Events")]
-        if not events:
-            raise NoDataError(f"no play-by-play events for game {request.get('statNetGameNumber')!r}")
-        teams = {request.get("homeStatNetId"), request.get("awayStatNetId")}
-        bad = [e.get("type") for e in events if (e.get("team") or {}).get("statNetId") not in teams]
-        if bad:
-            raise AssetFetchError(f"{len(bad)} events of a team outside {sorted(map(str, teams))}")
-        return
+def _check_schedule(body: dict[str, Any]) -> None:
+    games = _rows(body, "games")
+    if not games:
+        raise NoDataError("the schedule page lists no games")
+    seasons = {g.get("season") for g in games}
+    if len(seasons) != 1 or not all(_nonempty_str(s) for s in seasons):
+        raise AssetFetchError(f"the schedule mixes seasons {sorted(map(repr, seasons))[:3]}")
+    if not all(_nonempty_str(g.get("slug")) and _nonempty_str(g.get("statNetGameNumber")) for g in games):
+        raise AssetFetchError("a schedule game has no slug or statNetGameNumber")
+
+
+def _check_game(body: dict[str, Any], request: Mapping[str, Any]) -> None:
+    rows = _rows(body, "data")
+    if not rows:
+        raise NoDataError(f"no game record for slug {request.get('slug')!r} (records start in 2025/26)")
+    if not all(r.get("slug") == request.get("slug") for r in rows):
+        raise AssetFetchError(f"rows outside slug={request.get('slug')!r}")
+
+
+def _check_events(body: dict[str, Any], request: Mapping[str, Any]) -> None:
+    events = [e for p in _rows(body, "game_events") for e in _rows(p, "Events")]
+    if not events:
+        raise NoDataError(f"no play-by-play events for game {request.get('statNetGameNumber')!r}")
+    teams = {request.get("homeStatNetId"), request.get("awayStatNetId")}
+    bad = [e.get("type") for e in events if (e.get("team") or {}).get("statNetId") not in teams]
+    if bad:
+        raise AssetFetchError(f"{len(bad)} events of a team outside {sorted(map(str, teams))}")
+
+
+def _check_game_dates(rows: list[dict[str, Any]], stamp: Mapping[str, Any]) -> None:
+    lo, hi = _season_window(stamp["season"])
+    for r in rows:
+        try:
+            d = date.fromisoformat(r["Date"])
+        except (KeyError, TypeError, ValueError):
+            d = None
+        if d is None or not lo <= d <= hi:
+            raise AssetFetchError(f"a game dated {r.get('Date')!r} is outside season {stamp['season']}")
+        if type(r.get("decided_in")) is not str:
+            raise AssetFetchError(f"a game without a string decided_in ({r.get('decided_in')!r})")
+
+
+def _check_stats(path: str, body: dict[str, Any], request: Mapping[str, Any], stamp: Mapping[str, Any]) -> None:
     key = {
         "/api/league-standings-all-time": "standings",
         "/api/all-time-teams-stats": "data",
@@ -427,16 +439,7 @@ def _check(path: str, body: Any, request: Mapping[str, Any], stamp: Mapping[str,
             f"truncated page: {len(rows)} of {body.get('count')!r} rows, {body.get('total_pages')!r} pages"
         )
     if path == "/api/all-time-games-stats":
-        lo, hi = _season_window(stamp["season"])
-        for r in rows:
-            try:
-                d = date.fromisoformat(r["Date"])
-            except (KeyError, TypeError, ValueError):
-                d = None
-            if d is None or not lo <= d <= hi:
-                raise AssetFetchError(f"a game dated {r.get('Date')!r} is outside season {stamp['season']}")
-            if type(r.get("decided_in")) is not str:
-                raise AssetFetchError(f"a game without a string decided_in ({r.get('decided_in')!r})")
+        _check_game_dates(rows, stamp)
     elif path == "/api/player-leaderboard":
         if not (_is_int(body.get("totalPages"), 1) and _is_int(body.get("totalCount"), len(rows))):
             raise AssetFetchError(
@@ -457,7 +460,23 @@ def _check(path: str, body: Any, request: Mapping[str, Any], stamp: Mapping[str,
             raise AssetFetchError(f"rows outside teamShortName={team!r}")
 
 
-def _stamped(body: Dict[str, Any], stamp: Mapping[str, Any]) -> Dict[str, Any]:
+def _check(path: str, body: Any, request: Mapping[str, Any], stamp: Mapping[str, Any]) -> None:
+    """Raise unless ``body`` is a complete, in-scope answer to the request (see the module docstring)."""
+    if not isinstance(body, dict):
+        raise AssetFetchError(f"answered {type(body).__name__}, not an object")
+    if body.get("error"):
+        raise AssetFetchError(f"answered an error envelope: {str(body.get('error'))[:120]}")
+    if path == "/pages/matcher":
+        _check_schedule(body)
+    elif path == "/api/game":
+        _check_game(body, request)
+    elif path == "/api/play-by-play":
+        _check_events(body, request)
+    else:
+        _check_stats(path, body, request, stamp)
+
+
+def _stamped(body: dict[str, Any], stamp: Mapping[str, Any]) -> dict[str, Any]:
     if stamp:
         body[REQUEST_KEY] = dict(stamp)
     return body
@@ -472,7 +491,7 @@ def _guard(url: str, fn: Callable[[], None]) -> None:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, json: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, json: dict | None = None, **kwargs: Any) -> Any:
     """Fetch one HockeyAllsvenskan route (GET page / GET JSON / POST JSON by path), checked and stamped.
 
     Args:

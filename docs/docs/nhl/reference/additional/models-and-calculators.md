@@ -379,7 +379,7 @@ brier_score(np.array([1, 0]), np.array([0.9, 0.1]))
 
 ### build_design {#build_design}
 
-`build_design(stints: 'pl.DataFrame') -> "tuple['sp.csr_matrix', np.ndarray, np.ndarray, list[int]]"`
+`build_design(stints: 'pl.DataFrame') -> 'tuple[sp.csr_matrix, np.ndarray, np.ndarray, list[int]]'`
 
 Build the sparse RAPM design matrix -- two rows per stint (one per attacking team).
 

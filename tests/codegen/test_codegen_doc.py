@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shlex
 from pathlib import Path
 
 import pytest
@@ -104,6 +105,21 @@ def test_the_drift_hooks_still_match_their_original_inputs(hook_id):
         assert re.search(pattern, path)
 
 
+def test_prepush_checks_regeneration_and_every_pr_docs_gate():
+    """A current render can still lack a return schema when a shared annotation changes."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/codegen.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["drift-check"]["steps"]
+    coverage = next(step for step in steps if step.get("name", "").startswith("Docs coverage"))
+    selectors = {arg for arg in shlex.split(coverage["run"]) if arg.startswith("tests/")}
+    assert (
+        "tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_a_schema" in selectors
+    )
+    hook = _hook("codegen-drift-prepush")
+    assert selectors | {"tests/codegen/test_check.py::test_codegen_drift_clean"} <= set(shlex.split(hook["entry"]))
+    for path in ("sportsdataverse/hockeytech/_parsers.py", "tools/codegen/autodoc_example_args.yaml"):
+        assert re.search(hook["files"], path)
+
+
 def test_the_prepush_hook_still_matches_the_docs_tree():
     assert re.search(_hook("codegen-drift-prepush")["files"], "docs/docs/nfl/index.md")
 
@@ -140,3 +156,13 @@ def test_the_prepush_hook_matches_a_changelog_fragment():
 def test_the_drift_hooks_skip_unrelated_files(hook_id):
     for path in ("tools/codegen/notes/x.md", "tools/hooks/check_commit_msg.py", "tests/codegen/test_x.py"):
         assert not re.search(_hook(hook_id)["files"], path), f"{hook_id} fires on {path}"
+
+
+def test_incremental_check_runs_before_the_required_full_check():
+    preview = _hook("changed-league-docs")
+    assert "--before-full" in preview["entry"]
+    assert set(preview["stages"]) == {"pre-commit", "pre-push"}
+    assert re.search(preview["files"], "sportsdataverse/nba/nba_play_context.py")
+    config = PRECOMMIT.read_text(encoding="utf8")
+    assert config.index("id: changed-league-docs") < config.index("id: codegen-drift-prepush")
+    assert "test_codegen_drift_clean" in _hook("codegen-drift-prepush")["entry"]

@@ -118,3 +118,22 @@ def test_maintainer_guide_matches_the_protected_inventory():
     guide = maintainer_inventory.GUIDE.read_text(encoding="utf-8")
     expected = maintainer_inventory.update(guide, maintainer_inventory.render(ROOT))
     assert guide == expected, "Refresh the module table with python -m tools.maintainer_inventory"
+
+
+def test_local_inventory_check_covers_inputs_and_guide():
+    import re
+
+    import yaml
+
+    config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text(encoding="utf8"))
+    (check,) = (h for repo in config["repos"] for h in repo["hooks"] if h["id"] == "maintainer-inventory")
+    assert check["entry"].split() == ["uv", "run", "--frozen", "python", "-m", "tools.maintainer_inventory", "--check"]
+    assert check["pass_filenames"] is False
+    assert set(check["stages"]) == {"pre-commit", "pre-push"}
+    for path in (
+        "pyproject.toml",
+        "baseline/scoreboard-devel.json",
+        "docs/architecture/maintainability.md",
+        "tools/maintainer_inventory.py",
+    ):
+        assert (ROOT / path).is_file() and re.fullmatch(check["files"], path)

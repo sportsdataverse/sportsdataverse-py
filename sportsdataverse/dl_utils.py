@@ -9,6 +9,8 @@ import random
 import re
 import time
 from collections.abc import Callable as _Callable, Container as _Container, Iterator as _Iterator, Mapping as _Mapping
+from contextlib import suppress as _suppress
+from dataclasses import dataclass as _dataclass
 from datetime import datetime, timedelta as _timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -28,7 +30,15 @@ import requests
 
 from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse._proxy_connect import ProxyHostAdapter
-from sportsdataverse.errors import NoDataError, _is_data_body, _may_be_json, _redact_secrets, no_espn_data
+from sportsdataverse.errors import (
+    _SECRET_HEADER,
+    _redact_exception,
+    NoDataError,
+    _is_data_body,
+    _may_be_json,
+    _redact_secrets,
+    no_espn_data,
+)
 
 
 if _TYPE_CHECKING:
@@ -61,12 +71,6 @@ _URLLIB3_LOGGERS = ("urllib3.connectionpool", "urllib3.connection", "urllib3.uti
 for _urllib3_logger in _URLLIB3_LOGGERS:
     logging.getLogger(_urllib3_logger).addFilter(_RedactSecretsFilter())
 
-# A request header that carries a credential (``Authorization``, ``Cookie``, ``X-Api-Key``,
-# ``x-api-secret``, ``X-Authorization``, ...): dropped from an exception's request, and a
-# request that sends one is never cached. ponytail: name-based; a credential under an unrelated
-# header name would still be cached -- add the name here.
-_SECRET_HEADER = re.compile(r"auth|cookie|key|secret|token|password", re.IGNORECASE)
-
 
 def _carries_credential(headers: Any, session: Any) -> bool:
     """True when the request authenticates outside its URL: a credential header, or a caller's
@@ -82,53 +86,6 @@ def _carries_credential(headers: Any, session: Any) -> bool:
             return True
         names += [str(h) for h in (getattr(session, "headers", None) or {})]
     return any(_SECRET_HEADER.search(n) for n in names)
-
-
-def _redact_exception(exc: BaseException) -> None:
-    """Redact credentials from ``exc`` and every exception chained to it, in place.
-
-    requests' ``ConnectionError`` quotes the request path, query string and all, and
-    chains urllib3's ``MaxRetryError``, which quotes it again; re-raising it, or a
-    wrapper's ``raise ... from exc``, would print both. Their attributes hold the same
-    URL (``err.url``, ``err.request.url``) and the request's ``Authorization`` /
-    ``Cookie`` headers, which an error reporter that serializes attributes would send
-    on; the URLs are redacted and those headers dropped, as sportsdataverse-js
-    ``safeCause`` does.
-    """
-    seen: set[int] = set()
-    todo: list[BaseException | None] = [exc]
-    while todo:
-        err = todo.pop()
-        if err is None or id(err) in seen:
-            continue
-        seen.add(id(err))
-        try:
-            text = str(err)
-        except Exception:  # noqa: BLE001 -- a broken __str__ must not mask the real failure
-            text = ""
-        clean = _redact_secrets(text)
-        if clean != text:
-            err.args = (clean,)
-        # String attributes: urllib3's ``url`` and the ``_message`` its ``__reduce__``
-        # pickles (a QueueHandler or a worker process would carry it on).
-        for name, value in list(getattr(err, "__dict__", {}).items()):
-            if isinstance(value, str):
-                err.__dict__[name] = _redact_secrets(value)
-        request = getattr(err, "request", None)
-        url = getattr(request, "url", None)
-        if request is not None and isinstance(url, str):
-            try:
-                request.url = _redact_secrets(url)
-            except (AttributeError, TypeError):
-                pass
-        headers = getattr(request, "headers", None)
-        if headers is not None:
-            try:
-                for name in [h for h in headers if _SECRET_HEADER.search(str(h))]:
-                    del headers[name]
-            except (AttributeError, TypeError):
-                pass
-        todo += [err.__cause__, err.__context__]
 
 
 # Module-level pooled session: reuses TCP connections across the many small
@@ -308,7 +265,9 @@ def _espn_sticky_proxy(url: str) -> dict[str, str] | None:
     return {"http": proxy, "https": proxy} if until > time.monotonic() else None
 
 
-def _espn_via_proxy(send: Any, url: str, logger: logging.Logger, **kwargs: Any) -> Any:
+def _espn_via_proxy(
+    send: _Callable[..., requests.Response], url: str, logger: logging.Logger, **kwargs: object
+) -> requests.Response | None:
     """The first proxy leg's data answer for an ESPN Site API ``url`` both hosts refused, else ``None``.
 
     Logs leg names only: a proxy URL carries its credentials.
@@ -385,7 +344,7 @@ def _retry_delay(
         secs = _parse_retry_after(retry_after)
         if secs is not None:
             return min(max_retry_after, secs)
-    delay = min(cap, base * (2**attempt))
+    delay: float = min(cap, base * (2**attempt))
     if jitter:
         delay *= 0.5 + random.random() * 0.5
     return delay
@@ -394,6 +353,36 @@ def _retry_delay(
 def _retryable_status(status: int | None, retry_statuses: _Container[int], permanent_403: bool) -> bool:
     """A permanent refusal rules out only a 403, even on a host that also throttles."""
     return status in retry_statuses and not (status == 403 and permanent_403)
+
+
+def _log_retryable_response(
+    response: requests.Response,
+    status: int | None,
+    url: str,
+    logger: logging.Logger,
+    retries: int,
+    budget: int,
+    delay: float | None,
+) -> None:
+    """Report a terminal status separately from an immediate (zero-delay) retry."""
+    target = _redact_secrets(str(getattr(response, "url", url)))
+    if delay is None:
+        logger.warning(
+            "retryable status %s persisted after %d retr%s; returning to caller for url (%s)",
+            status,
+            retries,
+            "y" if retries == 1 else "ies",
+            target,
+        )
+    else:
+        logger.warning(
+            "retryable status %s - %s for url (%s) [status retry %d/%d]",
+            status,
+            getattr(response, "reason", "?"),
+            target,
+            retries + 1,
+            budget,
+        )
 
 
 def _retry_wait(response: object, attempt: int, *, remaining: int, waited: float, max_wait: float) -> float | None:
@@ -468,20 +457,79 @@ def _env_int(name: str, default: int) -> int:
     return value if value > 0 else default
 
 
+@_dataclass(frozen=True, repr=False)
+class _DownloadCache:
+    """Keep the eligibility and normalized key identical on lookup and completion."""
+
+    url: str
+    params: dict[str, object]
+    ttl: _timedelta | float | None
+    cacheable: bool
+
+    def lookup(self) -> _CachedResponse | None:
+        if not self.cacheable:
+            return None
+        from sportsdataverse.cache import CachedResponse, cache_get
+
+        cached = cache_get(self.url, self.params, ttl=self.ttl)
+        return None if cached is None else CachedResponse(cached, url=self.url, status_code=200, from_cache=True)
+
+    def finish(self, response: requests.Response, status: int | None) -> requests.Response:
+        """Leave the original response and its stream with the caller, including on a cache write."""
+        if self.cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
+            _cache_json(response, self.url, self.params, self.ttl)
+        return response
+
+
+def _prepare_download_cache(
+    url: str,
+    params: _Mapping[str, object],
+    ttl: _timedelta | float | None,
+    *,
+    credentialed: bool,
+    has_body: bool,
+) -> _DownloadCache:
+    """Prepare request-local cache policy before any transport or retry attempts."""
+    from sportsdataverse.cache import _resolve_ttl, get_cache_mode
+
+    # Requests omits None-valued parameters. Neither credentials nor a body
+    # are part of the cache key, so their responses must never be shared.
+    cache_params = {k: v for k, v in params.items() if v is not None}
+    cacheable = (
+        get_cache_mode() != "off"
+        and not credentialed
+        and not has_body
+        and _resolve_ttl(url, ttl, params=cache_params).total_seconds() > 0
+    )
+    return _DownloadCache(url, cache_params, ttl, cacheable)
+
+
+def _cache_payload(response: requests.Response, url: str) -> object | None:
+    """Decode one candidate without caching error envelopes or rejected scalars.
+
+    None is never a valid data body. Empty lists, mappings and accepted text are
+    valid and must survive the distinction between a miss and an empty result.
+    """
+    try:
+        body: object = response.json()
+        if _is_data_body(url, body):
+            return body
+    except (ValueError, OSError):
+        # Return the response unchanged even if its body cannot be decoded.
+        pass
+    return None
+
+
 def _cache_json(
     response: requests.Response, url: str, params: dict[str, object], ttl: _timedelta | float | None
 ) -> None:
-    """Store a candidate JSON response only when the endpoint would accept its body."""
+    """Cache a data body without turning an unavailable cache into a failed download."""
     from sportsdataverse.cache import cache_set
 
-    try:
-        body = response.json()
-        # Caching a 2xx error envelope or refused scalar would replay the error for the whole TTL.
-        if _is_data_body(url, body):
-            cache_set(url, params, body, ttl=ttl)
-    except (ValueError, OSError):
-        # Non-JSON bytes or an unavailable cache must not prevent returning the original response.
-        pass
+    payload = _cache_payload(response, url)
+    if payload is not None:
+        with _suppress(ValueError, OSError):
+            cache_set(url, params, payload, ttl=ttl)
 
 
 class _Session(_Protocol):
@@ -514,6 +562,232 @@ class _DownloadOptionsWithHeaders(_DownloadOptions, total=False):
 
 class _DownloadOptionsWithParams(_DownloadOptionsWithHeaders, total=False):
     params: _Mapping[str, object] | None
+
+
+def _read_download_response(response: requests.Response) -> tuple[requests.Response, int | None]:
+    """Surface ESPN missing-data envelopes before classifying a status for retry or caching."""
+    checked = no_espn_data(response)
+    return checked, getattr(checked, "status_code", None)
+
+
+def _log_transport_retry(
+    response: requests.Response | None, e: OSError, url: str, logger: logging.Logger, attempt: int, num_retries: int
+) -> None:
+    """Include response details only when the current request got far enough to bind a response."""
+    if response is not None:
+        logger.warning(
+            "%s: %s - %s for url (%s) [retry %d/%d]",
+            e,
+            getattr(response, "status_code", "?"),
+            getattr(response, "reason", "?"),
+            _redact_secrets(str(getattr(response, "url", url))),
+            attempt + 1,
+            num_retries,
+        )
+    else:
+        logger.warning(
+            "%s for url (%s) [retry %d/%d]",
+            e,
+            _redact_secrets(url),
+            attempt + 1,
+            num_retries,
+        )
+
+
+def _request_limits(
+    timeout: float | tuple[float, float] | None | _Unset, num_retries: int | None | _Unset
+) -> tuple[float | tuple[float, float] | None | _Unset, int]:
+    """Resolve the environment at call time. None disables timeout but defaults retries."""
+    if timeout is _UNSET:
+        timeout = _env_int(_ENV_TIMEOUT, _DEFAULT_TIMEOUT)
+    if isinstance(num_retries, _Unset) or num_retries is None:
+        num_retries = _env_int(_ENV_RETRIES, _DEFAULT_RETRIES)
+    return timeout, num_retries
+
+
+class _DownloadRoute:
+    """Per-call ESPN fallback state. A caller's own proxy never enters the automatic chain."""
+
+    def __init__(self, url: str, proxy: _Mapping[str, str] | None) -> None:
+        self.url = url
+        self.fetch_url, self.twin_url = _espn_twin_order(url)
+        self.proxy_url = url if proxy is None else None
+        self.sticky = None if proxy is not None else _espn_sticky_proxy(url)
+        self.proxy = proxy if proxy is not None else self.sticky
+
+    def _forget_proxy(self) -> None:
+        _espn_proxy_until.pop((urlsplit(str(self.url)).hostname or "").lower(), None)
+        self.proxy = None
+
+    def drop_unanswered(self, response: requests.Response, status: int | None) -> bool:
+        """A remembered leg returning a non-data page can give way to a direct attempt."""
+        if (
+            self.sticky is not None
+            and self.proxy is self.sticky
+            and status != 403
+            and not _is_espn_answer(self.fetch_url, response)
+        ):
+            self._forget_proxy()
+            return True
+        return False
+
+    def resolve_refusal(
+        self,
+        send: _Callable[..., requests.Response],
+        response: requests.Response,
+        logger: logging.Logger,
+        **kwargs: object,
+    ) -> tuple[requests.Response, int]:
+        """Try each available alternative once and preserve the original 403 if none answer."""
+        if self.twin_url is not None:
+            alt = _espn_via_twin(send, self.fetch_url, self.twin_url, logger, proxies=self.proxy, **kwargs)
+            self.twin_url = None
+            if alt is not None:
+                return alt, alt.status_code
+        if self.proxy_url is not None:
+            alt = _espn_via_proxy(send, self.proxy_url, logger, **kwargs)
+            self.proxy_url = None
+            if alt is not None:
+                return alt, alt.status_code
+            self.proxy = None  # a sticky leg that answered 403 must not carry this call's retries
+        return response, 403
+
+    def on_transport_error(self) -> None:
+        """Forget failed remembered routes so retries start with the caller's host."""
+        if self.fetch_url != self.url:
+            _espn_403_until.pop((urlsplit(str(self.url)).hostname or "").lower(), None)
+            self.fetch_url, self.twin_url = self.url, None
+        if self.sticky is not None and self.proxy is self.sticky:
+            self._forget_proxy()
+
+
+@_dataclass
+class _RetryBudget:
+    """All failures spend attempts and wait time. Only status retries spend the extra cap."""
+
+    url: str
+    logger: logging.Logger
+    attempts: int
+    max_wait: float
+    waited: float = 0.0
+    status_retries: int = 0
+
+    def delay(self, response: requests.Response | None, attempt: int, *, status: bool = False) -> float | None:
+        remaining = self.attempts - attempt - 1
+        if status:
+            remaining = min(remaining, _MAX_STATUS_RETRIES - self.status_retries)
+        return _retry_wait(response, attempt, remaining=remaining, waited=self.waited, max_wait=self.max_wait)
+
+    def retry_status(self, response: requests.Response, status: int | None, attempt: int) -> bool:
+        delay = self.delay(response, attempt, status=True)
+        limit = min(self.attempts - 1, _MAX_STATUS_RETRIES)
+        _log_retryable_response(response, status, self.url, self.logger, self.status_retries, limit, delay)
+        if delay is None:
+            return False
+        self.status_retries += 1
+        self.waited += _wait(delay, self.url, self.logger)
+        return True
+
+    def retry_transport(
+        self,
+        response: requests.Response | None,
+        error: Exception,
+        attempt: int,
+        plan: _DownloadPlan,
+        route: _DownloadRoute,
+    ) -> bool:
+        """Retry transport faults only. A malformed payload must never be sent again."""
+        _redact_exception(error)
+        # InvalidJSONError (e.g. NaN) inherits OSError, but a retry cannot fix it.
+        if isinstance(error, requests.exceptions.InvalidJSONError) or (
+            isinstance(error, TypeError) and "json" in plan.body
+        ):
+            raise ValueError(f"the request body is not valid JSON: {error}") from error
+        if not isinstance(error, OSError):
+            return False
+        route.on_transport_error()
+        params = plan.params
+        if getattr(error, "code", None) == 404:
+            self.logger.error(_redact_secrets(f"404: {self.url} \nparams: {params}"))
+        delay = self.delay(response, attempt)
+        if delay is None:
+            self.logger.error(_redact_secrets(f"Retry Limit Exceeded: {self.url} \nparams: {params}\n {error}"))
+            return False
+        _log_transport_retry(response, error, self.url, self.logger, attempt, self.attempts - 1)
+        self.waited += _wait(delay, self.url, self.logger)
+        return True
+
+
+@_dataclass(frozen=True, repr=False)
+class _DownloadPlan:
+    """Transport settings resolved once, before the first network attempt."""
+
+    url: str
+    params: _Mapping[str, object]
+    headers: _Mapping[str, str] | None
+    proxy: _Mapping[str, str] | None
+    timeout: float | tuple[float, float] | None | _Unset
+    attempts: int
+    retry_statuses: _Container[int]
+    body: dict[str, object]
+
+    def request_args(self) -> dict[str, object]:
+        """Use the original request parameters and payload on every fallback leg."""
+        return {"params": self.params, "headers": self.headers, "timeout": self.timeout, **self.body}
+
+    def resolve_response(
+        self,
+        response: requests.Response,
+        send: _Callable[..., requests.Response],
+        route: _DownloadRoute,
+        logger: logging.Logger,
+        attempt: int,
+    ) -> tuple[requests.Response, int | None] | None:
+        """Return the selected answer, or None to immediately retry a failed remembered route."""
+        response, status = _read_download_response(response)
+        if route.drop_unanswered(response, status) and attempt < self.attempts - 1:
+            return None
+        if status == 403:
+            return route.resolve_refusal(send, response, logger, **self.request_args())
+        return response, status
+
+
+def _execute_download(
+    plan: _DownloadPlan, session: _Session, logger: logging.Logger
+) -> tuple[requests.Response, int | None]:
+    """Run one cache miss with its own fallback route and shared retry budget."""
+    url = plan.url
+    route = _DownloadRoute(url, plan.proxy)
+    attempts = plan.attempts
+    budget = _RetryBudget(url, logger, attempts, _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT)))
+    permanent_403 = urlsplit(str(url)).hostname in _PERMANENT_403_HOSTS
+    for attempt in range(attempts):
+        # A connection error must not charge a previous response's Retry-After twice.
+        response = None
+        try:
+            send = session.post if plan.body else session.get
+            response = send(route.fetch_url, proxies=route.proxy, **plan.request_args())
+            selected = plan.resolve_response(response, send, route, logger, attempt)
+            if selected is None:
+                continue
+            response, status = selected
+            if _retryable_status(status, plan.retry_statuses, permanent_403) and budget.retry_status(
+                response, status, attempt
+            ):
+                continue
+            return selected
+        except NoDataError:
+            # A 404, including an ESPN error body, is definitive.
+            raise
+        except ValueError as e:
+            # Malformed requests fail identically on every attempt (A-L30).
+            _redact_exception(e)
+            raise
+        except Exception as e:
+            if not budget.retry_transport(response, e, attempt, plan, route):
+                raise
+
+    raise RuntimeError("Request ended without a response or exception")  # pragma: no cover
 
 
 # A caller explicitly disabling the cache can use the full requests API.
@@ -567,6 +841,8 @@ def download(
     json_body: object = None,
 ) -> requests.Response | _CachedResponse:
     """Download a URL with retries and ESPN-aware error handling.
+
+    Only the final response is offered to the cache, outside the retry loop.
 
     Canonical HTTP gateway used by every wrapper in the package. Wraps
     :mod:`requests` with an exponential-style retry loop, raises
@@ -704,234 +980,33 @@ def download(
         .. _requests: https://requests.readthedocs.io
         .. _httpx: https://www.python-httpx.org
     """
-    # Resolve HERE, not in the signature: reading the env at call time means a test
-    # (or a CI step) can set it after import and still be honored. Precedence is
-    # explicit argument > environment > default. Only an OMITTED argument consults
-    # the environment -- an explicit ``timeout=None`` still means "no timeout" and
-    # is forwarded to requests unchanged.
-    if timeout is _UNSET:
-        timeout = _env_int(_ENV_TIMEOUT, _DEFAULT_TIMEOUT)
-    if isinstance(num_retries, _Unset) or num_retries is None:
-        # `None` is accepted as "omitted" here, unlike `timeout`, because it has no
-        # meaningful retry semantics -- there is no "infinite retries" reading. On
-        # main it reached `int(None)` and raised TypeError, so this only widens what
-        # is accepted; it takes nothing away.
-        num_retries = _env_int(_ENV_RETRIES, _DEFAULT_RETRIES)
-
-    # An authenticated request is never cached (A-M8): checked before the shared session
-    # stands in for a missing one.
+    timeout, num_retries = _request_limits(timeout, num_retries)
+    # Check credentials before substituting a shared session (A-M8).
     credentialed = _carries_credential(headers, session)
     session, params, logger = init_request_settings(params, session, logger)
 
-    # Cache lookup (mode=off → no-op; LIVE-tier URLs → no-op).
-    # On hit we return a CachedResponse shim that quacks like requests.Response
-    # (.json() / .status_code / .text / .url / .headers) so every wrapper
-    # downstream works unchanged.
-    from sportsdataverse.cache import (
-        CachedResponse,
-        _resolve_ttl,
-        cache_get,
-        get_cache_mode,
-    )
-
-    # A POST body is not part of the cache key, so a body request is never cached.
     body = {k: v for k, v in (("data", data), ("json", json_body)) if v is not None}
-    # Decided once: a body is decoded for the cache only when it could be stored -- a cache mode
-    # is on, the request sends no body, the URL's TTL (or ``cache_ttl``) is not zero, and the
-    # request carries no credential. Otherwise every 2xx body (a multi-MB binary asset included)
-    # was JSON-decoded for nothing.
-    _cache_params = {k: v for k, v in (params or {}).items() if v is not None}
-    cacheable = (
-        get_cache_mode() != "off"
-        and not credentialed
-        and not body
-        and _resolve_ttl(url, cache_ttl, params=_cache_params).total_seconds() > 0
+    cache = _prepare_download_cache(url, params, cache_ttl, credentialed=credentialed, has_body=bool(body))
+    cached = cache.lookup()
+    if cached is not None:
+        return cached
+
+    plan = _DownloadPlan(
+        url=url,
+        params=params,
+        headers=headers,
+        proxy=proxy,
+        timeout=timeout,
+        attempts=max(int(num_retries), 0) + 1,
+        retry_statuses=retry_statuses,
+        body=body,
     )
-    if cacheable:
-        cached = cache_get(url, _cache_params, ttl=cache_ttl)
-        if cached is not None:
-            return CachedResponse(cached, url=url, status_code=200, from_cache=True)
-
-    # Iterative retry loop. Defensive `response = None` so the exception
-    # handler can log without UnboundLocalError when `session.get()` itself
-    # raises (timeout, connection reset, DNS, etc.) before binding
-    # `response`. We re-raise the most recent captured exception when the
-    # retry budget is exhausted instead of silently returning a stale or
-    # unbound `response`.
-    fetch_url, twin_url = _espn_twin_order(url)
-    proxy_url = url if proxy is None else None  # a caller's own proxy never enters the chain
-    sticky = None if proxy is not None else _espn_sticky_proxy(url)
-    proxy = proxy if proxy is not None else sticky
-    attempts = max(int(num_retries), 0) + 1
-    status_budget = min(attempts - 1, _MAX_STATUS_RETRIES)
-    response = None
-    last_exc: Exception | None = None
-    status_retries = 0
-    waited = 0.0
-    max_wait = _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT))
-    permanent_403 = urlsplit(str(url)).hostname in _PERMANENT_403_HOSTS
-    for attempt in range(attempts):
-        # A connection error must not reuse the previous attempt's response: its Retry-After would
-        # be honored again and spend the wait budget on a stale answer.
-        response = None
-        try:
-            send = session.post if body else session.get
-            response = send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
-            response = no_espn_data(response)
-            # Transient status codes (rate-limit / server errors) come back as a
-            # normal Response — `requests` does not raise on them. Retry with the
-            # same Retry-After-aware backoff the connection-exception path uses,
-            # capped at `status_budget` (see `_MAX_STATUS_RETRIES`); once spent,
-            # return the response unchanged so callers can key on `.status_code`.
-            status = getattr(response, "status_code", None)
-            if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):
-                # A remembered leg that stops giving data answers (a 5xx/429, a proxy's own page) is
-                # dropped, and the call goes direct at once: a different route, not a retry of this one.
-                _espn_proxy_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
-                proxy = None
-                if attempt < attempts - 1:
-                    continue
-            if status == 403 and twin_url is not None:
-                # One alternate response within this attempt. A failed swap preserves the original 403.
-                alt = _espn_via_twin(
-                    send,
-                    fetch_url,
-                    twin_url,
-                    logger,
-                    params=params,
-                    proxies=proxy,
-                    headers=headers,
-                    timeout=timeout,
-                    **body,
-                )
-                if alt is not None:
-                    response, status = alt, alt.status_code
-                twin_url = None
-            if status == 403 and proxy_url is not None:  # no direct answer: the proxy chain, once
-                alt = _espn_via_proxy(send, proxy_url, logger, params=params, headers=headers, timeout=timeout, **body)
-                proxy_url = None
-                if alt is not None:
-                    response, status = alt, alt.status_code
-                else:
-                    proxy = None  # a sticky leg that answered 403 must not carry this call's retries
-            retryable = _retryable_status(status, retry_statuses, permanent_403)
-            delay = None
-            if retryable:
-                # A transport failure can spend the final attempt before the status budget runs out.
-                delay = _retry_wait(
-                    response,
-                    attempt,
-                    remaining=min(attempts - attempt - 1, status_budget - status_retries),
-                    waited=waited,
-                    max_wait=max_wait,
-                )
-            if delay is not None:
-                status_retries += 1
-                logger.warning(
-                    "retryable status %s - %s for url (%s) [status retry %d/%d]",
-                    status,
-                    getattr(response, "reason", "?"),
-                    _redact_secrets(str(getattr(response, "url", url))),
-                    status_retries,
-                    status_budget,
-                )
-                waited += _wait(delay, url, logger)
-                continue
-            if retryable:
-                # Budget spent: surface a terminal line so a persistent
-                # 429/403/5xx isn't invisible in logs after the last retry.
-                logger.warning(
-                    "retryable status %s persisted after %d retr%s; returning to caller for url (%s)",
-                    status,
-                    status_retries,
-                    "y" if status_retries == 1 else "ies",
-                    _redact_secrets(str(getattr(response, "url", url))),
-                )
-            # Only cacheable 2xx JSON candidates need decoding. Table readers consume the original bytes.
-            if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):
-                _cache_json(response, url, _cache_params, cache_ttl)
-            return response
-        except NoDataError:
-            # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
-            # answer — retrying cannot change it and only amplifies load against a
-            # rate-limited host. Fail fast instead of burning the retry budget.
-            raise
-        except ValueError as e:
-            # A malformed request (requests' MissingSchema / InvalidURL / InvalidSchema /
-            # InvalidHeader are all ValueErrors) fails the same way every time: raise it
-            # now instead of retrying it with backoff for ~50 s (A-L30).
-            _redact_exception(e)
-            raise
-        except (requests.exceptions.InvalidJSONError, TypeError) as e:
-            # An unencodable ``json_body`` is a bad request that fails the same way on every retry:
-            # ``float("nan")`` is requests' InvalidJSONError (an OSError), a ``date`` / ``Decimal``
-            # json's TypeError. Any other TypeError is a programming error: raised now, not retried.
-            _redact_exception(e)
-            if isinstance(e, TypeError) and json_body is None:
-                raise
-            raise ValueError(f"the request body is not valid JSON: {e}") from e
-        except Exception as e:
-            # Before anything logs or re-raises it: requests quotes the URL, key and all.
-            _redact_exception(e)
-            # requests.RequestException inherits OSError. Do not replay implementation
-            # defects, especially after a write may already have reached the provider.
-            if not isinstance(e, OSError):
-                raise
-            last_exc = e
-            remaining = attempts - attempt - 1
-            if fetch_url != url:
-                # The ESPN twin a 403 window sent this call to did not answer: the caller's own host
-                # gets the remaining attempts, and the window is forgotten.
-                _espn_403_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
-                fetch_url, twin_url = url, None
-            if sticky is not None and proxy is sticky:
-                # The sticky proxy leg is dead (Decodo's 407, a ProxyBonanza IP gone): it raises rather
-                # than answering 403, so drop it and go direct; a direct 403 then runs the chain again.
-                _espn_proxy_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
-                proxy = None
-
-            # Surface ESPN 404 explicitly; the wrapper layer keys on this.
-            if getattr(e, "code", None) == 404:
-                logger.error(_redact_secrets(f"404: {url} \nparams: {params}"))
-
-            delay = _retry_wait(response, attempt, remaining=remaining, waited=waited, max_wait=max_wait)
-            if delay is None:
-                logger.error(_redact_secrets(f"Retry Limit Exceeded: {url} \nparams: {params}\n {e}"))
-                break
-
-            # Status / reason / final URL are only available when the
-            # exception fired AFTER a response started landing (e.g.
-            # `no_espn_data` raised on a 404). Otherwise — a connect /
-            # read timeout fired before any response was bound — log
-            # what we have.
-            if response is not None:
-                logger.warning(
-                    "%s: %s - %s for url (%s) [retry %d/%d]",
-                    e,
-                    getattr(response, "status_code", "?"),
-                    getattr(response, "reason", "?"),
-                    _redact_secrets(str(getattr(response, "url", url))),
-                    attempt + 1,
-                    num_retries,
-                )
-            else:
-                logger.warning(
-                    "%s for url (%s) [retry %d/%d]",
-                    e,
-                    _redact_secrets(url),
-                    attempt + 1,
-                    num_retries,
-                )
-            waited += _wait(delay, url, logger)
-
-    # Retry budget exhausted. Re-raise the last captured exception so
-    # callers can react (and the test suite can assert on the failure
-    # mode) instead of receiving a stale or unbound `response`.
-    if last_exc is not None:
-        raise last_exc
-    if response is None:
-        raise RuntimeError("Request ended without a response or exception")  # pragma: no cover
-    return response
+    response, status = _execute_download(plan, session, logger)
+    try:
+        return cache.finish(response, status)
+    except Exception as error:
+        _redact_exception(error)
+        raise
 
 
 def init_request_settings(
@@ -1336,16 +1411,16 @@ def camelize(string: str, uppercase_first_letter: bool = True) -> str:
 class _ESPNResponse:
     def __init__(self, response: str, status_code: int, url: str) -> None:
         self._response = response
-
         self._status_code = status_code
-
         self._url = url
 
     def get_response(self) -> str:
         return self._response
 
-    def get_dict(self) -> dict[str, Any]:
-        return json.loads(self._response)
+    def get_dict(self) -> dict[str, Any] | list[Any] | str | int | float | bool | None:
+        """Decode any JSON root, including arrays from pageless endpoints."""
+        decoded: dict[str, Any] | list[Any] | str | int | float | bool | None = json.loads(self._response)
+        return decoded
 
     def get_json(self) -> str:
         return json.dumps(self.get_dict())
@@ -1365,11 +1440,8 @@ class _ESPNResponse:
 
 class _ESPNHTTP:
     espn_response = _ESPNResponse
-
     base_url: str | None = None
-
     parameters: dict[str, str | int | float | None] | None = None
-
     headers: dict[str, str] | None = None
 
     def clean_contents(self, contents: str) -> str:
@@ -1389,8 +1461,6 @@ class _ESPNHTTP:
 
         base_url = self.base_url.format(endpoint=endpoint)
 
-        endpoint = endpoint.lower()
-
         self.parameters = parameters
 
         request_headers = self.headers if headers is None else headers
@@ -1399,29 +1469,13 @@ class _ESPNHTTP:
                 request_headers = {}
             request_headers["Referer"] = referer
 
-        url = None
-
-        status_code = None
-
-        contents = None
-
-        # Sort parameters by key... for some reason this matters for some requests...
-
-        sorted_params = sorted(parameters.items(), key=lambda kv: kv[0])
-
-        if not contents:
-            response = requests.get(url=base_url, params=sorted_params, headers=request_headers, timeout=timeout)
-
-            url = response.url
-
-            status_code = response.status_code
-
-            contents = response.text
-
-        contents = self.clean_contents(contents)
-
-        data = self.espn_response(response=contents, status_code=status_code, url=url)
-
+        # Retain the legacy client's stable query order.
+        response = requests.get(
+            url=base_url, params=sorted(parameters.items()), headers=request_headers, timeout=timeout
+        )
+        data = self.espn_response(
+            response=self.clean_contents(response.text), status_code=response.status_code, url=response.url
+        )
         if raise_exception_on_error and not data.valid_json():
             raise Exception("InvalidResponse: Response is not in a valid JSON format.")
 

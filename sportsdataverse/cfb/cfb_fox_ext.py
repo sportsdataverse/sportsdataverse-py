@@ -16,7 +16,8 @@ from __future__ import annotations
 import logging
 import re
 import warnings
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Optional, Sequence, Union, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
+from collections.abc import Sequence
 
 import polars as pl
 
@@ -151,10 +152,10 @@ _ODDS_COLUMNS: Sequence[str] = (
 
 
 def _frame(
-    rows: List[Dict[str, Any]],
+    rows: list[dict[str, Any]],
     return_as_pandas: bool,
-    columns: Optional[Sequence[str]] = None,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+    columns: Sequence[str] | None = None,
+) -> pl.DataFrame | pd.DataFrame:
     """Rows -> frame, carrying the documented schema when there are no rows.
 
     A bare ``pl.DataFrame([])`` is zero-COLUMN, not just zero-row, which makes an
@@ -180,11 +181,11 @@ def _frame(
 
 
 @overload
-def fox_cfb_teams(*, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any) -> Dict[str, Any]: ...
+def fox_cfb_teams(*, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any) -> dict[str, Any]: ...
 @overload
 def fox_cfb_teams(
     *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_teams(
     *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[False] = ..., **kwargs: Any
@@ -194,7 +195,7 @@ def fox_cfb_teams(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB team directory (one row per team).
 
     Endpoint: ``GET https://api.foxsports.com/bifrost/v1/cfb/league/teamnav``
@@ -228,7 +229,7 @@ def fox_cfb_teams(
     raw = _fox_get("cfb/league/teamnav", **kwargs)
     if not return_parsed:
         return raw
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for it in raw.get("navItems", []) or []:
         link = it.get("entityLink") or {}
         m = re.search(r"teams/(\d+)", link.get("contentUri") or "")
@@ -248,14 +249,14 @@ def fox_cfb_teams(
     return _frame(rows, return_as_pandas, _TEAMS_COLUMNS)
 
 
-def _parse_fox_segment(raw: Dict[str, Any], segment_id: str) -> List[Dict[str, Any]]:
+def _parse_fox_segment(raw: dict[str, Any], segment_id: str) -> list[dict[str, Any]]:
     """A Fox ``scores-segment`` payload -> one tidy row per game.
 
     A segment is one week (or one postseason group), so a day with neither a title nor a title prefix
     takes the segment's label. Fox labels the bowls "WEEK 0", a placeholder: they read "Bowls" here.
     """
-    rows: List[Dict[str, Any]] = []
-    week_label: Optional[str] = None
+    rows: list[dict[str, Any]] = []
+    week_label: str | None = None
     for sec in raw.get("sectionList", []) or []:
         week_label = section_label(sec) or week_label
         if segment_id.endswith("-2") and (week_label or "").upper() == "WEEK 0":
@@ -284,10 +285,10 @@ def _parse_fox_segment(raw: Dict[str, Any], segment_id: str) -> List[Dict[str, A
     return rows
 
 
-def _merge_fox_segments(raws: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _merge_fox_segments(raws: dict[str, Any]) -> list[dict[str, Any]]:
     """The rows of every segment, one per game. A game listed twice takes the cfp segment's label."""
-    rows: List[Dict[str, Any]] = []
-    seen_games: Dict[Any, Dict[str, Any]] = {}
+    rows: list[dict[str, Any]] = []
+    seen_games: dict[Any, dict[str, Any]] = {}
     for sid, raw in raws.items():
         for row in _parse_fox_segment(raw, sid):
             gid = row.get("game_id")
@@ -301,7 +302,7 @@ def _merge_fox_segments(raws: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
-def _fox_segment_ids(season: int, group_id: Union[int, str], **kwargs: Any) -> List[str]:
+def _fox_segment_ids(season: int, group_id: int | str, **kwargs: Any) -> list[str]:
     """Every Fox scoreboard segment id for a season (regular weeks + postseason).
 
     Enumerated from the live ``selectionGroupList`` for both the requested group
@@ -328,7 +329,7 @@ def _fox_segment_ids(season: int, group_id: Union[int, str], **kwargs: Any) -> L
                     UserWarning,
                     stacklevel=3,  # the fox_cfb_schedule caller
                 )
-    ids: List[str] = []
+    ids: list[str] = []
     seen: set[str] = set()
     for main in mains:
         for grp in main.get("selectionGroupList") or []:
@@ -346,43 +347,43 @@ def _fox_segment_ids(season: int, group_id: Union[int, str], **kwargs: Any) -> L
 
 @overload
 def fox_cfb_schedule(
-    season: Optional[int] = ...,
+    season: int | None = ...,
     *,
-    segment_id: Optional[str] = ...,
-    group_id: Union[int, str] = ...,
+    segment_id: str | None = ...,
+    group_id: int | str = ...,
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_schedule(
-    season: Optional[int] = ...,
+    season: int | None = ...,
     *,
-    segment_id: Optional[str] = ...,
-    group_id: Union[int, str] = ...,
+    segment_id: str | None = ...,
+    group_id: int | str = ...,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_schedule(
-    season: Optional[int] = ...,
+    season: int | None = ...,
     *,
-    segment_id: Optional[str] = ...,
-    group_id: Union[int, str] = ...,
+    segment_id: str | None = ...,
+    group_id: int | str = ...,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_cfb_schedule(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
-    segment_id: Optional[str] = None,
-    group_id: Union[int, str] = "2",
+    segment_id: str | None = None,
+    group_id: int | str = "2",
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB full-season schedule (one row per game).
 
     Fox lists games behind a two-step *selector -> segment* flow: ``scoreboard/main``
@@ -443,7 +444,7 @@ def fox_cfb_schedule(
         cur = main.get("currentSelectionId")
         seg_ids = [cur] if cur else []
 
-    raws: Dict[str, Any] = {}
+    raws: dict[str, Any] = {}
     for sid in seg_ids:
         # Under the FBS group the cfp segment answers with every bowl; its own group holds the playoff alone.
         cfp = "-cfp-" in sid and str(group_id) == "2"
@@ -465,27 +466,27 @@ def fox_cfb_schedule(
 
 @overload
 def fox_cfb_pbp(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_pbp(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_pbp(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_cfb_pbp(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB play-by-play (one row per play, oldest first, live or final).
 
     Endpoint: ``GET https://api.foxsports.com/bifrost/v1/cfb/event/{game_id}/data``
@@ -515,29 +516,57 @@ def fox_cfb_pbp(
     return _frame(parse_drive_pbp(raw, game_id), return_as_pandas, _PBP_COLUMNS)
 
 
+def _column_positions(columns: list[Any], width: int) -> list[int] | None:
+    """A short row is safe only when Fox identifies the surviving cells."""
+    indices = [cell.get("index") if isinstance(cell, dict) else None for cell in columns]
+    if all(i is None for i in indices) and len(columns) == width:
+        return list(range(width))
+    positions = [i for i in indices if type(i) is int and 0 <= i < width]
+    if len(set(positions)) != len(columns):
+        logger.warning("Fox CFB table: ambiguous column positions for %d values and %d headers", len(columns), width)
+        return None
+    return positions
+
+
+def _table_cells(columns: list[Any] | None, width: int) -> dict[int, str | None]:
+    """Keep omitted cells absent, without reassigning subsequent stats to them."""
+    if not columns:
+        return {}
+    positions = _column_positions(columns, width)
+    if positions is None:
+        return {}
+    return dict(zip(positions, _cells(columns), strict=True))
+
+
+def _headers(table: dict[str, Any]) -> list[str | None]:
+    columns = (table.get("headers") or [{}])[0].get("columns") or []
+    cells = _table_cells(columns, len(columns))
+    return [cells[i] for i in range(len(cells))]
+
+
 @overload
 def fox_cfb_team_roster(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_team_roster(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_team_roster(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_cfb_team_roster(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB team roster (one row per player).
 
     Endpoint: ``GET https://api.foxsports.com/bifrost/v1/cfb/team/{team_id}/roster``
@@ -565,19 +594,20 @@ def fox_cfb_team_roster(
     raw = _fox_get(f"cfb/team/{team_id}/roster", **kwargs)
     if not return_parsed:
         return raw
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for g in raw.get("groups", []) or []:
-        headers = _cells((g.get("headers") or [{}])[0].get("columns"))
+        headers = _headers(g)
         group_label = g.get("title") or (headers[0] if headers else None)
         col_names = ["player"] + [str(h).lower() for h in headers[1:]]
         for r in g.get("rows", []) or []:
             uri = (r.get("entityLink") or {}).get("contentUri")
             if not uri or "athletes/" not in uri:  # players only
                 continue
-            cells = _cells(r.get("columns"))
+            cells = _table_cells(r.get("columns"), len(col_names))
             row = {"team_id": str(team_id), "position_group": group_label}
-            for name, val in zip(col_names, cells):
-                row[name] = val
+            for i, name in enumerate(col_names):
+                if i in cells:
+                    row[name] = cells[i]
             row["athlete_id"] = _uri_id(uri)
             rows.append(row)
     return _frame(rows, return_as_pandas, _TEAM_ROSTER_COLUMNS)
@@ -585,27 +615,27 @@ def fox_cfb_team_roster(
 
 @overload
 def fox_cfb_boxscore(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_boxscore(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_cfb_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB boxscore (long: one row per player-stat).
 
     Endpoint: ``GET https://api.foxsports.com/bifrost/v1/cfb/event/{game_id}/data``
@@ -633,21 +663,24 @@ def fox_cfb_boxscore(
     raw = _fox_get(f"cfb/event/{game_id}/data", **kwargs)
     if not return_parsed:
         return raw
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in (raw.get("boxscore", {}) or {}).get("boxscoreSections", []) or []:
         team = sec.get("title")
         for item in sec.get("boxscoreItems", []) or []:
             tbl = item.get("boxscoreTable")
             if not tbl:
                 continue
-            headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+            headers = _headers(tbl)
             stat_group = headers[0] if headers else None
             stat_names = [re.sub(r"\W+", "_", str(h)).strip("_").lower() for h in headers[1:]]
             for r in tbl.get("rows", []) or []:
-                cells = _cells(r.get("columns"))
-                player = cells[0] if cells else None
+                cells = _table_cells(r.get("columns"), len(headers))
+                player = cells.get(0)
                 aid = _uri_id((r.get("entityLink") or {}).get("contentUri"))
-                for name, val in zip(stat_names, cells[1:]):
+                for i, name in enumerate(stat_names, 1):
+                    if i not in cells:
+                        continue
+                    val = cells[i]
                     rows.append(
                         {
                             "game_id": str(game_id),
@@ -664,27 +697,27 @@ def fox_cfb_boxscore(
 
 @overload
 def fox_cfb_standings(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_standings(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_standings(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_cfb_standings(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB conference standings for a team's conference.
 
     Endpoint: ``GET https://api.foxsports.com/bifrost/v1/cfb/team/{team_id}/standings``
@@ -713,7 +746,7 @@ def fox_cfb_standings(
     raw = _fox_get(f"cfb/team/{team_id}/standings", **kwargs)
     if not return_parsed:
         return raw
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("standingsSections", []) or []:
         for tbl in sec.get("standings", []) or []:  # a list of tables per section
             rows += _table_rows(tbl, extra={"team_id": str(team_id), "section": sec.get("title")})
@@ -722,27 +755,27 @@ def fox_cfb_standings(
 
 @overload
 def fox_cfb_team_stats(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_team_stats(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_team_stats(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_cfb_team_stats(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB team stat leaders (one row per category leader).
 
     Endpoint: ``GET https://api.foxsports.com/bifrost/v1/cfb/team/{team_id}/stats``
@@ -769,7 +802,7 @@ def fox_cfb_team_stats(
     raw = _fox_get(f"cfb/team/{team_id}/stats", **kwargs)
     if not return_parsed:
         return raw
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("leadersSections", []) or []:
         for ld in sec.get("leaders", []) or []:
             rows.append(
@@ -787,27 +820,27 @@ def fox_cfb_team_stats(
 
 @overload
 def fox_cfb_team_gamelog(
-    team_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    team_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_team_gamelog(
-    team_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    team_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_team_gamelog(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_cfb_team_gamelog(
-    team_id: Union[int, str],
+    team_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB team game log -- tidy long: one row per (game, stat).
 
     Endpoint: ``GET https://api.foxsports.com/bifrost/v1/cfb/team/{team_id}/gamelog``
@@ -837,25 +870,28 @@ def fox_cfb_team_gamelog(
     raw = _fox_get(f"cfb/team/{team_id}/gamelog", **kwargs)
     if not return_parsed:
         return raw
-    rows: List[Dict] = []
+    rows: list[dict] = []
     for sec in raw.get("sectionList", []) or []:
         category = sec.get("id")
         for tbl in sec.get("tables", []) or []:
-            headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+            headers = _headers(tbl)
             season_type = headers[0] if headers else None  # first header = split label
             raw_stats = headers[2:]  # skip date + opponent columns
-            stat_names: List[str] = []
-            seen: Dict[str, int] = {}
+            stat_names: list[str] = []
+            seen: dict[str, int] = {}
             for h in raw_stats:  # dedupe repeated names (e.g. two "YDS")
                 base = _clean(h)
                 seen[base] = seen.get(base, 0) + 1
                 stat_names.append(base if seen[base] == 1 else f"{base}_{seen[base]}")
             for r in tbl.get("rows", []) or []:
-                cells = _cells(r.get("columns"))
+                cells = _table_cells(r.get("columns"), len(headers))
                 gid = _uri_id((r.get("entityLink") or {}).get("contentUri"))
-                game_date = cells[0] if len(cells) > 0 else None
-                opponent = cells[1] if len(cells) > 1 else None
-                for name, val in zip(stat_names, cells[2:]):
+                game_date = cells.get(0)
+                opponent = cells.get(1)
+                for i, name in enumerate(stat_names, 2):
+                    if i not in cells:
+                        continue
+                    val = cells[i]
                     rows.append(
                         {
                             "team_id": str(team_id),
@@ -876,29 +912,29 @@ def fox_cfb_league_leaders(
     category: str = ...,
     who: str = ...,
     page: int = ...,
-    group_id: Union[int, str] = ...,
+    group_id: int | str = ...,
     *,
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_league_leaders(
     category: str = ...,
     who: str = ...,
     page: int = ...,
-    group_id: Union[int, str] = ...,
+    group_id: int | str = ...,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_league_leaders(
     category: str = ...,
     who: str = ...,
     page: int = ...,
-    group_id: Union[int, str] = ...,
+    group_id: int | str = ...,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
@@ -908,12 +944,12 @@ def fox_cfb_league_leaders(
     category: str = "passing",
     who: str = "player",
     page: int = 0,
-    group_id: Union[int, str] = "2",
+    group_id: int | str = "2",
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB statistical leaders (one row per player/team and leaderboard).
 
     Endpoint: ``GET .../bifrost/v1/cfb/league/stats-con/{who}/{category}/{page}``
@@ -963,27 +999,27 @@ def fox_cfb_league_leaders(
 
 @overload
 def fox_cfb_odds(
-    game_id: Union[int, str], *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
-) -> Dict[str, Any]: ...
+    game_id: int | str, *, return_parsed: Literal[False], return_as_pandas: bool = ..., **kwargs: Any
+) -> dict[str, Any]: ...
 @overload
 def fox_cfb_odds(
-    game_id: Union[int, str], *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
-) -> "pd.DataFrame": ...
+    game_id: int | str, *, return_parsed: Literal[True] = ..., return_as_pandas: Literal[True], **kwargs: Any
+) -> pd.DataFrame: ...
 @overload
 def fox_cfb_odds(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def fox_cfb_odds(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Fox Sports CFB game odds six-pack (spread / to win / total per team).
 
     Endpoint: ``GET https://api.foxsports.com/bifrost/v1/cfb/event/{game_id}/odds``
@@ -1010,14 +1046,17 @@ def fox_cfb_odds(
     raw = _fox_get(f"cfb/event/{game_id}/odds", **kwargs)
     if not return_parsed:
         return raw
-    rows: List[Dict] = []
+    rows: list[dict] = []
     odds = six_pack_odds(raw)
     if odds:
         names = [_clean(c) for c in _cells(odds.get("columnHeaders"))]
         for r in odds.get("rows", []) or []:
             row = {"game_id": str(game_id), "team": r.get("fullText") or r.get("text")}
-            for name, v in zip(names, r.get("values", []) or []):
-                row[name] = (v or {}).get("odds")
+            values = r.get("values", []) or []
+            positions = _column_positions(values, len(names))
+            if positions is not None:
+                for i, v in zip(positions, values, strict=True):
+                    row[names[i]] = (v or {}).get("odds")
             rows.append(row)
     return _frame(rows, return_as_pandas, _ODDS_COLUMNS)
 

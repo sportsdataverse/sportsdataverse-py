@@ -19,7 +19,7 @@ import inspect
 import re
 import time
 from collections import OrderedDict
-from typing import Any, Callable, Dict, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, Optional, Sequence, Union
 
 import pandas as pd
 import polars as pl
@@ -165,7 +165,7 @@ def _finish(fn: Callable[..., Any], name: str, module: str, doc: str) -> Callabl
 
 
 def _fiba_comp(
-    family_id: int, season: Optional[int], comp: Optional[int], label: str, *, game: bool = False, **kw: Any
+    family_id: int, season: int | None, comp: int | None, label: str, *, game: bool = False, **kw: Any
 ) -> int:
     """The GDAP competition id of one edition: ``comp`` as given, else the family's edition of ``season`` (newest started one if None).
 
@@ -215,7 +215,6 @@ def _fiba_comp(
 
 def mint_fiba(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
     """Mint the ``<prefix>_*`` callables of one FIBA family entry (``family_id`` = GDAP competition family)."""
-    from sportsdataverse.basketball.fiba_hub import fiba_gamepage as gp
     from sportsdataverse.basketball.fiba_hub import fiba_gdap as gdap
 
     p, fam, label = entry["prefix"], int(entry["family_id"]), entry["label"]
@@ -224,14 +223,10 @@ def mint_fiba(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
         "comp: FIBA competition id (one per edition); skips the edition lookup. Needed when a season lists several editions.\n"
         "    Checked to be an edition of this competition (one cached getGdapCompetitionById request).\n"
     )
-    game_season_arg = (
-        "season: Edition season key (see the season rule above). Required unless ``comp`` is given: a game\n"
-        "    function never guesses the edition.\n" + season_arg.split("\n", 1)[1]
-    )
     wrong_comp = (
         "AssetFetchError: ``comp`` is an edition of another competition family, or GDAP gives it no family to check.\n"
     )
-    out: Dict[str, Callable[..., Any]] = {}
+    out: dict[str, Callable[..., Any]] = {}
 
     def editions(
         season: Optional[int] = None,
@@ -302,6 +297,22 @@ def mint_fiba(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
     _comp_fn("fiba_gdap_schedule", "schedule", f"Schedule and results of one {label} edition, one row per game.")
     _comp_fn("fiba_gdap_final_standings", "standings", f"Final standings of one {label} edition.")
     _comp_fn("fiba_gdap_teams", "teams", f"Teams of one {label} edition.")
+
+    out.update(_fiba_game_readers(entry, module, season_arg, wrong_comp))
+    return out
+
+
+def _fiba_game_readers(entry: Entry, module: str, season_arg: str, wrong_comp: str) -> dict[str, Callable[..., Any]]:
+    """Build game-specific readers separately from competition and schedule selection."""
+    from sportsdataverse.basketball.fiba_hub import fiba_gamepage as gp
+
+    p, fam, label = entry["prefix"], int(entry["family_id"]), entry["label"]
+    out: dict[str, Callable[..., Any]] = {}
+
+    game_season_arg = (
+        "season: Edition season key (see the season rule above). Required unless ``comp`` is given: a game\n"
+        "    function never guesses the edition.\n" + season_arg.split("\n", 1)[1]
+    )
 
     def _game_fn(base_name: str, suffix: str, what: str) -> None:
         base = getattr(gp, base_name)
@@ -395,7 +406,7 @@ def _genius_shell(org: str, label: str, match_id: int, unchecked: str, **kw: Any
 
 def _first_genius_shell(
     orgs: Sequence[str], label: str, match_id: int, unchecked: str, **kw: Any
-) -> Tuple[str, Dict[str, Any]]:
+) -> tuple[str, dict[str, Any]]:
     """``(org, record)`` of the first of ``orgs`` with a shell of the game; a failed request never moves on to the next."""
     for org in orgs:
         rec = _genius_shell(org, label, match_id, unchecked, **kw)
@@ -441,7 +452,7 @@ def _genius_check(entry: Entry, match_id: int, base_name: str, **kw: Any) -> Non
         )
 
 
-def _genius_comp(entry: Entry, season: Optional[int], comp_id: Optional[int], **kw: Any) -> int:
+def _genius_comp(entry: Entry, season: int | None, comp_id: int | None, **kw: Any) -> int:
     """The Genius competition id of ``season``: ``comp_id`` as given, else the org competition whose label matches the entry."""
     from sportsdataverse.basketball.genius import genius as g
 
@@ -472,7 +483,7 @@ def mint_genius(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
     from sportsdataverse.basketball.genius import genius as g
 
     p, org, label = entry["prefix"], entry["org"], entry["label"]
-    out: Dict[str, Callable[..., Any]] = {}
+    out: dict[str, Callable[..., Any]] = {}
 
     def competitions(
         *, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs: Any
@@ -530,6 +541,17 @@ def mint_genius(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
         ),
     )
 
+    out.update(_genius_game_readers(entry, module))
+    return out
+
+
+def _genius_game_readers(entry: Entry, module: str) -> dict[str, Callable[..., Any]]:
+    """Build game-specific readers separately from competition and schedule selection."""
+    from sportsdataverse.basketball.genius import genius as g
+
+    p, org, label = entry["prefix"], entry["org"], entry["label"]
+    out: dict[str, Callable[..., Any]] = {}
+
     def _game_fn(base_name: str, suffix: str, what: str) -> None:
         base = getattr(g, base_name)
 
@@ -582,7 +604,7 @@ def mint_atrium(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
     from sportsdataverse.basketball.atrium import atrium as a
 
     p, site, label = entry["prefix"], int(entry["website_id"]), entry["label"]
-    out: Dict[str, Callable[..., Any]] = {}
+    out: dict[str, Callable[..., Any]] = {}
     sel = (
         "season: Season END year (see the season rule above). Omit season and season_id for the site's current season.\n"
         "season_id: Season UUID (season_id in the seasons listing); skips the END-year lookup.\n"
@@ -649,6 +671,17 @@ def mint_atrium(entry: Entry, module: str) -> Dict[str, Callable[..., Any]]:
     _sel_fn("atrium_fixtures", "schedule", f"Fixtures (schedule and results) of a {label} season.")
     _sel_fn("atrium_standings", "standings", f"Standings of a {label} season.")
     _sel_fn("atrium_teams", "teams", f"Teams of a {label} season.")
+
+    out.update(_atrium_game_readers(entry, module))
+    return out
+
+
+def _atrium_game_readers(entry: Entry, module: str) -> dict[str, Callable[..., Any]]:
+    """Build game-specific readers separately from competition and schedule selection."""
+    from sportsdataverse.basketball.atrium import atrium as a
+
+    p, site, label = entry["prefix"], int(entry["website_id"]), entry["label"]
+    out: dict[str, Callable[..., Any]] = {}
 
     def _game_fn(base_name: str, suffix: str, what: str) -> None:
         base = getattr(a, base_name)

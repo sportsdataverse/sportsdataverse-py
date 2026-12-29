@@ -449,6 +449,29 @@ def test_merge_rosters_yahoo_uses_fox_jersey_when_espn_has_none() -> None:
     assert row["espn_jersey"] is None  # the borrowed jersey is for matching only
 
 
+def test_yahoo_team_ids_from_captured_directories(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Match ESPN's school and mascot to Yahoo's full name, including the FCS lookup."""
+    from pathlib import Path
+
+    import sportsdataverse.cfb.cfb_yahoo_ext as yahoo
+
+    fixtures = Path(__file__).resolve().parents[1] / "fixtures"
+    teams = pl.read_parquet(fixtures / "cfb_projection" / "teams_2023.parquet")
+    directory = json.loads((fixtures / "yahoo" / "shangrila_league_teams_ncaaf.json").read_text(encoding="utf-8"))
+
+    def espn_directory(groups: int | None) -> pl.DataFrame:
+        division = "fcs" if groups == 81 else "fbs"
+        return teams.filter(pl.col("classification") == division).select(
+            "team_id", pl.concat_str("school", "mascot", separator=" ").alias("team_display_name")
+        )
+
+    monkeypatch.setattr(cw, "espn_cfb_teams", espn_directory)
+    monkeypatch.setattr(yahoo, "_get", lambda *args, **kwargs: directory)
+    assert cw._yahoo_team_id(228, 2025) == "ncaaf.t.1"  # Clemson
+    assert cw._yahoo_team_id("149", 2025) == "ncaaf.t.116"  # Montana
+    assert cw._yahoo_team_id(333, 2025) is None  # Alabama is absent from the capture
+
+
 def test_yahoo_team_id_falls_back_to_fcs_directory(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[Any] = []
 

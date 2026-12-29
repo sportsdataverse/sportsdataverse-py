@@ -8,7 +8,8 @@ in the requested SHL season simply gets nulls.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Optional, Union
+from collections.abc import Iterable
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -22,11 +23,11 @@ _KEEP = ("athlete_uuid", "full_name", "date_of_birth")
 
 
 def ha_player_crosswalk(
-    players: Union[pl.DataFrame, Iterable[Any]],
-    season: Optional[int] = None,
+    players: pl.DataFrame | Iterable[Any],
+    season: int | None = None,
     game_type: str = "regular",
     *,
-    shl_crosswalk: Optional[pl.DataFrame] = None,
+    shl_crosswalk: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> Frame:
     """HockeyAllsvenskan ``player_statnet_id`` -> the SHL isa id and athlete uuid of the same player.

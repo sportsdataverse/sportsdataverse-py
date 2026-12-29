@@ -36,7 +36,7 @@ from __future__ import annotations
 from xml.etree.ElementTree import ParseError
 
 import re
-from typing import Any, List, Optional, Tuple, Union
+from typing import Any
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -96,11 +96,42 @@ def _dig(obj: Any, *keys: str) -> Any:
     return obj
 
 
-def _rows(obj: Any) -> List[Any]:
+def _rows(obj: Any) -> list[Any]:
     """XML-to-JSON rows: a lone element is an object, repeated ones an array."""
     if isinstance(obj, dict):
         return [obj] if obj else []
     return obj if isinstance(obj, list) else []
+
+
+def _has_objects(rows: Any) -> bool:
+    """Require a nonempty list of nonempty records."""
+    return isinstance(rows, list) and bool(rows) and all(isinstance(r, dict) and bool(r) for r in rows)
+
+
+def _check_scoreboard(raw: Any, day: str, where: str) -> None:
+    """Reject a different match day or a schedule without this league."""
+    leagues = raw if isinstance(raw, dict) else {}
+    dates = {g.get("date") for lg in leagues.values() for g in _rows(_dig(lg, "matches")) if isinstance(g, dict)}
+    if dates and dates != {day}:
+        raise AssetFetchError(f"{where}: answered games dated {sorted(map(str, dates))} for {day}")
+    if not _rows(_dig(leagues, str(ELH_LEAGUE_ID), "matches")):
+        raise NoDataError(f"{where}: no Extraliga (league {ELH_LEAGUE_ID}) game that day")
+
+
+def _check_shots(raw: Any, game_id: str, where: str) -> None:
+    shots = _dig(raw, "match", "shots")
+    if not _has_objects(shots):
+        raise NoDataError(f"{where}: the shot file holds no shots")
+    got = _dig(raw, "match", "id")
+    if str(got) != game_id:
+        raise AssetFetchError(f"{where}: answered game {got!r} for game {game_id}")
+
+
+def _check_minutes(raw: Any, where: str) -> None:
+    for side in ("home", "visitor"):
+        minutes = _dig(raw, side, "shots")
+        if not (isinstance(minutes, dict) and minutes):
+            raise NoDataError(f"{where}: the per-minute file holds no {side} minutes")
 
 
 def _check_json(url: str, raw: Any) -> None:
@@ -111,32 +142,19 @@ def _check_json(url: str, raw: Any) -> None:
     path = urlsplit(url).path
     if _PBP.search(path):
         rows = _rows(_dig(raw, "comments", "comment"))
-        if not rows or not all(isinstance(r, dict) and r for r in rows):
+        if not _has_objects(rows):
             raise NoDataError(f"{where}: the play-by-play holds no comments")
     elif _MOBILE.search(path):
         rows = _dig(raw, "commentEvents")
-        if not (isinstance(rows, list) and rows and all(isinstance(r, dict) and r for r in rows)):
+        if not _has_objects(rows):
             raise NoDataError(f"{where}: the mobile play-by-play holds no comments")
     elif m := _SHOTS.search(path):
-        shots = _dig(raw, "match", "shots")
-        if not (isinstance(shots, list) and shots and all(isinstance(r, dict) and r for r in shots)):
-            raise NoDataError(f"{where}: the shot file holds no shots")
-        got = _dig(raw, "match", "id")
-        if str(got) != m.group(1):
-            raise AssetFetchError(f"{where}: answered game {got!r} for game {m.group(1)}")
+        _check_shots(raw, m.group(1), where)
     elif _EVENTS.search(path):
-        for side in ("home", "visitor"):
-            minutes = _dig(raw, side, "shots")
-            if not (isinstance(minutes, dict) and minutes):
-                raise NoDataError(f"{where}: the per-minute file holds no {side} minutes")
+        _check_minutes(raw, where)
     elif m := _SCOREBOARD.search(path):
         day = f"{m.group(3)}-{m.group(2)}-{m.group(1)}"  # the body dates games DD-MM-YYYY
-        leagues = raw if isinstance(raw, dict) else {}
-        dates = {g.get("date") for lg in leagues.values() for g in _rows(_dig(lg, "matches")) if isinstance(g, dict)}
-        if dates and dates != {day}:
-            raise AssetFetchError(f"{where}: answered games dated {sorted(map(str, dates))} for {day}")
-        if not _rows(_dig(leagues, str(ELH_LEAGUE_ID), "matches")):
-            raise NoDataError(f"{where}: no Extraliga (league {ELH_LEAGUE_ID}) game that day")
+        _check_scoreboard(raw, day, where)
 
 
 def _listing_root(url: str, text: str) -> Any:
@@ -154,7 +172,7 @@ def _listing_root(url: str, text: str) -> Any:
     return root
 
 
-def _page_state(root: Any) -> Tuple[bool, Optional[str]]:
+def _page_state(root: Any) -> tuple[bool, str | None]:
     """``(IsTruncated, last Key)`` of a listing page."""
     truncated, last = False, None
     for el in root:
@@ -168,7 +186,7 @@ def _page_state(root: Any) -> Tuple[bool, Optional[str]]:
     return truncated, last
 
 
-def _get_listing(url: str, params: Optional[dict] = None, **kwargs: Any) -> str:
+def _get_listing(url: str, params: dict | None = None, **kwargs: Any) -> str:
     """GET one ListObjects V1 page as XML text (throttled, error vocabulary, scope-checked)."""
     text = _ehr.get_text(url, params, **kwargs)
     truncated, last = _page_state(_listing_root(url, text))
@@ -177,7 +195,7 @@ def _get_listing(url: str, params: Optional[dict] = None, **kwargs: Any) -> str:
     return text
 
 
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     """GET an ELH route: the listing as XML text, everything else as checked JSON.
 
     Raises:
@@ -194,7 +212,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     return raw
 
 
-def elh_game_ids(season: int, *, return_as_pandas: bool = False, **kwargs: Any) -> Union[pl.DataFrame, pd.DataFrame]:
+def elh_game_ids(season: int, *, return_as_pandas: bool = False, **kwargs: Any) -> pl.DataFrame | pd.DataFrame:
     """Every hokej.cz game id with a play-by-play file in a season, paging the S3 listing.
 
     Lists ``match/{season - 1}/full/`` (the bucket files a season under its START year) a
@@ -240,8 +258,8 @@ def elh_game_ids(season: int, *, return_as_pandas: bool = False, **kwargs: Any) 
     """
     start = elh_start_year(season)
     prefix = f"match/{start}/full/"
-    pages: List[str] = []
-    marker: Optional[str] = None
+    pages: list[str] = []
+    marker: str | None = None
     for _ in range(MAX_PAGES):
         text = _get_listing(f"{S3}/", {"prefix": prefix, "marker": marker}, **kwargs)
         pages.append(text)

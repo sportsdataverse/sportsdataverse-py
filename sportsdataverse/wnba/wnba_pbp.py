@@ -2,12 +2,16 @@ from __future__ import annotations
 
 import json
 import os
-import re
+import re as re
 from typing import Any as _Any
 
 import numpy as np
 import pandas as pd
 import polars as pl
+
+from sportsdataverse._espn_basketball_pbp import set_game_teams as _set_game_teams
+from sportsdataverse._espn_basketball_pbp import play_context as _play_context, timeout_ids as _timeout_ids
+
 
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
 from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
@@ -21,6 +25,46 @@ from sportsdataverse.dl_utils import download, flatten_json_iterative
 from sportsdataverse.wnba.wnba_play_by_play import helper_wnba_play_by_play
 
 
+def _summary_fields(summary: dict[str, _Any], *, raw: bool) -> dict[str, _Any]:
+    """Preserve the ESPN projection and the game dictionary's timeouts-first order."""
+    incoming_keys_expected = [
+        "boxscore",
+        "format",
+        "gameInfo",
+        "leaders",
+        "seasonseries",
+        "broadcasts",
+        "predictor",
+        "pickcenter",
+        "againstTheSpread",
+        "odds",
+        "winprobability",
+        "header",
+        "plays",
+        "article",
+        "videos",
+        "standings",
+        "teamInfo",
+        "espnWP",
+        "season",
+        "timeouts",
+    ]
+    dict_keys_expected = ["boxscore", "format", "gameInfo", "predictor", "article", "header", "season", "standings"]
+    fields: dict[str, _Any] = {} if raw else {"timeouts": {}}
+    for key in incoming_keys_expected:
+        fields[key] = summary.get(key, {} if key in dict_keys_expected else [])
+    return fields
+
+
+def _wnba_frame(
+    game: dict[str, _Any], *, order_repairs: bool, v3_placement: bool, return_as_pandas: bool
+) -> pl.DataFrame | pd.DataFrame:
+    plays = helper_wnba_play_by_play(game, order_repairs=order_repairs, v3_placement=v3_placement)
+    plays = _release_frame(plays, game, "load_wnba_pbp")
+    # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
+    return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
+
+
 def espn_wnba_pbp(
     game_id: int,
     raw: bool = False,
@@ -32,23 +76,18 @@ def espn_wnba_pbp(
 ) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoint.
 
-    By default the plays come back as the frame the ``espn_wnba_pbp`` release publishes (what
-    :func:`~sportsdataverse.wnba.load_wnba_pbp` reads): snake_case columns, Int32 team / athlete /
-    game ids, the Int64 play ``id`` and its ``play_id`` copy, sub-second Float64 clocks,
-    ``game_date`` / ``game_date_time``, the wehoop shot coordinates, ``athlete_name_{1,2,3}``, and
-    ``home_score`` / ``away_score`` rebuilt from the scoring plays when that reproduces the final
-    (``score_source`` says which).
+    The default frame matches :func:`~sportsdataverse.wnba.load_wnba_pbp`. It includes snake_case
+    columns, Int32 team, athlete and game IDs, Int64 ``id`` and ``play_id``, Float64 subsecond clocks,
+    ``game_date``, ``game_date_time``, wehoop shot coordinates and ``athlete_name_{1,2,3}``.
+    ``score_source`` records whether the scoring plays reconstructed the final score.
 
     Args:
-        game_id (int): Unique game_id, can be obtained from wnba_schedule().
-        raw (bool): If True, returns the raw json from the API endpoint (wins over
-            ``return_parsed``).
-        return_parsed (bool): If True (default), returns the release play-by-play frame. If
-            False, returns the game dictionary (the shape before 0.2.0, which
-            ``helper_wnba_play_by_play`` / ``helper_wnba_team_box`` / ``helper_wnba_player_box``
-            and ``game_page_frames`` read).
-        return_as_pandas (bool): If True, returns the frame as pandas instead of polars. Ignored
-            with ``raw=True`` or ``return_parsed=False``, which return a dict.
+        game_id (int): ESPN game ID from ``wnba_schedule()``.
+        raw (bool): Return the unparsed summary fields with defaults for missing keys.
+            Takes precedence over ``return_parsed``.
+        return_parsed (bool): False returns the pre-0.2.0 game dictionary used by
+            ``helper_wnba_play_by_play``, ``helper_wnba_team_box``, ``helper_wnba_player_box`` and ``game_page_frames``.
+        return_as_pandas (bool): Return a pandas frame. Ignored for dictionary outputs.
         order_repairs (bool): If True, apply the in-tick order repairs R1 / R2
             (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see
             ``helper_wnba_play_by_play``). Default False returns ESPN's array order, as the release does.
@@ -95,19 +134,12 @@ def espn_wnba_pbp(
             print(plays.shape)
             print(plays.select(["period_number", "clock_display_value", "type_text", "text"]).head(5))
 
-        As pandas::
-
             plays_pd = espn_wnba_pbp(game_id=401620238, return_as_pandas=True)
 
-        The game dictionary (box score, header, pickcenter, ...)::
+        Read the game dictionary or unparsed summary fields::
 
             game = espn_wnba_pbp(game_id=401620238, return_parsed=False)
-            list(game.keys())  # ['gameId', 'plays', 'winprobability', ...]
-
-        Fetch the unparsed payload for custom downstream parsing::
-
             raw = espn_wnba_pbp(game_id=401620238, raw=True)
-            sorted(raw.keys())[:5]  # raw ESPN summary keys, no flattening
 
         See Also:
             * `wehoop`_ — R sister package; mirrors this surface
@@ -118,75 +150,15 @@ def espn_wnba_pbp(
         .. _nba_api: https://github.com/swar/nba_api
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    # play by play
-    # play by play
-    pbp_txt: dict[str, _Any] = {"timeouts": {}}
-    # summary endpoint for pickcenter array
     summary_url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/summary?event={game_id}"
     summary = _download_json(download, summary_url, **kwargs)
-
-    incoming_keys_expected = [
-        "boxscore",
-        "format",
-        "gameInfo",
-        "leaders",
-        "seasonseries",
-        "broadcasts",
-        "predictor",
-        "pickcenter",
-        "againstTheSpread",
-        "odds",
-        "winprobability",
-        "header",
-        "plays",
-        "article",
-        "videos",
-        "standings",
-        "teamInfo",
-        "espnWP",
-        "season",
-        "timeouts",
-    ]
-    dict_keys_expected = ["boxscore", "format", "gameInfo", "predictor", "article", "header", "season", "standings"]
-    # array_keys_expected = [
-    #     "plays",
-    #     "seasonseries",
-    #     "videos",
-    #     "broadcasts",
-    #     "pickcenter",
-    #     "againstTheSpread",
-    #     "odds",
-    #     "winprobability",
-    #     "teamInfo",
-    #     "espnWP",
-    #     "leaders",
-    # ]
+    fields = _summary_fields(summary, raw=raw)
     if raw:
-        # reorder keys in raw format, appending empty keys which are defined later to the end
-        pbp_json = {}
-        for k in incoming_keys_expected:
-            if k in summary.keys():
-                pbp_json[k] = summary[k]
-            else:
-                pbp_json[k] = {} if k in dict_keys_expected else []
-        return pbp_json
-
-    for k in incoming_keys_expected:
-        if k in summary.keys():
-            pbp_txt[k] = summary[k]
-        else:
-            pbp_txt[k] = {} if k in dict_keys_expected else []
-
-    for k in ["news", "shop"]:
-        pbp_txt.pop(f"{k}", None)
-
-    game = helper_wnba_pbp(game_id, pbp_txt)
+        return fields
+    game = helper_wnba_pbp(game_id, fields)
     if not return_parsed:
         return game
-    plays = helper_wnba_play_by_play(game, order_repairs=order_repairs, v3_placement=v3_placement)
-    plays = _release_frame(plays, game, "load_wnba_pbp")
-    # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
-    return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
+    return _wnba_frame(game, order_repairs=order_repairs, v3_placement=v3_placement, return_as_pandas=return_as_pandas)
 
 
 def wnba_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> dict[str, _Any]:
@@ -259,43 +231,7 @@ def helper_wnba_game_data(pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> tu
     spread = init["gameSpread"]
     pbp_txt["homeTeamSpread"] = None if spread is None else (abs(spread) if init["homeFavorite"] else -abs(spread))
     pbp_txt["overUnder"] = init["overUnder"]
-    # Home and Away identification variables
-    if pbp_txt["header"]["competitions"][0]["competitors"][0]["homeAway"] == "home":
-        pbp_txt["header"]["competitions"][0]["home"] = pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]
-        homeTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["id"])
-        homeTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["name"])
-        homeTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["location"])
-        homeTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["abbreviation"])
-        homeTeamNameAlt = re.sub("Stat(.+)", "St", homeTeamName)
-        pbp_txt["header"]["competitions"][0]["away"] = pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]
-        awayTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["id"])
-        awayTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["name"])
-        awayTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["location"])
-        awayTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["abbreviation"])
-        awayTeamNameAlt = re.sub("Stat(.+)", "St", awayTeamName)
-    else:
-        pbp_txt["header"]["competitions"][0]["away"] = pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]
-        awayTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["id"])
-        awayTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["name"])
-        awayTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["location"])
-        awayTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["abbreviation"])
-        awayTeamNameAlt = re.sub("Stat(.+)", "St", awayTeamName)
-        pbp_txt["header"]["competitions"][0]["home"] = pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]
-        homeTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["id"])
-        homeTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["name"])
-        homeTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["location"])
-        homeTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["abbreviation"])
-        homeTeamNameAlt = re.sub("Stat(.+)", "St", homeTeamName)
-    init["homeTeamId"] = homeTeamId
-    init["homeTeamMascot"] = homeTeamMascot
-    init["homeTeamName"] = homeTeamName
-    init["homeTeamAbbrev"] = homeTeamAbbrev
-    init["homeTeamNameAlt"] = homeTeamNameAlt
-    init["awayTeamId"] = awayTeamId
-    init["awayTeamMascot"] = awayTeamMascot
-    init["awayTeamName"] = awayTeamName
-    init["awayTeamAbbrev"] = awayTeamAbbrev
-    init["awayTeamNameAlt"] = awayTeamNameAlt
+    _set_game_teams(pbp_txt["header"]["competitions"][0], init)
     return pbp_txt, init
 
 
@@ -337,57 +273,7 @@ def helper_wnba_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init:
             .otherwise(clock_sec)
         )
     pbp_txt["plays"] = (
-        pbp_txt["plays"]
-        .with_columns(
-            game_id=pl.lit(game_id).cast(pl.Int32),
-            id=(pl.col("id").cast(pl.Int64)),
-            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int32),
-            season=pl.lit(pbp_txt["header"]["season"]["year"]).cast(pl.Int32),
-            seasonType=pl.lit(pbp_txt["header"]["season"]["type"]),
-            homeTeamId=pl.lit(init["homeTeamId"]).cast(pl.Int32),
-            homeTeamName=pl.lit(init["homeTeamName"]),
-            homeTeamMascot=pl.lit(init["homeTeamMascot"]),
-            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"]),
-            homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
-            awayTeamId=pl.lit(init["awayTeamId"]).cast(pl.Int32),
-            awayTeamName=pl.lit(init["awayTeamName"]),
-            awayTeamMascot=pl.lit(init["awayTeamMascot"]),
-            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"]),
-            awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
-            # Defensive cast: ESPN sometimes returns these as python floats
-            # / bools (no .astype()), sometimes as numpy arrays. `.first()`
-            # collapses the resulting Series-of-length-1 to a scalar so
-            # polars 1.x doesn't refuse to broadcast it across the
-            # per-play DataFrame. Same shape fix as cfb_pbp / nfl_pbp.
-            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64),  # ESPN home line, negative = home favored
-            homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
-            gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
-        )
-        .with_columns(
-            homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-            .then(pl.col("gameSpread").abs())
-            .otherwise(-1 * pl.col("gameSpread").abs()),
-        )
-        .with_columns(
-            pl.col("period.number").cast(pl.Int32).alias("period.number"),
-            pl.col("period.number").cast(pl.Int32).alias("qtr"),
-            pl.when(pl.col("clock.displayValue").str.contains(r":") == False)
-            .then("0:" + pl.col("clock.displayValue"))
-            .otherwise(pl.col("clock.displayValue"))
-            .alias("clock.displayValue"),
-        )
-        .with_columns(
-            pl.col("clock.displayValue").alias("time"),
-            pl.col("clock.displayValue")
-            .str.split(":")
-            # polars 1.x deprecated `n_field_strategy=` and now requires
-            # `upper_bound=` (or `fields=`). MM:SS game clocks always
-            # split into exactly 2 fields.
-            .list.to_struct(fields=["clock.minutes", "clock.seconds"])
-            .alias("clock.mm"),
-        )
-        .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
-        .unnest("clock.mm")
+        _play_context(pbp_txt["plays"], game_id, pbp_txt["header"], init, cast_ids=True)
         .with_columns(
             pl.col("clock.minutes").cast(pl.Int32),
             pl.col("clock.seconds").cast(pl.Float64),
@@ -417,34 +303,7 @@ def helper_wnba_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init:
     )
 
     pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", offset=1)
-    pbp_txt["timeouts"] = {
-        init["homeTeamId"]: {"1": [], "2": []},
-        init["awayTeamId"]: {"1": [], "2": []},
-    }
-    pbp_txt["timeouts"][init["homeTeamId"]]["1"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("homeTimeoutCalled") == True).and_(pl.col("period.number") <= first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["homeTeamId"]]["2"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("homeTimeoutCalled") == True).and_(pl.col("period.number") > first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["awayTeamId"]]["1"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("awayTimeoutCalled") == True).and_(pl.col("period.number") <= first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["awayTeamId"]]["2"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("awayTimeoutCalled") == True).and_(pl.col("period.number") > first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
+    pbp_txt["timeouts"] = _timeout_ids(pbp_txt["plays"], init, first_half_periods)
     pbp_txt["plays"] = pbp_txt["plays"].with_columns(
         *_period_end_seconds("quarter", ("half", "game")),
         pl.col("qtr").cast(pl.Int32).alias("period"),

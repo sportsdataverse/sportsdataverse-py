@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import sys
 from datetime import date
-from typing import Any, Dict, List, Literal, Optional, Protocol, overload
+from typing import Any, Literal, Protocol, overload
 
 import pandas as pd
 import polars as pl
@@ -96,7 +96,7 @@ def _sitekit(payload: Any, key: str) -> Any:
     return site.get(key) if isinstance(site, dict) else None
 
 
-def _derive_season_year(name: str) -> Optional[int]:
+def _derive_season_year(name: str) -> int | None:
     """End year of a season name; the first rule that matches wins.
 
     1. ``YYYY-YYYY`` / ``YYYY-YY`` (``-`` or ``/``, spaces allowed): "2025-2026", "2025/26",
@@ -204,7 +204,7 @@ def parse_schedule(
 
 
 def parse_schedule(
-    payload: Any, return_as_pandas: bool = False, season_id: Optional[int] = None
+    payload: Any, return_as_pandas: bool = False, season_id: int | None = None
 ) -> pl.DataFrame | pd.DataFrame:
     """Parse a HockeyTech ``modulekit/schedule`` or ``modulekit/scorebar`` JSON payload.
 
@@ -261,7 +261,7 @@ def parse_standings(payload: Any, return_as_pandas: bool = False) -> pl.DataFram
     ``return_as_pandas=True`` for a :class:`pandas.DataFrame`. An empty/None
     payload returns a zero-row frame of the same type, never raises.
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     sections = payload if isinstance(payload, list) else (payload or {}).get("sections", [])
     for sec in sections or []:
         if not isinstance(sec, dict):
@@ -315,7 +315,7 @@ def parse_teams(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
     frame of the same type, never raises.
     """
     raw = _sitekit(payload, "Teamsbyseason") or []
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for t in raw:
         rows.append(
             {
@@ -354,7 +354,7 @@ def parse_roster(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame |
     because ``pd.json_normalize`` cannot flatten bare lists.
     """
     raw = _sitekit(payload, "Roster") or []
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for player in raw:
         if not isinstance(player, dict):
             # Intentionally skip non-dict entries (e.g. the coaching-staff sub-list);
@@ -376,7 +376,7 @@ def _player(d: Any) -> dict:
     }
 
 
-def _str_or_none(v: Any) -> Optional[str]:
+def _str_or_none(v: Any) -> str | None:
     """Return str(v) if v is not None/empty, else None."""
     if v is None:
         return None
@@ -384,9 +384,86 @@ def _str_or_none(v: Any) -> Optional[str]:
     return s if s else None
 
 
-def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]:
+def _add_shot_fields(base: dict[str, Any], d: dict[str, Any], ev: str, shooter_team: dict[str, Any]) -> None:
+    """Distinguish a shot with a separate goal row from a shootout attempt."""
+    sh = _player(d.get("shooter"))
+    gl = _player(d.get("goalie"))
+    scored = bool(d.get("isGoal")) and ev != "blocked_shot"
+    base.update(
+        {
+            "player_id": sh["id"],
+            "player_name_first": sh["first"],
+            "player_name_last": sh["last"],
+            "player_position": sh["pos"],
+            "player_team_id": d.get("shooterTeamId") or _str_or_none(shooter_team.get("id")),
+            "event_type": d.get("shotType"),
+            "shot_quality": d.get("shotQuality"),
+            "goal": scored,
+            # The feed emits BOTH a shot (or penalty shot) row with isGoal=true and a goal row
+            # for every goal; flag the twin so callers can dedupe. A shootout goal has no goal row.
+            "is_goal_twin": scored and ev != "shootout",
+            "goalie_id": gl["id"],
+            "goalie_first": gl["first"],
+            "goalie_last": gl["last"],
+        }
+    )
+    if ev == "blocked_shot":
+        bl = _player(d.get("blocker"))
+        base.update(
+            {
+                "player_two_id": bl["id"],
+                "player_two_name_first": bl["first"],
+                "player_two_name_last": bl["last"],
+                "player_two_position": bl["pos"],
+            }
+        )
+
+
+def _add_goal_fields(base: dict[str, Any], d: dict[str, Any]) -> None:
+    """Attach the scorer, up to two assists and five skater slots per side."""
+    sc = _player(d.get("scoredBy"))
+    assists = d.get("assists") or []
+    props = d.get("properties") or {}
+    team_id = _str_or_none((d.get("team") or {}).get("id")) or base["team_id"]
+    base.update(
+        {
+            "player_id": sc["id"],
+            "player_name_first": sc["first"],
+            "player_name_last": sc["last"],
+            "player_position": sc["pos"],
+            "team_id": team_id,
+            "goal": True,
+            "empty_net": props.get("isEmptyNet"),
+            "game_winner": props.get("isGameWinningGoal"),
+            "penalty_shot": props.get("isPenaltyShot"),
+            "insurance": props.get("isInsuranceGoal"),
+            "short_handed": props.get("isShortHanded"),
+            "power_play": props.get("isPowerPlay"),
+        }
+    )
+    # assist player names AND positions (player_two = primary, player_three = secondary)
+    assist_names = ["two", "three"]
+    for i, a in enumerate(assists[:2]):
+        pa = _player(a)
+        base[f"player_{assist_names[i]}_id"] = pa["id"]
+        base[f"player_{assist_names[i]}_name_first"] = pa["first"]
+        base[f"player_{assist_names[i]}_name_last"] = pa["last"]
+        base[f"player_{assist_names[i]}_position"] = pa["pos"]
+    # word ordinals, include _position for each plus/minus slot, cap at 5
+    _ORDINALS = ["one", "two", "three", "four", "five"]
+    for sign, key in (("plus", "plus_players"), ("minus", "minus_players")):
+        for j, p in enumerate((d.get(key) or [])[:5]):
+            ord_name = _ORDINALS[j]
+            pp = _player(p)
+            base[f"{sign}_player_{ord_name}_id"] = pp["id"]
+            base[f"{sign}_player_{ord_name}_first"] = pp["first"]
+            base[f"{sign}_player_{ord_name}_last"] = pp["last"]
+            base[f"{sign}_player_{ord_name}_position"] = pp["pos"]
+
+
+def _parse_pbp_a(events: list[Any], game_id: Any = None) -> list[dict[str, Any]]:
     """Convert a list of raw HockeyTech dialect-a event dicts to flat row dicts."""
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for e in events:
         if not isinstance(e, dict):
             continue
@@ -404,7 +481,7 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
         # A penalty shot names its team in "shooter_team" and a shootout attempt in "shooterTeam", both as objects.
         shooter_team = d.get("shooter_team") or d.get("shooterTeam") or {}
         raw_team = d.get("team_id") or d.get("shooterTeamId") or d.get("teamId") or shooter_team.get("id")
-        base: Dict[str, Any] = {
+        base: dict[str, Any] = {
             "game_id": game_id,
             "event": ev,
             "team_id": _str_or_none(raw_team),
@@ -428,76 +505,9 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
         }
 
         if ev in ("shot", "blocked_shot", "penaltyshot", "shootout"):
-            sh = _player(d.get("shooter"))
-            gl = _player(d.get("goalie"))
-            scored = bool(d.get("isGoal")) and ev != "blocked_shot"
-            base.update(
-                {
-                    "player_id": sh["id"],
-                    "player_name_first": sh["first"],
-                    "player_name_last": sh["last"],
-                    "player_position": sh["pos"],
-                    "player_team_id": d.get("shooterTeamId") or _str_or_none(shooter_team.get("id")),
-                    "event_type": d.get("shotType"),
-                    "shot_quality": d.get("shotQuality"),
-                    "goal": scored,
-                    # The feed emits BOTH a shot (or penalty shot) row with isGoal=true and a goal row
-                    # for every goal; flag the twin so callers can dedupe. A shootout goal has no goal row.
-                    "is_goal_twin": scored and ev != "shootout",
-                    "goalie_id": gl["id"],
-                    "goalie_first": gl["first"],
-                    "goalie_last": gl["last"],
-                }
-            )
-            if ev == "blocked_shot":
-                bl = _player(d.get("blocker"))
-                base.update(
-                    {
-                        "player_two_id": bl["id"],
-                        "player_two_name_first": bl["first"],
-                        "player_two_name_last": bl["last"],
-                        "player_two_position": bl["pos"],
-                    }
-                )
+            _add_shot_fields(base, d, ev, shooter_team)
         elif ev == "goal":
-            sc = _player(d.get("scoredBy"))
-            assists = d.get("assists") or []
-            props = d.get("properties") or {}
-            team_id = _str_or_none((d.get("team") or {}).get("id")) or base["team_id"]
-            base.update(
-                {
-                    "player_id": sc["id"],
-                    "player_name_first": sc["first"],
-                    "player_name_last": sc["last"],
-                    "player_position": sc["pos"],
-                    "team_id": team_id,
-                    "goal": True,
-                    "empty_net": props.get("isEmptyNet"),
-                    "game_winner": props.get("isGameWinningGoal"),
-                    "penalty_shot": props.get("isPenaltyShot"),
-                    "insurance": props.get("isInsuranceGoal"),
-                    "short_handed": props.get("isShortHanded"),
-                    "power_play": props.get("isPowerPlay"),
-                }
-            )
-            # Fix 3: assist player names AND positions (player_two = primary, player_three = secondary)
-            assist_names = ["two", "three"]
-            for i, a in enumerate(assists[:2]):
-                pa = _player(a)
-                base[f"player_{assist_names[i]}_id"] = pa["id"]
-                base[f"player_{assist_names[i]}_name_first"] = pa["first"]
-                base[f"player_{assist_names[i]}_name_last"] = pa["last"]
-                base[f"player_{assist_names[i]}_position"] = pa["pos"]
-            # Fix 1 & 2: word ordinals, include _position for each plus/minus slot, cap at 5
-            _ORDINALS = ["one", "two", "three", "four", "five"]
-            for sign, key in (("plus", "plus_players"), ("minus", "minus_players")):
-                for j, p in enumerate((d.get(key) or [])[:5]):
-                    ord_name = _ORDINALS[j]
-                    pp = _player(p)
-                    base[f"{sign}_player_{ord_name}_id"] = pp["id"]
-                    base[f"{sign}_player_{ord_name}_first"] = pp["first"]
-                    base[f"{sign}_player_{ord_name}_last"] = pp["last"]
-                    base[f"{sign}_player_{ord_name}_position"] = pp["pos"]
+            _add_goal_fields(base, d)
         elif ev == "faceoff":
             hp = _player(d.get("homePlayer"))
             vp = _player(d.get("visitingPlayer"))
@@ -569,7 +579,7 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
     return rows
 
 
-def _parse_pbp_b(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]:
+def _parse_pbp_b(events: list[Any], game_id: Any = None) -> list[dict[str, Any]]:
     """Convert a list of raw HockeyTech dialect-b event dicts to flat row dicts.
 
     Dialect b covers OHL, WHL, and QMJHL.  Despite the league registry marking
@@ -653,7 +663,7 @@ def parse_pbp(
         return_as_pandas: If ``True``, return a :class:`pandas.DataFrame`
             instead of a :class:`polars.DataFrame`.
     """
-    events: List[Any] = payload if isinstance(payload, list) else []
+    events: list[Any] = payload if isinstance(payload, list) else []
     if pbp_style == "hockeytech_b":
         rows = _parse_pbp_b(events, game_id=game_id)
     else:
@@ -666,7 +676,7 @@ def parse_pbp(
     return frame.with_columns(pl.col(names).cast(pl.String))
 
 
-def mmss_to_seconds(value: Any) -> Optional[int]:
+def mmss_to_seconds(value: Any) -> int | None:
     """Convert a ``'MM:SS'`` clock string to total seconds.
 
     Returns ``None`` for ``None`` or empty string inputs.  Countdown-clock
@@ -736,7 +746,7 @@ def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = Fal
             instead of a :class:`polars.DataFrame`.
     """
     gs = _sitekit(payload, "Gameshifts") or {}
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for side in ("home", "visitor"):
         for player in gs.get(side, []) or []:
             shifts = player.get("shifts", []) or []
@@ -792,7 +802,7 @@ def parse_player_stats(payload: Any, return_as_pandas: bool = False) -> pl.DataF
     frame of the same type, never raises.
     """
     player = _sitekit(payload, "Player") or {}
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for stat_type in ("regular", "exhibition", "playoff"):
         sub = player.get(stat_type) if isinstance(player, dict) else None
         for season in sub or []:
@@ -801,7 +811,7 @@ def parse_player_stats(payload: Any, return_as_pandas: bool = False) -> pl.DataF
             # Coerce all scalar values to str to avoid mixed int/str dtype errors
             # when the "Total" summary rows use numeric types for fields that are
             # otherwise string-valued (e.g. max_start_date, veteran_status).
-            row: Dict[str, Any] = {
+            row: dict[str, Any] = {
                 k: (str(v) if v is not None and not isinstance(v, (list, dict)) else v) for k, v in season.items()
             }
             row["stat_type"] = stat_type
@@ -823,14 +833,12 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
     Returns a :class:`polars.DataFrame` by default. An empty/None payload or
     a fixture with empty result lists returns a zero-row frame without raising.
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
 
     # Shape 1: SiteKit.Statviewtype (standard modulekit endpoint)
     stat_view = _sitekit(payload, "Statviewtype")
     if stat_view is not None:
-        for p in stat_view or []:
-            if isinstance(p, dict):
-                rows.append(p)
+        rows = [player for player in stat_view if isinstance(player, dict)]
         return _to_frame(rows, return_as_pandas)
 
     # Shape 2: top-level skaters/goalies categories (leadersExtended-style)
@@ -847,14 +855,14 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
                 if not isinstance(entry, dict):
                     continue
                 # Entry may be flat OR wrap player under a "player" key
-                player = entry.get("player", entry) if isinstance(entry, dict) else {}
+                player = entry.get("player", entry)
                 if isinstance(player, dict):
                     rows.append(player)
 
     return _to_frame(rows, return_as_pandas)
 
 
-def _shots_by_period_to_records(sbp: Any) -> List[Dict[str, Any]]:
+def _shots_by_period_to_records(sbp: Any) -> list[dict[str, Any]]:
     """Normalize ``shotsByPeriod`` into a list of flat row dicts.
 
     The PWHL ``gc/gamesummary`` endpoint returns::
@@ -871,7 +879,7 @@ def _shots_by_period_to_records(sbp: Any) -> List[Dict[str, Any]]:
     if isinstance(sbp, list):
         return sbp
     if isinstance(sbp, dict):
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for side in ("visitor", "home"):
             per_period = sbp.get(side)
             if not isinstance(per_period, dict):
@@ -883,7 +891,7 @@ def _shots_by_period_to_records(sbp: Any) -> List[Dict[str, Any]]:
 
 
 @_dict_only
-def parse_game_summary(payload: Any, game_id: Any = None) -> Dict[str, Any]:
+def parse_game_summary(payload: Any, game_id: Any = None) -> dict[str, Any]:
     """Parse a HockeyTech ``gc/gamesummary`` JSON payload.
 
     Returns a dict with five :class:`polars.DataFrame` values:
@@ -910,12 +918,12 @@ def parse_game_summary(payload: Any, game_id: Any = None) -> Dict[str, Any]:
     subframes and a one-row ``game`` frame whose ``game_id`` is the supplied arg; with no
     ``game_id`` either, the ``game`` frame has zero rows too (A-L17).
     """
-    gc_root: Dict[str, Any] = (payload or {}).get("GC", {}) or {}
+    gc_root: dict[str, Any] = (payload or {}).get("GC", {}) or {}
 
     # Prefer GC.Gamesummary (live PWHL path); fall back to direct GC keys
     # (alternate dialect where homeTeam/visitingTeam live directly under GC).
     if gc_root.get("Gamesummary") is not None:
-        summary: Dict[str, Any] = gc_root.get("Gamesummary", {}) or {}
+        summary: dict[str, Any] = gc_root.get("Gamesummary", {}) or {}
     elif gc_root.get("details") is not None or gc_root.get("homeTeam") is not None:
         summary = gc_root
     else:
@@ -990,7 +998,7 @@ class _FlatSiteKitParser(Protocol):
 
 
 def _flat_sitekit_parser(
-    key: str, name: str, rename: Optional[Dict[str, str]] = None, records: Optional[str] = None
+    key: str, name: str, rename: dict[str, str] | None = None, records: str | None = None
 ) -> _FlatSiteKitParser:
     """Factory that creates a flat SiteKit extractor for the given ``key``.
 
@@ -1186,13 +1194,27 @@ def _cell(v: Any, dtype: Any) -> Any:
     return float(v) if not isinstance(v, str) else None
 
 
-def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool) -> Any:
+@overload
+def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: Literal[False]) -> pl.DataFrame: ...
+
+
+@overload
+def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def _frame(
+    rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool
+) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     rows = [{c: _cell(r.get(c), t) for c, t in schema.items()} for r in rows]
     df = pl.from_dicts(rows, schema=schema) if rows else pl.DataFrame(schema=schema)
     return _pandas_ids(df) if return_as_pandas else df
 
 
-def _obj(payload: Any, *path: str) -> dict[str, Any]:
+def _obj(payload: object, *path: str) -> dict[str, Any]:
     """Walk ``payload`` down ``path``; any missing or non-dict step yields ``{}``."""
     node = payload
     for key in path:
@@ -1200,7 +1222,19 @@ def _obj(payload: Any, *path: str) -> dict[str, Any]:
     return node if isinstance(node, dict) else {}
 
 
-def parse_game_info(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_game_info(payload: object, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_game_info(payload: object, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_game_info(payload: object, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_game_info(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``statviewfeed/gameSummary`` reply into one row of game metadata.
 
     The reply is a bare JSON object (``details``, ``homeTeam``, ``visitingTeam``, ...), not a
@@ -1212,7 +1246,7 @@ def parse_game_info(payload: Any, return_as_pandas: bool = False) -> Any:
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        polars.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
+        polars.DataFrame or pandas.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
             malformed payload (no ``details.id``), never raises.
     """
     from sportsdataverse.hockeytech._leagues import _PWHL_SEASON_FALLBACK
@@ -1327,7 +1361,19 @@ def parse_player_box(payload: Any, return_as_pandas: bool = False, league: str =
     }
 
 
-def parse_player_info(payload: Any, return_as_pandas: bool = False) -> Any:
+@overload
+def parse_player_info(payload: object, return_as_pandas: Literal[False] = False) -> pl.DataFrame: ...
+
+
+@overload
+def parse_player_info(payload: object, return_as_pandas: Literal[True]) -> pd.DataFrame: ...
+
+
+@overload
+def parse_player_info(payload: object, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame: ...
+
+
+def parse_player_info(payload: object, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``statviewfeed/player`` reply (its ``info`` block) into one row of player bio.
 
     The reply is a bare JSON object (``info``, ``careerStats``, ``gameByGame``, ...), not a
@@ -1338,7 +1384,7 @@ def parse_player_info(payload: Any, return_as_pandas: bool = False) -> Any:
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        polars.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
+        polars.DataFrame or pandas.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
             malformed payload (no ``info.playerId``), never raises.
     """
     info = _obj(payload, "info")

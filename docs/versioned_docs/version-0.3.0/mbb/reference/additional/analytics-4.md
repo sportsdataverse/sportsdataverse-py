@@ -395,7 +395,7 @@ pairs.sort("minutes_both", descending=True).head()
 
 ### mbb_shot_selection {#mbb_shot_selection}
 
-`mbb_shot_selection(scored: 'pl.DataFrame', *, group: 'str' = 'shooter_id', league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_shot_selection(scored: 'pl.DataFrame', *, group: 'str' = 'shooter_id', league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per shooter/team expected points per attempt vs the league-average mix.
 

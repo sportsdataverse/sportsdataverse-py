@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Optional
 
 import polars as pl
 
@@ -81,9 +80,9 @@ class EloConfig:
     init: float = 1500.0
     carryover: float = 0.67
     mov_mult: bool = True
-    season_start_group: Optional[str] = None
+    season_start_group: str | None = None
     min_group_size: int = MIN_GROUP_SIZE
-    fallback_group: Optional[str] = None
+    fallback_group: str | None = None
 
     def __post_init__(self) -> None:
         if self.min_group_size < 1:
@@ -109,11 +108,120 @@ def _home_gain(diff: float, p_home: float, margin: float, config: EloConfig) -> 
     return config.k * mult * (s_home - p_home)
 
 
+def _elo_targets(
+    ratings: dict[str, float],
+    played_season: dict[str, int],
+    cur_season: int | None,
+    labels: dict[str, dict[str, str]],
+    levels: list[str],
+    config: EloConfig,
+) -> dict[str, float]:
+    # new season: snapshot last season's end-of-season ratings once, before anyone reverts. Only
+    # teams that completed a game last season count toward a group's mean and size: never a stale
+    # rating, never a team seen only in an unplayed game
+    pool = {t: r for t, r in ratings.items() if played_season.get(t) == cur_season}
+    means: dict[str, dict[str, float]] = {}
+    for lv in levels:
+        by_group: dict[str, list[float]] = {}
+        for team, rating in pool.items():
+            if team in labels[lv]:
+                by_group.setdefault(labels[lv][team], []).append(rating)
+        means[lv] = {g: sum(v) / len(v) for g, v in by_group.items() if len(v) >= config.min_group_size}
+    targets: dict[str, float] = {}
+    for team in ratings:
+        for lv in levels:  # the finest group that is labeled and big enough
+            g = labels[lv].get(team)
+            if g is not None and g in means[lv]:
+                targets[team] = means[lv][g]
+                break
+    return targets
+
+
+def _elo_at_kickoff(
+    home_team: str,
+    away_team: str,
+    season: int,
+    ratings: dict[str, float],
+    last_season: dict[str, int],
+    targets: dict[str, float],
+    shifts: dict[tuple[int, str], float],
+    config: EloConfig,
+) -> tuple[float, float]:
+    """Apply continuity shifts once on a team's first appearance each season."""
+    for team in (home_team, away_team):
+        if team not in ratings:
+            ratings[team] = config.init + shifts.get((season, team), 0.0)
+            last_season[team] = season
+        elif last_season[team] != season:
+            # season boundary: revert toward the target, once per team per season
+            target = targets.get(team, config.init)
+            ratings[team] = target + config.carryover * (ratings[team] - target) + shifts.get((season, team), 0.0)
+            last_season[team] = season
+    return ratings[home_team], ratings[away_team]
+
+
+def _walk_elo(
+    ordered: pl.DataFrame,
+    config: EloConfig,
+    levels: list[str],
+    shifts: dict[tuple[int, str], float],
+    hfa_by_season: dict[int, float] | None,
+) -> pl.DataFrame:
+    labels: dict[str, dict[str, str]] = {lv: {} for lv in levels}  # level -> team -> last non-empty label
+    targets: dict[str, float] = {}  # team -> this season's regression target
+    cur_season = None
+    ratings: dict[str, float] = {}
+    last_season: dict[str, int] = {}
+    played_season: dict[str, int] = {}  # team -> latest season it played a completed game in
+    home_pre: list[float] = []
+    away_pre: list[float] = []
+    p_homes: list[float] = []
+
+    for row in ordered.iter_rows(named=True):
+        season = row["season"]
+        if config.season_start_group and season != cur_season:
+            targets = _elo_targets(ratings, played_season, cur_season, labels, levels, config)
+            cur_season = season
+        h, a = _elo_at_kickoff(
+            row["home_team"], row["away_team"], season, ratings, last_season, targets, shifts, config
+        )
+        for lv in levels:
+            for team, side in ((row["home_team"], "home"), (row["away_team"], "away")):
+                label = row[f"{side}_{lv}"]
+                if label is not None and str(label) != "":
+                    labels[lv][team] = str(label)
+        season_hfa = config.hfa if hfa_by_season is None else hfa_by_season.get(season, config.hfa)
+        hfa = 0.0 if row["neutral_site"] else season_hfa
+        diff = h + hfa - a
+        p_home = 1.0 / (10.0 ** (-diff / config.z) + 1.0)
+        home_pre.append(h)
+        away_pre.append(a)
+        p_homes.append(p_home)
+
+        margin = row["home_margin"]
+        if margin is None:
+            continue
+        played_season[row["home_team"]] = played_season[row["away_team"]] = season
+        delta = _home_gain(diff, p_home, margin, config)
+        ratings[row["home_team"]] = h + delta
+        ratings[row["away_team"]] = a - delta
+
+    return (
+        ordered.with_columns(
+            home_elo_pre=pl.Series(home_pre, dtype=pl.Float64),
+            away_elo_pre=pl.Series(away_pre, dtype=pl.Float64),
+            p_home=pl.Series(p_homes, dtype=pl.Float64),
+        )
+        .sort("__order")
+        .drop("__order")
+    )
+
+
 def elo_ratings(
     games: pl.DataFrame,
     config: EloConfig = EloConfig(),
-    season_priors: Optional[pl.DataFrame] = None,
-    hfa_by_season: Optional[dict[int, float]] = None,
+    season_priors: pl.DataFrame | None = None,
+    hfa_by_season: dict[int, float] | None = None,
 ) -> pl.DataFrame:
     """Walk games chronologically and emit pre-game Elo ratings + P(home).
 
@@ -189,12 +297,6 @@ def elo_ratings(
     missing = [c for lv in levels for c in (f"home_{lv}", f"away_{lv}") if c not in games.columns]
     if missing:
         raise ValueError(f"season_start_group / fallback_group need column(s) {missing}")
-    labels: dict[str, dict[str, str]] = {lv: {} for lv in levels}  # level -> team -> last non-empty label
-    targets: dict[str, float] = {}  # team -> this season's regression target
-    cur_season = None
-    ratings: dict[str, float] = {}
-    last_season: dict[str, int] = {}
-    played_season: dict[str, int] = {}  # team -> latest season it played a completed game in
     shifts: dict[tuple[int, str], float] = {}
     if season_priors is not None:
         n_dup = season_priors.height - season_priors.unique(subset=["season", "team"]).height
@@ -205,70 +307,4 @@ def elo_ratings(
         }
     ordered = games.with_row_index("__order").sort("season", "week", "__order")
 
-    home_pre: list[float] = []
-    away_pre: list[float] = []
-    p_homes: list[float] = []
-
-    for row in ordered.iter_rows(named=True):
-        season = row["season"]
-        if stem and season != cur_season:
-            # new season: snapshot last season's end-of-season ratings once, before anyone reverts. Only
-            # teams that completed a game last season count toward a group's mean and size: never a stale
-            # rating, never a team seen only in an unplayed game
-            pool = {t: r for t, r in ratings.items() if played_season.get(t) == cur_season}
-            means: dict[str, dict[str, float]] = {}
-            for lv in levels:
-                by_group: dict[str, list[float]] = {}
-                for team, rating in pool.items():
-                    if team in labels[lv]:
-                        by_group.setdefault(labels[lv][team], []).append(rating)
-                means[lv] = {g: sum(v) / len(v) for g, v in by_group.items() if len(v) >= config.min_group_size}
-            targets = {}
-            for team in ratings:
-                for lv in levels:  # the finest group that is labeled and big enough
-                    g = labels[lv].get(team)
-                    if g is not None and g in means[lv]:
-                        targets[team] = means[lv][g]
-                        break
-            cur_season = season
-        for team in (row["home_team"], row["away_team"]):
-            if team not in ratings:
-                ratings[team] = config.init + shifts.get((season, team), 0.0)
-                last_season[team] = season
-            elif last_season[team] != season:
-                # season boundary: revert toward the target, once per team per season
-                target = targets.get(team, config.init)
-                ratings[team] = target + config.carryover * (ratings[team] - target) + shifts.get((season, team), 0.0)
-                last_season[team] = season
-        for lv in levels:
-            for team, side in ((row["home_team"], "home"), (row["away_team"], "away")):
-                label = row[f"{side}_{lv}"]
-                if label is not None and str(label) != "":
-                    labels[lv][team] = str(label)
-
-        h, a = ratings[row["home_team"]], ratings[row["away_team"]]
-        season_hfa = config.hfa if hfa_by_season is None else hfa_by_season.get(season, config.hfa)
-        hfa = 0.0 if row["neutral_site"] else season_hfa
-        diff = h + hfa - a
-        p_home = 1.0 / (10.0 ** (-diff / config.z) + 1.0)
-        home_pre.append(h)
-        away_pre.append(a)
-        p_homes.append(p_home)
-
-        margin = row["home_margin"]
-        if margin is None:
-            continue
-        played_season[row["home_team"]] = played_season[row["away_team"]] = season
-        delta = _home_gain(diff, p_home, margin, config)
-        ratings[row["home_team"]] = h + delta
-        ratings[row["away_team"]] = a - delta
-
-    return (
-        ordered.with_columns(
-            home_elo_pre=pl.Series(home_pre, dtype=pl.Float64),
-            away_elo_pre=pl.Series(away_pre, dtype=pl.Float64),
-            p_home=pl.Series(p_homes, dtype=pl.Float64),
-        )
-        .sort("__order")
-        .drop("__order")
-    )
+    return _walk_elo(ordered, config, levels, shifts, hfa_by_season)

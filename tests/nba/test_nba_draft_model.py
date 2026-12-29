@@ -102,6 +102,29 @@ def test_pre_draft_features_replay_matches_capture(draft_2019, replay_sources) -
     assert zion["college_match"] == "id" and zion["col_seasons"] == 1 and zion["col_bpm_last"] > 10
 
 
+def test_rookie_board_preserves_features_and_imputes_missing_debut_availability(
+    draft_2019, replay_sources, monkeypatch
+) -> None:
+    from sportsdataverse.nba._nba_draft_features import FEATURE_SCHEMA
+    from sportsdataverse.nba.nba_rookie_projection import nba_rookie_projection
+
+    availability = importlib.import_module("sportsdataverse.nba.nba_availability")
+    stats = pl.read_parquet("tests/fixtures/nba_draft/season_stats_raw.parquet")
+
+    def season_slice(season):
+        return stats.filter(pl.col("season_id") == season).select("player_id", pl.col("player_age").alias("age"), "gp")
+
+    monkeypatch.setattr(availability, "nba_stats_leaguedashplayerstats", season_slice)
+    base = nba_rookie_projection(2019)
+    enriched = nba_rookie_projection(2019, pre_draft_features=True)
+    assert enriched.columns == [*base.columns, *FEATURE_SCHEMA]
+    assert enriched.select(base.columns).equals(base)
+    cols = ["player_id", *FEATURE_SCHEMA]
+    expected = pl.read_parquet(f"{FX}/expected.parquet").select(cols).sort("player_id")
+    assert enriched.select(cols).sort("player_id").equals(expected)
+    assert enriched.filter(pl.col("proj_avail_pct") == 0.75).height == 15
+
+
 def test_pre_draft_features_never_change_the_value(draft_2019, replay_sources) -> None:
     mod, _ = draft_2019
     plain = mod.nba_draft_model(2019)

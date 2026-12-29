@@ -10,7 +10,8 @@ providing the canonical ``ncaa_wbb_*`` name.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Iterable, Literal, Optional, Union
+from typing import TYPE_CHECKING, Any, Literal
+from collections.abc import Iterable
 
 from sportsdataverse.mbb.mbb_ncaa_box_stats import ncaa_mbb_box_scores
 
@@ -24,13 +25,13 @@ __all__ = [
 
 
 def ncaa_wbb_box_scores(
-    game_ids: Union[str, int, Iterable[Union[str, int]]],
+    game_ids: str | int | Iterable[str | int],
     *,
     multi_games: bool = False,
-    fetcher: Optional[Any] = None,
+    fetcher: Any | None = None,
     return_as_pandas: bool = False,
     errors: Literal["raise", "skip"] = "raise",
-) -> Union["pl.DataFrame", "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape WBB per-player box scores (wbigballR ``get_box_scores``/``scrape_box``).
 
     Pure delegation to

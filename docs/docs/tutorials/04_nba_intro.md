@@ -405,7 +405,7 @@ nba.espn_nba_team_roster(team_id=2).select(
     │ Devin Carter    ┆ 99     ┆ G                     ┆ 74.0   ┆ 188.0  ┆ 24  │
     │ Chris Cenac Jr. ┆ 12     ┆ F                     ┆ 83.0   ┆ 240.0  ┆ 19  │
     │ Mike Conley     ┆ 45     ┆ G                     ┆ 73.0   ┆ 175.0  ┆ 39  │
-    │ Luka Garza      ┆ 52     ┆ C                     ┆ 82.0   ┆ 243.0  ┆ 27  │
+    │ Luka Garza      ┆ 52     ┆ C                     ┆ 82.0   ┆ 243.0  ┆ 28  │
     │ Paul George     ┆ 13     ┆ F                     ┆ 80.0   ┆ 221.0  ┆ 36  │
     └─────────────────┴────────┴───────────────────────┴────────┴────────┴─────┘
 
@@ -489,17 +489,17 @@ espn_injuries_snapshot("nba").select("as_of_date", "team_display_name", "athlete
 
 
     shape: (5, 4)
-    ┌────────────┬───────────────────┬──────────────────────┬────────┐
-    │ as_of_date ┆ team_display_name ┆ athlete_display_name ┆ status │
-    │ ---        ┆ ---               ┆ ---                  ┆ ---    │
-    │ date       ┆ str               ┆ str                  ┆ str    │
-    ╞════════════╪═══════════════════╪══════════════════════╪════════╡
-    │ 2026-12-22 ┆ Atlanta Hawks     ┆ Aaron Wiggins        ┆ Out    │
-    │ 2026-12-22 ┆ Atlanta Hawks     ┆ Mouhamed Gueye       ┆ Out    │
-    │ 2026-12-22 ┆ Atlanta Hawks     ┆ CJ McCollum          ┆ Out    │
-    │ 2026-12-22 ┆ Atlanta Hawks     ┆ Jalen Johnson        ┆ Out    │
-    │ 2026-12-22 ┆ Atlanta Hawks     ┆ Asa Newell           ┆ Out    │
-    └────────────┴───────────────────┴──────────────────────┴────────┘
+    ┌────────────┬───────────────────┬──────────────────────┬────────────┐
+    │ as_of_date ┆ team_display_name ┆ athlete_display_name ┆ status     │
+    │ ---        ┆ ---               ┆ ---                  ┆ ---        │
+    │ date       ┆ str               ┆ str                  ┆ str        │
+    ╞════════════╪═══════════════════╪══════════════════════╪════════════╡
+    │ 2026-12-28 ┆ Atlanta Hawks     ┆ Jalen Johnson        ┆ Out        │
+    │ 2026-12-28 ┆ Atlanta Hawks     ┆ Corey Kispert        ┆ Day-To-Day │
+    │ 2026-12-28 ┆ Atlanta Hawks     ┆ CJ McCollum          ┆ Out        │
+    │ 2026-12-28 ┆ Atlanta Hawks     ┆ Mouhamed Gueye       ┆ Out        │
+    │ 2026-12-28 ┆ Atlanta Hawks     ┆ Aaron Wiggins        ┆ Out        │
+    └────────────┴───────────────────┴──────────────────────┴────────────┘
 
 
 

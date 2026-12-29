@@ -101,21 +101,27 @@ Endpoint → parser mapping
 from __future__ import annotations
 
 import functools
+import re
 import warnings
 from collections.abc import Callable
 from typing import (
     Any,
-    Dict,
-    List,
+)
+from typing import (
     Literal as _Literal,
-    Optional,
+)
+from typing import (
     Protocol as _Protocol,
+)
+from typing import (
     TypeVar as _TypeVar,
+)
+from typing import (
     cast as _cast,
+)
+from typing import (
     overload as _overload,
 )
-
-import re
 
 import pandas as pd
 import polars as pl
@@ -129,12 +135,15 @@ from sportsdataverse._codegen_runtime import (
 )
 from sportsdataverse._common.espn_scoreboard import (
     _broadcast_names as _broadcast_names,
+)
+from sportsdataverse._common.espn_scoreboard import (
     _scoreboard_event_parsing as _scoreboard_event_parsing,
+)
+from sportsdataverse._common.espn_scoreboard import (
     scoreboard_rows as _scoreboard_rows,
 )
 from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _json_normalize, _rows_frame
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.espn_snapshots import parse_depthchart_snapshot
 from sportsdataverse.errors import (
     _SHAPE_ERRORS,
     SchemaDriftWarning,
@@ -143,6 +152,7 @@ from sportsdataverse.errors import (
     _object_rows,
     _warn_schema_drift,
 )
+from sportsdataverse.espn_snapshots import parse_depthchart_snapshot
 
 # ---------------------------------------------------------------------------
 # Internal helpers
@@ -315,7 +325,7 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.Da
 @_documented_frame
 @_documented_empty("scoreboard")
 @_zero_rows_unless_dict
-def parse_scoreboard(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_scoreboard(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a scoreboard response into a tidy polars frame.
 
     Input: raw payload from ``_site_v2_scoreboard()`` (or any per-league
@@ -357,7 +367,7 @@ def parse_scoreboard(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
 @_documented_frame
 @_documented_empty("teams")
 @_zero_rows_unless_dict
-def parse_teams(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_teams(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a site-v2 teams response into a tidy polars frame.
 
     Input: raw payload from ``_site_v2_teams()`` (``sports[0].leagues[0].teams[]``).
@@ -414,16 +424,16 @@ def parse_teams(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame |
 
 
 def _extract_standing_entries(
-    children: List[dict],
+    children: list[dict],
     parent_name: str = "",
     parent_abbreviation: str = "",
-) -> List[dict]:
+) -> list[dict]:
     """Recursively flatten standings entries from a ``children[]`` list.
 
     Each entry in ``children`` may have its own ``children`` (e.g. conference
     → division). Recursion stops when ``standings.entries`` is present.
     """
-    rows: List[dict] = []
+    rows: list[dict] = []
     for child in children:
         group_name = child.get("name") or parent_name
         group_abbr = child.get("abbreviation") or parent_abbreviation
@@ -456,7 +466,7 @@ def _extract_standing_entries(
 @_documented_frame
 @_documented_empty("standings")
 @_zero_rows_unless_dict
-def parse_standings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_standings(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a standings (alt v2) response into a tidy polars frame.
 
     Input: raw payload from ``_site_v2_alt_standings()``.
@@ -505,9 +515,9 @@ def parse_standings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFra
 # ===========================================================================
 
 
-def _flatten_groups(groups: List[dict], parent_id: str = "", depth: int = 0) -> List[dict]:
+def _flatten_groups(groups: list[dict], parent_id: str = "", depth: int = 0) -> list[dict]:
     """Recursively flatten a groups list."""
-    rows: List[dict] = []
+    rows: list[dict] = []
     for g in _object_rows(groups):  # the row rule, at every level (R953-7): raises TypeError on drift
         children = _object_rows(g.get("children") or [])
         row = {
@@ -529,7 +539,7 @@ def _flatten_groups(groups: List[dict], parent_id: str = "", depth: int = 0) -> 
 @_documented_frame
 @_documented_empty("conferences")
 @_zero_rows_unless_dict
-def parse_groups(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_groups(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a groups response into a tidy polars frame.
 
     Input: raw payload from ``_site_v2_groups()``.
@@ -582,7 +592,7 @@ def parse_groups(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame 
 @_documented_frame
 @_documented_empty("fpi", arrow=True)
 @_zero_rows_unless_dict
-def parse_fpi(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_fpi(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an ESPN fitt-v3 ``powerindex`` payload into a tidy team-season frame.
 
     Input: raw payload from ``espn_{league}_fpi()``.
@@ -590,9 +600,8 @@ def parse_fpi(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | p
 
     The per-team ``categories`` blocks carry ``values`` as POSITIONAL arrays and
     leave ``names`` null, so the labels are taken from the TOP-LEVEL ``categories``
-    metadata and zipped by index. Zipping is length-guarded: ESPN has shipped a
-    category whose value array is shorter than its name list, and a naive
-    ``zip`` would silently shift every subsequent field onto the wrong label.
+    metadata. Pair only the shared prefix within each category. ESPN can send
+    fewer values than names, and the next category must restart at index zero.
 
     ``fpirank`` appears in both the ``fpi`` and ``resume`` categories; the second
     occurrence is suffixed rather than overwriting the first, so neither is lost.
@@ -607,7 +616,7 @@ def parse_fpi(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | p
     rows = []
     for entry in teams:
         tm = entry.get("team") or {}
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "team_id": tm.get("id"),
             "team_uid": tm.get("uid"),
             "team_abbreviation": tm.get("abbreviation"),
@@ -619,8 +628,7 @@ def parse_fpi(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | p
         for cat in entry.get("categories") or []:
             names = cat.get("names") or names_by_cat.get(cat.get("name")) or []
             values = cat.get("values") or []
-            # length-guard: never let a short value array shift labels
-            for name, value in zip(names, values):
+            for name, value in zip(names, values, strict=False):
                 key = underscore(str(name))
                 if key in row:
                     key = f"{key}_{underscore(str(cat.get('name') or 'x'))}"
@@ -635,7 +643,7 @@ def parse_fpi(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | p
 @_documented_frame
 @_documented_empty("season_week_powerindex", arrow=True)
 @_zero_rows_unless_dict
-def parse_weekly_powerindex(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_weekly_powerindex(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a core-v2 weekly ``powerindex`` payload into a tidy team-week frame.
 
     Input: raw payload from ``espn_{league}_season_week_powerindex()``.
@@ -662,7 +670,7 @@ def parse_weekly_powerindex(payload: Dict, return_as_pandas: bool = False) -> pl
     for it in items:
         ref = ((it or {}).get("team") or {}).get("$ref", "") or ""
         m = re.search(r"/teams/(\d+)", ref)
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "team_id": int(m.group(1)) if m else None,
             "season": it.get("season"),
             "last_updated": it.get("lastUpdated"),
@@ -685,7 +693,7 @@ def parse_weekly_powerindex(payload: Dict, return_as_pandas: bool = False) -> pl
 @_documented_frame
 @_documented_empty("athlete_overview")
 @_zero_rows_unless_dict
-def parse_athlete_overview(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_athlete_overview(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an athlete overview response into a tidy polars frame.
 
     Input: raw payload from ``_espn_athlete_overview()``.
@@ -721,11 +729,11 @@ def parse_athlete_overview(payload: Dict, return_as_pandas: bool = False) -> pl.
     statistics = payload.get("statistics") or {}
     splits = statistics.get("splits") or []
 
-    rows: List[dict] = []
+    rows: list[dict] = []
     for split in splits:
-        labels: List[str] = statistics.get("labels") or split.get("labels") or []
-        names: List[str] = statistics.get("names") or split.get("names") or labels
-        stats: List = split.get("stats") or []
+        labels: list[str] = statistics.get("labels") or split.get("labels") or []
+        names: list[str] = statistics.get("names") or split.get("names") or labels
+        stats: list = split.get("stats") or []
         row = dict(bio)
         row["split_name"] = split.get("name") or split.get("displayName")
         row["split_category"] = split.get("category")
@@ -802,7 +810,7 @@ def _category_rows(cat: dict) -> list[dict]:
 @_documented_frame
 @_documented_empty("athlete_stats")
 @_zero_rows_unless_dict
-def parse_athlete_stats(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_athlete_stats(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an athlete stats response into a tidy polars frame.
 
     Input: raw payload from ``_espn_athlete_stats()``.
@@ -838,7 +846,7 @@ def parse_athlete_stats(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
         df = _json_normalize(payload, sep="_")
         return _to_output(_snake_columns(df), return_as_pandas)
 
-    rows: List[dict] = []
+    rows: list[dict] = []
     for cat in categories if isinstance(categories, list) else []:
         if isinstance(cat, dict):
             rows.extend(_category_rows(cat))
@@ -854,13 +862,13 @@ def parse_athlete_stats(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
 # ===========================================================================
 
 
-def _unique_stat_columns(names: List[str]) -> List[str]:
+def _unique_stat_columns(names: list[str]) -> list[str]:
     """snake_case stat names, suffixed ``_2``, ``_3`` on a repeat (NFL labels repeat ``YDS``/``TD``).
 
     Suffixes skip any name already emitted, so ``["YDS", "YDS", "YDS_2"]`` gives
     ``yds, yds_2, yds_2_2`` and no stat overwrites another.
     """
-    out: List[str] = []
+    out: list[str] = []
     used: set = set()
     for n in names:
         base = col = underscore(n)
@@ -873,7 +881,7 @@ def _unique_stat_columns(names: List[str]) -> List[str]:
     return out
 
 
-def _gamelog_home_away(ev: dict, opp: dict) -> Optional[str]:
+def _gamelog_home_away(ev: dict, opp: dict) -> str | None:
     """The athlete's side, from which side the opponent was on (``atVs`` is ``vs`` at neutral sites too)."""
     opp_id = str(opp.get("id") or "")
     if not opp_id:
@@ -885,10 +893,27 @@ def _gamelog_home_away(ev: dict, opp: dict) -> Optional[str]:
     return None
 
 
+def _gamelog_seasons(payload: dict, top_events: Any) -> list[dict]:
+    """Wrap flat event feeds in the same hierarchy as a season-based game log."""
+    season_types: list[dict] = payload.get("seasonTypes") or []
+    if not season_types:
+        # Fallback: top-level events (a list, or the web v3 map, whose key is the event id)
+        if isinstance(top_events, dict):
+            events = [
+                {"id": k, **v} if isinstance(v, dict) and not (v.get("id") or v.get("eventId")) else v
+                for k, v in top_events.items()
+            ]
+        else:
+            events = top_events
+        if events:
+            season_types = [{"id": None, "name": None, "categories": [{"name": None, "events": events}]}]
+    return season_types
+
+
 @_documented_frame
 @_documented_empty("athlete_gamelog")
 @_zero_rows_unless_dict
-def parse_athlete_gamelog(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_athlete_gamelog(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an athlete gamelog response into a tidy polars frame.
 
     Input: raw payload from ``_espn_athlete_gamelog()``.
@@ -911,25 +936,14 @@ def parse_athlete_gamelog(payload: Dict, return_as_pandas: bool = False) -> pl.D
     if not payload:
         return _empty_frame(return_as_pandas)
 
-    top_names: List[str] = payload.get("names") or payload.get("labels") or []
+    top_names: list[str] = payload.get("names") or payload.get("labels") or []
     top_events = payload.get("events") or {}
     # the web v3 shape: a map of event id -> game metadata
-    event_meta: Dict[str, dict] = top_events if isinstance(top_events, dict) else {}
+    event_meta: dict[str, dict] = top_events if isinstance(top_events, dict) else {}
 
-    season_types = payload.get("seasonTypes") or []
-    if not season_types:
-        # Fallback: top-level events (a list, or the web v3 map, whose key is the event id)
-        if isinstance(top_events, dict):
-            events = [
-                {"id": k, **v} if isinstance(v, dict) and not (v.get("id") or v.get("eventId")) else v
-                for k, v in top_events.items()
-            ]
-        else:
-            events = top_events
-        if events:
-            season_types = [{"id": None, "name": None, "categories": [{"name": None, "events": events}]}]
+    season_types = _gamelog_seasons(payload, top_events)
 
-    rows: List[dict] = []
+    rows: list[dict] = []
     for st in season_types:
         st_id = st.get("id")
         st_name = st.get("name") or st.get("displayName")
@@ -961,7 +975,7 @@ def parse_athlete_gamelog(payload: Dict, return_as_pandas: bool = False) -> pl.D
                     "game_result": ev.get("gameResult"),
                     "game_processed": ev.get("gameProcessed"),
                 }
-                stats: List = ev.get("stats") or []
+                stats: list = ev.get("stats") or []
                 for i, val in enumerate(stats):
                     row[names[i] if i < len(names) else f"stat_{i}"] = val
                 rows.append(row)
@@ -982,7 +996,7 @@ def parse_athlete_gamelog(payload: Dict, return_as_pandas: bool = False) -> pl.D
 @_documented_frame
 @_documented_empty("athlete_splits")
 @_zero_rows_unless_dict
-def parse_athlete_splits(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_athlete_splits(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an athlete splits response into a tidy polars frame.
 
     Input: raw payload from ``_espn_athlete_splits()``.
@@ -999,15 +1013,15 @@ def parse_athlete_splits(payload: Dict, return_as_pandas: bool = False) -> pl.Da
         return _empty_frame(return_as_pandas)
 
     categories = payload.get("categories") or []
-    rows: List[dict] = []
+    rows: list[dict] = []
 
     for cat in categories:
         cat_name = cat.get("name") or cat.get("displayName") or ""
-        labels: List[str] = cat.get("labels") or cat.get("names") or []
-        names: List[str] = cat.get("names") or labels
+        labels: list[str] = cat.get("labels") or cat.get("names") or []
+        names: list[str] = cat.get("names") or labels
         splits = cat.get("splits") or []
         for split in splits:
-            stats: List = split.get("stats") or []
+            stats: list = split.get("stats") or []
             row = {
                 "category": cat_name,
                 "split_name": split.get("name") or split.get("displayName"),
@@ -1036,19 +1050,19 @@ def parse_athlete_splits(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 # ===========================================================================
 
 
-def _leaders_stat_columns(categories: List[dict]) -> Dict[str | None, List[str]]:
+def _leaders_stat_columns(categories: list[dict]) -> dict[str | None, list[str]]:
     """``{category name: [column per values[] slot]}`` from the payload's top-level ``categories``.
 
     ``names[i]`` labels ``values[i]`` (``labels`` only where a category ships no ``names``). Labels repeat inside a
     category (``PTS`` is both points and points per game), so a name already taken falls back to ``stat_{i}``
     rather than letting the second value overwrite the first.
     """
-    columns: Dict[str | None, List[str]] = {}
+    columns: dict[str | None, list[str]] = {}
     for cat in categories:
         if not isinstance(cat, dict):
             continue
         prefix = underscore(cat.get("name") or "")
-        cols: List[str] = []
+        cols: list[str] = []
         for i, stat in enumerate(cat.get("names") or cat.get("labels") or []):
             col = f"{prefix}_{underscore(stat)}"
             cols.append(col if col not in cols else f"{prefix}_stat_{i}")
@@ -1068,7 +1082,7 @@ def _leaders_sort_offset(pagination: Any, page_size: int) -> int:
 @_documented_frame
 @_documented_empty("leaders")
 @_zero_rows_unless_dict
-def parse_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_leaders(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a statistics-by-athlete leaderboard response into a tidy polars frame.
 
     Input: raw payload from the web v3 ``statistics/byathlete`` endpoint.
@@ -1105,7 +1119,7 @@ def parse_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame
     # declared first, so a category no athlete on the page carries still gets its (all-null) columns
     stat_cols = dict.fromkeys(col for cols in columns.values() for col in cols)
     offset = _leaders_sort_offset(payload.get("pagination"), len(athletes))
-    rows: List[dict] = []
+    rows: list[dict] = []
     for n, entry in enumerate((e for e in athletes if isinstance(e, dict)), start=1):
         athlete = entry.get("athlete") or {}
         row = {
@@ -1150,7 +1164,7 @@ def parse_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame
 @_documented_frame
 @_documented_empty("season_coaches")
 @_zero_rows_unless_dict
-def parse_coaches(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_coaches(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a season coaches response into a tidy polars frame.
 
     Input: raw payload from ``_core_v2_season_coaches()``.
@@ -1179,7 +1193,7 @@ def parse_coaches(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame
     if items is None:
         return _empty_frame(return_as_pandas)
 
-    rows: List[dict] = []
+    rows: list[dict] = []
     for item in items:
         # Flatten only scalar fields; drop deep nesting that varies per coach
         row: dict = {}
@@ -1205,7 +1219,7 @@ def parse_coaches(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame
 @_documented_frame
 @_documented_empty("season_draft")
 @_zero_rows_unless_dict
-def parse_draft(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_draft(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a draft response into a tidy polars frame.
 
     Input: raw payload from the ``season_draft`` (Core v2) wrapper; the Site v2 ``draft``
@@ -1235,7 +1249,7 @@ def parse_draft(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame |
     rounds = payload.get("rounds") or []
     if isinstance(rounds, dict):  # Core v2: the rounds are a $ref, so this is the draft's index row
         return _single_row(payload, return_as_pandas)
-    all_picks: List[dict] = []
+    all_picks: list[dict] = []
 
     try:
         if rounds:
@@ -1266,10 +1280,22 @@ def parse_draft(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame |
 # ===========================================================================
 
 
+def _roster_athlete_fields(athlete: dict) -> dict:
+    row: dict = {}
+    for k, v in athlete.items():
+        if isinstance(v, (str, int, float, bool)) or v is None:
+            row[k] = v
+        elif isinstance(v, dict):
+            for k2, v2 in v.items():
+                if isinstance(v2, (str, int, float, bool)) or v2 is None:
+                    row[f"{k}_{k2}"] = v2
+    return row
+
+
 @_documented_frame
 @_documented_empty("event_competitor_roster")
 @_zero_rows_unless_dict
-def parse_event_competitor_roster(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_event_competitor_roster(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an event competitor roster response into a tidy polars frame.
 
     Input: raw payload from ``_core_v2_event_competitor_roster()``.
@@ -1292,17 +1318,10 @@ def parse_event_competitor_roster(payload: Dict, return_as_pandas: bool = False)
     if entries is None:
         return _empty_frame(return_as_pandas)
 
-    rows: List[dict] = []
+    rows: list[dict] = []
     for entry in entries:
         athlete = entry.get("athlete") or entry
-        row: dict = {}
-        for k, v in athlete.items():
-            if isinstance(v, (str, int, float, bool)) or v is None:
-                row[k] = v
-            elif isinstance(v, dict):
-                for k2, v2 in v.items():
-                    if isinstance(v2, (str, int, float, bool)) or v2 is None:
-                        row[f"{k}_{k2}"] = v2
+        row = _roster_athlete_fields(athlete)
         # Also carry entry-level metadata (status, active, etc.)
         for k in ("active", "starter", "didNotPlay", "ejected", "playingTime"):
             if k in entry:
@@ -1322,7 +1341,7 @@ def parse_event_competitor_roster(payload: Dict, return_as_pandas: bool = False)
 @_documented_frame
 @_documented_empty("event_competitor_statistics")
 @_zero_rows_unless_dict
-def parse_event_competitor_statistics(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_event_competitor_statistics(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an event competitor statistics response into a tidy polars frame.
 
     Input: raw payload from ``_core_v2_event_competitor_statistics()``.
@@ -1350,7 +1369,7 @@ def parse_event_competitor_statistics(payload: Dict, return_as_pandas: bool = Fa
     return _to_output(df, return_as_pandas)
 
 
-def _split_stat_rows(payload: dict) -> List[dict]:
+def _split_stat_rows(payload: dict) -> list[dict]:
     """One row per stat of a Core v2 statistics payload: ``splits[].categories[].stats[]``.
 
     ``splits`` is one object ("All Splits") on Core v2, a list elsewhere; a payload with
@@ -1365,7 +1384,7 @@ def _split_stat_rows(payload: dict) -> List[dict]:
         if cats:
             splits = [{"name": None, "categories": cats}]
 
-    rows: List[dict] = []
+    rows: list[dict] = []
     for split in (s for s in splits if isinstance(s, dict)):
         split_name = split.get("name") or split.get("displayName")
         for cat in (c for c in split.get("categories") or [] if isinstance(c, dict)):
@@ -1385,26 +1404,26 @@ def _split_stat_rows(payload: dict) -> List[dict]:
     return rows
 
 
-def _ref_id(node: Any, segment: str) -> Optional[int]:
+def _ref_id(node: Any, segment: str) -> int | None:
     """The integer id after ``/<segment>/`` in a Core v2 ``{"$ref": url}`` link, or None."""
     ref = node.get("$ref") if isinstance(node, dict) else None
     m = re.search(rf"/{segment}/(\d+)", ref) if isinstance(ref, str) else None
     return int(m.group(1)) if m else None
 
 
-def _ref_url(node: Any) -> Optional[str]:
+def _ref_url(node: Any) -> str | None:
     """The URL of a Core v2 ``{"$ref": url}`` link, or None."""
     ref = node.get("$ref") if isinstance(node, dict) else None
     return ref if isinstance(ref, str) else None
 
 
-def _number(value: Any) -> Optional[float]:
+def _number(value: Any) -> float | None:
     """``value`` when it is a JSON number, else None: a placeholder such as ``"--"``, a numeric string or a
     boolean is not a stat value, and polars would raise on the first or silently coerce the others."""
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
-def _ref_season(payload: Any) -> tuple[Optional[int], Optional[int]]:
+def _ref_season(payload: Any) -> tuple[int | None, int | None]:
     """``(season, season_type)`` from a payload's own ``$ref`` (``/seasons/<y>/`` and ``/types/<t>/``), or None."""
     ref = payload.get("$ref") if isinstance(payload, dict) else None
     if not isinstance(ref, str):
@@ -1414,13 +1433,13 @@ def _ref_season(payload: Any) -> tuple[Optional[int], Optional[int]]:
     return (int(season.group(1)) if season else None, int(season_type.group(1)) if season_type else None)
 
 
-def _typed_frame(rows: List[dict], schema: Dict[str, Any], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
+def _typed_frame(rows: list[dict], schema: dict[str, Any], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """``rows`` as a frame with exactly ``schema``'s columns and dtypes (zero rows keeps them)."""
     df = pl.DataFrame(rows, schema=schema, strict=False)
     return _output_frame(df, return_as_pandas)
 
 
-_CAREER_STATS_SCHEMA: Dict[str, Any] = {
+_CAREER_STATS_SCHEMA: dict[str, Any] = {
     "athlete_id": pl.Int64,
     "split_name": pl.String,
     "category_name": pl.String,
@@ -1434,7 +1453,7 @@ _CAREER_STATS_SCHEMA: Dict[str, Any] = {
 
 @_single_frame
 @_zero_rows_unless_dict
-def parse_athlete_career_stats(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_athlete_career_stats(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Core v2 athlete ``statistics`` response into one row per stat.
 
     Input: raw payload from ``espn_{league}_player_career_stats()``: top-level ``$ref``,
@@ -1533,7 +1552,7 @@ def parse_season_qbr(payload: dict, return_as_pandas: bool = False) -> pl.DataFr
     return _typed_frame(rows, _QBR_SCHEMA, return_as_pandas)
 
 
-_EVENTLOG_SCHEMA: Dict[str, Any] = {
+_EVENTLOG_SCHEMA: dict[str, Any] = {
     "season": pl.Int64,
     "event_id": pl.Int64,
     "competition_id": pl.Int64,
@@ -1549,7 +1568,7 @@ _EVENTLOG_SCHEMA: Dict[str, Any] = {
 
 @_single_frame
 @_zero_rows_unless_dict
-def parse_athlete_eventlog(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_athlete_eventlog(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Core v2 athlete ``eventlog`` response into one row per game.
 
     Input: raw payload from ``espn_{league}_player_eventlog()``: top-level ``$ref``,
@@ -1610,7 +1629,7 @@ def parse_athlete_eventlog(payload: Dict, return_as_pandas: bool = False) -> pl.
     return _typed_frame(rows, _EVENTLOG_SCHEMA, return_as_pandas)
 
 
-_CORE_LEADERS_SCHEMA: Dict[str, Any] = {
+_CORE_LEADERS_SCHEMA: dict[str, Any] = {
     "season": pl.Int64,
     "season_type": pl.Int64,
     "event_id": pl.Int64,
@@ -1633,7 +1652,7 @@ _CORE_LEADERS_SCHEMA: Dict[str, Any] = {
 
 @_single_frame
 @_zero_rows_unless_dict
-def parse_core_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_core_leaders(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Core v2 ``leaders`` response into one row per category and leader.
 
     Input: raw payload from ``espn_{league}_season_type_leaders()``: top-level ``$ref``, ``id``,
@@ -1995,7 +2014,7 @@ def parse_event_play_personnel(payload: dict, return_as_pandas: bool = False) ->
 
 @_single_frame
 @_zero_rows_unless_dict
-def parse_event_competitor_linescores(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_event_competitor_linescores(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an event competitor linescores response into a tidy polars frame.
 
     Input: raw payload from ``_core_v2_event_competitor_linescores()``.
@@ -2015,7 +2034,7 @@ def parse_event_competitor_linescores(payload: Dict, return_as_pandas: bool = Fa
     if not items:
         return _empty_frame(return_as_pandas)
 
-    rows: List[dict] = []
+    rows: list[dict] = []
     for i, item in enumerate(items):
         row: dict[str, str | int | float | None] = {"period": i + 1}
         for k, v in item.items():
@@ -2037,10 +2056,39 @@ def parse_event_competitor_linescores(payload: Dict, return_as_pandas: bool = Fa
 # ===========================================================================
 
 
+def _event_play_row(play: dict) -> dict:
+    """Flatten scalar values up to three levels, retaining lists only at the root."""
+    row: dict = {}
+
+    def collect(values: dict, prefix: str, depth: int) -> None:
+        for key, value in values.items():
+            if depth == 1 and key in {"participants", "athletesInvolved", "drive"}:
+                continue
+            column = f"{prefix}{key}"
+            if value is None or isinstance(value, (str, int, float, bool)):
+                row[column] = value
+            elif depth < 3 and isinstance(value, dict):
+                collect(value, f"{column}_", depth + 1)
+            elif depth == 1 and isinstance(value, list):
+                row[column] = str(value)
+
+    collect(play, "", 1)
+    return row
+
+
+def _event_play_links(play: dict, links: dict[str, list[int | None]]) -> None:
+    """Append one id per column without moving a later athlete into a missing slot."""
+    people = play.get("participants")
+    people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
+    links["team_id"].append(_ref_id(play.get("team"), "teams"))
+    for i, col in enumerate(("athlete_id", "athlete2_id")):
+        links[col].append(_ref_id(people[i], "athletes") if len(people) > i else None)
+
+
 @_documented_frame
 @_documented_empty("event_plays")
 @_zero_rows_unless_dict
-def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_event_plays(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse an event plays response into a tidy polars frame.
 
     Input: raw payload from ``_core_v2_event_plays()``.
@@ -2083,34 +2131,11 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
             stacklevel=4,  # past the two wrappers to the parser's caller
         )
 
-    # Drop keys that are too deeply nested or too large for a flat frame
-    _skip = {"participants", "athletesInvolved", "drive"}
-
-    rows: List[dict] = []
-    links: Dict[str, list] = {"team_id": [], "athlete_id": [], "athlete2_id": []}
+    rows: list[dict] = []
+    links: dict[str, list[int | None]] = {"team_id": [], "athlete_id": [], "athlete2_id": []}
     for play in items:
-        row: dict = {}
-        for k, v in play.items():
-            if k in _skip:
-                continue
-            if isinstance(v, (str, int, float, bool)) or v is None:
-                row[k] = v
-            elif isinstance(v, dict):
-                for k2, v2 in v.items():
-                    if isinstance(v2, (str, int, float, bool)) or v2 is None:
-                        row[f"{k}_{k2}"] = v2
-                    elif isinstance(v2, dict):
-                        for k3, v3 in v2.items():
-                            if isinstance(v3, (str, int, float, bool)) or v3 is None:
-                                row[f"{k}_{k2}_{k3}"] = v3
-            elif isinstance(v, list):
-                row[k] = str(v)
-        people = play.get("participants")
-        people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
-        links["team_id"].append(_ref_id(play.get("team"), "teams"))
-        for i, col in enumerate(("athlete_id", "athlete2_id")):
-            links[col].append(_ref_id(people[i], "athletes") if len(people) > i else None)
-        rows.append(row)
+        rows.append(_event_play_row(play))
+        _event_play_links(play, links)
 
     df = _snake_columns(_rows_frame(rows))
     for col, ids in links.items():
@@ -2135,7 +2160,7 @@ _LIST_PAYLOAD_KEYS = (
 )
 
 
-def _documented_or_bare_empty(documented_table: Optional[str], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
+def _documented_or_bare_empty(documented_table: str | None, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """The empty result of a parser that serves many tables: ``documented_table``'s columns, else none.
 
     On pandas the page-envelope columns take nullable ``Int64``, as a non-empty :func:`parse_items` page does.
@@ -2246,7 +2271,7 @@ def parse_items(
 
 @_documented_frame
 @_documented_empty("team_schedule")
-def parse_team_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_team_schedule(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Site v2 ``team/{id}/schedule`` response into a tidy frame.
 
     Input: raw payload with shape::
@@ -2280,7 +2305,7 @@ def parse_team_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
 
 @_documented_frame
 @_documented_empty("team_roster")
-def parse_team_roster(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_team_roster(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Site v2 ``team/{id}/roster`` response into a tidy frame.
 
     ESPN ships **two roster shapes**:
@@ -2353,7 +2378,7 @@ def parse_team_roster(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
 
 @_documented_frame
 @_documented_empty("news")
-def parse_news(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_news(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Site v2 ``news`` response into a tidy frame.
 
     Input: raw payload from any of ``espn_{league}_news()``,
@@ -2389,7 +2414,7 @@ def parse_news(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | 
 
 @_documented_frame
 @_documented_empty("transactions")
-def parse_transactions(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_transactions(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Site v2 ``transactions`` response into a tidy frame.
 
     Input: raw payload from ``espn_{league}_transactions()`` -- shape::
@@ -2426,7 +2451,7 @@ def parse_transactions(payload: Dict, return_as_pandas: bool = False) -> pl.Data
 
 @_documented_frame
 @_documented_empty("injuries")
-def parse_injuries(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_injuries(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Site v2 ``injuries`` response into a tidy frame.
 
     Input: raw payload with shape::
@@ -2487,7 +2512,7 @@ def parse_injuries(payload: Dict, return_as_pandas: bool = False) -> pl.DataFram
 # to be zipped per athlete to produce a tidy long-form frame.
 
 
-def _label_keys(stat_block: Dict, team_stats: List[Dict]) -> List[str]:
+def _label_keys(stat_block: dict, team_stats: list[dict]) -> list[str]:
     """Column names for a player block that ships ``labels`` and ``descriptions`` but no ``keys`` (the AFL).
 
     A label takes the name the team statistics give the same abbreviation or label (``K`` -> ``kicks``); one the
@@ -2503,7 +2528,7 @@ def _label_keys(stat_block: Dict, team_stats: List[Dict]) -> List[str]:
     return out
 
 
-def _athlete_named_stats(athlete_row: Dict) -> Dict:
+def _athlete_named_stats(athlete_row: dict) -> dict:
     """The named statistics an athlete carries in its own blocks (rugby union and league), by ESPN name."""
     blocks = athlete_row.get("statistics") or []
     return {s["name"]: s.get("value") for b in blocks for s in b.get("stats") or [] if s.get("name")}
@@ -2511,7 +2536,7 @@ def _athlete_named_stats(athlete_row: Dict) -> Dict:
 
 @_documented_frame
 @_documented_empty("summary:boxscore_player")
-def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_boxscore_player(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract per-athlete boxscore stats from a Site v2 summary payload.
 
     Walks ``payload["boxscore"]["players"]`` (one entry per team), zips
@@ -2572,7 +2597,8 @@ def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False)
                     },
                 )
                 stats = athlete_row.get("stats") or []
-                for k, v in zip(keys, stats):
+                # Keep partial or DNP rows even if a player lacks trailing stats.
+                for k, v in zip(keys, stats, strict=False):
                     row[k] = v
                 row.update(_athlete_named_stats(athlete_row))
                 rows.append(row)
@@ -2586,7 +2612,7 @@ def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False)
 
 @_documented_frame
 @_documented_empty("summary:boxscore_team")
-def parse_summary_boxscore_team(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_boxscore_team(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract per-team boxscore stats from a Site v2 summary payload.
 
     Walks ``payload["boxscore"]["teams"]`` (one entry per team) and
@@ -2643,7 +2669,7 @@ def parse_summary_boxscore_team(payload: Dict, return_as_pandas: bool = False) -
 
 @_documented_frame
 @_documented_empty("summary:plays")
-def parse_summary_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_plays(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the play-by-play list from a Site v2 summary payload.
 
     Site v2 ``summary`` ships a complete PBP at ``payload["plays"]``
@@ -2678,7 +2704,7 @@ def parse_summary_plays(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
 
 @_documented_frame
 @_documented_empty("summary:winprobability")
-def parse_summary_winprobability(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_winprobability(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract win-probability over time from a Site v2 summary payload.
 
     Site v2 ``summary`` ships per-play win probabilities at
@@ -2709,7 +2735,7 @@ def parse_summary_winprobability(payload: Dict, return_as_pandas: bool = False) 
 
 @_documented_frame
 @_documented_empty("summary:leaders")
-def parse_summary_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_leaders(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract per-game stat leaders from a Site v2 summary payload.
 
     Site v2 ``summary`` ships per-team-per-category leaders at
@@ -2799,7 +2825,7 @@ def _row_per_item(items: object, return_as_pandas: bool, where: str) -> pl.DataF
 @_documented_frame
 @_documented_empty("summary:game_info")
 @_zero_rows_unless_dict
-def parse_summary_game_info(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_game_info(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the venue + attendance from a summary payload's ``gameInfo``.
 
     ``gameInfo`` carries ``{venue: {...}, attendance: int, officials: [...]}``.
@@ -2824,7 +2850,7 @@ def parse_summary_game_info(payload: Dict, return_as_pandas: bool = False) -> pl
 @_documented_frame
 @_documented_empty("summary:officials")
 @_zero_rows_unless_dict
-def parse_summary_officials(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_officials(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the per-game officials list from ``gameInfo.officials``.
 
     One row per official with ``full_name``, ``display_name``,
@@ -2836,7 +2862,7 @@ def parse_summary_officials(payload: Dict, return_as_pandas: bool = False) -> pl
 
 @_documented_frame
 @_documented_empty("summary:header")
-def parse_summary_header(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_header(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the single-row game header from ``payload["header"]``.
 
     The ``header`` carries event id / uid / season / league plus a
@@ -2850,7 +2876,7 @@ def parse_summary_header(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 @_documented_frame
 @_documented_empty("summary:season_series")
 @_zero_rows_unless_dict
-def parse_summary_season_series(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_season_series(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract head-to-head season series context from ``payload["seasonseries"]``.
 
     Each entry summarizes a head-to-head series between the two teams
@@ -2865,7 +2891,7 @@ def parse_summary_season_series(payload: Dict, return_as_pandas: bool = False) -
 @_documented_frame
 @_documented_empty("summary:against_the_spread")
 @_zero_rows_unless_dict
-def parse_summary_against_the_spread(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_against_the_spread(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract per-team ATS records from ``payload["againstTheSpread"]``.
 
     Shape: ``[{team: {...}, records: [{...}, ...]}, ...]``. Walks both
@@ -2903,7 +2929,7 @@ def parse_summary_against_the_spread(payload: Dict, return_as_pandas: bool = Fal
 @_documented_frame
 @_documented_empty("summary:standings")
 @_zero_rows_unless_dict
-def parse_summary_standings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_standings(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract a standings snapshot from ``payload["standings"]``.
 
     The ``standings`` section ships
@@ -2954,7 +2980,7 @@ def parse_summary_standings(payload: Dict, return_as_pandas: bool = False) -> pl
 @_documented_frame
 @_documented_empty("summary:broadcasts")
 @_zero_rows_unless_dict
-def parse_summary_broadcasts(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_broadcasts(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract TV broadcast info from ``payload["broadcasts"]``.
 
     Site v2 ``summary`` ships ``broadcasts: [...]`` (often empty for
@@ -2969,7 +2995,7 @@ def parse_summary_broadcasts(payload: Dict, return_as_pandas: bool = False) -> p
 
 @_documented_frame
 @_documented_empty("summary:format")
-def parse_summary_format(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_format(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the game format from ``payload["format"]``.
 
     ``format`` carries ``{regulation: {periods, displayName, slug, clock},
@@ -2982,7 +3008,7 @@ def parse_summary_format(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 @_documented_frame
 @_documented_empty("summary:pickcenter")
 @_zero_rows_unless_dict
-def parse_summary_pickcenter(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_pickcenter(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract pre-game odds / picks from ``payload["pickcenter"]``.
 
     ``pickcenter`` ships one entry per book / provider with line, odds,
@@ -2998,7 +3024,7 @@ def parse_summary_pickcenter(payload: Dict, return_as_pandas: bool = False) -> p
 @_documented_frame
 @_documented_empty("summary:odds")
 @_zero_rows_unless_dict
-def parse_summary_odds(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_odds(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract odds entries from ``payload["odds"]``.
 
     Similar shape to ``pickcenter`` but typically a flatter list of
@@ -3009,7 +3035,7 @@ def parse_summary_odds(payload: Dict, return_as_pandas: bool = False) -> pl.Data
 
 @_documented_frame
 @_documented_empty("summary:article")
-def parse_summary_article(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_article(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the recap article metadata from ``payload["article"]``.
 
     The ``article`` section is a single rich dict (~27 fields) with
@@ -3022,7 +3048,7 @@ def parse_summary_article(payload: Dict, return_as_pandas: bool = False) -> pl.D
 @_documented_frame
 @_documented_empty("summary:injuries")
 @_zero_rows_unless_dict
-def parse_summary_injuries(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_injuries(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract per-team injuries from ``payload["injuries"]``.
 
     Same shape as the standalone ``espn_{league}_injuries()`` payload —
@@ -3037,7 +3063,7 @@ def parse_summary_injuries(payload: Dict, return_as_pandas: bool = False) -> pl.
 @_documented_frame
 @_documented_empty("summary:news")
 @_zero_rows_unless_dict
-def parse_summary_news(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_news(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the embedded news feed from ``payload["news"]``.
 
     ``summary.news`` has the same shape as the standalone
@@ -3050,7 +3076,7 @@ def parse_summary_news(payload: Dict, return_as_pandas: bool = False) -> pl.Data
 
 @_single_frame
 @_zero_rows_unless_dict
-def parse_single_entity(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_single_entity(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Generic single-row flattener for any ESPN single-entity payload.
 
     ESPN's Core v2 ships ~30 endpoints that return a single resource —
@@ -3253,7 +3279,7 @@ def parse_athlete_bio(payload: dict, return_as_pandas: bool = False) -> dict[str
 @_documented_frame
 @_documented_empty("summary:drives")
 @_zero_rows_unless_dict
-def parse_summary_drives(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_drives(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract per-drive context from ``payload["drives"]`` (NFL / CFB).
 
     Football summary payloads don't expose a top-level ``plays`` list —
@@ -3284,7 +3310,7 @@ def parse_summary_drives(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 @_documented_frame
 @_documented_empty("summary:scoring_plays")
 @_zero_rows_unless_dict
-def parse_summary_scoring_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_scoring_plays(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Extract the scoring-plays summary from ``payload["scoringPlays"]``.
 
     NFL / CFB summary payloads ship a dedicated ``scoringPlays`` list
@@ -3302,7 +3328,7 @@ def parse_summary_scoring_plays(payload: Dict, return_as_pandas: bool = False) -
 @_documented_frame
 @_documented_empty("summary:drive_plays")
 @_zero_rows_unless_dict
-def parse_summary_drive_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_summary_drive_plays(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Explode NFL / CFB ``drives.previous[].plays[]`` into long-form rows.
 
     Football summary payloads don't ship a top-level ``plays[]`` array
@@ -3348,7 +3374,7 @@ def parse_summary_drive_plays(payload: Dict, return_as_pandas: bool = False) -> 
 
 @_zero_rows_unless_dict
 def parse_summary(
-    payload: Dict, section: str | None = None, return_as_pandas: bool = False, documented_table: str | None = None
+    payload: dict, section: str | None = None, return_as_pandas: bool = False, documented_table: str | None = None
 ) -> pl.DataFrame | pd.DataFrame | dict[str, pl.DataFrame | pd.DataFrame]:
     """Dispatcher: parse one section of a Site v2 summary payload.
 
@@ -3388,7 +3414,7 @@ def parse_summary(
 
 
 def _summary_section(
-    name: str, payload: Dict, return_as_pandas: bool, documented_table: str | None = None
+    name: str, payload: dict, return_as_pandas: bool, documented_table: str | None = None
 ) -> pl.DataFrame | pd.DataFrame:
     """One section, passed its league's table (``summary/mbb:plays``) when the wrapper named one (R978-1)."""
     kwargs = {"documented_table": f"{documented_table}:{name}"} if documented_table else {}
@@ -3435,7 +3461,7 @@ def _cdn_content(payload: Any) -> dict:
 
 
 def parse_cdn_game(
-    payload: Dict, section: str | None = None, return_as_pandas: bool = False, documented_table: str | None = None
+    payload: dict, section: str | None = None, return_as_pandas: bool = False, documented_table: str | None = None
 ) -> pl.DataFrame | pd.DataFrame | dict[str, pl.DataFrame | pd.DataFrame]:
     """Parse a CDN ``playbyplay`` / ``boxscore`` page through :func:`parse_summary`.
 
@@ -3478,7 +3504,7 @@ def parse_cdn_game(
 
 @_documented_frame
 @_documented_empty("cdn_scoreboard")
-def parse_cdn_scoreboard(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_cdn_scoreboard(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a CDN ``scoreboard`` page: its ``content.sbData`` block is a Site v2 scoreboard.
 
     Args:
@@ -3504,7 +3530,7 @@ def parse_cdn_scoreboard(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 
 @_documented_frame
 @_documented_empty("cdn_scoreboard")
-def parse_cdn_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_cdn_schedule(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a CDN ``schedule`` page: every day's ``games`` flattened into one frame.
 
     ``content.schedule`` maps a ``YYYYMMDD`` key to that day's block, whose ``games``
@@ -3538,7 +3564,7 @@ _TEAM_ID_FROM_URL = r"/id/(\d+)"
 
 
 @_single_frame
-def parse_cdn_rankings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_cdn_rankings(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a CDN ``rankings`` page into one row per poll entry.
 
     ``content.data.rankings`` is a list of polls, each with ``ranks`` (the ranked
@@ -3593,7 +3619,7 @@ def parse_cdn_rankings(payload: Dict, return_as_pandas: bool = False) -> pl.Data
     return _output_frame(df, return_as_pandas)
 
 
-def _dict(value: Any) -> Dict:
+def _dict(value: Any) -> dict:
     return value if isinstance(value, dict) else {}
 
 
@@ -3630,7 +3656,7 @@ _RANKINGS_SCHEMA = {
 
 @_documented_frame
 @_documented_empty("rankings")
-def parse_rankings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def parse_rankings(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse a Site v2 ``rankings`` payload into one row per poll entry.
 
     The top-level ``rankings`` list holds one poll per entry (AP, Coaches, FCS, USCHO,

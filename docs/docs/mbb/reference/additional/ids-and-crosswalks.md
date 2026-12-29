@@ -25,7 +25,7 @@ convention already used in this port).
 
 ### NoSurnameMatch {#NoSurnameMatch}
 
-`NoSurnameMatch(box_name: 'str', exact_first_name: 'Optional[str]', near_first_name: 'Optional[str]', err: 'str') -> None`
+`NoSurnameMatch(box_name: 'str', exact_first_name: 'str | None', near_first_name: 'str | None', err: 'str') -> None`
 
 No candidate surname fragment scored well enough
 
@@ -36,8 +36,8 @@ No candidate surname fragment scored well enough
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `box_name` | `str` |  | The box-score name compared against. |
-| `exact_first_name` | `Optional[str]` |  | A first-name fragment shared verbatim between candidate and box name, if any. |
-| `near_first_name` | `Optional[str]` |  | A first-name fragment fuzzy-matching the box name's first name, if any (only computed when `exact_first_name` is absent). |
+| `exact_first_name` | `str \| None` |  | A first-name fragment shared verbatim between candidate and box name, if any. |
+| `near_first_name` | `str \| None` |  | A first-name fragment fuzzy-matching the box name's first name, if any (only computed when `exact_first_name` is absent). |
 | `err` | `str` |  | Human-readable diagnostic (debug-only; see the module docstring's fuzzy-match-parity note for why its embedded score may not byte-match the upstream Java oracle). |
 
 ### StrongSurnameMatch {#StrongSurnameMatch}
@@ -148,7 +148,7 @@ ctx = build_tidy_player_context(box_lineup)
 
 ### code_from_box {#code_from_box}
 
-`code_from_box(name: 'str', box_lineup: 'LineupEvent', team: 'Optional[TeamId]' = None) -> 'PlayerCodeId'`
+`code_from_box(name: 'str', box_lineup: 'LineupEvent', team: 'TeamId | None' = None) -> 'PlayerCodeId'`
 
 Resolve a tidied player NAME to the box roster's own `PlayerCodeId`.
 
@@ -175,7 +175,7 @@ for a name must call this, never** `build_player_code`.
 |---|---|---|---|
 | `name` | `str` |  | The tidied player name, as produced by `tidy_player`. |
 | `box_lineup` | `LineupEvent` |  | The team's box-score `~sportsdataverse.mbb.mbb_ncaa_models.LineupEvent`, whose `players` carry the (possibly widened) codes. |
-| `team` | `Optional[TeamId]` | `None` | Team context for the fallback `build_player_code` call, used only when `name` is not on the roster. |
+| `team` | `TeamId \| None` | `None` | Team context for the fallback `build_player_code` call, used only when `name` is not on the roster. |
 
 **Returns**
 
@@ -196,7 +196,7 @@ code_from_box("Morris, Markieff", box_lineup, team).code  # "MarkieffMorris"
 
 ### convert_from_digits {#convert_from_digits}
 
-`convert_from_digits(name: 'str', player_numbers: 'list[PlayerCodeId]') -> 'Optional[str]'`
+`convert_from_digits(name: 'str', player_numbers: 'list[PlayerCodeId]') -> 'str | None'`
 
 Resolve a jersey-number-only name to its box-score player
 
@@ -224,7 +224,7 @@ convert_from_digits("1000", codes)  # "name1"
 
 ### convert_from_initials {#convert_from_initials}
 
-`convert_from_initials(name: 'str', codes_to_names: 'dict[str, str]') -> 'Optional[str]'`
+`convert_from_initials(name: 'str', codes_to_names: 'dict[str, str]') -> 'str | None'`
 
 Resolve a 2-initial name (`"A B"` / `"B, A"`) to the single
 
@@ -251,7 +251,7 @@ convert_from_initials("A B", {"AoBo": "name1"})  # "name1"
 
 ### display_name_to_roster_key {#display_name_to_roster_key}
 
-`display_name_to_roster_key(name: 'Optional[str]') -> 'str'`
+`display_name_to_roster_key(name: 'str | None') -> 'str'`
 
 `"Ballisager Webb, Jermaine"` -> `"JERMAINE.BALLISAGER.WEBB"`.
 
@@ -264,7 +264,7 @@ Joining the two needs one canonical direction, and this is it.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `name` | `Optional[str]` |  | The display name (`"Surname, First"`), or `None`. |
+| `name` | `str \| None` |  | The display name (`"Surname, First"`), or `None`. |
 
 **Returns**
 
@@ -282,7 +282,7 @@ display_name_to_roster_key('"TJ" Madlock, Antonio')   # "ANTONIO.MADLOCK"
 
 ### fuzzy_box_match {#fuzzy_box_match}
 
-`fuzzy_box_match(candidate: 'str', unassigned_box_names: 'list[str]', team_context: 'str') -> 'Union[str, FuzzyMatchError]'`
+`fuzzy_box_match(candidate: 'str', unassigned_box_names: 'list[str]', team_context: 'str') -> 'str | FuzzyMatchError'`
 
 Pick the single unassigned box-score name a mis-spelled play-by-play
 
@@ -320,7 +320,7 @@ fuzzy_box_match(
 
 ### mbb_player_crosswalk {#mbb_player_crosswalk}
 
-`mbb_player_crosswalk(season: 'Optional[int]' = None, min_confidence: 'float' = 0.92, *, return_as_pandas: 'bool' = False, strict: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mbb_player_crosswalk(season: 'int | None' = None, min_confidence: 'float' = 0.92, *, return_as_pandas: 'bool' = False, strict: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Build the MBB cross-source player crosswalk (ESPN / Fox).
 
@@ -335,7 +335,7 @@ neither is KenPom: the published `mbb_player_crosswalk` asset
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season year (e.g. `2026`). Defaults to the most recent MBB season. |
+| `season` | `int \| None` | `None` | Season year (e.g. `2026`). Defaults to the most recent MBB season. |
 | `min_confidence` | `float` | `0.92` | Jaro-Winkler floor for fuzzy matches (R default 0.92). |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
 | `strict` | `bool` | `False` | Raise on the first failed per-team ESPN or Fox roster fetch (a 404 is still skipped) instead of skipping isolated failures. Default `False` matches the R producers; a provider whose every item failed raises either way. An item the host *answered* -- including a 404 -- counts as answered. |
@@ -388,7 +388,7 @@ df.filter(pl.col("match_method") == "fuzzy_jw").head()
 
 ### mbb_schedule_crosswalk {#mbb_schedule_crosswalk}
 
-`mbb_schedule_crosswalk(season: 'Optional[int]' = None, *, return_as_pandas: 'bool' = False, strict: 'bool' = False, fox: 'bool' = False, yahoo: 'bool' = False, bart: 'Optional[pl.DataFrame]' = None, bart_games: 'Optional[pl.DataFrame]' = None, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mbb_schedule_crosswalk(season: 'int | None' = None, *, return_as_pandas: 'bool' = False, strict: 'bool' = False, fox: 'bool' = False, yahoo: 'bool' = False, bart: 'pl.DataFrame | None' = None, bart_games: 'pl.DataFrame | None' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Build the MBB cross-source schedule crosswalk (ESPN / Torvik / Fox / Yahoo).
 
@@ -403,13 +403,13 @@ paid subscription and is not ported.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season year (e.g. `2026`). Defaults to the most recent MBB season. |
+| `season` | `int \| None` | `None` | Season year (e.g. `2026`). Defaults to the most recent MBB season. |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
 | `strict` | `bool` | `False` | Raise on the first failed per-date ESPN scoreboard fetch (a 404 is still skipped) instead of skipping isolated failures. Default `False` matches the R producers; a provider whose every item failed raises either way. An item the host *answered* -- including a 404 -- counts as answered. |
 | `fox` | `bool` | `False` | Fill `fox_game_id` from Fox's Division I scoreboard, one Fox call per game date. A Fox game matches the row on the same US-Eastern date holding every Fox team that resolves to ESPN (by name, through `FOX_DISPLAY_ALIAS`), in either home/away order. A failed Fox fetch logs a warning and leaves the column null. |
 | `yahoo` | `bool` | `False` | Fill `yahoo_game_id` = `ncaab.g.{YYYYMMDD ET}{home Yahoo id, 4 digits}`, checked against the ids Yahoo lists for the season's dates so a neutral-site game takes Yahoo's home side and a game Yahoo does not list (a non-Division-I home team) stays null. A failed Yahoo fetch logs a warning; without the team listing the ids stay null, without the id list the unverified home-side id is kept. |
-| `bart` | `Optional[DataFrame]` | `None` | Pre-fetched Torvik `team` / `conf` frame for the team crosswalk this joins through (see `mbb_team_crosswalk`). `None` fetches it live. |
-| `bart_games` | `Optional[DataFrame]` | `None` | Pre-parsed Torvik super schedule (the `~sportsdataverse._crosswalk_basketball_sources.bart_super_sked` frame). `None` fetches it live. barttorvik.com answers 403 to datacenter IPs, so a producer there passes both from a snapshot. |
+| `bart` | `DataFrame \| None` | `None` | Pre-fetched Torvik `team` / `conf` frame for the team crosswalk this joins through (see `mbb_team_crosswalk`). `None` fetches it live. |
+| `bart_games` | `DataFrame \| None` | `None` | Pre-parsed Torvik super schedule (the `~sportsdataverse._crosswalk_basketball_sources.bart_super_sked` frame). `None` fetches it live. barttorvik.com answers 403 to datacenter IPs, so a producer there passes both from a snapshot. |
 
 **Returns**
 
@@ -438,33 +438,31 @@ df.filter(pl.col("match_method") == "both").select("espn_game_id", "bart_muid").
 
 ### mbb_team_crosswalk {#mbb_team_crosswalk}
 
-`mbb_team_crosswalk(season: 'Optional[int]' = None, *, fox: 'Optional[pl.DataFrame]' = None, bart: 'Optional[pl.DataFrame]' = None, kenpom: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, strict: 'bool' = False, yahoo: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mbb_team_crosswalk(season: 'int | None' = None, *, fox: 'pl.DataFrame | None' = None, bart: 'pl.DataFrame | None' = None, kenpom: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, strict: 'bool' = False, yahoo: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 Build the MBB cross-source team crosswalk (ESPN / Fox / Torvik / KenPom / Yahoo).
 
-One row per ESPN team, keyed on `espn_team_id`. Fox joins on the
-normalized mascot name via `FOX_DISPLAY_ALIAS`; Torvik and KenPom
-each join on the normalized school name after `BART_ALIAS` /
-`KP_ALIAS`. The NCAA, ESPN play-by-play, Warren Nolan, 247Sports and
-Sports-Reference names (`NAME_COLUMNS`) come from the bundled
-`mbb_team_names.csv` (hoopR's `mbb_team_names`), joined on
-`espn_team_id`.
+Fox joins by normalized mascot (`FOX_DISPLAY_ALIAS`). Torvik
+and KenPom use the normalized school after `BART_ALIAS` and
+`KP_ALIAS`, respectively. Bundled `mbb_team_names.csv`
+(hoopR's `mbb_team_names`) adds NCAA, ESPN play-by-play, Warren
+Nolan, 247Sports and Sports-Reference names by `espn_team_id`.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season year (e.g. `2026`). Defaults to the most recent MBB season. |
-| `fox` | `Optional[DataFrame]` | `None` | Pre-fetched frame with `fox_team_id` / `fox_team_name` / `fox_section`. `None` fetches *season*'s conference standings live (`~sportsdataverse._crosswalk_basketball_sources.fox_season_teams`); Fox has none before 2017-18, so earlier seasons get null `fox_*`. Pass an empty frame to skip Fox. |
-| `bart` | `Optional[DataFrame]` | `None` | Pre-fetched `torvik_ratings()` frame. `None` fetches live; Torvik starts in 2008, so earlier seasons get null `bart_*`. |
-| `kenpom` | `Optional[DataFrame]` | `None` | KenPom teams frame with `Team` / `Conf`. `None` (the default) uses the KenPom team/conference directory bundled with sdv-py (hoopR's `teams_links`, seasons 2002-2027), filtered to *season*. A season the bundle does not carry gets null `kp_*` columns -- never another season's labels. Pass an empty frame to skip KenPom. No KenPom subscription or credential is involved: the bundled data is the public directory, not ratings. |
+| `season` | `int \| None` | `None` | Season year (e.g. `2026`). Defaults to the most recent MBB season. |
+| `fox` | `DataFrame \| None` | `None` | Frame with `fox_team_id` / `fox_team_name` / `fox_section`. `None` fetches standings via `~sportsdataverse._crosswalk_basketball_sources.fox_season_teams`. Before 2017-18, `fox_*` columns are null. |
+| `bart` | `DataFrame \| None` | `None` | Pre-fetched `torvik_ratings()` frame. `None` fetches live. Before 2008, `bart_*` columns are null. |
+| `kenpom` | `DataFrame \| None` | `None` | Frame with `Team` / `Conf`. `None` uses the public KenPom directory (hoopR's `teams_links`, 2002-2027) for this season only. Uncovered seasons get null `kp_*`. This directory contains no ratings and requires no subscription or credentials. |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
-| `strict` | `bool` | `False` | Accepted for parity with the schedule and player crosswalks, which forward it; the team build has no per-item fetch loop to relax, so every source failure raises. |
-| `yahoo` | `bool` | `False` | Fill `yahoo_team_id` / `yahoo_team_name` from Yahoo's Division I listing (one call), joined on the full name, then the school, then the nickname. A failed Yahoo fetch logs a warning and leaves them null; Yahoo teams no ESPN team took are logged. |
+| `strict` | `bool` | `False` | Accepted for parity with schedule and player crosswalks. The team build has no per-item fetch loop to relax. |
+| `yahoo` | `bool` | `False` | Fill `yahoo_team_id` / `yahoo_team_name` from one Division I listing, matching full name, school, then nickname. A failed fetch warns and leaves both null. Unused Yahoo teams are logged. |
 
 **Returns**
 
-`pl.DataFrame` (or pandas), one row per ESPN team, with `TEAM_COLUMNS`.
+One row per ESPN team with `TEAM_COLUMNS` in Polars or pandas.
 
 | col_name | type | description |
 |---|---|---|
@@ -500,7 +498,7 @@ Sports-Reference names (`NAME_COLUMNS`) come from the bundled
 
 | Exception | Description |
 |---|---|
-| `CrosswalkSourceError` | A source that was not passed in pre-fetched could not be produced: Fox or Torvik failed, or returned no teams for a season they cover, or the conference reference, ESPN's Division I index or the published schedule for *season* could not be read (the newest season's schedule appears in October). Building on a missing source would emit a well-formed crosswalk whose columns are silently all-null, so it fails here instead. Pass an explicit empty frame (`fox=pl.DataFrame()`) to opt Fox, Torvik or KenPom out. |
+| `CrosswalkSourceError` | A required source failed, including a missing conference reference, ESPN index or schedule (new seasons appear in October), or Fox or Torvik returned no teams in a covered year. Pass an empty frame (e.g. `fox=pl.DataFrame()`) to opt out of Fox, Torvik or KenPom. |
 
 **Example**
 
@@ -521,7 +519,7 @@ df.filter(pl.col("match_method") == "espn_only").select("espn_display_name").hea
 
 ### name_is_initials {#name_is_initials}
 
-`name_is_initials(name: 'str') -> 'Optional[tuple[str, str]]'`
+`name_is_initials(name: 'str') -> 'tuple[str, str] | None'`
 
 Detect a 2-initial name shorthand, e.g. `"A B"` or `"B, A"`
 
@@ -789,7 +787,7 @@ df.filter(pl.col("season") == "2025-26").select("ncaa_team_id", "espn_team_id")
 
 ### ncaa_mbb_team_ids {#ncaa_mbb_team_ids}
 
-`ncaa_mbb_team_ids(*, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_mbb_team_ids(*, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Men's-basketball `(team, season) -> stats.ncaa.org id` crosswalk.
 
@@ -884,7 +882,7 @@ df.filter(pl.col("espn_team_id").is_null())["odds_team"].to_list()
 
 ### refresh_ncaa_team_ids {#refresh_ncaa_team_ids}
 
-`refresh_ncaa_team_ids(season: 'str', season_division_id: 'int', dates: 'Sequence[str]', *, league: 'str' = 'mbb', fetcher: "Optional['NcaaFetcher']" = None, prior_season: 'Optional[str]' = None, conference_overrides: 'Optional[Dict[str, str]]' = None, extra_teams: 'Optional[Iterable[Dict[str, object]]]' = None) -> 'pl.DataFrame'`
+`refresh_ncaa_team_ids(season: 'str', season_division_id: 'int', dates: 'Sequence[str]', *, league: 'str' = 'mbb', fetcher: 'NcaaFetcher | None' = None, prior_season: 'str | None' = None, conference_overrides: 'dict[str, str] | None' = None, extra_teams: 'Iterable[dict[str, object]] | None' = None) -> 'pl.DataFrame'`
 
 Extend the bundled crosswalk with a new season (update_team_ids recipe).
 
@@ -907,10 +905,10 @@ maintainer overwrites `sportsdataverse/<league>/data/ncaa_teamids_
 | `season_division_id` | `int` |  | The `season_divisions/{id}/scoreboards` id for that season + division (league-specific; see get_date_games' season table). |
 | `dates` | `Sequence[str]` |  | Scoreboard dates to sweep, `"MM/DD/YYYY"` -- the recipe uses ~9 early-November dates so every D-I team appears at least once. |
 | `league` | `str` | `'mbb'` | `"mbb"` or `"wbb"`. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `NcaaFetcher`; defaults to a fresh one (which requires proxy/browser configuration at fetch time). |
-| `prior_season` | `Optional[str]` | `None` | Season whose team list + conferences seed the join; defaults to the max season already in the bundled table. |
-| `conference_overrides` | `Optional[Dict[str, str]]` | `None` | `{team: new_conference}` hand-patches for realignments (the recipe's `Conference[Team == p] <- ...` block). |
-| `extra_teams` | `Optional[Iterable[Dict[str, object]]]` | `None` | Rows for brand-new programs the prior-season filter drops, e.g. `[{"team": "St. Thomas (MN)", "conference": "Summit League", "id": 529315}]` (`season` is stamped). |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `NcaaFetcher`; defaults to a fresh one (which requires proxy/browser configuration at fetch time). |
+| `prior_season` | `str \| None` | `None` | Season whose team list + conferences seed the join; defaults to the max season already in the bundled table. |
+| `conference_overrides` | `dict[str, str] \| None` | `None` | `{team: new_conference}` hand-patches for realignments (the recipe's `Conference[Team == p] <- ...` block). |
+| `extra_teams` | `Iterable[dict[str, object]] \| None` | `None` | Rows for brand-new programs the prior-season filter drops, e.g. `[{"team": "St. Thomas (MN)", "conference": "Summit League", "id": 529315}]` (`season` is stamped). |
 
 **Returns**
 
@@ -931,7 +929,7 @@ df.write_csv("sportsdataverse/mbb/data/ncaa_teamids_mbb.csv")
 
 ### resolve_ncaa_team_id {#resolve_ncaa_team_id}
 
-`resolve_ncaa_team_id(team: 'str', season: 'str', league: 'str' = 'mbb') -> 'Optional[int]'`
+`resolve_ncaa_team_id(team: 'str', season: 'str', league: 'str' = 'mbb') -> 'int | None'`
 
 Resolve a school name + season to its stats.ncaa.org team id.
 

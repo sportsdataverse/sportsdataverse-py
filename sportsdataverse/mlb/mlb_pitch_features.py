@@ -12,7 +12,7 @@ for the sibling RE24 spine that this label is intentionally decoupled from).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -74,7 +74,7 @@ _SEQ_SCHEMA: dict = {
 
 def _standardize(
     col: str,
-    keys: List[Union[str, pl.Expr]],
+    keys: list[str | pl.Expr],
     reference: pl.Expr | None = None,
     fallback: pl.Expr | None = None,
 ) -> pl.Expr:
@@ -109,7 +109,7 @@ def _empty_sequence(base_schema: dict | None = None) -> pl.DataFrame:
     return pl.DataFrame(schema=schema)
 
 
-def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> Union[pl.DataFrame, pd.DataFrame]:
+def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Build the per-pitch feature substrate every pitching model consumes.
 
     Standardizes physics (velocity/spin/movement/release/extension) within
@@ -180,7 +180,7 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
 
     df = pitches.with_columns([pl.col(c).cast(pl.Int64) for c in _ID_INT if c in pitches.columns])
     season = season_expr(df.columns)
-    keys: List[Union[str, pl.Expr]] = ["pitcher"] if season is None else ["pitcher", season]
+    keys: list[str | pl.Expr] = ["pitcher"] if season is None else ["pitcher", season]
     # Regular-season baseline: spring-training / exhibition velocities (pitchers
     # still ramping up) must not move a pitcher's regular-season mean, and a
     # postseason pitch is measured against the same regular-season baseline.
@@ -208,7 +208,7 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     return df.to_pandas() if return_as_pandas else df
 
 
-def add_sequence_features(feats: pl.DataFrame, *, return_as_pandas: bool = False) -> Union[pl.DataFrame, pd.DataFrame]:
+def add_sequence_features(feats: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Add within-game sequence, times-through-order, and workload features.
 
     Consumes the output of :func:`pitch_features`. Within each plate
@@ -247,7 +247,7 @@ def add_sequence_features(feats: pl.DataFrame, *, return_as_pandas: bool = False
 
     df = feats.sort(["game_pk", "pitcher", "at_bat_number", "pitch_number"])
 
-    pa_keys: List[str] = ["game_pk", "pitcher", "at_bat_number"]
+    pa_keys: list[str] = ["game_pk", "pitcher", "at_bat_number"]
     df = df.with_columns(
         pl.col("pitch_type").shift(1).over(pa_keys).alias("prev_pitch_type"),
         pl.col("release_pos_x").shift(1).over(pa_keys).alias("prev_release_pos_x"),
@@ -256,7 +256,7 @@ def add_sequence_features(feats: pl.DataFrame, *, return_as_pandas: bool = False
         pl.col("plate_z").shift(1).over(pa_keys).alias("prev_plate_z"),
     )
 
-    game_keys: List[str] = ["game_pk", "pitcher"]
+    game_keys: list[str] = ["game_pk", "pitcher"]
     df = df.with_columns(
         (pl.col("pitch_number").cum_count().over(game_keys)).alias("cum_pitches_game"),
         (pl.col("at_bat_number").rank(method="dense").over(game_keys)).cast(pl.Int64).alias("batter_faced_index"),

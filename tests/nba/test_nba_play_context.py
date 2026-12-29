@@ -29,6 +29,7 @@ from sportsdataverse.nba import nba_play_context_constants as C
 from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 from sportsdataverse.nba.nba_play_context import (
     PLAY_CONTEXT_SHOTS_SCHEMA,
+    _shot_possessions,
     add_ctg_shot_zones,
     add_play_context,
     add_start_type_detail,
@@ -481,3 +482,46 @@ def test_team_play_context_pandas_and_empty():
     out = team_play_context(pl.DataFrame(), return_as_pandas=True)
     assert isinstance(out, pd.DataFrame)
     assert len(out) == 0
+
+
+def test_shot_context_rejects_duplicated_join_keys(frames):
+    enhanced = frames["0022200001"]
+    poss = add_play_context(enhanced)
+    with pytest.raises(ValueError, match="duplicate possession_number"):
+        build_play_context_shots(pl.concat([poss, poss.head(1)]), enhanced)
+
+    # Order 9 is the captured unassisted putback checked above.
+    shot = enhanced.filter(pl.col("order_index") == 9)
+    with pytest.raises(ValueError, match="duplicate order_index"):
+        build_play_context_shots(poss, pl.concat([enhanced, shot]))
+    overlap = poss.filter((pl.col("start_order_index") <= 9) & (pl.col("end_order_index") >= 9)).with_columns(
+        pl.col("possession_number") + poss["possession_number"].max()
+    )
+    with pytest.raises(ValueError, match="overlapping possessions"):
+        build_play_context_shots(pl.concat([poss, overlap]), enhanced)
+
+
+def test_shot_index_preserves_unmatched_events_for_inspection(frames):
+    enhanced = frames["0022200001"]
+    poss = add_play_context(enhanced)
+    missing = poss.filter((pl.col("start_order_index") > 9) | (pl.col("end_order_index") < 9))
+    assert _shot_possessions(missing, enhanced.to_dicts())[9] is None
+    assert 9 not in build_play_context_shots(missing, enhanced)["order_index"]
+
+
+def test_play_context_requires_the_raw_payload(monkeypatch, frames):
+    from sportsdataverse.nba import nba_stats
+    from sportsdataverse.nba.nba_play_context import _fetch_pbp
+
+    game = GAMES[0]
+    raw = json.loads((FXROOT / game / "playbyplayv3.json").read_text())
+
+    def fetch(*, game_id, return_parsed):
+        assert game_id == game and return_parsed is False
+        return raw
+
+    monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", fetch)
+    assert _fetch_pbp(game) is raw
+    monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", lambda **kwargs: frames[game])
+    with pytest.raises(TypeError, match="return_parsed=False"):
+        _fetch_pbp(game)

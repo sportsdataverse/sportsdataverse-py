@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Analytics: nba_tracking–
 
 ### nba_tracking_rim_protect_value {#nba_tracking_rim_protect_value}
 
-`nba_tracking_rim_protect_value(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, source: 'str' = 'leaguedash', max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None, _defend_get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_rim_protect_value(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, source: 'str' = 'leaguedash', max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None, _defend_get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Rim-protection / shot-defend points-saved over expected, per player-season.
 
@@ -36,12 +36,12 @@ by attempt volume (capped, optional -- never a hard dependency);
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `source` | `str` | `'leaguedash'` | `"leaguedash"` (default) or `"shotdefend"`. |
 | `max_players` | `int` | `0` | Cap on per-player `shotdefend` enrichment fetches; ignored unless `source="shotdefend"`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
-| `_defend_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_playerdashptshotdefend`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_defend_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_playerdashptshotdefend`. |
 
 **Returns**
 
@@ -59,7 +59,7 @@ print(df.sort("rim_protect_pts_saved", descending=True).head())
 
 ### nba_tracking_shot_diet_value {#nba_tracking_shot_diet_value}
 
-`nba_tracking_shot_diet_value(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_shot_diet_value(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Catch-&-shoot vs pull-up points-over-expected, per player-season.
 
@@ -80,9 +80,9 @@ comes from catch-&-shoot, negative from off-the-dribble.
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to each fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute each measure's baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`, dispatched by the `pt_measure_type` kwarg for each of the two calls. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`, dispatched by the `pt_measure_type` kwarg for each of the two calls. |
 
 **Returns**
 
@@ -100,7 +100,7 @@ print(df.sort("cs_pts_oe", descending=True).head())
 
 ### nba_tracking_touch_value {#nba_tracking_touch_value}
 
-`nba_tracking_touch_value(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_touch_value(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Touch / possession-time value over expected, per player-season.
 
@@ -118,9 +118,9 @@ independent of touch volume.
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
 
 **Returns**
 
@@ -138,7 +138,7 @@ print(df.sort("pts_per_touch_oe", descending=True).head())
 
 ### nbadraft_mock_draft {#nbadraft_mock_draft}
 
-`nbadraft_mock_draft(year: 'Optional[int]' = None, *, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nbadraft_mock_draft(year: 'int | None' = None, *, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The current consensus mock draft from NBADraft.net.
 
@@ -152,7 +152,7 @@ tables are static. A traded pick's team cell carries `*`, which is stripped.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `year` | `Optional[int]` | `None` | Draft year (e.g. `2025`). `None` (default) reads the site's current mock; a year uses the `/nba-mock-drafts/{year}/` path where NBADraft.net has one. |
+| `year` | `int \| None` | `None` | Draft year (e.g. `2025`). `None` (default) reads the site's current mock; a year uses the `/nba-mock-drafts/{year}/` path where NBADraft.net has one. |
 | `proxy` | `Any` | `None` | Proxy configuration forwarded to `~sportsdataverse.dl_utils.download` (`requests` `proxies=` shape). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -198,7 +198,7 @@ mock.filter((pl.col("round") == 1) & (pl.col("pick") <= 14))
 
 ### player_play_context {#player_play_context}
 
-`player_play_context(possessions: 'pl.DataFrame', *, league_non_transition_ppp: 'Optional[float]' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`player_play_context(possessions: 'pl.DataFrame', *, league_non_transition_ppp: 'float | None' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-player offensive On/Off Play-Context table (CTG's On/Off page, offense half).
 
@@ -225,7 +225,7 @@ Requires `off_player_1..5` from
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame from `add_play_context` **with lineups attached**. |
-| `league_non_transition_ppp` | `Optional[float]` | `None` | Pts+/Poss baseline; see `team_play_context`. One baseline is shared across the on and off sides so the diffs are comparable. |
+| `league_non_transition_ppp` | `float \| None` | `None` | Pts+/Poss baseline; see `team_play_context`. One baseline is shared across the on and off sides so the diffs are comparable. |
 | `apply_ctg_filters` | `bool` | `True` | Drop garbage-time / heave / non-counting possessions first. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -398,56 +398,29 @@ print(oc.shape)
 
 ### players_on_court_from_quarter_boxscores {#players_on_court_from_quarter_boxscores}
 
-`players_on_court_from_quarter_boxscores(enhanced_pbp: 'pl.DataFrame', period_boxscores: 'Dict[int, dict]', raw_box: 'Optional[dict]' = None, *, home_team_id: 'int', away_team_id: 'int') -> 'pl.DataFrame'`
+`players_on_court_from_quarter_boxscores(enhanced_pbp: 'pl.DataFrame', period_boxscores: 'dict[int, dict]', raw_box: 'dict | None' = None, *, home_team_id: 'int', away_team_id: 'int') -> 'pl.DataFrame'`
 
 Reconstruct the 5-on-5 on-court lineup, seeding each period exactly where possible.
 
-A structural sibling of `players_on_court_from_pbp` — same
-`LINEUPS_SCHEMA` output, same sub-batching walk / ffill-bfill / ascending
-sort tail — whose only difference is *how each period is seeded*: when
-that period's range-boxscore (`_period_box_oncourt`) narrows to
-exactly 5 on-court candidates for a team, the period is seeded EXACTLY
-from it; otherwise it falls back to what `players_on_court_from_pbp`
-does: the listed starters of `raw_box` for the first period, and for the
-others first-appearance inference (`_period_starters`, carrying the
-prior period's ending lineup as the silent-starter fallback). It also falls
-back when the five from the box leave more of the period's plays to players
-off the floor than that inference does: a few games' range boxes list the
-wrong players (WNBA 1020700066). See `_period_box_oncourt` for the
-narrowing recipe (empirically re-derived against pbpstats'
-`StartOfPeriod._get_starters_from_boxscore_request` — see that
-function's docstring for the concrete evidence behind its zero-sentinel
-polarity).
+This uses the same substitution walk, forward and backward filling, and sort order as
+`players_on_court_from_pbp`. Each team starts a period with the five players identified
+by `_period_box_oncourt` when possible. The inferred lineup wins if the box does not
+identify exactly five players or if the inferred lineup leaves fewer actions attributed to
+players off the floor (as in WNBA game 1020700066). Ties favor the box.
 
-Substitution name resolution merges up to three sources via
-`_merge_name_maps`: `_name_map_from_period_boxes` (the union
-of every period's range-box roster), `_name_map_from_pbp_actors`
-(every row's own actor identity — covers bench players who never touch a
-period boundary but do record at least one action), and — when the
-caller supplies it — `_boxscore_name_map` over the full-game
-`raw_box` payload, the SAME full-roster source
-`players_on_court_from_pbp` uses. That third source is what fixes
-the one residual name-resolution gap the first two cannot cover: a
-player who is subbed in and then records **zero** further pbp actions for
-the rest of the game (so never appears in `_name_map_from_pbp_actors`)
-and never happens to be on court at an exact period-opening tick (so
-never appears in `_name_map_from_period_boxes`) is still present in the
-full-game boxscore roster — which lists every player on both teams
-regardless of playing time — and therefore still resolvable. Passing
-`raw_box` is optional (`None` preserves the pre-existing two-source
-behavior) but strongly recommended: without it this producer's per-game
-agreement with the gamerotation oracle can regress well below
-`players_on_court_from_pbp`'s own floor on a fixture with a
-late, stat-less bench appearance (see
-`tests/nba/test_nba_lineups.py::test_quarter_box_agreement_floors`).
+For the fallback, the first period uses listed starters when available. Otherwise
+`_period_starters` uses first appearances and carries over the previous period's
+closing lineup to fill gaps. Supply `raw_box` to identify substitutes who appear in
+neither a period-opening box nor a recorded action, such as a late bench player who
+records no stats. Without the full roster these substitutions may remain unresolved.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `enhanced_pbp` | `DataFrame` |  | Output of `~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`. Must carry `game_id`, `action_number`, `order_index`, `period`, `team_id`, `person_id`, `player_name`, `player_name_i`, `description`, `is_substitution`. |
-| `period_boxscores` | `Dict[int, dict]` |  | `{period: raw_boxscoretraditionalv3_range_payload}` — one entry per period, captured at that period's `_period_start_range` window. A missing period key falls back to pbp seeding for that period only (never raises). |
-| `raw_box` | `Optional[dict]` | `None` | Optional raw full-game `boxscoretraditionalv3` payload (the same one `players_on_court_from_pbp` and `boxscore_home_away` consume) — supplies the full-roster name map described above, and the listed starters that seed the first period when its own box doesn't. `None` (default) falls back to resolving names from `period_boxscores` + pbp actors only, and to inferring the first period's five from its plays. |
+| `period_boxscores` | `dict[int, dict]` |  | `{period: raw_boxscoretraditionalv3_range_payload}` — one entry per period, captured at that period's `_period_start_range` window. A missing period key falls back to pbp seeding for that period only (never raises). |
+| `raw_box` | `dict \| None` | `None` | Optional raw full-game `boxscoretraditionalv3` payload (the same one `players_on_court_from_pbp` and `boxscore_home_away` consume) — supplies the full-roster name map described above, and the listed starters that seed the first period when its own box doesn't. `None` (default) falls back to resolving names from `period_boxscores` + pbp actors only, and to inferring the first period's five from its plays. |
 | `home_team_id` | `int` |  | Home team id (from `boxscore_home_away`). |
 | `away_team_id` | `int` |  | Away team id (from `boxscore_home_away`). |
 
@@ -493,7 +466,7 @@ print(oc.shape)
 
 ### players_on_court_from_rotation {#players_on_court_from_rotation}
 
-`players_on_court_from_rotation(enhanced_pbp: 'pl.DataFrame', rotation: 'dict[str, list[dict]]', *, home_team_id: 'int', away_team_id: 'int', league_id: 'Optional[str]' = None) -> 'pl.DataFrame'`
+`players_on_court_from_rotation(enhanced_pbp: 'pl.DataFrame', rotation: 'dict[str, list[dict]]', *, home_team_id: 'int', away_team_id: 'int', league_id: 'str | None' = None) -> 'pl.DataFrame'`
 
 Reconstruct the 5-on-5 on-court lineup via the rotation (gamerotation) algorithm.
 
@@ -511,7 +484,7 @@ The rotation dict may use either `"HomeTeam"`/`"AwayTeam"` or
 | `rotation` | `dict[str, list[dict]]` |  | Parsed rotation dict, typically from `parse_rotation_resultsets`. Each team's list contains stint dicts with numeric `PERSON_ID`, `IN_TIME_REAL`, `OUT_TIME_REAL`. |
 | `home_team_id` | `int` |  | Integer team ID of the home team. |
 | `away_team_id` | `int` |  | Integer team ID of the away team. |
-| `league_id` | `Optional[str]` | `None` | `"00"` NBA, `"10"` WNBA, `"15"` Summer League, `"20"` G League. Sets the period lengths the rotation clock runs on; when `None` the league is read off the game id. |
+| `league_id` | `str \| None` | `None` | `"00"` NBA, `"10"` WNBA, `"15"` Summer League, `"20"` G League. Sets the period lengths the rotation clock runs on; when `None` the league is read off the game id. |
 
 **Returns**
 
@@ -781,7 +754,7 @@ print(rf.o_ratings[201939])   # per-100 offensive rating through Dec 1
 
 ### rotowire_injuries {#rotowire_injuries}
 
-`rotowire_injuries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`rotowire_injuries(*, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The current NBA injury report from RotoWire.
 
@@ -845,7 +818,7 @@ injuries.filter(pl.col("status") == "Out").select("player", "team", "injury")
 
 ### score_shot_xpoints {#score_shot_xpoints}
 
-`score_shot_xpoints(shots: 'pl.DataFrame', league_avgs: 'pl.DataFrame', *, league_id: 'str' = '00', model: "Literal['zone', 'location'] | None" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`score_shot_xpoints(shots: 'pl.DataFrame', league_avgs: 'pl.DataFrame', *, league_id: 'str' = '00', model: "Literal['zone', 'location'] | None" = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score each shot with its make chance and expected points.
 
@@ -897,7 +870,7 @@ scored.group_by("player_id").agg(pl.col("xpoints").sum())
 
 ### shooter_talent {#shooter_talent}
 
-`shooter_talent(scored_shots: 'pl.DataFrame', *, league_id: 'str' = '00', min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`shooter_talent(scored_shots: 'pl.DataFrame', *, league_id: 'str' = '00', min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Regressed shooter true-talent: make%-above-expected, shrunk to the mean.
 
@@ -936,7 +909,7 @@ talent.sort("talent_pct", descending=True).head(15)
 
 ### shot_selection_quality {#shot_selection_quality}
 
-`shot_selection_quality(scored_shots: 'pl.DataFrame', *, min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`shot_selection_quality(scored_shots: 'pl.DataFrame', *, min_attempts: 'int' = 50, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Player shot-selection quality: mean expected value vs the league mean.
 
@@ -1003,7 +976,7 @@ skill = shrink_clutch(clutch_delta(clutch_frame, baseline_frame))
 
 ### spotrac_team_cap {#spotrac_team_cap}
 
-`spotrac_team_cap(season: 'Optional[int]' = None, *, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`spotrac_team_cap(season: 'int | None' = None, *, proxy: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team salary-cap allocations from Spotrac.
 
@@ -1019,7 +992,7 @@ abbreviation (`"ORL ORL"`), so only the first token is kept, and every
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season in 4-digit ENDING-year form (`2024` = the 2023-24 season). Defaults to `~sportsdataverse.nba.nba_schedule.most_recent_nba_season`. |
+| `season` | `int \| None` | `None` | Season in 4-digit ENDING-year form (`2024` = the 2023-24 season). Defaults to `~sportsdataverse.nba.nba_schedule.most_recent_nba_season`. |
 | `proxy` | `Any` | `None` | Proxy configuration forwarded to `~sportsdataverse.dl_utils.download` (`requests` `proxies=` shape). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -1129,7 +1102,7 @@ poss = team_pace_projection("1", "2", ratings)
 
 ### team_play_context {#team_play_context}
 
-`team_play_context(possessions: 'pl.DataFrame', *, league_non_transition_ppp: 'Optional[float]' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`team_play_context(possessions: 'pl.DataFrame', *, league_non_transition_ppp: 'float | None' = None, apply_ctg_filters: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Roll possessions up into CTG's team Play-Context table.
 
@@ -1150,7 +1123,7 @@ team does** in a possession that did not start with transition. ... We take the
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Frame from `add_play_context`. |
-| `league_non_transition_ppp` | `Optional[float]` | `None` | League-average points per 100 possessions on non-transition-start possessions. Computed from the frame when omitted. |
+| `league_non_transition_ppp` | `float \| None` | `None` | League-average points per 100 possessions on non-transition-start possessions. Computed from the frame when omitted. |
 | `apply_ctg_filters` | `bool` | `True` | Drop garbage-time, heave and non-counting possessions first (CTG's default view). Set `False` for the unfiltered totals. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

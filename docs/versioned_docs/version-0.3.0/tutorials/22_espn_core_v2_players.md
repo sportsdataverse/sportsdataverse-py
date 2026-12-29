@@ -122,11 +122,11 @@ career.filter(
     │ ---           ┆ ---          ┆ ---                ┆ ---                             │
     │ str           ┆ str          ┆ str                ┆ str                             │
     ╞═══════════════╪══════════════╪════════════════════╪═════════════════════════════════╡
-    │ general       ┆ rebounds     ┆ 4530               ┆ The total number of rebounds (… │
-    │ general       ┆ gamesPlayed  ┆ 537                ┆ Games Played                    │
+    │ general       ┆ rebounds     ┆ 4538               ┆ The total number of rebounds (… │
+    │ general       ┆ gamesPlayed  ┆ 539                ┆ Games Played                    │
     │ general       ┆ tripleDouble ┆ 91                 ┆ The number of times double dig… │
-    │ offensive     ┆ assists      ┆ 4410               ┆ The number of times a player w… │
-    │ offensive     ┆ points       ┆ 15858              ┆ The number of points scored.    │
+    │ offensive     ┆ assists      ┆ 4425               ┆ The number of times a player w… │
+    │ offensive     ┆ points       ┆ 15921              ┆ The number of points scored.    │
     │ offensive     ┆ avgPoints    ┆ 29.5               ┆ The average number of points s… │
     └───────────────┴──────────────┴────────────────────┴─────────────────────────────────┘
 
@@ -158,7 +158,7 @@ print(f"{log['count'][0]} games this season, on {log['page_count'][0]} pages")
 log.select("event_id", "team_id", "played").head()
 ```
 
-    24 games this season, on 1 pages
+    25 games this season, on 1 pages
 
 
 
@@ -193,25 +193,25 @@ injuries.select(
 ).head()
 ```
 
-    112 players listed
+    116 players listed
 
 
 
 
 
     shape: (5, 6)
-    ┌────────────┬─────────────────────┬───────────────────┬────────┬─────────────┬────────────────────┐
-    │ as_of_date ┆ athlete_display_nam ┆ team_display_name ┆ status ┆ detail_type ┆ detail_return_date │
-    │ ---        ┆ e                   ┆ ---               ┆ ---    ┆ ---         ┆ ---                │
-    │ date       ┆ ---                 ┆ str               ┆ str    ┆ str         ┆ str                │
-    │            ┆ str                 ┆                   ┆        ┆             ┆                    │
-    ╞════════════╪═════════════════════╪═══════════════════╪════════╪═════════════╪════════════════════╡
-    │ 2026-12-22 ┆ Aaron Wiggins       ┆ Atlanta Hawks     ┆ Out    ┆ Achilles    ┆ 2027-01-10         │
-    │ 2026-12-22 ┆ Mouhamed Gueye      ┆ Atlanta Hawks     ┆ Out    ┆ Foot        ┆ 2027-01-07         │
-    │ 2026-12-22 ┆ CJ McCollum         ┆ Atlanta Hawks     ┆ Out    ┆ Calf        ┆ 2026-12-26         │
-    │ 2026-12-22 ┆ Jalen Johnson       ┆ Atlanta Hawks     ┆ Out    ┆ Ankle       ┆ 2026-12-26         │
-    │ 2026-12-22 ┆ Asa Newell          ┆ Atlanta Hawks     ┆ Out    ┆ Toe         ┆ 2027-03-17         │
-    └────────────┴─────────────────────┴───────────────────┴────────┴─────────────┴────────────────────┘
+    ┌────────────┬───────────────────┬───────────────────┬────────────┬─────────────┬──────────────────┐
+    │ as_of_date ┆ athlete_display_n ┆ team_display_name ┆ status     ┆ detail_type ┆ detail_return_da │
+    │ ---        ┆ ame               ┆ ---               ┆ ---        ┆ ---         ┆ te               │
+    │ date       ┆ ---               ┆ str               ┆ str        ┆ str         ┆ ---              │
+    │            ┆ str               ┆                   ┆            ┆             ┆ str              │
+    ╞════════════╪═══════════════════╪═══════════════════╪════════════╪═════════════╪══════════════════╡
+    │ 2026-12-28 ┆ Jalen Johnson     ┆ Atlanta Hawks     ┆ Out        ┆ Ankle       ┆ 2027-01-07       │
+    │ 2026-12-28 ┆ Corey Kispert     ┆ Atlanta Hawks     ┆ Day-To-Day ┆ Personal    ┆ 2026-12-29       │
+    │ 2026-12-28 ┆ CJ McCollum       ┆ Atlanta Hawks     ┆ Out        ┆ Calf        ┆ 2026-12-29       │
+    │ 2026-12-28 ┆ Mouhamed Gueye    ┆ Atlanta Hawks     ┆ Out        ┆ Foot        ┆ 2027-01-11       │
+    │ 2026-12-28 ┆ Aaron Wiggins     ┆ Atlanta Hawks     ┆ Out        ┆ Achilles    ┆ 2027-01-07       │
+    └────────────┴───────────────────┴───────────────────┴────────────┴─────────────┴──────────────────┘
 
 
 
@@ -225,7 +225,7 @@ print(hurt["athlete_display_name"])
 nba.espn_nba_player_injuries(athlete_id=hurt["athlete_id"], season=SEASON).select("date", "status", "type_description")
 ```
 
-    Aaron Wiggins
+    Jalen Johnson
 
 
 
@@ -237,7 +237,7 @@ nba.espn_nba_player_injuries(athlete_id=hurt["athlete_id"], season=SEASON).selec
     │ ---               ┆ ---    ┆ ---              │
     │ str               ┆ str    ┆ str              │
     ╞═══════════════════╪════════╪══════════════════╡
-    │ 2026-12-19T21:43Z ┆ Out    ┆ out              │
+    │ 2026-12-28T23:10Z ┆ Out    ┆ out              │
     └───────────────────┴────────┴──────────────────┘
 
 
@@ -437,22 +437,22 @@ big.select("player", "milestone", "needs", *nights).head(10)
 
 
     shape: (10, 6)
-    ┌────────────────────┬───────────┬───────┬────────────────┬────────────────┬───────────────┐
-    │ player             ┆ milestone ┆ needs ┆ first          ┆ even           ┆ safe          │
-    │ ---                ┆ ---       ┆ ---   ┆ ---            ┆ ---            ┆ ---           │
-    │ str                ┆ i64       ┆ i64   ┆ str            ┆ str            ┆ str           │
-    ╞════════════════════╪═══════════╪═══════╪════════════════╪════════════════╪═══════════════╡
-    │ Stephen Curry      ┆ 27000     ┆ 10    ┆ Dec 22 vs DAL  ┆ Dec 22 vs DAL  ┆ Dec 22 vs DAL │
-    │ Trae Young         ┆ 13000     ┆ 5     ┆ Dec 22 vs TOR  ┆ Dec 22 vs TOR  ┆ Dec 22 vs TOR │
-    │ Donovan Mitchell   ┆ 16000     ┆ 18    ┆ Dec 23 at WSH  ┆ Dec 23 at WSH  ┆ Dec 23 at WSH │
-    │ Joel Embiid        ┆ 14000     ┆ 34    ┆ Dec 25 at LAL  ┆ Dec 25 at LAL  ┆ Dec 27 at LAC │
-    │ Bam Adebayo        ┆ 11000     ┆ 51    ┆ Dec 25 at BOS  ┆ Dec 27 vs CHA  ┆ Dec 29 at DAL │
-    │ Karl-Anthony Towns ┆ 17000     ┆ 62    ┆ Dec 27 vs BKN  ┆ Dec 30 at UTAH ┆ Dec 31 at PHX │
-    │ Luka Doncic        ┆ 16000     ┆ 142   ┆ Dec 29 vs HOU  ┆ Dec 31 at NO   ┆ Jan  3 at TOR │
-    │ Devin Booker       ┆ 19000     ┆ 151   ┆ Dec 31 vs NY   ┆ Jan  4 vs BOS  ┆ Jan 10 vs CHI │
-    │ Jayson Tatum       ┆ 15000     ┆ 147   ┆ Jan  1 at UTAH ┆ Jan  4 at PHX  ┆ Jan  9 at LAC │
-    │ Julius Randle      ┆ 16000     ┆ 182   ┆ Jan  4 at UTAH ┆ Jan  9 vs HOU  ┆ Jan 16 at BOS │
-    └────────────────────┴───────────┴───────┴────────────────┴────────────────┴───────────────┘
+    ┌────────────────────┬───────────┬───────┬────────────────┬───────────────┬───────────────┐
+    │ player             ┆ milestone ┆ needs ┆ first          ┆ even          ┆ safe          │
+    │ ---                ┆ ---       ┆ ---   ┆ ---            ┆ ---           ┆ ---           │
+    │ str                ┆ i64       ┆ i64   ┆ str            ┆ str           ┆ str           │
+    ╞════════════════════╪═══════════╪═══════╪════════════════╪═══════════════╪═══════════════╡
+    │ Stephen Curry      ┆ 27000     ┆ 10    ┆ Dec 22 vs DAL  ┆ Dec 22 vs DAL ┆ Dec 22 vs DAL │
+    │ Trae Young         ┆ 13000     ┆ 5     ┆ Dec 22 vs TOR  ┆ Dec 22 vs TOR ┆ Dec 22 vs TOR │
+    │ Bam Adebayo        ┆ 11000     ┆ 27    ┆ Dec 23 vs CHI  ┆ Dec 25 at BOS ┆ Dec 25 at BOS │
+    │ Joel Embiid        ┆ 14000     ┆ 34    ┆ Dec 25 at LAL  ┆ Dec 25 at LAL ┆ Dec 27 at LAC │
+    │ Karl-Anthony Towns ┆ 17000     ┆ 40    ┆ Dec 25 vs SA   ┆ Dec 25 vs SA  ┆ Dec 27 vs BKN │
+    │ Luka Doncic        ┆ 16000     ┆ 103   ┆ Dec 27 vs MEM  ┆ Dec 27 vs MEM ┆ Dec 31 at NO  │
+    │ Devin Booker       ┆ 19000     ┆ 111   ┆ Dec 30 vs PHI  ┆ Dec 31 vs NY  ┆ Jan  4 vs BOS │
+    │ Jayson Tatum       ┆ 15000     ┆ 147   ┆ Jan  1 at UTAH ┆ Jan  4 at PHX ┆ Jan  9 at LAC │
+    │ James Harden       ┆ 30000     ┆ 129   ┆ Jan  3 at HOU  ┆ Jan  7 at ORL ┆ Jan 15 at MIL │
+    │ Julius Randle      ┆ 16000     ┆ 172   ┆ Jan  4 at UTAH ┆ Jan  7 vs MIA ┆ Jan 14 at PHI │
+    └────────────────────┴───────────┴───────┴────────────────┴───────────────┴───────────────┘
 
 
 

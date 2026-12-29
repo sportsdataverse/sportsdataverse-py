@@ -52,7 +52,8 @@ pl.concat([saved, new], how="vertical_relaxed")
 - `venue_id` in `load_mlb_park_dimensions()`. The published file changed, so this one applies to every version of the
   package ([#1812](https://github.com/sportsdataverse/sportsdataverse-py/pull/1812));
 - `id_play` in `load_cfb_pbp_r()`, which was `Float64`
-  ([#1926](https://github.com/sportsdataverse/sportsdataverse-py/pull/1926));
+  ([#1926](https://github.com/sportsdataverse/sportsdataverse-py/pull/1926)), and `home_team_id` and
+  `away_team_id`, which its files now store as text ([#2231](https://github.com/sportsdataverse/sportsdataverse-py/pull/2231));
 - the ids, counts and indexes of `mlb_statcast_leaderboard_park_factors()`, which were text
   ([#1879](https://github.com/sportsdataverse/sportsdataverse-py/pull/1879)).
 
@@ -141,15 +142,25 @@ These change values without asking you to change code. Compare or store the numb
   (#2125, #2132)
 - **HockeyTech clocks** (PWHL, AHL and the others): `clock` was a minute low on whole minutes, and `sec_from_start` started
   over at the third overtime. Frames you saved won't match new ones. (#1929)
+- **PWHL levels:** `pwhl_predict_games()` and `pwhl_game_total()` expect 4.84 goals a game, not 5.20, and the ratings of
+  `pwhl_team_ratings()` shift by a constant. `pwhl_player_props()` moves by about 0.01. `home_win_prob` stays. (#2183)
 - **Lines and pairs:** `nhl_unit_ratings()` and `pwhl_unit_ratings()` count 5-on-5 only. `strength_states=None` counts
   every situation. (#1929)
 
 **Basketball**
 
+- **NBA win probability during a game:** `nba_in_game_win_prob()` and `score_win_prob(league="nba")` use a formula of the
+  lead, the clock and the pregame chance, not boosted trees. The biggest changes are in games with a heavy favorite,
+  where the old model all but ignored the score. Excitement and win probability added change with it. (#2222)
 - **NCAA tournament field:** `project_bracket()` and `season_bracketology()` use the season's own field size, 76 teams in
   2027, not always 68. Pass `field_size=68` for the old one. (#2138)
 - **College season win probability:** `build_mbb_season_wp()` and `build_wbb_season_wp()` start from the prior-blended
   projection. `pregame="weekly"` keeps the old number. (#2167)
+- **College play-by-play files:** the win probabilities in `load_mbb_pbp()` and `load_wbb_pbp()` start from the
+  prior-blended pregame number too, in every version of the package. Download again any file from before December 29,
+  2026. (#2215)
+- **Older NBA and WNBA games:** `nba_rated_priors()` and `nba_pregame_projections()` now rate 1,373 games that had no
+  probability, because two sources spelled a team differently. (#2207)
 - **Tempo and pace:** college `adj_tempo` is per 40 minutes, and NBA and WNBA `adj_pace` per regulation game: overtime is
   scaled out. (#1677)
 - **College possessions:** `ncaa_mbb_possessions()` and `ncaa_wbb_possessions()` keep a possession whose five players are
@@ -163,6 +174,9 @@ These change values without asking you to change code. Compare or store the numb
 
 **Football**
 
+- **Rebuilt college files:** every season of `load_cfb_pbp()` and of the tables built from it was rebuilt on December 28,
+  2026, and `load_cfb_pbp_r()` for 2014 to 2025 on December 29. This applies to every version of the package: download
+  saved files again. (#2231)
 - **First downs:** `first_down_created` marks the play that gained the first down, as ESPN's box score counts it. It used
   to mean that the next snap was a first down, so it missed touchdowns. (#1681)
 - **Third downs:** the curves behind `third_down_expected` are refitted. An NFL third and one is now expected to convert

@@ -90,3 +90,39 @@ def test_receipt_audit_distinguishes_an_undated_response_from_a_missing_file(tmp
     assert missing == {**keys[1], "status": "missing"}
     with pytest.raises(NotADirectoryError):
         receipt_candidates(keys, tmp_path / "absent")
+
+
+def test_receipt_must_match_independent_schedule(tmp_path: Path) -> None:
+    """Use the raw collector's 1b2d45a4 capture, including the schedule at fc07711f6f."""
+    pair = json.loads(CAPTURE.with_name("pregame_401874417.json").read_bytes())
+    receipt = pair["receipt"]
+    schedule = pl.DataFrame([pair["schedule"]])
+    path = tmp_path / "401874417.json"
+    path.write_text(json.dumps(receipt), encoding="utf8")
+    games = [{"season": 2026, "game": 401874417}]
+    (candidate,) = receipt_candidates(games, tmp_path, schedule=schedule)
+    assert candidate["status"] == "candidate"
+    assert (candidate["odds_provider"], candidate["odds_line_type"]) == ("DraftKings", "current")
+    assert (candidate["game_spread"], candidate["over_under"]) == (-2.5, 42.5)
+    for bad in (schedule.clear(), pl.concat([schedule, schedule]), schedule.with_columns(time_valid=pl.lit(False))):
+        assert receipt_candidates(games, tmp_path, schedule=bad)[0]["status"] == "invalid"
+    # Both times in the envelope can be ordered correctly while its claimed kickoff is wrong.
+    receipt["kickoff"] = "2026-12-26T18:00Z"
+    path.write_text(json.dumps(receipt), encoding="utf8")
+    (rejected,) = receipt_candidates(games, tmp_path, schedule=schedule)
+    assert rejected["status"] == "invalid" and "differs from schedule" in rejected["reason"]
+
+
+def test_observation_alone_does_not_date_the_decision(tmp_path: Path) -> None:
+    pair = json.loads(CAPTURE.with_name("pregame_401874417.json").read_bytes())
+    receipt = pair["receipt"]
+    schedule = pl.DataFrame([pair["schedule"]])
+    path = tmp_path / "401874417.json"
+    games = [{"season": 2026, "game": 401874417}]
+    path.write_text(json.dumps(receipt), encoding="utf8")
+    (missing,) = receipt_candidates(games, tmp_path, schedule=schedule, require_decision=True)
+    assert missing["status"] == "invalid" and "timezone-aware" in missing["reason"]
+    for decision in ("2026-12-25T01:41:26Z", "2026-12-26T12:00:00-05:00"):
+        path.write_text(json.dumps({**receipt, "decided_at": decision}), encoding="utf8")
+        (invalid,) = receipt_candidates(games, tmp_path, schedule=schedule, require_decision=True)
+        assert invalid["status"] == "invalid" and "Decision" in invalid["reason"]

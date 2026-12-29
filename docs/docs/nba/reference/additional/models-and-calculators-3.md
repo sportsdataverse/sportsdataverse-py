@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Models and calculators: nb
 
 ### nba_expected_turnovers {#nba_expected_turnovers}
 
-`nba_expected_turnovers(season: 'str', *, league_id: 'str' = '00', base: 'Optional[pl.DataFrame]' = None, player_mix: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_expected_turnovers(season: 'str', *, league_id: 'str' = '00', base: 'pl.DataFrame | None' = None, player_mix: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Expected TOV + residual ball-security skill from Synergy play-type mix.
 
@@ -34,8 +34,8 @@ runs lower than model (3)'s -- see the oracle gate for the observed floor.
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2023-24"`. |
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
-| `base` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base` measure) frame: `player_id`, `tov`, `poss` (bypasses the live fetch). |
-| `player_mix` | `Optional[DataFrame]` | `None` | Injected Synergy player-level offensive mix: `player_id`, `play_type`, `poss`, `turnover_freq`. |
+| `base` | `DataFrame \| None` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base` measure) frame: `player_id`, `tov`, `poss` (bypasses the live fetch). |
+| `player_mix` | `DataFrame \| None` | `None` | Injected Synergy player-level offensive mix: `player_id`, `play_type`, `poss`, `turnover_freq`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -107,17 +107,16 @@ print(ff.sort("efg__off", descending=True).head())
 
 ### nba_in_game_win_prob {#nba_in_game_win_prob}
 
-`nba_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-play home win probability from the bundled in-game model.
 
-Scores `in_game_features` through the committed artifact
-(`sportsdataverse/nba/models/nba_in_game_wp.ubj` for NBA, `wnba_in_game_wp.ubj`
-for WNBA): a shallow monotone-constrained xgboost booster fit by
-`tools/models/nba_prediction/train_in_game_wp.py` (NBA on 2022, 2023 and 2025,
-held out on 2026; WNBA on 2021-2024, held out on 2025). Within the final minute
-the clock reaches the model only through `margin_per_sqrt_sec`, so at a fixed
-lead the probability moves toward the leader as time runs out. This is the raw
+Scores `in_game_features` through the committed artifact, fit by
+`tools/models/nba_prediction/train_in_game_wp.py`. The NBA's
+(`sportsdataverse/nba/models/nba_in_game_wp.json`) is a logistic formula in the lead, the clock and the
+pregame number (fit on 2013-2023 and 2025, held out on 2026); possession is returned but not read. The
+WNBA's (`wnba_in_game_wp.ubj`) is a shallow monotone-constrained xgboost booster (2021-2024, held out on
+2025). Within the final minute both move toward the leader as time runs out at a fixed lead. This is the raw
 model output: it never applies the game result. `nba_game_page.score_win_prob` sets the
 last play of a finished game to the result, and that settle step is small now but
 not always zero (the WNBA booster saturates near 0.99 for a lead of 5 or more).
@@ -138,7 +137,7 @@ feed. See the fixtures README + SDD ledger.
 
 **Returns**
 
-One row per play: the `in_game_features` columns plus `home_win_prob`.
+One row per play: the `in_game_features` columns plus `home_win_prob`. For the NBA it is null on a play with no score or clock.
 
 | col_name | type | description |
 |---|---|---|
@@ -155,7 +154,7 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 
 | Exception | Description |
 |---|---|
-| `ImportError` | If the bundled artifact is an xgboost `.ubj` and `xgboost` is not installed. |
+| `ImportError` | If the bundled artifact is an xgboost `.ubj` (the WNBA's) and `xgboost` is not installed. |
 
 **Example**
 
@@ -215,7 +214,7 @@ df = nba_la_rapm(season_poss, season_shooting, {7: (0.4, 0.8)})
 
 ### nba_matchup_drapm {#nba_matchup_drapm}
 
-`nba_matchup_drapm(season: 'str', *, league_id: 'str' = '00', matchups: 'Optional[pl.DataFrame]' = None, config: 'Optional[PlaytypeConfig]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_matchup_drapm(season: 'str', *, league_id: 'str' = '00', matchups: 'pl.DataFrame | None' = None, config: 'PlaytypeConfig | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Matchup-based defensive RAPM (offense-quality-controlled).
 
@@ -239,8 +238,8 @@ low-double-digit points per 100 vs the league defender average.
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2023-24"`. |
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
-| `matchups` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leagueseasonmatchups`-shaped frame (bypasses the live fetch -- used for tests / oracle fixtures). |
-| `config` | `Optional[PlaytypeConfig]` | `None` | `~sportsdataverse.nba.nba_playtype_constants.PlaytypeConfig`; defaults to a fresh instance (`ridge_alphas` = the shared RAPM grid, `min_matchup_poss` = 25.0 inclusion floor). |
+| `matchups` | `DataFrame \| None` | `None` | Injected `nba_stats_leagueseasonmatchups`-shaped frame (bypasses the live fetch -- used for tests / oracle fixtures). |
+| `config` | `PlaytypeConfig \| None` | `None` | `~sportsdataverse.nba.nba_playtype_constants.PlaytypeConfig`; defaults to a fresh instance (`ridge_alphas` = the shared RAPM grid, `min_matchup_poss` = 25.0 inclusion floor). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -654,7 +653,7 @@ adv.filter(pl.col("season_type") == "Regular Season").sort("ts_pct_rank").select
 
 ### nba_predict_games {#nba_predict_games}
 
-`nba_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Vectorized pregame predictions for a schedule of games.
 

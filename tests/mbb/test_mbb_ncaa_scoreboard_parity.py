@@ -31,6 +31,7 @@ from sportsdataverse.mbb.mbb_ncaa_scoreboard import (
     NCAA_MBB_SEASON_DIVISIONS,
     SCOREBOARD_SCHEMA,
     _resolve_conference_id,
+    _scoreboard_game_ids,
     ncaa_mbb_date_games,
     parse_ncaa_bb_scoreboard,
 )
@@ -119,6 +120,17 @@ def test_mbb_scoreboard_game_ids_all_assigned(parsed: pl.DataFrame) -> None:
     assert parsed["game_id"].null_count() == 0
     assert parsed["game_id"].to_list() == oracle["game_id"].to_list()
     assert parsed["box_id"].to_list() == parsed["game_id"].to_list()
+
+
+def test_an_unpaired_box_marker_cannot_shift_game_ids(parsed: pl.DataFrame) -> None:
+    html = FIXTURE.read_text(encoding="utf-8")
+    scores = parsed["away_score"].to_list()
+    markers = parsed["box_id"].is_not_null().to_list()
+    assert _scoreboard_game_ids(html, 18703, scores, markers) == parsed["game_id"].to_list()
+    # Both are derived from the same row blocks. A shorter score vector
+    # previously truncated the marker vector without detecting the drift.
+    with pytest.raises(ValueError, match="zip"):
+        _scoreboard_game_ids(html, 18703, scores[:-1], markers)
 
 
 def test_mbb_date_games_offline_fetcher_injection() -> None:

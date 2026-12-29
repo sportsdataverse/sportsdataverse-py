@@ -125,6 +125,7 @@ from sportsdataverse.mbb.mbb_lineup_stats import lineup_to_team_report
 from sportsdataverse.mbb.mbb_rapm import (
     DEFAULT_RAPM_CONFIG,
     build_player_context,
+    build_priors,
     build_weak_prior_from_rapm,
     calc_collinearity_diag,
     calc_lineup_outputs,
@@ -347,6 +348,23 @@ def test_build_player_context_matches_snapshot(
     # the same values ("filtering now v rare").
     assert len(results["filtered_lineups"]("off")) == 5
     assert results["team_info"]["off_poss"]["value"] == 959
+
+
+def test_prior_columns_follow_ids_after_reordering_and_missing_history(rating_inputs: dict) -> None:
+    """Removing one captured baseline must not shift either projection onto a teammate."""
+    buckets = rating_inputs["samplePlayerStatsResponse"]["responses"][0]["aggregations"]["tri_filter"]["buckets"]
+    players = buckets["baseline"]["player"]["buckets"]
+    history = {p["key"]: p for p in players}
+    first, second = list(history)[:2]
+    original = build_priors(history, {}, 100.0, [first, second], -1)
+    reversed_history = dict(reversed(list(history.items())))
+    reordered = build_priors(reversed_history, {}, 100.0, [first, second], -1)
+    assert original == reordered
+    missing = build_priors({first: history[first]}, {}, 100.0, [second, first], -1)
+    absent = build_priors({}, {}, 100.0, [second], -1)
+    for projection in ("players_weak", "players_strong"):
+        assert missing[projection][1] == original[projection][0]
+        assert missing[projection][0] == absent[projection][0]
 
 
 def test_default_rapm_config_verbatim() -> None:
@@ -704,6 +722,43 @@ def _semi_real_test_context(reduced_filtered_lineups: list[dict]) -> dict:
 @pytest.fixture(scope="module")
 def rapm_inputs() -> dict:
     return load_rapm_inputs()
+
+
+def test_low_possession_offense_uses_its_own_ridge_grid(inputs: dict, rating_inputs: dict) -> None:
+    """The last captured lineup has 197 offensive possessions and five players."""
+    lineups = copy.deepcopy(first_lineup_list(inputs)[-1:])
+    report = lineup_to_team_report({"lineups": lineups, "avgOff": 100.0})
+    players = rating_inputs["samplePlayerStatsResponse"]["responses"][0]["aggregations"]["tri_filter"]["buckets"][
+        "baseline"
+    ]["player"]["buckets"]
+    ctx = build_player_context(report["players"], lineups, {p["key"]: copy.deepcopy(p) for p in players}, {}, 100.0)
+    assert ctx["off_lineup_poss"] == 197
+    assert ctx["col_to_player"] == ["Wiggins, Aaron", "Cowan, Anthony", "Scott, Donta", "Ayala, Eric", "Smith, Jalen"]
+    off, defense = calc_player_weights(ctx)
+    # A single lineup gives negative residual degrees of freedom in calculate_sd_rapm.
+    # Assert the exact warning here so unrelated numerical failures still surface.
+    with pytest.warns(RuntimeWarning, match="^invalid value encountered in sqrt$") as caught:
+        pair = pick_ridge_regression(off, defense, ctx, None, False)
+        diagnostics = pick_ridge_regression(off, defense, ctx, None, True)
+    assert all(
+        str(w.message) == "invalid value encountered in sqrt" and w.filename.endswith("mbb_rapm.py") for w in caught
+    )
+    for side, sweep, grid, coefficient, count in zip(
+        pair, diagnostics, ((1.9, 2.3), (1.25, 1.5)), (4.0722721154005, -3.58211332774564), (16, 15), strict=True
+    ):
+        # Every player appears on the court. The mean singular value is sqrt(5).
+        attempts = [a["ridge_lambda"] for a in side["prev_attempts"]]
+        assert attempts == pytest.approx(np.sqrt(5) * np.array(grid))
+        assert side["ridge_lambda"] == pytest.approx(attempts[-1])
+        assert side["rapm_adj_ppp"] == pytest.approx([coefficient] * 5)
+        assert len(sweep["prev_attempts"]) == count
+        # The selector stops asking for scores as soon as the first stable
+        # adjacent fit is eligible. Diagnostics also record the earlier grid.
+        assert sweep["prev_attempts"][3:5] == side["prev_attempts"]
+        # Diagnostics also see the three early steps, so the first eligible
+        # penalty already has a preceding coefficient vector to compare.
+        assert sweep["ridge_lambda"] == pytest.approx(attempts[0])
+        assert sweep["rapm_adj_ppp"] == pytest.approx(side["rapm_adj_ppp"])
 
 
 def test_build_weak_prior_from_rapm() -> None:

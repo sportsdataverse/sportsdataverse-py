@@ -44,7 +44,7 @@ Deliberate deviations from the R output (documented, semantics preserved):
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -197,6 +197,73 @@ def _r_max_int(name: str) -> pl.Expr:
     )
 
 
+def _full_possession_inputs(pbp: pl.DataFrame, fix_cross_game_leak: bool) -> tuple[pl.DataFrame, list[pl.Expr]]:
+    """Prepare the preceding event before grouping and the full set of possession aggregates."""
+    # BUG-4: R's `End = dplyr::lag(Event_Type)` (all_functions.R:3698) runs
+    # UNGROUPED over the whole frame, so in a multi-game frame each game's
+    # first possession leaks the PREVIOUS game's last event type (null only
+    # on the very first row). fix_cross_game_leak=False reproduces that —
+    # oracle parity depends on the leak.
+    end = pl.col("event_type").shift(1)
+    if fix_cross_game_leak:
+        end = end.over("game_id")
+    df = pbp.with_columns(end.alias("_end"))
+    is_shot = pl.col("event_type").is_in(SHOT_TYPES)
+    aggs = [
+        pl.col("home_score").first(),
+        pl.col("away_score").first(),
+        _pts(),
+        # R: `sum(!is.na(Player_2) > 0)` — operator precedence makes the
+        # `> 0` a no-op, so this is a COUNT of rows with a Player_2, not
+        # a boolean (the name lies; kept for parity).
+        pl.col("player_2").is_not_null().sum().cast(pl.Int64).alias("is_assisted"),
+        _r_max_int("is_transition"),
+        _r_max_int("is_garbage_time"),
+        pl.col("_end").first().alias("start_event_type"),
+        pl.col("poss_length").filter(is_shot).first().alias("first_shot_time"),
+        pl.col("event_type").filter(is_shot).first().alias("first_shot_type"),
+        pl.col("poss_length").last().alias("last_event_time"),
+        pl.col("event_type").last().alias("last_event_type"),
+    ]
+    return df, aggs
+
+
+def _aggregate_possessions(df: pl.DataFrame, keys: list[str], aggs: list[pl.Expr]) -> pl.DataFrame:
+    """Freeze the lineup before grouping so an in-possession substitution cannot split the score."""
+    # Event-level pbp lineups change at a dead-ball sub inside a possession (#1271); bigballR froze
+    # them per possession. A possession keeps the five on its first row, so it stays one row.
+    poss_keys = [k for k in keys if k not in _LINEUP_COLS]
+    df = df.with_columns(pl.col(c).first().over(poss_keys) for c in _LINEUP_COLS)
+
+    return (
+        df.group_by(keys)
+        .agg(aggs)
+        # dplyr::summarise(.groups="drop") emits groups sorted by the keys
+        # (C-locale byte order, NA groups last) — matched by polars' byte-wise
+        # sort with nulls_last.
+        .sort(keys, nulls_last=True)
+    )
+
+
+def _sort_possession_fives(out: pl.DataFrame) -> pl.DataFrame:
+    """Canonicalize home and away independently after selecting the first row of each possession."""
+    # all_functions.R:3726-3741 — alphabetical within-row lineup sort so a
+    # given lineup always occupies the same columns. R does this via
+    # apply(), chr-coercing the whole frame (Half_Status comes back chr);
+    # only the sort semantics are reproduced here — dtypes are kept.
+    return (
+        out.with_columns(
+            pl.concat_list([pl.col(c) for c in _HOME_COLS]).list.sort(nulls_last=True).alias("_hs"),
+            pl.concat_list([pl.col(c) for c in _AWAY_COLS]).list.sort(nulls_last=True).alias("_as"),
+        )
+        .with_columns(
+            [pl.col("_hs").list.get(i).alias(c) for i, c in enumerate(_HOME_COLS)]
+            + [pl.col("_as").list.get(i).alias(c) for i, c in enumerate(_AWAY_COLS)]
+        )
+        .drop("_hs", "_as")
+    )
+
+
 @overload
 def ncaa_mbb_possessions(
     pbp: pl.DataFrame,
@@ -227,7 +294,7 @@ def ncaa_mbb_possessions(
     fix_cross_game_leak: bool = True,
     drop_unknown_players: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]: ...
+) -> pl.DataFrame | pd.DataFrame: ...
 def ncaa_mbb_possessions(
     pbp: pl.DataFrame,
     *,
@@ -235,7 +302,7 @@ def ncaa_mbb_possessions(
     fix_cross_game_leak: bool = True,
     drop_unknown_players: bool = False,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Aggregate bigballR-contract play-by-play into one row per possession.
 
     Port of bigballR ``get_possessions`` (``all_functions.R:3686-3745``).
@@ -302,48 +369,10 @@ def ncaa_mbb_possessions(
         schema: pl.Schema = POSSESSIONS_SIMPLE_SCHEMA
     else:
         keys = list(_KEYS_FULL)
-        # BUG-4: R's `End = dplyr::lag(Event_Type)` (all_functions.R:3698) runs
-        # UNGROUPED over the whole frame, so in a multi-game frame each game's
-        # first possession leaks the PREVIOUS game's last event type (null only
-        # on the very first row). fix_cross_game_leak=False reproduces that —
-        # oracle parity depends on the leak.
-        end = pl.col("event_type").shift(1)
-        if fix_cross_game_leak:
-            end = end.over("game_id")
-        df = pbp.with_columns(end.alias("_end"))
-        is_shot = pl.col("event_type").is_in(SHOT_TYPES)
-        aggs = [
-            pl.col("home_score").first(),
-            pl.col("away_score").first(),
-            _pts(),
-            # R: `sum(!is.na(Player_2) > 0)` — operator precedence makes the
-            # `> 0` a no-op, so this is a COUNT of rows with a Player_2, not
-            # a boolean (the name lies; kept for parity).
-            pl.col("player_2").is_not_null().sum().cast(pl.Int64).alias("is_assisted"),
-            _r_max_int("is_transition"),
-            _r_max_int("is_garbage_time"),
-            pl.col("_end").first().alias("start_event_type"),
-            pl.col("poss_length").filter(is_shot).first().alias("first_shot_time"),
-            pl.col("event_type").filter(is_shot).first().alias("first_shot_type"),
-            pl.col("poss_length").last().alias("last_event_time"),
-            pl.col("event_type").last().alias("last_event_type"),
-        ]
+        df, aggs = _full_possession_inputs(pbp, fix_cross_game_leak)
         schema = POSSESSION_SEG_SCHEMA
 
-    # Event-level pbp lineups change at a dead-ball sub inside a possession (#1271); bigballR froze
-    # them per possession. A possession keeps the five on its first row, so it stays one row.
-    poss_keys = [k for k in keys if k not in _LINEUP_COLS]
-    df = df.with_columns(pl.col(c).first().over(poss_keys) for c in _LINEUP_COLS)
-
-    out = (
-        df.group_by(keys)
-        .agg(aggs)
-        # dplyr::summarise(.groups="drop") emits groups sorted by the keys
-        # (C-locale byte order, NA groups last) — matched by polars' byte-wise
-        # sort with nulls_last.
-        .sort(keys, nulls_last=True)
-    )
-
+    out = _aggregate_possessions(df, keys, aggs)
     if drop_unknown_players:
         # all_functions.R:3719-3723 — drop possessions with any missing on-court
         # player ("Forced to remove N rows due to missing players in on/off").
@@ -351,21 +380,7 @@ def ncaa_mbb_possessions(
         out = out.filter(any_missing == False)  # noqa: E712 — explicit bool mask
 
     if not simple:
-        # all_functions.R:3726-3741 — alphabetical within-row lineup sort so a
-        # given lineup always occupies the same columns. R does this via
-        # apply(), chr-coercing the whole frame (Half_Status comes back chr);
-        # only the sort semantics are reproduced here — dtypes are kept.
-        out = (
-            out.with_columns(
-                pl.concat_list([pl.col(c) for c in _HOME_COLS]).list.sort(nulls_last=True).alias("_hs"),
-                pl.concat_list([pl.col(c) for c in _AWAY_COLS]).list.sort(nulls_last=True).alias("_as"),
-            )
-            .with_columns(
-                [pl.col("_hs").list.get(i).alias(c) for i, c in enumerate(_HOME_COLS)]
-                + [pl.col("_as").list.get(i).alias(c) for i, c in enumerate(_AWAY_COLS)]
-            )
-            .drop("_hs", "_as")
-        )
+        out = _sort_possession_fives(out)
 
     out = out.select(list(schema))
     if return_as_pandas:

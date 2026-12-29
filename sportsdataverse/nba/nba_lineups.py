@@ -118,7 +118,7 @@ from __future__ import annotations
 import logging
 import re
 import unicodedata
-from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
+from collections.abc import Callable, Sequence
 
 import numpy as np
 import pandas as pd
@@ -148,7 +148,7 @@ _QUARTER_BOX_RANGE_TYPE: str = "2"
 _QUARTER_BOX_WINDOW_WIDTH_TENTHS: int = 10
 
 
-def _period_start_range(period: int) -> Tuple[str, str]:
+def _period_start_range(period: int) -> tuple[str, str]:
     """(StartRange, EndRange) tenths-of-a-second window at a period's opening tick.
 
     Verified against a real ``boxscoretraditionalv3`` capture (Task 1, 3 fixture
@@ -190,7 +190,7 @@ def _period_start_range(period: int) -> Tuple[str, str]:
 _MINUTES_ZERO = {None, "", "0:00", "00:00", "PT00M00.00S", "PT00M00S"}
 
 
-def _period_box_oncourt(period_box_payload: dict) -> Dict[int, List[int]]:
+def _period_box_oncourt(period_box_payload: dict) -> dict[int, list[int]]:
     """team_id -> on-court person_ids from one period's range-boxscore.
 
     A player showing the **zero-minutes sentinel** in the period-opening
@@ -273,7 +273,7 @@ def _period_box_oncourt(period_box_payload: dict) -> Dict[int, List[int]]:
     game_id = str(bt.get("gameId") or "")
     wnba_quarters = game_id.startswith("10") and _regulation_clock(game_id)[0] == 4
     trusted = not wnba_quarters or window_is_corrected(period_box_payload, "10")
-    out: Dict[int, List[int]] = {}
+    out: dict[int, list[int]] = {}
     for side in ("homeTeam", "awayTeam"):
         t = bt.get(side) or {}
         tid = int(t.get("teamId") or 0)
@@ -304,7 +304,8 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
     """
     from sportsdataverse.nba.nba_stats import nba_stats_playbyplayv3
 
-    return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    payload: dict = nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    return payload
 
 
 def _fetch_rotation(game_id: str, league_id: str = "00") -> dict:
@@ -319,7 +320,8 @@ def _fetch_rotation(game_id: str, league_id: str = "00") -> dict:
     """
     from sportsdataverse.nba.nba_stats import nba_stats_gamerotation
 
-    return nba_stats_gamerotation(game_id=game_id, league_id=league_id, return_parsed=False)
+    payload: dict = nba_stats_gamerotation(game_id=game_id, league_id=league_id, return_parsed=False)
+    return payload
 
 
 def _fetch_box(game_id: str, league_id: str = "00") -> dict:
@@ -335,7 +337,8 @@ def _fetch_box(game_id: str, league_id: str = "00") -> dict:
     """
     from sportsdataverse.nba.nba_stats import nba_stats_boxscoretraditionalv3
 
-    return nba_stats_boxscoretraditionalv3(game_id=game_id, return_parsed=False)
+    payload: dict = nba_stats_boxscoretraditionalv3(game_id=game_id, return_parsed=False)
+    return payload
 
 
 # ---------------------------------------------------------------------------
@@ -374,7 +377,7 @@ def _played(stats: dict) -> bool:
     return total_seconds > 0
 
 
-def _starters_from_boxscore_v3(raw_box: dict) -> Dict[int, List[int]]:
+def _starters_from_boxscore_v3(raw_box: dict) -> dict[int, list[int]]:
     """Extract each team's 5 starters from a boxscoretraditionalv3 payload.
 
     A player is a starter when its ``position`` field is non-empty.  If a
@@ -399,7 +402,7 @@ def _starters_from_boxscore_v3(raw_box: dict) -> Dict[int, List[int]]:
             print(_starters_from_boxscore_v3(box))
     """
     bt = (raw_box or {}).get("boxScoreTraditional") or {}
-    out: Dict[int, List[int]] = {}
+    out: dict[int, list[int]] = {}
     for side in ("homeTeam", "awayTeam"):
         team = bt.get(side) or {}
         tid = team.get("teamId")
@@ -414,7 +417,7 @@ def _starters_from_boxscore_v3(raw_box: dict) -> Dict[int, List[int]]:
     return out
 
 
-def _boxscore_name_map(raw_box: dict) -> Dict[int, Dict[str, List[int]]]:
+def _boxscore_name_map(raw_box: dict) -> dict[int, dict[str, list[int]]]:
     """Map each team's roster family-name -> [person_ids] (list handles collisions).
 
     In addition to the bare ``familyname_lower`` key, an ``"i. familyname"`` key
@@ -432,13 +435,13 @@ def _boxscore_name_map(raw_box: dict) -> Dict[int, Dict[str, List[int]]]:
         "i. familyname": [person_id]}}``.  Empty on malformed input (never raises).
     """
     bt = (raw_box or {}).get("boxScoreTraditional") or {}
-    out: Dict[int, Dict[str, List[int]]] = {}
+    out: dict[int, dict[str, list[int]]] = {}
     for side in ("homeTeam", "awayTeam"):
         team = bt.get(side) or {}
         tid = team.get("teamId")
         if not tid:
             continue
-        m: Dict[str, List[int]] = {}
+        m: dict[str, list[int]] = {}
         for p in team.get("players") or []:
             pid = p.get("personId")
             fam = _fold_name(p.get("familyName"))
@@ -452,7 +455,7 @@ def _boxscore_name_map(raw_box: dict) -> Dict[int, Dict[str, List[int]]]:
     return out
 
 
-def _parse_sub_in_name(description: str) -> Optional[str]:
+def _parse_sub_in_name(description: str) -> str | None:
     """Return the lowercased INCOMING family name from a ``SUB: X FOR Y`` string.
 
     Args:
@@ -476,7 +479,7 @@ _NAME_FOLD = str.maketrans(
 )  # dotless i
 
 
-def _fold_name(name: Optional[str]) -> str:
+def _fold_name(name: str | None) -> str:
     """Lower-case *name* and strip its accents: the key every substitution name is matched on.
 
     The box score and the pbp actor columns spell a name with its accents (``"Vučević"``,
@@ -524,15 +527,15 @@ def _shows_on_court(row: dict) -> bool:
 
 #: ``(regulation periods, seconds per regulation period)`` -- the NBA shape, and
 #: the fallback for an id whose league or season cannot be decoded.
-_NBA_CLOCK: Tuple[int, float] = (4, 720.0)
+_NBA_CLOCK: tuple[int, float] = (4, 720.0)
 
 #: Summer League (``"15"``) plays four 10-minute quarters (NBA Summer League rules;
 #: no capture of one is committed to verify against). Its overtime format is not
 #: verified either, so overtime stays on the shared 5-minute rule.
-_SUMMER_LEAGUE_CLOCK: Tuple[int, float] = (4, 600.0)
+_SUMMER_LEAGUE_CLOCK: tuple[int, float] = (4, 600.0)
 
 
-def _regulation_clock(game_id: object, league_id: Optional[str] = None) -> Tuple[int, float]:
+def _regulation_clock(game_id: object, league_id: str | None = None) -> tuple[int, float]:
     """``(regulation periods, seconds per period)`` for a game's league and era.
 
     *league_id* wins when given; otherwise the league is read off the stats id
@@ -563,7 +566,7 @@ def _regulation_clock(game_id: object, league_id: Optional[str] = None) -> Tuple
     return periods, float(secs)
 
 
-def _elapsed_time(period: int, seconds_remaining: float, clock: Tuple[int, float] = _NBA_CLOCK) -> float:
+def _elapsed_time(period: int, seconds_remaining: float, clock: tuple[int, float] = _NBA_CLOCK) -> float:
     """Convert period + seconds_remaining to tenths-of-second elapsed from game start.
 
     Mirrors the formula ``gamerotation`` uses for ``IN_TIME_REAL`` and
@@ -579,7 +582,7 @@ def _elapsed_time(period: int, seconds_remaining: float, clock: Tuple[int, float
     return (n_periods * period_len + (period - n_periods - 1) * 300.0 + (300.0 - seconds_remaining)) * 10.0
 
 
-def _is_period_start(period: int, seconds_remaining: float, clock: Tuple[int, float] = _NBA_CLOCK) -> bool:
+def _is_period_start(period: int, seconds_remaining: float, clock: tuple[int, float] = _NBA_CLOCK) -> bool:
     """Return True if this clock value is at the very start of *period*.
 
     A regulation period is ``clock[1]`` seconds (720 NBA); an overtime is 300.
@@ -639,7 +642,7 @@ def _build_sub_map(
     (:func:`_parse_sub_in_name`); either is ``None`` when the row lacks it.
     """
     sub_map: dict[float, list[tuple[int, int | None, str | None]]] = {}
-    for row, elapsed in zip(pbp_rows, pbp_times):
+    for row, elapsed in zip(pbp_rows, pbp_times, strict=True):
         if row.get("is_substitution") and row.get("team_id") == team_id:
             out_id = row.get("person_id")
             sub_map.setdefault(elapsed, []).append(
@@ -787,6 +790,23 @@ def _keep_pending(
     return lineup
 
 
+def _rotation_fives(
+    boundaries: np.ndarray, in_times: np.ndarray, out_times: np.ndarray, person_ids: np.ndarray
+) -> list[list[int | None]]:
+    """One five per half-open interval, then the five at the inclusive game end."""
+
+    def five(active: np.ndarray) -> list[int | None]:
+        # hoopR keeps the five smallest distinct IDs when stints overlap.
+        players: list[int] = sorted(set(active.tolist()))[:5]
+        return players + [None] * (5 - len(players))
+
+    midpoints = (boundaries[:-1] + boundaries[1:]) / 2.0
+    lineups = [five(person_ids[(in_times <= mid) & (out_times > mid)]) for mid in midpoints]
+    end = boundaries[-1]
+    lineups.append(five(person_ids[(in_times <= end) & (out_times >= end)]))
+    return lineups
+
+
 def _resolve_team_oncourt(
     stints: list[dict],
     pbp_rows: list[dict],
@@ -839,47 +859,19 @@ def _resolve_team_oncourt(
         return [lineup_edge] * len(pbp_times)
 
     n_intervals = n_bounds - 1
-    midpoints = (boundaries[:-1] + boundaries[1:]) / 2.0
-
-    # Build lineup for each interval k via its midpoint.
-    all_lineups: list[list[int | None]] = []
-    for k in range(n_intervals):
-        mid = float(midpoints[k])
-        mask = (in_times <= mid) & (out_times > mid)
-        active_raw = person_ids[mask].tolist()
-        active_dedup = list(dict.fromkeys(active_raw))
-        # [:5] matches hoopR: if >5 stints overlap a midpoint (a rare NBA-API
-        # data quirk), keep the first 5 by ascending id.
-        active_sorted: list[int] = sorted(active_dedup)[:5]
-        row_lineup: list[int | None] = active_sorted + [None] * (5 - len(active_sorted))
-        all_lineups.append(row_lineup)
-
-    # Game-end lineup: players with in_time <= max_t AND out_time >= max_t.
-    max_t = float(boundaries[n_bounds - 1])
-    mask_end = (in_times <= max_t) & (out_times >= max_t)
-    active_end_raw = person_ids[mask_end].tolist()
-    active_end_dedup = list(dict.fromkeys(active_end_raw))
-    # [:5] matches hoopR: keep the first 5 by ascending id if >5 stints overlap
-    # the game-end boundary (same rare NBA-API quirk as the per-interval case).
-    active_end_sorted: list[int] = sorted(active_end_dedup)[:5]
-    final_lineup: list[int | None] = active_end_sorted + [None] * (5 - len(active_end_sorted))
-    all_lineups.append(final_lineup)
+    all_lineups = _rotation_fives(boundaries, in_times, out_times, person_ids)
 
     # Build a fast boundary-membership set for O(1) lookup.
     boundary_set: set[float] = set(boundaries.tolist())
     names, own_rows = _stint_name_map(stints), _own_rows(pbp_rows, pbp_times, sub_map)
 
     result: list[list[int | None]] = []
-    for row, elapsed, is_ps in zip(pbp_rows, pbp_times, pbp_period_start):
+    for row, elapsed, is_ps in zip(pbp_rows, pbp_times, pbp_period_start, strict=True):
         an = int(row["_order"])
 
-        if elapsed not in boundary_set:
-            # Interior of an interval — standard right-biased searchsorted.
-            idx = int(np.searchsorted(boundaries, elapsed, side="right") - 1)
-        elif is_ps:
-            # Exactly on a boundary AND this is the period-start event.
-            # The rotation boundary here was created by the period transition,
-            # so this event sees the POST-boundary (new-period) lineup.
+        if elapsed not in boundary_set or is_ps:
+            # Right-biased within a stint. A period start also takes the NEW
+            # period's lineup, even when it shares an elapsed time with a sub.
             idx = int(np.searchsorted(boundaries, elapsed, side="right") - 1)
         else:
             # Exactly on a boundary; use same-team substitution ordering to
@@ -979,13 +971,110 @@ def parse_rotation_resultsets(raw_rotation: dict) -> dict[str, list[dict]]:
     return out
 
 
+def _group_periods(rows: list[dict]) -> dict[int, list[dict]]:
+    periods: list[int] = sorted({int(r["period"]) for r in rows})
+    rows_by_period: dict[int, list[dict]] = {p: [] for p in periods}
+    for r in rows:
+        rows_by_period[int(r["period"])].append(r)
+    return rows_by_period
+
+
+def _ordered_rotation_rows(enhanced_pbp: pl.DataFrame) -> tuple[list[dict], bool]:
+    need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
+    # person_id (the outgoing player) and description (the incoming name) place each sub per player.
+    need_cols += [c for c in ("person_id", "description") if c in enhanced_pbp.columns]
+    # order_index is carried onto each lineup row as the pbp row key (null when the frame has none).
+    need_cols += [c for c in ("order_index",) if c in enhanced_pbp.columns]
+    pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
+    # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
+    # carries a complete, unique integer one, else row position. Never ``action_number``
+    # (typing order). The pbp and quarter-box paths below still fall back to ``action_number``.
+    has_order = (
+        "order_index" in enhanced_pbp.columns
+        and enhanced_pbp["order_index"].dtype.is_integer()
+        and enhanced_pbp["order_index"].null_count() == 0
+        and enhanced_pbp["order_index"].n_unique() == enhanced_pbp.height
+    )
+    if "order_index" in enhanced_pbp.columns and not has_order:
+        logger.warning(
+            "players_on_court_from_rotation: order_index is not a complete, unique integer column "
+            "(dtype %s); same-clock ties follow the row order instead",
+            enhanced_pbp["order_index"].dtype,
+        )
+    order = enhanced_pbp["order_index"].to_list() if has_order else range(enhanced_pbp.height)
+    for r, o in zip(pbp_rows, order, strict=True):
+        r["_order"] = int(o)
+    return pbp_rows, has_order
+
+
+def _validated_rotation_stints(rotation: dict[str, list[dict]]) -> tuple[list[dict], list[dict]] | None:
+    """Reject empty or inconsistent minutes before constructing a lineup for either side."""
+    # Accept both capitalization variants.
+    home_stints = rotation.get("HomeTeam") or rotation.get("homeTeam") or []
+    away_stints = rotation.get("AwayTeam") or rotation.get("awayTeam") or []
+
+    if not home_stints and not away_stints:
+        logger.warning("players_on_court_from_rotation: rotation dict has no stints — returning empty frame")
+        return None
+
+    # Overlapping, dropped, negative or inverted stints map to plausible-looking
+    # but wrong lineups with every slot filled, so no downstream null check sees them.
+    coverage_err = _rotation_coverage_error(rotation)
+    if coverage_err > _ROTATION_COVERAGE_TOLERANCE:
+        logger.warning(
+            "players_on_court_from_rotation: stints off five players' game time by %.1f%% — returning empty frame",
+            coverage_err * 100,
+        )
+        return None
+
+    return home_stints, away_stints
+
+
+def _rotation_boundaries(pbp_rows: list[dict], league_id: str | None) -> tuple[list[float], list[bool]]:
+    """Compute elapsed times and period starts once for both teams."""
+    # The rotation clock runs on the game's own period lengths (WNBA quarters
+    # are 600 s, its pre-2006 halves 1200 s) -- never assume the NBA's 720 s.
+    clock = _regulation_clock(pbp_rows[0]["game_id"], league_id)
+    pbp_times: list[float] = []
+    pbp_period_start: list[bool] = []
+    for r in pbp_rows:
+        period = int(r["period"])
+        sr = float(r["seconds_remaining"] or 0.0)
+        pbp_times.append(_elapsed_time(period, sr, clock))
+        pbp_period_start.append(_is_period_start(period, sr, clock))
+
+    return pbp_times, pbp_period_start
+
+
+def _rotation_lineup_frame(
+    pbp_rows: list[dict],
+    has_order: bool,
+    home_lineups: list[list[int | None]],
+    away_lineups: list[list[int | None]],
+) -> pl.DataFrame:
+    """Keep original row order and pad unavailable lineup slots through the fifth player."""
+    out_rows: list[dict] = []
+    for event, home, away in zip(pbp_rows, home_lineups, away_lineups, strict=True):
+        row: dict = {
+            "game_id": event["game_id"],
+            "action_number": int(event["action_number"]),
+            "order_index": event.get("order_index") if has_order else None,
+            "period": int(event["period"]),
+        }
+        for side, five in (("home", home), ("away", away)):
+            for j in range(5):
+                row[f"{side}_player_{j + 1}"] = five[j] if j < len(five) else None
+        out_rows.append(row)
+    return pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)
+
+
 def players_on_court_from_rotation(
     enhanced_pbp: pl.DataFrame,
     rotation: dict[str, list[dict]],
     *,
     home_team_id: int,
     away_team_id: int,
-    league_id: Optional[str] = None,
+    league_id: str | None = None,
 ) -> pl.DataFrame:
     """Reconstruct the 5-on-5 on-court lineup via the rotation (gamerotation) algorithm.
 
@@ -1053,60 +1142,12 @@ def players_on_court_from_rotation(
     if enhanced_pbp.is_empty():
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
-    # Accept both capitalization variants.
-    home_stints = rotation.get("HomeTeam") or rotation.get("homeTeam") or []
-    away_stints = rotation.get("AwayTeam") or rotation.get("awayTeam") or []
-
-    if not home_stints and not away_stints:
-        logger.warning("players_on_court_from_rotation: rotation dict has no stints — returning empty frame")
+    stints = _validated_rotation_stints(rotation)
+    if stints is None:
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
-
-    # Overlapping, dropped, negative or inverted stints map to plausible-looking
-    # but wrong lineups with every slot filled, so no downstream null check sees them.
-    coverage_err = _rotation_coverage_error(rotation)
-    if coverage_err > _ROTATION_COVERAGE_TOLERANCE:
-        logger.warning(
-            "players_on_court_from_rotation: stints off five players' game time by %.1f%% — returning empty frame",
-            coverage_err * 100,
-        )
-        return pl.DataFrame(schema=LINEUPS_SCHEMA)
-
-    # Fetch per-row elapsed times, period-start flags, and team-separated sub maps.
-    need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
-    # person_id (the outgoing player) and description (the incoming name) place each sub per player.
-    need_cols += [c for c in ("person_id", "description") if c in enhanced_pbp.columns]
-    # order_index is carried onto each lineup row as the pbp row key (null when the frame has none).
-    need_cols += [c for c in ("order_index",) if c in enhanced_pbp.columns]
-    pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
-    # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
-    # carries a complete, unique integer one, else row position. Never ``action_number``
-    # (typing order). The pbp and quarter-box paths below still fall back to ``action_number``.
-    has_order = (
-        "order_index" in enhanced_pbp.columns
-        and enhanced_pbp["order_index"].dtype.is_integer()
-        and enhanced_pbp["order_index"].null_count() == 0
-        and enhanced_pbp["order_index"].n_unique() == enhanced_pbp.height
-    )
-    if "order_index" in enhanced_pbp.columns and not has_order:
-        logger.warning(
-            "players_on_court_from_rotation: order_index is not a complete, unique integer column "
-            "(dtype %s); same-clock ties follow the row order instead",
-            enhanced_pbp["order_index"].dtype,
-        )
-    order = enhanced_pbp["order_index"].to_list() if has_order else range(enhanced_pbp.height)
-    for r, o in zip(pbp_rows, order, strict=True):
-        r["_order"] = int(o)
-
-    # The rotation clock runs on the game's own period lengths (WNBA quarters
-    # are 600 s, its pre-2006 halves 1200 s) -- never assume the NBA's 720 s.
-    clock = _regulation_clock(pbp_rows[0]["game_id"], league_id)
-    pbp_times: list[float] = []
-    pbp_period_start: list[bool] = []
-    for r in pbp_rows:
-        period = int(r["period"])
-        sr = float(r["seconds_remaining"] or 0.0)
-        pbp_times.append(_elapsed_time(period, sr, clock))
-        pbp_period_start.append(_is_period_start(period, sr, clock))
+    home_stints, away_stints = stints
+    pbp_rows, has_order = _ordered_rotation_rows(enhanced_pbp)
+    pbp_times, pbp_period_start = _rotation_boundaries(pbp_rows, league_id)
 
     # Build per-team substitution maps (elapsed → [(order, outgoing id, incoming name), ...]).
     # Kept separate so that an away sub at time T does not affect home boundary
@@ -1118,24 +1159,7 @@ def players_on_court_from_rotation(
     home_lineups = _resolve_team_oncourt(home_stints, pbp_rows, pbp_times, pbp_period_start, home_sub_map)
     away_lineups = _resolve_team_oncourt(away_stints, pbp_rows, pbp_times, pbp_period_start, away_sub_map)
 
-    out_rows: list[dict] = []
-    for i, r in enumerate(pbp_rows):
-        h = home_lineups[i]
-        a = away_lineups[i]
-        row: dict = {
-            "game_id": r["game_id"],
-            "action_number": int(r["action_number"]),
-            # the pbp row key only when it is one (complete, unique, integer); else null, never a broken key
-            "order_index": r.get("order_index") if has_order else None,
-            "period": int(r["period"]),
-        }
-        for j in range(5):
-            row[f"home_player_{j + 1}"] = h[j] if j < len(h) and h[j] is not None else None
-        for j in range(5):
-            row[f"away_player_{j + 1}"] = a[j] if j < len(a) and a[j] is not None else None
-        out_rows.append(row)
-
-    return pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)
+    return _rotation_lineup_frame(pbp_rows, has_order, home_lineups, away_lineups)
 
 
 def players_on_court(
@@ -1144,7 +1168,7 @@ def players_on_court(
     *,
     home_team_id: int,
     away_team_id: int,
-    league_id: Optional[str] = None,
+    league_id: str | None = None,
 ) -> pl.DataFrame:
     """Reconstruct the 5-on-5 on-court lineup for every play-by-play action.
 
@@ -1214,8 +1238,8 @@ def _on_court_rotation_else_pbp(
     *,
     home_team_id: int,
     away_team_id: int,
-    league_id: Optional[str] = None,
-    period_boxscores: Optional[Callable[[], Dict[int, dict]]] = None,
+    league_id: str | None = None,
+    period_boxscores: Callable[[], dict[int, dict]] | None = None,
 ) -> pl.DataFrame:
     """Rotation-derived lineups, or pbp-derived ones when the rotation is empty or malformed.
 
@@ -1240,7 +1264,7 @@ def _on_court_rotation_else_pbp(
     return oc
 
 
-def _seed_five(starters: List[int]) -> List[Optional[int]]:
+def _seed_five(starters: list[int]) -> list[int | None]:
     """Return a 5-slot list seeded from *starters* (first 5, rest None).
 
     Args:
@@ -1249,7 +1273,7 @@ def _seed_five(starters: List[int]) -> List[Optional[int]]:
     Returns:
         A ``List[Optional[int]]`` of length 5.
     """
-    five: List[Optional[int]] = [None] * 5
+    five: list[int | None] = [None] * 5
     for i, pid in enumerate(starters[:5]):
         five[i] = int(pid)
     return five
@@ -1265,7 +1289,7 @@ _VACANT = 0
 _UNKNOWN = -1
 
 
-def _backfill_five(five: List[Optional[int]], pid: Optional[int], held: Sequence[dict] = (), side: str = "") -> None:
+def _backfill_five(five: list[int | None], pid: int | None, held: Sequence[dict] = (), side: str = "") -> None:
     """Fill the first open slot in *five* with *pid*, if *pid* is not already present.
 
     An open slot is ``None``, :data:`_VACANT` or :data:`_UNKNOWN`. Mutates *five* in place. An
@@ -1294,9 +1318,9 @@ def _backfill_five(five: List[Optional[int]], pid: Optional[int], held: Sequence
 
 def _resolve_sub_in(
     description: str,
-    name_map_team: Dict[str, List[int]],
-    five: Sequence[Optional[int]],
-) -> Optional[int]:
+    name_map_team: dict[str, list[int]],
+    five: Sequence[int | None],
+) -> int | None:
     """Resolve the incoming player id from a substitution description.
 
     Prefers a candidate currently **off** court (not in *five*) when
@@ -1329,7 +1353,7 @@ def _resolve_sub_in(
     return None  # ambiguous -> leave slot for first-appearance backfill
 
 
-def _apply_pbp_sub(five: List[Optional[int]], sub_out: Optional[int], sub_in: Optional[int]) -> None:
+def _apply_pbp_sub(five: list[int | None], sub_out: int | None, sub_in: int | None) -> None:
     """Apply a substitution to *five* in place.
 
     When *sub_out* is present in *five*, it is replaced by *sub_in*.
@@ -1357,11 +1381,11 @@ def _apply_pbp_sub(five: List[Optional[int]], sub_out: Optional[int], sub_in: Op
 
 
 def _period_starters(
-    period_rows: List[dict],
+    period_rows: list[dict],
     team_id: int,
-    name_map: Dict[int, Dict[str, List[int]]],
-    carry: List[Optional[int]],
-) -> List[Optional[int]]:
+    name_map: dict[int, dict[str, list[int]]],
+    carry: list[int | None],
+) -> list[int | None]:
     """Infer *team_id*'s on-court-at-period-start 5 from that period's pbp rows.
 
     Re-seeds a period's lineup directly from the play-by-play — the NBA stream
@@ -1384,7 +1408,7 @@ def _period_starters(
         A 5-slot ``List[Optional[int]]`` (from :func:`_seed_five`) of the
         players on court for *team_id* at the start of this period.
     """
-    starters: List[int] = []  # ordered, <=5: on-court-at-start
+    starters: list[int] = []  # ordered, <=5: on-court-at-start
     entered_via_sub: set[int] = set()  # subbed IN this period -> off the bench -> not a starter
     for r in period_rows:
         if int(r["team_id"] or 0) != team_id:
@@ -1407,13 +1431,13 @@ def _period_starters(
     return _seed_five(starters)
 
 
-def _seat_starter(starters: List[int], pid: Optional[int], entered_via_sub: set[int]) -> None:
+def _seat_starter(starters: list[int], pid: int | None, entered_via_sub: set[int]) -> None:
     """Append *pid* to the period's starters unless it is unknown, a sub-in, already there, or a sixth."""
     if pid and pid > 0 and pid not in entered_via_sub and pid not in starters and len(starters) < 5:
         starters.append(pid)
 
 
-def _row_elapsed_key(r: dict) -> Tuple[int, float]:
+def _row_elapsed_key(r: dict) -> tuple[int, float]:
     """Return a ``(period, clock)`` tick key for grouping same-clock rows.
 
     Two rows share a key when they are in the same period at the same game
@@ -1437,8 +1461,8 @@ def _row_elapsed_key(r: dict) -> Tuple[int, float]:
 
 def _snapshot_row(
     r: dict,
-    home5: List[Optional[int]],
-    away5: List[Optional[int]],
+    home5: list[int | None],
+    away5: list[int | None],
 ) -> dict:
     """Return one output row snapshotting the current *home5* / *away5* lineups.
 
@@ -1461,13 +1485,13 @@ def _snapshot_row(
 
 
 def _walk_period(
-    period_rows: List[dict],
-    name_map: Dict[int, Dict[str, List[int]]],
-    home5: List[Optional[int]],
-    away5: List[Optional[int]],
+    period_rows: list[dict],
+    name_map: dict[int, dict[str, list[int]]],
+    home5: list[int | None],
+    away5: list[int | None],
     home_team_id: int,
     away_team_id: int,
-) -> List[dict]:
+) -> list[dict]:
     """Walk one period from its opening lineups, returning a snapshot row per pbp row.
 
     Consecutive substitutions on one game-clock tick are applied together, because the rotation
@@ -1488,7 +1512,7 @@ def _walk_period(
         One :func:`_snapshot_row` per row of *period_rows*.
     """
     sides = {home_team_id: (home5, "home"), away_team_id: (away5, "away")}
-    out: List[dict] = []
+    out: list[dict] = []
     i = 0
     while i < len(period_rows):
         r = period_rows[i]
@@ -1527,9 +1551,9 @@ def _walk_period(
 
 
 def _plays_off_the_floor(
-    period_rows: List[dict],
-    name_map: Dict[int, Dict[str, List[int]]],
-    five: Sequence[Optional[int]],
+    period_rows: list[dict],
+    name_map: dict[int, dict[str, list[int]]],
+    five: Sequence[int | None],
     team_id: int,
 ) -> int:
     """How many of *team_id*'s plays in the period belong to a player who isn't on the floor, starting from *five*.
@@ -1608,8 +1632,8 @@ def players_on_court_from_pbp(
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
     starters = _starters_from_boxscore_v3(raw_box)
-    home5: List[Optional[int]] = _seed_five(starters.get(home_team_id, []))
-    away5: List[Optional[int]] = _seed_five(starters.get(away_team_id, []))
+    home5: list[int | None] = _seed_five(starters.get(home_team_id, []))
+    away5: list[int | None] = _seed_five(starters.get(away_team_id, []))
 
     sort_col = "order_index" if "order_index" in enhanced_pbp.columns else "action_number"
     rows = (
@@ -1634,12 +1658,10 @@ def players_on_court_from_pbp(
     name_map = _sub_name_map(rows, raw_box, _boxscore_name_map(raw_box), _name_map_from_pbp_actors(rows))
 
     # Group rows by period, preserving the sorted (order_index) order within each.
-    periods: List[int] = sorted({int(r["period"]) for r in rows})
-    rows_by_period: Dict[int, List[dict]] = {p: [] for p in periods}
-    for r in rows:
-        rows_by_period[int(r["period"])].append(r)
+    rows_by_period = _group_periods(rows)
+    periods = list(rows_by_period)
 
-    out_rows: List[dict] = []
+    out_rows: list[dict] = []
     for pi, period in enumerate(periods):
         period_rows = rows_by_period[period]
         # Re-seed each period's 5-per-team FROM the play-by-play. The NBA stream
@@ -1658,7 +1680,7 @@ def players_on_court_from_pbp(
     return _finish_lineups(out_rows)
 
 
-def _event_kind_columns(enhanced_pbp: pl.DataFrame) -> List[str]:
+def _event_kind_columns(enhanced_pbp: pl.DataFrame) -> list[str]:
     """The ``action_type`` / ``sub_type`` columns :func:`_shows_on_court` reads, where the frame has them."""
     return [c for c in ("action_type", "sub_type") if c in enhanced_pbp.columns]
 
@@ -1783,7 +1805,7 @@ def _seat_stretch(
         missing[fits[0]] -= seconds
 
 
-def _finish_lineups(out_rows: List[dict]) -> pl.DataFrame:
+def _finish_lineups(out_rows: list[dict]) -> pl.DataFrame:
     """Build the ``LINEUPS_SCHEMA`` frame from the walked rows: patch the gaps, check, sort.
 
     Every side of every row then names five distinct players or leaves a slot empty: a side is
@@ -1839,7 +1861,7 @@ def _finish_lineups(out_rows: List[dict]) -> pl.DataFrame:
     return df.select(list(LINEUPS_SCHEMA.keys()))
 
 
-def _name_map_from_period_boxes(period_boxscores: Dict[int, dict]) -> Dict[int, Dict[str, List[int]]]:
+def _name_map_from_period_boxes(period_boxscores: dict[int, dict]) -> dict[int, dict[str, list[int]]]:
     """Build a :func:`_boxscore_name_map`-shaped map from the UNION of every period's range-box.
 
     :func:`_period_starters` / :func:`_apply_tick_subs` need a
@@ -1860,7 +1882,7 @@ def _name_map_from_period_boxes(period_boxscores: Dict[int, dict]) -> Dict[int, 
         ``{team_id: {familyname_lower: [person_id, ...], "i. familyname": [person_id]}}``.
         Empty dict on malformed/empty input (never raises).
     """
-    merged: Dict[int, Dict[int, dict]] = {}
+    merged: dict[int, dict[int, dict]] = {}
     for payload in (period_boxscores or {}).values():
         bt = (payload or {}).get("boxScoreTraditional") or {}
         for side in ("homeTeam", "awayTeam"):
@@ -1874,13 +1896,13 @@ def _name_map_from_period_boxes(period_boxscores: Dict[int, dict]) -> Dict[int, 
                 if pid:
                     bucket[int(pid)] = p
 
-    synthetic_sides: Dict[str, dict] = {}
+    synthetic_sides: dict[str, dict] = {}
     for key, (tid, players) in zip(("homeTeam", "awayTeam"), merged.items()):
         synthetic_sides[key] = {"teamId": tid, "players": list(players.values())}
     return _boxscore_name_map({"boxScoreTraditional": synthetic_sides})
 
 
-def _name_map_from_pbp_actors(rows: List[dict]) -> Dict[int, Dict[str, List[int]]]:
+def _name_map_from_pbp_actors(rows: list[dict]) -> dict[int, dict[str, list[int]]]:
     """Learn a ``{team_id: {name_lower: [person_id, ...]}}`` map from every row's own actor identity.
 
     :func:`_name_map_from_period_boxes` only knows the players present at a
@@ -1914,7 +1936,7 @@ def _name_map_from_pbp_actors(rows: List[dict]) -> Dict[int, Dict[str, List[int]
         ``{team_id: {name_lower: [person_id, ...]}}``. Empty dict on
         malformed/empty input (never raises).
     """
-    out: Dict[int, Dict[str, List[int]]] = {}
+    out: dict[int, dict[str, list[int]]] = {}
     for r in rows or []:
         tid = int(r.get("team_id") or 0)
         pid = r.get("person_id")
@@ -1933,8 +1955,8 @@ def _name_map_from_pbp_actors(rows: List[dict]) -> Dict[int, Dict[str, List[int]
 
 
 def _merge_name_maps(
-    *maps: Dict[int, Dict[str, List[int]]],
-) -> Dict[int, Dict[str, List[int]]]:
+    *maps: dict[int, dict[str, list[int]]],
+) -> dict[int, dict[str, list[int]]]:
     """Union multiple ``{team_id: {name_lower: [person_id, ...]}}`` maps, deduping ids per key.
 
     Args:
@@ -1945,7 +1967,7 @@ def _merge_name_maps(
     Returns:
         A single merged ``{team_id: {name_lower: [person_id, ...]}}``.
     """
-    merged: Dict[int, Dict[str, List[int]]] = {}
+    merged: dict[int, dict[str, list[int]]] = {}
     for m in maps:
         for tid, names in (m or {}).items():
             bucket = merged.setdefault(tid, {})
@@ -1957,7 +1979,7 @@ def _merge_name_maps(
     return merged
 
 
-def _loose_name_matches(name: str, people: Sequence[Tuple[int, str, str]]) -> List[int]:
+def _loose_name_matches(name: str, people: Sequence[tuple[int, str, str]]) -> list[int]:
     """Person ids a substitution name can mean when it is not spelled as the box score has it.
 
     The feed abbreviates a first name to as many letters as it needs (``"Je. Green"``,
@@ -1992,11 +2014,25 @@ def _loose_name_matches(name: str, people: Sequence[Tuple[int, str, str]]) -> Li
     return []
 
 
+def _box_score_names(raw_box: dict | None) -> tuple[dict[int, list[tuple[int, str, str]]], dict[int, str]]:
+    people: dict[int, list[tuple[int, str, str]]] = {}
+    firsts: dict[int, str] = {}
+    bt = (raw_box or {}).get("boxScoreTraditional") or {}
+    for side in ("homeTeam", "awayTeam"):
+        team = bt.get(side) or {}
+        for p in team.get("players") or []:
+            if team.get("teamId") and p.get("personId"):
+                firsts[int(p["personId"])] = _fold_name(p.get("firstName"))
+                person = (int(p["personId"]), _fold_name(p.get("firstName")), _fold_name(p.get("familyName")))
+                people.setdefault(int(team["teamId"]), []).append(person)
+    return people, firsts
+
+
 def _sub_name_map(
-    rows: List[dict],
-    raw_box: Optional[dict],
-    *maps: Dict[int, Dict[str, List[int]]],
-) -> Dict[int, Dict[str, List[int]]]:
+    rows: list[dict],
+    raw_box: dict | None,
+    *maps: dict[int, dict[str, list[int]]],
+) -> dict[int, dict[str, list[int]]]:
     """The merged name *maps*, plus every incoming name of the game's substitutions they lack.
 
     A substitution names its incoming player only in the text, and the text does not always
@@ -2017,18 +2053,9 @@ def _sub_name_map(
         ``{team_id: {name: [person_id, ...]}}``. A name nobody fits stays absent.
     """
     merged = _merge_name_maps(*maps)
-    people: Dict[int, List[Tuple[int, str, str]]] = {}
-    firsts: Dict[int, str] = {}
-    bt = (raw_box or {}).get("boxScoreTraditional") or {}
-    for side in ("homeTeam", "awayTeam"):
-        team = bt.get(side) or {}
-        for p in team.get("players") or []:
-            if team.get("teamId") and p.get("personId"):
-                firsts[int(p["personId"])] = _fold_name(p.get("firstName"))
-                person = (int(p["personId"]), _fold_name(p.get("firstName")), _fold_name(p.get("familyName")))
-                people.setdefault(int(team["teamId"]), []).append(person)
+    people, firsts = _box_score_names(raw_box)
 
-    outgoing: Dict[int, Dict[str, List[int]]] = {}
+    outgoing: dict[int, dict[str, list[int]]] = {}
     subs = [r for r in rows if r["is_substitution"] and r["team_id"]]
     for r in rows:
         tid, pid = int(r["team_id"] or 0), int(r["person_id"] or 0)
@@ -2058,54 +2085,111 @@ def _sub_name_map(
     return merged
 
 
+def _quarter_box_rows(enhanced_pbp: pl.DataFrame) -> list[dict]:
+    sort_col = "order_index" if "order_index" in enhanced_pbp.columns else "action_number"
+    rows: list[dict] = (
+        enhanced_pbp.sort(sort_col)
+        .select(
+            [
+                "game_id",
+                "action_number",
+                "period",
+                "seconds_remaining",
+                "team_id",
+                "person_id",
+                "player_name",
+                "player_name_i",
+                "description",
+                "is_substitution",
+                *_event_kind_columns(enhanced_pbp),
+                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
+            ]
+        )
+        .to_dicts()
+    )
+    return rows
+
+
+def _quarter_box_name_map(
+    rows: list[dict], period_boxscores: dict[int, dict], raw_box: dict | None
+) -> dict[int, dict[str, list[int]]]:
+    """Resolve substitutes from period boxes, actions and the full roster when available."""
+    return _sub_name_map(
+        rows,
+        raw_box,
+        _name_map_from_period_boxes(period_boxscores),
+        _name_map_from_pbp_actors(rows),
+        _boxscore_name_map(raw_box) if raw_box else {},
+    )
+
+
+def _quarter_box_seed(
+    on: list[int],
+    pbp_seed: list[int | None],
+    period_rows: list[dict],
+    name_map: dict[int, dict[str, list[int]]],
+    team_id: int,
+) -> list[int | None]:
+    """Prefer the exact range-box five unless the inferred lineup explains more plays."""
+    if len(on) == 5:
+        if set(on) != set(pbp_seed):
+            wrong = _plays_off_the_floor(period_rows, name_map, on, team_id)
+            if wrong and wrong > _plays_off_the_floor(period_rows, name_map, pbp_seed, team_id):
+                return pbp_seed  # the box names players the period's own plays contradict
+        return list(on)
+    return pbp_seed
+
+
+def _quarter_lineups(
+    rows_by_period: dict[int, list[dict]],
+    period_boxscores: dict[int, dict],
+    starters: dict[int, list[int]],
+    name_map: dict[int, dict[str, list[int]]],
+    home_team_id: int,
+    away_team_id: int,
+) -> list[dict]:
+    """Carry each team's closing five forward, reseed, then replay substitutions in order."""
+    home5: list[int | None] = [None] * 5
+    away5: list[int | None] = [None] * 5
+    out_rows: list[dict] = []
+    for period, period_rows in rows_by_period.items():
+        # Infer both sides from the prior period before making any substitutions.
+        home_pbp_seed = _period_starters(period_rows, home_team_id, name_map, home5)
+        away_pbp_seed = _period_starters(period_rows, away_team_id, name_map, away5)
+        if period == 1:  # the listed starters beat inference, as in players_on_court_from_pbp
+            if len(starters.get(home_team_id, [])) == 5:
+                home_pbp_seed = _seed_five(starters[home_team_id])
+            if len(starters.get(away_team_id, [])) == 5:
+                away_pbp_seed = _seed_five(starters[away_team_id])
+        box = period_boxscores.get(period)
+        on = _period_box_oncourt(box) if box is not None else {}
+        home5 = _quarter_box_seed(on.get(home_team_id, []), home_pbp_seed, period_rows, name_map, home_team_id)
+        away5 = _quarter_box_seed(on.get(away_team_id, []), away_pbp_seed, period_rows, name_map, away_team_id)
+        out_rows += _walk_period(period_rows, name_map, home5, away5, home_team_id, away_team_id)
+    return out_rows
+
+
 def players_on_court_from_quarter_boxscores(
     enhanced_pbp: pl.DataFrame,
-    period_boxscores: Dict[int, dict],
-    raw_box: Optional[dict] = None,
+    period_boxscores: dict[int, dict],
+    raw_box: dict | None = None,
     *,
     home_team_id: int,
     away_team_id: int,
 ) -> pl.DataFrame:
     """Reconstruct the 5-on-5 on-court lineup, seeding each period exactly where possible.
 
-    A structural sibling of :func:`players_on_court_from_pbp` — same
-    ``LINEUPS_SCHEMA`` output, same sub-batching walk / ffill-bfill / ascending
-    sort tail — whose only difference is *how each period is seeded*: when
-    that period's range-boxscore (:func:`_period_box_oncourt`) narrows to
-    exactly 5 on-court candidates for a team, the period is seeded EXACTLY
-    from it; otherwise it falls back to what :func:`players_on_court_from_pbp`
-    does: the listed starters of ``raw_box`` for the first period, and for the
-    others first-appearance inference (:func:`_period_starters`, carrying the
-    prior period's ending lineup as the silent-starter fallback). It also falls
-    back when the five from the box leave more of the period's plays to players
-    off the floor than that inference does: a few games' range boxes list the
-    wrong players (WNBA 1020700066). See :func:`_period_box_oncourt` for the
-    narrowing recipe (empirically re-derived against pbpstats'
-    ``StartOfPeriod._get_starters_from_boxscore_request`` — see that
-    function's docstring for the concrete evidence behind its zero-sentinel
-    polarity).
+    This uses the same substitution walk, forward and backward filling, and sort order as
+    :func:`players_on_court_from_pbp`. Each team starts a period with the five players identified
+    by :func:`_period_box_oncourt` when possible. The inferred lineup wins if the box does not
+    identify exactly five players or if the inferred lineup leaves fewer actions attributed to
+    players off the floor (as in WNBA game 1020700066). Ties favor the box.
 
-    Substitution name resolution merges up to three sources via
-    :func:`_merge_name_maps`: :func:`_name_map_from_period_boxes` (the union
-    of every period's range-box roster), :func:`_name_map_from_pbp_actors`
-    (every row's own actor identity — covers bench players who never touch a
-    period boundary but do record at least one action), and — when the
-    caller supplies it — :func:`_boxscore_name_map` over the full-game
-    ``raw_box`` payload, the SAME full-roster source
-    :func:`players_on_court_from_pbp` uses. That third source is what fixes
-    the one residual name-resolution gap the first two cannot cover: a
-    player who is subbed in and then records **zero** further pbp actions for
-    the rest of the game (so never appears in ``_name_map_from_pbp_actors``)
-    and never happens to be on court at an exact period-opening tick (so
-    never appears in ``_name_map_from_period_boxes``) is still present in the
-    full-game boxscore roster — which lists every player on both teams
-    regardless of playing time — and therefore still resolvable. Passing
-    ``raw_box`` is optional (``None`` preserves the pre-existing two-source
-    behavior) but strongly recommended: without it this producer's per-game
-    agreement with the gamerotation oracle can regress well below
-    :func:`players_on_court_from_pbp`'s own floor on a fixture with a
-    late, stat-less bench appearance (see
-    ``tests/nba/test_nba_lineups.py::test_quarter_box_agreement_floors``).
+    For the fallback, the first period uses listed starters when available. Otherwise
+    :func:`_period_starters` uses first appearances and carries over the previous period's
+    closing lineup to fill gaps. Supply ``raw_box`` to identify substitutes who appear in
+    neither a period-opening box nor a recorded action, such as a late bench player who
+    records no stats. Without the full roster these substitutions may remain unresolved.
 
     Args:
         enhanced_pbp: Output of
@@ -2163,87 +2247,13 @@ def players_on_court_from_quarter_boxscores(
     if enhanced_pbp is None or enhanced_pbp.is_empty():
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
-    sort_col = "order_index" if "order_index" in enhanced_pbp.columns else "action_number"
-    rows = (
-        enhanced_pbp.sort(sort_col)
-        .select(
-            [
-                "game_id",
-                "action_number",
-                "period",
-                "seconds_remaining",
-                "team_id",
-                "person_id",
-                "player_name",
-                "player_name_i",
-                "description",
-                "is_substitution",
-                *_event_kind_columns(enhanced_pbp),
-                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
-            ]
-        )
-        .to_dicts()
-    )
-
-    # Merge the period-box roster union with names learned from every row's
-    # own actor identity across the whole game — the latter covers bench
-    # players who never touch a period boundary (see
-    # _name_map_from_pbp_actors for why the period-box-only map alone is
-    # insufficient) — plus, when supplied, the full-game boxscore roster
-    # (_boxscore_name_map), which is the only source blind to neither a
-    # period-boundary appearance nor a recorded pbp action: it lists every
-    # rostered player regardless of playing time, closing the residual gap
-    # a stat-less late bench sub would otherwise leave unresolvable.
-    name_map = _sub_name_map(
-        rows,
-        raw_box,
-        _name_map_from_period_boxes(period_boxscores),
-        _name_map_from_pbp_actors(rows),
-        _boxscore_name_map(raw_box) if raw_box else {},
-    )
-
-    periods: List[int] = sorted({int(r["period"]) for r in rows})
-    rows_by_period: Dict[int, List[dict]] = {p: [] for p in periods}
-    for r in rows:
-        rows_by_period[int(r["period"])].append(r)
-
-    def _seed_period(period: int, team_id: int, pbp_seed: List[Optional[int]]) -> List[Optional[int]]:
-        """Prefer the period's exact range-box seed, unless its plays fit *pbp_seed* better."""
-        box = period_boxscores.get(period)
-        on = _period_box_oncourt(box).get(team_id, []) if box is not None else []
-        if len(on) != 5:
-            return pbp_seed  # quarter_box -> pbp fallback for this period
-        if set(on) != set(pbp_seed):
-            period_rows = rows_by_period[period]
-            wrong = _plays_off_the_floor(period_rows, name_map, on, team_id)
-            if wrong and wrong > _plays_off_the_floor(period_rows, name_map, pbp_seed, team_id):
-                return pbp_seed  # the box names players the period's own plays contradict
-        return list(on)  # exact seed
-
+    rows = _quarter_box_rows(enhanced_pbp)
+    name_map = _quarter_box_name_map(rows, period_boxscores, raw_box)
+    rows_by_period = _group_periods(rows)
     starters = _starters_from_boxscore_v3(raw_box) if raw_box else {}
-    home5: List[Optional[int]] = [None] * 5
-    away5: List[Optional[int]] = [None] * 5
-    out_rows: List[dict] = []
-    for period in periods:
-        period_rows = rows_by_period[period]
-        # Compute the pbp-inference fallback for BOTH teams before reseeding —
-        # it carries the prior period's ending lineup (home5/away5 as they
-        # stood at the end of the previous iteration; [None] * 5 for period 1,
-        # which _period_starters treats as no carry) exactly like
-        # players_on_court_from_pbp's _period_starters call.
-        home_pbp_seed = _period_starters(period_rows, home_team_id, name_map, home5)
-        away_pbp_seed = _period_starters(period_rows, away_team_id, name_map, away5)
-        if period == 1:  # the listed starters beat inference, as in players_on_court_from_pbp
-            if len(starters.get(home_team_id, [])) == 5:
-                home_pbp_seed = _seed_five(starters[home_team_id])
-            if len(starters.get(away_team_id, [])) == 5:
-                away_pbp_seed = _seed_five(starters[away_team_id])
-        home5 = _seed_period(period, home_team_id, home_pbp_seed)
-        away5 = _seed_period(period, away_team_id, away_pbp_seed)
-
-        out_rows += _walk_period(period_rows, name_map, home5, away5, home_team_id, away_team_id)
-
-    _seat_by_minutes(out_rows, [r for p in periods for r in rows_by_period[p]], raw_box, home_team_id, away_team_id)
+    out_rows = _quarter_lineups(rows_by_period, period_boxscores, starters, name_map, home_team_id, away_team_id)
+    ordered_rows = [row for period_rows in rows_by_period.values() for row in period_rows]
+    _seat_by_minutes(out_rows, ordered_rows, raw_box, home_team_id, away_team_id)
     return _finish_lineups(out_rows)
 
 
@@ -2252,7 +2262,7 @@ def nba_on_court(
     league_id: str = "00",
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Fetch and reconstruct the 5-on-5 on-court lineup for every play-by-play action.
 
     Makes three live network calls (play-by-play v3, game rotation, boxscore

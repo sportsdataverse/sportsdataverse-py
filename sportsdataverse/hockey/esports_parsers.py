@@ -58,7 +58,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Union
+from collections.abc import Sequence
 
 import pandas as pd
 import polars as pl
@@ -81,7 +82,7 @@ __all__ = [
 ]
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
-Row = Dict[str, Any]
+Row = dict[str, Any]
 
 #: Wire keys ``underscore`` would split badly (``xG`` -> ``x_g``) or that two buckets spell differently.
 _KEYS = {
@@ -126,7 +127,7 @@ def _key(k: Any) -> str:
     return _KEYS.get(str(k)) or re.sub(r"\W+", "_", underscore(str(k))).strip("_")
 
 
-def _flatten(obj: Dict[Any, Any], prefix: str = "", out: Optional[Row] = None) -> Row:
+def _flatten(obj: dict[Any, Any], prefix: str = "", out: Row | None = None) -> Row:
     """Nested dict -> one flat ``{snake_case_path: value}`` row (an empty dict is a null cell)."""
     out = {} if out is None else out
     for k, v in obj.items():
@@ -142,7 +143,7 @@ def _text(v: Any) -> str:
     return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
 
 
-def _series(name: str, values: List[Any]) -> pl.Series:
+def _series(name: str, values: list[Any]) -> pl.Series:
     """One column with an explicit dtype, so a heterogeneous body never makes polars raise."""
     kinds = {type(v) for v in values if v is not None}
     if not kinds:
@@ -160,10 +161,10 @@ def _series(name: str, values: List[Any]) -> pl.Series:
 _SCHEMA_TYPES = {"integer": pl.Int64, "numeric": pl.Float64, "double": pl.Float64, "logical": pl.Boolean}
 
 
-def _schema_index() -> Tuple[Dict[Tuple[str, ...], Dict[str, Any]], Dict[str, Any]]:
+def _schema_index() -> tuple[dict[tuple[str, ...], dict[str, Any]], dict[str, Any]]:
     """``({documented column tuple: {column: dtype}}, {column: dtype where every schema agrees})``."""
-    by_columns: Dict[Tuple[str, ...], Dict[str, Any]] = {}
-    seen: Dict[str, set] = {}
+    by_columns: dict[tuple[str, ...], dict[str, Any]] = {}
+    seen: dict[str, set] = {}
     for shorts in SCHEMAS.values():
         for cols in shorts.values():
             by_columns[tuple(cols)] = {c: _SCHEMA_TYPES.get(t, pl.String) for c, t in cols.items()}
@@ -175,7 +176,7 @@ def _schema_index() -> Tuple[Dict[Tuple[str, ...], Dict[str, Any]], Dict[str, An
 _BY_COLUMNS, _BY_NAME = _schema_index()
 
 
-def _empty_dtype(name: str, schema: Optional[Dict[str, Any]] = None) -> Any:
+def _empty_dtype(name: str, schema: dict[str, Any] | None = None) -> Any:
     """The dtype of an all-null column: its route's schema, else every schema's, else the name rule."""
     dtype = (schema or {}).get(name) or _BY_NAME.get(name)
     if dtype is not None:
@@ -192,10 +193,10 @@ def _widens(src: Any, dst: Any) -> bool:
     return dst == pl.String and src in (pl.Int64, pl.Float64, pl.Boolean)
 
 
-def _frame(rows: List[Row], columns: Optional[Sequence[str]], return_as_pandas: bool) -> Frame:
+def _frame(rows: list[Row], columns: Sequence[str] | None, return_as_pandas: bool) -> Frame:
     """Rows -> frame with the schema dtypes (see the module docstring); ``columns`` are backfilled."""
     schema = _BY_COLUMNS.get(tuple(columns or ()), {})
-    names: Dict[str, None] = {}
+    names: dict[str, None] = {}
     for row in rows:
         names.update(dict.fromkeys(row))
     if rows:
@@ -221,7 +222,7 @@ def _frame(rows: List[Row], columns: Optional[Sequence[str]], return_as_pandas: 
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _dicts(value: Any) -> List[Dict[Any, Any]]:
+def _dicts(value: Any) -> list[dict[Any, Any]]:
     return [x for x in value if isinstance(x, dict)] if isinstance(value, list) else []
 
 
@@ -238,7 +239,7 @@ def _person(prefix: str, p: Any) -> Row:
 
 
 @_data_only
-def parse_esports(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_esports(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Generic eSports body -> frame: a list is one row per object, any other object is one row.
 
     Args:
@@ -272,9 +273,7 @@ def parse_esports(raw: Any, *, return_as_pandas: bool = False, columns: Optional
     return _frame(rows, columns, return_as_pandas)
 
 
-def parse_esports_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_esports_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``league-matches`` body -> one row per match, played or not.
 
     ``id`` becomes ``match_id``; ``season`` is re-keyed to the season's END year (the body sends the
@@ -319,6 +318,15 @@ def parse_esports_schedule(
     return _frame(rows, columns, return_as_pandas)
 
 
+def _attendant_ids(attendants: Any) -> Row:
+    """Skaters credited with a plus or minus, in the feed's order."""
+    out: Row = {}
+    for side, label in (("positive", "plus"), ("negative", "minus")):
+        people = _dicts(attendants.get(side)) if isinstance(attendants, dict) else []
+        out[f"{label}_player_ids"] = ",".join(str(p.get("playerId")) for p in people) or None
+    return out
+
+
 def _event_data(data: Any) -> Row:
     out: Row = {}
     if not isinstance(data, dict):
@@ -331,9 +339,7 @@ def _event_data(data: Any) -> Row:
             for i, p in enumerate(_dicts(v), 1):
                 out.update(_person(f"assist{i}", p))
         elif k == "attendants":
-            for side, label in (("positive", "plus"), ("negative", "minus")):
-                people = _dicts(v.get(side)) if isinstance(v, dict) else []
-                out[f"{label}_player_ids"] = ",".join(str(p.get("playerId")) for p in people) or None
+            out.update(_attendant_ids(v))
         elif k in _PEOPLE:
             out.update(_person(_PEOPLE[k], v))
         elif isinstance(v, dict):
@@ -343,12 +349,12 @@ def _event_data(data: Any) -> Row:
     return out
 
 
-def _period_keys(raw: Dict[Any, Any]) -> List[Any]:
+def _period_keys(raw: dict[Any, Any]) -> list[Any]:
     keys = [k for k, v in raw.items() if isinstance(v, list)]
     return sorted(keys, key=lambda k: (0, int(k), "") if str(k).isdigit() else (1, 0, str(k)))
 
 
-def parse_esports_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_esports_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``period-events`` body -> one row per event, flattened across periods, overtime and shootout.
 
     ``period`` is the body's key (``"1"`` .. ``"3"``, ``OT``, ``SO``) and ``period_number`` its number
@@ -385,7 +391,7 @@ def parse_esports_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    rows: List[Row] = []
+    rows: list[Row] = []
     if isinstance(raw, dict):
         for key in _period_keys(raw):
             label, number = (str(key), int(key)) if str(key).isdigit() else _EXTRA_PERIODS.get(key, (str(key), None))
@@ -405,7 +411,7 @@ def parse_esports_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 
 @_data_only
 def parse_esports_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Players with a nested ``statistics`` object -> one row per player.
 
@@ -455,7 +461,7 @@ def parse_esports_player_stats(
     return _frame(rows, columns, return_as_pandas)
 
 
-def parse_esports_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_esports_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``visualization/shots`` body -> one row per shot, with the match's ids and teams on each row.
 
     Coordinates: ``coordinate_x`` runs along the rink length and ``coordinate_y`` across it, in the
@@ -514,9 +520,7 @@ def parse_esports_shots(raw: Any, *, return_as_pandas: bool = False, columns: Op
     return _frame(rows, columns, return_as_pandas)
 
 
-def parse_esports_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_esports_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``tables`` / ``table`` body -> one row per team.
 
     Two shapes: DEL ``tables`` is ``[{leaguePartId, leaguePartName, tableData: {table, state,
@@ -566,7 +570,7 @@ def parse_esports_standings(
 
 
 @_data_only
-def parse_esports_shifts(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_esports_shifts(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """DEL ``shiftsSC`` body -> one row per shift.
 
     Columns: ``shift_id``, ``start_time`` / ``end_time`` (game seconds), ``start_real_time`` /
@@ -609,7 +613,7 @@ def parse_esports_shifts(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _frame(rows, columns, return_as_pandas)
 
 
-def parse_esports_lineup(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_esports_lineup(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Lineup (``{home: {slot: player}, visitor: {...}}``) -> one row per player.
 
     Reads DEL's ``roster.json`` and the ``roster`` object inside an ICEHL / EIHL / Metal Ligaen
@@ -651,9 +655,7 @@ def parse_esports_lineup(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 @_data_only
-def parse_esports_game_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_esports_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """``game-header`` / ``game-info`` body -> one row of game info (lineup left out).
 
     ICEHL, EIHL and Metal Ligaen wrap the info in ``gameInfo`` beside a ``roster``; DEL sends the

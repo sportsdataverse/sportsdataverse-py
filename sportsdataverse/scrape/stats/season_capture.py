@@ -7,6 +7,9 @@ read-through cache, which keys on ``game_id``. Season-level endpoints are keyed 
     {endpoint}/{season}/{variant}.json     (parameterized)
     {endpoint}/{season}.json               (no variants)
 
+Either name may be committed as ``.json.gz`` instead: it counts as captured, it is
+read, and a refresh writes back to it.
+
 Which endpoints, and which parameter matrix each one gets, comes from
 :mod:`endpoints` -- derived from the endpoints' own signatures rather than a
 hand-maintained list, so a new upstream endpoint is captured without an edit here.
@@ -24,14 +27,17 @@ so there is nothing to gain from parallelizing them.
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import time
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ... import raw_source
 from .endpoints import answers_other_season, discover, season_variants, slug
 from .periods import STORE_YEAR_OFFSET
 from .staff_log import STAFF_LOG_ENDPOINT, update_staff_log
@@ -76,14 +82,19 @@ def write_payload(path: Path, payload: Any) -> bool:
     contentless.
 
     Atomic so a killed sweep never leaves half a file; guarded so a failed fetch
-    never becomes a permanent gap.
+    never becomes a permanent gap. A capture already stored as ``.json.gz`` is
+    rewritten there: a plain file beside it would never be read.
     """
     if is_contentless(payload):
         return False
+    path = raw_source.stored_path(path) or path
+    data = json.dumps(payload).encode("utf-8")
+    if path.suffix == ".gz":
+        data = gzip.compress(data, mtime=0)  # no timestamp: the same payload is the same bytes
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.partial")
     try:
-        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        tmp.write_bytes(data)
         os.replace(tmp, path)
     except BaseException:
         tmp.unlink(missing_ok=True)
@@ -174,8 +185,8 @@ _STORED_SEASON_UNCHECKED = frozenset({"commonteamroster"})
 
 
 def _has_capture(path: Path, endpoint: str, kwargs: dict[str, Any]) -> bool:
-    """True when ``path`` holds an answer to ``kwargs``: a file for another season is none."""
-    if not path.exists():
+    """True when ``path`` (or ``path.gz``) holds an answer to ``kwargs``: a file for another season is none."""
+    if raw_source.stored_path(path) is None:
         return False
     return endpoint in _STORED_SEASON_UNCHECKED or not answers_other_season(_read_payload(path), kwargs)
 
@@ -189,9 +200,12 @@ def _fetch_season(fetch: Any, endpoint: str, kwargs: dict[str, Any]) -> Any:
 
 
 def _read_payload(path: Path) -> Any:
-    """The persisted payload at ``path``, or None when it is missing or unreadable."""
+    """The persisted payload at ``path`` (or ``path.gz``), or None when it is missing or unreadable."""
+    stored = raw_source.stored_path(path)
+    if stored is None:
+        return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(raw_source.decompress(stored.read_bytes()).decode("utf-8"))
     except (OSError, ValueError):  # ValueError covers JSONDecodeError and UnicodeDecodeError
         return None
 
@@ -227,11 +241,104 @@ def _log_staff(path: Path, before: Any, after: Any, date: str) -> None:
     rewritten only when the staff changed.
     """
     log = _read_payload(path)
-    if log is None and path.exists():
+    if log is None and raw_source.stored_path(path) is not None:
         raise ValueError(f"{path} is unreadable, left as it is")
     new = update_staff_log(log if log is not None else update_staff_log(None, before, date), after, date)
     if new is not None and new is not log:
         write_payload(path, new)
+
+
+def _is_team_source(endpoint: str, kwargs: dict[str, Any]) -> bool:
+    """The one team-stats capture whose rows enumerate the league's teams.
+
+    Matched on kwargs, not on the variant slug: the slug is composed from the
+    axis order in ``endpoints._SWEEPS``, so reordering those axes would silently
+    stop this from ever matching and no team rosters would be captured.
+    """
+    if endpoint != "leaguedashteamstats":
+        return False
+    return all(
+        any(k.startswith(p) and v == want for k, v in kwargs.items())
+        for p, want in (
+            ("season_type", "Regular Season"),
+            ("measure_type", "Base"),
+            ("per_mode", "Totals"),
+        )
+    )
+
+
+@dataclass
+class _SeasonCapture:
+    """One season's fetch policy and counters, shared by aggregate and roster requests."""
+
+    season: int
+    fetch: Callable[[str, dict[str, Any]], Any]
+    log: Callable[[str], None]
+    refresh: bool
+    written: int = 0
+    skipped: int = 0
+    failed: int = 0
+
+    def _retry_empty(self, endpoint: str, kwargs: dict[str, Any], label: str) -> Any:
+        # A throttled or mid-rebuild answer must not replace real rows. ({} is a
+        # failed fetch, not an answer -- write_payload refuses it below.) Ask again
+        # before settling for the old capture: on 2026-10-04 one empty
+        # leaguegamelog answer left a WNBA daily run indexing no new playoff game
+        # and exiting 0, and the same call returned rows minutes later.
+        for attempt in range(1, _EMPTY_REFRESH_RETRIES + 1):
+            time.sleep(_EMPTY_REFRESH_PAUSE_S)
+            try:
+                again = _fetch_season(self.fetch, endpoint, kwargs)
+            except Exception:  # noqa: BLE001 - a failed retry is one more empty answer
+                continue
+            if not is_contentless(again) and _row_count(again) > 0:
+                self.log(f"season {self.season} {label}: refresh returned no rows, retry {attempt} returned some")
+                return again
+        self.log(f"season {self.season} {label}: refresh returned no rows, kept previous capture")
+        return None
+
+    def save(self, path: Path, endpoint: str, kwargs: dict[str, Any], label: str) -> Any:
+        """Fetch and persist one payload. Returns it when written, else None."""
+        existed = _has_capture(path, endpoint, kwargs)
+        if existed and not self.refresh:
+            self.skipped += 1
+            return None
+        try:
+            payload = _fetch_season(self.fetch, endpoint, kwargs)
+        except Exception as exc:  # noqa: BLE001 - one endpoint gap must not kill the season
+            self.log(f"season {self.season} {label}: {exc}")
+            self.failed += 1
+            return None
+        if existed and not is_contentless(payload) and _row_count(payload) == 0 < _row_count(_read_payload(path)):
+            payload = self._retry_empty(endpoint, kwargs, label)
+            if payload is None:
+                self.skipped += 1
+                return None
+        if not write_payload(path, payload):
+            # Counted as a failure, not a write: leaving no file is what lets the
+            # next sweep retry it.
+            self.log(f"season {self.season} {label}: empty payload, not persisted")
+            self.failed += 1
+            return None
+        self.written += 1
+        return payload
+
+    def rosters(self, root: str | Path, store_year: int, league_id: str, team_source: Any) -> None:
+        today = datetime.now(timezone.utc).date().isoformat()
+        for team_id in _ids_from(team_source, "TEAM_ID"):
+            path = payload_path(root, "commonteamroster", store_year, team_id)
+            before = _read_payload(path) if self.refresh else None
+            roster = self.save(
+                path,
+                "commonteamroster",
+                {"season": str(self.season), "team_id": team_id, "league_id": league_id},
+                f"commonteamroster[{team_id}]",
+            )
+            if self.refresh and roster is not None:
+                try:
+                    _log_staff(payload_path(root, STAFF_LOG_ENDPOINT, store_year, team_id), before, roster, today)
+                except Exception as exc:  # noqa: BLE001 - the log is an extra: never lose the sweep over it
+                    self.log(f"season {self.season} {STAFF_LOG_ENDPOINT}[{team_id}]: {exc}")
 
 
 def capture_season(
@@ -265,7 +372,8 @@ def capture_season(
     ``refresh`` its rows do not protect it from an empty answer. Until 2026-12 the sweep
     sent some endpoints no season, and 496 such files were skipped as present ever since.
 
-    ``refresh`` re-fetches payloads that already exist. Resume is presence on disk,
+    ``refresh`` re-fetches payloads that already exist. Resume reuses plain or compressed
+    captures unless the stored season contradicts the request (legacy rosters are exempt),
     which is right for a finished season and wrong for the current one: its
     ``leaguegamelog`` (the game index the per-game passes read), the leaguedash
     aggregates and the rosters all change daily, and without ``refresh`` they freeze
@@ -279,69 +387,8 @@ def capture_season(
     listed, and when he came and went (:mod:`.staff_log`). It costs no request and is not
     in the counts returned.
     """
-    written = skipped = failed = 0
+    run = _SeasonCapture(season, fetch, log, refresh)
     team_source: Any = None
-
-    def _is_team_source(endpoint: str, kwargs: dict[str, Any]) -> bool:
-        """The one team-stats capture whose rows enumerate the league's teams.
-
-        Matched on kwargs, not on the variant slug: the slug is composed from the
-        axis order in ``endpoints._SWEEPS``, so reordering those axes would silently
-        stop this from ever matching and no team rosters would be captured.
-        """
-        if endpoint != "leaguedashteamstats":
-            return False
-        return all(
-            any(k.startswith(p) and v == want for k, v in kwargs.items())
-            for p, want in (
-                ("season_type", "Regular Season"),
-                ("measure_type", "Base"),
-                ("per_mode", "Totals"),
-            )
-        )
-
-    def _capture(path: Path, endpoint: str, kwargs: dict[str, Any], label: str) -> Any:
-        """Fetch and persist one payload. Returns it when written, else None."""
-        nonlocal written, skipped, failed
-        existed = _has_capture(path, endpoint, kwargs)
-        if existed and not refresh:
-            skipped += 1
-            return None
-        try:
-            payload = _fetch_season(fetch, endpoint, kwargs)
-        except Exception as exc:  # noqa: BLE001 - one endpoint gap must not kill the season
-            log(f"season {season} {label}: {exc}")
-            failed += 1
-            return None
-        if existed and not is_contentless(payload) and _row_count(payload) == 0 < _row_count(_read_payload(path)):
-            # A throttled or mid-rebuild answer must not replace real rows. ({} is a
-            # failed fetch, not an answer -- write_payload refuses it below.) Ask again
-            # before settling for the old capture: on 2026-10-04 one empty
-            # leaguegamelog answer left a WNBA daily run indexing no new playoff game
-            # and exiting 0, and the same call returned rows minutes later.
-            for attempt in range(1, _EMPTY_REFRESH_RETRIES + 1):
-                time.sleep(_EMPTY_REFRESH_PAUSE_S)
-                try:
-                    again = _fetch_season(fetch, endpoint, kwargs)
-                except Exception:  # noqa: BLE001 - a failed retry is one more empty answer
-                    continue
-                if not is_contentless(again) and _row_count(again) > 0:
-                    log(f"season {season} {label}: refresh returned no rows, retry {attempt} returned some")
-                    payload = again
-                    break
-            else:
-                log(f"season {season} {label}: refresh returned no rows, kept previous capture")
-                skipped += 1
-                return None
-        if not write_payload(path, payload):
-            # Counted as a failure, not a write: leaving no file is what lets the
-            # next sweep retry it.
-            log(f"season {season} {label}: empty payload, not persisted")
-            failed += 1
-            return None
-        written += 1
-        return payload
-
     # ``season`` is what the API is asked for (NBA: the START year, "2025-26" for
     # 2025); the store keys the END year, so the directory is shifted per league.
     store_year = season + STORE_YEAR_OFFSET.get(league_id, 0)
@@ -349,7 +396,7 @@ def capture_season(
         if endpoint in skip_endpoints:  # parked, or below its season floor
             continue
         path = payload_path(root, endpoint, store_year, variant)
-        fresh = _capture(path, endpoint, kwargs, f"{endpoint}[{variant}]")
+        fresh = run.save(path, endpoint, kwargs, f"{endpoint}[{variant}]")
         if _is_team_source(endpoint, kwargs):
             # Never downgrade to None: a later matching variant that failed with
             # nothing on disk must not discard a team source already in hand.
@@ -358,20 +405,6 @@ def capture_season(
     # commonteamroster is per (season, team); team ids come from the team-stats
     # capture above rather than a second index call.
     if hasattr(module, f"{prefix}_commonteamroster"):
-        today = datetime.now(timezone.utc).date().isoformat()
-        for team_id in _ids_from(team_source, "TEAM_ID"):
-            path = payload_path(root, "commonteamroster", store_year, team_id)
-            before = _read_payload(path) if refresh else None
-            roster = _capture(
-                path,
-                "commonteamroster",
-                {"season": str(season), "team_id": team_id, "league_id": league_id},
-                f"commonteamroster[{team_id}]",
-            )
-            if refresh and roster is not None:
-                try:
-                    _log_staff(payload_path(root, STAFF_LOG_ENDPOINT, store_year, team_id), before, roster, today)
-                except Exception as exc:  # noqa: BLE001 - the log is an extra: never lose the sweep over it
-                    log(f"season {season} {STAFF_LOG_ENDPOINT}[{team_id}]: {exc}")
+        run.rosters(root, store_year, league_id, team_source)
 
-    return written, skipped, failed
+    return run.written, run.skipped, run.failed

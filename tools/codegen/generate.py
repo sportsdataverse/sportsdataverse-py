@@ -570,13 +570,21 @@ _MANUAL_DESC_FILE = ROOT / "tools" / "codegen" / "manual_column_descriptions.yam
 
 
 @functools.lru_cache(maxsize=None)
-def _manual_col_descs() -> dict:
+def _manual_col_descs() -> dict[str, dict[str, str]]:
     """``{schema: {col: desc}, _global: {col: desc}}`` hand-curated column
     descriptions (committed, deterministic). Empty dict when the file is absent."""
 
     if not _MANUAL_DESC_FILE.exists():
         return {}
-    return _yaml_file(_MANUAL_DESC_FILE)
+    # A bare schema key is a placeholder for future descriptions.
+    descriptions: dict[str, dict[str, str]] = {}
+    for schema, columns in _yaml_file(_MANUAL_DESC_FILE).items():
+        if columns is None:
+            descriptions[schema] = {}
+            continue
+        fields = _mapping(columns, schema)
+        descriptions[schema] = {col: _text(desc, f"{schema}.{col}") for col, desc in fields.items()}
+    return descriptions
 
 
 # A pass-through transformer returns its input frame plus a few columns, so the input's schema
@@ -1101,6 +1109,15 @@ def _return_table(schema_name: str | None, league: str | None = None) -> str:
     return tbl(cols) if cols else ""
 
 
+def _doc_items(block: dict[str, object], key: str) -> list:
+    items = block.get(key)
+    if items is None:
+        return []
+    if not isinstance(items, list):
+        raise spec.SpecError(f"docstring.{key} must be a list")
+    return items
+
+
 def _choice_check(p: spec.Param, unset_ok: str) -> str:
     """The ``if ...: raise ValueError`` lines checking ``p``'s ``choices:`` before the request.
 
@@ -1156,14 +1173,11 @@ class _EndpointView:
             ep = dataclasses.replace(ep, example_args=ep.league_example_args[league.prefix])
         # So does a league-specific param description (spec.Endpoint.league_param_docs).
         if docs := ep.league_param_docs.get(league.prefix):
-            described = {
-                kind: [
-                    dataclasses.replace(p, description=docs.get(p.python_name, p.description))
-                    for p in getattr(ep, kind)
-                ]
-                for kind in ("query_params", "path_params")
-            }
-            ep = dataclasses.replace(ep, **described)
+
+            def describe(params: list[spec.Param]) -> list[spec.Param]:
+                return [dataclasses.replace(p, description=docs.get(p.python_name, p.description)) for p in params]
+
+            ep = dataclasses.replace(ep, query_params=describe(ep.query_params), path_params=describe(ep.path_params))
         # Raw (``return_parsed=False``) payload types: JSON-only unless the family's
         # getter is content-type aware (Torvik CSV data files -> ``Dict | str``).
         rt = list(raw_types or ["Dict"])
@@ -1620,7 +1634,7 @@ def _espn_endpoints(
         if renamed_from:  # say why two functions exist (R903-5)
             doc_extras = dict(ep.docstring or {})
             doc_extras["notes"] = [
-                *(doc_extras.get("notes") or []),
+                *_doc_items(doc_extras, "notes"),
                 f"``sportsdataverse.{league_module}.{renamed_from}`` is a different, hand-written "
                 f"function. This generated ESPN wrapper used that name inside ``{league.prefix}_espn_ext``; "
                 "importing it from there under the old name is deprecated.",
@@ -1702,8 +1716,8 @@ def _league_module_source(league: spec.League, apis: list[spec.EspnApi], hosts: 
     uses_path_seg = any("_path_seg(" in f"{v.url_literal}{v.path_build_expr}" for v in views)
     runtime_imports = ["_check_kwargs"] + (["_follow_links"] if any(v.links_only for v in views) else []) + ["_get"]
     runtime_imports += (["_path_seg"] if uses_path_seg else []) + sorted(transforms)
-    template = render.ENV.get_template("espn_league_module.py.jinja")
-    return template.render(
+    return _render(
+        "espn_league_module.py.jinja",
         prefix=league.prefix,
         sport=league.sport,
         league=league.league,
@@ -1874,8 +1888,8 @@ def render_flat_module(api: spec.FlatApi, league_prefix: str = "") -> str:
         [*sorted(getters, key=lambda n: (n != "_get", n)), *sorted(transforms)], api.getter_module
     )
     getter_imports = sorted({imp for _, _, imp in routes if imp is not None})
-    template = render.ENV.get_template("api_module.py.jinja")
-    return template.render(
+    return _render(
+        "api_module.py.jinja",
         api=api.api,
         host=api.host,
         module=api.module,
@@ -1929,18 +1943,23 @@ def _assert_declared_types_are_strings(schemas: dict) -> None:
     is the fix; this turns the delayed crash into an actionable message naming the
     exact loader and column.
     """
-    bad = [
-        f"{fn}.{c.get('name')}"
-        for fn, cols in (schemas or {}).items()
-        for c in (cols or [])
-        if isinstance(c, dict) and c.get("type") is None
-    ]
+    bad = []
+    for name, columns in schemas.items():
+        if not isinstance(columns, list):
+            raise ValueError(f"{name}: expected a list of columns")
+        for i, column in enumerate(columns):
+            field = _mapping(column, f"{name}[{i}]")
+            key = _text(field.get("name"), f"{name}[{i}].name")
+            if field.get("type") is None:
+                bad.append(f"{name}.{key}")
+            else:
+                _text(field["type"], f"{name}.{key}.type")
     if bad:
         raise SystemExit("loader_schemas.yaml has null dtypes (quote them as 'Null'): " + ", ".join(bad[:10]))
 
 
 @functools.lru_cache(maxsize=1)
-def loader_schemas() -> dict:
+def loader_schemas() -> dict[str, list[dict]]:
     """``{fn: [{name, type}, ...]}`` introspected from the release parquet footers
     (tools/codegen/schemas/loader_schemas.yaml). Empty dict if absent."""
     p = ENDPOINTS.parent / "schemas" / "loader_schemas.yaml"
@@ -2151,9 +2170,29 @@ def _differs(live: Path, expected: str) -> bool:
     return not live.exists() or live.read_bytes() != expected.encode("utf-8")
 
 
-def _yaml_file(path: Path) -> Any:
+def _text(value: object, source: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{source}: expected text, found {type(value).__name__}")
+    return value
+
+
+def _render(template_name: str, **context: object) -> str:
+    """Keep the untyped template environment behind one checked text boundary."""
+    return _text(render.ENV.get_template(template_name).render(**context), template_name)
+
+
+def _yaml_file(path: Path) -> dict[str, Any]:
     """``path`` parsed as YAML; an empty file reads as ``{}``. libyaml's loader when built (A-36)."""
-    return yaml.load(path.read_text(encoding="utf-8"), Loader=spec.YAML_LOADER) or {}
+    doc = yaml.load(path.read_text(encoding="utf-8"), Loader=spec.YAML_LOADER)
+    if doc is None:
+        return {}
+    return _mapping(doc, str(path))
+
+
+def _mapping(value: object, source: str) -> dict[str, Any]:
+    if not isinstance(value, dict) or any(not isinstance(key, str) for key in value):
+        raise ValueError(f"{source}: expected a mapping with string keys")
+    return value
 
 
 def _write_schema_yaml(dest: Path, doc: dict) -> None:
@@ -2555,7 +2594,10 @@ def _remote_parquet_schema(url: str) -> Mapping[str, pl.DataType]:
     import polars as pl
 
     with fsspec.open(url, "rb") as fh:
-        return pl.read_parquet_schema(fh)
+        schema = pl.read_parquet_schema(fh)
+    if not isinstance(schema, Mapping):
+        raise TypeError("expected a mapping of parquet column names to data types")
+    return schema
 
 
 # nflverse changed the whole depth-chart file in 2025 and only ``gsis_id`` is in both layouts, so no
@@ -2734,9 +2776,14 @@ def _league_public_callables(league: str) -> list[tuple[str, Callable[..., Any]]
 
     Skips re-exported third-party names (pandas/polars/typing) by requiring
     ``__module__`` to live under ``sportsdataverse``."""
+    return _module_public_callables(_league_module(league))
+
+
+def _module_public_callables(module: str) -> list[tuple[str, Callable[..., Any]]]:
+    """Enumerate a resolved league package for both rendering and change detection."""
     import importlib
 
-    mod = importlib.import_module(f"sportsdataverse.{_league_module(league)}")
+    mod = importlib.import_module(f"sportsdataverse.{module}")
     out = []
     for name in sorted(dir(mod)):
         if name.startswith("_"):
@@ -2768,8 +2815,8 @@ def render_parsed_module(league: str) -> str:
         (parser_fns if has_rp else passthrough_fns).append(name)
     parser_fns.sort()
     passthrough_fns.sort()
-    template = render.ENV.get_template("parsed_module.py.jinja")
-    return template.render(
+    return _render(
+        "parsed_module.py.jinja",
         league=league,
         parser_fns=parser_fns,
         passthrough_fns=passthrough_fns,
@@ -3831,7 +3878,7 @@ def release_page_url(bases: dict, base: str, url: str, tag: str) -> str:
     ``cfbfastR-data`` tag; the old fallback 404'd). Anything else falls back to the
     historical sportsdataverse-data tag page.
     """
-    base_dl = bases.get(base, "")
+    base_dl = _text(bases.get(base, ""), base)
     if "/releases/download/" in base_dl:
         return base_dl.replace("/releases/download/", "/releases/tag/") + tag
     if base_dl.startswith("https://raw.githubusercontent.com/"):
@@ -3968,16 +4015,16 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         label = _FLAT_API_DOC.get(fa.module, fa.module.replace("_", " "))
         # The family's docstring ``notes`` (license, owner rulings, sanctions flags) head the page too,
         # not only every wrapper's docstring: the reference blocks have no Notes section.
-        notes = [" ".join(str(n).replace("``", "`").split()) for n in fa.docstring.get("notes") or []]
+        notes = [" ".join(str(n).replace("``", "`").split()) for n in _doc_items(fa.docstring, "notes")]
         # So do its family-level ``see_also`` links, once (and on each family page when the page is split): a
         # wrapper's block lists only links that are not the family's. A wrapper with its own ``docstring`` block
         # (``ep.docstring or api.docstring``) does not carry the family's links, hence "this API family".
-        shared = list(fa.docstring.get("see_also") or [])
+        shared = list(_doc_items(fa.docstring, "see_also"))
         see_also = _see_also_md((), shared, {})
         for v in endpoints:
             v.see_also_shared = shared
-    template = render.ENV.get_template("reference_page.md.jinja")
-    return template.render(
+    return _render(
+        "reference_page.md.jinja",
         prefix=prefix,
         module=_home_module(prefix),
         title=f"{_doc_display_name(prefix)} — {label}",
@@ -4176,8 +4223,8 @@ def render_league_index(
     so the two rows never double-count the same functions. ``r_parity`` / ``r_pkg``
     (also from :func:`_render_docs_all`) drive the Python<->R parity table."""
     loaders = _loader_doc_views(prefix)
-    template = render.ENV.get_template("league_index.md.jinja")
-    return template.render(
+    return _render(
+        "league_index.md.jinja",
         prefix=prefix,
         module=_home_module(prefix),
         display_name=_doc_display_name(prefix),
@@ -4204,15 +4251,13 @@ def render_loaders_page(prefix: str, position: int = 1) -> str:
 
     ``position`` defaults low so Loaders sorts first in the league's Reference
     category (ahead of the native and ESPN API pages)."""
-    template = render.ENV.get_template("loaders_page.md.jinja")
-    return template.render(prefix=prefix, sidebar_position=position, loaders=_loader_doc_views(prefix))
+    return _render("loaders_page.md.jinja", prefix=prefix, sidebar_position=position, loaders=_loader_doc_views(prefix))
 
 
 def render_parameters_page() -> str:
     """Render the shared ``reference/parameters.md`` from parameters.yaml."""
     params = spec.load_parameters(ENDPOINTS / "parameters.yaml")
-    template = render.ENV.get_template("parameter_reference.md.jinja")
-    return template.render(params=list(params.values()))
+    return _render("parameter_reference.md.jinja", params=list(params.values()))
 
 
 # ===========================================================================
@@ -4244,7 +4289,7 @@ _AUTODOC_EXAMPLE_ARGS_FILE = ROOT / "tools" / "codegen" / "autodoc_example_args.
 
 
 @functools.lru_cache(maxsize=1)
-def _autodoc_example_args() -> dict:
+def _autodoc_example_args() -> dict[str, dict[str, dict[str, Any]]]:
     """``{league|'global': {fn: {kwargs}}}`` example call args for the capture step.
 
     Empty dict if the registry file is absent; a function with no entry falls
@@ -4253,7 +4298,11 @@ def _autodoc_example_args() -> dict:
         return {}
 
     d = _yaml_file(_AUTODOC_EXAMPLE_ARGS_FILE)
-    return {k: (v or {}) for k, v in d.items()}
+    examples = {}
+    for scope, entries in d.items():
+        functions = {} if entries is None else _mapping(entries, scope)
+        examples[scope] = {name: _mapping(kwargs, f"{scope}.{name}") for name, kwargs in functions.items()}
+    return examples
 
 
 @functools.lru_cache(maxsize=None)
@@ -4348,7 +4397,7 @@ def _autodoc_family(name: str, highlighted: frozenset[str] = frozenset(), *, mod
 
     if name in highlighted:
         return "Highlights"
-    return sources.resolve(name, module, **_resolve_origin(name)).label
+    return _text(sources.resolve(name, module, **_resolve_origin(name)).label, name)
 
 
 _RELEASE_MENTION = re.compile(r"\[[^\]]*\]\(https?://[^)]*\)|https?://\S+|Release: \S+")
@@ -4502,8 +4551,8 @@ def render_autodoc_page(prefix: str | None, corpus: str) -> str | None:
         title = f"{_doc_display_name(prefix)} — additional Python functions"
         module = _home_module(prefix)
     minted = any(fn.get("minted") for g in groups for fn in g["functions"])
-    template = render.ENV.get_template("autodoc_page.md.jinja")
-    return template.render(
+    return _render(
+        "autodoc_page.md.jinja",
         title=title,
         module=module,
         sidebar_position=50,
@@ -4797,8 +4846,7 @@ def render_category(label: str, position: int, collapsed: bool, link_doc: str | 
 
     ``link_doc`` makes the category open that doc (a split page's overview, which sits next to the
     folder and keeps the old URL)."""
-    template = render.ENV.get_template("category_json.jinja")
-    return template.render(label=label, position=position, collapsed=collapsed, link_doc=link_doc)
+    return _render("category_json.jinja", label=label, position=position, collapsed=collapsed, link_doc=link_doc)
 
 
 def render_packages_page() -> str | None:
@@ -4811,8 +4859,7 @@ def render_packages_page() -> str | None:
     p = ROOT / "tools" / "codegen" / "packages.json"
     if not p.exists():
         return None
-    template = render.ENV.get_template("packages_page.mdx.jinja")
-    return template.render(packages=json.loads(p.read_text(encoding="utf-8")))
+    return _render("packages_page.mdx.jinja", packages=json.loads(p.read_text(encoding="utf-8")))
 
 
 def _doc_leagues() -> list[str]:
@@ -5563,6 +5610,78 @@ def render_providers_json(autodoc_by_scope: dict[str | None, list[str]]) -> str:
     return json.dumps({"total": len(seen), "sports": sports}, indent=2)
 
 
+def _render_league_docs(prefix: str, i: int, out: dict[str, str], anchor_map: dict[str, dict[str, str]]) -> list[str]:
+    """Render a league with its original sidebar position and report the names used by the intro."""
+    apis = _apis_for(prefix)
+    loaders = _loader_doc_views(prefix)
+    out[f"{prefix}/_category_.json"] = render_category(_doc_display_name(prefix), 10 + i, True)
+    # Sidebar order within a league's Reference category: Loaders first (1),
+    # then native/flat APIs (NHL/MLB API; 10+), then ESPN APIs (site/web/core;
+    # 20+). _apis_for returns ESPN first then flat, so assign position by kind
+    # rather than by iteration order.
+    espn_n = flat_n = 0
+    for a in apis:
+        if a["kind"] == "espn":
+            pos = 20 + espn_n
+            espn_n += 1
+        else:
+            pos = 10 + flat_n
+            flat_n += 1
+        out[f"{prefix}/reference/{a['slug']}.md"] = render_reference_page(prefix, a["name"], pos)
+    if loaders:
+        out[f"{prefix}/reference/loaders.md"] = render_loaders_page(prefix, 1)
+    # Autodoc page for hand-written functions not covered by the generated
+    # endpoint/loader pages above. "Already documented" is judged against the
+    # other rendered pages for THIS league only (everything emitted so far
+    # under `{prefix}/`), never against the autodoc page itself -- avoids
+    # circularity and matches the coverage gate's per-league corpus
+    # (`_docs_corpus(league)` = `docs/docs/{league}/**` only). Conceptual pages
+    # outside the league dir are deliberately NOT consulted here so the autodoc
+    # set stays in lockstep with what `--coverage` counts as missing.
+    # Compute autodoc names from the reference-pages corpus (index excluded) so
+    # the function count is available for the index table link.  The index
+    # contains only table links, not function names, so excluding it from this
+    # corpus does not change which names are "already documented".
+    ref_corpus = "\n".join(c for rel, c in out.items() if rel.startswith(f"{prefix}/") and rel.endswith(".md"))
+    autodoc_names_list = _autodoc_names(prefix, ref_corpus)
+    # {slug: content} for this league's reference pages (already in `out`), used
+    # to anchor each Python function in the parity table to its doc page.
+    ref_prefix = f"{prefix}/reference/"
+    ref_pages = {
+        rel[len(ref_prefix) : -3]: c for rel, c in out.items() if rel.startswith(ref_prefix) and rel.endswith(".md")
+    }
+    # Compute the autodoc page against the reference-pages corpus only -- the
+    # SAME corpus as autodoc_names_list above -- NOT the index. The index now
+    # carries the Python<->R parity table, which mentions autodoc function names;
+    # including it here would make render_autodoc_page consider those functions
+    # "already documented" and drop them from additional.md, breaking the parity
+    # links that point at additional#<fn>. Excluding the index keeps the autodoc
+    # page in lockstep with autodoc_names_list (the index has no function-name
+    # headers of its own, so this doesn't lose any real documentation signal).
+    # Rendered before the index so the family split below covers it and the
+    # parity table can link each function's family page.
+    autodoc = render_autodoc_page(prefix, ref_corpus)
+    if autodoc is not None:
+        out[f"{prefix}/reference/{_AUTODOC_PAGE}"] = autodoc
+    moved = _split_family_pages(out, prefix, anchor_map)
+    highlights_count = len(_highlighted_names(prefix, autodoc_names_list))
+    remaining_count = len(autodoc_names_list) - highlights_count
+    out[f"{prefix}/index.md"] = render_league_index(
+        prefix,
+        has_additional=bool(remaining_count),
+        additional_count=remaining_count,
+        has_highlights=bool(highlights_count),
+        highlights_count=highlights_count,
+        r_parity=_r_parity_rows(prefix, ref_pages, autodoc_names_list, moved),
+        r_pkg=_R_PARITY_PACKAGE.get(prefix),
+        source_rows=_league_source_rows(prefix, autodoc_names=autodoc_names_list, moved=moved),
+        category_rows=_league_category_rows(prefix, autodoc_names_list, moved),
+    )
+    if apis or loaders or autodoc is not None:
+        out[f"{prefix}/reference/_category_.json"] = render_category("Reference", 1, True)
+    return autodoc_names_list
+
+
 def _render_docs_all() -> dict[str, str]:
     """{relpath: content} for the full generated docs staging tree.
 
@@ -5572,76 +5691,7 @@ def _render_docs_all() -> dict[str, str]:
     autodoc_by_scope: dict[str | None, list[str]] = {}
     preserved = _preserved_docs_corpus()
     for i, prefix in enumerate(_doc_leagues()):
-        apis = _apis_for(prefix)
-        loaders = _loader_doc_views(prefix)
-        out[f"{prefix}/_category_.json"] = render_category(_doc_display_name(prefix), 10 + i, True)
-        # Sidebar order within a league's Reference category: Loaders first (1),
-        # then native/flat APIs (NHL/MLB API; 10+), then ESPN APIs (site/web/core;
-        # 20+). _apis_for returns ESPN first then flat, so assign position by kind
-        # rather than by iteration order.
-        espn_n = flat_n = 0
-        for a in apis:
-            if a["kind"] == "espn":
-                pos = 20 + espn_n
-                espn_n += 1
-            else:
-                pos = 10 + flat_n
-                flat_n += 1
-            out[f"{prefix}/reference/{a['slug']}.md"] = render_reference_page(prefix, a["name"], pos)
-        if loaders:
-            out[f"{prefix}/reference/loaders.md"] = render_loaders_page(prefix, 1)
-        # Autodoc page for hand-written functions not covered by the generated
-        # endpoint/loader pages above. "Already documented" is judged against the
-        # other rendered pages for THIS league only (everything emitted so far
-        # under `{prefix}/`), never against the autodoc page itself -- avoids
-        # circularity and matches the coverage gate's per-league corpus
-        # (`_docs_corpus(league)` = `docs/docs/{league}/**` only). Conceptual pages
-        # outside the league dir are deliberately NOT consulted here so the autodoc
-        # set stays in lockstep with what `--coverage` counts as missing.
-        # Compute autodoc names from the reference-pages corpus (index excluded) so
-        # the function count is available for the index table link.  The index
-        # contains only table links, not function names, so excluding it from this
-        # corpus does not change which names are "already documented".
-        ref_corpus = "\n".join(c for rel, c in out.items() if rel.startswith(f"{prefix}/") and rel.endswith(".md"))
-        autodoc_names_list = _autodoc_names(prefix, ref_corpus)
-        # Kept for intro.md's table below: it must count the SAME hand-written names this
-        # league's own index counts, or the two pages report different totals.
-        autodoc_by_scope[prefix] = autodoc_names_list
-        # {slug: content} for this league's reference pages (already in `out`), used
-        # to anchor each Python function in the parity table to its doc page.
-        ref_prefix = f"{prefix}/reference/"
-        ref_pages = {
-            rel[len(ref_prefix) : -3]: c for rel, c in out.items() if rel.startswith(ref_prefix) and rel.endswith(".md")
-        }
-        # Compute the autodoc page against the reference-pages corpus only -- the
-        # SAME corpus as autodoc_names_list above -- NOT the index. The index now
-        # carries the Python<->R parity table, which mentions autodoc function names;
-        # including it here would make render_autodoc_page consider those functions
-        # "already documented" and drop them from additional.md, breaking the parity
-        # links that point at additional#<fn>. Excluding the index keeps the autodoc
-        # page in lockstep with autodoc_names_list (the index has no function-name
-        # headers of its own, so this doesn't lose any real documentation signal).
-        # Rendered before the index so the family split below covers it and the
-        # parity table can link each function's family page.
-        autodoc = render_autodoc_page(prefix, ref_corpus)
-        if autodoc is not None:
-            out[f"{prefix}/reference/{_AUTODOC_PAGE}"] = autodoc
-        moved = _split_family_pages(out, prefix, anchor_map)
-        highlights_count = len(_highlighted_names(prefix, autodoc_names_list))
-        remaining_count = len(autodoc_names_list) - highlights_count
-        out[f"{prefix}/index.md"] = render_league_index(
-            prefix,
-            has_additional=bool(remaining_count),
-            additional_count=remaining_count,
-            has_highlights=bool(highlights_count),
-            highlights_count=highlights_count,
-            r_parity=_r_parity_rows(prefix, ref_pages, autodoc_names_list, moved),
-            r_pkg=_R_PARITY_PACKAGE.get(prefix),
-            source_rows=_league_source_rows(prefix, autodoc_names=autodoc_names_list, moved=moved),
-            category_rows=_league_category_rows(prefix, autodoc_names_list, moved),
-        )
-        if apis or loaders or autodoc is not None:
-            out[f"{prefix}/reference/_category_.json"] = render_category("Reference", 1, True)
+        autodoc_by_scope[prefix] = _render_league_docs(prefix, i, out, anchor_map)
     for scope in _SUBPACKAGE_HOMES:
         # Nothing else documents a subpackage, so its page holds every in-scope name.
         autodoc_by_scope[scope] = _autodoc_names(scope, "")
@@ -5705,7 +5755,24 @@ def _generated_docs_roots() -> set[str]:
     return set(_doc_leagues()) | {_DOCS_REFERENCE_DIR}
 
 
+def _fresh_stage(*args: str) -> None:
+    # Isolate timestamp-based bytecode even for same-size rewrites in the same second.
+    with tempfile.TemporaryDirectory() as cache:
+        subprocess.run(
+            [sys.executable, "-B", "-X", f"pycache_prefix={cache}", str(Path(__file__).resolve()), *args],
+            check=True,
+        )
+
+
 def build_docs() -> list[Path]:
+    """Render references from disk without reusing previously imported wrappers."""
+    with tempfile.TemporaryDirectory() as tmp:
+        manifest = Path(tmp) / "written.json"
+        _fresh_stage("--docs", "--written-docs", str(manifest))
+        return [Path(path) for path in json.loads(manifest.read_text(encoding="utf-8"))]
+
+
+def _write_docs_in_process() -> list[Path]:
     """Regenerate the per-league reference subtree into the live Docusaurus tree
     (docs/docs/). Full-clobbers each generated root (league dirs + reference/) and
     rewrites it from metadata; conceptual top-level pages are left untouched."""
@@ -5840,6 +5907,7 @@ def main(argv: list[str] | None = None) -> int:
         help="report user-facing functions that never reach the rendered docs (offline; report-only)",
     )
     ap.add_argument("--parsed-and-docs", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--written-docs", type=Path, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     if args.parsed_and_docs:
         p, d = len(build_parsed_live()), len(build_docs())
@@ -5858,8 +5926,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.audit_releases:
         return audit_releases()
     if args.docs:
-        d = len(build_docs())
-        print(f"codegen --docs: wrote {d} doc files to {DOCS}")
+        written = _write_docs_in_process() if args.written_docs else build_docs()
+        if args.written_docs:
+            args.written_docs.write_text(json.dumps([str(path) for path in written]), encoding="utf-8")
+        else:
+            print(f"codegen --docs: wrote {len(written)} doc files to {DOCS}")
         return 0
     if args.check:
         rc = 0
@@ -5937,7 +6008,7 @@ def main(argv: list[str] | None = None) -> int:
     # process imported the package (and cached what it read) before the stages above rewrote it.
     # Rendering them here took a second run to converge (A-L10); a fresh interpreter reads what
     # was just written.
-    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--parsed-and-docs"], check=True)
+    _fresh_stage("--parsed-and-docs")
     return 0
 
 

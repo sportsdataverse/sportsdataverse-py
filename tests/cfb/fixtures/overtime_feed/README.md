@@ -16,3 +16,5 @@ them; its docstring says what each game's overtime feed gets wrong.
 | Game | Source |
 |---|---|
 | 401641021, 400869820, 401282717, 401426542, 400787460, 263630135, 262430066, 323152633, 293250087, 312742426, 272860096, 252600228 | `cfbfastR-cfb-raw/cfb/json/raw/<id>.json`, read from its `main` branch 2026-12-20 |
+| 401426590, 401634106 | `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at `1b2d45a4b63d680d6c445f1d3204c57ff8bb80ec`, trimmed as above, for the opening timeout cases in #633 |
+| 401752740 | `cfbfastR-cfb-raw/cfb/json/raw/401752740.json` at `1b2d45a4b63d680d6c445f1d3204c57ff8bb80ec`, trimmed as above, for the sole touchdown in OT2 |

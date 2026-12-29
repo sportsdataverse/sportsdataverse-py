@@ -183,3 +183,13 @@ def test_wnba_tuning_scores() -> None:
     assert res["gain_bp"] == pytest.approx(1.409, abs=1e-3)
     assert res["ci95_bp"] == pytest.approx([0.702, 2.195], abs=1e-3)
     assert res["seasons_better"] == res["seasons"] == 7
+
+
+def test_wnba_duplicate_weeks_cannot_reweight_the_spent_holdout() -> None:
+    scores = pl.read_parquet(_WFX / "gate_scores.parquet").filter(season=2026, group="all")
+    week = scores.filter(pl.col("as_of") == pl.col("as_of").min())
+    assert set(week["version"]) == {"published", "stat"}
+    with pytest.raises(ValueError, match="one pair"):
+        gate.compare(pl.concat([scores, week]), "all")
+    with pytest.raises(ValueError, match="one pair"):
+        gate.compare(scores.slice(1), "all")

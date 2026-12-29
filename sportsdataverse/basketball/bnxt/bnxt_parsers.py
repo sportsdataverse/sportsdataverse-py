@@ -42,10 +42,11 @@ from __future__ import annotations
 
 import warnings
 from datetime import date, datetime
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, Iterable, List, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
+
 from sportsdataverse._codegen_runtime import _as_pandas
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
@@ -58,7 +59,7 @@ _REQUEST = "_request"
 
 
 # ----------------------------------------------------------------------------------------- casts
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, int):
@@ -66,33 +67,33 @@ def _i(v: Any) -> Optional[int]:
     return int(v) if isinstance(v, float) and v == int(v) else None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     return None if isinstance(v, bool) or not isinstance(v, (int, float)) else float(v)
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     return None if v is None or isinstance(v, (dict, list)) else str(v)
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _d(v: Any) -> Optional[date]:
+def _d(v: Any) -> date | None:
     try:
         return datetime.strptime(v[:10], "%Y-%m-%d").date() if isinstance(v, str) else None
     except ValueError:
         return None
 
 
-def _dt(v: Any) -> Optional[datetime]:
+def _dt(v: Any) -> datetime | None:
     try:
         return datetime.strptime(v.strip(), "%Y-%m-%d %H:%M:%S") if isinstance(v, str) else None
     except ValueError:
         return None
 
 
-_CAST: Dict[Any, Callable[[Any], Any]] = {INT: _i, F: _f, S: _s, B: _b, D: _d, DT: _dt}
+_CAST: dict[Any, Callable[[Any], Any]] = {INT: _i, F: _f, S: _s, B: _b, D: _d, DT: _dt}
 
 
 def _at(item: Any, path: str) -> Any:
@@ -104,14 +105,14 @@ def _at(item: Any, path: str) -> Any:
     return item
 
 
-def _frame(items: Iterable[Dict[str, Any]], cols: Cols, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(items: Iterable[dict[str, Any]], cols: Cols, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``items`` as a frame with exactly ``cols``' names and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name ``cols`` lacks is added as a null string column.
     """
     rows = list(items)
-    schema: Dict[str, Any] = {name: dtype for name, (dtype, _) in cols.items()}
-    data: Dict[str, List[Any]] = {
+    schema: dict[str, Any] = {name: dtype for name, (dtype, _) in cols.items()}
+    data: dict[str, list[Any]] = {
         name: [_CAST[dtype](_at(r, path)) for r in rows] for name, (dtype, path) in cols.items()
     }
     for extra in columns or ():
@@ -123,30 +124,30 @@ def _frame(items: Iterable[Dict[str, Any]], cols: Cols, columns: Optional[Sequen
 
 
 # ----------------------------------------------------------------------------------------- body access
-def _ctx(raw: Any) -> Dict[str, Any]:
+def _ctx(raw: Any) -> dict[str, Any]:
     req = raw.get(_REQUEST) if isinstance(raw, dict) else None
     return dict(req) if isinstance(req, dict) else {}
 
 
-def _rows(raw: Any) -> List[Dict[str, Any]]:
+def _rows(raw: Any) -> list[dict[str, Any]]:
     d = raw.get("data") if isinstance(raw, dict) else None
     return [r for r in d if isinstance(r, dict)] if isinstance(d, list) else []
 
 
-def _obj(raw: Any) -> Dict[str, Any]:
+def _obj(raw: Any) -> dict[str, Any]:
     d = raw.get("data") if isinstance(raw, dict) else None
     return d if isinstance(d, dict) else {}
 
 
-def _list(v: Any) -> List[Dict[str, Any]]:
+def _list(v: Any) -> list[dict[str, Any]]:
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
 
 
-def _side_name(is_home: Any) -> Optional[str]:
+def _side_name(is_home: Any) -> str | None:
     return {True: "home", False: "away"}.get(is_home) if isinstance(is_home, bool) else None
 
 
-def _game_item(g: Dict[str, Any]) -> Dict[str, Any]:
+def _game_item(g: dict[str, Any]) -> dict[str, Any]:
     """A game object plus ``home`` / ``away`` = its competitors by ``side`` (1 / 2)."""
     by_side = {_i(c.get("side")): c for c in _list(g.get("competitors"))}
     return {**g, "home": by_side.get(1) or {}, "away": by_side.get(2) or {}}
@@ -236,7 +237,7 @@ def _ctx_cols(*names: str) -> Cols:
 _GAME_ROUTE = {"game_id": (INT, "game_id"), "competition_id": (INT, "competition_id")}
 _SIDE = {"team_side": (S, "team_side")}
 
-SPECS: Dict[str, Cols] = {
+SPECS: dict[str, Cols] = {
     "ui_strings": {"language": (S, "language"), "key": (S, "key"), "text": (S, "text")},
     "club_seasons": {"season": (INT, "season")},
     "referees": {
@@ -455,11 +456,11 @@ SPECS: Dict[str, Cols] = {
 Items = Callable[[Any], List[Dict[str, Any]]]
 
 
-def _plain(raw: Any) -> List[Dict[str, Any]]:
+def _plain(raw: Any) -> list[dict[str, Any]]:
     return [{**_ctx(raw), **r} for r in _rows(raw)]
 
 
-def _it_ui_strings(raw: Any) -> List[Dict[str, Any]]:
+def _it_ui_strings(raw: Any) -> list[dict[str, Any]]:
     langs = raw.get("available_lang_array") if isinstance(raw, dict) else None
     return [
         {"language": lg.get("alpha2"), "key": k, "text": v}
@@ -469,19 +470,19 @@ def _it_ui_strings(raw: Any) -> List[Dict[str, Any]]:
     ]
 
 
-def _it_phases(raw: Any) -> List[Dict[str, Any]]:
+def _it_phases(raw: Any) -> list[dict[str, Any]]:
     return [{**r, "phase": p} for r in _rows(raw) for p in _list(r.get("phases"))]
 
 
-def _it_competition_staff(raw: Any) -> List[Dict[str, Any]]:
+def _it_competition_staff(raw: Any) -> list[dict[str, Any]]:
     return [{"team": t, **s} for t in _rows(raw) for s in _list(t.get("staffs"))]
 
 
-def _it_schedule(raw: Any) -> List[Dict[str, Any]]:
+def _it_schedule(raw: Any) -> list[dict[str, Any]]:
     return [_game_item(g) for g in _rows(raw)]
 
 
-def _it_rankings(raw: Any) -> List[Dict[str, Any]]:
+def _it_rankings(raw: Any) -> list[dict[str, Any]]:
     ctx = _ctx(raw)
     cats = {k: v for k, v in raw.items() if k != _REQUEST} if isinstance(raw, dict) else {}
     return [
@@ -491,32 +492,32 @@ def _it_rankings(raw: Any) -> List[Dict[str, Any]]:
     ]
 
 
-def _it_nationality_codes(raw: Any) -> List[Dict[str, Any]]:
+def _it_nationality_codes(raw: Any) -> list[dict[str, Any]]:
     codes = raw.get("data") if isinstance(raw, dict) else None
     return (
         [{**_ctx(raw), "nationality_code": c} for c in codes if isinstance(c, str)] if isinstance(codes, list) else []
     )
 
 
-def _it_obj(raw: Any) -> List[Dict[str, Any]]:
+def _it_obj(raw: Any) -> list[dict[str, Any]]:
     o = _obj(raw)
     return [{**_ctx(raw), **o}] if o else []
 
 
-def _it_team_games(raw: Any) -> List[Dict[str, Any]]:
+def _it_team_games(raw: Any) -> list[dict[str, Any]]:
     return [{**_ctx(raw), **_game_item(g)} for g in _rows(raw)]
 
 
-def _it_player_games(raw: Any) -> List[Dict[str, Any]]:
+def _it_player_games(raw: Any) -> list[dict[str, Any]]:
     return [{**_ctx(raw), **r, "game": _game_item(r["game"])} for r in _rows(raw) if isinstance(r.get("game"), dict)]
 
 
-def _it_game_find(raw: Any) -> List[Dict[str, Any]]:
+def _it_game_find(raw: Any) -> list[dict[str, Any]]:
     g = _obj(raw)
     return [_game_item(g)] if g else []
 
 
-def _it_game_periods(raw: Any) -> List[Dict[str, Any]]:
+def _it_game_periods(raw: Any) -> list[dict[str, Any]]:
     g = _obj(raw)
     return [
         {
@@ -530,26 +531,26 @@ def _it_game_periods(raw: Any) -> List[Dict[str, Any]]:
     ]
 
 
-def _overview(raw: Any, key: str) -> List[Dict[str, Any]]:
+def _overview(raw: Any, key: str) -> list[dict[str, Any]]:
     d = _obj(raw)
     ctx = _ctx(raw)
     return [{"game_id": ctx.get("game_id"), "team_side": _side_name(r.get("is_home")), **r} for r in _list(d.get(key))]
 
 
-def _it_game_overview(raw: Any) -> List[Dict[str, Any]]:
+def _it_game_overview(raw: Any) -> list[dict[str, Any]]:
     return _overview(raw, "team_totals")
 
 
-def _it_game_top_performers(raw: Any) -> List[Dict[str, Any]]:
+def _it_game_top_performers(raw: Any) -> list[dict[str, Any]]:
     return _overview(raw, "top_performer")
 
 
-def _leaders(row: Dict[str, Any]) -> Dict[str, Any]:
+def _leaders(row: dict[str, Any]) -> dict[str, Any]:
     leaders = row.get("leaders")
     return leaders if isinstance(leaders, dict) else {}
 
 
-def _it_game_leaders(raw: Any) -> List[Dict[str, Any]]:
+def _it_game_leaders(raw: Any) -> list[dict[str, Any]]:
     return [
         {**r, "stat": stat, "leader": leader}
         for r in _overview(raw, "game_leaders")
@@ -558,7 +559,7 @@ def _it_game_leaders(raw: Any) -> List[Dict[str, Any]]:
     ]
 
 
-def _it_game_box(raw: Any) -> List[Dict[str, Any]]:
+def _it_game_box(raw: Any) -> list[dict[str, Any]]:
     ctx = _ctx(raw)
     return [
         {**ctx, "team_side": _side_name(t.get("is_home")), "team": t.get("team"), **p}
@@ -567,19 +568,19 @@ def _it_game_box(raw: Any) -> List[Dict[str, Any]]:
     ]
 
 
-def _it_game_team_box(raw: Any) -> List[Dict[str, Any]]:
+def _it_game_team_box(raw: Any) -> list[dict[str, Any]]:
     ctx = _ctx(raw)
     return [
         {**ctx, "team_side": _side_name(t.get("is_home")), **t} for t in _rows(raw) if isinstance(t.get("total"), dict)
     ]
 
 
-def _it_game_film(raw: Any) -> List[Dict[str, Any]]:
+def _it_game_film(raw: Any) -> list[dict[str, Any]]:
     ctx = _ctx(raw)
     return [{**ctx, "team_side": _side_name(e.get("is_home")), **e} for e in _rows(raw)]
 
 
-ITEMS: Dict[str, Items] = {
+ITEMS: dict[str, Items] = {
     "ui_strings": _it_ui_strings,
     "club_seasons": _plain,
     "referees": _plain,
@@ -611,7 +612,7 @@ ITEMS: Dict[str, Items] = {
 }
 
 
-def _parse(short: str, raw: Any, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _parse(short: str, raw: Any, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     try:
         items = ITEMS[short](raw)
     except (AttributeError, KeyError, TypeError) as exc:  # a body of the wrong shape parses to the typed empty frame
@@ -623,7 +624,7 @@ def _parse(short: str, raw: Any, columns: Optional[Sequence[str]], as_pandas: bo
 
 
 def parse_sportpress_ui_strings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """UI string tables of the BNXT site, one row per language and key.
 
@@ -654,7 +655,7 @@ def parse_sportpress_ui_strings(
 
 
 def parse_sportpress_club_seasons(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Seasons (END years) in which the given clubs (countries) have teams.
 
@@ -684,7 +685,7 @@ def parse_sportpress_club_seasons(
 
 
 def parse_sportpress_referees(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Referees of the league (staff with title 2).
 
@@ -714,9 +715,7 @@ def parse_sportpress_referees(
     return _parse("referees", raw, columns, return_as_pandas)
 
 
-def parse_sportpress_phases(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_sportpress_phases(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The competition of a season with its phases (regular season, playoffs).
 
     Args:
@@ -747,7 +746,7 @@ def parse_sportpress_phases(
 
 
 def parse_sportpress_competition_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every competition team of one competition.
 
@@ -778,7 +777,7 @@ def parse_sportpress_competition_teams(
 
 
 def parse_sportpress_competition_staff(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Coaching staff of every competition team of one competition.
 
@@ -809,7 +808,7 @@ def parse_sportpress_competition_staff(
 
 
 def parse_sportpress_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Standings of one phase of a competition.
 
@@ -840,7 +839,7 @@ def parse_sportpress_standings(
 
 
 def parse_sportpress_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every game of a season for Belgium and the Netherlands.
 
@@ -872,7 +871,7 @@ def parse_sportpress_schedule(
 
 
 def parse_sportpress_game_slider(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The latest 14 finished games of a competition plus every upcoming game, with the Genius id.
 
@@ -904,7 +903,7 @@ def parse_sportpress_game_slider(
 
 
 def parse_sportpress_team_rankings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team per-game leaders in nine categories.
 
@@ -936,7 +935,7 @@ def parse_sportpress_team_rankings(
 
 
 def parse_sportpress_player_rankings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Qualified-player per-game leaders in nine categories.
 
@@ -968,7 +967,7 @@ def parse_sportpress_player_rankings(
 
 
 def parse_sportpress_season_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every roster entry of a season.
 
@@ -999,7 +998,7 @@ def parse_sportpress_season_roster(
 
 
 def parse_sportpress_nationality_codes(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Distinct player nationality codes of a season.
 
@@ -1029,7 +1028,7 @@ def parse_sportpress_nationality_codes(
 
 
 def parse_sportpress_team_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Roster of one competition team.
 
@@ -1059,7 +1058,7 @@ def parse_sportpress_team_roster(
 
 
 def parse_sportpress_team_find(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One competition team with its season averages.
 
@@ -1090,7 +1089,7 @@ def parse_sportpress_team_find(
 
 
 def parse_sportpress_team_player_averages(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Per-game averages of each player of a competition team.
 
@@ -1121,7 +1120,7 @@ def parse_sportpress_team_player_averages(
 
 
 def parse_sportpress_team_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every finished game of a competition team with that team's totals.
 
@@ -1152,7 +1151,7 @@ def parse_sportpress_team_games(
 
 
 def parse_sportpress_roster_find(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One roster entry with its player and team.
 
@@ -1183,7 +1182,7 @@ def parse_sportpress_roster_find(
 
 
 def parse_sportpress_player_career(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Season-by-season per-game averages of the player of a roster entry.
 
@@ -1213,7 +1212,7 @@ def parse_sportpress_player_career(
 
 
 def parse_sportpress_player_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Game-by-game box lines of a roster entry.
 
@@ -1244,7 +1243,7 @@ def parse_sportpress_player_games(
 
 
 def parse_sportpress_game_find(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One game: teams, scores, phase, venue and neighboring games.
 
@@ -1276,7 +1275,7 @@ def parse_sportpress_game_find(
 
 
 def parse_sportpress_game_periods(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Points each side scored in each period of a game.
 
@@ -1307,7 +1306,7 @@ def parse_sportpress_game_periods(
 
 
 def parse_sportpress_game_overview(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team totals of both sides of a finished game.
 
@@ -1338,7 +1337,7 @@ def parse_sportpress_game_overview(
 
 
 def parse_sportpress_game_top_performers(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The top performer of each side of a finished game.
 
@@ -1368,7 +1367,7 @@ def parse_sportpress_game_top_performers(
 
 
 def parse_sportpress_game_leaders(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The game leader of each side in every statistic.
 
@@ -1399,7 +1398,7 @@ def parse_sportpress_game_leaders(
 
 
 def parse_sportpress_game_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Per-player box score of a finished game.
 
@@ -1432,7 +1431,7 @@ def parse_sportpress_game_box(
 
 
 def parse_sportpress_game_team_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team totals of both sides from the box score of a finished game.
 
@@ -1463,7 +1462,7 @@ def parse_sportpress_game_team_box(
 
 
 def parse_sportpress_game_film(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Play-by-play ('film') of a finished game with court x/y.
 

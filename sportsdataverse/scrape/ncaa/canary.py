@@ -31,34 +31,35 @@ Run via ``scripts/run_canary.sh`` (wires PYTHONPATH + the venv python).
 
 from __future__ import annotations
 
-import logging
 import argparse
 import base64
+import logging
 import os
 import shutil
 import statistics
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 from urllib.parse import urlsplit
 
 from sportsdataverse.mbb.mbb_ncaa_fetch import (
     _MIN_CONTENT_BYTES,
     _OWNER_FILE,
     _PROFILE_PREFIX,
-    _keep_shared_files,
-    _seed_shared_files,
     NcaaFetchConfig,
     NcaaFetcher,
     _ban_check,
     _browser_response_unsolved,
-    _is_challenge,
     _fresh_session,
+    _is_challenge,
     _is_session_denied,
+    _keep_shared_files,
     _raw_fetch,
+    _seed_shared_files,
     _SessionDeniedError,
     _sweep_orphan_profiles,
 )
@@ -137,7 +138,7 @@ def _has_placeholder(value: str) -> bool:
     return not value.strip() or any(p in low for p in _PLACEHOLDERS)
 
 
-def _vendor_ready(vendor: dict) -> Optional[str]:
+def _vendor_ready(vendor: dict) -> str | None:
     """Return a skip-reason string if the vendor's creds are unfilled, else None."""
     vtype = vendor.get("type", "")
     if vtype in ("proxy_browser", "proxy_patchright"):
@@ -201,11 +202,11 @@ class _PatchrightTransport:
         self._pw: Any = None
         self._ctx: Any = None
         self._page: Any = None
-        self._current_proxy: Optional[str] = None
-        self._temp_dir: "Optional[tempfile.TemporaryDirectory[str]]" = None
+        self._current_proxy: str | None = None
+        self._temp_dir: tempfile.TemporaryDirectory[str] | None = None
         self._atexit_registered = False
 
-    def _ensure(self, proxies: "dict[str, str]") -> None:
+    def _ensure(self, proxies: dict[str, str]) -> None:
         proxy = proxies.get("http") or proxies.get("https") or None
         if self._page is not None:
             if proxy == self._current_proxy:
@@ -222,7 +223,7 @@ class _PatchrightTransport:
             atexit.register(self.close)
             self._atexit_registered = True
 
-    def _launch(self, proxy: Optional[str]) -> None:
+    def _launch(self, proxy: str | None) -> None:
         from patchright.sync_api import sync_playwright
 
         self._pw = sync_playwright().start()
@@ -233,7 +234,7 @@ class _PatchrightTransport:
         self._temp_dir = tempfile.TemporaryDirectory(prefix=_PROFILE_PREFIX)
         Path(self._temp_dir.name, _OWNER_FILE).write_text(str(os.getpid()))
         _seed_shared_files(self._temp_dir.name)
-        launch: "dict[str, Any]" = {
+        launch: dict[str, Any] = {
             "user_data_dir": self._temp_dir.name,
             # new-headless (real GPU/ANGLE) + real Chrome UA -- the config that
             # actually clears bm-verify. headless=False + --headless=new is the
@@ -257,7 +258,7 @@ class _PatchrightTransport:
         self._page = self._ctx.pages[0] if self._ctx.pages else self._ctx.new_page()
         self._current_proxy = proxy
 
-    def __call__(self, url: str, proxies: "dict[str, str]", headers: "dict[str, str]") -> "tuple[int, str]":
+    def __call__(self, url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         self._ensure(proxies)
         # Navigate ONCE (this triggers + solves the challenge), then poll the raw
         # in-page fetch until _abck is minted -- the proven pattern. Re-navigating
@@ -302,7 +303,7 @@ class _PatchrightTransport:
                 self._temp_dir._finalizer.detach()  # type: ignore[attr-defined]
             self._temp_dir = None
 
-    def __enter__(self) -> "_PatchrightTransport":
+    def __enter__(self) -> _PatchrightTransport:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -342,7 +343,7 @@ class _ManagedCdpTransport:
         self._browser = self._pw.chromium.connect_over_cdp(self._endpoint, timeout=self.nav_timeout_ms)
         self._page = self._browser.new_page()
 
-    def __call__(self, url: str, proxies: "dict[str, str]", headers: "dict[str, str]") -> "tuple[int, str]":
+    def __call__(self, url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         self._ensure()
         status, text = 0, ""
         for _ in range(self.solve_attempts):
@@ -365,17 +366,17 @@ class _ManagedCdpTransport:
                 logging.getLogger(__name__).debug("Could not close browser resource (%s)", type(exc).__name__)
         self._pw = self._browser = self._page = None
 
-    def __enter__(self) -> "_ManagedCdpTransport":
+    def __enter__(self) -> _ManagedCdpTransport:
         return self
 
     def __exit__(self, *exc: object) -> None:
         self.close()
 
 
-def _make_zyte_transport(api_key: str, render: str) -> Callable[..., "tuple[int, str]"]:
+def _make_zyte_transport(api_key: str, render: str) -> Callable[..., tuple[int, str]]:
     import requests
 
-    def _t(url: str, proxies: dict, headers: dict) -> "tuple[int, str]":
+    def _t(url: str, proxies: dict, headers: dict) -> tuple[int, str]:
         key = "browserHtml" if render == "browserHtml" else "httpResponseBody"
         r = requests.post(
             "https://api.zyte.com/v1/extract",
@@ -395,13 +396,13 @@ def _make_zyte_transport(api_key: str, render: str) -> Callable[..., "tuple[int,
     return _t
 
 
-def _make_unblocker_proxy_transport(proxy: str) -> Callable[..., "tuple[int, str]"]:
+def _make_unblocker_proxy_transport(proxy: str) -> Callable[..., tuple[int, str]]:
     # Bright Data Web Unlocker / Oxylabs Web Unblocker: plain GET through their
     # proxy endpoint returns already-solved HTML. verify=False because these MITM
     # TLS (their CA isn't in the trust store); the "auth" is the proxy creds.
     import curl_cffi
 
-    def _t(url: str, proxies: dict, headers: dict) -> "tuple[int, str]":
+    def _t(url: str, proxies: dict, headers: dict) -> tuple[int, str]:
         r = curl_cffi.get(
             url,
             headers=headers,
@@ -521,7 +522,7 @@ def _toml_loads(text: str) -> dict[str, Any]:
     return tomli.loads(text)
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", default="canary_vendors.toml", help="TOML vendor config")
     ap.add_argument("--games", type=int, default=0, help="limit to first N contests (0=all)")

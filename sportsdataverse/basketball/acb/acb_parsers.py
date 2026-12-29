@@ -43,7 +43,7 @@ from __future__ import annotations
 import math
 import re
 from datetime import date, datetime
-from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, Iterable, Iterator, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -113,11 +113,11 @@ _SIDES = ("home", "away")
 INT, F, S, B, D = pl.Int64, pl.Float64, pl.Utf8, pl.Boolean, pl.Date
 _DT = pl.Datetime("us")
 #: Column type letters used in :data:`FIELDS`.
-_DTYPES: Dict[str, Any] = {"i": INT, "f": F, "s": S, "b": B, "t": _DT, "d": D, "m": INT, "p": F, "j": S}
+_DTYPES: dict[str, Any] = {"i": INT, "f": F, "s": S, "b": B, "t": _DT, "d": D, "m": INT, "p": F, "j": S}
 
 
 # ------------------------------------------------------------------------------------------- casts
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     """An id / count from an int, an integral float or a numeric string, else ``None``. Never stringifies a float."""
     if isinstance(v, bool) or v is None:
         return None
@@ -130,7 +130,7 @@ def _i(v: Any) -> Optional[int]:
     return None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     """A number from a number or a numeric string (``'2,20'`` decimal comma accepted), else ``None``."""
     if isinstance(v, bool) or v is None:
         return None
@@ -141,7 +141,7 @@ def _f(v: Any) -> Optional[float]:
     return None
 
 
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     """A stripped non-empty string, else ``None`` (numbers are stringified; containers are not)."""
     if v is None or isinstance(v, (dict, list)):
         return None
@@ -153,11 +153,11 @@ def _s(v: Any) -> Optional[str]:
     return t or None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _utc(v: Any) -> Optional[datetime]:
+def _utc(v: Any) -> datetime | None:
     """``'2026-10-11T17:00:00Z'`` -> a naive UTC datetime."""
     if not isinstance(v, str):
         return None
@@ -167,7 +167,7 @@ def _utc(v: Any) -> Optional[datetime]:
         return None
 
 
-def _dmy(v: Any) -> Optional[date]:
+def _dmy(v: Any) -> date | None:
     """``'22-03-1992'`` (DD-MM-YYYY) -> a date."""
     m = re.fullmatch(r"\s*(\d{2})-(\d{2})-(\d{4})\s*", v) if isinstance(v, str) else None
     if not m:
@@ -178,13 +178,13 @@ def _dmy(v: Any) -> Optional[date]:
         return None
 
 
-def _mmss(v: Any) -> Optional[int]:
+def _mmss(v: Any) -> int | None:
     """``'23:42'`` -> 1422 seconds (minutes may exceed 59: ``'8665:53'``)."""
     m = re.fullmatch(r"\s*(\d+):(\d{2})\s*", v) if isinstance(v, str) else None
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
-def _pct(v: Any) -> Optional[float]:
+def _pct(v: Any) -> float | None:
     """A display value (``'79,17%'``, ``'35'``) -> a number; a ``a/b`` ratio or text -> ``None``."""
     if isinstance(v, (int, float)) and not isinstance(v, bool):
         return float(v)
@@ -192,7 +192,7 @@ def _pct(v: Any) -> Optional[float]:
     return float(m.group(1).replace(",", ".")) if m else None
 
 
-def _join(v: Any) -> Optional[str]:
+def _join(v: Any) -> str | None:
     """A list of strings joined with ``'; '``, else ``None``."""
     if not isinstance(v, list):
         return None
@@ -200,7 +200,7 @@ def _join(v: Any) -> Optional[str]:
     return "; ".join(out) if out else None
 
 
-_CAST: Dict[str, Callable[[Any], Any]] = {
+_CAST: dict[str, Callable[[Any], Any]] = {
     "i": _i,
     "f": _f,
     "s": _s,
@@ -221,19 +221,19 @@ def _dig(d: Any, path: str) -> Any:
     return d
 
 
-def _lst(v: Any) -> List[Any]:
+def _lst(v: Any) -> list[Any]:
     return v if isinstance(v, list) else []
 
 
-def _dct(v: Any) -> Dict[str, Any]:
+def _dct(v: Any) -> dict[str, Any]:
     return v if isinstance(v, dict) else {}
 
 
-def _season(edition: Optional[int]) -> Optional[int]:
+def _season(edition: int | None) -> int | None:
     return None if edition is None else edition + _SEASON_OFFSET
 
 
-def _clock(rec: Dict[str, Any], minute: str = "minute", second: str = "second") -> Optional[int]:
+def _clock(rec: dict[str, Any], minute: str = "minute", second: str = "second") -> int | None:
     m, s = _i(rec.get(minute)), _i(rec.get(second))
     return None if m is None or s is None else m * 60 + s
 
@@ -244,11 +244,11 @@ Field = Tuple[str, str, Optional[str]]
 Pairs = Iterable[Tuple[Dict[str, Any], Dict[str, Any]]]
 
 
-def _f_(col: str, typ: str, path: Optional[str] = None) -> Field:
+def _f_(col: str, typ: str, path: str | None = None) -> Field:
     return (col, typ, path)
 
 
-def _team_cols(prefix: str = "") -> List[Field]:
+def _team_cols(prefix: str = "") -> list[Field]:
     return [
         (f"{prefix}team_id", "i", None),
         (f"{prefix}club_id", "i", None),
@@ -257,7 +257,7 @@ def _team_cols(prefix: str = "") -> List[Field]:
     ]
 
 
-def _team_from(prefix: str, path: str) -> List[Field]:
+def _team_from(prefix: str, path: str) -> list[Field]:
     return [
         (f"{prefix}team_id", "i", f"{path}.id"),
         (f"{prefix}club_id", "i", f"{path}.clubId"),
@@ -266,7 +266,7 @@ def _team_from(prefix: str, path: str) -> List[Field]:
     ]
 
 
-def _person(path: str, prefix: str = "player") -> List[Field]:
+def _person(path: str, prefix: str = "player") -> list[Field]:
     p = f"{path}." if path else ""
     return [
         (f"{prefix}_id", "i", f"{p}id"),
@@ -278,10 +278,10 @@ def _person(path: str, prefix: str = "player") -> List[Field]:
     ]
 
 
-_ED: List[Field] = [("edition_id", "i", None), ("season", "i", None)]
-_MATCH: List[Field] = [("match_id", "i", None)]
+_ED: list[Field] = [("edition_id", "i", None), ("season", "i", None)]
+_MATCH: list[Field] = [("match_id", "i", None)]
 
-BOX_STATS: Tuple[Tuple[str, str], ...] = (
+BOX_STATS: tuple[tuple[str, str], ...] = (
     ("points", "points"),
     ("free_throws_made", "freeThrowsMade"),
     ("free_throws_attempted", "freeThrowsAttempted"),
@@ -304,7 +304,7 @@ BOX_STATS: Tuple[Tuple[str, str], ...] = (
     ("rating", "rating"),
 )
 _RUN_STATS = tuple(s for s in BOX_STATS if s[0] not in ("received_blocks", "dunks", "plus_minus", "rating"))
-SEASON_STATS: Tuple[str, ...] = (
+SEASON_STATS: tuple[str, ...] = (
     "numGames",
     "timePlayed",
     "starter",
@@ -335,14 +335,14 @@ SEASON_STATS: Tuple[str, ...] = (
     "wins",
     "losses",
 )
-_LOG_STATS: Tuple[str, ...] = tuple(
+_LOG_STATS: tuple[str, ...] = tuple(
     s for s in SEASON_STATS if s not in ("numGames", "starter", "maxPoints", "wins", "losses", "timePlayed")
 )
 
 
-def _wide(prefix_path: str = "") -> List[Field]:
+def _wide(prefix_path: str = "") -> list[Field]:
     """Season totals / averages / per-40 side by side: ``total_*`` (counts Int64), ``avg_*`` and ``per40_*`` Float64."""
-    out: List[Field] = []
+    out: list[Field] = []
     p = f"{prefix_path}." if prefix_path else ""
     for tag, block in (("total", "totals"), ("avg", "averages"), ("per40", "per40")):
         for base in SEASON_STATS:
@@ -351,7 +351,7 @@ def _wide(prefix_path: str = "") -> List[Field]:
     return out
 
 
-_MATCH_ROW: List[Field] = [
+_MATCH_ROW: list[Field] = [
     ("match_id", "i", "id"),
     ("round_type", "s", "roundType"),
     ("round_id", "i", "roundId"),
@@ -378,7 +378,7 @@ _MATCH_ROW: List[Field] = [
     ("is_selected_local", "b", "isSelectedLocal"),
 ]
 
-_GAME_ROW: List[Field] = [  # a game inside a series, a round or a calendar (teams by season-team id)
+_GAME_ROW: list[Field] = [  # a game inside a series, a round or a calendar (teams by season-team id)
     ("match_id", "i", "id"),
     ("home_team_id", "i", "homeTeamId"),
     ("away_team_id", "i", "awayTeamId"),
@@ -389,7 +389,7 @@ _GAME_ROW: List[Field] = [  # a game inside a series, a round or a calendar (tea
     ("is_on_half_time", "b", "isOnHalfTime"),
     ("current_quarter", "i", "currentQuarter"),
 ]
-_LOOKUP: List[Field] = [
+_LOOKUP: list[Field] = [
     ("home_club_id", "i", None),
     ("home_team", "s", None),
     ("home_team_abbr", "s", None),
@@ -397,7 +397,7 @@ _LOOKUP: List[Field] = [
     ("away_team", "s", None),
     ("away_team_abbr", "s", None),
 ]
-_ROUND_MATCH: List[Field] = [
+_ROUND_MATCH: list[Field] = [
     ("competition_id", "i", None),
     *_ED,
     ("round_id", "i", None),
@@ -410,7 +410,7 @@ _ROUND_MATCH: List[Field] = [
     ("ticketing_link", "s", "ticketingLink"),
     ("broadcasters", "j", None),
 ]
-_SERIES_BASE: List[Field] = [
+_SERIES_BASE: list[Field] = [
     ("phase_id", "i", None),
     ("subphase_id", "i", None),
     ("series_home_team_id", "i", None),
@@ -424,7 +424,7 @@ _SERIES_BASE: List[Field] = [
     *_ED,
 ]
 
-FIELDS: Dict[str, List[Field]] = {
+FIELDS: dict[str, list[Field]] = {
     "match_header": [
         ("match_id", "i", "matchId"),
         ("competition_id", "i", "competitionId"),
@@ -883,7 +883,7 @@ FIELDS: Dict[str, List[Field]] = {
     ],
 }
 # leaders (match, season-preview) share one shape
-_LEADER: List[Field] = [
+_LEADER: list[Field] = [
     *_MATCH,
     *_ED,
     ("team_side", "s", None),
@@ -908,34 +908,32 @@ FIELDS["next_matches"] = [f for f in FIELDS["next_matches"] if f[0] != "match_gr
 FIELDS["team_matches"] = [f for f in FIELDS["team_matches"] if f[0] != "match_grouping"]
 
 #: Each parser's column dtypes, for the generator and the tests.
-SPECS: Dict[str, Dict[str, Any]] = {
+SPECS: dict[str, dict[str, Any]] = {
     short: {col: _DTYPES[typ] for col, typ, _ in fields} for short, fields in FIELDS.items()
 }
 
 
 # ----------------------------------------------------------------------------------------- frames
-def _frame(
-    rows: List[Dict[str, Any]], spec: Dict[str, Any], columns: Optional[Sequence[str]], as_pandas: bool
-) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: dict[str, Any], columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, Any] = dict(spec)
+    full: dict[str, Any] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
     return _as_pandas(df) if as_pandas else df
 
 
-def _emit(short: str, pairs: Pairs, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _emit(short: str, pairs: Pairs, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """Build the ``short`` frame from ``(record, extra columns)`` pairs.
 
     Source-path columns are read from the record and cast by their type letter; the columns the extractor
     derives arrive in the second element already cast.
     """
     fields = FIELDS[short]
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     try:
         for rec, ctx in pairs:
             row = {col: _CAST[typ](_dig(rec, path)) for col, typ, path in fields if path is not None}
@@ -952,19 +950,19 @@ def _emit(short: str, pairs: Pairs, columns: Optional[Sequence[str]], as_pandas:
     return _frame(rows, SPECS[short], columns, as_pandas)
 
 
-def _req(raw: Any) -> Dict[str, Any]:
+def _req(raw: Any) -> dict[str, Any]:
     return _dct(_dct(raw).get(_REQUEST))
 
 
-def _match_ctx(raw: Any) -> Dict[str, Any]:
+def _match_ctx(raw: Any) -> dict[str, Any]:
     return {"match_id": _i(_req(raw).get("match_id"))}
 
 
-def _ed_ctx(edition: Optional[int]) -> Dict[str, Any]:
+def _ed_ctx(edition: int | None) -> dict[str, Any]:
     return {"edition_id": edition, "season": _season(edition)}
 
 
-def _team_ctx(team: Any, prefix: str = "") -> Dict[str, Any]:
+def _team_ctx(team: Any, prefix: str = "") -> dict[str, Any]:
     t = _dct(team)
     return {
         f"{prefix}team_id": _i(t.get("id")),
@@ -974,14 +972,14 @@ def _team_ctx(team: Any, prefix: str = "") -> Dict[str, Any]:
     }
 
 
-def _body(raw: Any, *keys: str) -> Optional[Dict[str, Any]]:
+def _body(raw: Any, *keys: str) -> dict[str, Any] | None:
     """``raw`` when it is a dict holding a non-empty value under one of ``keys``, else ``None``."""
     if not isinstance(raw, dict):
         return None
     return raw if any(raw.get(k) not in (None, [], {}) for k in keys) else None
 
 
-def _home_edition(raw: Dict[str, Any], *paths: str) -> Optional[int]:
+def _home_edition(raw: dict[str, Any], *paths: str) -> int | None:
     for p in paths or ("homeTeam.editionId",):
         e = _i(_dig(raw, p))
         if e is not None:
@@ -1003,7 +1001,7 @@ def _x_period_scores(raw: Any) -> Pairs:
         yield _dct(q), _match_ctx(raw)
 
 
-def _box_teams(raw: Any) -> Iterator[Tuple[str, Dict[str, Any], Dict[str, Any]]]:
+def _box_teams(raw: Any) -> Iterator[tuple[str, dict[str, Any], dict[str, Any]]]:
     for idx, tb in enumerate(_lst(_dct(raw).get("teamBoxscores"))):
         tb = _dct(tb)
         yield _SIDES[idx] if idx < 2 else "", tb, _dct(tb.get("team"))
@@ -1069,7 +1067,7 @@ def _x_shots(raw: Any) -> Pairs:
     ed = _ed_ctx(_home_edition(raw, "homeTeam.editionId", "awayTeam.editionId"))
     mctx = _match_ctx(raw)
     mid = mctx["match_id"]
-    names: Dict[int, Tuple[Optional[str], Optional[str]]] = {}
+    names: dict[int, tuple[str | None, str | None]] = {}
     for key in ("homePlayerStats", "awayPlayerStats"):
         for ps in _lst(raw.get(key)):
             pid = _i(_dct(ps).get("playerLicenseId"))
@@ -1147,7 +1145,7 @@ def _x_leaders(raw: Any) -> Pairs:
                 yield _dct(r), {**ctx0, "metric": underscore(metric), "rank": rank}
 
 
-def _made(side: Dict[str, Any], k: int) -> Optional[int]:
+def _made(side: dict[str, Any], k: int) -> int | None:
     """Made (``k`` = 1) or attempted (``k`` = 2) from a bar subtitle such as ``'19/24'``."""
     m = re.fullmatch(r"\s*(\d+)/(\d+)\s*", side.get("subtitle") or "")
     return int(m.group(k)) if m else None
@@ -1177,7 +1175,7 @@ def _x_team_comparison(raw: Any) -> Pairs:
             )
 
 
-def _series_ctx(s: Dict[str, Any]) -> Dict[str, Any]:
+def _series_ctx(s: dict[str, Any]) -> dict[str, Any]:
     ed = _i(_dig(s, "homeTeam.editionId"))
     return {
         "phase_id": _i(s.get("phaseId")),
@@ -1209,7 +1207,7 @@ _STAGES = (
 )
 
 
-def _series_list(raw: Any) -> Iterator[Tuple[str, Dict[str, Any]]]:
+def _series_list(raw: Any) -> Iterator[tuple[str, dict[str, Any]]]:
     data = _dct(_dct(raw).get("data"))
     for key, stage in _STAGES:
         for s in _lst(_dct(data.get(key)).get("series")):
@@ -1242,7 +1240,7 @@ def _x_quickfacts(raw: Any) -> Pairs:
         )
 
 
-def _adv_leaves(block: Any) -> Iterator[Tuple[str, str, Dict[str, Any]]]:
+def _adv_leaves(block: Any) -> Iterator[tuple[str, str, dict[str, Any]]]:
     for group, stats in _dct(block).items():
         for stat, leaf in _dct(stats).items():
             if isinstance(leaf, dict):
@@ -1272,7 +1270,7 @@ def _x_player_advanced_stats(raw: Any) -> Pairs:
         yield leaf, {**_match_ctx(raw), "player_id": _i(req.get("player_id")), "group": group, "stat": stat}
 
 
-def _rich_matches(rows: Any, extra: Optional[Dict[str, Any]] = None) -> Pairs:
+def _rich_matches(rows: Any, extra: dict[str, Any] | None = None) -> Pairs:
     for m in _lst(rows):
         m = _dct(m)
         yield m, {"season": _season(_i(_dig(m, "homeTeam.editionId"))), **(extra or {})}
@@ -1321,8 +1319,8 @@ def _x_competition_current(raw: Any) -> Pairs:
     yield raw, {"season": _season(_i(raw.get("currentEditionId")))}
 
 
-def _team_index(raw: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
-    out: Dict[int, Dict[str, Any]] = {}
+def _team_index(raw: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    out: dict[int, dict[str, Any]] = {}
     for t in _lst(raw.get("teams")):
         tid = _i(_dct(t).get("id"))
         if tid is not None:
@@ -1330,8 +1328,8 @@ def _team_index(raw: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
     return out
 
 
-def _lookup_ctx(game: Dict[str, Any], teams: Dict[int, Dict[str, Any]]) -> Dict[str, Any]:
-    out: Dict[str, Any] = {}
+def _lookup_ctx(game: dict[str, Any], teams: dict[int, dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
     for side in _SIDES:
         t = teams.get(_i(game.get(f"{side}TeamId")) or -1, {})
         out[f"{side}_club_id"] = _i(t.get("clubId"))
@@ -1340,7 +1338,7 @@ def _lookup_ctx(game: Dict[str, Any], teams: Dict[int, Dict[str, Any]]) -> Dict[
     return out
 
 
-def _broadcasters(game: Dict[str, Any]) -> Optional[str]:
+def _broadcasters(game: dict[str, Any]) -> str | None:
     return _join([_dct(b).get("broadcaster") for b in _lst(game.get("broadcastChannels"))])
 
 
@@ -1582,7 +1580,7 @@ def _x_search(raw: Any) -> Pairs:
             yield r, {"kind": kind, "name": name, "season": _season(_i(r.get("editionId")))}
 
 
-_EXTRACT: Dict[str, Callable[[Any], Pairs]] = {
+_EXTRACT: dict[str, Callable[[Any], Pairs]] = {
     "match_header": _x_match_header,
     "period_scores": _x_period_scores,
     "player_box": _x_player_box,
@@ -1631,7 +1629,7 @@ _EXTRACT: Dict[str, Callable[[Any], Pairs]] = {
 }
 
 
-def _parse(short: str, raw: Any, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _parse(short: str, raw: Any, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     try:
         pairs = list(_EXTRACT[short](raw))
     except (TypeError, AttributeError, KeyError, ValueError, IndexError):  # an odd body is an empty frame
@@ -1639,9 +1637,7 @@ def _parse(short: str, raw: Any, columns: Optional[Sequence[str]], as_pandas: bo
     return _emit(short, pairs, columns, as_pandas)
 
 
-def parse_acb_match_header(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_match_header(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Header of one ACB game: teams, status, score, bonus, current period and the content the site offers.
 
     Args:
@@ -1669,9 +1665,7 @@ def parse_acb_match_header(
     return _parse("match_header", raw, columns, return_as_pandas)
 
 
-def parse_acb_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_period_scores(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Points each team scored in each period of one ACB game (``quarterScores[]``).
 
     Args:
@@ -1696,7 +1690,7 @@ def parse_acb_period_scores(
     return _parse("period_scores", raw, columns, return_as_pandas)
 
 
-def parse_acb_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Per-player box score of one ACB game, per period (``teamBoxscores[].statsByPeriods[].stats.players[]``).
 
     Args:
@@ -1724,7 +1718,7 @@ def parse_acb_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _parse("player_box", raw, columns, return_as_pandas)
 
 
-def parse_acb_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team totals of one ACB game, per period (``stats.total`` and ``stats.team`` of each period).
 
     Args:
@@ -1750,7 +1744,7 @@ def parse_acb_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return _parse("team_box", raw, columns, return_as_pandas)
 
 
-def parse_acb_box_info(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_box_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Coaches and game facts of one ACB game, one row per team (head coach, assistants, arena, attendance, referees).
 
     Args:
@@ -1775,7 +1769,7 @@ def parse_acb_box_info(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return _parse("box_info", raw, columns, return_as_pandas)
 
 
-def parse_acb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of one ACB game (2016-17 onward), one row per event in feed order.
 
     Args:
@@ -1807,7 +1801,7 @@ def parse_acb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
     return _parse("pbp", raw, columns, return_as_pandas)
 
 
-def parse_acb_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every field-goal and free-throw attempt of one ACB game (2016-17 onward) with its court position.
 
     Args:
@@ -1838,9 +1832,7 @@ def parse_acb_shots(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return _parse("shots", raw, columns, return_as_pandas)
 
 
-def parse_acb_lead_tracker(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_lead_tracker(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Score through one ACB game, one row per scoring moment (``leadTrackerInfo[]``).
 
     Args:
@@ -1865,7 +1857,7 @@ def parse_acb_lead_tracker(
     return _parse("lead_tracker", raw, columns, return_as_pandas)
 
 
-def parse_acb_lead_stats(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_lead_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Lead statistics of one ACB game (best run, maximum lead, time ahead, lead changes) per side.
 
     Args:
@@ -1892,7 +1884,7 @@ def parse_acb_lead_stats(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _parse("lead_stats", raw, columns, return_as_pandas)
 
 
-def parse_acb_lineup(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_lineup(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Players of one ACB game with their game line, starters first (``teamLineUps[].players[]``).
 
     Args:
@@ -1919,9 +1911,7 @@ def parse_acb_lineup(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _parse("lineup", raw, columns, return_as_pandas)
 
 
-def parse_acb_match_leaders(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_match_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Each team's leaders in one ACB game by category (``teamLeaders[].leaders``).
 
     Args:
@@ -1948,7 +1938,7 @@ def parse_acb_match_leaders(
 
 
 def parse_acb_team_comparison(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team-versus-team comparison bars of one ACB game, per period.
 
@@ -1976,7 +1966,7 @@ def parse_acb_team_comparison(
     return _parse("team_comparison", raw, columns, return_as_pandas)
 
 
-def parse_acb_serie(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_serie(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The playoff series that an ACB game belongs to, one row per game of the series.
 
     Args:
@@ -2004,7 +1994,7 @@ def parse_acb_serie(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return _parse("serie", raw, columns, return_as_pandas)
 
 
-def parse_acb_quickfacts(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_quickfacts(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Pre-match facts per team of one ACB game: standing, record, recent results.
 
     Args:
@@ -2031,7 +2021,7 @@ def parse_acb_quickfacts(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 def parse_acb_season_leaders(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Each team's season leaders before one ACB game, by category.
 
@@ -2058,7 +2048,7 @@ def parse_acb_season_leaders(
 
 
 def parse_acb_match_advanced_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team advanced statistics of one ACB game against the team's season and win/loss splits.
 
@@ -2088,7 +2078,7 @@ def parse_acb_match_advanced_stats(
 
 
 def parse_acb_player_advanced_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One player's advanced statistics in one ACB game against his season and win/loss splits.
 
@@ -2114,7 +2104,7 @@ def parse_acb_player_advanced_stats(
     return _parse("player_advanced_stats", raw, columns, return_as_pandas)
 
 
-def parse_acb_matchlist(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_matchlist(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The games of the round (or week) around one ACB game.
 
     Args:
@@ -2141,7 +2131,7 @@ def parse_acb_matchlist(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 def parse_acb_competition_editions(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every competition edition (season) the ACB API knows, one row per edition.
 
@@ -2169,7 +2159,7 @@ def parse_acb_competition_editions(
 
 
 def parse_acb_competition_rounds(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The rounds of every ACB competition edition (``editions[].rounds[]``), the round ids to crawl.
 
@@ -2196,7 +2186,7 @@ def parse_acb_competition_rounds(
 
 
 def parse_acb_competition_weeks(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The weeks of every ACB competition edition (``editions[].weeks[]``), the week ids to crawl.
 
@@ -2223,7 +2213,7 @@ def parse_acb_competition_weeks(
 
 
 def parse_acb_competition_current(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The ACB API's current pointers: competition, edition, week, round and match.
 
@@ -2248,9 +2238,7 @@ def parse_acb_competition_current(
     return _parse("competition_current", raw, columns, return_as_pandas)
 
 
-def parse_acb_round_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_round_matches(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The games of one ACB round (or week) with scores, status and broadcasters.
 
     Args:
@@ -2276,7 +2264,7 @@ def parse_acb_round_matches(
     return _parse("round_matches", raw, columns, return_as_pandas)
 
 
-def parse_acb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """League table of an ACB competition after a round (default: the current round).
 
     Args:
@@ -2302,7 +2290,7 @@ def parse_acb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 def parse_acb_standings_rounds(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The standings history of an ACB competition: each team's position after each round.
 
@@ -2328,7 +2316,7 @@ def parse_acb_standings_rounds(
     return _parse("standings_rounds", raw, columns, return_as_pandas)
 
 
-def parse_acb_bracket(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_bracket(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Playoff bracket of an ACB competition, one row per series.
 
     Args:
@@ -2354,9 +2342,7 @@ def parse_acb_bracket(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _parse("bracket", raw, columns, return_as_pandas)
 
 
-def parse_acb_bracket_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_bracket_games(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """The games of every playoff series in an ACB bracket, one row per game.
 
     Args:
@@ -2381,7 +2367,7 @@ def parse_acb_bracket_games(
     return _parse("bracket_games", raw, columns, return_as_pandas)
 
 
-def parse_acb_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every round of an ACB season with its games, one row per game.
 
     Args:
@@ -2406,9 +2392,7 @@ def parse_acb_calendar(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return _parse("calendar", raw, columns, return_as_pandas)
 
 
-def parse_acb_league_zones(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_league_zones(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """League-wide shooting by court zone for an ACB season.
 
     Args:
@@ -2434,7 +2418,7 @@ def parse_acb_league_zones(
     return _parse("league_zones", raw, columns, return_as_pandas)
 
 
-def parse_acb_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Teams entered in an ACB competition edition.
 
     Args:
@@ -2459,9 +2443,7 @@ def parse_acb_teams(raw: Any, *, return_as_pandas: bool = False, columns: Option
     return _parse("teams", raw, columns, return_as_pandas)
 
 
-def parse_acb_team_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_team_matches(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A club's games in an ACB competition edition.
 
     Args:
@@ -2485,9 +2467,7 @@ def parse_acb_team_matches(
     return _parse("team_matches", raw, columns, return_as_pandas)
 
 
-def parse_acb_next_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_next_matches(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A club's most recent and upcoming ACB games.
 
     Args:
@@ -2511,7 +2491,7 @@ def parse_acb_next_matches(
     return _parse("next_matches", raw, columns, return_as_pandas)
 
 
-def parse_acb_club_data(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_club_data(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Club profile: arena, contacts and links of an ACB club.
 
     Args:
@@ -2537,7 +2517,7 @@ def parse_acb_club_data(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
 
 def parse_acb_current_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A club's players and staff for an ACB edition.
 
@@ -2566,9 +2546,7 @@ def parse_acb_current_roster(
     return _parse("current_roster", raw, columns, return_as_pandas)
 
 
-def parse_acb_team_leaders(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_team_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A club's statistical leaders for an ACB edition and all-time.
 
     Args:
@@ -2595,7 +2573,7 @@ def parse_acb_team_leaders(
     return _parse("team_leaders", raw, columns, return_as_pandas)
 
 
-def parse_acb_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A club's player season statistics for an ACB edition: totals, averages and per-40 side by side.
 
     Args:
@@ -2621,9 +2599,7 @@ def parse_acb_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _parse("team_stats", raw, columns, return_as_pandas)
 
 
-def parse_acb_team_totals(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_team_totals(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A club's team season totals, averages and per-40 values for an ACB edition.
 
     Args:
@@ -2648,9 +2624,7 @@ def parse_acb_team_totals(
     return _parse("team_totals", raw, columns, return_as_pandas)
 
 
-def parse_acb_team_records(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_team_records(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A club's single-game records (best performance per statistic).
 
     Args:
@@ -2676,9 +2650,7 @@ def parse_acb_team_records(
     return _parse("team_records", raw, columns, return_as_pandas)
 
 
-def parse_acb_player_data(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_player_data(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Biography of one ACB player: birth, nationality, height, current team and social links.
 
     Args:
@@ -2706,9 +2678,7 @@ def parse_acb_player_data(
     return _parse("player_data", raw, columns, return_as_pandas)
 
 
-def parse_acb_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_player_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A player's ACB season statistics, one row per team and edition.
 
     Args:
@@ -2734,9 +2704,7 @@ def parse_acb_player_stats(
     return _parse("player_stats", raw, columns, return_as_pandas)
 
 
-def parse_acb_player_totals(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_player_totals(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A player's career totals, averages and per-40 values in the ACB (all editions of the query).
 
     Args:
@@ -2761,9 +2729,7 @@ def parse_acb_player_totals(
     return _parse("player_totals", raw, columns, return_as_pandas)
 
 
-def parse_acb_career_stints(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_acb_career_stints(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """A player's club stints in the ACB, one row per stint.
 
     Args:
@@ -2789,7 +2755,7 @@ def parse_acb_career_stints(
 
 
 def parse_acb_career_trophies(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A player's ACB trophies, one row per competition.
 
@@ -2815,7 +2781,7 @@ def parse_acb_career_trophies(
 
 
 def parse_acb_player_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A player's game log for an ACB edition (default: the current one).
 
@@ -2843,7 +2809,7 @@ def parse_acb_player_matches(
     return _parse("player_matches", raw, columns, return_as_pandas)
 
 
-def parse_acb_search(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_acb_search(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Search ACB players, teams and coaches by name.
 
     Args:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable, Optional
+from collections.abc import Callable
 
 import polars as pl
 
@@ -33,7 +33,7 @@ def nba_player_positions(
     season: str,
     *,
     league_id: str = "00",
-    fetch: Optional[Callable[..., pl.DataFrame]] = None,
+    fetch: Callable[..., pl.DataFrame] | None = None,
 ) -> pl.DataFrame:
     """Fetch league-wide listed positions for a season as numeric 1-5.
 

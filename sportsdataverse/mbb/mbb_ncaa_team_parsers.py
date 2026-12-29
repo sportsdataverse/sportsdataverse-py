@@ -119,7 +119,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Callable, Optional, Union
+from collections.abc import Callable
 from urllib.parse import quote_plus
 
 from bs4 import BeautifulSoup
@@ -168,7 +168,7 @@ _TEAM_CONF_REGEX = re.compile(r"^(.*) \(([A-Za-z0-9 .'-]+)\)$")
 _CONFERENCE_REGEX = re.compile(r"([A-Za-z].*)")
 
 
-def _team_id_finder(row: Tag) -> Optional[str]:
+def _team_id_finder(row: Tag) -> str | None:
     """``e >?> element("a.skipMask")`` -> ``.attr("href")`` matched against
     ``id_regex_new``/``id_regex_old`` (``:43-50`` -- Scala's match tries the
     new-format URL shape first; both regexes are full-string matches, since
@@ -186,7 +186,7 @@ def _team_id_finder(row: Tag) -> Optional[str]:
     return None
 
 
-def _team_name_finder(row: Tag, old_format: bool) -> Optional[Union[str, tuple[str, str]]]:
+def _team_name_finder(row: Tag, old_format: bool) -> str | tuple[str, str] | None:
     """``e >?> element("a.skipMask")`` -> ``.text`` -> ``Either[String,
     (String, String)]``. ``old_format=True`` always yields the
     plain name (Scala's ``Left(s)``, ported as a bare ``str``); otherwise
@@ -205,7 +205,7 @@ def _team_name_finder(row: Tag, old_format: bool) -> Optional[Union[str, tuple[s
     return (m.group(1), m.group(2))
 
 
-def _team_conference_finder(row: Tag) -> Optional[str]:
+def _team_conference_finder(row: Tag) -> str | None:
     """``e >?> element("td:has(a.skipMask) + td")`` -> ``.text`` -> must
     start with a letter -- fully plain CSS (``:has()`` + the
     ``+`` adjacent-sibling combinator), direct ``select_one``."""
@@ -221,7 +221,7 @@ def _team_conference_finder(row: Tag) -> Optional[str]:
 
 def get_team_triples(
     filename: str, in_html: str, old_format: bool = False
-) -> Union[list[tuple[TeamId, str, ConferenceId]], list[ParseError]]:
+) -> list[tuple[TeamId, str, ConferenceId]] | list[ParseError]:
     """Extracts ``(team, NCAA id, conference)`` triples from a saved NCAA
     team-list/attendance page (``TeamIdParser.get_team_triples``).
 
@@ -385,7 +385,7 @@ def _direct_child_tds_matching(row: Tag, regex: str) -> list[str]:
     return [jsoup_text(td) for td in row.find_all("td", recursive=False) if re.search(regex, jsoup_text(td))]
 
 
-def _v0_team_name_finder(doc: BeautifulSoup) -> Optional[str]:
+def _v0_team_name_finder(doc: BeautifulSoup) -> str | None:
     """``fieldset > legend > img[alt]`` -- fully plain CSS."""
     img = doc.select_one("fieldset > legend > img[alt]")
     return str(img.get("alt", "")) if img is not None else None
@@ -407,7 +407,7 @@ def _v0_neutral_game_finder(doc: BeautifulSoup) -> list[str]:
     return dates
 
 
-def _v1_team_name_finder(doc: BeautifulSoup) -> Optional[str]:
+def _v1_team_name_finder(doc: BeautifulSoup) -> str | None:
     """``div.card-header > img[alt]`` -- fully plain CSS."""
     img = doc.select_one("div.card-header > img[alt]")
     return str(img.get("alt", "")) if img is not None else None
@@ -435,7 +435,7 @@ class ScheduleBuilders:
     """One version-era's HTML finder functions (``TeamScheduleParser
     .base_builders``)."""
 
-    team_name_finder: Callable[[BeautifulSoup], Optional[str]]
+    team_name_finder: Callable[[BeautifulSoup], str | None]
     neutral_game_finder: Callable[[BeautifulSoup], list[str]]
 
 
@@ -450,9 +450,7 @@ v1_builders = ScheduleBuilders(team_name_finder=_v1_team_name_finder, neutral_ga
 _SCHEDULE_BUILDERS = (v0_builders, v1_builders)
 
 
-def get_neutral_games(
-    filename: str, in_html: str, format_version: int
-) -> Union[tuple[TeamId, set[str]], list[ParseError]]:
+def get_neutral_games(filename: str, in_html: str, format_version: int) -> tuple[TeamId, set[str]] | list[ParseError]:
     """Extracts the set of neutral/away-marked game dates from a saved NCAA
     team-schedule page (``TeamScheduleParser.get_neutral_games``).
 

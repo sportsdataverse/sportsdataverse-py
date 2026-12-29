@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -13,7 +12,7 @@ from sklearn.linear_model import Ridge
 from sportsdataverse.nba.nba_box_logs import _STATS, box_features
 from sportsdataverse.nba.nba_model_validation import RatingsFit
 
-SPM_FEATURES: List[str] = list(_STATS)
+SPM_FEATURES: list[str] = list(_STATS)
 #: :func:`train_spm`'s default ridge penalty, for its default equal-weight fit: the value every published
 #: ``player_impact`` SPM was trained with.
 SPM_ALPHA: float = 100.0
@@ -47,10 +46,10 @@ class SpmCoefficients:
     d_coef: np.ndarray
     o_intercept: float
     d_intercept: float
-    feature_names: List[str]
+    feature_names: list[str]
 
 
-def _feature_matrix(box_features: pl.DataFrame, feature_names: List[str]) -> np.ndarray:
+def _feature_matrix(box_features: pl.DataFrame, feature_names: list[str]) -> np.ndarray:
     """Extract a float64 numpy matrix from *box_features* for *feature_names*."""
     return box_features.select(feature_names).to_numpy().astype(np.float64)
 
@@ -59,9 +58,9 @@ def train_spm(
     box_features: pl.DataFrame,
     rapm_target: pl.DataFrame,
     *,
-    feature_names: Optional[List[str]] = None,
+    feature_names: list[str] | None = None,
     alpha: float = SPM_ALPHA,
-    weight: Optional[str] = None,
+    weight: str | None = None,
 ) -> SpmCoefficients:
     """Ridge-fit box features onto ``o_rapm`` and ``d_rapm`` (two regressions).
 
@@ -111,7 +110,7 @@ def train_spm(
             coef = train_spm(box_feats, rapm_ratings, alpha=50.0)
             coef_weighted = train_spm(box_feats, rapm_ratings, weight="min", alpha=SPM_ALPHA_WEIGHTED)
     """
-    names: List[str] = feature_names if feature_names is not None else SPM_FEATURES
+    names: list[str] = feature_names if feature_names is not None else SPM_FEATURES
     missing_feats = [c for c in names if c not in box_features.columns]
     if missing_feats:
         raise ValueError(f"box_features is missing feature columns: {missing_feats}")
@@ -150,7 +149,7 @@ def nba_spm(
     coefficients: SpmCoefficients,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Apply fitted SPM coefficients to per-100 box features -> OSPM/DSPM/SPM.
 
     Applies a linear scoring rule:

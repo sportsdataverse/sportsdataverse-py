@@ -52,7 +52,7 @@ from __future__ import annotations
 import functools
 import re
 import threading
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -76,7 +76,7 @@ _STAGE_LABEL = {"regular": "Regular Season", "playoff": "Playoffs"}
 TIMEOUT = 90
 
 #: (host, path pattern) -> page kind. The number is the season (END year) on tn routes.
-_ROUTES: Tuple[Tuple[str, "re.Pattern[str]", str], ...] = (
+_ROUTES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("www.vhlru.ru", re.compile(r"^/en/calendar/(\d+)/0/?$"), "calendar"),
     ("www.vhlru.ru", re.compile(r"^/en/report/(\d+)/?$"), "report"),
     ("www.vhlru.ru", re.compile(r"^/en/standings/league/(\d+)/?$"), "standings"),
@@ -87,7 +87,7 @@ _ROUTES: Tuple[Tuple[str, "re.Pattern[str]", str], ...] = (
 )
 _TN_KINDS = frozenset({"calendar", "report", "standings", "stats_players"})
 
-_games: Dict[int, Dict[int, Any]] = {}  # tn -> {game_id: game_number}, from the calendar
+_games: dict[int, dict[int, Any]] = {}  # tn -> {game_id: game_number}, from the calendar
 _games_lock = threading.Lock()
 
 
@@ -112,7 +112,7 @@ def _is_missing_page(final: str) -> bool:
     return target.path == "/404.php" or (target.hostname == "online.vhlru.ru" and target.path in ("", "/", "/online/"))
 
 
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> str:
+def _fetch(url: str, params: dict[str, Any] | None = None) -> str:
     """The HTML text of ``url`` (+ ``params``), or the error the answer calls for (see ``get_text``)."""
     return euro_hockey_runtime.get_text(
         url,
@@ -124,7 +124,7 @@ def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> str:
     )
 
 
-def _page(kind: str, url: str, params: Optional[Dict[str, Any]], want: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _page(kind: str, url: str, params: dict[str, Any] | None, want: dict[str, Any] | None) -> dict[str, Any]:
     """Fetch and parse one page; a refused parse becomes the error vocabulary."""
     text = _fetch(url, params)
     try:
@@ -149,7 +149,7 @@ def _stage(value: Any) -> str:
 
 
 @functools.lru_cache(maxsize=1)
-def _tournaments() -> Dict[Tuple[int, str], int]:
+def _tournaments() -> dict[tuple[int, str], int]:
     """``{(END season, stage): tn}`` from the calendar's tournament select (one fetch, cached)."""
     rows = _tournament_table(_fetch(CALENDAR_ROOT))
     if not rows:
@@ -215,14 +215,14 @@ def _game_number(tn: int, game_id: int) -> Any:
     return known[game_id]
 
 
-def _remember_games(tn: int, rec: Dict[str, Any]) -> None:
+def _remember_games(tn: int, rec: dict[str, Any]) -> None:
     index = {g["game_id"]: g.get("game_number") for g in rec.get("games") or [] if isinstance(g, dict)}
     with _games_lock:
         _games[tn] = index
 
 
 # ------------------------------------------------------------------------------- the getter
-def _route(url: str) -> Tuple[str, int]:
+def _route(url: str) -> tuple[str, int]:
     parts = urlsplit(url)
     for host, pattern, kind in _ROUTES:
         m = pattern.match(parts.path)
@@ -231,8 +231,14 @@ def _route(url: str) -> Tuple[str, int]:
     raise ValueError(f"not a VHL route: {_rt._where(url)}")
 
 
+def _report_id(game_id: Any) -> int:
+    if game_id is None or isinstance(game_id, bool) or not str(game_id).strip().isdigit():
+        raise ValueError(f"the VHL report needs an integer game id (idgame); got {game_id!r}")
+    return int(game_id)
+
+
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET a VHL page, refuse every wrong answer, return its parsed record with the request stamped.
 
     Args:
@@ -257,19 +263,16 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     """
     if kwargs:
         raise TypeError(f"unsupported argument(s) for a VHL request: {sorted(kwargs)}")
-    q: Dict[str, Any] = {k: v for k, v in (params or {}).items() if v is not None}
+    q: dict[str, Any] = {k: v for k, v in (params or {}).items() if v is not None}
     stage = _stage(q.pop("stage", "regular"))
     kind, number = _route(url)
-    req: Dict[str, Any] = {}
-    want: Optional[Dict[str, Any]] = None
+    req: dict[str, Any] = {}
+    want: dict[str, Any] | None = None
     if kind in _TN_KINDS:
         if kind == "standings" and stage != "regular":
             raise ValueError("VHL standings exist for the regular season only (stage='regular')")
         if kind == "report":  # checked before any request
-            game_id = q.get("idgame")
-            if game_id is None or isinstance(game_id, bool) or not str(game_id).strip().isdigit():
-                raise ValueError(f"the VHL report needs an integer game id (idgame); got {game_id!r}")
-            q["idgame"] = int(game_id)
+            q["idgame"] = _report_id(q.get("idgame"))
         season = number
         tn = vhl_tn(season, stage)
         parts = urlsplit(url)

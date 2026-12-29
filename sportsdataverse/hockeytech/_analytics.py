@@ -7,8 +7,10 @@ attempts = shot + blocked_shot + goal. Both metrics are proxies; outputs carry
 
 from __future__ import annotations
 
+from collections import defaultdict
+from collections.abc import Iterator
 import math
-from typing import Any, Optional
+from typing import Any
 
 import polars as pl
 
@@ -99,6 +101,42 @@ def add_clock_columns(pbp: pl.DataFrame) -> pl.DataFrame:
 _CANVAS_CORNER = (600.0, 300.0)
 
 
+def _canvas_coords(pbp: pl.DataFrame) -> tuple[pl.Expr, pl.Expr]:
+    """Read original rink coordinates on both fresh and previously transformed rows."""
+    # Coerce raw coords to Float64. Incomplete/current-season games whose PBP
+    # carries no coordinate-bearing events yield an all-null column that
+    # pd.json_normalize -> pl.from_pandas infers as Utf8; dividing a String
+    # column raises ``InvalidOperationError: division with 'String' datatypes``.
+    # strict=False also rescues feeds that serialize coords as numeric strings.
+    ox = pl.col("x_coord").cast(pl.Float64, strict=False)
+    oy = pl.col("y_coord").cast(pl.Float64, strict=False)
+    # Idempotent: a transformed row reads its canvas from *_original, never its feet x_coord.
+    # Per row, so freshly parsed rows concatenated onto a transformed frame keep their coords.
+    if {"x_coord_original", "y_coord_original"} <= set(pbp.columns):
+        ox = pl.coalesce(pl.col("x_coord_original").cast(pl.Float64, strict=False), ox)
+        oy = pl.coalesce(pl.col("y_coord_original").cast(pl.Float64, strict=False), oy)
+
+    placeholder = (ox == _CANVAS_CORNER[0]) & (oy == _CANVAS_CORNER[1])
+    ox, oy = (pl.when(placeholder.fill_null(False)).then(None).otherwise(v) for v in (ox, oy))
+    return ox, oy
+
+
+def _attacking_side(pbp: pl.DataFrame) -> pl.Expr:
+    """HockeyTech uses team identity, independent of period, for the right-facing frame."""
+    # The home team attacks x = 0, so a 180-degree turn puts it on the right. (The old
+    # flips applied a 0-200 x 0-85 mirror to these center-origin feet: home events landed
+    # 100-300 ft out.) ``home_team_id`` arrives with the game-summary meta-join; without it,
+    # or for an event with no team, the side is unknown and the right frame is null.
+    # enrich_pbp writes home_team_id null when the game summary is unavailable (MJHL's gc/gamesummary
+    # is access-denied; it wrote "" before task 5.2), so an empty id is as unknown as a null one.
+    if {"team_id", "home_team_id"} <= set(pbp.columns):
+        tid, hid = pl.col("team_id").cast(pl.Utf8), pl.col("home_team_id").cast(pl.Utf8)
+        is_home: pl.Expr = pl.when((tid.fill_null("") != "") & (hid.fill_null("") != "")).then(tid == hid)
+    else:
+        is_home = pl.lit(None, dtype=pl.Boolean)
+    return pl.when(is_home).then(-1.0).when(~is_home).then(1.0)
+
+
 def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     """Add normalized coordinate columns from the raw canvas ``x_coord``/``y_coord``.
 
@@ -163,35 +201,11 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
         ``x_coord`` / ``y_coord`` in feet.
     """
     if pbp.height == 0:
-        return pbp.with_columns(
-            x_coord_original=pl.lit(None, dtype=pl.Float64),
-            y_coord_original=pl.lit(None, dtype=pl.Float64),
-            x_coord_neutral=pl.lit(None, dtype=pl.Float64),
-            y_coord_neutral=pl.lit(None, dtype=pl.Float64),
-            x_coord_fixed=pl.lit(None, dtype=pl.Float64),
-            y_coord_fixed=pl.lit(None, dtype=pl.Float64),
-            x_coord_right=pl.lit(None, dtype=pl.Float64),
-            y_coord_right=pl.lit(None, dtype=pl.Float64),
-            x_coord_vertical=pl.lit(None, dtype=pl.Float64),
-            y_coord_vertical=pl.lit(None, dtype=pl.Float64),
-        )
+        empty = pl.lit(None, dtype=pl.Float64)
+        suffixes = ("original", "neutral", "fixed", "right", "vertical")
+        return pbp.with_columns(empty.alias(f"{axis}_coord_{name}") for name in suffixes for axis in ("x", "y"))
 
-    # Coerce raw coords to Float64. Incomplete/current-season games whose PBP
-    # carries no coordinate-bearing events yield an all-null column that
-    # pd.json_normalize -> pl.from_pandas infers as Utf8; dividing a String
-    # column raises ``InvalidOperationError: division with 'String' datatypes``.
-    # strict=False also rescues feeds that serialize coords as numeric strings.
-    ox = pl.col("x_coord").cast(pl.Float64, strict=False)
-    oy = pl.col("y_coord").cast(pl.Float64, strict=False)
-    # Idempotent: a transformed row reads its canvas from *_original, never its feet x_coord.
-    # Per row, so freshly parsed rows concatenated onto a transformed frame keep their coords.
-    if {"x_coord_original", "y_coord_original"} <= set(pbp.columns):
-        ox = pl.coalesce(pl.col("x_coord_original").cast(pl.Float64, strict=False), ox)
-        oy = pl.coalesce(pl.col("y_coord_original").cast(pl.Float64, strict=False), oy)
-
-    placeholder = (ox == _CANVAS_CORNER[0]) & (oy == _CANVAS_CORNER[1])
-    ox, oy = (pl.when(placeholder.fill_null(False)).then(None).otherwise(v) for v in (ox, oy))
-
+    ox, oy = _canvas_coords(pbp)
     # Intermediate transformed coordinates (R lines 489-490):
     #   x_coord = (x_coord / 3) - 100
     #   y_coord = 42.5 - (((y_coord * 85) / 300) - 42.5) - 42.5
@@ -200,18 +214,7 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     x_t = (ox / 3.0) - 100.0
     y_t = 42.5 - (oy * 85.0 / 300.0)
 
-    # The home team attacks x = 0, so a 180-degree turn puts it on the right. (The old
-    # flips applied a 0-200 x 0-85 mirror to these center-origin feet: home events landed
-    # 100-300 ft out.) ``home_team_id`` arrives with the game-summary meta-join; without it,
-    # or for an event with no team, the side is unknown and the right frame is null.
-    # enrich_pbp writes home_team_id null when the game summary is unavailable (MJHL's gc/gamesummary
-    # is access-denied; it wrote "" before task 5.2), so an empty id is as unknown as a null one.
-    if {"team_id", "home_team_id"} <= set(pbp.columns):
-        tid, hid = pl.col("team_id").cast(pl.Utf8), pl.col("home_team_id").cast(pl.Utf8)
-        is_home: pl.Expr = pl.when((tid.fill_null("") != "") & (hid.fill_null("") != "")).then(tid == hid)
-    else:
-        is_home = pl.lit(None, dtype=pl.Boolean)
-    side = pl.when(is_home == True).then(-1.0).when(is_home == False).then(1.0)  # null when unknown
+    side = _attacking_side(pbp)
 
     out = pbp.with_columns(
         x_coord_original=ox,
@@ -438,7 +441,7 @@ def build_on_ice(pbp: pl.DataFrame, shifts: pl.DataFrame, goal_epsilon_s: int = 
     return out.drop("_eidx")
 
 
-def add_strength_state(pbp: pl.DataFrame, goalie_ids: "list | set | None" = None) -> pl.DataFrame:
+def add_strength_state(pbp: pl.DataFrame, goalie_ids: list | set | None = None) -> pl.DataFrame:
     """Derive ``strength_state`` + skater counts from on-ice ids.
 
     Requires ``on_ice_home`` / ``on_ice_away`` (comma-joined player ids, from
@@ -601,6 +604,38 @@ _CORSI_FENWICK_ON_ICE_SCHEMA = {
 }
 
 
+def _shot_sides(pbp: pl.DataFrame) -> Iterator[tuple[list[str], list[str], bool]]:
+    """Yield attacking and defending skaters and whether each known-side attempt counts for Fenwick."""
+    shot_events = {"shot", "blocked_shot", "goal"}
+    fenwick_events = {"shot", "goal"}
+
+    for row in pbp.iter_rows(named=True):
+        event = row.get("event")
+        if event not in shot_events:
+            continue
+
+        team_id = row.get("team_id")
+        home_team_id = row.get("home_team_id")
+        on_ice_home_raw = row.get("on_ice_home")
+        on_ice_away_raw = row.get("on_ice_away")
+
+        # no game summary (MJHL: gc/gamesummary is denied) leaves home_team_id null, or "" in a String frame: the
+        # side of the event is unknown, so the row is skipped rather than every shot credited to the away skaters
+        if team_id is None or home_team_id is None or str(home_team_id).strip() == "":
+            continue
+        if on_ice_home_raw is None or on_ice_away_raw is None:
+            continue
+
+        is_home_event = str(team_id) == str(home_team_id)
+        for_players_raw = on_ice_home_raw if is_home_event else on_ice_away_raw
+        against_players_raw = on_ice_away_raw if is_home_event else on_ice_home_raw
+
+        for_players = [p.strip() for p in str(for_players_raw).split(",") if p.strip()]
+        against_players = [p.strip() for p in str(against_players_raw).split(",") if p.strip()]
+
+        yield for_players, against_players, event in fenwick_events
+
+
 def corsi_fenwick_on_ice(pbp: pl.DataFrame) -> pl.DataFrame:
     """Player-level on-ice shot-attempt metrics (Corsi and Fenwick proxies).
 
@@ -646,49 +681,15 @@ def corsi_fenwick_on_ice(pbp: pl.DataFrame) -> pl.DataFrame:
         return empty
 
     # Accumulate CF/CA/FF/FA per player_id (string key)
-    stats: dict[str, dict[str, int]] = {}
+    stats: dict[str, dict[str, int]] = defaultdict(lambda: {"cf": 0, "ca": 0, "ff": 0, "fa": 0})
 
-    def _ensure(pid: str) -> None:
-        if pid not in stats:
-            stats[pid] = {"cf": 0, "ca": 0, "ff": 0, "fa": 0}
-
-    shot_events = {"shot", "blocked_shot", "goal"}
-    fenwick_events = {"shot", "goal"}
-
-    for row in pbp.iter_rows(named=True):
-        event = row.get("event")
-        if event not in shot_events:
-            continue
-
-        team_id = row.get("team_id")
-        home_team_id = row.get("home_team_id")
-        on_ice_home_raw = row.get("on_ice_home")
-        on_ice_away_raw = row.get("on_ice_away")
-
-        # no game summary (MJHL: gc/gamesummary is denied) leaves home_team_id null, or "" in a String frame: the
-        # side of the event is unknown, so the row is skipped rather than every shot credited to the away skaters
-        if team_id is None or home_team_id is None or str(home_team_id).strip() == "":
-            continue
-        if on_ice_home_raw is None or on_ice_away_raw is None:
-            continue
-
-        is_home_event = str(team_id) == str(home_team_id)
-        for_players_raw = on_ice_home_raw if is_home_event else on_ice_away_raw
-        against_players_raw = on_ice_away_raw if is_home_event else on_ice_home_raw
-
-        for_players = [p.strip() for p in str(for_players_raw).split(",") if p.strip()]
-        against_players = [p.strip() for p in str(against_players_raw).split(",") if p.strip()]
-
-        is_fenwick = event in fenwick_events
-
+    for for_players, against_players, is_fenwick in _shot_sides(pbp):
         for pid in for_players:
-            _ensure(pid)
             stats[pid]["cf"] += 1
             if is_fenwick:
                 stats[pid]["ff"] += 1
 
         for pid in against_players:
-            _ensure(pid)
             stats[pid]["ca"] += 1
             if is_fenwick:
                 stats[pid]["fa"] += 1
@@ -714,6 +715,51 @@ def corsi_fenwick_on_ice(pbp: pl.DataFrame) -> pl.DataFrame:
     # the on-ice strings carry the ids as text; the frame carries them Int64 like every HockeyTech id (task 5.2)
     out = pl.DataFrame(rows, schema={**_CORSI_FENWICK_ON_ICE_SCHEMA, "player_id": pl.Utf8})
     return _cast_ids_int64(out, ["player_id"])
+
+
+def _penalty_windows(df: pl.DataFrame, pens_df: pl.DataFrame) -> list[tuple[float, float, str]]:
+    """Build valid penalty windows in feed order. Only a valid prior window can claim a goal."""
+    # Derive advantage_team: the team NOT penalized (penalized = team_id on penalty row).
+    # advantage_team = away_team_id if penalized==home_team_id, else home_team_id.
+    pens_df = pens_df.with_columns(
+        advantage_team=pl.when(pl.col("team_id") == pl.col("home_team_id"))
+        .then(pl.col("away_team_id"))
+        .otherwise(pl.col("home_team_id"))
+    )
+
+    # Build penalty interval list: (start_sec, end_sec, advantage_team_id).
+    # penalty_length is a string (e.g. "2") representing minutes.
+    penalty_length_s = pens_df["penalty_length"].cast(pl.Float64, strict=False) * 60.0
+    starts = pens_df["sec_from_start"].cast(pl.Float64, strict=False)
+    ends = starts + penalty_length_s
+    adv_teams = pens_df["advantage_team"].to_list()
+    starts_list = starts.to_list()
+    ends_list = ends.to_list()
+
+    # Extract goal times for PP-end truncation.
+    goal_times = (
+        df.filter(pl.col("event") == "goal")
+        .filter(pl.col("sec_from_start").is_not_null())["sec_from_start"]
+        .cast(pl.Float64, strict=False)
+        .to_list()
+    )
+    goal_times_sorted = sorted(t for t in goal_times if t is not None)
+
+    # Truncate each penalty window at first goal within it.
+    # Mirrors the R loop: for each penalty find the first goal in the PP window;
+    # if found, set end_power_play = goal.sec_from_start.
+    pen_intervals: list[tuple[float, float, str]] = []
+    for s, e, adv in zip(starts_list, ends_list, adv_teams, strict=True):
+        if s is None or e is None:
+            continue
+        # Find goals in [s, e] that are after previous penalty's end (if any).
+        prev_end = pen_intervals[-1][1] if pen_intervals else None
+        for g in goal_times_sorted:
+            if s <= g <= e and (prev_end is None or g > prev_end):
+                e = g
+                break
+        pen_intervals.append((float(s), float(e), str(adv) if adv is not None else ""))
+    return pen_intervals
 
 
 def backfill_power_play(df: pl.DataFrame) -> pl.DataFrame:
@@ -777,50 +823,8 @@ def backfill_power_play(df: pl.DataFrame) -> pl.DataFrame:
         # No PP penalties -- nothing to back-fill.
         return df
 
-    # Derive advantage_team: the team NOT penalized (penalized = team_id on penalty row).
-    # advantage_team = away_team_id if penalized==home_team_id, else home_team_id.
-    pens_df = pens_df.with_columns(
-        advantage_team=pl.when(pl.col("team_id") == pl.col("home_team_id"))
-        .then(pl.col("away_team_id"))
-        .otherwise(pl.col("home_team_id"))
-    )
-
-    # Build penalty interval list: (start_sec, end_sec, advantage_team_id).
-    # penalty_length is a string (e.g. "2") representing minutes.
-    penalty_length_s = pens_df["penalty_length"].cast(pl.Float64, strict=False) * 60.0
-    starts = pens_df["sec_from_start"].cast(pl.Float64, strict=False)
-    ends = starts + penalty_length_s
-    adv_teams = pens_df["advantage_team"].to_list()
-    starts_list = starts.to_list()
-    ends_list = ends.to_list()
-
-    # Extract goal times for PP-end truncation.
-    goal_times = (
-        df.filter(pl.col("event") == "goal")
-        .filter(pl.col("sec_from_start").is_not_null())["sec_from_start"]
-        .cast(pl.Float64, strict=False)
-        .to_list()
-    )
-    goal_times_sorted = sorted(t for t in goal_times if t is not None)
-
-    # Truncate each penalty window at first goal within it.
-    # Mirrors the R loop: for each penalty find the first goal in the PP window;
-    # if found, set end_power_play = goal.sec_from_start.
-    pen_intervals: list[tuple[float, float, str]] = []
-    for i, (s, e, adv) in enumerate(zip(starts_list, ends_list, adv_teams)):
-        if s is None or e is None:
-            continue
-        # Find goals in [s, e] that are after previous penalty's end (if any).
-        prev_end = pen_intervals[i - 1][1] if i > 0 and pen_intervals else None
-        for g in goal_times_sorted:
-            if g >= s and g <= e:
-                if prev_end is None or g > prev_end:
-                    e = g
-                    break
-        pen_intervals.append((float(s), float(e), str(adv) if adv is not None else ""))
-
+    pen_intervals = _penalty_windows(df, pens_df)
     # Back-fill shot/faceoff rows using the computed intervals.
-    # We do this row-by-row via map_elements for correctness (intervals can overlap).
     event_col = df["event"].to_list()
     sec_col = df["sec_from_start"].cast(pl.Float64, strict=False).to_list()
     team_col = df["team_id"].to_list()
@@ -830,10 +834,8 @@ def backfill_power_play(df: pl.DataFrame) -> pl.DataFrame:
     new_pp = list(pp_col)
     new_sh = list(sh_col)
 
-    for idx, (ev, sec, team) in enumerate(zip(event_col, sec_col, team_col)):
-        if ev not in ("shot", "faceoff"):
-            continue
-        if sec is None:
+    for idx, (ev, sec, team) in enumerate(zip(event_col, sec_col, team_col, strict=True)):
+        if ev not in ("shot", "faceoff") or sec is None:
             continue
         for ps, pe, adv in pen_intervals:
             if ps <= sec <= pe:
@@ -852,10 +854,81 @@ def backfill_power_play(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _meta_id(value: Any) -> Optional[int]:
+def _meta_id(value: Any) -> int | None:
     """A game-summary id as an ``int`` (task 5.2); ``None`` when absent or not an integer (was ``""``)."""
     text = str(value).strip() if value is not None else ""
     return int(text) if text.lstrip("-").isdigit() else None
+
+
+def _with_game_metadata(df: pl.DataFrame, meta_payload: Any) -> pl.DataFrame:
+    """Attach team and game identity before converting rink coordinates."""
+    gs_root = (meta_payload if isinstance(meta_payload, dict) else {}).get("GC", {}) or {}
+    gs = gs_root.get("Gamesummary", gs_root) or {}
+    gs_meta = gs.get("meta") or {}
+    home_raw = gs.get("home") or {}
+    away_raw = gs.get("visitor") or {}
+
+    home_team: str = str(home_raw.get("name") or home_raw.get("city") or "")
+    home_team_id = _meta_id(gs_meta.get("home_team") or home_raw.get("id") or home_raw.get("team_id"))
+    away_team: str = str(away_raw.get("name") or away_raw.get("city") or "")
+    away_team_id = _meta_id(gs_meta.get("visiting_team") or away_raw.get("id") or away_raw.get("team_id"))
+
+    game_date: str = str(gs_meta.get("date_played") or gs.get("game_date_iso_8601") or gs.get("game_date") or "")
+    game_season_raw = game_date[:4] if game_date else None
+    game_season: int | None = int(game_season_raw) if game_season_raw and game_season_raw.isdigit() else None
+    game_season_id = _meta_id(gs_meta.get("season_id"))
+
+    return df.with_columns(
+        game_date=pl.lit(game_date),
+        game_season=pl.lit(game_season, dtype=pl.Int64),  # the documented integer (R978-4)
+        game_season_id=pl.lit(game_season_id, dtype=pl.Int64),
+        home_team=pl.lit(home_team),
+        home_team_id=pl.lit(home_team_id, dtype=pl.Int64),
+        away_team=pl.lit(away_team),
+        away_team_id=pl.lit(away_team_id, dtype=pl.Int64),
+    )
+
+
+def _with_shift_lineups(df: pl.DataFrame, shifts_payload: Any, game_id: int) -> pl.DataFrame:
+    """Align each event with the countdown clock used by the shift feed."""
+    from sportsdataverse.hockeytech import _parsers
+
+    shifts = (
+        _parsers.parse_shifts(shifts_payload, game_id=game_id) if isinstance(shifts_payload, dict) else pl.DataFrame()
+    )
+    if df.is_empty() or shifts.is_empty():
+        return df.with_columns(
+            on_ice_home=pl.lit(None, dtype=pl.Utf8),
+            on_ice_away=pl.lit(None, dtype=pl.Utf8),
+        )
+
+    # Derive per-period ceiling from shifts: max(start_s) in each period.
+    # For regulation PWHL periods this is ~1200 s; for OT periods it is
+    # smaller (300 s for 5-minute OT).  Fallback to 1200 when a period has
+    # no shifts at all.
+    period_len_df = shifts.group_by("period").agg(pl.col("start_s").max().alias("plen"))
+    period_len_map: dict[int, int] = {
+        int(row["period"]): int(row["plen"]) for row in period_len_df.iter_rows(named=True) if row["plen"] is not None
+    }
+
+    # Build a plen column on df, falling back to 1200 for unknown periods.
+    period_int_expr = _period_number()
+    # Start with a default of 1200 then override per known period.
+    plen_cases = pl.lit(1200, dtype=pl.Int64)
+    for period_val, plen_val in period_len_map.items():
+        plen_cases = pl.when(period_int_expr == period_val).then(pl.lit(plen_val, dtype=pl.Int64)).otherwise(plen_cases)
+
+    elapsed_s = pl.col("minute_start") * 60 + pl.col("second_start")
+    time_s = (plen_cases - elapsed_s).cast(pl.Int64, strict=False)
+
+    # Only the shift join uses a numeric period and countdown. Attach its
+    # lineups to the original events so the provider's period labels survive.
+    timed = df.with_columns(period_of_game=period_int_expr, time_s=time_s)
+    result = build_on_ice(timed, shifts)
+    return df.with_columns(
+        on_ice_home=result["on_ice_home"],
+        on_ice_away=result["on_ice_away"],
+    )
 
 
 def enrich_pbp(
@@ -863,8 +936,8 @@ def enrich_pbp(
     league: str,
     game_id: int,
     *,
-    meta_payload: Optional[Any] = None,
-    shifts_payload: Optional[Any] = None,
+    meta_payload: Any | None = None,
+    shifts_payload: Any | None = None,
     return_as_pandas: bool = False,
 ) -> Any:
     """Enrich a parsed HockeyTech PBP frame — league-generic.
@@ -926,129 +999,27 @@ def enrich_pbp(
     See Also:
         * ``sportsdataverse.pwhl.pwhl_pbp`` -- fetches, parses and enriches one game
     """
-    # Import here to avoid top-level circular dependency risk.
-    # _analytics is imported by pwhl_api which also imports hockeytech_api;
-    # keeping this import lazy sidesteps any future circular-import issues.
-    from sportsdataverse.hockeytech import _parsers as P
+    # Lazy import keeps the client and league modules independent at import time.
     from sportsdataverse.hockeytech._client import hockeytech_api
 
     if df.height == 0:
-        # A game with no plays: the documented columns, never literals added to a (0, 0) frame,
-        # which polars 1.x turns into one all-null phantom row (B-GB-09).
+        # Adding literals to an empty (0, 0) frame can create a phantom play.
         return _empty_from_schema("autodoc/pwhl/pwhl_pbp", return_as_pandas)
 
-    # ------------------------------------------------------------------
-    # Step 1: fetch meta if not provided
-    # ------------------------------------------------------------------
     if meta_payload is None:
         meta_payload = hockeytech_api(league, "gc", "gamesummary", {"game_id": game_id})
 
-    # ------------------------------------------------------------------
-    # Step 2: extract game-meta fields from GC.Gamesummary
-    # ------------------------------------------------------------------
-    gs_root = (meta_payload if isinstance(meta_payload, dict) else {}).get("GC", {}) or {}
-    gs = gs_root.get("Gamesummary", gs_root) or {}
-    gs_meta = gs.get("meta") or {}
-    home_raw = gs.get("home") or {}
-    away_raw = gs.get("visitor") or {}
-
-    home_team: str = str(home_raw.get("name") or home_raw.get("city") or "")
-    home_team_id = _meta_id(gs_meta.get("home_team") or home_raw.get("id") or home_raw.get("team_id"))
-    away_team: str = str(away_raw.get("name") or away_raw.get("city") or "")
-    away_team_id = _meta_id(gs_meta.get("visiting_team") or away_raw.get("id") or away_raw.get("team_id"))
-
-    game_date: str = str(gs_meta.get("date_played") or gs.get("game_date_iso_8601") or gs.get("game_date") or "")
-    game_season_raw = game_date[:4] if game_date else None
-    game_season: Optional[int] = int(game_season_raw) if game_season_raw and game_season_raw.isdigit() else None
-    game_season_id = _meta_id(gs_meta.get("season_id"))
-
-    # ------------------------------------------------------------------
-    # Step 3: add game-meta literal columns BEFORE coord transforms
-    #   (add_coord_transforms needs home_team_id to compute right/vertical)
-    # ------------------------------------------------------------------
-    df = df.with_columns(
-        game_date=pl.lit(game_date),
-        game_season=pl.lit(game_season, dtype=pl.Int64),  # the documented integer (R978-4)
-        game_season_id=pl.lit(game_season_id, dtype=pl.Int64),
-        home_team=pl.lit(home_team),
-        home_team_id=pl.lit(home_team_id, dtype=pl.Int64),
-        away_team=pl.lit(away_team),
-        away_team_id=pl.lit(away_team_id, dtype=pl.Int64),
-    )
-
-    # ------------------------------------------------------------------
-    # Step 4: coordinate transforms
-    # ------------------------------------------------------------------
+    # Coordinates require home_team_id. Penalty windows require both team IDs
+    # and the elapsed game clock. Keep provider event order throughout.
+    df = _with_game_metadata(df, meta_payload)
     df = add_coord_transforms(df)
-
-    # ------------------------------------------------------------------
-    # Step 5: clock columns
-    # ------------------------------------------------------------------
     df = add_clock_columns(df)
-
-    # ------------------------------------------------------------------
-    # Step 5b: PP / SH back-fill for shot & faceoff events
-    #   Ported from fastRhockey R/pwhl_pbp.R lines 522-565.
-    #   Requires sec_from_start (Step 5) and home_team_id/away_team_id (Step 3).
-    # ------------------------------------------------------------------
     df = backfill_power_play(df)
-
-    # ------------------------------------------------------------------
-    # Step 6: shot geometry (x_coord / y_coord are already rink feet, Step 4)
-    # ------------------------------------------------------------------
     df = scoring_chances(add_shot_distance_angle(df))
 
-    # ------------------------------------------------------------------
-    # Step 7: on-ice player tracking via shifts
-    # ------------------------------------------------------------------
     if shifts_payload is None:
         shifts_payload = hockeytech_api(league, "modulekit", "gameshifts", {"game_id": game_id})
-
-    if isinstance(shifts_payload, dict):
-        shifts = P.parse_shifts(shifts_payload, game_id=game_id)
-    else:
-        shifts = pl.DataFrame()
-
-    if df.height > 0 and shifts.height > 0:
-        # Derive per-period ceiling from shifts: max(start_s) in each period.
-        # For regulation PWHL periods this is ~1200 s; for OT periods it is
-        # smaller (300 s for 5-minute OT).  Fallback to 1200 when a period has
-        # no shifts at all.
-        period_len_df = shifts.group_by("period").agg(pl.col("start_s").max().alias("plen"))
-        period_len_map: dict[int, int] = {
-            int(row["period"]): int(row["plen"])
-            for row in period_len_df.iter_rows(named=True)
-            if row["plen"] is not None
-        }
-
-        # Build a plen column on df, falling back to 1200 for unknown periods.
-        period_int_expr = _period_number()
-        # Start with a default of 1200 then override per known period.
-        plen_cases = pl.lit(1200, dtype=pl.Int64)
-        for period_val, plen_val in period_len_map.items():
-            plen_cases = (
-                pl.when(period_int_expr == period_val).then(pl.lit(plen_val, dtype=pl.Int64)).otherwise(plen_cases)
-            )
-
-        elapsed_s = pl.col("minute_start") * 60 + pl.col("second_start")
-        time_s = (plen_cases - elapsed_s).cast(pl.Int64, strict=False)
-
-        df_copy = df.with_columns(
-            _period_str=pl.col("period_of_game"),
-            period_of_game=_period_number(),
-            time_s=time_s,
-        )
-        result = build_on_ice(df_copy, shifts)
-        result = result.with_columns(period_of_game=pl.col("_period_str")).drop(["_period_str", "time_s"])
-        df = df.with_columns(
-            on_ice_home=result["on_ice_home"],
-            on_ice_away=result["on_ice_away"],
-        )
-    else:
-        df = df.with_columns(
-            on_ice_home=pl.lit(None, dtype=pl.Utf8),
-            on_ice_away=pl.lit(None, dtype=pl.Utf8),
-        )
+    df = _with_shift_lineups(df, shifts_payload, game_id)
 
     # The documented column order for both payload dialects (R978-4): hockeytech_a and _b built the event
     # columns in different orders, so a no-play game and two leagues' games would not stack vertically.

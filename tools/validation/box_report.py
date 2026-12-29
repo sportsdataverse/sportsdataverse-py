@@ -18,22 +18,30 @@ reports without per-stat miss counts. No threshold is inferred automatically::
 from __future__ import annotations
 
 import argparse
+import csv
 from collections import Counter
+import hashlib
 import json
+import logging
 import math
 import re
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, TypedDict
 
 import polars as pl
 
+from tools.validation import box_audit
 from tools.validation.checks import boxscore_parity_sources as src
 
 c = pl.col
 REPO = "sportsdataverse/sportsdataverse-data"
+# The weekly workflow also includes ESPN samples from the basketball parity
+# gates. These have detail files but no aggregate trend in SOURCES.
+ESPN_BASKETBALL = ("ESPN nba", "ESPN wnba", "ESPN mbb", "ESPN wbb")
 _TEAM = ["game_id", "team_id"]
 _PLAYER = ["game_id", "team_id", "player_id"]
 #: One graded level: our box, the official box, the stats to grade.
@@ -87,14 +95,100 @@ def _pwhl(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict
     }
 
 
+def _baseball_school_names() -> frozenset[str]:
+    """Use the hoopR spellings only where the baseball crosswalk independently agrees.
+
+    NCAA baseball school 474, ESPN baseball 184. Basketball IDs are never
+    baseball join keys. Fail closed if the dictionary becomes ambiguous.
+    """
+    path = Path(__file__).resolve().parents[2] / "sportsdataverse/mbb/data/mbb_team_names.csv"
+    verified = frozenset({"LSU New Orleans", "New Orleans"})
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f, strict=True)
+            fields = reader.fieldnames or []
+            if len(fields) != len(set(fields)):
+                raise csv.Error("duplicate dictionary fields")
+            rows = []
+            for row in reader:
+                if None in row or None in row.values():
+                    raise csv.Error("malformed school record")
+                if any(value.strip() in verified for value in row.values()):
+                    rows.append(frozenset((row["kp_team"], row["ncaa_team"])))
+        if rows == [verified]:
+            return verified
+    except (OSError, KeyError, UnicodeError, csv.Error):
+        pass
+    logging.getLogger(__name__).warning("Missing or ambiguous hoopR dictionary entry, using exact baseball keys")
+    return frozenset()
+
+
+def _align_baseball(ours: pl.DataFrame, players: pl.DataFrame, box: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Align a confirmed alias only across complete two-team games with the same opponent."""
+    aliases = _baseball_school_names()
+    if not aliases:
+        return ours, players
+
+    def sides(frame: pl.DataFrame) -> dict:
+        games: dict = {}
+        for game, team in frame.select(_TEAM).iter_rows():
+            games.setdefault(game, []).append(team)
+        return games
+
+    official = sides(box)
+    changes = []
+    for game, teams in sides(ours).items():
+        other = official.get(game, [])
+        if (
+            not game
+            or not str(game).strip()
+            or len(teams) != 2
+            or len(other) != 2
+            or not all(t and t.strip() for t in teams + other)
+        ):
+            continue
+        old, new = set(teams), set(other)
+        if len(old) == len(new) == 2 and (old ^ new) == aliases:
+            changes.append((game, next(iter(old - new)), next(iter(new - old))))
+    if not changes:
+        return ours, players
+    mapping = pl.DataFrame(
+        changes,
+        schema={"game_id": ours.schema["game_id"], "team_id": pl.String, "_official_team": pl.String},
+        orient="row",
+    )
+
+    def align(frame: pl.DataFrame) -> pl.DataFrame:
+        return (
+            frame.join(mapping, on=_TEAM, how="left", validate="m:1", maintain_order="left")
+            .with_columns(team_id=pl.coalesce("_official_team", "team_id"))
+            .drop("_official_team")
+        )
+
+    return align(ours), align(players)
+
+
 def _college_baseball(plays: pl.DataFrame, stats: pl.DataFrame) -> dict[str, Pair]:
     ours_team, ours_player = src.ncaa_baseball_box(plays)
     team, player = src.ncaa_baseball_official_box(stats)
+    original = ours_team.select(_TEAM)
+    ours_team, ours_player = _align_baseball(ours_team, ours_player, team)
+    # _align_baseball preserves team order. Use the same proven aliases for
+    # batter tokens, without copying the season's full play descriptions.
+    tokens = plays.select("contest_id", "batting", "batter", "scoring_runners")
+    aliases = original.with_columns(school=ours_team["team_id"]).filter(c("team_id") != c("school"))
+    if not aliases.is_empty():
+        tokens = (
+            tokens.join(aliases, left_on=["contest_id", "batting"], right_on=_TEAM, how="left", validate="m:1")
+            .with_columns(batting=pl.coalesce("school", "batting"))
+            .drop("school")
+        )
+    ours_player = src.align_ncaa_suffixes(tokens, stats, ours_player, player)
     names = list(src.NCAA_BATTING)
     return {"team": (ours_team, team, names), "player": (ours_player, player, names)}
 
 
-def _nfl(plays: pl.DataFrame, box: pl.DataFrame) -> dict[str, Pair]:
+def _nfl(plays: pl.DataFrame, box: pl.DataFrame, *, raw: bool = False) -> dict[str, Pair]:
     _, ours = src.espn_nfl_box(plays)
 
     def part(i: int) -> pl.Expr:
@@ -122,8 +216,10 @@ def _nfl(plays: pl.DataFrame, box: pl.DataFrame) -> dict[str, Pair]:
     official: pl.DataFrame | None = None
     for group, cols in groups.items():
         rows = box.filter((c("category") == group) & c("athlete_id").is_not_null()).select(
-            *_TEAM, player_id="athlete_id", **{k: v.cast(pl.Int64) for k, v in cols.items()}
+            *_TEAM, player_id="athlete_id", **{k: v if raw else v.cast(pl.Int64) for k, v in cols.items()}
         )
+        # Distinguish an absent category from a partially reported player line.
+        rows = rows.with_columns(**{f"_reported_{s}": pl.lit(True) for s in cols})
         official = rows if official is None else official.join(rows, on=_PLAYER, how="full", coalesce=True)
     assert official is not None
     return {"player": (ours, official, src.ESPN_NFL)}
@@ -225,24 +321,86 @@ def newest_season(assets: list[list[str]]) -> tuple[int, list[str], int]:
 
     Raises:
         FileNotFoundError: If no season is in all of them.
+        ValueError: If the newest common season has ambiguous file names.
     """
-    found = [{int(m[1]): n for n in names if (m := re.search(r"_(\d{4})\.parquet$", n))} for names in assets]
-    shared = set.intersection(*(set(f) for f in found))
+    found: list[dict[int, list[str]]] = []
+    for names in assets:
+        seasons: dict[int, list[str]] = {}
+        for name in names:
+            match = re.search(r"_([0-9]{4})\.parquet$", name)
+            if match:
+                seasons.setdefault(int(match[1]), []).append(name)
+        found.append(seasons)
+    shared = set.intersection(*(set(f) for f in found)) if found else set()
     if not shared:
         raise FileNotFoundError("no season is in every release")
-    return max(shared), [f[max(shared)] for f in found], max(max(f) for f in found)
+    season = max(shared)
+    if any(len(f[season]) != 1 for f in found):
+        raise ValueError(f"ambiguous assets for {season}")
+    return season, [f[season][0] for f in found], max(max(f) for f in found)
 
 
-def _load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int]:
-    names = [
-        _gh("release", "view", t, "-R", REPO, "--json", "assets", "--jq", ".assets[].name").splitlines() for t in tags
-    ]
-    season, files, newest = newest_season(names)
+def valid_asset_metadata(size: object, digest: object) -> bool:
+    """Apply the same byte and digest requirements during download and historical review."""
+    return (
+        type(size) is int
+        and size > 0
+        and isinstance(digest, str)
+        and re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is not None
+    )
+
+
+def _checked_asset(tag: str, asset: dict, folder: Path) -> pl.DataFrame:
+    """Require exact byte evidence before parsing the asset selected by the release listing."""
+    name, size, digest = asset["name"], asset.get("size"), asset.get("digest")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*_[0-9]{4}\.parquet", name):
+        raise ValueError(f"unsafe asset name for {tag}")
+    if not valid_asset_metadata(size, digest):
+        raise ValueError(f"missing size or SHA-256 for {tag}/{name}")
+    path = folder / tag / name
+    _gh("release", "download", tag, "-R", REPO, "-p", name, "-D", str(path.parent), "--clobber")
+    with path.open("rb") as stream:
+        hasher = hashlib.sha256()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            hasher.update(block)
+        if stream.tell() != size or "sha256:" + hasher.hexdigest() != digest:
+            raise ValueError(f"release changed or download incomplete for {tag}/{name}")
+        stream.seek(0)
+        frame = pl.read_parquet(stream)
+    if frame.is_empty():
+        raise ValueError(f"empty release asset for {tag}/{name}")
+    return frame
+
+
+class AssetReceipt(TypedDict):
+    tag: str
+    name: str
+    size: int
+    digest: str
+    rows: int
+
+
+@dataclass(frozen=True, kw_only=True)
+class SourceBatch:
+    """Only the receipts, never the frames, enter the report."""
+
+    season: int
+    newest: int
+    frames: list[pl.DataFrame]
+    inputs: list[AssetReceipt]
+
+
+def _load(tags: list[str], folder: Path) -> SourceBatch:
+    listings = [json.loads(_gh("release", "view", tag, "-R", REPO, "--json", "assets"))["assets"] for tag in tags]
+    season, files, newest = newest_season([[item["name"] for item in listing] for listing in listings])
     frames = []
-    for tag, name in zip(tags, files):
-        _gh("release", "download", tag, "-R", REPO, "-p", name, "-D", str(folder / tag), "--clobber")
-        frames.append(pl.read_parquet(folder / tag / name))
-    return season, frames, newest
+    inputs: list[AssetReceipt] = []
+    for tag, name, listing in zip(tags, files, listings, strict=True):
+        item = next(a for a in listing if a["name"] == name)
+        frame = _checked_asset(tag, item, folder)
+        frames.append(frame)
+        inputs.append(AssetReceipt(tag=tag, name=name, size=item["size"], digest=item["digest"], rows=frame.height))
+    return SourceBatch(season=season, frames=frames, newest=newest, inputs=inputs)
 
 
 _GAPS = {
@@ -354,6 +512,8 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                 "season": source.get("season"),
                 "complete": report["complete"],
             }
+            if "runner_attribution" in source:
+                observation["runner_attribution"] = source["runner_attribution"]
             observation["levels"] = {
                 k: {
                     col: v.get(col)
@@ -395,7 +555,12 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                     for v in levels.values()
                 )
             )
-            current = (source.get("season"), {k: sorted(v.get("stats", {})) for k, v in levels.items()})
+            current = (
+                source.get("season"),
+                source.get("school_labels"),
+                source.get("runner_attribution"),
+                {k: sorted(v.get("stats", {})) for k, v in levels.items()},
+            )
             if not valid or current != signature or last is None or (day - last).days != 7:
                 weeks = 0
                 misses.clear()
@@ -424,25 +589,66 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--history", type=Path, nargs="+", help="Summarize weekly report files offline instead of downloading"
     )
+    parser.add_argument("--audit-dir", type=Path, help="Write separate team and player discrepancies before grading")
     args = parser.parse_args(argv)
     if args.history:
         if args.out.resolve() in {p.resolve() for p in args.history}:
             parser.error("use a separate output file")
-        args.out.write_text(json.dumps(trend(args.history), indent=2, allow_nan=False) + "\n", encoding="utf8")
+        summary = trend(args.history)
+        for row in summary.values():
+            row["aggregate_window_complete"] = row["review_eligible"]
+            row["review_eligible"] = False
+            row["evidence"] = "aggregate only"
+        args.out.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf8")
         return 0
     waiting = {name: {"error": "not reached before the run stopped"} for name in SOURCES}
     report: dict[str, Any] = {"date": date.today().isoformat(), "complete": False, "sources": waiting}
+    if args.audit_dir:
+        # Bind the historical verifier to the same checks as the producing job.
+        report["detail_format"] = "sha256"
     _write(report, args.out)
+    if args.audit_dir:
+        for name in SOURCES:
+            box_audit.start_source(args.audit_dir, name)
     for name, (tags, build) in SOURCES.items():
         try:
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-                season, frames, newest = _load(tags, Path(folder))
-                report["sources"][name] = {"season": season, "newest": newest, "levels": grade(build(*frames))}
+                batch = _load(tags, Path(folder))
+                frames = batch.frames
+                pairs = _nfl(*frames, raw=True) if build is _nfl and args.audit_dir else build(*frames)
+                if args.audit_dir:
+                    for level, (ours, box, stats) in pairs.items():
+                        with box_audit.optional_detail(name, level):
+                            if build is _nfl:
+                                # The rate excludes anonymous lines. Keep their identities in the audit.
+                                anonymous = (
+                                    frames[1]
+                                    .filter(
+                                        c("category").is_in(["passing", "receiving", "rushing"])
+                                        & c("athlete_id").is_null()
+                                    )
+                                    .select(*_TEAM, player_id="athlete_id")
+                                )
+                                box = pl.concat([box, anonymous], how="diagonal")
+                            box_audit.review(args.audit_dir, name, level, ours, box, stats, sparse=build is _nfl)
+                    if build is _nfl:
+                        # Keep strict grading independent of the raw-value diagnostics.
+                        ours, official, stats = pairs["player"]
+                        pairs["player"] = (ours, official.with_columns(c(stats).cast(pl.Int64)), stats)
+                report["sources"][name] = {
+                    "season": batch.season,
+                    "newest": batch.newest,
+                    "inputs": batch.inputs,
+                    "levels": grade(pairs),
+                }
         except (Exception, pl.exceptions.PanicException) as e:  # noqa: BLE001 -- one bad source must not hide the others
             said = str(getattr(e, "stderr", None) or e).strip().splitlines()
             report["sources"][name] = {
                 "error": f"{type(e).__name__}: {said[0] if said else ''}"[:200].replace("|", "/")
             }
+        if build is _college_baseball and "levels" in report["sources"][name]:
+            report["sources"][name]["runner_attribution"] = "secondary-clauses-v2-suffixes"
+            report["sources"][name]["school_labels"] = sorted(_baseball_school_names())
         report["complete"] = name == list(SOURCES)[-1]
         _write(report, args.out)
     print(markdown(report))

@@ -34,7 +34,7 @@ malformed payload, and snake_cased columns.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -57,7 +57,7 @@ def _is_fifa_id(name: str) -> bool:
     return is_id_name(name) or _FIFA_ID.search(name) is not None
 
 
-def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
+def _as_rows(raw: dict[str, Any] | list[Any] | None) -> list[Any]:
     """Normalize a FIFA body to a row list (``[]`` for anything unusable)."""
     if isinstance(raw, list):
         return raw
@@ -76,10 +76,10 @@ def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
 
 @_data_only
 def parse_fifa(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a FIFA public API v3 body into a tidy frame.
 
     Args:

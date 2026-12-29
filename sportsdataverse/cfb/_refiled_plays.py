@@ -197,6 +197,12 @@ def _own_drive(plays_df: pl.DataFrame) -> pl.Expr:
     return (pl.col("drive.team.abbreviation") == team).fill_null(True)
 
 
+def _duplicate_indices(groups: pl.DataFrame) -> list[list[int]]:
+    """Each group collects the integer row index from _working_frame in source order."""
+    indices: list[list[int]] = groups.filter(pl.col("i").list.len() > 1)["i"].to_list()
+    return indices
+
+
 def _same_scores(frame: pl.DataFrame) -> list[list[int]]:
     """The rows of each field goal and touchdown filed more than once.
 
@@ -219,7 +225,7 @@ def _same_scores(frame: pl.DataFrame) -> list[list[int]]:
         .agg("i", one=near | pl.col("edge").all() | (pl.col("drive").n_unique() == 1))
         .filter("one"),
     ]
-    return pl.concat([groups.select("i") for groups in found]).filter(pl.col("i").list.len() > 1)["i"].to_list()
+    return _duplicate_indices(pl.concat([groups.select("i") for groups in found]))
 
 
 def _same_fouls(frame: pl.DataFrame) -> list[list[int]]:
@@ -239,7 +245,7 @@ def _same_fouls(frame: pl.DataFrame) -> list[list[int]]:
         moved=pl.col("text").str.extract(_FOUL, 2) != pl.col("text").str.extract(_FOUL, 3),
     ).filter(pl.col("foul").is_not_null() & pl.col("play") & pl.col("moved"))
     groups = flagged.group_by("drive", "period", "team", "down", "foul", maintain_order=True).agg("i")
-    return groups.filter(pl.col("i").list.len() > 1)["i"].to_list()
+    return _duplicate_indices(groups)
 
 
 def _twin_pairs(frame: pl.DataFrame) -> pl.DataFrame:
@@ -393,23 +399,26 @@ def _later_quarter_is_wrong(rows: list[dict], links: list[_Link]) -> bool:
 
 def _wrong_quarter(row: dict, twin: dict, late_filing_wrong: bool) -> int:
     """The quarter two filings of one play leave: overtime filed in the fourth too is overtime."""
-    early, late = sorted((row["period"], twin["period"]))
+    periods: tuple[int, int] = row["period"], twin["period"]
+    early, late = sorted(periods)
     return late if late_filing_wrong and late <= 4 else early
 
 
 def _misfit(rows: list[dict], block: list[dict], disputed: set[int]) -> int:
     """How badly a filing fits its quarter: plays inside it, drives it cuts and scores it breaks."""
-    first, last = max(r["time"] for r in block), min(r["time"] for r in block)
+    first: float = max(r["time"] for r in block)
+    last: float = min(r["time"] for r in block)
     score = [(r["home"] or 0) + (r["away"] or 0) for r in block]
-    spans = defaultdict(list)
+    spans: dict[object, list[float]] = defaultdict(list)
     count = 0
     for r in rows:
         if r["period"] != block[0]["period"] or r["admin"] or r["i"] in disputed:
             continue
         total = (r["home"] or 0) + (r["away"] or 0)
-        spans[r["drive"]].append(r["time"])
-        count += last <= r["time"] <= first
-        count += (r["time"] < last and total < min(score)) + (r["time"] > first and total > max(score))
+        time: float = r["time"]
+        spans[r["drive"]].append(time)
+        count += last <= time <= first
+        count += (time < last and total < min(score)) + (time > first and total > max(score))
     return count + sum(max(times) > first and min(times) < last for times in spans.values())
 
 

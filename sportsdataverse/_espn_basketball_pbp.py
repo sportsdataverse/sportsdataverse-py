@@ -21,6 +21,22 @@ TEAM_TIMEOUT_TYPES = ["RegularTimeOut", "ShortTimeOut", "Full Timeout", "Short T
 FREE_THROW = r"(?i)free[ _]?throw"
 
 
+def set_game_teams(competition: dict[str, Any], init: dict[str, Any]) -> None:
+    """Populate both teams even when ESPN omits a school abbreviation."""
+    first, second = competition["competitors"][:2]
+    home, away = (first, second) if first["homeAway"] == "home" else (second, first)
+    for side, competitor in (("home", home), ("away", away)):
+        team = competitor["team"]
+        competition[side] = team
+        location = str(team["location"])
+        abbreviation = team.get("abbreviation")
+        init[f"{side}TeamId"] = int(team["id"])
+        init[f"{side}TeamMascot"] = str(team["name"])
+        init[f"{side}TeamName"] = location
+        init[f"{side}TeamAbbrev"] = str(abbreviation) if abbreviation is not None else None
+        init[f"{side}TeamNameAlt"] = re.sub("Stat(.+)", "St", location)
+
+
 def pickcenter_odds(
     pickcenter: Any, default_over_under: float | None, default_spread: float | None = None
 ) -> dict[str, Any]:
@@ -298,7 +314,7 @@ def club_team_ids(plays: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
     who = "participants.0.athlete.id"
     ids = plays[who].cast(pl.Int64, strict=False).to_list() if who in plays.columns else [None] * plays.height
     types = plays["type.text"].to_list() if "type.text" in plays.columns else [None] * plays.height
-    kinds = [(k, a is None) for k, a in zip(types, ids)]
+    kinds = [(k, a is None) for k, a in zip(types, ids, strict=True)]
     by_id = {a: t for a, t, _ in _box_athletes(final) if t in clubs}
     by_name = {" ".join(n.split()).lower(): t for _, t, n in _box_athletes(final) if n and t in clubs}
 
@@ -314,7 +330,7 @@ def club_team_ids(plays: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
         own = [i for i, t in enumerate(teams) if t == w]
         votes = [t for t in map(boxed, own) if t is not None]
         own_kinds = {kinds[i] for i in own}
-        silent = [c for c in clubs if not any(t == c and k in own_kinds for t, k in zip(teams, kinds))]
+        silent = [c for c in clubs if not any(t == c and k in own_kinds for t, k in zip(teams, kinds, strict=True))]
         if not votes and len(silent) == 1 and len(own) >= _STAND_IN_PLAYS:
             votes = silent
         if not votes:
@@ -352,7 +368,7 @@ def _move_points(plays: pl.DataFrame, at_home: list[bool | None]) -> pl.DataFram
         moved.append(to_home)
     shift = pl.Series(moved, dtype=pl.Int64)
     return plays.with_columns(
-        [(pl.col(c) + sign * shift).cast(plays.schema[c]).alias(c) for c, sign in zip(sides, (1, -1))]
+        [(pl.col(c) + sign * shift).cast(plays.schema[c]).alias(c) for c, sign in zip(sides, (1, -1), strict=True)]
     )
 
 
@@ -487,3 +503,80 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
         out = _with_play_id(enrich_release_pbp(pbp, final))
     order = list(SCHEMAS[f"loader_schemas:{loader}"])
     return out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
+
+
+def play_context(
+    plays: pl.DataFrame, game_id: int | str, header: dict[str, Any], init: dict[str, Any], *, cast_ids: bool
+) -> pl.DataFrame:
+    """Attach game metadata and split the clock before league-specific time calculations."""
+
+    def _id_literal(value: Any) -> pl.Expr:
+        # WBB keeps inferred literals. NBA and WNBA pin these fields to Int32.
+        expr = pl.lit(value)
+        return expr.cast(pl.Int32) if cast_ids else expr
+
+    return (
+        plays.with_columns(
+            game_id=pl.lit(game_id).cast(pl.Int32),
+            id=(pl.col("id").cast(pl.Int64)),
+            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int32),
+            season=_id_literal(header["season"]["year"]),
+            seasonType=pl.lit(header["season"]["type"]),
+            homeTeamId=_id_literal(init["homeTeamId"]),
+            homeTeamName=pl.lit(init["homeTeamName"]),
+            homeTeamMascot=pl.lit(init["homeTeamMascot"]),
+            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"], dtype=pl.String),
+            homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
+            awayTeamId=_id_literal(init["awayTeamId"]),
+            awayTeamName=pl.lit(init["awayTeamName"]),
+            awayTeamMascot=pl.lit(init["awayTeamMascot"]),
+            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"], dtype=pl.String),
+            awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
+            # Defensive cast: ESPN sometimes returns these as python floats
+            # / bools (no .astype()), sometimes as numpy arrays. `.first()`
+            # collapses the resulting Series-of-length-1 to a scalar so
+            # polars 1.x doesn't refuse to broadcast it across the
+            # per-play DataFrame. Same shape fix as cfb_pbp / nfl_pbp.
+            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64),  # ESPN home line, negative = home favored
+            homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
+            gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
+        )
+        .with_columns(
+            homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
+            .then(pl.col("gameSpread").abs())
+            .otherwise(-1 * pl.col("gameSpread").abs()),
+        )
+        .with_columns(
+            pl.col("period.number").cast(pl.Int32).alias("period.number"),
+            pl.col("period.number").cast(pl.Int32).alias("qtr"),
+            pl.when(pl.col("clock.displayValue").str.contains(r":") == False)
+            .then("0:" + pl.col("clock.displayValue"))
+            .otherwise(pl.col("clock.displayValue"))
+            .alias("clock.displayValue"),
+        )
+        .with_columns(
+            pl.col("clock.displayValue").alias("time"),
+            pl.col("clock.displayValue")
+            .str.split(":")
+            # polars 1.x deprecated `n_field_strategy=` and now requires
+            # `upper_bound=` (or `fields=`). MM:SS game clocks always
+            # split into exactly 2 fields.
+            .list.to_struct(fields=["clock.minutes", "clock.seconds"])
+            .alias("clock.mm"),
+        )
+        .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
+        .unnest("clock.mm")
+    )
+
+
+def timeout_ids(plays: pl.DataFrame, init: dict[str, Any], first_half_periods: int) -> dict[Any, dict[str, list[Any]]]:
+    """Index timeout play IDs by team and half, retaining play order."""
+    result: dict[Any, dict[str, list[Any]]] = {}
+    for side in ("home", "away"):
+        called = pl.col(f"{side}TimeoutCalled") == True
+        periods = pl.col("period.number")
+        result[init[f"{side}TeamId"]] = {
+            "1": plays.filter(called & (periods <= first_half_periods)).get_column("id").to_list(),
+            "2": plays.filter(called & (periods > first_half_periods)).get_column("id").to_list(),
+        }
+    return result

@@ -8,7 +8,8 @@ import functools as _functools
 import inspect as _inspect
 import re as _re
 import warnings as _warnings
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 from typing import TypeVar as _TypeVar
 from typing import cast as _cast
 from typing import overload as _overload
@@ -86,6 +87,65 @@ def _redact_secrets(text: str) -> str:
     text = _SECRET_PAIR.sub(_redact_pair, text)
     text = _USERINFO.sub(r"\1REDACTED@", text)
     return _PATH_KEY.sub(r"\1REDACTED", text)
+
+
+# A request header that carries a credential (``Authorization``, ``Cookie``, ``X-Api-Key``,
+# ``x-api-secret``, ``X-Authorization``, ...): dropped from an exception's request, and a
+# request that sends one is never cached. ponytail: name-based; a credential under an unrelated
+# header name would still be cached -- add the name here.
+_SECRET_HEADER = _re.compile(r"auth|cookie|key|secret|token|password", _re.IGNORECASE)
+
+
+def _redact_exception(exc: BaseException) -> None:
+    """Redact credentials from ``exc`` and every exception chained to it, in place.
+
+    requests' ``ConnectionError`` quotes the request path, query string and all, and
+    chains urllib3's ``MaxRetryError``, which quotes it again; re-raising it, or a
+    wrapper's ``raise ... from exc``, would print both. Their attributes hold the same
+    URL (``err.url``, ``err.request.url``) and the request's ``Authorization`` /
+    ``Cookie`` headers, which an error reporter that serializes attributes would send
+    on; the URLs are redacted and those headers dropped, as sportsdataverse-js
+    ``safeCause`` does.
+    """
+    seen: set[int] = set()
+    todo: list[BaseException | None] = [exc]
+    while todo:
+        err = todo.pop()
+        if err is None or id(err) in seen:
+            continue
+        seen.add(id(err))
+        _redact_error_fields(err)
+        todo += [err.__cause__, err.__context__]
+
+
+def _redact_error_fields(err: BaseException) -> None:
+    """Clean one exception without replacing it or any attached request."""
+    try:
+        text = str(err)
+    except Exception:  # noqa: BLE001 -- a broken __str__ must not mask the real failure
+        text = ""
+    clean = _redact_secrets(text)
+    if clean != text:
+        err.args = (clean,)
+    # String attributes: urllib3's ``url`` and the ``_message`` its ``__reduce__``
+    # pickles (a QueueHandler or a worker process would carry it on).
+    for name, value in list(getattr(err, "__dict__", {}).items()):
+        if isinstance(value, str):
+            err.__dict__[name] = _redact_secrets(value)
+    request = getattr(err, "request", None)
+    url = getattr(request, "url", None)
+    if request is not None and isinstance(url, str):
+        try:
+            request.url = _redact_secrets(url)
+        except (AttributeError, TypeError):
+            pass
+    headers = getattr(request, "headers", None)
+    if headers is not None:
+        try:
+            for name in [h for h in headers if _SECRET_HEADER.search(str(h))]:
+                del headers[name]
+        except (AttributeError, TypeError):
+            pass
 
 
 class SportsDataverseError(Exception):
@@ -799,7 +859,7 @@ class V3PlacementWarning(UserWarning):
     """
 
 
-def no_espn_data(response: "requests.Response") -> "requests.Response":
+def no_espn_data(response: requests.Response) -> requests.Response:
     """Validate an ESPN response, raising :class:`NoDataError` if empty.
 
     Used by :func:`sportsdataverse.dl_utils.download` to normalize ESPN's

@@ -8,7 +8,7 @@ hand-assigned once at fit time and are frozen in the artifact.
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -37,7 +37,7 @@ _SCHEMA = {
 
 @overload
 def mbb_archetypes(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[False] = False,
@@ -46,7 +46,7 @@ def mbb_archetypes(
 
 @overload
 def mbb_archetypes(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: Literal[True],
@@ -54,11 +54,11 @@ def mbb_archetypes(
 
 
 def mbb_archetypes(
-    seasons: "Union[int, list[int]]",
+    seasons: int | list[int],
     *,
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-player-season role archetype from the bundled KMeans centers.
 
     Aggregates the season's player boxscores, builds the per-100 feature

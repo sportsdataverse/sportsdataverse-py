@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -81,12 +82,12 @@ def test_a_source_that_fails_is_a_row_and_the_run_still_passes(
 ) -> None:
     good = {"team": (_box([(1, 10, 3)]), _box([(1, 10, 3)]), ["goals"])}
 
-    def load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int]:
+    def load(tags: list[str], folder: Path) -> box_report.SourceBatch:
         if tags == ["gone"]:
             raise FileNotFoundError("no season is in every release")
         if tags == ["panic"]:
             raise pl.exceptions.PanicException("index out of bounds")
-        return 2027, [], 2028
+        return box_report.SourceBatch(season=2027, newest=2028, frames=[], inputs=[])
 
     monkeypatch.setattr(box_report, "_load", load)
     monkeypatch.setattr(
@@ -106,19 +107,38 @@ def test_a_source_that_fails_is_a_row_and_the_run_still_passes(
 def test_every_source_hands_its_files_to_its_function_in_the_order_of_its_tags(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    captured = Path(__file__).parent / "fixtures/bball_box_parity"
+    files = [captured / f"nba_{kind}.parquet" for kind in ("pbp", "team_box", "player_box")]
+
     def gh(*args: str) -> str:
         tag = args[2]
+        raw = files[tags.index(tag)].read_bytes()
         if args[1] == "view":
-            return f"{tag}_2026.parquet\n{tag}_2027.parquet\n"
+            return json.dumps(
+                {
+                    "assets": [
+                        {
+                            "name": f"{tag}_2026.parquet",
+                            "size": len(raw),
+                            "digest": "sha256:" + hashlib.sha256(raw).hexdigest(),
+                        }
+                    ]
+                }
+            )
         folder = Path(args[args.index("-D") + 1])
         folder.mkdir(parents=True)
-        pl.DataFrame({"tag": [tag]}).write_parquet(folder / args[args.index("-p") + 1])
+        (folder / args[args.index("-p") + 1]).write_bytes(raw)
         return ""
 
     monkeypatch.setattr(box_report, "_gh", gh)
     for name, (tags, build) in box_report.SOURCES.items():
-        season, frames, newest = box_report._load(tags, tmp_path / name)
-        assert (season, [f["tag"][0] for f in frames], newest) == (2027, tags, 2027)
+        batch = box_report._load(tags, tmp_path / name)
+        frames, receipts = batch.frames, batch.inputs
+        assert (batch.season, [x["tag"] for x in receipts], batch.newest) == (2026, tags, 2026)
+        assert len(frames) == len(tags)
+        for i, frame in enumerate(frames):
+            assert frame.equals(pl.read_parquet(files[i]))
+            assert receipts[i]["rows"] == frame.height
         # each parameter is named after what its release holds
         holds = {"plays": "pbp", "team": "team_box", "player": "er_box", "stats": "player_stats", "box": "player_box"}
         params = build.__code__.co_varnames[: build.__code__.co_argcount]
@@ -144,10 +164,10 @@ def test_a_stopped_run_keeps_what_was_done_and_says_what_was_not(
 ) -> None:
     good = {"team": (_box([(1, 10, 3)]), _box([(1, 10, 3)]), ["goals"])}
 
-    def load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int]:
+    def load(tags: list[str], folder: Path) -> box_report.SourceBatch:
         if tags == ["slow"]:
             raise KeyboardInterrupt
-        return 2027, [], 2027
+        return box_report.SourceBatch(season=2027, newest=2027, frames=[], inputs=[])
 
     monkeypatch.setattr(box_report, "_load", load)
     monkeypatch.setattr(box_report, "SOURCES", {"Good": (["good"], lambda: good), "Slow": (["slow"], lambda: good)})
@@ -229,3 +249,62 @@ def test_real_weekly_difference_and_comparability_controls(tmp_path: Path) -> No
     assert box_report.trend(paths)[name]["reports"][-1]["error"] == "unreadable"
     paths[-1].write_text(json.dumps({**report, "sources": {name: {**source, "season": 2025}}}))
     assert box_report.trend(paths)[name]["comparable_weeks"] == 0
+
+
+def test_runner_attribution_change_restarts_comparable_weeks(tmp_path: Path) -> None:
+    # Use the subset of two steals from the same real play in contest 6486554.
+    from tools.validation.checks.boxscore_parity_sources import ncaa_baseball_box
+
+    rows = json.loads((Path(__file__).parent / "fixtures" / "ncaa_secondary_runners.json").read_bytes())
+    plays = pl.DataFrame(rows, schema_overrides={"sac_type": pl.String, "scoring_runners": pl.List(pl.String)})
+    team, player = ncaa_baseball_box(plays.filter(pl.col("contest_id") == "6486554"))
+    levels = box_report.grade({"team": (team, team, ["sb"]), "player": (player, player, ["sb"])})
+    name = "NCAA baseball"
+    source = {"season": 2026, "newest": 2026, "levels": levels}
+    paths = []
+    for day in ("02", "09", "16", "23"):
+        path = tmp_path / (day + ".json")
+        report = {"date": "2026-12-" + day, "complete": True, "sources": {name: source}}
+        path.write_text(json.dumps(report))
+        paths.append(path)
+    assert box_report.trend(paths)[name]["review_eligible"]
+    output = tmp_path / "aggregate.json"
+    assert box_report.main(["--history", *map(str, paths), "--out", str(output)]) == 0
+    aggregate = json.loads(output.read_bytes())[name]
+    assert aggregate["aggregate_window_complete"] and not aggregate["review_eligible"]
+    source["runner_attribution"] = "secondary-clauses-v1"
+    paths[-1].write_text(json.dumps(report))
+    trend = box_report.trend(paths)[name]
+    assert trend["comparable_weeks"] == 1
+    assert not trend["review_eligible"]
+    assert trend["reports"][-1]["runner_attribution"] == "secondary-clauses-v1"
+
+
+def test_ambiguous_seasons_and_unverified_downloads_fail_closed(tmp_path, monkeypatch):
+    with pytest.raises(ValueError, match="ambiguous"):
+        box_report.newest_season([["team_box_2026.parquet", "player_box_2026.parquet"]])
+    with pytest.raises(FileNotFoundError):
+        box_report.newest_season([])
+    raw = (Path(__file__).parent / "fixtures/bball_box_parity/nba_team_box.parquet").read_bytes()
+    name = "team_box_2026.parquet"
+    asset = dict(name=name, size=len(raw), digest="sha256:" + hashlib.sha256(raw).hexdigest())
+    folder = tmp_path / "nba"
+    folder.mkdir()
+    monkeypatch.setattr(box_report, "_gh", lambda *args: None)
+    for invalid in [dict(asset, name="../" + name), dict(asset, digest=None), dict(asset, size=True)]:
+        with pytest.raises(ValueError):
+            box_report._checked_asset("nba", invalid, tmp_path)
+    for payload in [raw[:-1], raw[:-1] + bytes([raw[-1] ^ 1])]:
+        (folder / name).write_bytes(payload)
+        with pytest.raises(ValueError, match="incomplete"):
+            box_report._checked_asset("nba", asset, tmp_path)
+
+
+def test_missing_asset_provenance_stops_before_download(tmp_path, monkeypatch):
+    def listing(*args):
+        assert args[1] == "view"
+        return json.dumps({"assets": [{"name": "team_box_2026.parquet", "size": 10}]})
+
+    monkeypatch.setattr(box_report, "_gh", listing)
+    with pytest.raises(ValueError, match="missing size or SHA-256"):
+        box_report._load(["team_box"], tmp_path)

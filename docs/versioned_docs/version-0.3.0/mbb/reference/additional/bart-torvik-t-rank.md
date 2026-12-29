@@ -8,7 +8,7 @@ description: "Men's college basketball — additional Python functions — Bart 
 
 ### torvik_ratings_daily {#torvik_ratings_daily}
 
-`torvik_ratings_daily(year: 'int', *, as_of: 'datetime.date | None' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`torvik_ratings_daily(year: 'int', *, as_of: 'datetime.date | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Bart Torvik's men's T-Rank ratings for each day the host archived, or as they stood on one date.
 

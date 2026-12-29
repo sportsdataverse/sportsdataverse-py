@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import pytest
@@ -30,6 +32,18 @@ def test_auc_perfect_separation() -> None:
 
 def test_mae_manual() -> None:
     assert abs(mae(np.array([1.0, 2.0]), np.array([1.5, 2.5])) - 0.5) < 1e-9
+
+
+def test_draft_class_fit_vectors() -> None:
+    corpus = Path(__file__).resolve().parents[1] / "fixtures" / "nba_draft" / "pick_corpus.parquet"
+    picks = pl.read_parquet(corpus).filter(pl.col("draft_year") == 2015)
+    X = picks.select("overall_pick").to_numpy()
+    played = (picks["rookie_min"] > 0).to_numpy()
+    for beta in (ridge_fit(X, picks["career_value"].to_numpy(), lam=1.0), logistic_fit_irls(X, played)):
+        assert beta.shape == (2,) and beta.dtype == np.float64
+        assert np.isfinite(beta).all()
+    with pytest.raises(ValueError, match="Expected y with shape"):
+        logistic_fit_irls(X, played[:, None])
 
 
 def test_ridge_recovers_linear_signal() -> None:

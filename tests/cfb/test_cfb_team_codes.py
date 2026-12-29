@@ -78,6 +78,17 @@ def test_a_code_the_opponent_could_derive_is_not_exact(play_id, side):
     assert m._code_side(token, _names(_row(play_id))) == side
 
 
+@pytest.mark.parametrize("play_id", ["401110859103944301", "322592348187"])
+def test_interference_distinguishes_the_foul_from_the_recovery(play_id):
+    """Arkansas and Rice were penalized. The receivers kept the ball in both games."""
+    row = _row(play_id)
+    text = row["text"]
+    match = m._CATCH_INTERFERENCE_RE.search(text)
+    assert match is not None
+    assert m._interference_side(_names(row), text, match.start()) == "away"
+    assert m._parse_recovery_sides({**_names(row), "_clean_text": text}) == ["home"]
+
+
 def test_a_listed_recoverer_does_not_undo_the_interference():
     """400934561104849904: the box score lists the recoverer for Tulane, the penalized kicking team."""
     row = _row("400934561104849904")

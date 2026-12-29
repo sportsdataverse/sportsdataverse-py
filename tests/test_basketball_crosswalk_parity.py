@@ -139,7 +139,7 @@ def same_players(got: pl.DataFrame, want: pl.DataFrame, keys: list[str]) -> int:
 
     unrecoverable = 0
     for mine, theirs in zip(
-        g.filter(~matched)["match_confidence"].to_list(), w.filter(~matched)["match_confidence"].to_list()
+        g.filter(~matched)["match_confidence"].to_list(), w.filter(~matched)["match_confidence"].to_list(), strict=True
     ):
         if mine == theirs:
             continue
@@ -249,6 +249,20 @@ def test_mbb_team_crosswalk_matches_the_hoopr_assembler() -> None:
         assert not got.filter(pl.col(column) == "").height, f"{column} has empty strings, not nulls"
     # Only West Florida (Division I from 2026-27) is missing an NCAA name.
     assert got.filter(pl.col("ncaa_team").is_null())["espn_location"].to_list() == ["West Florida"]
+
+
+def test_mbb_team_directory_preserves_order_with_duplicate_provider_rows(monkeypatch) -> None:
+    """Repeated provider rows cannot fan out the public team table or drop unmatched IDs."""
+    espn = espn_from(golden("mbb_team"))
+    monkeypatch.setattr(mbb_crosswalk, "espn_team_directory", lambda *args, **kwargs: espn)
+    torvik = pl.read_parquet(FIXTURES / f"mbb_torvik_teams_{SEASON}.parquet")
+    kenpom = mbb_crosswalk._kenpom_teams(SEASON)
+    got = mbb_crosswalk.mbb_team_crosswalk(
+        SEASON, fox=pl.DataFrame(), bart=pl.concat([torvik, torvik]), kenpom=pl.concat([kenpom, kenpom])
+    )
+    assert got["espn_team_id"].to_list() == espn["team_id"].cast(pl.Int32).to_list()
+    assert got["fox_team_id"].null_count() == got.height
+    assert got["bart_team"].null_count() == got["kp_team"].null_count() == 1
 
 
 def test_mbb_st_thomas_joins_fox_torvik_and_kenpom() -> None:
@@ -556,6 +570,21 @@ def _player_espn_stats_fox(want: pl.DataFrame, prefix: str, *, exact_tiebreak: b
     return pl.concat(frames, how="diagonal_relaxed")
 
 
+def test_duplicate_names_keep_their_team_when_fox_rows_are_reversed() -> None:
+    from sportsdataverse._common_crosswalk_basketball import assemble_player_espn_fox
+
+    roster = golden("mbb_player")
+    players = roster.filter(pl.col("player_name").is_duplicated())
+    assert players.height == 73
+    exact = players.filter(pl.col("match_method") == "exact_name")
+    assert exact["player_name"].is_duplicated().any()
+    espn = exact.select(*_ESPN_PLAYER)
+    fox = distinct_where(exact, "fox_athlete_id", _FOX_PLAYER).reverse()
+    matched = assemble_player_espn_fox(espn, fox, SEASON, exact_tiebreak=True)
+    for key in ("espn_athlete_id", "fox_athlete_id"):
+        assert matched[key].to_list() == exact[key].to_list()
+
+
 def test_wnba_player_crosswalk_parity() -> None:
     want = golden("wnba_player")
     got = _player_espn_stats_fox(want, "wnba", exact_tiebreak=False)
@@ -603,7 +632,8 @@ def test_player_crosswalk_match_rate_floor(league: str) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_wbb_schedule_crosswalk_parity() -> None:
+@pytest.fixture
+def wbb_schedule_inputs():
     want = golden("wbb_schedule")
     espn_games = want.filter(pl.col("espn_game_id").is_not_null()).select(
         "espn_game_id", "game_date", "home_espn_team_id", "away_espn_team_id"
@@ -615,8 +645,24 @@ def test_wbb_schedule_crosswalk_parity() -> None:
         pl.col("bart_team2").alias("team2"),
         pl.col("bart_winner").alias("winner"),
     )
-    got = wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, golden("wbb_team"), SEASON)
+    return want, espn_games, bart_games, golden("wbb_team")
+
+
+def test_wbb_schedule_crosswalk_parity(wbb_schedule_inputs) -> None:
+    want, espn_games, bart_games, teams = wbb_schedule_inputs
+    got = wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, teams, SEASON)
     same(got, want, ["espn_game_id", "bart_muid"])
+    # A repeated batch of team records cannot multiply games or change the first match.
+    repeated = wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, pl.concat([teams, teams]), SEASON)
+    assert_frame_equal(got, repeated)
+
+
+def test_wbb_schedule_rejects_a_dropped_normalized_name(monkeypatch, wbb_schedule_inputs) -> None:
+    _, espn_games, bart_games, teams = wbb_schedule_inputs
+    keys = wbb_crosswalk._bart_keys
+    monkeypatch.setattr(wbb_crosswalk, "_bart_keys", lambda names: keys(names)[:-1])
+    with pytest.raises(ValueError, match="zip"):
+        wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, teams, SEASON)
 
 
 def test_wnba_schedule_crosswalk_parity() -> None:
@@ -688,3 +734,74 @@ def test_kp_alias_extends_bart_alias() -> None:
     }
     shared = {k: v for k, v in mbb_crosswalk.KP_ALIAS.items() if k in mbb_crosswalk.BART_ALIAS}
     assert shared == mbb_crosswalk.BART_ALIAS
+
+
+def test_mbb_schedule_requires_one_normalized_key_per_team(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A lost Torvik key must not shift or silently discard the matching ESPN ids."""
+    teams = pl.read_parquet(FIXTURES / "mbb_team_crosswalk_assembled_2026.parquet")
+    games = pl.read_parquet(FIXTURES.parent / "basketball_release_ids/mbb_schedule_crosswalk_2026.parquet")
+    torvik = games.select(
+        "game_date",
+        muid="bart_muid",
+        team1="bart_team1",
+        team2="bart_team2",
+        winner="bart_winner",
+    )
+    result = mbb_crosswalk._assemble_schedule_crosswalk(games, torvik, teams, SEASON)
+    keys = ["espn_game_id", "bart_muid", "match_method"]
+    assert_frame_equal(result.select(keys).sort(keys), games.select(keys).sort(keys))
+
+    normalize = mbb_crosswalk._bart_keys
+    monkeypatch.setattr(mbb_crosswalk, "_bart_keys", lambda values: normalize(values)[:-1])
+    with pytest.raises(ValueError, match="zip"):
+        mbb_crosswalk._assemble_schedule_crosswalk(games, torvik, teams, SEASON)
+
+
+@pytest.mark.parametrize(
+    ("league", "missing"),
+    [("nba", "espn_team_id"), ("wnba", "espn_team_id"), ("nba", "short_name"), ("nba", "team_abbreviation")],
+)
+def test_pro_team_lookup_rejects_one_dropped_key(monkeypatch: pytest.MonkeyPatch, league: str, missing: str) -> None:
+    """Truncating a single source column must not yield a partial team map."""
+    teams = golden(league + "_team")
+    espn = espn_from(teams)
+    original = pl.Series.to_list
+
+    def truncated(series: pl.Series) -> list:
+        values = original(series)
+        return values[:-1] if series.name == missing else values
+
+    if missing == "espn_team_id":
+        if league == "nba":
+            from sportsdataverse._crosswalk_basketball_sources import stats_schedule_games
+
+            payload = (FIXTURES.parent / "nba_stats" / "scheduleleaguev2_2025_26.json").read_text(encoding="utf8")
+            stats = stats_schedule_games("nba", SEASON, transport=lambda *a: (200, payload))
+            games = pl.read_parquet(FIXTURES / "espn_nba_schedule_20260302.parquet").rename(
+                {"game_id": "espn_game_id", "home_id": "home_espn_team_id", "away_id": "away_espn_team_id"}
+            )
+            assemble = nba_crosswalk._assemble_schedule_crosswalk
+        else:
+            games = golden("wnba_schedule")
+            stats = games.drop_nulls("wnba_game_id")
+            games = games.drop_nulls("espn_game_id")
+            assemble = wnba_crosswalk._assemble_schedule_crosswalk
+        original_schedule = assemble(games, stats, teams, SEASON)
+        duplicate = pl.concat([teams, teams.head(1)])
+        assert_frame_equal(assemble(games, stats, duplicate, SEASON), original_schedule)
+
+    monkeypatch.setattr(pl.Series, "to_list", truncated)
+    with pytest.raises(ValueError, match="zip"):
+        if missing == "espn_team_id":
+            assemble(games, stats, teams, SEASON)
+        else:
+
+            def transport(url: str, *args: object) -> tuple[int, str]:
+                filename = (
+                    "leaguestandingsv3_2023_24.json"
+                    if "leaguestandingsv3" in url
+                    else "leaguegamelog_team_2023_24.json"
+                )
+                return 200, (FIXTURES.parent / "nba_stats" / filename).read_text(encoding="utf8")
+
+            nba_crosswalk._stats_team_directory(2024, espn, transport=transport)

@@ -61,7 +61,8 @@ import logging
 from collections import Counter
 from itertools import groupby
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from types import ModuleType as _ModuleType
+from typing import Any
 
 import polars as pl
 
@@ -115,48 +116,68 @@ def _load_json(path: Path) -> Any:
     return json.loads(raw)
 
 
-def _result_rows(payload: Any, name: str) -> List[Dict[str, Any]]:
+def _result_rows(payload: Any, name: str) -> list[dict[str, Any]]:
     """Rows of the named ``resultSets`` entry as dicts (empty when absent)."""
     sets = payload.get("resultSets") if isinstance(payload, dict) else None
     for rs in sets or []:
         if isinstance(rs, dict) and rs.get("name") == name:
             headers = rs.get("headers") or []
-            return [dict(zip(headers, row)) for row in rs.get("rowSet") or []]
+            return [dict(zip(headers, row, strict=False)) for row in rs.get("rowSet") or []]
     return []
 
 
-def _text(value: Any) -> Optional[str]:
+def _text(value: Any) -> str | None:
     if value is None:
         return None
     text = str(value).strip()
     return text or None
 
 
-def read_stats_archive(stats_dir: Union[str, Path], league: str, season: int) -> Dict[str, pl.DataFrame]:
-    """Read one season of the local stats JSON archive into frames.
+def _summary_dates(root: Path, season: int) -> tuple[dict[str, str | None], dict[str, str | None]]:
+    """Keep the summary date and code even for games rescheduled later."""
+    # Game code: boxscoresummaryv2. Game date: the team game log, boxscoresummaryv2 for the rest
+    # (it keeps a rescheduled game's first date: 11 regular-season NBA games in 2025-26).
+    summary_dates: dict[str, str | None] = {}
+    codes: dict[str, str | None] = {}
+    for path in sorted((root / "boxscoresummaryv2" / str(season)).glob("*.json")):
+        try:
+            rows = _result_rows(_load_json(path), "GameSummary")
+        except (OSError, ValueError):
+            continue
+        for row in rows[:1]:
+            sid = _text(row.get("GAME_ID"))
+            if sid is not None:
+                summary_dates[sid] = (_text(row.get("GAME_DATE_EST")) or "")[:10] or None
+                codes[sid] = _text(row.get("GAMECODE"))
+    return summary_dates, codes
 
-    Args:
-        stats_dir: The archive's ``json`` root, e.g.
-            ``hoopR-nba-stats-raw/nba_stats/json``. Season directories use the
-            season's ENDING year (``2025`` = 2024-25 for the NBA).
-        league: ``"nba"`` or ``"wnba"`` -- the column prefix.
-        season: Season (ending year).
 
-    Returns:
-        ``{"games", "players", "teams"}``. ``games`` has ``{p}_game_id``,
-        ``{p}_game_code``, ``game_date`` (``pl.Date``, US-Eastern: the game log's, else the
-        summary's), ``summary_date`` (``pl.Date``, ``boxscoresummaryv2``'s own), ``season_type``,
-        ``{p}_home_team_id``, ``{p}_away_team_id``. ``players`` has one row per
-        player per box score: ``{p}_game_id``, ``{p}_team_id``, ``{p}_player_id``,
-        ``{p}_player_name``, ``{p}_jersey_num``, ``{p}_position``. ``teams`` has
-        ``{p}_team_id``, ``tricode``, ``city``, ``name``, ``slug``. Every id is
-        ``Utf8``. A season with no box scores returns empty typed frames.
-    """
+def _game_log_dates(root: Path, season: int) -> dict[str, str | None]:
+    """Prefer the first dated regular-season or playoff log over the original schedule."""
+    log_dates: dict[str, str | None] = {}
+    for name in ("regular-season.json", "playoffs.json"):
+        path = root / "leaguegamelog" / str(season) / name
+        if not path.exists():
+            continue
+        try:
+            rows = _result_rows(_load_json(path), "LeagueGameLog")
+        except (OSError, ValueError):
+            continue
+        for row in rows:
+            lid = _text(row.get("GAME_ID"))
+            if lid is not None and log_dates.get(lid) is None:
+                log_dates[lid] = (_text(row.get("GAME_DATE")) or "")[:10] or None
+    return log_dates
+
+
+def _read_boxscores(
+    root: Path, league: str, season: int
+) -> tuple[list[dict[str, str | None]], list[dict[str, str | None]], dict[str, dict[str, str | None]]]:
+    """Collect game, player and team identities from readable traditional boxes."""
     p = league
-    root = Path(stats_dir)
-    games: List[Dict[str, Optional[str]]] = []
-    players: List[Dict[str, Optional[str]]] = []
-    teams: Dict[str, Dict[str, Optional[str]]] = {}
+    games: list[dict[str, str | None]] = []
+    players: list[dict[str, str | None]] = []
+    teams: dict[str, dict[str, str | None]] = {}
     unreadable = 0
     for path in sorted((root / "boxscoretraditionalv3" / str(season)).glob("*.json")):
         try:
@@ -198,34 +219,35 @@ def read_stats_archive(stats_dir: Union[str, Path], league: str, season: int) ->
                 )
     if unreadable:
         log.warning("%s %s: %d unreadable box score files skipped", league, season, unreadable)
+    return games, players, teams
 
-    # Game code: boxscoresummaryv2. Game date: the team game log, boxscoresummaryv2 for the rest
-    # (it keeps a rescheduled game's first date: 11 regular-season NBA games in 2025-26).
-    summary_dates: dict[str, str | None] = {}
-    log_dates: dict[str, str | None] = {}
-    codes: Dict[str, Optional[str]] = {}
-    for path in sorted((root / "boxscoresummaryv2" / str(season)).glob("*.json")):
-        try:
-            rows = _result_rows(_load_json(path), "GameSummary")
-        except (OSError, ValueError):
-            continue
-        for row in rows[:1]:
-            sid = _text(row.get("GAME_ID"))
-            if sid is not None:
-                summary_dates[sid] = (_text(row.get("GAME_DATE_EST")) or "")[:10] or None
-                codes[sid] = _text(row.get("GAMECODE"))
-    for name in ("regular-season.json", "playoffs.json"):
-        path = root / "leaguegamelog" / str(season) / name
-        if not path.exists():
-            continue
-        try:
-            rows = _result_rows(_load_json(path), "LeagueGameLog")
-        except (OSError, ValueError):
-            continue
-        for row in rows:
-            lid = _text(row.get("GAME_ID"))
-            if lid is not None and log_dates.get(lid) is None:
-                log_dates[lid] = (_text(row.get("GAME_DATE")) or "")[:10] or None
+
+def read_stats_archive(stats_dir: str | Path, league: str, season: int) -> dict[str, pl.DataFrame]:
+    """Read one season of the local stats JSON archive into frames.
+
+    Args:
+        stats_dir: The archive's ``json`` root, e.g.
+            ``hoopR-nba-stats-raw/nba_stats/json``. Season directories use the
+            season's ENDING year (``2025`` = 2024-25 for the NBA).
+        league: ``"nba"`` or ``"wnba"`` -- the column prefix.
+        season: Season (ending year).
+
+    Returns:
+        ``{"games", "players", "teams"}``. ``games`` has ``{p}_game_id``,
+        ``{p}_game_code``, ``game_date`` (``pl.Date``, US-Eastern: the game log's, else the
+        summary's), ``summary_date`` (``pl.Date``, ``boxscoresummaryv2``'s own), ``season_type``,
+        ``{p}_home_team_id``, ``{p}_away_team_id``. ``players`` has one row per
+        player per box score: ``{p}_game_id``, ``{p}_team_id``, ``{p}_player_id``,
+        ``{p}_player_name``, ``{p}_jersey_num``, ``{p}_position``. ``teams`` has
+        ``{p}_team_id``, ``tricode``, ``city``, ``name``, ``slug``. Every id is
+        ``Utf8``. A season with no box scores returns empty typed frames.
+    """
+    p = league
+    root = Path(stats_dir)
+    games, players, teams = _read_boxscores(root, league, season)
+
+    summary_dates, codes = _summary_dates(root, season)
+    log_dates = _game_log_dates(root, season)
 
     cup = _CUP_LABEL.get(league)
     game_schema = {
@@ -353,7 +375,7 @@ def _pair_exhibition_by_roster(
     pairs: pl.DataFrame,
     espn_games: pl.DataFrame,
     espn_game_rosters: pl.DataFrame,
-    stats: Dict[str, pl.DataFrame],
+    stats: dict[str, pl.DataFrame],
     p: str,
 ) -> pl.DataFrame:
     """Add pairs for the exhibition sides :func:`_pair_teams` left open, by the player names they share.
@@ -497,7 +519,7 @@ def _team_crosswalk(
     return out.select(mod.TEAM_COLUMNS)
 
 
-def _league_module(league: str) -> Any:
+def _league_module(league: str) -> _ModuleType:
     if league == "nba":
         from sportsdataverse.nba import nba_crosswalk
 
@@ -509,7 +531,7 @@ def _league_module(league: str) -> Any:
     raise ValueError(f"league must be 'nba' or 'wnba', got {league!r}")
 
 
-def _name_keys(ids: pl.Series, names: pl.Series, alias: Dict[str, str]) -> pl.Series:
+def _name_keys(ids: pl.Series, names: pl.Series, alias: dict[str, str]) -> pl.Series:
     """Each row's ``name_key``: the alias table's shared key for an aliased id, else :func:`normalize_name`."""
     keys = [alias.get(i) or normalize_name(n) for i, n in zip(ids.to_list(), names.to_list(), strict=True)]
     return pl.Series("name_key", keys, dtype=pl.Utf8)
@@ -617,7 +639,7 @@ def _player_crosswalk(
     )
 
 
-def _order_free(key: Optional[str]) -> Optional[str]:
+def _order_free(key: str | None) -> str | None:
     """A normalized name with its words sorted, or ``None`` for a name of fewer than two words."""
     words = (key or "").split()
     return " ".join(sorted(words)) if len(words) >= 2 else None
@@ -636,12 +658,12 @@ def _match_name_order(pairs: pl.DataFrame, left: pl.DataFrame, right: pl.DataFra
     if not open_left:
         return pairs
     used = set(pairs["right_id"].drop_nulls().to_list())
-    lefts: Dict[str, List[str]] = {}
+    lefts: dict[str, list[str]] = {}
     for lid, key in zip(left["id"].to_list(), left["name_key"].to_list(), strict=True):
         sorted_key = _order_free(key)
         if lid is not None and str(lid) in open_left and sorted_key is not None:
             lefts.setdefault(sorted_key, []).append(str(lid))
-    rights: Dict[str, List[str]] = {}
+    rights: dict[str, list[str]] = {}
     for rid, key in zip(right["id"].to_list(), right["name_key"].to_list(), strict=True):
         sorted_key = _order_free(key)
         if rid is not None and str(rid) not in used and sorted_key is not None:
@@ -768,14 +790,14 @@ _NULL_PLAYER_COLUMNS = (
 _FOX_PLAYER_COLUMNS = ["fox_athlete_id", "fox_player", "fox_jersey", "fox_position_group"]
 
 
-def _franchise_team_ids(espn_games: pl.DataFrame) -> List[int]:
+def _franchise_team_ids(espn_games: pl.DataFrame) -> list[int]:
     """ESPN team ids in the connected component of the game graph that holds the most games.
 
     All-Star, Rising Stars and other exhibition sides only ever play each other, so
     they form their own small components; every franchise is linked to every other
     through the regular season. No team-id or name list is involved.
     """
-    parent: Dict[int, int] = {}
+    parent: dict[int, int] = {}
 
     def root(x: int) -> int:
         parent.setdefault(x, x)
@@ -787,7 +809,7 @@ def _franchise_team_ids(espn_games: pl.DataFrame) -> List[int]:
     edges = espn_games.select("home_espn_team_id", "away_espn_team_id").drop_nulls().rows()
     for home, away in edges:
         parent[root(home)] = root(away)
-    games: Dict[int, int] = {}
+    games: dict[int, int] = {}
     for home, _ in edges:
         games[root(home)] = games.get(root(home), 0) + 1
     best = max(games, key=games.__getitem__, default=None)
@@ -839,7 +861,7 @@ def _with_fox_players(
 ) -> pl.DataFrame:
     """Fill the Fox player columns from today's Fox rosters, matched per team as the live builder does."""
     tally = FetchTally(f"fox_{league}_team_roster")
-    frames: List[pl.DataFrame] = []
+    frames: list[pl.DataFrame] = []
     try:
         for espn_team_id, fox_team_id in team.select("espn_team_id", "fox_team_id").drop_nulls().iter_rows():
             espn = player.filter(pl.col("espn_team_id") == espn_team_id)
@@ -868,14 +890,14 @@ def build_archive_crosswalks(
     season: int,
     espn_schedule: pl.DataFrame,
     espn_game_rosters: pl.DataFrame,
-    stats: Dict[str, pl.DataFrame],
+    stats: dict[str, pl.DataFrame],
     min_confidence: float = 0.92,
     *,
     fox: bool = False,
     fox_games: bool = False,
     yahoo: bool = False,
-    alt_root: Optional[Union[str, Path]] = None,
-) -> Dict[str, pl.DataFrame]:
+    alt_root: str | Path | None = None,
+) -> dict[str, pl.DataFrame]:
     """Build the team, schedule and player crosswalks for one past season (no I/O unless a Fox or Yahoo leg is on).
 
     Args:

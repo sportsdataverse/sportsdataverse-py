@@ -66,7 +66,6 @@ See Also:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 from sportsdataverse.mbb.mbb_ncaa_models import TeamId, Year
 
@@ -103,7 +102,7 @@ class ParseError:
     messages: list[str]
 
     @classmethod
-    def single(cls, location: str, id: str, message: str) -> "ParseError":
+    def single(cls, location: str, id: str, message: str) -> ParseError:
         """Single-message convenience constructor (``ParseError.apply`` -- the companion object's single-``message``
         overload). Python has no method overloading, so this is a
         ``classmethod`` rather than a second constructor signature.
@@ -246,7 +245,7 @@ def combos(first: str, last: str) -> list[str]:
     return [f"{last}, {first}", f"{first} {last}", f"{last.upper()},{first.upper()}"]
 
 
-def fix_combos(first: str, last: str, code_start: Optional[str] = None) -> list[tuple[str, Optional[str]]]:
+def fix_combos(first: str, last: str, code_start: str | None = None) -> list[tuple[str, str | None]]:
     """Pair each of :func:`combos`' three name variants with a shared
     player-code override (``DataQualityIssues.fix_combos``).
 
@@ -384,7 +383,7 @@ def same_school(a: str, b: str) -> bool:
 # upstream source order, from the `fix_combos(...) ++ fix_combos(...) ++ ...`
 # chain. `code_start=None` means "use build_player_code's default first/last
 # initial truncation"; an explicit string forces that player-code prefix.
-_DUPLICATE_NAME_SPECS: list[tuple[str, str, Optional[str]]] = [
+_DUPLICATE_NAME_SPECS: list[tuple[str, str, str | None]] = [
     # Mitchell brothers (Maryland 19/20 / RI 20/21)
     ("Makhi", "Mitchell", None),
     ("Makhel", "Mitchell", None),
@@ -476,7 +475,7 @@ _DUPLICATE_NAME_SPECS: list[tuple[str, str, Optional[str]]] = [
 ]
 
 
-def _build_duplicate_name_table() -> dict[str, Optional[str]]:
+def _build_duplicate_name_table() -> dict[str, str | None]:
     """Flatten :data:`_DUPLICATE_NAME_SPECS` into the lower-cased lookup
     table (``.map { case (name, fix) => (name.toLowerCase, fix) }.toMap``).
 
@@ -485,14 +484,14 @@ def _build_duplicate_name_table() -> dict[str, Optional[str]]:
     reproduced here by iterating the specs in source order and assigning
     into a plain dict.
     """
-    table: dict[str, Optional[str]] = {}
+    table: dict[str, str | None] = {}
     for first, last, code_start in _DUPLICATE_NAME_SPECS:
         for name, code in fix_combos(first, last, code_start):
             table[name.lower()] = code
     return table
 
 
-players_with_duplicate_names: dict[str, Optional[str]] = _build_duplicate_name_table()
+players_with_duplicate_names: dict[str, str | None] = _build_duplicate_name_table()
 """Lower-cased full-name -> forced player-code-prefix override, or ``None``
 to use ``build_player_code``'s default first/last-initial truncation
 (``DataQualityIssues.players_with_duplicate_names``)."""
@@ -585,7 +584,7 @@ _MISSPELLINGS_MERGED: dict[TeamId, dict[str, str]] = {
 ``generic_misspellings`` is empty)."""
 
 
-def misspellings(team: Optional[TeamId]) -> dict[str, str]:
+def misspellings(team: TeamId | None) -> dict[str, str]:
     """Team-scoped misspelling map, falling back to the generic map
     (``DataQualityIssues.misspellings``
     -- see the module docstring's "fallback semantics" note for why this is

@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import polars as pl
@@ -167,9 +167,7 @@ def _cards(df: pl.DataFrame) -> pl.DataFrame:
     return _insert(df, _at_the_end(carded, pl.when(yellow).then(_ATOMIC["yellow_card"]).otherwise(_ATOMIC["red_card"])))
 
 
-def soccer_atomic_spadl(
-    actions: pl.DataFrame, *, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def soccer_atomic_spadl(actions: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Split SPADL actions into atomic actions, which have a place and a direction but no result.
 
     A pass becomes the pass and what came of it: a ``receival``, an ``interception``, or the ball ``out``. A shot that
@@ -472,10 +470,10 @@ class SoccerVAEP:
         self,
         actions: pl.DataFrame,
         *,
-        validation: Optional[pl.DataFrame] = None,
+        validation: pl.DataFrame | None = None,
         max_depth: int = 3,
         learning_rate: float = 0.1,
-        rounds: Union[int, dict[str, int]] = 100,
+        rounds: int | dict[str, int] = 100,
         patience: int = 25,
     ) -> SoccerVAEP:
         """Fit both models.
@@ -573,7 +571,7 @@ class SoccerVAEP:
         p = self.probabilities(actions)
         return _values(self._checked(actions), p["p_scores"], p["p_concedes"], self.atomic)
 
-    def save(self, path: Union[str, Path]) -> None:
+    def save(self, path: str | Path) -> None:
         """Write the fitted model to a directory.
 
         Args:
@@ -596,7 +594,7 @@ class SoccerVAEP:
         (folder / "vaep.json").write_text(json.dumps({"atomic": self.atomic}), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: Union[str, Path]) -> SoccerVAEP:
+    def load(cls, path: str | Path) -> SoccerVAEP:
         """Read a model that :meth:`save` wrote.
 
         Args:
@@ -622,7 +620,7 @@ class SoccerVAEP:
 # --- players ----------------------------------------------------------------------------------------------------------
 def soccer_player_rating(
     values: pl.DataFrame, minutes: pl.DataFrame, *, min_minutes: float = 0, return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Add up what each player's actions were worth, per 90 minutes.
 
     Read it with care. On the 2017-18 season of five leagues this rating repeated less well than goals and assists, and

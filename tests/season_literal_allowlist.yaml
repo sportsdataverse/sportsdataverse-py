@@ -15,13 +15,13 @@
   id: C-T3
   reason: 'Rosetta keys the NBL / WNBL winter seasons through 1998 by calendar year, then by START year; landed with main''s #859, reached this branch in the 10-18 main sync; no catalogue rule yet'
 - file: sportsdataverse/cfb/cfb_pbp.py
-  scope: '_derive_special_teams_from_field_position'
+  scope: '_kickoff_distance_from_field_position'
   snippet: 'pl.col("season") <= 2004'
   count: 1
   id: C-T3
   reason: '2004 feeds spot every kickoff from the 35 (65 to go): a feed quirk with no rules/cfb.yaml entry (cfb-2004-release-coverage-floors is the loader floor), so task 3.11 left it inline'
 - file: sportsdataverse/cfb/cfb_pbp.py
-  scope: '_derive_special_teams_from_field_position'
+  scope: '_kickoff_distance_from_field_position'
   snippet: 'pl.col("season") > 2004'
   count: 2
   id: C-T3
@@ -47,8 +47,8 @@
   rule: nfl-2021-seventeen-game-season
   reason: '17 / 18 regular-season weeks'
 - file: sportsdataverse/nfl/cbs_pbp/to_espn_summary.py
-  scope: '_cbs_nfl_to_espn_summary'
-  snippet: 'season < 2019'
+  scope: '_group_drives'
+  snippet: 'game.season < 2019'
   count: 1
   id: C-T3
   rule: nfl-2019-cbs-play-ids-gsis
@@ -142,7 +142,7 @@
   rule: nfl-2006-scramble-air-yards-charting
   reason: 'nflfastR fix_scrambles applies only to seasons through 2005'
 - file: sportsdataverse/nfl/shield_pbp/to_espn_summary.py
-  scope: 'shield_to_espn_summary'
+  scope: '_drives'
   snippet: 'int(season) < 2014'
   count: 1
   id: C-T3

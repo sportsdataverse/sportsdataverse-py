@@ -272,6 +272,10 @@ def test_a_base_without_a_case_list_of_its_own_says_it_used_heads(tmp_path, monk
     assert none.startswith("it has no `tools/pr_data_diff.py`, so it ran head's case list: an endpoint, parser mapping")
     broken = _checkout(tmp_path / "broken", {})
     (broken / "tools" / "pr_data_diff.py").write_text("raise ValueError('no plan')\n", encoding="utf-8")
+    out = tmp_path / "strict-profile"
+    with pytest.raises(SystemExit, match="source inventory required"):
+        dd.main(["profile", "--src", str(broken), "--fixtures", str(head), "--out", str(out), "--require-source-plan"])
+    assert not out.exists()
     why = dd._plan_for(broken, head)["note"]
     assert why.startswith("its own case list could not be used (`RuntimeError: ValueError: no plan`), so it ran head's")
     ok = {"p @ f.json": pl.DataFrame({"a": [1]})}
@@ -424,10 +428,13 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
     full = everything["replay_cases"]
     ran, gaps = {c["parser"] for c in full}, set(everything["uncovered"])
     assert not ran & gaps and ran | gaps <= set(everything["mapped"]) and len(everything["mapped"]) > 2000
+    _check_replay_coverage(tmp_path, everything, ran, gaps)
     assert "kbl.teams" in ran
     assert not any(label.startswith("kbl.") for label in gaps)
     # Missing capture directories must stay visible as coverage gaps.
-    missing = set(dd.build_plan(tmp_path)["uncovered"])
+    absent = dd.build_plan(tmp_path)
+    _check_shared_schema_captures(everything, absent)
+    missing = set(absent["uncovered"])
     assert "kbl.teams" in missing
     for prefix in ("wjbl.", "easl.", "scb."):
         covered = {label for label in ran if label.startswith(prefix)}
@@ -750,6 +757,50 @@ def test_provider_captures_cover_both_return_modes(tmp_path):
     assert dd._case_rows(sample, {**sample, "native": sample["native"][:-1]})
 
 
+def _check_shared_schema_captures(plan, absent):
+    # Independent route pins catch swapped captures even when both routes use the same parser.
+    groups = json.loads((ROOT / "tests/fixtures/replay_sources.json").read_bytes())["groups"]
+    inputs = {row["file"]: row["endpoint"] for g in groups for row in g["captures"] if "endpoint" in row}
+    assert inputs == {path: label for label, path in dd.feeds.native_inputs()}
+    labels = set(inputs.values())
+    assert len(inputs) == 134 and len(labels) == 102
+    assert labels.isdisjoint(plan["uncovered"])
+    assert labels <= set(absent["uncovered"])
+    for label in labels:
+        assert absent["coverage"]["gaps"][label]["missing"] == "replay input in fixture checkout"
+
+    cases = [c for c in plan["replay_cases"] if c["fixture"] in inputs]
+    assert len(cases) == 2 * len(inputs)
+    frames = {}
+    for result in dd.run_cases(cases, ROOT, ROOT).values():
+        case = result["case"]
+        assert not result["error"], (case["id"], result["error"])
+        assert case["parser"] == inputs[case["fixture"]]
+        assert result["native"][0].split(".")[0] == case["mode"]
+        frames[case["fixture"], case["mode"]] = result["frames"][""]
+    for path in inputs:
+        expected = frames[path, "polars"]
+        if inputs[path] in {"cbs_napi.game", "cbs_napi.game_scoring_scoreboard"}:
+            # Both one-row captures have untyped nulls. They round-trip
+            # through pandas object as String. Pin these columns independently
+            # in test_reader_replay, and compare every value including nulls.
+            expected = expected.with_columns(pl.col(pl.Null).cast(pl.String))
+        assert_frame_equal(expected, frames[path, "pandas"], check_exact=True)
+
+    def frame(name):
+        return frames[f"tests/fixtures/{name}.json", "polars"]
+
+    teams = frame("sports247/sports247_teams_football")
+    assert teams.height == 139 and teams["name"][0] == "Boston College Eagles"
+    school = frame("sports247_site_pages/institution")
+    assert school.select("name", "latitude", "longitude").row(0) == ("Florida", None, None)
+    tennis = "yahoo_shangrila/tennis/"
+    current = frame(tennis + "tournament_wimbledon_2026")
+    empty = frame(tennis + "tournament_wimbledon_2012")
+    assert current.height == 12 and empty.height == 0 and empty.schema == current.schema
+    assert frame(tennis + "tournaments_by_date_20261014").height == 21
+
+
 def test_acb_plan_matches_every_schema_fixture():
     from tools.codegen import gen_acb
 
@@ -869,6 +920,7 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
     "plan",
     [
         {"version": dd.PLAN_VERSION + 1, "replay_cases": []},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"id": "cfb.clean_plays"}]},
         {"version": 6, "replay_cases": [{"invoke": "cfb.clean_plays"}]},
         {"version": dd.PLAN_VERSION, "replay_cases": [{"invoke": "unknown"}]},
         {"version": dd.PLAN_VERSION, "replay_cases": [{"invoke": "ncaa.parse_bundle", "mode": "polars"}]},
@@ -897,14 +949,19 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
 
     original = espn_game_xwalk.espn_schedule_side
     plan = dd.build_plan(ROOT)
-    cases = [c for c in plan["replay_cases"] if "invoke" in c]
-    assert len(cases) == 6
+    cases = [c for c in plan["replay_cases"] if c.get("invoke") in dd._PRODUCERS]
+    assert len(cases) == 16
     results = dd.run_cases(cases, ROOT, ROOT)
     assert espn_game_xwalk.espn_schedule_side is original
     by_game = {}
     for result in results.values():
         assert result["error"] is None
         by_game.setdefault(Path(result["case"]["fixture"]).name, {}).update(result["frames"])
+    for prefix, total in (("baseball.ncaa_pbp", 532), ("cfb.ncaa_pbp", 1085)):
+        panel = [r["frames"]["events"] for r in results.values() if r["case"].get("invoke") == prefix]
+        assert len(panel) == 5
+        assert all(frame.height > 0 for frame in panel)
+        assert sum(frame.height for frame in panel) == total
     plays = by_game["summary_401856682.json"]["plays"]
     assert plays.height == 185 and plays["game_id"].unique().to_list() == [401856682]
     assert by_game["summary_401112081.json"]["plays"].height == 205
@@ -933,7 +990,7 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
     dd.write_profile(base, results, meta)
     dd.write_profile(head, results, meta)
     clean = dd.diff_profiles(base, head)
-    assert clean.n_compared == 26 and not clean.not_compared and not clean.changed
+    assert clean.n_compared == 36 and not clean.not_compared and not clean.changed
     expected = {}
     reordered = None
     for cid, result in results.items():
@@ -943,6 +1000,7 @@ def test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths(tmp_pa
             reordered = dd._frame_key(cid, "stored_pbp")
         for section, column in (
             ("plays", "text"),
+            ("events", "play_type"),
             ("linescore", "points"),
             ("crosswalk", "match_method"),
             ("stamped", "espn_game_id"),
@@ -987,13 +1045,16 @@ def test_a_crosswalk_needs_both_captures(tmp_path):
 def test_replay_provenance_includes_both_crosswalk_inputs_and_provider_modes():
     sources = json.loads((ROOT / "tests/fixtures/replay_sources.json").read_text(encoding="utf-8"))
     dd.verify_replay_sources(ROOT, sources)
-    cases = [*dd._provider_cases(ROOT), *dd._producer_cases(ROOT)]
+    cases = [*dd._provider_cases(ROOT), *dd._producer_cases(ROOT), *dd.feeds.extra_cases(ROOT)]
     plan = dd._complete_plan(cases, {}, set())
     index = dd._fixture_index(ROOT, plan["replay_cases"])
     assert index[dd._XWALK_SCHEDULE]["uses"][0]["transform"] == "ncaa.build_season_xwalk"
     assert len(index["tests/fixtures/kalshi/events.json"]["uses"]) == 2
     expected = {row["file"]: row["sha256"] for group in sources["groups"] for row in group["captures"]}
-    assert {path: entry["sha256"] for path, entry in index.items()} == expected
+    measured = {path: entry["sha256"] for path, entry in index.items()}
+    measured.update({path: dd._capture_digest(ROOT / path) for _, path in dd.feeds.native_inputs()})
+    measured.update({path: dd._capture_digest(ROOT / path) for path in dd.http.captures()})
+    assert measured == expected
 
 
 @pytest.mark.parametrize(
@@ -1014,3 +1075,120 @@ def test_replay_provenance_rejects_broken_references_and_drift(issue):
         del alias["same_payload_as"]
     with pytest.raises(ValueError, match=issue):
         dd.verify_replay_sources(ROOT, sources)
+
+
+def test_explicit_plan_cannot_silently_replace_a_repeated_case(tmp_path):
+    case = dd._complete_plan([next(iter(dd._producer_cases(ROOT)))], {}, set())["replay_cases"][0]
+    path = tmp_path / "plan.json"
+    path.write_text(
+        json.dumps({"version": dd.PLAN_VERSION, "replay_cases": [case, case], "mapped": {}, "uncovered": []})
+    )
+    with pytest.raises(SystemExit, match="duplicate case id"):
+        dd.profile(ROOT, ROOT, tmp_path / "profile", path)
+    assert not (tmp_path / "profile").exists()
+
+
+def test_a_replaced_or_missing_schedule_cannot_certify_an_unchanged_crosswalk(tmp_path):
+    cases = [c for c in dd._producer_cases(ROOT) if c["invoke"] == "ncaa.build_season_xwalk"]
+    cases = dd._complete_plan(cases, {}, set())["replay_cases"]
+    results = dd.run_cases(cases, ROOT, ROOT)
+    assert len(results) == 1 and not next(iter(results.values()))["error"]
+    index = dd._fixture_index(ROOT, cases)
+    meta = {"mapped": {}, "uncovered": [], "fixture_index": index}
+    base, head = tmp_path / "base", tmp_path / "head"
+    dd.write_profile(base, results, meta)
+    dd.write_profile(head, results, meta)
+    paired = dd.diff_profiles(base, head)
+    assert paired.n_compared > 0 and not paired.not_compared
+    schedule = index[dd._XWALK_SCHEDULE]
+    for digest in (dd._capture_digest(ROOT / cases[0]["fixture"]), None):
+        schedule["sha256"] = digest
+        dd.write_profile(head, results, meta)
+        mismatch = dd.diff_profiles(base, head)
+        assert mismatch.n_compared == 0 and mismatch.failure
+        assert dd._XWALK_SCHEDULE in mismatch.not_compared[0][1]
+        assert "No change" not in dd.render(mismatch)
+
+
+def _check_replay_coverage(tmp_path, plan, ran, gaps):
+    coverage = plan["coverage"]
+    reasons = coverage["gaps"]
+    assert set(reasons) == gaps
+    assert coverage["direct"] == len(ran)
+    assert len(ran) + len(gaps) + len(coverage["aliases"]) == len(plan["mapped"])
+    assert coverage["aliases"]["espn.parse_summary"] == "espn.summary"
+    assert reasons["espn.calendar"]["status"] == "deprecated"
+    assert reasons["espn.calendar_offseason"]["status"] == "retired"
+    assert reasons["espn.team_news"]["shared_target"]
+    assert all(r["owner"] and r["registry"] and r["missing"] for r in reasons.values())
+    # A dropped real KBL capture must surface as newly uncovered even with a shared target.
+    selected = "kbl.teams"
+    cases = [c for c in plan["replay_cases"] if c["parser"] == selected]
+    res = dd.run_cases(cases, ROOT, ROOT)
+    assert all(not r["error"] for r in res.values())
+    before, after = tmp_path / "before", tmp_path / "after"
+    dd.write_profile(before, res, {"mapped": plan["mapped"], "uncovered": list(gaps), "coverage": coverage})
+    missing = {
+        **plan,
+        "replay_cases": [c for c in plan["replay_cases"] if c not in cases],
+        "uncovered": sorted(gaps | {selected}),
+    }
+    changed = dd._coverage(missing, coverage["aliases"])
+    assert changed["gaps"][selected]["reader"]
+    dd.write_profile(after, {}, {"mapped": plan["mapped"], "uncovered": missing["uncovered"], "coverage": changed})
+    report = dd.diff_profiles(before, after)
+    assert report.new_active == [selected]
+    text = dd.render(report, cap=None)
+    assert text.index("Newly uncovered active readers") < text.index("Deprecated (")
+    assert all(f"| `{k}` |" in text for k in gaps)
+    with pytest.raises(ValueError, match="case labels"):
+        dd._coverage({**missing, "replay_cases": plan["replay_cases"]}, coverage["aliases"])
+
+
+def test_equal_gap_count_does_not_hide_reader_or_capture_changes(tmp_path, monkeypatch):
+    """Compare two subsets of the same real replay inventory, with one path renamed."""
+    plan = dd.build_plan(ROOT)
+    labels = ("afl.competitions", "espn.summary", "kbl.teams")
+    samples = [next(c for c in plan["replay_cases"] if c["parser"] == k) for k in labels]
+    actual = dd.run_cases(samples, ROOT, ROOT)
+    assert all(not r["error"] for r in actual.values())
+    left, right = tmp_path / "base", tmp_path / "head"
+    for out, removed in [(left, labels[0]), (right, labels[2])]:
+        subset = [c for c in samples if c["parser"] != removed]
+        aliases = {"espn.parse_summary": "espn.summary"} if out == left else {}
+        missing = {removed, "espn.calendar_offseason"}
+        if not aliases:
+            missing.add("espn.parse_summary")
+            missing.remove("espn.calendar_offseason")
+        mapped = {k: plan["mapped"][k] for k in {*labels, *missing, *aliases}}
+        coverage = dd._coverage(dict(mapped=mapped, replay_cases=subset, uncovered=missing), aliases)
+        index = dd._fixture_index(ROOT, subset)
+        meta = dict(mapped=mapped, uncovered=sorted(missing), coverage=coverage)
+        if out == right:
+            path = samples[1]["fixture"]
+            index["renamed/" + path] = index.pop(path)
+        else:
+            # The base replays head-only cases too. They must not count as
+            # captures that were already present in the base checkout.
+            src = _checkout(tmp_path / "original", {}, replay_cases=subset, **meta)
+            for fixture in index:
+                (src / fixture).parent.mkdir(parents=True, exist_ok=True)
+                (src / fixture).write_bytes((ROOT / fixture).read_bytes())
+            checkout = _checkout(tmp_path / "candidate", {}, replay_cases=samples)
+            monkeypatch.setattr(dd, "ROOT", checkout)
+            joined = dd._plan_for(src, checkout)
+            subset = joined["replay_cases"]
+            assert len(subset) == 3
+            meta["coverage_index"] = joined["coverage_index"]
+            index = dd._fixture_index(ROOT, subset)
+        dd.write_profile(out, {c["id"]: actual[c["id"]] for c in subset}, dict(meta, fixture_index=index))
+    report = dd.diff_profiles(left, right)
+    changes = report.reader_changes
+    assert any("kbl.teams" in v for v in changes["Added gaps"])
+    assert any("afl.competitions" in v for v in changes["Removed gaps"])
+    assert any("retired → removed from registry" in v for v in changes["Removed gaps"])
+    assert "espn.parse_summary" in changes["Alias changes"][0]
+    assert any(samples[1]["fixture"] in v for v in changes["Removed captures"])
+    assert any("renamed/" in v for v in changes["Added captures"])
+    assert any("afl.competitions" in v for v in changes["Added captures"])
+    assert all(t in dd.render(report, cap=None) for t in changes)

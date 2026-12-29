@@ -21,7 +21,8 @@ import zlib
 from contextlib import contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Optional, Union
+from typing import Any
+from collections.abc import Callable, Iterator
 from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
@@ -58,7 +59,7 @@ _TR_RE = re.compile(r"<tr[\s>]", re.IGNORECASE)
 # Stop at the first sign instead; the caller cools down and resumes.
 DEFAULT_MAX_CONSECUTIVE_FAILURES = 25
 
-FetchPagesFn = Callable[[Any, str], Dict[str, str]]
+FetchPagesFn = Callable[[Any, str], dict[str, str]]
 
 __all__ = [
     "capture_contests",
@@ -95,13 +96,13 @@ def _is_tab_page(html: str, tab: str) -> bool:
     )
 
 
-def _pages_clean(pages: "Dict[str, str]") -> bool:
+def _pages_clean(pages: dict[str, str]) -> bool:
     return all(_is_clean(pages.get(key, "")) for key in PAGE_KEYS) and all(
         _is_tab_page(pages[key], key) for key in OPTIONAL_PAGE_KEYS if key in pages
     )
 
 
-def _fetch_optional(fetcher: Any, contest_id: str, key: str) -> "Optional[str]":
+def _fetch_optional(fetcher: Any, contest_id: str, key: str) -> str | None:
     """One optional tab, or ``None`` when the site has none.
 
     ``team_stats`` not posted yet raises :class:`NotAvailableYetError` through, so the contest waits
@@ -109,7 +110,10 @@ def _fetch_optional(fetcher: Any, contest_id: str, key: str) -> "Optional[str]":
     page instead, since its crew posts days later and :func:`refresh_officials` asks again.
     """
     try:
-        return fetcher.fetch_html(f"contests/{contest_id}/{key}", force=True)
+        html = fetcher.fetch_html(f"contests/{contest_id}/{key}", force=True)
+        if not isinstance(html, str):
+            raise AssetFetchError(f"contest {contest_id}: expected HTML text for {key}")
+        return html
     except NoDataError as exc:
         if key == "team_stats" and isinstance(exc, NotAvailableYetError):
             raise
@@ -118,7 +122,7 @@ def _fetch_optional(fetcher: Any, contest_id: str, key: str) -> "Optional[str]":
 
 
 def _default_fetch_pages_fn() -> FetchPagesFn:
-    def fetch(fetcher: Any, contest_id: str) -> Dict[str, str]:
+    def fetch(fetcher: Any, contest_id: str) -> dict[str, str]:
         pages = {
             "play_by_play": fetcher.fetch_game_pbp(contest_id, force=True),
             "box_score": fetcher.fetch_game_box(contest_id, force=True),
@@ -130,12 +134,12 @@ def _default_fetch_pages_fn() -> FetchPagesFn:
     return fetch
 
 
-def _page_urls(contest_id: str, keys: "tuple[str, ...]" = PAGE_KEYS) -> Dict[str, str]:
+def _page_urls(contest_id: str, keys: tuple[str, ...] = PAGE_KEYS) -> dict[str, str]:
     base = f"https://stats.ncaa.org/contests/{contest_id}"
     return {key: f"{base}/{key}" for key in keys}
 
 
-def shard(contest_ids: "List[str]", i: int, n: int) -> "List[str]":
+def shard(contest_ids: list[str], i: int, n: int) -> list[str]:
     """Split a sorted contest_id list into disjoint shard *i* of *n*.
 
     Launcher parallelism model: start N separate processes, each running
@@ -145,17 +149,57 @@ def shard(contest_ids: "List[str]", i: int, n: int) -> "List[str]":
     return [c for k, c in enumerate(sorted(contest_ids)) if k % n == i]
 
 
+def _fetch_contest_pages(
+    fetch_fn: FetchPagesFn, fetcher: Any, contest_id: str, counts: dict[str, int]
+) -> dict[str, str] | None:
+    """Keep missing contests separate from consecutive challenge failures."""
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
+
+    try:
+        return fetch_fn(fetcher, contest_id)
+    except NotAvailableYetError as exc:
+        # Scheduled but not played (or not posted): an answer, so the session is healthy.
+        # Not written, so the next run asks again.
+        logger.info("contest_id=%s not ready -- %s", contest_id, exc)
+        counts["not_ready"] += 1
+        return None
+    except (NoDataError, _PageServerError) as exc:
+        # A real 404, or a page the origin 500s on every proxy: the session got an answer,
+        # so this is neither a ban nor a soft-ban step.
+        logger.warning("contest_id=%s not served by stats.ncaa.org -- bundle not written: %s", contest_id, exc)
+        counts["failed"] += 1
+        return None
+    except AssetFetchError as exc:
+        logger.error(
+            "BAN-SUSPECT: hard-stopping capture at contest_id=%s: %s",
+            contest_id,
+            exc,
+        )
+        raise SystemExit(f"BAN-SUSPECT: capture halted at contest_id={contest_id}: {exc}") from exc
+
+
+def _check_failure_limit(consecutive_failures: int, max_consecutive_failures: int, contest_id: str) -> None:
+    if max_consecutive_failures and consecutive_failures >= max_consecutive_failures:
+        msg = (
+            f"SOFT-BAN: capture halted after {consecutive_failures} consecutive "
+            f"challenge failures (last contest_id={contest_id}); the browser session "
+            f"is no longer clearing bm-verify. Cool down, then re-run to resume."
+        )
+        logger.error("%s", msg)
+        raise SystemExit(msg)
+
+
 def capture_contests(
-    contest_ids: "List[str]",
+    contest_ids: list[str],
     season: int,
     *,
     league: str,
-    root: Union[str, Path],
-    fetch_pages_fn: Optional[FetchPagesFn] = None,
+    root: str | Path,
+    fetch_pages_fn: FetchPagesFn | None = None,
     fetcher: Any = None,
-    max_contests: Optional[int] = None,
+    max_contests: int | None = None,
     max_consecutive_failures: int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
-) -> "Dict[str, int]":
+) -> dict[str, int]:
     """Capture the 3-page bundle for each contest_id not already captured.
 
     Args:
@@ -210,7 +254,6 @@ def capture_contests(
         from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 
         fetcher = NcaaFetcher.with_browser()
-    from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 
     try:
         for contest_id in contest_ids:
@@ -218,27 +261,9 @@ def capture_contests(
                 counts["skipped"] += 1
                 continue
 
-            try:
-                pages = fetch_fn(fetcher, contest_id)
-            except NotAvailableYetError as exc:
-                # Scheduled but not played (or not posted): an answer, so the session is healthy.
-                # Not written, so the next run asks again.
-                logger.info("contest_id=%s not ready -- %s", contest_id, exc)
-                counts["not_ready"] += 1
+            pages = _fetch_contest_pages(fetch_fn, fetcher, contest_id, counts)
+            if pages is None:
                 continue
-            except (NoDataError, _PageServerError) as exc:
-                # A real 404, or a page the origin 500s on every proxy: the session got an answer,
-                # so this is neither a ban nor a soft-ban step.
-                logger.warning("contest_id=%s not served by stats.ncaa.org -- bundle not written: %s", contest_id, exc)
-                counts["failed"] += 1
-                continue
-            except AssetFetchError as exc:
-                logger.error(
-                    "BAN-SUSPECT: hard-stopping capture at contest_id=%s: %s",
-                    contest_id,
-                    exc,
-                )
-                raise SystemExit(f"BAN-SUSPECT: capture halted at contest_id={contest_id}: {exc}") from exc
 
             if not _pages_clean(pages):
                 logger.warning(
@@ -247,14 +272,7 @@ def capture_contests(
                 )
                 counts["failed"] += 1
                 consecutive_failures += 1
-                if max_consecutive_failures and consecutive_failures >= max_consecutive_failures:
-                    msg = (
-                        f"SOFT-BAN: capture halted after {consecutive_failures} consecutive "
-                        f"challenge failures (last contest_id={contest_id}); the browser session "
-                        f"is no longer clearing bm-verify. Cool down, then re-run to resume."
-                    )
-                    logger.error("%s", msg)
-                    raise SystemExit(msg)
+                _check_failure_limit(consecutive_failures, max_consecutive_failures, contest_id)
                 continue
 
             write_bundle(
@@ -284,7 +302,7 @@ def capture_contests(
     return counts
 
 
-def _officials_missing(pages: "Dict[str, Any]") -> bool:
+def _officials_missing(pages: dict[str, Any]) -> bool:
     return not tab_has_rows("officials", pages.get("officials"))
 
 
@@ -344,11 +362,11 @@ def refresh_officials(
     season: int,
     *,
     league: str,
-    root: Union[str, Path],
-    fetcher_factory: "Callable[[], Any]",
+    root: str | Path,
+    fetcher_factory: Callable[[], Any],
     days: int = _OFFICIALS_REFRESH_DAYS,
-    now: "Optional[datetime]" = None,
-) -> "Dict[str, int]":
+    now: datetime | None = None,
+) -> dict[str, int]:
     """Re-fetch the officials tab of recent bundles that were captured before the crew was posted.
 
     stats.ncaa.org fills in a game's officials days after it is played; a bundle captured the
@@ -527,7 +545,7 @@ def capture_tabs(
 
 def _vendor_fetcher(
     vendor_name: str,
-    root: "Union[str, Path]",
+    root: str | Path,
     *,
     shard_i: int = 0,
     shard_n: int = 1,
@@ -576,7 +594,7 @@ def _vendor_fetcher(
     return build_fetcher(vendor, cache_dir)
 
 
-def _env_int(name: str, default: Optional[int]) -> Optional[int]:
+def _env_int(name: str, default: int | None) -> int | None:
     """Env override for an int knob; an unparseable value falls back to *default*."""
     raw = os.environ.get(name)
     if raw is None or not raw.strip():
@@ -588,7 +606,7 @@ def _env_int(name: str, default: Optional[int]) -> Optional[int]:
         return default
 
 
-def _parse_shard(spec: str) -> "tuple[int, int]":
+def _parse_shard(spec: str) -> tuple[int, int]:
     """``"i/N"`` -> ``(i, N)``. Defaults to ``0/1`` (no sharding)."""
     i_str, _, n_str = spec.partition("/")
     i, n = int(i_str), int(n_str or "1")
@@ -597,7 +615,17 @@ def _parse_shard(spec: str) -> "tuple[int, int]":
     return i, n
 
 
-def _select_pending(master_path: Union[str, Path], season: int) -> "List[str]":
+def _contest_id_list(values: list[object]) -> list[str]:
+    """Preserve order and duplicates without stringifying null or malformed schedule ids."""
+    ids: list[str] = []
+    for value in values:
+        if not isinstance(value, str):
+            raise ValueError(f"expected a text NCAA contest id, got {value!r}")
+        ids.append(value)
+    return ids
+
+
+def _select_pending(master_path: str | Path, season: int) -> list[str]:
     """Contest ids not yet captured for *season* (dtype-matched Utf8 season key).
 
     Split out of :func:`_main` so the season filter is unit-testable. The
@@ -612,7 +640,7 @@ def _select_pending(master_path: Union[str, Path], season: int) -> "List[str]":
     import polars as pl
 
     master = pl.read_parquet(master_path)
-    return (
+    return _contest_id_list(
         master.filter((pl.col("captured") == False) & (pl.col("season") == str(season)))  # noqa: E712
         .get_column("contest_id")
         .to_list()

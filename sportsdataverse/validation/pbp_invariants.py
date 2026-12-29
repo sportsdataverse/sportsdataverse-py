@@ -140,7 +140,7 @@ def _has(frame: pl.DataFrame, *cols: str) -> bool:
 
 def _sample(frame: pl.DataFrame, cols: tuple[str, ...]) -> list[dict[str, Any]]:
     keep = [col for col in dict.fromkeys(_BASE_SAMPLE_COLS + cols) if col in frame.columns]
-    rows = frame.head(_SAMPLE_N).select(keep).to_dicts()
+    rows: list[dict[str, Any]] = frame.head(_SAMPLE_N).select(keep).to_dicts()
     for row in rows:
         if isinstance(row.get("text"), str):
             row["text"] = row["text"][:_TEXT_CHARS]
@@ -379,6 +379,12 @@ def _field_position(df: pl.DataFrame) -> list[RuleResult | None]:
                 ("rush", "pass", "type.text", "start.yardsToEndzone"),
             )
         )
+    return out + _field_progression(df)
+
+
+def _field_progression(df: pl.DataFrame) -> list[RuleResult | None]:
+    """Check consecutive spots and scoring distances after the static field checks."""
+    out: list[RuleResult | None] = []
     cols = ("rush", "pass", "type.text", "drive.id", "period.number", "start.pos_team.id", "end.pos_team.id")
     if _has(df, *cols, "start.yardsToEndzone", "end.yardsToEndzone"):
         f = df.with_columns(__scrim=_scrimmage()).with_columns(
@@ -645,6 +651,11 @@ def _possession(df: pl.DataFrame) -> list[RuleResult | None]:
                 need + ("end.pos_team.id", "__next_id", "__next_pos", "wpa"),
             )
         )
+    return out + _possession_after_kicks(df, need)
+
+
+def _possession_after_kicks(df: pl.DataFrame, need: tuple[str, ...]) -> list[RuleResult | None]:
+    out: list[RuleResult | None] = []
     if _has(df, "punt", "kickoff_play", "penalty_flag", "fumble_vec", "td_play", "period.number"):
         k = (
             df.with_columns(__scrim=_scrimmage(), __row=pl.int_range(pl.len()))
@@ -916,6 +927,10 @@ def _cfb_scoring_events(df: pl.DataFrame, summary: dict[str, Any] | None) -> Rul
 
 
 def _ep_wp(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult | None]:
+    return _expected_points_rules(df) + _win_probability_rules(df, summary)
+
+
+def _expected_points_rules(df: pl.DataFrame) -> list[RuleResult | None]:
     out: list[RuleResult | None] = [
         _row_rule(
             df,
@@ -987,18 +1002,22 @@ def _ep_wp(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
                 severity=Severity.WARN,
             )
         )
-    for col in ("wp_before", "wp_after"):
-        out.append(
-            _row_rule(
-                df,
-                f"wp.{col}_range",
-                6,
-                f"{col} must be within [0, 1]",
-                c(col).is_not_null(),
-                ~c(col).is_between(-_EPS, 1 + _EPS),
-                (col,),
-            )
+    return out
+
+
+def _win_probability_rules(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult | None]:
+    out = [
+        _row_rule(
+            df,
+            f"wp.{col}_range",
+            6,
+            f"{col} must be within [0, 1]",
+            c(col).is_not_null(),
+            ~c(col).is_between(-_EPS, 1 + _EPS),
+            (col,),
         )
+        for col in ("wp_before", "wp_after")
+    ]
     if _has(df, "home_wp_before", "home_wp_after"):
         f = df.with_columns(__next_home_wp_before=c("home_wp_before").shift(-1))
         out.append(
@@ -1140,6 +1159,23 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
     no_play = _t("penalty_no_play")
     credited_run, credited_catch = _credited_to_spot(df)
     return [
+        *_scrimmage_flags(df, typ, text, no_play),
+        *_scoring_and_penalty_flags(df, typ, no_play, credited_run, credited_catch),
+        *_kicking_flags(df, typ, orig, no_play),
+        _row_rule(
+            df,
+            "flags.rush_pass_not_scrimmage",
+            7,
+            "a rush/pass play (not a try) is a scrimmage_play",
+            _scrimmage(),
+            ~_t("scrimmage_play"),
+            ("rush", "pass", "scrimmage_play", "type.text"),
+        ),
+    ]
+
+
+def _scrimmage_flags(df: pl.DataFrame, typ: pl.Expr, text: pl.Expr, no_play: pl.Expr) -> list[RuleResult | None]:
+    return [
         _row_rule(
             df,
             "flags.rush_and_pass",
@@ -1221,6 +1257,13 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
             ~_t("pass"),
             ("int", "pass", "type.text"),
         ),
+    ]
+
+
+def _scoring_and_penalty_flags(
+    df: pl.DataFrame, typ: pl.Expr, no_play: pl.Expr, credited_run: pl.Expr, credited_catch: pl.Expr
+) -> list[RuleResult | None]:
+    return [
         _row_rule(
             df,
             "flags.rush_td_and_pass_td",
@@ -1259,6 +1302,11 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
             ("penalty_no_play", "pass_attempt", "rush", "type.text"),
             severity=Severity.WARN,
         ),
+    ]
+
+
+def _kicking_flags(df: pl.DataFrame, typ: pl.Expr, orig: pl.Expr, no_play: pl.Expr) -> list[RuleResult | None]:
+    return [
         _row_rule(
             df,
             "flags.fg_type_without_fg_attempt",
@@ -1294,15 +1342,6 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
             typ.str.contains(r"(?i)kickoff") & ~no_play,
             ~_t("kickoff_play"),
             ("kickoff_play", "type.text"),
-        ),
-        _row_rule(
-            df,
-            "flags.rush_pass_not_scrimmage",
-            7,
-            "a rush/pass play (not a try) is a scrimmage_play",
-            _scrimmage(),
-            ~_t("scrimmage_play"),
-            ("rush", "pass", "scrimmage_play", "type.text"),
         ),
     ]
 
@@ -1547,6 +1586,51 @@ def espn_team_stats(summary: dict[str, Any] | None) -> dict[int, dict[str, int |
     return out
 
 
+def _box_play_totals(df: pl.DataFrame, league: str) -> pl.DataFrame:
+    live = ~_t("penalty_no_play") if "penalty_no_play" in df.columns else pl.lit(True)
+    # the rushes the box counts: CFB's `_ran` (a run ESPN typed "Penalty" too, its yards credited to the spot of the
+    # foul, on any row, as create_box_score sums it); NFL's live scrimmage rushes
+    if league == "cfb" and "type.text" in df.columns:
+        ran = _t("rush") & (_t("scrimmage_play") | (c("type.text") == "Penalty").fill_null(False))
+    else:
+        ran = live & _t("rush") & _t("scrimmage_play")
+    return df.group_by(c("pos_team").cast(pl.Int64)).agg(
+        comp=(live & _t("completion") & ~_t("sack")).sum(),
+        att=(live & _t("pass_attempt") & ~_t("sack")).sum(),
+        sacks=(live & _t("sack")).sum(),
+        rush_att=ran.sum(),
+        rush_yds=pl.when(ran).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
+        pass_yds=pl.when(live & _t("pass") & _t("scrimmage_play"))
+        .then(c("yds_receiving").fill_null(0))
+        .otherwise(0)
+        .sum(),
+    )
+
+
+def _advanced_team_rows(box: dict[str, Any] | None) -> dict[int, dict[str, Any]]:
+    adv = {}
+    for row in (box or {}).get("team") or []:
+        try:
+            adv[int(row.get("pos_team"))] = row
+        except (TypeError, ValueError):
+            continue
+    return adv
+
+
+def _espn_passing_and_rush_attempts(e: dict[str, int | None], league: str, sacks: int) -> tuple[int | None, int | None]:
+    # NFL: ESPN rushing excludes sacks and netPassingYards is net of sack
+    # yardage; NCAA charges sacks (attempts and yards) to rushing.
+    if league == "nfl":
+        espn_pass_gross = (
+            None if e["pass_yds_net"] is None or e["sack_yds"] is None else e["pass_yds_net"] + e["sack_yds"]
+        )
+        espn_rush_att = e["rush_att"]
+    else:
+        espn_pass_gross = e["pass_yds_net"]
+        espn_rush_att = None if e["rush_att"] is None else e["rush_att"] - sacks
+    return espn_pass_gross, espn_rush_att
+
+
 def _box(
     df: pl.DataFrame, summary: dict[str, Any] | None, box: dict[str, Any] | None, league: str
 ) -> list[RuleResult | None]:
@@ -1564,30 +1648,8 @@ def _box(
     )
     if not espn or not _has(df, *need):
         return []
-    live = ~_t("penalty_no_play") if "penalty_no_play" in df.columns else pl.lit(True)
-    # the rushes the box counts: CFB's `_ran` (a run ESPN typed "Penalty" too, its yards credited to the spot of the
-    # foul, on any row, as create_box_score sums it); NFL's live scrimmage rushes
-    if league == "cfb" and "type.text" in df.columns:
-        ran = _t("rush") & (_t("scrimmage_play") | (c("type.text") == "Penalty").fill_null(False))
-    else:
-        ran = live & _t("rush") & _t("scrimmage_play")
-    agg = df.group_by(c("pos_team").cast(pl.Int64)).agg(
-        comp=(live & _t("completion") & ~_t("sack")).sum(),
-        att=(live & _t("pass_attempt") & ~_t("sack")).sum(),
-        sacks=(live & _t("sack")).sum(),
-        rush_att=ran.sum(),
-        rush_yds=pl.when(ran).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
-        pass_yds=pl.when(live & _t("pass") & _t("scrimmage_play"))
-        .then(c("yds_receiving").fill_null(0))
-        .otherwise(0)
-        .sum(),
-    )
-    adv = {}
-    for row in (box or {}).get("team") or []:
-        try:
-            adv[int(row.get("pos_team"))] = row
-        except (TypeError, ValueError):
-            continue
+    agg = _box_play_totals(df, league)
+    adv = _advanced_team_rows(box)
     comparisons: dict[str, list[dict[str, Any]]] = {}
     checked: dict[str, int] = {}
 
@@ -1605,16 +1667,7 @@ def _box(
         e = espn.get(tid)
         if e is None:
             continue
-        # NFL: ESPN rushing excludes sacks and netPassingYards is net of sack
-        # yardage; NCAA charges sacks (attempts and yards) to rushing.
-        if league == "nfl":
-            espn_pass_gross = (
-                None if e["pass_yds_net"] is None or e["sack_yds"] is None else e["pass_yds_net"] + e["sack_yds"]
-            )
-            espn_rush_att = e["rush_att"]
-        else:
-            espn_pass_gross = e["pass_yds_net"]
-            espn_rush_att = None if e["rush_att"] is None else e["rush_att"] - row["sacks"]
+        espn_pass_gross, espn_rush_att = _espn_passing_and_rush_attempts(e, league, row["sacks"])
         cmp("box.plays_pass_yards_vs_espn", tid, row["pass_yds"], espn_pass_gross)
         cmp("box.plays_completions_vs_espn", tid, row["comp"], e["comp"])
         cmp("box.plays_pass_attempts_vs_espn", tid, row["att"], e["att"])

@@ -30,6 +30,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_season_list
 from sportsdataverse.pwhl.pwhl_team_ratings import pwhl_team_ratings
+from sportsdataverse.pwhl.pwhl_xg_proxy import _one_spelling
 
 # ponytail: importlib.import_module -- the nhl package __init__ exports a
 # function nhl_player_props that shadows the submodule attribute; import_module
@@ -54,7 +55,7 @@ def _pwhl_props_box(seasons: Any) -> pl.DataFrame:
     """``load_pwhl_skater_boxscores`` reshaped to the box ``nhl_player_props`` reads.
 
     ``team_abbrev`` is the schedule's team name (the ``team`` key :func:`pwhl_team_ratings`
-    emits), resolved by ``team_id``; ``game_date`` is ``game_info``'s ISO date; ``LD`` / ``RD``
+    emits, one spelling for every season), resolved by ``team_id``; ``game_date`` is ``game_info``'s ISO date; ``LD`` / ``RD``
     become ``D`` so the defense prior applies.
     """
     from sportsdataverse.pwhl.pwhl_loaders import (
@@ -105,7 +106,7 @@ def _pwhl_props_box(seasons: Any) -> pl.DataFrame:
                 pl.col("points").cast(pl.Int64),
             )
         )
-    return pl.concat(frames) if frames else pl.DataFrame(schema=_PROPS_BOX_SCHEMA)
+    return _one_spelling(pl.concat(frames), "team_abbrev") if frames else pl.DataFrame(schema=_PROPS_BOX_SCHEMA)
 
 
 def pwhl_player_props(seasons: Any, *, league: str = "pwhl", **kwargs: Any) -> Any:
@@ -156,4 +157,5 @@ def pwhl_game_total(games: Any, ratings: Any, *, league: str = "pwhl", **kwargs:
             from sportsdataverse.pwhl.pwhl_player_props import pwhl_game_total
             totals = pwhl_game_total(games, ratings)
     """
-    return _core.nhl_game_total(games, ratings, league=league, **kwargs)
+    games = _one_spelling(games, "home_team", "away_team")
+    return _core.nhl_game_total(games, _one_spelling(ratings, "team"), league=league, **kwargs)

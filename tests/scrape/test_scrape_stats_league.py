@@ -6,6 +6,7 @@ league-varying seams: season-string spelling, period time math, id decoding,
 and the refill census. All offline.
 """
 
+import gzip
 import importlib
 import json
 from pathlib import Path
@@ -265,6 +266,31 @@ def test_find_empty_maps_the_store_layout(tmp_path) -> None:
     assert empty[2001] == {("drafthistory", None)}
 
 
+def test_refill_finds_and_replaces_compressed_empty_captures(tmp_path, monkeypatch) -> None:
+    """A ``.json.gz`` holding ``{}`` is as empty as a plain one; a real small answer and a damaged file are left alone."""
+    season = tmp_path / "leagueleaders" / "2026"
+    season.mkdir(parents=True)
+    again, gone = season / "again.json.gz", season / "gone.json.gz"
+    again.write_bytes(gzip.compress(b"{}"))
+    gone.write_bytes(gzip.compress(b"{}"))
+    (season / "real.json.gz").write_bytes(gzip.compress(b'{"resultSets": []}'))
+    (season / "real.json").write_text("{}")  # never read beside its .gz, so not a gap
+    (season / "damaged.json.gz").write_bytes(gzip.compress(b"{}")[:12])
+    assert refill.find_empty(tmp_path) == {2026: {("leagueleaders", "again"), ("leagueleaders", "gone")}}
+
+    payload = {"resultSets": [{"name": "LeagueLeaders", "headers": ["X"], "rowSet": [[1]]}]}
+    stats = SimpleNamespace(nba_stats_leagueleaders=lambda variant, **_k: payload if variant == "again" else {})
+    monkeypatch.setattr(
+        refill, "plan_season", lambda *_a: iter([("leagueleaders", v, {"variant": v}) for v in ("again", "gone")])
+    )
+    monkeypatch.setattr(refill, "load_proxies", lambda: [])
+    monkeypatch.setattr(refill.importlib, "import_module", lambda _name: stats)
+    assert refill.main(league_config.NBA, ["--allow-direct"], default_root=tmp_path) == 0
+    assert json.loads(gzip.decompress(again.read_bytes())) == payload
+    assert not gone.exists(), "still empty: no file, so the next sweep asks again"
+    assert sorted(f.name for f in season.iterdir()) == ["again.json.gz", "damaged.json.gz", "real.json", "real.json.gz"]
+
+
 def test_store_root_env_override(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv(league_config.NBA.store_env, str(tmp_path))
     assert refill.store_root(league_config.NBA, tmp_path / "unused") == tmp_path
@@ -301,3 +327,32 @@ def test_refill_check_mode_is_offline(tmp_path, capsys) -> None:
     assert rc == 0
     out = capsys.readouterr().out
     assert "1 contentless payloads" in out
+
+
+def test_refill_plan_executes_only_gaps_and_never_replaces_a_recovered_capture(tmp_path, monkeypatch):
+    captures = Path(__file__).resolve().parents[1] / "fixtures/wnba_stats/endpoints"
+    files = ("leaguegamelog", "leaguedashteamstats")
+    plan = [(name, "regular-season", {"season": "2023"}) for name in files]
+    monkeypatch.setattr(refill, "plan_season", lambda *_: iter(plan))
+    root = tmp_path / "archive"
+    answers = {}
+    for endpoint, variant, _ in plan:
+        p = refill.payload_path(root, endpoint, 2023, variant)
+        p.parent.mkdir(parents=True)
+        answers[endpoint] = json.loads((captures / f"{endpoint}.json").read_bytes())
+        p.write_bytes(b"{}")
+
+    work = refill._refill_plan(root, league_config.WNBA, SimpleNamespace(), refill.find_empty(root))
+    assert [r.endpoint for r in work] == list(files)
+    seen = []
+
+    def fetch(endpoint, kwargs):
+        seen.append(endpoint)
+        return answers[endpoint]
+
+    refill._execute(work, fetch)
+    assert seen == list(files)
+    assert not refill.find_empty(root)
+    assert all(json.loads(r.path.read_bytes()) == answers[r.endpoint] for r in work)
+    refill._execute(work, fetch)
+    assert seen == list(files)

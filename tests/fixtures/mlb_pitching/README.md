@@ -8,7 +8,9 @@
   - [`savant_expected_stats_2024.parquet`](#savant_expected_stats_2024parquet)
   - [`pitcher_season_pitches_2023_sample.parquet`](#pitcher_season_pitches_2023_sampleparquet)
   - [`pitcher_holdout_season_2024.parquet`](#pitcher_holdout_season_2024parquet)
+  - [`era_siera/pitcher_seasons.parquet` and `era_siera/league_seasons.parquet`](#era_sierapitcher_seasonsparquet-and-era_sieraleague_seasonsparquet)
   - [Deferred (not captured): `stuff_plus_leaderboard_sample_2024.parquet`](#deferred-not-captured-stuff_plus_leaderboard_sample_2024parquet)
+  - [Signed ranks by pitch type, 2025 and 2026](#signed-ranks-by-pitch-type-2025-and-2026)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -179,3 +181,46 @@ and 97.14–99.02 (20 games) respectively. These describe mean scores for
 the selected cases. They cannot establish causal effects or quantify
 out-of-sample rank uncertainty. Keep the full signed rank checks and
 require an untouched season before considering changes.
+
+## Signed ranks by pitch type, 2025 and 2026
+
+Run `python -m tools.models.mlb_pitching.type_ranks DOWNLOADS CANDIDATES`
+with the pinned Statcast files and the replay boosters described in
+`tools/models/mlb_pitching/refit.md`. The full review still covers
+495 and 514 arsenals. Requiring equal Savant, regular-season Statcast
+and scored pitch counts leaves 384 and 347 for Stuff+ and 486 and 477
+for Command+. Equal counts cannot establish identical pitch identities.
+
+The table shows the change in signed Spearman correlation from the shipped
+model to the replay candidate for sinkers. Positive favors the pitcher
+on both scales. Savant is fixed. The second target reverses the batting
+sign on the pitches in each draw. Both models share each of 2,000
+whole-game resamples within a pitch type. Intervals describe these
+observed pitchers conditional on selection. They exclude uncertainty
+about pitcher selection and any refit.
+
+| Model | Season | Pitchers | Fixed Savant change (95%) | Resampled event change (95%) |
+| --- | ---: | ---: | --- | --- |
+| Stuff+ | 2025 | 66 | +0.128 [0.072, 0.212] | +0.131 [−0.127, 0.282] |
+| Stuff+ | 2026 | 62 | +0.193 [0.121, 0.253] | +0.152 [−0.068, 0.335] |
+| Command+ | 2025 | 81 | +0.017 [−0.038, 0.092] | +0.018 [−0.096, 0.140] |
+| Command+ | 2026 | 95 | +0.072 [0.010, 0.119] | +0.061 [−0.039, 0.169] |
+
+The command reports every type, withholding ranks below three pitchers or
+when a draw loses any pitcher. This occurred in two 2025 Stuff+ four-seam
+draws. Every sinker interval using resampled outcomes crosses zero.
+
+Across **all** eligible pitches the 2025–26 Stuff+ candidate mean increased
+0.0908 points. The pitch mix contributed −0.0639, movement within shared
+types +0.1546, and types entering or leaving the sample +0.0002. Command+
+fell 0.7972 points, of which −0.7939 came from within-type movement. The
+decomposition averages both seasons' weights for shared types and measures
+entry and exit relative to 100. The original gates still fail. Both
+seasons have already been examined, so an untouched season is still needed.
+
+`forward/replay/stuff_splitters_2026.parquet` contains the first eight
+2026 Savant splitter pitchers ordered by ID. From the verified ordered
+holdout scored with the replay Stuff+ pair, retain their event keys,
+pitcher and type, the two Plus scores, batting run value and regular-season
+source count, then sort by event key. One pitcher has 529 eligible
+pitches out of 532, leaving seven across 242 games for the offline test.

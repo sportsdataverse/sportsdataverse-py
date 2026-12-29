@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import json
 import os
-import re
+import re as re
+from collections.abc import Callable as _Callable
 from typing import Any as _Any
 
 import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._espn_basketball_pbp import set_game_teams as _set_game_teams
+from sportsdataverse._espn_basketball_pbp import play_context as _play_context, timeout_ids as _timeout_ids
 from sportsdataverse._espn_basketball_pbp import release_frame as _release_frame
 from sportsdataverse._espn_basketball_pbp import club_team_ids as _club_team_ids
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates as _hoopr_coordinates
@@ -19,6 +22,46 @@ from sportsdataverse._codegen_runtime import _download_json
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, flatten_json_iterative
 from sportsdataverse.wbb.wbb_play_by_play import helper_wbb_play_by_play
+
+
+_SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary"
+
+# WBB's legacy defaults differ from WNBA's. Keep raw key order and fresh containers on every read.
+_SUMMARY_DEFAULTS: dict[str, _Callable[[], list | dict]] = {
+    "boxscore": list,
+    "format": list,
+    "gameInfo": list,
+    "leaders": dict,
+    "broadcasts": dict,
+    "predictor": list,
+    "pickcenter": dict,
+    "againstTheSpread": dict,
+    "odds": dict,
+    "winprobability": dict,
+    "header": list,
+    "plays": dict,
+    "article": list,
+    "videos": dict,
+    "standings": list,
+    "teamInfo": dict,
+    "espnWP": dict,
+    "season": list,
+    "timeouts": list,
+}
+
+
+def _summary_fields(summary: dict[str, _Any], *, raw: bool) -> dict[str, _Any]:
+    """Keep the public raw key order and the legacy game's timeouts-first order."""
+    fields: dict[str, _Any] = {} if raw else {"timeouts": {}}
+    for key, default in _SUMMARY_DEFAULTS.items():
+        fields[key] = summary[key] if key in summary else default()
+    return fields
+
+
+def _wbb_frame(game: dict[str, _Any], *, order_repairs: bool, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
+    plays = _release_frame(helper_wbb_play_by_play(game, order_repairs=order_repairs), game, "load_wbb_pbp")
+    # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
+    return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 
 
 def espn_wbb_pbp(
@@ -109,72 +152,15 @@ def espn_wbb_pbp(
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
         .. _ESPN: https://www.espn.com
     """
-    # play by play
-    pbp_txt: dict[str, _Any] = {"timeouts": {}}
-    # summary endpoint for pickcenter array
-    summary_url = (
-        f"https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event={game_id}"
-    )
-    summary = _download_json(download, summary_url, **kwargs)
-    incoming_keys_expected = [
-        "boxscore",
-        "format",
-        "gameInfo",
-        "leaders",
-        "broadcasts",
-        "predictor",
-        "pickcenter",
-        "againstTheSpread",
-        "odds",
-        "winprobability",
-        "header",
-        "plays",
-        "article",
-        "videos",
-        "standings",
-        "teamInfo",
-        "espnWP",
-        "season",
-        "timeouts",
-    ]
-    dict_keys_expected = [
-        "plays",
-        "videos",
-        "broadcasts",
-        "pickcenter",
-        "againstTheSpread",
-        "odds",
-        "winprobability",
-        "teamInfo",
-        "espnWP",
-        "leaders",
-    ]
-    # array_keys_expected = ["boxscore", "format", "gameInfo", "predictor", "article", "header", "season", "standings"]
+    summary = _download_json(download, f"{_SUMMARY_URL}?event={game_id}", **kwargs)
+    pbp_txt = _summary_fields(summary, raw=raw)
     if raw:
-        # reorder keys in raw format, appending empty keys which are defined later to the end
-        pbp_json = {}
-        for k in incoming_keys_expected:
-            if k in summary.keys():
-                pbp_json[k] = summary[k]
-            else:
-                pbp_json[k] = {} if k in dict_keys_expected else []
-        return pbp_json
-
-    for k in incoming_keys_expected:
-        if k in summary.keys():
-            pbp_txt[k] = summary[k]
-        else:
-            pbp_txt[k] = {} if k in dict_keys_expected else []
-
-    for k in ["news", "shop"]:
-        pbp_txt.pop(f"{k}", None)
+        return pbp_txt
 
     game = helper_wbb_pbp(game_id, pbp_txt)
     if not return_parsed:
         return game
-    plays = _release_frame(helper_wbb_play_by_play(game, order_repairs=order_repairs), game, "load_wbb_pbp")
-    # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
-    return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
+    return _wbb_frame(game, order_repairs=order_repairs, return_as_pandas=return_as_pandas)
 
 
 def wbb_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> dict[str, _Any]:
@@ -192,7 +178,7 @@ def wbb_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> di
         FileNotFoundError: There is no ``{game_id}.json`` in ``path_to_json``.
     """
     with open(os.path.join(path_to_json, f"{game_id}.json"), encoding="utf-8") as json_file:
-        pbp_txt = json.load(json_file)
+        pbp_txt: dict[str, _Any] = json.load(json_file)
     return pbp_txt
 
 
@@ -248,49 +234,14 @@ def helper_wbb_game_data(pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> tup
     spread = init["gameSpread"]
     pbp_txt["homeTeamSpread"] = None if spread is None else (abs(spread) if init["homeFavorite"] else -abs(spread))
     pbp_txt["overUnder"] = init["overUnder"]
-    # Home and Away identification variables
-    if pbp_txt["header"]["competitions"][0]["competitors"][0]["homeAway"] == "home":
-        pbp_txt["header"]["competitions"][0]["home"] = pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]
-        homeTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["id"])
-        homeTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["name"])
-        homeTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["location"])
-        homeTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["abbreviation"])
-        homeTeamNameAlt = re.sub("Stat(.+)", "St", homeTeamName)
-        pbp_txt["header"]["competitions"][0]["away"] = pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]
-        awayTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["id"])
-        awayTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["name"])
-        awayTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["location"])
-        awayTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["abbreviation"])
-        awayTeamNameAlt = re.sub("Stat(.+)", "St", awayTeamName)
-    else:
-        pbp_txt["header"]["competitions"][0]["away"] = pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]
-        awayTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["id"])
-        awayTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["name"])
-        awayTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["location"])
-        awayTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["abbreviation"])
-        awayTeamNameAlt = re.sub("Stat(.+)", "St", awayTeamName)
-        pbp_txt["header"]["competitions"][0]["home"] = pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]
-        homeTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["id"])
-        homeTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["name"])
-        homeTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["location"])
-        homeTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["abbreviation"])
-        homeTeamNameAlt = re.sub("Stat(.+)", "St", homeTeamName)
-    init["homeTeamId"] = homeTeamId
-    init["homeTeamMascot"] = homeTeamMascot
-    init["homeTeamName"] = homeTeamName
-    init["homeTeamAbbrev"] = homeTeamAbbrev
-    init["homeTeamNameAlt"] = homeTeamNameAlt
-    init["awayTeamId"] = awayTeamId
-    init["awayTeamMascot"] = awayTeamMascot
-    init["awayTeamName"] = awayTeamName
-    init["awayTeamAbbrev"] = awayTeamAbbrev
-    init["awayTeamNameAlt"] = awayTeamNameAlt
+    _set_game_teams(pbp_txt["header"]["competitions"][0], init)
     return pbp_txt, init
 
 
 def helper_wbb_pickcenter(pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     # No line: null spread / over-under / favorite, as wehoop/hoopR have it (no invented 2.5 / 130.5 / home favored).
-    return _pickcenter_odds(pbp_txt.get("pickcenter"), None, default_spread=None)
+    odds: dict[str, _Any] = _pickcenter_odds(pbp_txt.get("pickcenter"), None, default_spread=None)
+    return odds
 
 
 def helper_wbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> dict[str, _Any]:
@@ -330,57 +281,7 @@ def helper_wbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: 
             .otherwise(clock_sec)
         )
     pbp_txt["plays"] = (
-        pbp_txt["plays"]
-        .with_columns(
-            game_id=pl.lit(game_id).cast(pl.Int32),
-            id=(pl.col("id").cast(pl.Int64)),
-            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int32),
-            season=pl.lit(pbp_txt["header"]["season"]["year"]),
-            seasonType=pl.lit(pbp_txt["header"]["season"]["type"]),
-            homeTeamId=pl.lit(init["homeTeamId"]),
-            homeTeamName=pl.lit(init["homeTeamName"]),
-            homeTeamMascot=pl.lit(init["homeTeamMascot"]),
-            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"]),
-            homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
-            awayTeamId=pl.lit(init["awayTeamId"]),
-            awayTeamName=pl.lit(init["awayTeamName"]),
-            awayTeamMascot=pl.lit(init["awayTeamMascot"]),
-            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"]),
-            awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
-            # Defensive cast: ESPN sometimes returns these as python floats
-            # / bools (no .astype()), sometimes as numpy arrays. `.first()`
-            # collapses the resulting Series-of-length-1 to a scalar so
-            # polars 1.x doesn't refuse to broadcast it across the
-            # per-play DataFrame. Same shape fix as cfb_pbp / nfl_pbp.
-            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64),  # ESPN home line, negative = home favored
-            homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
-            gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
-        )
-        .with_columns(
-            homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-            .then(pl.col("gameSpread").abs())
-            .otherwise(-1 * pl.col("gameSpread").abs()),
-        )
-        .with_columns(
-            pl.col("period.number").cast(pl.Int32).alias("period.number"),
-            pl.col("period.number").cast(pl.Int32).alias("qtr"),
-            pl.when(pl.col("clock.displayValue").str.contains(r":") == False)
-            .then("0:" + pl.col("clock.displayValue"))
-            .otherwise(pl.col("clock.displayValue"))
-            .alias("clock.displayValue"),
-        )
-        .with_columns(
-            pl.col("clock.displayValue").alias("time"),
-            pl.col("clock.displayValue")
-            .str.split(":")
-            # polars 1.x deprecated `n_field_strategy=` and now requires
-            # `upper_bound=` (or `fields=`). MM:SS game clocks always
-            # split into exactly 2 fields.
-            .list.to_struct(fields=["clock.minutes", "clock.seconds"])
-            .alias("clock.mm"),
-        )
-        .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
-        .unnest("clock.mm")
+        _play_context(pbp_txt["plays"], game_id, pbp_txt["header"], init, cast_ids=False)
         .with_columns(
             pl.col("clock.minutes").cast(pl.Int32),
             pl.col("clock.seconds").cast(pl.Float64).cast(pl.Int32),
@@ -410,34 +311,7 @@ def helper_wbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: 
     )
 
     pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", offset=1)
-    pbp_txt["timeouts"] = {
-        init["homeTeamId"]: {"1": [], "2": []},
-        init["awayTeamId"]: {"1": [], "2": []},
-    }
-    pbp_txt["timeouts"][init["homeTeamId"]]["1"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("homeTimeoutCalled") == True).and_(pl.col("period.number") <= first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["homeTeamId"]]["2"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("homeTimeoutCalled") == True).and_(pl.col("period.number") > first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["awayTeamId"]]["1"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("awayTimeoutCalled") == True).and_(pl.col("period.number") <= first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["awayTeamId"]]["2"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("awayTimeoutCalled") == True).and_(pl.col("period.number") > first_half_periods))
-        .get_column("id")
-        .to_list()
-    )
+    pbp_txt["timeouts"] = _timeout_ids(pbp_txt["plays"], init, first_half_periods)
     pbp_txt["plays"] = pbp_txt["plays"].with_columns(
         *_period_end_seconds("quarter", ("half", "game")),
         pl.col("qtr").cast(pl.Int32).alias("period"),

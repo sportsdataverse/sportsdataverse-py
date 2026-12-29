@@ -29,7 +29,7 @@ Task 4.3 we keep the shrinkage and report the null -- we do NOT invent a signal.
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import numpy as np
 import pandas as pd
@@ -184,7 +184,7 @@ def nba_team_clutch(season: int, *, league_id: str = "00", return_as_pandas: Lit
 
 def nba_team_clutch(
     season: int, *, league_id: str = "00", return_as_pandas: bool = False
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Opponent-agnostic clutch skill (shrunk clutch net-rating delta) per team.
 
     Loads the season's clutch net rating (``nba_stats_leaguedashteamclutch``)

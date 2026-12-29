@@ -44,6 +44,12 @@ def test_hawaii_trails_before_the_pick_six():
     drive = plays.filter(pl.col("game_play_number").is_between(score, pick["game_play_number"] - 1))
     assert drive.height == 9
     assert set(drive.select("homeScore", "awayScore").rows()) == {(13, 14)}
+    # The scoring row includes the conversion. The kickoff and the pick are
+    # viewed from the other team's perspective after the intervening timeout.
+    assert drive.filter(pl.col("id").is_in([401864537619, 401864537621, 401864537630])).select(
+        "start.pos_team_score", "end.pos_team_score", "pos_score_pts", "pos_score_diff_start", "scrimmage_play"
+    ).rows() == [(7, 14, 7, -6, True), (14, 14, 0, 1, False), (13, 13, 0, -1, False)]
+    assert (pick["start.def_pos_team_score"], pick["end.def_pos_team_score"], pick["pos_score_pts"]) == (14, 21, -7)
     assert pick["pos_score_diff_start"] == -1
     assert pick["wp_before"] == pytest.approx(0.439224, abs=1e-5)
     assert pick["wpa"] == pytest.approx(-0.337021, abs=1e-5)

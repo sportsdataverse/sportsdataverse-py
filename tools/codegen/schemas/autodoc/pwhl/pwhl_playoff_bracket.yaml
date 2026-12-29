@@ -1,0 +1,63 @@
+schema: pwhl_playoff_bracket
+kind: dataframe
+columns:
+- name: round
+  type: character
+  description: Round in the playoff bracket
+- name: round_name
+  type: character
+  description: Round label
+- name: season_id
+  type: integer
+  description: HockeyTech season identifier
+- name: round_type_id
+  type: integer
+  description: Round type identifier
+- name: round_type_name
+  type: character
+  description: Round type label
+- name: series_letter
+  type: character
+  description: Letter identifying this series
+- name: series_name
+  type: character
+  description: Series label
+- name: series_logo
+  type: character
+  description: Series logo from the feed
+- name: active
+  type: character
+  description: Active flag supplied by the feed
+- name: feeder_series1
+  type: character
+  description: First series feeding this matchup
+- name: feeder_series2
+  type: character
+  description: Second series feeding this matchup
+- name: team1
+  type: character
+  description: First team identifier
+- name: team2
+  type: character
+  description: Second team identifier
+- name: content_en
+  type: character
+  description: English series text
+- name: content_fr
+  type: character
+  description: French series text
+- name: winner
+  type: character
+  description: Winning team identifier, sometimes blank after a completed series
+- name: games
+  type: list
+  description: Nested game records with teams, scores, dates and status
+- name: team1_wins
+  type: integer
+  description: Games won by the first team
+- name: team2_wins
+  type: integer
+  description: Games won by the second team
+- name: ties
+  type: integer
+  description: Tied games in this series

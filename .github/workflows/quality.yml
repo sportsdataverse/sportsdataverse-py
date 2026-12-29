@@ -78,7 +78,10 @@ jobs:
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2
       - name: Verify WBB export surface
         if: ${{ !cancelled() && github.event_name == 'schedule' }}
-        run: uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports
+        run: |
+          set -o pipefail
+          uv run --frozen pytest -q tests/wbb/test_exports.py::test_wbb_exposes_only_declared_imports | tee wbb.log
+          grep -Eq '(^|[ =])1 passed(,| in )' wbb.log
 
   lint-typecheck:
     name: ruff + mypy
@@ -122,6 +125,11 @@ jobs:
           uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
           tests/mbb/test_exports.py tests/tools/test_nba_history.py
+          tests/common/test_canon_espn_football.py::test_a_touchdown_and_its_try_are_two_events
+          tests/f1/test_f1.py::test_package_keeps_its_name_and_exports_only_the_public_surface
+          tests/tools/test_live_status.py tests/tools/test_notebook_schedule.py
+          tests/tools/test_nightly_status.py tests/tools/test_weekly_checks.py tests/contracts/test_box_history.py
+          tests/mbb/test_mbb_ncaa_player_code_sites.py tests/tools/test_reader_evidence.py
       - name: Verify the proposed merge against the event
         id: verify-merge-inputs
         if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
@@ -180,10 +188,16 @@ jobs:
           BASE_REF="$base" BASE_SHA="$sha" bash "$GITHUB_WORKSPACE/tools/upstream_baseline.sh" scoreboard-devel.json "$dest/upstream-gate.json"
       - name: quality scoreboard (no metric may get worse than the base branch's baseline)
         if: ${{ !cancelled() && steps.protected-scoreboard.outcome == 'success' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_ref }}
         run: |
           set -o pipefail
           extra=()
-          if [ -f /tmp/baseline/upstream-gate.json ]; then extra=(--baseline /tmp/baseline/upstream-gate.json); fi
+          if [[ "$BASE_REF" == main || "$QUEUE_BASE" == refs/heads/main ]]; then
+            extra+=(--candidate-baseline baseline/scoreboard-devel.json)
+          fi
+          if [ -f /tmp/baseline/upstream-gate.json ]; then extra+=(--baseline /tmp/baseline/upstream-gate.json); fi
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/gate.json --protected-inventory /tmp/baseline/scoreboard-devel.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: warn when this pull request loosens baseline/scoreboard-devel.json
         if: ${{ !cancelled() && steps.protected-scoreboard.outcome == 'success' && github.event_name == 'pull_request' }}
@@ -241,6 +255,9 @@ jobs:
         # File list comes from [tool.mypy] in pyproject.toml; it is a ratchet
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
+      - name: mypy (isolated raw-source check from the Windows wheel job)
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: uv run --frozen python -m mypy sportsdataverse/raw_source.py
       - name: Follow provider and loader imports without skipping their return types
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen --with pandas-stubs==3.1.2.261202 mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
@@ -259,6 +276,30 @@ jobs:
             if [ "$status" != 1 ]; then exit "$status"; fi
             echo "SDV_CHECK_ROOT_TYPES=1" >> "$GITHUB_ENV"
           fi
+      - name: replay captured parser, substitution and download behavior
+        if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
+        run: >-
+          uv run --frozen pytest -q
+          tests/tools/test_pr_data_diff.py::test_captured_producer_frames_reach_the_diff_and_name_unchecked_paths
+          tests/tools/test_pr_data_diff.py::test_replay_provenance_includes_both_crosswalk_inputs_and_provider_modes
+          tests/mbb/test_mbb_ncaa_lineup_aggregation_e2e.py::test_ordered_event_trace
+          tests/mbb/test_mbb_ncaa_lineup_aggregation_e2e.py::test_captured_first_play_and_transition_rules
+          tests/mbb/test_mbb_ncaa_lineup_aggregation_e2e.py::test_lineup_weights_preserve_attempt_and_possession_denominators
+          tests/mbb/test_mbb_positions.py::test_classify_captured_maryland_player_buckets
+          tests/cfb/test_cfb_ncaa_cfbfastr.py::test_recovered_fumble_precedes_the_scrimmage_label
+          tests/cfb/test_cfb_pbp_fox_offline.py::test_fox_event_tags_take_precedence_over_pass_and_penalty_text
+          tests/cfb/ncaa_pbp/test_to_espn_summary.py::test_drive_uses_the_first_snap_team_when_the_opening_kickoff_is_reframed
+          tests/validation/test_box_reconcile.py::test_missing_cfb_total_still_counts_the_comparison
+          tests/tools/test_pr_data_diff.py::test_a_replaced_or_missing_schedule_cannot_certify_an_unchanged_crosswalk
+          tests/tools/test_pr_data_diff.py::test_explicit_plan_cannot_silently_replace_a_repeated_case
+          tests/tools/test_pr_data_diff.py::test_equal_gap_count_does_not_hide_reader_or_capture_changes
+          tests/tools/test_reader_replay.py
+          tests/football/test_participant_precedence.py
+          tests/mbb/test_ncaa_schedule_and_credits.py
+          tests/hockey/khl/test_khl_runtime.py::test_recovery_keeps_each_post_bound_to_its_own_session
+          tests/test_download_replay.py
+          tests/tools/test_live_inventory.py
+
       - name: validation harness contract tests
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         run: uv run --frozen pytest tests/contracts/ tests/test_py39_annotations.py -q
@@ -505,11 +546,15 @@ jobs:
     # run 51961746033, but shard 10 got the slow NFL and CFB rows (up to 310 s each) and hit the 45-min
     # limit with 3 rows left. Replaying those per-row times through the split puts the slowest shard at
     # 32 min with 14 shards, so the matrix went to 14. The timeout is unchanged.
+    # 2026-12-27: 1,897 rows on run 52126216455. The split is by position, so the slow rows still land
+    # unevenly: 12 shards took 18-34 min, shard 6 took 43, and shard 8 hit the 45-min limit after 120 of its
+    # 135 rows, all killed (seven football rows there take 100-343 s each). It needed about 51 min. Each row has
+    # its own limit in run_mutants.py, so the job limit only has to end a stuck runner: 45 -> 75.
     name: mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})
     # `schedule` fires on the default branch only: a devel-* topic branch gets its full run by dispatch.
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.coverage_only) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:

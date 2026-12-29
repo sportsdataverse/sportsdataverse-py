@@ -120,7 +120,7 @@ _SEASON_ROUTES = frozenset({"season_players", "rank", "team_tracks", "playoff", 
 _GAME_ROUTES = frozenset({"header", "text_cast", "player_stat", "team_record", "match_chart"})
 
 
-def _route(url: str) -> Tuple[str, Dict[str, str]]:
+def _route(url: str) -> tuple[str, dict[str, str]]:
     """The route name of ``url`` and its path ids; ``ValueError`` for a path the family does not wrap."""
     path = url.split("://", 1)[-1].split("?", 1)[0]
     path = path[path.index("/") :] if "/" in path else "/"
@@ -145,7 +145,7 @@ def _obj(value: Any) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _rows(value: Any) -> List[Mapping[str, Any]]:
+def _rows(value: Any) -> list[Mapping[str, Any]]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
@@ -159,7 +159,7 @@ def _season_arg(value: Any) -> int:
     return int(value)
 
 
-def _glkey(season: Any, division: Any, game_code: Any) -> Tuple[int, str, str]:
+def _glkey(season: Any, division: Any, game_code: Any) -> tuple[int, str, str]:
     """``(seasonCode, gameCode, glkey)`` of a public season; ``ValueError`` before any request."""
     code = codes.season_code(_season_arg(season), str(division or "kbl"))
     gc = "01" if game_code is None else str(game_code)
@@ -184,7 +184,7 @@ def _fetch(path: str, params: Optional[Mapping[str, Any]], **kwargs: Any) -> Any
     return body
 
 
-def _list(where: str, body: Any) -> List[Any]:
+def _list(where: str, body: Any) -> list[Any]:
     if not isinstance(body, list):
         raise AssetFetchError(f"{where}: expected a JSON list, got {type(body).__name__}")
     return body
@@ -193,7 +193,7 @@ def _list(where: str, body: Any) -> List[Any]:
 # --- games ----------------------------------------------------------------------------------------------------------
 
 
-def _context(gmkey: str, body: Any) -> Dict[str, Any]:
+def _context(gmkey: str, body: Any) -> dict[str, Any]:
     """What the per-game checks need from a ``/match/{gmkey}`` body (ids, team codes, totals, overtimes)."""
     where = f"api.kbl.or.kr/match/{gmkey}"
     game, records = _obj(_obj(body).get("game")), _obj(_obj(body).get("teamrecords"))
@@ -201,11 +201,11 @@ def _context(gmkey: str, body: Any) -> Dict[str, Any]:
         raise AssetFetchError(f"{where}: asked for {gmkey!r}, the header has game.gmkey={game.get('gmkey')!r}")
     if not game or not records:
         raise AssetFetchError(f"{where}: the header has no game or teamrecords")
-    totals: Dict[str, int] = {}
+    totals: dict[str, int] = {}
     ots = 0
     for side in ("home", "away"):
         rec = _obj(records.get(side))
-        eq: List[Any] = rec["scoreeq"] if isinstance(rec.get("scoreeq"), list) else []
+        eq: list[Any] = rec["scoreeq"] if isinstance(rec.get("scoreeq"), list) else []
         totals[side] = sum(_int_of(rec.get(f"scoreq{i}")) for i in range(1, 5)) + sum(_int_of(x) for x in eq)
         ots = max(ots, len(eq))
     return {
@@ -219,7 +219,7 @@ def _context(gmkey: str, body: Any) -> Dict[str, Any]:
     }
 
 
-def _check_text_cast(where: str, ctx: Mapping[str, Any], body: Any) -> List[Mapping[str, Any]]:
+def _check_text_cast(where: str, ctx: Mapping[str, Any], body: Any) -> list[Mapping[str, Any]]:
     """The text-cast must be this game's whole feed and end with a game-end row; returns its rows."""
     rows = _list(where, body)
     if not rows:
@@ -248,7 +248,7 @@ def _check_text_cast(where: str, ctx: Mapping[str, Any], body: Any) -> List[Mapp
     return rows
 
 
-def _game(gmkey: str, **kw: Any) -> Tuple[Dict[str, Any], Any, Any]:
+def _game(gmkey: str, **kw: Any) -> tuple[dict[str, Any], Any, Any]:
     """``(context, header body or None, text-cast body or None)`` of a FINAL game.
 
     The header of a proven game is fetched once per process; a game whose ``isEnded`` is not 1 is proven final by its text-cast, which
@@ -282,7 +282,7 @@ def _game(gmkey: str, **kw: Any) -> Tuple[Dict[str, Any], Any, Any]:
     return ctx, header, text
 
 
-def _check_player_stat(where: str, ctx: Mapping[str, Any], rows: List[Any]) -> None:
+def _check_player_stat(where: str, ctx: Mapping[str, Any], rows: list[Any]) -> None:
     pts = {ctx["home"]: 0, ctx["away"]: 0}
     for row in rows:
         tcode = _obj(_obj(row).get("player")).get("tcode")
@@ -294,8 +294,8 @@ def _check_player_stat(where: str, ctx: Mapping[str, Any], rows: List[Any]) -> N
         raise AssetFetchError(f"{where}: player points {got} are not the header's {ctx['totals']}")
 
 
-def _check_team_record(where: str, ctx: Mapping[str, Any], rows: List[Any]) -> None:
-    got: Dict[Any, int] = {}
+def _check_team_record(where: str, ctx: Mapping[str, Any], rows: list[Any]) -> None:
+    got: dict[Any, int] = {}
     for row in rows:
         if not isinstance(row, dict):
             raise AssetFetchError(f"{where}: a team-record row is not an object")
@@ -305,14 +305,14 @@ def _check_team_record(where: str, ctx: Mapping[str, Any], rows: List[Any]) -> N
         raise AssetFetchError(f"{where}: team scores {got} in {len(rows)} rows are not the header's {want}")
 
 
-def _box_teams(rows: List[Mapping[str, Any]], box: List[Any]) -> List[Mapping[str, Any]]:
+def _box_teams(rows: list[Mapping[str, Any]], box: list[Any]) -> list[Mapping[str, Any]]:
     """Shot rows with the club that the box score has each player in, found by his id.
 
     The chart can file a player under a club he does not play for in this game (his former club, after a move), and that
     can be the other club of the game. ``tcodeChart`` keeps the club that the chart gave. His shots need not agree: for
     2 in 100 other players, too, the two sources differ by a shot.
     """
-    clubs: Dict[str, set] = {}
+    clubs: dict[str, set] = {}
     for b in box:
         player = _obj(_obj(b).get("player"))
         clubs.setdefault(str(player.get("pcode")), set()).add(player.get("tcode"))
@@ -342,7 +342,7 @@ def _check_match_chart(where: str, ctx: Mapping[str, Any], body: Any, shooters: 
             )
 
 
-def _match_chart(where: str, gmkey: str, ctx: Dict[str, Any], body: Any, shooters: bool, **kw: Any) -> Any:
+def _match_chart(where: str, gmkey: str, ctx: dict[str, Any], body: Any, shooters: bool, **kw: Any) -> Any:
     """The checked match chart, with the clubs of its shooters from the box score."""
     shots = _rows(_obj(body).get("shootLog"))
     if shooters and shots:
@@ -395,7 +395,7 @@ def _game_route(name: str, gmkey: str, shooters: bool = True, **kw: Any) -> Any:
 # --- seasons, leagues -----------------------------------------------------------------------------------------------
 
 
-def _same_window(where: str, rows: List[Mapping[str, Any]], lo: str, hi: str) -> None:
+def _same_window(where: str, rows: list[Mapping[str, Any]], lo: str, hi: str) -> None:
     for row in rows:
         date = row.get("gameDate")
         if not isinstance(date, str) or not lo <= date <= hi:
@@ -405,7 +405,7 @@ def _same_window(where: str, rows: List[Mapping[str, Any]], lo: str, hi: str) ->
             raise AssetFetchError(f"{where}: gmkey {row.get('gmkey')!r} does not match its seasonCode/gameCode/gameNo")
 
 
-def _windows(season: Optional[int], lo: Optional[str], hi: Optional[str]) -> List[Tuple[str, str]]:
+def _windows(season: Optional[int], lo: Optional[str], hi: Optional[str]) -> list[tuple[str, str]]:
     """Request windows: the given dates, or a season's first..last game split at New Year (one calendar year each)."""
     if season is not None:
         if lo or hi:
@@ -423,23 +423,62 @@ def _windows(season: Optional[int], lo: Optional[str], hi: Optional[str]) -> Lis
     return out
 
 
-def _match_list(params: Mapping[str, Any], **kw: Any) -> Tuple[List[Any], Dict[str, Any]]:
+def _match_list(params: Mapping[str, Any], **kw: Any) -> tuple[list[Any], dict[str, Any]]:
     season = params.get("season")
     wins = _windows(None if season is None else _season_arg(season), params.get("fromDate"), params.get("toDate"))
-    rows: List[Any] = []
+    rows: list[Any] = []
     # one window is one request (its 204 is the route's {}); several windows leave a season incomplete on a 204
     with _rt._no_content_unknown("api.kbl.or.kr/match/list (a window of several)") if len(wins) > 1 else nullcontext():
         for lo, hi in wins:
             part = _list("api.kbl.or.kr/match/list", _fetch("/match/list", {"fromDate": lo, "toDate": hi}, **kw))
             _same_window("api.kbl.or.kr/match/list", _rows(part), lo, hi)
             rows.extend(part)
-    stamp: Dict[str, Any] = {"from_date": wins[0][0], "to_date": wins[-1][1]}
+    stamp: dict[str, Any] = {"from_date": wins[0][0], "to_date": wins[-1][1]}
     if season is not None:
         stamp["season"] = _season_arg(season)
     return rows, stamp
 
 
-def _season_route(name: str, season: Any, params: Mapping[str, Any], **kw: Any) -> Tuple[Any, Dict[str, Any]]:
+def _team_tracks(where: str, code: int, glkey: str, /, **kw: Any) -> Any:
+    body = _fetch(f"/league/rank/{glkey}/team-tracks", None, **kw)
+    lo, hi = next((r[3], r[4]) for r in codes.SEASONS if r[0] == code)
+    rounds = _rows(_obj(body).get("rounds"))
+    if not rounds:
+        raise NoDataError(f"{where}: no rounds for {glkey}")
+    for rd in rounds:
+        if not (isinstance(rd.get("fromDate"), str) and lo <= rd["fromDate"] <= hi):
+            raise AssetFetchError(f"{where}: round {rd!r} is outside season {code} ({lo}..{hi})")
+    return body
+
+
+def _playoff(where: str, code: int, glkey: str, /, **kw: Any) -> tuple[Any, str]:
+    new = code >= _NEW_PLAYOFF_FROM
+    body = _fetch(f"/league/playoff/{'new/' if new else ''}{glkey}", None, **kw)
+    seeds = _rows(_obj(body).get("defaultRank"))
+    if not seeds:
+        raise NoDataError(f"{where}: no playoff bracket for {glkey}")
+    bad = [s.get("seasonCode") for s in seeds if not _same(s.get("seasonCode"), code)]
+    for key, games in _obj(_obj(body).get("result")).items():
+        if str(key).startswith("game") and isinstance(games, list):
+            bad += [
+                g["gmkey"].get("seasonCode") for g in _rows(games) if _obj(g.get("gmkey")).get("seasonCode") != code
+            ]
+    if bad:
+        raise AssetFetchError(f"{where}: asked for seasonCode {code}, the bracket has {bad[:3]}")
+    return body, "new" if new else "old"
+
+
+def _rank(where: str, code: int, glkey: str, gc: str, /, **kw: Any) -> list[Any]:
+    rows = _list(where, _fetch(f"/league/rank/{glkey}", None, **kw))
+    for r in _rows(rows):
+        if not (_same(r.get("seasonCode"), code) and _same(r.get("gameCode"), gc)):
+            raise AssetFetchError(
+                f"{where}: asked for {glkey}, got seasonCode={r.get('seasonCode')!r} gameCode={r.get('gameCode')!r}"
+            )
+    return rows
+
+
+def _season_route(name: str, season: Any, params: Mapping[str, Any], **kw: Any) -> tuple[Any, dict[str, Any]]:
     division = params.get("division") or "kbl"
     if name in ("playoff", "round_mvp"):
         if division != "kbl":
@@ -454,37 +493,11 @@ def _season_route(name: str, season: Any, params: Mapping[str, Any], **kw: Any) 
     if name == "season_players":
         rows = _list(where, _fetch(f"/leagues/{glkey}/stats/players", None, **kw))
     elif name == "rank":
-        rows = _list(where, _fetch(f"/league/rank/{glkey}", None, **kw))
-        for r in _rows(rows):
-            if not (_same(r.get("seasonCode"), code) and _same(r.get("gameCode"), gc)):
-                raise AssetFetchError(
-                    f"{where}: asked for {glkey}, got seasonCode={r.get('seasonCode')!r} gameCode={r.get('gameCode')!r}"
-                )
+        rows = _rank(where, code, glkey, gc, **kw)
     elif name == "team_tracks":
-        body = _fetch(f"/league/rank/{glkey}/team-tracks", None, **kw)
-        lo, hi = next((r[3], r[4]) for r in codes.SEASONS if r[0] == code)
-        rounds = _rows(_obj(body).get("rounds"))
-        if not rounds:
-            raise NoDataError(f"{where}: no rounds for {glkey}")
-        for rd in rounds:
-            if not (isinstance(rd.get("fromDate"), str) and lo <= rd["fromDate"] <= hi):
-                raise AssetFetchError(f"{where}: round {rd!r} is outside season {code} ({lo}..{hi})")
-        return body, stamp
+        return _team_tracks(where, code, glkey, **kw), stamp
     elif name == "playoff":
-        new = code >= _NEW_PLAYOFF_FROM
-        body = _fetch(f"/league/playoff/{'new/' if new else ''}{glkey}", None, **kw)
-        seeds = _rows(_obj(body).get("defaultRank"))
-        if not seeds:
-            raise NoDataError(f"{where}: no playoff bracket for {glkey}")
-        bad = [s.get("seasonCode") for s in seeds if not _same(s.get("seasonCode"), code)]
-        for key, games in _obj(_obj(body).get("result")).items():
-            if str(key).startswith("game") and isinstance(games, list):
-                bad += [
-                    g["gmkey"].get("seasonCode") for g in _rows(games) if _obj(g.get("gmkey")).get("seasonCode") != code
-                ]
-        if bad:
-            raise AssetFetchError(f"{where}: asked for seasonCode {code}, the bracket has {bad[:3]}")
-        stamp["format"] = "new" if new else "old"
+        body, stamp["format"] = _playoff(where, code, glkey, **kw)
         return body, stamp
     else:  # round_mvp
         rows = _list(where, _fetch(f"/league/round-mvp/{code}", None, **kw))
@@ -499,13 +512,13 @@ def _season_route(name: str, season: Any, params: Mapping[str, Any], **kw: Any) 
 # --- the getter -----------------------------------------------------------------------------------------------------
 
 
-def _wrap(data: Any, stamp: Mapping[str, Any]) -> Dict[str, Any]:
-    out: Dict[str, Any] = dict(data) if isinstance(data, dict) else {"items": data}
+def _wrap(data: Any, stamp: Mapping[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = dict(data) if isinstance(data, dict) else {"items": data}
     out[REQUEST_KEY] = dict(stamp)
     return out
 
 
-def _build_query(qs: Dict[str, Any]) -> Dict[str, Any]:
+def _build_query(qs: dict[str, Any]) -> dict[str, Any]:
     """The query for the docs' example URLs: ``shooters`` is read here and never sent."""
     return {k: v for k, v in qs.items() if k != "shooters"}
 

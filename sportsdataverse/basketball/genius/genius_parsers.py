@@ -45,7 +45,7 @@ from __future__ import annotations
 import html as htmllib
 import json
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Optional, Sequence, Union
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -74,7 +74,7 @@ _REQUEST = "_request"
 
 #: ORG code -> season shape: ``split`` = a season over two calendar years (Genius year = START year),
 #: ``calendar`` = one calendar year (Genius year = END year). From the maintainers' org registry.
-ORG_SPAN: Dict[str, str] = {
+ORG_SPAN: dict[str, str] = {
     "ESAKE": "split",
     "POL": "split",
     "HKS": "split",
@@ -103,13 +103,13 @@ ORG_SPAN: Dict[str, str] = {
 #: Calendar orgs whose labels spell two years although one season is played in one, from this Genius year on: the
 #: Genius year wins over the label. MPBL's "2025-2026" ran from March to December 2025 and its "2026-27 Tournament"
 #: from April to December 2026 (schedules read 2026-12-27), while "2018-19" and "2019-20" did span two years.
-GENIUS_YEAR_WINS_FROM: Dict[str, int] = {"MPBL": 2021}
+GENIUS_YEAR_WINS_FROM: dict[str, int] = {"MPBL": 2021}
 
 # ------------------------------------------------------------------------------ schemas
 INT, FLT, STR = pl.Int64, pl.Float64, pl.String
 
 #: (wire key, dtype) of the per-player box-score stats, ``tm.<tno>.pl.<pno>.<key>``.
-_PLAYER_STATS: Tuple[Tuple[str, Any], ...] = (
+_PLAYER_STATS: tuple[tuple[str, Any], ...] = (
     ("sFieldGoalsMade", INT),
     ("sFieldGoalsAttempted", INT),
     ("sFieldGoalsPercentage", FLT),
@@ -147,7 +147,7 @@ _PLAYER_STATS: Tuple[Tuple[str, Any], ...] = (
     ("eff_7", INT),
 )
 #: Team totals ``tm.<tno>.tot_<key>``: the player stats the team also totals, plus team-only counters.
-_TEAM_ONLY: Tuple[Tuple[str, Any], ...] = (
+_TEAM_ONLY: tuple[tuple[str, Any], ...] = (
     ("sBenchPoints", INT),
     ("sBiggestLead", INT),
     ("sBiggestScoringRun", INT),
@@ -190,7 +190,7 @@ def _player_wire(col: str) -> str:
     raise KeyError(col)
 
 
-SCHEMAS: Dict[str, Dict[str, Any]] = {
+SCHEMAS: dict[str, dict[str, Any]] = {
     "game": {
         "match_id": INT,
         "period": INT,
@@ -373,7 +373,7 @@ SCHEMAS: Dict[str, Dict[str, Any]] = {
 # ------------------------------------------------------------------------------ scalars
 
 
-def _int(v: Any) -> Optional[int]:
+def _int(v: Any) -> int | None:
     """An integer from an int, an integral float or a digit string; ``None`` for anything else."""
     if isinstance(v, bool):
         return None
@@ -386,7 +386,7 @@ def _int(v: Any) -> Optional[int]:
     return None
 
 
-def _num(v: Any) -> Optional[float]:
+def _num(v: Any) -> float | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
@@ -399,13 +399,13 @@ def _num(v: Any) -> Optional[float]:
     return None
 
 
-def _str(v: Any) -> Optional[str]:
+def _str(v: Any) -> str | None:
     if v is None or isinstance(v, (dict, list)):
         return None
     return str(v)
 
 
-def _seconds(v: Any) -> Optional[int]:
+def _seconds(v: Any) -> int | None:
     """``'35:08'`` -> 2108; ``'199:60'`` -> 12000 (as printed); an integer or other text -> ``None``."""
     m = re.fullmatch(r"\s*(\d+):(\d{1,2})\s*", v) if isinstance(v, str) else None
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
@@ -421,7 +421,7 @@ def _cast(value: Any, dtype: Any) -> Any:
     return _str(value)
 
 
-def _frame(rows: List[Dict[str, Any]], name: str, return_as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], name: str, return_as_pandas: bool) -> Frame:
     """``rows`` as the pinned frame ``name`` (missing keys are nulls, extra keys are dropped)."""
     schema = SCHEMAS[name]
     if rows:
@@ -431,7 +431,7 @@ def _frame(rows: List[Dict[str, Any]], name: str, return_as_pandas: bool) -> Fra
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _req(raw: Any) -> Dict[str, Any]:
+def _req(raw: Any) -> dict[str, Any]:
     r = raw.get(_REQUEST) if isinstance(raw, dict) else None
     return r if isinstance(r, dict) else {}
 
@@ -444,7 +444,7 @@ def _game_ok(raw: Any) -> bool:
 # ------------------------------------------------------------------------------ data.json frames
 
 
-def parse_genius_game(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_genius_game(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One row for a ``data.json`` game: clock, period state, the two teams' scores and the officials.
 
     Args:
@@ -477,7 +477,7 @@ def parse_genius_game(raw: Any, *, return_as_pandas: bool = False, columns: Opti
             ) or _str(node.get("name"))
         return _str(raw.get(flat))
 
-    row: Dict[str, Any] = {
+    row: dict[str, Any] = {
         "match_id": _req(raw).get("match_id"),
         "period": raw.get("period"),
         "period_type": raw.get("periodType"),
@@ -502,9 +502,7 @@ def parse_genius_game(raw: Any, *, return_as_pandas: bool = False, columns: Opti
     return _frame([row], "game", return_as_pandas)
 
 
-def parse_genius_team_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_genius_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team box score of a ``data.json`` game: one row per team (``tno`` 1 and 2).
 
     Args:
@@ -559,9 +557,7 @@ def parse_genius_team_box(
     return _frame(rows, "team_box", return_as_pandas)
 
 
-def parse_genius_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_genius_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Player box score of a ``data.json`` game: one row per player of both teams.
 
     Args:
@@ -617,7 +613,7 @@ def parse_genius_player_box(
     return _frame(rows, "player_box", return_as_pandas)
 
 
-def parse_genius_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_genius_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of a ``data.json`` game, one row per action, newest first as the feed sends it.
 
     Args:
@@ -682,7 +678,7 @@ def parse_genius_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _frame(rows, "pbp", return_as_pandas)
 
 
-def parse_genius_shots(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_genius_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Shot chart of a ``data.json`` game: one row per field-goal attempt of both teams.
 
     Args:
@@ -760,7 +756,7 @@ _COMPETITION_MAP = {
 
 @_data_only
 def parse_genius_competition_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The recent-games window of a competition (``data/competition/{compId}.json``).
 
@@ -805,7 +801,7 @@ def _text(fragment: str) -> str:
     return re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", fragment or ""))).strip()
 
 
-def _parse_u(page: str) -> Dict[str, Any]:
+def _parse_u(page: str) -> dict[str, Any]:
     # Shells of 2015-16 games have no such inputs: the data path, the page class and og:description name them.
     mid = re.search(r'id\s*=\s*"matchId"\s+value\s*=\s*"(\d+)"', page) or re.search(
         r'id\s*=\s*"datapath"\s+value\s*=\s*"/data/(\d+)/"', page
@@ -828,7 +824,7 @@ _COMPDATA = re.compile(
 )
 
 
-def _parse_chooser(page: str) -> Dict[str, Any]:
+def _parse_chooser(page: str) -> dict[str, Any]:
     rows, seen = [], set()
     for url, cid, label, league, year, cid2 in _COMPDATA.findall(page):
         if cid != cid2 or cid in seen:
@@ -848,7 +844,7 @@ def _parse_chooser(page: str) -> Dict[str, Any]:
     return {"selected_comp_id": int(sel.group(1)) if sel else None, "competitions": rows}
 
 
-def _team(block: str, side: str) -> Dict[str, Any]:
+def _team(block: str, side: str) -> dict[str, Any]:
     part = re.search(
         rf'<div class="{side}-team">(.*?)<div class="team-score {side}score">\s*<div class="fake-cell">([^<]*)</div>',
         block,
@@ -868,7 +864,7 @@ def _team(block: str, side: str) -> Dict[str, Any]:
     }
 
 
-def _parse_schedule(page: str) -> Dict[str, Any]:
+def _parse_schedule(page: str) -> dict[str, Any]:
     """The games of a page, refused when its HTML comments (or what looks like one) hold any part of a game."""
     matches = _schedule_blocks(page)
     if _schedule_blocks(re.sub(r"<!--.*?(?:-->|\Z)", "", page, flags=re.S)) != matches:
@@ -878,7 +874,7 @@ def _parse_schedule(page: str) -> Dict[str, Any]:
     return {"matches": matches}
 
 
-def _schedule_blocks(page: str) -> List[Dict[str, Any]]:
+def _schedule_blocks(page: str) -> list[dict[str, Any]]:
     matches = []
     for b in re.split(r'(?=<div class="match-wrap )', page)[1:]:
         head = re.match(r'<div class="match-wrap STATUS_(\w+)"\s+id\s*=\s*"extfix_(\d{1,18})"', b)
@@ -906,7 +902,7 @@ def _schedule_blocks(page: str) -> List[Dict[str, Any]]:
     return matches
 
 
-def _parse_embednf(text: str) -> Dict[str, Any]:
+def _parse_embednf(text: str) -> dict[str, Any]:
     try:
         env = json.loads(text)
     except ValueError:
@@ -916,7 +912,7 @@ def _parse_embednf(text: str) -> Dict[str, Any]:
     return _parse_schedule(env["html"])
 
 
-def _parse_widget(js: str) -> Dict[str, Any]:
+def _parse_widget(js: str) -> dict[str, Any]:
     m = re.search(r'var html = ("(?:[^"\\]|\\.)*")\s*;', js, re.S)
     if not m:
         raise _NotParsed("the widget script has no 'var html' payload")
@@ -951,7 +947,14 @@ def _parse_widget(js: str) -> Dict[str, Any]:
     return {"matches": rows}
 
 
-def _page_record(kind: str, text: str) -> Dict[str, Any]:
+def _check_complete_page(kind: str, text: str) -> None:
+    if not (text or "").strip():
+        raise _NotParsed("empty body (an org without hosted pages answers an empty 200)", empty=True)
+    if kind in ("u", "chooser", "schedule") and not text.rstrip().endswith("</html>"):
+        raise _NotParsed("the page is cut off (no closing </html>)")
+
+
+def _page_record(kind: str, text: str) -> dict[str, Any]:
     """Reduce a fetched page to its record (the maintainers' capture record shape).
 
     Args:
@@ -965,10 +968,7 @@ def _page_record(kind: str, text: str) -> Dict[str, Any]:
         _NotParsed: the page is empty, truncated or not the expected kind. ``empty`` is true when the answer
             is a legitimate "nothing here" (an org without hosted pages answers an empty 200).
     """
-    if not (text or "").strip():
-        raise _NotParsed("empty body (an org without hosted pages answers an empty 200)", empty=True)
-    if kind in ("u", "chooser", "schedule") and not text.rstrip().endswith("</html>"):
-        raise _NotParsed("the page is cut off (no closing </html>)")
+    _check_complete_page(kind, text)
     if kind == "u":
         rec = _parse_u(text)
         if rec["match_id"] is None or rec["comp_id"] is None:
@@ -996,7 +996,7 @@ def _page_record(kind: str, text: str) -> Dict[str, Any]:
 
 
 def parse_genius_match_competition(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The competition of a game, from its ``/u/{org}/{matchId}/`` LiveStats shell.
 
@@ -1022,7 +1022,7 @@ def parse_genius_match_competition(
     return _frame([{**raw, "org": _req(raw).get("org")}], "match_competition", return_as_pandas)
 
 
-def season_end(label: Optional[str], year: Optional[int], span: Optional[str]) -> Tuple[Optional[int], str]:
+def season_end(label: str | None, year: int | None, span: str | None) -> tuple[int | None, str]:
     """The sdv END-year season of a competition, and the rule that produced it.
 
     1. A two-year span in the label (``"2019 - 20"``, ``"2023-2024"``, ``"26-27"``) gives its second year.
@@ -1063,7 +1063,7 @@ def season_end(label: Optional[str], year: Optional[int], span: Optional[str]) -
 
 
 def parse_genius_competitions(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Every competition of an org (the hosted WebStats competition chooser), with its END-year season.
 
@@ -1113,9 +1113,7 @@ def parse_genius_competitions(
     return _frame(rows, "competitions", return_as_pandas)
 
 
-def parse_genius_schedule(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_genius_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Every match of a hosted competition schedule (plain or ``embednf`` variant).
 
     Args:
@@ -1143,7 +1141,7 @@ def parse_genius_schedule(
 
 
 def parse_genius_widget_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The latest games a league site's results widget shows (JavaScript widget, no proxy needed).
 

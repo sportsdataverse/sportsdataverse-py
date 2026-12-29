@@ -258,6 +258,94 @@ def blue_chip_ratio(recruits: pl.DataFrame, *, window: int = 4, division: str = 
     )
 
 
+_TALENT_SCHEMA: dict[str, pl.PolarsDataType] = {
+    "season": pl.Int64,
+    "team_id": pl.Utf8,
+    "team": pl.Utf8,
+    "talent_composite": pl.Float64,
+    "talent_rank": pl.Int64,
+    "blue_chip_ratio": pl.Float64,
+    "n_recruits": pl.Int64,
+}
+
+
+def _class_points(
+    recruits: pl.DataFrame, star_points: dict[int, float], max_class_size: int, rank_decay: float
+) -> pl.DataFrame:
+    pointed = recruits.with_columns(
+        pl.col("stars").replace_strict(star_points, default=0.0, return_dtype=pl.Float64).alias("star_points")
+    )
+    # DIMINISHING RETURNS BY RANK WITHIN THE CLASS.
+    #
+    # The i-th best signee contributes `star_points * i**-rank_decay`, so a
+    # class's 30th man is worth a fraction of its 1st. A flat sum measured
+    # class VOLUME instead of talent: on the live feed it ranked Air Force 7th
+    # nationally off 200 signees at a 0.000 blue-chip ratio, and Washington
+    # State 6th off 142 at 0.035 -- service academies and teams whose 247 pages
+    # include preferred walk-ons out-accumulate a 20-man class of blue chips.
+    #
+    # `rank_decay` was CHOSEN BY MEASUREMENT, not taste: swept 0.00-1.50 against
+    # Spearman(talent, actual wins) over 2019/2021-2024 FBS, which peaks at 0.75
+    # (rho 0.2627 at decay 0, 0.2944 at 0.75, falling to 0.2759 by 1.50). Air
+    # Force moves 16th -> 60th across that same sweep. See
+    # dev/ notes; the sweep runs offline from the cfbfastR-cfb-raw recruit store.
+    #
+    # `max_class_size` is retained as a hard floor on top of the decay, but it
+    # is now nearly redundant -- capped vs uncapped differed by 0.005 Spearman,
+    # inside noise, because the decay already crushes the tail.
+    ranked = pointed.with_columns(
+        pl.col("star_points").rank("ordinal", descending=True).over(["season", "team_id"]).alias("class_rank")
+    ).filter(pl.col("class_rank") <= max_class_size)
+    return (
+        ranked.with_columns(
+            (pl.col("star_points") * pl.col("class_rank").cast(pl.Float64) ** (-rank_decay)).alias("_w")
+        )
+        .group_by(["season", "team_id"])
+        .agg(
+            pl.col("_w").sum().alias("class_points"),
+            pl.col("team").drop_nulls().first().alias("team"),
+        )
+    )
+
+
+def _season_talent(per_class: pl.DataFrame, weights: tuple[float, ...], season_list: list[int]) -> pl.DataFrame:
+    weighted = pl.concat(
+        [
+            per_class.with_columns(
+                (pl.col("season") + age).alias("target_season"),
+                (pl.col("class_points") * weights[age]).alias("weighted_points"),
+            )
+            for age in range(len(weights))
+        ]
+    )
+    return (
+        weighted.filter(pl.col("target_season").is_in(season_list))
+        .group_by(["target_season", "team_id"])
+        .agg(
+            pl.col("weighted_points").sum().alias("talent_composite"),
+            pl.col("team").drop_nulls().first().alias("team"),
+        )
+        .rename({"target_season": "season"})
+    )
+
+
+def _with_247_composite(talent: pl.DataFrame, composite_247: pl.DataFrame) -> pl.DataFrame:
+    required = {"season", "team_id", "talent_247"}
+    if not required <= set(composite_247.columns):
+        raise ValueError(f"composite_247 must carry columns {sorted(required)}")
+    assert talent.schema["team_id"] == composite_247.schema["team_id"]
+    assert talent.schema["season"] == composite_247.schema["season"]
+    return (
+        talent.join(
+            composite_247.select("season", "team_id", "talent_247"),
+            on=["season", "team_id"],
+            how="left",
+        )
+        .with_columns(pl.coalesce(pl.col("talent_247"), pl.col("talent_composite")).alias("talent_composite"))
+        .drop("talent_247")
+    )
+
+
 def cfb_roster_talent(
     seasons: int | list[int],
     *,
@@ -322,15 +410,6 @@ def cfb_roster_talent(
     .. _247Sports Team Talent Composite: https://247sports.com/season/2023-football/collegeteamtalentcomposite/
     .. _recruitR: https://github.com/sportsdataverse/recruitR
     """
-    out_schema: dict[str, pl.PolarsDataType] = {
-        "season": pl.Int64,
-        "team_id": pl.Utf8,
-        "team": pl.Utf8,
-        "talent_composite": pl.Float64,
-        "talent_rank": pl.Int64,
-        "blue_chip_ratio": pl.Float64,
-        "n_recruits": pl.Int64,
-    }
     consts = get_constants(division)
     weights = consts.class_recency_weights
     window = len(weights)
@@ -341,64 +420,14 @@ def cfb_roster_talent(
     if isinstance(recruits, pd.DataFrame):  # defensive; loader defaults to polars
         recruits = pl.from_pandas(recruits)
     if recruits.height == 0:
-        empty = pl.DataFrame(schema=out_schema)
+        empty = pl.DataFrame(schema=_TALENT_SCHEMA)
         return empty.to_pandas() if return_as_pandas else empty
     # Drop rows with no ESPN id: 247 covers far more schools than the FBS
     # crosswalk, and grouping them would mint a single bogus "team" holding
     # every unmapped school's recruits.
     recruits = recruits.filter(pl.col("team_id").is_not_null())
-    pointed = recruits.with_columns(
-        pl.col("stars").replace_strict(consts.star_points, default=0.0, return_dtype=pl.Float64).alias("star_points")
-    )
-    # DIMINISHING RETURNS BY RANK WITHIN THE CLASS.
-    #
-    # The i-th best signee contributes `star_points * i**-rank_decay`, so a
-    # class's 30th man is worth a fraction of its 1st. A flat sum measured
-    # class VOLUME instead of talent: on the live feed it ranked Air Force 7th
-    # nationally off 200 signees at a 0.000 blue-chip ratio, and Washington
-    # State 6th off 142 at 0.035 -- service academies and teams whose 247 pages
-    # include preferred walk-ons out-accumulate a 20-man class of blue chips.
-    #
-    # `rank_decay` was CHOSEN BY MEASUREMENT, not taste: swept 0.00-1.50 against
-    # Spearman(talent, actual wins) over 2019/2021-2024 FBS, which peaks at 0.75
-    # (rho 0.2627 at decay 0, 0.2944 at 0.75, falling to 0.2759 by 1.50). Air
-    # Force moves 16th -> 60th across that same sweep. See
-    # dev/ notes; the sweep runs offline from the cfbfastR-cfb-raw recruit store.
-    #
-    # `max_class_size` is retained as a hard floor on top of the decay, but it
-    # is now nearly redundant -- capped vs uncapped differed by 0.005 Spearman,
-    # inside noise, because the decay already crushes the tail.
-    ranked = pointed.with_columns(
-        pl.col("star_points").rank("ordinal", descending=True).over(["season", "team_id"]).alias("class_rank")
-    ).filter(pl.col("class_rank") <= max_class_size)
-    per_class = (
-        ranked.with_columns(
-            (pl.col("star_points") * pl.col("class_rank").cast(pl.Float64) ** (-rank_decay)).alias("_w")
-        )
-        .group_by(["season", "team_id"])
-        .agg(
-            pl.col("_w").sum().alias("class_points"),
-            pl.col("team").drop_nulls().first().alias("team"),
-        )
-    )
-    weighted = pl.concat(
-        [
-            per_class.with_columns(
-                (pl.col("season") + age).alias("target_season"),
-                (pl.col("class_points") * weights[age]).alias("weighted_points"),
-            )
-            for age in range(window)
-        ]
-    )
-    talent = (
-        weighted.filter(pl.col("target_season").is_in(season_list))
-        .group_by(["target_season", "team_id"])
-        .agg(
-            pl.col("weighted_points").sum().alias("talent_composite"),
-            pl.col("team").drop_nulls().first().alias("team"),
-        )
-        .rename({"target_season": "season"})
-    )
+    per_class = _class_points(recruits, consts.star_points, max_class_size, rank_decay)
+    talent = _season_talent(per_class, weights, season_list)
     bcr = blue_chip_ratio(recruits, window=window, division=division)
     assert talent.schema["team_id"] == bcr.schema["team_id"]
     talent = talent.join(
@@ -407,25 +436,12 @@ def cfb_roster_talent(
         how="left",
     )
     if composite_247 is not None:
-        required = {"season", "team_id", "talent_247"}
-        if not required <= set(composite_247.columns):
-            raise ValueError(f"composite_247 must carry columns {sorted(required)}")
-        assert talent.schema["team_id"] == composite_247.schema["team_id"]
-        assert talent.schema["season"] == composite_247.schema["season"]
-        talent = (
-            talent.join(
-                composite_247.select("season", "team_id", "talent_247"),
-                on=["season", "team_id"],
-                how="left",
-            )
-            .with_columns(pl.coalesce(pl.col("talent_247"), pl.col("talent_composite")).alias("talent_composite"))
-            .drop("talent_247")
-        )
+        talent = _with_247_composite(talent, composite_247)
     out = (
         talent.with_columns(
             pl.col("talent_composite").rank("dense", descending=True).over("season").cast(pl.Int64).alias("talent_rank")
         )
-        .select(*out_schema)
+        .select(*_TALENT_SCHEMA)
         .sort("season", "talent_rank")
     )
     return out.to_pandas() if return_as_pandas else out

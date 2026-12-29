@@ -45,6 +45,17 @@ def test_adapter_produces_espn_summary_shape():
     assert ":" in p["clock"]["displayValue"]  # MM:SS
 
 
+def test_fox_event_tags_take_precedence_over_pass_and_penalty_text():
+    summary = fox_to_espn_summary(_load_fox("fox/fox_cfb_401856679.json"))
+    by_id = {str(p["id"]): p for d in summary["drives"]["previous"] for p in d["plays"]}
+    sack = by_id["43065126"]
+    assert "pass" in sack["text"] and "PENALTY" in sack["text"]
+    assert sack["type"]["text"] == "Sack"
+    interception = by_id["43065138"]
+    assert "pass INTERCEPTED" in interception["text"]
+    assert interception["type"]["text"] == "Pass Interception Return"
+
+
 def test_archive_format_raises():
     fox = _load_fox()
     # strip modalPlay from every play -> looks like an archive-format game

@@ -69,8 +69,18 @@ def auc(y_true: np.ndarray, p_pred: np.ndarray) -> float:
 # ---------------------------------------------------------------------------
 
 
-def _add_intercept(X: np.ndarray) -> np.ndarray:
-    return np.column_stack([np.ones(X.shape[0]), X])
+def _add_intercept(X: np.ndarray) -> np.ndarray[tuple[int, int], np.dtype[np.float64]]:
+    features = np.asarray(X, dtype=np.float64)
+    design: np.ndarray[tuple[int, int], np.dtype[np.float64]] = np.column_stack([np.ones(features.shape[0]), features])
+    return design
+
+
+def _draft_targets(y: np.ndarray, rows: int) -> np.ndarray[tuple[int], np.dtype[np.float64]]:
+    """Keep a column target from broadcasting across all rows in IRLS."""
+    targets: np.ndarray[tuple[int], np.dtype[np.float64]] = np.asarray(y, dtype=np.float64)
+    if targets.shape != (rows,):
+        raise ValueError(f"Expected y with shape ({rows},), got {targets.shape}")
+    return targets
 
 
 def ridge_fit(X: np.ndarray, y: np.ndarray, lam: float) -> np.ndarray:
@@ -94,11 +104,13 @@ def ridge_fit(X: np.ndarray, y: np.ndarray, lam: float) -> np.ndarray:
             y = X @ np.array([1.0, -2.0]) + 3.0
             beta = ridge_fit(X, y, lam=1e-3)
     """
-    Xi = _add_intercept(np.asarray(X, dtype=float))
+    Xi = _add_intercept(X)
+    yv = _draft_targets(y, Xi.shape[0])
     p = Xi.shape[1]
     reg = lam * np.eye(p)
     reg[0, 0] = 0.0
-    return np.asarray(np.linalg.solve(Xi.T @ Xi + reg, Xi.T @ np.asarray(y, dtype=float)))
+    beta: np.ndarray[tuple[int], np.dtype[np.float64]] = np.linalg.solve(Xi.T @ Xi + reg, Xi.T @ yv)
+    return beta
 
 
 def logistic_fit_irls(X: np.ndarray, y: np.ndarray, *, max_iter: int = 50, tol: float = 1e-8) -> np.ndarray:
@@ -122,9 +134,9 @@ def logistic_fit_irls(X: np.ndarray, y: np.ndarray, *, max_iter: int = 50, tol: 
             y = (X[:, 0] > 0).astype(int)
             beta = logistic_fit_irls(X, y)
     """
-    Xi = _add_intercept(np.asarray(X, dtype=float))
-    yv = np.asarray(y, dtype=float)
-    beta = np.zeros(Xi.shape[1])
+    Xi = _add_intercept(X)
+    yv = _draft_targets(y, Xi.shape[0])
+    beta: np.ndarray[tuple[int], np.dtype[np.float64]] = np.zeros(Xi.shape[1], dtype=np.float64)
     for _ in range(max_iter):
         eta = Xi @ beta
         mu = expit(eta)  # 1 / (1 + exp(-eta)) without overflowing once separable data drives |eta| up
@@ -135,7 +147,7 @@ def logistic_fit_irls(X: np.ndarray, y: np.ndarray, *, max_iter: int = 50, tol: 
             beta = beta_new
             break
         beta = beta_new
-    return np.asarray(beta)
+    return beta
 
 
 # ---------------------------------------------------------------------------

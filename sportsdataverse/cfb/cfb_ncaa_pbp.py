@@ -26,7 +26,7 @@ from itertools import pairwise
 from typing import TYPE_CHECKING
 
 import polars as pl
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.cfb.cfb_ncaa_text_flags import add_ncaa_text_flags
 
@@ -689,8 +689,8 @@ def _named_actors(text: str) -> dict[str, str | None]:
     return {k: _clean_name(v) for k, v in found.items()}
 
 
-def _decompose_play_text(text: str) -> dict:
-    out: dict = dict.fromkeys(_DECOMP_KEYS)
+def _play_body(text: str, out: dict) -> str:
+    """Extract the header and keep only the ruling in effect after any review."""
     cm = _CLOCK_RE.match(text)
     if cm:
         out["clock"] = cm.group(1)
@@ -703,26 +703,30 @@ def _decompose_play_text(text: str) -> dict:
     # ("... PLAY OVERTURNED. (Original Play: ... TOUCHDOWN ...)"); only the ruling before
     # the note is the play (play_text keeps the whole string)
     text = _FAKE_PUNT_RE.sub("", _NICKNAME_RE.sub("", _REVIEW_RE.split(text, 1)[0]))
-    text = _BRACKET_NICKNAME_RE.sub(r"\1", text)
+    return _BRACKET_NICKNAME_RE.sub(r"\1", text)
+
+
+def _recognize_play(text: str) -> tuple[str, str | None]:
+    """A timeout note can prefix a real snap. Classify the text left after removing it."""
     tl = text.lower()
 
     # non-play markers -- classify + return early (no per-play fields apply)
     if "drive start at" in tl or _POSSESSION_RE.match(text):  # "AKR ball on AKR20."
-        out["play_type"] = "drive_start"
-        return out
+        return text, "drive_start"
     if re.search(r"(start|end) of (1st|2nd|3rd|4th) quarter|end of game|end of (?:the )?half", tl):
-        out["play_type"] = "period_marker"
-        return out
+        return text, "period_marker"
     if "timeout" in tl:
         play = _TIMEOUT_NOTE_RE.sub("", text)
         if play == text or not _SNAP_VERB_RE.search(play):
-            out["play_type"] = "timeout"
-            return out
+            return text, "timeout"
         text, tl = play, play.lower()
     if "will receive" in tl or "will defend" in tl or "won the toss" in tl:
-        out["play_type"] = "coin_toss"
-        return out
+        return text, "coin_toss"
+    return text, _play_kind(tl)
 
+
+def _common_play_fields(text: str, out: dict) -> None:
+    tl = text.lower()
     # universal flags (case-sensitive caps markers)
     out["is_first_down"] = "1ST DOWN" in text
     # "TOUCHDOWN nullified by penalty" scored nothing
@@ -754,10 +758,9 @@ def _decompose_play_text(text: str) -> dict:
     else:
         out["penalty_flag"] = "PENALTY" in text
 
-    # play type + type-specific fields
-    kind = _play_kind(tl)
+
+def _kick_return_fields(kind: str, text: str, out: dict) -> None:
     if kind == "kickoff":
-        out["play_type"] = "kickoff"
         m = _KICKOFF_RE.search(text)
         if m:
             out["kicker"], out["returner"] = (
@@ -769,7 +772,6 @@ def _decompose_play_text(text: str) -> dict:
         out["kick_yards"] = int(ky.group(1)) if ky else None
         out["return_yards"] = int(ry.group(1)) if ry else None
     elif kind == "punt":
-        out["play_type"] = "punt"
         m = _PUNT_RE.search(text)
         if m:
             out["punter"] = m.group("punter")
@@ -778,8 +780,10 @@ def _decompose_play_text(text: str) -> dict:
         ry = _RET_YDS_RE.search(text)
         out["punt_yards"] = int(py.group(1)) if py else None
         out["return_yards"] = int(ry.group(1)) if ry else None
-    elif kind == "field_goal":
-        out["play_type"] = "field_goal"
+
+
+def _scoring_attempt_fields(kind: str, text: str, out: dict) -> None:
+    if kind == "field_goal":
         m = _FG_RE.search(text)
         if m:
             out["kicker"] = m.group("kicker")
@@ -790,26 +794,25 @@ def _decompose_play_text(text: str) -> dict:
                 fg.group(2).upper() == "GOOD",
             )
     elif kind == "extra_point":
-        out["play_type"] = "extra_point"
         m = _XP_RE.search(text)
         if m:
             out["kicker"] = m.group("kicker")
     elif kind == "two_point":
-        out["play_type"] = "two_point"  # 2-pt conversion ("... attempt Successful/failed")
         tm = _TWOPT_RE.search(text)
         if tm:
             out["passer" if tm.group("kind").lower() == "pass" else "rusher"] = tm.group("player")
-    elif kind == "sack":
-        out["play_type"] = "sack"
+
+
+def _scrimmage_fields(kind: str, text: str, out: dict) -> None:
+    if kind == "sack":
         out["yards_gained"] = _yards_gained(text)
         m = _SACK_RE.search(text)
         if m:
             out["passer"] = m.group("passer")
     elif kind == "pass":
-        out["play_type"] = "pass"
         # the result is in the text whether or not the passer's name matches _NAME
         # (2019 pages print "First Last", which the "Last,First" pattern cannot)
-        complete = "pass complete" in tl
+        complete = "pass complete" in text.lower()
         out["pass_complete"] = complete
         out["yards_gained"] = _yards_gained(text) if complete else 0
         m = _PASS_RE.search(text)
@@ -819,22 +822,33 @@ def _decompose_play_text(text: str) -> dict:
             out["pass_depth"] = (m.groupdict().get("depth") or "").lower() or None
             out["pass_direction"] = (m.groupdict().get("dir") or "").lower() or None
     elif kind == "kneel":
-        out["play_type"] = "kneel"
         out["yards_gained"] = _yards_gained(text)
         m = _KNEEL_RE.search(text)
         if m:
             out["rusher"] = m.group("rusher")
     elif kind == "rush":
-        out["play_type"] = "rush"
         out["yards_gained"] = _credited_run(text, _yards_gained(text))
         m = _RUSH_RE.search(text)
         if m:
             out["rusher"] = m.group("rusher")
             out["run_direction"] = (m.groupdict().get("dir") or "").lower() or None
-    elif out["penalty_flag"]:
-        out["play_type"] = "penalty"
-    else:
-        out["play_type"] = "unknown"
+
+
+def _decompose_play_text(text: str) -> dict:
+    out: dict = dict.fromkeys(_DECOMP_KEYS)
+    text, kind = _recognize_play(_play_body(text, out))
+    if kind in _MARKER_TYPES:
+        out["play_type"] = kind
+        return out
+
+    _common_play_fields(text, out)
+    out["play_type"] = kind or ("penalty" if out["penalty_flag"] else "unknown")
+    if kind in ("kickoff", "punt"):
+        _kick_return_fields(kind, text, out)
+    elif kind in ("field_goal", "extra_point", "two_point"):
+        _scoring_attempt_fields(kind, text, out)
+    elif kind is not None:
+        _scrimmage_fields(kind, text, out)
     for k in ("passer", "rusher", "receiver", "kicker", "punter", "returner", "penalty_player"):
         out[k] = _clean_name(out[k])
     return out
@@ -953,6 +967,36 @@ def _settle_recoveries(rows: list[dict], own: dict[str, str]) -> None:
         r["turnover_type"] = "fumble" if turnover else None
 
 
+def _drive_play_rows(child: Tag, drive: dict, cid: str | None) -> list[dict]:
+    """Read one NCAA play list. Number only rows carrying both field position and text."""
+    rows = []
+    play_number = 0
+    for play in child.find_all("div", recursive=False):
+        spans = play.find_all("span")
+        if len(spans) < 2:
+            continue
+        ddm = _DD_RE.match(_spaces(spans[0].get_text(" ", strip=True)))
+        play_number += 1
+        dist = ddm.group("distance") if ddm else None
+        yl = ddm.group("yard_line") if ddm else None
+        play_text = _spaces(spans[1].get_text(" ", strip=True))
+        row = {
+            "contest_id": cid,
+            "drive_number": drive.get("drive_number"),
+            "play_number": play_number,
+            "offense": drive.get("offense"),
+            "drive_result": drive.get("drive_result"),
+            "drive_scored": drive.get("drive_scored"),
+            "down": _DOWN.get(ddm.group("down").lower()) if ddm else None,
+            "distance": int(dist) if dist and dist.isdigit() else None,
+            "yard_line": yl,
+            "play_text": play_text,
+        }
+        row.update(_decompose_play_text(play_text))
+        rows.append(row)
+    return rows
+
+
 def parse_cfb_ncaa_pbp(
     html: str,
     contest_id: str | int | None = None,
@@ -1029,30 +1073,7 @@ def parse_cfb_ncaa_pbp(
                 }
             elif child.select_one(".headerRight") is None:
                 # play-list div (the header-body div has .headerRight; skip it)
-                play_number = 0
-                for play in child.find_all("div", recursive=False):
-                    spans = play.find_all("span")
-                    if len(spans) < 2:
-                        continue
-                    ddm = _DD_RE.match(_spaces(spans[0].get_text(" ", strip=True)))
-                    play_number += 1
-                    dist = ddm.group("distance") if ddm else None
-                    yl = ddm.group("yard_line") if ddm else None
-                    play_text = _spaces(spans[1].get_text(" ", strip=True))
-                    row = {
-                        "contest_id": cid,
-                        "drive_number": drive.get("drive_number"),
-                        "play_number": play_number,
-                        "offense": drive.get("offense"),
-                        "drive_result": drive.get("drive_result"),
-                        "drive_scored": drive.get("drive_scored"),
-                        "down": _DOWN.get(ddm.group("down").lower()) if ddm else None,
-                        "distance": int(dist) if dist and dist.isdigit() else None,
-                        "yard_line": yl,
-                        "play_text": play_text,
-                    }
-                    row.update(_decompose_play_text(play_text))
-                    rows.append(row)
+                rows.extend(_drive_play_rows(child, drive, cid))
 
     _split_by_known_names(rows)
     _name_the_breakups(rows)

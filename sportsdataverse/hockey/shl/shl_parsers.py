@@ -61,7 +61,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from typing import Any, Union
+from collections.abc import Iterable, Mapping, Sequence
 
 import pandas as pd
 import polars as pl
@@ -99,7 +100,7 @@ _BOX_SIDES = (("homeTeamValue", "home"), ("awayTeamValue", "away"))
 _SCHEDULE_KEYS = ("gameInfo", "games", "playedGames", "upcomingGames")
 _TEAM_PREFIX = {"homeTeamInfo": "homeTeam", "awayTeamInfo": "awayTeam", "venueInfo": "venue", "seriesInfo": "series"}
 # shl_schemas dtype codes -> polars dtypes.
-_SCHEMA_DTYPES: Dict[str, pl.DataType] = {
+_SCHEMA_DTYPES: dict[str, pl.DataType] = {
     "str": pl.Utf8(),
     "int": pl.Int64(),
     "float": pl.Float64(),
@@ -107,7 +108,7 @@ _SCHEMA_DTYPES: Dict[str, pl.DataType] = {
     "list[int]": pl.List(pl.Int64),
 }
 # A wrapper's documented column list -> that endpoint's {column: dtype} (lists are unique per endpoint).
-_BY_COLUMNS: Dict[tuple, Dict[str, pl.DataType]] = {
+_BY_COLUMNS: dict[tuple, dict[str, pl.DataType]] = {
     tuple(cols): {c: _SCHEMA_DTYPES[code] for c, code in cols.items()} for cols in SCHEMAS.values()
 }
 
@@ -118,9 +119,9 @@ def _column(key: str) -> str:
     return re.sub(r"[^0-9a-z_]+", "_", underscore(key)).strip("_")
 
 
-def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flatten(obj: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """Nested dicts -> one flat dict; keys joined by ``_`` (lists stay as values)."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for k, v in obj.items():
         key = f"{prefix}_{k}" if prefix else str(k)
         if isinstance(v, dict) and v:
@@ -130,7 +131,7 @@ def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
     return out
 
 
-def _dict(v: Any) -> Dict[str, Any]:
+def _dict(v: Any) -> dict[str, Any]:
     """``v`` when it is a dict, else ``{}`` (keeps a malformed body from raising)."""
     return v if isinstance(v, dict) else {}
 
@@ -139,13 +140,13 @@ def _dict(v: Any) -> Dict[str, Any]:
 _SSGT_KEYS = ("originalSeasonSeriesGameTypeTeams", "seasonSeriesGameTypeTeams")
 
 
-def _ssgts(body: Any) -> List[Any]:
+def _ssgts(body: Any) -> list[Any]:
     """The ssgt list of one layout-info item: the first of ``_SSGT_KEYS`` that holds a list."""
     item = _dict(body)
     return next((item[k] for k in _SSGT_KEYS if isinstance(item.get(k), list)), [])
 
 
-def _list(v: Any) -> List[Any]:
+def _list(v: Any) -> list[Any]:
     """``v`` when it is a list, else ``[]`` (a wrong-typed value reads as absent)."""
     return v if isinstance(v, list) else []
 
@@ -154,7 +155,7 @@ def _is_number(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def _as_float(v: Any) -> Optional[float]:
+def _as_float(v: Any) -> float | None:
     """A number or numeric string as float; ``None`` when it is neither."""
     if _is_number(v):
         return float(v)
@@ -166,7 +167,7 @@ def _as_float(v: Any) -> Optional[float]:
     return None
 
 
-def _text(v: Any) -> Optional[str]:
+def _text(v: Any) -> str | None:
     if v is None:
         return None
     if isinstance(v, (list, dict)):
@@ -176,7 +177,7 @@ def _text(v: Any) -> Optional[str]:
     return str(v)
 
 
-def _series(name: str, values: List[Any], stat: bool) -> pl.Series:
+def _series(name: str, values: list[Any], stat: bool) -> pl.Series:
     """One column with a dtype taken from the Python types of its values (deterministic)."""
     present = [v for v in values if v is not None]
     if stat and present and all(_as_float(v) is not None for v in present):
@@ -195,10 +196,10 @@ def _frame(rows: Iterable[Mapping[str, Any]], stat_keys: Iterable[str] = ()) -> 
     if not rows:
         return pl.DataFrame()
     stats = set(stat_keys)
-    keys: Dict[str, None] = {}
+    keys: dict[str, None] = {}
     for r in rows:
         keys.update(dict.fromkeys(r))
-    cols: Dict[str, pl.Series] = {}
+    cols: dict[str, pl.Series] = {}
     for k in keys:
         name = _column(k)
         if not name or name in cols:
@@ -225,7 +226,7 @@ def _dtype(column: str) -> pl.DataType:
     return pl.Utf8()
 
 
-def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas: bool) -> Frame:
+def _finish(df: pl.DataFrame, columns: Sequence[str] | None, return_as_pandas: bool) -> Frame:
     """Conform ``df`` to the documented ``columns`` (dtypes from the endpoint's returns schema)."""
     if columns:
         schema = _BY_COLUMNS.get(tuple(columns)) or {c: _dtype(c) for c in columns}
@@ -254,7 +255,7 @@ def _body(raw: Any) -> Any:
 
 
 @_data_only
-def parse_shl(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse any SHL body by the generic row rule (see the module docstring).
 
     Args:
@@ -281,7 +282,7 @@ def parse_shl(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Seq
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    rows: List[Any] = []
+    rows: list[Any] = []
     if isinstance(raw, str) and re.fullmatch(r"[a-z_]{1,40}", raw.strip()):
         rows = [{"provider": raw.strip()}]
     elif isinstance(raw, list):
@@ -294,7 +295,7 @@ def parse_shl(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Seq
 
 
 @_data_only
-def parse_shl_page(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_page(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse a page object (a team, a game header, an athlete profile) into ONE row.
 
     Nested objects become prefixed columns (``home_team_names_code``); lists are JSON-encoded
@@ -331,7 +332,7 @@ def parse_shl_page(raw: Any, *, return_as_pandas: bool = False, columns: Optiona
 # --------------------------------------------------------------------------- dedicated shapers
 
 
-def parse_shl_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse a schedule body: ``game-schedule``, ``last|next-game-day``, ``played|upcoming-games``.
 
     One row per game. ``game_uuid`` is the platform game uuid every gameday route takes; the
@@ -361,14 +362,14 @@ def parse_shl_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    games: List[Any] = []
+    games: list[Any] = []
     if isinstance(raw, dict):
         games = next((raw[k] for k in _SCHEDULE_KEYS if isinstance(raw.get(k), list)), [])
     rows = []
     for g in games:
         if not isinstance(g, dict):
             continue
-        row: Dict[str, Any] = {}
+        row: dict[str, Any] = {}
         for k, v in g.items():
             if k == "uuid":
                 row["gameUuid"] = v
@@ -383,7 +384,7 @@ def parse_shl_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opt
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def _player(prefix: str, rec: Any) -> Dict[str, Any]:
+def _player(prefix: str, rec: Any) -> dict[str, Any]:
     """A pbp player record -> ``<prefix>player_id`` (isa) + its names; ``statistics`` dropped."""
     if not isinstance(rec, dict):
         return {}
@@ -393,17 +394,17 @@ def _player(prefix: str, rec: Any) -> Dict[str, Any]:
     return out
 
 
-def _isa_list(recs: Any) -> Optional[List[Optional[int]]]:
+def _isa_list(recs: Any) -> list[int | None] | None:
     if not isinstance(recs, list):
         return None
-    out: List[Optional[int]] = []
+    out: list[int | None] = []
     for r in recs:
         pid = str(_dict(r).get("playerId"))
         out.append(int(pid) if pid.isdigit() else None)
     return out
 
 
-def parse_shl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/gameday/play-by-play/{game_uuid}``: one row per event, in upstream order.
 
     ``type`` is goal, shot, penalty, goalkeeper (in / out), period or timeout. Shots and goals
@@ -440,7 +441,7 @@ def parse_shl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
     for ev in raw if isinstance(raw, list) else []:
         if not isinstance(ev, dict):
             continue
-        row: Dict[str, Any] = {}
+        row: dict[str, Any] = {}
         for k, v in ev.items():
             if k in ("homeTeam", "awayTeam", "eventTeam") and isinstance(v, dict):
                 row.update(_flatten(v, k[: -len("Team")]))
@@ -457,7 +458,7 @@ def parse_shl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_shl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/gameday/boxscore/{game_uuid}`` or ``/gameday/player-stats/{game_uuid}``.
 
     One row per player and game: skaters from ``stats.{homeTeamValue,awayTeamValue}[]``
@@ -489,7 +490,7 @@ def parse_shl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     stats: set = set()
     body = _dict(raw)
     for group, stats_key, map_key in (("skater", "stats", "players"), ("goalie", "gkStats", "goalkeepers")):
@@ -504,7 +505,7 @@ def parse_shl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
                 info = _dict(rec.get("info"))
                 pid = info.get("playerId")
                 name = _dict(side_names.get(str(pid)))
-                row: Dict[str, Any] = {"teamSide": side, "positionGroup": group, "playerId": pid}
+                row: dict[str, Any] = {"teamSide": side, "positionGroup": group, "playerId": pid}
                 row["teamId"] = info.get("teamId")
                 row["period"] = info.get("period")
                 row.update({k: v for k, v in name.items() if k != "extIds"})
@@ -515,7 +516,7 @@ def parse_shl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _finish(_frame(rows, stats), columns, return_as_pandas)
 
 
-def parse_shl_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/gameday/team-stats/{game_uuid}``: one row per side and period.
 
     ``period`` 0 is the whole game, 1-3 the periods (4+ overtime). The game header of each side
@@ -544,8 +545,8 @@ def parse_shl_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: O
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    rows: List[Dict[str, Any]] = []
-    stat_keys: List[str] = []
+    rows: list[dict[str, Any]] = []
+    stat_keys: list[str] = []
     body = _dict(raw)
     for side in ("home", "away"):
         team = body.get(side)
@@ -564,7 +565,7 @@ def parse_shl_team_stats(raw: Any, *, return_as_pandas: bool = False, columns: O
     return _finish(_frame(rows, stat_keys), columns, return_as_pandas)
 
 
-def parse_shl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/gameday/team-standings/{ssgt_uuid}``: one row per team.
 
     ``team_code`` is the StatNet team code (SAIK), ``team_uuid`` the platform team uuid.
@@ -601,7 +602,7 @@ def parse_shl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
             continue
         info = _dict(rec.get("info"))
         team = _dict(info.get("teamInfo"))
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "season": int(str(start)) + 1 if str(start).isdigit() else None,
             "ssgtUuid": body.get("ssgtUuid"),
             "teamCode": rec.get("id"),
@@ -614,9 +615,9 @@ def parse_shl_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def _isa_by_uuid(players: Any) -> Dict[str, int]:
+def _isa_by_uuid(players: Any) -> dict[str, int]:
     """``players{<isa>: {uuid}}`` -> ``{uuid: isa}``."""
-    out: Dict[str, int] = {}
+    out: dict[str, int] = {}
     if isinstance(players, dict):
         for k, v in players.items():
             if isinstance(v, dict) and v.get("uuid") and str(k).isdigit():
@@ -624,7 +625,7 @@ def _isa_by_uuid(players: Any) -> Dict[str, int]:
     return out
 
 
-def parse_shl_stats_info(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_stats_info(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/statistics-v2/stats-info/{module}`` and the athlete game logs.
 
     One row per ``stats[]`` entry. The stat cells are the module's columns (``gp``, ``tp``,
@@ -670,7 +671,7 @@ def parse_shl_stats_info(raw: Any, *, return_as_pandas: bool = False, columns: O
         if not isinstance(rec, dict):
             continue
         info = _dict(rec.get("info"))
-        row: Dict[str, Any] = {}
+        row: dict[str, Any] = {}
         if isa:
             row["playerId"] = isa.get(str(info.get("uuid")))
         cells = {k: v for k, v in rec.items() if k != "info" and not (k in _PLACEHOLDERS and _is_number(v))}
@@ -682,7 +683,7 @@ def parse_shl_stats_info(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 def parse_shl_player_crosswalk(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Parse the ``players{}`` map of a stats-info body: one row per player (isa -> athlete uuid).
 
@@ -721,7 +722,7 @@ def parse_shl_player_crosswalk(
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_shl_layout(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_layout(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/statistics-v2/layout-info``: one row per SHL ssgt (season + series + game type).
 
     ``season`` is the END year (``season_code`` 2025 = 2025/26 -> 2026); ``game_type`` is
@@ -777,7 +778,7 @@ def parse_shl_layout(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_shl_filter(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_filter(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/sports-v2/season-series-game-types-filter``: one row per series, season and game type.
 
     ``kind`` is series, season or game_type; ``code`` is the series code (SHL, CHL), the season
@@ -824,7 +825,7 @@ def parse_shl_filter(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_shl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/sports-v2/athletes/by-team-uuid/{team_uuid}``: one row per player of the current roster.
 
     ``position`` / ``position_code`` come from the group the player is listed under (GK, ...);
@@ -874,7 +875,7 @@ def parse_shl_roster(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     return _finish(_frame(rows), columns, return_as_pandas)
 
 
-def parse_shl_h2h(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_shl_h2h(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Parse ``/statistics-v2/player-h2h-v2/...``: one row per player of the head-to-head.
 
     ``uuid`` is the athlete uuid; ``match_stats_*`` the player's stats in the matchup. The API

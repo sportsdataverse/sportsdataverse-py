@@ -619,7 +619,7 @@ nba_playoff_series_teams(2025).sort("pts", descending=True).head()
 
 ### nba_playtype_ratings {#nba_playtype_ratings}
 
-`nba_playtype_ratings(season: 'str', *, league_id: 'str' = '00', off_team: 'Optional[pl.DataFrame]' = None, def_team: 'Optional[pl.DataFrame]' = None, schedule: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_playtype_ratings(season: 'str', *, league_id: 'str' = '00', off_team: 'pl.DataFrame | None' = None, def_team: 'pl.DataFrame | None' = None, schedule: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Season play-type-adjusted offensive/defensive team ratings.
 
@@ -634,9 +634,9 @@ league schedule, computes raw per-type efficiency
 |---|---|---|---|
 | `season` | `str` |  | Season string, e.g. `"2023-24"`. |
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
-| `off_team` | `Optional[DataFrame]` | `None` | Injected Synergy offensive team frame (bypasses the live fetch -- used for tests / oracle fixtures). |
-| `def_team` | `Optional[DataFrame]` | `None` | Injected Synergy defensive team frame. |
-| `schedule` | `Optional[DataFrame]` | `None` | Injected `team_id`/`opp_team_id` schedule frame. |
+| `off_team` | `DataFrame \| None` | `None` | Injected Synergy offensive team frame (bypasses the live fetch -- used for tests / oracle fixtures). |
+| `def_team` | `DataFrame \| None` | `None` | Injected Synergy defensive team frame. |
+| `schedule` | `DataFrame \| None` | `None` | Injected `team_id`/`opp_team_id` schedule frame. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

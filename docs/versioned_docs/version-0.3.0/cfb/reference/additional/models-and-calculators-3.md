@@ -12,12 +12,8 @@ description: "College football — additional Python functions — Models and ca
 
 Predict a whole schedule of games from a ratings frame (vectorized).
 
-Applies the three closed-form predictors across every row of `games` in
-one pass. `ratings` is joined twice -- once on `home_team_id` and once on
-`away_team_id` -- so each game carries both teams' `adj_net` / `adj_off_epa`
-/ `adj_def_epa` / `off_pace`. The totals model's `game_pace` factor is
-computed here as `home_off_pace * away_off_pace / league_avg_pace`, where the
-league average is the mean `off_pace` of the passed ratings frame.
+Totals use home pace times away pace divided by the league average.
+Supply games played and last season's pace to reproduce the fitted blend.
 
 **Parameters**
 
@@ -49,9 +45,9 @@ One row per game with `game_id`, `home_team_id`, `away_team_id`, `neutral_site`,
 
 | Exception | Description |
 |---|---|
-| `AssertionError` | If, after the cast, a team-id join key's dtype still disagrees with `ratings["team_id"]` (an internal guard on the cast; not expected to fire). |
-| `ValueError` | If `games` has neither `home_team_id` / `away_team_id` nor `home_id` / `away_id`, or has both and a null `home_team_id` / `away_team_id` where ESPN's column has an id (a mixed concat); a team id has no safe cast to `ratings["team_id"]`'s dtype (a non-numeric text id against integer ratings, a fractional id); `model` is unknown; a `hierarchical` frame is passed without `model="hierarchical"`, or `model="hierarchical"` has no `hierarchical` frame; that frame holds more than one as-of fit; a team in `games` has no hierarchical strength; or a game is before the fit's slot (or has a null slot). It never falls back to the closed form. |
-| `polars.exceptions.InvalidOperationError` | With `model="hierarchical"`, if a `hierarchical` team id is not integer text while `ratings["team_id"]` is an integer. |
+| `ValueError` | Missing, inconsistent or unsafe schedule IDs, a strict engine mismatch, an unknown model, or an incompatible hierarchical fit. The latter requires one fit covering every team and no game before its as-of slot. No fallback is attempted. |
+| `AssertionError` | A team ID still differs from the rating key dtype after casting. |
+| `polars.exceptions.InvalidOperationError` | A hierarchical ID cannot be cast to integer. |
 
 **Example**
 

@@ -21,13 +21,15 @@ from __future__ import annotations
 
 import json
 import math
+from dataclasses import dataclass
 from functools import lru_cache
 from importlib.resources import files
-from typing import Any, Literal, Union, overload
+from typing import Any, ClassVar, Literal, overload
 
 import numpy as np
 import pandas as pd
 import polars as pl
+from scipy.special import expit
 from scipy.stats import norm
 
 from sportsdataverse._common.ratings import align_team_ids, season_pace
@@ -196,7 +198,7 @@ def nba_predict_games(
     *,
     league_id: str = "00",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Vectorized pregame predictions for a schedule of games.
 
     Joins the ratings frame twice (home/away) and applies the closed-form
@@ -283,12 +285,60 @@ def nba_predict_games(
 # gated ONLY on gate (a) -- per-probability-decile realized-outcome calibration. See
 # tests/fixtures/nba_prediction/README.md + the SDD ledger for the retirement note.
 
-# The booster's inputs (in_game_features returns these plus sec_left / sqrt_sec_left, which the
-# pre-2026-11 booster read). In the final minute the clock reaches the model only through
-# margin_per_sqrt_sec, which is fit under a +1 monotone constraint, so at a fixed lead, prior and
-# possession the WP can only move toward the leader as the clock runs down (sqrt_sec_left_60 is
-# constant there). Fitting script: tools/models/nba_prediction/train_in_game_wp.py.
+# The WNBA booster's inputs (in_game_features returns these plus sec_left / sqrt_sec_left). In the final
+# minute the clock reaches the model only through margin_per_sqrt_sec, which is fit under a +1 monotone
+# constraint, so at a fixed lead, prior and possession the WP can only move toward the leader as the clock
+# runs down (sqrt_sec_left_60 is constant there). Fitting script: tools/models/nba_prediction/train_in_game_wp.py.
 _IN_GAME_FEATURES = ["score_diff", "sqrt_sec_left_60", "pregame_logit", "home_has_ball", "margin_per_sqrt_sec"]
+
+
+@dataclass(frozen=True)
+class _ClockFormula:
+    """The NBA in-game model: a logistic in five terms of the lead, the clock and the pregame logit.
+
+    With ``r`` the share of regulation left and ``z = lead / sqrt(seconds left + 1)``, the terms are ``z``,
+    ``z * sqrt(r)``, ``z * r``, ``logit * sqrt(r')`` and ``logit * r'``, where ``r'`` stops shrinking at one
+    minute so a fixed lead only gains on the prior inside the last minute. No intercept: an even game that is
+    tied is 50%. It replaced a booster that answered 0.04% to 99.7% by the pregame number alone at the extremes,
+    where its leaves held a handful of games.
+
+    The methods are the xgboost booster's (``feature_names``, ``attr``, ``inplace_predict``), so the fitting,
+    card and test code reads either model the same way.
+    """
+
+    regulation_seconds: float
+    coef: tuple[float, ...]
+    attributes: dict[str, str]
+
+    feature_names: ClassVar[list[str]] = ["score_diff", "sec_left", "pregame_logit"]
+    TERMS: ClassVar[list[str]] = ["z", "z_sqrt_r", "z_r", "logit_sqrt_r60", "logit_r60"]
+
+    @staticmethod
+    def terms(x: np.ndarray, regulation_seconds: float) -> np.ndarray:
+        """The five terms for rows of ``feature_names``."""
+        lead, sec, logit = np.asarray(x, dtype=float).T
+        sec = np.clip(sec, 0.0, regulation_seconds)
+        r, r60 = sec / regulation_seconds, np.maximum(sec, 60.0) / regulation_seconds
+        z = lead / np.sqrt(sec + 1.0)
+        out: np.ndarray = np.column_stack([z, z * np.sqrt(r), z * r, logit * np.sqrt(r60), logit * r60])
+        return out
+
+    def attr(self, key: str) -> str | None:
+        return self.attributes.get(key)
+
+    def inplace_predict(self, x: np.ndarray) -> np.ndarray:
+        p: np.ndarray = expit(self.terms(x, self.regulation_seconds) @ np.asarray(self.coef))
+        return p
+
+    @classmethod
+    def from_json(cls, block: dict[str, Any]) -> _ClockFormula:
+        if (
+            block["features"] != cls.feature_names
+            or block["terms"] != cls.TERMS
+            or len(block["coef"]) != len(cls.TERMS)
+        ):
+            raise ValueError("the in-game WP artifact's features or terms are not the ones this version computes")
+        return cls(float(block["regulation_seconds"]), tuple(block["coef"]), dict(block["attributes"]))
 
 
 def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFrame:
@@ -341,9 +391,8 @@ def _load_in_game_artifact(league_id: str = "00") -> dict[str, Any]:
     """Bundled per-``league_id`` in-game-WP artifact (no first-use download).
 
     Detects the model kind by the ``in_game_wp_artifact`` extension in
-    LEAGUE_CONSTANTS: ``.ubj`` -> an xgboost booster (the shipped NBA model,
-    escalated from the plain logistic which failed the calibration gate);
-    ``.json`` -> a plain logistic coefficient block keyed by ``league_id``.
+    LEAGUE_CONSTANTS: ``.json`` -> :class:`_ClockFormula` (the shipped NBA model);
+    ``.ubj`` -> an xgboost booster (the shipped WNBA model).
     """
     name = get_constants(league_id).in_game_wp_artifact
     path = files("sportsdataverse.nba") / "models" / name
@@ -354,7 +403,8 @@ def _load_in_game_artifact(league_id: str = "00") -> dict[str, Any]:
             "param-only / unfixtured (no ESPN G-League data source to fit or gate it)."
         )
     if name.endswith(".json"):
-        return {"kind": "logistic", **json.loads(path.read_text(encoding="utf-8"))[league_id]}
+        formula = _ClockFormula.from_json(json.loads(path.read_text(encoding="utf-8")))
+        return {"kind": "formula", "booster": formula, "features": formula.feature_names}
     try:
         import xgboost as xgb  # optional dep, only the tree artifact needs it
     except ImportError as exc:  # pragma: no cover - exercised only when xgboost is absent
@@ -393,16 +443,15 @@ def nba_in_game_win_prob(
     *,
     league_id: str = "00",
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-play home win probability from the bundled in-game model.
 
-    Scores :func:`in_game_features` through the committed artifact
-    (``sportsdataverse/nba/models/nba_in_game_wp.ubj`` for NBA, ``wnba_in_game_wp.ubj``
-    for WNBA): a shallow monotone-constrained xgboost booster fit by
-    ``tools/models/nba_prediction/train_in_game_wp.py`` (NBA on 2022, 2023 and 2025,
-    held out on 2026; WNBA on 2021-2024, held out on 2025). Within the final minute
-    the clock reaches the model only through ``margin_per_sqrt_sec``, so at a fixed
-    lead the probability moves toward the leader as time runs out. This is the raw
+    Scores :func:`in_game_features` through the committed artifact, fit by
+    ``tools/models/nba_prediction/train_in_game_wp.py``. The NBA's
+    (``sportsdataverse/nba/models/nba_in_game_wp.json``) is a logistic formula in the lead, the clock and the
+    pregame number (fit on 2013-2023 and 2025, held out on 2026); possession is returned but not read. The
+    WNBA's (``wnba_in_game_wp.ubj``) is a shallow monotone-constrained xgboost booster (2021-2024, held out on
+    2025). Within the final minute both move toward the leader as time runs out at a fixed lead. This is the raw
     model output: it never applies the game result. ``nba_game_page.score_win_prob`` sets the
     last play of a finished game to the result, and that settle step is small now but
     not always zero (the WNBA booster saturates near 0.99 for a lead of 5 or more).
@@ -423,10 +472,11 @@ def nba_in_game_win_prob(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per play: the :func:`in_game_features` columns plus ``home_win_prob``.
+        One row per play: the :func:`in_game_features` columns plus ``home_win_prob``. For the NBA it is null on a
+        play with no score or clock.
 
     Raises:
-        ImportError: If the bundled artifact is an xgboost ``.ubj`` and
+        ImportError: If the bundled artifact is an xgboost ``.ubj`` (the WNBA's) and
             ``xgboost`` is not installed.
 
     Example:
@@ -440,10 +490,6 @@ def nba_in_game_win_prob(
     art = _load_in_game_artifact(league_id)
     feats = in_game_features(pbp, pregame_home_prob)
     X = feats.select(art["features"]).to_numpy()
-    if art["kind"] == "xgboost":
-        p = art["booster"].inplace_predict(X)
-    else:
-        z = X @ np.asarray(art["coef"], dtype=float) + float(art["intercept"])
-        p = 1.0 / (1.0 + np.exp(-z))
-    out = feats.with_columns(pl.Series("home_win_prob", p).cast(pl.Float64))
+    p = art["booster"].inplace_predict(X)
+    out = feats.with_columns(pl.Series("home_win_prob", p).cast(pl.Float64).fill_nan(None))
     return out.to_pandas() if return_as_pandas else out

@@ -298,6 +298,18 @@ def test_unattributed_group_points_attributed_to_scoring_team() -> None:
 
 
 @pytest.mark.parametrize("game_id", GAMES)
+def test_possession_windows_match_source_clocks(game_id: str) -> None:
+    """Both ends of each emitted window must refer to the actual events in the feed."""
+    events = _enh(game_id)
+    poss = build_possessions(events)
+    assert poss["possession_number"].to_list() == list(range(1, len(poss) + 1))
+    clocks = {r["order_index"]: r["seconds_remaining"] for r in events.iter_rows(named=True)}
+    for side in ("start", "end"):
+        expected = [float(clocks[i] or 0) for i in poss[f"{side}_order_index"]]
+        assert poss[f"{side}_seconds_remaining"].to_list() == expected
+
+
+@pytest.mark.parametrize("game_id", GAMES)
 def test_possessions_reconcile_boxscore_points(game_id: str) -> None:
     """Total possession points per offense team MUST equal boxscore points.
 
@@ -449,6 +461,28 @@ def test_possession_lineup_is_the_ten_on_the_floor_once_play_is_live(game_id: st
     ).filter(pl.col("order_index") <= pl.col("end_order_index"))
     outside = seen.filter(~pl.col("ten").list.contains(pl.col("person_id")))
     assert (outside.height, seen.height) == OUTSIDE_THE_TEN[game_id]
+
+
+def test_missing_stint_and_partial_lineup_are_distinct() -> None:
+    home, _ = boxscore_home_away(_box(GAMES[0]))
+    oncourt, enh = _oncourt(GAMES[0])
+    poss = build_possessions(enh)
+    columns = [f"{side}_player_{i}" for side in ("off", "def") for i in range(1, 6)]
+    full = attach_possession_lineups(poss, oncourt, enh, home_team_id=home)
+    # Mask one slot in the capture. The other nine still identify the correct players.
+    partial = oncourt.with_columns(pl.lit(None, dtype=pl.Int64).alias("home_player_1"))
+    got = attach_possession_lineups(poss, partial, enh, home_team_id=home)
+    for row, expected in zip(got.to_dicts(), full.to_dicts(), strict=True):
+        missing = "off_player_1" if row["offense_team_id"] == home else "def_player_1"
+        assert row[missing] is None
+        assert all(row[c] == expected[c] for c in columns if c != missing)
+
+    # A missing period has no stint at all. Every slot must stay null.
+    no_first = oncourt.join(enh.filter(pl.col("period") == 1).select("action_number"), on="action_number", how="anti")
+    lost = attach_possession_lineups(poss, no_first, enh, home_team_id=home)
+    first = lost.filter(pl.col("period") == 1).select(columns)
+    assert first.height and first.null_count().row(0) == (first.height,) * 10
+    assert lost.filter(pl.col("period") > 1).equals(full.filter(pl.col("period") > 1))
 
 
 def test_possession_of_dead_rows_only_takes_its_first_row() -> None:

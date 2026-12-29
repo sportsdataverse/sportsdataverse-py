@@ -15,8 +15,6 @@ See Also:
 
 from __future__ import annotations
 
-from typing import List, Optional, Union
-
 import pandas as pd
 import polars as pl
 
@@ -99,7 +97,7 @@ def mlb_pythagenpat_table(
     results: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-(season, team) pythagenpat table from game-level results.
 
     This is a **same-window estimator**, not a forward-looking prediction:
@@ -182,7 +180,7 @@ def mlb_team_elo(
     hfa: float = ELO_HFA,
     init: float = ELO_INIT,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """As-of-date iterative Elo run-differential rating.
 
     Games are folded **in date order** (ties broken by ``game_id``); each
@@ -230,7 +228,7 @@ def mlb_team_elo(
 
     ordered = results.sort(["date", "game_id"])
     ratings: dict = {}
-    rows: List[dict] = []
+    rows: list[dict] = []
     for row in ordered.to_dicts():
         home, away = row["home_team_id"], row["away_team_id"]
         r_home = ratings.get(home, init)
@@ -259,11 +257,11 @@ def mlb_team_elo(
 
 
 def mlb_team_projection(
-    seasons: Union[int, List[int], None] = None,
+    seasons: int | list[int] | None = None,
     *,
-    results: Optional[pl.DataFrame] = None,
+    results: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Combined pythagenpat + Elo team projection.
 
     Args:

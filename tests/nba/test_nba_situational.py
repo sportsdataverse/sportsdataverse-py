@@ -280,6 +280,68 @@ def test_second_chance_against_stats_nba(tables: dict[str, pl.DataFrame]) -> Non
     assert 1.0 <= ratio <= 1.03, ratio
 
 
+def test_situational_readback(tables: dict[str, pl.DataFrame]) -> None:
+    """Reaggregate raw game sides independently and check all fourteen counts."""
+    from tools.validation.situational_readback import assess
+
+    table = tables["team"]
+    raw = FIXTURES / "bb_team_season_rates"
+    games = pl.read_parquet(raw / "nba_schedule_2024.parquet")
+    finals = pl.concat(
+        [games.select("season", "game_id", pl.col(side + "_team_id").alias("team_id")) for side in ("home", "away")]
+    )
+    box = (
+        pl.read_parquet(raw / "nba_possessions_2024.parquet")
+        .group_by("season", "game_id", pl.col("offense_team_id").alias("team_id"))
+        .agg(
+            (pl.col("fg2a") + pl.col("fg3a")).sum().alias("fga"),
+            (pl.col("fg2m") + pl.col("fg3m")).sum().alias("fgm"),
+            pl.col("fg3a", "fg3m", "fta", "ftm", "tov").sum(),
+        )
+    )
+    result = assess(table, box, finals, 2024)
+    assert result["games"] == 1230
+    assert result["differences"] == []
+    # Withhold one real opponent from the audited league, retaining both
+    # game-box sides. Missing an eligible team must still fail.
+    other = table["team_id"][0]
+    eligible = pl.col("team_id") != other
+    scope = finals.with_columns(eligible.alias("audit_team"))
+    subset = table.filter(eligible)
+    assert not assess(subset, box, scope, 2024, scoped=True)["differences"]
+    mask = pl.when(eligible).then(pl.col("team_id")).alias("team_id")
+    unknown = scope.with_columns(mask)
+    masked = box.with_columns(mask)
+    assert not assess(subset, masked, unknown, 2024, scoped=True)["differences"]
+    with pytest.raises(ValueError, match="coverage"):
+        assess(subset.filter(pl.col("team_id") != subset["team_id"][0]), masked, unknown, 2024, scoped=True)
+    with pytest.raises(ValueError, match="identity"):
+        assess(subset, masked, unknown.with_columns(pl.lit(True).alias("audit_team")), 2024, scoped=True)
+    with pytest.raises(ValueError, match="audit_team"):
+        assess(subset, box, finals, 2024, scoped=True)
+    with pytest.raises(ValueError, match="null"):
+        assess(subset, masked, unknown, 2024)
+    with pytest.raises(ValueError, match="duplicate"):
+        assess(table, pl.concat([box, box.head(1)]), finals, 2024)
+    with pytest.raises(ValueError, match="disagree"):
+        assess(table, box.slice(1), finals, 2024)
+    with pytest.raises(ValueError, match="missing"):
+        assess(table.drop("opp_fg3a"), box, finals, 2024)
+    with pytest.raises(ValueError, match="null"):
+        assess(table.with_columns(pl.lit(None).alias("tov")), box, finals, 2024)
+    with pytest.raises(ValueError, match="families"):
+        assess(table.filter(pl.col("family") != "clutch"), box, finals, 2024)
+    for c in ("pts", "opp_pts"):
+        with pytest.raises(ValueError, match="shooting totals"):
+            assess(table.with_columns((pl.col(c) + 1).alias(c)), box, finals, 2024)
+    with pytest.raises(ValueError, match="impossible split"):
+        assess(table.with_columns(pl.lit(0).alias("games")), box, finals, 2024)
+    reduced = table.filter(pl.col("split") != "clutch")
+    differences = assess(reduced, box, finals, 2024)["differences"]
+    assert {d["family"] for d in differences} == {"clutch"}
+    assert {d["stat"] for d in differences} == set(SHOOTING)
+
+
 def test_shots_and_turnovers_against_stats_nba(tables: dict[str, pl.DataFrame]) -> None:
     """The ``all`` row's counts vs the season totals: at most 9 of a team's 7,000 shots short, never over.
 

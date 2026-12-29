@@ -18,7 +18,7 @@ Public surface
 
 from __future__ import annotations
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import pandas as pd
 import polars as pl
@@ -40,26 +40,29 @@ _GLEAGUE_LEAGUE_ID = "20"
 # ---------------------------------------------------------------------------
 
 
+def _raw_payload(value: object) -> dict:
+    """The NBA engine reads the raw JSON object, never an already parsed frame."""
+    if not isinstance(value, dict):
+        raise TypeError(f"Expected a raw NBA Stats object, got {type(value).__name__}")
+    return value
+
+
 def _fetch_pbp(game_id: str) -> dict:
     from sportsdataverse.nba.nba_stats import nba_stats_playbyplayv3
 
-    return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    return _raw_payload(nba_stats_playbyplayv3(game_id=game_id, return_parsed=False))
 
 
 def _fetch_rotation(game_id: str) -> dict:
     from sportsdataverse.nba.nba_stats import nba_stats_gamerotation
 
-    return nba_stats_gamerotation(
-        game_id=game_id,
-        league_id=_GLEAGUE_LEAGUE_ID,
-        return_parsed=False,
-    )
+    return _raw_payload(nba_stats_gamerotation(game_id=game_id, league_id=_GLEAGUE_LEAGUE_ID, return_parsed=False))
 
 
 def _fetch_box(game_id: str) -> dict:
     from sportsdataverse.nba.nba_stats import nba_stats_boxscoretraditionalv3
 
-    return nba_stats_boxscoretraditionalv3(game_id=game_id, return_parsed=False)
+    return _raw_payload(nba_stats_boxscoretraditionalv3(game_id=game_id, return_parsed=False))
 
 
 # ---------------------------------------------------------------------------
@@ -81,7 +84,7 @@ def nbagl_enhanced_pbp(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return a normalized enhanced play-by-play frame for a G-League game.
 
     Fetches the raw ``playbyplayv3`` payload from ``stats.nba.com`` via
@@ -138,7 +141,7 @@ def nbagl_on_court(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return the rotation-keyed on-court player frame for a G-League game.
 
     Makes three network calls (play-by-play v3, game rotation,
@@ -210,7 +213,7 @@ def nbagl_possessions(
     game_id: str,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return the possession-level lineup stint matrix for a G-League game.
 
     Builds possessions from the enhanced PBP via
@@ -286,7 +289,7 @@ def nbagl_rapm_from_games(
     game_ids: Sequence[str],
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Compute per-player RAPM estimates over a sequence of G-League games.
 
     Iterates *game_ids*, builds the possession-level stint matrix for each

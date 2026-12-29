@@ -24858,6 +24858,8 @@ load_nfl_coach_careers:
   type: UInt32
 - name: wins_home
   type: UInt32
+- name: ties_home
+  type: UInt32
 - name: plays_away
   type: UInt32
 - name: passes_away
@@ -24869,6 +24871,8 @@ load_nfl_coach_careers:
 - name: games_away
   type: UInt32
 - name: wins_away
+  type: UInt32
+- name: ties_away
   type: UInt32
 - name: plays_neutral_site
   type: UInt32
@@ -24882,6 +24886,8 @@ load_nfl_coach_careers:
   type: UInt32
 - name: wins_neutral_site
   type: UInt32
+- name: ties_neutral_site
+  type: UInt32
 - name: plays_after_bye
   type: UInt32
 - name: passes_after_bye
@@ -24893,6 +24899,8 @@ load_nfl_coach_careers:
 - name: games_after_bye
   type: UInt32
 - name: wins_after_bye
+  type: UInt32
+- name: ties_after_bye
   type: UInt32
 - name: plays_opener
   type: UInt32
@@ -24906,6 +24914,8 @@ load_nfl_coach_careers:
   type: UInt32
 - name: wins_opener
   type: UInt32
+- name: ties_opener
+  type: UInt32
 - name: plays_one_score_game
   type: UInt32
 - name: passes_one_score_game
@@ -24917,6 +24927,8 @@ load_nfl_coach_careers:
 - name: games_one_score_game
   type: UInt32
 - name: wins_one_score_game
+  type: UInt32
+- name: ties_one_score_game
   type: UInt32
 - name: fourth_decisions
   type: UInt32
@@ -25196,6 +25208,8 @@ load_nfl_coach_careers:
   type: UInt32
 - name: def_wins_home
   type: UInt32
+- name: def_ties_home
+  type: UInt32
 - name: def_plays_away
   type: UInt32
 - name: def_passes_away
@@ -25207,6 +25221,8 @@ load_nfl_coach_careers:
 - name: def_games_away
   type: UInt32
 - name: def_wins_away
+  type: UInt32
+- name: def_ties_away
   type: UInt32
 - name: def_plays_neutral_site
   type: UInt32
@@ -25220,6 +25236,8 @@ load_nfl_coach_careers:
   type: UInt32
 - name: def_wins_neutral_site
   type: UInt32
+- name: def_ties_neutral_site
+  type: UInt32
 - name: def_plays_after_bye
   type: UInt32
 - name: def_passes_after_bye
@@ -25231,6 +25249,8 @@ load_nfl_coach_careers:
 - name: def_games_after_bye
   type: UInt32
 - name: def_wins_after_bye
+  type: UInt32
+- name: def_ties_after_bye
   type: UInt32
 - name: def_plays_opener
   type: UInt32
@@ -25244,6 +25264,8 @@ load_nfl_coach_careers:
   type: UInt32
 - name: def_wins_opener
   type: UInt32
+- name: def_ties_opener
+  type: UInt32
 - name: def_plays_one_score_game
   type: UInt32
 - name: def_passes_one_score_game
@@ -25255,6 +25277,8 @@ load_nfl_coach_careers:
 - name: def_games_one_score_game
   type: UInt32
 - name: def_wins_one_score_game
+  type: UInt32
+- name: def_ties_one_score_game
   type: UInt32
 - name: def_drives
   type: UInt32
@@ -26019,6 +26043,8 @@ load_nfl_coach_tendencies:
   type: UInt32
 - name: wins_home
   type: UInt32
+- name: ties_home
+  type: UInt32
 - name: plays_away
   type: UInt32
 - name: passes_away
@@ -26030,6 +26056,8 @@ load_nfl_coach_tendencies:
 - name: games_away
   type: UInt32
 - name: wins_away
+  type: UInt32
+- name: ties_away
   type: UInt32
 - name: plays_neutral_site
   type: UInt32
@@ -26043,6 +26071,8 @@ load_nfl_coach_tendencies:
   type: UInt32
 - name: wins_neutral_site
   type: UInt32
+- name: ties_neutral_site
+  type: UInt32
 - name: plays_after_bye
   type: UInt32
 - name: passes_after_bye
@@ -26054,6 +26084,8 @@ load_nfl_coach_tendencies:
 - name: games_after_bye
   type: UInt32
 - name: wins_after_bye
+  type: UInt32
+- name: ties_after_bye
   type: UInt32
 - name: plays_opener
   type: UInt32
@@ -26067,6 +26099,8 @@ load_nfl_coach_tendencies:
   type: UInt32
 - name: wins_opener
   type: UInt32
+- name: ties_opener
+  type: UInt32
 - name: plays_one_score_game
   type: UInt32
 - name: passes_one_score_game
@@ -26078,6 +26112,8 @@ load_nfl_coach_tendencies:
 - name: games_one_score_game
   type: UInt32
 - name: wins_one_score_game
+  type: UInt32
+- name: ties_one_score_game
   type: UInt32
 - name: fourth_decisions
   type: UInt32
@@ -26609,6 +26645,8 @@ load_nfl_coach_tendencies:
   type: UInt32
 - name: def_wins_home
   type: UInt32
+- name: def_ties_home
+  type: UInt32
 - name: def_plays_away
   type: UInt32
 - name: def_passes_away
@@ -26620,6 +26658,8 @@ load_nfl_coach_tendencies:
 - name: def_games_away
   type: UInt32
 - name: def_wins_away
+  type: UInt32
+- name: def_ties_away
   type: UInt32
 - name: def_plays_neutral_site
   type: UInt32
@@ -26633,6 +26673,8 @@ load_nfl_coach_tendencies:
   type: UInt32
 - name: def_wins_neutral_site
   type: UInt32
+- name: def_ties_neutral_site
+  type: UInt32
 - name: def_plays_after_bye
   type: UInt32
 - name: def_passes_after_bye
@@ -26644,6 +26686,8 @@ load_nfl_coach_tendencies:
 - name: def_games_after_bye
   type: UInt32
 - name: def_wins_after_bye
+  type: UInt32
+- name: def_ties_after_bye
   type: UInt32
 - name: def_plays_opener
   type: UInt32
@@ -26657,6 +26701,8 @@ load_nfl_coach_tendencies:
   type: UInt32
 - name: def_wins_opener
   type: UInt32
+- name: def_ties_opener
+  type: UInt32
 - name: def_plays_one_score_game
   type: UInt32
 - name: def_passes_one_score_game
@@ -26668,6 +26714,8 @@ load_nfl_coach_tendencies:
 - name: def_games_one_score_game
   type: UInt32
 - name: def_wins_one_score_game
+  type: UInt32
+- name: def_ties_one_score_game
   type: UInt32
 - name: def_drives
   type: UInt32
@@ -29554,6 +29602,8 @@ load_nfl_team_tendencies:
   type: UInt32
 - name: wins_home
   type: UInt32
+- name: ties_home
+  type: UInt32
 - name: plays_away
   type: UInt32
 - name: passes_away
@@ -29565,6 +29615,8 @@ load_nfl_team_tendencies:
 - name: games_away
   type: UInt32
 - name: wins_away
+  type: UInt32
+- name: ties_away
   type: UInt32
 - name: plays_neutral_site
   type: UInt32
@@ -29578,6 +29630,8 @@ load_nfl_team_tendencies:
   type: UInt32
 - name: wins_neutral_site
   type: UInt32
+- name: ties_neutral_site
+  type: UInt32
 - name: plays_after_bye
   type: UInt32
 - name: passes_after_bye
@@ -29589,6 +29643,8 @@ load_nfl_team_tendencies:
 - name: games_after_bye
   type: UInt32
 - name: wins_after_bye
+  type: UInt32
+- name: ties_after_bye
   type: UInt32
 - name: plays_opener
   type: UInt32
@@ -29602,6 +29658,8 @@ load_nfl_team_tendencies:
   type: UInt32
 - name: wins_opener
   type: UInt32
+- name: ties_opener
+  type: UInt32
 - name: plays_one_score_game
   type: UInt32
 - name: passes_one_score_game
@@ -29613,6 +29671,8 @@ load_nfl_team_tendencies:
 - name: games_one_score_game
   type: UInt32
 - name: wins_one_score_game
+  type: UInt32
+- name: ties_one_score_game
   type: UInt32
 - name: fourth_decisions
   type: UInt32
@@ -30144,6 +30204,8 @@ load_nfl_team_tendencies:
   type: UInt32
 - name: def_wins_home
   type: UInt32
+- name: def_ties_home
+  type: UInt32
 - name: def_plays_away
   type: UInt32
 - name: def_passes_away
@@ -30155,6 +30217,8 @@ load_nfl_team_tendencies:
 - name: def_games_away
   type: UInt32
 - name: def_wins_away
+  type: UInt32
+- name: def_ties_away
   type: UInt32
 - name: def_plays_neutral_site
   type: UInt32
@@ -30168,6 +30232,8 @@ load_nfl_team_tendencies:
   type: UInt32
 - name: def_wins_neutral_site
   type: UInt32
+- name: def_ties_neutral_site
+  type: UInt32
 - name: def_plays_after_bye
   type: UInt32
 - name: def_passes_after_bye
@@ -30179,6 +30245,8 @@ load_nfl_team_tendencies:
 - name: def_games_after_bye
   type: UInt32
 - name: def_wins_after_bye
+  type: UInt32
+- name: def_ties_after_bye
   type: UInt32
 - name: def_plays_opener
   type: UInt32
@@ -30192,6 +30260,8 @@ load_nfl_team_tendencies:
   type: UInt32
 - name: def_wins_opener
   type: UInt32
+- name: def_ties_opener
+  type: UInt32
 - name: def_plays_one_score_game
   type: UInt32
 - name: def_passes_one_score_game
@@ -30203,6 +30273,8 @@ load_nfl_team_tendencies:
 - name: def_games_one_score_game
   type: UInt32
 - name: def_wins_one_score_game
+  type: UInt32
+- name: def_ties_one_score_game
   type: UInt32
 - name: def_drives
   type: UInt32
@@ -39008,6 +39080,10 @@ load_cfb_adv_player_usage:
   type: Int64
 - name: rz_touchdowns
   type: Int64
+- name: air_yards
+  type: Float64
+- name: air_yards_targets
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -39034,6 +39110,8 @@ load_cfb_adv_player_usage:
   type: Float64
 - name: epa_per_target
   type: Float64
+- name: adot
+  type: Float64
 - name: rz_touchdown_rate
   type: Float64
 - name: so_touchdown_rate
@@ -39048,11 +39126,19 @@ load_cfb_adv_player_usage:
   type: Int64
 - name: team_touches
   type: Int64
+- name: team_rz_touches
+  type: Int64
+- name: team_rz_targets
+  type: Int64
 - name: target_share
   type: Float64
 - name: first_down_share
   type: Float64
 - name: touch_share
+  type: Float64
+- name: rz_touch_share
+  type: Float64
+- name: rz_target_share
   type: Float64
 - name: player_id
   type: Int64
@@ -39138,6 +39224,10 @@ load_cfb_adv_position_group_usage:
   type: Int64
 - name: rz_touchdowns
   type: Int64
+- name: air_yards
+  type: Float64
+- name: air_yards_targets
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -39164,6 +39254,8 @@ load_cfb_adv_position_group_usage:
   type: Float64
 - name: epa_per_target
   type: Float64
+- name: adot
+  type: Float64
 - name: rz_touchdown_rate
   type: Float64
 - name: so_touchdown_rate
@@ -39178,11 +39270,19 @@ load_cfb_adv_position_group_usage:
   type: Int64
 - name: team_touches
   type: Int64
+- name: team_rz_touches
+  type: Int64
+- name: team_rz_targets
+  type: Int64
 - name: target_share
   type: Float64
 - name: first_down_share
   type: Float64
 - name: touch_share
+  type: Float64
+- name: rz_touch_share
+  type: Float64
+- name: rz_target_share
   type: Float64
 - name: game_id
   type: Int64
@@ -39497,6 +39597,8 @@ load_cfb_adv_team_usage:
   type: Int64
 - name: completions
   type: Int64
+- name: touches
+  type: Int64
 - name: first_downs
   type: Int64
 - name: touchdowns
@@ -39525,6 +39627,8 @@ load_cfb_adv_team_usage:
   type: Int64
 - name: rz_rushes
   type: Int64
+- name: rz_touches
+  type: Int64
 - name: rz_trips
   type: Int64
 - name: rz_points
@@ -39548,6 +39652,8 @@ load_cfb_adv_team_usage:
 - name: so_targets
   type: Int64
 - name: so_rushes
+  type: Int64
+- name: so_touches
   type: Int64
 - name: so_trips
   type: Int64
@@ -39852,9 +39958,9 @@ load_nfl_adv_player_usage:
 - name: rz_touchdowns
   type: Int64
 - name: air_yards
-  type: 'Null'
+  type: Float64
 - name: air_yards_targets
-  type: 'Null'
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -39882,7 +39988,7 @@ load_nfl_adv_player_usage:
 - name: epa_per_target
   type: Float64
 - name: adot
-  type: 'Null'
+  type: Float64
 - name: rz_touchdown_rate
   type: Float64
 - name: so_touchdown_rate
@@ -40004,9 +40110,9 @@ load_nfl_adv_position_group_usage:
 - name: rz_touchdowns
   type: Int64
 - name: air_yards
-  type: 'Null'
+  type: Float64
 - name: air_yards_targets
-  type: 'Null'
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -40034,7 +40140,7 @@ load_nfl_adv_position_group_usage:
 - name: epa_per_target
   type: Float64
 - name: adot
-  type: 'Null'
+  type: Float64
 - name: rz_touchdown_rate
   type: Float64
 - name: so_touchdown_rate
@@ -41116,9 +41222,9 @@ load_nfl_espn_pbp:
 - name: start.possessionText
   type: String
 - name: yardsAfterCatch
-  type: Float64
+  type: Int64
 - name: penalty.yards
-  type: Float64
+  type: Int64
 - name: penalty.type.slug
   type: String
 - name: penalty.type.text
@@ -41134,13 +41240,13 @@ load_nfl_espn_pbp:
 - name: scoringType.abbreviation
   type: String
 - name: pointAfterAttempt.id
-  type: Float64
+  type: Int64
 - name: pointAfterAttempt.text
   type: String
 - name: pointAfterAttempt.abbreviation
   type: String
 - name: pointAfterAttempt.value
-  type: Float64
+  type: Int64
 - name: drive.id
   type: String
 - name: drive.displayResult
@@ -41344,8 +41450,6 @@ load_nfl_espn_pbp:
 - name: safety
   type: Boolean
 - name: fumble_vec
-  type: Boolean
-- name: forced_fumble
   type: Boolean
 - name: kickoff_play
   type: Boolean
@@ -41766,6 +41870,8 @@ load_nfl_espn_pbp:
 - name: TFL_rush
   type: Boolean
 - name: havoc
+  type: Boolean
+- name: forced_fumble
   type: Boolean
 - name: first_down_yards
   type: Boolean
@@ -42215,6 +42321,8 @@ load_nfl_espn_pbp:
   type: String
 - name: review.upheld
   type: Boolean
+- name: air_yards_source
+  type: String
 - name: text_source
   type: String
 - name: season_type
@@ -52820,3 +52928,215 @@ load_nba_game_on_off:
   type: Int64
 - name: net_rtg_diff_n
   type: Int64
+load_mbb_adjusted_breakdowns:
+- name: season
+  type: Int32
+- name: team_id
+  type: Int64
+- name: team
+  type: String
+- name: efg_off_raw
+  type: Float64
+- name: efg_off_adj
+  type: Float64
+- name: efg_off_shrunk
+  type: Float64
+- name: efg_off_n
+  type: Int64
+- name: efg_off_rank
+  type: Int64
+- name: efg_def_raw
+  type: Float64
+- name: efg_def_adj
+  type: Float64
+- name: efg_def_shrunk
+  type: Float64
+- name: efg_def_n
+  type: Int64
+- name: efg_def_rank
+  type: Int64
+- name: orb_def_raw
+  type: Float64
+- name: orb_def_adj
+  type: Float64
+- name: orb_def_shrunk
+  type: Float64
+- name: orb_def_n
+  type: Int64
+- name: orb_def_rank
+  type: Int64
+- name: three_share_def_raw
+  type: Float64
+- name: three_share_def_adj
+  type: Float64
+- name: three_share_def_shrunk
+  type: Float64
+- name: three_share_def_n
+  type: Int64
+- name: three_share_def_rank
+  type: Int64
+load_mbb_head_coaches:
+- name: season
+  type: Int32
+- name: team_id
+  type: Int64
+- name: team
+  type: String
+- name: coach_id
+  type: String
+- name: coach_name
+  type: String
+- name: stint_order
+  type: Int64
+- name: is_interim
+  type: Boolean
+- name: basis
+  type: String
+- name: start_date
+  type: Date
+- name: end_date
+  type: Date
+- name: games
+  type: Int64
+- name: wins
+  type: Int64
+- name: losses
+  type: Int64
+- name: first_game_id
+  type: Int64
+- name: last_game_id
+  type: Int64
+load_mbb_assistant_coaches:
+- name: season
+  type: Int32
+- name: team_id
+  type: Int64
+- name: team
+  type: String
+- name: coach_order
+  type: Int64
+- name: coach_name
+  type: String
+- name: title
+  type: String
+- name: note
+  type: String
+- name: coach_article
+  type: String
+- name: source_article
+  type: String
+- name: source_url
+  type: String
+- name: license
+  type: String
+load_wbb_adjusted_breakdowns:
+- name: season
+  type: Int32
+- name: team_id
+  type: Int64
+- name: team
+  type: String
+- name: efg_off_raw
+  type: Float64
+- name: efg_off_adj
+  type: Float64
+- name: efg_off_shrunk
+  type: Float64
+- name: efg_off_n
+  type: Int64
+- name: efg_off_rank
+  type: Int64
+- name: efg_def_raw
+  type: Float64
+- name: efg_def_adj
+  type: Float64
+- name: efg_def_shrunk
+  type: Float64
+- name: efg_def_n
+  type: Int64
+- name: efg_def_rank
+  type: Int64
+- name: orb_off_raw
+  type: Float64
+- name: orb_off_adj
+  type: Float64
+- name: orb_off_shrunk
+  type: Float64
+- name: orb_off_n
+  type: Int64
+- name: orb_off_rank
+  type: Int64
+- name: orb_def_raw
+  type: Float64
+- name: orb_def_adj
+  type: Float64
+- name: orb_def_shrunk
+  type: Float64
+- name: orb_def_n
+  type: Int64
+- name: orb_def_rank
+  type: Int64
+- name: three_share_def_raw
+  type: Float64
+- name: three_share_def_adj
+  type: Float64
+- name: three_share_def_shrunk
+  type: Float64
+- name: three_share_def_n
+  type: Int64
+- name: three_share_def_rank
+  type: Int64
+load_wbb_head_coaches:
+- name: season
+  type: Int32
+- name: team_id
+  type: Int64
+- name: team
+  type: String
+- name: coach_id
+  type: String
+- name: coach_name
+  type: String
+- name: stint_order
+  type: Int64
+- name: is_interim
+  type: Boolean
+- name: basis
+  type: String
+- name: start_date
+  type: Date
+- name: end_date
+  type: Date
+- name: games
+  type: Int64
+- name: wins
+  type: Int64
+- name: losses
+  type: Int64
+- name: first_game_id
+  type: Int64
+- name: last_game_id
+  type: Int64
+load_wbb_assistant_coaches:
+- name: season
+  type: Int32
+- name: team_id
+  type: Int64
+- name: team
+  type: String
+- name: coach_order
+  type: Int64
+- name: coach_name
+  type: String
+- name: title
+  type: String
+- name: note
+  type: String
+- name: coach_article
+  type: String
+- name: source_article
+  type: String
+- name: source_url
+  type: String
+- name: license
+  type: String

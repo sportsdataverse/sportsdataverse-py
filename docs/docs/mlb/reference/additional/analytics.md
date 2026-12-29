@@ -8,7 +8,7 @@ description: "MLB — additional Python functions — Analytics: add_sequence–
 
 ### add_sequence_features {#add_sequence_features}
 
-`add_sequence_features(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`add_sequence_features(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Add within-game sequence, times-through-order, and workload features.
 
@@ -332,7 +332,7 @@ surface = catch_prob_surface(bip, alpha=2.0)
 
 ### fit_zone_model {#fit_zone_model}
 
-`fit_zone_model(pitches: 'pl.DataFrame') -> 'Dict[str, Any]'`
+`fit_zone_model(pitches: 'pl.DataFrame') -> 'dict[str, Any]'`
 
 Fit a logistic P(called strike | zone coordinates) on called pitches.
 
@@ -364,7 +364,7 @@ model = fit_zone_model(pitches)
 
 ### mlb_baserunning_value {#mlb_baserunning_value}
 
-`mlb_baserunning_value(events: 'Union[pl.DataFrame, pd.DataFrame]', sprint_speed: 'Optional[Union[pl.DataFrame, pd.DataFrame]]' = None, *, speed_bin: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mlb_baserunning_value(events: 'pl.DataFrame | pd.DataFrame', sprint_speed: 'pl.DataFrame | pd.DataFrame | None' = None, *, speed_bin: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-runner baserunning runs from extra bases taken above expected.
 
@@ -383,8 +383,8 @@ Stolen bases are not included, and Savant's `runner_runs_tot` does include them.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `events` | `Union[DataFrame, DataFrame]` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function; Savant has no MiLB sprint-speed board, so leave `sprint_speed` out. |
-| `sprint_speed` | `Optional[Union[DataFrame, DataFrame]]` | `None` | Leave out to compare with an average runner. To compare with runners of the same speed, a `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). A runner who is not on the board is scored against a flat 0.5; when that is every runner (an empty board, or one from the wrong season) the call warns. |
+| `events` | `DataFrame \| DataFrame` |  | Pitch-level frame passed to `advancement_opportunities`. MiLB feeds run through the same function; Savant has no MiLB sprint-speed board, so leave `sprint_speed` out. |
+| `sprint_speed` | `DataFrame \| DataFrame \| None` | `None` | Leave out to compare with an average runner. To compare with runners of the same speed, a `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed` frame as returned, polars or pandas: its `player_id` (integer or text) is the runner's MLBAM id; a `runner_id` column, if present, is used instead. Either way the ids are normalized to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id are dropped). Plus `sprint_speed` (ft/sec). A runner who is not on the board is scored against a flat 0.5; when that is every runner (an empty board, or one from the wrong season) the call warns. |
 | `speed_bin` | `float` | `1.0` | Bin width (ft/sec) for the sprint-speed bucket. Defaults to `1.0`. Only used with `sprint_speed`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -419,7 +419,7 @@ judgement = mlb_baserunning_value(pitches, sprint_speed)
 
 ### mlb_catcher_blocking {#mlb_catcher_blocking}
 
-`mlb_catcher_blocking(pitches: "'pl.DataFrame'", runners: "'Optional[pl.DataFrame]'" = None, *, dirt_bin_width: 'float' = 0.2, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_catcher_blocking(pitches: 'pl.DataFrame', runners: 'pl.DataFrame | None' = None, *, dirt_bin_width: 'float' = 0.2, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-catcher blocking runs: wild pitches and passed balls against the number expected.
 
@@ -440,7 +440,7 @@ blocks_above_expected * RUN_VALUES["wp_pb"]` (the documented fallback constant -
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pitches` | `DataFrame` |  | Pitch-level frame with `plate_z`/`sz_top`/`sz_bot`, `fielder_2`, `des` (or `events` as a fallback), and (if present) `on_1b`/`on_2b`/`on_3b`. MiLB feeds (e.g. `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search_minors`) run through the same function -- there is no Savant blocking leaderboard oracle for MiLB. With `runners` it also needs `game_pk`, `at_bat_number`, `pitch_number`, `description` and all three `on_*` columns. |
-| `runners` | `Optional[DataFrame]` | `None` | All runner movements of the same games, from `sportsdataverse.mlb.load_mlb_runners`: `game_pk`, `at_bat_index`, `runner_id`, `origin_base`, `event_type`. Don't filter it to the wild pitches: a game with no rows is left out, with a warning. |
+| `runners` | `DataFrame \| None` | `None` | All runner movements of the same games, from `sportsdataverse.mlb.load_mlb_runners`: `game_pk`, `at_bat_index`, `runner_id`, `origin_base`, `event_type`. Don't filter it to the wild pitches: a game with no rows is left out, with a warning. |
 | `dirt_bin_width` | `float` | `0.2` | Bin width of the pitch-height bucket. Defaults to `0.2` (zone-normalized units). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -476,52 +476,36 @@ blocking.filter(pl.col("block_opps") >= 1000).sort("blocking_runs", descending=T
 
 ### mlb_catcher_framing {#mlb_catcher_framing}
 
-`mlb_catcher_framing(pitches: 'pl.DataFrame', *, shadow_lo: 'float' = 0.1, shadow_hi: 'float' = 0.9, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mlb_catcher_framing(pitches: 'pl.DataFrame', *, shadow_lo: 'float' = 0.1, shadow_hi: 'float' = 0.9, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-catcher framing runs from a smooth called-strike logistic (Savant method).
 
-A logistic P(called strike | zone location) is fit on all takes (the T6.4
-zone model, `sportsdataverse.mlb.mlb_umpire_zone.mlb_umpire_called_strike_prob`);
-then, over **shadow-zone** takes only -- those with `shadow_lo <=
-P_strike <= shadow_hi`, i.e. near the rulebook edge where receiving
-actually moves the call -- `framing_run = (actual_strike - P_strike) *
-strike_run_value(count)`. `strike_run_value` is the count's defensive
-run value from
-`sportsdataverse.mlb.mlb_run_values.count_strike_run_value`. Summed
-per catcher (Savant's `fielder_2`, cast `Utf8` at the boundary). The
-`takes` column counts *all* takes handled (workload), while the runs sum
-only over the frameable shadow-zone subset.
+The zone model estimates `P_strike` for each take. Only shadow-zone
+pitches (`shadow_lo <= P_strike <= shadow_hi`) contribute to the raw
+sums. Each is worth `(actual_strike - P_strike) * strike_run_value(count)`
+defensive runs. Workload counts every take. See
+`sportsdataverse.mlb.mlb_umpire_zone.mlb_umpire_called_strike_prob` and
+`sportsdataverse.mlb.mlb_run_values.count_strike_run_value`.
 
-Both sums are centered on the league: the regular season's mean per take is
-subtracted once for every take the catcher received, so a regular season's
-catchers add up to zero. The zone logistic calls near-edge pitches strikes
-slightly too often (0.508 against 0.499 actual over 2024's shadow zone, and
-more so with two strikes, where a strike is worth most), which charged
-every catcher about 0.9 runs per 1,000 takes. On full seasons against
-Savant's `rv_tot` (catchers with 500+ takes), centering moved the
-correlation from 0.885 to 0.945 in 2024 (n=58) and from 0.898 to 0.945 in
-2019 (n=64), and the mean gap from -5.2 to -0.2 and from -4.8 to 0.0 runs.
+Both sums subtract the regular-season mean per take for every take received.
+The model overcalled 2024 shadow strikes (0.508 predicted vs 0.499 actual),
+especially with two strikes, costing about 0.9 runs per 1,000 takes.
+Centering improved correlation with Savant's `rv_tot` for catchers with
+500+ takes from 0.885 to 0.945 in 2024 (n=58) and 0.898 to 0.945 in 2019
+(n=64). Mean errors fell from -5.2 to -0.2 and -4.8 to 0.0 runs respectively.
 
-From 2026 every call is challengeable and Savant's location frame moves to
-the middle of the plate (`rules/mlb.yaml#mlb-2026-abs-challenge-system`,
-`#mlb-2026-savant-plate-location-middle-of-plate`): the location logistic
-is fit on pre-2026 takes only (a `UserWarning` when 2026+ rows are
-present) and a catcher's 2026+ takes are summed on their own row,
-`abs_era = True`, so framing runs earned against challengeable calls are
-never added to pre-2026 ones. Each era is centered on its own takes.
+In 2026, challengeable calls and middle-of-plate locations begin. The zone
+fit uses pre-2026 takes only and warns on later data. Each era is centered
+separately. See `rules/mlb.yaml#mlb-2026-abs-challenge-system` and
+`#mlb-2026-savant-plate-location-middle-of-plate`.
 
-Season type: the frame is first cut to one season type by Savant's
-`game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
-so spring training, exhibition and All-Star takes never count. The
-called-strike logistic and the count run values are always FIT on the
-frame's regular-season pitches. A `season_type="postseason"` table scores
-postseason takes against that regular-season zone and those run values:
-a postseason has only about 5,000 takes, the zone an umpire calls does not
-change in October, and a postseason-only fit would let one series' umpires
-define "expected". The league mean that centers the table is the regular
-season's too, so a postseason table need not add up to zero. A frame with
-no regular-season rows falls back to fitting on the postseason rows, with a
-`UserWarning`.
+`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type` uses Savant's `game_type` to exclude
+spring training, exhibition and All-Star pitches. For `season_type="postseason"`, pass both regular-season
+and postseason pitches. A postseason has only about 5,000 takes. Using the regular-season zone, count values
+and centering avoids letting the umpires from one short series set the baseline for that series.
+The regular-season table sums to zero within each era. A postseason table can have a nonzero total.
+If an era has no regular-season reference takes, its postseason takes supply its own centering mean.
+If the entire input lacks regular-season rows, the fit uses postseason data with a `UserWarning`.
 
 **Parameters**
 
@@ -568,7 +552,7 @@ framing.filter(pl.col("takes") >= 500).sort("framing_runs", descending=True)
 
 ### mlb_catcher_throwing {#mlb_catcher_throwing}
 
-`mlb_catcher_throwing(sb_attempts: "'pl.DataFrame'", poptime: "'Optional[pl.DataFrame]'" = None, *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_catcher_throwing(sb_attempts: 'pl.DataFrame', poptime: 'pl.DataFrame | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-catcher caught-stealing (throwing) value = caught-stealing above average.
 
@@ -595,7 +579,7 @@ the bundled primary batter outcome it is narrated alongside).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `sb_attempts` | `DataFrame` |  | One row per stolen-base attempt: for a season, the `catcher_throw` rows of `sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_statsapi` (`sportsdataverse.mlb.mlb_stolen_base.sb_attempts_from_pitches` sees only about 1 attempt in 10), with `catcher_id` (Utf8), `outcome` (`"success"` \\| `"caught"`) and (for the difficulty baseline) `base`. MiLB feeds run through the same function -- there is no Savant throwing leaderboard oracle for MiLB. |
-| `poptime` | `Optional[DataFrame]` | `None` | Accepted for call-site compatibility and **not used** -- pop time is the catcher's own skill (the mechanism producing above-average CS), so it must never enter the *expected* CS model. |
+| `poptime` | `DataFrame \| None` | `None` | Accepted for call-site compatibility and **not used** -- pop time is the catcher's own skill (the mechanism producing above-average CS), so it must never enter the *expected* CS model. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -618,7 +602,7 @@ throwing = mlb_catcher_throwing(sb_attempts)
 
 ### mlb_event_run_values {#mlb_event_run_values}
 
-`mlb_event_run_values(pbp: 'pl.DataFrame', runners: 'pl.DataFrame', schedule: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_event_run_values(pbp: 'pl.DataFrame', runners: 'pl.DataFrame', schedule: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Average run value of each way a plate appearance can end, in one season's own play.
 
@@ -655,7 +639,7 @@ values = mlb_event_run_values(load_mlb_pbp([2024]), load_mlb_runners([2024]), lo
 
 ### mlb_fielding_oaa {#mlb_fielding_oaa}
 
-`mlb_fielding_oaa(bip: 'pl.DataFrame', *, l2: 'float' = 0.0001, min_fit: 'int' = 50, by_direction: 'bool' = False, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mlb_fielding_oaa(bip: 'pl.DataFrame', *, l2: 'float' = 0.0001, min_fit: 'int' = 50, by_direction: 'bool' = False, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-fielder outs above average from a per-position catch-probability logistic.
 
@@ -669,17 +653,17 @@ empirical bin surface, roughly halving the gap to Savant's leaderboard
 dynamically from the responsible position's `fielder_{position}` column
 (cast `Utf8` at the boundary).
 
-Season type: the frame is first cut to one season type by Savant's
-`game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
-so spring training, exhibition and All-Star balls in play never count. The
-per-position catch logistic is always FIT on the frame's regular-season
-balls in play. A `season_type="postseason"` table scores postseason
-balls in play against that regular-season fit, and splits directions
-against the regular-season median landing spots: a postseason has about
-2,000 balls in play over nine positions, so a per-position fit on it would
-be noise, and a catch's difficulty does not change in October. A frame
-with no regular-season rows falls back to fitting on the postseason rows,
-with a `UserWarning`.
+`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type` selects balls in play by Savant's
+`game_type` and excludes spring training, exhibition and All-Star games. Regular-season probabilities
+are in-sample estimates. For `season_type="postseason"`, pass both regular-season and postseason rows.
+The regular season supplies a larger sample for each position's catch model and median landing spot.
+Only about 2,000 balls in play across nine positions are available in a typical postseason.
+
+If a position has regular-season data but fewer than `min_fit` observations, its regular-season out rate
+supplies the expected probability for every ball at that position. A position missing entirely from the
+regular-season fit uses its postseason out rate and median landing spot, with a `UserWarning`. Its OAA
+then sums to zero across fielders. If the entire input lacks regular-season rows, the model fits on
+postseason balls in play with a `UserWarning`.
 
 **Parameters**
 
@@ -694,7 +678,7 @@ with a `UserWarning`.
 
 **Returns**
 
-one row per `(fielder_id, position)` -- or per `(fielder_id, position, direction)` when `by_direction=True` -- with `opportunities` and `oaa`, over the chosen season type's balls in play only. The rendered column table comes from the committed returns schema (`tools/codegen/schemas/autodoc/mlb/mlb_fielding_oaa.yaml`); a Markdown table written here would be collapsed onto one line by the docs renderer, which joins the lines of a `Returns:` block.
+one row per `(fielder_id, position)` -- or per `(fielder_id, position, direction)` when `by_direction=True` -- with `opportunities` and `oaa`, over the chosen season type's balls in play only.
 
 | col_name | type | description |
 |---|---|---|
@@ -856,7 +840,7 @@ story["moment"].filter(pl.col("winner_wpa") > 0.4)
 
 ### mlb_injury_risk {#mlb_injury_risk}
 
-`mlb_injury_risk(pitches: 'pl.DataFrame', *, as_of_date: 'Optional[dt.date]' = None, window: 'int' = 5, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_injury_risk(pitches: 'pl.DataFrame', *, as_of_date: 'dt.date | None' = None, window: 'int' = 5, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Composite pitcher injury-risk index from leakage-safe trailing trends.
 
@@ -865,7 +849,7 @@ Composite pitcher injury-risk index from leakage-safe trailing trends.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pitches` | `DataFrame` |  | Raw pitch frame (from `sportsdataverse.mlb.mlb_statcast_search`). |
-| `as_of_date` | `Optional[date]` | `None` | When given, restricts input to `game_date < as_of_date` via `sportsdataverse.mlb.mlb_pitching_constants.as_of_split` before computing trends (an additional leakage boundary on top of the per-appearance trailing-window logic). |
+| `as_of_date` | `date \| None` | `None` | When given, restricts input to `game_date < as_of_date` via `sportsdataverse.mlb.mlb_pitching_constants.as_of_split` before computing trends (an additional leakage boundary on top of the per-appearance trailing-window logic). |
 | `window` | `int` | `5` | Trailing-window size passed to `pitcher_appearance_trends`. |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
 
@@ -890,7 +874,7 @@ print(out.sort("injury_risk_index", descending=True).head())
 
 ### mlb_park_run_factors {#mlb_park_run_factors}
 
-`mlb_park_run_factors(schedule: 'pl.DataFrame', *, seasons_back: 'int' = 3, prior_games: 'float' = 80.0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_park_run_factors(schedule: 'pl.DataFrame', *, seasons_back: 'int' = 3, prior_games: 'float' = 80.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Runs scored in each park against its clubs' road games, pulled toward 1.
 
@@ -923,7 +907,7 @@ mlb_park_run_factors(load_mlb_schedule([2022, 2023, 2024]))
 
 ### mlb_pitch_era {#mlb_pitch_era}
 
-`mlb_pitch_era(pitches: 'pl.DataFrame', seasons: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_pitch_era(pitches: 'pl.DataFrame', seasons: 'int', *, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Combined xERA + SIERA-like estimator (model ③).
 
@@ -967,7 +951,7 @@ print(out.select("pitcher", "x_era", "siera_like").head())
 
 ### mlb_pitch_tunneling {#mlb_pitch_tunneling}
 
-`mlb_pitch_tunneling(pitches: 'pl.DataFrame', *, eps: 'float' = 0.01, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_pitch_tunneling(pitches: 'pl.DataFrame', *, eps: 'float' = 0.01, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-pitch release/plate distance from the previous pitch + tunnel ratio.
 
@@ -1005,7 +989,7 @@ print(out.select("tunnel_ratio").describe())
 
 ### mlb_player_value {#mlb_player_value}
 
-`mlb_player_value(parts: 'pl.DataFrame', schedule: 'pl.DataFrame', *, earlier: 'Optional[pl.DataFrame]' = None, parts_in_total: 'Optional[Sequence[str]]' = None, by_team: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_player_value(parts: 'pl.DataFrame', schedule: 'pl.DataFrame', *, earlier: 'pl.DataFrame | None' = None, parts_in_total: 'Sequence[str] | None' = None, by_team: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Runs above average, runs and wins above replacement, and an 80% range, by player and season.
 
@@ -1021,8 +1005,8 @@ give; it does not cover the fitted constants or the fielding model.
 |---|---|---|---|
 | `parts` | `DataFrame` |  | One or more seasons of `mlb_player_value_parts`, all with `pitches` or all without. |
 | `schedule` | `DataFrame` |  | `load_mlb_schedule` for the same seasons. |
-| `earlier` | `Optional[DataFrame]` | `None` | Parts of the two seasons before the first one, read for playing time alone. A season without two seasons before it has null replacement columns until a pooled one covers it. |
-| `parts_in_total` | `Optional[Sequence[str]]` | `None` | Parts to add up. The default leaves out `PARTS_LEFT_OUT` where there is fielding, and adds every part where there is none. |
+| `earlier` | `DataFrame \| None` | `None` | Parts of the two seasons before the first one, read for playing time alone. A season without two seasons before it has null replacement columns until a pooled one covers it. |
+| `parts_in_total` | `Sequence[str] \| None` | `None` | Parts to add up. The default leaves out `PARTS_LEFT_OUT` where there is fielding, and adds every part where there is none. |
 | `by_team` | `bool` | `True` | One row per club a player had that season; `False` gives one row per player. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 

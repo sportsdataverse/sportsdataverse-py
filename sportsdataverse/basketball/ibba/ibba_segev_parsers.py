@@ -40,10 +40,11 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Sequence, Union
+from typing import Any, Dict, Sequence, Union
 
 import pandas as pd
 import polars as pl
+
 from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
@@ -66,14 +67,14 @@ _SIDES = {1: "home", 2: "away"}
 
 
 # ---------------------------------------------------------------------------------------- cells
-def _s(v: Any) -> Optional[str]:
+def _s(v: Any) -> str | None:
     if v is None or isinstance(v, (dict, list)):
         return None
     s = str(v).strip()
     return s or None
 
 
-def _i(v: Any) -> Optional[int]:
+def _i(v: Any) -> int | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, int):
@@ -82,12 +83,12 @@ def _i(v: Any) -> Optional[int]:
     return int(s) if s is not None and _DIGITS.fullmatch(s) else None
 
 
-def _nz(v: Any) -> Optional[int]:
+def _nz(v: Any) -> int | None:
     """An id where 0 means "none" (actions carry ``playerId`` 0 and ``teamId`` 0 on game-level events)."""
     return _i(v) or None
 
 
-def _f(v: Any) -> Optional[float]:
+def _f(v: Any) -> float | None:
     if isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
@@ -99,16 +100,16 @@ def _f(v: Any) -> Optional[float]:
         return None
 
 
-def _b(v: Any) -> Optional[bool]:
+def _b(v: Any) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
-def _seconds(v: Any) -> Optional[int]:
+def _seconds(v: Any) -> int | None:
     m = _MMSS.fullmatch(_s(v) or "")
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
-def _when(v: Any) -> Optional[datetime]:
+def _when(v: Any) -> datetime | None:
     s = _s(v)
     try:
         return datetime.fromisoformat(s) if s else None
@@ -116,50 +117,50 @@ def _when(v: Any) -> Optional[datetime]:
         return None
 
 
-def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
+def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
     """
-    full: Dict[str, pl.DataType] = dict(spec)
+    full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
     return _as_pandas(df) if as_pandas else df
 
 
-def _d(v: Any) -> Dict[str, Any]:
+def _d(v: Any) -> dict[str, Any]:
     """``v`` when it is a dict, else an empty dict."""
     return v if isinstance(v, dict) else {}
 
 
-def _result(raw: Any) -> Dict[str, Any]:
+def _result(raw: Any) -> dict[str, Any]:
     r = raw.get("result") if isinstance(raw, dict) else None
     return r if isinstance(r, dict) else {}
 
 
-def _box(raw: Any) -> Dict[str, Any]:
+def _box(raw: Any) -> dict[str, Any]:
     b = _result(raw).get("boxscore")
     return b if isinstance(b, dict) else {}
 
 
-def _box_info(raw: Any) -> Dict[str, Any]:
+def _box_info(raw: Any) -> dict[str, Any]:
     g = _box(raw).get("gameInfo")
     return g if isinstance(g, dict) else {}
 
 
-def _header(raw: Any) -> Dict[str, Any]:
+def _header(raw: Any) -> dict[str, Any]:
     """``result.gameInfo`` of a getGameInfo / getActions body (the box score keeps its own under ``boxscore``)."""
     g = _result(raw).get("gameInfo")
     return g if isinstance(g, dict) else {}
 
 
-def _team(info: Dict[str, Any], side: str) -> Dict[str, Any]:
+def _team(info: dict[str, Any], side: str) -> dict[str, Any]:
     t = info.get(f"{side}Team")
     return t if isinstance(t, dict) else {}
 
 
-def _dicts(v: Any) -> List[Dict[str, Any]]:
+def _dicts(v: Any) -> list[dict[str, Any]]:
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
 
 
@@ -184,7 +185,7 @@ _INFO_SPEC: Spec = {
 
 
 def parse_ibba_segev_game_info(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One row: the game header (tip-off, competition, both teams) of a Segev game.
 
@@ -211,7 +212,7 @@ def parse_ibba_segev_game_info(
             df = parse_ibba_segev_game_info(raw)
     """
     g = _header(raw)
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     if g:
         home, away = _team(g, "home"), _team(g, "away")
         q = _d(g.get("currentQuarterTime"))
@@ -255,7 +256,7 @@ _ROSTER_SPEC: Spec = {
 
 
 def parse_ibba_segev_rosters(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One row per rostered player of a Segev game, both teams, with English and Hebrew names.
 
@@ -281,7 +282,7 @@ def parse_ibba_segev_rosters(
     """
     g = _header(raw)
     gid = _i(g.get("id")) if _i(g.get("id")) is not None else _i(g.get("gameId"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for side in ("home", "away"):
         team = _team(g, side)
         for p in _dicts(team.get("players")):
@@ -335,8 +336,8 @@ _COUNT_SPEC: Spec = {**{name: INT for name in _COUNT_KEYS.values()}, "vps": F}
 _ATTEMPTS = {"fg2a": ("fg2m", "fg2_missed"), "fg3a": ("fg3m", "fg3_missed"), "fta": ("ftm", "ft_missed")}
 
 
-def _counts(d: Dict[str, Any]) -> Dict[str, Any]:
-    out: Dict[str, Any] = {name: _i(d.get(key)) for key, name in _COUNT_KEYS.items()}
+def _counts(d: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {name: _i(d.get(key)) for key, name in _COUNT_KEYS.items()}
     out["vps"] = _f(d.get("vps"))
     for att, (made, missed) in _ATTEMPTS.items():
         m, x = out[made], out[missed]
@@ -363,7 +364,7 @@ _PLAYER_SPEC: Spec = {
 
 
 def parse_ibba_segev_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Per-player box score of a finished Segev game, plus each team's team-credited line.
 
@@ -391,7 +392,7 @@ def parse_ibba_segev_player_box(
     """
     box, info = _box(raw), _box_info(raw)
     gid = _i(info.get("gameId"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for side in ("home", "away"):
         team = box.get(f"{side}Team")
         if not isinstance(team, dict):
@@ -445,12 +446,12 @@ _TEAM_SPEC: Spec = {
 }
 
 
-def _first(d: Dict[str, Any], *keys: str) -> Any:
+def _first(d: dict[str, Any], *keys: str) -> Any:
     return next((d[k] for k in keys if d.get(k) is not None), None)
 
 
 def parse_ibba_segev_team_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team totals of both sides of a finished Segev game, with the final score and the team game stats.
 
@@ -478,7 +479,7 @@ def parse_ibba_segev_team_box(
     """
     box, info = _box(raw), _box_info(raw)
     gid = _i(info.get("gameId"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for side in ("home", "away"):
         team = box.get(f"{side}Team")
         total = team.get("teamActionsTotal") if isinstance(team, dict) else None
@@ -487,7 +488,7 @@ def parse_ibba_segev_team_box(
         stats = _d(info.get(f"{side}GameStats"))
         fb = _s(_first(stats, "Pts_of_total_FBs", "Pts_Of_Total_FB_Possessions"))
         m = re.fullmatch(r"\d+ of (\d+)", fb or "")
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "game_id": gid,
             "team_side": side,
             "team_id": _i(info.get(f"{side}TeamId")),
@@ -519,7 +520,7 @@ _PERIOD_SPEC: Spec = {
 
 
 def parse_ibba_segev_period_scores(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Points and team fouls in each period of a finished Segev game.
 
@@ -546,7 +547,7 @@ def parse_ibba_segev_period_scores(
     info = _box_info(raw)
     gid = _i(info.get("gameId"))
     last = _i(info.get("currentQuarter")) or 0
-    lists: Dict[str, List[Any]] = {k: v if isinstance(v := info.get(k), list) else [] for k in _PERIOD_LISTS}
+    lists: dict[str, list[Any]] = {k: v if isinstance(v := info.get(k), list) else [] for k in _PERIOD_LISTS}
     rows = [
         {
             "game_id": gid,
@@ -564,7 +565,7 @@ def parse_ibba_segev_period_scores(
 _PERIOD_LISTS = ("homeQuarterScores", "awayQuarterScores", "homeQuarterFouls", "awayQuarterFouls")
 
 
-def _at(seq: List[Any], n: int) -> Optional[int]:
+def _at(seq: list[Any], n: int) -> int | None:
     return _i(seq[n - 1]) if 0 < n <= len(seq) else None
 
 
@@ -604,7 +605,7 @@ _PBP_SPEC: Spec = {
 _SCORE = re.compile(r"(\d+)-(\d+)")
 
 
-def parse_ibba_segev_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
+def parse_ibba_segev_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Play-by-play of a finished Segev game: every action, with shot coordinates and running scores.
 
     Args:
@@ -633,7 +634,7 @@ def parse_ibba_segev_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
     """
     g = _header(raw)
     gid = _i(g.get("id")) if _i(g.get("id")) is not None else _i(g.get("gameId"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for a in _dicts(_result(raw).get("actions")):
         p = _d(a.get("parameters"))
         score = _SCORE.fullmatch(_s(a.get("score")) or "")
@@ -676,7 +677,7 @@ def parse_ibba_segev_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
 
 
 #: Each parser's column dtypes, for the generator and the tests.
-SPECS: Dict[str, Spec] = {
+SPECS: dict[str, Spec] = {
     "game_info": _INFO_SPEC,
     "rosters": _ROSTER_SPEC,
     "player_box": _PLAYER_SPEC,

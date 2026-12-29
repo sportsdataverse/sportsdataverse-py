@@ -52,7 +52,7 @@ from __future__ import annotations
 import json
 import re
 import warnings
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union, cast
+from typing import Any, Callable, Dict, List, Mapping, Sequence, Union, cast
 
 import pandas as pd
 import polars as pl
@@ -133,7 +133,7 @@ _CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 # --- helpers -----------------------------------------------------------------------------------
 
 
-def _dtype_for(col: str, schema: Optional[Mapping[str, str]] = None) -> Any:
+def _dtype_for(col: str, schema: Mapping[str, str] | None = None) -> Any:
     """A column's dtype without a value to go by: the parser's returns-schema, else the name rules."""
     code = (schema or {}).get(col)
     if code:
@@ -178,30 +178,42 @@ def _action_ids(ids: pl.Series, page: str = "") -> pl.Series:
     return out
 
 
+def _float_cast(col: str, dtype: pl.DataType) -> pl.Expr | None:
+    if dtype == pl.String:
+        return pl.col(col).cast(pl.Float64, strict=False)
+    if dtype.is_numeric() and dtype != pl.Float64:
+        return pl.col(col).cast(pl.Float64)
+    return None
+
+
+def _column_cast(df: pl.DataFrame, col: str, dtype: pl.DataType) -> pl.Expr | None:
+    if dtype == pl.Null:
+        return pl.col(col).cast(_dtype_for(col))
+    if col == _ACTION_ID:
+        if dtype != pl.Int64:
+            return pl.lit(_action_ids(df[col], _page_of(df.select(pl.col(_GAME_ID)).to_dicts()))).alias(col)
+    elif _ID_COL.search(col):
+        if dtype != pl.String:
+            expr = pl.col(col).cast(pl.Int64, strict=False) if dtype.is_float() else pl.col(col)
+            return expr.cast(pl.String)
+    elif col.endswith("minutes") and dtype == pl.String:
+        return _minutes(pl.col(col)).alias(col)
+    elif _FLOAT_COL.search(col):
+        return _float_cast(col, dtype)
+    elif _INT_COL.search(col) and dtype == pl.String:
+        return pl.lit(_whole(df[col])).alias(col)
+    elif col.endswith("jersey_number") and dtype != pl.String:
+        return pl.col(col).cast(pl.String)
+    return None
+
+
 def _typed(df: pl.DataFrame) -> pl.DataFrame:
     """Ids -> String, rates and minutes -> Float64, counts -> Int64 (numbers and numeric strings alike)."""
-    casts: List[pl.Expr] = []
+    casts: list[pl.Expr] = []
     for col, dtype in df.schema.items():
-        if dtype == pl.Null:
-            casts.append(pl.col(col).cast(_dtype_for(col)))
-        elif col == _ACTION_ID:
-            if dtype != pl.Int64:
-                casts.append(pl.lit(_action_ids(df[col], _page_of(df.select(pl.col(_GAME_ID)).to_dicts()))).alias(col))
-        elif _ID_COL.search(col):
-            if dtype != pl.String:
-                expr = pl.col(col).cast(pl.Int64, strict=False) if dtype.is_float() else pl.col(col)
-                casts.append(expr.cast(pl.String))
-        elif col.endswith("minutes") and dtype == pl.String:
-            casts.append(_minutes(pl.col(col)).alias(col))
-        elif _FLOAT_COL.search(col):
-            if dtype == pl.String:
-                casts.append(pl.col(col).cast(pl.Float64, strict=False))
-            elif dtype.is_numeric() and dtype != pl.Float64:
-                casts.append(pl.col(col).cast(pl.Float64))
-        elif _INT_COL.search(col) and dtype == pl.String:
-            casts.append(pl.lit(_whole(df[col])).alias(col))
-        elif col.endswith("jersey_number") and dtype != pl.String:
-            casts.append(pl.col(col).cast(pl.String))
+        expr = _column_cast(df, col, dtype)
+        if expr is not None:
+            casts.append(expr)
     return df.with_columns(casts) if casts else df
 
 
@@ -213,7 +225,7 @@ def _frame(rows: Sequence[Mapping[str, Any]]) -> pl.DataFrame:
     return _typed(df)
 
 
-def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas: bool, parser: str) -> Frame:
+def _finish(df: pl.DataFrame, columns: Sequence[str] | None, return_as_pandas: bool, parser: str) -> Frame:
     """Apply the parser's returns-schema dtypes and the documented columns.
 
     An all-null column (and a whole-number rate) takes the schema dtype, an empty frame keeps the documented
@@ -247,10 +259,10 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _entity(name: str, value: Mapping[str, Any]) -> Dict[str, Any]:
+def _entity(name: str, value: Mapping[str, Any]) -> dict[str, Any]:
     """An entity object -> ``<name>_id`` (DataCore) / ``rosetta_<name>_id`` + its other fields prefixed."""
     ext, rid = value.get("external_id"), value.get("id")
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     if ext is not None:
         out[f"{name}_id"] = ext
     if rid is not None and rid != ext:
@@ -260,9 +272,9 @@ def _entity(name: str, value: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def _flatten(obj: Mapping[str, Any], prefix: str = "", base: str = "") -> Dict[str, Any]:
+def _flatten(obj: Mapping[str, Any], prefix: str = "", base: str = "") -> dict[str, Any]:
     """One flat row: nested objects as ``<parent>_<child>``, lists as JSON, entity ids normalized."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in obj.items():
         if key == REQUEST_KEY or key in _DROP_KEYS:
             continue
@@ -287,7 +299,7 @@ def _flatten(obj: Mapping[str, Any], prefix: str = "", base: str = "") -> Dict[s
     return out
 
 
-def _own_ids(row: Mapping[str, Any], entity: Optional[str]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def _own_ids(row: Mapping[str, Any], entity: str | None) -> tuple[dict[str, Any], dict[str, Any]]:
     """The row's own ``id`` / ``external_id`` as ``<entity>_id`` / ``rosetta_<entity>_id``, and the rest."""
     if entity is None:
         return {}, dict(row)
@@ -295,7 +307,7 @@ def _own_ids(row: Mapping[str, Any], entity: Optional[str]) -> Tuple[Dict[str, A
     return ids, {k: v for k, v in row.items() if k not in ("id", "external_id")}
 
 
-def _rows(raw: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def _rows(raw: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """``(rows, request stamp)`` of an envelope, a bare ``data`` list, or the outcomes map."""
     if isinstance(raw, list):
         return [r for r in raw if isinstance(r, dict)], {}
@@ -310,13 +322,13 @@ def _rows(raw: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     return [], dict(req)
 
 
-def _enrich(flat: Dict[str, Any], req: Mapping[str, Any]) -> Dict[str, Any]:
+def _enrich(flat: dict[str, Any], req: Mapping[str, Any]) -> dict[str, Any]:
     """Add ``org`` and ``season_end_year`` (the sdv key) to a flat row; fold the org shortcode into ``org``."""
     org = None
     for key in [k for k in flat if k.endswith("competition_league_organisation_shortcode")]:
         org = org or flat.pop(key)
     org = org or req.get("org")
-    out: Dict[str, Any] = {"org": org} if org else {}
+    out: dict[str, Any] = {"org": org} if org else {}
     out.update(flat)
     year_col = next((c for c in ("season_year", "match_season_year") if out.get(c) not in (None, "")), None)
     start = next(
@@ -338,8 +350,8 @@ def _enrich(flat: Dict[str, Any], req: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _flat_row(
-    row: Mapping[str, Any], entity: Optional[str], req: Mapping[str, Any], rename: Optional[Mapping[str, str]] = None
-) -> Dict[str, Any]:
+    row: Mapping[str, Any], entity: str | None, req: Mapping[str, Any], rename: Mapping[str, str] | None = None
+) -> dict[str, Any]:
     ids, rest = _own_ids(row, entity)
     flat = {k: v for k, v in {**ids, **_flatten(rest)}.items() if not _DROP.search(k)}
     names = {**_RENAME, **(rename or {})}
@@ -349,9 +361,9 @@ def _flat_row(
 def _parse(
     raw: Any,
     parser: str,
-    columns: Optional[Sequence[str]],
+    columns: Sequence[str] | None,
     return_as_pandas: bool,
-    shape: Callable[[Any], List[Dict[str, Any]]],
+    shape: Callable[[Any], list[dict[str, Any]]],
 ) -> Frame:
     """Run ``shape`` over the body; a body it cannot read is a zero-row frame, never an exception."""
     problem = ""
@@ -365,9 +377,7 @@ def _parse(
     return _finish(_frame(rows), columns, return_as_pandas, parser)
 
 
-def _list_shape(
-    entity: Optional[str], rename: Optional[Mapping[str, str]] = None
-) -> Callable[[Any], List[Dict[str, Any]]]:
+def _list_shape(entity: str | None, rename: Mapping[str, str] | None = None) -> Callable[[Any], list[dict[str, Any]]]:
     def shape(raw: Any) -> List[Dict[str, Any]]:
         rows, req = _rows(raw)
         return [_flat_row(r, entity, req, rename) for r in rows]
@@ -379,7 +389,7 @@ def _list_shape(
 
 
 def parse_nbl_rosetta_seasons(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Seasons of an organization (``/{org}/seasons`` and ``/{org}/seasons/current``) -> one row per season.
 
@@ -410,7 +420,7 @@ def parse_nbl_rosetta_seasons(
 
 
 def parse_nbl_rosetta_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Matches of a season year (``/{org}/matches/in/season/{season}/{type}``) -> one row per match.
 
@@ -449,9 +459,7 @@ def parse_nbl_rosetta_matches(
     return _parse(raw, "parse_nbl_rosetta_matches", columns, return_as_pandas, shape)
 
 
-def parse_nbl_rosetta_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_nbl_rosetta_teams(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """Team directory of an organization (``/{org}/teams``) -> one row per team record.
 
     The directory lists current, defunct, exhibition and development sides, so a club can appear under
@@ -478,7 +486,7 @@ def parse_nbl_rosetta_teams(
 
 
 def parse_nbl_rosetta_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Regular-season ladder (``/{org}/standings/{season}/regular``) -> one row per team.
 
@@ -508,7 +516,7 @@ def parse_nbl_rosetta_standings(
 
 
 def parse_nbl_rosetta_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Roster rows (``/{org}/players/in/season/{season}`` and ``.../players/for/team/{team_id}/...``).
 
@@ -538,7 +546,7 @@ def parse_nbl_rosetta_players(
 
 
 def parse_nbl_rosetta_outcomes(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Win-loss record and form per team (``/match/outcomes/for/{org}/teams/in/season/{season}/{type}``).
 
@@ -566,7 +574,7 @@ def parse_nbl_rosetta_outcomes(
 
 
 def parse_nbl_rosetta_player_game_log(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """A player's game log for a season (``/{org}/player_boxscores/for/{player_id}/in/season/{season}/regular``).
 
@@ -596,7 +604,7 @@ def parse_nbl_rosetta_player_game_log(
 
 
 def parse_nbl_rosetta_player_season_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Player season totals and averages (``/{org}/statistics/for/player/{player_id}`` and the leaders routes).
 
@@ -626,7 +634,7 @@ def parse_nbl_rosetta_player_season_stats(
 
 
 def parse_nbl_rosetta_team_season_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Team season totals and averages by period (``/{org}/team/stats/for/season/{season}/regular``).
 
@@ -654,7 +662,7 @@ def parse_nbl_rosetta_team_season_stats(
 
 
 def parse_nbl_rosetta_next_match(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """The organization's next scheduled match (``/next/match/for/{org}/{season}`` and the per-team variant).
 
@@ -683,7 +691,7 @@ def parse_nbl_rosetta_next_match(
 
 @_data_only
 def parse_nbl_rosetta_next_matches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """Each team's next matches (``/next/matches/for/teams/in/{org}/{season}``) -> one row per team and match.
 
@@ -710,7 +718,7 @@ def parse_nbl_rosetta_next_matches(
 
     def shape(body: Any) -> List[Dict[str, Any]]:
         rows, req = _rows(body)
-        out: List[Dict[str, Any]] = []
+        out: list[dict[str, Any]] = []
         for team in rows:
             head = {
                 "rosetta_team_id": team.get("id"),
@@ -735,22 +743,22 @@ def parse_nbl_rosetta_next_matches(
 # --- one match ---------------------------------------------------------------------------------
 
 
-def _match_of(raw: Any) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def _match_of(raw: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     rows, req = _rows(raw)
     return (rows[0] if rows else {}), req
 
 
-def _dict(value: Any) -> Dict[str, Any]:
+def _dict(value: Any) -> dict[str, Any]:
     """``value`` when it is a dict, else an empty one."""
     return value if isinstance(value, dict) else {}
 
 
-def _match_id(match: Mapping[str, Any]) -> Optional[str]:
+def _match_id(match: Mapping[str, Any]) -> str | None:
     mid = match.get("external_id") or match.get("id")
     return mid if isinstance(mid, str) else None
 
 
-def _block_shape(key: str, line: Callable[[Dict[str, Any]], Dict[str, Any]]) -> Callable[[Any], List[Dict[str, Any]]]:
+def _block_shape(key: str, line: Callable[[dict[str, Any]], dict[str, Any]]) -> Callable[[Any], list[dict[str, Any]]]:
     """Rows of one list block of the match body, each tagged with the match's id and status."""
 
     def shape(raw: Any) -> List[Dict[str, Any]]:
@@ -761,7 +769,7 @@ def _block_shape(key: str, line: Callable[[Dict[str, Any]], Dict[str, Any]]) -> 
     return shape
 
 
-def _stat_line(row: Dict[str, Any]) -> Dict[str, Any]:
+def _stat_line(row: dict[str, Any]) -> dict[str, Any]:
     """A box-score line: its own ids are the line's (``stat_line_id``), not an entity's."""
     out = _entity("stat_line", {"id": row.get("id"), "external_id": row.get("external_id")})
     rest = {k: v for k, v in row.items() if k not in ("id", "external_id")}
@@ -769,9 +777,7 @@ def _stat_line(row: Dict[str, Any]) -> Dict[str, Any]:
     return {_RENAME.get(k, k): v for k, v in out.items() if not _DROP.search(k)}
 
 
-def parse_nbl_rosetta_match(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
-) -> Frame:
+def parse_nbl_rosetta_match(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
     """One match's header (``/match/{match_id}`` and ``/match/{match_id}/live/all``) -> a single row.
 
     Status, scores, clock, round, venue, season and both teams. The box-score, play-by-play and period blocks
@@ -808,7 +814,7 @@ def parse_nbl_rosetta_match(
 
 
 def parse_nbl_rosetta_match_player_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One match's player box score -> one row per player line (``player_match_statistics`` of the match body).
 
@@ -845,7 +851,7 @@ def parse_nbl_rosetta_match_player_box(
 
 
 def parse_nbl_rosetta_match_team_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One match's team box score by period -> one row per team and period (``team_match_statistics``).
 
@@ -879,7 +885,7 @@ def parse_nbl_rosetta_match_team_box(
 
 
 def parse_nbl_rosetta_match_player_period_box(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One match's player box score by period -> one row per player and period (``calculated_player_statistics``).
 
@@ -916,7 +922,7 @@ def parse_nbl_rosetta_match_player_period_box(
     )
 
 
-def _seconds(value: Any) -> Optional[float]:
+def _seconds(value: Any) -> float | None:
     """``"MM:SS"`` / ``"HH:MM:SS"`` / a number -> seconds; anything else -> None."""
     if isinstance(value, bool):
         return None
@@ -938,7 +944,7 @@ def _seconds(value: Any) -> Optional[float]:
     return None
 
 
-def _sub_type_key(value: Any) -> Optional[str]:
+def _sub_type_key(value: Any) -> str | None:
     """``"Driving Layup"`` (2025-26 feed) and ``"drivingLayup"`` (backfills) -> ``"driving_layup"``."""
     if not isinstance(value, str) or not value.strip():
         return None
@@ -956,7 +962,7 @@ def _is_datacore(uid: str) -> bool:
     return uid[14:15] == "1"
 
 
-def _is_home(team: Mapping[str, Any], match: Mapping[str, Any]) -> Optional[bool]:
+def _is_home(team: Mapping[str, Any], match: Mapping[str, Any]) -> bool | None:
     """Whether ``team`` is the home team; null when the match body does not tell."""
 
     def ids(side: Any) -> List[str]:
@@ -974,7 +980,7 @@ def _is_home(team: Mapping[str, Any], match: Mapping[str, Any]) -> Optional[bool
     return None  # the bare id may be this team's other one
 
 
-def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
+def _event(e: dict[str, Any], match: Mapping[str, Any]) -> dict[str, Any]:
     player = _dict(e.get("player"))
     team = _dict(e.get("team"))
     coords = _dict(e.get("coordinates"))
@@ -1024,7 +1030,7 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def parse_nbl_rosetta_match_pbp(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """One match's play-by-play -> one row per event, oldest first (``play_by_play`` of the match body).
 

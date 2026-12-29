@@ -1,0 +1,57 @@
+schema: kijhl_standings
+kind: dataframe
+columns:
+- name: team_code
+  type: character
+  description: ''
+- name: wins
+  type: character
+  description: Wins
+- name: losses
+  type: character
+  description: Losses
+- name: ties
+  type: character
+  description: Tied games
+- name: ot_losses
+  type: character
+  description: Overtime losses
+- name: shootout_losses
+  type: character
+  description: Shootout losses
+- name: regulation_wins
+  type: character
+  description: Regulation wins
+- name: row
+  type: character
+  description: ''
+- name: points
+  type: integer
+  description: Standings points
+- name: penalty_minutes
+  type: character
+  description: Total penalty minutes
+- name: goals_for
+  type: character
+  description: Goals scored
+- name: goals_against
+  type: character
+  description: Goals conceded
+- name: goals_diff
+  type: character
+  description: Goals scored minus goals conceded
+- name: percentage
+  type: character
+  description: Standings percentage reported by the league
+- name: games_played
+  type: character
+  description: Games played
+- name: team_rank
+  type: integer
+  description: ''
+- name: past_10
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''

@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from tools.validation.box_history import collect
 from tools.validation.box_report import trend
 from tools.weekly_checks import Audit
@@ -36,16 +38,71 @@ def test_missing_week_cannot_reuse_local_reports(tmp_path: Path):
     (tmp_path / path.name).write_bytes(path.read_bytes())
     audit = Audit(request=lambda _: b'{"artifacts":[{"name":"validation-findings-50892489224"}]}')
     result = collect([run], audit, tmp_path)
-    assert "unverified" in result["runs"][0]
+    entry = result["runs"][0]
+    assert entry["unverified"] == "missing box-report-50892489224"
+    assert entry["attempt"] == 1 and entry["workflow"] == run["path"]
+    assert entry["expected_report"] == "box-report-50892489224"
+    assert entry["expected_details"] == "box-audit-50892489224-1"
     assert all(not row["reports"] and not row["review_eligible"] for row in result["sources"].values())
 
+    assert not result["missing_detail_runs"]  # No aggregate to audit.
     assert result["unverified_runs"] == [50892489224]
     assert result["verified_reports"] == 0 and not result["all_artifacts_verified"]
     assert all(row["weeks_short"] == 4 for row in result["sources"].values())
 
+    invalid = [run, run, dict(run, run_attempt=True), dict(run, run_attempt=2)]
+    repeated = collect(invalid, audit, tmp_path)
+    assert [row["unverified"] for row in repeated["runs"]] == [
+        "missing box-report-50892489224",
+        "duplicate scheduled run",
+        "invalid run identity, attempt or creation time",
+        "duplicate scheduled run",
+    ]
+    assert not repeated["all_artifacts_verified"]
+
+
+@pytest.mark.parametrize("bad", [b'{"inputs":{"size":4,"size":5}}', b'{"rate":NaN}', b'{"rate":1e999}', b"[]"])
+def test_ambiguous_weekly_json_is_unverified(bad):
+    from tools.validation.box_history import _evidence_json
+
+    with pytest.raises(ValueError):
+        _evidence_json(bad)
+
+
+def test_missing_levels_and_impossible_rates_do_not_reach_trend():
+    from tools.validation.box_history import _check_sources, _evidence_json
+
+    path = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    sources = _evidence_json(path.read_bytes())["sources"]
+    _check_sources(sources)
+    name = "ESPN NFL players"
+    player = sources[name]["levels"]["player"]
+    stat = "completions"
+    metric = player["stats"][stat]
+    for levels in (None, {}, {"player": []}, {"team": player}):
+        with pytest.raises(ValueError, match="levels|grade"):
+            _check_sources({name: {"levels": levels}})
+    for change in (
+        {"games": True},
+        {"games_without_plays": -1},
+        {"stats": []},
+        {"stats": dict(player["stats"], completions=None)},
+        {"stats": dict(player["stats"], completions=dict(metric, nonzero_n=metric["n"] + 1))},
+        {"stats": dict(player["stats"], completions=dict(metric, nonzero_exact_pct=100))},
+        {"misses": {stat: True}},
+        {"misses": {stat: metric["nonzero_n"] + 1}},
+        {"misses": dict(player["misses"], unknown=1)},
+        {"misses": {}},
+        {"exact_pct": 100},
+        {"nonzero_exact_pct": False},
+    ):
+        with pytest.raises(ValueError, match="ESPN NFL players"):
+            _check_sources({name: {"levels": {"player": player | change}}})
+
 
 def test_an_empty_listing_cannot_make_a_complete_window(tmp_path):
     result = collect([], Audit(), tmp_path)
+    assert not result["all_inputs_documented"]
     assert not result["all_artifacts_verified"]
     assert result["verified_reports"] == 0
     assert result["unverified_runs"] == []
@@ -67,7 +124,6 @@ def test_weekly_counts_require_consistent_game_and_stat_denominators():
 
 
 def test_retained_report_and_provenance_are_immutable(tmp_path):
-    import pytest
     from tools.validation.box_history import _retain
 
     fixture = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
@@ -78,3 +134,203 @@ def test_retained_report_and_provenance_are_immutable(tmp_path):
     with pytest.raises(ValueError, match="local copy differs"):
         _retain(target, content[:-1])
     assert target.read_bytes() == content
+
+
+def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
+    import io
+    import json
+    import zipfile
+
+    import polars as pl
+
+    from tools.validation.box_audit import review
+    from tools.validation.box_history import SOURCES, _check_rows
+
+    data = pl.read_parquet(Path(__file__).parent / "fixtures/bball_box_parity/nba_team_box.parquet")
+    review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    sources = {name: {} for name in SOURCES}
+    sources["ESPN nba"] = {"levels": {"team": {}}}
+
+    def archive():
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for path in tmp_path.iterdir():
+                z.write(path, path.name)
+        return buf.getvalue()
+
+    summary = tmp_path / "ESPN nba-team.json"
+    counts = json.loads(summary.read_bytes())
+    assert counts["counts"] == {"missing_rebuilt_row": 1}
+    from tools.validation.box_history import _recurring
+
+    ledger = {}
+    assert _check_rows(archive(), sources, ledger)["ESPN nba-team"] == counts["counts"]
+    for grade in (
+        {"games": 1, "games_without_plays": data.height},
+        {"games": 1, "games_without_box": data.height},
+        {"games": 1, "repeated_rows": data.height},
+        {"games": 1, "stats": {"team_score": {"n": data.height + 1}}},
+    ):
+        with pytest.raises(ValueError, match="detail rows cannot cover reported games"):
+            _check_rows(archive(), {"ESPN nba": {"levels": {"team": grade}}})
+    (key,) = ledger["ESPN nba"]
+    assert key[0] == "team" and "missing_rebuilt_row" in key
+    # Legacy weekly summaries predate per-table hashes. Only the historical
+    # collector may accept them under the enclosing verified Actions digest.
+    from tools.validation.box_audit_summary import summarize
+
+    legacy = {k: v for k, v in counts.items() if k != "sha256"}
+    summary.write_text(json.dumps(legacy))
+    assert _check_rows(archive(), sources, legacy=True)["ESPN nba-team"] == counts["counts"]
+    with pytest.raises(ValueError, match="digest mismatch"):
+        _check_rows(archive(), sources)
+    assert "| ESPN nba | team | | | Not validated |" in summarize(tmp_path)
+    summary.write_text(json.dumps(dict(counts, sha256="0" * 64)))
+    with pytest.raises(ValueError, match="digest mismatch"):
+        _check_rows(archive(), sources, legacy=True)
+    summary.write_text(json.dumps(counts))
+    assert not _recurring([[key, key]])
+    assert _recurring([[key, key], [key]]) == [{"key": key, "weeks": 2}]
+    summary.write_text(json.dumps(dict(counts, counts={})))
+    with pytest.raises(ValueError, match="counts differ"):
+        _check_rows(archive(), sources)
+    summary.write_text(json.dumps(counts))
+    parquet = tmp_path / "ESPN nba-team.parquet"
+    partial = pl.read_parquet(parquet).drop("game_id")
+    partial.write_parquet(parquet)
+    with pytest.raises(pl.exceptions.ColumnNotFoundError):
+        _check_rows(archive(), sources)
+
+
+def test_current_archive_requires_all_eight_espn_basketball_samples(tmp_path):
+    import io
+    import zipfile
+
+    import polars as pl
+
+    from tools.validation.box_audit import review
+    from tools.validation.box_history import _check_rows, _detail_sources
+
+    capture = Path(__file__).parent / "fixtures/bball_box_parity"
+    report = {"sources": {}}
+    assert not _detail_sources(report)
+    sources = _detail_sources(dict(report, detail_format="sha256"))
+    assert not report["sources"]  # No synthetic aggregate grade for these samples.
+    for league in ("nba", "wnba", "mbb", "wbb"):
+        for level in ("team", "player"):
+            frame = pl.read_parquet(capture / f"{league}_{level}_box.parquet")
+            if level == "player":
+                frame = frame.with_columns(player_id=pl.col("athlete_id").cast(pl.Int64))
+            review(tmp_path, f"ESPN {league}", level, frame.slice(1), frame, ["team_score"])
+
+    def archive():
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as bundle:
+            for path in tmp_path.iterdir():
+                bundle.write(path, path.name)
+        return buf.getvalue()
+
+    assert len(_check_rows(archive(), sources)) == 8
+    (tmp_path / "ESPN wbb-player.parquet").unlink()
+    with pytest.raises(KeyError, match="ESPN wbb-player"):
+        _check_rows(archive(), sources)
+
+
+def test_optional_archive_io_failure_keeps_aggregate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fault-inject the two optional writes during a replay, without claiming a scheduled artifact."""
+    import io
+    import zipfile
+    from tools.validation import box_history
+
+    capture = (Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json").read_bytes()
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as bundle:
+        bundle.writestr("box_report.json", capture)
+    run = dict(
+        id=50892489224,
+        run_attempt=1,
+        status="completed",
+        head_branch="main",
+        event="schedule",
+        path=".github/workflows/validation-cron.yml",
+        head_sha="f1e43b2fce927b68f0dbc5130d78bf8d5abe3533",
+        created_at="2026-12-24T00:00:00Z",
+        updated_at="2026-12-24T23:59:59Z",
+    )
+    monkeypatch.setattr(box_history, "pages", lambda *args: [])
+    monkeypatch.setattr(
+        box_history,
+        "artifact",
+        lambda *args: (archive.getvalue(), {"artifact_id": 0, "archive_digest": "local replay"}),
+    )
+
+    def replay_details(raw, sources, ledger, *, legacy):
+        assert legacy
+        return {}
+
+    monkeypatch.setattr(box_history, "_check_rows", replay_details)
+    retain = box_history._retain
+    for suffix in (".zip", ".json"):
+
+        def fail_optional(path, content, failed=suffix):
+            if path.name.startswith(("box-audit-", "details-")) and path.suffix == failed:
+                raise OSError("detail write failed")
+            retain(path, content)
+
+        monkeypatch.setattr(box_history, "_retain", fail_optional)
+        result = collect([run], Audit(), tmp_path)
+        assert not result["all_inputs_documented"]
+        assert result["runs"][0]["input_errors"]
+        assert result["sources"]["NBA.com"]["invalid_input_runs"] == [run["id"]]
+        assert result["verified_reports"] == 1 and result["verified_details"] == 0
+        assert result["missing_detail_runs"] == [result["runs"][0]["run"]]
+        assert result["runs"][0]["details_unverified"] == "detail write failed"
+        assert (tmp_path / result["runs"][0]["report"]).read_bytes() == capture
+        assert not any(r["review_eligible"] for r in result["sources"].values())
+
+    # A damaged aggregate must not crash collection or erase the retained week.
+    import json
+
+    partial = json.loads(capture)
+    partial["sources"]["NBA.com"]["levels"] = None
+    broken = io.BytesIO()
+    with zipfile.ZipFile(broken, "w") as bundle:
+        bundle.writestr("box_report.json", json.dumps(partial))
+    monkeypatch.setattr(box_history, "artifact", lambda *args: (broken.getvalue(), {}))
+    failed = collect([run], Audit(), tmp_path)
+    assert "invalid levels" in failed["runs"][0]["unverified"]
+    assert not failed["verified_reports"]
+    assert (tmp_path / result["runs"][0]["report"]).read_bytes() == capture
+
+
+def test_release_receipts_require_each_tag_once_and_current():
+    import json
+    from tools.validation.box_history import SOURCES, _input_problem
+
+    captured = json.loads((Path(__file__).parents[1] / "fixtures/ci/box-inputs-2026-12-27.json").read_bytes())
+    assert captured.keys() == SOURCES.keys()
+    for name, source in captured.items():
+        inputs = source["inputs"]
+        assert _input_problem(name, source) is None
+        assert _input_problem(name, dict(source, inputs=inputs[::-1])) is None
+        assert _input_problem(name, dict(source, newest=source["season"] + 1)) == "missing or stale season"
+        assert _input_problem(name, dict(source, inputs=None)) == "missing receipts"
+        assert "duplicate" in _input_problem(name, dict(source, inputs=[*inputs, inputs[0]]))
+        assert inputs[-1]["tag"] in _input_problem(name, dict(source, inputs=inputs[:-1]))
+        assert _input_problem(name, dict(source, inputs=[None])) == "unexpected receipt"
+        relabelled = [inputs[0], dict(inputs[0], tag=inputs[1]["tag"]), *inputs[2:]]
+        assert "filename" in _input_problem(name, dict(source, inputs=relabelled))
+        for change in (
+            {"digest": inputs[1]["digest"]},
+            {"name": inputs[1]["name"]},
+            {"size": True},
+            {"size": 0},
+            {"digest": inputs[0]["digest"][:-1]},
+            {"name": "../" + inputs[0]["name"]},
+            {"name": inputs[0]["name"].replace(str(source["season"]), "1999")},
+            {"rows": False},
+            {"rows": 0},
+            {"tag": []},
+        ):
+            damaged = [inputs[0] | change, *inputs[1:]]
+            assert _input_problem(name, dict(source, inputs=damaged))

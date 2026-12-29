@@ -142,8 +142,9 @@ See Also:
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable
 from dataclasses import replace
-from typing import Any, Callable, Optional
+from typing import Any
 
 from sportsdataverse.mbb.mbb_ncaa_events import (
     is_gen2,
@@ -191,13 +192,12 @@ from sportsdataverse.mbb.mbb_ncaa_models import (
     ShotClockStats,
     score_to_tuple,
 )
-from sportsdataverse.mbb.mbb_ncaa_names import TidyPlayerContext, build_tidy_player_context, tidy_player
+from sportsdataverse.mbb.mbb_ncaa_names import TidyPlayerContext, build_tidy_player_context, code_from_box, tidy_player
 from sportsdataverse.mbb.mbb_ncaa_possessions import (
     ConcurrentClump,
     concurrent_event_handler,
     lineup_as_raw_clumps,
 )
-from sportsdataverse.mbb.mbb_ncaa_names import code_from_box
 
 __all__ = [
     "enrich_lineup",
@@ -396,7 +396,7 @@ def _get_or_create_shot_clock(obj: Any, attr: str) -> ShotClockStats:
         The existing :class:`~sportsdataverse.mbb.mbb_ncaa_models.ShotClockStats`,
         or a freshly-created (and stored) one if the field was ``None``.
     """
-    val: Optional[ShotClockStats] = getattr(obj, attr)
+    val: ShotClockStats | None = getattr(obj, attr)
     if val is None:
         val = ShotClockStats()
         setattr(obj, attr, val)
@@ -415,7 +415,7 @@ def _get_or_create_assist_info(obj: Any, attr: str) -> AssistInfo:
         The existing :class:`~sportsdataverse.mbb.mbb_ncaa_models.AssistInfo`,
         or a freshly-created (and stored) one if the field was ``None``.
     """
-    val: Optional[AssistInfo] = getattr(obj, attr)
+    val: AssistInfo | None = getattr(obj, attr)
     if val is None:
         val = AssistInfo()
         setattr(obj, attr, val)
@@ -434,14 +434,14 @@ def _get_or_create_assist_list(assist_info: AssistInfo, attr: str) -> list[Assis
     Returns:
         The existing list, or a freshly-created (and stored) empty one.
     """
-    val: Optional[list[AssistEvent]] = getattr(assist_info, attr)
+    val: list[AssistEvent] | None = getattr(assist_info, attr)
     if val is None:
         val = []
         setattr(assist_info, attr, val)
     return val
 
 
-def _find_matching_assist(evs: list[RawGameEvent], event_parser: PossessionEvent) -> Optional[str]:
+def _find_matching_assist(evs: list[RawGameEvent], event_parser: PossessionEvent) -> str | None:
     """First co-located assist event's player, if any (``find_matching_assist``).
 
     Args:
@@ -461,7 +461,7 @@ def _find_matching_assist(evs: list[RawGameEvent], event_parser: PossessionEvent
     return None
 
 
-def _find_matching_fg(evs: list[RawGameEvent], event_parser: PossessionEvent) -> Optional[tuple[str, str]]:
+def _find_matching_fg(evs: list[RawGameEvent], event_parser: PossessionEvent) -> tuple[str, str] | None:
     """First co-located made shot's player + bucket, if any
     (``find_matching_fg``).
 
@@ -515,7 +515,7 @@ def _maybe_increment_assisted_stats(
     ast_info_attr: str,
     clump: ConcurrentClump,
     event_parser: PossessionEvent,
-    player_coder: Optional[Callable[[str], str]],
+    player_coder: Callable[[str], str] | None,
     selectors: list[str],
 ) -> None:
     """Called from a made-shot branch: if a co-located assist exists,
@@ -549,7 +549,7 @@ def _increment_assisted_fg_stats(
     stats: LineupEventStats,
     clump: ConcurrentClump,
     event_parser: PossessionEvent,
-    player_coder: Optional[Callable[[str], str]],
+    player_coder: Callable[[str], str] | None,
     selectors: list[str],
 ) -> None:
     """Called from the assist branch: finds the co-located made shot (first
@@ -669,9 +669,58 @@ def _increment_player_3p_shot_info(
     _bump_player_tuple(shot_info, bucket_attr, player_index)
 
 
+# Keep the Scala match order. A shot has a made/missed flag, other events do not.
+_EVENT_RULES: tuple[tuple[Callable[[str], str | None], str, bool | None], ...] = (
+    (parse_free_throw_made, "ft", True),
+    (parse_free_throw_missed, "ft", False),
+    (parse_rim_made, "fg_rim", True),
+    (parse_rim_missed, "fg_rim", False),
+    (parse_two_pointer_made, "fg_mid", True),
+    (parse_two_pointer_missed, "fg_mid", False),
+    (parse_three_pointer_made, "fg_3p", True),
+    (parse_three_pointer_missed, "fg_3p", False),
+    (parse_offensive_rebound, "orb", None),
+    (parse_defensive_rebound, "drb", None),
+    (parse_turnover, "to", None),
+    (parse_stolen, "stl", None),
+    (parse_shot_blocked, "blk", None),
+    (parse_assist, "assist", None),
+    (parse_personal_foul, "foul", None),
+    (parse_flagrant_foul, "foul", None),
+    (parse_technical_foul, "foul", None),
+    (parse_offensive_foul, "foul", None),
+)
+
+
+def _clump_stat(text: str | None) -> tuple[str, str, bool | None] | None:
+    if text is None:
+        return None
+    for parse, bucket, made in _EVENT_RULES:
+        player = parse(text)
+        if player is None or (bucket == "orb" and parse_offensive_deadball_rebound(text) is not None):
+            continue
+        return player, bucket, made
+    return None
+
+
+def _count_attempt(stats: LineupEventStats, bucket: str, made: bool, selectors: list[str]) -> None:
+    """Count a field goal at the overall, point-value and shot-location levels."""
+    groups: tuple[FieldGoalStats, ...]
+    if bucket == "ft":
+        groups = (stats.ft,)
+    elif bucket == "fg_3p":
+        groups = (stats.fg, stats.fg_3p)
+    else:
+        groups = (stats.fg, stats.fg_2p, stats.fg_rim if bucket == "fg_rim" else stats.fg_mid)
+    for group in groups:
+        _increment_shot_clock(group.attempts, selectors)
+        if made:
+            _increment_shot_clock(group.made, selectors)
+
+
 def _enrich_stats_with_clump(
     event_parser: PossessionEvent,
-    player_filter_coder: Optional[PlayerFilterCoder],
+    player_filter_coder: PlayerFilterCoder | None,
     clump: ConcurrentClump,
     prev_clumps: list[ConcurrentClump],
     player_index: int,
@@ -697,8 +746,8 @@ def _enrich_stats_with_clump(
     Returns:
         ``stats``, mutated.
     """
-    player_filter: Optional[Callable[[str], bool]]
-    player_coder: Optional[Callable[[str], str]]
+    player_filter: Callable[[str], bool] | None
+    player_coder: Callable[[str], str] | None
     if player_filter_coder is not None:
         pfc = player_filter_coder
         player_filter = lambda p: pfc(p)[0]  # noqa: E731
@@ -713,171 +762,35 @@ def _enrich_stats_with_clump(
     is_scramble_builder, _ = is_scramble(clump, prev_clumps, event_parser, player_version)
 
     for ev in clump.evs:
-        s = event_parser.attacking_team(ev)
-        if s is None:
+        match = _clump_stat(event_parser.attacking_team(ev))
+        if match is None:
+            continue
+        player, bucket, made = match
+        if player_filter is not None and not player_filter(player):
             continue
 
-        player = parse_free_throw_made(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.ft.attempts, selectors)
-                _increment_shot_clock(stats.ft.made, selectors)
+        if made is None and bucket not in ("to", "assist"):
+            _increment_shot_clock(_get_or_create_shot_clock(stats, bucket), _BASE_SELECTORS)
             continue
 
-        player = parse_free_throw_missed(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.ft.attempts, selectors)
-            continue
-
-        player = parse_rim_made(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg.made, selectors)
-                _increment_shot_clock(stats.fg_2p.attempts, selectors)
-                _increment_shot_clock(stats.fg_2p.made, selectors)
-                _increment_shot_clock(stats.fg_rim.attempts, selectors)
-                _increment_shot_clock(stats.fg_rim.made, selectors)
-                _maybe_increment_assisted_stats(
-                    stats, "fg_rim", "ast_rim", clump, event_parser, player_coder, selectors
-                )
-            continue
-
-        player = parse_rim_missed(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg_2p.attempts, selectors)
-                _increment_shot_clock(stats.fg_rim.attempts, selectors)
-            continue
-
-        player = parse_two_pointer_made(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg.made, selectors)
-                _increment_shot_clock(stats.fg_2p.attempts, selectors)
-                _increment_shot_clock(stats.fg_2p.made, selectors)
-                _increment_shot_clock(stats.fg_mid.attempts, selectors)
-                _increment_shot_clock(stats.fg_mid.made, selectors)
-                _maybe_increment_assisted_stats(
-                    stats, "fg_mid", "ast_mid", clump, event_parser, player_coder, selectors
-                )
-            continue
-
-        player = parse_two_pointer_missed(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg_2p.attempts, selectors)
-                _increment_shot_clock(stats.fg_mid.attempts, selectors)
-            continue
-
-        player = parse_three_pointer_made(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg.made, selectors)
-                _increment_shot_clock(stats.fg_3p.attempts, selectors)
-                _increment_shot_clock(stats.fg_3p.made, selectors)
-                _maybe_increment_assisted_stats(stats, "fg_3p", "ast_3p", clump, event_parser, player_coder, selectors)
-                _increment_player_3p_shot_info(
-                    stats, ev, True, clump, event_parser, player_index, is_scramble_builder, is_transition_builder
-                )
-            continue
-
-        player = parse_three_pointer_missed(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                _increment_shot_clock(stats.fg.attempts, selectors)
-                _increment_shot_clock(stats.fg_3p.attempts, selectors)
-                _increment_player_3p_shot_info(
-                    stats, ev, False, clump, event_parser, player_index, is_scramble_builder, is_transition_builder
-                )
-            continue
-
-        player = parse_offensive_rebound(s)
-        if player is not None and parse_offensive_deadball_rebound(s) is None:
-            if player_filter is None or player_filter(player):
-                orb = _get_or_create_shot_clock(stats, "orb")
-                _increment_shot_clock(orb, _BASE_SELECTORS)
-            continue
-
-        player = parse_defensive_rebound(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                drb = _get_or_create_shot_clock(stats, "drb")
-                _increment_shot_clock(drb, _BASE_SELECTORS)
-            continue
-
-        player = parse_turnover(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
+        selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
+        if made is None:
+            if bucket == "to":
                 _increment_shot_clock(stats.to, selectors)
-            continue
-
-        player = parse_stolen(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                stl = _get_or_create_shot_clock(stats, "stl")
-                _increment_shot_clock(stl, _BASE_SELECTORS)
-            continue
-
-        player = parse_shot_blocked(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                blk = _get_or_create_shot_clock(stats, "blk")
-                _increment_shot_clock(blk, _BASE_SELECTORS)
-            continue
-
-        player = parse_assist(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                selectors = _shot_clock_selector_builder(ev, is_scramble_builder, is_transition_builder)
-                assist = _get_or_create_shot_clock(stats, "assist")
-                _increment_shot_clock(assist, selectors)
+            else:
+                _increment_shot_clock(_get_or_create_shot_clock(stats, "assist"), selectors)
                 _increment_assisted_fg_stats(stats, clump, event_parser, player_coder, selectors)
             continue
 
-        player = parse_personal_foul(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                foul = _get_or_create_shot_clock(stats, "foul")
-                _increment_shot_clock(foul, _BASE_SELECTORS)
-            continue
-
-        player = parse_flagrant_foul(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                foul = _get_or_create_shot_clock(stats, "foul")
-                _increment_shot_clock(foul, _BASE_SELECTORS)
-            continue
-
-        player = parse_technical_foul(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                foul = _get_or_create_shot_clock(stats, "foul")
-                _increment_shot_clock(foul, _BASE_SELECTORS)
-            continue
-
-        player = parse_offensive_foul(s)
-        if player is not None:
-            if player_filter is None or player_filter(player):
-                foul = _get_or_create_shot_clock(stats, "foul")
-                _increment_shot_clock(foul, _BASE_SELECTORS)
-            continue
-
-        # else: no-op (matches the Scala catch-all `case (state, _) => state`)
+        _count_attempt(stats, bucket, made, selectors)
+        if made and bucket != "ft":
+            _maybe_increment_assisted_stats(
+                stats, bucket, bucket.replace("fg_", "ast_"), clump, event_parser, player_coder, selectors
+            )
+        if bucket == "fg_3p":
+            _increment_player_3p_shot_info(
+                stats, ev, made, clump, event_parser, player_index, is_scramble_builder, is_transition_builder
+            )
 
     return stats
 
@@ -886,7 +799,7 @@ def enrich_stats(
     lineup: LineupEvent,
     event_parser: PossessionEvent,
     stats: LineupEventStats,
-    player_filter_coder: Optional[PlayerFilterCoder] = None,
+    player_filter_coder: PlayerFilterCoder | None = None,
     player_index: int = -1,
 ) -> LineupEventStats:
     """Fold a lineup's raw events into a counting-stat tree (``protected def
@@ -952,7 +865,7 @@ def add_stats_to_lineups(lineup: LineupEvent) -> LineupEvent:
 
 
 def _clump_has_event(
-    evs: list[RawGameEvent], event_parser: PossessionEvent, check: Callable[[str], Optional[str]]
+    evs: list[RawGameEvent], event_parser: PossessionEvent, check: Callable[[str], str | None]
 ) -> bool:
     """``True`` iff some attacking-side event in ``evs`` matches ``check``
     (shared by ``curr_clump_has_offense``/``curr_clump_has_orb``).
@@ -995,6 +908,65 @@ def _is_off_ev(ev: RawGameEvent, event_parser: PossessionEvent) -> bool:
     )
 
 
+def _first_offensive_event(
+    events: list[RawGameEvent], event_parser: PossessionEvent, allow_tos: bool, skip_2nd_chance: bool
+) -> RawGameEvent | None:
+    for ev in events:
+        if skip_2nd_chance and "2ndchance" in ev.info:
+            continue
+        if not allow_tos:
+            text = event_parser.attacking_team(ev)
+            if text is not None and parse_turnover(text) is not None:
+                continue
+        return ev
+    return None
+
+
+def _free_throw_series(
+    clump: ConcurrentClump, event_parser: PossessionEvent, text: str, player: str, skip_2nd_chance: bool
+) -> list[RawGameEvent]:
+    """Keep the shooter's numbered attempts, or stop at the first live rebound on older feeds."""
+    gen2 = parse_free_throw_event_attempt_gen2(text)
+    if gen2 is not None:
+        _, attempt, total = gen2
+        if attempt == total == 1 and skip_2nd_chance:
+            # An and-one belongs to the made shot, so it cannot start this play.
+            return []
+
+    matching = []
+    for ev in clump.evs:
+        attacking = event_parser.attacking_team(ev)
+        if attacking is None:
+            continue
+        if gen2 is None and parse_live_offensive_rebound(attacking) is not None:
+            break
+        if parse_free_throw_attempt(attacking) == player:
+            matching.append(ev)
+    return matching if gen2 is None else matching[: gen2[2]]
+
+
+def _first_play_events(
+    clump: ConcurrentClump, event_parser: PossessionEvent, head: RawGameEvent | None, skip_2nd_chance: bool
+) -> tuple[list[RawGameEvent], str]:
+    if head is None:
+        return [], "(missed shots, turnovers)"
+    text = event_parser.attacking_team(head)
+    if text is not None and parse_shot_made(text) is not None:
+        # Include assists and and-one attempts even if they precede the shot in this clump.
+        collected = [head]
+        for ev in clump.evs:
+            attacking = event_parser.attacking_team(ev)
+            if attacking is not None and (
+                parse_free_throw_attempt(attacking) is not None or parse_assist(attacking) is not None
+            ):
+                collected.append(ev)
+        return collected, "(made shot)"
+    player = parse_free_throw_attempt(text) if text is not None else None
+    if text is not None and player is not None:
+        return _free_throw_series(clump, event_parser, text, player, skip_2nd_chance), "(free throws)"
+    return [head], "(missed shots, turnovers)"
+
+
 def _get_first_off_ev_set(
     curr_clump: ConcurrentClump,
     event_parser: PossessionEvent,
@@ -1027,78 +999,8 @@ def _get_first_off_ev_set(
         turnovers)"``).
     """
 
-    def is_to_or_maybe_2ndchance(ev: RawGameEvent) -> bool:
-        if skip_2nd_chance and "2ndchance" in ev.info:
-            return True
-        if not allow_tos:
-            s = event_parser.attacking_team(ev)
-            if s is not None and parse_turnover(s) is not None:
-                return True
-        return False
-
-    head: Optional[RawGameEvent] = None
-    for ev in off_evs:
-        if not is_to_or_maybe_2ndchance(ev):
-            head = ev
-            break
-
-    ev_list: list[RawGameEvent]
-    debug_context: str
-
-    if head is None:
-        ev_list = []
-        debug_context = "(missed shots, turnovers)"
-    else:
-        s = event_parser.attacking_team(head)
-        made_player = parse_shot_made(s) if s is not None else None
-        ft_player = parse_free_throw_attempt(s) if s is not None and made_player is None else None
-
-        if made_player is not None:
-            # made-shot branch: co-located FT attempts + assists (check for and-1/assists)
-            collected = [head]
-            for ev2 in curr_clump.evs:
-                t = event_parser.attacking_team(ev2)
-                if t is None:
-                    continue
-                if parse_free_throw_attempt(t) is not None or parse_assist(t) is not None:
-                    collected.append(ev2)
-            ev_list = collected
-            debug_context = "(made shot)"
-        elif ft_player is not None:
-            gen2 = parse_free_throw_event_attempt_gen2(s) if s is not None else None
-            if gen2 is not None:
-                _, attempt_no, total_fts = gen2
-                if attempt_no == 1 and total_fts == 1 and skip_2nd_chance:
-                    # this is an and-1 so it can't start the event, will just bypass
-                    ev_list = []
-                else:
-                    # new format, can infer the right number of FT events to take
-                    matching: list[RawGameEvent] = []
-                    for ev2 in curr_clump.evs:
-                        t = event_parser.attacking_team(ev2)
-                        if t is not None and parse_free_throw_attempt(t) == ft_player:
-                            matching.append(ev2)
-                    ev_list = matching[:total_fts]
-            else:
-                # old gen... keep going until you see a (live) rebound
-                prefix: list[RawGameEvent] = []
-                for ev2 in curr_clump.evs:
-                    t = event_parser.attacking_team(ev2)
-                    if t is not None and parse_live_offensive_rebound(t) is not None:
-                        break
-                    prefix.append(ev2)
-                gen1_matching: list[RawGameEvent] = []
-                for ev2 in prefix:
-                    t = event_parser.attacking_team(ev2)
-                    if t is not None and parse_free_throw_attempt(t) == ft_player:
-                        gen1_matching.append(ev2)
-                ev_list = gen1_matching
-            debug_context = "(free throws)"
-        else:
-            # just this event (missed shots, turnovers)
-            ev_list = [head]
-            debug_context = "(missed shots, turnovers)"
-
+    head = _first_offensive_event(off_evs, event_parser, allow_tos, skip_2nd_chance)
+    ev_list, debug_context = _first_play_events(curr_clump, event_parser, head, skip_2nd_chance)
     if not ev_list and skip_2nd_chance:
         # try again but allowing 2nd chance this time
         return _get_first_off_ev_set(curr_clump, event_parser, off_evs, allow_tos, skip_2nd_chance=False)
@@ -1106,6 +1008,42 @@ def _get_first_off_ev_set(
         # try again but allowing TOs this time
         return _get_first_off_ev_set(curr_clump, event_parser, off_evs, allow_tos=True, skip_2nd_chance=skip_2nd_chance)
     return (ev_list, [ev2.info for ev2 in ev_list], debug_context)
+
+
+def _previous_offense_time(maybe_prev_clump: ConcurrentClump | None, event_parser: PossessionEvent) -> float | None:
+    """Only a miss or live offensive rebound starts the scramble clock."""
+    prev_evs = maybe_prev_clump.evs if maybe_prev_clump is not None else []
+    for ev in prev_evs:
+        s = event_parser.attacking_team(ev)
+        if s is None:
+            continue
+        if (
+            parse_free_throw_missed(s) is not None
+            or parse_shot_missed(s) is not None
+            or parse_live_offensive_rebound(s) is not None
+        ):
+            return ev.min
+
+    return None
+
+
+def _first_scramble(
+    curr_clump: ConcurrentClump, event_parser: PossessionEvent
+) -> tuple[Callable[[RawGameEvent], bool], str]:
+    """After a recent miss, credit only the first offensive sequence."""
+    # 1ab] the _1st_ event set is a scramble, but others aren't
+    off_evs = [ev for ev in curr_clump.evs if _is_off_ev(ev, event_parser)]
+    first_off_ev_set, first_off_ev_list, _ctx = _get_first_off_ev_set(
+        curr_clump, event_parser, off_evs, allow_tos=True, skip_2nd_chance=False
+    )
+    # Look for dangling FT - ignore if so, timing error in PbP
+    if len(first_off_ev_list) == 1 and parse_free_throw_attempt(first_off_ev_list[0]) is not None:
+        first_off_ev_set = []
+
+    def _predicate_1ab(ev: RawGameEvent) -> bool:
+        return ev in first_off_ev_set
+
+    return (_predicate_1ab, "1ab")
 
 
 def is_scramble(
@@ -1153,19 +1091,7 @@ def is_scramble(
 
     curr_clump_has_orb = _clump_has_event(curr_clump.evs, event_parser, parse_live_offensive_rebound)
 
-    prev_evs = maybe_prev_clump.evs if maybe_prev_clump is not None else []
-    last_clump_offense_time: Optional[float] = None
-    for ev in prev_evs:
-        s = event_parser.attacking_team(ev)
-        if s is None:
-            continue
-        if (
-            parse_free_throw_missed(s) is not None
-            or parse_shot_missed(s) is not None
-            or parse_live_offensive_rebound(s) is not None
-        ):
-            last_clump_offense_time = ev.min
-            break
+    last_clump_offense_time = _previous_offense_time(maybe_prev_clump, event_parser)
 
     threshold = 6.5 / 60
     # (6.5s, leads to about 60% of ORBs being categorized as scrambles - Synergy has 50% being called "putback"s)
@@ -1179,19 +1105,7 @@ def is_scramble(
                 # 1aa] all happened within threshold, so everything "now" is a scramble
                 return (lambda ev: True, "1aa")
 
-            # 1ab] the _1st_ event set is a scramble, but others aren't
-            off_evs = [ev for ev in curr_clump.evs if _is_off_ev(ev, event_parser)]
-            first_off_ev_set, first_off_ev_list, _ctx = _get_first_off_ev_set(
-                curr_clump, event_parser, off_evs, allow_tos=True, skip_2nd_chance=False
-            )
-            # Look for dangling FT - ignore if so, timing error in PbP
-            if len(first_off_ev_list) == 1 and parse_free_throw_attempt(first_off_ev_list[0]) is not None:
-                first_off_ev_set = []
-
-            def _predicate_1ab(ev: RawGameEvent) -> bool:
-                return ev in first_off_ev_set
-
-            return (_predicate_1ab, "1ab")
+            return _first_scramble(curr_clump, event_parser)
         # else: 1b] longer than threshold ago -- fall through to case 2 below
         # (the first event _won't_ be a scramble, though subsequent events will be)
 
@@ -1308,6 +1222,57 @@ def is_end_of_game_fouling_vs_fastbreak(curr_clump: ConcurrentClump, event_parse
 # ---------------------------------------------------------------------------
 
 
+def _transition_source(
+    previous: ConcurrentClump, current: ConcurrentClump, parser: PossessionEvent
+) -> tuple[RawGameEvent | None, bool]:
+    """Find the prior change of possession and flag rebounds grouped with the next play."""
+    for ev in previous.evs:
+        defending = parser.defending_team(ev)
+        if defending is not None and (
+            parse_turnover(defending) is not None
+            or parse_shot_made(defending) is not None
+            or parse_free_throw_attempt(defending) is not None
+        ):
+            return ev, False
+        attacking = parser.attacking_team(ev)
+        if attacking is not None and parse_defensive_rebound(attacking) is not None:
+            return ev, False
+
+    if _clump_has_event(current.evs, parser, parse_defensive_rebound):
+        for ev in previous.evs:
+            defending = parser.defending_team(ev)
+            if defending is not None and parse_shot_missed(defending) is not None:
+                return ev, True
+    return None, False
+
+
+def _first_team_offense_info(clump: ConcurrentClump, parser: PossessionEvent) -> str | None:
+    for ev in clump.evs:
+        text = parser.attacking_team(ev)
+        if text is not None and parse_offensive_event(text) is not None:
+            return ev.info
+    return None
+
+
+def _dangling_fastbreak_ft(clump: ConcurrentClump, parser: PossessionEvent) -> bool:
+    """Only the first numbered fast-break foul shot can qualify as a split pair or and-one."""
+    for ev in clump.evs:
+        text = parser.attacking_team(ev)
+        if text is None:
+            continue
+        gen2 = parse_free_throw_event_attempt_gen2(text)
+        if gen2 is not None and "fastbreak" in ev.info:
+            _, attempt, total = gen2
+            return attempt > 1 or total == 1
+    return False
+
+
+def _never_transition(ev: RawGameEvent, is_scramble: bool) -> bool:
+    """Reject every event when the clump cannot qualify for transition credit."""
+    del ev, is_scramble
+    return False
+
+
 def is_transition(
     curr_clump: ConcurrentClump,
     prev_clumps: list[ConcurrentClump],
@@ -1351,101 +1316,39 @@ def is_transition(
 
     if not prev_clumps:
         # (if a lineup change has occurred we don't include it as transition by policy)
-        return (lambda ev, is_scramble: False, "N/A")
+        return (_never_transition, "N/A")
 
     prev_clump = prev_clumps[0]
 
     if is_end_of_game_fouling_vs_fastbreak(curr_clump, event_parser):
-        return (lambda ev, is_scramble: False, "0a.X")
+        return (_never_transition, "0a.X")
 
     threshold = (7.5 if curr_clump.evs and is_gen2(curr_clump.evs[0]) else 10.5) / 60.0
     # (Based on analysis of events marked as fastbreak, this should be in the
     # 7-9 range; more conservative if we have fastbreak indications.)
 
-    # Category 1a: quick shot/rebound following opponent offense.
-    def _is_oppo_shot_or_team_rebound(ev: RawGameEvent) -> bool:
-        d = event_parser.defending_team(ev)
-        if d is not None and (
-            parse_turnover(d) is not None or parse_shot_made(d) is not None or parse_free_throw_attempt(d) is not None
-        ):
-            return True
-        a = event_parser.attacking_team(ev)
-        return a is not None and parse_defensive_rebound(a) is not None
-
-    candidate: Optional[RawGameEvent] = None
-    for ev in prev_clump.evs:
-        if _is_oppo_shot_or_team_rebound(ev):
-            candidate = ev
-            break
-
-    def _attacking_is_drb(ev: RawGameEvent) -> bool:
-        a = event_parser.attacking_team(ev)
-        return a is not None and parse_defensive_rebound(a) is not None
-
-    # 1a.b special case: the miss and its rebound land in different clumps.
-    rebound_special_case: Optional[RawGameEvent] = None
-    if candidate is None and any(_attacking_is_drb(ev) for ev in curr_clump.evs):
-        for ev in prev_clump.evs:
-            d = event_parser.defending_team(ev)
-            if d is not None and parse_shot_missed(d) is not None:
-                rebound_special_case = ev
-                break
-
-    quick_candidate = candidate if candidate is not None else rebound_special_case
+    source, split_rebound = _transition_source(prev_clump, curr_clump, event_parser)
     curr_min = curr_clump.min if curr_clump.min is not None else 0.0
-    quick_shot_taken = quick_candidate is not None and (curr_min - quick_candidate.min) < threshold
+    quick = source is not None and (curr_min - source.min) < threshold
+    first_offense = _first_team_offense_info(curr_clump, event_parser)
+    marked = first_offense is not None and "fastbreak" in first_offense
 
-    # Category 1b: "fastbreak"-marked plays (new-format PbP).
-    def _first_team_offense_info(clump: ConcurrentClump) -> Optional[str]:
-        for ev in clump.evs:
-            s = event_parser.attacking_team(ev)
-            if s is not None and parse_offensive_event(s) is not None:
-                return ev.info
-        return None
-
-    first_off_ev = _first_team_offense_info(curr_clump)
-    play_is_fastbreak = first_off_ev is not None and "fastbreak" in first_off_ev
-    # (don't require candidate.nonEmpty because the existence of the fastbreak
-    # in the 1st event trumps that -- but blocks certain prev-clump categories.)
-    is_fastbreak_override_allowed = candidate is not None or _first_team_offense_info(prev_clump) is None
-
-    is_transition_event_standard = (quick_shot_taken and first_off_ev is not None) or (  # (1b.a)
-        play_is_fastbreak and is_fastbreak_override_allowed  # (1b.b, see above)
-    )
-
-    # Special case (also seen in is_scramble): the 2nd half of a FT pair.
-    is_transition_event_dangling_ft = False
-    if candidate is None:
-        for ev in curr_clump.evs:
-            s = event_parser.attacking_team(ev)
-            if s is None:
-                continue
-            gen2 = parse_free_throw_event_attempt_gen2(s)
-            if gen2 is not None and "fastbreak" in ev.info:
-                _, attempt, total = gen2
-                # (if attempts==1 should be 1b if anything, unless it's an +1)
-                is_transition_event_dangling_ft = attempt > 1 or total == 1
-                break
-
-    is_transition_event = is_transition_event_standard or is_transition_event_dangling_ft
-
-    debug_context: str
-    if is_transition_event_standard and quick_shot_taken and rebound_special_case is not None:
-        debug_context = "1a.b"  # short gap (RB in wrong clump)
-    elif is_transition_event_standard and quick_shot_taken:
-        debug_context = "1a.a"  # short gap
-    elif is_transition_event_standard and not is_transition_event_dangling_ft:
-        debug_context = "1b.a"  # play is fast break
-    elif is_transition_event_dangling_ft:
-        debug_context = "1b.b"  # "dangling FT" special case
-    elif not is_transition_event_standard and play_is_fastbreak:
-        debug_context = "1b.X"  # (fastbreak override REJECTED)
+    # A split rebound can qualify on time, but the previous miss alone
+    # cannot authorize the fastbreak override.
+    direct_source = source is not None and not split_rebound
+    if quick and first_offense is not None:
+        debug_context = "1a.b" if split_rebound else "1a.a"
+    elif not direct_source and _dangling_fastbreak_ft(curr_clump, event_parser):
+        debug_context = "1b.b"
+    elif marked and (direct_source or _first_team_offense_info(prev_clump, event_parser) is None):
+        debug_context = "1b.a"
     else:
-        debug_context = "NOT"  # not a transition event
+        debug_context = "1b.X" if marked else "NOT"
+        return (_never_transition, debug_context)
 
     def _predicate(ev: RawGameEvent, is_scramble: bool) -> bool:
         del ev  # ponytail: only feeds a dead debug println (check_for_fastbreak).
-        return not is_scramble and is_transition_event
+        return not is_scramble
 
     return (_predicate, debug_context)
 
@@ -1479,6 +1382,29 @@ def _player_tidier(
     if tidy_player_code.code in valid_player_codes:
         return [tidy_player_code]
     return []
+
+
+def _base_player_event(player_id: PlayerCodeId, lineup_event: LineupEvent) -> PlayerEvent:
+    return PlayerEvent(
+        player=player_id,
+        player_stats=LineupEventStats.empty(),
+        date=lineup_event.date,
+        location_type=lineup_event.location_type,
+        start_min=lineup_event.start_min,
+        end_min=lineup_event.end_min,
+        duration_mins=lineup_event.duration_mins,
+        score_info=lineup_event.score_info,
+        team=lineup_event.team,
+        opponent=lineup_event.opponent,
+        lineup_id=lineup_event.lineup_id,
+        players=lineup_event.players,
+        players_in=lineup_event.players_in,
+        players_out=lineup_event.players_out,
+        raw_game_events=lineup_event.raw_game_events,
+        team_stats=lineup_event.team_stats,
+        opponent_stats=lineup_event.opponent_stats,
+        player_count_error=lineup_event.player_count_error,
+    )
 
 
 def create_player_events(lineup_event_maybe_bad: LineupEvent, box_lineup: LineupEvent) -> list[PlayerEvent]:
@@ -1530,30 +1456,8 @@ def create_player_events(lineup_event_maybe_bad: LineupEvent, box_lineup: Lineup
 
     team_event_filter = PossessionEvent(Direction.TEAM)
 
-    def base_player_event(player_id: PlayerCodeId) -> PlayerEvent:
-        return PlayerEvent(
-            player=player_id,
-            player_stats=LineupEventStats.empty(),
-            date=lineup_event.date,
-            location_type=lineup_event.location_type,
-            start_min=lineup_event.start_min,
-            end_min=lineup_event.end_min,
-            duration_mins=lineup_event.duration_mins,
-            score_info=lineup_event.score_info,
-            team=lineup_event.team,
-            opponent=lineup_event.opponent,
-            lineup_id=lineup_event.lineup_id,
-            players=lineup_event.players,
-            players_in=lineup_event.players_in,
-            players_out=lineup_event.players_out,
-            raw_game_events=lineup_event.raw_game_events,
-            team_stats=lineup_event.team_stats,
-            opponent_stats=lineup_event.opponent_stats,
-            player_count_error=lineup_event.player_count_error,
-        )
-
     def player_filter(player_id: PlayerCodeId) -> PlayerFilterCoder:
-        def f(player_str: str) -> "tuple[bool, str]":
+        def f(player_str: str) -> tuple[bool, str]:
             code = code_from_box(tidy_player(player_str, tidy_ctx)[0], lineup_event, lineup_event.team.team).code
             return (code == player_id.code, code)
 
@@ -1562,7 +1466,7 @@ def create_player_events(lineup_event_maybe_bad: LineupEvent, box_lineup: Lineup
     results: list[PlayerEvent] = []
     for player_index, player in enumerate(lineup_event.players):
         this_player_filter = player_filter(player)
-        player_event = base_player_event(player)
+        player_event = _base_player_event(player, lineup_event)
 
         player_raw_game_events: list[RawGameEvent] = []
         for ev in lineup_event.raw_game_events:
@@ -1593,7 +1497,7 @@ def create_player_events(lineup_event_maybe_bad: LineupEvent, box_lineup: Lineup
 # ---------------------------------------------------------------------------
 
 
-def _sum_opt_int(a: Optional[int], b: Optional[int]) -> Optional[int]:
+def _sum_opt_int(a: int | None, b: int | None) -> int | None:
     """``Some(l+r).filter(_ > 0)`` (``sum_int.case_maybe_int2``) -- ``None`` if the sum isn't positive."""
     total = (a or 0) + (b or 0)
     return total if total > 0 else None
@@ -1611,7 +1515,7 @@ def _sum_shot_clock(a: ShotClockStats, b: ShotClockStats) -> ShotClockStats:
     )
 
 
-def _sum_opt_shot_clock(a: Optional[ShotClockStats], b: Optional[ShotClockStats]) -> Optional[ShotClockStats]:
+def _sum_opt_shot_clock(a: ShotClockStats | None, b: ShotClockStats | None) -> ShotClockStats | None:
     """Field-wise sum if both present, else whichever one is present
     (``sum_shot.case_maybe_shot2``)."""
     if a is not None and b is not None:
@@ -1629,7 +1533,7 @@ def _sum_field_goal(a: FieldGoalStats, b: FieldGoalStats) -> FieldGoalStats:
     )
 
 
-def _merge_assist_events(a: Optional[list[AssistEvent]], b: Optional[list[AssistEvent]]) -> Optional[list[AssistEvent]]:
+def _merge_assist_events(a: list[AssistEvent] | None, b: list[AssistEvent] | None) -> list[AssistEvent] | None:
     """``Some(l.getOrElse(Nil) ++ r.getOrElse(Nil)).filter(_.nonEmpty)``
     (``sum_assist.case_maybe_assist2``) --
     debug-only concatenation, no de-duplication (matches the Scala TODO)."""
@@ -1637,7 +1541,7 @@ def _merge_assist_events(a: Optional[list[AssistEvent]], b: Optional[list[Assist
     return merged if merged else None
 
 
-def _sum_opt_assist_info(a: Optional[AssistInfo], b: Optional[AssistInfo]) -> Optional[AssistInfo]:
+def _sum_opt_assist_info(a: AssistInfo | None, b: AssistInfo | None) -> AssistInfo | None:
     """Field-wise sum if both present, else whichever one is present
     (``sum_assist.case_maybe_assist2``)."""
     if a is not None and b is not None:
@@ -1650,8 +1554,8 @@ def _sum_opt_assist_info(a: Optional[AssistInfo], b: Optional[AssistInfo]) -> Op
 
 
 def _sum_player_tuple(
-    a: Optional[tuple[int, int, int, int, int]], b: Optional[tuple[int, int, int, int, int]]
-) -> Optional[tuple[int, int, int, int, int]]:
+    a: tuple[int, int, int, int, int] | None, b: tuple[int, int, int, int, int] | None
+) -> tuple[int, int, int, int, int] | None:
     """Elementwise sum of two 5-slot ``PlayerTuple[Int]``\\ s if both
     present, else whichever one is present (``combine_info.case_tuple5x2``)."""
     if a is not None and b is not None:
@@ -1661,7 +1565,7 @@ def _sum_player_tuple(
     return a if a is not None else b
 
 
-def sum_shot_infos(shot_infos: list[PlayerShotInfo]) -> Optional[PlayerShotInfo]:
+def sum_shot_infos(shot_infos: list[PlayerShotInfo]) -> PlayerShotInfo | None:
     """Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models
     .PlayerShotInfo`\\ s (``sum_shot_infos``,
     debug-only).

@@ -30,7 +30,7 @@ _SCHEMA = {"player_id": pl.Utf8, "season": pl.Int64, "avail_pct": pl.Float64}
 
 
 def availability_features(
-    career: pl.DataFrame, *, league: str = "nba", median_ref: "dict[str, float] | None" = None
+    career: pl.DataFrame, *, league: str = "nba", median_ref: dict[str, float] | None = None
 ) -> pl.DataFrame:
     """Build per-(player_id, season) availability features from career GP history.
 
@@ -130,9 +130,30 @@ def _load_artifact(league: str) -> dict:
     return dict(json.loads(path.read_text(encoding="utf-8")))
 
 
+def _gleague_games(earliest: int, latest: int) -> pl.DataFrame:
+    bridge_frames = []
+    for end_year in range(earliest, latest + 1):
+        start_year = end_year - 1
+        season_str = f"{start_year}-{str(end_year)[-2:]}"
+        try:
+            gbulk = nba_stats_leaguedashplayerstats(season=season_str, league_id="20")
+        except Exception:  # pragma: no cover - defensive, matches "never raises"
+            continue
+        if gbulk.is_empty() or "player_id" not in gbulk.columns or "gp" not in gbulk.columns:
+            continue
+        bridge_frames.append(
+            gbulk.select(
+                pl.col("player_id").cast(pl.Int64).cast(pl.Utf8),
+                pl.lit(end_year).cast(pl.Int64).alias("season"),
+                pl.col("gp").cast(pl.Int64).alias("gleague_gp"),
+            )
+        )
+    return pl.concat(bridge_frames, how="diagonal_relaxed") if bridge_frames else pl.DataFrame()
+
+
 @overload
 def nba_availability(
-    seasons: "int | list[int]",
+    seasons: int | list[int],
     *,
     league: str = "nba",
     gleague_bridge: bool = False,
@@ -142,7 +163,7 @@ def nba_availability(
 
 @overload
 def nba_availability(
-    seasons: "int | list[int]",
+    seasons: int | list[int],
     *,
     league: str = "nba",
     gleague_bridge: bool = False,
@@ -151,12 +172,12 @@ def nba_availability(
 
 
 def nba_availability(
-    seasons: "int | list[int]",
+    seasons: int | list[int],
     *,
     league: str = "nba",
     gleague_bridge: bool = False,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Project games-available % for a season (or seasons) from career GP history.
 
     ``avail_pct`` is **availability, not skill** -- it is the only output of
@@ -239,24 +260,7 @@ def nba_availability(
         return out.to_pandas() if return_as_pandas else out
 
     if gleague_bridge:
-        bridge_frames = []
-        for end_year in range(earliest, latest + 1):
-            start_year = end_year - 1
-            season_str = f"{start_year}-{str(end_year)[-2:]}"
-            try:
-                gbulk = nba_stats_leaguedashplayerstats(season=season_str, league_id="20")
-            except Exception:  # pragma: no cover - defensive, matches "never raises"
-                continue
-            if gbulk.is_empty() or "player_id" not in gbulk.columns or "gp" not in gbulk.columns:
-                continue
-            bridge_frames.append(
-                gbulk.select(
-                    pl.col("player_id").cast(pl.Int64).cast(pl.Utf8),
-                    pl.lit(end_year).cast(pl.Int64).alias("season"),
-                    pl.col("gp").cast(pl.Int64).alias("gleague_gp"),
-                )
-            )
-        bridge = pl.concat(bridge_frames, how="diagonal_relaxed") if bridge_frames else pl.DataFrame()
+        bridge = _gleague_games(earliest, latest)
         if not bridge.is_empty():
             assert career.schema["player_id"] == bridge.schema["player_id"]
             career = career.join(bridge, on=["player_id", "season"], how="left")

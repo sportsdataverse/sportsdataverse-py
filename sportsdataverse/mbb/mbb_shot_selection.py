@@ -8,7 +8,7 @@ attempt-weighted league sum is zero by construction.
 
 from __future__ import annotations
 
-from typing import Literal, Union, overload
+from typing import Literal, overload
 
 import pandas as pd
 import polars as pl
@@ -44,7 +44,7 @@ def mbb_shot_selection(
     group: str = "shooter_id",
     league: str = "mens",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Per shooter/team expected points per attempt vs the league-average mix.
 
     Args:

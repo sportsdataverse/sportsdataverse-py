@@ -134,7 +134,7 @@ def nhl_skater_war(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     league: str = "nhl",
     return_as_pandas: bool = False,
     xg_scored: bool = False,
@@ -142,7 +142,7 @@ def nhl_skater_war(
     players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
     _rapm: pl.DataFrame | None = None,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 
     Args:

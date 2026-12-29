@@ -747,7 +747,7 @@ nhl_skater_totals(games).filter(pl.col("situation") == "5v5").sort("on_ice_xg_sh
 
 ### nhl_skater_rapm {#nhl_skater_rapm}
 
-`nhl_skater_rapm(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', lam: 'float | None' = None, as_of: 'int | None' = None, strength_states: 'list[str] | None' = None, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_skater_rapm(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, league: 'str' = 'nhl', lam: 'float | None' = None, as_of: 'int | None' = None, strength_states: 'list[str] | None' = None, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str | None' = None, players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-skater xG-based Regularized Adjusted Plus-Minus (RAPM), per 60 minutes.
 

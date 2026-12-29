@@ -38,8 +38,9 @@ rules live here.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
 
 from sportsdataverse.cfb.cbs_pbp.teams import _cbs_team
 from sportsdataverse.dl_utils import download
@@ -71,12 +72,12 @@ def _resolve_cbs_game_id(
     home_espn_team_id: Any,
     away_espn_team_id: Any,
     *,
-    kickoff_utc: Optional[str] = None,
+    kickoff_utc: str | None = None,
     season_type: int = 2,
     divisions: Sequence[str] = ("FBS",),
     transport: Callable[..., Any] = download,
     **kwargs: Any,
-) -> Tuple[Optional[str], Dict[str, Any]]:
+) -> tuple[str | None, dict[str, Any]]:
     """The CBS game id for one ESPN college-football event, from the week scoreboard page.
 
     Args:
@@ -128,11 +129,11 @@ def _resolve_cbs_game_id(
 
 
 def _match_cbs_card(
-    cards: List[Mapping[str, Any]],
+    cards: list[Mapping[str, Any]],
     home_espn_team_id: Any,
     away_espn_team_id: Any,
-    kickoff_utc: Optional[str] = None,
-) -> Optional[str]:
+    kickoff_utc: str | None = None,
+) -> str | None:
     """The CBS game id for one ESPN game from an already-read list of scoreboard cards, or None.
 
     The offline twin of :func:`_resolve_cbs_game_id`, for a whole season's stored cards (the

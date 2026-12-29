@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import ast
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 _PKG = Path(__file__).resolve().parents[2] / "sportsdataverse"
@@ -44,7 +45,7 @@ _ALLOWED: "dict[tuple[str, str], tuple[int, str]]" = {
     ("mbb/mbb_ncaa_names.py", "code_from_box"): (1, "fallback for a name absent from the roster"),
     ("mbb/mbb_ncaa_names.py", "tidy_player"): (1, "builds a lookup key, not an emitted code"),
     ("mbb/mbb_ncaa_pbp_glue.py", "extract_player_from_ev"): (1, "opponent path -- team is None, no roster"),
-    ("mbb/mbb_ncaa_roster_parser.py", "parse_roster"): (1, "parses the roster PAGE; it is the source"),
+    ("mbb/mbb_ncaa_roster_parser.py", "_roster_player"): (1, "parses one row of the roster PAGE; it is the source"),
     ("mbb/mbb_ncaa_shot_parser.py", "parse_shot_html"): (1, "opponent path -- team is None, no roster"),
     ("mbb/mbb_ncaa_stints.py", "_code"): (1, "fallback only when the caller has no box lineup"),
     ("scrape/ncaa/identity.py", "load_roster_index"): (1, "runs off a name list, not a box lineup"),
@@ -67,6 +68,7 @@ class _Collector(ast.NodeVisitor):
     def __init__(self) -> None:
         self.stack: "list[str]" = []
         self.sites: "list[str]" = []
+        self.lines: list[int] = []
         self.aliases: "set[str]" = {_TARGET}
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
@@ -91,12 +93,14 @@ class _Collector(ast.NodeVisitor):
         else:
             hit = getattr(fn, "attr", None) == _TARGET
         if hit:
+            self.lines.append(node.lineno)
             self.sites.append(".".join(self.stack) if self.stack else "<module>")
         self.generic_visit(node)
 
 
-def _call_sites() -> "Counter[tuple[str, str]]":
-    found: "Counter[tuple[str, str]]" = Counter()
+@lru_cache(maxsize=1)
+def _locations() -> dict[tuple[str, str], list[int]]:
+    found: dict[tuple[str, str], list[int]] = {}
     for path in sorted(_PKG.rglob("*.py")):
         try:
             tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -105,9 +109,25 @@ def _call_sites() -> "Counter[tuple[str, str]]":
         c = _Collector()
         c.visit(tree)
         mod = path.relative_to(_PKG).as_posix()
-        for qual in c.sites:
-            found[(mod, qual)] += 1
+        for qual, line in zip(c.sites, c.lines, strict=True):
+            found.setdefault((mod, qual), []).append(line)
     return found
+
+
+def _call_sites() -> Counter[tuple[str, str]]:
+    return Counter({key: len(lines) for key, lines in _locations().items()})
+
+
+def _describe_changes(expected: dict[tuple[str, str], int]) -> str:
+    actual = _locations()
+    changes = []
+    for mod, qual in sorted(expected.keys() | actual.keys()):
+        lines = actual.get((mod, qual), [])
+        count = expected.get((mod, qual), 0)
+        if len(lines) != count:
+            where = ", ".join(str(n) for n in lines) or "none"
+            changes.append(f"{mod}::{qual} expected {count}, found {len(lines)} at lines {where}")
+    return "\n".join(changes)
 
 
 def test_call_sites_match_the_allowlist_exactly() -> None:
@@ -117,19 +137,23 @@ def test_call_sites_match_the_allowlist_exactly() -> None:
     added = {k: n for k, n in found.items() if k not in expected}
     grown = {k: (expected[k], n) for k, n in found.items() if k in expected and n != expected[k]}
     assert not added, (
-        f"build_player_code called at un-allowlisted site(s): {sorted(added)}. "
+        f"build_player_code called at un-allowlisted site(s): {sorted(added)}. {_describe_changes(expected)}\n"
         "Use code_from_box(name, box_lineup, team) so a widened sibling code is not "
         "silently re-derived; if the roster is genuinely unreachable, add the site "
         "to _ALLOWED with the reason."
     )
-    assert not grown, f"call count changed at allowlisted site(s) (expected, found): {grown}"
+    assert not grown, (
+        f"call count changed at allowlisted site(s) (expected, found): {grown}\n{_describe_changes(expected)}"
+    )
 
 
 def test_allowlist_has_no_stale_entries() -> None:
     """An exemption that outlives its call site stops being a guard."""
     found = _call_sites()
     stale = sorted(k for k in _ALLOWED if k not in found)
-    assert not stale, f"_ALLOWED lists sites with no build_player_code call: {stale}"
+    assert not stale, (
+        f"_ALLOWED lists sites with no build_player_code call: {stale}\n{_describe_changes({k: v[0] for k, v in _ALLOWED.items()})}"
+    )
 
 
 def test_the_guard_can_actually_fail() -> None:
@@ -161,3 +185,15 @@ def test_module_qualified_calls_are_detected() -> None:
     c = _Collector()
     c.visit(ast.parse(src))
     assert c.sites == ["f"], c.sites
+
+
+def test_roster_move_diagnostic_shows_both_sites_and_current_line() -> None:
+    module = "mbb/mbb_ncaa_roster_parser.py"
+    former = {k: v[0] for k, v in _ALLOWED.items()}
+    former[module, "parse_roster"] = former.pop((module, "_roster_player"))
+    message = _describe_changes(former)
+    assert "parse_roster expected 1, found 0" in message
+    assert "_roster_player expected 0, found 1" in message
+    (line,) = _locations()[module, "_roster_player"]
+    assert f"at lines {line}" in message
+    assert _TARGET in (_PKG / module).read_text(encoding="utf-8").splitlines()[line - 1]

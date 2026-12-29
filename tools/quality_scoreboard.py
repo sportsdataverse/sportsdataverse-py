@@ -33,6 +33,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TypeGuard
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -231,7 +232,10 @@ def measure_coverage(coverage_json: Path, files: dict[str, Path]) -> dict:
 def mypy_targets(root: Path) -> list[str]:
     """Read the explicit file list, which also includes tools, the CLI and the docs server."""
     config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    return config.get("tool", {}).get("mypy", {}).get("files", [])
+    paths = config.get("tool", {}).get("mypy", {}).get("files", [])
+    if not isinstance(paths, list) or not all(isinstance(path, str) for path in paths):
+        raise ValueError("tool.mypy.files must be a list of paths")
+    return paths
 
 
 def metric(value: float, better: str, label: str) -> dict:
@@ -267,6 +271,7 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         "largest_modules": size["largest_modules"],
         "unparsable_files": size["unparsable"],
         "mypy_targets": sorted(checked),
+        "handwritten_paths": sorted(files),
         "handwritten_files_outside_mypy": unchecked,
         "most_lint_findings_by_file": [
             {"file": f, "total": sum(counts.values()), **counts}
@@ -288,6 +293,7 @@ def snapshot(root: Path, coverage_json: Path | None) -> dict:
         ["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True, text=True
     ).stdout.strip()
     return {
+        "kind": "measurement",
         "commit": commit,
         "measured_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "metrics": metrics,
@@ -339,6 +345,11 @@ def compare(baseline: dict, current: dict, *upstream: dict) -> list[str]:
     than. A metric the BASE tracks may never be dropped, whatever the upstream holds.
     """
     baselines = [baseline, *upstream]
+    invalid = [error for board in [current, *baselines] for error in _measurement_errors(board)]
+    if invalid:
+        return invalid
+    if baseline.get("kind") != "measurement" and "handwritten_files" in baseline["metrics"]:
+        print("Baseline module and line totals are historical. Only the current column describes the checkout.")
     regressions = _target_regressions(baseline, current)
     if upstream:
         for i, b in enumerate(baselines):
@@ -415,6 +426,11 @@ def projected_scoreboard(root: Path, original: str, configured: list[str], files
             raise ValueError(f"refusing to lower {key}")
         metrics[key]["value"] = value
     details["mypy_targets"] = sorted(targets)
+    if board.get("kind") == "measurement":
+        # A newly protected module may already be in the library, or new to both lists.
+        details["handwritten_paths"] = sorted(files)
+        details["handwritten_files_outside_mypy"] = sorted(files - targets)
+        metrics["handwritten_files"]["value"] = len(files)
     details["mypy_provenance"] = (
         f"Protect all {total:,} explicit mypy targets, including {handwritten:,} handwritten library modules."
     )
@@ -423,11 +439,129 @@ def projected_scoreboard(root: Path, original: str, configured: list[str], files
     return json.dumps(board, indent=2) + "\n"
 
 
+def _path_list(value: object) -> TypeGuard[list[str]]:
+    return isinstance(value, list) and all(isinstance(p, str) and p.strip() for p in value)
+
+
+def _measurement_errors(board: dict) -> list[str]:
+    """New measurements must prove both counts from paths. Legacy limits omit the file list."""
+    details = board.get("details")
+    if board.get("kind") != "measurement":
+        if isinstance(details, dict) and "handwritten_paths" in details:
+            return ["handwritten_paths requires a measurement marker"]
+        return []
+    if not isinstance(details, dict):
+        return ["missing measurement details"]
+    for key in ("mypy_targets", "handwritten_paths", "handwritten_files_outside_mypy"):
+        values = details.get(key)
+        if not _path_list(values) or len(set(values)) != len(values):
+            return [f"missing, invalid or duplicate paths in {key}"]
+    library = set(details["handwritten_paths"])
+    checked = set(details["mypy_targets"])
+    if library - checked != set(details["handwritten_files_outside_mypy"]):
+        return ["handwritten_files_outside_mypy disagrees with measured paths"]
+    expected = {
+        "handwritten_files": len(library),
+        "mypy_checked_files": len(checked),
+        "mypy_handwritten_files": len(library & checked),
+    }
+    metrics = board.get("metrics")
+    if not isinstance(metrics, dict):
+        return ["missing measurement metrics"]
+    return [
+        f"{name} must match the {count} measured paths"
+        for name, count in expected.items()
+        if not isinstance(metrics.get(name), dict) or metrics[name].get("value") != count
+    ]
+
+
+def _check_handwritten_counts(snapshot: dict, checked: set[str]) -> list[str]:
+    measured = snapshot["metrics"]
+    if "handwritten_files" not in measured or "mypy_handwritten_files" not in measured:
+        return []
+    # Historical baselines store a stale informational total, not a measured inventory.
+    if "handwritten_files_outside_mypy" not in snapshot["details"]:
+        return []
+    outside = snapshot["details"]["handwritten_files_outside_mypy"]
+    if not _path_list(outside):
+        return ["combined: missing or invalid handwritten_files_outside_mypy"]
+    if len(set(outside)) != len(outside) or checked.intersection(outside):
+        return ["combined: duplicate or already protected paths in handwritten_files_outside_mypy"]
+    expected = measured["handwritten_files"]["value"] - len(outside)
+    if expected < 0 or expected > len(checked) or measured["mypy_handwritten_files"]["value"] != expected:
+        return [f"mypy_handwritten_files must match the {expected} checked library paths"]
+    return []
+
+
+def _protected_inventories(base: dict, incoming: dict, combined: dict) -> tuple[list[set[str]], list[str]]:
+    failures: list[str] = []
+    inventories: list[set[str]] = []
+    for label, snapshot in (("base", base), ("incoming", incoming), ("combined", combined)):
+        failures.extend(f"{label}: {error}" for error in _measurement_errors(snapshot))
+        details = snapshot.get("details")
+        inventory = details.get("mypy_targets") if isinstance(details, dict) else None
+        if not isinstance(inventory, list):
+            failures.append(f"{label}: no protected mypy target inventory")
+            continue
+        if not _path_list(inventory):
+            failures.append(f"{label}: invalid protected mypy path")
+            continue
+        paths = set(inventory)
+        inventories.append(paths)
+        if len(paths) != len(inventory):
+            failures.append(f"Duplicate mypy targets in {label} inventory")
+        count = snapshot["metrics"].get("mypy_checked_files")
+        if count and count["value"] != len(paths):
+            failures.append(f"{label}: mypy_checked_files must match the {len(paths)} distinct protected paths")
+    return inventories, failures
+
+
+def reconcile(base: dict, incoming: dict, combined: dict) -> list[str]:
+    """Show the strict union of both ratchets without writing a replacement baseline."""
+    failures = []
+    print("Required limits exclude historical informational totals. Inventory counts come from measured paths.")
+    print("| Metric | Base | Incoming | Combined | Required |")
+    print("|---|---:|---:|---:|---:|")
+    for name in sorted(base["metrics"].keys() | incoming["metrics"].keys()):
+        rows = [s["metrics"].get(name) for s in (base, incoming, combined)]
+        values = [r["value"] if r else None for r in rows]
+        directions = {r["better"] for r in rows if r}
+        if directions == {"info"}:
+            continue
+        if len(directions) != 1 or not directions <= {"lower", "higher"}:
+            failures.append(f"{name}: conflicting metric directions")
+            continue
+        choose = min if "lower" in directions else max
+        limit = choose(v for v in values[:2] if v is not None)
+        actual = values[2]
+        print(f"| {name} | {values[0]} | {values[1]} | {actual} | {limit} |")
+        if actual is None or choose(limit, actual) != actual:
+            failures.append(f"{name}: combined {actual} misses {limit}")
+
+    inventories, issues = _protected_inventories(base, incoming, combined)
+    failures.extend(issues)
+    if len(inventories) != 3:
+        return failures
+    left, right, present = inventories
+    required = left | right
+    failures.extend(_check_handwritten_counts(combined, present))
+    print(f"Protected mypy paths: {len(required)} required, {len(present)} measured")
+    failures.extend(f"Missing protected path: {path}" for path in sorted(required - present))
+    return failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument(
         "--protect-mypy-additions", action="store_true", help="record only new mypy paths and their two counts"
+    )
+    action.add_argument(
+        "--reconcile",
+        nargs=2,
+        type=Path,
+        metavar=("BASE", "INCOMING"),
+        help="read-only report comparing both snapshots with the combined checkout or --current",
     )
     action.add_argument("--write", type=Path, help="write a snapshot JSON to this path")
     action.add_argument("--check", action="store_true", help="fail when any metric is worse than --baseline")
@@ -438,6 +572,11 @@ def main() -> int:
         help="with --check: the baseline snapshot to compare against. Repeat it to add a baseline a metric may"
         " match instead (a sync PR's upstream): a metric fails only when it is worse than every baseline given."
         " The first one is the base branch's.",
+    )
+    parser.add_argument(
+        "--candidate-baseline",
+        type=Path,
+        help="also require the merged tree to satisfy the baseline that would land on main",
     )
     parser.add_argument(
         "--protected-inventory",
@@ -451,13 +590,17 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.candidate_baseline and not args.check:
+        parser.error("--candidate-baseline needs --check")
     if args.protected_inventory and not args.check:
         parser.error("--protected-inventory needs --check")
     if args.check and not args.baseline:
         parser.error("--check needs --baseline <snapshot.json>")
+    if args.reconcile and args.baseline:
+        parser.error("--reconcile takes its two snapshots directly")
     if args.current:
-        if not args.check:
-            parser.error("--current only works with --check")
+        if not (args.check or args.reconcile):
+            parser.error("--current needs --check or --reconcile")
         current = json.loads(args.current.read_text(encoding="utf-8"))
     else:
         root = args.root.resolve()
@@ -473,6 +616,13 @@ def main() -> int:
             return 0
         current = snapshot(root, args.coverage_json)
 
+    if args.reconcile:
+        base, incoming = (json.loads(path.read_text(encoding="utf-8")) for path in args.reconcile)
+        failures = reconcile(base, incoming, current)
+        for failure in failures:
+            print(failure, file=sys.stderr)
+        return int(bool(failures))
+
     if args.write:
         args.write.write_text(json.dumps(current, indent=2) + "\n", encoding="utf-8", newline="\n")
         for m in current["metrics"].values():
@@ -482,6 +632,13 @@ def main() -> int:
 
     base, *upstream = (json.loads(path.read_text(encoding="utf-8")) for path in args.baseline)
     regressions = compare(base, current, *upstream)
+    if args.candidate_baseline:
+        candidate = json.loads(args.candidate_baseline.read_text(encoding="utf-8"))
+        # This is an additional gate. An upstream allowance must never mask a
+        # failure of the exact baseline main will use on its next push.
+        if candidate != base or upstream:
+            print("Checking the proposed main baseline")
+            regressions.extend(compare(candidate, current))
     if args.protected_inventory:
         destination = json.loads(args.protected_inventory.read_text(encoding="utf-8"))
         if destination != base:

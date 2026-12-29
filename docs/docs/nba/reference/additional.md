@@ -16,7 +16,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [bref_players_stats](additional/highlights.md#bref_players_stats) | Player season statistics for an entire league season. |
 | [bref_standings](additional/highlights.md#bref_standings) | Conference standings for a season, both conferences stacked. |
 | [bref_teams_stats](additional/highlights.md#bref_teams_stats) | Team season statistics from the league season page. |
-| [compile_nba_season](additional/highlights.md#compile_nba_season) | Compile a full season's possession stint matrix (cached + resumable + throttled). |
+| [compile_nba_season](additional/highlights.md#compile_nba_season) | Compile the season's possession stints, resuming from the per-game cache. |
 | [espn_nba_player_stats](additional/highlights.md#espn_nba_player_stats) | Pull an NBA athlete's ESPN **season** stat line as one wide row. |
 | [espn_nba_schedule](additional/highlights.md#espn_nba_schedule) | espn_nba_schedule - look up the NBA schedule for a given date from ESPN |
 | [espn_nba_teams](additional/highlights.md#espn_nba_teams) | espn_nba_teams - look up NBA teams |

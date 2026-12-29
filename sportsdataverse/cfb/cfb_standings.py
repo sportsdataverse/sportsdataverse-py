@@ -232,38 +232,26 @@ def _double_games(g: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _standings_base(g: pl.DataFrame, t: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Raw standings (records, pct, SOV/SOS) per (sim, team) + doubled REG frame."""
-    dg = _double_games(g)
-    sims = g.select("sim").unique()
-    base = sims.join(t, how="cross")
-
-    overall = dg.group_by("sim", "team").agg(
-        pl.len().cast(pl.Int64).alias("games"),
-        (pl.col("outcome") == 1.0).sum().cast(pl.Int64).alias("wins"),
-        (pl.col("outcome") == 0.0).sum().cast(pl.Int64).alias("losses"),
-        (pl.col("outcome") == 0.5).sum().cast(pl.Int64).alias("ties"),
-        pl.col("result").sum().cast(pl.Float64).alias("pd"),
-    )
-
+def _conference_games(dg: pl.DataFrame, t: pl.DataFrame) -> pl.DataFrame:
     dg_reg = dg.filter(pl.col("game_type") == "REG")
-    dgc = (
+    return (
         dg_reg.join(t.rename({"conference": "team_conf"}), on="team", how="left")
         .join(t.rename({"team": "opp", "conference": "opp_conf"}), on="opp", how="left")
-        .filter(
-            (pl.col("team_conf") == pl.col("opp_conf"))
-            & (_is_independent("team_conf") == False)  # noqa: E712
-            & (pl.col("_not_conf") == False)  # noqa: E712
-        )
-    )
-    conf = dgc.group_by("sim", "team").agg(
-        pl.len().cast(pl.Int64).alias("conf_games"),
-        (pl.col("outcome") == 1.0).sum().cast(pl.Int64).alias("conf_wins"),
-        (pl.col("outcome") == 0.0).sum().cast(pl.Int64).alias("conf_losses"),
-        (pl.col("outcome") == 0.5).sum().cast(pl.Int64).alias("conf_ties"),
-        pl.col("result").sum().cast(pl.Float64).alias("conf_pd"),
+        .filter((pl.col("team_conf") == pl.col("opp_conf")) & ~_is_independent("team_conf") & ~pl.col("_not_conf"))
     )
 
+
+def _team_records(games: pl.DataFrame, prefix: str) -> pl.DataFrame:
+    return games.group_by("sim", "team").agg(
+        pl.len().cast(pl.Int64).alias(f"{prefix}games"),
+        (pl.col("outcome") == 1.0).sum().cast(pl.Int64).alias(f"{prefix}wins"),
+        (pl.col("outcome") == 0.0).sum().cast(pl.Int64).alias(f"{prefix}losses"),
+        (pl.col("outcome") == 0.5).sum().cast(pl.Int64).alias(f"{prefix}ties"),
+        pl.col("result").sum().cast(pl.Float64).alias(f"{prefix}pd"),
+    )
+
+
+def _conference_strength(dgc: pl.DataFrame, conf: pl.DataFrame) -> pl.DataFrame:
     # Conference-scoped, POOLED SOV/SOS (cfbseedR's formula): opponents' summed
     # conference wins over their summed conference games — every conference
     # game for SOS (also the registry's `opp_conf_win_pct` rung), conference
@@ -276,7 +264,7 @@ def _standings_base(g: pl.DataFrame, t: pl.DataFrame) -> tuple[pl.DataFrame, pl.
         pl.col("conf_games").cast(pl.Float64).alias("_opp_g"),
     )
     won = pl.col("outcome") == 1.0
-    sovsos = (
+    return (
         dgc.join(opp_rec, on=["sim", "opp"], how="left")
         .group_by("sim", "team")
         .agg(
@@ -288,63 +276,83 @@ def _standings_base(g: pl.DataFrame, t: pl.DataFrame) -> tuple[pl.DataFrame, pl.
         .with_columns(pl.col("sos").alias("_opp_wp_pooled"))
     )
 
+
+def _capped_margin(dgc: pl.DataFrame) -> pl.DataFrame:
     # SEC capped relative scoring margin over conference games (per game:
     # points scored capped at 42, points allowed capped at 48); null when any
     # conference game lacks per-game points (the rung is then skipped + noted).
-    has_pts = "home_points" in g.columns and "away_points" in g.columns
-    if has_pts:
-        capped_m = (
-            dgc.group_by("sim", "team")
-            .agg(
-                (pl.col("pf").is_null() | pl.col("pa").is_null()).sum().alias("_pts_null"),
-                (
-                    pl.min_horizontal(pl.col("pf"), pl.lit(_SEC_OFF_CAP))
-                    - pl.min_horizontal(pl.col("pa"), pl.lit(_SEC_DEF_CAP))
-                )
-                .sum()
-                .alias("_cm_sum"),
+    return (
+        dgc.group_by("sim", "team")
+        .agg(
+            (pl.col("pf").is_null() | pl.col("pa").is_null()).sum().alias("_pts_null"),
+            (
+                pl.min_horizontal(pl.col("pf"), pl.lit(_SEC_OFF_CAP))
+                - pl.min_horizontal(pl.col("pa"), pl.lit(_SEC_DEF_CAP))
             )
-            .with_columns(
-                pl.when(pl.col("_pts_null") > 0)
-                .then(None)
-                .otherwise(pl.col("_cm_sum"))
-                .cast(pl.Float64)
-                .alias("_capped_margin")
-            )
-            .select("sim", "team", "_capped_margin")
+            .sum()
+            .alias("_cm_sum"),
         )
-    else:
-        capped_m = None
+        .with_columns(
+            pl.when(pl.col("_pts_null") > 0)
+            .then(None)
+            .otherwise(pl.col("_cm_sum"))
+            .cast(pl.Float64)
+            .alias("_capped_margin")
+        )
+        .select("sim", "team", "_capped_margin")
+    )
 
+
+def _capped_wins(dg: pl.DataFrame, t: pl.DataFrame) -> pl.DataFrame:
     # Big 12 total wins with the FCS cap (max `_B12_FCS_CAP` wins vs an
     # FCS-or-lower opponent counted). An opponent counts as FCS-or-lower when
     # it is absent from `teams` entirely, or carries a non-FBS `division`.
     # Null column when `teams` has no `division` flag (fallback: raw wins + note).
-    if "division" in t.columns:
-        opp_info = t.select(
-            pl.col("team").alias("opp"),
-            pl.col("division").alias("_opp_div"),
-            pl.lit(True).alias("_opp_known"),
+    opp_info = t.select(
+        pl.col("team").alias("opp"),
+        pl.col("division").alias("_opp_div"),
+        pl.lit(True).alias("_opp_known"),
+    )
+    is_fcs = ~pl.col("_opp_known").fill_null(False) | (
+        pl.col("_opp_div").is_not_null() & (pl.col("_opp_div").str.to_lowercase() != "fbs")
+    )
+    return (
+        dg.join(opp_info, on="opp", how="left")
+        .group_by("sim", "team")
+        .agg(
+            ((pl.col("outcome") == 1.0) & is_fcs).sum().cast(pl.Float64).alias("_fcs_w"),
+            (pl.col("outcome") == 1.0).sum().cast(pl.Float64).alias("_all_w"),
         )
-        is_fcs = (pl.col("_opp_known").fill_null(False) == False) | (  # noqa: E712
-            pl.col("_opp_div").is_not_null() & (pl.col("_opp_div").str.to_lowercase() != "fbs")
+        .with_columns(
+            (pl.col("_all_w") - pl.col("_fcs_w") + pl.min_horizontal(pl.col("_fcs_w"), pl.lit(float(_B12_FCS_CAP))))
+            .cast(pl.Float64)
+            .alias("_capped_wins")
         )
-        capped_w = (
-            dg.join(opp_info, on="opp", how="left")
-            .group_by("sim", "team")
-            .agg(
-                ((pl.col("outcome") == 1.0) & is_fcs).sum().cast(pl.Float64).alias("_fcs_w"),
-                (pl.col("outcome") == 1.0).sum().cast(pl.Float64).alias("_all_w"),
-            )
-            .with_columns(
-                (pl.col("_all_w") - pl.col("_fcs_w") + pl.min_horizontal(pl.col("_fcs_w"), pl.lit(float(_B12_FCS_CAP))))
-                .cast(pl.Float64)
-                .alias("_capped_wins")
-            )
-            .select("sim", "team", "_capped_wins")
-        )
-    else:
-        capped_w = None
+        .select("sim", "team", "_capped_wins")
+    )
+
+
+def _division_pct(dgc: pl.DataFrame, t: pl.DataFrame) -> pl.DataFrame:
+    # div_pct rung input: win pct over conference REG games vs same-division
+    # opponents (0.0 with no such game); null column without `conf_division`.
+    return (
+        dgc.join(t.select("team", pl.col("conf_division").alias("_td")), on="team", how="left")
+        .join(t.select(pl.col("team").alias("opp"), pl.col("conf_division").alias("_od")), on="opp", how="left")
+        .filter(pl.col("_td").is_not_null() & (pl.col("_td") == pl.col("_od")))
+        .group_by("sim", "team")
+        .agg(pl.col("outcome").mean().cast(pl.Float64).alias("_div_pct"))
+    )
+
+
+def _standings_base(g: pl.DataFrame, t: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Raw standings (records, pct, SOV/SOS) per (sim, team) + doubled REG frame."""
+    dg = _double_games(g)
+    sims = g.select("sim").unique()
+    base = sims.join(t, how="cross")
+    dgc = _conference_games(dg, t)
+    overall = _team_records(dg, "")
+    conf = _team_records(dgc, "conf_")
+    sovsos = _conference_strength(dgc, conf)
 
     # cfp_ranked_final_week rung input: did the team win every conference REG
     # game of its final conference-game week?
@@ -353,19 +361,6 @@ def _standings_base(g: pl.DataFrame, t: pl.DataFrame) -> tuple[pl.DataFrame, pl.
         .group_by("sim", "team")
         .agg((pl.col("outcome") == 1.0).all().alias("_final_conf_win"))
     )
-
-    # div_pct rung input: win pct over conference REG games vs same-division
-    # opponents (0.0 with no such game); null column without `conf_division`.
-    if "conf_division" in t.columns:
-        div_pct = (
-            dgc.join(t.select("team", pl.col("conf_division").alias("_td")), on="team", how="left")
-            .join(t.select(pl.col("team").alias("opp"), pl.col("conf_division").alias("_od")), on="opp", how="left")
-            .filter(pl.col("_td").is_not_null() & (pl.col("_td") == pl.col("_od")))
-            .group_by("sim", "team")
-            .agg(pl.col("outcome").mean().cast(pl.Float64).alias("_div_pct"))
-        )
-    else:
-        div_pct = None
 
     st = (
         base.join(overall, on=["sim", "team"], how="left")
@@ -380,12 +375,12 @@ def _standings_base(g: pl.DataFrame, t: pl.DataFrame) -> tuple[pl.DataFrame, pl.
             pl.col("pd", "conf_pd", "sov", "sos", "_opp_wp_pooled").fill_null(0.0),
         )
     )
-    if capped_m is not None:
-        st = st.join(capped_m, on=["sim", "team"], how="left")
+    if "home_points" in g.columns and "away_points" in g.columns:
+        st = st.join(_capped_margin(dgc), on=["sim", "team"], how="left")
     else:
         st = st.with_columns(pl.lit(None, dtype=pl.Float64).alias("_capped_margin"))
-    if capped_w is not None:
-        st = st.join(capped_w, on=["sim", "team"], how="left").with_columns(
+    if "division" in t.columns:
+        st = st.join(_capped_wins(dg, t), on=["sim", "team"], how="left").with_columns(
             # division flag present: teams with no played games simply have 0 capped wins
             pl.col("_capped_wins").fill_null(0.0)
         )
@@ -394,8 +389,10 @@ def _standings_base(g: pl.DataFrame, t: pl.DataFrame) -> tuple[pl.DataFrame, pl.
         # brief: "without it count all wins + note") rather than skip the rung outright.
         st = st.with_columns(pl.col("wins").cast(pl.Float64).alias("_capped_wins"))
     st = st.join(final_win, on=["sim", "team"], how="left").with_columns(pl.col("_final_conf_win").fill_null(False))
-    if div_pct is not None:
-        st = st.join(div_pct, on=["sim", "team"], how="left").with_columns(pl.col("_div_pct").fill_null(0.0))
+    if "conf_division" in t.columns:
+        st = st.join(_division_pct(dgc, t), on=["sim", "team"], how="left").with_columns(
+            pl.col("_div_pct").fill_null(0.0)
+        )
     else:
         st = st.with_columns(pl.lit(None, dtype=pl.Float64).alias("_div_pct"))
     st = st.with_columns(
@@ -549,6 +546,44 @@ def _apply_record_vs_common_desc(
     return cands
 
 
+# Rungs with a higher-is-better value for every team. Total wins uses
+# the FCS-capped count, which equals raw wins when division is absent.
+_MAX_METRIC = {
+    "sov": "sov",
+    "sos": "sos",
+    "conf_pd": "conf_pd",
+    "opp_conf_win_pct": "opp_wp_pooled",
+    "total_wins": "capped_wins",
+}
+# Do not rank a partially observed field. Each missing value makes the
+# entire group fall through to the next rung with the reason recorded.
+_OPTIONAL_METRIC = {
+    "capped_scoring_margin": ("capped_margin", "no home_points/away_points on games"),
+    "analytics_rating": ("analytics_rating", "no tiebreaker_data.analytics_ratings supplied"),
+    "apr": ("apr", "no tiebreaker_data.apr supplied"),
+    "div_pct": ("div_pct", "no conf_division column on teams"),
+}
+
+
+def _apply_cfp_rank(cands: list[str], kind: str, metrics: _Metrics, ctx: _TieCtx) -> list[str]:
+    """Only the final-week rule requires a win and breaks equal ranks by sorted order."""
+    ranks = {c: metrics[c]["cfp_rank"] for c in cands}
+    if all(v is None for v in ranks.values()):
+        ctx.note(f"{ctx.conf_name}: {kind} skipped (no tiebreaker_data.cfp_rankings supplied, or no tied team ranked)")
+        return cands
+    if kind == "cfp_ranking":
+        return _keep_max(cands, {c: -float("inf") if r is None else -float(r) for c, r in ranks.items()})
+    # cands is sorted, so min() keeps the first of equal ranks (R's which.min)
+    rank_key = {c: float("inf") if r is None else r for c, r in ranks.items()}
+    best = min(cands, key=rank_key.__getitem__)
+    if metrics[best]["final_conf_win"]:
+        return [best]
+    ctx.note(
+        f"{ctx.conf_name}: cfp_ranked_final_week fell through (best-ranked tied team lost its final conference game)"
+    )
+    return cands
+
+
 def _apply_rung(
     cands: list[str],
     rung: _Rung,
@@ -568,66 +603,23 @@ def _apply_rung(
         return _apply_record_vs_common_desc(
             cands, rec_sim, ctx.conf_pct_by_team, common_only=bool(rung.get("common_only"))
         )
-    if kind == "sov":
-        return _keep_max(cands, {c: cast(float, metrics[c]["sov"]) for c in cands})
-    if kind == "sos":
-        return _keep_max(cands, {c: cast(float, metrics[c]["sos"]) for c in cands})
-    if kind == "conf_pd":
-        return _keep_max(cands, {c: cast(float, metrics[c]["conf_pd"]) for c in cands})
-    if kind == "opp_conf_win_pct":
-        return _keep_max(cands, {c: cast(float, metrics[c]["opp_wp_pooled"]) for c in cands})
-    if kind == "capped_scoring_margin":
-        margins = {c: metrics[c]["capped_margin"] for c in cands}
-        if any(v is None for v in margins.values()):
-            ctx.note(f"{ctx.conf_name}: capped_scoring_margin skipped (no home_points/away_points on games)")
-            return cands
-        return _keep_max(cands, cast(dict[str, float], margins))
-    if kind == "total_wins":
-        if ctx.division_absent:
+    if kind in _MAX_METRIC:
+        if kind == "total_wins" and ctx.division_absent:
             ctx.note(
                 f"{ctx.conf_name}: total_wins FCS cap not applied "
                 "(no division column on teams; using uncapped win totals)"
             )
-        return _keep_max(cands, {c: cast(float, metrics[c]["capped_wins"]) for c in cands})
-    if kind == "analytics_rating":
-        ratings = {c: metrics[c]["analytics_rating"] for c in cands}
-        if any(v is None for v in ratings.values()):
-            ctx.note(f"{ctx.conf_name}: analytics_rating skipped (no tiebreaker_data.analytics_ratings supplied)")
-            return cands
-        return _keep_max(cands, cast(dict[str, float], ratings))
-    if kind == "cfp_ranked_final_week":
-        ranks = {c: metrics[c]["cfp_rank"] for c in cands}
-        if all(v is None for v in ranks.values()):
-            ctx.note(
-                f"{ctx.conf_name}: cfp_ranked_final_week skipped "
-                "(no tiebreaker_data.cfp_rankings supplied, or no tied team ranked)"
-            )
-            return cands
-        # cands is sorted, so min() keeps the first of equal ranks (R's which.min)
-        rank_key = {c: float("inf") if r is None else r for c, r in ranks.items()}
-        best = min(cands, key=rank_key.__getitem__)
-        if metrics[best]["final_conf_win"]:
-            return [best]
-        ctx.note(
-            f"{ctx.conf_name}: cfp_ranked_final_week fell through "
-            "(best-ranked tied team lost its final conference game)"
-        )
-        return cands
-    if kind == "cfp_ranking":  # Pac-12 2026 two-team: best committee rank; unranked behind every ranked team
-        cfp = {c: metrics[c]["cfp_rank"] for c in cands}
-        if all(v is None for v in cfp.values()):
-            ctx.note(
-                f"{ctx.conf_name}: cfp_ranking skipped (no tiebreaker_data.cfp_rankings supplied, or no tied team ranked)"
-            )
-            return cands
-        return _keep_max(cands, {c: -float("inf") if r is None else -float(r) for c, r in cfp.items()})
-    if kind in ("apr", "div_pct"):
-        vals = {c: metrics[c][kind] for c in cands}
+        metric = _MAX_METRIC[kind]
+        return _keep_max(cands, {c: cast(float, metrics[c][metric]) for c in cands})
+    if kind in _OPTIONAL_METRIC:
+        metric, why = _OPTIONAL_METRIC[kind]
+        vals = {c: metrics[c][metric] for c in cands}
         if any(v is None for v in vals.values()):
-            why = "no tiebreaker_data.apr supplied" if kind == "apr" else "no conf_division column on teams"
             ctx.note(f"{ctx.conf_name}: {kind} skipped ({why})")
             return cands
         return _keep_max(cands, cast(dict[str, float], vals))
+    if kind in ("cfp_ranked_final_week", "cfp_ranking"):
+        return _apply_cfp_rank(cands, kind, metrics, ctx)
     if kind == "coin_toss":
         return [str(rng.choice(sorted(cands)))]
     raise ValueError(f"unknown tiebreak rung kind: {kind!r}")
@@ -744,6 +736,30 @@ def _order_set(
     return ordered
 
 
+def _division_order(
+    teams_in: list[str],
+    divs: dict[str, str],
+    out: set[str],
+    conf_pct: dict[str, float],
+    order_set: Callable[[list[str], dict[str, float]], list[str]],
+) -> list[str]:
+    # division format: each division ranked by the conference procedure,
+    # its best ELIGIBLE team is champion; the champions take the top
+    # ranks (ordered between themselves), everyone else follows ranked
+    # across the whole conference. (cfbseedR 0.2.0 picks the champion
+    # before the eligibility filter, so an ineligible winner hands the
+    # berth to the other division.)
+    by_div: dict[str, list[str]] = {}
+    for t in teams_in:
+        by_div.setdefault(divs[t], []).append(t)
+    champs = []
+    for _, members in sorted(by_div.items()):
+        div_order = order_set(members, {t: conf_pct[t] for t in members})
+        champs.append(next((t for t in div_order if t not in out), div_order[0]))
+    champs = order_set(champs, {t: conf_pct[t] for t in champs})
+    return champs + order_set([t for t in teams_in if t not in champs], conf_pct)
+
+
 def _add_conf_ranks(
     st: pl.DataFrame,
     dg_conf: pl.DataFrame,
@@ -799,21 +815,7 @@ def _add_conf_ranks(
         )
         divs = {r["team"]: r["conf_division"] for r in rows} if "conf_division" in extra else {}
         if divs and None not in divs.values() and len(set(divs.values())) >= 2:
-            # division format: each division ranked by the conference procedure,
-            # its best ELIGIBLE team is champion; the champions take the top
-            # ranks (ordered between themselves), everyone else follows ranked
-            # across the whole conference. (cfbseedR 0.2.0 picks the champion
-            # before the eligibility filter, so an ineligible winner hands the
-            # berth to the other division.)
-            by_div: dict[str, list[str]] = {}
-            for t in teams_in:
-                by_div.setdefault(divs[t], []).append(t)
-            champs = []
-            for _, members in sorted(by_div.items()):
-                div_order = order_set(members, {t: conf_pct[t] for t in members})
-                champs.append(next((t for t in div_order if t not in out), div_order[0]))
-            champs = order_set(champs, {t: conf_pct[t] for t in champs})
-            ordered = champs + order_set([t for t in teams_in if t not in champs], conf_pct)
+            ordered = _division_order(teams_in, divs, out, conf_pct, order_set)
         else:
             ordered = order_set(teams_in, conf_pct, pool=pool)
         # stable partition: an explicitly ineligible team cannot hold a CCG berth
@@ -874,116 +876,7 @@ def _add_conf_champ(
     )
 
 
-def cfb_standings(
-    games: FrameLike,
-    teams: FrameLike,
-    *,
-    tiebreaker_depth: str = "SOS",
-    playoff_seeds: int | None = None,
-    rankings: FrameLike | None = None,
-    tiebreaker_data: dict[str, FrameLike] | None = None,
-    season: int | None = None,
-    return_as_pandas: bool = False,
-    rng: np.random.Generator | None = None,
-) -> pl.DataFrame | Any:
-    """Compute college football standings with conference ranks and champions.
-
-    Engine design adapted from nflseedR (MIT, Sebastian Carl & Lee Sharpe); see the module docstring for the
-    documented CFB simplifications, and its "Official per-conference tiebreakers (registry)" section for how
-    ``CONFERENCE_TIEBREAKERS`` overrides the generic cascade for the SEC, Big Ten, Big 12, ACC, MAC, American,
-    Conference USA, Mountain West, Sun Belt and (from 2026) Pac-12.
-
-    Args:
-        games: Game results with columns ``sim`` (or ``season``), ``week``, ``game_type`` (``REG`` |
-            ``CONF_CHAMP`` | ``POST``), ``home_team``, ``away_team``, ``result`` (home margin: home - away;
-            null = unplayed), optional ``neutral`` (0/1), and optional ``home_points``/``away_points``
-            (per-game scores — feeds the SEC capped-scoring-margin rung; :func:`cfb_games_from_schedule` emits
-            both). Either optional input absent -> that rung is skipped, not an error. Optional ``conf_game``
-            (bool; the schedule's flag, from :func:`cfb_games_from_schedule`): ``False`` keeps a
-            same-conference game out of conference play and its tiebreakers (overall record and Big 12
-            ``total_wins`` keep it).
-        teams: Team table with columns ``team`` and ``conference`` (null or ``"FBS Independents"`` marks an
-            independent), and an optional ``division`` column (``"FBS"``/``"FCS"`` or similar) that feeds the
-            Big 12 ``total_wins`` FCS cap and keeps non-FBS teams out of CFP seeding (see
-            :func:`cfb_playoff_seeds`); absent -> the cap degrades to uncapped win totals, noted in
-            ``tiebreak_notes``. Optional ``conf_division`` (in-conference division name: with two or more
-            divisions each division's best eligible team is champion and the champions take the top ranks (1-2
-            for two divisions); it also feeds the Sun Belt ``div_pct`` rung) and ``postseason_eligible``
-            (bool; an explicit ``False`` team is ranked behind every eligible one so it cannot hold a
-            championship-game berth, while its games still count).
-        tiebreaker_depth: One of ``"RANDOM"``, ``"PRE-SOV"``, ``"SOS"``, ``"POINTS"`` — the nflseedR depth
-            ladder. Steps beyond the chosen depth are skipped and remaining ties are broken by coin flip.
-            Gates ONLY the generic fallback cascade; registered official conference procedures (below) always
-            run in full.
-        playoff_seeds: If set, adds a ``seed`` column via :func:`cfb_playoff_seeds` with this field size (the
-            season's CFP selection rule, resolved like the tiebreaker epochs).
-        rankings: Optional committee-style rankings frame (``team``, ``rank``) forwarded to
-            :func:`cfb_playoff_seeds`.
-        tiebreaker_data: Optional external inputs for the registry rungs, as a dict of frames:
-            ``"analytics_ratings"`` (``team``, ``rating`` — the ``analytics_rating`` rung: Big Ten/Big
-            12/ACC/MAC, and the American/CUSA/Mountain West/Sun Belt/Pac-12 metric composites),
-            ``"cfp_rankings"`` (``team``, ``rank`` — the ``cfp_ranked_final_week`` clause of the
-            American/CUSA/Sun Belt and the Pac-12 two-team ``cfp_ranking`` rung) and ``"apr"`` (``team``,
-            ``apr`` — the CUSA ``apr`` rung). Missing -> the rung is skipped, noted.
-        season: Season whose rules apply (registry epochs and the CFP selection rule) to every sim. ``None``
-            (default): when ``games`` is keyed by ``season`` each id is its own season, otherwise (plain
-            ``sim`` ids) the current rules apply.
-        return_as_pandas: Return a pandas DataFrame instead of polars.
-        rng: Optional numpy Generator used only for coin-flip tiebreaks (simulations pass their seeded
-            generator through here).
-
-    Returns:
-        A polars (or pandas) DataFrame with one row per (sim, team):
-        overall record (``games``/``wins``/``losses``/``ties``/``win_pct``/
-        ``pd``), conference record (``conf_*``), ``sov``, ``sos``,
-        ``conf_rank`` (null for independents), ``conf_champ``, ``division`` (if
-        ``teams`` has it) and, with ``playoff_seeds``, ``seed``. The result also carries a
-        ``tiebreak_notes`` list of skipped-rung messages (see the module
-        docstring): ``result.tiebreak_notes`` for a polars frame,
-        ``result.attrs["tiebreak_notes"]`` for a pandas frame (pandas' own
-        metadata mechanism — avoids its "new attribute" warning).
-
-    Raises:
-        ValueError: If required columns are missing, ``tiebreaker_depth`` /
-            ``game_type`` values are invalid, or ``teams`` / ``rankings`` /
-            a ``tiebreaker_data`` frame has duplicate team rows.
-
-    Example:
-        Quick start::
-
-            import polars as pl
-            from sportsdataverse.cfb import cfb_standings
-
-            games = pl.DataFrame({
-                "sim": [2024, 2024], "week": [1, 2],
-                "game_type": ["REG", "REG"],
-                "home_team": ["A", "B"], "away_team": ["B", "A"],
-                "result": [7.0, -3.0], "neutral": [0, 0],
-            })
-            teams = pl.DataFrame({"team": ["A", "B"], "conference": ["X", "X"]})
-            print(cfb_standings(games, teams))
-
-        With CFP seeds from committee rankings::
-
-            st = cfb_standings(games, teams, playoff_seeds=12, rankings=ranks_df)
-
-        With an official-registry analytics rating input::
-
-            ratings = pl.DataFrame({"team": ["A", "B"], "rating": [92.1, 88.4]})
-            st = cfb_standings(games, teams, tiebreaker_data={"analytics_ratings": ratings})
-            print(st.tiebreak_notes)
-
-    See Also:
-        * `nflseedR <https://nflseedr.com>`_ -- the engine this adapts.
-        * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- CFB data in R.
-    """
-    if tiebreaker_depth not in TIEBREAKER_DEPTHS:
-        raise ValueError(f"`tiebreaker_depth` must be one of {sorted(TIEBREAKER_DEPTHS)}; got {tiebreaker_depth!r}")
-    depth = TIEBREAKER_DEPTHS[tiebreaker_depth]
-    season_keyed = "sim" not in list(games.columns) and "season" in list(games.columns)
-    g = _validate_games(games)
-    t = _validate_teams(teams)
-    st, dg_conf = _standings_base(g, t)
+def _with_tiebreaker_data(st: pl.DataFrame, tiebreaker_data: dict[str, FrameLike] | None) -> pl.DataFrame:
     tb = tiebreaker_data or {}
     for key, src, dst in (
         ("analytics_ratings", "rating", "_analytics_rating"),
@@ -999,18 +892,12 @@ def cfb_standings(
             st = st.join(ext, on="team", how="left")
         else:
             st = st.with_columns(pl.lit(None, dtype=pl.Float64).alias(dst))
-    # whose rules apply: explicit season > season-keyed ids (each sim IS a season) > current
-    season_of: Callable[[int], int | None]
-    if season is not None:
-        season_of = lambda _sim: season  # noqa: E731
-    elif season_keyed:
-        season_of = lambda sim: sim  # noqa: E731
-    else:
-        season_of = lambda _sim: None  # noqa: E731
-    division_absent = "division" not in t.columns
-    notes: list[str] = []
-    st = _add_conf_ranks(st, dg_conf, depth, rng, notes, division_absent, season_of)
-    st = _add_conf_champ(st, g, t, season_of)
+    return st
+
+
+def _standings_result(
+    st: pl.DataFrame, playoff_seeds: int | None, rankings: FrameLike | None, season: int | None, season_keyed: bool
+) -> pl.DataFrame:
     st = st.select(
         "sim",
         "team",
@@ -1045,7 +932,122 @@ def cfb_standings(
             else (pl.col("sim") <= CFB_CFP_CHAMPION_BYES_THROUGH if season_keyed else pl.lit(False))
         )
         st = _seed_field(st, rankings, playoff_seeds, rule_2026, champion_byes)
-    st = st.sort(["sim", "conference", "conf_rank", "team"], nulls_last=True)
+    return st.sort(["sim", "conference", "conf_rank", "team"], nulls_last=True)
+
+
+def _conference_standings(
+    games: pl.DataFrame,
+    teams: pl.DataFrame,
+    depth: int,
+    rng: np.random.Generator | None,
+    season: int | None,
+    season_keyed: bool,
+    tiebreaker_data: dict[str, FrameLike] | None,
+) -> tuple[pl.DataFrame, list[str]]:
+    """Rank each conference and select champions under the same rules for each draw."""
+
+    def season_of(sim: int) -> int | None:
+        if season is not None:
+            return season
+        return sim if season_keyed else None
+
+    st, dg_conf = _standings_base(games, teams)
+    st = _with_tiebreaker_data(st, tiebreaker_data)
+    notes: list[str] = []
+    st = _add_conf_ranks(st, dg_conf, depth, rng, notes, "division" not in teams.columns, season_of)
+    return _add_conf_champ(st, games, teams, season_of), notes
+
+
+def cfb_standings(
+    games: FrameLike,
+    teams: FrameLike,
+    *,
+    tiebreaker_depth: str = "SOS",
+    playoff_seeds: int | None = None,
+    rankings: FrameLike | None = None,
+    tiebreaker_data: dict[str, FrameLike] | None = None,
+    season: int | None = None,
+    return_as_pandas: bool = False,
+    rng: np.random.Generator | None = None,
+) -> pl.DataFrame | Any:
+    """Compute college football standings with conference ranks and champions.
+
+    Adapted from nflseedR (MIT, Sebastian Carl & Lee Sharpe). The module documents CFB-specific
+    assumptions and the ``CONFERENCE_TIEBREAKERS`` rules that override the generic cascade.
+
+    Args:
+        games: One row per game with ``sim`` or ``season``, ``week``, ``game_type`` (``REG``,
+            ``CONF_CHAMP`` or ``POST``), ``home_team``, ``away_team`` and ``result`` (home margin,
+            null if unplayed). Optional columns include ``neutral`` (0/1), ``home_points`` and
+            ``away_points`` (both required for SEC capped scoring margin), and ``conf_game``.
+            A false ``conf_game`` excludes a same-conference matchup from conference records and
+            tiebreakers while preserving overall records and Big 12 ``total_wins``.
+        teams: ``team`` and ``conference`` (null or ``"FBS Independents"`` for independents).
+            Supply ``division`` (FBS/FCS) to cap Big 12 FCS wins and exclude non-FBS teams from
+            seeding. Without it, wins are uncapped and the notes explain why. When a conference
+            has multiple ``conf_division`` values, eligible division winners take the top ranks
+            and championship slots. This field also feeds the Sun Belt division percentage.
+            Teams with ``postseason_eligible=False`` rank behind eligible teams but their games count.
+        tiebreaker_depth: ``"RANDOM"``, ``"PRE-SOV"``, ``"SOS"`` or ``"POINTS"``. This controls how
+            far the generic cascade runs before a coin flip. Official conference rules run in full.
+        playoff_seeds: Optional field size for :func:`cfb_playoff_seeds`. Adds ``seed``.
+        rankings: Optional committee rankings (``team``, ``rank``) for CFP seeding.
+        tiebreaker_data: Optional external inputs for the registry rungs, as a dict of frames:
+            ``"analytics_ratings"`` (``team``, ``rating`` — the ``analytics_rating`` rung: Big Ten/Big
+            12/ACC/MAC, and the American/CUSA/Mountain West/Sun Belt/Pac-12 metric composites),
+            ``"cfp_rankings"`` (``team``, ``rank`` — the ``cfp_ranked_final_week`` clause of the
+            American/CUSA/Sun Belt and the Pac-12 two-team ``cfp_ranking`` rung) and ``"apr"`` (``team``,
+            ``apr`` — the CUSA ``apr`` rung). Missing -> the rung is skipped, noted.
+        season: Override conference and CFP rules for every simulation. By default a ``season`` key
+            selects each year's rules, while a ``sim`` key selects current rules.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+        rng: Optional numpy generator for coin flips, shared with the simulator when supplied.
+
+    Returns:
+        One row per simulation and team with ``games``, ``wins``, ``losses``, ``ties``, ``win_pct``,
+        ``pd``, conference records (``conf_*``), ``sov``, ``sos``, ``conf_rank`` (null for independents),
+        ``conf_champ``, and optional ``division`` and ``seed``. Read skipped steps from
+        ``result.tiebreak_notes`` in polars or ``result.attrs["tiebreak_notes"]`` in pandas.
+
+    Raises:
+        ValueError: For missing columns, invalid tiebreaker depth or game type, or duplicate team
+            rows in ``teams``, ``rankings`` or any ``tiebreaker_data`` frame.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.cfb import cfb_standings
+
+            games = pl.DataFrame({
+                "sim": [2024, 2024], "week": [1, 2],
+                "game_type": ["REG", "REG"],
+                "home_team": ["A", "B"], "away_team": ["B", "A"],
+                "result": [7.0, -3.0], "neutral": [0, 0],
+            })
+            teams = pl.DataFrame({"team": ["A", "B"], "conference": ["X", "X"]})
+            print(cfb_standings(games, teams))
+
+        With an official-registry analytics rating input::
+
+            ratings = pl.DataFrame({"team": ["A", "B"], "rating": [92.1, 88.4]})
+            st = cfb_standings(games, teams, tiebreaker_data={"analytics_ratings": ratings})
+            print(st.tiebreak_notes)
+
+    See Also:
+        * :func:`cfb_games_from_schedule` for the input columns.
+        * :func:`cfb_playoff_seeds` for committee rankings and field selection.
+        * `nflseedR <https://nflseedr.com>`_ -- the engine this adapts.
+        * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- CFB data in R.
+    """
+    if tiebreaker_depth not in TIEBREAKER_DEPTHS:
+        raise ValueError(f"`tiebreaker_depth` must be one of {sorted(TIEBREAKER_DEPTHS)}; got {tiebreaker_depth!r}")
+    depth = TIEBREAKER_DEPTHS[tiebreaker_depth]
+    season_keyed = "sim" not in list(games.columns) and "season" in list(games.columns)
+    st, notes = _conference_standings(
+        _validate_games(games), _validate_teams(teams), depth, rng, season, season_keyed, tiebreaker_data
+    )
+    st = _standings_result(st, playoff_seeds, rankings, season, season_keyed)
     if return_as_pandas:
         pdf = st.to_pandas(use_pyarrow_extension_array=True)
         pdf.attrs["tiebreak_notes"] = notes
@@ -1087,6 +1089,25 @@ _G6_CONFS = (
 _NOTRE_DAME = ("Notre Dame", "87")
 
 
+def _with_playoff_rankings(st: pl.DataFrame, rankings: FrameLike | None) -> pl.DataFrame:
+    if rankings is not None:
+        raw = _to_polars(rankings)
+        on = ["sim", "team"] if "sim" in raw.columns else ["team"]  # a `sim` column = one ranking per simulation
+        r = raw.select(
+            *([pl.col("sim").cast(pl.Int64)] if "sim" in on else []),
+            _team_id(raw, "team"),
+            pl.col("rank").cast(pl.Float64).fill_nan(None),
+        )
+        if r.filter(pl.col("team").is_not_null()).select(on).is_duplicated().any():  # would duplicate standings rows
+            raise ValueError("`rankings` contains duplicate team rows")
+        if "sim" in on and st.select("sim").unique().join(r, on="sim", how="anti").height:
+            raise ValueError("`rankings` has a `sim` column but no rows for some sims; drop it to share one ranking")
+        st = st.join(r, on=on, how="left")
+    else:
+        st = st.with_columns(pl.lit(None, dtype=pl.Float64).alias("rank"))
+    return st
+
+
 def _seed_field(
     standings: pl.DataFrame,
     rankings: FrameLike | None,
@@ -1109,21 +1130,7 @@ def _seed_field(
         not_seedable, st = st.filter(~fbs).with_columns(pl.lit(None, dtype=pl.Int64).alias("seed")), st.filter(fbs)
         if st.select("sim").n_unique() < standings.select("sim").n_unique():  # a sim with no FBS team left
             raise ValueError("No team in a sim is seed-eligible: `division` must be FBS (any case) or null.")
-    if rankings is not None:
-        raw = _to_polars(rankings)
-        on = ["sim", "team"] if "sim" in raw.columns else ["team"]  # a `sim` column = one ranking per simulation
-        r = raw.select(
-            *([pl.col("sim").cast(pl.Int64)] if "sim" in on else []),
-            _team_id(raw, "team"),
-            pl.col("rank").cast(pl.Float64).fill_nan(None),
-        )
-        if r.filter(pl.col("team").is_not_null()).select(on).is_duplicated().any():  # would duplicate standings rows
-            raise ValueError("`rankings` contains duplicate team rows")
-        if "sim" in on and st.select("sim").unique().join(r, on="sim", how="anti").height:
-            raise ValueError("`rankings` has a `sim` column but no rows for some sims; drop it to share one ranking")
-        st = st.join(r, on=on, how="left")
-    else:
-        st = st.with_columns(pl.lit(None, dtype=pl.Float64).alias("rank"))
+    st = _with_playoff_rankings(st, rankings)
     n = pl.lit(playoff_seeds, dtype=pl.Int64)
     is_champ = pl.col("conf_champ") == True  # noqa: E712
     g6_team = pl.col("conference").is_in(_G6_CONFS).fill_null(False)  # null conf -> not G6

@@ -22,7 +22,7 @@ import urllib3.util.connection
 
 from sportsdataverse import cache as _cache
 from sportsdataverse import dl_utils
-from sportsdataverse.errors import AssetFetchError, NoDataError, _redact_secrets
+from sportsdataverse.errors import AssetFetchError, NoDataError, _redact_exception, _redact_secrets
 from sportsdataverse.providers.fox import fox_api
 from sportsdataverse.odds import the_odds_api as toa
 
@@ -134,6 +134,22 @@ def test_connection_failure_and_its_chain_carry_no_key(path, monkeypatch, caplog
 
 def _refuse(*args, **kwargs):
     raise socket.gaierror(11001, "getaddrinfo failed")
+
+
+def test_repeated_transport_cause_preserves_the_original_traceback(monkeypatch):
+    monkeypatch.setattr(urllib3.util.connection, "create_connection", _refuse)
+    with pytest.raises(requests.exceptions.ConnectionError) as ei:
+        requests.get("https://api.the-odds-api.com/v4/sports", params={"apiKey": SECRET}, timeout=1)
+    exc = ei.value
+    original, inner = exc.__traceback__, exc.__context__
+    assert inner is not None and SECRET in exc.request.url
+    exc.__cause__ = inner  # The same transport failure is reachable twice.
+    _redact_exception(exc)
+    assert exc.__traceback__ is original
+    assert exc.__cause__ is exc.__context__ is inner
+    assert SECRET not in exc.request.url
+    assert SECRET not in str(inner)
+    assert SECRET not in "".join(traceback.format_exception(type(exc), exc, original))
 
 
 def test_the_exception_attributes_carry_no_credential(monkeypatch):

@@ -57,7 +57,7 @@ from __future__ import annotations
 
 import os
 import time
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
@@ -100,7 +100,7 @@ _PLAYER_TABLES = {
     "nba": ("per_game", "totals", "advanced", "per_minute", "per_poss"),
     "wnba": ("per_game", "totals", "advanced"),
 }
-_TEAM_TABLES: Dict[str, Dict[str, str]] = {
+_TEAM_TABLES: dict[str, dict[str, str]] = {
     "nba": {
         "per_game": "per_game-team",
         "totals": "totals-team",
@@ -188,7 +188,7 @@ def _bref_get(path: str, *, proxy: Any = None, **kwargs: Any) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _bref_table(html: str, table_id: Optional[str] = None) -> pl.DataFrame:
+def _bref_table(html: str, table_id: str | None = None) -> pl.DataFrame:
     """Parse one Basketball-Reference table into an all-``Utf8`` frame.
 
     This is a **dedicated** Sports-Reference parser and deliberately does NOT use
@@ -231,12 +231,12 @@ def _bref_table(html: str, table_id: Optional[str] = None) -> pl.DataFrame:
     else:  # no <tbody> -- take every row that is not inside a <thead>
         trs = [tr for tr in node.find_all("tr") if tr.find_parent("thead") is None]
 
-    rows: List[Dict[str, str]] = []
+    rows: list[dict[str, str]] = []
     for tr in trs:
         # Sports Reference repeats the header mid-table as class="thead".
         if "thead" in (tr.get("class") or []):
             continue
-        row: Dict[str, str] = {}
+        row: dict[str, str] = {}
         for cell in tr.find_all(["th", "td"]):
             # Quirk 2: the column name is the cell's data-stat, not the header.
             key = cell.get("data-stat")
@@ -248,11 +248,7 @@ def _bref_table(html: str, table_id: Optional[str] = None) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame()
 
-    keys: List[str] = []
-    for row in rows:
-        for key in row:
-            if key not in keys:
-                keys.append(key)
+    keys = dict.fromkeys(key for row in rows for key in row)
     return pl.DataFrame(
         {key: [row.get(key) for row in rows] for key in keys},
         schema={key: pl.Utf8 for key in keys},
@@ -299,7 +295,7 @@ def _finish(df: pl.DataFrame) -> pl.DataFrame:
     return df
 
 
-def _rename(df: pl.DataFrame, mapping: Dict[str, str]) -> pl.DataFrame:
+def _rename(df: pl.DataFrame, mapping: dict[str, str]) -> pl.DataFrame:
     """Rename only the columns that are actually present (``dplyr::any_of``)."""
     return df.rename({old: new for old, new in mapping.items() if old in df.columns})
 
@@ -348,7 +344,7 @@ def _default_season(league: str) -> int:
 
 
 def bref_players_stats(
-    season: Optional[int] = None,
+    season: int | None = None,
     table: str = "per_game",
     league: str = "nba",
     *,
@@ -441,7 +437,7 @@ def bref_players_stats(
 
 
 def bref_teams_stats(
-    season: Optional[int] = None,
+    season: int | None = None,
     table: str = "per_game",
     league: str = "nba",
     *,
@@ -517,7 +513,7 @@ def bref_teams_stats(
 
 
 def bref_standings(
-    season: Optional[int] = None,
+    season: int | None = None,
     league: str = "nba",
     *,
     return_as_pandas: bool = False,
@@ -581,7 +577,7 @@ def bref_standings(
         path = f"/leagues/NBA_{season}_standings.html"
     html = _bref_get(path, proxy=proxy, **kwargs)
 
-    parts: List[pl.DataFrame] = []
+    parts: list[pl.DataFrame] = []
     for table_id, conference in _STANDINGS_TABLES[league]:
         part = _finish(_bref_table(html, table_id))
         if part.height == 0:
@@ -603,7 +599,7 @@ def bref_standings(
 
 
 def bref_awards(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
     return_as_pandas: bool = False,
     proxy: Any = None,
@@ -667,7 +663,7 @@ def bref_awards(
     )
 
     html = _bref_get(f"/awards/awards_{season}.html", proxy=proxy, **kwargs)
-    parts: List[pl.DataFrame] = []
+    parts: list[pl.DataFrame] = []
     for award in awards:
         part = _finish(_bref_table(html, award))
         if part.height == 0:
@@ -684,7 +680,7 @@ def bref_awards(
 
 
 def bref_draft(
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
     return_as_pandas: bool = False,
     proxy: Any = None,
@@ -739,7 +735,7 @@ def bref_draft(
 
 def bref_team_roster(
     team: str,
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
     return_as_pandas: bool = False,
     proxy: Any = None,
@@ -798,7 +794,7 @@ def bref_team_roster(
 
 def bref_player_game_log(
     player_id: str,
-    season: Optional[int] = None,
+    season: int | None = None,
     *,
     return_as_pandas: bool = False,
     proxy: Any = None,
@@ -940,7 +936,7 @@ def bref_player_bios(
     return _out(df, return_as_pandas)
 
 
-def _player_id_slugs(html: str) -> List[str]:
+def _player_id_slugs(html: str) -> list[str]:
     """Pull each row's Basketball-Reference id slug off the player-index links.
 
     The slug is not a ``data-stat`` value -- it only exists in the ``href`` of
@@ -960,7 +956,7 @@ def _player_id_slugs(html: str) -> List[str]:
     if not text.strip():
         return []
     soup = BeautifulSoup(text, "lxml")
-    out: List[str] = []
+    out: list[str] = []
     for anchor in soup.select("table#players th[data-stat='player'] a"):
         href = anchor.get("href") or ""
         slug = str(href).rsplit("/", 1)[-1]

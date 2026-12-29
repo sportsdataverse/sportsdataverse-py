@@ -48,7 +48,9 @@ Documented divergences from a real ESPN summary (measured, Stage 2 ``s2-ncaa-cfb
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass as _dataclass
+from typing import Any
 
 import polars as pl
 
@@ -62,7 +64,7 @@ from sportsdataverse.football.drive_start import _drive_start
 #: labels ``to_cfbfastr`` emits that Yahoo never produces. ``type.id`` is a Game on Paper
 #: presentation field; a label with no ESPN id known from a captured payload gets ``None``
 #: rather than an invented number.
-_TYPE_BY_TEXT: Dict[str, Tuple[Optional[str], Optional[str]]] = {
+_TYPE_BY_TEXT: dict[str, tuple[str | None, str | None]] = {
     text: (type_id, abbreviation) for type_id, (text, abbreviation) in ESPN_PLAY_TYPES.items()
 }
 _TYPE_BY_TEXT.update(
@@ -102,7 +104,7 @@ _ORDINAL = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
 #: and 10 the receiving team actually faces. The distinction is not cosmetic: the EP model reads
 #: ``down``, so emitting the next snap's 1 & 10 on a kickoff return moved EP_end by about one
 #: point on every one of them.
-_FIXED_END_DOWN: Dict[str, Tuple[int, int]] = {
+_FIXED_END_DOWN: dict[str, tuple[int, int]] = {
     "Kickoff Return (Offense)": (-1, 10),
     "Field Goal Good": (-1, -1),
 }
@@ -176,16 +178,19 @@ def _participants_frame(rows: Sequence[Mapping[str, Any]]) -> pl.DataFrame | Non
     return _pivot_wide(pl.DataFrame(list(rows), schema=_PARTICIPANT_LONG_SCHEMA))
 
 
-def _norm(name: Optional[str]) -> str:
+def _norm(name: str | None) -> str:
     """Normalize a team label for cross-surface matching (the mapper's own rule)."""
     from sportsdataverse.cfb.cfb_ncaa_cfbfastr import _norm_team
 
-    return _norm_team(name)
+    normalized = _norm_team(name)
+    if not isinstance(normalized, str):
+        raise TypeError("expected a normalized team label")
+    return normalized
 
 
 def _parse_bundle(
-    bundle: Mapping[str, Any], season: Optional[int]
-) -> Tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    bundle: Mapping[str, Any], season: int | None
+) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     """``(cfbfastR frame, raw pbp frame, linescore frame, drive-title frame)`` for one bundle.
 
     Exactly the producer's own wiring (``ncaa_mfb_03_games_parse`` + ``builders.build_pbp_cfbfastr``),
@@ -219,7 +224,7 @@ def _parse_bundle(
     return cfbfastr, pbp, linescore, drive_titles
 
 
-def _page_drive_yards(bundle: Mapping[str, Any]) -> Dict[Tuple[Any, Any, Any], int]:
+def _page_drive_yards(bundle: Mapping[str, Any]) -> dict[tuple[Any, Any, Any], int]:
     """Net yards the page's own drives tab states, keyed on ``(drive number, team, result)``.
 
     The three together, because the drives tab and the play-by-play number their drives apart by one
@@ -236,7 +241,7 @@ def _page_drive_yards(bundle: Mapping[str, Any]) -> Dict[Tuple[Any, Any, Any], i
     }
 
 
-def _clocks(rows: Sequence[Mapping[str, Any]], drive_titles: pl.DataFrame) -> Tuple[List[str], int]:
+def _clocks(rows: Sequence[Mapping[str, Any]], drive_titles: pl.DataFrame) -> tuple[list[str], int]:
     """A display clock for every row, and how many of them the page did not state.
 
     stats.ncaa.org prints ``(MM:SS)`` in front of a play only when the game's stat crew entered
@@ -256,7 +261,7 @@ def _clocks(rows: Sequence[Mapping[str, Any]], drive_titles: pl.DataFrame) -> Tu
     by_drive = {}
     if drive_titles.height and {"drive_number", "start_clock"} <= set(drive_titles.columns):
         by_drive = {t["drive_number"]: t["start_clock"] for t in drive_titles.to_dicts() if t.get("start_clock")}
-    out: List[str] = []
+    out: list[str] = []
     carried = 0
     last_clock = "15:00"
     last_period, last_drive = None, None
@@ -276,7 +281,7 @@ def _clocks(rows: Sequence[Mapping[str, Any]], drive_titles: pl.DataFrame) -> Tu
     return out, carried
 
 
-def _split_clock(text: str) -> Tuple[Optional[int], Optional[int]]:
+def _split_clock(text: str) -> tuple[int | None, int | None]:
     """``"07:12"`` -> ``(7, 12)``; anything else -> ``(None, None)``."""
     parts = str(text or "").split(":")
     if len(parts) != 2 or not all(p.strip().isdigit() for p in parts):
@@ -297,7 +302,7 @@ def _is_final(pbp: pl.DataFrame) -> bool:
     return bool(pbp.get_column("play_text").str.contains(r"(?i)end of game").fill_null(False).any())
 
 
-def _sides(cfbfastr: pl.DataFrame, linescore: pl.DataFrame) -> Tuple[Optional[str], Optional[str]]:
+def _sides(cfbfastr: pl.DataFrame, linescore: pl.DataFrame) -> tuple[str | None, str | None]:
     """``(home team name, away team name)`` -- the linescore is the only surface that states it."""
     row = cfbfastr.row(0, named=True) if cfbfastr.height else {}
     home, away = row.get("home"), row.get("away")
@@ -309,14 +314,14 @@ def _sides(cfbfastr: pl.DataFrame, linescore: pl.DataFrame) -> Tuple[Optional[st
     return home, away
 
 
-def _clock(minutes: Optional[int], seconds: Optional[int]) -> str:
+def _clock(minutes: int | None, seconds: int | None) -> str:
     """``(7, 12)`` -> ``"7:12"``. NCAA text states a clock only where the page prints one."""
     if minutes is None and seconds is None:
         return "0:00"
     return f"{int(minutes or 0)}:{int(seconds or 0):02d}"
 
 
-def _down_distance_text(row: Mapping[str, Any]) -> Optional[str]:
+def _down_distance_text(row: Mapping[str, Any]) -> str | None:
     """``"2nd & Goal at UK 3"`` -- the only ``downDistanceText`` the processor reads (goal test)."""
     down = row.get("down")
     if not down:
@@ -327,7 +332,7 @@ def _down_distance_text(row: Mapping[str, Any]) -> Optional[str]:
     return f"{label} & {togo}" + (f" at {spot}" if spot else "")
 
 
-def _point_after(row: Mapping[str, Any]) -> Dict[str, Any]:
+def _point_after(row: Mapping[str, Any]) -> dict[str, Any]:
     """ESPN's ``pointAfterAttempt`` for one NCAA try row (``abbreviation`` + ``value`` are read)."""
     label = row.get("play_type")
     two_point = label in ("Two Point Pass", "Two Point Rush")
@@ -340,7 +345,7 @@ def _point_after(row: Mapping[str, Any]) -> Dict[str, Any]:
     return {"id": 61 if good else 64, "text": text, "abbreviation": text, "value": 1 if good else 0}
 
 
-def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str, Any]:
+def _trailing_end(play: dict[str, Any], home_id: str, away_id: str) -> dict[str, Any]:
     """The end state of a play the feed states no next snap for, derived from its own yardage.
 
     Fires on the last row of every game and on the newest row of every truncated (in-progress)
@@ -393,7 +398,7 @@ def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str,
     }
 
 
-def _yard_line(to_endzone: Optional[int], is_home: bool) -> Optional[int]:
+def _yard_line(to_endzone: int | None, is_home: bool) -> int | None:
     """ESPN's absolute yard line (0 = away end zone, 100 = home end zone)."""
     if to_endzone is None:
         return None
@@ -425,7 +430,7 @@ def _recovery_to_endzone(text: str, default: int) -> int:
     return int(spot.group(2)) if spot.group(1) == match.group(1) else 100 - int(spot.group(2))
 
 
-def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> int:
+def _kickoff_frame(plays: list[dict[str, Any]], home_id: str, away_id: str) -> int:
     """Re-frame every kickoff row onto the **kicking** team, ESPN's convention. Returns the count.
 
     ESPN's raw summary puts a kickoff's ``start.team.id`` and yard line on the team that kicked
@@ -446,7 +451,7 @@ def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> i
     """
     sides = (str(home_id), str(away_id))
 
-    def other(team: Any) -> Optional[str]:
+    def other(team: Any) -> str | None:
         return next((t for t in sides if t != str(team)), None)
 
     reframed = 0
@@ -473,7 +478,7 @@ def _kickoff_frame(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> i
     return reframed
 
 
-def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> None:
+def _fill_end_state(plays: list[dict[str, Any]], home_id: str, away_id: str) -> None:
     """Fill every play's ``end`` from its own end spot and the **next** snap, across drives.
 
     ``yards_to_goal_end`` already answers "where did the ball finish, in whose frame" -- the
@@ -536,8 +541,8 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> 
 
 
 def _competitor(
-    side: str, order: int, espn_team_id: str, school: Optional[str], full_name: Optional[str], score: Any, winner: bool
-) -> Dict[str, Any]:
+    side: str, order: int, espn_team_id: str, school: str | None, full_name: str | None, score: Any, winner: bool
+) -> dict[str, Any]:
     """One ``header.competitions[0].competitors[]`` entry, home first.
 
     ``team.name`` is the mascot, and it must not be empty: the processor charges a ``Timeout``
@@ -576,7 +581,7 @@ def _competitor(
     }
 
 
-def _status(final: bool, period: Optional[int], clock: str) -> Dict[str, Any]:
+def _status(final: bool, period: int | None, clock: str) -> dict[str, Any]:
     """``header.competitions[0].status``; stats.ncaa.org states no status, so it is read by shape."""
     period = int(period or 0)
     if final:
@@ -612,7 +617,7 @@ def _status(final: bool, period: Optional[int], clock: str) -> Dict[str, Any]:
     }
 
 
-def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+def _pickcenter(odds: Mapping[str, Any] | None) -> list[dict[str, Any]]:
     """The stored closing line as a one-provider ``pickcenter`` (NCAA carries no odds at all)."""
     if not odds or odds.get("gameSpread") is None or odds.get("overUnder") is None:
         return []
@@ -644,7 +649,7 @@ def _net_yards(start: Mapping[str, Any], plays: Sequence[Mapping[str, Any]]) -> 
     return int(start["yardsToEndzone"]) - int(spot["yardsToEndzone"])
 
 
-def _drive(event_id: str, index: int, meta: Mapping[str, Any], plays: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+def _drive(event_id: str, index: int, meta: Mapping[str, Any], plays: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """One ``drives.previous[]`` / ``drives.current`` entry; ESPN's drive id is ``{event}{index}``."""
     result = meta.get("result")
     label = meta.get("team")
@@ -685,20 +690,20 @@ def _drive(event_id: str, index: int, meta: Mapping[str, Any], plays: Sequence[D
 
 def _header(
     event_id: str,
-    season: Optional[int],
-    week: Optional[int],
+    season: int | None,
+    week: int | None,
     home_id: str,
     away_id: str,
-    home_name: Optional[str],
-    away_name: Optional[str],
-    full_names: Mapping[str, Optional[str]],
+    home_name: str | None,
+    away_name: str | None,
+    full_names: Mapping[str, str | None],
     home_score: int,
     away_score: int,
     final: bool,
-    period: Optional[int],
+    period: int | None,
     clock: str,
-    kickoff: Optional[str],
-) -> Dict[str, Any]:
+    kickoff: str | None,
+) -> dict[str, Any]:
     """The renderable ``header``: season / week / competitors / status."""
     return {
         "id": event_id,
@@ -746,14 +751,257 @@ def _header(
     }
 
 
+@_dataclass(frozen=True)
+class _Contest:
+    event_id: str
+    home_id: str
+    away_id: str
+    home_name: str | None
+    away_name: str | None
+
+
+_DriveGroup = tuple[dict[str, Any], list[dict[str, Any]]]
+
+
+def _projection_clocks(rows: list[dict[str, Any]], drive_titles: pl.DataFrame, notes: list[str]) -> list[str]:
+    clocks, carried_clocks = _clocks(rows, drive_titles)
+    if carried_clocks:
+        notes.append(
+            f"{carried_clocks} of {len(rows)} plays state no clock on the page: each takes its drive's "
+            "stated start clock, then the last clock stated (the clock is an EP/WP input)"
+        )
+    if any(r.get("ot_synthesized") for r in rows):
+        notes.append(
+            "overtime is synthesized: stats.ncaa.org pbp pages omit OT drives, so one row per OT "
+            "drive is rebuilt from the drives tab with no down or distance"
+        )
+    return clocks
+
+
+def _fold_try(
+    row: Mapping[str, Any], emitted: list[dict[str, Any]], last_touchdown: int, home_score: int, away_score: int
+) -> None:
+    """Update the latest touchdown and the scoreboard on intervening stoppages."""
+    target = emitted[last_touchdown]
+    text = row.get("play_text") or ""
+    if text and text not in target["text"]:
+        target["text"] = f"{target['text']} ({text})"
+    target["pointAfterAttempt"] = _point_after(row)
+    for later in emitted[last_touchdown:]:
+        later["homeScore"], later["awayScore"] = home_score, away_score
+
+
+def _play_record(
+    contest: _Contest,
+    row: Mapping[str, Any],
+    sequence: int,
+    label: str,
+    clock: str,
+    pos: str | None,
+    home_score: int,
+    away_score: int,
+) -> dict[str, Any]:
+    """Project one snap or stoppage before the next play determines its end state."""
+    pos_is_home = pos == contest.home_id
+    type_id, abbreviation = _TYPE_BY_TEXT.get(label, (None, None))
+    to_endzone = row.get("yards_to_goal")
+    touchdown = bool(row.get("touchdown"))
+    # ``score_pts`` is signed relative to the team in possession, so a negative value on a
+    # touchdown names the DEFENSE as the scorer (a pick six, a blocked-kick return).
+    scoring_team = None
+    if touchdown:
+        points = int(row.get("score_pts") or 0)
+        scoring_team = pos if points >= 0 else (contest.away_id if pos_is_home else contest.home_id)
+    return {
+        "id": f"{contest.event_id}{sequence:04d}",
+        "sequenceNumber": str(sequence),
+        "type": {"id": type_id, "text": label, "abbreviation": abbreviation},
+        "text": row.get("play_text") or "",
+        "awayScore": away_score,
+        "homeScore": home_score,
+        "period": {"number": row.get("period")},
+        "clock": {"displayValue": clock},
+        "scoringPlay": bool(row.get("scoring_play")),
+        "priority": bool(row.get("scoring_play")),
+        "statYardage": int(row.get("yards_gained") or 0),
+        "start": {
+            "down": int(row.get("down") or 0),
+            "distance": int(row.get("distance") or 0),
+            "yardLine": _yard_line(to_endzone, pos_is_home),
+            "yardsToEndzone": to_endzone,
+            "downDistanceText": _down_distance_text(row),
+            "team": {"id": pos},
+        },
+        "end": {},
+        "_yards_to_goal_end": row.get("yards_to_goal_end"),
+        "_touchdown": touchdown,
+        "_scoring_team": scoring_team,
+    }
+
+
+def _group_play(
+    drives: list[_DriveGroup],
+    row: Mapping[str, Any],
+    play: dict[str, Any],
+    team: str | None,
+    page_yards: Mapping[tuple[Any, Any, Any], int],
+) -> None:
+    meta = {
+        "number": row.get("drive_number"),
+        "team": team,
+        "result": row.get("drive_result"),
+        "scoring": row.get("drive_scoring"),
+        "yards": page_yards.get((row.get("drive_number"), row.get("pos_team"), row.get("drive_result"))),
+    }
+    if drives and drives[-1][0]["number"] == meta["number"]:
+        if _is_snap(play) and not any(map(_is_snap, drives[-1][1])):
+            drives[-1][0].update(meta)  # the club that snaps it: a kickoff names the one that was to receive it
+        drives[-1][1].append(play)
+    else:
+        drives.append((meta, [play]))
+
+
+def _project_plays(
+    contest: _Contest,
+    rows: list[dict[str, Any]],
+    drive_titles: pl.DataFrame,
+    page_yards: Mapping[tuple[Any, Any, Any], int],
+    notes: list[str],
+    participants: list[dict[str, Any]] | None,
+) -> tuple[list[_DriveGroup], dict[str, Any]]:
+    """Keep possession and score in source order, then reframe kicks before filling end states."""
+    home_id, away_id = contest.home_id, contest.away_id
+    id_by_team = {_norm(contest.home_name): home_id, _norm(contest.away_name): away_id}
+    name_by_id = {home_id: contest.home_name, away_id: contest.away_name}
+
+    clocks = _projection_clocks(rows, drive_titles, notes)
+    emitted: list[dict[str, Any]] = []
+    drives: list[_DriveGroup] = []
+    last_touchdown: int | None = None
+    last_team: str | None = None
+    last_home_score, last_away_score = 0, 0
+    carried = 0
+    for index, row in enumerate(rows):
+        label = row.get("play_type") or "Unknown"
+        pos = id_by_team.get(_norm(row.get("pos_team")))
+        if pos is None:
+            # a drive title the linescore spells differently, or a row the page left unattributed:
+            # carry the previous row's possession rather than emitting a null, which the processor
+            # forward-fills anyway -- but on the way nulls start.yardLine and floats the column.
+            pos = last_team
+            carried += 1
+        last_team = pos or last_team
+        pos_is_home = pos == home_id
+        pos_score, def_score = row.get("pos_team_score"), row.get("def_pos_team_score")
+        home_score = pos_score if pos_is_home else def_score
+        away_score = def_score if pos_is_home else pos_score
+        home_score = last_home_score if home_score is None else int(home_score)
+        away_score = last_away_score if away_score is None else int(away_score)
+
+        if label in _TRY_TYPES:
+            # ESPN folds the try into its touchdown: same play id, one text, one score step. The
+            # try is NOT always the row right after the touchdown -- a timeout, a penalty on the
+            # try or a replay review sits between them -- so this anchors on the newest touchdown
+            # rather than on ``emitted[-1]``, which would hang ``pointAfterAttempt`` off a Timeout
+            # row and leave the touchdown stepping the scoreboard by 6.
+            if last_touchdown is None:
+                notes.append(f"{label} with no touchdown to fold into (play {len(emitted) + 1})")
+                continue
+            _fold_try(row, emitted, last_touchdown, home_score, away_score)
+            last_home_score, last_away_score = home_score, away_score
+            continue
+
+        last_home_score, last_away_score = home_score, away_score
+        play = _play_record(contest, row, len(emitted) + 1, label, clocks[index], pos, home_score, away_score)
+        emitted.append(play)
+        if participants is not None:
+            participants.extend(_participant_rows(row, int(contest.event_id), play["id"]))
+        if play["_touchdown"]:
+            last_touchdown = len(emitted) - 1
+        _group_play(drives, row, play, (name_by_id.get(pos) if pos else None) or row.get("pos_team"), page_yards)
+    if carried:
+        notes.append(f"{carried} plays name a team the linescore does not: possession carried from the preceding play")
+    reframed = _kickoff_frame(emitted, home_id, away_id)
+    if reframed:
+        notes.append(f"{reframed} kickoff rows were re-framed onto the kicking team (ESPN's convention)")
+    _fill_end_state(emitted, home_id, away_id)
+    return drives, emitted[-1] if emitted else {}
+
+
+def _drive_sections(event_id: str, drives: list[_DriveGroup], final: bool, notes: list[str]) -> dict[str, Any]:
+    previous = [_drive(event_id, i, meta, plays) for i, (meta, plays) in enumerate(drives, start=1) if plays]
+    current: dict[str, Any] | None = None
+    if previous and not final:
+        # a truncated page's last drive is still open: it becomes ``drives.current`` so Game on
+        # Paper renders it as the current drive and the processor still sees its plays. It has not
+        # ended, so it states no outcome, whatever the page's drive title says.
+        current = previous.pop()
+        current["result"] = current["shortDisplayResult"] = current["displayResult"] = "In Progress"
+        current["isScore"] = False
+        notes.append("the page does not reach the end of the game: the open drive was moved to drives.current")
+    return {"previous": previous, **({"current": current} if current else {})}
+
+
+def _contest_summary(
+    contest: _Contest,
+    idmap_row: Mapping[str, Any],
+    sections: dict[str, Any],
+    full_names: Mapping[str, str | None],
+    last_play: Mapping[str, Any],
+    venue: Mapping[str, Any],
+    final: bool,
+    odds: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Project the last known clock and score into the response header."""
+    event_id, home_id, away_id = contest.event_id, contest.home_id, contest.away_id
+    home_name, away_name = contest.home_name, contest.away_name
+    season = idmap_row.get("season")
+    period = (last_play.get("period") or {}).get("number")
+    clock = (last_play.get("clock") or {}).get("displayValue") or "0:00"
+    home_score = int(last_play.get("homeScore") or 0)
+    away_score = int(last_play.get("awayScore") or 0)
+    return {
+        "boxscore": {"teams": [], "players": []},
+        "format": {"regulation": {"periods": 4}},
+        "gameInfo": {"venue": {"fullName": venue.get("venue")}, "attendance": venue.get("attendance")},
+        "drives": sections,
+        "leaders": [],
+        "broadcasts": [],
+        "predictor": {},
+        "pickcenter": _pickcenter(odds),
+        "againstTheSpread": [],
+        "odds": [],
+        "winprobability": [],
+        "header": _header(
+            event_id,
+            int(season) if season is not None else None,
+            idmap_row.get("week"),
+            home_id,
+            away_id,
+            home_name,
+            away_name,
+            full_names,
+            home_score,
+            away_score,
+            final,
+            period,
+            clock,
+            venue.get("game_date"),
+        ),
+        "scoringPlays": [],
+        "videos": [],
+        "standings": {},
+    }
+
+
 def _ncaa_to_espn_summary(
     bundle: Mapping[str, Any],
     idmap_row: Mapping[str, Any],
     *,
-    odds: Optional[Mapping[str, Any]] = None,
-    team_ids: Optional[Mapping[str, str]] = None,
+    odds: Mapping[str, Any] | None = None,
+    team_ids: Mapping[str, str] | None = None,
     participants: list[dict[str, Any]] | None = None,
-) -> Tuple[Dict[str, Any], List[str]]:
+) -> tuple[dict[str, Any], list[str]]:
     """Project one stats.ncaa.org contest (final or truncated) onto an ESPN-summary-shaped dict.
 
     Args:
@@ -817,7 +1065,7 @@ def _ncaa_to_espn_summary(
         # -- silently, since the contract's all-null test only fires at a null rate of 1.0.
         raise ValueError("no ESPN team ids for both sides: possession cannot be attributed")
 
-    notes: List[str] = []
+    notes: list[str] = []
     page_yards = _page_drive_yards(bundle)
     final = _is_final(pbp)
     # "{school} {mascot}" off the page's own team links, matched to the linescore's school name
@@ -828,175 +1076,34 @@ def _ncaa_to_espn_summary(
         )
         for side, name in (("home", home_name), ("away", away_name))
     }
-    home_key, away_key = _norm(home_name), _norm(away_name)
-    id_by_team = {home_key: home_id, away_key: away_id}
-    name_by_id = {home_id: home_name, away_id: away_name}
-
-    rows = cfbfastr.to_dicts()
-    clocks, carried_clocks = _clocks(rows, drive_titles)
-    if carried_clocks:
-        notes.append(
-            f"{carried_clocks} of {len(rows)} plays state no clock on the page: each takes its drive's "
-            "stated start clock, then the last clock stated (the clock is an EP/WP input)"
-        )
-    if any(r.get("ot_synthesized") for r in rows):
-        notes.append(
-            "overtime is synthesized: stats.ncaa.org pbp pages omit OT drives, so one row per OT "
-            "drive is rebuilt from the drives tab with no down or distance"
-        )
-
-    emitted: List[Dict[str, Any]] = []
-    drives: List[Tuple[Dict[str, Any], List[Dict[str, Any]]]] = []
-    last_touchdown: Optional[int] = None
-    last_team: Optional[str] = None
-    last_home_score, last_away_score = 0, 0
-    carried = 0
-    for index, row in enumerate(rows):
-        label = row.get("play_type") or "Unknown"
-        pos = id_by_team.get(_norm(row.get("pos_team")))
-        if pos is None:
-            # a drive title the linescore spells differently, or a row the page left unattributed:
-            # carry the previous row's possession rather than emitting a null, which the processor
-            # forward-fills anyway -- but on the way nulls start.yardLine and floats the column.
-            pos = last_team
-            carried += 1
-        last_team = pos or last_team
-        pos_is_home = pos == home_id
-        pos_score, def_score = row.get("pos_team_score"), row.get("def_pos_team_score")
-        home_score = pos_score if pos_is_home else def_score
-        away_score = def_score if pos_is_home else pos_score
-        home_score = last_home_score if home_score is None else int(home_score)
-        away_score = last_away_score if away_score is None else int(away_score)
-
-        if label in _TRY_TYPES:
-            # ESPN folds the try into its touchdown: same play id, one text, one score step. The
-            # try is NOT always the row right after the touchdown -- a timeout, a penalty on the
-            # try or a replay review sits between them -- so this anchors on the newest touchdown
-            # rather than on ``emitted[-1]``, which would hang ``pointAfterAttempt`` off a Timeout
-            # row and leave the touchdown stepping the scoreboard by 6.
-            if last_touchdown is None:
-                notes.append(f"{label} with no touchdown to fold into (play {len(emitted) + 1})")
-                continue
-            target = emitted[last_touchdown]
-            text = row.get("play_text") or ""
-            if text and text not in target["text"]:
-                target["text"] = f"{target['text']} ({text})"
-            target["pointAfterAttempt"] = _point_after(row)
-            for later in emitted[last_touchdown:]:
-                later["homeScore"], later["awayScore"] = home_score, away_score
-            last_home_score, last_away_score = home_score, away_score
-            continue
-
-        last_home_score, last_away_score = home_score, away_score
-        type_id, abbreviation = _TYPE_BY_TEXT.get(label, (None, None))
-        to_endzone = row.get("yards_to_goal")
-        touchdown = bool(row.get("touchdown"))
-        # ``score_pts`` is signed relative to the team in possession, so a negative value on a
-        # touchdown names the DEFENSE as the scorer (a pick six, a blocked-kick return).
-        scoring_team = None
-        if touchdown:
-            points = int(row.get("score_pts") or 0)
-            scoring_team = pos if points >= 0 else (away_id if pos_is_home else home_id)
-        play: Dict[str, Any] = {
-            "id": f"{event_id}{len(emitted) + 1:04d}",
-            "sequenceNumber": str(len(emitted) + 1),
-            "type": {"id": type_id, "text": label, "abbreviation": abbreviation},
-            "text": row.get("play_text") or "",
-            "awayScore": away_score,
-            "homeScore": home_score,
-            "period": {"number": row.get("period")},
-            "clock": {"displayValue": clocks[index]},
-            "scoringPlay": bool(row.get("scoring_play")),
-            "priority": bool(row.get("scoring_play")),
-            "statYardage": int(row.get("yards_gained") or 0),
-            "start": {
-                "down": int(row.get("down") or 0),
-                "distance": int(row.get("distance") or 0),
-                "yardLine": _yard_line(to_endzone, pos_is_home),
-                "yardsToEndzone": to_endzone,
-                "downDistanceText": _down_distance_text(row),
-                "team": {"id": pos},
-            },
-            "end": {},
-            "_yards_to_goal_end": row.get("yards_to_goal_end"),
-            "_touchdown": touchdown,
-            "_scoring_team": scoring_team,
-        }
-        emitted.append(play)
-        if participants is not None:
-            participants.extend(_participant_rows(row, int(event_id), play["id"]))
-        if touchdown:
-            last_touchdown = len(emitted) - 1
-        meta = {
-            "number": row.get("drive_number"),
-            "team": (name_by_id.get(pos) if pos else None) or row.get("pos_team"),
-            "result": row.get("drive_result"),
-            "scoring": row.get("drive_scoring"),
-            "yards": page_yards.get((row.get("drive_number"), row.get("pos_team"), row.get("drive_result"))),
-        }
-        if drives and drives[-1][0]["number"] == meta["number"]:
-            if _is_snap(play) and not any(map(_is_snap, drives[-1][1])):
-                drives[-1][0].update(meta)  # the club that snaps it: a kickoff names the one that was to receive it
-            drives[-1][1].append(play)
-        else:
-            drives.append((meta, [play]))
-
-    if carried:
-        notes.append(f"{carried} plays name a team the linescore does not: possession carried from the preceding play")
-    reframed = _kickoff_frame(emitted, home_id, away_id)
-    if reframed:
-        notes.append(f"{reframed} kickoff rows were re-framed onto the kicking team (ESPN's convention)")
-    _fill_end_state(emitted, home_id, away_id)
-
-    previous = [_drive(event_id, i, meta, plays) for i, (meta, plays) in enumerate(drives, start=1) if plays]
-    current: Optional[Dict[str, Any]] = None
-    if previous and not final:
-        # a truncated page's last drive is still open: it becomes ``drives.current`` so Game on
-        # Paper renders it as the current drive and the processor still sees its plays. It has not
-        # ended, so it states no outcome, whatever the page's drive title says.
-        current = previous.pop()
-        current["result"] = current["shortDisplayResult"] = current["displayResult"] = "In Progress"
-        current["isScore"] = False
-        notes.append("the page does not reach the end of the game: the open drive was moved to drives.current")
-
-    last_play = emitted[-1] if emitted else {}
-    period = (last_play.get("period") or {}).get("number")
-    clock = (last_play.get("clock") or {}).get("displayValue") or "0:00"
-    home_score = int(last_play.get("homeScore") or 0)
-    away_score = int(last_play.get("awayScore") or 0)
+    contest = _Contest(event_id, home_id, away_id, home_name, away_name)
+    drives, last_play = _project_plays(contest, cfbfastr.to_dicts(), drive_titles, page_yards, notes, participants)
+    sections = _drive_sections(event_id, drives, final, notes)
     venue = linescore.row(0, named=True) if linescore.height else {}
-    return {
-        "boxscore": {"teams": [], "players": []},
-        "format": {"regulation": {"periods": 4}},
-        "gameInfo": {"venue": {"fullName": venue.get("venue")}, "attendance": venue.get("attendance")},
-        "drives": {"previous": previous, **({"current": current} if current else {})},
-        "leaders": [],
-        "broadcasts": [],
-        "predictor": {},
-        "pickcenter": _pickcenter(odds),
-        "againstTheSpread": [],
-        "odds": [],
-        "winprobability": [],
-        "header": _header(
-            event_id,
-            int(season) if season is not None else None,
-            idmap_row.get("week"),
-            home_id,
-            away_id,
-            home_name,
-            away_name,
-            full_names,
-            home_score,
-            away_score,
-            final,
-            period,
-            clock,
-            venue.get("game_date"),
-        ),
-        "scoringPlays": [],
-        "videos": [],
-        "standings": {},
-    }, notes
+    return _contest_summary(contest, idmap_row, sections, full_names, last_play, venue, final, odds), notes
+
+
+def _resolve_bundle(espn_id: int, contest_id: str | None, row: Mapping[str, Any]) -> tuple[dict[str, Any], str]:
+    """Try the local archive and its deployed copy before the opt-in live fetch."""
+    from sportsdataverse.cfb.ncaa_pbp.fetch import _api_bundle, _archive_bundle, _fetch_bundle
+    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+
+    if not contest_id:
+        raise SourceUnavailable(f"cfb {espn_id}: no ncaa_game_id (stats.ncaa.org contest id) in the id map")
+    season = int(season_value) if (season_value := row.get("season")) is not None else None
+    bundle = _archive_bundle(contest_id, season=season)
+    if bundle is not None:
+        return bundle, "archive"
+    bundle = _api_bundle(contest_id, season=season)
+    if bundle is not None:
+        return bundle, "data_api"
+    try:
+        return _fetch_bundle(contest_id), "live"
+    except Exception as exc:  # network / browser / proxy -> the next source
+        raise SourceUnavailable(
+            f"cfb {espn_id}: stats.ncaa.org contest {contest_id} is in neither the local archive "
+            f"nor the Data API, and the live fetch failed: {type(exc).__name__}: {exc}"
+        ) from exc
 
 
 def _ncaa_adapter(league: str, espn_id: int, ctx: Any) -> Any:
@@ -1012,40 +1119,16 @@ def _ncaa_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             both clubs; the projection rejects the bundle (:class:`ValueError`, re-wrapped); and
             the served drive chart carries no plays across **both** groupings.
     """
+    from sportsdataverse.cfb.ncaa_pbp.fetch import _resolve_contest_id
     from sportsdataverse.football.sources.dispatch import AdaptedGame, SourceUnavailable
     from sportsdataverse.football.sources.idmap import _odds_override_from_row
-
-    from sportsdataverse.cfb.ncaa_pbp.fetch import (
-        _api_bundle,
-        _archive_bundle,
-        _fetch_bundle,
-        _resolve_contest_id,
-    )
 
     row = dict(ctx.idmap_row or {})
     row.setdefault("espn_event_id", str(espn_id))
     bundle = ctx.payload
     contest_id, resolved_by = _resolve_contest_id(ctx.idmap_row)
     if bundle is None:
-        if not contest_id:
-            raise SourceUnavailable(f"cfb {espn_id}: no ncaa_game_id (stats.ncaa.org contest id) in the id map")
-        season = int(season_value) if (season_value := row.get("season")) is not None else None
-        bundle = _archive_bundle(contest_id, season=season)
-        source = "archive"
-        if bundle is None:
-            # The Data API serves the same archived payload from the deployment that holds the
-            # checkout. Bounded and non-retrying (see ``fetch.API_TIMEOUT``); a miss is None.
-            bundle = _api_bundle(contest_id, season=season)
-            source = "data_api"
-        if bundle is None:
-            try:
-                bundle = _fetch_bundle(contest_id)
-                source = "live"
-            except Exception as exc:  # network / browser / proxy -> the next source
-                raise SourceUnavailable(
-                    f"cfb {espn_id}: stats.ncaa.org contest {contest_id} is in neither the local archive "
-                    f"nor the Data API, and the live fetch failed: {type(exc).__name__}: {exc}"
-                ) from exc
+        bundle, source = _resolve_bundle(espn_id, contest_id, row)
     else:
         source = "payload"
     if not isinstance(bundle, Mapping):
@@ -1058,7 +1141,7 @@ def _ncaa_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             f"cfb {espn_id}: stats.ncaa.org contest {contest_id or bundle.get('contest_id')} carries no play-by-play"
         )
 
-    team_ids: Dict[str, str] = {}
+    team_ids: dict[str, str] = {}
     # ids through _id_text first: a NaN id is truthy and pandas.NA raises on truthiness
     if not (_id_text(row.get("home_espn_team_id")) and _id_text(row.get("away_espn_team_id"))):
         from sportsdataverse.cfb.cfb_ncaa_box import parse_cfb_ncaa_linescore

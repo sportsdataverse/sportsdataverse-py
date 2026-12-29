@@ -116,8 +116,8 @@ Landmine index (reachable error sites, numbered across the module):
        assembly), so no ``IndexError`` is reachable through the public
        surface. The Scala wraps the whole body in a print-and-rethrow
        ``catch``; the Python simply lets any unexpected exception propagate.
-    2. ``reorder_and_reverse``'s ``inner_sort`` reads ``ordered_block[...]``
-       only through comprehensions/``sorted()``, never a bare index; no
+    2. ``reorder_and_reverse`` orders each minute by iteration, without
+       indexing into the block, so even empty input has no
        reachable ``IndexError``. ``LineupBuildingState.is_active`` divides
        nothing (subtraction only) -- no reachable ``ZeroDivisionError``.
     3. ``build_partial_lineup_list``/``build_new_player_list``/``build_lineup_id``/
@@ -137,7 +137,9 @@ import re
 import unicodedata
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
-from typing import TYPE_CHECKING, Iterable, Optional, Sequence, Union
+from itertools import groupby as _groupby
+from typing import TYPE_CHECKING, Literal, Union
+from collections.abc import Iterable, Sequence
 
 from sportsdataverse.mbb.mbb_ncaa_data_quality import (
     ParseError,
@@ -323,7 +325,7 @@ def _name_filter(candidate: str) -> bool:
     )
 
 
-def build_player_code(in_name: str, team: Optional[TeamId]) -> PlayerCodeId:
+def build_player_code(in_name: str, team: TeamId | None) -> PlayerCodeId:
     """Build a short player code from a name, in any of the NCAA formats.
 
     The code is a compact ``FirstInitials + [Middle] + Lastname`` string
@@ -479,7 +481,7 @@ def name_in_v0_box_format(v1_name: str) -> str:
     return f"{last}, {first}"
 
 
-def sides_from_box(box_lineup: "LineupEvent") -> "tuple[Optional[str], Optional[str]]":
+def sides_from_box(box_lineup: LineupEvent) -> tuple[str | None, str | None]:
     """``(home_team, away_team)`` implied by an already-resolved box lineup.
 
     Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup`
@@ -524,9 +526,9 @@ def parse_team_name(
     teams: list[str],
     target_team: TeamId,
     year: Year,
-    home_team: Optional[str] = None,
-    away_team: Optional[str] = None,
-) -> Union[tuple[str, str, bool], ParseError]:
+    home_team: str | None = None,
+    away_team: str | None = None,
+) -> tuple[str, str, bool] | ParseError:
     """Match the two team-title strings against the target team.
 
     Strips an optional ``#N `` seed prefix and trailing `` (W-L)`` record
@@ -626,7 +628,7 @@ class SubInEvent:
     score: Score
     player_name: str
 
-    def with_min(self, new_min: float) -> "SubInEvent":
+    def with_min(self, new_min: float) -> SubInEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -645,7 +647,7 @@ class SubOutEvent:
     score: Score
     player_name: str
 
-    def with_min(self, new_min: float) -> "SubOutEvent":
+    def with_min(self, new_min: float) -> SubOutEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -671,7 +673,7 @@ class OtherTeamEvent:
         constructor field."""
         return True
 
-    def with_min(self, new_min: float) -> "OtherTeamEvent":
+    def with_min(self, new_min: float) -> OtherTeamEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -696,7 +698,7 @@ class OtherOpponentEvent:
         constructor field."""
         return False
 
-    def with_min(self, new_min: float) -> "OtherOpponentEvent":
+    def with_min(self, new_min: float) -> OtherOpponentEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -714,7 +716,7 @@ class GameBreakEvent:
     min: float
     score: Score
 
-    def with_min(self, new_min: float) -> "GameBreakEvent":
+    def with_min(self, new_min: float) -> GameBreakEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -731,7 +733,7 @@ class GameEndEvent:
     min: float
     score: Score
 
-    def with_min(self, new_min: float) -> "GameEndEvent":
+    def with_min(self, new_min: float) -> GameEndEvent:
         """Return a copy with :attr:`min` replaced."""
         return replace(self, min=new_min)
 
@@ -775,9 +777,9 @@ class LineupBuildingState:
     """
 
     curr: LineupEvent
-    tidy_ctx: "TidyPlayerContext"
+    tidy_ctx: TidyPlayerContext
     prev: list[LineupEvent] = field(default_factory=list)
-    old_format: Optional[bool] = None
+    old_format: bool | None = None
 
     def build(self) -> list[LineupEvent]:
         """The full chronological lineup-event list (``(curr :: prev).reverse``)."""
@@ -828,7 +830,7 @@ class LineupBuildingState:
             min - self.curr.end_min > SUB_SAFETY_DELTA_MINS
         )
 
-    def with_player_in(self, player_name: str) -> "LineupBuildingState":
+    def with_player_in(self, player_name: str) -> LineupBuildingState:
         """Prepend a new "subbed in" player code onto :attr:`curr`."""
         return replace(
             self,
@@ -838,7 +840,7 @@ class LineupBuildingState:
             ),
         )
 
-    def with_player_out(self, player_name: str) -> "LineupBuildingState":
+    def with_player_out(self, player_name: str) -> LineupBuildingState:
         """Prepend a new "subbed out" player code onto :attr:`curr`."""
         return replace(
             self,
@@ -848,14 +850,14 @@ class LineupBuildingState:
             ),
         )
 
-    def with_latest_score(self, score: Score) -> "LineupBuildingState":
+    def with_latest_score(self, score: Score) -> LineupBuildingState:
         """Update :attr:`curr`'s running end-of-event score."""
         return replace(
             self,
             curr=replace(self.curr, score_info=replace(self.curr.score_info, end=score)),
         )
 
-    def with_team_event(self, min: float, event_string: str) -> "LineupBuildingState":
+    def with_team_event(self, min: float, event_string: str) -> LineupBuildingState:
         """Append a team-side raw event and bump ``end_min``."""
         return replace(
             self,
@@ -866,7 +868,7 @@ class LineupBuildingState:
             ),
         )
 
-    def with_opponent_event(self, min: float, event_string: str) -> "LineupBuildingState":
+    def with_opponent_event(self, min: float, event_string: str) -> LineupBuildingState:
         """Append an opponent-side raw event and bump ``end_min``."""
         return replace(
             self,
@@ -878,6 +880,81 @@ class LineupBuildingState:
         )
 
 
+def _minute_sort_key(ev: PlayByPlayEvent) -> tuple[int, int, int]:
+    """Break score ties with made shots first, subs last, preserving input order."""
+    if isinstance(ev, (OtherTeamEvent, OtherOpponentEvent)) and (
+        parse_free_throw_made(ev.event_string) is not None or parse_shot_made(ev.event_string) is not None
+    ):
+        rank = 0
+    elif isinstance(ev, (SubOutEvent, SubInEvent)):
+        rank = 10
+    else:
+        rank = 1
+    return ev.score.scored, ev.score.allowed, rank
+
+
+def _pre_sub_direction(ev: PlayByPlayEvent, previous: bool | None) -> bool | None:
+    """Remember which side owns the action that can pull a later free throw forward."""
+    if isinstance(ev, (OtherTeamEvent, OtherOpponentEvent)):
+        text = ev.event_string
+        if (
+            parse_free_throw_event(text) is not None
+            or parse_shot_made(text) is not None
+            or parse_foul_info(text) is not None
+        ):
+            return ev.is_team_dir
+        if parse_technical_foul(text) is not None or parse_personal_foul(text) is not None:
+            return not ev.is_team_dir
+    return previous
+
+
+def _player_placement(
+    ev: MiscGameEvent, direction: bool | None, entering: Sequence[str], leaving: Sequence[str]
+) -> Literal["before", "after"] | None:
+    """A free throw keeps the previous action's direction unless the shooter just entered."""
+    text = ev.event_string
+    enters = any(name in text for name in entering)
+    if direction == ev.is_team_dir and not enters and parse_free_throw_attempt(text) is not None:
+        return "before"
+    if isinstance(ev, OtherTeamEvent):
+        # A player in both lists belongs to the first block.
+        if any(name in text for name in leaving):
+            return "before"
+        if enters:
+            return "after"
+    return None
+
+
+def _order_minute(block: Iterable[PlayByPlayEvent]) -> list[PlayByPlayEvent]:
+    """Route explicit player references before falling back to score changes."""
+    ordered = sorted(block, key=_minute_sort_key)
+    subs = [ev for ev in ordered if isinstance(ev, (SubInEvent, SubOutEvent))]
+    if not subs:
+        return ordered
+    entering = [ev.player_name for ev in subs if isinstance(ev, SubInEvent)]
+    leaving = [ev.player_name for ev in subs if isinstance(ev, SubOutEvent)]
+    before: list[PlayByPlayEvent] = []
+    after: list[PlayByPlayEvent] = []
+    direction: bool | None = None
+    sub_score: Score | None = None
+
+    for ev in ordered:
+        if isinstance(ev, (SubInEvent, SubOutEvent)):
+            sub_score = ev.score
+            continue
+        if isinstance(ev, (OtherTeamEvent, OtherOpponentEvent)):
+            placement = _player_placement(ev, direction, entering, leaving)
+            if placement is not None:
+                (before if placement == "before" else after).append(ev)
+                continue
+        if sub_score is not None and (ev.score.scored, ev.score.allowed) > (sub_score.scored, sub_score.allowed):
+            after.append(ev)
+        else:
+            direction = _pre_sub_direction(ev, direction)
+            before.append(ev)
+    return before + subs + after
+
+
 def reorder_and_reverse(reversed_partial_events: Iterable[PlayByPlayEvent]) -> list[PlayByPlayEvent]:
     """Orders same-minute play-by-play events so subs never enclose the plays
     they logically precede/follow.
@@ -885,7 +962,7 @@ def reorder_and_reverse(reversed_partial_events: Iterable[PlayByPlayEvent]) -> l
     Groups consecutive events sharing the same :attr:`min` into a block (the
     input arrives in descending/reverse-chronological order, so blocks are
     discovered and internally accumulated in reverse too), then -- for any
-    block containing a sub -- reorders it via ``inner_sort``: events
+    block containing a sub -- reorders it via ``_order_minute``: events
     referencing a subbed-OUT player (or scoring no higher than the sub) land
     in a pre-sub group, the subs themselves come next (in ascending-score
     order), and events referencing a subbed-IN player (or scoring higher
@@ -922,125 +999,9 @@ def reorder_and_reverse(reversed_partial_events: Iterable[PlayByPlayEvent]) -> l
             # [OtherTeamEvent(...), SubInEvent(...)]
     """
 
-    def event_refs_player(ev: MiscGameEvent, in_or_out: Sequence[SubEvent]) -> bool:
-        """Does ``ev``'s raw string mention one of ``in_or_out``'s player
-        names?."""
-        return any(candidate.player_name in ev.event_string for candidate in in_or_out)
-
-    def score_gt(s1: Score, s2: Score) -> bool:
-        """Lexicographic ``(scored, allowed)`` comparison."""
-        return (s1.scored, s1.allowed) > (s2.scored, s2.allowed)
-
-    def inner_sort(pre_ordered_block: list[PlayByPlayEvent]) -> list[PlayByPlayEvent]:
-        """Ensures subs don't enclose plays within one same-minute block."""
-
-        def sort_key(ev: PlayByPlayEvent) -> tuple[int, int, int]:
-            # (rank scoring shots earliest, subs latest, everything else in
-            # between -- ties broken by stable sort, matching Scala sortBy)
-            if isinstance(ev, (OtherTeamEvent, OtherOpponentEvent)) and (
-                parse_free_throw_made(ev.event_string) is not None or parse_shot_made(ev.event_string) is not None
-            ):
-                return (ev.score.scored, ev.score.allowed, 0)
-            if isinstance(ev, (SubOutEvent, SubInEvent)):
-                return (ev.score.scored, ev.score.allowed, 10)
-            return (ev.score.scored, ev.score.allowed, 1)
-
-        ordered_block = sorted(pre_ordered_block, key=sort_key)
-
-        subs: list[SubEvent] = [ev for ev in ordered_block if isinstance(ev, (SubInEvent, SubOutEvent))]
-        if not subs:  # nothing to do
-            return ordered_block
-
-        # work to do to match up subs and events, see the scaladoc above
-        sub_ins = [ev for ev in subs if isinstance(ev, SubInEvent)]
-        sub_outs = [ev for ev in subs if isinstance(ev, SubOutEvent)]
-
-        @dataclass
-        class _State:
-            sub_score: Optional[Score]
-            direction_team: Optional[bool]
-            group_1: list[PlayByPlayEvent]
-            group_2: list[PlayByPlayEvent]
-
-            def build(self) -> list[PlayByPlayEvent]:
-                # (the loop below prepends onto ordered_block's order, i.e.
-                # reverses it, so both groups need reversing back here.)
-                return list(reversed(self.group_1)) + subs + list(reversed(self.group_2))
-
-        def add_to_state(state: _State, ev: PlayByPlayEvent) -> _State:
-            """Adds ``ev`` to the pre- or post-sub group based on ``state``."""
-            if state.sub_score is not None and score_gt(ev.score, state.sub_score):
-                return replace(state, group_2=[ev] + state.group_2)
-
-            # (log direction of pre-sub action, so we can later pull FTs
-            # from after the sub back into the same direction's group)
-            direction_team = state.direction_team
-            if isinstance(ev, (OtherTeamEvent, OtherOpponentEvent)):
-                es = ev.event_string
-                if (
-                    parse_free_throw_event(es) is not None
-                    or parse_shot_made(es) is not None
-                    or parse_foul_info(es) is not None
-                ):
-                    direction_team = ev.is_team_dir
-                elif parse_technical_foul(es) is not None or parse_personal_foul(es) is not None:
-                    direction_team = not ev.is_team_dir
-            return replace(state, direction_team=direction_team, group_1=[ev] + state.group_1)
-
-        state = _State(sub_score=None, direction_team=None, group_1=[], group_2=[])
-        for ev in ordered_block:
-            if isinstance(ev, (SubInEvent, SubOutEvent)):
-                # (already collected into `subs` above)
-                state = replace(state, sub_score=ev.score)
-            elif (
-                isinstance(ev, (OtherTeamEvent, OtherOpponentEvent))
-                and parse_free_throw_attempt(ev.event_string) is not None
-                and state.direction_team is not None
-                and state.direction_team == ev.is_team_dir
-                # (unless a player being subbed-in is taking the FT! It happens...)
-                and not event_refs_player(ev, sub_ins)
-            ):
-                # Always put FTs tied to pre-sub events in the first group
-                state = replace(state, group_1=[ev] + state.group_1)
-            elif isinstance(ev, OtherTeamEvent):
-                if event_refs_player(ev, sub_ins) and not event_refs_player(ev, sub_outs):
-                    # (if the player appears in both in and out, assume the first block)
-                    state = replace(state, group_2=[ev] + state.group_2)
-                elif event_refs_player(ev, sub_outs):
-                    state = replace(state, group_1=[ev] + state.group_1)
-                else:
-                    state = add_to_state(state, ev)
-            else:
-                # (game breaks and opponent events, leave well alone)
-                # TODO: also need to handle opponent subs and re-ordering else
-                # the advanced stats will be wrong
-                state = add_to_state(state, ev)
-
-        return state.build()
-
-    blocks: list[list[PlayByPlayEvent]] = []
-    for event in reversed_partial_events:
-        if not blocks:
-            # Create a new block of play-by-play events
-            blocks.append([event])
-        elif not blocks[0]:
-            # Create a new block (in practice this won't happen)
-            blocks[0] = [event]
-        elif blocks[0][0].min == event.min:
-            # Add the new play-by-play event to the existing block
-            blocks[0] = [event] + blocks[0]
-        else:
-            # Reorder the existing block, then start a new one
-            head = blocks[0]
-            blocks = [[event], inner_sort(head)] + blocks[1:]
-
-    if not blocks:
-        return []
-    last, *tail = blocks
-    result = inner_sort(last)
-    for block in tail:
-        result.extend(block)
-    return result
+    # Reverse once to restore the source order before the stable per-clock sort.
+    events = reversed(list(reversed_partial_events))
+    return [event for _, block in _groupby(events, key=lambda e: e.min) for event in _order_minute(block)]
 
 
 def start_time_from_period(period: int, is_women_game: bool) -> float:
@@ -1186,7 +1147,7 @@ def build_new_player_list(curr: LineupEvent, prev: LineupEvent) -> list[PlayerCo
     return sorted(new_player_list, key=lambda p: p.code)
 
 
-def _code(name: str, box_lineup: "Optional[LineupEvent]", team: "Optional[TeamId]") -> PlayerCodeId:
+def _code(name: str, box_lineup: LineupEvent | None, team: TeamId | None) -> PlayerCodeId:
     """Roster-resolved code when a box lineup is available, else derived.
 
     `_new_lineup_event` is reachable without a roster in tests, so the
@@ -1205,9 +1166,9 @@ def _code(name: str, box_lineup: "Optional[LineupEvent]", team: "Optional[TeamId
 
 def _new_lineup_event(
     prev: LineupEvent,
-    in_name: Optional[str] = None,
-    out_name: Optional[str] = None,
-    box_lineup: Optional[LineupEvent] = None,
+    in_name: str | None = None,
+    out_name: str | None = None,
+    box_lineup: LineupEvent | None = None,
 ) -> LineupEvent:
     """Creates an "empty" new lineup following ``prev``.
     ``prev`` is expected to have already been through :func:`_complete_lineup`.
@@ -1296,6 +1257,33 @@ def _complete_lineup(curr: LineupEvent, prevs: list[LineupEvent], min: float) ->
     )
 
 
+def _apply_substitution(
+    state: LineupBuildingState, event: SubInEvent | SubOutEvent, box_lineup: LineupEvent
+) -> LineupBuildingState:
+    """Start a new stint only if the preceding lineup was active."""
+    from sportsdataverse.mbb.mbb_ncaa_names import tidy_player
+
+    entering = isinstance(event, SubInEvent)
+    if entering and event.player_name.lower() == "team":
+        return state
+
+    name, context = tidy_player(event.player_name, state.tidy_ctx)
+    # Latch on the first substitution only. Uppercase names indicate the old format.
+    old_format = state.old_format
+    if old_format is None:
+        old_format = not any(ch.islower() for ch in event.player_name)
+
+    if not state.is_active(event.min):
+        pending = state.with_player_in(name) if entering else state.with_player_out(name)
+        return replace(pending, tidy_ctx=context, old_format=old_format)
+
+    completed = _complete_lineup(state.curr, state.prev, event.min)
+    current = _new_lineup_event(
+        completed, in_name=name if entering else None, out_name=None if entering else name, box_lineup=box_lineup
+    )
+    return replace(state, curr=current, tidy_ctx=context, prev=[completed] + state.prev, old_format=old_format)
+
+
 def build_partial_lineup_list(
     reversed_partial_events: Iterable[PlayByPlayEvent], box_lineup: LineupEvent
 ) -> list[LineupEvent]:
@@ -1355,7 +1343,7 @@ def build_partial_lineup_list(
     # Deferred import -- see the module docstring's "Deferred (call-time)
     # import" note (a real runtime circular import with mbb_ncaa_names,
     # unlike the TYPE_CHECKING-only TidyPlayerContext forward ref above).
-    from sportsdataverse.mbb.mbb_ncaa_names import build_tidy_player_context, tidy_player
+    from sportsdataverse.mbb.mbb_ncaa_names import build_tidy_player_context
 
     starters_only = replace(box_lineup, players=box_lineup.players[:5], players_in=[], players_out=[])
     tidy_ctx = build_tidy_player_context(box_lineup)
@@ -1363,48 +1351,9 @@ def build_partial_lineup_list(
     state = LineupBuildingState(curr=starters_only, tidy_ctx=tidy_ctx)
     partial_events = reorder_and_reverse(reversed_partial_events)
 
-    def _is_old_format(p: str, s: LineupBuildingState) -> Optional[bool]:
-        """Latches on the FIRST sub name seen -- all-caps means old format."""
-        if s.old_format is None:
-            return not any(ch.islower() for ch in p)
-        return s.old_format
-
-    def _no_team_keyword(name: str) -> bool:
-        return name.lower() != "team"
-
     for event in partial_events:
-        if isinstance(event, SubInEvent) and state.is_active(event.min) and _no_team_keyword(event.player_name):
-            tidier_name, new_ctx = tidy_player(event.player_name, state.tidy_ctx)
-            new_old_format = _is_old_format(event.player_name, state)
-            completed_curr = _complete_lineup(state.curr, state.prev, event.min)
-            state = replace(
-                state,
-                curr=_new_lineup_event(completed_curr, in_name=tidier_name, box_lineup=box_lineup),
-                tidy_ctx=new_ctx,
-                prev=[completed_curr] + state.prev,
-                old_format=new_old_format,
-            )
-        elif isinstance(event, SubOutEvent) and state.is_active(event.min):
-            tidier_name, new_ctx = tidy_player(event.player_name, state.tidy_ctx)
-            new_old_format = _is_old_format(event.player_name, state)
-            completed_curr = _complete_lineup(state.curr, state.prev, event.min)
-            state = replace(
-                state,
-                curr=_new_lineup_event(completed_curr, out_name=tidier_name, box_lineup=box_lineup),
-                tidy_ctx=new_ctx,
-                prev=[completed_curr] + state.prev,
-                old_format=new_old_format,
-            )
-        elif isinstance(event, SubInEvent) and _no_team_keyword(event.player_name):
-            # !state.is_active -- keep adding sub events
-            tidier_name, new_ctx = tidy_player(event.player_name, state.tidy_ctx)
-            new_old_format = _is_old_format(event.player_name, state)
-            state = replace(state.with_player_in(tidier_name), tidy_ctx=new_ctx, old_format=new_old_format)
-        elif isinstance(event, SubOutEvent):
-            # !state.is_active -- keep adding sub events
-            tidier_name, new_ctx = tidy_player(event.player_name, state.tidy_ctx)
-            new_old_format = _is_old_format(event.player_name, state)
-            state = replace(state.with_player_out(tidier_name), tidy_ctx=new_ctx, old_format=new_old_format)
+        if isinstance(event, (SubInEvent, SubOutEvent)):
+            state = _apply_substitution(state, event, box_lineup)
         elif isinstance(event, OtherTeamEvent):
             state = state.with_team_event(event.min, event.event_string).with_latest_score(event.score)
         elif isinstance(event, OtherOpponentEvent):

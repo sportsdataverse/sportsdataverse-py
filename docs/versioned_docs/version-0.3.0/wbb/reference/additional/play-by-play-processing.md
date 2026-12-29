@@ -78,7 +78,7 @@ classify_zone_geometry(2.0, 0.0, 2.0, league="mens", season=2020)
 
 ### classify_zone_type {#classify_zone_type}
 
-`classify_zone_type(type_text: "'str | None'") -> "'str | None'"`
+`classify_zone_type(type_text: 'str | None') -> 'str | None'`
 
 Collapse a source shot-type label to `rim | arc3 | jump`.
 
@@ -106,7 +106,7 @@ classify_zone_type("DunkShot")
 
 ### espn_shots_to_canonical {#espn_shots_to_canonical}
 
-`espn_shots_to_canonical(espn: 'pl.DataFrame', *, league: 'str', season: 'int', scale: "'tuple[float, float, float] | None'" = None) -> 'pl.DataFrame'`
+`espn_shots_to_canonical(espn: 'pl.DataFrame', *, league: 'str', season: 'int', scale: 'tuple[float, float, float] | None' = None) -> 'pl.DataFrame'`
 
 ESPN `load_mbb_shots` frame -> the canonical shot frame.
 
@@ -159,7 +159,7 @@ df = espn_shots_to_canonical(load_mbb_shots([2025]), league="mens", season=2025)
 
 ### fit_espn_court_scale {#fit_espn_court_scale}
 
-`fit_espn_court_scale(espn: 'pl.DataFrame', *, league: 'str', season: 'int') -> "'tuple[float, float, float]'"`
+`fit_espn_court_scale(espn: 'pl.DataFrame', *, league: 'str', season: 'int') -> 'tuple[float, float, float]'`
 
 Fit the ESPN raw-coordinate court scale: `(origin_x, origin_y, feet_per_unit)`.
 
@@ -190,7 +190,7 @@ scale = fit_espn_court_scale(espn, league="mens", season=2025)
 
 ### infer_wbb_period_model {#infer_wbb_period_model}
 
-`infer_wbb_period_model(html: 'str') -> "'tuple[int, int, int]'"`
+`infer_wbb_period_model(html: 'str') -> 'tuple[int, int, int]'`
 
 Tell a halves-era WBB page from a quarters-era one by its first-period clock.
 
@@ -219,7 +219,7 @@ infer_wbb_period_model(open("pbp_1613299.html").read())  # (2, 1200, 300)
 
 ### ncaa_wbb_game_pbp {#ncaa_wbb_game_pbp}
 
-`ncaa_wbb_game_pbp(game_id: 'object', *, season: 'Optional[object]' = None, fetcher: 'Optional[_SupportsFetchGamePbp]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_game_pbp(game_id: 'object', *, season: 'object | None' = None, fetcher: '_SupportsFetchGamePbp | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape one WBB game's play-by-play (wbigballR `scrape_game`, era-aware).
 
@@ -232,8 +232,8 @@ quarters from 2015-16 (see the module docstring).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `object` |  | NCAA contest id (e.g. `"5722355"`). |
-| `season` | `Optional[object]` | `None` | Season as an ending year (`2015`) or span (`"2014-15"`). When omitted, NaN or blank, the era is inferred from the page's first-period clock (`infer_wbb_period_model`). |
-| `fetcher` | `Optional[_SupportsFetchGamePbp]` | `None` | Optional injected fetcher exposing `fetch_game_pbp` (for tests/offline use). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
+| `season` | `object \| None` | `None` | Season as an ending year (`2015`) or span (`"2014-15"`). When omitted, NaN or blank, the era is inferred from the page's first-period clock (`infer_wbb_period_model`). |
+| `fetcher` | `_SupportsFetchGamePbp \| None` | `None` | Optional injected fetcher exposing `fetch_game_pbp` (for tests/offline use). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -371,7 +371,7 @@ df = ncaa_wbb_game_pbp("1613299", season=2015)
 
 ### ncaa_wbb_play_by_play {#ncaa_wbb_play_by_play}
 
-`ncaa_wbb_play_by_play(game_ids: 'Sequence[object]', *, season: 'Optional[object]' = None, fetcher: 'Optional[_SupportsFetchGamePbp]' = None, return_as_pandas: 'bool' = False, errors: "Literal['raise', 'skip']" = 'raise') -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_play_by_play(game_ids: 'Sequence[object]', *, season: 'object | None' = None, fetcher: '_SupportsFetchGamePbp | None' = None, return_as_pandas: 'bool' = False, errors: "Literal['raise', 'skip']" = 'raise') -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape many WBB games' play-by-play (wbigballR `get_play_by_play`, era-aware).
 
@@ -385,8 +385,8 @@ the WBB period model for each game's era bound.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_ids` | `Sequence[object]` |  | NCAA contest ids; `None`/NaN entries and non-integral floats (`5722355.5`) are dropped, an integral float (`5722355.0`) is read as `"5722355"`. |
-| `season` | `Optional[object]` | `None` | Season shared by every id, as an ending year or span. When omitted, NaN or blank, each page's era is inferred from its first-period clock, so ids from both eras may be mixed. |
-| `fetcher` | `Optional[_SupportsFetchGamePbp]` | `None` | Optional injected fetcher exposing `fetch_game_pbp`. Defaults to one shared `NcaaFetcher.with_browser()` context. |
+| `season` | `object \| None` | `None` | Season shared by every id, as an ending year or span. When omitted, NaN or blank, each page's era is inferred from its first-period clock, so ids from both eras may be mixed. |
+| `fetcher` | `_SupportsFetchGamePbp \| None` | `None` | Optional injected fetcher exposing `fetch_game_pbp`. Defaults to one shared `NcaaFetcher.with_browser()` context. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 | `errors` | `Literal['raise', 'skip']` | `'raise'` | `"raise"` (default): a failed fetch (a ban, an exhausted proxy pool, an uncleared challenge) raises `AssetFetchError`. `"skip"`: it is dropped like a missing game, and the frame gains a `scrape_status` column -- `"ok"` on every play row, plus one row per dropped game (`game_id` and why: `fetch_failed: ...`, `no_data: ...`, `request_error: ...`, `parse_failed: ...` or `empty`). |
 

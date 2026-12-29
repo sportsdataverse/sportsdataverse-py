@@ -135,7 +135,8 @@ See Also:
 
 from __future__ import annotations
 
-from typing import Callable, Generic, Iterable, Iterator, Optional, TypeVar
+from typing import Generic, TypeVar
+from collections.abc import Callable, Iterable, Iterator
 
 from sportsdataverse.mbb.mbb_ncaa_events import (
     parse_any_play,
@@ -205,7 +206,7 @@ class PeekableIterator(Generic[_T]):
     def __init__(self, iterable: Iterable[_T]) -> None:
         self._it: Iterator[_T] = iter(iterable)
         self._has_buffer = False
-        self._buffer: Optional[_T] = None
+        self._buffer: _T | None = None
 
     def has_next(self) -> bool:
         """Whether another element is available, without consuming it
@@ -219,7 +220,7 @@ class PeekableIterator(Generic[_T]):
         self._has_buffer = True
         return True
 
-    def __iter__(self) -> "PeekableIterator[_T]":
+    def __iter__(self) -> PeekableIterator[_T]:
         return self
 
     def __next__(self) -> _T:
@@ -233,7 +234,7 @@ class PeekableIterator(Generic[_T]):
             return val
         return next(self._it)
 
-    def find(self, pred: Callable[[_T], bool]) -> Optional[_T]:
+    def find(self, pred: Callable[[_T], bool]) -> _T | None:
         """First element satisfying ``pred``, consuming up to and including
         it (or exhausting the iterator and returning ``None``) -- Scala
         ``Iterator.find``."""
@@ -289,7 +290,7 @@ def shot_value(event_str: str) -> int:
     return -1
 
 
-def _shot_or_assist_finder(ev: PlayByPlayEvent) -> Optional[MiscGameEvent]:
+def _shot_or_assist_finder(ev: PlayByPlayEvent) -> MiscGameEvent | None:
     """Return ``ev`` iff it is a shot/assist :data:`~sportsdataverse.mbb
     .mbb_ncaa_stints.MiscGameEvent`, else ``None``
     (``ShotEnrichmentUtils.ShotOrAssistFinder.unapply``)."""
@@ -300,7 +301,7 @@ def _shot_or_assist_finder(ev: PlayByPlayEvent) -> Optional[MiscGameEvent]:
     return None
 
 
-def _pbp_clump_matcher(pbp_it: "PeekableIterator[PlayByPlayEvent]", shot_time: float) -> Optional[MiscGameEvent]:
+def _pbp_clump_matcher(pbp_it: PeekableIterator[PlayByPlayEvent], shot_time: float) -> MiscGameEvent | None:
     """Advance ``pbp_it`` to the next shot/assist event at or after
     ``shot_time`` (``ShotEnrichmentUtils.pbp_clump_matcher``). Returns ``None`` when the iterator is
     exhausted without a match."""
@@ -319,10 +320,10 @@ def _pbp_clump_matcher(pbp_it: "PeekableIterator[PlayByPlayEvent]", shot_time: f
 
 def find_pbp_clump(
     shot_time: float,
-    pbp_it: "PeekableIterator[PlayByPlayEvent]",
+    pbp_it: PeekableIterator[PlayByPlayEvent],
     curr_pbp_clump: list[MiscGameEvent],
-    maybe_next_pbp_event: Optional[MiscGameEvent],
-) -> tuple[list[MiscGameEvent], Optional[MiscGameEvent]]:
+    maybe_next_pbp_event: MiscGameEvent | None,
+) -> tuple[list[MiscGameEvent], MiscGameEvent | None]:
     """Gather every play-by-play shot/assist event sharing ``shot_time``
     (``ShotEnrichmentUtils.find_pbp_clump``).
 
@@ -356,8 +357,8 @@ def find_pbp_clump(
 
     def recurse(
         tmp_curr_pbp_clump: list[MiscGameEvent],
-        tmp_maybe_next_pbp_event: Optional[MiscGameEvent],
-    ) -> tuple[list[MiscGameEvent], Optional[MiscGameEvent]]:
+        tmp_maybe_next_pbp_event: MiscGameEvent | None,
+    ) -> tuple[list[MiscGameEvent], MiscGameEvent | None]:
         while True:
             if tmp_maybe_next_pbp_event is None and pbp_it.has_next():
                 # get next pbp event
@@ -389,7 +390,7 @@ def extract_player_from_ev(
     shot: ShotEvent,
     pbp_event: MiscGameEvent,
     tidy_ctx: TidyPlayerContext,
-) -> Optional[PlayerCodeId]:
+) -> PlayerCodeId | None:
     """Resolve the player named in ``pbp_event`` to a
     :class:`~sportsdataverse.mbb.mbb_ncaa_models.PlayerCodeId`
     (``ShotEnrichmentUtils.extract_player_from_ev``).
@@ -499,12 +500,74 @@ def right_kind_of_shot(shot: ShotEvent, pbp_event: MiscGameEvent, strict: bool) 
     )
 
 
+def _lineup_matcher(ev: LineupEvent, shot_min: float) -> bool:
+    return ev.end_min >= shot_min and shot_min >= ev.start_min
+
+
+def _pbp_event_str(raw_events: list[RawGameEvent], is_off: bool) -> list[str]:
+    """Event strings from the shot's side (team if is_off else opponent)."""
+    out: list[str] = []
+    for raw in raw_events:
+        side = raw.team if is_off else raw.opponent
+        if side is not None:
+            out.append(side)
+    return out
+
+
+def _scan_lineups(
+    shot: ShotEvent,
+    curr_pbp: MiscGameEvent | None,
+    lineup_it: PeekableIterator[LineupEvent],
+    curr_lineup: LineupEvent | None,
+    stashed_lineups: list[LineupEvent],
+) -> tuple[LineupEvent | None, list[LineupEvent], list[LineupEvent]]:
+    """Scan the stash before consuming new lineups, retaining time-only matches as fallbacks."""
+    fallback_lineups: list[LineupEvent] = []
+    while True:
+        # Step 1: get a lineup that matches the time
+        stashed_it: PeekableIterator[LineupEvent] = PeekableIterator(stashed_lineups)
+        if curr_lineup is not None and _lineup_matcher(curr_lineup, shot.min):
+            maybe_matching_lineup: LineupEvent | None = curr_lineup
+        else:
+            # Check stash then back to main list looking for candidate lineups
+            maybe_matching_lineup = stashed_it.find(lambda lu: shot.min <= lu.end_min)
+            if maybe_matching_lineup is None:
+                maybe_matching_lineup = lineup_it.find(lambda lu: shot.min <= lu.end_min)
+        updated_stash = stashed_it.to_list()  # (keep any lineups we haven't stepped into yet)
+
+        # Step 2: handle the shot-exactly-at-lineup-end special case (2.4)
+        # plus the misc cases (2.1 - 2.3)
+        if maybe_matching_lineup is None:
+            # 2.1] no more data in main it, just return fallback
+            return (None, fallback_lineups, updated_stash)
+        if not _lineup_matcher(maybe_matching_lineup, shot.min):
+            # 2.2] This lineup starts after the shot, so no match but keep it in the stash
+            return (None, fallback_lineups, [maybe_matching_lineup] + updated_stash)
+        if not fallback_lineups and shot.min < maybe_matching_lineup.end_min:
+            # 2.3] Strictly inside the lineup and the previous lineup(s) didn't match
+            return (maybe_matching_lineup, fallback_lineups, updated_stash)
+        # 2.4] Either "pick from multiple lineups" (fallbacks nonempty) or shot_min == end_min
+        if curr_pbp is None or (
+            curr_pbp.event_string in _pbp_event_str(maybe_matching_lineup.raw_game_events, shot.is_off)
+        ):
+            return (
+                maybe_matching_lineup,
+                fallback_lineups + [maybe_matching_lineup],
+                updated_stash,
+            )
+        # this lineup matches but didn't match the PbP event so keep looking
+        # (we save the *first* matching lineup in case we can't find a matching PbP event)
+        curr_lineup = None  # (force it to take a new lineup)
+        fallback_lineups.append(maybe_matching_lineup)
+        stashed_lineups = updated_stash  # (move from the stash to the fallbacks)
+
+
 def find_lineup(
     shot: ShotEvent,
-    curr_pbp: Optional[MiscGameEvent],
+    curr_pbp: MiscGameEvent | None,
     curr_lineups: list[LineupEvent],
-    lineup_it: "PeekableIterator[LineupEvent]",
-) -> tuple[Optional[LineupEvent], list[LineupEvent]]:
+    lineup_it: PeekableIterator[LineupEvent],
+) -> tuple[LineupEvent | None, list[LineupEvent]]:
     """Find the lineup (stint) event on the floor for ``shot``
     (``ShotEnrichmentUtils.find_lineup``).
 
@@ -545,70 +608,17 @@ def find_lineup(
             matched, retry = find_lineup(shot, None, [lineup], PeekableIterator([]))
     """
 
-    def lineup_matcher(ev: LineupEvent, shot_min: float) -> bool:
-        return ev.end_min >= shot_min and shot_min >= ev.start_min
-
-    def pbp_event_str(raw_events: list[RawGameEvent], is_off: bool) -> list[str]:
-        """Event strings from the shot's side (team if is_off else opponent)."""
-        out: list[str] = []
-        for raw in raw_events:
-            side = raw.team if is_off else raw.opponent
-            if side is not None:
-                out.append(side)
-        return out
-
-    def find_lineup_recurse(
-        curr_lineup: Optional[LineupEvent],
-        fallback_lineups: list[LineupEvent],
-        stashed_lineups: list[LineupEvent],
-    ) -> tuple[Optional[LineupEvent], list[LineupEvent], list[LineupEvent]]:
-        while True:
-            # Step 1: get a lineup that matches the time
-            stashed_it: PeekableIterator[LineupEvent] = PeekableIterator(stashed_lineups)
-            if curr_lineup is not None and lineup_matcher(curr_lineup, shot.min):
-                maybe_matching_lineup: Optional[LineupEvent] = curr_lineup
-            else:
-                # Check stash then back to main list looking for candidate lineups
-                maybe_matching_lineup = stashed_it.find(lambda lu: shot.min <= lu.end_min)
-                if maybe_matching_lineup is None:
-                    maybe_matching_lineup = lineup_it.find(lambda lu: shot.min <= lu.end_min)
-            updated_stash = stashed_it.to_list()  # (keep any lineups we haven't stepped into yet)
-
-            # Step 2: handle the shot-exactly-at-lineup-end special case (2.4)
-            # plus the misc cases (2.1 - 2.3)
-            if maybe_matching_lineup is None:
-                # 2.1] no more data in main it, just return fallback
-                return (None, fallback_lineups, updated_stash)
-            if not lineup_matcher(maybe_matching_lineup, shot.min):
-                # 2.2] This lineup starts after the shot, so no match but keep it in the stash
-                return (None, fallback_lineups, [maybe_matching_lineup] + updated_stash)
-            if not fallback_lineups and shot.min < maybe_matching_lineup.end_min:
-                # 2.3] Strictly inside the lineup and the previous lineup(s) didn't match
-                return (maybe_matching_lineup, fallback_lineups, updated_stash)
-            # 2.4] Either "pick from multiple lineups" (fallbacks nonempty) or shot_min == end_min
-            if curr_pbp is None or (
-                curr_pbp.event_string in pbp_event_str(maybe_matching_lineup.raw_game_events, shot.is_off)
-            ):
-                return (
-                    maybe_matching_lineup,
-                    fallback_lineups + [maybe_matching_lineup],
-                    updated_stash,
-                )
-            # this lineup matches but didn't match the PbP event so keep looking
-            # (we save the *first* matching lineup in case we can't find a matching PbP event)
-            curr_lineup = None  # (force it to take a new lineup)
-            fallback_lineups = fallback_lineups + [maybe_matching_lineup]
-            stashed_lineups = updated_stash  # (move from the stash to the fallbacks)
-
     # Top-level logic
     if curr_lineups and curr_lineups[0].start_min > shot.min:
         # Special case: we've gone past the lineup, wait for the shot to catch up
-        post_curr_lineup: Optional[LineupEvent] = None
+        post_curr_lineup: LineupEvent | None = None
         post_fallback_lineups: list[LineupEvent] = []
         post_stashed_lineups: list[LineupEvent] = curr_lineups
     else:
         head = curr_lineups[0] if curr_lineups else None
-        post_curr_lineup, post_fallback_lineups, post_stashed_lineups = find_lineup_recurse(head, [], curr_lineups[1:])
+        post_curr_lineup, post_fallback_lineups, post_stashed_lineups = _scan_lineups(
+            shot, curr_pbp, lineup_it, head, curr_lineups[1:]
+        )
 
     if not post_fallback_lineups:
         # (no fallbacks, just return the lineup)
@@ -680,7 +690,7 @@ def enrich_shot_events_with_pbp(
 
     enriched_shot_events: list[ShotEvent] = []
     curr_pbp_clump: list[MiscGameEvent] = []
-    maybe_next_pbp_event: Optional[MiscGameEvent] = None
+    maybe_next_pbp_event: MiscGameEvent | None = None
     curr_lineups: list[LineupEvent] = []
 
     for shot in sorted_shot_events:
@@ -694,92 +704,75 @@ def enrich_shot_events_with_pbp(
             or (isinstance(ev, OtherOpponentEvent) and not shot.is_off)
         ]
 
-        maybe_enriched_shot: Optional[ShotEvent] = None
-        remaining_pbp_events: list[MiscGameEvent] = pbp_clump
-        saved_lineups: list[LineupEvent] = curr_lineups
+        curr_pbp_clump = pbp_clump
+        if not pbp_clump_for_shot:
+            continue
 
-        if pbp_clump_for_shot:
-            pbp_shots = [ev for ev in pbp_clump_for_shot if shot_value(ev.event_string) > 0]
-            pbp_assists = [ev for ev in pbp_clump_for_shot if not (shot_value(ev.event_string) > 0)]
+        pbp_shots = [ev for ev in pbp_clump_for_shot if shot_value(ev.event_string) > 0]
+        selected_pbp = _select_pbp_shot(shot, pbp_shots, tidy_ctx)
+        if selected_pbp is None:
+            continue
 
-            maybe_selected_pbp = _select_pbp_shot(shot, pbp_shots, tidy_ctx)
+        # Keep the good-lineup stash even if the fallback scan fails.
+        lineup, curr_lineups = find_lineup(shot, selected_pbp, curr_lineups, lineup_it)
+        used_bad_lineup = lineup is None
+        if lineup is None:
+            lineup, _ = find_lineup(shot, selected_pbp, [], PeekableIterator(bad_lineup_events))
+        if lineup is None:
+            continue
 
-            if maybe_selected_pbp is not None:
-                selected_pbp = maybe_selected_pbp
-                # We have a matching PbP event, now match it to a lineup:
-                lineup_result = find_lineup(shot, maybe_selected_pbp, curr_lineups, lineup_it)
-                if lineup_result[0] is None:
-                    # Try with bad lineups (rare; don't care that this re-scans)
-                    curr_bad_lineup, _ = find_lineup(shot, maybe_selected_pbp, [], PeekableIterator(bad_lineup_events))
-                    curr_lineup: Optional[LineupEvent] = curr_bad_lineup
-                    stashed_lineups = lineup_result[1]
-                    used_bad_lineup = True
-                else:
-                    curr_lineup = lineup_result[0]
-                    stashed_lineups = lineup_result[1]
-                    used_bad_lineup = False
-
-                if curr_lineup is not None:
-                    lineup = curr_lineup
-                    # Look for assists (can't assist a missed shot, can't self-assist):
-                    maybe_assist_pbp: Optional[MiscGameEvent] = None
-                    if shot.pts > 0:
-                        for ev in pbp_assists:
-                            if not matching_player(shot, ev, tidy_ctx, code_match=True):
-                                maybe_assist_pbp = ev
-                                break
-
-                    shot_val = shot_value(selected_pbp.event_string)
-                    enriched_shot = _copy_shot(
-                        shot,
-                        player=shot.player if shot.is_off else None,  # (discard oppo shooters)
-                        lineup_id=None if used_bad_lineup else lineup.lineup_id,
-                        raw_event=None,  # (filter out before writing to disk)
-                        players=lineup.players,
-                        pts=shot.pts * shot_val,
-                        value=shot_val,
-                        is_ast=True if maybe_assist_pbp is not None else None,
-                        ast_by=(
-                            extract_player_from_ev(shot, maybe_assist_pbp, tidy_ctx)
-                            if (maybe_assist_pbp is not None and shot.is_off)
-                            else None
-                        ),
-                        is_trans=True if "fastbreak" in selected_pbp.event_string else None,
-                    )
-
-                    remaining_pbp_events = [
-                        ev
-                        for ev in pbp_clump
-                        if not (ev is selected_pbp or (maybe_assist_pbp is not None and ev is maybe_assist_pbp))
-                    ]
-                    maybe_enriched_shot = enriched_shot
-                    saved_lineups = stashed_lineups
-                else:
-                    # No matching lineup -- discard (WARN dropped)
-                    remaining_pbp_events = pbp_clump
-                    saved_lineups = stashed_lineups
-            else:
-                # No matching shot event -- discard (WARN dropped)
-                remaining_pbp_events = pbp_clump
-                saved_lineups = curr_lineups
-        else:
-            # No matching PbP events -- discard (WARN dropped)
-            remaining_pbp_events = pbp_clump
-            saved_lineups = curr_lineups
-
-        if maybe_enriched_shot is not None:
-            enriched_shot_events = enriched_shot_events + [maybe_enriched_shot]
-        curr_pbp_clump = remaining_pbp_events
-        curr_lineups = saved_lineups
+        assists = [ev for ev in pbp_clump_for_shot if shot_value(ev.event_string) <= 0]
+        enriched, assist = _shot_with_lineup(shot, selected_pbp, assists, tidy_ctx, lineup, used_bad_lineup)
+        enriched_shot_events.append(enriched)
+        # Distinct events at the same clock can compare equal. Consume only the selected objects.
+        curr_pbp_clump = [ev for ev in pbp_clump if ev is not selected_pbp and ev is not assist]
 
     return enriched_shot_events
+
+
+def _shot_with_lineup(
+    shot: ShotEvent,
+    selected_pbp: MiscGameEvent,
+    pbp_assists: list[MiscGameEvent],
+    tidy_ctx: TidyPlayerContext,
+    lineup: LineupEvent,
+    used_bad_lineup: bool,
+) -> tuple[ShotEvent, MiscGameEvent | None]:
+    """Credit the first eligible assist and record the players even if the lineup id is unreliable."""
+    # Look for assists (can't assist a missed shot, can't self-assist):
+    maybe_assist_pbp: MiscGameEvent | None = None
+    if shot.pts > 0:
+        for ev in pbp_assists:
+            if not matching_player(shot, ev, tidy_ctx, code_match=True):
+                maybe_assist_pbp = ev
+                break
+
+    shot_val = shot_value(selected_pbp.event_string)
+    enriched_shot = _copy_shot(
+        shot,
+        player=shot.player if shot.is_off else None,  # (discard oppo shooters)
+        lineup_id=None if used_bad_lineup else lineup.lineup_id,
+        raw_event=None,  # (filter out before writing to disk)
+        players=lineup.players,
+        pts=shot.pts * shot_val,
+        value=shot_val,
+        is_ast=True if maybe_assist_pbp is not None else None,
+        ast_by=(
+            extract_player_from_ev(shot, maybe_assist_pbp, tidy_ctx)
+            if (maybe_assist_pbp is not None and shot.is_off)
+            else None
+        ),
+        is_trans=True if "fastbreak" in selected_pbp.event_string else None,
+    )
+
+    return enriched_shot, maybe_assist_pbp
 
 
 def _select_pbp_shot(
     shot: ShotEvent,
     pbp_shots: list[MiscGameEvent],
     tidy_ctx: TidyPlayerContext,
-) -> Optional[MiscGameEvent]:
+) -> MiscGameEvent | None:
     """The strict -> loose -> first-of-N shot-selection cascade.
 
     Extracted from :func:`enrich_shot_events_with_pbp`'s fold body for
@@ -821,15 +814,15 @@ def _select_pbp_shot(
 def _copy_shot(
     shot: ShotEvent,
     *,
-    player: Optional[PlayerCodeId],
-    lineup_id: Optional[LineupId],
-    raw_event: Optional[str],
+    player: PlayerCodeId | None,
+    lineup_id: LineupId | None,
+    raw_event: str | None,
     players: list[PlayerCodeId],
     pts: int,
     value: int,
-    is_ast: Optional[bool],
-    ast_by: Optional[PlayerCodeId],
-    is_trans: Optional[bool],
+    is_ast: bool | None,
+    ast_by: PlayerCodeId | None,
+    is_trans: bool | None,
 ) -> ShotEvent:
     """Build the enriched ``ShotEvent`` copy (Scala ``shot.copy(...)``). All non-overridden fields carry over
     from ``shot``."""
@@ -859,6 +852,65 @@ def _copy_shot(
 # ---------------------------------------------------------------------------
 # inject_starting_lineup_into_box
 # ---------------------------------------------------------------------------
+
+
+def _record_starter_sub(
+    event: SubInEvent | SubOutEvent,
+    player_code: str,
+    valid_codes: set[str],
+    starters: set[str],
+    excluded: set[str],
+) -> bool:
+    """Apply a valid substitution. Only accepted events reset the play-time cutoff."""
+    if player_code not in valid_codes:
+        return False
+    if isinstance(event, SubOutEvent) and player_code not in excluded:
+        starters.add(player_code)
+        return True
+    if isinstance(event, SubInEvent) and player_code not in starters:
+        excluded.add(player_code)
+        return True
+    return False
+
+
+def _starter_evidence(sorted_pbp_events: list[PlayByPlayEvent], box_lineup: LineupEvent) -> tuple[set[str], set[str]]:
+    """Track players on court before their first substitution and players known to enter later."""
+    tidy_ctx = build_tidy_player_context(box_lineup)
+
+    def pbp_name_to_code(player_name: str) -> str:
+        tidier_player_name, _ = tidy_player(player_name, tidy_ctx)
+        return code_from_box(tidier_player_name, box_lineup, box_lineup.team.team).code
+
+    valid_player_codes_set = {p.code for p in box_lineup.players}
+
+    starters: set[str] = set()
+    excluded: set[str] = set()
+    last_sub_time = 0.0  # (times ascend from 0)
+
+    for ev in sorted_pbp_events:
+        if len(starters) >= 5:
+            break  # (we have all the starters; the fold leaves the rest untouched)
+
+        if isinstance(ev, GameBreakEvent):
+            last_sub_time = ev.min
+            continue
+
+        if isinstance(ev, (SubInEvent, SubOutEvent)):
+            player_code = pbp_name_to_code(ev.player_name)
+            if _record_starter_sub(ev, player_code, valid_player_codes_set, starters, excluded):
+                last_sub_time = ev.min
+            continue
+
+        # A team-direction play, past the last sub time: a non-excluded, not-yet-seen
+        # mentioned player must be a starter
+        if isinstance(ev, (OtherTeamEvent, OtherOpponentEvent)) and ev.is_team_dir and ev.min > last_sub_time:
+            name = parse_any_play(ev.event_string)
+            if name is not None:
+                player_code = pbp_name_to_code(name)
+                if player_code in valid_player_codes_set and player_code not in excluded:
+                    starters.add(player_code)
+
+    return starters, excluded
 
 
 def inject_starting_lineup_into_box(
@@ -900,61 +952,7 @@ def inject_starting_lineup_into_box(
             from sportsdataverse.mbb.mbb_ncaa_pbp_glue import inject_starting_lineup_into_box
             fixed = inject_starting_lineup_into_box(pbp_events, box_lineup, ([], []), 1)
     """
-    tidy_ctx = build_tidy_player_context(box_lineup)
-
-    def pbp_name_to_code(player_name: str) -> str:
-        tidier_player_name, _ = tidy_player(player_name, tidy_ctx)
-        return code_from_box(tidier_player_name, box_lineup, box_lineup.team.team).code
-
-    valid_player_codes_set = {p.code for p in box_lineup.players}
-
-    starters: set[str] = set()
-    excluded: set[str] = set()
-    last_sub_time = 0.0  # (times ascend from 0)
-
-    for ev in sorted_pbp_events:
-        if len(starters) >= 5:
-            break  # (we have all the starters; the fold leaves the rest untouched)
-
-        # Ignore mis-spellings in sub-events (a sub whose code isn't on the roster)
-        if isinstance(ev, (SubInEvent, SubOutEvent)) and pbp_name_to_code(ev.player_name) not in valid_player_codes_set:
-            continue
-
-        # Game break resets the last-sub time
-        if isinstance(ev, GameBreakEvent):
-            last_sub_time = ev.min
-            continue
-
-        # Subbed out, so if not excluded (we haven't seen them subbed-in) then a starter
-        if isinstance(ev, SubOutEvent):
-            player_code = pbp_name_to_code(ev.player_name)
-            if player_code not in excluded:
-                starters.add(player_code)
-                last_sub_time = ev.min
-            continue
-
-        # Subbed in, so (if not already a known starter) definitely not a starter
-        if isinstance(ev, SubInEvent):
-            player_code = pbp_name_to_code(ev.player_name)
-            if player_code not in starters:
-                excluded.add(player_code)
-                last_sub_time = ev.min
-            continue
-
-        # A team-direction play, past the last sub time: a non-excluded, not-yet-seen
-        # mentioned player must be a starter
-        if isinstance(ev, (OtherTeamEvent, OtherOpponentEvent)) and ev.is_team_dir and ev.min > last_sub_time:
-            name = parse_any_play(ev.event_string)
-            if name is not None:
-                player_code = pbp_name_to_code(name)
-                if (
-                    player_code in valid_player_codes_set
-                    and player_code not in excluded
-                    and player_code not in starters
-                ):
-                    starters.add(player_code)
-        # else: no-op
-
+    starters, excluded = _starter_evidence(sorted_pbp_events, box_lineup)
     inferred_starters = [p for p in box_lineup.players if p.code in starters]
     probably_not_starters = [p for p in box_lineup.players if p.code not in starters]
 

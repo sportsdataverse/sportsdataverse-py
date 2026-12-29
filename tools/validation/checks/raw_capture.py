@@ -59,6 +59,7 @@ import polars as pl
 
 from sportsdataverse.validation.findings import Finding, Severity
 from tools.validation.checks._refresh_guard import _within, parse_accept, write_guarded
+from tools.validation.college_schedule import school_scope
 from tools.validation.raw_repo import Entry, RawRepo, id_text, load_schedule
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "raw_sources.json"
@@ -342,6 +343,42 @@ def captures_ahead(
     return sorted(ahead, reverse=True)
 
 
+def _orphan_ranges(known: list[str], unlisted: list[str]) -> dict[str, int]:
+    """Partition by numeric ID range only. This does not establish dates or game status."""
+    if not known or not all(i.isascii() and i.isdecimal() for i in known):
+        return {"unknown": len(unlisted)}
+    low, high = min(map(int, known)), max(map(int, known))
+    counts = {"below": 0, "within": 0, "above": 0, "unknown": 0}
+    for gid in unlisted:
+        if not gid.isascii() or not gid.isdecimal():
+            counts["unknown"] += 1
+            continue
+        value = int(gid)
+        counts["below" if value < low else "above" if value > high else "within"] += 1
+    return counts
+
+
+def _crosswalk_scope(repo: RawRepo, cfg: dict[str, Any], unlisted: list[str]) -> dict[str, Any]:
+    """Match flat NCAA JSON IDs to raw season directories with no corresponding crosswalk."""
+    spec = cfg["schedule"]
+    raw = cfg["families"].get("raw")
+    if spec.get("format") != "crosswalk" or not raw or not raw["dir"].endswith("/{season}"):
+        return {}
+    directory, _, template = spec["path"].rpartition("/")
+    files = {entry.name for entry in repo.list_dir(directory)}
+    ids = set(unlisted)
+    matched: set[str] = set()
+    by_year = {}
+    for year in sorted(repo.list_subdirs(raw["dir"].removesuffix("/{season}"))):
+        if not re.fullmatch(r"[0-9]{4}", year) or template.format(season=year) in files:
+            continue
+        overlap = ids.intersection(list_family(repo, raw, [int(year)])[0])
+        if overlap:
+            by_year[year] = len(overlap)
+            matched.update(overlap)
+    return {"raw_without_crosswalk": by_year, "matched_ids": len(matched), "remaining_ids": len(ids - matched)}
+
+
 def check_completeness(
     cfg: dict[str, Any],
     fam_name: str,
@@ -352,6 +389,8 @@ def check_completeness(
     seasons: list[int],
     as_of: dt.date,
     ahead: list[str] | None = None,
+    *,
+    repo: RawRepo | None = None,
 ) -> list[Finding]:
     """Completed, due games without a capture; captures the schedule lacks.
 
@@ -369,7 +408,8 @@ def check_completeness(
     known = (scoped if partitioned else sched).get_column(fid).drop_nulls().to_list()
     orphans = sorted(set(captured) - set(known), reverse=True)
     ahead = ahead or []
-    other = [i for i in orphans if i not in set(ahead)]
+    newer = set(ahead)
+    other = [i for i in orphans if i not in newer]
     loc = {"family": fam_name, "dir": fam["dir"], "seasons": seasons}
     n = int(cfg["missing_sample"])
     out: list[Finding] = []
@@ -404,6 +444,7 @@ def check_completeness(
             )
         )
     if other:
+        scope = _crosswalk_scope(repo, cfg, other) if repo and not partitioned and fam_name == "json" else {}
         out.append(
             _finding(
                 "raw_completeness",
@@ -411,7 +452,7 @@ def check_completeness(
                 cfg,
                 f"{fam_name}: {len(other)} capture(s) not in the schedule"
                 + (f" for seasons {seasons}" if partitioned else ""),
-                locator={**loc, "kind": "orphan"},
+                locator={**loc, "kind": "orphan", "id_ranges": _orphan_ranges(known, other), **scope},
                 metric=float(len(other)),
                 needs_judgment=True,
                 sample=[{"id": i} for i in other[:n]],
@@ -420,7 +461,37 @@ def check_completeness(
     return out
 
 
-def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int], as_of: dt.date) -> list[Finding]:
+def _feed_coverage(lost: pl.DataFrame) -> dict[str, int]:
+    """Count missing links even when the linked source declares no play feed."""
+    field = "play_by_play_available"
+    if lost.schema.get(field) != pl.Boolean:
+        return {"advertised": 0, "unavailable": 0, "unknown": lost.height}
+    flags = lost[field]
+    return {"advertised": flags.sum(), "unavailable": (~flags).sum(), "unknown": flags.null_count()}
+
+
+def _ambiguous_links(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int]) -> list[Finding]:
+    if "ambiguous_link" not in sched.columns:
+        return []
+    bad = sched.filter(pl.col("ambiguous_link") & pl.col("season").is_in(seasons)).sort("season", "id")
+    if not bad.height:
+        return []
+    return [
+        _finding(
+            "raw_completeness",
+            Severity.ERROR,
+            cfg,
+            f"{bad.height} contest(s) have ambiguous links. Check the contest and ESPN IDs before matching.",
+            locator={"kind": "ambiguous_link", "seasons": seasons},
+            actual=bad.height,
+            sample=bad.select("id", "season").head(int(cfg["missing_sample"])).to_dicts(),
+        )
+    ]
+
+
+def check_unlinked(
+    cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int], as_of: dt.date, *, repo: RawRepo | None = None
+) -> list[Finding]:
     """The linked source's completed games that this source has no row for, per scanned season.
 
     A scraper that misses a day of games never lists them, so :func:`check_completeness` cannot see them; the
@@ -433,13 +504,13 @@ def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int],
     if not link:
         return []
     due_by = as_of - dt.timedelta(days=int(cfg["freshness_days"]))
-    out = []
+    out = _ambiguous_links(cfg, sched, seasons)
     for season in seasons:
         # The linked source's own completed games, once each: a row of ours it does not have is not counted.
         due = sched.filter(
             (pl.col("season") == season) & pl.col("linked_completed") & (pl.col("date") <= due_by)
         ).unique(link["column"])
-        lost = due.filter(pl.col("id").is_null()).sort("date", descending=True)
+        lost = due.filter(pl.col("id").is_null()).sort(["date", link["column"]], descending=[True, False])
         if not lost.height:
             continue
         days = (
@@ -465,6 +536,8 @@ def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int],
                     "kind": "unlinked",
                     "season": season,
                     "linked_source": link["source"],
+                    "play_feeds": _feed_coverage(lost),
+                    **(school_scope(repo, cfg["league"], season, lost) if repo else {}),
                     "lost_days": [str(d) for d in days.get_column("date")],
                 },
                 expected=limit,
@@ -472,7 +545,11 @@ def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int],
                 metric=float(lost.height),
                 needs_judgment=not gated,
                 sample=[
-                    {link["column"]: r[link["column"]], "date": str(r["date"])}
+                    {
+                        link["column"]: r[link["column"]],
+                        "date": str(r["date"]),
+                        "play_by_play_available": r.get("play_by_play_available"),
+                    }
                     for r in lost.head(int(cfg["missing_sample"])).iter_rows(named=True)
                 ],
             )
@@ -675,6 +752,7 @@ def check_schema_drift(
             gated = kind in _GATED_KINDS and len(newest.intersection(ids)) >= persist_at
             groups[Severity.ERROR if gated else Severity.WARN].append((k, ids))
         for sev, items in groups.items():
+            affected = {gid for _, ids in items for gid in ids}
             ranked = sorted(items, key=lambda kv: (-len(kv[1]), kv[0]))
             rows = [
                 {
@@ -694,8 +772,8 @@ def check_schema_drift(
                     "raw_schema_drift",
                     sev,
                     cfg,
-                    f"{fam_name}: {len(items)} {kind}(s) {how} ({len(sigs)} read): {names}",
-                    locator={**loc, "kind": kind},
+                    f"{fam_name}: {len(items)} {kind}(s) {how} ({len(affected)} of {len(sigs)} files): {names}",
+                    locator={**loc, "kind": kind, "affected_files": len(affected)},
                     metric=float(len(items)),
                     needs_judgment=sev is Severity.WARN,
                     sample=rows,
@@ -969,7 +1047,7 @@ def run_source(
     for fam_name, fam in cfg["families"].items():
         captured, partitioned = listed[fam_name] = list_family(repo, fam, seasons)
         ahead = captures_ahead(repo, fam, sched, captured, partitioned)
-        for f in check_completeness(cfg, fam_name, fam, sched, captured, partitioned, seasons, as_of, ahead):
+        for f in check_completeness(cfg, fam_name, fam, sched, captured, partitioned, seasons, as_of, ahead, repo=repo):
             (behind if f.locator.get("kind") == "schedule_behind" else findings).append(f)
         sample = _sample_for(
             cfg, fam, sched, captured, seasons, as_of, int(cfg["sample_random"]), f"{name}:{fam_name}:{as_of}"
@@ -980,7 +1058,7 @@ def run_source(
         findings += check_freshness(cfg, fam_name, fam, sched, captured, as_of, ahead)
         coverage["families"][fam_name] = {"listed": len(captured), "sampled": len(sample), "parsed": len(sigs)}
     findings += _one_per_cause(cfg, behind)
-    findings += check_unlinked(cfg, sched, seasons, as_of)
+    findings += check_unlinked(cfg, sched, seasons, as_of, repo=repo)
     fams = list(cfg["families"].items())
     for fam_name, fam in fams[1:]:
         first_name, first = fams[0]

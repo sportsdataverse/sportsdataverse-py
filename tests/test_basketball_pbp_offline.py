@@ -129,6 +129,33 @@ class _Resp:
         return self._payload
 
 
+def test_wnba_raw_projection_keeps_field_order_and_fills_missing_sections(monkeypatch) -> None:
+    summary = json.loads((FIX / "summary_wnba.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(wnba_pbp, "download", lambda url, **kwargs: _Resp(copy.deepcopy(summary)))
+    raw = wnba_pbp.espn_wnba_pbp(int(summary["header"]["id"]), raw=True, return_as_pandas=True)
+
+    # The archived game has the complete projection in its original key order.
+    assert list(raw) == list(_raw("wnba_250603003.json.gz"))
+    assert raw["predictor"] == raw["season"] == {}
+    assert raw["teamInfo"] == raw["timeouts"] == []
+    assert raw["plays"] == summary["plays"]
+
+
+def test_wnba_reader_preserves_nullable_ids_and_row_order_in_pandas(monkeypatch) -> None:
+    summary = json.loads((FIX / "summary_wnba.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(wnba_pbp, "download", lambda url, **kwargs: _Resp(copy.deepcopy(summary)))
+    game_id = int(summary["header"]["id"])
+    plays = wnba_pbp.espn_wnba_pbp(game_id)
+    as_pandas = wnba_pbp.espn_wnba_pbp(game_id, return_as_pandas=True)
+
+    assert plays.height == 418
+    assert plays["athlete_id_1"].dtype == pl.Int32
+    assert plays["athlete_id_1"].null_count() == 48
+    restored = pl.from_pandas(as_pandas)
+    assert restored.schema == plays.schema
+    assert restored.equals(plays)
+
+
 def _expected_timeouts(plays: list, team_ids: list, first_half_periods: int) -> dict:
     out = {t: {"1": [], "2": []} for t in team_ids}
     for p in plays:
@@ -427,3 +454,42 @@ def test_release_builder_keeps_a_stored_line() -> None:
         final["pickcenter"] = pickcenter
         df = _release_builder("mbb")(final)
         assert df.select("game_spread", "home_team_spread").unique().rows() == [(-7.0, 7.0)]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_missing_team_abbreviation_preserves_scoring_and_sides(reverse: bool) -> None:
+    raw = _raw("mbb_400507280.json.gz")
+    if reverse:
+        raw["header"]["competitions"][0]["competitors"].reverse()
+    frame = _release_builder("mbb")(mbb_pbp.helper_mbb_pbp(400507280, raw))
+    assert frame.height == 316
+    assert frame.select("home_score", "away_score").row(-1) == (62, 65)
+    assert frame.select("home_team_id", "away_team_id").unique().rows() == [(2379, 95026)]
+    assert frame["home_team_abbrev"].unique().to_list() == ["UMES"]
+    assert frame["away_team_abbrev"].null_count() == frame.height
+    assert frame.schema["away_team_abbrev"] == pl.String
+
+
+@pytest.mark.parametrize(("lg", "game_id"), NO_LINE_GAMES)
+def test_basketball_abbreviations_are_optional_on_both_sides(lg: str, game_id: int) -> None:
+    raw = _raw(f"{lg}_{game_id}.json.gz")
+    first, second = raw["header"]["competitions"][0]["competitors"]
+    first["team"]["abbreviation"] = None
+    second["team"].pop("abbreviation", None)
+    helper = getattr(MODULES[lg], f"helper_{lg}_pbp")
+    frame = _release_builder(lg)(helper(game_id, raw))
+    assert frame.height > 0
+    for side in ("home", "away"):
+        abbr = frame[f"{side}_team_abbrev"]
+        assert abbr.dtype == pl.String and abbr.null_count() == frame.height
+
+
+def test_missing_abbreviation_does_not_relax_team_id_requirements() -> None:
+    raw = _raw("mbb_400507280.json.gz")
+    team = raw["header"]["competitions"][0]["competitors"][1]["team"]
+    team["id"] = "unknown"
+    with pytest.raises(ValueError):
+        mbb_pbp.helper_mbb_pbp(400507280, copy.deepcopy(raw))
+    del team["id"]
+    with pytest.raises(KeyError, match="id"):
+        mbb_pbp.helper_mbb_pbp(400507280, raw)

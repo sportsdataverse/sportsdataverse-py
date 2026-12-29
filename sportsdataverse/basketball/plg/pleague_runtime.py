@@ -34,7 +34,7 @@ import copy
 import json
 import re
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -100,7 +100,7 @@ def _int_arg(value: Any, what: str) -> int:
 
 
 # ----------------------------------------------------------------------------- transport
-def _transport(url: str, params: Optional[Dict[str, Any]]) -> Any:
+def _transport(url: str, params: Optional[dict[str, Any]]) -> Any:
     """GET ``url`` with Chrome TLS (Cloudflare answers plain ``requests`` with a 403), redirects not followed."""
     return _chrome_get(url, params=params or None, timeout=TIMEOUT, allow_redirects=False)
 
@@ -112,7 +112,7 @@ def _retry_after(resp: Any) -> float:
         return 0.0
 
 
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
+def _fetch(url: str, params: Optional[dict[str, Any]] = None) -> Any:
     """The final response of a request; EVERY attempt waits its turn, 429 / 502 / 503 / 504 retry.
 
     ``Retry-After`` is honored on 429 and 503. A connection failure that outlives the attempts is an
@@ -159,7 +159,13 @@ def _ok(url: str, resp: Any) -> str:
     return text
 
 
-def _page(url: str, kind: str, **want: Any) -> Dict[str, Any]:
+def _checked_record(record: object, where: str) -> dict[str, Any]:
+    if not isinstance(record, dict):
+        raise AssetFetchError(f"{where}: parsed record is not an object")
+    return record
+
+
+def _page(url: str, kind: str, **want: Any) -> dict[str, Any]:
     """Fetch one HTML page and return its scoped record."""
     resp = _fetch(url)
     text = _ok(url, resp)
@@ -167,14 +173,14 @@ def _page(url: str, kind: str, **want: Any) -> Dict[str, Any]:
     if "html" not in str((getattr(resp, "headers", None) or {}).get("content-type", "")).lower():
         raise AssetFetchError(f"{where} answered a body that is not HTML")
     try:
-        return P.record_for(kind, text, **want)
+        return _checked_record(P.record_for(kind, text, **want), where)
     except P._NotParsed as exc:
         if exc.empty:
             raise NoDataError(f"{where}: {exc}") from None
         raise AssetFetchError(f"{where}: not the page asked for: {exc}") from None
 
 
-def _json(url: str, params: Optional[Dict[str, Any]]) -> Any:
+def _json(url: str, params: Optional[dict[str, Any]]) -> Any:
     text = _ok(url, _fetch(url, params))
     try:
         return json.loads(text)
@@ -195,7 +201,7 @@ def game_record(gid: int) -> Dict[str, Any]:
     return _game_record(gid)
 
 
-def _game_record(gid: int) -> Dict[str, Any]:
+def _game_record(gid: int) -> dict[str, Any]:
     """:func:`game_record`, raising ``_rt._NoContent`` on a 204 (the game route's own answer, so ``{}``)."""
     if gid not in _GAMES:
         rec = _page(f"{HOST}/game/{gid}", "game", gid=gid)
@@ -216,7 +222,7 @@ def box_data(gid: int) -> Dict[str, Any]:
     return _box_data(gid)
 
 
-def _box_data(gid: int) -> Dict[str, Any]:
+def _box_data(gid: int) -> dict[str, Any]:
     """:func:`box_data`, raising ``_rt._NoContent`` on a 204, for a caller that decides what the 204 means."""
     if gid not in _BOXES:
         game = game_record(gid)
@@ -229,7 +235,7 @@ def _box_data(gid: int) -> Dict[str, Any]:
     return copy.deepcopy(_BOXES[gid])
 
 
-def _pbp(gid: int) -> Dict[str, Any]:
+def _pbp(gid: int) -> dict[str, Any]:
     game = game_record(gid)
     uuid = game.get("uuid")
     if not uuid:
@@ -242,7 +248,7 @@ def _pbp(gid: int) -> Dict[str, Any]:
     if not isinstance(body, dict) or body.get("error") not in ("", None):
         raise AssetFetchError(f"{where}: error field {body.get('error') if isinstance(body, dict) else body!r}")
     try:
-        rec = P.pbp_record(body)
+        rec = _checked_record(P.pbp_record(body), where)
     except P._NotParsed as exc:
         raise AssetFetchError(f"{where}: not a play-by-play I can read: {exc}") from None
     why = P.pbp_error(rec, game)
@@ -255,19 +261,29 @@ def _pbp(gid: int) -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------------------ the getter
-def _stage(q: Dict[str, Any]) -> str:
+def _stage(q: dict[str, Any]) -> str:
     stage = q.pop("stage", "regular-season")
-    if stage not in P.STAGES:
+    if stage not in P.STAGES or not isinstance(stage, str):
         raise ValueError(f"stage must be one of {sorted(P.STAGES)}; got {stage!r}")
     return stage
 
 
-def _split(path: str) -> Tuple[str, ...]:
+def _split(path: str) -> tuple[str, ...]:
     return tuple(s for s in path.split("/") if s)
 
 
+def _stat_player_route(season: str, stage_sn: str) -> dict[str, Any]:
+    slug = season_slug(season)
+    sn = _int_arg(stage_sn, "stage_sn")
+    if sn not in P.STAT_STAGES:
+        raise ValueError(f"stage_sn must be one of {sorted(P.STAT_STAGES)} (2 regular season, 3 playoffs, 4 finals)")
+    rec = _page(f"{HOST}/stat-player/{slug}/{sn}", "stat_player", season=slug, stage_sn=sn)
+    rec[REQUEST_KEY] = {"kind": "stat_player", "season": int(season), "season_slug": slug, "stage_sn": sn}
+    return rec
+
+
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
     """GET a P. LEAGUE+ route, refuse every wrong answer, return the record with the request stamped.
 
     Args:
@@ -311,15 +327,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         rec[REQUEST_KEY] = {"kind": "standings", "season": int(seg[1]), "season_slug": slug}
         return rec
     if len(seg) == 3 and seg[0] == "stat-player":
-        slug = season_slug(seg[1])
-        sn = _int_arg(seg[2], "stage_sn")
-        if sn not in P.STAT_STAGES:
-            raise ValueError(
-                f"stage_sn must be one of {sorted(P.STAT_STAGES)} (2 regular season, 3 playoffs, 4 finals)"
-            )
-        rec = _page(f"{HOST}/stat-player/{slug}/{sn}", "stat_player", season=slug, stage_sn=sn)
-        rec[REQUEST_KEY] = {"kind": "stat_player", "season": int(seg[1]), "season_slug": slug, "stage_sn": sn}
-        return rec
+        return _stat_player_route(seg[1], seg[2])
     if len(seg) == 2 and seg[0] == "player":
         pid = seg[1]
         if not _PAGE_ID.match(pid):

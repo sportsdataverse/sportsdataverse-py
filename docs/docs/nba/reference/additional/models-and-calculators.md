@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Models and calculators: Ad
 
 ### AdjRapmModel {#AdjRapmModel}
 
-`AdjRapmModel(prior: 'Dict[int, Tuple[float, float]]', alphas: 'np.ndarray' = <factory>, n_samples: 'int' = 200, seed: 'int' = 0) -> None`
+`AdjRapmModel(prior: 'dict[int, tuple[float, float]]', alphas: 'np.ndarray' = <factory>, n_samples: 'int' = 200, seed: 'int' = 0) -> None`
 
 Prior-informed RAPM: ridge toward a per-player box prior with an RTO posterior.
 
@@ -21,7 +21,7 @@ a posterior — enabling Oracle ④ (interval calibration).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `prior` | `Dict[int, Tuple[float, float]]` |  | Per-player `{player_id: (o_prior, d_prior)}` in per-100 units. |
+| `prior` | `dict[int, tuple[float, float]]` |  | Per-player `{player_id: (o_prior, d_prior)}` in per-100 units. |
 | `alphas` | `ndarray` | `<factory>` | RidgeCV alpha grid forwarded to `_fit_prior_ridge`. |
 | `n_samples` | `int` | `200` | Number of RTO posterior samples. |
 | `seed` | `int` | `0` | RNG seed for the RTO sampler. |
@@ -58,7 +58,7 @@ Delegate to `_fit_prior_ridge` using this model's hyperparameters.
 
 #### AdjRapmModel.from_bpm
 
-`AdjRapmModel.from_bpm(bpm: 'pl.DataFrame', **kw: 'Any') -> "'AdjRapmModel'"`
+`AdjRapmModel.from_bpm(bpm: 'pl.DataFrame', **kw: 'Any') -> 'AdjRapmModel'`
 
 Construct from a BPM output frame (`obpm` / `dbpm` columns).
 
@@ -74,7 +74,7 @@ Construct from a BPM output frame (`obpm` / `dbpm` columns).
 
 #### AdjRapmModel.from_spm
 
-`AdjRapmModel.from_spm(spm: 'pl.DataFrame', **kw: 'Any') -> "'AdjRapmModel'"`
+`AdjRapmModel.from_spm(spm: 'pl.DataFrame', **kw: 'Any') -> 'AdjRapmModel'`
 
 Construct from an SPM output frame (`ospm` / `dspm` columns).
 
@@ -90,7 +90,7 @@ Construct from an SPM output frame (`ospm` / `dspm` columns).
 
 ### AgingCurve {#AgingCurve}
 
-`AgingCurve(delta_by_age: 'Dict[int, float]' = <factory>) -> None`
+`AgingCurve(delta_by_age: 'dict[int, float]' = <factory>) -> None`
 
 Empirical aging deltas: `delta_by_age[a]` = expected rating change aging a -> a+1.
 
@@ -98,7 +98,7 @@ Empirical aging deltas: `delta_by_age[a]` = expected rating change aging a -> a+
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `delta_by_age` | `Dict[int, float]` | `<factory>` |  |
+| `delta_by_age` | `dict[int, float]` | `<factory>` |  |
 
 **Methods**
 
@@ -282,7 +282,7 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 
 ### LeagueConstants {#LeagueConstants}
 
-`LeagueConstants(hfa: 'float', margin_sd: 'float', avg_pace: 'float', margin_pace: 'float', game_length: 'float', avg_off_rtg: 'float', game_minutes: 'int', pts_sd_a: 'float', pts_sd_b: 'float', count_dispersion: 'float', in_game_wp_artifact: 'str' = 'nba_in_game_wp.ubj', stat_dispersion: 'Mapping[str, float]' = <factory>, rate_prior_minutes: 'Mapping[str, float]' = <factory>, recent_mixture: 'Mapping[str, float]' = <factory>) -> None`
+`LeagueConstants(hfa: 'float', margin_sd: 'float', avg_pace: 'float', margin_pace: 'float', game_length: 'float', avg_off_rtg: 'float', game_minutes: 'int', pts_sd_a: 'float', pts_sd_b: 'float', count_dispersion: 'float', in_game_wp_artifact: 'str' = 'nba_in_game_wp.json', stat_dispersion: 'Mapping[str, float]' = <factory>, rate_prior_minutes: 'Mapping[str, float]' = <factory>, recent_mixture: 'Mapping[str, float]' = <factory>) -> None`
 
 Per-`league_id` fitted constants for the NBA prediction & market stack.
 
@@ -300,7 +300,7 @@ Per-`league_id` fitted constants for the NBA prediction & market stack.
 | `pts_sd_a` | `float` |  | Intercept of the player-prop points SD law `sd = pts_sd_a + pts_sd_b * sqrt(mu)`. |
 | `pts_sd_b` | `float` |  | Slope of that law. |
 | `count_dispersion` | `float` |  | Player-prop count over-dispersion `var/mean` for reb/ast/fg3m (Negative-Binomial when > 1). |
-| `in_game_wp_artifact` | `str` | `'nba_in_game_wp.ubj'` | Filename of the bundled in-game-WP coefficients under `sportsdataverse/nba/models` (committed in Phase 3). |
+| `in_game_wp_artifact` | `str` | `'nba_in_game_wp.json'` | Filename of the bundled in-game-WP coefficients under `sportsdataverse/nba/models` (committed in Phase 3). |
 | `stat_dispersion` | `Mapping[str, float]` | `<factory>` | `var/mean` per stat for the other prop counts (`stl, blk, tov, fgm, ftm`); a stat missing here has no fitted distribution in that league. |
 | `rate_prior_minutes` | `Mapping[str, float]` | `<factory>` | Pseudo-minutes `k` per stat that `~sportsdataverse.nba.nba_player_props.player_rates` shrinks a player's per-minute rate with, toward his minutes-and-role tier's pooled rate; empty means raw rates. |
 | `recent_mixture` | `Mapping[str, float]` | `<factory>` | The "recent window is a new rate" mixture of `~sportsdataverse.nba.nba_player_props.nba_player_props`: `games` (the window), `a` / `b` (weight `logistic(a + b * \|dmin\| / sd)`), `sd_floor` / `sd_fallback` (the minutes SD), `pts_sd_a` / `pts_sd_b` (the points SD law of each component); empty means no mixture. |
@@ -510,7 +510,7 @@ One season's RAPM sufficient statistics (the design of `build_rapm_design`).
 
 ### SpmCoefficients {#SpmCoefficients}
 
-`SpmCoefficients(o_coef: 'np.ndarray', d_coef: 'np.ndarray', o_intercept: 'float', d_intercept: 'float', feature_names: 'List[str]') -> None`
+`SpmCoefficients(o_coef: 'np.ndarray', d_coef: 'np.ndarray', o_intercept: 'float', d_intercept: 'float', feature_names: 'list[str]') -> None`
 
 Fitted SPM coefficients (box features -> offense/defense RAPM, per-100).
 
@@ -522,7 +522,7 @@ Fitted SPM coefficients (box features -> offense/defense RAPM, per-100).
 | `d_coef` | `ndarray` |  | Coefficient vector for the defense regression (shape `[n_features]`). |
 | `o_intercept` | `float` |  | Intercept for the offense regression. |
 | `d_intercept` | `float` |  | Intercept for the defense regression. |
-| `feature_names` | `List[str]` |  | Ordered list of feature column names corresponding to the coefficient vectors. |
+| `feature_names` | `list[str]` |  | Ordered list of feature column names corresponding to the coefficient vectors. |
 
 ### StatMemory {#StatMemory}
 
@@ -543,7 +543,7 @@ How one stat is remembered.
 
 ### ValidationReport {#ValidationReport}
 
-`ValidationReport(model_name: 'str', n_seasons: 'int', retrodiction: 'Optional[RetrodictionResult]' = None, reliability: 'Optional[ReliabilityResult]' = None, cross_season: 'Optional[CrossSeasonResult]' = None, calibration: 'Optional[CalibrationResult]' = None, external: 'Optional[ExternalValidityResult]' = None, walk_forward: 'Optional[WalkForwardResult]' = None) -> None`
+`ValidationReport(model_name: 'str', n_seasons: 'int', retrodiction: 'RetrodictionResult | None' = None, reliability: 'ReliabilityResult | None' = None, cross_season: 'CrossSeasonResult | None' = None, calibration: 'CalibrationResult | None' = None, external: 'ExternalValidityResult | None' = None, walk_forward: 'WalkForwardResult | None' = None) -> None`
 
 Holds all oracle results for a single model evaluation run.
 
@@ -553,12 +553,12 @@ Holds all oracle results for a single model evaluation run.
 |---|---|---|---|
 | `model_name` | `str` |  | Human-readable label for the model being evaluated. |
 | `n_seasons` | `int` |  | Number of season frames supplied to `validate_model`. |
-| `retrodiction` | `Optional[RetrodictionResult]` | `None` | Result from Oracle 1, or `None` if not selected. |
-| `reliability` | `Optional[ReliabilityResult]` | `None` | Result from Oracle 2, or `None` if not selected. |
-| `cross_season` | `Optional[CrossSeasonResult]` | `None` | Result from Oracle 3, or `None` if not selected. |
-| `calibration` | `Optional[CalibrationResult]` | `None` | Result from Oracle 4, or `None` if not selected or the model is a point estimator. |
-| `external` | `Optional[ExternalValidityResult]` | `None` | Result from Oracle 5 (`external_validity`), or `None` if not selected. |
-| `walk_forward` | `Optional[WalkForwardResult]` | `None` | Result from Oracle 6 (`walk_forward`), or `None` if not selected. |
+| `retrodiction` | `RetrodictionResult \| None` | `None` | Result from Oracle 1, or `None` if not selected. |
+| `reliability` | `ReliabilityResult \| None` | `None` | Result from Oracle 2, or `None` if not selected. |
+| `cross_season` | `CrossSeasonResult \| None` | `None` | Result from Oracle 3, or `None` if not selected. |
+| `calibration` | `CalibrationResult \| None` | `None` | Result from Oracle 4, or `None` if not selected or the model is a point estimator. |
+| `external` | `ExternalValidityResult \| None` | `None` | Result from Oracle 5 (`external_validity`), or `None` if not selected. |
+| `walk_forward` | `WalkForwardResult \| None` | `None` | Result from Oracle 6 (`walk_forward`), or `None` if not selected. |
 
 **Example**
 
@@ -1109,7 +1109,7 @@ prior = current_impact_prior(logs_p, logs_t, possessions, bio, model_2025, "2024
 
 ### darko_forecast_accuracy {#darko_forecast_accuracy}
 
-`darko_forecast_accuracy(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, aging_curve: "'AgingCurve | None'" = None, process_var: "'float | None'" = None, obs_base: "'float | None'" = None, min_history: 'int' = 1) -> 'ForecastResult'`
+`darko_forecast_accuracy(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, aging_curve: 'AgingCurve | None' = None, process_var: 'float | None' = None, obs_base: 'float | None' = None, min_history: 'int' = 1) -> 'ForecastResult'`
 
 Holdout forecast accuracy: for each transition, forecast N+1 from history <= N vs actual.
 

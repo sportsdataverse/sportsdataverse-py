@@ -1,6 +1,6 @@
 {
-  "revision": "08ef28ab054836f1f9567d8628c03bed967a4dd1",
-  "scope": "Committed scoring inputs and direct provider responses. Rebuild from the Git object at revision:path. JSON uses LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
+  "revision": "28a379e7b09997a9ae243e2c74b387a941b9228c",
+  "scope": "Committed scoring inputs and direct provider responses. Use the pinned digest at the reviewed checkout path for captures added after the reference revision. JSON and HTML use LF, gzip is verbatim. A null season means a mixed or non-seasonal endpoint. Event keys are the original route or game filenames.",
   "expected": "tests/tools/test_pr_data_diff.py",
   "exclusions": [],
   "groups": [
@@ -464,6 +464,1607 @@
         }
       ],
       "date_kind": "captured"
+    },
+    {
+      "provider": "baseball.ncaa_pbp",
+      "source": "tests/fixtures/college_baseball_ncaa/README.md",
+      "date": "2026-11-26",
+      "transformation": "Committed game HTML. Parse the contest ID from the filename.",
+      "season": null,
+      "captures": [
+        {
+          "event": "mba_pbp_755683.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_755683.html",
+          "sha256": "c8beba79e64c6a1aaff84d0f1d2e18812665e339a143b639ed76e72a55693169"
+        },
+        {
+          "event": "mba_pbp_1829869.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_1829869.html",
+          "sha256": "7dd0330684701b5b6321430d252a01847fe8c14539f9583ea05d40190a1536fb"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "baseball.ncaa_pbp",
+      "source": "tests/fixtures/college_baseball_ncaa/README.md",
+      "date": "2026-07-17",
+      "transformation": "Committed game HTML. Parse the contest ID from the filename.",
+      "season": null,
+      "captures": [
+        {
+          "event": "mba_pbp_6356679.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_6356679.html",
+          "sha256": "cadd0e82342f1c90cb045e0c14a16900a5a2a558cbbe0f976da2ceeb40c3d42f"
+        },
+        {
+          "event": "mba_pbp_6356680.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_6356680.html",
+          "sha256": "6eb244077364e0bba3546af1c1683452dc35a99cdfec0eea682e8f6d42579786"
+        },
+        {
+          "event": "mba_pbp_6357953.html",
+          "file": "tests/fixtures/college_baseball_ncaa/mba_pbp_6357953.html",
+          "sha256": "8784acca1bdef557deb5d4a6abdb06f7ae57d0b578df0e423abdf4cb9df65145"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "cfb.ncaa_pbp",
+      "source": "tests/fixtures/cfb_ncaa/README.md",
+      "date": "2026-07-17",
+      "transformation": "Committed game HTML. Parse the contest ID from the filename.",
+      "season": null,
+      "captures": [
+        {
+          "event": "cfb_ncaa_pbp_5336803.html",
+          "file": "tests/fixtures/cfb_ncaa/cfb_ncaa_pbp_5336803.html",
+          "sha256": "d190f04e84a0a3048fc8066cc93515943c7683a55443073f5a5583a2a14138ab"
+        },
+        {
+          "event": "cfb_ncaa_pbp_5361446.html",
+          "file": "tests/fixtures/cfb_ncaa/cfb_ncaa_pbp_5361446.html",
+          "sha256": "29fcb27e11c7c7830d3a66a5e5836f826de8680cc21573f6a5c3404bdf13d498"
+        },
+        {
+          "event": "cfb_ncaa_pbp_5362535.html",
+          "file": "tests/fixtures/cfb_ncaa/cfb_ncaa_pbp_5362535.html",
+          "sha256": "2633cfbef8e4dce94aed617004054bd3cca7145d4f2f1e857027956047cde117"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "cfb.ncaa_pbp",
+      "source": "tests/fixtures/cfb_ncaa/README.md",
+      "date": "2026-08-23",
+      "transformation": "Committed game HTML. Parse the contest ID from the filename.",
+      "season": null,
+      "captures": [
+        {
+          "event": "mfb_pbp_5336803.html",
+          "file": "tests/fixtures/cfb_ncaa/mfb_pbp_5336803.html",
+          "sha256": "d190f04e84a0a3048fc8066cc93515943c7683a55443073f5a5583a2a14138ab",
+          "same_payload_as": "tests/fixtures/cfb_ncaa/cfb_ncaa_pbp_5336803.html"
+        },
+        {
+          "event": "mfb_pbp_5362431.html",
+          "file": "tests/fixtures/cfb_ncaa/mfb_pbp_5362431.html",
+          "sha256": "630804591a7baead0154d7e32bc6af0c673313a60087e6421cc62801b1a7d8b5"
+        }
+      ],
+      "date_kind": "first_commit"
+    },
+    {
+      "provider": "Fox",
+      "source": "tests/cfb/fixtures/fox/README.md",
+      "date": "2026-09-18",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "fox_cfb_401856679.json",
+          "file": "tests/cfb/fixtures/fox/fox_cfb_401856679.json",
+          "sha256": "8597e26be78536354f8d28d5a863456afc6fcd3cf4e4f3cda56876c06375df98"
+        }
+      ]
+    },
+    {
+      "provider": "Fox",
+      "source": "tests/cfb/fixtures/fox/README.md",
+      "date": "2026-06-11",
+      "date_kind": "first_commit",
+      "transformation": "Replay the summary and box score. On separate box score copies, drop the middle cell, duplicate its index or remove that index.",
+      "season": null,
+      "captures": [
+        {
+          "event": "fox_cfb_event_41616_data.json",
+          "file": "tests/cfb/fixtures/fox_cfb_event_41616_data.json",
+          "sha256": "5e5699f24fd8d9c5f777891cca6f5c83b24c34a6eef6bec28350202856dc3d06"
+        }
+      ]
+    },
+    {
+      "provider": "NCAA",
+      "source": "tests/cfb/ncaa_pbp/fixtures/README.md",
+      "date": "2026-09-18",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "final_fbs_6386337.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/final_fbs_6386337.json.gz",
+          "sha256": "f630607151c4c0923aaae56d05ed80fb61aadefef39eafbeb4aacb43ad3e5ddd"
+        },
+        {
+          "event": "final_fcs_6386315.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/final_fcs_6386315.json.gz",
+          "sha256": "dd1514cbe53cf9742534ba5895a4fb019c2f86ee45dacd160c98d603f874b8fb"
+        },
+        {
+          "event": "truncated_6386315.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/truncated_6386315.json.gz",
+          "sha256": "bb700ea15c8bf12b4eef3c67359f3c66a48bbdfcc862f21708af237f055270eb"
+        },
+        {
+          "event": "truncated_6386337.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/truncated_6386337.json.gz",
+          "sha256": "cfeea062ce6364792e29ecb8b755e431183c5848bc1f73c2c7ac2dd9f090682e"
+        },
+        {
+          "event": "truncated_early_6386337.json.gz",
+          "file": "tests/cfb/ncaa_pbp/fixtures/truncated_early_6386337.json.gz",
+          "sha256": "f697fb8441509967f4658d82a21dcad38d62c035738717105528d0a5a98ba793"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/README.md",
+      "date": "2026-12-23",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "event_plays_by_era.json",
+          "file": "tests/fixtures/espn/australian_football/event_plays_by_era.json",
+          "sha256": "b1e25c48dc08bde2c535e95d95defd7c5c829bd151db0b290319277be3d67970"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/README.md",
+      "date": "2026-10-08",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "event_plays_nba.json",
+          "file": "tests/fixtures/espn/event_plays_nba.json",
+          "sha256": "39d00cb72d81c570132556c161f73ba59569638c4b63c1d412ae21a867e65940"
+        },
+        {
+          "event": "season_coaches_nba.json",
+          "file": "tests/fixtures/espn/season_coaches_nba.json",
+          "sha256": "4db35d55013c28dcf556e3815461a5470f6262bc3ae24956c00eb0a46bc06ec2"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/README.md",
+      "date": "2026-05-23",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "news_nba.json",
+          "file": "tests/fixtures/espn/news_nba.json",
+          "sha256": "2e51b6f7d8dc0a674ca906c96b676f6a0966e3984cbc279db41e393a01f7af74"
+        },
+        {
+          "event": "summary_nba.json",
+          "file": "tests/fixtures/espn/summary_nba.json",
+          "sha256": "11ec623ac0bffb3142354157c31d03d34bd05072d6a728fbaba6d062dd5c7808"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/README.md",
+      "date": "2026-05-25",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "summary_cfb.json",
+          "file": "tests/fixtures/espn/summary_cfb.json",
+          "sha256": "d22c6b0d04ed308773d306f52321da0d4ac9478516ca99e90ef43af8a5aeaf23"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/espn/tennis/README.md",
+      "date": "2026-12-22",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "tourschedule.json",
+          "file": "tests/fixtures/espn/tennis/atp/site-v2/tourschedule.json",
+          "sha256": "c39460ca09fe34bab6e05a0c7c2eced950248f3bb8aa48ddf837901e597c6937"
+        },
+        {
+          "event": "tourschedule.json",
+          "file": "tests/fixtures/espn/tennis/wta/site-v2/tourschedule.json",
+          "sha256": "d5c4a19a4623150e1f2ae846c52331e70e7f5a72a6c1dc31362459e3b001af6b"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-10-08",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "ahl_schedule_94.json",
+          "file": "tests/fixtures/hockeytech/ahl_schedule_94.json",
+          "sha256": "b8dbbf7939ce5fd2aeb345d8274ff41813a97eaac73628db091c6e87929ba11c"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-10-05",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "ahl_seasons.json",
+          "file": "tests/fixtures/hockeytech/ahl_seasons.json",
+          "sha256": "a21fc52dd7968404cfeb2070f2e9b9a50fd2aeea02804b7ff75d7644d7deb790"
+        },
+        {
+          "event": "ajhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/ajhl_seasons.json",
+          "sha256": "f6ea79be9358af89452bc037250351170720d8337c770ac811a23e002259f3b5"
+        },
+        {
+          "event": "bchl_seasons.json",
+          "file": "tests/fixtures/hockeytech/bchl_seasons.json",
+          "sha256": "4f9216acd9363b9fb1c93f59114e62a14af5d4ae0fc21f3d7613309f035ac6b1"
+        },
+        {
+          "event": "cchl_seasons.json",
+          "file": "tests/fixtures/hockeytech/cchl_seasons.json",
+          "sha256": "c305b2a5405594b16bafe59552355d387a25a1fe511b1c2b552ba75e65dfbb19"
+        },
+        {
+          "event": "chl_seasons.json",
+          "file": "tests/fixtures/hockeytech/chl_seasons.json",
+          "sha256": "a50ff82cdb6b0e41a57172f9057315185415b1ffc14abaefc3b841f989170b67"
+        },
+        {
+          "event": "echl_seasons.json",
+          "file": "tests/fixtures/hockeytech/echl_seasons.json",
+          "sha256": "0ca3c1d2f0970fe345f29f6212ec32b300128ef29d126c1d089c41e925a717e4"
+        },
+        {
+          "event": "gojhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/gojhl_seasons.json",
+          "sha256": "f8edfeb54a8100bd27342d55f3d24631e3d3ae5e78ece43901943f0cd88ce9c6"
+        },
+        {
+          "event": "kijhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/kijhl_seasons.json",
+          "sha256": "47e880826ea7accd3375d0f4d7f9cc21d0eefd9dad10dc0b2e34a757bf1633d6"
+        },
+        {
+          "event": "mhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/mhl_seasons.json",
+          "sha256": "f080a5962acc054221604cd80f64b531dfadbdc4f95390702a09e4d328063d3a"
+        },
+        {
+          "event": "mjhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/mjhl_seasons.json",
+          "sha256": "709714c0968dcfa8552d828b0ff96ba8d541e87799f77f43b230871b5881cf4a"
+        },
+        {
+          "event": "nojhl_seasons.json",
+          "file": "tests/fixtures/hockeytech/nojhl_seasons.json",
+          "sha256": "c12a9fa10ed1c2eec9677f8a8661b808ef47e345632bcd1177389fed2b787e27"
+        },
+        {
+          "event": "ohl_seasons.json",
+          "file": "tests/fixtures/hockeytech/ohl_seasons.json",
+          "sha256": "b37386b56cb4f9804ee36ce68c1204199f1ba172c6038d0f4635eac3e07229e8"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-12-27",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "ahl_standings_90.json",
+          "file": "tests/fixtures/hockeytech/ahl_standings_90.json",
+          "sha256": "467adabe11908182adf1efd4213c5658b6e73fdf4057849370e626a3fac38e34"
+        },
+        {
+          "event": "ajhl_goals_18337.json",
+          "file": "tests/fixtures/hockeytech/ajhl_goals_18337.json",
+          "sha256": "9070c4d2310dc35db1c32f6b86b5c60ced79eb1ba58d827ed5350f9c6d5eebd3"
+        },
+        {
+          "event": "echl_standings_73.json",
+          "file": "tests/fixtures/hockeytech/echl_standings_73.json",
+          "sha256": "5a8df29da9eda5f6be9c3d1f824e77b23499b1625a472cb77d754caded953177"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-06-09",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "ohl_pbp_27225.json",
+          "file": "tests/fixtures/hockeytech/ohl_pbp_27225.json",
+          "sha256": "c32f2ab2f2a3a3f88107de592c863b362398928e91985651a746104c50367587"
+        },
+        {
+          "event": "pwhl_game_summary_42.json",
+          "file": "tests/fixtures/hockeytech/pwhl_game_summary_42.json",
+          "sha256": "0c5324fc4052e985eab75c3373c7fc483f62ca4d4f88c00ae60a5c5b5d86cdbb"
+        },
+        {
+          "event": "pwhl_gameshifts_42.json",
+          "file": "tests/fixtures/hockeytech/pwhl_gameshifts_42.json",
+          "sha256": "24e11dc7a6c7e0ede14037eeab71188322a75b4397c5c2828b955f6183a5cbab"
+        },
+        {
+          "event": "pwhl_pbp_42.json",
+          "file": "tests/fixtures/hockeytech/pwhl_pbp_42.json",
+          "sha256": "bac667ea8d5b2a43291be9dd2a6515a5e6e0f054538265b88899cb8e06c6da9a"
+        }
+      ]
+    },
+    {
+      "provider": "HockeyTech",
+      "source": "tests/fixtures/hockeytech/README.md",
+      "date": "2026-11-01",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "pwhl_pbp_42_live.json",
+          "file": "tests/fixtures/hockeytech/pwhl_pbp_42_live.json",
+          "sha256": "4f9494eec8d108867be39849a51f57c384b5d36403184ef9efa5d1107159cf4f"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/league_ports/README.md",
+      "date": "2026-07-12",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "college_baseball_game_plays.json",
+          "file": "tests/fixtures/league_ports/college_baseball_game_plays.json",
+          "sha256": "98c1a4bca6bee4b8e014be4c12d5ba6ec62eba05a1a5e5752a03bdcc0bca5a46"
+        },
+        {
+          "event": "college_softball_game_plays.json",
+          "file": "tests/fixtures/league_ports/college_softball_game_plays.json",
+          "sha256": "73fd82ed5f44bbb89cc5d5495bd59b8d490d9027f1aa79a78e39e9932bc97178"
+        },
+        {
+          "event": "mch_game_plays.json",
+          "file": "tests/fixtures/league_ports/mch_game_plays.json",
+          "sha256": "6bad9cf236d3c522161d2f53ed2d61a86f44378fa8dd91d1bfbb3608fdf27c12"
+        },
+        {
+          "event": "mch_game_plays_empty_sample.json",
+          "file": "tests/fixtures/league_ports/mch_game_plays_empty_sample.json",
+          "sha256": "6dc47b5bfd7fbe5888c54c113317e25823e09a0c3556c0e22afa24ac7eb1aa74"
+        },
+        {
+          "event": "wch_game_plays.json",
+          "file": "tests/fixtures/league_ports/wch_game_plays.json",
+          "sha256": "bc78875a3ead120095b95580b432259d4b1f70fec2449703847ec19ec345628e"
+        }
+      ]
+    },
+    {
+      "provider": "ESPN",
+      "source": "tests/fixtures/league_ports/README.md",
+      "date": "2026-12-27",
+      "date_kind": "first_commit",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "college_baseball_game_plays_regular_season.json",
+          "file": "tests/fixtures/league_ports/college_baseball_game_plays_regular_season.json",
+          "sha256": "b5a7dc8e81d8701704abdf6d70adcb12cb15a81d8c38ec87a122e5262ffa4fc2"
+        },
+        {
+          "event": "college_softball_game_plays_regular_season.json",
+          "file": "tests/fixtures/league_ports/college_softball_game_plays_regular_season.json",
+          "sha256": "0596e52f05915ed010d05eae0b5eb3b4b25a6fb340ea27d99519fb857d618cf8"
+        }
+      ]
+    },
+    {
+      "provider": "Fox NFL Bifrost",
+      "source": "tests/cfb/test_cfb_fox_ext.py",
+      "date": "2026-10-08",
+      "date_kind": "first_commit",
+      "transformation": "Shared table layouts exercised through CFB readers. Team argument 11 follows the contract test. Odds event 11195 comes from contentUri. Drop the middle cell on a copy and test duplicate and absent indices where indexed.",
+      "season": null,
+      "captures": [
+        {
+          "event": "team_roster.json",
+          "file": "tests/fixtures/fox_api/team_roster.json",
+          "sha256": "fb643fad8fbce13e4baf3d703bb2c535d27ba8e44ae66790e611ee078ddb78f6"
+        },
+        {
+          "event": "team_gamelog.json",
+          "file": "tests/fixtures/fox_api/team_gamelog.json",
+          "sha256": "90587bdd97173b6cc2cd4dae35832b78e64c5795dac2dcea29cd2b58686f310b"
+        },
+        {
+          "event": "event_odds.json",
+          "file": "tests/fixtures/fox_api/event_odds.json",
+          "sha256": "5c1bf59d9e0f70c5e9ca1ba02bd480a6fd2968457b584c7e255963c0a8301aaa"
+        }
+      ]
+    },
+    {
+      "provider": "NCAA men's basketball",
+      "source": "tests/fixtures/ncaa/bigballr/README.md",
+      "date": "2026-07-12",
+      "date_kind": "captured",
+      "transformation": "Replay both event and possession lineups with the contest ID from the capture name.",
+      "season": null,
+      "captures": [
+        {
+          "event": "pbp_6470186.html",
+          "file": "tests/fixtures/ncaa/bigballr/html/pbp_6470186.html",
+          "sha256": "4c326592bd922845a541bfa3c691942ecffe098f30549ea8fb483b95653406a8"
+        },
+        {
+          "event": "pbp_6479639.html",
+          "file": "tests/fixtures/ncaa/bigballr/html/pbp_6479639.html",
+          "sha256": "2ad92230a255a8c8f723509017f7c6ee8bf8cf740b3098420bfcb772ce20d8dc"
+        },
+        {
+          "event": "pbp_6479592.html",
+          "file": "tests/fixtures/ncaa/bigballr/html/pbp_6479592.html",
+          "sha256": "8713578f1ee1e8dad86bb2f3ae929369433216c555a7fee8f251cd05961affe7"
+        },
+        {
+          "event": "pbp_1613299.html",
+          "file": "tests/fixtures/ncaa/bigballr/html/pbp_1613299.html",
+          "sha256": "9eea81eb664a482deb3100539192e1a6c55300ead8aefa8c25885201181d1a52"
+        }
+      ]
+    },
+    {
+      "provider": "NHL player impact",
+      "source": "tests/fixtures/nhl_player_impact/README.md",
+      "date": "2026-07-08",
+      "date_kind": "captured",
+      "transformation": "Score the captured plays with the local xG models and build shift intervals at full time and either side of the first goal.",
+      "season": 2025,
+      "captures": [
+        {
+          "event": "pbp_sample.parquet",
+          "file": "tests/fixtures/nhl_player_impact/pbp_sample.parquet",
+          "sha256": "f88e752cf5e9ca99e4f8b19cf9cd11b1aa0df38ddaebd18a8eeb997ebea8784f"
+        },
+        {
+          "event": "shifts_sample.parquet",
+          "file": "tests/fixtures/nhl_player_impact/shifts_sample.parquet",
+          "sha256": "ecf54e61a49929a05225b9e8202bb4bed49afdb282e62c246bbf74e1604963bd"
+        },
+        {
+          "event": "xg_model_5v5.json",
+          "file": "tests/fixtures/nhl_player_impact/xg_models/xg_model_5v5.json",
+          "sha256": "4e06e490155e97e587a6d706e151f8f08e66816ac53621321384116e69494cd4"
+        },
+        {
+          "event": "xg_model_st.json",
+          "file": "tests/fixtures/nhl_player_impact/xg_models/xg_model_st.json",
+          "sha256": "d17ee8785c0a0a587a7b9042673edb6e2d0ba0726acfd02fb37184a563b7c317"
+        },
+        {
+          "event": "xg_model_meta.json",
+          "file": "tests/fixtures/nhl_player_impact/xg_models/xg_model_meta.json",
+          "sha256": "0188937cf169d597d9d378195f4056cd9ee3094e6c96f6244c8d86ae6ca9cfc6"
+        }
+      ]
+    },
+    {
+      "provider": "sports247",
+      "source": "tests/fixtures/sports247/README.md",
+      "date": "2026-07-07",
+      "date_kind": "captured",
+      "transformation": "Parse the committed response in both Polars and pandas. See the source for any capture trimming.",
+      "season": null,
+      "captures": [
+        {
+          "event": "sports247_teams_football.json",
+          "file": "tests/fixtures/sports247/sports247_teams_football.json",
+          "sha256": "c33bc25904833ff1659695b11a212bf2f83947958706e4e8d7bfb3ab3e3b25e1",
+          "endpoint": "sports247.teams"
+        },
+        {
+          "event": "sports247_institution_rankings_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_institution_rankings_fb_2026.json",
+          "sha256": "79b63507549d9ac9e198d5040bfd5df075901b4fef66155eac1c9d5341f6494c",
+          "endpoint": "sports247.institution_rankings"
+        },
+        {
+          "event": "sports247_recruits_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_recruits_fb_2026.json",
+          "sha256": "81560af063f6f1551cb5df2356ca40b7c5d72a74f5ecfe35cab881b0b0862242",
+          "endpoint": "sports247.recruits"
+        },
+        {
+          "event": "sports247_transfers_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_transfers_fb_2026.json",
+          "sha256": "25f5b494cd58683b551e212f9dbabd363fd28e8c037e5e33f7d3d3519a2ef721",
+          "endpoint": "sports247.transfers"
+        },
+        {
+          "event": "sports247_coaches_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_coaches_fb_2026.json",
+          "sha256": "65f4852d36158eccd5fe4f0d4d21eaa130daf7c116e845fe14edfb5edb0cc9c9",
+          "endpoint": "sports247.coaches"
+        },
+        {
+          "event": "sports247_transfer_portal_player_feed_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_transfer_portal_player_feed_fb_2026.json",
+          "sha256": "30f3def879669a85d58c5a32e8d7601427ca5aca00147355acba83dc77d2192b",
+          "endpoint": "sports247.transfer_portal_player_feed"
+        },
+        {
+          "event": "sports247_composite_team_ranking_feed_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_composite_team_ranking_feed_fb_2026.json",
+          "sha256": "163186c0181c115beb430b3132a09855145559828ba8306c58f9e6de8da47203",
+          "endpoint": "sports247.composite_team_ranking_feed"
+        },
+        {
+          "event": "sports247_transfer_portal_only_team_feed_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_transfer_portal_only_team_feed_fb_2026.json",
+          "sha256": "52e7eb6a1a253155815e6ebb6e9a0aacd617a63155043eecb0c495a3bb030fa0",
+          "endpoint": "sports247.transfer_portal_team_feed"
+        },
+        {
+          "event": "sports247_current_target_predictions_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_current_target_predictions_fb_2026.json",
+          "sha256": "c5717c12383fde9c6944fabfeff763ac75d41556154668891c74980dbb1e125d",
+          "endpoint": "sports247.target_predictions"
+        },
+        {
+          "event": "sports247_sports_year_fb.json",
+          "file": "tests/fixtures/sports247/sports247_sports_year_fb.json",
+          "sha256": "0c3b48853cc35fe06e8094781fc3d2e24b88cdbd047ba1a3166707ee4f2d0509",
+          "endpoint": "sports247.sport_years"
+        },
+        {
+          "event": "sports247_tags_autocomplete.json",
+          "file": "tests/fixtures/sports247/sports247_tags_autocomplete.json",
+          "sha256": "5c30d0835e1dab2350b264f9322ead86e1afd754d9b6e21ee215b607b8728f9b",
+          "endpoint": "sports247.tags_autocomplete"
+        }
+      ]
+    },
+    {
+      "provider": "sports247",
+      "source": "tests/fixtures/sports247/README.md",
+      "date": "2026-07-08",
+      "date_kind": "captured",
+      "transformation": "Parse the committed response in both Polars and pandas. See the source for any capture trimming.",
+      "season": null,
+      "captures": [
+        {
+          "event": "sports247_positions_fb_2026.json",
+          "file": "tests/fixtures/sports247/sports247_positions_fb_2026.json",
+          "sha256": "8bb64266ddf2969f86428ad1f88c46969fa90cec2c1b231b5b187865435e1025",
+          "endpoint": "sports247.positions"
+        }
+      ]
+    },
+    {
+      "provider": "sports247_site_pages",
+      "source": "tests/fixtures/sports247_site_pages/README.md",
+      "date": "2026-07-08",
+      "date_kind": "captured",
+      "transformation": "Parse the committed response in both Polars and pandas. See the source for any capture trimming.",
+      "season": null,
+      "captures": [
+        {
+          "event": "coach.json",
+          "file": "tests/fixtures/sports247_site_pages/coach.json",
+          "sha256": "c54a9be0f21e057f0fb05a9a5e3d7813b937f6230b4b3aeabbbf26635531c135",
+          "endpoint": "sports247_site_pages.coach"
+        },
+        {
+          "event": "coach_almamater.json",
+          "file": "tests/fixtures/sports247_site_pages/coach_almamater.json",
+          "sha256": "bf6dfdacec92096436eaead371b890b1a172ffc2b0a940780f1c3f7c5fb2d43a",
+          "endpoint": "sports247_site_pages.coach_alma_mater"
+        },
+        {
+          "event": "coach_hometown.json",
+          "file": "tests/fixtures/sports247_site_pages/coach_hometown.json",
+          "sha256": "a909615ff3176d2856bf952611f41d6d8ccd205cc3c5fb8da0a65869b82e44b7",
+          "endpoint": "sports247_site_pages.coach_hometown"
+        },
+        {
+          "event": "coachranking.json",
+          "file": "tests/fixtures/sports247_site_pages/coachranking.json",
+          "sha256": "afecad6402bc3c37774b62b434ce76b787b5706ccc716c62f6deff27d5f9b2fc",
+          "endpoint": "sports247_site_pages.coach_ranking"
+        },
+        {
+          "event": "coach_rankings.json",
+          "file": "tests/fixtures/sports247_site_pages/coach_rankings.json",
+          "sha256": "58f2a6f64cf6ac2cd72fb4e411a0feebde463b8b8e38bf77f6bf36e6694467a6",
+          "endpoint": "sports247_site_pages.coach_rankings"
+        },
+        {
+          "event": "event.json",
+          "file": "tests/fixtures/sports247_site_pages/event.json",
+          "sha256": "8188ac06d108ae72149324c51849e17b41947fbda01f41422e78a91b1fada147",
+          "endpoint": "sports247_site_pages.event"
+        },
+        {
+          "event": "institution.json",
+          "file": "tests/fixtures/sports247_site_pages/institution.json",
+          "sha256": "7f1df243b0b9152a4f414612068e15b30faea5c1d4cb14384e8c472461b74058",
+          "endpoint": "sports247_site_pages.institution"
+        },
+        {
+          "event": "institution_list.json",
+          "file": "tests/fixtures/sports247_site_pages/institution_list.json",
+          "sha256": "a5bf799d40a44493b5199bddf2c245bcd465e296b02aadabfaca7956254fd8e8",
+          "endpoint": "sports247_site_pages.institution_list"
+        },
+        {
+          "event": "institution_location.json",
+          "file": "tests/fixtures/sports247_site_pages/institution_location.json",
+          "sha256": "2673149a1974656cdc91cbd3198a9bdfada0d1bcbd2235ec4bf38b7b96cd944e",
+          "endpoint": "sports247_site_pages.institution_location"
+        },
+        {
+          "event": "institution_timeline.json",
+          "file": "tests/fixtures/sports247_site_pages/institution_timeline.json",
+          "sha256": "6d002b77f595ae94c81781b9db4e69acd8693a53a82e28952fe950fe705463ee",
+          "endpoint": "sports247_site_pages.institution_timeline_events"
+        },
+        {
+          "event": "draft_picks.json",
+          "file": "tests/fixtures/sports247_site_pages/draft_picks.json",
+          "sha256": "2f4c2a39dde8f0f9b4684902cba7708fc0849d06b4d9bc812e692275b47f0622",
+          "endpoint": "sports247_site_pages.league_draft_picks"
+        },
+        {
+          "event": "league_institutions.json",
+          "file": "tests/fixtures/sports247_site_pages/league_institutions.json",
+          "sha256": "b8c6ef6be3d28c8b3275e8ec5807d52a1ea43f601eb6e03c0a3b8a9fc647493d",
+          "endpoint": "sports247_site_pages.league_institutions"
+        },
+        {
+          "event": "page_feeds.json",
+          "file": "tests/fixtures/sports247_site_pages/page_feeds.json",
+          "sha256": "c3c30cb825f999f1e13e408b6a4a63720ade699ac6c710ff19e32436eef50bd7",
+          "endpoint": "sports247_site_pages.page_feeds"
+        },
+        {
+          "event": "player.json",
+          "file": "tests/fixtures/sports247_site_pages/player.json",
+          "sha256": "14c140152f62595a424d3f532bfbf1ac4a0674583c65c02b0379b88bfc352a90",
+          "endpoint": "sports247_site_pages.player"
+        },
+        {
+          "event": "player_currentinst.json",
+          "file": "tests/fixtures/sports247_site_pages/player_currentinst.json",
+          "sha256": "04f5a33d05b3dbc9463df00ec38ad68a4b56e2e4cd8080c8580372bcfd2ca54e",
+          "endpoint": "sports247_site_pages.player_current_institution"
+        },
+        {
+          "event": "player_highschool.json",
+          "file": "tests/fixtures/sports247_site_pages/player_highschool.json",
+          "sha256": "19c946250b3e7241dde42e6c3247a61fafdd2e01c4e45e32c815b37080c2162a",
+          "endpoint": "sports247_site_pages.player_high_school"
+        },
+        {
+          "event": "player_institution.json",
+          "file": "tests/fixtures/sports247_site_pages/player_institution.json",
+          "sha256": "ebe5df719e051936aa35a6473c1d7053c73a1d07ee31c542fbb942c2a1efd38a",
+          "endpoint": "sports247_site_pages.player_institution"
+        },
+        {
+          "event": "pi_evaluation.json",
+          "file": "tests/fixtures/sports247_site_pages/pi_evaluation.json",
+          "sha256": "a0b49e73423e5ba2acbf668fd408976265e16826586835350597df18c03b6987",
+          "endpoint": "sports247_site_pages.player_institution_evaluation"
+        },
+        {
+          "event": "player_primarysport.json",
+          "file": "tests/fixtures/sports247_site_pages/player_primarysport.json",
+          "sha256": "da754f81309bfeb62a9f70e6c5c2ff2bbd78a3e978d64ab7870ed591563aa265",
+          "endpoint": "sports247_site_pages.player_primary_sport"
+        },
+        {
+          "event": "player_search.json",
+          "file": "tests/fixtures/sports247_site_pages/player_search.json",
+          "sha256": "5f0f7f6a05b179ebc4a43f05fe034c56f676211ad67e00c371e7e878ff03daac",
+          "endpoint": "sports247_site_pages.player_search"
+        },
+        {
+          "event": "playersport.json",
+          "file": "tests/fixtures/sports247_site_pages/playersport.json",
+          "sha256": "f32c24b3441feacbd91017abe092e425e94621a32e2614a1c722eeb0ecea5f12",
+          "endpoint": "sports247_site_pages.playersport"
+        },
+        {
+          "event": "playersport_inst.json",
+          "file": "tests/fixtures/sports247_site_pages/playersport_inst.json",
+          "sha256": "d355d2d4039b847369793f61814b3cbcf1e236e44c27d35088edd8e2bb34afbc",
+          "endpoint": "sports247_site_pages.playersport_institution"
+        },
+        {
+          "event": "playersport_rankhist.json",
+          "file": "tests/fixtures/sports247_site_pages/playersport_rankhist.json",
+          "sha256": "00ea8cf2bd9a9c9ce9b0ae0ff55c637b11796562a26ca95d34aa244499340d82",
+          "endpoint": "sports247_site_pages.playersport_rank_history"
+        },
+        {
+          "event": "position_ranks.json",
+          "file": "tests/fixtures/sports247_site_pages/position_ranks.json",
+          "sha256": "0f514de7964f1674eba0abaee64ac6c7bb8411194b74c71ff6e36a33359a87f8",
+          "endpoint": "sports247_site_pages.position_rankings"
+        },
+        {
+          "event": "recruit_interest.json",
+          "file": "tests/fixtures/sports247_site_pages/recruit_interest.json",
+          "sha256": "3f96682ba74ffcdb30fcee32ec6eb92467bbf7551bec28b496f17f26f3ace69a",
+          "endpoint": "sports247_site_pages.recruit_interest"
+        },
+        {
+          "event": "recruitment_finalchoice.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_finalchoice.json",
+          "sha256": "8a4b849f86c7eff164dfb3a71dd6dc267dfbf8245fa941dbb1f48738bb4260f6",
+          "endpoint": "sports247_site_pages.recruitment_final_choice"
+        },
+        {
+          "event": "recruitment_inst.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_inst.json",
+          "sha256": "0813ffeb2065e8076c9f6bc49a3811a22fe70f2bd240a89d64ca0aa2a442e671",
+          "endpoint": "sports247_site_pages.recruitment_institution"
+        },
+        {
+          "event": "recruitment_interests.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_interests.json",
+          "sha256": "13b4b95235fa3529f87ccdd87cfdabd02eab40185c03c1cbebed0959b655163d",
+          "endpoint": "sports247_site_pages.recruitment_interests"
+        },
+        {
+          "event": "recruitment_offers.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_offers.json",
+          "sha256": "13b4b95235fa3529f87ccdd87cfdabd02eab40185c03c1cbebed0959b655163d",
+          "same_payload_as": "tests/fixtures/sports247_site_pages/recruitment_interests.json",
+          "endpoint": "sports247_site_pages.recruitment_offers"
+        },
+        {
+          "event": "recruitment_playersport.json",
+          "file": "tests/fixtures/sports247_site_pages/recruitment_playersport.json",
+          "sha256": "4040078bc1e473825d05549720c88e6a02d9a6f0b9126ae9b1f4b38c370e0883",
+          "endpoint": "sports247_site_pages.recruitment_player_sport"
+        },
+        {
+          "event": "current_expert_pred.json",
+          "file": "tests/fixtures/sports247_site_pages/current_expert_pred.json",
+          "sha256": "d1151f9d30e6e507d4bc5584415f1efa6af98d568bd0d4d35654ef9943562460",
+          "endpoint": "sports247_site_pages.season_current_expert_predictions"
+        },
+        {
+          "event": "season_recruit_int_ev.json",
+          "file": "tests/fixtures/sports247_site_pages/season_recruit_int_ev.json",
+          "sha256": "fbace181d40ef1b0f64c3d3b294826b7a7e18d49f28b308923a8d94efe55ac96",
+          "endpoint": "sports247_site_pages.season_recruit_interest_events"
+        },
+        {
+          "event": "season_recruit_ints.json",
+          "file": "tests/fixtures/sports247_site_pages/season_recruit_ints.json",
+          "sha256": "726df5527dfaf8da05861144ba4b62eeadfcb70e3231411bd2d8321070f46795",
+          "endpoint": "sports247_site_pages.season_recruit_interests"
+        },
+        {
+          "event": "recruits_season.json",
+          "file": "tests/fixtures/sports247_site_pages/recruits_season.json",
+          "sha256": "773d5ac116a0eba2fef74cd494d6e96127db97d01b73a8ce66ed0f86fb4ccd38",
+          "endpoint": "sports247_site_pages.season_recruits"
+        },
+        {
+          "event": "roster_embed.json",
+          "file": "tests/fixtures/sports247_site_pages/roster_embed.json",
+          "sha256": "6cd2fcc08da9c3b9ef2767ce32051f5aabba6621dadb5904d61aa01366e21549",
+          "endpoint": "sports247_site_pages.season_roster_embed"
+        }
+      ]
+    },
+    {
+      "provider": "yahoo_shangrila",
+      "source": "tests/fixtures/yahoo_shangrila/tennis/README.md",
+      "date": "2026-12-23",
+      "date_kind": "captured",
+      "transformation": "Parse the committed response in both Polars and pandas. See the source for any capture trimming.",
+      "season": null,
+      "captures": [
+        {
+          "event": "matches_by_date_20260701.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/matches_by_date_20260701.json",
+          "sha256": "25e8662d0780f40b3d9ad75458f3353774389d996f5a47f8290fd85282132373",
+          "endpoint": "yahoo_shangrila.tennis_matches_by_date"
+        },
+        {
+          "event": "tournament_wimbledon_2012.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/tournament_wimbledon_2012.json",
+          "sha256": "84ea137ecf16e52dbb5be4636fb55db99df7c2dc1c75d55bd35061be85a15811",
+          "endpoint": "yahoo_shangrila.tennis_tournament"
+        },
+        {
+          "event": "tournament_wimbledon_2026.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/tournament_wimbledon_2026.json",
+          "sha256": "d215eceadcf71d569bd676ad05a7e721c7cf27e17ac5ca9394536fca8c398d28",
+          "endpoint": "yahoo_shangrila.tennis_tournament"
+        },
+        {
+          "event": "tournaments_by_date_20260701.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/tournaments_by_date_20260701.json",
+          "sha256": "193e61d2463a52b612faa0f0718f350b68b099f15028adc0c6f228ce58ba5b45",
+          "endpoint": "yahoo_shangrila.tennis_tournaments_by_date"
+        },
+        {
+          "event": "tournaments_by_date_20261014.json",
+          "file": "tests/fixtures/yahoo_shangrila/tennis/tournaments_by_date_20261014.json",
+          "sha256": "8e4f3e8d85f5462592b3b304b393dfc6afe5a948a46d89bf6151e37ccb0499ed",
+          "endpoint": "yahoo_shangrila.tennis_tournaments_by_date"
+        }
+      ]
+    },
+    {
+      "provider": "cbs_napi",
+      "date": "2026-09-18",
+      "date_kind": "first_commit",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "Game object from the archived NCAAF bundle for 50027666",
+      "captures": [
+        {
+          "event": "cbs_game_50027666.json",
+          "file": "tests/fixtures/reader_replay/cbs_game_50027666.json",
+          "sha256": "bbf11458c6da136b874521fe887a63ead7211b6ec0c1c27f1905a80923c5d691",
+          "endpoint": "cbs_napi.game"
+        }
+      ]
+    },
+    {
+      "provider": "cbs_napi",
+      "date": "2026-09-18",
+      "date_kind": "first_commit",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "Scoreboard object from the archived NCAAF bundle for 50027666",
+      "captures": [
+        {
+          "event": "cbs_scoreboard_50027666.json",
+          "file": "tests/fixtures/reader_replay/cbs_scoreboard_50027666.json",
+          "sha256": "da95fac658de4d895dca9efae93c181b487bd78586c54bd3029e6f255d2478fc",
+          "endpoint": "cbs_napi.game_scoring_scoreboard"
+        }
+      ]
+    },
+    {
+      "provider": "cbs_napi",
+      "date": "2026-09-03",
+      "date_kind": "first_commit",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Registry sample of four resources",
+      "captures": [
+        {
+          "event": "endpoint_registry.json",
+          "file": "tests/fixtures/cbs/endpoint_registry.json",
+          "sha256": "51a18ae747e6a80fa295c0e8b9fd4e534e32231a3981d59bcacd44d6b952e585",
+          "endpoint": "cbs_napi.endpoint_registry"
+        }
+      ]
+    },
+    {
+      "provider": "cbs_napi",
+      "date": "2026-09-17",
+      "date_kind": "first_commit",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "Ten scoring plays from NCAAF game 50027666",
+      "captures": [
+        {
+          "event": "game_scoring_plays_ncaaf.json",
+          "file": "tests/fixtures/cbs/game_scoring_plays_ncaaf.json",
+          "sha256": "488157a4512bae1e8ae6f1181f327310fdf0af8f40ae9c4b784a002d9b2bff12",
+          "endpoint": "cbs_napi.game_scoring_plays"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Verbatim except the two commits routes, projected to two player identities and dated status per group",
+      "captures": [
+        {
+          "event": "coaches_134971_profile.json",
+          "file": "tests/fixtures/reader_replay/coaches_134971_profile.json",
+          "sha256": "60f8c17fd4f0ceb474fdb9358f579b380a8a10c9f307b743f3afbe45f3c29441",
+          "endpoint": "on3.coaches_profile"
+        },
+        {
+          "event": "commits_organizations_1867.json",
+          "file": "tests/fixtures/reader_replay/commits_organizations_1867.json",
+          "sha256": "bce1af8db6539511fe9959a224153b695f4c154840e2eff6d971a85f6fbff2ea",
+          "endpoint": "on3.commits_organizations_org_key"
+        },
+        {
+          "event": "commits_organizations_1867_latest-commits.json",
+          "file": "tests/fixtures/reader_replay/commits_organizations_1867_latest-commits.json",
+          "sha256": "1eb23699d03f5bc07ba0567411382d525e74bf600814381b0fdb8e7090bb07f8",
+          "endpoint": "on3.commits_organizations_latest_commits"
+        },
+        {
+          "event": "player_89617_organizations.json",
+          "file": "tests/fixtures/reader_replay/player_89617_organizations.json",
+          "sha256": "b66070568ea9ee496544fab5831c112dc73290b2ec013cb209cb6a1c0b826f46",
+          "endpoint": "on3.player_organizations"
+        },
+        {
+          "event": "player_89617_team-targets.json",
+          "file": "tests/fixtures/reader_replay/player_89617_team-targets.json",
+          "sha256": "40179d1d209dc3bb746713c68c0dddf7c371b7555f6fc7ec7b0d876995978aa0",
+          "endpoint": "on3.player_team_targets"
+        },
+        {
+          "event": "player_89617_visit-center.json",
+          "file": "tests/fixtures/reader_replay/player_89617_visit-center.json",
+          "sha256": "40566537767aeed37b799bf8d120ad04818c0d2db01c0d81f876cda06b55eb6f",
+          "endpoint": "on3.player_visit_center"
+        }
+      ]
+    },
+    {
+      "provider": "nwsl_api",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "Full bodies including the null stages response",
+      "captures": [
+        {
+          "event": "matchdays.json",
+          "file": "tests/fixtures/reader_replay/matchdays.json",
+          "sha256": "cb4d298efadf2ea5add66787adb6a86ca8936be49e1e20ec2a034440d5dd88c9",
+          "endpoint": "nwsl_api.matchdays"
+        },
+        {
+          "event": "stages.json",
+          "file": "tests/fixtures/reader_replay/stages.json",
+          "sha256": "cc6ed76966685123e9f6afe0ec9a3c39df1f3be74150bae8681db509fee12cd4",
+          "endpoint": "nwsl_api.stages"
+        },
+        {
+          "event": "standings_overall.json",
+          "file": "tests/fixtures/reader_replay/standings_overall.json",
+          "sha256": "c9da8387e28b1c75fb5c9142c9e17310eb82a4f4b4b659aa7a4daaa8baae52c0",
+          "endpoint": "nwsl_api.standings"
+        }
+      ]
+    },
+    {
+      "provider": "shl",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Next match day truncated to three games, full team and goalkeeper tables",
+      "captures": [
+        {
+          "event": "sports-v2__next-game-day.json",
+          "file": "tests/fixtures/shl/sports-v2__next-game-day.json",
+          "sha256": "4cd3b013880eaf8f2ffe4796e75af2ca7f187c4fd8488a6465635d8faefb3e4d",
+          "endpoint": "shl.next_game_day"
+        },
+        {
+          "event": "statistics-v2__stats-info__teams_result__iuzqg7dqk9.json",
+          "file": "tests/fixtures/shl/full/statistics-v2__stats-info__teams_result__iuzqg7dqk9.json",
+          "sha256": "99a35f187f3b9822ac1bcef00e2e1bfb904765bfc1e12a6af7a837c0dd768ac2",
+          "endpoint": "shl.stats_info"
+        },
+        {
+          "event": "statistics-v2__stats-info__goalkeepers_summary__iuzqg7dqk9.json",
+          "file": "tests/fixtures/shl/full/statistics-v2__stats-info__goalkeepers_summary__iuzqg7dqk9.json",
+          "sha256": "9ee867998f85a4565be5b26b72b387af1cba29a3d7767b12cd0e080307a723c0",
+          "endpoint": "shl.stats_info"
+        }
+      ]
+    },
+    {
+      "provider": "ha",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Full played games and standings, three future games",
+      "captures": [
+        {
+          "event": "all-time-games-stats__2026__played.json",
+          "file": "tests/fixtures/ha/full/all-time-games-stats__2026__played.json",
+          "sha256": "b859b69f92bcfb9847a460933809a281cc00e4f324297a4e8096d60eee9023e8",
+          "endpoint": "ha.games"
+        },
+        {
+          "event": "api__all-time-games-stats@2026-unplayed.json",
+          "file": "tests/fixtures/ha/api__all-time-games-stats@2026-unplayed.json",
+          "sha256": "38e7a08096ee29c55f8c6738461ffd34bc6cff15dd619a3d33dc572ba723f699",
+          "endpoint": "ha.games"
+        },
+        {
+          "event": "api__league-standings-all-time.json",
+          "file": "tests/fixtures/ha/api__league-standings-all-time.json",
+          "sha256": "65d2bb42fd91d9bcb972afcdb739a10902acd175c75c63439fe12626c3bb2995",
+          "endpoint": "ha.standings"
+        },
+        {
+          "event": "api__league-standings-all-time@2005.json",
+          "file": "tests/fixtures/ha/api__league-standings-all-time@2005.json",
+          "sha256": "788d397bd1ba123bf3fdd0953efcfd2b6c972acf39d7ff3888ed8c407ef8bd11",
+          "endpoint": "ha.standings"
+        }
+      ]
+    },
+    {
+      "provider": "bart_wbb",
+      "date": "2026-08-07",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "CSV header and first 15 data rows",
+      "captures": [
+        {
+          "event": "ncaaw_2025_team_results_head.csv",
+          "file": "tests/fixtures/torvik/ncaaw_2025_team_results_head.csv",
+          "sha256": "2c9e45e404a93dbd78d77afb1e376c8b934e6d7976f482d552fff3e3b935399b",
+          "endpoint": "bart_wbb.ratings"
+        }
+      ]
+    },
+    {
+      "provider": "del_esports",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/del_esports/README.md",
+      "season": 2026,
+      "transformation": "Full response",
+      "captures": [
+        {
+          "event": "matches__match_id__period-events.json",
+          "file": "tests/fixtures/del_esports/full/matches__match_id__period-events.json",
+          "sha256": "2d433fbeceaf3a1ecf0b9a8c9e86de5bd3dc078643552a687b027ee0a40b98b0",
+          "endpoint": "del_esports.pbp"
+        }
+      ]
+    },
+    {
+      "provider": "eihl_esports",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/eihl_esports/README.md",
+      "season": 2026,
+      "transformation": "Provider arrays trimmed to three entries per level as documented",
+      "captures": [
+        {
+          "event": "matches__match_id__period-events.json",
+          "file": "tests/fixtures/eihl_esports/matches__match_id__period-events.json",
+          "sha256": "64e2d7d8d08206695bf8a0ac80cea2dc35f805c1dabbd13fd1dc2872da171df1",
+          "endpoint": "eihl_esports.pbp"
+        }
+      ]
+    },
+    {
+      "provider": "icehl_esports",
+      "date": "2026-10-12",
+      "date_kind": "captured",
+      "source": "tests/fixtures/icehl_esports/README.md",
+      "season": 2026,
+      "transformation": "Provider arrays trimmed to three entries per level as documented",
+      "captures": [
+        {
+          "event": "matches__match_id__period-events.json",
+          "file": "tests/fixtures/icehl_esports/matches__match_id__period-events.json",
+          "sha256": "ac66fabe588203f20c5045f25d52d7fbf109f85fe9753dd2ba72fa275709fab2",
+          "endpoint": "icehl_esports.pbp"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Verbatim filter dictionaries. Conferences and teams for 2025, positions for football.",
+      "captures": [
+        {
+          "event": "filters_teams.json",
+          "file": "tests/fixtures/reader_replay/filters_teams.json",
+          "sha256": "07b63f15ef31c7985b5caa42249780108c417207e33610b18df7a07fcc7272fe",
+          "endpoint": "on3.filters_teams"
+        },
+        {
+          "event": "filters_years.json",
+          "file": "tests/fixtures/reader_replay/filters_years.json",
+          "sha256": "3710b74b17a6bf3f3cc151f7260f3f078e0a29347be7c27148f26ffba6e77d45",
+          "endpoint": "on3.filters_years"
+        },
+        {
+          "event": "filters_positions.json",
+          "file": "tests/fixtures/reader_replay/filters_positions.json",
+          "sha256": "978b84076771a3598075a555f9e77882bd44b8d0f992e85340e0f98c3c88717c",
+          "endpoint": "on3.filters_positions"
+        },
+        {
+          "event": "filters_sports.json",
+          "file": "tests/fixtures/reader_replay/filters_sports.json",
+          "sha256": "7cf7ccfd70003ab5e2167598236a010213f5ab0ece28be8ab9c09ef1ddbfb9b1",
+          "endpoint": "on3.filters_sports"
+        },
+        {
+          "event": "filters_conferences.json",
+          "file": "tests/fixtures/reader_replay/filters_conferences.json",
+          "sha256": "378acbd11b844af1590452f39653a559af126dbc2f4b3ddd6658be189d0f4fff",
+          "endpoint": "on3.filters_conferences"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "Organization 1867 through 2025. Player groups projected to pick, player, school, year, sport and rating keys. Aggregates verbatim.",
+      "captures": [
+        {
+          "event": "org_1867_draft-class-by-year_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-class-by-year_2025.json",
+          "sha256": "4fb3b9e46f1a70f4a82a6389e1068bb55117cbefd0dc550d4db47d2e86152eff",
+          "endpoint": "on3.organizations_draft_class_by_year"
+        },
+        {
+          "event": "org_1867_draft-count-by-year_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-count-by-year_2025.json",
+          "sha256": "67ee5a10b2d13d999d23b44f96eb317464146abf99f7dc37d2db268a954d42c6",
+          "endpoint": "on3.organizations_draft_count_by_year"
+        },
+        {
+          "event": "org_1867_draft-count-by-stars_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-count-by-stars_2025.json",
+          "sha256": "1a727f0528a1fcfd4afde1e46715afab4a320a0b1d71894b135f23a3ab35734d",
+          "endpoint": "on3.organizations_draft_count_by_stars"
+        },
+        {
+          "event": "org_1867_drafted-players_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_drafted-players_2025.json",
+          "sha256": "7ffabddcd4f5356558ef6c4af0dd0d2c4024a2c3acbbd587ac35d86c99ece4df",
+          "endpoint": "on3.organizations_drafted_players"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "All 2025 rounds and draft ranks, star summaries and organization 1867. Players projected to pick, player, position, state, school and rating fields. Organization objects reduced to their keys.",
+      "captures": [
+        {
+          "event": "draft-organization-rank_1_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-organization-rank_1_2025.json",
+          "sha256": "7027b793dc866394e909341de7b33abf287589ff4277a25e9b95553ee2236800",
+          "endpoint": "on3.draft_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_1_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_1_2025.json",
+          "sha256": "c38b97fbd5d5e587d27c545279bba85495a609c25984cbfef7cc4f5567de8d3a",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_2_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_2_2025.json",
+          "sha256": "9883e305803b59d53213830c9287566ba1f4a3fa42b618a641f25b2710c46e8c",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_3_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_3_2025.json",
+          "sha256": "684731ef9fef63f9e81026c5770961584ef62262a8806ab9f1b6127c0d21660a",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_4_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_4_2025.json",
+          "sha256": "1bdacc71963aacdb69d0d37eeff1317edb03bcdaf6460dc048d584583d9ab8c2",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "draft-pick-organization-rank_5_2025.json",
+          "file": "tests/fixtures/reader_replay/draft-pick-organization-rank_5_2025.json",
+          "sha256": "a01a534889ee58b3f07b9e23aaf9f283439004e7e53b405cea0dc03f7fd7f971",
+          "endpoint": "on3.draft_pick_organization_rank"
+        },
+        {
+          "event": "drafts_round_1_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_1_2025.json",
+          "sha256": "cd689ada90a32fa6c56220e2d9bb3db97b0c766eac28a82c0735142fbd15f31e",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_2_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_2_2025.json",
+          "sha256": "0995ea29718fd02d0d0786e2a08620b36eda7f29fa8ea0037b046b070652176c",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_3_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_3_2025.json",
+          "sha256": "f2b4a45cc4348d876882d400faa94c42ec8b4803c5393dbf4af6be83b161609d",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_4_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_4_2025.json",
+          "sha256": "e48ba1d582451725e2c712b276ef2fae458c7932f80329a582fbe9e9f5b8788a",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_5_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_5_2025.json",
+          "sha256": "178bcefaf10200f6cfce1fcdb03032441c1b6b50c910651c1aa23b1508b83410",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_6_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_6_2025.json",
+          "sha256": "3add72e7ec8452632eac0b69e94b83be9177ab0bf0378b3e48d86303b0852fc3",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts_round_7_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_round_7_2025.json",
+          "sha256": "2f91182ef0cd3ab2e66c24061c6b21ca50d5dc6eea899dd5a382634a6b6e75c7",
+          "endpoint": "on3.drafts"
+        },
+        {
+          "event": "drafts-by-stars_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts-by-stars_2025.json",
+          "sha256": "dcfdd12d02f008fc8743a29ba7ff1822a5f7df4b19297ddf139770ec3e7d3e71",
+          "endpoint": "on3.drafts_by_stars"
+        },
+        {
+          "event": "drafts-by-stars-summary_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts-by-stars-summary_2025.json",
+          "sha256": "6ffe531dc254583bc4bd3301e1c456f16432cf513f9fe911f4975a29a3fafc4d",
+          "endpoint": "on3.drafts_by_stars_summary"
+        },
+        {
+          "event": "drafts_1867_players_2025.json",
+          "file": "tests/fixtures/reader_replay/drafts_1867_players_2025.json",
+          "sha256": "1b415e8c484c66a15382964430fbe93dd1f26cfb5da4ec65d87466aee2de546f",
+          "endpoint": "on3.drafts_players"
+        },
+        {
+          "event": "org_1867_drafts-by-stars-summary_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_drafts-by-stars-summary_2025.json",
+          "sha256": "24924df184aa405d85b99e8bda68d560a2cb9e66fb9cf3afbebb424a03eb513e",
+          "endpoint": "on3.organizations_drafts_by_stars_summary"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "All team consensus and blue-chip pages, including the empty fifth page. Ranking projections retain organization keys, scores and counts. Organization 1867 summaries omit staff, NIL and conference metadata. State counts span draft classes.",
+      "captures": [
+        {
+          "event": "team-ranking_consensus_1_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_1_2025.json",
+          "sha256": "8e3fb7bffe7037106590cbed5a65be3518d022c54ca38728c0266e35d59bc25d",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_consensus_2_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_2_2025.json",
+          "sha256": "5f6e2c89362d9767ffd283883fa30a8299b70dd3dc531cf08eb882afd7470983",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_consensus_3_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_3_2025.json",
+          "sha256": "14ee4b0313a4e8a0f16bad15b2556607670aaa8bf271b769063aa2b266b22732",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_consensus_4_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_4_2025.json",
+          "sha256": "15b906dc3d5b2a2d6e58f463f2a3f7d84274e19bf043fbd8eebddda0e83af4c4",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_consensus_5_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_consensus_5_2025.json",
+          "sha256": "e9dee9f0d3a1905bb75052dd7d7dd5eb175aa3de40c4736336c547dcaaf4f984",
+          "endpoint": "on3.team_ranking_consensus_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_1_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_1_2025.json",
+          "sha256": "d148efb7b21651d9114c91b15691bb7c4eaddb025393b58a57b7cd71917544d6",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_2_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_2_2025.json",
+          "sha256": "4b6b1e0abf07f1707dab5fbb0f22bebb7998e88dd6f99ce6c63d24b4031d3adb",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_3_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_3_2025.json",
+          "sha256": "58cf777ad70084149e6c29f34062f492584f91129c972564c6ee861278551ec3",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_4_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_4_2025.json",
+          "sha256": "a710347cbc2e44f24ad139b0ad0a1a25089293b38c6cb658ab6a82b02d187ba5",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_bluechips_5_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_bluechips_5_2025.json",
+          "sha256": "bd356a47b92d67cd89984a00d6143e7518da17f6b9ad682deeaf550c95cff83b",
+          "endpoint": "on3.team_ranking_bluechips_team_rankings"
+        },
+        {
+          "event": "team-ranking_org_1867_summary_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_org_1867_summary_2025.json",
+          "sha256": "453fb820c2b5abc5580573b16b6e945556e32d1fc23af226495fbd29c1f1a3c1",
+          "endpoint": "on3.team_ranking_organizations_summary"
+        },
+        {
+          "event": "org_1867_draft-ranking-summary_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-ranking-summary_2025.json",
+          "sha256": "a60498a697e97aa9120719e2221ca82ac903f287ca0e8c9aff77f00322fe55be",
+          "endpoint": "on3.organizations_draft_ranking_summary"
+        },
+        {
+          "event": "org_1867_draft-class-by-state_2025.json",
+          "file": "tests/fixtures/reader_replay/org_1867_draft-class-by-state_2025.json",
+          "sha256": "ea1d1e2303e544c006acf44400b204b9a06ca4194800fff9f4b527db06ace38e",
+          "endpoint": "on3.organizations_draft_class_by_state"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "Complete 2025 team ranking pages retaining key, score and ranking fields. NIL top 100 with public player key, rank and group rank only.",
+      "captures": [
+        {
+          "event": "team-ranking_team_1_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_1_2025.json",
+          "sha256": "26da880f97475e1726de92260abd8ef7de91b467e9251b667fee638c12757bdc",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "team-ranking_team_2_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_2_2025.json",
+          "sha256": "5aff7e565eb0bff5f8966443dd76571282787e0528c9790154fa3febe68007c3",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "team-ranking_team_3_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_3_2025.json",
+          "sha256": "7fa62c940951fd31c19803e4032f907bf6442da9248411eee4aab86da6a20a4b",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "team-ranking_team_4_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_4_2025.json",
+          "sha256": "75ea746b2e67a09806c958c293cc93beed33591b5acde7424d2b509c41ce128a",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "team-ranking_team_5_2025.json",
+          "file": "tests/fixtures/reader_replay/team-ranking_team_5_2025.json",
+          "sha256": "2afdf45f1be86ba6a243adbcea64f6bd35e6b8c223e7744509beca3ac2478e5b",
+          "endpoint": "on3.team_ranking_team_rankings"
+        },
+        {
+          "event": "nil_100_2025.json",
+          "file": "tests/fixtures/reader_replay/nil_100_2025.json",
+          "sha256": "d993a42f9193d0c975f31430545b960b38d5800aa69aecef87239529c61e0a19",
+          "endpoint": "on3.nil_100"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-28",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Public state identifiers, organization type and nullable flag. Collective 221 identity and organization keys without contacts or financial data.",
+      "captures": [
+        {
+          "event": "nil_compliances_AL.json",
+          "file": "tests/fixtures/reader_replay/nil_compliances_AL.json",
+          "sha256": "2a9e557f7c681a04d65b75411b61cd3bd47b22987a1762a03942352552c5ac21",
+          "endpoint": "on3.nil_compliances_state"
+        },
+        {
+          "event": "nil_compliances_FL.json",
+          "file": "tests/fixtures/reader_replay/nil_compliances_FL.json",
+          "sha256": "3ae0ac45af59718e5c53d691e841512f1e46b646a816359f3ee3edddf3c82217",
+          "endpoint": "on3.nil_compliances_state"
+        },
+        {
+          "event": "nil_compliances_TX.json",
+          "file": "tests/fixtures/reader_replay/nil_compliances_TX.json",
+          "sha256": "a0d34e663438a377cbd516968490a35a1fab52149df60adcbb4bc0cc68457c72",
+          "endpoint": "on3.nil_compliances_state"
+        },
+        {
+          "event": "collective_group_221.json",
+          "file": "tests/fixtures/reader_replay/collective_group_221.json",
+          "sha256": "7fe31b72cd3005221be90fcc64cf88c99bef8b49a327bb19443e5c9ab9bfa618",
+          "endpoint": "on3.collective_groups_key"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-29",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "First two pages with all ranking and person identifiers, position and overall ranks. Pagination retained.",
+      "captures": [
+        {
+          "event": "person_sport_rankings_1_2025.json",
+          "file": "tests/fixtures/reader_replay/person_sport_rankings_1_2025.json",
+          "sha256": "f018db477cd2454914e9091a7590735404272f508db8f51e7b25d259211f210b",
+          "endpoint": "on3.person_sport_rankings"
+        },
+        {
+          "event": "person_sport_rankings_2_2025.json",
+          "file": "tests/fixtures/reader_replay/person_sport_rankings_2_2025.json",
+          "sha256": "61bce5fe6c9b520592ece401e9138a7679292d7146e96b0e0fb3ff0495a973d6",
+          "endpoint": "on3.person_sport_rankings"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-29",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "First page, both person identifiers and six services per player. Preserve null ranks and ratings. Omit profile data and links.",
+      "captures": [
+        {
+          "event": "players_industry_comparision_list.json",
+          "file": "tests/fixtures/reader_replay/players_industry_comparision_list.json",
+          "sha256": "0ab0ad2e532744ac14569f07b62620bae6b6494dec4e088874a35c1c155294c4",
+          "endpoint": "on3.players_industry_comparision_list"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-29",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Evaluation identifiers, dates, flags, categories and author keys. Quote and video metadata without editorial content, media or links.",
+      "captures": [
+        {
+          "event": "person_89617_primary.json",
+          "file": "tests/fixtures/reader_replay/person_89617_primary.json",
+          "sha256": "fba551648271237fa99af4e98ad33f4b897339b52b4b71a78ae56937b38316ba",
+          "endpoint": "on3.person_primary_recruitment_evaluation"
+        },
+        {
+          "event": "person_15949_primary.json",
+          "file": "tests/fixtures/reader_replay/person_15949_primary.json",
+          "sha256": "cef56c4147463d64d1339b9fb87fccd2a0557a624c14c5509187d581f73275c3",
+          "endpoint": "on3.person_primary_recruitment_evaluation"
+        },
+        {
+          "event": "person_89617_evaluations.json",
+          "file": "tests/fixtures/reader_replay/person_89617_evaluations.json",
+          "sha256": "c522ea74e85c2430aae599c6927580da546c6beaa2dd0d1fe7c282c330d28710",
+          "endpoint": "on3.person_recruitment_evaluations"
+        },
+        {
+          "event": "person_15949_evaluations.json",
+          "file": "tests/fixtures/reader_replay/person_15949_evaluations.json",
+          "sha256": "96b0f437f38edf30325f422550a12209c6f4548d983a217122434b8edadde1da",
+          "endpoint": "on3.person_recruitment_evaluations"
+        },
+        {
+          "event": "quote_26.json",
+          "file": "tests/fixtures/reader_replay/quote_26.json",
+          "sha256": "06a3772430f7f8d9cc64018979dc9a79779cdb44e6dbde4c1e916699a3636e7d",
+          "endpoint": "on3.quotes_key"
+        },
+        {
+          "event": "video_159962.json",
+          "file": "tests/fixtures/reader_replay/video_159962.json",
+          "sha256": "5d44fcb29011602e3c3bf07f76cdc33cdddfb2b75794d4c01cc956f52edf8f5f",
+          "endpoint": "on3.videos_video_key"
+        }
+      ]
     }
   ]
 }

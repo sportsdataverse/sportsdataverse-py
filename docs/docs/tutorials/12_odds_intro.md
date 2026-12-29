@@ -108,9 +108,9 @@ games.group_by("sport_key").agg(games=pl.len(), next_game=pl.col("commence_time"
     │ ---                  ┆ ---   ┆ ---                  │
     │ str                  ┆ u32   ┆ str                  │
     ╞══════════════════════╪═══════╪══════════════════════╡
-    │ icehockey_nhl        ┆ 11    ┆ 2026-12-23T00:07:00Z │
-    │ basketball_nba       ┆ 8     ┆ 2026-12-23T00:10:00Z │
-    │ americanfootball_nfl ┆ 16    ┆ 2026-12-25T01:15:00Z │
+    │ icehockey_nhl        ┆ 17    ┆ 2026-12-29T00:10:00Z │
+    │ basketball_nba       ┆ 6     ┆ 2026-12-29T00:40:00Z │
+    │ americanfootball_nfl ┆ 17    ┆ 2026-12-29T01:15:00Z │
     └──────────────────────┴───────┴──────────────────────┘
 
 
@@ -121,9 +121,28 @@ One call returns every game at every book. `h2h` is the moneyline. Three markets
 board once and filter it as often as you like. `outcome_point` is the line and `outcome_price` the American odds
 (`odds_format="decimal"` changes that).
 
+A game can appear before any book posts a price. Keep those games visible on the board.
+Use only priced outcomes when comparing books. An empty comparison means the requested
+market has no quotes yet.
+
 
 ```python
+def odds_table(frame):
+    """Keep event rows even when every bookmaker or market is absent."""
+    columns = {
+        "commence_time": pl.String, "away_team": pl.String, "home_team": pl.String,
+        "event_id": pl.String, "bookmaker_key": pl.String, "market_key": pl.String,
+        "outcome_name": pl.String, "outcome_description": pl.String,
+        "outcome_point": pl.Float64, "outcome_price": pl.Float64,
+    }
+    missing = {key: dtype for key, dtype in columns.items() if key not in frame.columns}
+    if "outcome_price" in missing or frame["outcome_price"].null_count() == frame.height:
+        print("No prices posted for this request.")
+    return frame.with_columns(pl.Series(key, [None] * frame.height, dtype=dtype) for key, dtype in missing.items())
+
+
 board = odds.toa_sports_odds(sport=SPORT, regions="us", markets="h2h,spreads,totals")
+board = odds_table(board)
 board.select(
     "away_team", "home_team", "bookmaker_key", "market_key", "outcome_name", "outcome_point", "outcome_price"
 ).head(8)
@@ -139,22 +158,22 @@ board.select(
     │ str          ┆ str          ┆ ---         ┆ str        ┆ ---         ┆ ---         ┆ ---         │
     │              ┆              ┆ str         ┆            ┆ str         ┆ f64         ┆ i64         │
     ╞══════════════╪══════════════╪═════════════╪════════════╪═════════════╪═════════════╪═════════════╡
-    │ New Jersey   ┆ New York     ┆ fanduel     ┆ h2h        ┆ New Jersey  ┆ null        ┆ -162        │
-    │ Devils       ┆ Rangers      ┆             ┆            ┆ Devils      ┆             ┆             │
-    │ New Jersey   ┆ New York     ┆ fanduel     ┆ h2h        ┆ New York    ┆ null        ┆ 134         │
-    │ Devils       ┆ Rangers      ┆             ┆            ┆ Rangers     ┆             ┆             │
-    │ New Jersey   ┆ New York     ┆ fanduel     ┆ spreads    ┆ New Jersey  ┆ -1.5        ┆ 156         │
-    │ Devils       ┆ Rangers      ┆             ┆            ┆ Devils      ┆             ┆             │
-    │ New Jersey   ┆ New York     ┆ fanduel     ┆ spreads    ┆ New York    ┆ 1.5         ┆ -194        │
-    │ Devils       ┆ Rangers      ┆             ┆            ┆ Rangers     ┆             ┆             │
-    │ New Jersey   ┆ New York     ┆ fanduel     ┆ totals     ┆ Over        ┆ 6.5         ┆ -110        │
-    │ Devils       ┆ Rangers      ┆             ┆            ┆             ┆             ┆             │
-    │ New Jersey   ┆ New York     ┆ fanduel     ┆ totals     ┆ Under       ┆ 6.5         ┆ -110        │
-    │ Devils       ┆ Rangers      ┆             ┆            ┆             ┆             ┆             │
-    │ New Jersey   ┆ New York     ┆ betonlineag ┆ h2h        ┆ New Jersey  ┆ null        ┆ -155        │
-    │ Devils       ┆ Rangers      ┆             ┆            ┆ Devils      ┆             ┆             │
-    │ New Jersey   ┆ New York     ┆ betonlineag ┆ h2h        ┆ New York    ┆ null        ┆ 136         │
-    │ Devils       ┆ Rangers      ┆             ┆            ┆ Rangers     ┆             ┆             │
+    │ Detroit Red  ┆ Buffalo      ┆ draftkings  ┆ h2h        ┆ Buffalo     ┆ null        ┆ -125        │
+    │ Wings        ┆ Sabres       ┆             ┆            ┆ Sabres      ┆             ┆             │
+    │ Detroit Red  ┆ Buffalo      ┆ draftkings  ┆ h2h        ┆ Detroit Red ┆ null        ┆ 105         │
+    │ Wings        ┆ Sabres       ┆             ┆            ┆ Wings       ┆             ┆             │
+    │ Detroit Red  ┆ Buffalo      ┆ draftkings  ┆ spreads    ┆ Buffalo     ┆ -1.5        ┆ 195         │
+    │ Wings        ┆ Sabres       ┆             ┆            ┆ Sabres      ┆             ┆             │
+    │ Detroit Red  ┆ Buffalo      ┆ draftkings  ┆ spreads    ┆ Detroit Red ┆ 1.5         ┆ -238        │
+    │ Wings        ┆ Sabres       ┆             ┆            ┆ Wings       ┆             ┆             │
+    │ Detroit Red  ┆ Buffalo      ┆ draftkings  ┆ totals     ┆ Over        ┆ 6.5         ┆ 100         │
+    │ Wings        ┆ Sabres       ┆             ┆            ┆             ┆             ┆             │
+    │ Detroit Red  ┆ Buffalo      ┆ draftkings  ┆ totals     ┆ Under       ┆ 6.5         ┆ -120        │
+    │ Wings        ┆ Sabres       ┆             ┆            ┆             ┆             ┆             │
+    │ Detroit Red  ┆ Buffalo      ┆ fanatics    ┆ h2h        ┆ Buffalo     ┆ null        ┆ -125        │
+    │ Wings        ┆ Sabres       ┆             ┆            ┆ Sabres      ┆             ┆             │
+    │ Detroit Red  ┆ Buffalo      ┆ fanatics    ┆ h2h        ┆ Detroit Red ┆ null        ┆ 105         │
+    │ Wings        ┆ Sabres       ┆             ┆            ┆ Wings       ┆             ┆             │
     └──────────────┴──────────────┴─────────────┴────────────┴─────────────┴─────────────┴─────────────┘
 
 
@@ -165,7 +184,7 @@ The highest number is always the better one for you, whether it is +150 against 
 
 
 ```python
-moneylines = board.filter(pl.col("market_key") == "h2h")
+moneylines = board.filter(pl.col("market_key") == "h2h", pl.col("outcome_price").is_not_null())
 (
     moneylines.sort("outcome_price", descending=True)
     .group_by("commence_time", "away_team", "home_team", "outcome_name", maintain_order=True)
@@ -179,32 +198,32 @@ moneylines = board.filter(pl.col("market_key") == "h2h")
 
 
     shape: (10, 7)
-    ┌────────────────┬────────────────┬────────────────┬────────────────┬──────┬───────────────┬───────┐
-    │ commence_time  ┆ away_team      ┆ home_team      ┆ outcome_name   ┆ best ┆ at            ┆ worst │
-    │ ---            ┆ ---            ┆ ---            ┆ ---            ┆ ---  ┆ ---           ┆ ---   │
-    │ str            ┆ str            ┆ str            ┆ str            ┆ i64  ┆ str           ┆ i64   │
-    ╞════════════════╪════════════════╪════════════════╪════════════════╪══════╪═══════════════╪═══════╡
-    │ 2026-12-23T00: ┆ New Jersey     ┆ New York       ┆ New York       ┆ 140  ┆ bovada        ┆ 127   │
-    │ 07:00Z         ┆ Devils         ┆ Rangers        ┆ Rangers        ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ New Jersey     ┆ New York       ┆ New Jersey     ┆ -154 ┆ circasports   ┆ -165  │
-    │ 07:00Z         ┆ Devils         ┆ Rangers        ┆ Devils         ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Boston Bruins  ┆ New York       ┆ Boston Bruins  ┆ -109 ┆ circasports   ┆ -115  │
-    │ 08:00Z         ┆                ┆ Islanders      ┆                ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Boston Bruins  ┆ New York       ┆ New York       ┆ -102 ┆ betonlineag   ┆ -110  │
-    │ 08:00Z         ┆                ┆ Islanders      ┆ Islanders      ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Toronto Maple  ┆ Detroit Red    ┆ Detroit Red    ┆ -148 ┆ circasports   ┆ -160  │
-    │ 09:00Z         ┆ Leafs          ┆ Wings          ┆ Wings          ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Toronto Maple  ┆ Detroit Red    ┆ Toronto Maple  ┆ 132  ┆ fanduel       ┆ 123   │
-    │ 09:00Z         ┆ Leafs          ┆ Wings          ┆ Leafs          ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Buffalo Sabres ┆ Pittsburgh     ┆ Pittsburgh     ┆ 102  ┆ williamhill_u ┆ -106  │
-    │ 10:00Z         ┆                ┆ Penguins       ┆ Penguins       ┆      ┆ s             ┆       │
-    │ 2026-12-23T00: ┆ Buffalo Sabres ┆ Pittsburgh     ┆ Buffalo Sabres ┆ -112 ┆ circasports   ┆ -122  │
-    │ 10:00Z         ┆                ┆ Penguins       ┆                ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Montréal       ┆ Columbus Blue  ┆ Columbus Blue  ┆ 143  ┆ lowvig        ┆ 132   │
-    │ 11:00Z         ┆ Canadiens      ┆ Jackets        ┆ Jackets        ┆      ┆               ┆       │
-    │ 2026-12-23T00: ┆ Montréal       ┆ Columbus Blue  ┆ Montréal       ┆ -160 ┆ circasports   ┆ -170  │
-    │ 11:00Z         ┆ Canadiens      ┆ Jackets        ┆ Canadiens      ┆      ┆               ┆       │
-    └────────────────┴────────────────┴────────────────┴────────────────┴──────┴───────────────┴───────┘
+    ┌──────────────────┬─────────────┬──────────────────┬─────────────────┬──────┬─────────────┬───────┐
+    │ commence_time    ┆ away_team   ┆ home_team        ┆ outcome_name    ┆ best ┆ at          ┆ worst │
+    │ ---              ┆ ---         ┆ ---              ┆ ---             ┆ ---  ┆ ---         ┆ ---   │
+    │ str              ┆ str         ┆ str              ┆ str             ┆ i64  ┆ str         ┆ i64   │
+    ╞══════════════════╪═════════════╪══════════════════╪═════════════════╪══════╪═════════════╪═══════╡
+    │ 2026-12-29T00:10 ┆ Detroit Red ┆ Buffalo Sabres   ┆ Detroit Red     ┆ 107  ┆ bovada      ┆ 100   │
+    │ :00Z             ┆ Wings       ┆                  ┆ Wings           ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ Detroit Red ┆ Buffalo Sabres   ┆ Buffalo Sabres  ┆ -116 ┆ lowvig      ┆ -128  │
+    │ :00Z             ┆ Wings       ┆                  ┆                 ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ Tampa Bay   ┆ Carolina         ┆ Carolina        ┆ -230 ┆ betrivers   ┆ -250  │
+    │ :00Z             ┆ Lightning   ┆ Hurricanes       ┆ Hurricanes      ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ Tampa Bay   ┆ Carolina         ┆ Tampa Bay       ┆ 210  ┆ circasports ┆ 188   │
+    │ :00Z             ┆ Lightning   ┆ Hurricanes       ┆ Lightning       ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ Nashville   ┆ Florida Panthers ┆ Florida         ┆ -163 ┆ circasports ┆ -175  │
+    │ :00Z             ┆ Predators   ┆                  ┆ Panthers        ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ Nashville   ┆ Florida Panthers ┆ Nashville       ┆ 147  ┆ betonlineag ┆ 135   │
+    │ :00Z             ┆ Predators   ┆                  ┆ Predators       ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ Edmonton    ┆ Washington       ┆ Washington      ┆ -160 ┆ lowvig      ┆ -170  │
+    │ :00Z             ┆ Oilers      ┆ Capitals         ┆ Capitals        ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ Edmonton    ┆ Washington       ┆ Edmonton Oilers ┆ 149  ┆ betonlineag ┆ 134   │
+    │ :00Z             ┆ Oilers      ┆ Capitals         ┆                 ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ San Jose    ┆ Winnipeg Jets    ┆ San Jose Sharks ┆ 122  ┆ lowvig      ┆ 117   │
+    │ :00Z             ┆ Sharks      ┆                  ┆                 ┆      ┆             ┆       │
+    │ 2026-12-29T00:10 ┆ San Jose    ┆ Winnipeg Jets    ┆ Winnipeg Jets   ┆ -137 ┆ bovada      ┆ -146  │
+    │ :00Z             ┆ Sharks      ┆                  ┆                 ┆      ┆             ┆       │
+    └──────────────────┴─────────────┴──────────────────┴─────────────────┴──────┴─────────────┴───────┘
 
 
 
@@ -238,18 +257,18 @@ opinions.group_by("bookmaker_key").agg(
     │ ---            ┆ ---   ┆ ---          │
     │ str            ┆ u32   ┆ f64          │
     ╞════════════════╪═══════╪══════════════╡
-    │ betonlineag    ┆ 11    ┆ 3.13         │
-    │ lowvig         ┆ 11    ┆ 3.13         │
-    │ circasports    ┆ 11    ┆ 3.45         │
-    │ betus          ┆ 11    ┆ 3.96         │
-    │ bovada         ┆ 11    ┆ 4.09         │
-    │ williamhill_us ┆ 11    ┆ 4.23         │
-    │ betrivers      ┆ 11    ┆ 4.28         │
-    │ draftkings     ┆ 11    ┆ 4.38         │
-    │ fanduel        ┆ 11    ┆ 4.52         │
-    │ fanatics       ┆ 11    ┆ 4.56         │
-    │ betmgm         ┆ 11    ┆ 4.57         │
-    │ mybookieag     ┆ 11    ┆ 5.02         │
+    │ lowvig         ┆ 15    ┆ 3.12         │
+    │ betonlineag    ┆ 15    ┆ 3.13         │
+    │ circasports    ┆ 6     ┆ 3.18         │
+    │ betus          ┆ 15    ┆ 3.92         │
+    │ bovada         ┆ 17    ┆ 4.0          │
+    │ williamhill_us ┆ 17    ┆ 4.17         │
+    │ betrivers      ┆ 17    ┆ 4.25         │
+    │ draftkings     ┆ 17    ┆ 4.32         │
+    │ fanatics       ┆ 17    ┆ 4.49         │
+    │ fanduel        ┆ 17    ┆ 4.54         │
+    │ betmgm         ┆ 17    ┆ 4.6          │
+    │ mybookieag     ┆ 6     ┆ 4.96         │
     └────────────────┴───────┴──────────────┘
 
 
@@ -272,22 +291,22 @@ each game:
 
 
     shape: (10, 5)
-    ┌──────────────────────┬──────────────────────┬───────────────────────┬───────────┬───────┐
-    │ commence_time        ┆ away_team            ┆ home_team             ┆ home_wins ┆ books │
-    │ ---                  ┆ ---                  ┆ ---                   ┆ ---       ┆ ---   │
-    │ str                  ┆ str                  ┆ str                   ┆ f64       ┆ u32   │
-    ╞══════════════════════╪══════════════════════╪═══════════════════════╪═══════════╪═══════╡
-    │ 2026-12-23T00:07:00Z ┆ New Jersey Devils    ┆ New York Rangers      ┆ 0.409     ┆ 12    │
-    │ 2026-12-23T00:08:00Z ┆ Boston Bruins        ┆ New York Islanders    ┆ 0.495     ┆ 12    │
-    │ 2026-12-23T00:09:00Z ┆ Toronto Maple Leafs  ┆ Detroit Red Wings     ┆ 0.581     ┆ 12    │
-    │ 2026-12-23T00:10:00Z ┆ Buffalo Sabres       ┆ Pittsburgh Penguins   ┆ 0.483     ┆ 12    │
-    │ 2026-12-23T00:11:00Z ┆ Montréal Canadiens   ┆ Columbus Blue Jackets ┆ 0.402     ┆ 12    │
-    │ 2026-12-23T00:12:00Z ┆ St Louis Blues       ┆ Tampa Bay Lightning   ┆ 0.674     ┆ 12    │
-    │ 2026-12-23T01:08:00Z ┆ Los Angeles Kings    ┆ Minnesota Wild        ┆ 0.632     ┆ 12    │
-    │ 2026-12-23T01:09:00Z ┆ Winnipeg Jets        ┆ Nashville Predators   ┆ 0.582     ┆ 12    │
-    │ 2026-12-23T01:10:00Z ┆ Calgary Flames       ┆ Dallas Stars          ┆ 0.675     ┆ 12    │
-    │ 2026-12-23T02:39:20Z ┆ Vegas Golden Knights ┆ Anaheim Ducks         ┆ 0.477     ┆ 12    │
-    └──────────────────────┴──────────────────────┴───────────────────────┴───────────┴───────┘
+    ┌──────────────────────┬───────────────────────┬─────────────────────┬───────────┬───────┐
+    │ commence_time        ┆ away_team             ┆ home_team           ┆ home_wins ┆ books │
+    │ ---                  ┆ ---                   ┆ ---                 ┆ ---       ┆ ---   │
+    │ str                  ┆ str                   ┆ str                 ┆ f64       ┆ u32   │
+    ╞══════════════════════╪═══════════════════════╪═════════════════════╪═══════════╪═══════╡
+    │ 2026-12-29T00:10:00Z ┆ San Jose Sharks       ┆ Winnipeg Jets       ┆ 0.563     ┆ 12    │
+    │ 2026-12-29T00:10:00Z ┆ Detroit Red Wings     ┆ Buffalo Sabres      ┆ 0.53      ┆ 12    │
+    │ 2026-12-29T00:10:00Z ┆ Tampa Bay Lightning   ┆ Carolina Hurricanes ┆ 0.679     ┆ 12    │
+    │ 2026-12-29T00:10:00Z ┆ Edmonton Oilers       ┆ Washington Capitals ┆ 0.601     ┆ 12    │
+    │ 2026-12-29T00:10:00Z ┆ Nashville Predators   ┆ Florida Panthers    ┆ 0.605     ┆ 12    │
+    │ 2026-12-29T02:40:00Z ┆ Los Angeles Kings     ┆ Vancouver Canucks   ┆ 0.326     ┆ 12    │
+    │ 2026-12-30T00:10:00Z ┆ Dallas Stars          ┆ Ottawa Senators     ┆ 0.561     ┆ 10    │
+    │ 2026-12-30T00:10:00Z ┆ Columbus Blue Jackets ┆ Montréal Canadiens  ┆ 0.578     ┆ 10    │
+    │ 2026-12-30T00:10:00Z ┆ Carolina Hurricanes   ┆ Pittsburgh Penguins ┆ 0.35      ┆ 7     │
+    │ 2026-12-30T00:10:00Z ┆ Nashville Predators   ┆ Tampa Bay Lightning ┆ 0.609     ┆ 7     │
+    └──────────────────────┴───────────────────────┴─────────────────────┴───────────┴───────┘
 
 
 
@@ -298,7 +317,7 @@ Books disagree by half a point here and there. The median is a steady estimate, 
 
 ```python
 (
-    board.filter(pl.col("market_key") == "totals", pl.col("outcome_name") == "Over")
+    board.filter(pl.col("outcome_price").is_not_null(), pl.col("market_key") == "totals", pl.col("outcome_name") == "Over")
     .group_by("commence_time", "away_team", "home_team")
     .agg(
         total=pl.median("outcome_point"),
@@ -320,26 +339,26 @@ Books disagree by half a point here and there. The median is a steady estimate, 
     │ ---                 ┆ ---                ┆ ---                ┆ ---   ┆ ---    ┆ ---     ┆ ---   │
     │ str                 ┆ str                ┆ str                ┆ f64   ┆ f64    ┆ f64     ┆ u32   │
     ╞═════════════════════╪════════════════════╪════════════════════╪═══════╪════════╪═════════╪═══════╡
-    │ 2026-12-23T00:07:00 ┆ New Jersey Devils  ┆ New York Rangers   ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 12    │
+    │ 2026-12-29T00:10:00 ┆ Edmonton Oilers    ┆ Washington         ┆ 6.5   ┆ 6.0    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆                    ┆ Capitals           ┆       ┆        ┆         ┆       │
+    │ 2026-12-29T00:10:00 ┆ Nashville          ┆ Florida Panthers   ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆ Predators          ┆                    ┆       ┆        ┆         ┆       │
+    │ 2026-12-29T00:10:00 ┆ San Jose Sharks    ┆ Winnipeg Jets      ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 12    │
     │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T00:08:00 ┆ Boston Bruins      ┆ New York Islanders ┆ 6.0   ┆ 6.0    ┆ 6.5     ┆ 12    │
+    │ 2026-12-29T00:10:00 ┆ Detroit Red Wings  ┆ Buffalo Sabres     ┆ 6.5   ┆ 6.0    ┆ 6.5     ┆ 12    │
     │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T00:09:00 ┆ Toronto Maple      ┆ Detroit Red Wings  ┆ 6.0   ┆ 5.5    ┆ 6.0     ┆ 12    │
-    │ Z                   ┆ Leafs              ┆                    ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T00:10:00 ┆ Buffalo Sabres     ┆ Pittsburgh         ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 12    │
-    │ Z                   ┆                    ┆ Penguins           ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T00:11:00 ┆ Montréal Canadiens ┆ Columbus Blue      ┆ 6.0   ┆ 5.5    ┆ 6.5     ┆ 12    │
-    │ Z                   ┆                    ┆ Jackets            ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T00:12:00 ┆ St Louis Blues     ┆ Tampa Bay          ┆ 6.5   ┆ 6.0    ┆ 6.5     ┆ 12    │
-    │ Z                   ┆                    ┆ Lightning          ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T01:08:00 ┆ Los Angeles Kings  ┆ Minnesota Wild     ┆ 6.0   ┆ 5.5    ┆ 6.0     ┆ 12    │
+    │ 2026-12-29T00:10:00 ┆ Tampa Bay          ┆ Carolina           ┆ 6.0   ┆ 5.5    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆ Lightning          ┆ Hurricanes         ┆       ┆        ┆         ┆       │
+    │ 2026-12-29T02:40:00 ┆ Los Angeles Kings  ┆ Vancouver Canucks  ┆ 6.5   ┆ 6.0    ┆ 6.5     ┆ 12    │
     │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T01:09:00 ┆ Winnipeg Jets      ┆ Nashville          ┆ 6.0   ┆ 6.0    ┆ 6.5     ┆ 12    │
-    │ Z                   ┆                    ┆ Predators          ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T01:10:00 ┆ Calgary Flames     ┆ Dallas Stars       ┆ 5.5   ┆ 5.5    ┆ 5.5     ┆ 12    │
+    │ 2026-12-30T00:10:00 ┆ Dallas Stars       ┆ Ottawa Senators    ┆ 5.5   ┆ 5.5    ┆ 5.5     ┆ 10    │
     │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
-    │ 2026-12-23T02:39:20 ┆ Vegas Golden       ┆ Anaheim Ducks      ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 12    │
-    │ Z                   ┆ Knights            ┆                    ┆       ┆        ┆         ┆       │
+    │ 2026-12-30T00:10:00 ┆ Nashville          ┆ Tampa Bay          ┆ 6.5   ┆ 5.5    ┆ 6.5     ┆ 7     │
+    │ Z                   ┆ Predators          ┆ Lightning          ┆       ┆        ┆         ┆       │
+    │ 2026-12-30T00:10:00 ┆ Columbus Blue      ┆ Montréal Canadiens ┆ 6.0   ┆ 5.5    ┆ 6.0     ┆ 10    │
+    │ Z                   ┆ Jackets            ┆                    ┆       ┆        ┆         ┆       │
+    │ 2026-12-30T00:10:00 ┆ Carolina           ┆ Pittsburgh         ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 7     │
+    │ Z                   ┆ Hurricanes         ┆ Penguins           ┆       ┆        ┆         ┆       │
     └─────────────────────┴────────────────────┴────────────────────┴───────┴────────┴─────────┴───────┘
 
 
@@ -358,6 +377,7 @@ one_book = odds.toa_sports_odds(
     commence_time_from=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     commence_time_to=(now + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ"),
 )
+one_book = odds_table(one_book)
 one_book.select("commence_time", "away_team", "home_team", "outcome_name", "outcome_price").head(6)
 ```
 
@@ -365,24 +385,24 @@ one_book.select("commence_time", "away_team", "home_team", "outcome_name", "outc
 
 
     shape: (6, 5)
-    ┌────────────────────┬────────────────────┬────────────────────┬───────────────────┬───────────────┐
-    │ commence_time      ┆ away_team          ┆ home_team          ┆ outcome_name      ┆ outcome_price │
-    │ ---                ┆ ---                ┆ ---                ┆ ---               ┆ ---           │
-    │ str                ┆ str                ┆ str                ┆ str               ┆ i64           │
-    ╞════════════════════╪════════════════════╪════════════════════╪═══════════════════╪═══════════════╡
-    │ 2026-12-23T00:07:0 ┆ New Jersey Devils  ┆ New York Rangers   ┆ New Jersey Devils ┆ -162          │
-    │ 0Z                 ┆                    ┆                    ┆                   ┆               │
-    │ 2026-12-23T00:07:0 ┆ New Jersey Devils  ┆ New York Rangers   ┆ New York Rangers  ┆ 136           │
-    │ 0Z                 ┆                    ┆                    ┆                   ┆               │
-    │ 2026-12-23T00:08:0 ┆ Boston Bruins      ┆ New York Islanders ┆ Boston Bruins     ┆ -110          │
-    │ 0Z                 ┆                    ┆                    ┆                   ┆               │
-    │ 2026-12-23T00:08:0 ┆ Boston Bruins      ┆ New York Islanders ┆ New York          ┆ -110          │
-    │ 0Z                 ┆                    ┆                    ┆ Islanders         ┆               │
-    │ 2026-12-23T00:09:0 ┆ Toronto Maple      ┆ Detroit Red Wings  ┆ Detroit Red Wings ┆ -155          │
-    │ 0Z                 ┆ Leafs              ┆                    ┆                   ┆               │
-    │ 2026-12-23T00:09:0 ┆ Toronto Maple      ┆ Detroit Red Wings  ┆ Toronto Maple     ┆ 130           │
-    │ 0Z                 ┆ Leafs              ┆                    ┆ Leafs             ┆               │
-    └────────────────────┴────────────────────┴────────────────────┴───────────────────┴───────────────┘
+    ┌─────────────────────┬─────────────────────┬────────────────┬─────────────────────┬───────────────┐
+    │ commence_time       ┆ away_team           ┆ home_team      ┆ outcome_name        ┆ outcome_price │
+    │ ---                 ┆ ---                 ┆ ---            ┆ ---                 ┆ ---           │
+    │ str                 ┆ str                 ┆ str            ┆ str                 ┆ i64           │
+    ╞═════════════════════╪═════════════════════╪════════════════╪═════════════════════╪═══════════════╡
+    │ 2026-12-29T00:10:00 ┆ Detroit Red Wings   ┆ Buffalo Sabres ┆ Buffalo Sabres      ┆ -125          │
+    │ Z                   ┆                     ┆                ┆                     ┆               │
+    │ 2026-12-29T00:10:00 ┆ Detroit Red Wings   ┆ Buffalo Sabres ┆ Detroit Red Wings   ┆ 105           │
+    │ Z                   ┆                     ┆                ┆                     ┆               │
+    │ 2026-12-29T00:10:00 ┆ Tampa Bay Lightning ┆ Carolina       ┆ Carolina Hurricanes ┆ -238          │
+    │ Z                   ┆                     ┆ Hurricanes     ┆                     ┆               │
+    │ 2026-12-29T00:10:00 ┆ Tampa Bay Lightning ┆ Carolina       ┆ Tampa Bay Lightning ┆ 195           │
+    │ Z                   ┆                     ┆ Hurricanes     ┆                     ┆               │
+    │ 2026-12-29T00:10:00 ┆ Edmonton Oilers     ┆ Washington     ┆ Edmonton Oilers     ┆ 142           │
+    │ Z                   ┆                     ┆ Capitals       ┆                     ┆               │
+    │ 2026-12-29T00:10:00 ┆ Edmonton Oilers     ┆ Washington     ┆ Washington Capitals ┆ -170          │
+    │ Z                   ┆                     ┆ Capitals       ┆                     ┆               │
+    └─────────────────────┴─────────────────────┴────────────────┴─────────────────────┴───────────────┘
 
 
 
@@ -395,7 +415,13 @@ offers for it:
 ```python
 next_game = games["id"][0]
 menu = odds.toa_event_markets(sport=SPORT, event_id=next_game)
-menu.group_by("bookmaker_key").agg(markets=pl.col("market_key").n_unique()).sort("markets", descending=True).head(8)
+if {"market_key", "bookmaker_key"} <= set(menu.columns):
+    menu = (
+        menu.group_by("bookmaker_key")
+        .agg(markets=pl.col("market_key").n_unique())
+        .sort("markets", descending=True)
+    )
+menu.head(8)
 ```
 
 
@@ -407,13 +433,13 @@ menu.group_by("bookmaker_key").agg(markets=pl.col("market_key").n_unique()).sort
     │ ---            ┆ ---     │
     │ str            ┆ u32     │
     ╞════════════════╪═════════╡
-    │ fanduel        ┆ 49      │
-    │ draftkings     ┆ 37      │
-    │ bovada         ┆ 35      │
-    │ betrivers      ┆ 25      │
-    │ williamhill_us ┆ 20      │
-    │ betonlineag    ┆ 14      │
-    │ betmgm         ┆ 13      │
+    │ fanduel        ┆ 51      │
+    │ draftkings     ┆ 41      │
+    │ bovada         ┆ 37      │
+    │ betmgm         ┆ 35      │
+    │ betrivers      ┆ 27      │
+    │ williamhill_us ┆ 23      │
+    │ betonlineag    ┆ 16      │
     │ fanatics       ┆ 13      │
     └────────────────┴─────────┘
 
@@ -431,7 +457,7 @@ player_prop = {
 }[SPORT]
 props = odds.toa_event_odds(sport=SPORT, event_id=next_game, markets=player_prop)
 (
-    props.filter(pl.col("outcome_name") == "Over")
+    odds_table(props).filter(pl.col("outcome_price").is_not_null(), pl.col("outcome_name") == "Over")
     .select("outcome_description", "outcome_point", "bookmaker_key", "outcome_price")
     .sort("outcome_description", "outcome_point", "outcome_price", descending=[False, False, True])
     .head(12)
@@ -447,18 +473,18 @@ props = odds.toa_event_odds(sport=SPORT, event_id=next_game, markets=player_prop
     │ ---                 ┆ ---           ┆ ---            ┆ ---           │
     │ str                 ┆ f64           ┆ str            ┆ i64           │
     ╞═════════════════════╪═══════════════╪════════════════╪═══════════════╡
-    │ Adam Fox            ┆ 0.5           ┆ betmgm         ┆ -125          │
-    │ Adam Fox            ┆ 0.5           ┆ williamhill_us ┆ -127          │
-    │ Adam Fox            ┆ 0.5           ┆ betonlineag    ┆ -127          │
-    │ Adam Fox            ┆ 0.5           ┆ draftkings     ┆ -135          │
-    │ Alexis Lafrenière   ┆ 0.5           ┆ williamhill_us ┆ -128          │
-    │ Alexis Lafrenière   ┆ 0.5           ┆ betonlineag    ┆ -135          │
-    │ Alexis Lafrenière   ┆ 0.5           ┆ betmgm         ┆ -135          │
-    │ Alexis Lafrenière   ┆ 0.5           ┆ draftkings     ┆ -150          │
-    │ Anthony Mantha      ┆ 0.5           ┆ williamhill_us ┆ 135           │
-    │ Anthony Mantha      ┆ 0.5           ┆ betonlineag    ┆ 132           │
-    │ Anthony Mantha      ┆ 0.5           ┆ betmgm         ┆ 130           │
-    │ Anthony Mantha      ┆ 0.5           ┆ draftkings     ┆ 125           │
+    │ Albert Johansson    ┆ 0.5           ┆ draftkings     ┆ 370           │
+    │ Alex DeBrincat      ┆ 0.5           ┆ betonlineag    ┆ -172          │
+    │ Alex DeBrincat      ┆ 0.5           ┆ betmgm         ┆ -175          │
+    │ Alex DeBrincat      ┆ 0.5           ┆ williamhill_us ┆ -190          │
+    │ Alex DeBrincat      ┆ 0.5           ┆ draftkings     ┆ -190          │
+    │ Andrew Copp         ┆ 0.5           ┆ williamhill_us ┆ 113           │
+    │ Andrew Copp         ┆ 0.5           ┆ betonlineag    ┆ 112           │
+    │ Andrew Copp         ┆ 0.5           ┆ draftkings     ┆ 105           │
+    │ Andrew Copp         ┆ 0.5           ┆ betmgm         ┆ 100           │
+    │ Anton Johansson     ┆ 0.5           ┆ draftkings     ┆ 330           │
+    │ Beck Malenstyn      ┆ 0.5           ┆ draftkings     ┆ 400           │
+    │ Braden Schneider    ┆ 0.5           ┆ draftkings     ┆ 320           │
     └─────────────────────┴───────────────┴────────────────┴───────────────┘
 
 
@@ -486,20 +512,20 @@ pl.DataFrame(
 
 
     shape: (8, 5)
-    ┌──────────────────────┬───────────────────────┬─────────┬─────────────────────┬─────────┐
-    │ start                ┆ 1_name                ┆ 1_score ┆ 2_name              ┆ 2_score │
-    │ ---                  ┆ ---                   ┆ ---     ┆ ---                 ┆ ---     │
-    │ str                  ┆ str                   ┆ str     ┆ str                 ┆ str     │
-    ╞══════════════════════╪═══════════════════════╪═════════╪═════════════════════╪═════════╡
-    │ 2026-12-19T17:08:41Z ┆ New Jersey Devils     ┆ 5       ┆ Boston Bruins       ┆ 2       │
-    │ 2026-12-19T18:08:16Z ┆ Florida Panthers      ┆ 4       ┆ Calgary Flames      ┆ 1       │
-    │ 2026-12-19T20:45:03Z ┆ Edmonton Oilers       ┆ 3       ┆ Utah Mammoth        ┆ 2       │
-    │ 2026-12-20T00:08:27Z ┆ Washington Capitals   ┆ 2       ┆ St Louis Blues      ┆ 5       │
-    │ 2026-12-20T00:09:14Z ┆ Columbus Blue Jackets ┆ 6       ┆ Los Angeles Kings   ┆ 5       │
-    │ 2026-12-20T00:15:00Z ┆ Minnesota Wild        ┆ 3       ┆ Montréal Canadiens  ┆ 4       │
-    │ 2026-12-20T00:15:05Z ┆ Toronto Maple Leafs   ┆ 1       ┆ Tampa Bay Lightning ┆ 5       │
-    │ 2026-12-20T00:16:30Z ┆ Winnipeg Jets         ┆ 4       ┆ Dallas Stars        ┆ 2       │
-    └──────────────────────┴───────────────────────┴─────────┴─────────────────────┴─────────┘
+    ┌──────────────────────┬─────────────────────┬─────────┬───────────────────────┬─────────┐
+    │ start                ┆ 1_name              ┆ 1_score ┆ 2_name                ┆ 2_score │
+    │ ---                  ┆ ---                 ┆ ---     ┆ ---                   ┆ ---     │
+    │ str                  ┆ str                 ┆ str     ┆ str                   ┆ str     │
+    ╞══════════════════════╪═════════════════════╪═════════╪═══════════════════════╪═════════╡
+    │ 2026-12-26T23:08:00Z ┆ Florida Panthers    ┆ 4       ┆ Tampa Bay Lightning   ┆ 1       │
+    │ 2026-12-27T00:08:00Z ┆ Boston Bruins       ┆ 5       ┆ New York Islanders    ┆ 2       │
+    │ 2026-12-27T00:08:00Z ┆ Buffalo Sabres      ┆ 5       ┆ New Jersey Devils     ┆ 1       │
+    │ 2026-12-27T00:08:00Z ┆ Carolina Hurricanes ┆ 8       ┆ Pittsburgh Penguins   ┆ 2       │
+    │ 2026-12-27T00:08:00Z ┆ Nashville Predators ┆ 3       ┆ Detroit Red Wings     ┆ 1       │
+    │ 2026-12-27T00:08:00Z ┆ Montréal Canadiens  ┆ 3       ┆ Toronto Maple Leafs   ┆ 2       │
+    │ 2026-12-27T00:15:00Z ┆ Minnesota Wild      ┆ 2       ┆ Winnipeg Jets         ┆ 3       │
+    │ 2026-12-27T01:08:00Z ┆ Washington Capitals ┆ 6       ┆ Columbus Blue Jackets ┆ 4       │
+    └──────────────────────┴─────────────────────┴─────────┴───────────────────────┴─────────┘
 
 
 
@@ -563,7 +589,7 @@ odds.toa_usage()
     │ ---                ┆ ---           ┆ ---       │
     │ i64                ┆ i64           ┆ i64       │
     ╞════════════════════╪═══════════════╪═══════════╡
-    │ 571309             ┆ 4428691       ┆ 1         │
+    │ 293775             ┆ 4706225       ┆ 1         │
     └────────────────────┴───────────────┴───────────┘
 
 

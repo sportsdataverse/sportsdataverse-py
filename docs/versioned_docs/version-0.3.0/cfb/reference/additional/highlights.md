@@ -386,7 +386,7 @@ trimmed = game.run_processing_pipeline()
 
 ### cfb_advanced_stats {#cfb_advanced_stats}
 
-`cfb_advanced_stats(seasons: 'Union[int, list[int]]', *, adjust: 'bool' = True, exclude_garbage: 'bool' = True, as_of_date: 'Optional[datetime.date]' = None, config: 'Optional[AdjustConfig]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`cfb_advanced_stats(seasons: 'int | list[int]', *, adjust: 'bool' = True, exclude_garbage: 'bool' = True, as_of_date: 'datetime.date | None' = None, config: 'AdjustConfig | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Team-season CFB advanced stats: efficiency, explosiveness, havoc.
 
@@ -400,11 +400,11 @@ iterative solver.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
+| `seasons` | `int \| list[int]` |  | season or list of seasons (hosted pbp covers 2002-2021). |
 | `adjust` | `bool` | `True` | add `adj_*` opponent-adjusted columns + EPA ranks. |
 | `exclude_garbage` | `bool` | `True` | drop Connelly garbage-time plays. |
-| `as_of_date` | `Optional[date]` | `None` | leakage boundary -- only plays strictly before this date contribute. |
-| `config` | `Optional[AdjustConfig]` | `None` | `AdjustConfig` for the solver. |
+| `as_of_date` | `date \| None` | `None` | leakage boundary -- only plays strictly before this date contribute. |
+| `config` | `AdjustConfig \| None` | `None` | `AdjustConfig` for the solver. |
 | `return_as_pandas` | `bool` | `False` | return a pandas `DataFrame` instead of polars. |
 
 **Returns**
@@ -460,28 +460,26 @@ df.sort("adj_off_epa_play", descending=True).head()
 
 Compute college football standings with conference ranks and champions.
 
-Engine design adapted from nflseedR (MIT, Sebastian Carl & Lee Sharpe); see the module docstring for the
-documented CFB simplifications, and its "Official per-conference tiebreakers (registry)" section for how
-`CONFERENCE_TIEBREAKERS` overrides the generic cascade for the SEC, Big Ten, Big 12, ACC, MAC, American,
-Conference USA, Mountain West, Sun Belt and (from 2026) Pac-12.
+Adapted from nflseedR (MIT, Sebastian Carl & Lee Sharpe). The module documents CFB-specific
+assumptions and the `CONFERENCE_TIEBREAKERS` rules that override the generic cascade.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `games` | `FrameLike` |  | Game results with columns `sim` (or `season`), `week`, `game_type` (`REG` \| `CONF_CHAMP` \| `POST`), `home_team`, `away_team`, `result` (home margin: home - away; null = unplayed), optional `neutral` (0/1), and optional `home_points`/`away_points` (per-game scores — feeds the SEC capped-scoring-margin rung; `cfb_games_from_schedule` emits both). Either optional input absent -> that rung is skipped, not an error. Optional `conf_game` (bool; the schedule's flag, from `cfb_games_from_schedule`): `False` keeps a same-conference game out of conference play and its tiebreakers (overall record and Big 12 `total_wins` keep it). |
-| `teams` | `FrameLike` |  | Team table with columns `team` and `conference` (null or `"FBS Independents"` marks an independent), and an optional `division` column (`"FBS"`/`"FCS"` or similar) that feeds the Big 12 `total_wins` FCS cap and keeps non-FBS teams out of CFP seeding (see `cfb_playoff_seeds`); absent -> the cap degrades to uncapped win totals, noted in `tiebreak_notes`. Optional `conf_division` (in-conference division name: with two or more divisions each division's best eligible team is champion and the champions take the top ranks (1-2 for two divisions); it also feeds the Sun Belt `div_pct` rung) and `postseason_eligible` (bool; an explicit `False` team is ranked behind every eligible one so it cannot hold a championship-game berth, while its games still count). |
-| `tiebreaker_depth` | `str` | `'SOS'` | One of `"RANDOM"`, `"PRE-SOV"`, `"SOS"`, `"POINTS"` — the nflseedR depth ladder. Steps beyond the chosen depth are skipped and remaining ties are broken by coin flip. Gates ONLY the generic fallback cascade; registered official conference procedures (below) always run in full. |
-| `playoff_seeds` | `int \| None` | `None` | If set, adds a `seed` column via `cfb_playoff_seeds` with this field size (the season's CFP selection rule, resolved like the tiebreaker epochs). |
-| `rankings` | `FrameLike \| None` | `None` | Optional committee-style rankings frame (`team`, `rank`) forwarded to `cfb_playoff_seeds`. |
+| `games` | `FrameLike` |  | One row per game with `sim` or `season`, `week`, `game_type` (`REG`, `CONF_CHAMP` or `POST`), `home_team`, `away_team` and `result` (home margin, null if unplayed). Optional columns include `neutral` (0/1), `home_points` and `away_points` (both required for SEC capped scoring margin), and `conf_game`. A false `conf_game` excludes a same-conference matchup from conference records and tiebreakers while preserving overall records and Big 12 `total_wins`. |
+| `teams` | `FrameLike` |  | `team` and `conference` (null or `"FBS Independents"` for independents). Supply `division` (FBS/FCS) to cap Big 12 FCS wins and exclude non-FBS teams from seeding. Without it, wins are uncapped and the notes explain why. When a conference has multiple `conf_division` values, eligible division winners take the top ranks and championship slots. This field also feeds the Sun Belt division percentage. Teams with `postseason_eligible=False` rank behind eligible teams but their games count. |
+| `tiebreaker_depth` | `str` | `'SOS'` | `"RANDOM"`, `"PRE-SOV"`, `"SOS"` or `"POINTS"`. This controls how far the generic cascade runs before a coin flip. Official conference rules run in full. |
+| `playoff_seeds` | `int \| None` | `None` | Optional field size for `cfb_playoff_seeds`. Adds `seed`. |
+| `rankings` | `FrameLike \| None` | `None` | Optional committee rankings (`team`, `rank`) for CFP seeding. |
 | `tiebreaker_data` | `dict[str, FrameLike] \| None` | `None` | Optional external inputs for the registry rungs, as a dict of frames: `"analytics_ratings"` (`team`, `rating` — the `analytics_rating` rung: Big Ten/Big 12/ACC/MAC, and the American/CUSA/Mountain West/Sun Belt/Pac-12 metric composites), `"cfp_rankings"` (`team`, `rank` — the `cfp_ranked_final_week` clause of the American/CUSA/Sun Belt and the Pac-12 two-team `cfp_ranking` rung) and `"apr"` (`team`, `apr` — the CUSA `apr` rung). Missing -> the rung is skipped, noted. |
-| `season` | `int \| None` | `None` | Season whose rules apply (registry epochs and the CFP selection rule) to every sim. `None` (default): when `games` is keyed by `season` each id is its own season, otherwise (plain `sim` ids) the current rules apply. |
+| `season` | `int \| None` | `None` | Override conference and CFP rules for every simulation. By default a `season` key selects each year's rules, while a `sim` key selects current rules. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-| `rng` | `Generator \| None` | `None` | Optional numpy Generator used only for coin-flip tiebreaks (simulations pass their seeded generator through here). |
+| `rng` | `Generator \| None` | `None` | Optional numpy generator for coin flips, shared with the simulator when supplied. |
 
 **Returns**
 
-A polars (or pandas) DataFrame with one row per (sim, team): overall record (`games`/`wins`/`losses`/`ties`/`win_pct`/ `pd`), conference record (`conf_*`), `sov`, `sos`, `conf_rank` (null for independents), `conf_champ`, `division` (if `teams` has it) and, with `playoff_seeds`, `seed`. The result also carries a `tiebreak_notes` list of skipped-rung messages (see the module docstring): `result.tiebreak_notes` for a polars frame, `result.attrs["tiebreak_notes"]` for a pandas frame (pandas' own metadata mechanism — avoids its "new attribute" warning).
+One row per simulation and team with `games`, `wins`, `losses`, `ties`, `win_pct`, `pd`, conference records (`conf_*`), `sov`, `sos`, `conf_rank` (null for independents), `conf_champ`, and optional `division` and `seed`. Read skipped steps from `result.tiebreak_notes` in polars or `result.attrs["tiebreak_notes"]` in pandas.
 
 | col_name | type | description |
 |---|---|---|
@@ -509,7 +507,7 @@ A polars (or pandas) DataFrame with one row per (sim, team): overall record (`ga
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If required columns are missing, `tiebreaker_depth` / `game_type` values are invalid, or `teams` / `rankings` / a `tiebreaker_data` frame has duplicate team rows. |
+| `ValueError` | For missing columns, invalid tiebreaker depth or game type, or duplicate team rows in `teams`, `rankings` or any `tiebreaker_data` frame. |
 
 **Example**
 
@@ -525,10 +523,6 @@ games = pl.DataFrame({
 })
 teams = pl.DataFrame({"team": ["A", "B"], "conference": ["X", "X"]})
 print(cfb_standings(games, teams))
-
-# With CFP seeds from committee rankings
-
-st = cfb_standings(games, teams, playoff_seeds=12, rankings=ranks_df)
 
 # With an official-registry analytics rating input
 
@@ -955,7 +949,7 @@ sched = load_cfb_schedule(seasons=[most_recent_cfb_season()])
 
 ### to_cfbfastr {#to_cfbfastr}
 
-`to_cfbfastr(pbp: 'pl.DataFrame', *, season: "'Optional[int]'" = None, week: "'Optional[int]'" = None, drives: "'Optional[pl.DataFrame]'" = None, linescore: "'Optional[pl.DataFrame]'" = None, drive_titles: "'Optional[pl.DataFrame]'" = None, ot_drives: "'Optional[pl.DataFrame]'" = None, scoring_summary: "'Optional[pl.DataFrame]'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`to_cfbfastr(pbp: 'pl.DataFrame', *, season: 'int | None' = None, week: 'int | None' = None, drives: 'pl.DataFrame | None' = None, linescore: 'pl.DataFrame | None' = None, drive_titles: 'pl.DataFrame | None' = None, ot_drives: 'pl.DataFrame | None' = None, scoring_summary: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 cfbfastR-named play frame from the NCAA structural pbp frame.
 
@@ -964,13 +958,13 @@ cfbfastR-named play frame from the NCAA structural pbp frame.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | Output of `sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_pbp` (one game). |
-| `season` | `Optional[int]` | `None` | Season year (2025 = fall-2025), written to `season`/`year`. |
-| `week` | `Optional[int]` | `None` | Optional week number (from the schedule master). |
-| `drives` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives` frame -- refines `period` per drive when quarter markers are missing from the pbp page. |
-| `linescore` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_linescore` frame -- provides `home`/`away` team names and the official per-team finals. |
-| `drive_titles` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_drive_titles` frame -- authoritative per-drive team labels (fixes graduated-parser team truncation) and running-score checkpoints the play-level score snaps to at each drive boundary (self-heals OT scoring rules + missed events). |
-| `ot_drives` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives` frame for the OT-synthesis pass -- overtime rows (`period > 4`) are selected internally, so the full drives frame can be passed as-is. |
-| `scoring_summary` | `Optional[DataFrame]` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_scoring_summary` frame -- running-score checkpoints for the synthesized OT rows and the final-drive snap. |
+| `season` | `int \| None` | `None` | Season year (2025 = fall-2025), written to `season`/`year`. |
+| `week` | `int \| None` | `None` | Optional week number (from the schedule master). |
+| `drives` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives` frame -- refines `period` per drive when quarter markers are missing from the pbp page. |
+| `linescore` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_linescore` frame -- provides `home`/`away` team names and the official per-team finals. |
+| `drive_titles` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_drive_titles` frame -- authoritative per-drive team labels (fixes graduated-parser team truncation) and running-score checkpoints the play-level score snaps to at each drive boundary (self-heals OT scoring rules + missed events). |
+| `ot_drives` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives` frame for the OT-synthesis pass -- overtime rows (`period > 4`) are selected internally, so the full drives frame can be passed as-is. |
+| `scoring_summary` | `DataFrame \| None` | `None` | Optional `sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_scoring_summary` frame -- running-score checkpoints for the synthesized OT rows and the final-drive snap. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of `polars`. |
 
 **Returns**

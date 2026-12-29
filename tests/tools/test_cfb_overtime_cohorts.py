@@ -85,3 +85,17 @@ def test_either_calibration_vintage_disqualifies_even_one_overlapping_game():
     for earlier in (original, current):
         with pytest.raises(ValueError, match=str(earlier["game_id"][0])):
             _check_independence(earlier.head(1), current, original)
+
+
+def test_reliability_bins_preserve_period_counts_and_holdout_exclusions():
+    report = compare(FIXTURE)
+    for sample in ("current", "season_holdout_2026"):
+        stats = report[sample]
+        for rule, bins in stats["reliability_by_decile"].items():
+            assert sum(group["starts"] for group in bins.values()) == stats[rule]["starts"]
+            for decile, group in bins.items():
+                assert int(decile) / 10 <= group["predicted"] <= (int(decile) + 1) / 10
+    assert report["season_holdout_2026"]["reliability_by_decile"]["shootout_period"] == {}
+    old = pl.read_csv(FIXTURE / "opening_626.csv")
+    with pytest.raises(ValueError, match="overlaps"):
+        _check_independence(old.head(1).with_columns(pl.col("game_id").cast(pl.String)), old)

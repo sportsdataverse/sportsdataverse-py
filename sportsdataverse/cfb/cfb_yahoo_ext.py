@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 import warnings
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Union, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 import polars as pl
 
@@ -51,15 +51,15 @@ def _clean(name: Any) -> str:
     return re.sub(r"\W+", "_", str(name)).strip("_").lower() or "v"
 
 
-def _shangrila_get(query_name: str, params: Dict[str, Any], **kwargs: Any) -> Dict[str, Any]:
+def _shangrila_get(query_name: str, params: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     """GET a shangrila persisted query, merging the common locale params."""
     merged = {"lang": "en-US", "region": "US", "tz": "America/Chicago", **params}
     return _get(f"{SHANGRILA_BASE}/{query_name}", params=merged, headers=_HEADERS, **kwargs)
 
 
-def _entity_cols(row: Dict[str, Any]) -> Dict[str, Any]:
+def _entity_cols(row: dict[str, Any]) -> dict[str, Any]:
     """player|team header -> flat id/name columns."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     ent = row.get("player") or row.get("team") or {}
     if "playerId" in ent:
         out["player_id"] = ent.get("playerId")
@@ -73,11 +73,11 @@ def _entity_cols(row: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def _flatten_modern(payload: Dict[str, Any], sport_key: str) -> List[Dict[str, Any]]:
+def _flatten_modern(payload: dict[str, Any], sport_key: str) -> list[dict[str, Any]]:
     """data.leagues[0].<sport_key>[] -> wide rows (one column per statId)."""
     leagues = (payload.get("data") or {}).get("leagues") or [{}]
     rows_in = leagues[0].get(sport_key, []) if leagues else []
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for row in rows_in:
         rec = _entity_cols(row)
         for s in row.get("stats", []) or []:
@@ -88,11 +88,11 @@ def _flatten_modern(payload: Dict[str, Any], sport_key: str) -> List[Dict[str, A
     return out
 
 
-def _flatten_legacy(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _flatten_legacy(payload: dict[str, Any]) -> list[dict[str, Any]]:
     """data.leagues[0].leaders[] -> wide rows (one column per statId)."""
     leagues = (payload.get("data") or {}).get("leagues") or [{}]
     leaders = leagues[0].get("leaders", []) if leagues else []
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for row in leaders:
         rec = _entity_cols(row)
         for s in row.get("stats", []) or []:
@@ -103,7 +103,7 @@ def _flatten_legacy(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def _frame(rows: List[Dict[str, Any]], return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+def _frame(rows: list[dict[str, Any]], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Materialize flattened rows as a polars (default) or pandas DataFrame.
 
     ``strict=False`` is required because Yahoo payloads can mix value types
@@ -128,7 +128,7 @@ def yahoo_cfb_player_season_stats(
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def yahoo_cfb_player_season_stats(
     season: int = ...,
@@ -139,7 +139,7 @@ def yahoo_cfb_player_season_stats(
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def yahoo_cfb_player_season_stats(
     season: int = ...,
@@ -160,7 +160,7 @@ def yahoo_cfb_player_season_stats(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Yahoo CFB player season stats (modern; one wide row per player).
 
     Wraps the shangrila ``leagueStatsIndividual`` query, which returns every
@@ -255,7 +255,7 @@ def yahoo_cfb_team_season_stats(
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def yahoo_cfb_team_season_stats(
     season: int = ...,
@@ -265,7 +265,7 @@ def yahoo_cfb_team_season_stats(
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def yahoo_cfb_team_season_stats(
     season: int = ...,
@@ -284,7 +284,7 @@ def yahoo_cfb_team_season_stats(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Yahoo CFB team season stats (modern; one wide row per team).
 
     Wraps the shangrila ``leagueStatsByTeam`` query (all stat groups in one
@@ -351,7 +351,7 @@ def yahoo_cfb_player_season_stats_legacy(
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def yahoo_cfb_player_season_stats_legacy(
     season: int = ...,
@@ -363,7 +363,7 @@ def yahoo_cfb_player_season_stats_legacy(
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def yahoo_cfb_player_season_stats_legacy(
     season: int = ...,
@@ -386,7 +386,7 @@ def yahoo_cfb_player_season_stats_legacy(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Yahoo CFB legacy per-category player leaders (one wide row per player).
 
     Wraps the legacy ``seasonStatsFootball{Category}Ncaaf`` query (one stat
@@ -458,7 +458,7 @@ def yahoo_cfb_team_season_stats_legacy(
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def yahoo_cfb_team_season_stats_legacy(
     season: int = ...,
@@ -470,7 +470,7 @@ def yahoo_cfb_team_season_stats_legacy(
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def yahoo_cfb_team_season_stats_legacy(
     season: int = ...,
@@ -493,7 +493,7 @@ def yahoo_cfb_team_season_stats_legacy(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Yahoo CFB legacy per-category team stats (one wide row per team).
 
     Wraps the legacy ``seasonTeamStatsFootball{Category}`` query (one stat
@@ -564,7 +564,7 @@ def yahoo_cfb_team_season_stats_legacy(
 #: ~3 KB of URL) answers in one call, so chunk only well past that.
 _SCOREBOARD_CHUNK = 150
 
-_SCOREBOARD_SCHEMA: Dict[str, Any] = {
+_SCOREBOARD_SCHEMA: dict[str, Any] = {
     "game_id": pl.Utf8,
     "display_name": pl.Utf8,
     "start_time": pl.Utf8,
@@ -588,25 +588,25 @@ _SCOREBOARD_SCHEMA: Dict[str, Any] = {
 }
 
 
-def _games(payload: Any) -> List[Dict[str, Any]]:
+def _games(payload: Any) -> list[dict[str, Any]]:
     """``data.games`` of a shangrila game query, or ``[]``."""
     data = payload.get("data") if isinstance(payload, dict) else None
     games = data.get("games") if isinstance(data, dict) else None
     return [g for g in games or [] if isinstance(g, dict)]
 
 
-def _id_head(ids: List[str]) -> tuple[str, int]:
+def _id_head(ids: list[str]) -> tuple[str, int]:
     """The first three ids, comma-joined, and how many more there are."""
     return ", ".join(ids[:3]), max(len(ids) - 3, 0)
 
 
-def _id_list(ids: List[str]) -> str:
+def _id_list(ids: list[str]) -> str:
     """``"a, b, c, +k more"`` -- an id list short enough for an error message."""
     head, more = _id_head(ids)
     return head + (f", +{more} more" if more else "")
 
 
-def _scoreboard_row(game: Dict[str, Any]) -> Dict[str, Any]:
+def _scoreboard_row(game: dict[str, Any]) -> dict[str, Any]:
     """One scoreboardGame entry -> one flat scoreboard row."""
     home = game.get("homeTeam") or {}
     away = game.get("awayTeam") or {}
@@ -634,7 +634,7 @@ def _scoreboard_row(game: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _scoreboard_chunk(listed: List[str], /, **kwargs: Any) -> List[Dict[str, Any]]:
+def _scoreboard_chunk(listed: list[str], /, **kwargs: Any) -> list[dict[str, Any]]:
     """``scoreboardGame`` for one chunk of listed ids: each requested id once, in answer order.
 
     leagueGameIdsByDate listed these games, so "nothing" here (a 404, a 204, an empty body or no games)
@@ -650,7 +650,7 @@ def _scoreboard_chunk(listed: List[str], /, **kwargs: Any) -> List[Dict[str, Any
         ) from exc
     # keep only requested ids, first occurrence: duplicates, null and unrequested ids are dropped
     wanted = set(listed)
-    found: Dict[str, Dict[str, Any]] = {}
+    found: dict[str, dict[str, Any]] = {}
     for game in _games(raw):
         gid = game.get("gameId")
         if isinstance(gid, str) and gid in wanted and gid not in found:
@@ -678,7 +678,7 @@ def yahoo_cfb_scoreboard(
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def yahoo_cfb_scoreboard(
     season: int,
@@ -688,7 +688,7 @@ def yahoo_cfb_scoreboard(
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def yahoo_cfb_scoreboard(
     season: int,
@@ -707,7 +707,7 @@ def yahoo_cfb_scoreboard(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Yahoo CFB scoreboard (one row per game).
 
     Two shangrila calls: ``leagueGameIdsByDate`` lists the week's game ids
@@ -776,7 +776,7 @@ def yahoo_cfb_scoreboard(
         )
     # deduped once, in listing order, so a repeated id cannot skew "n of m"
     ids = list(dict.fromkeys(g.get("gameId") for g in leagues[0].get("games") or [] if g.get("gameId")))
-    games: List[Dict[str, Any]] = []
+    games: list[dict[str, Any]] = []
     for i in range(0, len(ids), _SCOREBOARD_CHUNK):
         games += _scoreboard_chunk(ids[i : i + _SCOREBOARD_CHUNK], **kwargs)
     if not return_parsed:
@@ -785,7 +785,7 @@ def yahoo_cfb_scoreboard(
     return _as_pandas(frame) if return_as_pandas else frame
 
 
-_TEAMS_SCHEMA: Dict[str, Any] = {
+_TEAMS_SCHEMA: dict[str, Any] = {
     "team_id": pl.Utf8,
     "abbreviation": pl.Utf8,
     "display_name": pl.Utf8,
@@ -801,12 +801,12 @@ _TEAMS_SCHEMA: Dict[str, Any] = {
 }
 
 
-def _str_or_none(value: Any) -> Any:
+def _str_or_none(value: Any) -> str | None:
     """Shangrila sends conference/division ids as ints; the columns stay Utf8."""
     return None if value is None else str(value)
 
 
-def _team_row(team: Dict[str, Any]) -> Dict[str, Any]:
+def _team_row(team: dict[str, Any]) -> dict[str, Any]:
     """One leagueTeams entry -> one team-directory row."""
     conference = team.get("conference") or {}
     division = team.get("division") or {}
@@ -834,7 +834,7 @@ def yahoo_cfb_teams(
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def yahoo_cfb_teams(
     season: int,
@@ -843,7 +843,7 @@ def yahoo_cfb_teams(
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def yahoo_cfb_teams(
     season: int,
@@ -860,7 +860,7 @@ def yahoo_cfb_teams(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Yahoo CFB team directory (one row per team).
 
     Wraps the shangrila ``leagueTeams`` query (``league=ncaaf``): every team
@@ -911,7 +911,7 @@ def yahoo_cfb_teams(
     return _as_pandas(frame) if return_as_pandas else frame
 
 
-_BOXSCORE_SCHEMA: Dict[str, Any] = {
+_BOXSCORE_SCHEMA: dict[str, Any] = {
     "game_id": pl.Utf8,
     "team_id": pl.Utf8,
     "home_away": pl.Utf8,
@@ -939,7 +939,7 @@ _STAT_CATEGORY = {
 }
 
 
-def _boxscore_rows(raw: Any) -> List[Dict[str, Any]]:
+def _boxscore_rows(raw: Any) -> list[dict[str, Any]]:
     """Decode playbookBoxscore lineups into one row per player stat.
 
     ``games[0].{home,away}TeamLineup[].player.playerGameStats[].stats[]`` holds
@@ -951,7 +951,7 @@ def _boxscore_rows(raw: Any) -> List[Dict[str, Any]]:
         return []
     game = (_games(raw) or [{}])[0]
     types = {t.get("statId"): t for t in data.get("footballStatTypes") or [] if isinstance(t, dict)}
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for side in ("home", "away"):
         side_team = game.get(f"{side}TeamId")
         for entry in game.get(f"{side}TeamLineup") or []:
@@ -981,35 +981,35 @@ def _boxscore_rows(raw: Any) -> List[Dict[str, Any]]:
 
 @overload
 def yahoo_cfb_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[False],
     return_as_pandas: bool = ...,
     **kwargs: Any,
-) -> Dict[str, Any]: ...
+) -> dict[str, Any]: ...
 @overload
 def yahoo_cfb_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[True],
     **kwargs: Any,
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 @overload
 def yahoo_cfb_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: Literal[True] = ...,
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
 def yahoo_cfb_boxscore(
-    game_id: Union[int, str],
+    game_id: int | str,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
+) -> pl.DataFrame | pd.DataFrame | dict[str, Any]:
     """Yahoo CFB box score: player stats from the game lineups, one row per player stat.
 
     Wraps the shangrila ``playbookBoxscore`` query. Each side's lineup lists

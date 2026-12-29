@@ -1,0 +1,45 @@
+{
+  "relatedModel": {
+    "key": 250,
+    "sportKey": 1,
+    "year": 2025,
+    "averageCommits": 20
+  },
+  "pagination": {
+    "count": 238,
+    "offset": 150,
+    "limit": 50,
+    "itemsPerPage": 50,
+    "currentPage": 4,
+    "pageCount": 5
+  },
+  "list": [
+    {"organization": {"key": 3190}, "overallRank": 151, "conferenceRank": null, "inStateCount": 33.33333333333333, "averageDistance": 217.16124063382105, "blueChips": 0, "score": 71.782173707608},
+    {"organization": {"key": 16828}, "overallRank": 152, "conferenceRank": null, "inStateCount": 16.666666666666664, "averageDistance": 651.8916963021233, "blueChips": 0, "score": 70.502173707608},
+    {"organization": {"key": 18052}, "overallRank": 153, "conferenceRank": null, "inStateCount": 16.666666666666664, "averageDistance": 285.7935615741619, "blueChips": 0, "score": 70.502173707608},
+    {"organization": {"key": 24628}, "overallRank": 154, "conferenceRank": null, "inStateCount": 40, "averageDistance": 227.55971423466622, "blueChips": 0, "score": 69.321818181818},
+    {"organization": {"key": 23698}, "overallRank": 155, "conferenceRank": null, "inStateCount": 75, "averageDistance": 222.8653954626625, "blueChips": 0, "score": 69.215626291999},
+    {"organization": {"key": 7905}, "overallRank": 156, "conferenceRank": null, "inStateCount": 60, "averageDistance": 119.12861035480414, "blueChips": 0, "score": 68.75},
+    {"organization": {"key": 10041}, "overallRank": 157, "conferenceRank": null, "inStateCount": 40, "averageDistance": 328.98161647831023, "blueChips": 0, "score": 68.75},
+    {"organization": {"key": 13152}, "overallRank": 158, "conferenceRank": null, "inStateCount": 80, "averageDistance": 431.8959170470841, "blueChips": 0, "score": 68.75},
+    {"organization": {"key": 16626}, "overallRank": 159, "conferenceRank": null, "inStateCount": 75, "averageDistance": 163.4622282551926, "blueChips": 0, "score": 68.308126291999},
+    {"organization": {"key": 24625}, "overallRank": 160, "conferenceRank": null, "inStateCount": 25, "averageDistance": 623.214676325607, "blueChips": 0, "score": 67.745626291999},
+    {"organization": {"key": 19046}, "overallRank": 161, "conferenceRank": null, "inStateCount": 75, "averageDistance": 113.80340063356635, "blueChips": 0, "score": 67.658126291999},
+    {"organization": {"key": 19737}, "overallRank": 162, "conferenceRank": null, "inStateCount": 100, "averageDistance": 168.3956032935935, "blueChips": 0, "score": 67.602899019272},
+    {"organization": {"key": 14366}, "overallRank": 163, "conferenceRank": null, "inStateCount": 0, "averageDistance": 213.61725759699897, "blueChips": 0, "score": 67.433126291999},
+    {"organization": {"key": 16627}, "overallRank": 164, "conferenceRank": null, "inStateCount": 25, "averageDistance": 235.0656198917272, "blueChips": 0, "score": 67.258126291999},
+    {"organization": {"key": 10253}, "overallRank": 165, "conferenceRank": null, "inStateCount": 0, "averageDistance": 337.0258216839583, "blueChips": 0, "score": 66.733126291999},
+    {"organization": {"key": 12172}, "overallRank": 166, "conferenceRank": null, "inStateCount": 50, "averageDistance": 500.7746647653887, "blueChips": 0, "score": 66.733126291999},
+    {"organization": {"key": 12988}, "overallRank": 167, "conferenceRank": null, "inStateCount": 75, "averageDistance": 229.40990018003464, "blueChips": 0, "score": 66.733126291999},
+    {"organization": {"key": 14246}, "overallRank": 168, "conferenceRank": null, "inStateCount": 0, "averageDistance": 1122.2804567293133, "blueChips": 0, "score": 66.733126291999},
+    {"organization": {"key": 16839}, "overallRank": 169, "conferenceRank": null, "inStateCount": 50, "averageDistance": 487.226969831472, "blueChips": 0, "score": 66.733126291999},
+    {"organization": {"key": 24206}, "overallRank": 170, "conferenceRank": null, "inStateCount": 0, "averageDistance": 1805.0449394763152, "blueChips": 0, "score": 66.733126291999},
+    {"organization": {"key": 13927}, "overallRank": 171, "conferenceRank": null, "inStateCount": 25, "averageDistance": 166.40337137230046, "blueChips": 0, "score": 66.675171746544},
+    {"organization": {"key": 6188}, "overallRank": 172, "conferenceRank": null, "inStateCount": 66.66666666666666, "averageDistance": 211.2401645822762, "blueChips": 0, "score": 65.142774199496},
+    {"organization": {"key": 7860}, "overallRank": 173, "conferenceRank": null, "inStateCount": 33.33333333333333, "averageDistance": 188.65296597975552, "blueChips": 0, "score": 64.492774199496},
+    {"organization": {"key": 7203}, "overallRank": 174, "conferenceRank": null, "inStateCount": 0, "averageDistance": 574.6986170399583, "blueChips": 0, "score": 64.376107532829},
+    {"organization": {"key": 8535}, "overallRank": 175, "conferenceRank": null, "inStateCount": 33.33333333333333, "averageDistance": 425.1122884439075, "blueChips": 0, "score": 64.376107532829},
+    {"organization": {"key": 8785}, "overallRank": 176, "conferenceRank": null, "inStateCount": 33.33333333333333, "averageDistance": 122.84477277091541, "blueChips": 0, "score": 64.376107532829},
+    {"organization": {"key": 16194}, "overallRank": 177, "conferenceRank": null, "inStateCount": 100, "averageDistance": 46.07242293528097, "blueChips": 0, "score": 64.376107532829}
+  ]
+}

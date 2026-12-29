@@ -165,3 +165,15 @@ def test_a_game_compressed_between_the_lookup_and_the_read_is_still_read(tmp_pat
     write_parsed(tmp_path, "mbb", CID, record, compress=True)
     assert not plain.exists()
     assert json.loads(read_parsed_text(plain)) == record
+
+
+def test_repeated_enrichment_preserves_every_captured_family() -> None:
+    """Check the full TCU–Lindenwood game including lineups, shots and unmatched slots."""
+    bundle = read_bundle(FIX / "raw" / "2027" / f"{CID}.json.gz")
+    parsed = parse_bundle(bundle, league="mbb", root=FIX.parent)
+    assert len(parsed["shots"]) == 124
+    assert all(shot["shooter_player_id"] for shot in parsed["shots"])
+    first = json.dumps(parsed)
+    enriched = identity.enrich_parsed(parsed, root=FIX.parent, league="mbb", season=2027)
+    assert enriched is parsed
+    assert json.dumps(enriched) == first

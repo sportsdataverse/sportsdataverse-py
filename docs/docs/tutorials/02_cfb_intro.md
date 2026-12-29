@@ -53,7 +53,7 @@ print(f"{schedule.height:,} games, {fbs.height} of them at an FBS stadium")
 fbs.select("week", "away_team", "away_points", "home_points", "home_team", "home_conference").head()
 ```
 
-    3,831 games, 934 of them at an FBS stadium
+    3,830 games, 934 of them at an FBS stadium
 
 
 
@@ -228,7 +228,7 @@ snaps.group_by(offense="start.pos_team.name").agg(plays=pl.len(), epa_per_play=p
     │ UConn              ┆ 998   ┆ 0.205        │
     │ Indiana            ┆ 1181  ┆ 0.201        │
     │ Air Force          ┆ 933   ┆ 0.196        │
-    │ USC                ┆ 951   ┆ 0.194        │
+    │ Cincinnati         ┆ 896   ┆ 0.194        │
     └────────────────────┴───────┴──────────────┘
 
 
@@ -814,8 +814,8 @@ result.select(warned=flagged, team="team", change=pl.col("now") - pl.col("wins")
     │ ---    ┆ ---   ┆ ---            │
     │ bool   ┆ u32   ┆ f64            │
     ╞════════╪═══════╪════════════════╡
-    │ false  ┆ 16    ┆ -1.7           │
     │ true   ┆ 5     ┆ -4.6           │
+    │ false  ┆ 16    ┆ -1.7           │
     └────────┴───────┴────────────────┘
 
 

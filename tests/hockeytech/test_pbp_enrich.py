@@ -364,7 +364,7 @@ def test_enrich_pbp_coords_match_fastrhockey_oracle():
     (provenance in ``tests/fixtures/hockeytech/README.md``).
     """
     from sportsdataverse.hockeytech import _parsers as P
-    from sportsdataverse.hockeytech._analytics import enrich_pbp
+    from sportsdataverse.hockeytech._analytics import add_coord_transforms, enrich_pbp
     from tests.conftest import FIXTURES_ROOT
 
     py = enrich_pbp(
@@ -378,6 +378,12 @@ def test_enrich_pbp_coords_match_fastrhockey_oracle():
     assert r.height == 164 and r["x_coord"].abs().max() <= 100 < r["x_coord_original"].max()
     missing = py.filter(pl.col("x_coord_original").is_null())  # the 9 events with no coordinate stay null
     assert missing.height == py.height - 164 == 9
+
+    # Team orientation stays constant across periods. Read the original canvas
+    # again, even on a frame that already carries the feet and right-facing axes.
+    assert py["period_of_game"].n_unique() >= 3
+    assert py["team_id"].drop_nulls().n_unique() == 2
+    assert add_coord_transforms(py).equals(py)
     for col in ("x_coord", "y_coord", "x_coord_neutral", "y_coord_neutral", "x_coord_fixed", "y_coord_fixed",
                 "x_coord_right", "y_coord_right", "x_coord_vertical", "y_coord_vertical", "y_coord_original"):  # fmt: skip
         assert missing[col].is_null().all(), col
@@ -473,6 +479,16 @@ def test_add_coord_transforms_empty_frame():
     ):
         assert col in out.columns, f"Missing column: {col}"
     assert out.height == 0
+    capture = _pbp()
+    full = add_coord_transforms(capture)
+    empty = add_coord_transforms(capture.head(0))
+    assert empty.columns == full.columns
+    # Without events the original input types survive. All ten derived
+    # columns must still be present in the same order and have float types.
+    assert empty.select(capture.columns).schema == capture.schema
+    derived = [name for name in full.columns if name not in capture.columns]
+    assert len(derived) == 10
+    assert empty.select(derived).schema == full.select(derived).schema
 
 
 def test_add_coord_transforms_null_coords_passthrough():
@@ -593,3 +609,28 @@ def test_enriched_pbp_pandas_ids_are_nullable_int64():
         assert {"team_id", "home_team_id"} <= set(ids)
         assert {c: str(pdf[c].dtype) for c in ids} == dict.fromkeys(ids, "Int64")
         assert [None if v is pd.NA else int(v) for v in pdf["team_id"]] == df["team_id"].to_list()
+
+
+def test_missing_penalty_length_does_not_shift_later_power_play_windows():
+    """A gap in game 42 must not make the next valid penalty index a missing interval."""
+    from sportsdataverse.hockeytech._analytics import backfill_power_play, enrich_pbp
+
+    game = enrich_pbp(
+        _pbp(),
+        "pwhl",
+        42,
+        meta_payload=load_fixture("hockeytech", "pwhl_game_summary_42"),
+        shifts_payload=load_fixture("hockeytech", "pwhl_gameshifts_42"),
+    )
+    # Clear derived flags on events to exercise the backfill again from the recorded penalties.
+    action = pl.col("event").is_in(["shot", "faceoff"])
+    game = game.with_columns(
+        pl.when(action).then(None).otherwise(pl.col(c)).alias(c) for c in ("power_play", "short_handed")
+    )
+    missing = (pl.col("sec_from_start") == 1610) & (pl.col("event") == "penalty")
+    assert game.filter(missing).height == 1
+    damaged = game.with_columns(pl.when(missing).then(None).otherwise(pl.col("penalty_length")).alias("penalty_length"))
+    actual = backfill_power_play(damaged)
+    assert actual.height == game.height
+    assert actual.filter(~missing).equals(backfill_power_play(game.filter(~missing)))
+    assert actual.filter(action & (pl.col("sec_from_start") > 2674) & (pl.col("power_play") == "1")).height

@@ -59,7 +59,7 @@ malformed payload, and snake_cased columns.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -91,7 +91,7 @@ _QUARTERS = (
 )
 
 
-def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
+def _as_rows(raw: dict[str, Any] | list[Any] | None) -> list[Any]:
     """Normalize a EuroLeague body to a row list (``[]`` for anything unusable)."""
     if isinstance(raw, list):
         return raw
@@ -105,10 +105,10 @@ def _as_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
 
 @_data_only
 def parse_euroleague(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse an ``api-live.euroleague.net`` (v2 / v3) body into a tidy frame.
 
     Covers every api-live ``euroleague`` route: the single-list envelopes
@@ -160,7 +160,7 @@ def _empty(short: str) -> pl.DataFrame:
     return pl.DataFrame(schema={col: getattr(pl, dtype) for col, dtype in SCHEMAS.get(short, {}).items()})
 
 
-def _live_frame(short: str, rows: List[Any]) -> pl.DataFrame:
+def _live_frame(short: str, rows: list[Any]) -> pl.DataFrame:
     """Finish a live-API row list: snake_case, strip the space padding, pin ids + all-null columns."""
     rows = [r for r in rows if isinstance(r, dict)]
     if not rows:
@@ -172,10 +172,10 @@ def _live_frame(short: str, rows: List[Any]) -> pl.DataFrame:
 
 @_data_only
 def parse_euroleague_points(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``live.euroleague.net/api`` ``Points`` body: the shot chart, one row per shot.
 
     ``Points`` is the shot-chart source: one row per field-goal attempt (``id_action``
@@ -238,10 +238,10 @@ def parse_euroleague_points(
 
 @_data_only
 def parse_euroleague_header(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``live.euroleague.net/api`` ``Header`` body into one row.
 
     The header is a flat object: teams, codes, coaches, the score and the
@@ -281,7 +281,7 @@ def parse_euroleague_header(
     return as_output(df, return_as_pandas=return_as_pandas)
 
 
-def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
+def _pbp_clock_seconds(rows: list[dict[str, Any]]) -> list[int | None]:
     """Seconds left in the period for each ``PlayByPlay`` row, or ``None`` where the feed does not settle it.
 
     The minute comes from ``MINUTE`` and only the seconds from ``MARKERTIME``: EuroCup up to 2014-15 prints every
@@ -291,7 +291,7 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
     it. Where the two fields agree the printed time stands, unless every timed play of that minute comes later. A game
     without a single timed play was recorded without seconds, so all of it stays null.
     """
-    parsed: List[Optional[Tuple[int, int, int, int]]] = []  # quarter, minutes left (floor), raw minutes, seconds
+    parsed: list[tuple[int, int, int, int] | None] = []  # quarter, minutes left (floor), raw minutes, seconds
     for row in rows:
         quarter = row["Quarter"]
         length = 10 if quarter <= 4 else 5
@@ -300,11 +300,11 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
         mark = re.fullmatch(r"(\d{1,2}):([0-5]\d)", str(row.get("MARKERTIME")).strip())
         left = end - minute if type(minute) is int else -1
         parsed.append((quarter, left, int(mark[1]), int(mark[2])) if mark and 0 <= left < length else None)
-    timed: Dict[Tuple[int, int], List[int]] = {}
+    timed: dict[tuple[int, int], list[int]] = {}
     for i, cell in enumerate(parsed):
         if cell and cell[3]:
             timed.setdefault(cell[:2], []).append(i)
-    out: List[Optional[int]] = []
+    out: list[int | None] = []
     for i, cell in enumerate(parsed):
         seconds_left = None
         if cell:
@@ -323,10 +323,10 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
 
 
 def parse_euroleague_pbp(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``live.euroleague.net/api`` ``PlayByPlay`` body into one row per play.
 
     The body carries one array per period (``FirstQuarter``, ``SecondQuarter``,
@@ -374,7 +374,7 @@ def parse_euroleague_pbp(
 
     .. _EuroLeague Basketball: https://www.euroleaguebasketball.net/
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     if isinstance(raw, dict):
         head = {k: raw.get(k) for k in ("TeamA", "TeamB", "CodeTeamA", "CodeTeamB")}
         for key, quarter in _QUARTERS:
@@ -402,7 +402,7 @@ def parse_euroleague_pbp(
     return as_output(df, return_as_pandas=return_as_pandas)
 
 
-def _quarter_scores(block: Any, side: int, team: Any, prefix: str) -> Dict[str, Any]:
+def _quarter_scores(block: Any, side: int, team: Any, prefix: str) -> dict[str, Any]:
     """The side's ``{prefix}_q1..`` cells from a ``ByQuarter`` / ``EndOfQuarter`` block.
 
     The block is one object per side, keyed by the team name in UPPER CASE where
@@ -422,10 +422,10 @@ def _quarter_scores(block: Any, side: int, team: Any, prefix: str) -> Dict[str, 
 
 
 def parse_euroleague_boxscore(
-    raw: Union[Dict[str, Any], List[Any], None],
+    raw: dict[str, Any] | list[Any] | None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse a ``live.euroleague.net/api`` ``Boxscore`` body into one row per player.
 
     ``Stats`` holds one object per side (``Team``, ``Coach``, ``PlayersStats``,
@@ -466,7 +466,7 @@ def parse_euroleague_boxscore(
 
     .. _EuroLeague Basketball: https://www.euroleaguebasketball.net/
     """
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     sides = raw.get("Stats") if isinstance(raw, dict) else None
     game = {"Attendance": raw.get("Attendance"), "Referees": raw.get("Referees")} if isinstance(raw, dict) else {}
     for i, side in enumerate(sides if isinstance(sides, list) else []):

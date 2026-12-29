@@ -28,9 +28,10 @@ See Also:
 from __future__ import annotations
 
 import warnings
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 import pandas as pd
 import polars as pl
 from scipy.optimize import minimize
@@ -51,7 +52,7 @@ _CALLED_PITCH_DESCRIPTIONS = ("called_strike", "ball")
 _L2_PENALTY = 1e-4
 
 
-def _zone_features(pitches: pl.DataFrame) -> "np.ndarray":
+def _zone_features(pitches: pl.DataFrame) -> NDArray[np.float64]:
     """Standardized zone-coordinate feature matrix for the logistic fit.
 
     Args:
@@ -75,7 +76,10 @@ def _zone_features(pitches: pl.DataFrame) -> "np.ndarray":
     denom = np.where((sz_top - sz_bot) == 0, np.nan, sz_top - sz_bot)
     z_norm = (pz - sz_bot) / denom
     z_norm = np.nan_to_num(z_norm, nan=0.5)
-    return np.column_stack([px, px**2, z_norm, z_norm**2, px * z_norm, np.abs(px), np.abs(z_norm - 0.5)])
+    features: NDArray[np.float64] = np.column_stack(
+        [px, px**2, z_norm, z_norm**2, px * z_norm, np.abs(px), np.abs(z_norm - 0.5)]
+    )
+    return features
 
 
 def _called_pitches(pitches: pl.DataFrame) -> pl.DataFrame:
@@ -88,7 +92,7 @@ def _called_pitches(pitches: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def fit_zone_model(pitches: pl.DataFrame) -> Dict[str, Any]:
+def fit_zone_model(pitches: pl.DataFrame) -> dict[str, Any]:
     """Fit a logistic P(called strike | zone coordinates) on called pitches.
 
     Compute-on-demand -- **no artifact is bundled or cached to disk.**
@@ -130,32 +134,32 @@ def fit_zone_model(pitches: pl.DataFrame) -> Dict[str, Any]:
     X = _zone_features(called)
     y = (called["description"] == "called_strike").cast(pl.Int8).to_numpy().astype(float)
 
-    def _neg_log_loss(theta: "np.ndarray") -> float:
+    def _neg_log_loss(theta: NDArray[np.float64]) -> float:
         w, b = theta[:-1], theta[-1]
         z = X @ w + b
         # expit, not 1/(1+exp(-z)): exp overflows (RuntimeWarning) once the optimizer probes a large |z|.
         p = np.clip(expit(z), 1e-12, 1 - 1e-12)
         loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
-        return loss + _L2_PENALTY * float(np.sum(w**2))
+        return float(loss + _L2_PENALTY * float(np.sum(w**2)))
 
     theta0 = np.zeros(X.shape[1] + 1)
     res = minimize(_neg_log_loss, theta0, method="L-BFGS-B")
     return {"coef": res.x[:-1].tolist(), "intercept": float(res.x[-1]), "features": feature_names}
 
 
-def _score(pitches: pl.DataFrame, model: Dict[str, Any]) -> "np.ndarray":
+def _score(pitches: pl.DataFrame, model: dict[str, Any]) -> NDArray[np.float64]:
     X = _zone_features(pitches)
-    coef = np.asarray(model["coef"], dtype=float)
-    z = X @ coef + model["intercept"]
-    return expit(z)
+    coef: NDArray[np.float64] = np.asarray(model["coef"], dtype=float)
+    intercept: float = model["intercept"]
+    return np.asarray(expit(X @ coef + intercept), dtype=np.float64)
 
 
 def mlb_umpire_called_strike_prob(
     pitches: pl.DataFrame,
     *,
-    model: Optional[Dict[str, Any]] = None,
+    model: dict[str, Any] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """P(called strike) per pitch from the zone logistic.
 
     Args:
@@ -193,9 +197,9 @@ def mlb_umpire_called_strike_prob(
 def mlb_umpire_bias(
     pitches: pl.DataFrame,
     *,
-    model: Optional[Dict[str, Any]] = None,
+    model: dict[str, Any] | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Per-umpire called-strike bias residual (observed minus expected).
 
     Args:

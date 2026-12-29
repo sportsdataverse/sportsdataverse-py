@@ -17,8 +17,8 @@ convention used elsewhere for cfb/nhl/pwhl).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from collections.abc import Iterable as _Iterable
-from typing import Callable, Dict, Optional, Tuple
 
 import pandas as _pd
 import polars as pl
@@ -50,7 +50,7 @@ __all__ = [
 #: 24 families, 1997-2026). Exactly the NBA cube's families minus the 12
 #: ``player_tracking_*`` ones -- stats.wnba.com publishes no tracking
 #: dashboards.
-WNBA_STATS_LEAGUEDASH_FAMILIES: Tuple[str, ...] = (
+WNBA_STATS_LEAGUEDASH_FAMILIES: tuple[str, ...] = (
     "lineups_advanced",
     "lineups_base",
     "lineups_fourfactors",
@@ -193,10 +193,10 @@ _LINEUP_MEASURES = {"base": "Base", "advanced": "Advanced"}
 def _stack_measures(
     fn_name: str,
     table_prefix: str,
-    measures: Dict[str, str],
+    measures: dict[str, str],
     seasons: int | _Iterable[int],
     *,
-    row_filter: Optional[Callable[[pl.DataFrame], pl.DataFrame]] = None,
+    row_filter: Callable[[pl.DataFrame], pl.DataFrame] | None = None,
 ) -> pl.DataFrame:
     """Fetch each measure-type asset per season from the cube, tag + stack.
 

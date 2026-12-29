@@ -10,6 +10,7 @@ estimates from a numerical optimizer, so they match within 1e-6 (measured max 3e
 
 from __future__ import annotations
 
+import logging
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -19,6 +20,7 @@ import numpy as np
 import polars as pl
 import pytest
 
+from sportsdataverse.football import player_war as core
 from sportsdataverse.football.varying_intercepts import VaryingInterceptFit, fit_varying_intercepts
 from sportsdataverse.nfl.nfl_player_war import (
     NFL_PLAYER_WAR_SCHEMA,
@@ -75,7 +77,13 @@ def case(request: pytest.FixtureRequest) -> dict[str, object]:
         fits.append(fit_varying_intercepts(*a, **k))  # type: ignore[arg-type]
         return fits[-1]
 
+    reports: list[tuple[str, str, pl.DataFrame, int, VaryingInterceptFit]] = []
+
+    def record(name: str, response: str, frame: pl.DataFrame, levels: int, fit: VaryingInterceptFit) -> None:
+        reports.append((name, response, frame, levels, fit))
+
     with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(core, "_report_passer_fit", record)
         mp.setattr(MODULE, "fit_varying_intercepts", spy)
         war = nfl_player_war(_read(pbp_name).filter(pl.col("week") <= last_week), _read(roster_name))
     golden = pl.read_csv(FIXTURES / f"golden_nflwar_{tag}.csv", null_values="NA").rename(
@@ -84,7 +92,15 @@ def case(request: pytest.FixtureRequest) -> dict[str, object]:
     assert golden["player_id"].dtype == war["player_id"].dtype == pl.String
     joined = golden.join(war, on=["player_id", "position"], how="full", coalesce=True)
     models = pl.read_csv(FIXTURES / f"golden_nflwar_{tag}_models.csv")
-    return {"tag": tag, "war": war, "joined": joined, "fits": fits, "models": models, "players": players}
+    return {
+        "reports": reports,
+        "tag": tag,
+        "war": war,
+        "joined": joined,
+        "fits": fits,
+        "models": models,
+        "players": players,
+    }
 
 
 def test_schema(case: dict[str, object]) -> None:
@@ -455,8 +471,9 @@ def test_bad_inputs(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
 
 
 def test_thin_resample_is_dropped_and_null_war_has_no_interval(
-    pbp: pl.DataFrame, rosters: pl.DataFrame, monkeypatch: pytest.MonkeyPatch
+    pbp: pl.DataFrame, rosters: pl.DataFrame, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
+    caplog.set_level(logging.INFO, logger="sportsdataverse.football.player_war")
     real = MODULE._season_war
     calls = []
 
@@ -470,6 +487,11 @@ def test_thin_resample_is_dropped_and_null_war_has_no_interval(
     with pytest.warns(UserWarning, match="n_boot=3"), pytest.warns(UserWarning, match="1 of 3 2017 resamples"):
         war = nfl_player_war(pbp.filter(pl.col("week") == 1), rosters, n_boot=3, seed=1)
     assert len(calls) == 4
+    reports = [r for r in caplog.messages if "passer fit" in r]
+    assert len(reports) == 2
+    for response, line in zip(("air", "yac"), reports, strict=True):
+        assert f"season=2017 response={response}_wpa_result" in line
+        assert "nonzero_effects=" in line and "theta=" in line and "reml=" in line
     assert war["n_boot"].unique().to_list() == [2]
     undefined = war.filter(pl.col("war").is_null())
     assert undefined.height > 0  # week 1 has positions without a replacement level
@@ -521,3 +543,19 @@ def test_sparse_air_wpa_season_is_skipped(pbp: pl.DataFrame, rosters: pl.DataFra
 def test_pandas_return(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
     out = nfl_player_war(pbp.filter(pl.col("week") <= 3), rosters, return_as_pandas=True)
     assert list(out.columns) == list(NFL_PLAYER_WAR_SCHEMA)
+
+
+def test_passer_fit_evidence(case: dict[str, object], caplog: pytest.LogCaptureFixture) -> None:
+    """Replay diagnostics on the same captured model frames checked against lme4."""
+    reports = case["reports"]
+    assert isinstance(reports, list)
+    assert len(reports) == 2
+    with caplog.at_level(logging.INFO, logger=core.__name__):
+        for name, response, frame, levels, fit in reports:
+            core._report_passer_fit(name, response, frame, levels, fit)
+            record = caplog.records[-1]
+            assert f"nonzero_effects={np.count_nonzero(fit.effects[0])}" in record.message
+            assert f"rows={fit.n_obs}/{frame.height}" in record.message
+            assert f"omitted_levels={frame['passer_level'].n_unique() - levels}" in record.message
+            if not np.any(fit.effects[0]):
+                assert record.levelno == logging.WARNING

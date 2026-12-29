@@ -6,8 +6,9 @@ runtime's."""
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
+from sportsdataverse._codegen_runtime import _JsonData
 from sportsdataverse.nba.nba_stats_runtime import _DefaultSeason, _latest_season
 from sportsdataverse.nba.nba_stats_runtime import _get as _nba_get
 from sportsdataverse.nba.nba_stats_runtime import stats_headers
@@ -15,7 +16,7 @@ from sportsdataverse.nba.nba_stats_runtime import stats_headers
 __all__ = ["_get", "season_latest_with_data", "stats_headers"]
 
 
-def season_latest_with_data(season: Optional[str]) -> str:
+def season_latest_with_data(season: str | None) -> str:
     """Return ``season`` unchanged, or the latest G League season that has data when it is ``None``.
 
     The codegen transform behind every generated ``nbagl_stats_*`` season argument that hoopR gives
@@ -50,11 +51,11 @@ def season_latest_with_data(season: Optional[str]) -> str:
 
 def _get(
     path: str,
-    params: Optional[dict] = None,
+    params: dict | None = None,
     *,
     host: str = "stats.nba.com",
     **kwargs: Any,
-) -> dict:
+) -> _JsonData:
     """Fetch a stats.nba.com endpoint for the G League and return parsed JSON.
 
     Thin shim over :func:`sportsdataverse.nba.nba_stats_runtime._get`; the generated

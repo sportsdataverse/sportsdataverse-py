@@ -53,10 +53,11 @@ def _result_sets(raw: dict) -> list:
     """
     if not isinstance(raw, dict):
         return []
-    if isinstance(raw.get("resultSets"), list):
-        return raw["resultSets"]
-    if isinstance(raw.get("resultSets"), dict):
-        rs_dict = raw["resultSets"]
+    plural = raw.get("resultSets")
+    if isinstance(plural, list):
+        return plural
+    if isinstance(plural, dict):
+        rs_dict = plural
         if "Meta" in rs_dict or "playlist" in rs_dict:
             # video family (videodetailsasset/videoevents/videoeventsasset) ships
             # a dict envelope {Meta: {videoUrls: [...]}, playlist: [...]} instead
@@ -69,6 +70,11 @@ def _result_sets(raw: dict) -> list:
         return [rs]
     if isinstance(rs, list):
         return rs
+    return _unwrapped_result_sets(raw)
+
+
+def _unwrapped_result_sets(raw: dict) -> list:
+    """Recognize payloads without an explicit result set, in provider precedence order."""
     sb = raw.get("scoreboard")
     if isinstance(sb, dict) and isinstance(sb.get("games"), list):
         # scoreboardv3 has no resultSets envelope — synthesize one from scoreboard.games
@@ -87,6 +93,11 @@ def _result_sets(raw: dict) -> list:
         # envelope: the payload nests under a single boxScore* key
         if key.startswith("boxScore") and isinstance(val, dict):
             return _boxscore_v3_result_sets(val)
+    return _leader_result_sets(raw)
+
+
+def _leader_result_sets(raw: dict) -> list:
+    """Accept a single known row list and warn when competing lists make it ambiguous."""
     lists = [k for k, v in raw.items() if isinstance(v, list)]
     if len(lists) == 1 and lists[0] in _ROW_LIST_SETS:
         # the Inside the Game family is {params (or leagueId/seasonYear/...), <key>: [{row}, ...]}; requiring

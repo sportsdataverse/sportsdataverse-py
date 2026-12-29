@@ -1691,6 +1691,7 @@ ahl_player_stats:
   sopt_track_faceoffs: Flag indicating whether faceoffs are tracked for this player's season entry in the AHL shot-on-post
     statistics.
 ahl_standings:
+  points: Standings points earned by the team.
   past_10: Win-loss-overtime record across the team's most recent 10 games, typically formatted as W-L-OTL.
   percentage: Points percentage earned by the team (points divided by maximum possible points), expressed as a decimal between
     0 and 1.
@@ -1704,6 +1705,7 @@ ajhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 ajhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   gpct: Share of all goals in the team's games scored by the team, goals_for / (goals_for + goals_against), as a three-decimal
@@ -1980,6 +1982,7 @@ athlete_stats:
 away_team_record:
   goals_per_game: Average number of goals the team scored per road game over the recorded period.
 bchl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -2816,6 +2819,7 @@ cchl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 cchl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -3354,6 +3358,7 @@ chl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 chl_standings:
+  points: Standings points earned by the team.
   div_percentage: Division percentage as a three-decimal string (feed header label 'PCT'); '0.000' in every sampled row while
     in_div was '0-0-0', so its formula could not be verified.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
@@ -4695,6 +4700,7 @@ drafts_by_stars:
 drafts_by_stars_summary:
 drafts_players:
 echl_standings:
+  points: Standings points earned by the team.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -8630,6 +8636,7 @@ gojhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 gojhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
@@ -22358,6 +22365,13 @@ gojhl_season_id:
   season_yr: 'End year of the season the row belongs to, read from its name: "2025-26", "2025/26" and "2025-2026" are 2026,
     "26-27" is 2027, a compact "2425" is 2025. A preseason or exhibition named with the one year it starts in belongs to the
     next season ("2026 Pre-season" is 2027). Null when the name holds no year.'
+kijhl_standings:
+  team_code: Team abbreviation, with the feed's clinch marker before it once a place is settled, for example 'x - PRI'
+  row: Games won in regulation or overtime, so shootout wins are left out
+  team_rank: Place in the team's division, counted from 1
+  past_10: Record over the last ten games as wins, losses, overtime losses and shootout losses, for example '7-3-0-0'. Seasons
+    through 2020 read wins, losses, ties and overtime losses
+  team: Team name, with the same clinch marker as team_code, for example 'x - Princeton Posse'
 kijhl_season_id:
   game_type_label: 'Game type read from the season name, first match wins: "preseason" (pre-season, preseason), "playoffs"
     (playoff, post), "exhibition", else "regular". One-off events such as all-star games are labeled "regular" too; season
@@ -30753,9 +30767,8 @@ proa_team_players:
   games: Number of games played.
   jersey: Jersey number, as the site lists it.
   minutes: Playing time over the season, mm:ss.
-  player_id: The site's player id, the same in every season and on every page. Null
-    when the site credits no player.
-  player_name: Player's full name.
+  player_id: The site's player id; null where the totals do not link the player.
+  player_name: Player's full name; null where the site leaves it out.
   plus_minus: Point difference while on court (the site's +/- column).
   points: Points scored over the season.
   reb_def: Defensive rebounds; null where the site has no split (2014-15).
@@ -30814,9 +30827,11 @@ lnp_game:
   home_team: Home team name of that season.
   home_team_id: The site's team id of the home team; null when the site gives names
     only (before 2016-17, clock rounds).
-  overtimes: Number of overtimes played.
+  overtimes: Number of overtimes played, from the period line. Where the line is level
+    after four quarters and prints fewer, or there is no whole line, from the minutes
+    both teams played.
   periods_match_final: Whether the points by period add up to the final score; null
-    without a period line.
+    without a whole period line.
   season: Season END year (2026 = 2025-26).
   tipoff_local: Scheduled start in Italian local time, without a time zone; null when
     the site has no time.
@@ -30866,7 +30881,8 @@ lnp_periods:
   game_id: The site's game id. Ids are numbered anew every season, so a game's key
     is season, competition and game_id.
   home_score: Points the home team scored in the period.
-  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes.'
+  period: 'Period number: 1 to 4 for quarters, 5 on for overtimes. In a few games
+    the site prints all overtimes as one row 5, or none of them.'
   season: Season END year (2026 = 2025-26).
 lnp_player:
   birth_date: Player's date of birth, as the league publishes it.
@@ -49998,7 +50014,7 @@ load_mbb_pbp:
     sdv-py adds it at load when the release does not ship it.
   points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from
     the ESPN play type.
-  pregame_home_prob: Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2003, 2006-07 to 2019-20 and the 2021+ republishes); absent on other seasons (rules/mbb.yaml#mbb-2003-pbp-wp-columns).
+  pregame_home_prob: 'Pregame probability (0-1) that the home team wins, constant within a game: teams are rated on the season''s games before that day, with last season''s rating blended in. A game with an unrated team, usually from outside Division I, carries a fixed home-court number, as do all 18 games of 2003. Season files for 2006 on downloaded before December 29, 2026 carry an older number without that blend, less accurate early in a season; download them again.'
   score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   short_description: Shortened version of ESPN's play description text, without score context.
   start_period_seconds_remaining: Seconds left in the current period when the play started, computed as 60 times the game
@@ -55292,6 +55308,26 @@ load_nfl_coach_careers:
     null when no curve was available.'
   def_third_down_rate: 'Defense-allowed twin of third_down_rate: third_down_conversions / third_down_opportunities. Computed
     from the def_ counts; null when the denominator is 0.'
+  def_ties_after_bye: 'Defense-allowed twin of ties_after_bye -- the same measure over the opposing offenses'' plays while this
+    coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_after_bye,
+    the games played 13 or more days after the team''s previous game that ended level; losses are def_games_after_bye - def_wins_after_bye
+    - def_ties_after_bye.'
+  def_ties_away: 'Defense-allowed twin of ties_away -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_away, the
+    away games that ended level; losses are def_games_away - def_wins_away - def_ties_away.'
+  def_ties_home: 'Defense-allowed twin of ties_home -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_home, the
+    home games that ended level; losses are def_games_home - def_wins_home - def_ties_home.'
+  def_ties_neutral_site: 'Defense-allowed twin of ties_neutral_site -- the same measure over the opposing offenses'' plays while
+    this coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_neutral_site,
+    the neutral-site games that ended level; losses are def_games_neutral_site - def_wins_neutral_site - def_ties_neutral_site.'
+  def_ties_one_score_game: 'Defense-allowed twin of ties_one_score_game -- the same measure over the opposing offenses'' plays
+    while this coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of
+    def_games_one_score_game, the games decided by 8 points or fewer that ended level; losses are def_games_one_score_game -
+    def_wins_one_score_game - def_ties_one_score_game.'
+  def_ties_opener: 'Defense-allowed twin of ties_opener -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_opener, the
+    regular-season openers that ended level; losses are def_games_opener - def_wins_opener - def_ties_opener.'
   def_win_rate_after_bye: 'Defense-allowed twin of win_rate_after_bye: wins_after_bye / games_after_bye: win rate in the team''s
     games played 13 or more days after the team''s previous game. Computed from the def_ counts; null when the denominator
     is 0.'
@@ -55739,6 +55775,15 @@ load_nfl_coach_careers:
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities. Null when the denominator is 0.
+  ties_after_bye: Of games_after_bye, the games played 13 or more days after the team's previous game that ended level; losses
+    are games_after_bye - wins_after_bye - ties_after_bye.
+  ties_away: Of games_away, the away games that ended level; losses are games_away - wins_away - ties_away.
+  ties_home: Of games_home, the home games that ended level; losses are games_home - wins_home - ties_home.
+  ties_neutral_site: Of games_neutral_site, the neutral-site games that ended level; losses are games_neutral_site - wins_neutral_site
+    - ties_neutral_site.
+  ties_one_score_game: Of games_one_score_game, the games decided by 8 points or fewer that ended level; losses are games_one_score_game
+    - wins_one_score_game - ties_one_score_game.
+  ties_opener: Of games_opener, the regular-season openers that ended level; losses are games_opener - wins_opener - ties_opener.
   win_rate_after_bye: 'wins_after_bye / games_after_bye: win rate in the team''s games played 13 or more days after the team''s
     previous game. Null when the denominator is 0.'
   win_rate_away: 'wins_away / games_away: win rate in the team''s away games. Null when the denominator is 0.'
@@ -56414,6 +56459,26 @@ load_nfl_coach_tendencies:
     null when no curve was available.'
   def_third_down_rate: 'Defense-allowed twin of third_down_rate: third_down_conversions / third_down_opportunities. Computed
     from the def_ counts; null when the denominator is 0.'
+  def_ties_after_bye: 'Defense-allowed twin of ties_after_bye -- the same measure over the opposing offenses'' plays while this
+    coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_after_bye,
+    the games played 13 or more days after the team''s previous game that ended level; losses are def_games_after_bye - def_wins_after_bye
+    - def_ties_after_bye.'
+  def_ties_away: 'Defense-allowed twin of ties_away -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_away, the
+    away games that ended level; losses are def_games_away - def_wins_away - def_ties_away.'
+  def_ties_home: 'Defense-allowed twin of ties_home -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_home, the
+    home games that ended level; losses are def_games_home - def_wins_home - def_ties_home.'
+  def_ties_neutral_site: 'Defense-allowed twin of ties_neutral_site -- the same measure over the opposing offenses'' plays while
+    this coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_neutral_site,
+    the neutral-site games that ended level; losses are def_games_neutral_site - def_wins_neutral_site - def_ties_neutral_site.'
+  def_ties_one_score_game: 'Defense-allowed twin of ties_one_score_game -- the same measure over the opposing offenses'' plays
+    while this coach''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of
+    def_games_one_score_game, the games decided by 8 points or fewer that ended level; losses are def_games_one_score_game -
+    def_wins_one_score_game - def_ties_one_score_game.'
+  def_ties_opener: 'Defense-allowed twin of ties_opener -- the same measure over the opposing offenses'' plays while this coach''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_opener, the
+    regular-season openers that ended level; losses are def_games_opener - def_wins_opener - def_ties_opener.'
   def_win_rate_after_bye: 'Defense-allowed twin of win_rate_after_bye: wins_after_bye / games_after_bye: win rate in the team''s
     games played 13 or more days after the team''s previous game. Computed from the def_ counts; null when the denominator
     is 0.'
@@ -56862,6 +56927,15 @@ load_nfl_coach_tendencies:
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities. Null when the denominator is 0.
+  ties_after_bye: Of games_after_bye, the games played 13 or more days after the team's previous game that ended level; losses
+    are games_after_bye - wins_after_bye - ties_after_bye.
+  ties_away: Of games_away, the away games that ended level; losses are games_away - wins_away - ties_away.
+  ties_home: Of games_home, the home games that ended level; losses are games_home - wins_home - ties_home.
+  ties_neutral_site: Of games_neutral_site, the neutral-site games that ended level; losses are games_neutral_site - wins_neutral_site
+    - ties_neutral_site.
+  ties_one_score_game: Of games_one_score_game, the games decided by 8 points or fewer that ended level; losses are games_one_score_game
+    - wins_one_score_game - ties_one_score_game.
+  ties_opener: Of games_opener, the regular-season openers that ended level; losses are games_opener - wins_opener - ties_opener.
   win_rate_after_bye: 'wins_after_bye / games_after_bye: win rate in the team''s games played 13 or more days after the team''s
     previous game. Null when the denominator is 0.'
   win_rate_away: 'wins_away / games_away: win rate in the team''s away games. Null when the denominator is 0.'
@@ -58081,6 +58155,26 @@ load_nfl_team_tendencies:
     null when no curve was available.'
   def_third_down_rate: 'Defense-allowed twin of third_down_rate: third_down_conversions / third_down_opportunities. Computed
     from the def_ counts; null when the denominator is 0.'
+  def_ties_after_bye: 'Defense-allowed twin of ties_after_bye -- the same measure over the opposing offenses'' plays while this
+    team''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_after_bye,
+    the games played 13 or more days after the team''s previous game that ended level; losses are def_games_after_bye - def_wins_after_bye
+    - def_ties_after_bye.'
+  def_ties_away: 'Defense-allowed twin of ties_away -- the same measure over the opposing offenses'' plays while this team''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_away, the
+    away games that ended level; losses are def_games_away - def_wins_away - def_ties_away.'
+  def_ties_home: 'Defense-allowed twin of ties_home -- the same measure over the opposing offenses'' plays while this team''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_home, the
+    home games that ended level; losses are def_games_home - def_wins_home - def_ties_home.'
+  def_ties_neutral_site: 'Defense-allowed twin of ties_neutral_site -- the same measure over the opposing offenses'' plays while
+    this team''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_neutral_site,
+    the neutral-site games that ended level; losses are def_games_neutral_site - def_wins_neutral_site - def_ties_neutral_site.'
+  def_ties_one_score_game: 'Defense-allowed twin of ties_one_score_game -- the same measure over the opposing offenses'' plays
+    while this team''s defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of
+    def_games_one_score_game, the games decided by 8 points or fewer that ended level; losses are def_games_one_score_game -
+    def_wins_one_score_game - def_ties_one_score_game.'
+  def_ties_opener: 'Defense-allowed twin of ties_opener -- the same measure over the opposing offenses'' plays while this team''s
+    defense was on the field, with the game context read from the defending team''s side (def_ctx_*): of def_games_opener, the
+    regular-season openers that ended level; losses are def_games_opener - def_wins_opener - def_ties_opener.'
   def_win_rate_after_bye: 'Defense-allowed twin of win_rate_after_bye: wins_after_bye / games_after_bye: win rate in the team''s
     games played 13 or more days after the team''s previous game. Computed from the def_ counts; null when the denominator
     is 0.'
@@ -58527,6 +58621,15 @@ load_nfl_team_tendencies:
   third_down_over_expected: 'third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation;
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities. Null when the denominator is 0.
+  ties_after_bye: Of games_after_bye, the games played 13 or more days after the team's previous game that ended level; losses
+    are games_after_bye - wins_after_bye - ties_after_bye.
+  ties_away: Of games_away, the away games that ended level; losses are games_away - wins_away - ties_away.
+  ties_home: Of games_home, the home games that ended level; losses are games_home - wins_home - ties_home.
+  ties_neutral_site: Of games_neutral_site, the neutral-site games that ended level; losses are games_neutral_site - wins_neutral_site
+    - ties_neutral_site.
+  ties_one_score_game: Of games_one_score_game, the games decided by 8 points or fewer that ended level; losses are games_one_score_game
+    - wins_one_score_game - ties_one_score_game.
+  ties_opener: Of games_opener, the regular-season openers that ended level; losses are games_opener - wins_opener - ties_opener.
   win_rate_after_bye: 'wins_after_bye / games_after_bye: win rate in the team''s games played 13 or more days after the team''s
     previous game. Null when the denominator is 0.'
   win_rate_away: 'wins_away / games_away: win rate in the team''s away games. Null when the denominator is 0.'
@@ -60099,7 +60202,7 @@ load_wbb_pbp:
     sdv-py adds it at load when the release does not ship it.
   points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from
     the ESPN play type.
-  pregame_home_prob: Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2012-13 onward); absent on earlier seasons (rules/wbb.yaml#wbb-2013-pbp-wp-columns).
+  pregame_home_prob: 'Pregame probability (0-1) that the home team wins, constant within a game: teams are rated on the season''s games before that day, with last season''s rating blended in (seasons through 2008 keep a weekly rating without the blend, and 2009 has no rated season before it to blend). A game with an unrated team, usually from outside Division I, carries a fixed home-court number. Files for 2009 on downloaded before December 29, 2026 carry the weekly number, less accurate early in a season; download them again.'
   score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play), 'patched' (the feed is missing scoring plays and ESPN's scores fall somewhere: the same sum plus the missing points, placed where ESPN's scores show them, so it never falls) or 'espn' (ESPN's per-play values, kept for every other game). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   score_value: Point value of the attempt (1 / 2 / 3), carried even on misses (a missed free throw still shows 1); use scoring_play
     to identify points actually scored.
@@ -61460,6 +61563,7 @@ mhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 mhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
@@ -61476,6 +61580,7 @@ mjhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 mjhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -64003,6 +64108,7 @@ nojhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 nojhl_standings:
+  points: Standings points earned by the team.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -64076,6 +64182,7 @@ ohl_player_toi:
   num_shifts: Total number of shifts the player took during the game or tracked period.
   toi_seconds: Total time on ice for the player during the game or tracked period, expressed in seconds.
 ohl_standings:
+  points: Standings points earned by the team.
   goals_diff: Net goal differential for the team (goals for minus goals against) displayed as a signed string.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
@@ -64090,6 +64197,7 @@ ojhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 ojhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -73964,6 +74072,7 @@ pwhl_scorebar:
   game_clock: Game clock as reported by the HockeyTech scorebar feed, a text string showing the time in the current or final
     period.
 pwhl_standings:
+  points: Standings points earned by the team.
   percentage: Points percentage earned by the PWHL team (points divided by maximum possible points), expressed as a decimal
     between 0 and 1.
   streak_wl: Present but unpopulated in the sampled PWHL standings (empty string in every row); the name suggests a win/loss
@@ -74008,6 +74117,7 @@ qmjhl_player_stats:
   sopt_track_faceoffs: Flag or value indicating whether faceoff tracking is enabled for this player's statistical record in
     the QMJHL HockeyTech system.
 qmjhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goals-for minus goals-against differential for the team through the current point in the QMJHL season.
   past_10: Win-loss-overtime record string for the team over its most recent ten games (e.g., "7-2-1").
   percentage: Points percentage representing the fraction of available points earned by the team in the QMJHL standings.
@@ -75883,6 +75993,7 @@ sjhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 sjhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
@@ -76661,6 +76772,7 @@ special_teams_summary:
   team: Team abbreviation the player is credited to for the range.
   team_name: Team abbreviation the player is credited to for the range.
 sphl_standings:
+  points: Standings points earned by the team.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -80413,6 +80525,7 @@ ushl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 ushl_standings:
+  points: Standings points earned by the team.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -80434,6 +80547,7 @@ vijhl_leaders:
   type_formatted: 'Leaderboard the row belongs to, ''Points'' or ''Goals'': the function requests those two skater stat types
     and stacks both leaderboards into one frame.'
 vijhl_standings:
+  points: Standings points earned by the team.
   goals_diff: Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string
     such as '14' or '-10'.
   percentage: 'Points percentage (feed header ''Percentage''): points earned divided by the maximum points available from games
@@ -80447,6 +80561,7 @@ whl_player_stats:
   sopt_track_faceoffs: Flag or value indicating whether faceoff tracking is enabled for this player's statistical record in
     the WHL HockeyTech system.
 whl_standings:
+  points: Standings points earned by the team.
   goals_diff: Net goal differential for the team (goals for minus goals against) displayed as a signed string.
   past_10: 'Record over the team''s most recent 10 games (feed header ''Past 10 Games'') as a hyphenated string: W-L-OTL-SOL
     when four parts are shipped (e.g. ''2-0-0-1''), W-L-OTL when three are (e.g. ''0-2-1'').'
@@ -105958,22 +106073,22 @@ adjusted_breakdowns:
   season: Season, named by the year it ends (2025 = 2024-25).
   team_id: ESPN team id (text).
   efg_off_raw: Mean effective field-goal percentage per game, in percent, before any adjustment.
-  efg_off_adj: 'Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents'' level and the home edge.'
+  efg_off_adj: 'Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   efg_off_shrunk: 'The display value: efg_off_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   efg_off_n: Rated games behind the efg_off columns.
   efg_off_rank: Rank on efg_off_shrunk within the season, highest first.
   efg_def_raw: Mean effective field-goal percentage allowed per game, in percent, before any adjustment.
-  efg_def_adj: 'Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  efg_def_adj: 'Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   efg_def_shrunk: 'The display value: efg_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   efg_def_n: Rated games behind the efg_def columns.
   efg_def_rank: Rank on efg_def_shrunk within the season, lowest first.
   orb_def_raw: Mean offensive rebound percentage allowed per game, in percent, before any adjustment.
-  orb_def_adj: 'Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  orb_def_adj: 'Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   orb_def_shrunk: 'The display value: orb_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   orb_def_n: Rated games behind the orb_def columns.
   orb_def_rank: Rank on orb_def_shrunk within the season, lowest first.
   three_share_def_raw: Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment.
-  three_share_def_adj: 'Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  three_share_def_adj: 'Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   three_share_def_shrunk: 'The display value: three_share_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   three_share_def_n: Rated games behind the three_share_def columns.
   three_share_def_rank: Rank on three_share_def_shrunk within the season, lowest first.
@@ -105982,22 +106097,22 @@ mbb_adjusted_breakdowns:
   team_id: ESPN team id (text).
   team: ESPN display name (null where the schedule has none).
   efg_off_raw: Mean effective field-goal percentage per game, in percent, before any adjustment.
-  efg_off_adj: 'Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents'' level and the home edge.'
+  efg_off_adj: 'Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   efg_off_shrunk: 'The display value: efg_off_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   efg_off_n: Rated games behind the efg_off columns.
   efg_off_rank: Rank on efg_off_shrunk within the season, highest first.
   efg_def_raw: Mean effective field-goal percentage allowed per game, in percent, before any adjustment.
-  efg_def_adj: 'Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  efg_def_adj: 'Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   efg_def_shrunk: 'The display value: efg_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   efg_def_n: Rated games behind the efg_def columns.
   efg_def_rank: Rank on efg_def_shrunk within the season, lowest first.
   orb_def_raw: Mean offensive rebound percentage allowed per game, in percent, before any adjustment.
-  orb_def_adj: 'Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  orb_def_adj: 'Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   orb_def_shrunk: 'The display value: orb_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   orb_def_n: Rated games behind the orb_def columns.
   orb_def_rank: Rank on orb_def_shrunk within the season, lowest first.
   three_share_def_raw: Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment.
-  three_share_def_adj: 'Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  three_share_def_adj: 'Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   three_share_def_shrunk: 'The display value: three_share_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   three_share_def_n: Rated games behind the three_share_def columns.
   three_share_def_rank: Rank on three_share_def_shrunk within the season, lowest first.
@@ -106077,27 +106192,27 @@ wbb_adjusted_breakdowns:
   team_id: ESPN team id (text).
   team: ESPN display name (null where the schedule has none).
   efg_off_raw: Mean effective field-goal percentage per game, in percent, before any adjustment.
-  efg_off_adj: 'Opponent-adjusted effective field-goal percentage, in percent: the mean of its games less the opponents'' level and the home edge.'
+  efg_off_adj: 'Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   efg_off_shrunk: 'The display value: efg_off_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   efg_off_n: Rated games behind the efg_off columns.
   efg_off_rank: Rank on efg_off_shrunk within the season, highest first.
   efg_def_raw: Mean effective field-goal percentage allowed per game, in percent, before any adjustment.
-  efg_def_adj: 'Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  efg_def_adj: 'Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   efg_def_shrunk: 'The display value: efg_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   efg_def_n: Rated games behind the efg_def columns.
   efg_def_rank: Rank on efg_def_shrunk within the season, lowest first.
   orb_off_raw: Mean offensive rebound percentage per game, in percent, before any adjustment.
-  orb_off_adj: 'Opponent-adjusted offensive rebound percentage, in percent: the mean of its games less the opponents'' level and the home edge.'
+  orb_off_adj: 'Opponent-adjusted offensive rebound percentage, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   orb_off_shrunk: 'The display value: orb_off_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   orb_off_n: Rated games behind the orb_off columns.
   orb_off_rank: Rank on orb_off_shrunk within the season, highest first.
   orb_def_raw: Mean offensive rebound percentage allowed per game, in percent, before any adjustment.
-  orb_def_adj: 'Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  orb_def_adj: 'Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   orb_def_shrunk: 'The display value: orb_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   orb_def_n: Rated games behind the orb_def columns.
   orb_def_rank: Rank on orb_def_shrunk within the season, lowest first.
   three_share_def_raw: Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment.
-  three_share_def_adj: 'Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games less the opponents'' level and the home edge.'
+  three_share_def_adj: 'Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent''s level is from the season average and less the effect of playing at home or away.'
   three_share_def_shrunk: 'The display value: three_share_def_adj pulled toward the season''s mean team by games / (games + k), k frozen.'
   three_share_def_n: Rated games behind the three_share_def columns.
   three_share_def_rank: Rank on three_share_def_shrunk within the season, lowest first.
@@ -106545,7 +106660,6 @@ load_nfl_espn_pbp:
   safety: 'True on: safety.'
   fumble_vec: True when the text of the ruling that stands mentions a fumble -- a fumble the replay reversed ("... the play
     was REVERSED.") is none. A muff is not one.
-  forced_fumble: True when the defense forced a fumble on the play.
   kickoff_play: True when ESPN's play type is a kickoff type (kickoff, kickoff return or touchdown, kicking-team recovery,
     kickoff safety, kickoff penalty).
   kickoff_tb: True on a kickoff whose text says touchback (or ends in "kickoff").
@@ -106806,6 +106920,7 @@ load_nfl_espn_pbp:
   TFL_pass: True when the play was a tackle for loss on a pass play (a sack).
   TFL_rush: True when the play was a tackle for loss on a rush play.
   havoc: 'True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble.'
+  forced_fumble: True when the defense forced a fumble on the play.
   first_down_yards: Whether the play gained enough yardage to earn a first down.
   first_down_penalty: 'True on: first down awarded by penalty.'
   first_down_earned: Whether the play earned a first down, by yards or by penalty.
@@ -107118,6 +107233,8 @@ load_nfl_espn_pbp:
     when the play was not reviewed or ESPN attaches no review object.
   review.upheld: True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not reviewed
     or ESPN attaches no review object.
+  air_yards_source: 'Where air_yards and yards_after_catch come from on the pass: nfl (the NFL''s own charting, 2006 on)
+    or espn (worked out from ESPN''s yardsAfterCatch, since 2025). Null on every other play and without air yards.'
   text_source: 'Where the play text came from: "espn", or "nfl_gsis" for the 2005-08 games ESPN lists without text.'
   season_type: 'ESPN season type: 1 preseason, 2 regular season, 3 postseason.'
 load_mlb_depth_charts:
@@ -107196,6 +107313,12 @@ load_cfb_adv_player_usage:
   rz_targets: The player's targets in this game snapped in the red zone.
   rz_touches: The player's touches (rushes plus receptions) in this game snapped in the red zone.
   rz_touchdowns: The player's red-zone rushes and targets in this game that scored an offensive touchdown.
+  air_yards: 'Air yards summed over the player''s targets in this game that carry them (the play''s air_yards: yards from the
+    line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions,
+    adds nothing -- the numerator of adot. 0 when no target carries one: the play text names the spot in nearly every game of
+    2026 and in 411 of 956 in 2025, and in almost none before.'
+  air_yards_targets: The player's targets in this game that carry air yards -- the denominator of adot. 0 in nearly every game
+    before 2025, where the play text names no spot.
   so_rushes: 'The player''s rushes in this game snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to
     the end zone).'
   so_targets: The player's targets in this game snapped in scoring-opportunity territory.
@@ -107214,6 +107337,8 @@ load_cfb_adv_player_usage:
   epa_per_opportunity: epa / opportunities for this game.
   epa_per_rush: rush_epa / rushes for this game; null when there was no rush.
   epa_per_target: target_epa / targets for this game; null when there was no target.
+  adot: 'Average depth of target: air_yards / air_yards_targets for this game; null when no target carries air yards, which
+    is nearly every row before 2025.'
   rz_touchdown_rate: rz_touchdowns / rz_touches for this game; null when there was no red-zone touch.
   so_touchdown_rate: so_touchdowns / so_touches for this game; null when there was no scoring-opportunity touch.
   third_down_rate: third_down_conversions / third_down_opportunities for this game; null when there was no third-down play.
@@ -107223,16 +107348,24 @@ load_cfb_adv_player_usage:
     the denominator of target_share.
   team_first_downs: The offense's first downs created on standing scrimmage plays in this game -- the denominator of first_down_share.
   team_touches: The offense's rushes plus completions in this game -- the denominator of touch_share.
+  team_rz_touches: The offense's rushes plus completions snapped in the red zone in this game (20 or fewer yards to the end
+    zone), whether or not a player was named -- the denominator of rz_touch_share.
+  team_rz_targets: The offense's targets snapped in the red zone in this game, whether or not a receiver was named -- the denominator
+    of rz_target_share.
   target_share: 'targets / team_targets: the player''s share of the offense''s targets in this game.'
   first_down_share: 'first_downs / team_first_downs: the player''s share of the offense''s first downs in this game.'
   touch_share: 'touches / team_touches: the player''s share of the offense''s touches in this game.'
-  player_id: ESPN athlete id of the rusher or receiver (Int64); null when the play-by-play named him without an id (138 of
-    21,428 rows in 2026, several of them team names such as "TCU"). One 2026 row carries id -5866 named "TEAM".
+  rz_touch_share: 'rz_touches / team_rz_touches: the player''s share of the offense''s red-zone touches in this game; null when
+    the offense had none.'
+  rz_target_share: 'rz_targets / team_rz_targets: the player''s share of the offense''s red-zone targets in this game; null
+    when the offense had none.'
+  player_id: ESPN athlete id of the rusher or receiver (Int64); null when the play-by-play named him without an id (140 of
+    21,977 rows in 2026, several of them team names such as "TCU"). One 2026 row carries id -5866 named "TEAM".
   player_name: Rusher or receiver name as carried on the plays (rusher_player_name / receiver_player_name), the first non-null
     spelling in the game; can be abbreviated ("C.Kouemi") or a team name. Null on one 2026 row.
   position_group: Position group, one of QB, RB, WR, TE, OL, DL, LB, DB or ST (sportsdataverse.football.positions.position_group),
     from the ESPN position id on the play participants or, failing that, the game roster; null when neither lists the player
-    (296 of 21,428 rows in 2026).
+    (297 of 21,977 rows in 2026).
   game_id: ESPN game id of the game the row covers (Int64), stamped on every row by the producer.
   season: Season of the game, keyed by the season's starting calendar year (Int64), stamped from the game payload.
   week: ESPN week number of the game (Int64), stamped from the game payload; the table carries no season_type column.
@@ -107292,6 +107425,12 @@ load_cfb_adv_position_group_usage:
   rz_targets: The group's targets in this game snapped in the red zone.
   rz_touches: The group's touches (rushes plus receptions) in this game snapped in the red zone.
   rz_touchdowns: The group's red-zone rushes and targets in this game that scored an offensive touchdown.
+  air_yards: 'Air yards summed over the position group''s targets in this game that carry them (the play''s air_yards: yards
+    from the line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions,
+    adds nothing -- the numerator of adot. 0 when no target carries one: the play text names the spot in nearly every game of
+    2026 and in 411 of 956 in 2025, and in almost none before.'
+  air_yards_targets: The position group's targets in this game that carry air yards -- the denominator of adot. 0 in nearly
+    every game before 2025, where the play text names no spot.
   so_rushes: 'The group''s rushes in this game snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to
     the end zone).'
   so_targets: The group's targets in this game snapped in scoring-opportunity territory.
@@ -107310,6 +107449,8 @@ load_cfb_adv_position_group_usage:
   epa_per_opportunity: epa / opportunities for this game.
   epa_per_rush: rush_epa / rushes for this game; null when there was no rush.
   epa_per_target: target_epa / targets for this game; null when there was no target.
+  adot: 'Average depth of target: air_yards / air_yards_targets for this game; null when no target carries air yards, which
+    is nearly every row before 2025.'
   rz_touchdown_rate: rz_touchdowns / rz_touches for this game; null when there was no red-zone touch.
   so_touchdown_rate: so_touchdowns / so_touches for this game; null when there was no scoring-opportunity touch.
   third_down_rate: third_down_conversions / third_down_opportunities for this game; null when there was no third-down play.
@@ -107319,10 +107460,18 @@ load_cfb_adv_position_group_usage:
     the denominator of target_share.
   team_first_downs: The offense's first downs created on standing scrimmage plays in this game -- the denominator of first_down_share.
   team_touches: The offense's rushes plus completions in this game -- the denominator of touch_share.
+  team_rz_touches: The offense's rushes plus completions snapped in the red zone in this game (20 or fewer yards to the end
+    zone), whether or not a player was named -- the denominator of rz_touch_share.
+  team_rz_targets: The offense's targets snapped in the red zone in this game, whether or not a receiver was named -- the denominator
+    of rz_target_share.
   target_share: 'targets / team_targets: the group''s share of the offense''s targets in this game (the team total counts
     every target, so group shares sum to at most 1).'
   first_down_share: 'first_downs / team_first_downs: the group''s share of the offense''s first downs in this game.'
   touch_share: 'touches / team_touches: the group''s share of the offense''s touches in this game.'
+  rz_touch_share: 'rz_touches / team_rz_touches: the position group''s share of the offense''s red-zone touches in this game;
+    null when the offense had none.'
+  rz_target_share: 'rz_targets / team_rz_targets: the position group''s share of the offense''s red-zone targets in this game;
+    null when the offense had none.'
   game_id: ESPN game id of the game the row covers (Int64), stamped on every row by the producer.
   season: Season of the game, keyed by the season's starting calendar year (Int64), stamped from the game payload.
   week: ESPN week number of the game (Int64), stamped from the game payload; the table carries no season_type column.
@@ -107529,6 +107678,8 @@ load_cfb_adv_team_usage:
   rushes: Of those plays, the rushes (rush flag).
   targets: Of those plays, the pass targets (target flag), whether or not a receiver was named.
   completions: Of those plays, the completed passes (completion flag).
+  touches: The offense's rushes plus completions in this game on standing scrimmage plays, a play flagged as both counting once
+    -- team_touches on the game's player rows.
   first_downs: Of those plays, the ones that created a first down (first_down_created); a touchdown is one only past the
     line to gain.
   touchdowns: Offensive touchdowns scored on those plays (a defensive return score is excluded).
@@ -107542,12 +107693,14 @@ load_cfb_adv_team_usage:
     curve is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third
     and 8 or more 1.2 too high in 2026 so far.'
   rz_plays: 'Standing scrimmage plays the offense snapped in the red zone (rz_play: 20 or fewer yards to the end zone) in
-    this game; every rz_* column is null when it ran none (75 of 1,846 team-games in 2026).'
+    this game; every rz_* column except rz_touches is null when it ran none (75 of 1,896 team-games in 2026).'
   rz_successes: Red-zone plays flagged EPA_success.
   rz_epa: Play EPA summed over the red-zone plays.
   rz_touchdowns: Red-zone plays that scored an offensive touchdown.
   rz_targets: Red-zone plays that were pass targets.
   rz_rushes: Red-zone plays that were rushes.
+  rz_touches: The offense's rushes plus completions snapped in the red zone in this game -- team_rz_touches on the game's player
+    rows; 0 when it ran no red-zone play.
   rz_trips: Drives with at least one standing scrimmage play in the red zone.
   rz_points: 'Drive points summed over the red-zone trips: 7 for a drive whose drive.result is TD, 3 for FG, else 0.'
   rz_touchdown_rate: 'rz_touchdowns / rz_trips: red-zone touchdowns per trip.'
@@ -107555,12 +107708,15 @@ load_cfb_adv_team_usage:
   rz_success_rate: rz_successes / rz_plays.
   rz_epa_per_play: Red-zone EPA per play in this game, rz_epa / rz_plays; null when the offense ran no red-zone play.
   so_plays: 'Standing scrimmage plays the offense snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards
-    to the end zone) in this game; every so_* column is null when it ran none (11 of 1,846 team-games in 2026).'
+    to the end zone) in this game; every so_* column except so_touches is null when it ran none (11 of 1,896 team-games in
+    2026).'
   so_successes: Scoring-opportunity plays flagged EPA_success.
   so_epa: Play EPA summed over the scoring-opportunity plays.
   so_touchdowns: Scoring-opportunity plays that scored an offensive touchdown.
   so_targets: Scoring-opportunity plays that were pass targets.
   so_rushes: Scoring-opportunity plays that were rushes.
+  so_touches: 'The offense''s rushes plus completions snapped in scoring-opportunity territory in this game (scoring_opp: 40
+    or fewer yards to the end zone); 0 when it ran no play there.'
   so_trips: Drives with at least one standing scrimmage play in scoring-opportunity territory.
   so_points: 'Drive points summed over the scoring-opportunity trips: 7 for a drive whose drive.result is TD, 3 for FG, else
     0.'
@@ -133234,3 +133390,112 @@ espn_transactions_snapshot:
   team_display_name: Full team name shown on the transaction.
   description: ESPN’s text describing the roster move.
   transaction_key: Deduplication key based on the reported timestamp and team ID, with a team tag when the ID is missing.
+load_mbb_adjusted_breakdowns:
+  season: "Season, named by the year it ends (2025 = 2024-25)."
+  team_id: "The team's ESPN id, a whole number (150 is Duke)."
+  team: "ESPN display name (null where the schedule has none)."
+  efg_off_raw: "Mean effective field-goal percentage per game, in percent, before any adjustment."
+  efg_off_adj: "Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  efg_off_shrunk: "The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  efg_off_n: "Rated games behind the efg_off columns."
+  efg_off_rank: "Rank on efg_off_shrunk within the season, highest first."
+  efg_def_raw: "Mean effective field-goal percentage allowed per game, in percent, before any adjustment."
+  efg_def_adj: "Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  efg_def_shrunk: "The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  efg_def_n: "Rated games behind the efg_def columns."
+  efg_def_rank: "Rank on efg_def_shrunk within the season, lowest first."
+  orb_def_raw: "Mean offensive rebound percentage allowed per game, in percent, before any adjustment."
+  orb_def_adj: "Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  orb_def_shrunk: "The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  orb_def_n: "Rated games behind the orb_def columns."
+  orb_def_rank: "Rank on orb_def_shrunk within the season, lowest first."
+  three_share_def_raw: "Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment."
+  three_share_def_adj: "Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  three_share_def_shrunk: "The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  three_share_def_n: "Rated games behind the three_share_def columns."
+  three_share_def_rank: "Rank on three_share_def_shrunk within the season, lowest first."
+load_mbb_head_coaches:
+  season: "Season, named by the year it ends (2025 = 2024-25)."
+  team_id: "The team's ESPN id, a whole number (150 is Duke)."
+  team: "The team's name as ESPN displays it (\"Duke Blue Devils\")."
+  coach_id: "The coach's stats.ncaa.org person id, as text, or the coach's name when stats.ncaa.org has no page for them."
+  coach_name: "The coach's name."
+  stint_order: "1 for the season's first coach, 2 for the next, and so on."
+  is_interim: "True where a source calls the coach an interim, false for a coach who also had the job the season before or after, null when not known."
+  basis: "How the games were assigned: season_only (one coach all season), dated_change (a source dates the change), record_split (the coaches' own records fit the results), or co_head / unresolved (the row is the coach's official season record)."
+  start_date: "Date of the coach's first game of the spell; null for co_head and unresolved rows."
+  end_date: "Date of the coach's last game of the spell; null for co_head and unresolved rows."
+  games: "Games the coach is credited with in the spell."
+  wins: "Wins in those games."
+  losses: "Losses in those games."
+  first_game_id: "ESPN id of the spell's first game; null for co_head and unresolved rows."
+  last_game_id: "ESPN id of the spell's last game; null for co_head and unresolved rows."
+load_mbb_assistant_coaches:
+  season: "Season, named by the year it ends (2025 = 2024-25)."
+  team_id: "The team's ESPN id, a whole number (150 is Duke)."
+  team: "The team's name as ESPN displays it (\"Duke Blue Devils\")."
+  coach_order: "Position in the article's list, from 1."
+  coach_name: "The coach's name, as the article prints it."
+  title: "`associate head coach` where the article marks one, otherwise `assistant coach`."
+  note: "What the article says in brackets after the name, such as `5th season`; null when nothing."
+  coach_article: "Title of the coach's own Wikipedia article, when the name links to one; null otherwise."
+  source_article: "Title of the Wikipedia season article the row was read from."
+  source_url: "Link to the exact revision of that article."
+  license: "License of the row: CC BY-SA 4.0."
+load_wbb_adjusted_breakdowns:
+  season: "Season, named by the year it ends (2025 = 2024-25)."
+  team_id: "The team's ESPN id, a whole number (150 is Duke)."
+  team: "ESPN display name (null where the schedule has none)."
+  efg_off_raw: "Mean effective field-goal percentage per game, in percent, before any adjustment."
+  efg_off_adj: "Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  efg_off_shrunk: "The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  efg_off_n: "Rated games behind the efg_off columns."
+  efg_off_rank: "Rank on efg_off_shrunk within the season, highest first."
+  efg_def_raw: "Mean effective field-goal percentage allowed per game, in percent, before any adjustment."
+  efg_def_adj: "Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  efg_def_shrunk: "The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  efg_def_n: "Rated games behind the efg_def columns."
+  efg_def_rank: "Rank on efg_def_shrunk within the season, lowest first."
+  orb_off_raw: "Mean offensive rebound percentage per game, in percent, before any adjustment."
+  orb_off_adj: "Opponent-adjusted offensive rebound percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  orb_off_shrunk: "The display value: orb_off_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  orb_off_n: "Rated games behind the orb_off columns."
+  orb_off_rank: "Rank on orb_off_shrunk within the season, highest first."
+  orb_def_raw: "Mean offensive rebound percentage allowed per game, in percent, before any adjustment."
+  orb_def_adj: "Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  orb_def_shrunk: "The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  orb_def_n: "Rated games behind the orb_def columns."
+  orb_def_rank: "Rank on orb_def_shrunk within the season, lowest first."
+  three_share_def_raw: "Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment."
+  three_share_def_adj: "Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away."
+  three_share_def_shrunk: "The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen."
+  three_share_def_n: "Rated games behind the three_share_def columns."
+  three_share_def_rank: "Rank on three_share_def_shrunk within the season, lowest first."
+load_wbb_head_coaches:
+  season: "Season, named by the year it ends (2025 = 2024-25)."
+  team_id: "The team's ESPN id, a whole number (150 is Duke)."
+  team: "The team's name as ESPN displays it (\"Duke Blue Devils\")."
+  coach_id: "The coach's stats.ncaa.org person id, as text, or the coach's name when stats.ncaa.org has no page for them."
+  coach_name: "The coach's name."
+  stint_order: "1 for the season's first coach, 2 for the next, and so on."
+  is_interim: "True where a source calls the coach an interim, false for a coach who also had the job the season before or after, null when not known."
+  basis: "How the games were assigned: season_only (one coach all season), dated_change (a source dates the change), record_split (the coaches' own records fit the results), or co_head / unresolved (the row is the coach's official season record)."
+  start_date: "Date of the coach's first game of the spell; null for co_head and unresolved rows."
+  end_date: "Date of the coach's last game of the spell; null for co_head and unresolved rows."
+  games: "Games the coach is credited with in the spell."
+  wins: "Wins in those games."
+  losses: "Losses in those games."
+  first_game_id: "ESPN id of the spell's first game; null for co_head and unresolved rows."
+  last_game_id: "ESPN id of the spell's last game; null for co_head and unresolved rows."
+load_wbb_assistant_coaches:
+  season: "Season, named by the year it ends (2025 = 2024-25)."
+  team_id: "The team's ESPN id, a whole number (150 is Duke)."
+  team: "The team's name as ESPN displays it (\"Duke Blue Devils\")."
+  coach_order: "Position in the article's list, from 1."
+  coach_name: "The coach's name, as the article prints it."
+  title: "`associate head coach` where the article marks one, otherwise `assistant coach`."
+  note: "What the article says in brackets after the name, such as `5th season`; null when nothing."
+  coach_article: "Title of the coach's own Wikipedia article, when the name links to one; null otherwise."
+  source_article: "Title of the Wikipedia season article the row was read from."
+  source_url: "Link to the exact revision of that article."
+  license: "License of the row: CC BY-SA 4.0."

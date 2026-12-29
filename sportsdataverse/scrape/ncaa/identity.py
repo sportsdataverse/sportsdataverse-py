@@ -63,7 +63,7 @@ import unicodedata
 from functools import lru_cache
 from numbers import Integral, Real
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +111,7 @@ def _key_name(name: str) -> str:
     return "".join(sorted("".join(words).replace("'", "")))
 
 
-def _utf8_id(value: Any) -> Optional[str]:
+def _utf8_id(value: Any) -> str | None:
     """Any id -> Utf8, or ``None``. NEVER stringifies a float directly.
 
     ``str(123.0)`` is ``"123.0"`` -- the classic join-breaking defect. A float
@@ -135,7 +135,7 @@ def _utf8_id(value: Any) -> Optional[str]:
 # --- the enriched column plan ----------------------------------------------
 #: family -> the existing team-NAME columns that get ``_ncaa_team_id`` and
 #: ``_espn_team_id`` stamped beside them.
-TEAM_COLUMNS: Dict[str, Tuple[str, ...]] = {
+TEAM_COLUMNS: dict[str, tuple[str, ...]] = {
     "pbp": ("home", "away", "event_team", "poss_team"),
     "possessions": ("home", "away", "poss_team"),
     "player_box": ("home", "away", "team"),
@@ -151,17 +151,17 @@ TEAM_COLUMNS: Dict[str, Tuple[str, ...]] = {
 #: The ten on-court lineup slots. Same ALL-CAPS ``FIRST.LAST`` codes as
 #: ``player_1``/``player_2``, so they resolve through the same game-scoped
 #: player index -- no second lookup.
-_ONCOURT: Tuple[str, ...] = tuple(f"{side}_{slot}" for side in ("home", "away") for slot in range(1, 6))
-_ONCOURT_SPECS: Tuple[Tuple[str, str, str], ...] = tuple(
+_ONCOURT: tuple[str, ...] = tuple(f"{side}_{slot}" for side in ("home", "away") for slot in range(1, 6))
+_ONCOURT_SPECS: tuple[tuple[str, str, str], ...] = tuple(
     (column, f"{column}_player_id", f"{column}_clean_name") for column in _ONCOURT
 )
 
 #: ``lineups`` carries its teams as nested ``{"team": {"name": ...}}`` structs,
 #: so it gets flat sidecar columns instead of a ``{col}_`` suffix pair.
-LINEUP_TEAM_COLUMNS: Tuple[str, ...] = ("team", "opponent")
+LINEUP_TEAM_COLUMNS: tuple[str, ...] = ("team", "opponent")
 
 #: family -> (existing ALL-CAPS name column, new id column, new readable column).
-PLAYER_COLUMNS: Dict[str, Tuple[Tuple[str, str, str], ...]] = {
+PLAYER_COLUMNS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "pbp": (
         ("player_1", "player_1_id", "player_1_clean_name"),
         ("player_2", "player_2_id", "player_2_clean_name"),
@@ -183,7 +183,7 @@ _ESPN_GAME_ID_KEY = "espn_game_id"
 #: The per-game families, i.e. every family that gets ``espn_game_id``.
 #: Kept in sync with ``ncaa_parse.PER_GAME_FAMILIES`` (duplicated for the same
 #: reason ``_key_name`` is: no shared package across these checkouts).
-_PER_GAME_FAMILIES: Tuple[str, ...] = (
+_PER_GAME_FAMILIES: tuple[str, ...] = (
     "pbp",
     "lineups",
     "player_box",
@@ -196,16 +196,16 @@ _PER_GAME_FAMILIES: Tuple[str, ...] = (
 )
 
 
-def _teams_path(root: Union[str, Path], league: str, season: int) -> Path:
+def _teams_path(root: str | Path, league: str, season: int) -> Path:
     return Path(root) / league / "teams" / "json" / f"{season}.json"
 
 
-def _rosters_dir(root: Union[str, Path], league: str, season: int) -> Path:
+def _rosters_dir(root: str | Path, league: str, season: int) -> Path:
     return Path(root) / league / "rosters" / "json" / str(season)
 
 
 @lru_cache(maxsize=8)
-def load_team_index(root: str, league: str, season: int) -> Dict[str, Dict[str, Optional[str]]]:
+def load_team_index(root: str, league: str, season: int) -> dict[str, dict[str, str | None]]:
     """``team name -> {ncaa_team_id, espn_team_id, espn_display_name, ...}``.
 
     Empty dict when the season's teams file was never built -- the caller then
@@ -215,7 +215,7 @@ def load_team_index(root: str, league: str, season: int) -> Dict[str, Dict[str, 
     if not path.is_file():
         return {}
     rows = json.loads(path.read_text(encoding="utf-8"))
-    index: Dict[str, Dict[str, Optional[str]]] = {}
+    index: dict[str, dict[str, str | None]] = {}
     for row in rows:
         team = row.get("team")
         if not team:
@@ -349,7 +349,7 @@ def _with_renamed_sides(
 
 
 @lru_cache(maxsize=8)
-def load_roster_index(root: str, league: str, season: int) -> Dict[str, Dict[str, Dict[str, Tuple[str, str]]]]:
+def load_roster_index(root: str, league: str, season: int) -> dict[str, dict[str, dict[str, tuple[str, str]]]]:
     """``team_id -> {"names": {key_name: (player_id, clean_name)}, "codes": {...}}``.
 
     Both key spaces are built per team so the per-game index can be assembled
@@ -368,15 +368,15 @@ def load_roster_index(root: str, league: str, season: int) -> Dict[str, Dict[str
     from sportsdataverse.mbb.mbb_ncaa_models import TeamId
     from sportsdataverse.mbb.mbb_ncaa_stints import build_player_code
 
-    index: Dict[str, Dict[str, Dict[str, Tuple[str, str]]]] = {}
+    index: dict[str, dict[str, dict[str, tuple[str, str]]]] = {}
     for path in sorted(directory.glob("*.json")):
         try:
             rows = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             logger.warning("ncaa_identity: unreadable roster %s; skipped", path, exc_info=True)
             continue
-        names: Dict[str, set] = {}
-        codes: Dict[str, set] = {}
+        names: dict[str, set] = {}
+        codes: dict[str, set] = {}
         for row in rows:
             player_id = _utf8_id(row.get("player_id"))
             clean_name = row.get("clean_name")
@@ -403,15 +403,15 @@ def load_roster_index(root: str, league: str, season: int) -> Dict[str, Dict[str
 
 
 def _game_player_index(
-    roster_index: Dict[str, Dict[str, Dict[str, Tuple[str, str]]]], team_ids: List[str]
-) -> Tuple[Dict[str, Tuple[str, str]], Dict[str, Tuple[str, str]]]:
+    roster_index: dict[str, dict[str, dict[str, tuple[str, str]]]], team_ids: list[str]
+) -> tuple[dict[str, tuple[str, str]], dict[str, tuple[str, str]]]:
     """Merge the two teams' indices; drop keys the two teams disagree on.
 
     Scoping to the game (rather than the whole season) is what makes a bare
     name resolvable at all -- and keeps a cross-team anagram from resolving to
     the wrong player, because it is dropped instead.
     """
-    merged: Dict[str, Dict[str, set]] = {"names": {}, "codes": {}}
+    merged: dict[str, dict[str, set]] = {"names": {}, "codes": {}}
     for team_id in team_ids:
         team_index = roster_index.get(team_id)
         if not team_index:
@@ -425,10 +425,10 @@ def _game_player_index(
 
 
 def _stamp_team(
-    row: Dict[str, Any],
+    row: dict[str, Any],
     column: str,
-    teams: Dict[str, Dict[str, Optional[str]]],
-    stats: Dict[str, int],
+    teams: dict[str, dict[str, str | None]],
+    stats: dict[str, int],
 ) -> None:
     """Write ``{column}_ncaa_team_id`` / ``{column}_espn_team_id`` beside *column*."""
     name = row.get(column)
@@ -441,12 +441,12 @@ def _stamp_team(
 
 
 def _stamp_player(
-    row: Dict[str, Any],
+    row: dict[str, Any],
     name_column: str,
     id_column: str,
     readable_column: str,
-    names: Dict[str, Tuple[str, str]],
-    stats: Dict[str, int],
+    names: dict[str, tuple[str, str]],
+    stats: dict[str, int],
 ) -> None:
     """Write the id + properly-cased name beside an ALL-CAPS name column."""
     raw = row.get(name_column)
@@ -458,9 +458,7 @@ def _stamp_player(
         stats["player_hit" if hit else "player_miss"] += 1
 
 
-def _espn_game_id_for(
-    root: Optional[Union[str, Path]], league: str, season: Optional[int], contest_id: Any
-) -> Optional[str]:
+def _espn_game_id_for(root: str | Path | None, league: str, season: int | None, contest_id: Any) -> str | None:
     """This contest's ESPN event id from the offline crosswalk, or ``None``.
 
     Absence of a crosswalk is never an exception: an unbuilt season, an
@@ -475,7 +473,7 @@ def _espn_game_id_for(
     return load_espn_game_index(str(root), league, season).get(str(contest_id))
 
 
-def _team_name(value: Any) -> Optional[str]:
+def _team_name(value: Any) -> str | None:
     """``lineups`` renders a team as ``{"team": {"name": "Buffalo"}, ...}``."""
     if isinstance(value, dict):
         inner = value.get("team")
@@ -485,19 +483,98 @@ def _team_name(value: Any) -> Optional[str]:
     return value if isinstance(value, str) else None
 
 
+_PlayerIndex = dict[str, tuple[str, str]]
+_TeamIndex = dict[str, dict[str, str | None]]
+
+
+def _lineup_match(player: dict[str, Any], names: _PlayerIndex, codes: _PlayerIndex) -> tuple[str, str] | None:
+    """Prefer the game-scoped code. Only fall back to an unambiguous display name."""
+    code = player.get("code")
+    if code and code in codes:
+        return codes[code]
+    identity = player.get("id")
+    display = identity.get("name") if isinstance(identity, dict) else None
+    return names.get(_key_name(display)) if display else None
+
+
+def _stamp_lineups(
+    lineups: list[dict], teams: _TeamIndex, names: _PlayerIndex, codes: _PlayerIndex, stats: dict[str, int]
+) -> None:
+    for lineup in lineups:
+        for side in LINEUP_TEAM_COLUMNS:
+            side_name = _team_name(lineup.get(side))
+            team_hit = teams.get(side_name) if side_name else None
+            for key in _TEAM_ID_KEYS:
+                lineup[f"{side}_{key}"] = team_hit[key] if team_hit else None
+            if side_name:
+                stats["team_total"] += 1
+                stats["team_hit" if team_hit else "team_miss"] += 1
+        for slot in ("players", "players_in", "players_out"):
+            for player in lineup.get(slot) or []:
+                if not isinstance(player, dict):
+                    continue
+                hit = _lineup_match(player, names, codes)
+                player["ncaa_id"] = hit[0] if hit else None
+                stats["player_total"] += 1
+                stats["player_hit" if hit else "player_miss"] += 1
+
+
+def _stamp_shots(shots: list[dict], teams: _TeamIndex, codes: _PlayerIndex, stats: dict[str, int]) -> None:
+    """Shots store a name under team_id and use a code without name fallback."""
+    for row in shots:
+        team = row.get("team_id")
+        team_hit = teams.get(team) if team is not None else None
+        for key in _TEAM_ID_KEYS:
+            row[key] = team_hit[key] if team_hit else None
+        if team:
+            stats["team_total"] += 1
+            stats["team_hit" if team_hit else "team_miss"] += 1
+        code = row.get("shooter_id")
+        player_hit = codes.get(code) if code else None
+        row[_SHOTS_PLAYER_KEYS[0]] = player_hit[0] if player_hit else None
+        row[_SHOTS_PLAYER_KEYS[1]] = player_hit[1] if player_hit else None
+        if code:
+            stats["player_total"] += 1
+            stats["player_hit" if player_hit else "player_miss"] += 1
+
+
+def _stamp_game_rows(
+    parsed: dict[str, Any],
+    teams: _TeamIndex,
+    names: _PlayerIndex,
+    box_names: dict[str, _PlayerIndex],
+    stats: dict[str, int],
+) -> None:
+    for family, columns in TEAM_COLUMNS.items():
+        if family == "shots":
+            continue
+        for row in parsed.get(family) or []:
+            for column in columns:
+                _stamp_team(row, column, teams, stats)
+
+    for family, specs in PLAYER_COLUMNS.items():
+        for row in parsed.get(family) or []:
+            # A scoring correction must not leave the opponent's id on
+            # the retained row. Missing or ambiguous own rosters stay null.
+            index = box_names.get(row.get("team_ncaa_team_id"), {}) if family == "player_box" else names
+            for name_column, id_column, readable_column in specs:
+                _stamp_player(row, name_column, id_column, readable_column, index, stats)
+
+
 def enrich_parsed(
-    parsed: Dict[str, Any],
+    parsed: dict[str, Any],
     *,
-    root: Optional[Union[str, Path]],
+    root: str | Path | None,
     league: str,
-    season: Optional[int] = None,
-) -> Dict[str, Any]:
+    season: int | None = None,
+) -> dict[str, Any]:
     """Stamp ids + readable names onto every family of one parsed game.
 
     Covers the ten on-court slots (``home_1``..``home_5`` / ``away_1``..
     ``away_5`` on ``pbp`` and ``possessions``) as well as the event players --
     each gets ``{slot}_player_id`` + ``{slot}_clean_name`` off the same
-    game-scoped index.
+    game-scoped index. Player boxes use only the row team's roster, so
+    a name on the opponent's roster cannot supply an id for that row.
 
     Strictly additive: existing keys are never renamed, removed or rewritten.
     The one exception is ``lineups[].players[].ncaa_id``, the parser model's own
@@ -546,56 +623,10 @@ def enrich_parsed(
         "player_miss": 0,
     }
 
-    for family, columns in TEAM_COLUMNS.items():
-        for row in parsed.get(family) or []:
-            for column in columns:
-                if family == "shots":
-                    hit = teams.get(row.get(column))
-                    for key in _TEAM_ID_KEYS:
-                        row[key] = hit[key] if hit else None
-                    if row.get(column):
-                        stats["team_total"] += 1
-                        stats["team_hit" if hit else "team_miss"] += 1
-                else:
-                    _stamp_team(row, column, teams, stats)
-
-    for family, specs in PLAYER_COLUMNS.items():
-        for row in parsed.get(family) or []:
-            for name_column, id_column, readable_column in specs:
-                _stamp_player(row, name_column, id_column, readable_column, names, stats)
-
-    for row in parsed.get("shots") or []:
-        code = row.get("shooter_id")
-        player_hit = codes.get(code) if code else None
-        row[_SHOTS_PLAYER_KEYS[0]] = player_hit[0] if player_hit else None
-        row[_SHOTS_PLAYER_KEYS[1]] = player_hit[1] if player_hit else None
-        if code:
-            stats["player_total"] += 1
-            stats["player_hit" if player_hit else "player_miss"] += 1
-
-    for lineup in parsed.get("lineups") or []:
-        for side in LINEUP_TEAM_COLUMNS:
-            side_name = _team_name(lineup.get(side))
-            team_hit = teams.get(side_name) if side_name else None
-            for key in _TEAM_ID_KEYS:
-                lineup[f"{side}_{key}"] = team_hit[key] if team_hit else None
-            if _team_name(lineup.get(side)):
-                stats["team_total"] += 1
-                stats["team_hit" if team_hit else "team_miss"] += 1
-        for slot in ("players", "players_in", "players_out"):
-            for player in lineup.get(slot) or []:
-                if not isinstance(player, dict):
-                    continue
-                # `code` first (exact, team-scoped); the display name is the
-                # fallback for a player the roster spells differently.
-                code = player.get("code")
-                player_hit = codes.get(code) if code else None
-                if player_hit is None:
-                    display = (player.get("id") or {}).get("name") if isinstance(player.get("id"), dict) else None
-                    player_hit = names.get(_key_name(display)) if display else None
-                player["ncaa_id"] = player_hit[0] if player_hit else None
-                stats["player_total"] += 1
-                stats["player_hit" if player_hit else "player_miss"] += 1
+    box_names = {t: rosters[t]["names"] for t in team_ids if t and t in rosters}
+    _stamp_game_rows(parsed, teams, names, box_names, stats)
+    _stamp_shots(parsed.get("shots") or [], teams, codes, stats)
+    _stamp_lineups(parsed.get("lineups") or [], teams, names, codes, stats)
 
     # The game-level ESPN event id, on every row of every family beside its
     # contest_id. A season with no crosswalk built (or a contest ESPN has no

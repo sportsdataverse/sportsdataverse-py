@@ -846,6 +846,55 @@ def _stretch(out: _Steps, game: str, seg: list[dict], period_end: bool) -> None:
     out.add(game, steps, end, seg[0]["splits"])
 
 
+def _nhl_events(rows: list[dict], teammate_blocks: Literal["legacy", "shooter"]) -> Iterator[tuple[dict, str, bool]]:
+    """Yield recognized events in feed order with chain ownership, flushing any open draw."""
+    for r in rows:
+        kind = _NHL_KIND.get(r["event_type"])
+        if kind is None:
+            continue
+        shooter_credit = (
+            teammate_blocks == "shooter" and r["event_type"] == "BLOCKED_SHOT" and r["reason"] == "teammate-blocked"
+        )
+        flip = r["event_type"] in _NHL_FLIP and not shooter_credit
+        yield r, kind, (r["event_team_type"] == "home") != flip
+    # A file can end without a final PERIOD_END record.
+    yield {"event_type": "PERIOD_END", "event_team_type": None}, "period", False
+
+
+def _nhl_draw(r: dict[str, Any], home: bool, goals: Counter[bool]) -> dict[str, Any]:
+    x = (r["x_fixed"] or 0) * (1 if home else -1)
+    own, opp = (r["home_skaters"] or 0, r["away_skaters"] or 0)[:: 1 if home else -1]
+    lead = goals[home] - goals[not home]
+    return {
+        "home": home,
+        "zone": "offensive zone" if x > 25 else "defensive zone" if x < -25 else "neutral zone",
+        "splits": {
+            "skaters": "5 on 5"
+            if own == opp == 5
+            else "Our power play"
+            if opp < own <= 5
+            else "Their power play"
+            if own < opp <= 5
+            else "Even, short sides or empty net",
+            "score_state": "Trailing" if lead < 0 else "Leading" if lead > 0 else "Tied",
+        },
+    }
+
+
+def _nhl_whistle(r: dict[str, Any]) -> str:
+    why = r.get("reason") or ""
+    frozen = "goalie" in why or why == "puck-frozen"
+    return (
+        "Icing"
+        if "icing" in why
+        else "Offside"
+        if "offside" in why
+        else "Goalie freezes it"
+        if frozen
+        else "Other whistle"
+    )
+
+
 def nhl_chain_steps(pbp: pl.DataFrame, *, teammate_blocks: Literal["legacy", "shooter"] = "shooter") -> pl.DataFrame:
     """Steps between whistles for the NHL, seen from the team that won the faceoff.
 
@@ -886,53 +935,17 @@ def nhl_chain_steps(pbp: pl.DataFrame, *, teammate_blocks: Literal["legacy", "sh
     for (gid,), rows in _groups(p, ["game_id"]):
         game, seg = str(gid), None
         goals: Counter[bool] = Counter()
-        for r in [*rows, {"event_type": "PERIOD_END", "event_team_type": None}]:
-            kind = _NHL_KIND.get(r["event_type"])
-            if kind is None:
-                continue
-            shooter_credit = (
-                teammate_blocks == "shooter" and r["event_type"] == "BLOCKED_SHOT" and r["reason"] == "teammate-blocked"
-            )
-            flip = r["event_type"] in _NHL_FLIP and not shooter_credit
-            home = (r["event_team_type"] == "home") != flip
+        for r, kind, home in _nhl_events(rows, teammate_blocks):
             if kind in ("faceoff", "period"):
                 if seg:
                     _stretch(out, game, seg, kind == "period")
                 seg = None
             if kind == "faceoff":
-                x = (r["x_fixed"] or 0) * (1 if home else -1)
-                own, opp = (r["home_skaters"] or 0, r["away_skaters"] or 0)[:: 1 if home else -1]
-                lead = goals[home] - goals[not home]
-                seg = [
-                    {
-                        "home": home,
-                        "zone": "offensive zone" if x > 25 else "defensive zone" if x < -25 else "neutral zone",
-                        "splits": {
-                            "skaters": "5 on 5"
-                            if own == opp == 5
-                            else "Our power play"
-                            if opp < own <= 5
-                            else "Their power play"
-                            if own < opp <= 5
-                            else "Even, short sides or empty net",
-                            "score_state": "Trailing" if lead < 0 else "Leading" if lead > 0 else "Tied",
-                        },
-                    }
-                ]
+                seg = [_nhl_draw(r, home, goals)]
                 continue
             if kind == "goal":
                 goals[home] += 1
-            why = r.get("reason") or ""
-            frozen = "goalie" in why or why == "puck-frozen"
-            whistle = (
-                "Icing"
-                if "icing" in why
-                else "Offside"
-                if "offside" in why
-                else "Goalie freezes it"
-                if frozen
-                else "Other whistle"
-            )
+            whistle = _nhl_whistle(r)
             if seg:
                 seg.append({"kind": kind, "home": home, "whistle": whistle})
             elif kind == "goal":

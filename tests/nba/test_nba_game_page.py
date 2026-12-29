@@ -504,3 +504,44 @@ def test_null_score_mid_game_is_carried_forward(monkeypatch: pytest.MonkeyPatch)
     assert (out["wp_delta"] - base["wp_delta"]).abs().max() < 1e-9
     # the fill feeds the model only; the caller's score columns come back as given
     assert out["home_score"][i] is None and out["away_score"][i] is None
+
+
+def _scored_without_clock(
+    pbp: pl.DataFrame, i: int, stand_in: int, league: str = "nba"
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Row ``i`` scored with its clocks null, and with row ``stand_in``'s clocks in their place."""
+    clocks = ["start_game_seconds_remaining", "start_quarter_seconds_remaining"]
+    row = pl.int_range(pl.len()) == i
+    null = pbp.with_columns(pl.when(row).then(None).otherwise(pl.col(c)).alias(c) for c in clocks)
+    known = pbp.with_columns(pl.when(row).then(pl.lit(pbp[c][stand_in])).otherwise(pl.col(c)).alias(c) for c in clocks)
+    return gp.score_win_prob(null, league=league), gp.score_win_prob(known, league=league)
+
+
+def test_null_clock_takes_its_periods_own_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The last known clock of the period, or the next one at its start; the column comes back as given."""
+    pbp = _fixture_pbp(monkeypatch)
+    middle = pbp.height // 2
+    assert pbp["period_number"][middle] == pbp["period_number"][middle - 1]
+    for i, stand_in in ((middle, middle - 1), (0, 1)):
+        out, known = _scored_without_clock(pbp, i, stand_in)
+        assert out["start_game_seconds_remaining"][i] is None
+        assert out["home_win_prob"].null_count() == 0
+        assert out["home_win_prob"].to_list() == known["home_win_prob"].to_list()
+
+
+def test_null_clock_opening_overtime_does_not_inherit_regulations_zero() -> None:
+    """WNBA 401736329, a real overtime game: the plays that open overtime keep an overtime clock."""
+    pbp = pl.read_parquet(FIX.parent / "nba_prediction" / "historical_wp.parquet")
+    pbp = pbp.filter(pl.col("game_id") == 401736329).sort("order_index")
+    pbp = pbp.with_row_index("row")
+    first = int((pbp["period_number"] == 5).arg_true()[0])
+    behind = first + 2  # overtime's first basket, away side up 2 with 280 seconds left
+    assert (pbp["home_score"][behind] - pbp["away_score"][behind], pbp["start_quarter_seconds_remaining"][behind]) == (
+        -2,
+        280,
+    )
+    clocks = ["start_game_seconds_remaining", "start_quarter_seconds_remaining"]
+    opening = pl.col("row").is_between(first, behind)
+    holed = pbp.with_columns(pl.when(opening).then(None).otherwise(pl.col(c)).alias(c) for c in clocks)
+    given, filled = (gp.score_win_prob(p, league="wnba")["home_win_prob"][behind] for p in (pbp, holed))
+    assert filled == pytest.approx(given, abs=0.05)

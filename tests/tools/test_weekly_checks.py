@@ -44,6 +44,7 @@ def test_integration_times_from_github_actions():
     assert passed["verification_seconds"] == 2180
     assert failed["status"] == "failure"
     assert failed["verified_by"] == passed["revision"]
+    assert passed["exact_verified"] and not failed["exact_verified"]
     assert failed["verification_seconds"] == 5341
     assert queue(runs, [commits[-1]], lambda run: attempts[run["id"]])[-1]["verified_by"] is None
 
@@ -106,7 +107,50 @@ def test_artifact_statuses_and_empty_selection_include_checkout(tmp_path):
     write_outcomes(
         path,
         [a, b],
-        [(a, {"status": "error", "rc": None}, ""), (b, {"status": "error", "rc": 1}, "")],
+        [(a, {"status": "error", "rc": None, "seconds": 30.1234}, ""), (b, {"status": "error", "rc": 1}, "")],
         checkout=checkout,
     )
-    assert [r["status"] for r in json.loads(path.read_text())["rows"]] == ["timeout", "invalid"]
+    rows = json.loads(path.read_text())["rows"]
+    assert [r["status"] for r in rows] == ["timeout", "invalid"]
+    assert rows[0]["seconds"] == 30.123 and "seconds" not in rows[1]
+
+
+def test_push_chain_does_not_inherit_another_revisions_test_result():
+    records = json.loads((Path(__file__).parents[1] / "fixtures/ci/main-2203-2205.json").read_bytes())
+    commits = [r["head_sha"] for r, _ in records]
+    jobs = {r["id"]: j for r, j in records}
+    current, cancelled, failed = queue([r for r, _ in records], commits, lambda r: jobs[r["id"]])
+    assert current["previous_push_run"] == cancelled["run"] == 52205467112
+    assert cancelled["previous_push_run"] == failed["run"] == 52201760298
+    assert cancelled["next_push_run"] == current["run"] == 52210075167
+    assert current["first_job_seconds"] == 1358
+    assert failed["job_seconds"]["pytest (offline, parallel)"] == 4402
+    assert not cancelled["job_seconds"] and cancelled["status"] == "cancelled"
+    assert all(not row["exact_verified"] and row["verified_by"] is None for row in (current, cancelled, failed))
+
+
+def test_pending_push_has_age_and_no_inherited_duration():
+    from datetime import datetime, timezone
+
+    records = json.loads((Path(__file__).parents[1] / "fixtures/ci/main-2203-2205.json").read_bytes())
+    run = records[0][0]
+    # State observed before jobs started, on the preceding assessment of the same push.
+    pending = dict(run, status="pending", conclusion=None, updated_at="2026-12-28T02:31:14Z")
+    (row,) = queue(
+        [pending], [run["head_sha"]], lambda _: [], observed_at=datetime(2026, 12, 28, 2, 50, 35, tzinfo=timezone.utc)
+    )
+    assert row["pending_seconds"] == 1162 and row["first_job_seconds"] is None
+    assert row["verified_by"] is None and not row["job_seconds"]
+
+
+def test_only_report_unobserved_revisions_between_observed_heads():
+    from tools.weekly_checks import receipt_gaps
+
+    records = json.loads((Path(__file__).parents[1] / "fixtures/ci/main-2203-2205.json").read_bytes())
+    runs = [r for r, _ in records]
+    commits = [r["head_sha"] for r in runs]
+    assert not receipt_gaps(commits, runs)  # cancellation is still an observed receipt
+    assert receipt_gaps(commits, [runs[-1], runs[0]]) == [commits[1]]
+    assert not receipt_gaps(commits, runs[1:])
+    assert not receipt_gaps(commits, runs[:1])
+    assert not receipt_gaps(commits, [])

@@ -852,6 +852,10 @@
   "team_season_stats_2010.parquet",
   "team_season_stats_2027.parquet"
  ],
+ "mbb_adjusted_breakdowns": [
+  "mbb_adjusted_breakdowns_2005.parquet",
+  "mbb_adjusted_breakdowns_2026.parquet"
+ ],
  "mbb_crosswalk": [
   "mbb_player_crosswalk_2004.parquet",
   "mbb_player_crosswalk_2027.parquet",
@@ -2168,6 +2172,10 @@
  "pwhl_xg_pbp": [
   "pwhl_xg_pbp_2024.parquet",
   "pwhl_xg_pbp_2027.parquet"
+ ],
+ "wbb_adjusted_breakdowns": [
+  "wbb_adjusted_breakdowns_2017.parquet",
+  "wbb_adjusted_breakdowns_2026.parquet"
  ],
  "wbb_crosswalk": [
   "wbb_player_crosswalk_2007.parquet",

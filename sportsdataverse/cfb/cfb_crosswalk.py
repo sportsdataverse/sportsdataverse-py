@@ -47,7 +47,8 @@ import unicodedata
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Mapping, Optional, Sequence, TypeVar, Union
+from typing import TYPE_CHECKING, Any, TypeVar, Union
+from collections.abc import Callable, Mapping, Sequence
 
 import polars as pl
 
@@ -80,7 +81,7 @@ logger = logging.getLogger(__name__)
 _T = TypeVar("_T")
 
 
-def _thread_map(fn: Callable[[Any], _T], items: Sequence[Any], max_workers: int = 8) -> List[_T]:
+def _thread_map(fn: Callable[[Any], _T], items: Sequence[Any], max_workers: int = 8) -> list[_T]:
     """Apply ``fn`` to ``items`` concurrently, preserving input order.
 
     The full-season crosswalk fires dozens of independent per-week fetches; a
@@ -104,7 +105,7 @@ def _thread_map(fn: Callable[[Any], _T], items: Sequence[Any], max_workers: int 
 # merges two spellings of the SAME team onto one key; because distinct teams
 # never share a value here, this table can only unify (never mis-merge). Extend
 # it whenever a real cross-provider spelling gap is found.
-_TEAM_ALIASES: Dict[str, str] = {
+_TEAM_ALIASES: dict[str, str] = {
     "ole miss rebels": "mississippi rebels",
     "miami fl hurricanes": "miami hurricanes",
     "miami florida hurricanes": "miami hurricanes",
@@ -144,7 +145,7 @@ def _ascii_fold(text: str) -> str:
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
-def _norm_team(name: Optional[str]) -> str:
+def _norm_team(name: str | None) -> str:
     """Normalize a team name into the shared crosswalk key.
 
     Lowercases, ASCII-folds, strips all punctuation (so ``"Texas A&M"`` ->
@@ -165,7 +166,7 @@ def _norm_team(name: Optional[str]) -> str:
     return _TEAM_ALIASES.get(cleaned, cleaned)
 
 
-def _norm_person(name: Optional[str]) -> str:
+def _norm_person(name: str | None) -> str:
     """Normalize a player name for cross-provider roster matching.
 
     Handles the ``"Last, First"`` form (some feeds invert), ASCII-folds, drops
@@ -188,7 +189,7 @@ def _norm_person(name: Optional[str]) -> str:
     folded = _ascii_fold(text).lower()
     parts = re.sub(r"[^a-z0-9]+", " ", folded).split()
     # merge consecutive single-character tokens ("c j" -> "cj") so "C.J."=="CJ"
-    merged: List[str] = []
+    merged: list[str] = []
     i = 0
     while i < len(parts):
         if len(parts[i]) == 1:
@@ -217,7 +218,7 @@ def _matchup_key(home_norm: str, away_norm: str) -> str:
     return "|".join(pair)
 
 
-def _yahoo_date(start_time: Optional[str]) -> Optional[str]:
+def _yahoo_date(start_time: str | None) -> str | None:
     """A Yahoo kickoff (ISO-8601 with offset) as its UTC ``YYYY-MM-DD``.
 
     Shangrila sends US Central time (``2025-08-30T19:00:00-05:00``). The date is
@@ -235,7 +236,7 @@ def _yahoo_date(start_time: Optional[str]) -> Optional[str]:
     return when.date().isoformat()
 
 
-def _iso_date(value: Optional[str]) -> Optional[str]:
+def _iso_date(value: str | None) -> str | None:
     """Take the ``YYYY-MM-DD`` prefix of an ISO timestamp (or ``None``)."""
     if not value:
         return None
@@ -255,7 +256,7 @@ def _pick(row: Mapping[str, Any], *candidates: str) -> Any:
     return None
 
 
-def _resolve_providers(providers: Optional[Sequence[str]], allowed: Sequence[str]) -> set[str]:
+def _resolve_providers(providers: Sequence[str] | None, allowed: Sequence[str]) -> set[str]:
     """Validate/normalize a ``providers`` selection against the allowed set.
 
     ``None`` selects every allowed provider (the full cross-provider join);
@@ -279,18 +280,17 @@ def _resolve_providers(providers: Optional[Sequence[str]], allowed: Sequence[str
 # ---------------------------------------------------------------------------
 
 
-def _rows(df: DataFrameT) -> List[Dict[str, Any]]:
+def _rows(df: DataFrameT | None) -> list[dict[str, Any]]:
     """Coerce a polars/pandas frame (or ``None``) to a list of row dicts."""
     if df is None:
         return []
-    if isinstance(df, pl.DataFrame):
-        return df.to_dicts()
-    return df.to_dict(orient="records")  # pandas fallback
+    rows: list[dict[str, Any]] = df.to_dicts() if isinstance(df, pl.DataFrame) else df.to_dict(orient="records")
+    return rows
 
 
-def _espn_team_dir(**kwargs: Any) -> List[Dict[str, Any]]:
+def _espn_team_dir(**kwargs: Any) -> list[dict[str, Any]]:
     df = espn_cfb_teams(**kwargs)
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for r in _rows(df):
         name = _pick(r, "team_display_name", "team_name", "team_location")
         out.append(
@@ -304,8 +304,8 @@ def _espn_team_dir(**kwargs: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _fox_team_dir(**kwargs: Any) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
+def _fox_team_dir(**kwargs: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     for r in _rows(fox_cfb_teams(**kwargs)):
         name = _pick(r, "name")
         out.append(
@@ -319,8 +319,8 @@ def _fox_team_dir(**kwargs: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _yahoo_team_dir(season: int, week: int, **kwargs: Any) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
+def _yahoo_team_dir(season: int, week: int, **kwargs: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     for r in _rows(yahoo_cfb_teams(season, week, **kwargs)):
         name = _pick(r, "full_name", "display_name")
         out.append(
@@ -334,9 +334,9 @@ def _yahoo_team_dir(season: int, week: int, **kwargs: Any) -> List[Dict[str, Any
     return out
 
 
-def _project_espn(df: DataFrameT) -> List[Dict[str, Any]]:
+def _project_espn(df: DataFrameT) -> list[dict[str, Any]]:
     """ESPN schedule frame -> uniform game records."""
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for r in _rows(df):
         home = _pick(r, "home_display_name", "home_name", "home_location")
         away = _pick(r, "away_display_name", "away_name", "away_location")
@@ -352,13 +352,13 @@ def _project_espn(df: DataFrameT) -> List[Dict[str, Any]]:
     return out
 
 
-def _espn_games(season: int, week: Optional[int], season_type: int, **kwargs: Any) -> List[Dict[str, Any]]:
+def _espn_games(season: int, week: int | None, season_type: int, **kwargs: Any) -> list[dict[str, Any]]:
     # week=None is intentional: espn_cfb_schedule returns ESPN's current/default
     # slate when no week is supplied (used by the odds crosswalk).
     return _project_espn(espn_cfb_schedule(dates=season, week=week, season_type=season_type, **kwargs))
 
 
-def _espn_season_games(season: int, **kwargs: Any) -> List[Dict[str, Any]]:
+def _espn_season_games(season: int, **kwargs: Any) -> list[dict[str, Any]]:
     """Every ESPN game for a season -- regular weeks + bowls + CFP.
 
     Driven by the ESPN calendar so the exact (week, season_type) slots are used:
@@ -369,18 +369,18 @@ def _espn_season_games(season: int, **kwargs: Any) -> List[Dict[str, Any]]:
     so a skipped week (or default slots standing in for a failed calendar) would
     add and drop rows from one build to the next.
     """
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     seen: set[Any] = set()
     cal = FetchTally("espn_cfb_calendar", strict=True).fetch(
         f"season={season}", lambda: espn_cfb_calendar(season=season, **kwargs)
     )
     tally = FetchTally("espn_cfb_schedule", strict=True)
-    slots: List[tuple[Any, Any]] = [] if cal is None else [(r.get("week"), r.get("season_type")) for r in _rows(cal)]
+    slots: list[tuple[Any, Any]] = [] if cal is None else [(r.get("week"), r.get("season_type")) for r in _rows(cal)]
     if not slots:  # no calendar (404 / empty) -> sensible default coverage
         slots = [(str(w), "2") for w in range(1, 17)] + [("1", "3"), ("999", "3")]
     valid = [(w, st) for (w, st) in slots if w is not None and str(st) in ("2", "3")]
 
-    def _fetch(slot: tuple[Any, Any]) -> List[Dict[str, Any]]:
+    def _fetch(slot: tuple[Any, Any]) -> list[dict[str, Any]]:
         week, stype = slot
         rows = tally.fetch(
             f"season={season} week={week} season_type={stype}",
@@ -405,7 +405,7 @@ def _espn_season_games(season: int, **kwargs: Any) -> List[Dict[str, Any]]:
 _YAHOO_TBD_TEAM = "ncaaf.t.0"
 
 
-def _yahoo_games(season: int, week: int, **kwargs: Any) -> List[Dict[str, Any]]:
+def _yahoo_games(season: int, week: int, **kwargs: Any) -> list[dict[str, Any]]:
     # global_game_id was the editorial scoreboard's ``global_gameid``; shangrila
     # (the only Yahoo feed since 2026-11-20) has no counterpart, so it is null.
     # An undecided side carries team id ncaaf.t.0 ("TBD TBD"). A game with both
@@ -413,7 +413,7 @@ def _yahoo_games(season: int, week: int, **kwargs: Any) -> List[Dict[str, Any]]:
     # it is skipped; one undecided side is nulled, as the editorial feed had it
     # (e.g. "TBD @ Boise State", keyed on Boise State alone). A TBA kickoff has
     # no start_time, so its date is start_date's local day.
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for r in _rows(yahoo_cfb_scoreboard(season, week, **kwargs)):
         home_tbd = r.get("home_team_id") == _YAHOO_TBD_TEAM
         away_tbd = r.get("away_team_id") == _YAHOO_TBD_TEAM
@@ -434,9 +434,9 @@ def _yahoo_games(season: int, week: int, **kwargs: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _project_fox(df: DataFrameT) -> List[Dict[str, Any]]:
+def _project_fox(df: DataFrameT) -> list[dict[str, Any]]:
     """Fox schedule frame -> uniform game records."""
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for r in _rows(df):
         home = _pick(r, "home_team")
         away = _pick(r, "away_team")
@@ -452,7 +452,7 @@ def _project_fox(df: DataFrameT) -> List[Dict[str, Any]]:
     return out
 
 
-def _fox_games(season: int, week: int, **kwargs: Any) -> List[Dict[str, Any]]:
+def _fox_games(season: int, week: int, **kwargs: Any) -> list[dict[str, Any]]:
     # Fetch just the regular-season week segment ("{season}-{week}-1") -- one HTTP
     # call -- and match its games onto ESPN's week by team. A 404 is "Fox has no
     # such week" (empty); a failed fetch raises CrosswalkSourceError rather than
@@ -465,7 +465,7 @@ def _fox_games(season: int, week: int, **kwargs: Any) -> List[Dict[str, Any]]:
     return [] if df is None else _project_fox(df)
 
 
-def _fox_season_games(season: int, **kwargs: Any) -> List[Dict[str, Any]]:
+def _fox_season_games(season: int, **kwargs: Any) -> list[dict[str, Any]]:
     # Fox's full season (regular weeks + conf championships + bowls + every CFP
     # round). Fox postseason matchups can be projections in the offseason -- those
     # simply fail to match and fall through as null Fox ids. fox_cfb_schedule raises
@@ -477,7 +477,7 @@ def _fox_season_games(season: int, **kwargs: Any) -> List[Dict[str, Any]]:
     return [] if df is None else _project_fox(df)
 
 
-def _yahoo_season_games(season: int, **kwargs: Any) -> List[Dict[str, Any]]:
+def _yahoo_season_games(season: int, **kwargs: Any) -> list[dict[str, Any]]:
     # Yahoo scoreboard is per-week; loop the regular season + postseason weeks
     # (bowls/CFP run into the low 20s -- the national championship is ~week 21).
     # A 404 week is empty; any failed week raises CrosswalkSourceError. Skipping it
@@ -486,11 +486,11 @@ def _yahoo_season_games(season: int, **kwargs: Any) -> List[Dict[str, Any]]:
     # A season where EVERY week is empty or 404 raises too: that is an outage,
     # not a schedule (the editorial retirement on 2026-11-20 answered 404 for
     # every week and published crosswalks with zero Yahoo ids).
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     seen: set[Any] = set()
     tally = FetchTally("yahoo_cfb_scoreboard", strict=True)
 
-    def _fetch(week: int) -> List[Dict[str, Any]]:
+    def _fetch(week: int) -> list[dict[str, Any]]:
         return tally.fetch(f"season={season} week={week}", lambda: _yahoo_games(season, week, **kwargs)) or []
 
     # Fetch weeks concurrently; dedup sequentially (order preserved).
@@ -508,10 +508,10 @@ def _yahoo_season_games(season: int, **kwargs: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _odds_events(sport: str, **kwargs: Any) -> List[Dict[str, Any]]:
+def _odds_events(sport: str, **kwargs: Any) -> list[dict[str, Any]]:
     from sportsdataverse.odds import toa_sports_events
 
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for r in _rows(toa_sports_events(sport=sport, **kwargs)):
         home = _pick(r, "home_team")
         away = _pick(r, "away_team")
@@ -534,8 +534,8 @@ def _odds_events(sport: str, **kwargs: Any) -> List[Dict[str, Any]]:
 _ESPN_ROSTER_URL = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster"
 
 
-def _espn_roster(team_id: Union[int, str], **kwargs: Any) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
+def _espn_roster(team_id: int | str, **kwargs: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     raw = _get(_ESPN_ROSTER_URL.format(team_id=team_id), **kwargs)
     for r in _rows(parse_team_roster(raw)):
         name = _pick(r, "full_name", "display_name")
@@ -553,8 +553,8 @@ def _espn_roster(team_id: Union[int, str], **kwargs: Any) -> List[Dict[str, Any]
     return out
 
 
-def _fox_roster(team_id: Union[int, str], **kwargs: Any) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
+def _fox_roster(team_id: int | str, **kwargs: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     for r in _rows(fox_cfb_team_roster(team_id, **kwargs)):
         name = _pick(r, "player")
         jersey = _pick(r, "no_", "no.", "no", "number", "jersey")
@@ -571,7 +571,7 @@ def _fox_roster(team_id: Union[int, str], **kwargs: Any) -> List[Dict[str, Any]]
     return out
 
 
-def _espn_team_name_keys(espn_team_id: Union[int, str], **kwargs: Any) -> set[str]:
+def _espn_team_name_keys(espn_team_id: int | str, **kwargs: Any) -> set[str]:
     """Normalized name keys for an ESPN team id (location + display + name).
 
     Used to find the ESPN team in Yahoo's team directory when the caller did not
@@ -591,16 +591,17 @@ def _espn_team_name_keys(espn_team_id: Union[int, str], **kwargs: Any) -> set[st
     return set()
 
 
-def _yahoo_team_id(espn_team_id: Union[int, str], season: int, **kwargs: Any) -> Optional[str]:
+def _yahoo_team_id(espn_team_id: int | str, season: int, **kwargs: Any) -> str | None:
     """Yahoo's dotted team id (``ncaaf.t.<n>``) for an ESPN team, or ``None``."""
     keys = _espn_team_name_keys(espn_team_id, **kwargs)
     for t in _yahoo_team_dir(season, 1, **kwargs):
         if t["norm_key"] in keys:
-            return t["team_id"]
+            team_id = t["team_id"]
+            return str(team_id) if team_id is not None else None
     return None
 
 
-def _yahoo_roster(yahoo_team_id: str, **kwargs: Any) -> List[Dict[str, Any]]:
+def _yahoo_roster(yahoo_team_id: str, **kwargs: Any) -> list[dict[str, Any]]:
     """Yahoo's current roster for one team (shangrila ``teamRoster``).
 
     ``teamRoster`` ignores any season and also lists the team's former players
@@ -609,7 +610,7 @@ def _yahoo_roster(yahoo_team_id: str, **kwargs: Any) -> List[Dict[str, Any]]:
     """
     raw = yahoo_team_roster(team_id=yahoo_team_id, return_parsed=False, **kwargs)
     teams = (raw.get("data") or {}).get("teams") if isinstance(raw, dict) else None
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for p in ((teams or [{}])[0] or {}).get("roster") or []:
         if not p.get("active"):
             continue
@@ -633,9 +634,9 @@ def _yahoo_roster(yahoo_team_id: str, **kwargs: Any) -> List[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 
-def _index_by(records: Sequence[Mapping[str, Any]], key: str) -> Dict[str, Mapping[str, Any]]:
+def _index_by(records: Sequence[Mapping[str, Any]], key: str) -> dict[str, Mapping[str, Any]]:
     """First-wins index of ``records`` by a non-empty string ``key`` field."""
-    index: Dict[str, Mapping[str, Any]] = {}
+    index: dict[str, Mapping[str, Any]] = {}
     for rec in records:
         value = rec.get(key)
         if value and value not in index:
@@ -647,16 +648,14 @@ def _merge_teams(
     espn: Sequence[Mapping[str, Any]],
     fox: Sequence[Mapping[str, Any]],
     yahoo: Sequence[Mapping[str, Any]],
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Full-outer-join the three team directories on ``norm_key`` (pure)."""
     fox_by = _index_by(fox, "norm_key")
     yahoo_by = _index_by(yahoo, "norm_key")
     espn_keys = {r["norm_key"] for r in espn if r.get("norm_key")}
     fox_keys = {r["norm_key"] for r in fox if r.get("norm_key")}
 
-    def row(
-        e: Optional[Mapping[str, Any]], f: Optional[Mapping[str, Any]], y: Optional[Mapping[str, Any]]
-    ) -> Dict[str, Any]:
+    def row(e: Mapping[str, Any] | None, f: Mapping[str, Any] | None, y: Mapping[str, Any] | None) -> dict[str, Any]:
         anchor = e or f or y or {}
         return {
             "norm_key": anchor.get("norm_key"),
@@ -674,7 +673,7 @@ def _merge_teams(
             ),
         }
 
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for e in espn:  # ESPN-anchored rows first
         key = e.get("norm_key")
         out.append(row(e, fox_by.get(key) if key else None, yahoo_by.get(key) if key else None))
@@ -690,10 +689,10 @@ def _merge_teams(
 
 
 def _schedule_row(
-    e: Optional[Mapping[str, Any]],
-    f: Optional[Mapping[str, Any]],
-    y: Optional[Mapping[str, Any]],
-) -> Dict[str, Any]:
+    e: Mapping[str, Any] | None,
+    f: Mapping[str, Any] | None,
+    y: Mapping[str, Any] | None,
+) -> dict[str, Any]:
     """One ESPN/Fox/Yahoo schedule-crosswalk row from the matched game records."""
     anchor = e or y or f or {}
     return {
@@ -717,7 +716,7 @@ def _merge_schedule(
     espn: Sequence[Mapping[str, Any]],
     fox: Sequence[Mapping[str, Any]],
     yahoo: Sequence[Mapping[str, Any]],
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Join ESPN + Fox + Yahoo games on ``matchup_key``, anchored on ESPN (pure).
 
     For a single week: ESPN's slate is the spine; Fox and Yahoo games are mapped
@@ -730,7 +729,7 @@ def _merge_schedule(
     yahoo_by = _index_by(yahoo, "matchup_key")
     espn_keys = {r["matchup_key"] for r in espn if r.get("matchup_key")}
 
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for e in espn:
         key = e.get("matchup_key")
         out.append(_schedule_row(e, fox_by.get(key) if key else None, yahoo_by.get(key) if key else None))
@@ -747,7 +746,7 @@ def _merge_schedule(
     return out
 
 
-def _date_dist(a: Optional[str], b: Optional[str]) -> int:
+def _date_dist(a: str | None, b: str | None) -> int:
     """Absolute day distance between two ISO ``YYYY-MM-DD`` dates (large if N/A)."""
     if not a or not b:
         return 10**6
@@ -757,9 +756,9 @@ def _date_dist(a: Optional[str], b: Optional[str]) -> int:
         return 10**6
 
 
-def _index_multi(records: Sequence[Mapping[str, Any]], key: str) -> Dict[str, List[Mapping[str, Any]]]:
+def _index_multi(records: Sequence[Mapping[str, Any]], key: str) -> dict[str, list[Mapping[str, Any]]]:
     """Group records into ``{key: [records...]}`` (keeps rematches separable)."""
-    index: Dict[str, List[Mapping[str, Any]]] = {}
+    index: dict[str, list[Mapping[str, Any]]] = {}
     for rec in records:
         value = rec.get(key)
         if value:
@@ -767,7 +766,7 @@ def _index_multi(records: Sequence[Mapping[str, Any]], key: str) -> Dict[str, Li
     return index
 
 
-def _pick_match(candidates: List[Mapping[str, Any]], when: Optional[str]) -> Optional[Mapping[str, Any]]:
+def _pick_match(candidates: list[Mapping[str, Any]], when: str | None) -> Mapping[str, Any] | None:
     """From same-matchup candidates, pick the one nearest ``when`` (date-aware).
 
     A team pair can meet more than once a season (regular game, conference
@@ -788,7 +787,7 @@ def _merge_schedule_full(
     espn: Sequence[Mapping[str, Any]],
     fox: Sequence[Mapping[str, Any]],
     yahoo: Sequence[Mapping[str, Any]],
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Whole-season ESPN x Fox x Yahoo join, anchored on ESPN, matched by team +
     date (pure).
 
@@ -803,7 +802,7 @@ def _merge_schedule_full(
     yahoo_idx = _index_multi(yahoo, "matchup_key")
     espn_keys = {r["matchup_key"] for r in espn if r.get("matchup_key")}
 
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for e in espn:
         key, when = e.get("matchup_key"), e.get("date")
         f = _pick_match(fox_idx.get(key, []), when) if key else None
@@ -826,10 +825,10 @@ def _merge_schedule_full(
 def _merge_odds(
     events: Sequence[Mapping[str, Any]],
     games: Sequence[Mapping[str, Any]],
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Join Odds API events to ESPN games on ``matchup_key`` (pure)."""
     games_by = _index_by(games, "matchup_key")
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for ev in events:
         key = ev.get("matchup_key")
         g = games_by.get(key) if key else None
@@ -852,7 +851,7 @@ def _merge_rosters(
     espn: Sequence[Mapping[str, Any]],
     fox: Sequence[Mapping[str, Any]],
     yahoo: Sequence[Mapping[str, Any]],
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Full-outer-join ESPN + Fox + Yahoo rosters on normalized name (pure).
 
     ESPN and Fox match on ``person_key`` (normalized name). ``match_method``
@@ -866,7 +865,7 @@ def _merge_rosters(
     fox_by = _index_by(fox, "person_key")
     espn_keys = {r["person_key"] for r in espn if r.get("person_key")}
 
-    def method(e: Optional[Mapping[str, Any]], f: Optional[Mapping[str, Any]]) -> str:
+    def method(e: Mapping[str, Any] | None, f: Mapping[str, Any] | None) -> str:
         if e is None or f is None:
             return "unmatched"
         ej, fj = e.get("jersey_key"), f.get("jersey_key")
@@ -875,10 +874,10 @@ def _merge_rosters(
         return "name_jersey" if ej and fj and ej == fj else "name"
 
     def row(
-        e: Optional[Mapping[str, Any]],
-        f: Optional[Mapping[str, Any]],
-        y: Optional[Mapping[str, Any]],
-    ) -> Dict[str, Any]:
+        e: Mapping[str, Any] | None,
+        f: Mapping[str, Any] | None,
+        y: Mapping[str, Any] | None,
+    ) -> dict[str, Any]:
         anchor = e or f or y or {}
         return {
             "person_key": anchor.get("person_key"),
@@ -899,7 +898,7 @@ def _merge_rosters(
 
     # Fox players ESPN didn't list
     fox_only = [f for f in fox if f.get("person_key") and f["person_key"] not in espn_keys]
-    pairs: List[tuple[Optional[Mapping[str, Any]], Optional[Mapping[str, Any]]]] = [
+    pairs: list[tuple[Mapping[str, Any] | None, Mapping[str, Any] | None]] = [
         (e, fox_by.get(e["person_key"]) if e.get("person_key") else None) for e in espn
     ]
     pairs += [(None, f) for f in fox_only]
@@ -919,7 +918,7 @@ def _merge_rosters(
 
 def _match_yahoo(
     anchors: Sequence[Mapping[str, Any]], yahoo: Sequence[Mapping[str, Any]]
-) -> List[Optional[Mapping[str, Any]]]:
+) -> list[Mapping[str, Any] | None]:
     """Pair each ESPN/Fox anchor with at most one Yahoo player of the same team (pure).
 
     Pass 1 matches on name + jersey, pass 2 on name alone; each pass pairs a
@@ -929,11 +928,12 @@ def _match_yahoo(
     """
 
     def nk(r: Mapping[str, Any]) -> str:
-        return normalize_name(r.get("person_key"))
+        key: str = normalize_name(r.get("person_key"))
+        return key
 
-    out: List[Optional[Mapping[str, Any]]] = [None] * len(anchors)
+    out: list[Mapping[str, Any] | None] = [None] * len(anchors)
     left_nj = Counter((nk(a), a.get("jersey_key") or "") for a in anchors)
-    by_name_jersey: Dict[tuple[str, str], List[Mapping[str, Any]]] = {}
+    by_name_jersey: dict[tuple[str, str], list[Mapping[str, Any]]] = {}
     for y in yahoo:
         if nk(y) and y.get("jersey_key"):
             by_name_jersey.setdefault((nk(y), y["jersey_key"]), []).append(y)
@@ -943,7 +943,7 @@ def _match_yahoo(
         if left_nj[key] == 1 and len(hits) == 1:
             out[i] = hits[0]
     left = Counter(nk(a) for a in anchors)
-    right: Dict[str, List[Mapping[str, Any]]] = {}
+    right: dict[str, list[Mapping[str, Any]]] = {}
     for y in yahoo:
         right.setdefault(nk(y), []).append(y)
     for i, a in enumerate(anchors):
@@ -957,7 +957,7 @@ def _match_yahoo(
 # Output schemas + materialization
 # ---------------------------------------------------------------------------
 
-_TEAMS_SCHEMA: Dict[str, "PolarsDataType"] = {
+_TEAMS_SCHEMA: dict[str, PolarsDataType] = {
     "norm_key": pl.Utf8,
     "espn_team_id": pl.Int64,
     "espn_team": pl.Utf8,
@@ -971,7 +971,7 @@ _TEAMS_SCHEMA: Dict[str, "PolarsDataType"] = {
     "matched_sources": pl.Utf8,
 }
 
-_SCHEDULE_SCHEMA: Dict[str, "PolarsDataType"] = {
+_SCHEDULE_SCHEMA: dict[str, PolarsDataType] = {
     "matchup_key": pl.Utf8,
     "espn_game_id": pl.Int64,
     "fox_game_id": pl.Utf8,
@@ -985,7 +985,7 @@ _SCHEDULE_SCHEMA: Dict[str, "PolarsDataType"] = {
     "matched_sources": pl.Utf8,
 }
 
-_ODDS_SCHEMA: Dict[str, "PolarsDataType"] = {
+_ODDS_SCHEMA: dict[str, PolarsDataType] = {
     "matchup_key": pl.Utf8,
     "odds_event_id": pl.Utf8,
     "espn_game_id": pl.Int64,
@@ -996,7 +996,7 @@ _ODDS_SCHEMA: Dict[str, "PolarsDataType"] = {
     "matched_sources": pl.Utf8,
 }
 
-_ROSTER_SCHEMA: Dict[str, "PolarsDataType"] = {
+_ROSTER_SCHEMA: dict[str, PolarsDataType] = {
     "person_key": pl.Utf8,
     "espn_athlete_id": pl.Int64,
     "fox_athlete_id": pl.Utf8,
@@ -1014,7 +1014,7 @@ _ROSTER_SCHEMA: Dict[str, "PolarsDataType"] = {
 
 def _materialize(
     rows: Sequence[Mapping[str, Any]],
-    schema: Mapping[str, "PolarsDataType"],
+    schema: Mapping[str, PolarsDataType],
     return_as_pandas: bool,
 ) -> DataFrameT:
     """Build a typed polars frame (pandas when requested) from merged rows.
@@ -1024,7 +1024,7 @@ def _materialize(
     result carries the documented column set.
     """
     int_cols = {name for name, dtype in schema.items() if dtype == pl.Int64}
-    coerced: List[Dict[str, Any]] = []
+    coerced: list[dict[str, Any]] = []
     for row in rows:
         rec = {col: row.get(col) for col in schema}
         for col in int_cols:
@@ -1036,7 +1036,7 @@ def _materialize(
     return df
 
 
-def _as_int(value: Any) -> Optional[int]:
+def _as_int(value: Any) -> int | None:
     """Best-effort int coercion for id columns; ``None`` on failure."""
     if value is None or isinstance(value, bool):
         return None
@@ -1053,9 +1053,9 @@ def _as_int(value: Any) -> Optional[int]:
 
 def cfb_teams_crosswalk(
     *,
-    season: Optional[int] = None,
+    season: int | None = None,
     week: int = 1,
-    providers: Optional[Sequence[str]] = None,
+    providers: Sequence[str] | None = None,
     return_as_pandas: bool = False,
     **kwargs: Any,
 ) -> DataFrameT:
@@ -1119,10 +1119,10 @@ def cfb_teams_crosswalk(
 
 def cfb_schedule_crosswalk(
     season: int,
-    week: Optional[int] = None,
+    week: int | None = None,
     *,
     season_type: int = 2,
-    providers: Optional[Sequence[str]] = None,
+    providers: Sequence[str] | None = None,
     return_as_pandas: bool = False,
     **kwargs: Any,
 ) -> DataFrameT:
@@ -1217,12 +1217,12 @@ def cfb_schedule_crosswalk(
 
 
 def cfb_rosters_crosswalk(
-    espn_team_id: Union[int, str],
-    fox_team_id: Union[int, str],
+    espn_team_id: int | str,
+    fox_team_id: int | str,
     *,
-    season: Optional[int] = None,
-    providers: Optional[Sequence[str]] = None,
-    yahoo_team_id: Optional[str] = None,
+    season: int | None = None,
+    providers: Sequence[str] | None = None,
+    yahoo_team_id: str | None = None,
     return_as_pandas: bool = False,
     **kwargs: Any,
 ) -> DataFrameT:
@@ -1285,7 +1285,7 @@ def cfb_rosters_crosswalk(
     """
     # Yahoo is opt-in for rosters; default is ESPN + Fox.
     sel = _resolve_providers(providers or ("espn", "fox"), ("espn", "fox", "yahoo"))
-    yahoo: List[Dict[str, Any]] = []
+    yahoo: list[dict[str, Any]] = []
     if "yahoo" in sel:
         if yahoo_team_id is None:
             yahoo_team_id = _yahoo_team_id(espn_team_id, season or most_recent_cfb_season(), **kwargs)
@@ -1304,11 +1304,11 @@ def cfb_rosters_crosswalk(
 
 
 def cfb_odds_events_crosswalk(
-    season: Optional[int] = None,
-    week: Optional[int] = None,
+    season: int | None = None,
+    week: int | None = None,
     *,
     sport: str = "americanfootball_ncaaf",
-    api_key: Optional[str] = None,
+    api_key: str | None = None,
     season_type: int = 2,
     return_as_pandas: bool = False,
     **kwargs: Any,

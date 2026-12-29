@@ -187,10 +187,17 @@ are intentionally migrating).
   - **At commit-msg:** `conventional-commit-no-ai` (Conventional Commits, no AI
     `Co-Authored-By` trailer).
   - **At push:** `mypy-ratchet-prepush` (`uv run mypy`, when `sportsdataverse/**.py` is
-    pushed), `codegen-drift-prepush` (`generate.py --check`, also on `docs/docs/`),
+    pushed), `codegen-drift-prepush` (generation drift and docs coverage, also on `docs/docs/`),
     `preflight-id-contract-prepush` (`tests/test_id_conventions.py`) and
     `validation-contracts-prepush` (`tests/contracts/`, when `tools/validation/` or
     `tests/contracts/` is pushed).
+
+  Run `uv run pre-commit run codegen-drift-prepush --hook-stage pre-push --all-files`
+  to check the current tree without pushing. This runs `generate.py --check` and the PR
+  documentation checks together. A shared factory or annotation can expose new
+  DataFrame readers even when the generated pages already match. Check every reader
+  for a captured schema and refresh arguments. Document a deprecated, columnless
+  endpoint with an `unverified` reason instead of guessing columns.
 
   When doctoc rewrites a staged file's table of contents, pre-commit aborts the commit:
   `git add` the file again and re-commit, then check `git log -1`.
@@ -575,19 +582,41 @@ Under the table, **Id dtypes at head** counts the id names that carry more than 
 head frames (the one-dtype-per-id rule; an all-null `Null` column is skipped) and lists the ones this
 PR introduced. With no change the table gives way to "No change on the N frames compared".
 
+The supplemental capture panel checks Fox and NCAA college football adapters, HockeyTech
+play and shift joins, and ESPN summary sections in both frame modes. The report separates
+these probes from the original endpoint count. For a generated NBA reader, the report names
+the capture, parser and request context only when both revisions ran the shared runtime
+and returned comparable rows. The generated readers receive captured responses offline.
+
+The CFB Fox readers replay the captured CFB box score and shared NFL Bifrost roster, game log
+and odds tables in both backends. Copies lose a middle cell, and indexed rows also exercise
+duplicate and absent indices. Four NCAA men's basketball pages run with event and possession
+lineups. The first differing event uses a one-based row number within the contest, since these
+pages identify players by name. NHL stints use the captured shifts, plays and local xG models.
+The two cutoffs exclude and include the first goal at second 519.
+
+Changes to the download or cache modules also show a separate HTTP comparison. Each revision
+runs 16 real HockeyTech bodies through three cache modes and 12 scripted transport sequences.
+The report distinguishes missing inputs, routing differences, retry counts and response changes.
+These traces contribute no parser frames. The full artifact includes them even on unrelated PRs.
+
 **Not compared** closes every comment; read it before trusting a "No change". It counts and names the
 cases that raise on both sides, the frames, columns and dict sections whose values could not be
 compared, the parsers without a capture that the PR removes or repoints, the files it changes whose
 output no case checks (a parser file without a case, the `parse*` functions no case calls, any other
 file under `sportsdataverse/`), and a base without a case list of its own (it ran head's). It also
-counts the mapped parsers with no committed capture at the path the case list reads, a majority of the
-native endpoints: commit a capture for yours to get it checked.
+counts the mapped parsers with no committed capture at the path the case list reads.
+Review the active readers first. The full report and the profile manifest's `coverage` field
+list each missing input, reader, registry and parser owner. An exact schema alias reuses a
+capture and function. A different endpoint that merely calls the same function still needs
+its own case. The reviewed source list in `tests/fixtures/replay_sources.json` includes
+secondary inputs such as shift charts and model files.
 
 The check is informational and never fails on a diff; the job fails only when the tool itself breaks,
 no frame's values could be compared, or the comment could not be posted. A fork PR gets the job summary
 but no comment (its token is read-only). The `data-diff` artifact holds both profiles (a parquet per
-frame plus `manifest.json`) and `full.md`, the uncapped report. Run it locally with
-`uv run python tools/pr_data_diff.py profile --src <checkout> --out <dir>` on each side, then
+frame plus `manifest.json`) and `full.md`, the uncapped report. Run both profiles from the candidate checkout with
+`uv run python tools/pr_data_diff.py profile --require-source-plan --src <checkout> --out <dir>`, then
 `... diff --base <dir> --head <dir> --md out.md`; dispatch the workflow with a `base` to time it.
 
 ## Documentation & the docs site

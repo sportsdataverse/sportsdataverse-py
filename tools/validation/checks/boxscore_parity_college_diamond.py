@@ -84,8 +84,38 @@ def _whole(value: Any) -> "int | None":
 
 def _sides(payload: Mapping[str, Any]) -> "dict[str, str]":
     """ESPN team id -> ``home`` / ``away``."""
-    competition = payload["header"]["competitions"][0]
-    return {str(t["team"]["id"]): t["homeAway"] for t in competition["competitors"]}
+    competitions = payload["header"]["competitions"]
+    if len(competitions) != 1:
+        raise ValueError("expected one ESPN competition")
+    sides = {}
+    for entry in competitions[0]["competitors"]:
+        team_id = str(entry["team"].get("id"))
+        side = entry.get("homeAway")
+        if not _whole(team_id) or team_id in sides or side not in ("home", "away") or side in sides.values():
+            raise ValueError("ambiguous ESPN team or side")
+        sides[team_id] = side
+    if len(sides) != 2:
+        raise ValueError("expected home and away competitors")
+    return sides
+
+
+def _batter_lines(block: dict, game_id: str, side: str) -> list[dict]:
+    labels = block.get("names") or []
+    if not isinstance(labels, list) or not all(isinstance(label, str) for label in labels):
+        raise ValueError("invalid ESPN player labels")
+    if len(labels) != len(set(labels)):
+        raise ValueError("duplicate ESPN player statistic")
+    players = []
+    for athlete in block.get("athletes") or []:
+        values = athlete.get("stats") or []
+        # A missing middle cell shifts every subsequent batting total.
+        if values and (not isinstance(values, list) or len(values) != len(labels)):
+            raise ValueError("misaligned ESPN batting columns")
+        got = dict(zip(labels, values, strict=False))
+        row = {k: _whole(got.get(v)) for k, v in ESPN_PLAYER.items()}
+        name = (athlete.get("athlete") or {}).get("displayName")
+        players.append({"game_id": game_id, "team_id": side, "name": name, **row})
+    return players
 
 
 def espn_box(payload: Mapping[str, Any], game_id: str) -> "tuple[pl.DataFrame, pl.DataFrame]":
@@ -99,24 +129,31 @@ def espn_box(payload: Mapping[str, Any], game_id: str) -> "tuple[pl.DataFrame, p
         ``(team, player)``; ``team_id`` is ``home`` or ``away`` and ``player_id`` the folded last name. Teammates who
         share a last name are left out of the player frame, since the plays cannot tell them apart. A side ESPN has
         no box for is absent, and ``sf`` / ``sh`` are null when ESPN counts none for either side.
+
+    Raises:
+        ValueError: Ambiguous teams, repeated stats or a shifted batter line.
     """
     sides, teams, players = _sides(payload), [], []
     box = payload.get("boxscore") or {}
+    seen = set()
     for t in box.get("teams") or []:
-        batting = next((s.get("stats") for s in t.get("statistics") or [] if s.get("name") == "batting"), None)
-        if batting:
+        for group in t.get("statistics") or []:
+            if group.get("name") != "batting" or not (batting := group.get("stats")):
+                continue
+            side = sides[str(t["team"]["id"])]
+            if side in seen:
+                raise ValueError("duplicate ESPN batting line")
+            seen.add(side)
             got = {s["name"]: s.get("displayValue") for s in batting}
+            if len(got) != len(batting):
+                raise ValueError("duplicate ESPN team statistic")
             row = {k: _whole(got.get(v)) for k, v in ESPN_TEAM.items()}
-            teams.append({"game_id": game_id, "team_id": sides[str(t["team"]["id"])], **row})
+            teams.append({"game_id": game_id, "team_id": side, **row})
     for t in box.get("players") or []:
         for block in t.get("statistics") or []:
             if block.get("type") != "batting":
                 continue
-            for a in block.get("athletes") or []:
-                got = dict(zip(block["names"], a.get("stats") or [], strict=False))
-                row = {k: _whole(got.get(v)) for k, v in ESPN_PLAYER.items()}
-                name = (a.get("athlete") or {}).get("displayName")
-                players.append({"game_id": game_id, "team_id": sides[str(t["team"]["id"])], "name": name, **row})
+            players.extend(_batter_lines(block, game_id, sides[str(t["team"]["id"])]))
     key = {"game_id": pl.String, "team_id": pl.String}
     team = pl.DataFrame(teams, schema={**key, **dict.fromkeys(ESPN_TEAM, pl.Int64)})
     if (((payload.get("header") or {}).get("season") or {}).get("year") or 0) >= 2020:
@@ -145,13 +182,16 @@ def espn_plays(payload: Mapping[str, Any], game_id: str) -> pl.DataFrame:
     rows, outs = [], []
     for p in payload.get("plays") or []:
         half = str((p.get("period") or {}).get("type") or "").lower()
-        if (p.get("type") or {}).get("text") != "Play Result" or not p.get("text") or half not in ("top", "bottom"):
+        if (p.get("type") or {}).get("text") != "Play Result" or not p.get("text"):
             continue
+        inning = _whole((p.get("period") or {}).get("number"))
+        if half not in ("top", "bottom") or not inning:
+            raise ValueError("invalid ESPN half-inning")
         away = half == "top"
         rows.append(
             {
                 "contest_id": game_id,
-                "inning": (p.get("period") or {}).get("number"),
+                "inning": inning,
                 "inning_top_bot": "top" if away else "bot",
                 "batting": "away" if away else "home",
                 "fielding": "home" if away else "away",
@@ -160,7 +200,7 @@ def espn_plays(payload: Mapping[str, Any], game_id: str) -> pl.DataFrame:
                 "description": _scorer_wording(p["text"]),
             }
         )
-        outs.append(p.get("outs"))
+        outs.append(_whole(p.get("outs")))
     return decompose_college_baseball_plays(rows).with_columns(pl.Series("espn_outs", outs, dtype=pl.Int64))
 
 
@@ -177,14 +217,23 @@ def grade_outs(plays: pl.DataFrame) -> pl.DataFrame:
     Returns:
         ``plays`` plus ``espn_change`` (the outs ESPN's count moves by; a half-inning's last play takes it to three,
         and the game's last half-inning may stop short, so its last play is null) and ``outs_ok``.
+
+    Raises:
+        ValueError: A non-substitution play lacks a whole out count from zero through three.
     """
     half = ["contest_id", "inning", "inning_top_bot"]
     order = pl.struct("inning", bottom=c("inning_top_bot") == "bot")
     last_half = order == order.max().over("contest_id")
-    count = pl.when(c("play_type") != "substitution").then(c("espn_outs")).cum_max().over(half)
+    # A substitution can carry an unrelated count, including three. It must
+    # neither pick the game's convention nor bridge a missing actual count.
+    live = c("play_type").ne_missing(pl.lit("substitution"))
+    if plays.filter(live & ~c("espn_outs").is_in([0, 1, 2, 3]).fill_null(False)).height:
+        raise ValueError("invalid ESPN outs on a live play")
+    observed = pl.when(live).then(c("espn_outs"))
+    count = observed.cum_max().over(half)
     following = count.shift(-1).backward_fill().over(half)
     before = pl.when(following.is_not_null() | last_half).then(following).otherwise(3) - count
     after = count - count.forward_fill().shift(1).over(half).fill_null(0)
     return plays.with_columns(
-        espn_change=pl.when(c("espn_outs").max().over("contest_id") == 3).then(after).otherwise(before)
+        espn_change=pl.when(observed.max().over("contest_id") == 3).then(after).otherwise(before)
     ).with_columns(outs_ok=c("espn_change") == c("outs_on_play"))

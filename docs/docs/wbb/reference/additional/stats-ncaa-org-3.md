@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — sta
 
 ### ncaa_wbb_join_pbp_shots {#ncaa_wbb_join_pbp_shots}
 
-`ncaa_wbb_join_pbp_shots(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_join_pbp_shots(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Attach WBB chart shots onto the pbp frame (pure delegation).
 
@@ -154,7 +154,7 @@ print(joined.shape)
 
 ### ncaa_wbb_player_stats {#ncaa_wbb_player_stats}
 
-`ncaa_wbb_player_stats(pbp: 'pl.DataFrame', *, multi_games: 'bool' = False, simple: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_player_stats(pbp: 'pl.DataFrame', *, multi_games: 'bool' = False, simple: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate WBB play-by-play into per-player box stats (wbigballR `get_player_stats`).
 
@@ -304,7 +304,7 @@ print(stats.shape)
 
 ### ncaa_wbb_possessions {#ncaa_wbb_possessions}
 
-`ncaa_wbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, drop_unknown_players: 'bool' = False, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, drop_unknown_players: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate WBB play-by-play into one row per possession (wbigballR `get_possessions`).
 
@@ -372,7 +372,7 @@ poss = ncaa_wbb_possessions(pbp, fix_cross_game_leak=False)
 
 ### ncaa_wbb_shot_locations {#ncaa_wbb_shot_locations}
 
-`ncaa_wbb_shot_locations(game_ids: 'Sequence[object]', *, season: 'Optional[object]' = None, fetcher: 'Optional[Any]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_shot_locations(game_ids: 'Sequence[object]', *, season: 'object | None' = None, fetcher: 'Any | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape WBB shot locations for one or more games.
 
@@ -392,8 +392,8 @@ there is no page inference; `season` resolves the model through
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_ids` | `Sequence[object]` |  | NCAA contest ids; `None`/NaN entries are dropped. |
-| `season` | `Optional[object]` | `None` | Season as an ending year (`2015`) or span (`"2014-15"`); applies to every game in `game_ids`. `None` binds quarters. |
-| `fetcher` | `Optional[Any]` | `None` | Optional injected fetcher exposing `fetch_game_box` (tests/offline). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
+| `season` | `object \| None` | `None` | Season as an ending year (`2015`) or span (`"2014-15"`); applies to every game in `game_ids`. `None` binds quarters. |
+| `fetcher` | `Any \| None` | `None` | Optional injected fetcher exposing `fetch_game_box` (tests/offline). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -423,7 +423,7 @@ print(shots.shape)
 
 ### ncaa_wbb_team_roster {#ncaa_wbb_team_roster}
 
-`ncaa_wbb_team_roster(team_id: 'Optional[int]' = None, *, team: 'Optional[str]' = None, season: 'Optional[str]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_team_roster(team_id: 'int | None' = None, *, team: 'str | None' = None, season: 'str | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape a women's team roster from stats.ncaa.org.
 
@@ -436,10 +436,10 @@ league-agnostic; algorithm detail:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Optional[int]` | `None` | stats.ncaa.org team id (changes every season). |
-| `team` | `Optional[str]` | `None` | School name, e.g. `"South Carolina"`. |
-| `season` | `Optional[str]` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
+| `team_id` | `int \| None` | `None` | stats.ncaa.org team id (changes every season). |
+| `team` | `str \| None` | `None` | School name, e.g. `"South Carolina"`. |
+| `season` | `str \| None` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -478,7 +478,7 @@ print(df.select("jersey", "player", "ht_inches").head())
 
 ### ncaa_wbb_team_schedule {#ncaa_wbb_team_schedule}
 
-`ncaa_wbb_team_schedule(team_id: 'Optional[int]' = None, *, team: 'Optional[str]' = None, season: 'Optional[str]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_team_schedule(team_id: 'int | None' = None, *, team: 'str | None' = None, season: 'str | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Scrape a women's team's season schedule from stats.ncaa.org.
 
@@ -490,10 +490,10 @@ WBB crosswalk (see the module docstring). Algorithm detail:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `team_id` | `Optional[int]` | `None` | stats.ncaa.org team id (changes every season). |
-| `team` | `Optional[str]` | `None` | School name, e.g. `"South Carolina"`. |
-| `season` | `Optional[str]` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
+| `team_id` | `int \| None` | `None` | stats.ncaa.org team id (changes every season). |
+| `team` | `str \| None` | `None` | School name, e.g. `"South Carolina"`. |
+| `season` | `str \| None` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -529,7 +529,7 @@ print(df.shape)
 
 ### ncaa_wbb_team_stats {#ncaa_wbb_team_stats}
 
-`ncaa_wbb_team_stats(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_team_stats(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Aggregate WBB play-by-play into per-team game stats (wbigballR `get_team_stats`).
 
@@ -636,7 +636,7 @@ print(team.shape)
 
 ### phase1_shot_event_enrichment {#phase1_shot_event_enrichment}
 
-`phase1_shot_event_enrichment(sorted_very_raw_events: 'list[tuple[int, ShotEvent]]', second_half_override: 'Optional[set[int]]' = None) -> 'list[ShotEvent]'`
+`phase1_shot_event_enrichment(sorted_very_raw_events: 'list[tuple[int, ShotEvent]]', second_half_override: 'set[int] | None' = None) -> 'list[ShotEvent]'`
 
 The court-geometry enrichment pass: ascending time, coordinate
 
@@ -664,7 +664,7 @@ non-`None` set on the one allowed retry, preventing infinite recursion.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `sorted_very_raw_events` | `list[tuple[int, ShotEvent]]` |  | The chronologically-sorted (period, shot) pairs from `parse_shot_html`, pre-geometry-transform. |
-| `second_half_override` | `Optional[set[int]]` | `None` | The set of periods whose `second_half_switch` orientation should be inverted (the self-correction re-run's input); `None` on the first call. |
+| `second_half_override` | `set[int] \| None` | `None` | The set of periods whose `second_half_switch` orientation should be inverted (the self-correction re-run's input); `None` on the first call. |
 
 **Returns**
 
@@ -679,7 +679,7 @@ shots = phase1_shot_event_enrichment([(1, very_raw_shot)])
 
 ### playwright_transport {#playwright_transport}
 
-`playwright_transport(*, headless_new: 'bool' = True, challenge_wait_ms: 'int' = 8000, nav_timeout_ms: 'int' = 45000, user_agent: 'Optional[str]' = None, solve_attempts: 'int' = 3, relaunch_backoff: 'float' = 2.0) -> "'_PlaywrightTransport'"`
+`playwright_transport(*, headless_new: 'bool' = True, challenge_wait_ms: 'int' = 8000, nav_timeout_ms: 'int' = 45000, user_agent: 'str | None' = None, solve_attempts: 'int' = 3, relaunch_backoff: 'float' = 2.0) -> '_PlaywrightTransport'`
 
 Build the **suggested** stats.ncaa.org game-detail scraping transport.
 
@@ -696,7 +696,7 @@ Playwright is a **lazy optional import** (not a hard dependency); a clear
 | `headless_new` | `bool` | `True` | Use `--headless=new` (real-GPU render, no window) -- the default and the proven-working mode. `False` runs old headless (`headless_shell`), which Akamai flags -- avoid. |
 | `challenge_wait_ms` | `int` | `8000` | Milliseconds to let the bm-verify sensor run after the first navigation. |
 | `nav_timeout_ms` | `int` | `45000` | Per-navigation timeout. |
-| `user_agent` | `Optional[str]` | `None` | Override the Chrome UA string. |
+| `user_agent` | `str \| None` | `None` | Override the Chrome UA string. |
 | `solve_attempts` | `int` | `3` |  |
 | `relaunch_backoff` | `float` | `2.0` |  |
 
@@ -751,7 +751,7 @@ they logically precede/follow.
 Groups consecutive events sharing the same `min` into a block (the
 input arrives in descending/reverse-chronological order, so blocks are
 discovered and internally accumulated in reverse too), then -- for any
-block containing a sub -- reorders it via `inner_sort`: events
+block containing a sub -- reorders it via `_order_minute`: events
 referencing a subbed-OUT player (or scoring no higher than the sub) land
 in a pre-sub group, the subs themselves come next (in ascending-score
 order), and events referencing a subbed-IN player (or scoring higher

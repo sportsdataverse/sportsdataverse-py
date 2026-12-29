@@ -126,6 +126,35 @@ def _fumble_type_id(play: Mapping[str, Any], text: str, player_team: Mapping[str
     return "9" if own else "29"
 
 
+def _kick_type_id(kind: str, score_type: str, low: str) -> str | None:
+    touchdown = score_type == "TOUCHDOWN"
+    if kind == "FIELD_GOAL_ATTEMPT":
+        if touchdown:
+            return "38"
+        if score_type == "FIELD_GOAL":
+            return "59"
+        return "18" if "block" in low else "60"
+    if kind == "PUNT":
+        return "34" if touchdown else "52"
+    if kind == "KICKOFF":
+        return "32" if touchdown else "53"
+    return None
+
+
+def _scrimmage_type_id(kind: str, touchdown: bool) -> str:
+    if kind == "SACK":
+        return "7"
+    if kind in ("PASS_INCOMPLETE", "SPIKE"):
+        return "3"
+    if kind == "PASS":
+        return "67" if touchdown else "24"
+    if kind == "RUSH":
+        return "68" if touchdown else "5"
+    # An unmapped Yahoo kind must not silently become a snap: Penalty is the processor's own
+    # neutral row (no rush/pass/kick flags fire on it), which is what an unknown row deserves.
+    return "8"
+
+
 def _type_id(play: Mapping[str, Any], text: str, player_team: Mapping[str, str]) -> str:
     """The ESPN ``type.id`` for one Yahoo play row.
 
@@ -139,39 +168,30 @@ def _type_id(play: Mapping[str, Any], text: str, player_team: Mapping[str, str])
     score_type = str(info.get("scoreTypeId") or "")
     touchdown = score_type == "TOUCHDOWN"
     low = text.lower()
+    ruling = _administrative_or_safety_type(kind, score_type, text, play.get("period"))
+    if ruling is not None:
+        return ruling
+    kick = _kick_type_id(kind, score_type, low)
+    if kick is not None:
+        return kick
+    if kind == "PASS_INTERCEPTED":
+        return "36" if touchdown else "63"
+    if kind == "FUMBLE" or "recovered fumble" in low:
+        return _fumble_type_id(play, text, player_team, touchdown)
+    return _scrimmage_type_id(kind, touchdown)
+
+
+def _administrative_or_safety_type(kind: str, score_type: str, text: str, period: int | None) -> str | None:
+    """Stoppages take precedence over scores, and a safety overrides a penalty."""
     if kind == "END_OF_PERIOD":
-        return _end_of_period_type_id(text, play.get("period"))
+        return _end_of_period_type_id(text, period)
     if kind == "TIMEOUT":
         return "21"
     if score_type == "SAFETY":
         return "20"
     if kind == "PENALTY":
         return "8"
-    if kind == "FIELD_GOAL_ATTEMPT":
-        if touchdown:
-            return "38"
-        if score_type == "FIELD_GOAL":
-            return "59"
-        return "18" if "block" in low else "60"
-    if kind == "PUNT":
-        return "34" if touchdown else "52"
-    if kind == "KICKOFF":
-        return "32" if touchdown else "53"
-    if kind == "PASS_INTERCEPTED":
-        return "36" if touchdown else "63"
-    if kind == "FUMBLE" or "recovered fumble" in low:
-        return _fumble_type_id(play, text, player_team, touchdown)
-    if kind == "SACK":
-        return "7"
-    if kind in ("PASS_INCOMPLETE", "SPIKE"):
-        return "3"
-    if kind == "PASS":
-        return "67" if touchdown else "24"
-    if kind == "RUSH":
-        return "68" if touchdown else "5"
-    # An unmapped Yahoo kind must not silently become a snap: Penalty is the processor's own
-    # neutral row (no rush/pass/kick flags fire on it), which is what an unknown row deserves.
-    return "8"
+    return None
 
 
 def _point_after(play: Mapping[str, Any], text: str) -> dict[str, Any]:
@@ -375,7 +395,7 @@ def _ordered_plays(game: Mapping[str, Any]) -> list[dict[str, Any]]:
     # Yahoo repeats the last regulation row as both "End of Regulation" and "End of Game"; ESPN
     # emits one. Drop the first of the pair so the play counts line up.
     texts = [str(p.get("text") or "") for p in plays_raw]
-    plays_raw = [
+    return [
         p
         for i, p in enumerate(plays_raw)
         if not (
@@ -384,7 +404,6 @@ def _ordered_plays(game: Mapping[str, Any]) -> list[dict[str, Any]]:
             and texts[i + 1].strip().lower() == "end of game"
         )
     ]
-    return plays_raw
 
 
 def _fold_try(
@@ -526,18 +545,11 @@ def _emit_plays(
     return by_play_id
 
 
-def _drive_chart(
-    game: Mapping[str, Any],
-    plays_raw: Sequence[Mapping[str, Any]],
-    by_play_id: Mapping[Any, dict[str, Any]],
-    ids: tuple[str, str, str],
-    notes: list[str],
-) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
-    """``(drives.previous, drives.current)`` from Yahoo's drive chart; ``current`` only while the game is live."""
-    event_id, home_id, away_id = ids
+def _drive_owners(
+    drives_raw: Sequence[Mapping[str, Any]], plays_raw: Sequence[Mapping[str, Any]], notes: list[str]
+) -> dict[Any, Any]:
     # drives: Yahoo's own playList, with any row it lists nowhere (a PAT's neighbors, a
     # between-drives administrative row) attached to the drive that precedes it.
-    drives_raw = _provider_drives(game)
     owner: dict[Any, Any] = {}
     for drive in drives_raw:
         for pid in drive.get("playList") or []:
@@ -552,6 +564,20 @@ def _drive_chart(
         last_owner = owner[pid]
     if orphans:
         notes.append(f"{orphans} plays fell outside the drive chart and were attached to the preceding drive")
+    return owner
+
+
+def _drive_chart(
+    game: Mapping[str, Any],
+    plays_raw: Sequence[Mapping[str, Any]],
+    by_play_id: Mapping[Any, dict[str, Any]],
+    ids: tuple[str, str, str],
+    notes: list[str],
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    """``(drives.previous, drives.current)`` from Yahoo's drive chart; ``current`` only while the game is live."""
+    event_id, home_id, away_id = ids
+    drives_raw = _provider_drives(game)
+    owner = _drive_owners(drives_raw, plays_raw, notes)
 
     abbr_by_espn = {
         home_id: (game.get("homeTeam") or {}).get("abbreviation"),

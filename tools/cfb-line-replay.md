@@ -85,11 +85,22 @@ observed games, without controlling for differences between books.
 | Eligible controls | all | 520 | 0.093972 | 0.093940 |
 | No eligible book | absent | 43 | 0.057390 | 0.223798 |
 
-Use `python -m tools.validation.cfb_opening_review REPLAY.jsonl --captures DATED`
+Use `python -m tools.validation.cfb_opening_review REPLAY.jsonl --captures DATED --schedule cfb_schedule_master.parquet`
 to audit the 43 missing prices. The command lists missing and invalid
-receipts and exits nonzero if any remain. A dated candidate still needs
-independent schedule verification and a separate replay. This audit
+receipts and exits nonzero if any remain. Both this command and the betting
+release check accept the raw producer's schedule master. Require a unique game
+with a confirmed date and time and exact kickoff agreement across time zones.
+Omitting the schedule checks only the collector's own clock. A dated candidate
+still needs a separate replay. This audit
 leaves the original 590 games and their scores unchanged.
+
+For a decision audit add `--require-decision` to either command alongside
+`--captures` and `--schedule`. Each trusted envelope must then include a
+timezone-aware `decided_at` from the processor decision for that exact
+response. Observation must be at or before the decision and both must
+precede the independently confirmed kickoff. Never copy the observation
+time into a missing decision field. Even without this flag, an explicit
+decision outside that interval invalidates a candidate.
 
 None of those 43 historical files had a dated receipt. Keep rollout on
 hold. For future games use the raw producer's pregame quote collector

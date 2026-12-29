@@ -8,7 +8,7 @@ description: "WNBA — additional Python functions — Models and calculators �
 
 ### build_wnba_season_wp {#build_wnba_season_wp}
 
-`build_wnba_season_wp(season: 'int', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`build_wnba_season_wp(season: 'int', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 A WNBA season's play-by-play with win-probability columns joined in.
 
@@ -117,7 +117,7 @@ wp_pd = build_wnba_season_wp(2024, return_as_pandas=True)
 
 ### wnba_aging_curve {#wnba_aging_curve}
 
-`wnba_aging_curve(*, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`wnba_aging_curve(*, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA aging curve -- the NBA core bound to `league="wnba"`.
 
@@ -150,7 +150,7 @@ curve = wnba_aging_curve()
 
 ### wnba_career_trajectory {#wnba_career_trajectory}
 
-`wnba_career_trajectory(player_values: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`wnba_career_trajectory(player_values: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA career trajectory -- the NBA core bound to `league="wnba"`.
 
@@ -288,7 +288,7 @@ prior = wnba_current_impact_prior(player_logs, team_logs, poss, bio, model_2026,
 
 ### wnba_draft_model {#wnba_draft_model}
 
-`wnba_draft_model(draft_year: "'int | list[int]'", *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`wnba_draft_model(draft_year: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Project WNBA prospect career value + draft probability from draft slot.
 
@@ -314,7 +314,7 @@ board = wnba_draft_model(2023)
 
 ### wnba_in_game_win_prob {#wnba_in_game_win_prob}
 
-`wnba_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wnba_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA in-game win probability (league_id='10'). See sportsdataverse.nba.nba_game_predict.nba_in_game_win_prob.
 
@@ -329,7 +329,7 @@ WNBA in-game win probability (league_id='10'). See sportsdataverse.nba.nba_game_
 
 **Returns**
 
-One row per play: the `in_game_features` columns plus `home_win_prob`.
+One row per play: the `in_game_features` columns plus `home_win_prob`. For the NBA it is null on a play with no score or clock.
 
 | col_name | type | description |
 |---|---|---|
@@ -344,7 +344,7 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 
 ### wnba_predict_games {#wnba_predict_games}
 
-`wnba_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wnba_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA vectorized pregame predictions (league_id='10'). See sportsdataverse.nba.nba_game_predict.nba_predict_games.
 
@@ -416,7 +416,7 @@ Expected combined points scored by both teams.
 
 ### wnba_rookie_projection {#wnba_rookie_projection}
 
-`wnba_rookie_projection(draft_year: "'int | list[int]'", *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`wnba_rookie_projection(draft_year: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA rookie/sophomore projection -- composes the WNBA draft/aging/availability pieces.
 
@@ -442,7 +442,7 @@ board = wnba_rookie_projection(2023)
 
 ### wnba_team_ratings {#wnba_team_ratings}
 
-`wnba_team_ratings(seasons: 'Union[int, list[int]]', *, league_id: 'str' = '10', as_of_date: 'Union[dt.date, None]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`wnba_team_ratings(seasons: 'int | list[int]', *, league_id: 'str' = '10', as_of_date: 'dt.date | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 WNBA team ratings (league_id='10'). See sportsdataverse.nba.nba_team_ratings.nba_team_ratings.
 
@@ -450,9 +450,9 @@ WNBA team ratings (league_id='10'). See sportsdataverse.nba.nba_team_ratings.nba
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  |  |
+| `seasons` | `int \| list[int]` |  |  |
 | `league_id` | `str` | `'10'` |  |
-| `as_of_date` | `Union[date, None]` | `None` |  |
+| `as_of_date` | `date \| None` | `None` |  |
 | `return_as_pandas` | `bool` | `False` |  |
 
 **Returns**

@@ -57,7 +57,8 @@ from dataclasses import is_dataclass
 from datetime import date, datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Optional, Union
+from typing import Any
+from collections.abc import Callable
 
 import polars as pl
 
@@ -94,7 +95,7 @@ __all__ = ["parse_bundle", "write_parsed", "parse_and_write", "wbb_period_model"
 _SEASON_RE = re.compile(r"^(\d{4})-(\d{2})$")
 
 
-def wbb_period_model(season: Optional[str]) -> "tuple[int, int, int]":
+def wbb_period_model(season: str | None) -> tuple[int, int, int]:
     """Period model for a WBB season: halves through 2015, quarters from 2016.
 
     NCAA women's basketball moved from two 20-minute halves to four 10-minute
@@ -146,7 +147,7 @@ def wbb_period_model(season: Optional[str]) -> "tuple[int, int, int]":
 #: The per-game families, i.e. every key of the parsed record that is a list
 #: of game rows. ``teams`` is deliberately absent: it is per-game reference data
 #: added by :mod:`ncaa_identity`, not a play/stat family.
-PER_GAME_FAMILIES: "tuple[str, ...]" = (
+PER_GAME_FAMILIES: tuple[str, ...] = (
     "pbp",
     "lineups",
     "player_box",
@@ -159,7 +160,7 @@ PER_GAME_FAMILIES: "tuple[str, ...]" = (
 )
 
 
-def _ending_year(season: Optional[str]) -> int:
+def _ending_year(season: str | None) -> int:
     """``"2025-26"`` -> ``2026``; falls back to the current year on drift."""
     if season:
         m = _SEASON_RE.match(season)
@@ -242,14 +243,18 @@ def _tab_family(
     parse_errors: list[dict[str, str]],
     family: str,
     contest_id: str,
-    parser: "Callable[..., Any]",
+    parser: Callable[[str, str], object],
     page: str,
 ) -> list[dict[str, Any]]:
     """One tab family's rows: an absent page is no rows, a parser crash is recorded like any family's."""
     if not page:
         return []
     with _record_family_error(parse_errors, family, contest_id):
-        return parser(page, contest_id).to_dicts()
+        frame = parser(page, contest_id)
+        if not isinstance(frame, pl.DataFrame):
+            raise TypeError(f"{family} parser did not return a Polars frame")
+        rows: list[dict[str, Any]] = frame.to_dicts()
+        return rows
     return []
 
 
@@ -261,7 +266,7 @@ def _with_marker(result: dict[str, Any], parse_errors: list[dict[str, str]]) -> 
     return result
 
 
-def _log_family_skip(family: str, contest_id: str, team: str, errors: "list[ParseError]") -> None:
+def _log_family_skip(family: str, contest_id: str, team: str, errors: list[ParseError]) -> None:
     """Record a family dropped for one TEAM via a returned ``ParseError``.
 
     The per-family ``try/except`` in :func:`parse_bundle` logs a warning, but
@@ -287,11 +292,11 @@ def _log_family_skip(family: str, contest_id: str, team: str, errors: "list[Pars
     )
 
 
-def _parse_lineups(contest_id: str, pbp_df: pl.DataFrame, pbp_html: str, stats_html: str) -> "list[dict[str, Any]]":
+def _parse_lineups(contest_id: str, pbp_df: pl.DataFrame, pbp_html: str, stats_html: str) -> list[dict[str, Any]]:
     """Both teams' box lineups -> stint events (good stints only)."""
     home_team = pbp_df["home"][0]
     away_team = pbp_df["away"][0]
-    events: "list[LineupEvent]" = []
+    events: list[LineupEvent] = []
     for team_name in (home_team, away_team):
         if not team_name:
             continue
@@ -342,14 +347,14 @@ def _parse_shots(
     pbp_df: pl.DataFrame,
     stats_html: str,
     box_html: str,
-    season: Optional[str],
+    season: str | None,
     league: str,
-) -> "list[dict[str, Any]]":
+) -> list[dict[str, Any]]:
     """The SVG shot map on the ``box_score`` page, keyed off the home team's box lineup."""
     home_team = pbp_df["home"][0]
     if not home_team:
         return []
-    box_lineup: Union[LineupEvent, "list[ParseError]"] = get_box_lineup(
+    box_lineup: LineupEvent | list[ParseError] = get_box_lineup(
         f"individual_stats_{contest_id}.html",
         stats_html,
         TeamId(home_team),
@@ -382,16 +387,31 @@ def _parse_shots(
         season=_ending_year(season),
         league="womens" if league == "wbb" else "mens",
     )
-    return frame.to_dicts()
+    rows: list[dict[str, Any]] = frame.to_dicts()
+    return rows
+
+
+def _parse_tabs(
+    pages: dict[str, str], contest_id: str, parse_errors: list[dict[str, str]]
+) -> dict[str, list[dict[str, Any]]]:
+    """Read independent tab families even if the play-by-play parser failed."""
+    return {
+        family: _tab_family(parse_errors, family, contest_id, parser, pages.get(tab) or "")
+        for family, parser, tab in (
+            ("linescore", parse_ncaa_bb_linescore, "box_score"),
+            ("team_stats", parse_ncaa_bb_team_stats, "team_stats"),
+            ("officials", parse_ncaa_bb_officials, "officials"),
+        )
+    }
 
 
 def parse_bundle(
-    bundle: "dict[str, Any]",
+    bundle: dict[str, Any],
     *,
     league: str,
-    root: "Optional[Union[str, Path]]" = None,
+    root: str | Path | None = None,
     order_repairs: bool = False,
-) -> "dict[str, Any]":
+) -> dict[str, Any]:
     """Parse one raw captured bundle into the combined per-game datasets.
 
     Args:
@@ -431,21 +451,9 @@ def parse_bundle(
     stats_html = pages.get("individual_stats") or ""
     season = bundle.get("season")
 
-    result: "dict[str, Any]" = {
-        "contest_id": contest_id,
-        "pbp": [],
-        "lineups": [],
-        "player_box": [],
-        "team_box": [],
-        "shots": [],
-        "possessions": [],
-        "linescore": [],
-        "team_stats": [],
-        "officials": [],
-    }
-
+    result: dict[str, Any] = {"contest_id": contest_id, **{family: [] for family in PER_GAME_FAMILIES}}
     parse_errors: list[dict[str, str]] = []
-    pbp_df: Optional[pl.DataFrame] = None
+    pbp_df: pl.DataFrame | None = None
     with _record_family_error(parse_errors, "pbp", contest_id):
         # Explicit branch rather than **kwargs: unpacking a dict hides which
         # keyword is being set, so a type checker matches it against the wrong
@@ -471,22 +479,9 @@ def parse_bundle(
         with _record_family_error(parse_errors, "possessions", contest_id):
             result["possessions"] = ncaa_mbb_possessions(pbp_df).to_dicts()
 
-    # The tab families read their own page and need no pbp. The linescore sits in the header of every
-    # tab, so it comes from box_score and covers every bundle ever captured; team_stats and officials
-    # exist only in bundles captured since those tabs were added (an absent page is no rows, not an error).
-    for family, parser, page in (
-        ("linescore", parse_ncaa_bb_linescore, box_html),
-        ("team_stats", parse_ncaa_bb_team_stats, pages.get("team_stats") or ""),
-        ("officials", parse_ncaa_bb_officials, pages.get("officials") or ""),
-    ):
-        result[family] = _tab_family(parse_errors, family, contest_id, parser, page)
+    result.update(_parse_tabs(pages, contest_id, parse_errors))
 
-    # ONE per-game identifier column, on every family, named the same thing the
-    # top-level key is. The parser stack emits `game_id` on five of the six
-    # (`lineups` has none, and `shots` hardcodes it to None -- so reading the
-    # families' own value would leave shots unjoinable). Stamping the bundle's
-    # contest_id instead makes every family agree by construction. Pure dict work, so
-    # deliberately NOT inside a try: it cannot fail and must not be skipped.
+    # The bundle's contest ID is authoritative even when a tab has no game ID.
     for family in PER_GAME_FAMILIES:
         for row in result[family]:
             row.pop("game_id", None)
@@ -664,9 +659,7 @@ def write_parsed(
     return _save_record(plain, _revision(plain), json.dumps(parsed), compress=compress)
 
 
-def parse_and_write(
-    bundle: "dict[str, Any]", root: "Union[str, Path]", *, league: str, order_repairs: bool = False
-) -> Path:
+def parse_and_write(bundle: dict[str, Any], root: str | Path, *, league: str, order_repairs: bool = False) -> Path:
     """Convenience: :func:`parse_bundle` then :func:`write_parsed`.
 
     Args:

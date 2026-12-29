@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import polars as pl
 
@@ -171,6 +172,20 @@ def _score_key(row: dict[str, Any]) -> tuple[Any, Any]:
     return row.get("_sort_score") or (row["home_score"], row["away_score"])
 
 
+def _preceding_rebound(tick: list[dict[str, Any]], k: int, team: Any, score: tuple[Any, Any]) -> int | None:
+    """Search backwards only as far as this team's preceding free-throw trip."""
+    lo = k  # the trip: this team's contiguous FTs at this score (a page may list 2of2 first)
+    while lo > 0 and _trip_ft(tick[lo - 1], team, score):
+        lo -= 1
+    for n in range(lo - 1, -1, -1):
+        r = tick[n]
+        if r["event_type"] == "Free Throw" and r["event_team"] == team:
+            break  # an earlier trip: its rebound is not this one's
+        if r["event_type"] == "Offensive Rebound" and r["event_team"] == team and _score_key(r) == score:
+            return None if r.get("order_repair") else n
+    return None
+
+
 def _oreb_after_missed_last_ft(rows: list[dict[str, Any]], is_bad_foul: Callable[[dict[str, Any]], bool]) -> None:
     """Named repair R3 ``oreb_after_missed_last_ft``, in place on the sorted rows.
 
@@ -203,17 +218,7 @@ def _oreb_after_missed_last_ft(rows: list[dict[str, Any]], is_bad_foul: Callable
             k = next(n for n, r in enumerate(tick) if r is ft)
             if any("Rebound" in (r["event_type"] or "") for r in tick[k + 1 :]):
                 continue
-            lo = k  # the trip: this team's contiguous FTs at this score (a page may list 2of2 first)
-            while lo > 0 and _trip_ft(tick[lo - 1], team, score):
-                lo -= 1
-            m = None
-            for n in range(lo - 1, -1, -1):
-                r = tick[n]
-                if r["event_type"] == "Free Throw" and r["event_team"] == team:
-                    break  # an earlier trip: its rebound is not this one's
-                if r["event_type"] == "Offensive Rebound" and r["event_team"] == team and _score_key(r) == score:
-                    m = None if r.get("order_repair") else n
-                    break
+            m = _preceding_rebound(tick, k, team, score)
             if m is None:
                 continue
             reb = tick.pop(m)
@@ -231,7 +236,7 @@ def _trip_ft(row: dict[str, Any], team: Any, score: tuple[Any, Any]) -> bool:
     return row["event_type"] == "Free Throw" and row["event_team"] == team and _score_key(row) == score
 
 
-def _owns_its_rebound(rows: list[dict[str, Any]], start: int, tick: list[dict[str, Any]], team: Any) -> bool:
+def _owns_its_rebound(rows: list[dict[str, Any]], start: int, tick: list[dict[str, Any]], team: str | None) -> bool:
     """Whether ``team`` has a miss that an offensive rebound in ``tick`` may belong to instead.
 
     That is a missed field goal by ``team`` inside the tick (a putback fouled on the rebound),
@@ -246,7 +251,8 @@ def _owns_its_rebound(rows: list[dict[str, Any]], start: int, tick: list[dict[st
         if "Rebound" in (r["event_type"] or ""):
             return False
         if r["event_result"] == "missed" and (r["event_type"] in _FG_TYPES or _is_missed_last_ft(r)):
-            return r["event_team"] == team
+            previous_team: str | None = r["event_team"]
+            return previous_team == team
     return False
 
 

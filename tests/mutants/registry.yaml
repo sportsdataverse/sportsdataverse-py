@@ -810,8 +810,8 @@
   group: cfb-era-operators
   finding: R842-6
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "pl.col(\"type.text\").is_in(offense_score_vec))\n                    .and_(pl.col(\"season\") < CFB_ESPN_TRY_ON_TD_ROW_FROM),\n                )\n                .then(pl.col(\"pos_score_diff_end\") + 0.92)"
-  mutant: "pl.col(\"type.text\").is_in(offense_score_vec))\n                    .and_(pl.col(\"season\") < CFB_ESPN_TRY_ON_TD_ROW_FROM),\n                )\n                .then(pl.col(\"pos_score_diff_end\") - 0.92)"
+  snippet: "pl.col(\"type.text\").is_in(offense_score_vec))\n                .and_(pl.col(\"season\") < CFB_ESPN_TRY_ON_TD_ROW_FROM),\n            )\n            .then(pl.col(\"pos_score_diff_end\") + 0.92)"
+  mutant: "pl.col(\"type.text\").is_in(offense_score_vec))\n                .and_(pl.col(\"season\") < CFB_ESPN_TRY_ON_TD_ROW_FROM),\n            )\n            .then(pl.col(\"pos_score_diff_end\") - 0.92)"
   test: tests/cfb/test_cfb_era_operators.py -k "332852449"
   expected: kill
   note: 332852449 checks the QBR era inputs or the pending try from the original offense's perspective
@@ -1342,8 +1342,8 @@
   group: provider-gates
   finding: test-harness R1 (progress.md 10-11 06:52)
   file: sportsdataverse/dl_utils.py
-  snippet: 'response = send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)'
-  mutant: 'response = send(fetch_url, params=params, proxies=proxy, headers=headers, **body)'
+  snippet: '"headers": self.headers, "timeout": self.timeout, **self.body'
+  mutant: '"headers": self.headers, **self.body'
   test: tests/test_dl_utils.py::TestDownload::test_download_valid_url_with_short_timeout
   expected: kill
   note: the short-timeout test is now offline and deterministic (an injected session raises the Timeout)
@@ -1351,7 +1351,7 @@
   group: provider-gates
   finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
   file: sportsdataverse/dl_utils.py
-  snippet: 'if status == 403 and twin_url is not None:'
+  snippet: 'if self.twin_url is not None:'
   mutant: 'if False:'
   test: tests/test_dl_utils.py -k "site_api_403_is_tried_once"
   expected: kill
@@ -1402,19 +1402,19 @@
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
   snippet: |-
-    proxy_url = None
-                    if alt is not None:
+    self.proxy_url = None
+                if alt is not None:
   mutant: |-
     pass
-                    if alt is not None:
+                if alt is not None:
   test: tests/test_dl_utils.py -k "every_leg_refusing"
   expected: kill
 - id: download-espn-proxy-leg-not-sticky
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'sticky = None if proxy is not None else _espn_sticky_proxy(url)'
-  mutant: 'sticky = None'
+  snippet: 'self.sticky = None if proxy is not None else _espn_sticky_proxy(url)'
+  mutant: 'self.sticky = None'
   test: tests/test_dl_utils.py -k "answering_leg_is_used_first"
   expected: kill
 - id: download-espn-proxy-any-host
@@ -1437,7 +1437,7 @@
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'if sticky is not None and proxy is sticky:'
+  snippet: 'if self.sticky is not None and self.proxy is self.sticky:'
   mutant: 'if False:'
   test: tests/test_dl_utils.py -k "sticky_leg_that_dies"
   expected: kill
@@ -1445,7 +1445,7 @@
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'proxy = None  # a sticky leg that answered 403 must not carry this call''s retries'
+  snippet: 'self.proxy = None  # a sticky leg that answered 403 must not carry this call''s retries'
   mutant: 'pass'
   test: tests/test_dl_utils.py -k "sticky_leg_answering_403"
   expected: kill
@@ -1477,15 +1477,21 @@
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'proxy_url = url if proxy is None else None'
-  mutant: 'proxy_url = url'
+  snippet: 'self.proxy_url = url if proxy is None else None'
+  mutant: 'self.proxy_url = url'
   test: tests/test_dl_utils.py -k "callers_own_proxy"
   expected: kill
 - id: download-espn-sticky-non-answer-kept
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):'
+  snippet: |-
+    if (
+                self.sticky is not None
+                and self.proxy is self.sticky
+                and status != 403
+                and not _is_espn_answer(self.fetch_url, response)
+            ):
   mutant: 'if False:'
   test: tests/test_dl_utils.py -k "stops_answering_with_data"
   expected: kill
@@ -3384,7 +3390,7 @@
 - id: redact-exception-drops-every-credential-header
   group: codegen-runtime
   finding: A-L65
-  file: sportsdataverse/dl_utils.py
+  file: sportsdataverse/errors.py
   snippet: 'for name in [h for h in headers if _SECRET_HEADER.search(str(h))]:'
   mutant: 'for name in [h for h in headers if str(h).lower() in ("authorization", "proxy-authorization", "cookie")]:'
   test: tests/test_errors.py -k exception_drops
@@ -3476,8 +3482,10 @@
   group: codegen-runtime
   finding: A-M8
   file: sportsdataverse/dl_utils.py
-  snippet: 'if cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):'
-  mutant: 'if get_cache_mode() != "off" and status is not None and 200 <= status < 300 and _may_be_json(response):'
+  snippet: 'if self.cacheable and status is not None and 200 <= status < 300 and _may_be_json(response):'
+  mutant: |-
+    from sportsdataverse.cache import get_cache_mode
+            if get_cache_mode() != "off" and status is not None and 200 <= status < 300 and _may_be_json(response):
   test: tests/test_cache.py -k not_decoded_for_the_cache
   expected: kill
   note: R897-2, every 2xx body was JSON-decoded for the cache even when it could not be stored
@@ -4090,7 +4098,7 @@
   group: codegen-runtime
   finding: A-L10
   file: tools/codegen/generate.py
-  snippet: '    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--parsed-and-docs"], check=True)'
+  snippet: '    _fresh_stage("--parsed-and-docs")'
   mutant: '    main(["--parsed-and-docs"])'
   test: tests/codegen/test_check.py::test_a_full_run_renders_parsed_and_docs_in_a_fresh_interpreter
   expected: kill
@@ -9620,8 +9628,8 @@
   group: bb-pro-season
   finding: BB-D18
   file: sportsdataverse/nba/nba_season_sim.py
-  snippet: 'return (net_home - net_away + 2.0 * self.hfa * (1.0 - np.asarray(neutral, dtype=float))) * self.poss / 100.0'
-  mutant: 'return (net_home - net_away) * self.poss / 100.0'
+  snippet: '(net_home - net_away + 2.0 * self.hfa * (1.0 - np.asarray(neutral, dtype=float))) * self.poss / 100.0'
+  mutant: '(net_home - net_away) * self.poss / 100.0'
   test: tests/nba/test_nba_season_sim.py::test_game_model_home_term
   expected: kill
   note: Without the ridge's home term the second half of 2025-26 is predicted at 0.506 home wins against a real 0.551.
@@ -13434,8 +13442,8 @@
   group: bb-runner-clauses
   finding: bb-runner-clause-split
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: '                _THEN_SCORED_RE.search(c)'
-  mutant: '                False'
+  snippet: '            _THEN_SCORED_RE.search(c)'
+  mutant: '            False'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k runner_clauses"
   expected: kill
   note: "An 'advanced to third, scored on an error' clause counts no run."
@@ -13602,8 +13610,8 @@
   group: nhl-box-agreement
   finding: nhl-box-source-agreement
   file: sportsdataverse/_common_espn_parsers.py
-  snippet: '                for k, v in zip(keys, stats):'
-  mutant: '                for k, v in zip(keys, stats[1:] + stats[:1]):'
+  snippet: '                for k, v in zip(keys, stats, strict=False):'
+  mutant: '                for k, v in zip(keys, stats[1:] + stats[:1], strict=False):'
   test: tests/nhl/test_nhl_box_source_agreement.py::test_goals_assists_shots_and_plus_minus_agree_on_every_skater
   expected: kill
   note: ESPN boxscore stats zipped one key off would put assists under goals and so on.
@@ -18012,11 +18020,12 @@
   finding: lane-C-team-codes
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: '_RECOVERY_TOKEN_RE.sub("", text[:start])'
-  mutant: 'text[:start]'
+  mutant: '_RECOVERY_TOKEN_RE.sub("", text[start:])'
   test: tests/cfb/test_cfb_team_codes.py -k "401110859103944301"
   expected: kill
   note: >-
-    LSU ARKANSAS Penalty is Arkansas's foul.
+    Reading after the interference marker loses Arkansas's foul even though LSU still keeps the ball.
+    Simply omitting recovery stripping is equivalent on this play because the penalty parser also handles it.
 - id: cfb-fumble-teams-kicker
   group: cfb-fumble-teams
   finding: lane-C-kick-fumbles
@@ -18236,8 +18245,8 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "return flags.select(pl.col(\"s\") | (pl.col(\"any\").any().over(keys) & pl.col(\"second\")))[\"s\"].to_numpy()"
-  mutant: "return flags[\"s\"].to_numpy()"
+  snippet: "flags.select(pl.col(\"s\") | (pl.col(\"any\").any().over(keys) & pl.col(\"second\")))[\"s\"].to_numpy()"
+  mutant: "flags[\"s\"].to_numpy()"
   test: tests/cfb/test_cfb_wp_endgame.py -k "valued_as_the_second"
   expected: kill
   note: >-
@@ -18247,8 +18256,8 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "            & (prev_try_period == pl.col(\"period.number\"))\n            & ~_ot_no_touchdown_before(play_df.columns)"
-  mutant: "            & (prev_try_period == pl.col(\"period.number\"))"
+  snippet: "        & ~pl.col(\"td_play\").shift(1).fill_null(False)\n        & ~_ot_no_touchdown_before(columns)"
+  mutant: "        & ~pl.col(\"td_play\").shift(1).fill_null(False)"
   test: tests/cfb/test_cfb_two_point_flags.py -k "shootout_counts_every_attempt or 401628439"
   expected: kill
   note: >-

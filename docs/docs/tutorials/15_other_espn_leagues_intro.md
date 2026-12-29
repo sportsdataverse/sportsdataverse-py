@@ -453,7 +453,7 @@ pl.DataFrame({"league": list(boards), "games_today": [len(board(dates=today)) fo
     ╞════════════════════════╪═════════════╡
     │ college baseball       ┆ 0           │
     │ college softball       ┆ 0           │
-    │ men's college hockey   ┆ 0           │
+    │ men's college hockey   ┆ 2           │
     │ women's college hockey ┆ 0           │
     │ UFL                    ┆ 0           │
     └────────────────────────┴─────────────┘

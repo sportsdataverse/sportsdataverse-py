@@ -49,8 +49,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from typing import NamedTuple
 from datetime import date, datetime, timezone
-from typing import List, Optional, Union
 
 import polars as pl
 
@@ -68,8 +68,7 @@ __all__ = [
     "fuzzy_match",
 ]
 
-#: Output column order of the ESPN+Fox player crosswalk (wbb / mbb).
-PLAYER_ESPN_FOX_COLUMNS = [
+_ESPN_PLAYER_COLUMNS = [
     "season",
     "espn_team_id",
     "team_abbreviation",
@@ -78,6 +77,8 @@ PLAYER_ESPN_FOX_COLUMNS = [
     "espn_full_name",
     "espn_jersey",
     "espn_position",
+]
+_OTHER_PLAYER_COLUMNS = [
     "fox_athlete_id",
     "fox_player",
     "fox_jersey",
@@ -89,6 +90,10 @@ PLAYER_ESPN_FOX_COLUMNS = [
     "match_keys",
 ]
 
+#: Output column order of the ESPN+Fox player crosswalk (wbb / mbb).
+PLAYER_ESPN_FOX_COLUMNS = [*_ESPN_PLAYER_COLUMNS, *_OTHER_PLAYER_COLUMNS]
+
+
 _EASTERN = ZoneInfo("America/New_York") if ZoneInfo is not None else None
 
 
@@ -97,7 +102,7 @@ def _ascii_fold(text: str) -> str:
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
-def normalize_name(value: Optional[str]) -> str:
+def normalize_name(value: str | None) -> str:
     """Normalize a person name for cross-source matching.
 
     Port of wehoop/hoopR ``.bb_normalize_name``: ASCII-fold, lowercase, strip
@@ -127,7 +132,7 @@ def normalize_name(value: Optional[str]) -> str:
     return re.sub(r"\s+", " ", x).strip()
 
 
-def normalize_team(value: Optional[str]) -> str:
+def normalize_team(value: str | None) -> str:
     """Normalize a pro/full team name for cross-source matching.
 
     Port of ``.bb_normalize_team``: ASCII-fold, lowercase, map every non
@@ -153,7 +158,7 @@ def normalize_team(value: Optional[str]) -> str:
     return re.sub(r"^the ", "", x)
 
 
-def normalize_college_team(value: Optional[str]) -> str:
+def normalize_college_team(value: str | None) -> str:
     """Normalize a college school/location name (contracting form).
 
     Port of ``.bb_normalize_college_team``: ASCII-fold, lowercase, ``&`` to
@@ -183,7 +188,7 @@ def normalize_college_team(value: Optional[str]) -> str:
     return re.sub(r"\s+", " ", x).strip()
 
 
-def to_eastern(value: Union[str, date, datetime, None]) -> Optional[date]:
+def to_eastern(value: str | date | datetime | None) -> date | None:
     """Reduce a UTC timestamp (ISO string, datetime, or date) to the ET date.
 
     Port of ``.bb_to_eastern``: a ``date`` passes through; a naive datetime is
@@ -226,6 +231,25 @@ def to_eastern(value: Union[str, date, datetime, None]) -> Optional[date]:
     return dt.astimezone(_EASTERN).date()
 
 
+def _matching_characters(left: str, right: str) -> tuple[list[bool], list[bool], int]:
+    """Greedily claim each character once inside the Jaro matching window."""
+    n1, n2 = len(left), len(right)
+    window = max(max(n1, n2) // 2 - 1, 0)
+    match1 = [False] * n1
+    match2 = [False] * n2
+    matches = 0
+    for i, ch in enumerate(left):
+        lo = max(0, i - window)
+        hi = min(n2, i + window + 1)
+        for j in range(lo, hi):
+            if not match2[j] and right[j] == ch:
+                match1[i] = True
+                match2[j] = True
+                matches += 1
+                break
+    return match1, match2, matches
+
+
 def jaro_winkler(left: str, right: str, p: float = 0.1) -> float:
     """Jaro-Winkler similarity matching R ``stringdist::stringsim(method="jw")``.
 
@@ -254,19 +278,7 @@ def jaro_winkler(left: str, right: str, p: float = 0.1) -> float:
     n1, n2 = len(left), len(right)
     if n1 == 0 or n2 == 0:
         return 0.0
-    window = max(max(n1, n2) // 2 - 1, 0)
-    match1 = [False] * n1
-    match2 = [False] * n2
-    matches = 0
-    for i, ch in enumerate(left):
-        lo = max(0, i - window)
-        hi = min(n2, i + window + 1)
-        for j in range(lo, hi):
-            if not match2[j] and right[j] == ch:
-                match1[i] = True
-                match2[j] = True
-                matches += 1
-                break
+    match1, match2, matches = _matching_characters(left, right)
     if matches == 0:
         return 0.0
     transpositions = 0
@@ -284,7 +296,7 @@ def jaro_winkler(left: str, right: str, p: float = 0.1) -> float:
     half_t = transpositions / 2.0
     jaro = (matches / n1 + matches / n2 + (matches - half_t) / matches) / 3.0
     prefix = 0
-    for a, b in zip(left, right):
+    for a, b in zip(left, right, strict=False):
         if a != b or prefix == 4:
             break
         prefix += 1
@@ -300,8 +312,76 @@ _MATCH_SCHEMA = {
 }
 
 
-def _column(df: pl.DataFrame, name: str) -> List[Optional[str]]:
+def _column(df: pl.DataFrame, name: str) -> list[str | None]:
     return [None if v is None else str(v) for v in df[name].to_list()]
+
+
+class _Entry(NamedTuple):
+    identifier: str | None
+    key: str
+    jersey: str | None
+    dob: str | None
+
+
+def _match_blocks(frame: pl.DataFrame, optional: set[str]) -> dict[str | None, list[_Entry]]:
+    """Group in input order, including the null block, without rescanning either frame per block."""
+    jersey = _column(frame, "jersey") if "jersey" in optional else [None] * frame.height
+    dob = _column(frame, "dob") if "dob" in optional else [None] * frame.height
+    blocks: dict[str | None, list[_Entry]] = {}
+    for b, identifier, key, num, birth in zip(
+        _column(frame, "block"), _column(frame, "id"), _column(frame, "name_key"), jersey, dob, strict=True
+    ):
+        blocks.setdefault(b, []).append(_Entry(identifier, key or "", num, birth))
+    return blocks
+
+
+def _break_tie(entry: _Entry, candidates: list[int], right: list[_Entry]) -> int:
+    """Narrow on jersey then birth date, retaining all candidates when no evidence agrees."""
+    if len(candidates) > 1 and entry.jersey is not None:
+        candidates = [k for k in candidates if right[k].jersey == entry.jersey] or candidates
+    if len(candidates) > 1 and entry.dob is not None:
+        candidates = [k for k in candidates if right[k].dob == entry.dob] or candidates
+    return candidates[0]
+
+
+def _match_block(
+    block: str | None, left: list[_Entry], right: list[_Entry], min_confidence: float, exact_tiebreak: bool
+) -> list[dict]:
+    """Reserve exact names before fuzzy matches and always emit in left-side order."""
+    rows: list[dict] = [
+        {
+            "block": block,
+            "left_id": e.identifier,
+            "right_id": None,
+            "match_method": "unmatched",
+            "match_confidence": None,
+        }
+        for e in left
+    ]
+    available = dict.fromkeys(range(len(right)))
+    pending = []
+    for i, entry in enumerate(left):
+        if not entry.key:
+            continue
+        hits = [k for k in available if right[k].key == entry.key]
+        if not hits:
+            pending.append(i)
+            continue
+        k = _break_tie(entry, hits, right) if exact_tiebreak else hits[0]
+        del available[k]
+        rows[i].update(right_id=right[k].identifier, match_method="exact_name", match_confidence=1.0)
+
+    for i in pending:
+        if available:
+            entry = left[i]
+            scores = {k: jaro_winkler(entry.key, right[k].key) for k in available}
+            best = max(scores.values())
+            rows[i]["match_confidence"] = best
+            if best >= min_confidence:
+                k = _break_tie(entry, [j for j, score in scores.items() if score >= best - 1e-9], right)
+                del available[k]
+                rows[i].update(right_id=right[k].identifier, match_method="fuzzy_jw")
+    return rows
 
 
 def fuzzy_match(
@@ -354,118 +434,14 @@ def fuzzy_match(
         missing = [c for c in required if c not in frame.columns]
         if missing:
             raise ValueError(f"fuzzy_match: {side} frame missing columns {missing}")
-    has_jersey = "jersey" in left.columns and "jersey" in right.columns
-    has_dob = "dob" in left.columns and "dob" in right.columns
-
     if left.height == 0:
         return pl.DataFrame(schema=_MATCH_SCHEMA)
 
-    l_block = _column(left, "block")
-    l_id = _column(left, "id")
-    l_key = _column(left, "name_key")
-    l_jersey = _column(left, "jersey") if has_jersey else []
-    l_dob = _column(left, "dob") if has_dob else []
-    r_block = _column(right, "block")
-    r_id = _column(right, "id")
-    r_key = _column(right, "name_key")
-    r_jersey = _column(right, "jersey") if has_jersey else []
-    r_dob = _column(right, "dob") if has_dob else []
-
-    rows: List[dict] = []
-
-    # unique() in R preserves first-appearance order.
-    seen: set = set()
-    blocks: List[Optional[str]] = []
-    for b in l_block:
-        if b not in seen:
-            seen.add(b)
-            blocks.append(b)
-
-    def unmatched_row(index: int, conf: Optional[float] = None) -> dict:
-        return {
-            "block": l_block[index],
-            "left_id": l_id[index],
-            "right_id": None,
-            "match_method": "unmatched",
-            "match_confidence": conf,
-        }
-
-    for b in blocks:
-        l_idx = [i for i, v in enumerate(l_block) if v == b]
-        r_idx = [j for j, v in enumerate(r_block) if v == b]
-        r_used = [False] * len(r_idx)
-        block_rows: List[Optional[dict]] = [None] * len(l_idx)
-        pending: List[int] = []
-
-        for pos, i in enumerate(l_idx):
-            key = l_key[i] or ""
-            if not key:
-                block_rows[pos] = unmatched_row(l_idx[pos])
-                continue
-            hits = [k for k, j in enumerate(r_idx) if not r_used[k] and (r_key[j] or "") == key]
-            if hits:
-                if exact_tiebreak and len(hits) > 1 and has_jersey and l_jersey[i] is not None:
-                    jt = [k for k in hits if r_jersey[r_idx[k]] is not None and r_jersey[r_idx[k]] == l_jersey[i]]
-                    if jt:
-                        hits = jt
-                if exact_tiebreak and len(hits) > 1 and has_dob and l_dob[i] is not None:
-                    dt = [k for k in hits if r_dob[r_idx[k]] is not None and r_dob[r_idx[k]] == l_dob[i]]
-                    if dt:
-                        hits = dt
-                k = hits[0]
-                r_used[k] = True
-                block_rows[pos] = {
-                    "block": b,
-                    "left_id": l_id[i],
-                    "right_id": r_id[r_idx[k]],
-                    "match_method": "exact_name",
-                    "match_confidence": 1.0,
-                }
-            else:
-                pending.append(pos)
-
-        for pos in pending:
-            i = l_idx[pos]
-            avail = [k for k in range(len(r_idx)) if not r_used[k]]
-            if not avail:
-                block_rows[pos] = unmatched_row(l_idx[pos])
-                continue
-            sims = [jaro_winkler(l_key[i] or "", r_key[r_idx[k]] or "") for k in avail]
-            best = max(sims)
-            if best >= min_confidence:
-                cands = [avail[m] for m, s in enumerate(sims) if s >= best - 1e-9]
-                if len(cands) > 1 and has_jersey:
-                    jt = [
-                        k
-                        for k in cands
-                        if r_jersey[r_idx[k]] is not None
-                        and l_jersey[i] is not None
-                        and r_jersey[r_idx[k]] == l_jersey[i]
-                    ]
-                    if jt:
-                        cands = jt
-                if len(cands) > 1 and has_dob:
-                    dt = [
-                        k
-                        for k in cands
-                        if r_dob[r_idx[k]] is not None and l_dob[i] is not None and r_dob[r_idx[k]] == l_dob[i]
-                    ]
-                    if dt:
-                        cands = dt
-                k = cands[0]
-                r_used[k] = True
-                block_rows[pos] = {
-                    "block": b,
-                    "left_id": l_id[i],
-                    "right_id": r_id[r_idx[k]],
-                    "match_method": "fuzzy_jw",
-                    "match_confidence": best,
-                }
-            else:
-                block_rows[pos] = unmatched_row(l_idx[pos], best)
-
-        rows.extend(r for r in block_rows if r is not None)
-
+    optional = set(left.columns) & set(right.columns)
+    candidates = _match_blocks(right, optional)
+    rows: list[dict] = []
+    for block, entries in _match_blocks(left, optional).items():
+        rows.extend(_match_block(block, entries, candidates.get(block, []), min_confidence, exact_tiebreak))
     return pl.DataFrame(rows, schema=_MATCH_SCHEMA)
 
 
@@ -508,12 +484,12 @@ def str_id(df: pl.DataFrame, name: str) -> pl.Expr:
     return as_str_id(pl.col(name), df.schema[name]).alias(name)
 
 
-def _name_keys(df: pl.DataFrame, column: str) -> List[str]:
+def _name_keys(df: pl.DataFrame, column: str) -> list[str]:
     """Normalized person-name keys for ``column`` (``""`` for nulls, as in R)."""
     return [normalize_name(v) for v in df[column].to_list()]
 
 
-def _match_frame(espn: pl.DataFrame, name_key: List[str], *, dob: bool) -> pl.DataFrame:
+def _match_frame(espn: pl.DataFrame, name_key: list[str], *, dob: bool) -> pl.DataFrame:
     cols = {
         "block": [None if v is None else str(v) for v in espn["espn_team_id"].to_list()],
         "id": espn.select(str_id(espn, "espn_athlete_id")).to_series().to_list(),
@@ -525,9 +501,7 @@ def _match_frame(espn: pl.DataFrame, name_key: List[str], *, dob: bool) -> pl.Da
     return pl.DataFrame(cols)
 
 
-def _right_frame(
-    src: pl.DataFrame, id_col: str, name_col: str, jersey_col: str, dob_col: Optional[str]
-) -> pl.DataFrame:
+def _right_frame(src: pl.DataFrame, id_col: str, name_col: str, jersey_col: str, dob_col: str | None) -> pl.DataFrame:
     cols = {
         "block": [None if v is None else str(v) for v in src["espn_team_id"].to_list()],
         "id": src.select(str_id(src, id_col)).to_series().to_list(),
@@ -539,7 +513,7 @@ def _right_frame(
     return pl.DataFrame(cols)
 
 
-def _unmatched_like(ids: List[Optional[str]]) -> pl.DataFrame:
+def _unmatched_like(ids: list[str | None]) -> pl.DataFrame:
     return pl.DataFrame(
         {
             "block": [None] * len(ids),
@@ -558,6 +532,38 @@ def _fox_detail(fox: pl.DataFrame) -> pl.DataFrame:
         pl.col("fox_player").cast(pl.Utf8),
         str_id(fox, "fox_jersey"),
         pl.col("fox_position_group").cast(pl.Utf8),
+    )
+
+
+def _espn_players(espn: pl.DataFrame, name_key: list[str], season: int) -> pl.DataFrame:
+    """Keep ESPN identifiers and player order as the anchor for every join."""
+    return espn.select(
+        pl.lit(season, dtype=pl.Int32).alias("season"),
+        pl.col("espn_team_id").cast(pl.Int32),
+        pl.col("team_abbreviation").cast(pl.Utf8),
+        pl.Series("player_name", name_key, dtype=pl.Utf8),
+        str_id(espn, "espn_athlete_id"),
+        pl.col("espn_full_name").cast(pl.Utf8),
+        str_id(espn, "espn_jersey"),
+        pl.col("espn_position").cast(pl.Utf8),
+    )
+
+
+def _fox_matches(left: pl.DataFrame, fox: pl.DataFrame, min_confidence: float, exact_tiebreak: bool) -> pl.DataFrame:
+    """Fox supplies jersey numbers but no birth dates."""
+    if not fox.height:
+        return _unmatched_like(left["id"].to_list())
+    right = _right_frame(fox, "fox_athlete_id", "fox_player", "fox_jersey", None)
+    return fuzzy_match(left, right, min_confidence, exact_tiebreak=exact_tiebreak)
+
+
+def _with_fox_detail(out: pl.DataFrame, fox: pl.DataFrame) -> pl.DataFrame:
+    if fox.height:
+        return out.join(_fox_detail(fox), on="fox_athlete_id", how="left", maintain_order="left")
+    return out.with_columns(
+        pl.lit(None, dtype=pl.Utf8).alias("fox_player"),
+        pl.lit(None, dtype=pl.Utf8).alias("fox_jersey"),
+        pl.lit(None, dtype=pl.Utf8).alias("fox_position_group"),
     )
 
 
@@ -603,24 +609,8 @@ def assemble_player_espn_fox(
             print(assemble_player_espn_fox(espn, pl.DataFrame(), 2026).columns)
     """
     name_key = _name_keys(espn, "espn_full_name")
-    left = _match_frame(espn, name_key, dob=False)
-
-    if fox.height:
-        right = _right_frame(fox, "fox_athlete_id", "fox_player", "fox_jersey", None)
-        matches = fuzzy_match(left, right, min_confidence, exact_tiebreak=exact_tiebreak)
-    else:
-        matches = _unmatched_like(left["id"].to_list())
-
-    out = espn.select(
-        pl.lit(season, dtype=pl.Int32).alias("season"),
-        pl.col("espn_team_id").cast(pl.Int32),
-        pl.col("team_abbreviation").cast(pl.Utf8),
-        pl.Series("player_name", name_key, dtype=pl.Utf8),
-        str_id(espn, "espn_athlete_id"),
-        pl.col("espn_full_name").cast(pl.Utf8),
-        str_id(espn, "espn_jersey"),
-        pl.col("espn_position").cast(pl.Utf8),
-    ).join(
+    matches = _fox_matches(_match_frame(espn, name_key, dob=False), fox, min_confidence, exact_tiebreak)
+    out = _espn_players(espn, name_key, season).join(
         matches.select(
             pl.col("left_id").alias("espn_athlete_id"),
             pl.col("right_id").alias("fox_athlete_id"),
@@ -632,20 +622,55 @@ def assemble_player_espn_fox(
         maintain_order="left",
     )
 
-    if fox.height:
-        out = out.join(_fox_detail(fox), on="fox_athlete_id", how="left", maintain_order="left")
-    else:
-        out = out.with_columns(
-            pl.lit(None, dtype=pl.Utf8).alias("fox_player"),
-            pl.lit(None, dtype=pl.Utf8).alias("fox_jersey"),
-            pl.lit(None, dtype=pl.Utf8).alias("fox_position_group"),
-        )
+    out = _with_fox_detail(out, fox)
 
     return out.with_columns(
         pl.lit(None, dtype=pl.Utf8).alias("yahoo_player_id"),
         pl.lit(None, dtype=pl.Utf8).alias("yahoo_player_name"),
         pl.lit(None, dtype=pl.Utf8).alias("match_keys"),
     ).select(PLAYER_ESPN_FOX_COLUMNS)
+
+
+def _with_stats_matches(
+    players: pl.DataFrame,
+    left: pl.DataFrame,
+    stats: pl.DataFrame,
+    prefix: str,
+    min_confidence: float,
+    exact_tiebreak: bool,
+) -> pl.DataFrame:
+    """Attach Stats identity, method and confidence before adding any Fox columns."""
+    pid, pname = f"{prefix}_player_id", f"{prefix}_player_name"
+    pjersey, ppos = f"{prefix}_jersey_num", f"{prefix}_position"
+
+    if stats.height:
+        right = _right_frame(stats, pid, pname, pjersey, f"{prefix}_birth_date")
+        m_stats = fuzzy_match(left, right, min_confidence, exact_tiebreak=exact_tiebreak)
+    else:
+        m_stats = _unmatched_like(left["id"].to_list())
+
+    return players.join(
+        m_stats.select(
+            pl.col("left_id").alias("espn_athlete_id"),
+            pl.col("right_id").alias(pid),
+            "match_method",
+            "match_confidence",
+        ),
+        on="espn_athlete_id",
+        how="left",
+        maintain_order="left",
+    ).join(
+        (
+            stats.select(
+                str_id(stats, pid), pl.col(pname).cast(pl.Utf8), str_id(stats, pjersey), pl.col(ppos).cast(pl.Utf8)
+            )
+            if stats.height
+            else pl.DataFrame(schema={pid: pl.Utf8, pname: pl.Utf8, pjersey: pl.Utf8, ppos: pl.Utf8})
+        ),
+        on=pid,
+        how="left",
+        maintain_order="left",
+    )
 
 
 def assemble_player_espn_stats_fox(
@@ -676,7 +701,9 @@ def assemble_player_espn_stats_fox(
         prefix: ``"nba"`` or ``"wnba"``.
         min_confidence: Jaro-Winkler floor for fuzzy matches.
         exact_tiebreak: hoopR (NBA) tie-breaks multiple exact hits by
-            jersey/DOB; wehoop (WNBA) does not.
+            jersey then DOB. Wehoop (WNBA) takes the first exact hit.
+            Fuzzy ties always use available jersey and DOB evidence, then
+            source order. Each source player can match only once per team.
 
     Returns:
         ``pl.DataFrame``, one row per ESPN athlete, 21 columns.
@@ -700,104 +727,32 @@ def assemble_player_espn_stats_fox(
     pjersey, ppos = f"{prefix}_jersey_num", f"{prefix}_position"
 
     name_key = _name_keys(espn, "espn_full_name")
-    left = _match_frame(espn, name_key, dob=True)
-    left_fox = _match_frame(espn, name_key, dob=False)
-
-    if stats.height:
-        right = _right_frame(stats, pid, pname, pjersey, f"{prefix}_birth_date")
-        m_stats = fuzzy_match(left, right, min_confidence, exact_tiebreak=exact_tiebreak)
-    else:
-        m_stats = _unmatched_like(left["id"].to_list())
-
-    if fox.height:
-        right_fox = _right_frame(fox, "fox_athlete_id", "fox_player", "fox_jersey", None)
-        m_fox = fuzzy_match(left_fox, right_fox, min_confidence, exact_tiebreak=exact_tiebreak)
-    else:
-        m_fox = _unmatched_like(left_fox["id"].to_list())
-
-    out = (
-        espn.select(
-            pl.lit(season, dtype=pl.Int32).alias("season"),
-            pl.col("espn_team_id").cast(pl.Int32),
-            pl.col("team_abbreviation").cast(pl.Utf8),
-            pl.Series("player_name", name_key, dtype=pl.Utf8),
-            str_id(espn, "espn_athlete_id"),
-            pl.col("espn_full_name").cast(pl.Utf8),
-            str_id(espn, "espn_jersey"),
-            pl.col("espn_position").cast(pl.Utf8),
-        )
-        .join(
-            m_stats.select(
-                pl.col("left_id").alias("espn_athlete_id"),
-                pl.col("right_id").alias(pid),
-                "match_method",
-                "match_confidence",
-            ),
-            on="espn_athlete_id",
-            how="left",
-            maintain_order="left",
-        )
-        .join(
-            (
-                stats.select(
-                    str_id(stats, pid), pl.col(pname).cast(pl.Utf8), str_id(stats, pjersey), pl.col(ppos).cast(pl.Utf8)
-                )
-                if stats.height
-                else pl.DataFrame(schema={pid: pl.Utf8, pname: pl.Utf8, pjersey: pl.Utf8, ppos: pl.Utf8})
-            ),
-            on=pid,
-            how="left",
-            maintain_order="left",
-        )
-        .join(
-            m_fox.select(pl.col("left_id").alias("espn_athlete_id"), pl.col("right_id").alias("fox_athlete_id")),
-            on="espn_athlete_id",
-            how="left",
-            maintain_order="left",
-        )
+    players = _with_stats_matches(
+        _espn_players(espn, name_key, season),
+        _match_frame(espn, name_key, dob=True),
+        stats,
+        prefix,
+        min_confidence,
+        exact_tiebreak,
+    )
+    m_fox = _fox_matches(_match_frame(espn, name_key, dob=False), fox, min_confidence, exact_tiebreak)
+    out = players.join(
+        m_fox.select(pl.col("left_id").alias("espn_athlete_id"), pl.col("right_id").alias("fox_athlete_id")),
+        on="espn_athlete_id",
+        how="left",
+        maintain_order="left",
     )
 
-    if fox.height:
-        out = out.join(_fox_detail(fox), on="fox_athlete_id", how="left", maintain_order="left")
-    else:
-        out = out.with_columns(
-            pl.lit(None, dtype=pl.Utf8).alias("fox_player"),
-            pl.lit(None, dtype=pl.Utf8).alias("fox_jersey"),
-            pl.lit(None, dtype=pl.Utf8).alias("fox_position_group"),
-        )
+    out = _with_fox_detail(out, fox)
 
     return out.with_columns(
         pl.lit(None, dtype=pl.Utf8).alias("yahoo_player_id"),
         pl.lit(None, dtype=pl.Utf8).alias("yahoo_player_name"),
         pl.lit(None, dtype=pl.Utf8).alias("match_keys"),
-    ).select(
-        [
-            "season",
-            "espn_team_id",
-            "team_abbreviation",
-            "player_name",
-            "espn_athlete_id",
-            "espn_full_name",
-            "espn_jersey",
-            "espn_position",
-            pid,
-            pname,
-            pjersey,
-            ppos,
-            "fox_athlete_id",
-            "fox_player",
-            "fox_jersey",
-            "fox_position_group",
-            "yahoo_player_id",
-            "yahoo_player_name",
-            "match_method",
-            "match_confidence",
-            "match_keys",
-        ]
-    )
+    ).select(*_ESPN_PLAYER_COLUMNS, pid, pname, pjersey, ppos, *_OTHER_PLAYER_COLUMNS)
 
 
-def pair_key(home: Optional[int], away: Optional[int]) -> Optional[str]:
+def pair_key(home: int | None, away: int | None) -> str | None:
     """Sorted ``"{lo}_{hi}"`` team-pair key; ``None`` when either id is missing.
 
     Port of the ``.pair_key`` closure the WBB/MBB schedule assemblers use so

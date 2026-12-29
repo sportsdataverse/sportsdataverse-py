@@ -256,9 +256,53 @@ def test_tied_late_holdout_rows_are_calibrated_through_the_runtime():
     y = f["won"].cast(pl.Float64).to_numpy()
     before = f["wp_before"].to_numpy()
     after = adjust_wp(before, X)
+    assert after.shape == before.shape and after.dtype == np.float64
+    for i in (0, len(before) - 1):
+        one = adjust_wp(before[i], X.slice(i, 1))
+        assert one.shape == (1,) and one.dtype == np.float64
+        np.testing.assert_allclose(one[0], after[i], rtol=1e-14)
     assert abs(after.mean() - y.mean()) < 0.01
     assert before.mean() - y.mean() > 0.10  # the fixture still shows the failure it guards
     assert _brier(after, y) < _brier(before, y) - 0.02
+
+
+def test_overtime_scalars_preserve_shape_and_match_real_batches():
+    from sportsdataverse.cfb.cfb_wp_overtime import ot_forced_two_point, ot_live_wp
+
+    # Keep both possession orders and the change in the try rule for the
+    # second period. The drive design has one row even for a scalar snap.
+    frame = (
+        pl.read_parquet(HOLDOUT / "overtime_2022_2025.parquet")
+        .filter(pl.col("period") <= 6)
+        .unique(["period", "ot_second"], keep="first", maintain_order=True)
+    )
+    assert frame.height == 4
+    forced = ot_forced_two_point(frame["season"], frame["period"])
+    ties = tie_value(frame["start.pos_team_spread"])
+    assert forced.shape == ties.shape == (4,)
+    assert forced.dtype == np.bool_
+    assert ties.dtype == np.float64
+    args = (
+        frame["pos_score_diff_start"].to_numpy(),
+        frame["start.down"].to_numpy(),
+        frame["start.distance"].to_numpy(),
+        frame["start.yardsToEndzone"].to_numpy(),
+        ties,
+        frame["ot_second"].to_numpy(),
+        forced,
+        frame["first_scored"].to_numpy(),
+    )
+    batch = ot_live_wp(*args)
+    assert batch.shape == (4,) and batch.dtype == np.float64
+    for i, row in enumerate(frame.iter_rows(named=True)):
+        flag = ot_forced_two_point(row["season"], row["period"])
+        tie = tie_value(row["start.pos_team_spread"])
+        assert flag.shape == tie.shape == ()
+        assert flag == forced[i]
+        assert tie == ties[i]
+        one = ot_live_wp(*(a[i] for a in args))
+        assert one.shape == (1,) and one.dtype == np.float64
+        np.testing.assert_allclose(one[0], batch[i], rtol=1e-14)
 
 
 def _overtime_holdout():

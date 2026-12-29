@@ -2867,6 +2867,39 @@ def _order_by_game_clock(plays: pl.DataFrame, order: dict[int, int]) -> pl.DataF
     return plays.sort(by=["_order", "start.adj_TimeSecsRem"], maintain_order=True)
 
 
+# ESPN sometimes omits the leading zero minutes ("(:49)"). Reject malformed feed
+# times before comparing them to the play above, even if they normalize to a plausible time.
+_CLOCK_RE = r"^([0-9]{0,2}):([0-5][0-9])$"
+
+
+def _clock_secs(clock: pl.Expr) -> pl.Expr:
+    """Seconds in a ``"MM:SS"`` or ``":SS"`` clock, null for anything else."""
+    part = clock.str.extract_groups(_CLOCK_RE).struct
+    return part[0].replace("", "0").cast(pl.Int32) * 60 + part[1].cast(pl.Int32)
+
+
+def _feed_clock_entry(play_id: int, value: tuple[int, str]) -> tuple[int, int, str] | None:
+    """Parse one provider record so a malformed sibling cannot discard a valid clock."""
+    try:
+        pid, (qtr, clock) = float(play_id), value  # nflverse's play_id and qtr are floats
+        if pid.is_integer() and 0 < pid < 1_000_000 and 0 < int(qtr) < 10 and re.fullmatch(_CLOCK_RE, clock):
+            return int(pid), int(qtr), clock
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return None
+
+
+def _feed_clocks(game_id: int, snap_clocks: dict[int, tuple[int, str]] | None) -> pl.DataFrame:
+    """``snap_clocks`` as one row per ESPN play id; an entry that isn't a play, a quarter and a clock is skipped."""
+    feed: dict[int, tuple[int, str]] = {}
+    for play_id, value in (snap_clocks or {}).items():
+        if entry := _feed_clock_entry(play_id, value):
+            pid, quarter, clock = entry
+            feed[int(f"{game_id}{pid}")] = (quarter, clock)
+    rows = [(play, qtr, clock) for play, (qtr, clock) in feed.items()]
+    return pl.DataFrame(rows, schema={"id": pl.Int64, "_feed_qtr": pl.Int32, "_feed": pl.String}, orient="row")
+
+
 def _scoring_snap_clock(
     plays: pl.DataFrame, game_id: int, snap_clocks: dict[int, tuple[int, str]] | None
 ) -> pl.DataFrame:
@@ -2876,26 +2909,26 @@ def _scoring_snap_clock(
     field goals 4, against nflverse) and most other plays with the clock at the snap. Prefer the NFL feed's
     snap for the same play id and quarter. ESPN text can repeat the preceding play's time, so use its
     leading timestamp only without a valid feed clock. With neither, or where it would start the play before the row
-    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's.
+    above it, ESPN's clock stays. ``clock.displayValue`` always keeps ESPN's. An end-of-period row between
+    a play and a score that moved goes to the end of its period: the play ends at that snap and not at 0:00 (so its
+    end spot and EPA can change), and the score ends where the row after it starts. No other row changes place.
     """
     if (plays["season"].cast(pl.Int64)[0] or 0) < 2014:  # right before then, and 2002-04 ids are not the NFL's
         return plays
-    feed = [(int(f"{game_id}{pid}"), int(qtr), clock) for pid, (qtr, clock) in (snap_clocks or {}).items() if clock]
-    feed_df = pl.DataFrame(feed, schema={"id": pl.Int64, "_feed_qtr": pl.Int32, "_feed": pl.String}, orient="row")
-
-    def secs(clock: pl.Expr) -> pl.Expr:
-        # ESPN sometimes omits the leading zero minutes ("(:49)"). Reject malformed feed
-        # times before comparing them to the play above, even if they normalize to a plausible time.
-        part = clock.str.extract_groups(r"^([0-9]{0,2}):([0-5][0-9])$").struct
-        return part[0].replace("", "0").cast(pl.Int32) * 60 + part[1].cast(pl.Int32)
-
     own = 60 * pl.col("clock.minutes") + pl.col("clock.seconds")
-    same_period = pl.col("period.number") == pl.col("period.number").shift(1)
-    above = pl.when(same_period).then(own.shift(1)).fill_null(900)
-    nfl = secs(pl.col("_feed"))
-    in_text = secs(pl.col("text").str.extract(r"^\((\d{0,2}:\d\d)\)"))
+    # the end-of-period row can sort above the play that ended the period; a timeout above one is in place
+    ends = pl.col("type.text").is_in(["End Period", "End of Half", "End of Regulation", "End of Game"])
+    real = pl.when(~ends.fill_null(False)).then(own).forward_fill()
+    above = real.shift(1).over("period.number").fill_null(900)
+    nfl = _clock_secs(pl.col("_feed"))
+    in_text = _clock_secs(pl.col("text").str.extract(r"^\((\d{0,2}:\d\d)\)"))
+    # the next real row's snap if that row is a moved score, else -1: 401873004 has a second "END QUARTER 1" before the
+    # first snap of the 2nd quarter, and it stays. ESPN also types a real play "End Period" (401772919), before that snap
+    moved = pl.when(pl.col("_late") > 0).then(own + pl.col("_late")).otherwise(-1)
+    snap = pl.when(~ends.fill_null(False)).then(moved).backward_fill().over("period.number")
+    last = pl.col("_row").max().over("period.number")  # not right below the score: a kickoff can follow it
     return (
-        plays.join(feed_df, on="id", how="left", maintain_order="left")
+        plays.join(_feed_clocks(game_id, snap_clocks), on="id", how="left", maintain_order="left")
         .with_columns(
             _snap=pl.when(pl.col("_feed_qtr") == pl.col("period.number"), nfl >= own, nfl <= above)
             .then(nfl)
@@ -2905,7 +2938,14 @@ def _scoring_snap_clock(
         .with_columns(
             _late=pl.when(pl.col("scoringPlay") == True, pl.col("_snap") > own, pl.col("_snap") <= pl.col("_above"))
             .then(pl.col("_snap") - own)
-            .otherwise(0)
+            .otherwise(0),
+            _row=pl.int_range(pl.len()),
+        )
+        .sort(
+            pl.when(ends, own < snap, real.over("period.number").is_not_null())
+            .then(last + 0.5)
+            .otherwise(pl.col("_row")),
+            maintain_order=True,
         )
         .with_columns(
             ((own + pl.col("_late")) // 60).cast(pl.Int32).alias("clock.minutes"),
@@ -2913,7 +2953,7 @@ def _scoring_snap_clock(
             pl.col("start.TimeSecsRem") + pl.col("_late"),
             pl.col("start.adj_TimeSecsRem") + pl.col("_late"),
         )
-        .drop("_feed_qtr", "_feed", "_snap", "_above", "_late")
+        .drop("_feed_qtr", "_feed", "_snap", "_above", "_late", "_row")
     )
 
 
@@ -3104,18 +3144,22 @@ def _end_clock_and_timeouts(plays: pl.DataFrame, opening_kicker: int | None) -> 
     period_over = (pl.col("period.number").shift(-1) != pl.col("period.number")).and_(
         pl.col("period.number").is_in([1, 3]) == False,
     )
+    # what _scoring_snap_clock added: the last row of a live feed, when a score, still ends at ESPN's clock
+    added = (
+        60 * pl.col("clock.minutes") + pl.col("clock.seconds") - _clock_secs(pl.col("clock.displayValue"))
+    ).fill_null(0)
     return plays.with_columns(
         # ...unless the half, regulation or an overtime period runs out first;
         # the last row of a live feed has no next snap and keeps its own clock
         pl.when(period_over)
         .then(pl.lit(0))
         .otherwise(pl.col("end.TimeSecsRem"))
-        .fill_null(pl.col("start.TimeSecsRem"))
+        .fill_null(pl.col("start.TimeSecsRem") - added)
         .alias("end.TimeSecsRem"),
         pl.when(period_over)
         .then(pl.when(pl.col("period.number") == 2).then(pl.lit(1800)).otherwise(pl.lit(0)))
         .otherwise(pl.col("end.adj_TimeSecsRem"))
-        .fill_null(pl.col("start.adj_TimeSecsRem"))
+        .fill_null(pl.col("start.adj_TimeSecsRem") - added)
         .alias("end.adj_TimeSecsRem"),
         pl.when(pl.col("start.pos_team.id") == pl.col("homeTeamId"))
         .then(pl.col("start.homeTeamTimeouts"))

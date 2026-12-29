@@ -32,6 +32,7 @@ moved. See each per-sport module for the byte-for-byte migration.
 from __future__ import annotations
 
 import warnings
+from typing import NamedTuple
 
 import numpy as np
 import polars as pl
@@ -474,6 +475,147 @@ def dropped_level_ridge(clean: pl.DataFrame, ridge_lambda: float) -> tuple[pl.Da
     return offense, defense, intercept
 
 
+class _AdjustmentInputs(NamedTuple):
+    """Team and game arrays aligned in first-seen team order."""
+
+    teams: list[str]
+    ti: np.ndarray
+    oi: np.ndarray
+    off: np.ndarray
+    dfn: np.ndarray
+    loc_o: np.ndarray
+    loc_d: np.ndarray
+    avg: float
+    counts: np.ndarray
+    raw_o: np.ndarray
+    raw_d: np.ndarray
+    w: np.ndarray
+    pri_o: np.ndarray
+    pri_d: np.ndarray
+
+    def table(self, adj_o: np.ndarray, adj_d: np.ndarray) -> pl.DataFrame:
+        """Restore team order and omit raw rates for prior-only teams."""
+        return pl.DataFrame(
+            {
+                "team_id": self.teams,
+                "adj_off": adj_o,
+                "adj_def": adj_d,
+                "adj_net": adj_o - adj_d,
+                "raw_off": self.raw_o,
+                "raw_def": self.raw_d,
+                "games": self.counts.astype(np.int64),
+            },
+            schema=_ITER_SCHEMA,
+        ).with_columns(pl.col("raw_off", "raw_def").fill_nan(None))
+
+
+class _RatingColumns(NamedTuple):
+    """Map the sport-specific column names to the shared adjustment kernel."""
+
+    team: str
+    opponent: str
+    offense: str
+    defense: str
+    home: str
+    neutral: str
+
+
+def _adjustment_inputs(
+    game_eff: pl.DataFrame,
+    columns: _RatingColumns,
+    *,
+    hfa: float,
+    baseline: float | None,
+    prior: dict[str, tuple[float, float]] | None,
+    prior_weight: float,
+) -> _AdjustmentInputs:
+    teams = game_eff[columns.team].unique(maintain_order=True).to_list()
+    if prior is not None:
+        seen = set(teams)
+        teams += [t for t in prior if t not in seen]
+    index = {t: i for i, t in enumerate(teams)}
+    n = len(teams)
+    ti = np.array([index[t] for t in game_eff[columns.team].to_list()], dtype=np.int64)
+    oi = np.array([index[t] for t in game_eff[columns.opponent].to_list()], dtype=np.int64)
+    off = game_eff[columns.offense].to_numpy().astype(float)
+    dfn = game_eff[columns.defense].to_numpy().astype(float)
+    is_home = game_eff[columns.home].to_numpy()
+    neutral = game_eff[columns.neutral].to_numpy()
+
+    half = hfa / 2.0
+    loc_o = np.where(neutral, 0.0, np.where(is_home, half, -half))
+    loc_d = np.where(neutral, 0.0, np.where(is_home, -half, half))
+    avg = float(off.mean()) if baseline is None else float(baseline)
+
+    counts: np.ndarray = np.bincount(ti, minlength=n).astype(float)
+    with np.errstate(invalid="ignore", divide="ignore"):  # a prior-only team has no raw rate
+        raw_o = np.bincount(ti, weights=off, minlength=n) / counts
+        raw_d = np.bincount(ti, weights=dfn, minlength=n) / counts
+    # the prior as pseudo-games: w games at avg + dev on each side, for the listed teams only
+    w: np.ndarray = np.zeros(n)
+    pri_o, pri_d = np.zeros(n), np.zeros(n)
+    if prior is not None:
+        for t, (do, dd) in prior.items():
+            w[index[t]], pri_o[index[t]], pri_d[index[t]] = prior_weight, avg + do, avg + dd
+    return _AdjustmentInputs(
+        teams=teams,
+        ti=ti,
+        oi=oi,
+        off=off,
+        dfn=dfn,
+        loc_o=loc_o,
+        loc_d=loc_d,
+        avg=avg,
+        counts=counts,
+        raw_o=raw_o,
+        raw_d=raw_d,
+        w=w,
+        pri_o=pri_o,
+        pri_d=pri_d,
+    )
+
+
+def _iterate_ratings(inputs: _AdjustmentInputs, max_iter: int, tol: float, label: str) -> tuple[np.ndarray, np.ndarray]:
+    """Update both sides from the previous sweep, keeping the original reduction order."""
+    ti, oi, avg = inputs.ti, inputs.oi, inputs.avg
+    off, dfn, loc_o, loc_d = inputs.off, inputs.dfn, inputs.loc_o, inputs.loc_d
+    counts, raw_o, raw_d = inputs.counts, inputs.raw_o, inputs.raw_d
+    w, pri_o, pri_d = inputs.w, inputs.pri_o, inputs.pri_d
+    n = len(inputs.teams)
+    denom = counts + w
+    adj_o = np.where(counts > 0, raw_o, pri_o)
+    adj_d = np.where(counts > 0, raw_d, pri_d)
+    net_step: np.ndarray = np.full(n, np.inf)
+    for _ in range(max_iter):
+        contrib_o = off - (adj_d[oi] - avg) - loc_o
+        contrib_d = dfn - (adj_o[oi] - avg) - loc_d
+        new_o = (np.bincount(ti, weights=contrib_o, minlength=n) + w * pri_o) / denom
+        new_d = (np.bincount(ti, weights=contrib_d, minlength=n) + w * pri_d) / denom
+        delta = max(float(np.abs(new_o - adj_o).max()), float(np.abs(new_d - adj_d).max()))
+        with np.errstate(invalid="ignore"):  # an inf rate already warns from the lines above
+            net_step = np.abs((new_o - new_d) - (adj_o - adj_d))
+        adj_o, adj_d = new_o, new_d
+        if delta < tol:
+            break
+    else:  # the cap came first: warn when adj_net itself has not settled, not for a level-only drift
+        # ``~(step < tol)`` also counts a NaN step: a NaN cell poisons every net and never meets tol.
+        moving = int((~(net_step < tol)).sum())
+        if moving and max_iter > 0:
+            finite = net_step[np.isfinite(net_step)]
+            largest = f"{float(finite.max()):.3g}" if finite.size else "none finite"
+            if finite.size < net_step.size:
+                largest += f", {net_step.size - finite.size} non-finite"
+            warnings.warn(
+                f"iterative_opponent_adjust: adj_net still moving after {max_iter} iterations for {moving}"
+                f" of {n} teams (largest last change {largest}, tol {tol:g}); returning"
+                " the last iterate" + (f" ({label})" if label else ""),
+                RatingsConvergenceWarning,
+                stacklevel=3,
+            )
+
+    return adj_o, adj_d
+
+
 def iterative_opponent_adjust(
     game_eff: pl.DataFrame,
     *,
@@ -564,75 +706,7 @@ def iterative_opponent_adjust(
         raise ValueError("iterative_opponent_adjust: a prior with no games needs an explicit baseline")
     if game_eff.height == 0 and prior is None:
         return pl.DataFrame(schema=_ITER_SCHEMA)
-    teams = game_eff[team_col].unique(maintain_order=True).to_list()
-    if prior is not None:
-        seen = set(teams)
-        teams += [t for t in prior if t not in seen]
-    index = {t: i for i, t in enumerate(teams)}
-    n = len(teams)
-    ti = np.array([index[t] for t in game_eff[team_col].to_list()], dtype=np.int64)
-    oi = np.array([index[t] for t in game_eff[opp_col].to_list()], dtype=np.int64)
-    off = game_eff[off_col].to_numpy().astype(float)
-    dfn = game_eff[def_col].to_numpy().astype(float)
-    is_home = game_eff[home_col].to_numpy()
-    neutral = game_eff[neutral_col].to_numpy()
-
-    half = hfa / 2.0
-    loc_o = np.where(neutral, 0.0, np.where(is_home, half, -half))
-    loc_d = np.where(neutral, 0.0, np.where(is_home, -half, half))
-    avg = float(off.mean()) if baseline is None else float(baseline)
-
-    counts: np.ndarray = np.bincount(ti, minlength=n).astype(float)
-    with np.errstate(invalid="ignore", divide="ignore"):  # a prior-only team has no raw rate
-        raw_o = np.bincount(ti, weights=off, minlength=n) / counts
-        raw_d = np.bincount(ti, weights=dfn, minlength=n) / counts
-    # the prior as pseudo-games: w games at avg + dev on each side, for the listed teams only
-    w: np.ndarray = np.zeros(n)
-    pri_o, pri_d = np.zeros(n), np.zeros(n)
-    if prior is not None:
-        for t, (do, dd) in prior.items():
-            w[index[t]], pri_o[index[t]], pri_d[index[t]] = prior_weight, avg + do, avg + dd
-    denom = counts + w
-
-    adj_o = np.where(counts > 0, raw_o, pri_o)
-    adj_d = np.where(counts > 0, raw_d, pri_d)
-    net_step: np.ndarray = np.full(n, np.inf)
-    for _ in range(max_iter):
-        contrib_o = off - (adj_d[oi] - avg) - loc_o
-        contrib_d = dfn - (adj_o[oi] - avg) - loc_d
-        new_o = (np.bincount(ti, weights=contrib_o, minlength=n) + w * pri_o) / denom
-        new_d = (np.bincount(ti, weights=contrib_d, minlength=n) + w * pri_d) / denom
-        delta = max(float(np.abs(new_o - adj_o).max()), float(np.abs(new_d - adj_d).max()))
-        with np.errstate(invalid="ignore"):  # an inf rate already warns from the lines above
-            net_step = np.abs((new_o - new_d) - (adj_o - adj_d))
-        adj_o, adj_d = new_o, new_d
-        if delta < tol:
-            break
-    else:  # the cap came first: warn when adj_net itself has not settled, not for a level-only drift
-        # ``~(step < tol)`` also counts a NaN step: a NaN cell poisons every net and never meets tol.
-        moving = int((~(net_step < tol)).sum())
-        if moving and max_iter > 0:
-            finite = net_step[np.isfinite(net_step)]
-            largest = f"{float(finite.max()):.3g}" if finite.size else "none finite"
-            if finite.size < net_step.size:
-                largest += f", {net_step.size - finite.size} non-finite"
-            warnings.warn(
-                f"iterative_opponent_adjust: adj_net still moving after {max_iter} iterations for {moving}"
-                f" of {n} teams (largest last change {largest}, tol {tol:g}); returning"
-                " the last iterate" + (f" ({label})" if label else ""),
-                RatingsConvergenceWarning,
-                stacklevel=2,
-            )
-
-    return pl.DataFrame(
-        {
-            "team_id": teams,
-            "adj_off": adj_o,
-            "adj_def": adj_d,
-            "adj_net": adj_o - adj_d,
-            "raw_off": raw_o,
-            "raw_def": raw_d,
-            "games": counts.astype(np.int64),
-        },
-        schema=_ITER_SCHEMA,
-    ).with_columns(pl.col("raw_off", "raw_def").fill_nan(None))
+    columns = _RatingColumns(team_col, opp_col, off_col, def_col, home_col, neutral_col)
+    inputs = _adjustment_inputs(game_eff, columns, hfa=hfa, baseline=baseline, prior=prior, prior_weight=prior_weight)
+    adj_o, adj_d = _iterate_ratings(inputs, max_iter, tol, label)
+    return inputs.table(adj_o, adj_d)

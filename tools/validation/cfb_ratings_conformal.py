@@ -124,7 +124,8 @@ def _margin_model(train: pl.DataFrame) -> Callable[[pl.DataFrame], np.ndarray]:
         b = d["bucket"].to_numpy()
         gap = d["diff"].to_numpy()
         slopes = [np.where(b == k, gap, 0.0) for k in range(len(_slope_buckets()))]
-        return np.column_stack([*slopes, 1.0 - d["neutral_site"].cast(pl.Float64).to_numpy()])
+        matrix: np.ndarray = np.column_stack([*slopes, 1.0 - d["neutral_site"].cast(pl.Float64).to_numpy()])
+        return matrix
 
     beta, *_ = np.linalg.lstsq(design(train), train["margin"].to_numpy(), rcond=None)
     return lambda d: design(d) @ beta
@@ -132,20 +133,23 @@ def _margin_model(train: pl.DataFrame) -> Callable[[pl.DataFrame], np.ndarray]:
 
 def _shipped_margin(d: pl.DataFrame) -> np.ndarray:
     slope = np.array([slope_for_games(g) for g in d["games"]])
-    return slope * d["diff"].to_numpy() + get_constants().hfa_points * (~d["neutral_site"].to_numpy())
+    margin: np.ndarray = slope * d["diff"].to_numpy() + get_constants().hfa_points * (~d["neutral_site"].to_numpy())
+    return margin
 
 
 def _ranges(calib: pl.DataFrame, test: pl.DataFrame, group: str | None, level: float) -> np.ndarray:
     """Half-width per test row: the conformal cut of its own ``group`` (or of all of ``calib``)."""
     if group is None:
-        return np.full(test.height, conformal_quantile(calib["resid"].abs().to_numpy(), level))
+        pooled: np.ndarray = np.full(test.height, conformal_quantile(calib["resid"].abs().to_numpy(), level))
+        return pooled
     # a week no calibration season reached takes the last one that was
     last = calib[group].max()
     cut = {
         g: conformal_quantile(calib.filter(pl.col(group) == g)["resid"].abs().to_numpy(), level)
         for g in calib[group].unique()
     }
-    return np.array([cut[min(g, last)] for g in test[group]])
+    widths: np.ndarray = np.array([cut[min(g, last)] for g in test[group]])
+    return widths
 
 
 def score(games: pl.DataFrame, ratings: pl.DataFrame) -> pl.DataFrame:

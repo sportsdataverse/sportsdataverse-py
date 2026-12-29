@@ -1,0 +1,100 @@
+{
+  "gameId": 50027666,
+  "gameAbbr": "NCAAF_20260912_OHIOST@TEXAS",
+  "homeTeamId": 853,
+  "homeTeam": null,
+  "awayTeamId": 758,
+  "awayTeam": null,
+  "venueId": 26457322,
+  "venue": null,
+  "neutral": 0,
+  "leagueId": 56,
+  "league": null,
+  "scheduledTimeEpoch": 1789255800,
+  "scheduledTime": "2026-09-12T19:30:00-04:00",
+  "ticketUrl": "https://www.stubhub.com/texas-longhorns-football-austin-tickets-9-12-2026/event/159526588/",
+  "ticketInfo": "548.10",
+  "tvInfo": [
+    {
+      "name": "ABC",
+      "callLetters": "ABC",
+      "countryId": 1,
+      "teamId": null,
+      "countryName": "United States",
+      "typeId": 1,
+      "typeName": "National"
+    }
+  ],
+  "gameStatus": "F",
+  "gameStatusDesc": "FINAL",
+  "gamePeriod": 4,
+  "gameNumber": 0,
+  "homeTeamScore": 24,
+  "awayTeamScore": 23,
+  "winningTeamId": 853,
+  "homeTeamShootoutGoals": 0,
+  "awayTeamShootoutGoals": 0,
+  "homeTeamShootoutOutcome": null,
+  "awayTeamShootoutOutcome": null,
+  "sportsLineForecast": false,
+  "lineup": null,
+  "odds": null,
+  "gameOdds": null,
+  "gameOutcomes": null,
+  "boxscore": null,
+  "probablePlayers": null,
+  "scoring": null,
+  "seasonId": 50000037,
+  "season": {
+    "seasonId": 50000037,
+    "sportId": 1,
+    "leagueId": 56,
+    "league": null,
+    "teams": [],
+    "seasonYear": 2026,
+    "isCurrent": 1,
+    "seasonType": "regular",
+    "seasonTypeDesc": "Regular season",
+    "seasonStartDate": "08-27-2026 00:00:00 -0400",
+    "seasonEndDate": "12-12-2026 23:59:59 -0500"
+  },
+  "meta": {
+    "stadiumName": "Darrell K Royal-Texas Memorial Stadium",
+    "stadiumCity": "Austin",
+    "stadiumState": "Texas",
+    "bowlName": "",
+    "bowlId": 0,
+    "weekNumber": 2,
+    "cbsWeekNumber": 2,
+    "gameType": "Regular Season",
+    "neutralSite": "false",
+    "homeTeamMetaData": {
+      "_id": 853,
+      "ranking": 4
+    },
+    "awayTeamMetaData": {
+      "_id": 758,
+      "ranking": 1
+    },
+    "gameTypeDetail": "",
+    "aggregatePartnerGameId": 0,
+    "coverageLevel": "30",
+    "streamInfo": [
+      {
+        "provider": "fuboTV",
+        "title": "Ohio State at Texas",
+        "url": "https://www.fubo.tv/welcome/leagues/191261?irmp=416484&irad=399332",
+        "network": "KMOV - MyNet St. Louis",
+        "country": "US"
+      },
+      {
+        "provider": "fuboTV",
+        "title": "Ohio State at Texas",
+        "url": "https://www.fubo.tv/welcome/leagues/191261?irmp=416484&irad=399332",
+        "network": "ESPN 4K",
+        "country": "US"
+      }
+    ]
+  },
+  "locked": false
+}

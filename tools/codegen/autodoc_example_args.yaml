@@ -854,7 +854,8 @@ nhl:
 
 # --- HockeyTech / PWHL (hand-written API wrappers) ---
 # game_id=2 is a completed 2025 PWHL regular-season game with shifts/TOI/Corsi/PBP data.
-# pwhl_playoff_bracket has an upstream parse error.
+kijhl:
+  kijhl_standings: {season_id: 65}  # 2025/26 regular season
 pwhl:
   load_pwhl_team_box: {seasons: 2025}
   load_pwhl_skater_box: {seasons: 2025}
@@ -889,9 +890,9 @@ pwhl:
   pwhl_player_info: {player_id: 12}
   pwhl_player_box: {game_id: 164}  # dict of frames -> hand_authored (skaters 38 x 22, goalies 4 x 21)
   pwhl_player_game_log: {player_id: 12}
-  # pwhl_streaks: returns 0-row frame (off-season)
+  # pwhl_streaks is deprecated and always returns a columnless frame.
   pwhl_transactions: {}
-  # pwhl_playoff_bracket: upstream parse error (non-dict items)
+  pwhl_playoff_bracket: {season_id: 9}
   # pwhl_game_summary: returns dict of frames, not a single DataFrame -- excluded
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols
   as_of_ratings_split: {df: {$call: pwhl.pwhl_xg_proxy.pwhl_team_game_xg_rates, args: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, schedule: {$call: pwhl.load_pwhl_schedules, args: {seasons: 2025}}, game_info: {$call: pwhl.load_pwhl_game_info, args: {seasons: 2025}}}}, cutoff_date: 2025-03-01}  # 118 rows x 11 cols

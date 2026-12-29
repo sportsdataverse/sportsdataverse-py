@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from functools import reduce
-from typing import Any, Optional
+from typing import Any
 
 from sportsdataverse._common.possessions import COLLEGE_FT_POSSESSION_WEIGHT
 
@@ -21,7 +21,7 @@ from .mbb_ncaa_models import LineupEvent, LineupEventStats, ShotClockStats
 __all__ = ["LineupStatSet", "lineup_stats_bucket", "lineup_stats_buckets"]
 
 
-def _leaf(stat: Optional[ShotClockStats], suffix: str) -> float:
+def _leaf(stat: ShotClockStats | None, suffix: str) -> float:
     # ponytail: ES leaf selector, commonLineupAggregations.ts:171-180 suffix map.
     if stat is None:
         return 0.0
@@ -270,7 +270,7 @@ def _adj_fields(
     pts: float,
     poss: float,
     dst: str,
-    opponent_baselines: Optional[dict[str, float]],
+    opponent_baselines: dict[str, float] | None,
     avg_eff: float = 100.0,
 ) -> dict[str, dict[str, float]]:
     """``{dst}_adj_ppp`` / ``{dst}_adj_opp`` -- commonLineupAggregations.ts:443-502.
@@ -318,9 +318,7 @@ def _adj_fields(
     }
 
 
-def _def_3p_opp_field(
-    def_3p_rate: float, opponent_baselines: Optional[dict[str, float]]
-) -> dict[str, dict[str, float]]:
+def _def_3p_opp_field(def_3p_rate: float, opponent_baselines: dict[str, float] | None) -> dict[str, dict[str, float]]:
     """``def_3p_opp`` -- externally opponent-adjusted 3P%, commonLineupAggregations.ts:461-474.
 
     DEF-side only (the fixture's off bucket has no ``off_3p_opp`` counterpart). TS sources
@@ -355,7 +353,7 @@ def lineup_stats_bucket(
     ev: LineupEvent,
     *,
     avg_eff: float = 100.0,
-    opponent_baselines: Optional[dict[str, float]] = None,
+    opponent_baselines: dict[str, float] | None = None,
     doc_count: int = 1,
 ) -> LineupStatSet:
     """Assemble one lineup's full 254-field ``{value}`` bucket.
@@ -455,7 +453,7 @@ def lineup_stats_buckets(
     evs: list[LineupEvent],
     *,
     avg_eff: float = 100.0,
-    opponent_baselines: Optional[dict[str, float]] = None,
+    opponent_baselines: dict[str, float] | None = None,
 ) -> list[LineupStatSet]:
     """Group events by lineup, fold each group's stats, and mint one bucket per lineup.
 

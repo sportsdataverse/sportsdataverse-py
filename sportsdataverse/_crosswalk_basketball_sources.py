@@ -12,16 +12,18 @@ These adapters own that rename so the assemblers can stay a literal port.
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 import threading
-from datetime import date, datetime
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from collections.abc import Callable, Sequence
+from datetime import date
+from typing import Any
 
 import polars as pl
 
 from sportsdataverse._common_crosswalk_basketball import str_id, to_eastern
+from sportsdataverse._crosswalk_basketball_torvik import SUPER_SKED_FIELDS as SUPER_SKED_FIELDS
+from sportsdataverse._crosswalk_basketball_torvik import _sked_date, _sked_rows
 from sportsdataverse._fox_layout import fox_get
 from sportsdataverse.errors import NoDataError, SportsDataverseError
 
@@ -84,20 +86,6 @@ class CrosswalkSourceError(SportsDataverseError):
                 print(f"refusing to build a crosswalk: {exc}")
     """
 
-
-# The 55 positional fields of barttorvik's {year}_super_sked.json, per Torvik's
-# documentation (https://adamcwisports.blogspot.com/p/data.html). Transcribed
-# verbatim from hoopR::torvik_game_schedule / wehoop::bart_wbb_game_schedule.
-SUPER_SKED_FIELDS = [
-    "muid", "date", "conmatch", "matchup", "prediction", "ttq", "conf", "venue",
-    "team1", "t1oe", "t1de", "t1py", "t1wp", "t1propt",
-    "team2", "t2oe", "t2de", "t2py", "t2wp", "t2propt",
-    "tpro", "t1qual", "t2qual", "gp", "result", "tempo", "possessions", "t1pts",
-    "t2pts", "winner", "loser", "t1adjt", "t2adjt", "t1adjo", "t1adjd", "t2adjo",
-    "t2adjd", "gamevalue", "mismatch", "blowout", "t1elite", "t2elite", "ord_date",
-    "t1ppp", "t2ppp", "gameppp", "t1rk", "t2rk", "t1gs", "t2gs", "gamestats",
-    "overtimes", "t1fun", "t2fun", "results",
-]  # fmt: skip
 
 _TORVIK_HOST = {
     "mbb": "https://barttorvik.com",
@@ -256,7 +244,7 @@ class FetchTally:
         self.endpoint = endpoint
         self.strict = strict
         self.answered = 0
-        self.failed: List[tuple[str, Exception]] = []
+        self.failed: list[tuple[str, Exception]] = []
         # The CFB crosswalk fetches weeks on a thread pool through one tally.
         self._lock = threading.Lock()
 
@@ -361,7 +349,7 @@ def _box_loader(league: str) -> Callable[..., Any]:
 
 # (league, season) -> that season's box-score rosters; one release read per season,
 # not one per team in the player builders' team loop.
-_SEASON_ROSTERS_CACHE: Dict[tuple, pl.DataFrame] = {}
+_SEASON_ROSTERS_CACHE: dict[tuple, pl.DataFrame] = {}
 _SEASON_ROSTERS_LOCK = threading.Lock()
 
 
@@ -414,7 +402,7 @@ def season_box_rosters(league: str, season: int) -> pl.DataFrame:
     return out
 
 
-def _espn_accessors(league: str) -> Dict[str, Callable[..., Any]]:
+def _espn_accessors(league: str) -> dict[str, Callable[..., Any]]:
     if league == "wbb":
         from sportsdataverse.wbb.wbb_espn_ext import espn_wbb_scoreboard
         from sportsdataverse.wbb.wbb_team_roster import espn_wbb_team_roster
@@ -424,10 +412,9 @@ def _espn_accessors(league: str) -> Dict[str, Callable[..., Any]]:
     if league == "mbb":
         from sportsdataverse.mbb.mbb_espn_ext import espn_mbb_scoreboard
         from sportsdataverse.mbb.mbb_teams import espn_mbb_teams
-
         from sportsdataverse.wbb.wbb_team_roster import _espn_basketball_team_roster  # noqa: F401
 
-        def _roster(team_id: int, season: Optional[int] = None, **kw: Any) -> pl.DataFrame:
+        def _roster(team_id: int, season: int | None = None, **kw: Any) -> pl.DataFrame:
             from sportsdataverse.mbb.mbb_espn_ext import espn_mbb_team_roster
 
             return espn_mbb_team_roster(team_id=team_id, **kw)
@@ -437,7 +424,7 @@ def _espn_accessors(league: str) -> Dict[str, Callable[..., Any]]:
         from sportsdataverse.nba.nba_espn_ext import espn_nba_scoreboard
         from sportsdataverse.nba.nba_teams import espn_nba_teams
 
-        def _roster(team_id: int, season: Optional[int] = None, **kw: Any) -> pl.DataFrame:
+        def _roster(team_id: int, season: int | None = None, **kw: Any) -> pl.DataFrame:
             from sportsdataverse.nba.nba_espn_ext import espn_nba_team_roster
 
             return espn_nba_team_roster(team_id=team_id, **kw)
@@ -458,7 +445,7 @@ _NCAA_ROOT_GROUP = 50
 _REF_ID = re.compile(r"/(?:groups|teams)/(\d+)")
 
 
-def _ncaa_group_accessors(league: str) -> Optional[Dict[str, Callable[..., Any]]]:
+def _ncaa_group_accessors(league: str) -> dict[str, Callable[..., Any]] | None:
     """The three Core v2 group wrappers for an NCAA league, else ``None``."""
     if league == "wbb":
         from sportsdataverse.wbb.wbb_espn_ext import (
@@ -487,7 +474,7 @@ def _ncaa_group_accessors(league: str) -> Optional[Dict[str, Callable[..., Any]]
     return None
 
 
-def _ref_ids(frame: Any) -> List[int]:
+def _ref_ids(frame: Any) -> list[int]:
     """Numeric ids parsed out of a Core v2 ``{items: [{$ref}]}`` parsed frame."""
     if not isinstance(frame, pl.DataFrame) or frame.height == 0 or "$ref" not in frame.columns:
         return []
@@ -562,8 +549,8 @@ def espn_conference_map(league: str, season: int, *, strict: bool = False, **kwa
         )
     )
 
-    team_ids: List[str] = []
-    names: List[str] = []
+    team_ids: list[str] = []
+    names: list[str] = []
     tally = FetchTally(f"espn_{league}_season_group", strict=strict)
     for group_id in group_ids:
 
@@ -672,7 +659,7 @@ def _current_directory(league: str, **kwargs: Any) -> pl.DataFrame:
     return out
 
 
-def espn_team_directory(league: str, season: Optional[int] = None, **kwargs: Any) -> pl.DataFrame:
+def espn_team_directory(league: str, season: int | None = None, **kwargs: Any) -> pl.DataFrame:
     """ESPN team directory projected onto the R accessor's column names.
 
     sdv-py's ``espn_{lg}_teams()`` returns ``team_*``-prefixed columns from
@@ -785,7 +772,7 @@ def fox_season_teams(league: str, season: int, **kwargs: Any) -> pl.DataFrame:
         for r in parse_nav_items(fox_get(f"{sport}/league/conferences", **kwargs))
         if r["fox_id"] and "/groups/" in (r["content_uri"] or "")
     ]
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     seen: set = set()
     for gid in groups:
         try:
@@ -806,7 +793,7 @@ def fox_season_teams(league: str, season: int, **kwargs: Any) -> pl.DataFrame:
     return pl.DataFrame(rows, schema=_FOX_TEAMS_SCHEMA)
 
 
-def next_season_movers(league: str, season: int) -> List[str]:
+def next_season_movers(league: str, season: int) -> list[str]:
     """ESPN team ids whose conference in ``season + 1`` is not their ``season`` one.
 
     Reads ``{league}_team_group_seasons`` for both seasons from the
@@ -996,7 +983,7 @@ def espn_scoreboard_games(league: str, dates: Sequence[date], *, strict: bool = 
     # college crosswalks collapsed without it. Pro leagues have no group axis.
     if _ncaa_group_accessors(league) is not None:
         kwargs.setdefault("groups", _NCAA_ROOT_GROUP)
-    frames: List[pl.DataFrame] = []
+    frames: list[pl.DataFrame] = []
     tally = FetchTally(f"espn_{league}_scoreboard", strict=strict)
     for day in dates:
         stamp = int(day.strftime("%Y%m%d"))
@@ -1031,10 +1018,10 @@ def espn_scoreboard_games(league: str, dates: Sequence[date], *, strict: bool = 
 def espn_rosters(
     league: str,
     espn_team_id: Any,
-    abbreviation: Optional[str],
-    season: Optional[int] = None,
+    abbreviation: str | None,
+    season: int | None = None,
     *,
-    tally: Optional[FetchTally] = None,
+    tally: FetchTally | None = None,
     strict: bool = False,
     **kwargs: Any,
 ) -> pl.DataFrame:
@@ -1131,9 +1118,9 @@ def espn_rosters(
 def fox_rosters(
     league: str,
     espn_team_id: Any,
-    fox_team_id: Optional[str],
+    fox_team_id: str | None,
     *,
-    tally: Optional[FetchTally] = None,
+    tally: FetchTally | None = None,
     strict: bool = False,
     **kwargs: Any,
 ) -> pl.DataFrame:
@@ -1210,7 +1197,7 @@ def fox_rosters(
 
 
 def stats_rosters(
-    league: str, espn_team_id: Any, stats_team_id: Optional[str], season: str, **kwargs: Any
+    league: str, espn_team_id: Any, stats_team_id: str | None, season: str, **kwargs: Any
 ) -> pl.DataFrame:
     """One NBA/WNBA Stats API ``commonteamroster`` projected for the assembler.
 
@@ -1282,7 +1269,7 @@ def stats_rosters(
     )
 
 
-def parse_super_sked(payload: Any, year: Optional[int] = None) -> pl.DataFrame:
+def parse_super_sked(payload: Any, year: int | None = None) -> pl.DataFrame:
     """Parse Torvik's positional ``{year}_super_sked.json`` into a tidy frame.
 
     The file is a JSON array of arrays: 55 positional fields per game, with no
@@ -1310,39 +1297,12 @@ def parse_super_sked(payload: Any, year: Optional[int] = None) -> pl.DataFrame:
     schema = {name: pl.Utf8 for name in SUPER_SKED_FIELDS}
     schema["game_date"] = pl.Date
     schema["year"] = pl.Int32
-    if isinstance(payload, str):
-        try:
-            payload = json.loads(payload)
-        except (ValueError, RecursionError):
-            return pl.DataFrame(schema=schema)
-    if not isinstance(payload, list) or not payload:
-        return pl.DataFrame(schema=schema)
-
-    def flat(value: Any) -> Optional[str]:
-        if value is None:
-            return None
-        if isinstance(value, list):
-            return ";".join("" if v is None else str(v) for v in value) or None
-        return str(value)
-
-    rows: List[Dict[str, Optional[str]]] = []
-    for game in payload:
-        if not isinstance(game, list) or len(game) != len(SUPER_SKED_FIELDS):
-            continue
-        rows.append({name: flat(v) for name, v in zip(SUPER_SKED_FIELDS, game)})
+    rows = _sked_rows(payload)
     if not rows:
         return pl.DataFrame(schema=schema)
 
-    def parse_date(value: Optional[str]) -> Optional[date]:
-        if not value:
-            return None
-        try:
-            return datetime.strptime(value, "%m/%d/%y").date()
-        except ValueError:
-            return None
-
     df = pl.DataFrame(rows, schema={name: pl.Utf8 for name in SUPER_SKED_FIELDS})
-    dates = [parse_date(v) for v in df["date"].to_list()]
+    dates = [_sked_date(v) for v in df["date"].to_list()]
     # year=None: the season end-year of each game (July onward is next season)
     years = [year if year is not None else (None if d is None else d.year + (d.month >= 7)) for d in dates]
     return df.with_columns(

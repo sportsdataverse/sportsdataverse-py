@@ -23,7 +23,7 @@ Deprecated shim                RDB native
 from __future__ import annotations
 
 import warnings
-from typing import Any, Dict, Union
+from typing import Any
 
 import pandas as pd
 import polars as pl
@@ -45,13 +45,13 @@ def _scrape_rankings(
     ranking_type: str,
     parser: Any,
     forward: str,
-    year: Union[int, str],
+    year: int | str,
     sport_slug: str,
     page: Any,
     return_parsed: bool,
     return_as_pandas: bool,
     **kwargs: Any,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> pl.DataFrame | pd.DataFrame | dict:
     """Shared body for the four deprecated rankings shims."""
     warnings.warn(
         f"on3_{ranking_type.replace('-', '_')}_rankings scrapes the legacy on3.com "
@@ -68,14 +68,14 @@ def _scrape_rankings(
 
 
 def on3_player_rankings(
-    year: Union[int, str],
+    year: int | str,
     sport_slug: str = "football",
     page: Any = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> pl.DataFrame | pd.DataFrame | dict:
     """On3 player rankings for a class year (**deprecated** ``_next/data`` scrape).
 
     Args:
@@ -122,14 +122,14 @@ def on3_player_rankings(
 
 
 def on3_industry_player_rankings(
-    year: Union[int, str],
+    year: int | str,
     sport_slug: str = "football",
     page: Any = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> pl.DataFrame | pd.DataFrame | dict:
     """On3 Industry Comparison player rankings (**deprecated** ``_next/data`` scrape).
 
     Args:
@@ -176,14 +176,14 @@ def on3_industry_player_rankings(
 
 
 def on3_team_rankings(
-    year: Union[int, str],
+    year: int | str,
     sport_slug: str = "football",
     page: Any = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> pl.DataFrame | pd.DataFrame | dict:
     """On3 team recruiting-class rankings (**deprecated** ``_next/data`` scrape).
 
     Args:
@@ -230,14 +230,14 @@ def on3_team_rankings(
 
 
 def on3_industry_team_rankings(
-    year: Union[int, str],
+    year: int | str,
     sport_slug: str = "football",
     page: Any = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs: Any,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> pl.DataFrame | pd.DataFrame | dict:
     """On3 Industry Comparison team rankings (**deprecated** ``_next/data`` scrape).
 
     Args:

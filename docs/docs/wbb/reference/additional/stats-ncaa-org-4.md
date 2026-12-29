@@ -129,7 +129,7 @@ sum_event_stats(LineupEventStats.empty(), LineupEventStats.empty()).num_events
 
 ### sum_shot_infos {#sum_shot_infos}
 
-`sum_shot_infos(shot_infos: 'list[PlayerShotInfo]') -> 'Optional[PlayerShotInfo]'`
+`sum_shot_infos(shot_infos: 'list[PlayerShotInfo]') -> 'PlayerShotInfo | None'`
 
 Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models
 
@@ -157,7 +157,7 @@ sum_shot_infos([PlayerShotInfo(ast_3pm=(1, 0, 0, 0, 0)), PlayerShotInfo(ast_3pm=
 
 ### td_at {#td_at}
 
-`td_at(row: 'Tag', n: 'int') -> 'Optional[Tag]'`
+`td_at(row: 'Tag', n: 'int') -> 'Tag | None'`
 
 JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child.
 
@@ -242,7 +242,7 @@ update_config(proxy_url="http://user:pass@1.2.3.4:8080")
 
 ### validate_box_score {#validate_box_score}
 
-`validate_box_score(team: 'TeamId', lineup: 'list[str]') -> 'Union[list[PlayerCodeId], ParseError]'`
+`validate_box_score(team: 'TeamId', lineup: 'list[str]') -> 'list[PlayerCodeId] | ParseError'`
 
 Checks there are no duplicates in the lineup (``BoxscoreParser
 

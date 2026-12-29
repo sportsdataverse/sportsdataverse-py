@@ -1,14 +1,14 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to"
-sidebar_label: "Models and calculators: mbb_draft–score_to"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split"
+sidebar_label: "Models and calculators: mbb_draft–talent_split"
 sidebar_position: 16
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–score_to
+# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split
 
 ### mbb_draft_projection {#mbb_draft_projection}
 
-`mbb_draft_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_draft_projection(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Draft probability, projected pick, and pro tier per player-season.
 
@@ -21,7 +21,7 @@ expected overall pick conditional on being drafted (lower = better);
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025`, feeding the June 2025 draft) or list of seasons. |
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025`, feeding the June 2025 draft) or list of seasons. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact; womens = WNBA draft). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -52,7 +52,7 @@ board.sort("draft_prob", descending=True).head(30)
 
 ### mbb_in_game_win_prob {#mbb_in_game_win_prob}
 
-`mbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-play home win probability from the bundled in-game model.
 
@@ -112,7 +112,7 @@ wp = mbb_in_game_win_prob(pbp, 0.62)
 
 ### mbb_predict_games {#mbb_predict_games}
 
-`mbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Vectorized pregame predictions for a schedule of games.
 
@@ -286,7 +286,7 @@ mbb_preseason_outlook(2027).group_by("conference").agg(pl.col("rating").mean())
 
 ### mbb_recruiting_projection {#mbb_recruiting_projection}
 
-`mbb_recruiting_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_recruiting_projection(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Expected freshman box-BPM per recruit + over/under-performance residual.
 
@@ -301,7 +301,7 @@ college athlete id).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | Freshman college season(s) (e.g. `2025` = the class arriving for 2024-25). |
+| `seasons` | `int \| list[int]` |  | Freshman college season(s) (e.g. `2025` = the class arriving for 2024-25). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -460,7 +460,7 @@ odds = mbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
 
 ### mbb_shooter_talent {#mbb_shooter_talent}
 
-`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: "'float | None'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-shooter EB-regressed make% over expected + points over expected.
 
@@ -501,7 +501,7 @@ talent.filter(pl.col("n_shots") >= 200).sort("oe_pct_regressed", descending=True
 
 ### mbb_shot_quality {#mbb_shot_quality}
 
-`mbb_shot_quality(shots: 'pl.DataFrame', *, model: "'pl.DataFrame | None'" = None, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_shot_quality(shots: 'pl.DataFrame', *, model: 'pl.DataFrame | None' = None, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score each shot with `xmake` / `xpoints` from the cell table.
 
@@ -550,7 +550,7 @@ scored.group_by("team_id").agg(pl.col("xpoints").sum()).sort("xpoints", descendi
 
 ### mbb_shot_quality_model {#mbb_shot_quality_model}
 
-`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Empirical-Bayes `zone x type` make-rate / xPoints table.
 
@@ -667,7 +667,7 @@ ratings.sort("rank").head()
 
 ### mbb_transfer_projection {#mbb_transfer_projection}
 
-`mbb_transfer_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mbb_transfer_projection(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Projected post-transfer box-BPM for each transfer arriving in `seasons`.
 
@@ -684,7 +684,7 @@ move-related change; typically shrinks stars toward the mean).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | Destination season(s), e.g. `2026` = arrived for 2025-26. |
+| `seasons` | `int \| list[int]` |  | Destination season(s), e.g. `2026` = arrived for 2025-26. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -720,86 +720,28 @@ proj.sort("proj_box_bpm", descending=True).head(15)
 
 Adaptively pick a ridge-regression lambda and blend in the RAPM priors.
 
-Faithful port of `RapmUtils.pickRidgeRegression` (`RapmUtils.ts:1001-1540`)
--- the top-level driver that, per off/def side: scales a dimensionless
-`lambda_range` by the design matrix's mean singular value
-(`avg_eigen_val`) into an actual ridge strength, solves via
-`slow_regression`/`calculate_rapm`, blends in each player's
-strong prior (`_get_strong_weight`), reconciles the possession
--weighted team total against the actual team efficiency
-(`[IMPORTANT-EQUATION-01]`, see below), nudges the result back towards
-the weak priors on any remaining error (`apply_weak_priors`), and
-decides whether to keep sweeping `lambda` upward, roll back to the
-previous step, or stop.
+This port of `RapmUtils.pickRidgeRegression` (RapmUtils.ts lines 1001-1540)
+fits each side on every eligible lineup. It scales the penalty grid by
+the mean singular value of the designs. Each step solves the ridge
+system, blends strong priors and reconciles possession-weighted
+efficiency with the team total through weak priors.
 
-**`[IMPORTANT-EQUATION-01]`** (`RapmUtils.ts:1306-1314`/`:1325-1333`):
-`combined_adj_eff = sum(pct_by_player[i] * rapm[i] for i) +
-add_low_volume_adj_rtg`, compared against `actual_eff[off_or_def]`
-(the team's actual, prior-basis-adjusted efficiency, including
-bench/removed-player possessions) to derive `adj_eff_err` -- the error
-signal both the weak-prior nudge and the stopping rule react to.
+The search stops when either condition holds:
 
-**Stopping rule** (checked once per `lambda` step, in order): (1) once a
-*second* step has run (`not_first_step`) and, unless in `diag_mode`,
-the current step is past `lambda_range_to_use[3]`, roll back to the
-*previous* step's `soln_matrix`/`ridge_lambda` (but **not**
-`rapm_adj_ppp`/`rapm_raw_adj_ppp`/`sd_rapm`, which stay at the
-current, over-threshold step's values -- a faithful, non-obvious TS
-asymmetry, `RapmUtils.ts:1443-1448` vs `:1483-1484`) when
-`adj_eff_err >= error_exit_thresh` (`1.35` for the low-possession
--count offense special case, else `1.05`) **and** the error is still
-increasing (`>= last_error`); else (2) stop in place once
-`mean_diff` (the mean per-player RAPM change since the previous step)
-drops below `pick_ridge_thresh` (`0.061` off / `0.091` def --
-"more confident in offensive priors"); else (3) keep sweeping.
+- The adjusted efficiency error reaches 1.05 and does not decrease.
+  For offense below 200 possessions, the cutoff is 1.35. This rolls
+  back **only the solver matrix and penalty** to the preceding fit.
+  Player ratings and standard errors stay at the current step, as in
+  RapmUtils.ts lines 1443-1448 and 1483-1484.
+- The mean absolute change in player ratings falls below 0.061 on
+  offense or 0.091 on defense. This keeps the current fit.
 
-**Adaptive-weight / prior asymmetry** (the deep-equality oracle's load
--bearing behavior): the per-player strong-prior blend
-(`_get_strong_weight(ctx["prior_info"], adaptive_correl_weights[i])`)
-only consults `adaptive_correl_weights` when
-`ctx["prior_info"]["strong_weight"] < 0` (adaptive mode) -- a fixed,
-non-negative `strong_weight` always wins. A fixture whose
-`players_strong` entries carry no `def_adj_ppp` key makes the blend's
-`stat.get(f"{off_or_def}_adj_ppp") or 0.0` term (and, transitively,
-`calc_lineup_outputs`'s own `strong_val` term) contribute exactly
-`0` on the def side regardless of `strong_weight` or
-`adaptive_correl_weights` -- see the oracle test's `def_results1`/
-`def_results2` invariance assertions.
-
-**`svd` is `numpy.linalg.svd(..., compute_uv=False)`, singular values
-only.** Upstream's `SVD(weights[side].valueOf())` (`svd-js`) also
-computes `u`/`v`, but only `svd.q` (the singular values, via
-`mean(svd.off.q)`/`mean(svd.def.q)` at `avg_eigen_val`,
-`RapmUtils.ts:1077`) is ever read -- `u`/`v` are dead. Skipping them
-is an efficiency-only deviation with an identical result (singular
-values are unique to a matrix regardless of the underlying SVD
-implementation).
-
-**Dead-debug computation promoted to a real output (Python-side
-addition, not upstream's own shape):** upstream also computes
-`residuals`/`errSq`/`paramErrs`/`sdRapm` at this point
-(`RapmUtils.ts:1363-1394`) purely to feed a `console.log` gated
-behind the same hardcoded-`False` `debugMode` as
-`apply_weak_priors` -- none of the four is ever stored on
-`acc.output` upstream (`RapmProcessingInputs` has no `sdRapm`
-field there either). Since this module builds
-`calculate_predicted_out`/`calculate_residual_error`/
-`calc_slow_pseudo_inverse`/`calculate_sd_rapm` specifically
-so this task could surface real standard errors, this port keeps
-calling all four (matching TS's actual computation, which reuses the
-exact same `XᵀX + ridge_lambda·I` inverse `slow_regression`
-already computed -- so no *new* failure mode is introduced by keeping
-this) and additionally stores the result on `sd_rapm` -- a superset
-of, not a divergence from, the upstream return shape.
-
-**`soln_matrix`/`sd_rapm` are nested Python `list`s, not
-`NDArray`s.** Every field on the returned `RapmProcessingInputs`
-is a plain (possibly nested) Python `list`/`float` specifically so
-the whole dict stays comparable via plain `==` -- the oracle's deep
--equality assertions (e.g. `off_results1 == off_results`) would
-otherwise raise `ValueError: truth value of an array with more than one
-element is ambiguous` the moment Python's dict/list equality machinery
-tried to `bool()` a multi-element `ndarray` comparison.
+A nonnegative strong-prior weight takes precedence over adaptive
+weights. Players missing a side's strong-prior efficiency contribute
+zero for that side. Standard errors use the existing regularized
+inverse. The upstream implementation computed those errors only for
+diagnostics. Results store matrices and errors as nested lists so
+callers can compare the complete dictionaries.
 
 **Parameters**
 
@@ -808,8 +750,8 @@ tried to `bool()` a multi-element `ndarray` comparison.
 | `off_weights` | `NDArray[float64]` |  | The offensive design matrix (e.g. `calc_player_weights`'s first return value). |
 | `def_weights` | `NDArray[float64]` |  | The defensive design matrix. |
 | `ctx` | `RapmPlayerContext` |  | A `RapmPlayerContext`. |
-| `adaptive_correl_weights` | `list[float] \| None` |  | Optional per-player adaptive-correlation weights (index-aligned with `ctx["col_to_player"]`) -- see the "adaptive-weight / prior asymmetry" note above. |
-| `diag_mode` | `bool` |  | If `True`, keeps sweeping every remaining `lambda` step (collecting `prev_attempts` diagnostics for all of them) even after a stopping condition has already fired, and relaxes the rollback/pick eligibility guards for the first few (`< lambda_range_to_use[3]`) diagnostic-only steps. **Not exercised by this task's oracle** (always called with `False`) -- ported faithfully from TS, uncovered by test. |
+| `adaptive_correl_weights` | `list[float] \| None` |  | Per-player weights in column order for a negative strong-prior weight. |
+| `diag_mode` | `bool` |  | Record the full penalty sweep, including three early diagnostic steps in adaptive mode. Only eligible steps can determine the selected penalty. |
 | `agg_value_key` | `ValueKey` | `'value'` | `"value"` or `"old_value"` -- which key team/aggregate-level reads (`actual_eff`, the low-volume player adjustment) prefer when present. |
 | `lineup_value_keys` | `tuple[ValueKey, ValueKey]` | `('value', 'value')` | `(off_key, def_key)` -- forwarded to `calc_lineup_outputs` as its `use_old_val_if_possible` flag (translated: `key == "old_value"`). |
 
@@ -1109,7 +1051,7 @@ eff = raw_game_efficiency(load_mbb_schedule([2024]), load_mbb_team_boxscore([202
 
 ### ridge_cv_lambda {#ridge_cv_lambda}
 
-`ridge_cv_lambda(X: 'np.ndarray', y: 'np.ndarray', groups: 'np.ndarray', lams: "'list[float]'") -> 'float'`
+`ridge_cv_lambda(X: 'np.ndarray', y: 'np.ndarray', groups: 'np.ndarray', lams: 'list[float]') -> 'float'`
 
 Pick lambda by leave-one-group-out CV (groups = seasons/classes).
 
@@ -1230,4 +1172,123 @@ from sportsdataverse.mbb.mbb_ncaa_models import score_to_tuple
 
 score_to_tuple("55-68")   # (55, 68)
 score_to_tuple("garbage")  # (0, 0)
+```
+
+### simulate_game {#simulate_game}
+
+`simulate_game(home_em: 'float', away_em: 'float', neutral: 'bool', rng: 'np.random.Generator', *, league: 'str' = 'mens') -> 'bool'`
+
+Sample one game outcome: margin `~ Normal(exp_margin, margin_sd)`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `home_em` | `float` |  | Home team's adjusted efficiency margin. |
+| `away_em` | `float` |  | Away team's adjusted efficiency margin. |
+| `neutral` | `bool` |  | True for a neutral-site game. |
+| `rng` | `Generator` |  | A seeded `numpy.random.Generator` (caller owns determinism). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+
+**Returns**
+
+True if the home team wins the sampled game.
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse.mbb.mbb_season_sim import simulate_game
+simulate_game(20.0, 5.0, False, np.random.default_rng(0))
+```
+
+### slow_regression {#slow_regression}
+
+`slow_regression(player_weight_matrix: 'NDArray[np.float64]', ridge_lambda: 'float', ctx: 'RapmPlayerContext') -> 'NDArray[np.float64]'`
+
+Build the Tikhonov (ridge) regression solver matrix.
+
+Faithful port of the private `RapmUtils.slowRegression`
+(`RapmUtils.ts:756-769`): `(XᵀX + ridge_lambda·I)⁻¹Xᵀ`, where `X`
+is `player_weight_matrix` (one row per lineup, one column per player --
+see `calc_player_weights`). See the section banner above for why
+this is a plain matrix inverse (`numpy.linalg.inv`), not an SVD.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_weight_matrix` | `NDArray[float64]` |  | The off/def design matrix, shape `(num_lineups, ctx["num_players"])`. |
+| `ridge_lambda` | `float` |  | The Tikhonov regularization strength. |
+| `ctx` | `RapmPlayerContext` |  | A `RapmPlayerContext` -- only `ctx["num_players"]` is read (sizes the identity matrix). |
+
+**Returns**
+
+The `(num_players, num_lineups)` solver matrix; apply it to a target vector via `calculate_rapm`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `numpy.linalg.LinAlgError` | If `XᵀX + ridge_lambda·I` is singular -- not reachable with `ridge_lambda > 0` (which always makes the matrix positive-definite), but possible with `ridge_lambda <= 0` on a rank-deficient `X`. |
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse.mbb.mbb_rapm import slow_regression, calculate_rapm
+
+x = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+solver = slow_regression(x, 1.0, ctx)  # ctx["num_players"] == 2
+rapm = calculate_rapm(solver, [1.0, 2.0, 3.0])
+```
+
+### spearman_corr {#spearman_corr}
+
+`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
+
+Spearman rank correlation between two arrays.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `a` | `ndarray` |  | First array of values. |
+| `b` | `ndarray` |  | Second array of values (same length as `a`). |
+
+**Returns**
+
+The Spearman rank correlation coefficient.
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse._common.metrics import spearman_corr
+spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
+```
+
+### talent_split_mse {#talent_split_mse}
+
+`talent_split_mse(scored: 'pl.DataFrame', *, k: 'float', seed: 'int' = 0) -> 'float'`
+
+Weighted MSE of the k-regressed first half predicting the raw second half.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `scored` | `DataFrame` |  | `mbb_shot_quality` output. |
+| `k` | `float` |  | Shrinkage pseudo-shots to evaluate. |
+| `seed` | `int` | `0` | Split seed. |
+
+**Returns**
+
+`sum(n_h2 * (oe_h1 * n_h1/(n_h1+k) - oe_h2)^2) / sum(n_h2)`.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_shooter_talent import talent_split_mse
+talent_split_mse(scored, k=200.0)
 ```

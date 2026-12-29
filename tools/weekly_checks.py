@@ -7,6 +7,8 @@ GitHub supplies the branch, event, attempt and revision. Never execute PR files.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable, Iterable, Iterator
+import hashlib
 from collections import Counter
 import re
 import io
@@ -28,7 +30,7 @@ else:
 WBB_EXPORT_REPAIR = "ab7d6cb96f5c"
 
 
-def scheduled_exports(run, jobs, legacy):
+def scheduled_exports(run: dict, jobs: list[dict], legacy: list[dict]) -> str | None:
     """Read the independent check or the embedded step from an older schedule."""
     if not attempt_jobs(run, jobs):
         return None
@@ -40,7 +42,7 @@ def scheduled_exports(run, jobs, legacy):
     return wbb_export_status(attempt_jobs(run, legacy))
 
 
-def wbb_export_status(jobs):
+def wbb_export_status(jobs: list[dict]) -> str | None:
     """Require a distinct export assertion, even when a provider failed first."""
     if len(jobs) != 1:
         return None
@@ -48,7 +50,7 @@ def wbb_export_status(jobs):
     return steps[0] if len(steps) == 1 else None
 
 
-def fetch(path):
+def fetch(path: str) -> bytes:
     return subprocess.check_output(
         ["gh", "api", "repos/{owner}/{repo}/actions/" + path], stderr=subprocess.PIPE, timeout=45
     )
@@ -57,13 +59,13 @@ def fetch(path):
 class Audit:
     """Keep only completed attempt pages. Always refresh run and artifact listings."""
 
-    def __init__(self, cache=None, request=fetch):
+    def __init__(self, cache: Path | None = None, request: Callable[[str], bytes] = fetch) -> None:
         self.cache = cache
         self.request = request
-        self.errors = []
-        self.cache_warnings = []
+        self.errors: list[str] = []
+        self.cache_warnings: list[str] = []
 
-    def read(self, path):
+    def read(self, path: str) -> bytes | None:
         for attempt in range(3):
             try:
                 return self.request(path)
@@ -78,7 +80,7 @@ class Audit:
         return None
 
     @staticmethod
-    def _parse_page(raw, run, page):
+    def _parse_page(raw: bytes, run: dict, page: int) -> list[dict]:
         response = json.loads(raw)
         rows = response["jobs"]
         total = response.get("total_count")
@@ -99,7 +101,7 @@ class Audit:
                     raise ValueError("missing timezone")
         return rows
 
-    def _page(self, path, target, run, page):
+    def _page(self, path: str, target: Path | None, run: dict, page: int) -> list[dict] | None:
         if target:
             try:
                 return self._parse_page(target.read_bytes(), run, page)
@@ -124,7 +126,7 @@ class Audit:
                 self.cache_warnings.append(path)
         return rows
 
-    def jobs(self, run):
+    def jobs(self, run: dict) -> list[dict]:
         if not has_attempt(run):
             self.errors.append("incomplete workflow run identity")
             return []
@@ -146,7 +148,7 @@ class Audit:
         return []
 
 
-def pages(path, key, audit):
+def pages(path: str, key: str, audit: Audit) -> Iterator[dict]:
     separator = "&" if "?" in path else "?"
     for page in range(1, 11):
         endpoint = f"{path}{separator}per_page=100&page={page}"
@@ -169,15 +171,48 @@ def pages(path, key, audit):
     audit.errors.append(f"{path} exceeded 1000 rows")
 
 
-def read_results(blob):
+def verified_archive(run: dict, item: dict, audit: Audit) -> bytes:
+    """Bind a downloaded Actions artifact to its owner and advertised digest."""
+    owner = item["workflow_run"]
+    if (
+        not has_attempt(run)
+        or type(owner["id"]) is not int
+        or owner["id"] != run["id"]
+        or owner["head_sha"] != run["head_sha"]
+        or type(item["id"]) is not int
+        or item["id"] <= 0
+        or item["expired"] is not False
+    ):
+        raise ValueError("invalid or expired artifact owner")
+    blob = audit.read(f"artifacts/{item['id']}/zip")
+    if blob is None or item.get("digest") != "sha256:" + hashlib.sha256(blob).hexdigest():
+        raise ValueError("artifact download or digest failure")
+    return blob
+
+
+def artifact(run: dict, audit: Audit, files: list[dict], name: str) -> tuple[bytes, dict]:
+    """Select one exact artifact and retain its verification receipt."""
+    matches = [item for item in files if item["name"] == name]
+    if not matches:
+        raise ValueError(f"missing {name}")
+    if len(matches) != 1 or matches[0]["expired"]:
+        raise ValueError(f"duplicate {name}" if len(matches) != 1 else f"expired {name}")
+    item = matches[0]
+    raw = verified_archive(run, item, audit)
+    return raw, {"artifact_id": item["id"], "archive_digest": item["digest"]}
+
+
+def read_results(blob: bytes) -> dict | list:
     with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+        if archive.namelist() != ["mutation-results.json"]:
+            raise ValueError("unexpected mutation report members")
         info = archive.getinfo("mutation-results.json")
         if info.file_size > 2_000_000:
             raise ValueError("oversized mutation report")
         return json.loads(archive.read(info))
 
 
-def reports_for(runs, start, audit):
+def reports_for(runs: dict[int, dict], start: str, audit: Audit) -> Iterator[dict]:
     # GitHub limits the general artifact listing. Exact names avoid scanning
     # unrelated wheels, coverage reports and logs in high-volume repositories.
     attempts = {r["run_attempt"] for r in runs.values() if r["event"] in {"pull_request", "merge_group"}}
@@ -191,9 +226,12 @@ def reports_for(runs, start, audit):
             yield from pages(f"runs/{run['id']}/artifacts", "artifacts", audit)
 
 
-def evidence(runs, artifacts, audit):
+def evidence(runs: dict[int, dict], artifacts: Iterable[dict], audit: Audit) -> Iterator[tuple[dict, list[dict]]]:
     for item in artifacts:
-        run = runs.get((item.get("workflow_run") or {}).get("id"))
+        run_id = (item.get("workflow_run") or {}).get("id")
+        if type(run_id) is not int:
+            continue
+        run = runs.get(run_id)
         if not run or item["expired"]:
             continue
         nightly = run["event"] == "schedule" and run["head_branch"] == "main"
@@ -203,11 +241,8 @@ def evidence(runs, artifacts, audit):
         pattern = rf"mutation-nightly-[0-9]+-{attempt}" if nightly else f"mutation-pr-{attempt}"
         if re.fullmatch(pattern, item["name"]):
             path = f"artifacts/{item['id']}/zip"
-            blob = audit.read(path)
-            if blob is None:
-                continue
             try:
-                report = read_results(blob)
+                report = read_results(verified_archive(run, item, audit))
                 # Older artifacts are bare lists. Their checkout is not known.
                 checkout = report.get("checkout") if isinstance(report, dict) else None
                 rows = report["rows"] if isinstance(report, dict) else report
@@ -222,16 +257,18 @@ def evidence(runs, artifacts, audit):
                     for row in rows
                 ):
                     raise ValueError("invalid mutation report")
-            except (KeyError, ValueError, zipfile.BadZipFile, RuntimeError):
+            except (KeyError, TypeError, ValueError, zipfile.BadZipFile, RuntimeError, OSError):
                 audit.errors.append(path)
                 continue
             yield dict(run, artifact=item["name"], checkout=checkout), rows
 
 
-def coverage(runs, reports, fetch_jobs):
+def coverage(
+    runs: dict[int, dict], reports: Iterable[tuple[dict, list[dict]]], fetch_jobs: Callable[[dict], list[dict]]
+) -> Iterator[dict]:
     """Infer the expected matrix from each scheduled attempt, never today's workflow."""
-    observed = {}
-    checkouts = {}
+    observed: dict[int, dict] = {}
+    checkouts: dict[int, dict] = {}
     for run, rows in reports:
         checkouts.setdefault(run["id"], {})[run["artifact"]] = run.get("checkout")
         observed.setdefault(run["id"], {})[run["artifact"]] = dict(Counter(row["status"] for row in rows))
@@ -266,16 +303,18 @@ def coverage(runs, reports, fetch_jobs):
 
 
 @lru_cache(maxsize=None)
-def included(head, revision):
+def included(head: str, revision: str | None) -> bool:
     """An absent object, shallow clone or squash is insufficient evidence."""
     if not head or not revision:
         return False
     return subprocess.run(["git", "merge-base", "--is-ancestor", head, revision], capture_output=True).returncode == 0
 
 
-def reconcile(reports, contains=included):
+def reconcile(
+    reports: Iterable[tuple[dict, list[dict]]], contains: Callable[[str, str], bool] = included
+) -> list[dict]:
     """Track each deferred change until a descendant nightly exercises it."""
-    deferred = {}
+    deferred: dict[tuple[str, str], dict] = {}
     for run, rows in sorted(reports, key=lambda pair: pair[0]["created_at"]):
         for row in rows:
             key = row["id"], row["definition"]
@@ -297,25 +336,69 @@ def reconcile(reports, contains=included):
     return sorted((case for cases in deferred.values() for case in cases.values()), key=lambda c: c["since"])
 
 
-def queue(runs, commits, fetch_jobs=jobs):
+def _job_durations(required: list[dict]) -> dict[str, float]:
+    """Job runtime excludes workflow and runner queue delays."""
+    durations = {}
+    for job in required:
+        if job.get("started_at") and job.get("completed_at") and job["conclusion"] != "skipped":
+            elapsed = (timestamp(job["completed_at"]) - timestamp(job["started_at"])).total_seconds()
+            if elapsed >= 0:
+                durations[job["name"]] = elapsed
+    return durations
+
+
+def receipt_gaps(commits: list[str], pushes: list[dict]) -> list[str]:
+    """First-parent revisions between observed push heads with no test receipt.
+
+    A push can include several commits. Absence between two observed heads
+    describes a gap in evidence, not proof that a workflow failed to run.
+    """
+    heads = {run["head_sha"] for run in pushes}
+    positions = [i for i, sha in enumerate(commits) if sha in heads]
+    if len(positions) < 2:
+        return []
+    return [sha for sha in commits[positions[0] : positions[-1]] if sha not in heads]
+
+
+def queue(
+    runs: list[dict],
+    commits: list[str],
+    fetch_jobs: Callable[[dict], list[dict]] = jobs,
+    *,
+    observed_at: datetime | None = None,
+) -> list[dict]:
     """Time each main push through the earliest observed verified descendant."""
     positions = {sha: index for index, sha in enumerate(commits)}
     verified = {}
-    result = []
-    for run in latest_attempts(runs):
+    result: list[dict] = []
+    observed_at = observed_at or datetime.now(timezone.utc)
+    ordered = latest_attempts(runs)
+    for index, run in enumerate(ordered):
         sha = run["head_sha"]
         start = timestamp(run["created_at"])
         attempt = attempt_jobs(run, fetch_jobs(run))
         required = [job for job in attempt if job["name"] in REQUIRED]
         started = [timestamp(j["started_at"]) for j in required if j.get("started_at") and j["conclusion"] != "skipped"]
-        if sha in positions and run["conclusion"] == "success":
-            if next(history([sha], [run], lambda _: attempt))[2] == "verified":
-                verified[sha] = max(timestamp(j["completed_at"]) for j in required)
+        exact = (
+            sha in positions
+            and run["conclusion"] == "success"
+            and next(history([sha], [run], lambda _: attempt))[2] == "verified"
+        )
+        if exact:
+            verified[sha] = max(timestamp(j["completed_at"]) for j in required)
         first = run["run_attempt"] == 1
         result.append(
             {
                 "run": run["id"],
                 "revision": sha,
+                "attempt": run["run_attempt"],
+                "previous_push_run": ordered[index + 1]["id"] if index + 1 < len(ordered) else None,
+                "next_push_run": ordered[index - 1]["id"] if index else None,
+                "exact_verified": exact,
+                "job_seconds": _job_durations(required),
+                "pending_seconds": max(0.0, (observed_at - start).total_seconds())
+                if first and not started and run.get("status") in ("queued", "pending", "waiting", "requested")
+                else None,
                 "workflow_start_seconds": (timestamp(run["run_started_at"]) - start).total_seconds()
                 if first and run.get("run_started_at")
                 else None,
@@ -347,12 +430,12 @@ def queue(runs, commits, fetch_jobs=jobs):
     return result
 
 
-def validation_contract(sha):
+def validation_contract(sha: str) -> tuple[set[str], set[str]]:
     """Read the dataset list and gated warning names at the validated revision."""
     if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
         raise ValueError("invalid validation revision")
 
-    def read(name):
+    def read(name: str) -> str:
         return subprocess.check_output(
             ["git", "show", f"{sha}:{name}"], cwd=Path(__file__).resolve().parents[1], stderr=subprocess.PIPE
         ).decode("utf-8")
@@ -362,11 +445,11 @@ def validation_contract(sha):
     return validation_names(workflow, sources)
 
 
-def validation_names(workflow, sources):
+def validation_names(workflow: str, sources: dict) -> tuple[set[str], set[str]]:
     if not isinstance(sources, dict) or not sources:
         raise ValueError("no raw sources configured")
 
-    def names(prefix):
+    def names(prefix: str) -> set[str]:
         # Both lists are simple string literals. Refuse a changed format rather
         # than interpreting workflow code or silently dropping a dataset.
         items = workflow.split(prefix, 1)[1].split("]", 1)[0]
@@ -377,7 +460,7 @@ def validation_names(workflow, sources):
     return names("const datasets = [").union(sources), names("const GATED_WARN = new Set([")
 
 
-def validation_findings(blob, datasets, gated_warn):
+def validation_findings(blob: bytes, datasets: set[str], gated_warn: set[str]) -> dict:
     """Count gated findings per dataset, independent of the workflow conclusion."""
     with zipfile.ZipFile(io.BytesIO(blob)) as archive:
         expected = {f"findings_{ds}.json" for ds in datasets}
@@ -391,7 +474,7 @@ def validation_findings(blob, datasets, gated_warn):
             rows = json.loads(archive.read(member))
             if not isinstance(rows, list):
                 raise ValueError("expected an array of findings")
-            gates = Counter()
+            gates: Counter[str] = Counter()
             for row in rows:
                 if (
                     not isinstance(row, dict)
@@ -406,10 +489,10 @@ def validation_findings(blob, datasets, gated_warn):
     return counts
 
 
-def latest_validation(audit):
+def latest_validation(audit: Audit) -> dict:
     """Fetch only the latest scheduled main run. Never replace missing evidence with an older green run."""
     path = "workflows/validation-cron.yml/runs?branch=main&event=schedule&per_page=1"
-    report = {"status": "unknown"}
+    report: dict = {"status": "unknown"}
     try:
         data = audit.read(path)
         if data is None:
@@ -432,12 +515,8 @@ def latest_validation(audit):
         files = list(pages(f"runs/{rid}/artifacts", "artifacts", audit))
         if len(audit.errors) != before:
             return report
-        matches = [a for a in files if isinstance(a, dict) and a.get("name") == f"validation-findings-{rid}"]
-        if len(matches) != 1 or matches[0]["expired"] or type(matches[0]["id"]) is not int:
-            raise ValueError("missing or ambiguous findings archive")
-        blob = audit.read(f"artifacts/{matches[0]['id']}/zip")
-        if blob is None:
-            return report
+        blob, proof = artifact(run, audit, files, f"validation-findings-{rid}")
+        report.update(proof)
         counts = validation_findings(blob, *validation_contract(run["head_sha"]))
         total = sum(sum(row.values()) for row in counts.values())
         report.update(status="drift" if total else "clean", gated_findings=total, by_dataset=counts)
@@ -456,7 +535,7 @@ def latest_validation(audit):
     return report
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--with-validation",
@@ -497,6 +576,7 @@ def main():
                 "pending_by_outcome": dict(Counter(row.get("outcome", "unobserved") for row in pending)),
                 "verified_main_lag": None if audit.errors else lag,
                 "pushes": timings,
+                "unobserved_between_pushes": receipt_gaps(commits, pushes),
                 "no_mutation_artifact": sorted(
                     run["id"]
                     for run in runs.values()

@@ -132,7 +132,7 @@ they logically precede/follow.
 Groups consecutive events sharing the same `min` into a block (the
 input arrives in descending/reverse-chronological order, so blocks are
 discovered and internally accumulated in reverse too), then -- for any
-block containing a sub -- reorders it via `inner_sort`: events
+block containing a sub -- reorders it via `_order_minute`: events
 referencing a subbed-OUT player (or scoring no higher than the sub) land
 in a pre-sub group, the subs themselves come next (in ascending-score
 order), and events referencing a subbed-IN player (or scoring higher
@@ -611,7 +611,7 @@ shot_value("04:28:0,52-59,Team, rebound deadballdeadball")  # -1
 
 ### sides_from_box {#sides_from_box}
 
-`sides_from_box(box_lineup: "'LineupEvent'") -> "'tuple[Optional[str], Optional[str]]'"`
+`sides_from_box(box_lineup: 'LineupEvent') -> 'tuple[str | None, str | None]'`
 
 `(home_team, away_team)` implied by an already-resolved box lineup.
 
@@ -655,23 +655,23 @@ Weighted sparse joint O/D ridge over matchup stints.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `stints` | `DataFrame` |  | Output of `aggregate_stints`. Two OPTIONAL columns are honored when present, both no-ops when absent: `fit_weight` (Float64) multiplies the row's possession weight — the decay weight of a stacked multi-season design, where older seasons enter the same fit at `decay ** (t - s)`; and `y_offset` (Float64) is subtracted from the row's per-100 rate before centering, which is how a pooled design removes the season-to-season scoring-level drift that would otherwise credit a player for the era he played in. `off_poss` / `def_poss` always report real possessions, never weighted ones. |
-| `ridge_lambda` | `float` | `1000.0` | L2 penalty on the possession-weighted normal equations. Because rows are weighted by possessions, the same `lambda` is exactly equivalent to a per-possession ridge with that penalty. |
-| `prior_mean` | `DataFrame \| None` | `None` | Optional frame with `player_id` (Utf8), `orapm_prior` and `drapm_prior`: the ridge then shrinks each player toward THAT point instead of zero (`beta ~ N(b0, sigma^2 / lambda)`), which is the box-score-plus-minus-prior form of RAPM. Solved by re-centering — `delta = beta - b0` against the offset target `y - X b0` — so `lambda` keeps its meaning and the posterior covariance `sigma^2 (X'WX + lambda I)^-1` (hence every `*_se` column) is unchanged unless `prior_variance=True`. Players absent from the frame keep a zero prior; a frame that overlaps NO rated player raises rather than silently degrading to the flat ridge. |
-| `prior_variance` | `bool` | `False` | Widen every standard error for the prior mean's own error (module docstring, "An estimated prior mean"). Off by default. Needs `prior_mean` with `orapm_prior_se` and `drapm_prior_se`, the standard errors of the two prior columns on the same per-100 scale, and reads an optional `prior_od_cov` (their covariance within a player; 0 when absent). The ratings do not change. Players absent from the frame add nothing. |
-| `compute_se` | `bool` | `True` | Also return the posterior standard errors (module docstring, "Uncertainty"). Costs one dense Cholesky inverse of the `(2P+1)`-square penalized Gram matrix. One such matrix is ~0.8 GB for a D-I season (P ~ 5,000, dim ~ 10,001); the symmetrize step holds two of them at once, so the peak is ~1.6 GB and a few seconds. Switch off for pooled designs past ~20k columns. |
-| `return_as_pandas` | `bool` | `False` | Return the players frame as pandas. |
+| `stints` | `DataFrame` |  | Output of `aggregate_stints`. Subtract optional `y_offset` from points per 100 before centering. Multiply possession weights by optional `fit_weight` for decayed multi-season fits. |
+| `ridge_lambda` | `float` | `1000.0` | L2 penalty on the possession-weighted normal equations, equivalent to a per-possession ridge with the same penalty. |
+| `prior_mean` | `DataFrame \| None` | `None` | Optional `player_id`, `orapm_prior` and `drapm_prior` frame. Shrink to those means and use zero for unlisted players. Re-centering leaves posterior covariance unchanged for fixed means. |
+| `prior_variance` | `bool` | `False` | Propagate uncertainty in those means into the standard errors only. Requires `compute_se`, `orapm_prior_se` and `drapm_prior_se`. Optional `prior_od_cov` defaults to zero. |
+| `compute_se` | `bool` | `True` | Compute posterior and sampling errors. The dense Cholesky inverse needs about 1.6 GB at peak for 5,000 players. Disable for pooled designs over roughly 20,000 columns. |
+| `return_as_pandas` | `bool` | `False` | Return the player frame as pandas. |
 
 **Returns**
 
-`(players, info)`. `players` has one row per rated player: `player_id`, `orapm`, `drapm` (positive = good defense), `rapm_net = orapm + drapm` (all per 100 possessions), `off_poss`, `def_poss`, the posterior standard errors `orapm_se`, `drapm_se`, `rapm_net_se` and the sampling (sandwich) standard errors `*_se_sampling` (both net SEs include the O/D covariance; all six are null when `compute_se=False`; see the module docstring for which to publish). `info` carries `intercept` (possession-weighted league mean pts/100), `hca` (half the home-minus-away offensive gap), `ridge_lambda`, `n_stints`, `n_poss`, `prior_mean_mad` (mean |b0| over the player block — 0.0 without a prior, so a prior that silently failed to attach is visible in the output rather than only in the intent), the lsqr diagnostics and, with SEs, `sigma2` (weighted residual variance on the per-100 scale = `1e4 x` the per-possession points variance, ~1.3e4 in D-I), `df_eff` (trace of the ridge hat matrix), `hca_se` and `solve_max_abs_dev` (max |lsqr - exact| coefficient deviation -- the exact solve comes free with the factorization and doubles as the solver-tolerance check). With `prior_variance=True` it also carries `prior_se_mean` (mean prior standard error over the player block), except for empty stints.
+`(players, info)`. Each player has `player_id`, offensive and defensive ratings `orapm` and `drapm` (positive helps), their sum `rapm_net` per 100 possessions, and unweighted `off_poss` and `def_poss`. Posterior `*_se` and sampling `*_se_sampling` errors include covariance for the net rating. All six are null when disabled. Diagnostics include the weighted intercept, half home advantage, penalty, counts, mean absolute player prior and LSQR status. With uncertainty enabled, see `sigma2` (per-100 residual variance), `df_eff`, `hca_se`, `solve_max_abs_dev` (against the exact solution) and, if requested on nonempty stints, `prior_se_mean`.
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `prior_variance=True` without a `prior_mean`, without `compute_se`, or with prior standard errors that are absent, missing for a listed player, non-finite or negative. Also when a `prior_od_cov` column holds a missing or non-finite value, or one larger than the product of the two standard errors. |
-| `RuntimeError` | Lsqr stopped without converging, or the penalized Gram matrix is not positive definite (`ridge_lambda` must be > 0 for the SEs). |
+| `ValueError` | Invalid fit weights, no prior overlap or invalid prior uncertainties. Covariance cannot exceed the product of both standard errors in magnitude. |
+| `RuntimeError` | LSQR failed to converge or the penalized Gram matrix was not positive definite. Use a positive penalty for uncertainty. |
 
 **Example**
 
@@ -887,7 +887,7 @@ sum_event_stats(LineupEventStats.empty(), LineupEventStats.empty()).num_events
 
 ### sum_shot_infos {#sum_shot_infos}
 
-`sum_shot_infos(shot_infos: 'list[PlayerShotInfo]') -> 'Optional[PlayerShotInfo]'`
+`sum_shot_infos(shot_infos: 'list[PlayerShotInfo]') -> 'PlayerShotInfo | None'`
 
 Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models
 
@@ -915,7 +915,7 @@ sum_shot_infos([PlayerShotInfo(ast_3pm=(1, 0, 0, 0, 0)), PlayerShotInfo(ast_3pm=
 
 ### td_at {#td_at}
 
-`td_at(row: 'Tag', n: 'int') -> 'Optional[Tag]'`
+`td_at(row: 'Tag', n: 'int') -> 'Tag | None'`
 
 JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child.
 
@@ -1041,7 +1041,7 @@ update_config(proxy_url="http://user:pass@1.2.3.4:8080")
 
 ### validate_box_score {#validate_box_score}
 
-`validate_box_score(team: 'TeamId', lineup: 'list[str]') -> 'Union[list[PlayerCodeId], ParseError]'`
+`validate_box_score(team: 'TeamId', lineup: 'list[str]') -> 'list[PlayerCodeId] | ParseError'`
 
 Checks there are no duplicates in the lineup (``BoxscoreParser
 

@@ -14,7 +14,6 @@ import pytest
 
 from tools.codegen import generate
 
-
 # ===========================================================================
 # Reference block -- the 8-section per-function page (Task 1 contract)
 # ===========================================================================
@@ -365,3 +364,184 @@ def test_autodoc_intro_names_minted_functions_only_where_there_are_some():
     assert "Hand-written wrappers" not in page(True)
     assert "per-competition functions minted from the competition registry" in page(True)
     assert "Hand-written wrappers, loaders, and helpers in `" in generate.render_autodoc_page("mbb", "")
+
+
+@pytest.mark.xdist_group("codegen_render")
+def test_changed_league_render_matches_complete_reference(first_render, tmp_path, monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    source = "sportsdataverse/nba/nba_play_context.py"
+    page = "nba/reference/additional/analytics.md"
+    full = first_render(generate._render_docs_all)
+    scopes = preview.changed_leagues([source, "docs/docs/" + page], generate._doc_leagues())
+    assert scopes == {"nba"}
+    subset = preview.render_scopes(scopes, generate._doc_leagues())
+    assert page in subset
+    assert subset == {key: text for key, text in full.items() if key.startswith("nba/")}
+
+    # Recreate the exact one-page wording drift that escaped the local checks.
+    for rel, text in subset.items():
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode())
+    (tmp_path / page).write_bytes(
+        subset[page].replace("per matched field-goal attempt", "per field-goal attempt").encode()
+    )
+    monkeypatch.setattr(generate, "DOCS", tmp_path)
+    monkeypatch.setattr(preview, "render_scopes", lambda *_: subset)
+    assert preview.check([source]) == [page]
+
+
+def test_changed_docs_cover_all_cross_league_callable_exports(monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    leagues = generate._doc_leagues()
+    homes = {tuple(generate._league_module(name).split(".")): name for name in leagues}
+    consumers = preview._doc_consumers(homes)
+    monkeypatch.setattr(preview, "_doc_consumers", lambda _: consumers)
+    import importlib
+
+    covered, _ = generate._coverage_scope_names()
+    for league, names in covered.items():
+        home = f"sportsdataverse.{generate._league_module(league)}"
+        module = importlib.import_module(home)
+        origins = {getattr(module, name).__module__ for name in names}
+        for origin in origins:
+            if origin == home or origin.startswith(home + "."):
+                continue
+            path = origin.replace(".", "/") + ".py"
+            scopes = preview.changed_leagues([path], leagues)
+            assert scopes is None or league in scopes, (path, league, scopes)
+    paths = ["sportsdataverse/nba/nba_shot_value.py", "sportsdataverse/mbb/mbb_ncaa_events.py"]
+    assert preview.changed_leagues(paths, leagues) == {"nba", "wnba", "mbb", "wbb"}
+
+
+def test_changed_docs_fall_back_to_full_for_shared_inputs(monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    for module in ("mbb_ratings", "mbb_rapm"):
+        path = f"sportsdataverse/mbb/{module}.py"
+        assert preview.changed_leagues([path], generate._doc_leagues()) == {"mbb", "wbb"}
+        assert preview.changed_leagues([path], ["mbb"]) == {"mbb"}
+    marker = ["nba/reference/additional/analytics.md"]
+    monkeypatch.setattr(generate, "_docs_stale", lambda: marker)
+    for shared in ("tools/codegen/templates/autodoc_page.md.jinja", "sportsdataverse/__init__.py"):
+        assert preview.check(["sportsdataverse/nba/nba_play_context.py", shared]) == marker
+
+    assert preview.check(["sportsdataverse/nba/__init__.py"]) == marker
+
+    # A mixed push still gets a fast diagnosis for known leagues.
+    source = r"sportsdataverse\nba\nba_play_context.py"
+    observed = []
+    leagues = generate._doc_leagues()
+    resolve = generate._league_module
+    monkeypatch.setattr(generate, "_league_module", lambda name: observed.append(name) or resolve(name))
+    monkeypatch.setattr(preview, "render_scopes", lambda scopes, _: {marker[0]: "stale"} if scopes == {"nba"} else {})
+    assert preview.main(["--before-full", shared]) == 0
+    observed.clear()
+    assert preview.main(["--before-full", shared, *([source] * 100)]) == 1
+    assert observed == leagues
+
+
+def test_loader_only_leagues_do_not_require_a_module(monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    monkeypatch.setattr(generate, "_COVERAGE_LEAGUES", ["nba"])
+    homes = {("nba",): "nba", ("loaders_only",): "loaders_only"}
+    consumers = preview._doc_consumers(homes)
+    assert consumers["sportsdataverse.nba.nba_shot_value"] == {"nba"}
+
+
+def test_removed_source_needs_full_render(tmp_path, monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    monkeypatch.setattr(generate, "ROOT", tmp_path)
+    monkeypatch.setattr(generate, "_doc_leagues", lambda: ["nba", "wnba"])
+    marker = ["wnba/reference/additional/analytics.md"]
+    monkeypatch.setattr(generate, "_docs_stale", lambda: marker)
+    assert preview.check(["sportsdataverse/nba/nba_shot_value.py"]) == marker
+
+
+def test_preview_maps_nested_package_and_changed_reference_pages(tmp_path, monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    assert preview.changed_leagues(["sportsdataverse/hockey/ahl/ahl_pbp.py"], ["ahl"]) == {"ahl"}
+    pages = {
+        "cfb/reference/additional/models-and-calculators-3.md": "Totals use home pace",
+        "mbb/reference/additional/stats-ncaa-org-5.md": "Weighted sparse joint",
+    }
+    monkeypatch.setattr(generate, "DOCS", tmp_path)
+    monkeypatch.setattr(
+        preview, "render_scopes", lambda scopes, leagues: {k: v for k, v in pages.items() if k.split("/")[0] in scopes}
+    )
+    paths = ["sportsdataverse/cfb/cfb_game_predict.py", "sportsdataverse/mbb/mbb_ncaa_rapm_league.py"]
+    assert preview.check(paths) == list(pages)
+    for rel, text in pages.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(text.encode())
+    assert preview.check(paths) == []
+    orphan = "mbb/reference/additional/old.md"
+    (tmp_path / orphan).touch()
+    assert preview.check(paths) == [orphan + " (orphan)"]
+    pages["cfb/reference/new.md"] = "new export"
+    assert preview.check(paths[:1]) == ["cfb/reference/new.md"]
+
+
+def test_preview_since_uses_repo_root_and_shared_changelog(monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    def git(args, **kwargs):
+        assert kwargs["cwd"] == generate.ROOT
+        if args[1] == "merge-base":
+            return "abc123\n"
+        assert "CHANGELOG.md" in args and "tools/hooks/sync_docs_changelog.py" in args
+        if args[1] == "ls-files":
+            assert "--exclude-standard" in args
+            return b""
+        assert "abc123" in args
+        return b"CHANGELOG.md\0"
+
+    monkeypatch.setattr(preview.subprocess, "check_output", git)
+    monkeypatch.setattr(generate, "_docs_stale", lambda: ["changelog.md"])
+    assert preview.main(["--since", "origin/main"]) == 1
+
+
+def test_preview_since_includes_an_untracked_orphan(tmp_path, monkeypatch):
+    import subprocess
+
+    from tools.hooks import check_changed_docs as preview
+
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
+        monkeypatch.delenv(key, raising=False)
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+
+    git("init", "-q")
+    git(
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "core.hooksPath=disabled-hooks",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--allow-empty",
+        "-q",
+        "-m",
+        "base",
+    )
+    docs = tmp_path / "docs/docs"
+    orphan = docs / "nba/orphan.md"
+    orphan.parent.mkdir(parents=True)
+    monkeypatch.setattr(generate, "ROOT", tmp_path)
+    monkeypatch.setattr(generate, "DOCS", docs)
+    monkeypatch.setattr(generate, "_doc_leagues", lambda: ["nba"])
+    monkeypatch.setattr(preview, "render_scopes", lambda *_: {})
+    assert preview.main(["--since", "HEAD"]) == 0
+    orphan.write_bytes(b"orphan")
+    assert preview.main(["--since", "HEAD"]) == 1
+    git("add", "docs")
+    assert preview.main(["--since", "HEAD"]) == 1

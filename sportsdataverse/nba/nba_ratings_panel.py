@@ -11,7 +11,7 @@ checkpoint date.
 from __future__ import annotations
 
 import datetime
-from typing import Optional, Sequence, Union
+from collections.abc import Sequence
 
 import pandas as pd
 import polars as pl
@@ -94,10 +94,10 @@ def _empty_panel_frame() -> pl.DataFrame:
 def nba_ratings_panel(
     model: AnyModel,
     possessions: pl.DataFrame,
-    dates: Optional[Sequence[datetime.date]] = None,
+    dates: Sequence[datetime.date] | None = None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Player-ratings-through-date long panel: one row per (player_id, date).
 
     Refit-per-checkpoint (v1; no warm-start incrementality) — each date's row

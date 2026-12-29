@@ -46,7 +46,7 @@ carries the same values) and the ``made/attempted`` strings duplicate the intege
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Mapping, Sequence
 
 from sportsdataverse.basketball.vtb import vtb_frames as F
 from sportsdataverse.basketball.vtb.vtb_codes import PLAY_TYPES, staff_role
@@ -125,16 +125,16 @@ _GAME_SKIP = frozenset(
 )  # fmt: skip
 
 
-def _names(team_name: Any, prefix: str) -> Dict[str, Any]:
+def _names(team_name: Any, prefix: str) -> dict[str, Any]:
     """The six name columns of a ``CompTeamName`` record under ``prefix`` (``team_``, ``team_a_`` ...)."""
     d = F.obj(team_name)
     return {f"{prefix}{col}": d.get(wire) for wire, col in _NAME_SUFFIX.items()}
 
 
-def _person(info: Any, *, bio: bool) -> Dict[str, Any]:
+def _person(info: Any, *, bio: bool) -> dict[str, Any]:
     """The person columns of a ``PersonInfo`` record: names, gender and (players only) birth date, height, weight, position."""
     d = F.obj(info)
-    out: Dict[str, Any] = {f"person_{col}": d.get(wire) for wire, col in _PERSON_NAMES.items()}
+    out: dict[str, Any] = {f"person_{col}": d.get(wire) for wire, col in _PERSON_NAMES.items()}
     out["person_gender"] = d.get("PersonGender")
     if bio:
         out["birth_date"] = F.conv(d.get("PersonBirth"))
@@ -145,7 +145,7 @@ def _person(info: Any, *, bio: bool) -> Dict[str, Any]:
     return out
 
 
-def _fin(data: Any, columns: Optional[Sequence[str]], pandas: bool, parser: str) -> Frame:
+def _fin(data: Any, columns: Sequence[str] | None, pandas: bool, parser: str) -> Frame:
     return F.finish(F.frame(data), columns, pandas, parser)
 
 
@@ -154,7 +154,7 @@ def _fin(data: Any, columns: Optional[Sequence[str]], pandas: bool, parser: str)
 
 @_data_only
 def parse_vtb_infobasket_seasons(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Comp/GetSeasonsForTag`` -> one row per season of a competition tag: END year -> season-level ``CompID``.
 
@@ -191,13 +191,13 @@ def parse_vtb_infobasket_seasons(
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_seasons")
 
 
-def _game_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> Dict[str, Any]:
+def _game_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> dict[str, Any]:
     return F.tidy({**ctx, **F.flat(r, skip=_GAME_SKIP)})
 
 
 @_data_only
 def parse_vtb_infobasket_calendar(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Comp/GetCalendar/`` -> one row per game of a season competition (finished, live and planned).
 
@@ -230,7 +230,7 @@ def parse_vtb_infobasket_calendar(
 
 @_data_only
 def parse_vtb_infobasket_team_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/TeamGames/{teamId}`` -> one row per game of a club in a season competition (the calendar's row shape).
 
@@ -261,13 +261,13 @@ def parse_vtb_infobasket_team_games(
 # --- season totals ------------------------------------------------------------------------------------------------------
 
 
-def _totals_row(node: Mapping[str, Any], ctx: Mapping[str, Any]) -> Dict[str, Any]:
+def _totals_row(node: Mapping[str, Any], ctx: Mapping[str, Any]) -> dict[str, Any]:
     """A team-totals record (team stats page, preview, team season stats): scalars plus the team names."""
     return F.tidy({**ctx, **F.flat(node, skip=_STAT_SKIP), **_names(node.get("TeamName"), "team_")}, counts=True)
 
 
 def parse_vtb_infobasket_team_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Comp/GetTeamStats/{compId}`` -> one row per team: the season totals of a season competition (all stages).
 
@@ -297,8 +297,8 @@ def parse_vtb_infobasket_team_stats(
 
 
 def _people_rows(
-    teams: List[Mapping[str, Any]], key: str, ctx: Mapping[str, Any], *, player: bool
-) -> List[Dict[str, Any]]:
+    teams: list[Mapping[str, Any]], key: str, ctx: Mapping[str, Any], *, player: bool
+) -> list[dict[str, Any]]:
     out = []
     for t in teams:
         for p in F.rows(t.get(key)):
@@ -309,7 +309,7 @@ def _people_rows(
 
 
 def parse_vtb_infobasket_team_stats_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Comp/GetTeamStats/{compId}`` -> one row per player: the season totals of every team's players.
 
@@ -338,7 +338,7 @@ def parse_vtb_infobasket_team_stats_players(
 
 
 def parse_vtb_infobasket_team_stats_coaches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Comp/GetTeamStats/{compId}`` -> one row per coach: the technical fouls and games of every team's coaches.
 
@@ -366,7 +366,7 @@ def parse_vtb_infobasket_team_stats_coaches(
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_team_stats_coaches")
 
 
-def _leader_rows(raw: Any, team: bool) -> List[Dict[str, Any]]:
+def _leader_rows(raw: Any, team: bool) -> list[dict[str, Any]]:
     ctx = {"season": F.request(raw).get("season")}
     out = []
     for item in F.items(raw):
@@ -401,7 +401,7 @@ def _leader_rows(raw: Any, team: bool) -> List[Dict[str, Any]]:
 
 
 def parse_vtb_infobasket_best_players(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Comp/GetBestPlayers/{compId}`` -> one row per leader of each leader category (player leaders).
 
@@ -429,7 +429,7 @@ def parse_vtb_infobasket_best_players(
 
 
 def parse_vtb_infobasket_best_teams(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Comp/GetBestTeams/{compId}`` -> one row per leader of each leader category (team leaders).
 
@@ -457,7 +457,7 @@ def parse_vtb_infobasket_best_teams(
 
 @_data_only
 def parse_vtb_infobasket_team_preview(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Comp/GetTeamStatsForPreview/{gameId}`` -> the season totals of a game's two teams (pre-game preview).
 
@@ -487,12 +487,12 @@ def parse_vtb_infobasket_team_preview(
 # --- one game (GetOnline) -----------------------------------------------------------------------------------------------
 
 
-def _online_game_id(raw: Any) -> Optional[int]:
+def _online_game_id(raw: Any) -> int | None:
     gid = F.int_or_none(F.obj(F.obj(raw).get("Online")).get("GameID"))
     return gid if gid is not None else F.int_or_none(F.request(raw).get("game_id"))
 
 
-def _teams(raw: Any) -> List[Mapping[str, Any]]:
+def _teams(raw: Any) -> list[Mapping[str, Any]]:
     return F.rows(F.obj(raw).get("GameTeams"))
 
 
@@ -500,13 +500,13 @@ def _teams(raw: Any) -> List[Mapping[str, Any]]:
 _NOT_PLAY = (0, 69, 70)
 
 
-def _once(players: List[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
+def _once(players: list[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
     """The players with one listed under two shirt numbers as one row; what the two entries disagree on is null.
 
     Entries that differ in anything else (a statistic, the team) are left alone: the runtime refuses such a game.
     """
-    out: List[Mapping[str, Any]] = []
-    at: Dict[Any, int] = {}
+    out: list[Mapping[str, Any]] = []
+    at: dict[Any, int] = {}
     for p in players:
         who = F.int_or_none(p.get("PersonID"))
         if who and who in at and F.same_player(out[at[who]], p):
@@ -519,7 +519,7 @@ def _once(players: List[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
 
 
 def parse_vtb_infobasket_game(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetOnline/{gameId}`` -> the game header: one row with the stage, venue, rules and the two teams' scores.
 
@@ -580,7 +580,7 @@ def parse_vtb_infobasket_game(
 
 
 def parse_vtb_infobasket_box_score(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetOnline/{gameId}`` -> the player box score: one row per player of each team (DNPs included).
 
@@ -624,7 +624,7 @@ def parse_vtb_infobasket_box_score(
 
 
 def parse_vtb_infobasket_team_box_score(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetOnline/{gameId}`` -> the team box score: one row per team, with the head coach's technical fouls.
 
@@ -670,7 +670,7 @@ def parse_vtb_infobasket_team_box_score(
 
 
 def parse_vtb_infobasket_pbp(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetOnline/{gameId}`` -> the play-by-play, one row per play (a tree: join ``parent_play_id`` to ``play_id``).
 
@@ -747,7 +747,7 @@ def parse_vtb_infobasket_pbp(
 
 
 def parse_vtb_infobasket_game_staff(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetOnline/{gameId}`` -> the game's coaches and officials, one row each (names and roles only).
 
@@ -799,7 +799,7 @@ def parse_vtb_infobasket_game_staff(
 
 
 def parse_vtb_infobasket_game_page(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GamePage/{gameId}`` -> the thin game header (use ``vtb_infobasket_game`` for teams, box score and plays).
 
@@ -855,7 +855,7 @@ def parse_vtb_infobasket_game_page(
 # --- stages, standings, brackets ----------------------------------------------------------------------------------------
 
 
-def _stage_rows(comps: List[Mapping[str, Any]], level: int, base: Mapping[str, Any]) -> List[Dict[str, Any]]:
+def _stage_rows(comps: list[Mapping[str, Any]], level: int, base: Mapping[str, Any]) -> list[dict[str, Any]]:
     out = []
     for c in comps:
         row = F.tidy({**base, "level": level, **F.flat(c, skip={"Children"})})
@@ -865,7 +865,7 @@ def _stage_rows(comps: List[Mapping[str, Any]], level: int, base: Mapping[str, A
 
 
 def parse_vtb_infobasket_comp_issue(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/CompIssue/{compId}`` -> the stage tree of a season competition, one row per stage.
 
@@ -899,7 +899,7 @@ def parse_vtb_infobasket_comp_issue(
 
 @_data_only
 def parse_vtb_infobasket_standings(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/CompTeamResults/{compId}`` -> the standings of a stage, one row per team.
 
@@ -937,7 +937,7 @@ def parse_vtb_infobasket_standings(
 
 @_data_only
 def parse_vtb_infobasket_cross_table(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/CrossTable/{compId}`` -> the head-to-head grid of a round-robin stage, one row per game and side.
 
@@ -966,7 +966,7 @@ def parse_vtb_infobasket_cross_table(
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_cross_table")
 
 
-def _cross_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> Dict[str, Any]:
+def _cross_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> dict[str, Any]:
     row = F.tidy({**ctx, **F.flat(r)})
     score = r.get("Score")
     parts = score.split(":") if isinstance(score, str) else []
@@ -977,7 +977,7 @@ def _cross_row(r: Mapping[str, Any], ctx: Mapping[str, Any]) -> Dict[str, Any]:
 
 @_data_only
 def parse_vtb_infobasket_playoff(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/PlayOff/{compId}`` -> the playoff bracket of a stage, one row per series.
 
@@ -1017,7 +1017,7 @@ def parse_vtb_infobasket_playoff(
 
 
 def parse_vtb_infobasket_playoff_games(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/PlayOff/{compId}`` -> the games of every series of a playoff stage, one row per game.
 
@@ -1042,21 +1042,21 @@ def parse_vtb_infobasket_playoff_games(
             parse_vtb_infobasket_playoff_games([{"Tree": 1, "Round": 4, "Sort": 1, "Scores": [{"GameID": 1058377, "Score": "104:66"}]}])
     """
     comp = F.request(raw).get("comp_id")
-    data: List[Dict[str, Any]] = []
+    data: list[dict[str, Any]] = []
     for r in F.items(raw):
         key = {"comp_id": comp, "tree": r.get("Tree"), "round": r.get("Round"), "sort": r.get("Sort")}
         data.extend(_cross_row(g, key) for g in F.rows(r.get("Scores")))
     return _fin(data, columns, return_as_pandas, "parse_vtb_infobasket_playoff_games")
 
 
-def _codes(raw: Any, parser: str, columns: Optional[Sequence[str]], pandas: bool) -> Frame:
+def _codes(raw: Any, parser: str, columns: Sequence[str] | None, pandas: bool) -> Frame:
     data = [{"param": r.get("param"), "name": r.get("name")} for r in F.items(raw)]
     return _fin(data, columns, pandas, parser)
 
 
 @_data_only
 def parse_vtb_infobasket_best_player_parameters(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetBestPlayerParameters/`` -> the player leader categories (a code table).
 
@@ -1083,7 +1083,7 @@ def parse_vtb_infobasket_best_player_parameters(
 
 @_data_only
 def parse_vtb_infobasket_best_team_parameters(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetBestTeamParameters/`` -> the team leader categories (a code table).
 
@@ -1111,7 +1111,7 @@ def parse_vtb_infobasket_best_team_parameters(
 # --- people -------------------------------------------------------------------------------------------------------------
 
 
-def _person_row(body: Mapping[str, Any], *, bio: bool) -> Dict[str, Any]:
+def _person_row(body: Mapping[str, Any], *, bio: bool) -> dict[str, Any]:
     row = F.flat(body, skip=_PERSON_SKIP | {"SeasonStats", "GameStats"}, birth=bio)
     first = next(iter(F.rows(body.get("Players"))), {})
     pos = F.obj(first.get("Position"))
@@ -1131,7 +1131,7 @@ def _person_row(body: Mapping[str, Any], *, bio: bool) -> Dict[str, Any]:
 
 
 def parse_vtb_infobasket_player(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/PlayerPage/{personId}`` -> a player profile, one row.
 
@@ -1161,7 +1161,7 @@ def parse_vtb_infobasket_player(
 
 
 def parse_vtb_infobasket_coach(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/CoachPage/{personId}`` -> a coach profile, one row (no birth data: personal data of staff).
 
@@ -1190,7 +1190,7 @@ def parse_vtb_infobasket_coach(
 
 
 def parse_vtb_infobasket_player_season_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/PlayerSeasonStats/{personId}`` -> a player's season-by-season totals, one row per season.
 
@@ -1231,7 +1231,7 @@ def parse_vtb_infobasket_player_season_stats(
 
 
 def parse_vtb_infobasket_player_career_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/PlayerSeasonStats/{personId}`` -> a player's career totals in the competition tag, one row.
 
@@ -1261,7 +1261,7 @@ def parse_vtb_infobasket_player_career_stats(
 
 
 def parse_vtb_infobasket_player_game_log(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/PlayerStats/{personId}`` -> a player's game log for one season competition and team, one row per game.
 
@@ -1315,7 +1315,7 @@ def parse_vtb_infobasket_player_game_log(
 
 
 def parse_vtb_infobasket_team(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/TeamPage/{teamId}`` -> a club profile, one row.
 
@@ -1352,7 +1352,7 @@ def parse_vtb_infobasket_team(
 
 @_data_only
 def parse_vtb_infobasket_team_seasons(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetTeamSeasons/{teamId}`` -> the seasons a club has data for, one row per season.
 
@@ -1384,7 +1384,7 @@ def parse_vtb_infobasket_team_seasons(
 
 @_data_only
 def parse_vtb_infobasket_team_comps(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/GetTeamComps/{teamId}`` -> the competitions a club played in one season, one row each.
 
@@ -1413,7 +1413,7 @@ def parse_vtb_infobasket_team_comps(
 
 
 def parse_vtb_infobasket_roster(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/TeamRoster/{teamId}`` -> a club's player roster in one season competition, one row per player.
 
@@ -1450,7 +1450,7 @@ def parse_vtb_infobasket_roster(
 
 
 def parse_vtb_infobasket_roster_coaches(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/TeamRoster/{teamId}`` -> a club's coaches in one season competition, one row per coach (no birth data).
 
@@ -1483,7 +1483,7 @@ def parse_vtb_infobasket_roster_coaches(
 
 
 def parse_vtb_infobasket_team_season_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/TeamStats/{teamId}`` -> a club's season totals in one season competition, one row.
 
@@ -1513,7 +1513,7 @@ def parse_vtb_infobasket_team_season_stats(
 
 
 def parse_vtb_infobasket_team_player_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/TeamStats/{teamId}`` -> one row per player of the club: season totals in one season competition.
 
@@ -1542,7 +1542,7 @@ def parse_vtb_infobasket_team_player_stats(
 
 
 def parse_vtb_infobasket_team_coach_stats(
-    raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
+    raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None
 ) -> Frame:
     """``/Widget/TeamStats/{teamId}`` -> one row per coach of the club: technical fouls and games in one season competition.
 

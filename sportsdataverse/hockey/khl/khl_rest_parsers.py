@@ -46,7 +46,8 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, Optional, Union
 
 import pandas as pd
 import polars as pl
@@ -93,7 +94,7 @@ def _out(df: pl.DataFrame, return_as_pandas: bool) -> Frame:
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _data(raw: Any) -> Dict[str, Any]:
+def _data(raw: Any) -> dict[str, Any]:
     """The ``data`` object of a success envelope (``{}`` for an error envelope or anything else)."""
     if not isinstance(raw, dict):
         return {}
@@ -103,15 +104,15 @@ def _data(raw: Any) -> Dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
-def _obj(value: Any) -> Dict[str, Any]:
+def _obj(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _list(value: Any) -> List[Any]:
+def _list(value: Any) -> list[Any]:
     return value if isinstance(value, list) else []
 
 
-def _int(value: Any) -> Optional[int]:
+def _int(value: Any) -> int | None:
     """An int from an int, an integral float or a numeric string; ``None`` for anything else."""
     if isinstance(value, bool) or value is None:
         return None
@@ -123,7 +124,7 @@ def _int(value: Any) -> Optional[int]:
     return int(text) if re.fullmatch(r"-?\d+", text) else None
 
 
-def _float(value: Any) -> Optional[float]:
+def _float(value: Any) -> float | None:
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, (int, float)):
@@ -134,7 +135,7 @@ def _float(value: Any) -> Optional[float]:
         return None
 
 
-def _str(value: Any) -> Optional[str]:
+def _str(value: Any) -> str | None:
     if value is None or isinstance(value, (dict, list)):
         return None
     text = str(value)
@@ -144,7 +145,7 @@ def _str(value: Any) -> Optional[str]:
 _IDS = pl.List(pl.Int64)
 
 
-def _coerce(value: Any, dtype: Any) -> Any:
+def _coerce(value: Any, dtype: Any) -> str | int | float | bool | list[int] | None:
     if dtype == pl.Int64:
         return _int(value)
     if dtype == pl.Float64:
@@ -165,11 +166,11 @@ def _typed(rows: Iterable[Mapping[str, Any]], schema: Mapping[str, Any]) -> pl.D
 _CODES = {"i": pl.Int64, "f": pl.Float64, "s": pl.Utf8, "b": pl.Boolean, "l": _IDS}
 #: Every KHL returns schema (``khl_<short>`` / ``khl_webcaster_<short>``) as ``{column: dtype}``, from
 #: :mod:`sportsdataverse.hockey.khl.khl_schemas` (generated from ``tools/codegen/schemas/native/khl_*``).
-SCHEMAS: Dict[str, Dict[str, Any]] = {
+SCHEMAS: dict[str, dict[str, Any]] = {
     key: {name: _CODES[code] for name, code in (tok.rsplit(":", 1) for tok in spec.split())}
     for key, spec in _SPECS.items()
 }
-_BY_COLUMNS: Dict[tuple, Dict[str, Any]] = {}
+_BY_COLUMNS: dict[tuple, dict[str, Any]] = {}
 for _schema in SCHEMAS.values():
     _BY_COLUMNS.setdefault(tuple(_schema), _schema)
 
@@ -179,7 +180,7 @@ def _columns(columns: Columns, key: str) -> Sequence[str]:
     return list(columns) if columns is not None else list(SCHEMAS[key])
 
 
-def _documented(columns: Columns) -> Dict[str, Any]:
+def _documented(columns: Columns) -> dict[str, Any]:
     """``{column: dtype}`` of the returns schema whose column list is exactly ``columns`` (else ``{}``)."""
     return _BY_COLUMNS.get(tuple(columns or ()), {})
 
@@ -224,7 +225,7 @@ def _generic(rows: Iterable[Any], columns: Columns = None) -> pl.DataFrame:
     if not flat:
         return _empty(columns)
     keys = list(dict.fromkeys(k for r in flat for k in r))
-    data: Dict[str, List[Any]] = {}
+    data: dict[str, list[Any]] = {}
     for key in keys:
         name = underscore(key).replace(".", "_")
         while name in data:  # ``homeId`` and ``home_id`` in one body: keep both
@@ -239,9 +240,9 @@ def _generic(rows: Iterable[Any], columns: Columns = None) -> pl.DataFrame:
     return _cast_ids_int64(df, [c for c in df.columns if _ID.search(c)])
 
 
-def _flatten(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flatten(obj: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
     """Nested dicts -> one level of dotted keys; lists stay cells (no pandas dtype coercion)."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for key, value in obj.items():
         name = f"{prefix}{key}"
         if isinstance(value, dict) and value:
@@ -280,12 +281,12 @@ def _stat_cast(df: pl.DataFrame, cols: Iterable[str]) -> pl.DataFrame:
     return df.with_columns(exprs) if exprs else df
 
 
-def _player_id(link: Any) -> Optional[int]:
+def _player_id(link: Any) -> int | None:
     m = _PLAYER_LINK.search(str(link or ""))
     return int(m.group(1)) if m else None
 
 
-def _seconds(value: Any) -> Optional[int]:
+def _seconds(value: Any) -> int | None:
     """Game-clock seconds: an int, a numeric string (2013-era bodies) or ``mm:ss``."""
     secs = _int(value)
     if secs is not None:
@@ -294,11 +295,11 @@ def _seconds(value: Any) -> Optional[int]:
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
-def _game(raw: Any) -> Dict[str, Any]:
+def _game(raw: Any) -> dict[str, Any]:
     return _obj(_data(raw).get("game"))
 
 
-def _ids(game: Mapping[str, Any]) -> Dict[str, Optional[int]]:
+def _ids(game: Mapping[str, Any]) -> dict[str, int | None]:
     data = _obj(_obj(game.get("info")).get("data"))
     return {"game_id": _int(data.get("id")), "tournament_id": _int(data.get("tnId"))}
 
@@ -353,8 +354,8 @@ _GAME_INTS = (
 )
 
 
-def _game_row(*objs: Any) -> Dict[str, Any]:
-    row: Dict[str, Any] = {}
+def _game_row(*objs: Any) -> dict[str, Any]:
+    row: dict[str, Any] = {}
     for obj in objs:
         for key, value in _obj(obj).items():
             if isinstance(value, (dict, list)):
@@ -363,7 +364,7 @@ def _game_row(*objs: Any) -> Dict[str, Any]:
     return row
 
 
-def _game_frame(row: Dict[str, Any], columns: Columns) -> pl.DataFrame:
+def _game_frame(row: dict[str, Any], columns: Columns) -> pl.DataFrame:
     if not row.get("game_id"):
         return _empty(columns)
     lead = [c for c in _GAME_INTS[:9] if c in row]
@@ -621,7 +622,7 @@ def parse_khl_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Columns 
     game = _game(raw)
     ids = _ids(game)
     legend = _obj(_obj(game.get("tab_playbyplay")).get("gameLegend"))
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for period in sorted(legend, key=lambda k: (_int(k) is None, _int(k) or 0)):
         for ev in reversed(_list(legend[period])):
             ev = _obj(ev)
@@ -922,7 +923,7 @@ def parse_khl_game_protocol(raw: Any, *, return_as_pandas: bool = False, columns
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
     data = _data(raw)
-    ids: Dict[str, Optional[int]] = {"tournament_id": None, "game_id": None}
+    ids: dict[str, int | None] = {"tournament_id": None, "game_id": None}
     for pdf in _obj(data.get("pdf")).values():
         m = _PDF_IDS.search(str(_obj(pdf).get("URL") or ""))
         if m:

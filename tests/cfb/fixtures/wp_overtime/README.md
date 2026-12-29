@@ -102,3 +102,65 @@ On 25 December 2026, the 24 December public play-by-play
 (`0de17225d256`) and schedule (`09b000de0504`) reproduced every one of
 the 471 states above. No independent start was added. Do not interpret
 a repeated snapshot as an additional six observations.
+
+**Second overtime possession audit for #633.** Generate `ot2_2022_2025.csv` with
+`python -m tools.validation.cfb_overtime_possessions DATA/cfb RAW/cfb/json/raw ot2_2022_2025.csv`.
+DATA is `cfbfastR-cfb-data@0f0298fdb536` and RAW is `cfbfastR-cfb-raw@1b2d45a4b63d`.
+The audit starts with the 152 games with published overtime plays. It keeps
+each game with a published OT2 play or an independent sixth linescore.
+It includes all 45 games with OT2 in the holdout parquet. The 36 IDs used
+for the original issue's 11/36 count were unavailable, so these counts
+describe the larger, reproducible set. They do not estimate a calibration gap.
+
+| Season | Games | Published both sides | Replay both | Replay one | Replay neither |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 16 | 12 | 14 | 1 | 1 |
+| 2023 | 14 | 6 | 8 | 4 | 2 |
+| 2024 | 16 | 6 | 13 | 2 | 1 |
+| 2025 | 14 | 9 | 9 | 5 | 0 |
+
+Each side's opening ID is the first captured play in the derived period,
+including down-zero scoring records and excluding timeouts, end markers
+and penalties. The points come from the header. Score IDs come separately
+from `scoringPlays` and can differ from drive IDs. The per-side score IDs
+use the scoring team's ID, never the possession inferred from the drive.
+Of the 20 sides without an opening play across 16 games, eight have both a
+score and a ledger entry, one has points alone (Georgia in 401628439), and
+11 have neither. None of these cases authorizes inferring an opening play. A blank opening ID
+means that the play feed cannot verify the team's series. No repeated OT
+play IDs were found. Eleven games gained the other side or both, including
+401525529's recovered reply. For the remaining cases:
+
+- **No OT2 drive plays** in 401416595, 401520331, 401532612 and 401643846.
+  The scores are in the separate ledger.
+- **One team's score is missing from the plays** in 401405146 and 401525549.
+  In 401628439 both teams have six points in OT2 but the scoring ledger and
+  plays omit Georgia's OT2 touchdown.
+- **Defensive stop without a captured reply** in 401532574. The interception
+  result has only an end marker. No other case establishes a defensive
+  return ending the period before the opponent needed a possession.
+- **Only the winner's scoring side is captured** in 401525495, 401525905,
+  401677182, 401752740, 401754525, 401754543, 401756916 and 401762432.
+  In 401752740 the drive endpoints and linescores locate Missouri's lone
+  score in OT2. In 401754525 the provider swaps field-goal and end-marker
+  descriptions. In 401762432 the OT1 tying kick sits under a drive marked
+  missed. Neither contradiction supplies another OT2 snap.
+
+`ot2_ncaa_drives.csv` supplements the ESPN ledger with the 20 missing sides.
+The source is `ncaa-mfb-football-raw` at `1028ffb6eadadbe4c22ad52cd15da106695d5b01`.
+Contest IDs match the 2022–25 drive tables in `ncaa-mfb-football-data` at
+`e95e035c0e9eea6805ec6d25010d276bfe10a3ed`. The four mapping columns are
+`game`, `contest_id`, `team_id` (ESPN team from the summary) and `team`
+(the NCAA name checked against the ESPN team). Reproduce the remaining
+columns with the following command and compare the resulting CSV.
+
+```sh
+python -m tools.validation.cfb_overtime_ncaa "$NCAA_RAW/mfb/json" \
+    tests/cfb/fixtures/wp_overtime/ot2_ncaa_drives.csv > check.csv
+```
+
+For contest 6081032 the NCAA team map reverses Texas and Arizona State.
+The fixture keeps both identifiers. The Arizona State drive ended in an
+interception and the Texas drive in a touchdown. The 20 drive records
+corroborate field position and outcomes, but none has a matching play
+in that archive. Never substitute a drive summary for an opening snap.

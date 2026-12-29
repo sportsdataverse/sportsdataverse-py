@@ -25,7 +25,8 @@ are correctness issues rather than formatting:
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
+from typing import Any
+from collections.abc import Iterable, Sequence
 
 import pandas as pd
 import polars as pl
@@ -56,7 +57,7 @@ def is_id_name(name: str) -> bool:
     return name == "id" or name.endswith(("_id", "_ids"))
 
 
-def to_utf8_ids(df: pl.DataFrame, cols: Optional[Iterable[str]] = None) -> pl.DataFrame:
+def to_utf8_ids(df: pl.DataFrame, cols: Iterable[str] | None = None) -> pl.DataFrame:
     """Pin id columns to ``Utf8`` without ever producing a ``"123.0"`` string.
 
     A nullable integer id read back through pandas arrives as ``Float64``; a
@@ -95,7 +96,7 @@ def to_utf8_ids(df: pl.DataFrame, cols: Optional[Iterable[str]] = None) -> pl.Da
     return df.with_columns(exprs) if exprs else df
 
 
-def _flatten(record: Dict[str, Any], prefix: str = "") -> Dict[str, Any]:
+def _flatten(record: dict[str, Any], prefix: str = "") -> dict[str, Any]:
     """Flatten nested objects to ``parent_child`` keys (``json_normalize(sep="_")`` semantics).
 
     Lists are kept as values; an empty nested object contributes no key; a
@@ -103,8 +104,8 @@ def _flatten(record: Dict[str, Any], prefix: str = "") -> Dict[str, Any]:
     ``json_normalize``'s: top-level scalars first, then each nested object's
     keys in document order.
     """
-    flat: Dict[str, Any] = {}
-    nested: List[Tuple[str, Dict[str, Any]]] = []
+    flat: dict[str, Any] = {}
+    nested: list[tuple[str, dict[str, Any]]] = []
     for key, value in record.items():
         name = f"{prefix}{key}"
         if isinstance(value, dict) and not prefix:
@@ -134,6 +135,25 @@ def _kind(value: Any) -> str:
     if isinstance(value, (int, float)):
         return "number"
     return "str"
+
+
+def _column_names(flat: list[dict[str, Any]]) -> dict[str, str]:
+    # Column names: union of raw keys in first-seen order, snake_cased, suffixed
+    # when two raw keys collapse to one snake name.
+    seen: dict[str, int] = {}
+    names: dict[str, str] = {}
+    for record in flat:
+        for raw_name in record:
+            if raw_name in names:
+                continue
+            name = underscore(raw_name)
+            if name in seen:
+                seen[name] += 1
+                name = f"{name}_{seen[name]}"
+            else:
+                seen[name] = 1
+            names[raw_name] = name
+    return names
 
 
 def rows_to_frame(rows: Sequence[Any]) -> pl.DataFrame:
@@ -171,22 +191,8 @@ def rows_to_frame(rows: Sequence[Any]) -> pl.DataFrame:
     if not any(isinstance(r, dict) for r in kept):
         return pl.DataFrame({"value": [str(r) for r in kept]})
     flat = [_flatten(r if isinstance(r, dict) else {"value": r}) for r in kept]
-    # Column names: union of raw keys in first-seen order, snake_cased, suffixed
-    # when two raw keys collapse to one snake name.
-    seen: Dict[str, int] = {}
-    names: Dict[str, str] = {}
-    for record in flat:
-        for raw_name in record:
-            if raw_name in names:
-                continue
-            name = underscore(raw_name)
-            if name in seen:
-                seen[name] += 1
-                name = f"{name}_{seen[name]}"
-            else:
-                seen[name] = 1
-            names[raw_name] = name
-    columns: Dict[str, List[Any]] = {name: [None] * len(flat) for name in names.values()}
+    names = _column_names(flat)
+    columns: dict[str, list[Any]] = {name: [None] * len(flat) for name in names.values()}
     for i, record in enumerate(flat):
         for raw_name, value in record.items():
             name = names[raw_name]
@@ -208,7 +214,7 @@ def as_output(
     df: pl.DataFrame,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, pd.DataFrame]:
+) -> pl.DataFrame | pd.DataFrame:
     """Return ``df`` as polars (default) or pandas.
 
     Args:
@@ -231,10 +237,10 @@ def as_output(
 
 
 def as_tables(
-    tables: Dict[str, pl.DataFrame],
+    tables: dict[str, pl.DataFrame],
     *,
     return_as_pandas: bool = False,
-) -> Dict[str, Union[pl.DataFrame, pd.DataFrame]]:
+) -> dict[str, pl.DataFrame | pd.DataFrame]:
     """Return a multi-table result as polars (default) or pandas frames.
 
     Args:

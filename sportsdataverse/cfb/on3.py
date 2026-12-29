@@ -307,7 +307,7 @@ def on3_collective_groups_key(
     """Collective groups key.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/collective-groups/{key}``
-    Example URL: https://api.on3.com/public/rdb/v1/collective-groups/1
+    Example URL: https://api.on3.com/public/rdb/v1/collective-groups/221
 
     Args:
         key: key path parameter.
@@ -325,7 +325,7 @@ def on3_collective_groups_key(
     Example:
         Quick start::
 
-            on3_collective_groups_key(key=1)
+            on3_collective_groups_key(key=221)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -493,7 +493,7 @@ def on3_draft_organization_rank(
     """Draft organization rank.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/draft-organization-rank``
-    Example URL: https://api.on3.com/public/rdb/v1/draft-organization-rank
+    Example URL: https://api.on3.com/public/rdb/v1/draft-organization-rank?sportKey=1&year=2025
 
     Args:
         sport_key: sportKey query parameter.
@@ -514,7 +514,7 @@ def on3_draft_organization_rank(
     Example:
         Quick start::
 
-            on3_draft_organization_rank()
+            on3_draft_organization_rank(sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -547,7 +547,7 @@ def on3_draft_pick_organization_rank(
     """Draft pick organization rank.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/draft-pick-organization-rank``
-    Example URL: https://api.on3.com/public/rdb/v1/draft-pick-organization-rank
+    Example URL: https://api.on3.com/public/rdb/v1/draft-pick-organization-rank?sportKey=1&year=2025
 
     Args:
         sport_key: sportKey query parameter.
@@ -568,7 +568,7 @@ def on3_draft_pick_organization_rank(
     Example:
         Quick start::
 
-            on3_draft_pick_organization_rank()
+            on3_draft_pick_organization_rank(sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -600,7 +600,7 @@ def on3_drafts(
     """Drafts.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/drafts``
-    Example URL: https://api.on3.com/public/rdb/v1/drafts
+    Example URL: https://api.on3.com/public/rdb/v1/drafts?sportKey=1&round=1&year=2025
 
     Args:
         sport_key: sportKey query parameter.
@@ -620,7 +620,7 @@ def on3_drafts(
     Example:
         Quick start::
 
-            on3_drafts()
+            on3_drafts(round=1, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -651,7 +651,7 @@ def on3_drafts_by_stars(
     """Drafts by stars.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/drafts-by-stars``
-    Example URL: https://api.on3.com/public/rdb/v1/drafts-by-stars
+    Example URL: https://api.on3.com/public/rdb/v1/drafts-by-stars?sportKey=1&year=2025&yearSpan=1
 
     Args:
         sport_key: sportKey query parameter.
@@ -671,7 +671,7 @@ def on3_drafts_by_stars(
     Example:
         Quick start::
 
-            on3_drafts_by_stars()
+            on3_drafts_by_stars(sport_key=1, year=2025, year_span=1)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -701,7 +701,7 @@ def on3_drafts_by_stars_summary(
     """Drafts by stars summary.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/drafts-by-stars-summary``
-    Example URL: https://api.on3.com/public/rdb/v1/drafts-by-stars-summary
+    Example URL: https://api.on3.com/public/rdb/v1/drafts-by-stars-summary?sportKey=1&year=2025
 
     Args:
         sport_key: sportKey query parameter.
@@ -720,7 +720,7 @@ def on3_drafts_by_stars_summary(
     Example:
         Quick start::
 
-            on3_drafts_by_stars_summary()
+            on3_drafts_by_stars_summary(sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -741,6 +741,7 @@ def on3_drafts_by_stars_summary(
 def on3_drafts_players(
     org_key: int,
     year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -749,11 +750,12 @@ def on3_drafts_players(
     """Drafts players.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/drafts/{org_key}/players``
-    Example URL: https://api.on3.com/public/rdb/v1/drafts/1867/players
+    Example URL: https://api.on3.com/public/rdb/v1/drafts/1867/players?year=2025&sportKey=1
 
     Args:
         org_key: org_key path parameter.
         year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -768,11 +770,12 @@ def on3_drafts_players(
     Example:
         Quick start::
 
-            on3_drafts_players(org_key=1867)
+            on3_drafts_players(org_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1116,7 +1119,7 @@ def on3_nil_100(
     """Nil 100.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/nil-100``
-    Example URL: https://api.on3.com/public/rdb/v1/nil-100
+    Example URL: https://api.on3.com/public/rdb/v1/nil-100?year=2025
 
     Args:
         year: year query parameter.
@@ -1134,7 +1137,7 @@ def on3_nil_100(
     Example:
         Quick start::
 
-            on3_nil_100()
+            on3_nil_100(year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1207,6 +1210,7 @@ def on3_nil_100_v2(
 
 def on3_nil_compliances_state(
     state_key: Optional[int] = None,
+    abr: Optional[str] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1215,10 +1219,11 @@ def on3_nil_compliances_state(
     """Nil compliances state.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/nil-compliances/state``
-    Example URL: https://api.on3.com/public/rdb/v1/nil-compliances/state
+    Example URL: https://api.on3.com/public/rdb/v1/nil-compliances/state?abr=AL
 
     Args:
         state_key: stateKey query parameter.
+        abr: abr query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1233,11 +1238,12 @@ def on3_nil_compliances_state(
     Example:
         Quick start::
 
-            on3_nil_compliances_state()
+            on3_nil_compliances_state(abr='AL')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "stateKey": state_key,
+        "abr": abr,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1265,7 +1271,7 @@ def on3_nil_rankings(
     """Nil rankings.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/nil-rankings``
-    Example URL: https://api.on3.com/public/rdb/v1/nil-rankings
+    Example URL: https://api.on3.com/public/rdb/v1/nil-rankings?sportKey=1&year=2025
 
     Args:
         sport_key: sportKey query parameter.
@@ -1288,7 +1294,7 @@ def on3_nil_rankings(
     Example:
         Quick start::
 
-            on3_nil_rankings()
+            on3_nil_rankings(sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1314,6 +1320,8 @@ def on3_organizations_draft_class_by_state(
     organization_key: int,
     page: Optional[int] = None,
     page_size: Optional[int] = None,
+    year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1322,12 +1330,14 @@ def on3_organizations_draft_class_by_state(
     """Organizations draft class by state.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-class-by-state``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-state
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-state?year=2025&sportKey=1
 
     Args:
         organization_key: organization_key path parameter.
         page: page query parameter.
         page_size: pageSize query parameter.
+        year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1342,12 +1352,14 @@ def on3_organizations_draft_class_by_state(
     Example:
         Quick start::
 
-            on3_organizations_draft_class_by_state(organization_key=1867)
+            on3_organizations_draft_class_by_state(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "page": page,
         "pageSize": page_size,
+        "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1364,6 +1376,8 @@ def on3_organizations_draft_class_by_year(
     organization_key: int,
     page: Optional[int] = None,
     page_size: Optional[int] = None,
+    year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1372,12 +1386,14 @@ def on3_organizations_draft_class_by_year(
     """Organizations draft class by year.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-class-by-year``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-year
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-class-by-year?year=2025&sportKey=1
 
     Args:
         organization_key: organization_key path parameter.
         page: page query parameter.
         page_size: pageSize query parameter.
+        year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1392,12 +1408,14 @@ def on3_organizations_draft_class_by_year(
     Example:
         Quick start::
 
-            on3_organizations_draft_class_by_year(organization_key=1867)
+            on3_organizations_draft_class_by_year(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "page": page,
         "pageSize": page_size,
+        "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1412,6 +1430,8 @@ def on3_organizations_draft_class_by_year(
 
 def on3_organizations_draft_count_by_stars(
     organization_key: int,
+    year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1420,10 +1440,12 @@ def on3_organizations_draft_count_by_stars(
     """Organizations draft count by stars.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-count-by-stars``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-stars
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-stars?year=2025&sportKey=1
 
     Args:
         organization_key: organization_key path parameter.
+        year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1438,10 +1460,12 @@ def on3_organizations_draft_count_by_stars(
     Example:
         Quick start::
 
-            on3_organizations_draft_count_by_stars(organization_key=1867)
+            on3_organizations_draft_count_by_stars(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
+        "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1458,6 +1482,8 @@ def on3_organizations_draft_count_by_year(
     organization_key: int,
     page: Optional[int] = None,
     page_size: Optional[int] = None,
+    year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1466,12 +1492,14 @@ def on3_organizations_draft_count_by_year(
     """Organizations draft count by year.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-count-by-year``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-year
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-count-by-year?year=2025&sportKey=1
 
     Args:
         organization_key: organization_key path parameter.
         page: page query parameter.
         page_size: pageSize query parameter.
+        year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1486,12 +1514,14 @@ def on3_organizations_draft_count_by_year(
     Example:
         Quick start::
 
-            on3_organizations_draft_count_by_year(organization_key=1867)
+            on3_organizations_draft_count_by_year(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "page": page,
         "pageSize": page_size,
+        "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1507,6 +1537,7 @@ def on3_organizations_draft_count_by_year(
 def on3_organizations_draft_ranking_summary(
     organization_key: int,
     year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1515,11 +1546,12 @@ def on3_organizations_draft_ranking_summary(
     """Organizations draft ranking summary.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/draft-ranking-summary``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-ranking-summary
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/draft-ranking-summary?year=2025&sportKey=1
 
     Args:
         organization_key: organization_key path parameter.
         year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1534,11 +1566,12 @@ def on3_organizations_draft_ranking_summary(
     Example:
         Quick start::
 
-            on3_organizations_draft_ranking_summary(organization_key=1867)
+            on3_organizations_draft_ranking_summary(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1555,6 +1588,8 @@ def on3_organizations_drafted_players(
     organization_key: int,
     page: Optional[int] = None,
     page_size: Optional[int] = None,
+    year: Optional[int] = None,
+    sport_key: Optional[int] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1563,12 +1598,14 @@ def on3_organizations_drafted_players(
     """Organizations drafted players.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/drafted-players``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/drafted-players
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/drafted-players?year=2025&sportKey=1
 
     Args:
         organization_key: organization_key path parameter.
         page: page query parameter.
         page_size: pageSize query parameter.
+        year: year query parameter.
+        sport_key: sportKey query parameter.
         return_parsed: parse the payload through parse_on3_rdb -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1583,12 +1620,14 @@ def on3_organizations_drafted_players(
     Example:
         Quick start::
 
-            on3_organizations_drafted_players(organization_key=1867)
+            on3_organizations_drafted_players(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "page": page,
         "pageSize": page_size,
+        "year": year,
+        "sportKey": sport_key,
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},
     }
     _params.update(_caller_params)
@@ -1612,7 +1651,7 @@ def on3_organizations_drafts_by_stars_summary(
     """Organizations drafts by stars summary.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/drafts-by-stars-summary``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/drafts-by-stars-summary
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/drafts-by-stars-summary?year=2025
 
     Args:
         organization_key: organization_key path parameter.
@@ -1631,7 +1670,7 @@ def on3_organizations_drafts_by_stars_summary(
     Example:
         Quick start::
 
-            on3_organizations_drafts_by_stars_summary(organization_key=1867)
+            on3_organizations_drafts_by_stars_summary(organization_key=1867, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1662,7 +1701,7 @@ def on3_organizations_roster(
     """Organizations roster.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/organizations/{organization_key}/roster``
-    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/roster
+    Example URL: https://api.on3.com/public/rdb/v1/organizations/1867/roster?sportKey=1&year=2025
 
     Args:
         organization_key: organization_key path parameter.
@@ -1684,7 +1723,7 @@ def on3_organizations_roster(
     Example:
         Quick start::
 
-            on3_organizations_roster(organization_key=1867)
+            on3_organizations_roster(organization_key=1867, sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2351,7 +2390,7 @@ def on3_person_sport_rankings(
     """Person sport rankings.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/person-sport-rankings``
-    Example URL: https://api.on3.com/public/rdb/v1/person-sport-rankings
+    Example URL: https://api.on3.com/public/rdb/v1/person-sport-rankings?sportKey=1&year=2025
 
     Args:
         sport_key: sportKey query parameter.
@@ -2372,7 +2411,7 @@ def on3_person_sport_rankings(
     Example:
         Quick start::
 
-            on3_person_sport_rankings()
+            on3_person_sport_rankings(sport_key=1, year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3107,7 +3146,7 @@ def on3_quotes_key(
     """Quotes key.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/quotes/{key}``
-    Example URL: https://api.on3.com/public/rdb/v1/quotes/1
+    Example URL: https://api.on3.com/public/rdb/v1/quotes/26
 
     Args:
         key: key path parameter.
@@ -3125,7 +3164,7 @@ def on3_quotes_key(
     Example:
         Quick start::
 
-            on3_quotes_key(key=1)
+            on3_quotes_key(key=26)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3480,7 +3519,7 @@ def on3_team_ranking_bluechips_team_rankings(
     """Team ranking bluechips team rankings.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/team-ranking/{sport_slug}-{year}/bluechips-team-rankings``
-    Example URL: https://api.on3.com/public/rdb/v1/team-ranking/football-2025/bluechips-team-rankings
+    Example URL: https://api.on3.com/public/rdb/v1/team-ranking/1-2025/bluechips-team-rankings
 
     Args:
         sport_slug: sport_slug path parameter.
@@ -3499,7 +3538,7 @@ def on3_team_ranking_bluechips_team_rankings(
     Example:
         Quick start::
 
-            on3_team_ranking_bluechips_team_rankings(sport_slug='football', year=2025)
+            on3_team_ranking_bluechips_team_rankings(sport_slug='1', year=2025)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3787,7 +3826,7 @@ def on3_videos_video_key(
     """Videos video key.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/videos/{video_key}``
-    Example URL: https://api.on3.com/public/rdb/v1/videos/1
+    Example URL: https://api.on3.com/public/rdb/v1/videos/159962
 
     Args:
         video_key: video_key path parameter.
@@ -3805,7 +3844,7 @@ def on3_videos_video_key(
     Example:
         Quick start::
 
-            on3_videos_video_key(video_key=1)
+            on3_videos_video_key(video_key=159962)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

@@ -8,7 +8,7 @@ description: "MLB — additional Python functions — Models and calculators: as
 
 ### as_of_split {#as_of_split}
 
-`as_of_split(events: "'pl.DataFrame'", cutoff_date: 'Any', *, date_col: 'str' = 'game_date') -> "'pl.DataFrame'"`
+`as_of_split(events: 'pl.DataFrame', cutoff_date: 'Any', *, date_col: 'str' = 'game_date') -> 'pl.DataFrame'`
 
 Leakage boundary: rows strictly before `cutoff_date` only.
 
@@ -204,7 +204,7 @@ table = build_we_table(states, results)
 
 ### count_strike_run_value {#count_strike_run_value}
 
-`count_strike_run_value(pitches: "'pl.DataFrame'") -> "'pl.DataFrame'"`
+`count_strike_run_value(pitches: 'pl.DataFrame') -> 'pl.DataFrame'`
 
 Ball-to-strike run-expectancy delta per count, from `delta_run_exp`.
 
@@ -239,7 +239,7 @@ rv = count_strike_run_value(pitches)
 
 ### event_run_value {#event_run_value}
 
-`event_run_value(pitches: "'pl.DataFrame'", events: "'List[str]'") -> 'float'`
+`event_run_value(pitches: 'pl.DataFrame', events: 'list[str]') -> 'float'`
 
 Empirical run value of an event set, from mean `delta_run_exp`.
 
@@ -248,7 +248,7 @@ Empirical run value of an event set, from mean `delta_run_exp`.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pitches` | `DataFrame` |  | Pitch-level frame with an `events` column and `delta_run_exp`. |
-| `events` | `List[str]` |  | Statcast `events` values to average over (e.g. `["stolen_base_2b"]`). |
+| `events` | `list[str]` |  | Statcast `events` values to average over (e.g. `["stolen_base_2b"]`). |
 
 **Returns**
 
@@ -263,7 +263,7 @@ rv_sb = event_run_value(pitches, ["stolen_base_2b", "stolen_base_3b"])
 
 ### leverage_index {#leverage_index}
 
-`leverage_index(states: 'pl.DataFrame', we_table: 'pl.DataFrame', *, results: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`leverage_index(states: 'pl.DataFrame', we_table: 'pl.DataFrame', *, results: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Empirical (Tango) leverage index per base-out-score-inning state bucket.
 
@@ -282,7 +282,7 @@ if it lost, 0.5 for a game called tied), read from that PA's
 |---|---|---|---|
 | `states` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_run_expectancy.pbp_base_out_states`. |
 | `we_table` | `DataFrame` |  | Output of `build_we_table`. A single season's table is noisy to difference on low-swing states (the game's first PA moves WE by about 0.02); the published `mlb_leverage_index` tables pass one pooled across the 2015-2026 regular seasons, while the swings are still averaged over the season's own PAs. A bucket missing from this table is scored with the logistic prior `build_we_table` describes, not null. A seven-inning game reads the cell of a nine-inning game with as many innings left. |
-| `results` | `Optional[DataFrame]` | `None` | The game-level results `build_we_table` took, for their `scheduled_innings`. Every game counts as nine innings without them. |
+| `results` | `DataFrame \| None` | `None` | The game-level results `build_we_table` took, for their `scheduled_innings`. Every game counts as nine innings without them. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -410,7 +410,7 @@ transitions.filter((pl.col("from_base_state") == "123") & (pl.col("from_outs") =
 
 ### mlb_batter_projection {#mlb_batter_projection}
 
-`mlb_batter_projection(target_season: 'int', *, history: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_batter_projection(target_season: 'int', *, history: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Next-season xwOBA projection (Marcel + delta-method aging) for every batter.
 
@@ -435,7 +435,7 @@ regular-season expected stats too.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `target_season` | `int` |  | The season being projected. |
-| `history` | `Optional[DataFrame]` | `None` | Pre-built player-season history (`batter`, `season`, `age`, `xwoba`, `pa`). If `None`, uses `mlb_expected_stats` over `target_season - 3 .. target_season - 1`. |
+| `history` | `DataFrame \| None` | `None` | Pre-built player-season history (`batter`, `season`, `age`, `xwoba`, `pa`). If `None`, uses `mlb_expected_stats` over `target_season - 3 .. target_season - 1`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -464,7 +464,7 @@ proj.sort("proj_xwoba", descending=True).head()
 
 ### mlb_command_plus {#mlb_command_plus}
 
-`mlb_command_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_command_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score pitches with the bundled Command+/Location+ (②) run-value model.
 
@@ -519,7 +519,7 @@ out.group_by("pitcher").agg(pl.col("command_plus").mean()).sort("command_plus", 
 
 ### mlb_expected_home_runs {#mlb_expected_home_runs}
 
-`mlb_expected_home_runs(start_dt: 'str', end_dt: 'str', *, puller: 'Optional[Callable[..., pl.DataFrame]]' = None, park_factors: 'Optional[pl.DataFrame]' = None, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_expected_home_runs(start_dt: 'str', end_dt: 'str', *, puller: 'Callable[..., pl.DataFrame] | None' = None, park_factors: 'pl.DataFrame | None' = None, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per player-season park-neutral xHR, park-adjusted xHR, and HR-above-expected.
 
@@ -545,8 +545,8 @@ falls back to a postseason-only grid, with a `UserWarning`.
 |---|---|---|---|
 | `start_dt` | `str` |  | Pull start date, `YYYY-MM-DD`. |
 | `end_dt` | `str` |  | Pull end date, `YYYY-MM-DD`. |
-| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`; its frame must carry `game_type`. |
-| `park_factors` | `Optional[DataFrame]` | `None` | Pre-fetched park-factors frame (`team_id`, `hr_factor`); if `None`, fetched via `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_park_factors`. |
+| `puller` | `Callable[..., DataFrame] \| None` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`; its frame must carry `game_type`. |
+| `park_factors` | `DataFrame \| None` | `None` | Pre-fetched park-factors frame (`team_id`, `hr_factor`); if `None`, fetched via `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_park_factors`. |
 | `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -584,7 +584,7 @@ df.sort("hr_above_expected", descending=True).head()
 
 ### mlb_expected_stats {#mlb_expected_stats}
 
-`mlb_expected_stats(start_dt: 'str', end_dt: 'str', *, puller: 'Optional[Callable[..., pl.DataFrame]]' = None, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_expected_stats(start_dt: 'str', end_dt: 'str', *, puller: 'Callable[..., pl.DataFrame] | None' = None, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per player-season xwOBA/xBA/xSLG from an on-the-fly EV x LA empirical grid.
 
@@ -631,7 +631,7 @@ no regular-season rows falls back to a postseason-only grid, with a
 |---|---|---|---|
 | `start_dt` | `str` |  | Pull start date, `YYYY-MM-DD`. |
 | `end_dt` | `str` |  | Pull end date, `YYYY-MM-DD`. |
-| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`. Its frame must carry Savant's `game_type` column. |
+| `puller` | `Callable[..., DataFrame] \| None` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`. Its frame must carry Savant's `game_type` column. |
 | `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -727,7 +727,7 @@ re24.join(mlb_run_expectancy_matrix(pbp=pbp), on=["base_state", "outs"], suffix=
 
 ### mlb_pitch_classify {#mlb_pitch_classify}
 
-`mlb_pitch_classify(pitches: 'pl.DataFrame', *, max_components: 'int' = 6, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_pitch_classify(pitches: 'pl.DataFrame', *, max_components: 'int' = 6, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-pitcher Gaussian-mixture pitch reclassification.
 
@@ -819,7 +819,7 @@ mlb_prop_team_runs(5.5, 5.0, 4.5)
 
 ### mlb_props {#mlb_props}
 
-`mlb_props(matchups: 'pl.DataFrame', ratings: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_props(matchups: 'pl.DataFrame', ratings: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Expected team runs + strikeouts for a slate of matchups.
 
@@ -883,7 +883,7 @@ mlb_pythagenpat(800, 600, 162)
 
 ### mlb_pythagenpat_table {#mlb_pythagenpat_table}
 
-`mlb_pythagenpat_table(results: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_pythagenpat_table(results: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-(season, team) pythagenpat table from game-level results.
 
@@ -926,7 +926,7 @@ table = mlb_pythagenpat_table(results)
 
 ### mlb_run_expectancy_matrix {#mlb_run_expectancy_matrix}
 
-`mlb_run_expectancy_matrix(seasons: 'Union[int, List[int], None]' = None, *, pbp: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_run_expectancy_matrix(seasons: 'int | list[int] | None' = None, *, pbp: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Empirical RE24 run-expectancy matrix by base-out state.
 
@@ -942,8 +942,8 @@ artifact**.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, List[int], None]` | `None` | One season (int) or a list of seasons to collect via `sportsdataverse.mlb.mlb_api_extra.mlb_schedule`. Ignored when `pbp` is supplied. |
-| `pbp` | `Optional[DataFrame]` | `None` | Pre-collected parsed play-by-play frame (skips the network collector -- primarily for tests / offline reuse). |
+| `seasons` | `int \| list[int] \| None` | `None` | One season (int) or a list of seasons to collect via `sportsdataverse.mlb.mlb_api_extra.mlb_schedule`. Ignored when `pbp` is supplied. |
+| `pbp` | `DataFrame \| None` | `None` | Pre-collected parsed play-by-play frame (skips the network collector -- primarily for tests / offline reuse). |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -970,7 +970,7 @@ matrix.filter(pl.col("base_state") == "___").sort("outs")
 
 ### mlb_stuff_plus {#mlb_stuff_plus}
 
-`mlb_stuff_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_stuff_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score pitches with the bundled Stuff+ (①) run-value model.
 
@@ -1029,7 +1029,7 @@ out.filter(pl.col("pitch_type") == "FF").sort("stuff_plus", descending=True)
 
 ### mlb_swing_decision {#mlb_swing_decision}
 
-`mlb_swing_decision(start_dt: 'str', end_dt: 'str', *, puller: 'Optional[Callable[..., pl.DataFrame]]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_swing_decision(start_dt: 'str', end_dt: 'str', *, puller: 'Callable[..., pl.DataFrame] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per player-season swing/take run value + selective-aggression (SEAGER analog).
 
@@ -1055,7 +1055,7 @@ swing-rate table) from the pull itself, then per batter:
 |---|---|---|---|
 | `start_dt` | `str` |  | Pull start date, `YYYY-MM-DD`. |
 | `end_dt` | `str` |  | Pull end date, `YYYY-MM-DD`. |
-| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`. |
+| `puller` | `Callable[..., DataFrame] \| None` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -1087,7 +1087,7 @@ df.sort("selective_agg", descending=True).head()
 
 ### mlb_team_elo {#mlb_team_elo}
 
-`mlb_team_elo(results: 'pl.DataFrame', *, k: 'float' = 4.0, hfa: 'float' = 24.0, init: 'float' = 1500.0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_team_elo(results: 'pl.DataFrame', *, k: 'float' = 4.0, hfa: 'float' = 24.0, init: 'float' = 1500.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 As-of-date iterative Elo run-differential rating.
 
@@ -1136,7 +1136,7 @@ elo.group_by("home_team_id").agg(pl.col("home_rating_post").last())
 
 ### mlb_team_projection {#mlb_team_projection}
 
-`mlb_team_projection(seasons: 'Union[int, List[int], None]' = None, *, results: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_team_projection(seasons: 'int | list[int] | None' = None, *, results: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Combined pythagenpat + Elo team projection.
 
@@ -1144,8 +1144,8 @@ Combined pythagenpat + Elo team projection.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, List[int], None]` | `None` | Reserved for a future network-collector path (currently unused -- pass `results` directly; see `sportsdataverse.mlb.mlb_run_expectancy.mlb_run_expectancy_matrix` for the collector pattern this will follow once wired). |
-| `results` | `Optional[DataFrame]` | `None` | Game-level results (see `mlb_pythagenpat_table` and `mlb_team_elo` for the required columns). |
+| `seasons` | `int \| list[int] \| None` | `None` | Reserved for a future network-collector path (currently unused -- pass `results` directly; see `sportsdataverse.mlb.mlb_run_expectancy.mlb_run_expectancy_matrix` for the collector pattern this will follow once wired). |
+| `results` | `DataFrame \| None` | `None` | Game-level results (see `mlb_pythagenpat_table` and `mlb_team_elo` for the required columns). |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -1170,7 +1170,7 @@ projection = mlb_team_projection(results=results)
 
 ### mlb_win_expectancy {#mlb_win_expectancy}
 
-`mlb_win_expectancy(pbp: 'pl.DataFrame', results: 'pl.DataFrame', *, prior_weight: 'float' = 30000.0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_win_expectancy(pbp: 'pl.DataFrame', results: 'pl.DataFrame', *, prior_weight: 'float' = 30000.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Home win expectancy before each plate appearance, between two equal teams.
 
@@ -1218,7 +1218,7 @@ we.filter(pl.col("game_id") == "716390").sort("at_bat_index")
 
 ### mlb_win_probability_added {#mlb_win_probability_added}
 
-`mlb_win_probability_added(we: 'pl.DataFrame', *, perspective: 'str' = 'home', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_win_probability_added(we: 'pl.DataFrame', *, perspective: 'str' = 'home', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-play win-probability-added from a `mlb_win_expectancy` frame.
 
@@ -1297,7 +1297,7 @@ states = pbp_base_out_states(pbp)
 
 ### pearson_corr {#pearson_corr}
 
-`pearson_corr(a: "'np.ndarray'", b: "'np.ndarray'") -> 'float'`
+`pearson_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
 
 Pearson correlation coefficient between two 1-D arrays.
 

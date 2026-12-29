@@ -148,6 +148,56 @@ def _drop_zero_turnover_games(paired: pl.DataFrame) -> pl.DataFrame:
     return paired.filter(~zero)
 
 
+def _team_box_totals(team_box: pl.DataFrame) -> pl.DataFrame:
+    """Normalize team IDs and box fields, then estimate possessions for each side independently."""
+    # The pros' 0.44, not the college 0.475 (sportsdataverse._common.possessions): the pregame constants
+    # (hfa, margin_sd, em_scale, avg_tempo, bubble_adj_em) are a fixed point fit with this engine at 0.44.
+    # A refit at 0.475 (2026-11-26, tools/models/mbb_prediction/fit_pregame.py) passed its pre-registered
+    # 2025-2026 pregame gate in both leagues (Brier, margin MAE and calibration slope within 2 SEs). It
+    # stays at 0.44 by the owner's decision: the player WAR constants and the recruiting and transfer models
+    # were fit on this engine at 0.44 and would all need refitting (their pinned gates fail on the 0.475 engine;
+    # refit commit 51a86ae3e46), for a negligible forecast gain.
+    ft_w = PRO_FT_POSSESSION_WEIGHT
+    return team_box.select(
+        id_text(team_box, "game_id"),
+        id_text(team_box, "team_id"),
+        pl.col("field_goals_attempted").cast(pl.Float64).alias("fga"),
+        pl.col("offensive_rebounds").cast(pl.Float64).alias("orb"),
+        _turnovers(team_box).alias("tov"),
+        pl.col("free_throws_attempted").cast(pl.Float64).alias("fta"),
+        pl.col("team_score").cast(pl.Float64).alias("pts"),
+    ).with_columns((pl.col("fga") - pl.col("orb") + pl.col("tov") + ft_w * pl.col("fta")).alias("team_poss"))
+
+
+def _paired_totals(box: pl.DataFrame) -> pl.DataFrame:
+    """Share the mean possession count between opponents before computing efficiencies."""
+    opp = box.select(
+        "game_id",
+        pl.col("team_id").alias("opp_team_id"),
+        pl.col("team_poss").alias("opp_poss"),
+        pl.col("pts").alias("opp_pts"),
+        pl.col("tov").alias("opp_tov"),
+    )
+    return (
+        box.join(opp, on="game_id")
+        .filter(pl.col("team_id") != pl.col("opp_team_id"))
+        .with_columns((0.5 * (pl.col("team_poss") + pl.col("opp_poss"))).alias("poss"))
+    )
+
+
+def _efficiency_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
+    """Normalize IDs, date and game context to the columns needed for efficiency."""
+    return schedule.select(
+        id_text(schedule, "game_id"),
+        pl.col("season").cast(pl.Int64),
+        as_date(pl.col("date")),
+        id_text(schedule, "home_team_id"),
+        id_text(schedule, "away_team_id"),
+        pl.col("neutral_site").cast(pl.Boolean),
+        overtime_periods(schedule),
+    )
+
+
 def raw_game_efficiency(
     schedule: pl.DataFrame, team_box: pl.DataFrame, *, pace_prior_poss: float | None = None
 ) -> pl.DataFrame:
@@ -217,51 +267,12 @@ def raw_game_efficiency(
         or any(c not in schedule.columns for c in _SCHED_REQUIRED)
     ):
         return pl.DataFrame(schema=_EFF_SCHEMA)
-    # The pros' 0.44, not the college 0.475 (sportsdataverse._common.possessions): the pregame constants
-    # (hfa, margin_sd, em_scale, avg_tempo, bubble_adj_em) are a fixed point fit with this engine at 0.44.
-    # A refit at 0.475 (2026-11-26, tools/models/mbb_prediction/fit_pregame.py) passed its pre-registered
-    # 2025-2026 pregame gate in both leagues (Brier, margin MAE and calibration slope within 2 SEs). It
-    # stays at 0.44 by the owner's decision: the player WAR constants and the recruiting and transfer models
-    # were fit on this engine at 0.44 and would all need refitting (their pinned gates fail on the 0.475 engine;
-    # refit commit 51a86ae3e46), for a negligible forecast gain.
-    ft_w = PRO_FT_POSSESSION_WEIGHT
-    box = team_box.select(
-        id_text(team_box, "game_id"),
-        id_text(team_box, "team_id"),
-        pl.col("field_goals_attempted").cast(pl.Float64).alias("fga"),
-        pl.col("offensive_rebounds").cast(pl.Float64).alias("orb"),
-        _turnovers(team_box).alias("tov"),
-        pl.col("free_throws_attempted").cast(pl.Float64).alias("fta"),
-        pl.col("team_score").cast(pl.Float64).alias("pts"),
-    ).with_columns((pl.col("fga") - pl.col("orb") + pl.col("tov") + ft_w * pl.col("fta")).alias("team_poss"))
-
-    opp = box.select(
-        "game_id",
-        pl.col("team_id").alias("opp_team_id"),
-        pl.col("team_poss").alias("opp_poss"),
-        pl.col("pts").alias("opp_pts"),
-        pl.col("tov").alias("opp_tov"),
-    )
-    paired = (
-        box.join(opp, on="game_id")
-        .filter(pl.col("team_id") != pl.col("opp_team_id"))
-        .with_columns((0.5 * (pl.col("team_poss") + pl.col("opp_poss"))).alias("poss"))
-    )
-    paired = drop_unusable_possession_rows(paired)
+    paired = drop_unusable_possession_rows(_paired_totals(_team_box_totals(team_box)))
     paired = paired.with_columns(
         (100.0 * pl.col("pts") / pl.col("poss")).alias("off_eff"),
         (100.0 * pl.col("opp_pts") / pl.col("poss")).alias("def_eff"),
     )
-
-    sched = schedule.select(
-        id_text(schedule, "game_id"),
-        pl.col("season").cast(pl.Int64),
-        as_date(pl.col("date")),
-        id_text(schedule, "home_team_id"),
-        id_text(schedule, "away_team_id"),
-        pl.col("neutral_site").cast(pl.Boolean),
-        overtime_periods(schedule),
-    )
+    sched = _efficiency_schedule(schedule)
 
     return (
         _drop_zero_turnover_games(paired.join(sched, on="game_id", how="inner"))
@@ -908,6 +919,30 @@ def _normalize_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
 _NOT_FROM_SCORES = ("adj_o", "adj_d", "adj_tempo", "raw_o", "raw_d", "adj_o_blend", "adj_d_blend")
 
 
+def _rank_teams(ratings: pl.DataFrame, tempo: pl.DataFrame, blend: pl.DataFrame, scored: list[int]) -> pl.DataFrame:
+    """Rank within each season and withhold metrics a score-only season cannot supply."""
+    return (
+        ratings.join(tempo, on=["season", "team_id"], how="left")
+        .join(blend, on=["season", "team_id"], how="left", validate="1:1")
+        .with_columns(
+            pl.col("adj_em_blend")
+            .rank(method="dense", descending=True)
+            .over("season")
+            .cast(pl.Int64)
+            .alias("rank_blend"),
+            pl.col("adj_em").rank(method="dense", descending=True).over("season").cast(pl.Int64).alias("rank"),
+            ((pl.col("adj_em") - pl.col("adj_em").mean().over("season")) / pl.col("adj_em").std().over("season")).alias(
+                "adj_em_z"
+            ),
+        )
+        .with_columns(
+            pl.when(pl.col("season").is_in(scored)).then(None).otherwise(pl.col(c)).alias(c) for c in _NOT_FROM_SCORES
+        )
+        .select(list(_RATINGS_SCHEMA))
+        .sort(["season", "rank"])
+    )
+
+
 def mbb_team_ratings(
     seasons: int | list[int], *, league: str = "mens", return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
@@ -987,27 +1022,7 @@ def mbb_team_ratings(
             for s in eff.get_column("season").unique().sort().to_list()
         ]
         blend = _blend_ratings(eff, ratings, pl.concat(priors), league=league)
-        out = (
-            ratings.join(tempo, on=["season", "team_id"], how="left")
-            .join(blend, on=["season", "team_id"], how="left", validate="1:1")
-            .with_columns(
-                pl.col("adj_em_blend")
-                .rank(method="dense", descending=True)
-                .over("season")
-                .cast(pl.Int64)
-                .alias("rank_blend"),
-                pl.col("adj_em").rank(method="dense", descending=True).over("season").cast(pl.Int64).alias("rank"),
-                (
-                    (pl.col("adj_em") - pl.col("adj_em").mean().over("season")) / pl.col("adj_em").std().over("season")
-                ).alias("adj_em_z"),
-            )
-            .with_columns(
-                pl.when(pl.col("season").is_in(scored)).then(None).otherwise(pl.col(c)).alias(c)
-                for c in _NOT_FROM_SCORES
-            )
-            .select(list(_RATINGS_SCHEMA))
-            .sort(["season", "rank"])
-        )
+        out = _rank_teams(ratings, tempo, blend, scored)
 
     return out.to_pandas() if return_as_pandas else out
 

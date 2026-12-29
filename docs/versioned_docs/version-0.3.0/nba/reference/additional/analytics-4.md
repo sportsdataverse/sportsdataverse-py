@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — Analytics: nba_l2m–nba_p
 
 ### nba_l2m_games {#nba_l2m_games}
 
-`nba_l2m_games(season: 'int | str', *, return_as_pandas: 'bool' = False, proxy: 'dict | None' = None) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_l2m_games(season: 'int | str', *, return_as_pandas: 'bool' = False, proxy: 'dict | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch the list of games with Last Two Minute reports for an NBA season.
 
@@ -470,7 +470,7 @@ refs.sort("fouls_per_game", descending=True).select("official_name", "games", "f
 
 ### nba_play_context {#nba_play_context}
 
-`nba_play_context(game_id: 'str', league_id: 'str' = '00', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nba_play_context(game_id: 'str', league_id: 'str' = '00', *, transition_seconds: 'float' = 6.0, transition_variant: 'str' = 'hoop_math', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Fetch one game and return its possessions with the full CTG play-context surface.
 
@@ -576,7 +576,7 @@ feats = nba_play_style_features(2025, side="defense", entity="team")
 
 ### nba_player_ages {#nba_player_ages}
 
-`nba_player_ages(season: 'str', *, league_id: 'str' = '00', fetch: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'pl.DataFrame'`
+`nba_player_ages(season: 'str', *, league_id: 'str' = '00', fetch: 'Callable[..., pl.DataFrame] | None' = None) -> 'pl.DataFrame'`
 
 Per-player age for a season (bulk), for the DARKO aging curve.
 
@@ -586,7 +586,7 @@ Per-player age for a season (bulk), for the DARKO aging curve.
 |---|---|---|---|
 | `season` | `str` |  | NBA season, e.g. `"2023-24"`. |
 | `league_id` | `str` | `'00'` | LeagueID (`"00"` NBA). |
-| `fetch` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable `nba_stats_leaguedashplayerbiostats` replacement for offline tests. |
+| `fetch` | `Callable[..., DataFrame] \| None` | `None` | Injectable `nba_stats_leaguedashplayerbiostats` replacement for offline tests. |
 
 **Returns**
 

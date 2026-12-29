@@ -3,6 +3,7 @@
 uv run python tests/fixtures/hockeytech/shot_games/_capture.py
 uv run python tests/fixtures/hockeytech/shot_games/_capture.py --forward
 uv run python tests/fixtures/hockeytech/shot_games/_capture.py --december
+uv run python tests/fixtures/hockeytech/shot_games/_capture.py --late
 """
 
 from __future__ import annotations
@@ -53,16 +54,18 @@ def capture(league: str, game: int, destination: Path = HERE) -> None:
     (destination / f"{league}_{game}.json.gz").write_bytes(gzip.compress(saved.encode(), mtime=0))
 
 
-def capture_forward(*, december: bool = False) -> None:
+def capture_forward(window: str) -> None:
     """Freeze five finals per league in schedule order, independent of results and missing features."""
     destination = HERE / "2027"
-    if december:
-        destination /= "december"
+    if window != "opening":
+        destination /= window
     destination.mkdir(parents=True, exist_ok=True)
     for league in GAMES:
         time.sleep(1)
         schedule = build_family(league)[f"{league}_schedule"](season=2027)
-        if december:
+        if window == "late":
+            schedule = schedule.filter(pl.col("game_date") >= "2026-12-15")
+        elif window == "december":
             schedule = schedule.filter(pl.col("game_date").str.starts_with("2026-12-"))
         finals = schedule.filter(pl.col("game_status").str.starts_with("Final")).sort("game_date", "game_id")
         if finals.height < 5:
@@ -76,9 +79,10 @@ if __name__ == "__main__":
     panel = parser.add_mutually_exclusive_group()
     panel.add_argument("--forward", action="store_true", help="capture the opening 2026–27 holdout")
     panel.add_argument("--december", action="store_true", help="capture the December 2026 holdout")
+    panel.add_argument("--late", action="store_true", help="capture the first finals from December 15 onward")
     args = parser.parse_args()
-    if args.forward or args.december:
-        capture_forward(december=args.december)
+    if args.forward or args.december or args.late:
+        capture_forward("late" if args.late else "december" if args.december else "opening")
     else:
         for lg, games in GAMES.items():
             for game_id in games:

@@ -74,7 +74,8 @@ from __future__ import annotations
 import re
 from datetime import date as date_cls
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
+from collections.abc import Callable
 
 import polars as pl
 
@@ -101,10 +102,10 @@ __all__ = [
 #: stats.ncaa.org sport shares (:mod:`sportsdataverse.scrape.ncaa.seasons`). Kept for callers of the
 #: bigballR-era dict; new code should call :func:`~sportsdataverse.scrape.ncaa.seasons
 #: .ncaa_season_division_id`, which also resolves a season opened after the package was built.
-NCAA_MBB_SEASON_DIVISIONS: "dict[str, int]" = _d1_ids_by_label("MBB")
+NCAA_MBB_SEASON_DIVISIONS: dict[str, int] = _d1_ids_by_label("MBB")
 
 #: WBB D-I ``season_divisions`` ids by season label, from the same table.
-NCAA_WBB_SEASON_DIVISIONS: "dict[str, int]" = _d1_ids_by_label("WBB")
+NCAA_WBB_SEASON_DIVISIONS: dict[str, int] = _d1_ids_by_label("WBB")
 
 # Deliberate fix of R's sub() (first-char-only) normalization (M:1216-1217):
 # strip EVERY character outside R's keep-class [[:alnum:]=.].
@@ -116,7 +117,7 @@ _CONF_NORM_RE = re.compile(r"[^0-9A-Za-z=.]")
 #: season. The first label is the current stats.ncaa.org / NCAA.com one; the
 #: rest are bigballR's abbreviation (all_functions.R:1218-1253, identical in
 #: wbigballR; ids are cross-sport) and the older or long-form names.
-_NCAA_BB_CONFERENCE_LABELS: "dict[int, tuple[str, ...]]" = {
+_NCAA_BB_CONFERENCE_LABELS: dict[int, tuple[str, ...]] = {
     821: ("ACC", "Atlantic Coast Conference"),
     845: ("America East", "America East Conference"),
     823: ("American", "AAC", "The American", "American Athletic Conference", "American Conference"),
@@ -157,7 +158,7 @@ _NCAA_BB_CONFERENCE_LABELS: "dict[int, tuple[str, ...]]" = {
 #: :func:`_resolve_conference_id` (lowercased, every non-``[0-9A-Za-z=.]``
 #: character stripped), so ``"UAC "``, ``"Pac-12"`` and ``"big ten"`` all hit.
 #: ``"all"`` -> 0 asks for every conference.
-NCAA_BB_CONFERENCE_IDS: "dict[str, int]" = {
+NCAA_BB_CONFERENCE_IDS: dict[str, int] = {
     _CONF_NORM_RE.sub("", label).lower(): cid for cid, labels in _NCAA_BB_CONFERENCE_LABELS.items() for label in labels
 }
 
@@ -166,7 +167,7 @@ NCAA_BB_CONFERENCE_IDS: "dict[str, int]" = {
 #: Home_Losses, Away_Wins, Away_Losses``; M:1402-1420). Scores/ids/attendance
 #: stay Utf8 — R emits them as character, and score cells legitimately hold
 #: ``"Canceled"`` / ``"Ppd"`` for unplayed games.
-SCOREBOARD_SCHEMA: "dict[str, pl.DataType]" = {
+SCOREBOARD_SCHEMA: dict[str, pl.DataType] = {
     "date": pl.Utf8,
     "start_time": pl.Utf8,
     "home": pl.Utf8,
@@ -200,14 +201,14 @@ def _empty_scoreboard() -> pl.DataFrame:
     return pl.DataFrame(schema=SCOREBOARD_SCHEMA)
 
 
-def _clean_team(raw: Optional[str]) -> Optional[str]:
+def _clean_team(raw: str | None) -> str | None:
     """Strip the record tail then the rank prefix (M:1385-1386)."""
     if raw is None:
         return None
     return _RANK_STRIP_RE.sub("", _RECORD_STRIP_RE.sub("", raw))
 
 
-def _extract_int(pattern: "re.Pattern[str]", raw: Optional[str]) -> Optional[int]:
+def _extract_int(pattern: re.Pattern[str], raw: str | None) -> int | None:
     """First capture of *pattern* in *raw* as int, else None (R: NA)."""
     if raw is None:
         return None
@@ -215,11 +216,60 @@ def _extract_int(pattern: "re.Pattern[str]", raw: Optional[str]) -> Optional[int
     return int(m.group(1)) if m else None
 
 
+def _scoreboard_rows(html: str) -> list[list[str]]:
+    """Preserve nested score rows, since each game consumes a block of five."""
+    soup = parse_html(html)
+    table = soup.find("table")
+    if table is None:
+        # R: stop("No Games Table Found") (M:1337).
+        raise ValueError("No Games Table Found")
+
+    # Rows = every descendant <tr> that has direct <td> children (the th-only
+    # header row drops out; the nested line-score tables' rows stay, matching
+    # both R engines' recursive row walk that makes the 5-row block math work).
+    rows: list[list[str]] = []
+    for tr in table.find_all("tr"):
+        tds = tr.find_all("td", recursive=False)
+        if tds:
+            rows.append([jsoup_text(td) for td in tds])
+
+    return rows
+
+
+def _scoreboard_game_ids(
+    html: str, season_id: int | None, away_scores: list[str | None], box_present: list[bool]
+) -> list[str | None]:
+    """Map contest links only to games with an available box score."""
+    game_ids = _GAME_ID_RE.findall(html)
+    if season_id is not None:
+        game_ids = [g for g in game_ids if g != str(season_id)]
+
+    # R: id_found[!away_score %in% c("Canceled","Ppd") & box_score_present]
+    #    <- game_ids (M:1366-1367). NA away_score passes the %in% filter in R
+    # (NA %in% c(...) is FALSE), so None passes here too.
+    assignable = [a not in ("Canceled", "Ppd") and b for a, b in zip(away_scores, box_present, strict=True)]
+    n_assignable = sum(assignable)
+    if len(game_ids) != n_assignable:
+        # Deliberate divergence: R silently recycles on mismatch (spec §2
+        # R-gotcha) — that can only mis-key games, so fail loudly instead.
+        raise ValueError(
+            f"scoreboard game-id count mismatch: {len(game_ids)} /contests/ links "
+            f"vs {n_assignable} assignable games — page layout drift?"
+        )
+    id_found: list[str | None] = [None] * len(away_scores)
+    id_iter = iter(game_ids)
+    for i, ok in enumerate(assignable):
+        if ok:
+            id_found[i] = next(id_iter)
+
+    return id_found
+
+
 def parse_ncaa_bb_scoreboard(
     html: str,
     date: str,
     *,
-    season_id: Optional[int] = None,
+    season_id: int | None = None,
 ) -> pl.DataFrame:
     """Parse a stats.ncaa.org scoreboard page into one row per game.
 
@@ -272,38 +322,29 @@ def parse_ncaa_bb_scoreboard(
 
             df.filter(pl.col("game_id").is_not_null()).select("game_id", "home", "away")
     """
-    soup = parse_html(html)
-    table = soup.find("table")
-    if table is None:
-        # R: stop("No Games Table Found") (M:1337).
-        raise ValueError("No Games Table Found")
+    rows = _scoreboard_rows(html)
+    return _scoreboard_frame(rows, html, season_id)
 
-    # Rows = every descendant <tr> that has direct <td> children (the th-only
-    # header row drops out; the nested line-score tables' rows stay, matching
-    # both R engines' recursive row walk that makes the 5-row block math work).
-    rows: "list[list[str]]" = []
-    for tr in table.find_all("tr"):
-        tds = tr.find_all("td", recursive=False)
-        if tds:
-            rows.append([jsoup_text(td) for td in tds])
 
+def _scoreboard_frame(rows: list[list[str]], html: str, season_id: int | None) -> pl.DataFrame:
+    """Read five-row game blocks, dropping a ragged tail before assigning contest ids."""
     n_games = len(rows) // 5  # R: 1:(nrow(table)/5) truncates a ragged tail.
     if n_games == 0:
         return _empty_scoreboard()
 
-    def cell(r: int, c: int) -> Optional[str]:
+    def cell(r: int, c: int) -> str | None:
         """0-based cell lookup; short rows read as None (R's NA padding)."""
         row = rows[r]
         return row[c] if c < len(row) else None
 
-    game_dates: "list[str]" = []
-    away_teams: "list[Optional[str]]" = []
-    home_teams: "list[Optional[str]]" = []
-    away_scores: "list[Optional[str]]" = []
-    home_scores: "list[Optional[str]]" = []
-    attendance: "list[Optional[str]]" = []
-    neutral_site: "list[Optional[bool]]" = []
-    box_present: "list[bool]" = []
+    game_dates: list[str] = []
+    away_teams: list[str | None] = []
+    home_teams: list[str | None] = []
+    away_scores: list[str | None] = []
+    home_scores: list[str | None] = []
+    attendance: list[str | None] = []
+    neutral_site: list[bool | None] = []
+    box_present: list[bool] = []
     for i in range(n_games):
         s = i * 5
         game_dates.append(cell(s, 0) or "")  # V1[start] (M:1348)
@@ -316,27 +357,7 @@ def parse_ncaa_bb_scoreboard(
         home_scores.append(cell(s + 3, 2))  # V3[start+3] (M:1354)
         box_present.append(cell(s + 4, 0) == "Box Score")  # V1[start+4] (M:1358)
 
-    game_ids = _GAME_ID_RE.findall(html)
-    if season_id is not None:
-        game_ids = [g for g in game_ids if g != str(season_id)]
-
-    # R: id_found[!away_score %in% c("Canceled","Ppd") & box_score_present]
-    #    <- game_ids (M:1366-1367). NA away_score passes the %in% filter in R
-    # (NA %in% c(...) is FALSE), so None passes here too.
-    assignable = [a not in ("Canceled", "Ppd") and b for a, b in zip(away_scores, box_present)]
-    n_assignable = sum(assignable)
-    if len(game_ids) != n_assignable:
-        # Deliberate divergence: R silently recycles on mismatch (spec §2
-        # R-gotcha) — that can only mis-key games, so fail loudly instead.
-        raise ValueError(
-            f"scoreboard game-id count mismatch: {len(game_ids)} /contests/ links "
-            f"vs {n_assignable} assignable games — page layout drift?"
-        )
-    id_found: "list[Optional[str]]" = [None] * n_games
-    id_iter = iter(game_ids)
-    for i, ok in enumerate(assignable):
-        if ok:
-            id_found[i] = next(id_iter)
+    id_found = _scoreboard_game_ids(html, season_id, away_scores, box_present)
 
     return pl.DataFrame(
         {
@@ -380,7 +401,7 @@ def _resolve_conference_id(conference: str) -> int:
     return cid
 
 
-def _season_id_for_date(d: date_cls, league: str, fetch_html: "Optional[Callable[[str], str]]" = None) -> int:
+def _season_id_for_date(d: date_cls, league: str, fetch_html: Callable[[str], str] | None = None) -> int:
     """Resolve the D-I ``season_divisions`` id for the season *d* falls in.
 
     NCAA's academic year turns over on July 1, so a date belongs to academic year ``d.year + 1``
@@ -400,11 +421,11 @@ def _season_id_for_date(d: date_cls, league: str, fetch_html: "Optional[Callable
 
 
 def _ncaa_bb_date_games(
-    date: Optional[str],
+    date: str | None,
     *,
     conference: str,
-    conference_id: Optional[int],
-    fetcher: "Optional[NcaaFetcher]",
+    conference_id: int | None,
+    fetcher: NcaaFetcher | None,
     league: str,
 ) -> pl.DataFrame:
     """Shared fetch-and-parse core behind the MBB/WBB date-games scrapers.
@@ -434,7 +455,7 @@ def _ncaa_bb_date_games(
     d = datetime.strptime(date, "%m/%d/%Y").date()
     cid = conference_id if conference_id is not None else _resolve_conference_id(conference)
 
-    def _fetch(f: "NcaaFetcher") -> "tuple[int, str]":
+    def _fetch(f: NcaaFetcher) -> tuple[int, str]:
         # One session serves both the (rare) live season-id lookup and the scoreboard itself.
         # force=True on the lookup: it runs only for an unknown season, so a cached page predates it.
         sid = _season_id_for_date(d, league, lambda p: f.fetch_html(p, force=True))
@@ -457,34 +478,34 @@ def _ncaa_bb_date_games(
 
 @overload
 def ncaa_mbb_date_games(
-    date: Optional[str] = ...,
+    date: str | None = ...,
     *,
     conference: str = ...,
-    conference_id: Optional[int] = ...,
-    fetcher: "Optional[NcaaFetcher]" = ...,
+    conference_id: int | None = ...,
+    fetcher: NcaaFetcher | None = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
 
 @overload
 def ncaa_mbb_date_games(
-    date: Optional[str] = ...,
+    date: str | None = ...,
     *,
     conference: str = ...,
-    conference_id: Optional[int] = ...,
-    fetcher: "Optional[NcaaFetcher]" = ...,
+    conference_id: int | None = ...,
+    fetcher: NcaaFetcher | None = ...,
     return_as_pandas: Literal[True],
-) -> "pd.DataFrame": ...
+) -> pd.DataFrame: ...
 
 
 def ncaa_mbb_date_games(
-    date: Optional[str] = None,
+    date: str | None = None,
     *,
     conference: str = "All",
-    conference_id: Optional[int] = None,
-    fetcher: "Optional[NcaaFetcher]" = None,
+    conference_id: int | None = None,
+    fetcher: NcaaFetcher | None = None,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> pl.DataFrame | pd.DataFrame:
     """Discover every NCAA MBB game played on a date (bigballR ``get_date_games``).
 
     Fetches ``stats.ncaa.org/season_divisions/{sid}/scoreboards`` for the

@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 import warnings
-from typing import TYPE_CHECKING, Dict, List, Optional, Tuple, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -65,7 +65,7 @@ _CONTEST_ID_RE = re.compile(r"contests/(\d+)/")
 _RANK_RE = re.compile(r"[#0-9+] (.*)$")
 _WS_RE = re.compile(r"\s+")
 
-_SCHEDULE_SCHEMA: Dict[str, type] = {
+_SCHEDULE_SCHEMA: dict[str, type] = {
     "game_date": pl.Utf8,
     "home": pl.Utf8,
     "home_score": pl.Int64,
@@ -90,7 +90,7 @@ _ROSTER_HEADER_SNAKE = {
     "Hometown": "hometown",
     "High School": "high_school",
 }
-_ROSTER_SCHEMA: Dict[str, type] = {
+_ROSTER_SCHEMA: dict[str, type] = {
     **{c: pl.Utf8 for c in _ROSTER_HEADER_SNAKE.values()},
     "player": pl.Utf8,
     "clean_name": pl.Utf8,
@@ -103,12 +103,12 @@ _ROSTER_SCHEMA: Dict[str, type] = {
 _PLAYER_HREF_RE = re.compile(r"/players/(\d+)")
 
 
-def _cell(el: "Tag") -> str:
+def _cell(el: Tag) -> str:
     """Cell text, whitespace-collapsed + trimmed (rvest/readHTMLTable parity)."""
     return _WS_RE.sub(" ", el.get_text()).strip()
 
 
-def _find_table(html: str, required: Tuple[str, ...]) -> Optional["Tag"]:
+def _find_table(html: str, required: tuple[str, ...]) -> Tag | None:
     """First ``<table>`` whose ``<th>`` headers include all of *required*.
 
     R takes ``readHTMLTable(html)[[1]]`` (first table); header-matching is the
@@ -123,7 +123,7 @@ def _find_table(html: str, required: Tuple[str, ...]) -> Optional["Tag"]:
     return None
 
 
-def _r_split_at(s: str) -> List[str]:
+def _r_split_at(s: str) -> list[str]:
     """``strsplit(s, "@")`` with R semantics (trailing empty pieces dropped)."""
     parts = s.split("@")
     while len(parts) > 1 and parts[-1] == "":
@@ -131,7 +131,7 @@ def _r_split_at(s: str) -> List[str]:
     return parts
 
 
-def _clean_pieces(pieces: List[str], team_set: "set[str]") -> List[str]:
+def _clean_pieces(pieces: list[str], team_set: set[str]) -> list[str]:
     """Rank-prefix strip + incremental-prefix team matching (R :1555-1571).
 
     Per piece, take the text after a ``"...] "`` rank prefix (fallback: the
@@ -139,12 +139,12 @@ def _clean_pieces(pieces: List[str], team_set: "set[str]") -> List[str]:
     prefix one character at a time until it hits a known team name (handles
     names glued to venue text); an exhausted search keeps the whole piece.
     """
-    t: List[str] = []
+    t: list[str] = []
     for x in pieces:
         m = _RANK_RE.search(x)
         t.append(m.group(1) if m is not None else x)
     if not any(p.strip() in team_set for p in t):
-        out: List[str] = []
+        out: list[str] = []
         for p in t:
             i = 1
             while p[:i] not in team_set and i <= len(p):
@@ -154,7 +154,7 @@ def _clean_pieces(pieces: List[str], team_set: "set[str]") -> List[str]:
     return t
 
 
-def _parse_result(result: Optional[str]) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+def _parse_result(result: str | None) -> tuple[str | None, str | None, str | None]:
     """R :1627-1644 -> ``(selected_score, opponent_score, detail)``.
 
     ``selected_score`` is the scraped team's score ("W"/"L" stripped),
@@ -165,9 +165,9 @@ def _parse_result(result: Optional[str]) -> Tuple[Optional[str], Optional[str], 
         # R strsplit("") -> character(0): both scores NA.
         return None, None, None
     parts = result.split("-")
-    selected: Optional[str] = parts[0].replace("L", "").replace("W", "").strip()
-    opponent: Optional[str] = None
-    detail: Optional[str] = None
+    selected: str | None = parts[0].replace("L", "").replace("W", "").strip()
+    opponent: str | None = None
+    detail: str | None = None
     if len(parts) > 1:
         opp_raw = parts[1].strip()
         paren = opp_raw.split("(")
@@ -179,9 +179,72 @@ def _parse_result(result: Optional[str]) -> Tuple[Optional[str], Optional[str], 
     return selected, opponent, detail
 
 
-def _dash_na(value: Optional[str]) -> Optional[str]:
+def _dash_na(value: str | None) -> str | None:
     """R :1667 ``team_data[team_data == "-"] <- NA`` (site's blank marker)."""
     return None if value == "-" else value
+
+
+def _schedule_rows(table: Tag, data_rows: list[Tag]) -> list[dict[str, str | None]]:
+    """Read the schedule cells in page order, ignoring each game's detail row."""
+    header = [_cell(th) for th in table.find_all("th")]
+    idx = {name: header.index(name) for name in ("Date", "Opponent", "Result", "Attendance") if name in header}
+    # R :1538 -- the table ships doubled rows; keep the odd (1-based) ones.
+    data_rows = data_rows[::2]
+
+    def _at(cells: list[Tag], name: str) -> str | None:
+        i = idx.get(name)
+        if i is None or i >= len(cells):
+            return None
+        return _cell(cells[i])
+
+    rows: list[dict[str, str | None]] = []
+    for tr in data_rows:
+        cells = tr.find_all("td")
+        opponent = _at(cells, "Opponent")
+        if opponent is None:  # R :1539 -- drop is.na(Opponent) rows
+            continue
+        rows.append(
+            {
+                "date": _at(cells, "Date"),
+                "opponent": opponent,
+                "result": _at(cells, "Result"),
+                "attendance": _at(cells, "Attendance"),
+            }
+        )
+    return rows
+
+
+def _schedule_site(opp: str, team_set: set[str]) -> tuple[str | None, str | None, bool]:
+    """Keep the venue for the neutral flag, but strip it for the team lookup."""
+    with_detail = _EVENT_SUFFIX_RE.sub("", opp)
+    opp_clean = _VENUE_RE.sub("", with_detail)
+    pieces = _clean_pieces(_r_split_at(opp_clean), team_set)
+    pieces_detail = _clean_pieces(_r_split_at(with_detail), team_set)
+
+    # R :1594-1622 -- leading "@" => opponent is home; else opponent away.
+    opp_is_home = len(pieces) > 1 and pieces[0] == ""
+    home_team = pieces[1].strip() if opp_is_home else None
+    away_team = None if opp_is_home else pieces[0].strip()
+    is_neutral = len(pieces_detail) == 2 and pieces_detail[0] != ""
+    return home_team, away_team, is_neutral
+
+
+def _schedule_game(
+    row: dict[str, str | None], team_name: str | None, team_set: set[str]
+) -> dict[str, str | int | bool | None]:
+    home, away, neutral = _schedule_site(row["opponent"] or "", team_set)
+    selected, opponent, detail = _parse_result(row["result"])
+    attendance = (row["attendance"] or "").replace(",", "")
+    return {
+        "game_date": _dash_na(row["date"]),
+        "home": _dash_na(home if home is not None else team_name),
+        "home_score": _dash_na(opponent if home is not None else selected),
+        "away": _dash_na(away if away is not None else team_name),
+        "away_score": _dash_na(opponent if away is not None else selected),
+        "is_neutral": neutral,
+        "detail": _dash_na(detail),
+        "attendance": int(attendance) if attendance.isdigit() else None,
+    }
 
 
 def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb") -> pl.DataFrame:
@@ -230,8 +293,6 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
     if table is None:
         return pl.DataFrame(schema=_SCHEDULE_SCHEMA)
 
-    header = [_cell(th) for th in table.find_all("th")]
-    idx = {name: header.index(name) for name in ("Date", "Opponent", "Result", "Attendance") if name in header}
     data_rows = [tr for tr in table.find_all("tr") if tr.find("td") is not None]
     if data_rows and not any("underline_rows" in (tr.get("class") or []) for tr in data_rows):
         warnings.warn(
@@ -242,93 +303,23 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
             stacklevel=2,
         )
         return pl.DataFrame(schema=_SCHEDULE_SCHEMA)
-    # R :1538 -- the table ships doubled rows; keep the odd (1-based) ones.
-    data_rows = data_rows[::2]
-
-    def _at(cells: List["Tag"], name: str) -> Optional[str]:
-        i = idx.get(name)
-        if i is None or i >= len(cells):
-            return None
-        return _cell(cells[i])
-
-    rows: List[Dict[str, Optional[str]]] = []
-    for tr in data_rows:
-        cells = tr.find_all("td")
-        opponent = _at(cells, "Opponent")
-        if opponent is None:  # R :1539 -- drop is.na(Opponent) rows
-            continue
-        rows.append(
-            {
-                "date": _at(cells, "Date"),
-                "opponent": opponent,
-                "result": _at(cells, "Result"),
-                "attendance": _at(cells, "Attendance"),
-            }
-        )
-
+    rows = _schedule_rows(table, data_rows)
     crosswalk = _ncaa_bb_team_ids(league)
     team_set = set(crosswalk.get_column("team").to_list())
     self_names = crosswalk.filter(pl.col("id") == int(team_id)).get_column("team")
-    team_name: Optional[str] = self_names[0] if len(self_names) > 0 else None
+    team_name: str | None = self_names[0] if len(self_names) > 0 else None
 
-    game_ids = _CONTEST_ID_RE.findall(html)
-
-    dates: List[Optional[str]] = []
-    homes: List[Optional[str]] = []
-    home_scores: List[Optional[str]] = []
-    aways: List[Optional[str]] = []
-    away_scores: List[Optional[str]] = []
-    neutrals: List[bool] = []
-    details: List[Optional[str]] = []
-    attendances: List[Optional[int]] = []
-
-    for row in rows:
-        opp = row["opponent"] or ""
-        with_detail = _EVENT_SUFFIX_RE.sub("", opp)
-        opp_clean = _VENUE_RE.sub("", with_detail)
-        pieces = _clean_pieces(_r_split_at(opp_clean), team_set)
-        pieces_detail = _clean_pieces(_r_split_at(with_detail), team_set)
-
-        # R :1594-1622 -- leading "@" => opponent is home; else opponent away.
-        opp_is_home = len(pieces) > 1 and pieces[0] == ""
-        home_team = pieces[1].strip() if opp_is_home else None
-        away_team = None if opp_is_home else pieces[0].strip()
-        is_neutral = len(pieces_detail) == 2 and pieces_detail[0] != ""
-
-        selected, opponent_score, detail = _parse_result(row["result"])
-
-        dates.append(_dash_na(row["date"]))
-        homes.append(_dash_na(home_team if home_team is not None else team_name))
-        home_scores.append(_dash_na(opponent_score if home_team is not None else selected))
-        aways.append(_dash_na(away_team if away_team is not None else team_name))
-        away_scores.append(_dash_na(opponent_score if away_team is not None else selected))
-        neutrals.append(is_neutral)
-        details.append(_dash_na(detail))
-        att = (row["attendance"] or "").replace(",", "")
-        attendances.append(int(att) if att.isdigit() else None)
-
-    # R :1647-1650 -- positional id fill over non-Ppd/non-Canceled rows.
-    # ponytail: zip truncates when the page has more links than eligible rows
-    # (R would error); never observed on real pages.
-    game_id_col: List[Optional[str]] = [None] * len(rows)
-    eligible = [i for i, d in enumerate(details) if d is None or d not in ("Ppd", "Canceled")]
-    for pos, gid in zip(eligible, game_ids):
-        game_id_col[pos] = gid
+    # Contest links are positional. Unplayed games can lack links, and
+    # postponed or canceled games must not consume the next game's ID.
+    game_ids = iter(_CONTEST_ID_RE.findall(html))
+    games = [_schedule_game(row, team_name, team_set) for row in rows]
+    for game in games:
+        gid = None if game["detail"] in ("Ppd", "Canceled") else next(game_ids, None)
+        game["box_id"] = game["game_id"] = gid
 
     return (
         pl.DataFrame(
-            {
-                "game_date": dates,
-                "home": homes,
-                "home_score": home_scores,
-                "away": aways,
-                "away_score": away_scores,
-                "box_id": game_id_col,
-                "game_id": game_id_col,
-                "is_neutral": neutrals,
-                "detail": details,
-                "attendance": attendances,
-            },
+            games,
             schema={**_SCHEDULE_SCHEMA, "home_score": pl.Utf8, "away_score": pl.Utf8},
         )
         .with_columns(
@@ -339,7 +330,7 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
     )
 
 
-def _ht_inches(height: Optional[str]) -> Optional[int]:
+def _ht_inches(height: str | None) -> int | None:
     """R :1836-1839 -- ``"6-2"`` -> 74; NA on malformed heights.
 
     ponytail: Int64 -- NCAA heights are whole inches; go Float64 if a
@@ -394,16 +385,16 @@ def parse_ncaa_bb_team_roster(html: str, team_id: int) -> pl.DataFrame:
 
     header = [_cell(th) for th in table.find_all("th")][:9]  # R [, 1:9]
     snake = [_ROSTER_HEADER_SNAKE.get(h, underscore(h.replace(" ", "_"))) for h in header]
-    records: List[List[Optional[str]]] = []
-    player_ids: List[Optional[str]] = []
+    records: list[list[str | None]] = []
+    player_ids: list[str | None] = []
     for tr in table.find_all("tr"):
         cells = tr.find_all("td")
         if not cells:
             continue
-        values: List[Optional[str]] = [_cell(td) for td in cells[:9]]
+        values: list[str | None] = [_cell(td) for td in cells[:9]]
         values.extend([None] * (len(header) - len(values)))
         records.append(values)
-        pid: Optional[str] = None
+        pid: str | None = None
         for a in tr.find_all("a", href=True):
             m = _PLAYER_HREF_RE.search(a["href"])
             if m:
@@ -411,7 +402,7 @@ def parse_ncaa_bb_team_roster(html: str, team_id: int) -> pl.DataFrame:
                 break
         player_ids.append(pid)
 
-    data: Dict[str, List[Optional[str]]] = {col: [rec[i] for rec in records] for i, col in enumerate(snake)}
+    data: dict[str, list[str | None]] = {col: [rec[i] for rec in records] for i, col in enumerate(snake)}
     names = data.get("name", [None] * len(records))
     heights = data.get("height", [None] * len(records))
     data["player"] = [_normalize_v2_name(n) if n is not None else None for n in names]
@@ -423,7 +414,7 @@ def parse_ncaa_bb_team_roster(html: str, team_id: int) -> pl.DataFrame:
     )
 
 
-def _resolve_id(team_id: Optional[int], team: Optional[str], season: Optional[str], league: str) -> int:
+def _resolve_id(team_id: int | None, team: str | None, season: str | None, league: str) -> int:
     """bigballR's NA-resolution ladder, with ValueError instead of NULL."""
     if team_id is not None:
         return int(team_id)
@@ -435,7 +426,7 @@ def _resolve_id(team_id: Optional[int], team: Optional[str], season: Optional[st
     return resolved
 
 
-def _fetch_html(fetcher: Optional["NcaaFetcher"], path: str) -> str:
+def _fetch_html(fetcher: NcaaFetcher | None, path: str) -> str:
     if fetcher is not None:
         return fetcher.fetch_html(path)
     from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
@@ -445,13 +436,13 @@ def _fetch_html(fetcher: Optional["NcaaFetcher"], path: str) -> str:
 
 
 def ncaa_mbb_team_schedule(
-    team_id: Optional[int] = None,
+    team_id: int | None = None,
     *,
-    team: Optional[str] = None,
-    season: Optional[str] = None,
-    fetcher: Optional["NcaaFetcher"] = None,
+    team: str | None = None,
+    season: str | None = None,
+    fetcher: NcaaFetcher | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape a men's team's season schedule from stats.ncaa.org.
 
     Port of bigballR ``get_team_schedule``. Give either the season-specific
@@ -500,13 +491,13 @@ def ncaa_mbb_team_schedule(
 
 
 def ncaa_mbb_team_roster(
-    team_id: Optional[int] = None,
+    team_id: int | None = None,
     *,
-    team: Optional[str] = None,
-    season: Optional[str] = None,
-    fetcher: Optional["NcaaFetcher"] = None,
+    team: str | None = None,
+    season: str | None = None,
+    fetcher: NcaaFetcher | None = None,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Scrape a men's team roster from stats.ncaa.org.
 
     Port of bigballR ``get_team_roster``. The ``player`` column is the

@@ -198,3 +198,14 @@ def test_matchup_drapm_vs_stint_rapm_construct_gap(playtype_corpus):
     # correlation a shared-construct / successful-external-validation reading
     # would require. See DRAPM_CONSTRUCT_GAP_BAND docstring above.
     assert lo <= rho < hi
+
+
+def test_foul_drawing_keeps_zero_attempt_players_and_base_possessions(playtype_corpus):
+    base = playtype_corpus["leaguedash_base"]
+    rates = nba_foul_drawing("2023-24", base=base, player_mix=playtype_corpus["synergy_off_player"])
+    zero = rates.filter(pl.col("fta") == 0)
+    assert zero.height == 35
+    assert zero["pfd"].null_count() == zero.height
+    source = base.filter(pl.col("fta") == 0).select(pl.col("player_id").cast(pl.Int64), pl.col("poss").cast(pl.Float64))
+    assert zero.select("player_id", "poss").equals(source.sort("player_id"))
+    assert (zero["foul_draw_skill"] <= 0).all()

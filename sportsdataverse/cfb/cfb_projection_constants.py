@@ -168,11 +168,13 @@ def fit_ridge(X: np.ndarray, y: np.ndarray, alpha: float = 1.0) -> tuple[float, 
 
 def predict_ridge(intercept: float, coef: np.ndarray, X: np.ndarray) -> np.ndarray:
     """Linear prediction ``intercept + X @ coef``."""
-    return intercept + np.asarray(X, float) @ np.asarray(coef, float)
+    prediction: np.ndarray = intercept + np.asarray(X, float) @ np.asarray(coef, float)
+    return prediction
 
 
 def _sigmoid(z: np.ndarray) -> np.ndarray:
-    return 1.0 / (1.0 + np.exp(-np.clip(z, -30, 30)))
+    probability: np.ndarray = 1.0 / (1.0 + np.exp(-np.clip(z, -30, 30)))
+    return probability
 
 
 def fit_logistic(X: np.ndarray, y: np.ndarray, l2: float = 1.0) -> tuple[float, np.ndarray]:
@@ -196,11 +198,11 @@ def fit_logistic(X: np.ndarray, y: np.ndarray, l2: float = 1.0) -> tuple[float, 
         eps = 1e-12
         ll = np.sum(y * np.log(p + eps) + (1 - y) * np.log(1 - p + eps))
         pen = 0.5 * l2 * np.sum(w[1:] ** 2)
-        return -ll + pen
+        return float(-ll + pen)
 
     def grad(w: np.ndarray) -> np.ndarray:
         p = _sigmoid(xb @ w)
-        g = xb.T @ (p - y)
+        g: np.ndarray = xb.T @ (p - y)
         g[1:] += l2 * w[1:]
         return g
 

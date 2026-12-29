@@ -192,6 +192,30 @@ def test_a_stale_sessid_re_primes_a_fresh_session_and_retries_once(monkeypatch, 
     assert _offline.count("https://www.khl.ru/") == 2 and _offline.count(f"{REST}/game/header/") == 2
 
 
+def test_recovery_keeps_each_post_bound_to_its_own_session(monkeypatch):
+    answer = _Resp(body=_rest("game__header.json"))
+    old = _Http([_Resp(body=STALE), answer])
+    fresh = _Http([answer], homes=[_Resp(text=f'"bitrix_sessid":"{SID2}"')])
+    sessions = iter((old, fresh))
+    monkeypatch.setattr(R, "_new_http", lambda: next(sessions))
+    send, calls = R._send, []
+
+    def trace(url, call):
+        if url == f"{REST}/game/header/":
+            calls.append(call)
+        return send(url, call)
+
+    monkeypatch.setattr(R, "_send", trace)
+    assert R._get(f"{REST}/game/header/", {**HEADER, "sessid": SID})["data"]["game"]["id"] == 898236
+    assert len(calls) == 2
+    assert [c[0] for c in old.calls] == [c[0] for c in fresh.calls] == ["GET", "POST"]
+    assert old.calls[1][2]["sessid"] == SID
+    assert fresh.calls[1][2]["sessid"] == SID2
+    # Replaying the first callback after recovery must still use the original client and token.
+    assert calls[0]() is answer
+    assert old.calls[2] == old.calls[1] and len(fresh.calls) == 2
+
+
 def test_a_second_stale_sessid_raises_and_drops_the_session(monkeypatch):
     homes = [_Resp(text=f'"bitrix_sessid":"{sid}"') for sid in (SID, SID2, SID)]
     http = _http(monkeypatch, _Resp(body=STALE), _Resp(body=STALE), _Resp(body=_rest("game__header.json")), homes=homes)

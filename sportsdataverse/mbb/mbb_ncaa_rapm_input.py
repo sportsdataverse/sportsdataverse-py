@@ -233,7 +233,7 @@ def resolve_possessions(
     return out
 
 
-def _split(key: str) -> "tuple[str, str]":
+def _split(key: str) -> tuple[str, str]:
     """``FIRST.LAST.SUFFIX`` -> ``("FIRST", "LAST.SUFFIX")``."""
     first, _, rest = key.partition(".")
     return first, rest
@@ -243,11 +243,31 @@ def _prefix_either(a: str, b: str) -> bool:
     return bool(a) and bool(b) and (a.startswith(b) or b.startswith(a))
 
 
+def _team_renames(name_changes: pl.DataFrame | None) -> dict[tuple[str, str], str]:
+    """Use only unique team-level aliases when resolving single-season possession names."""
+    # (team, game-time name) -> current name, from the id-bound crosswalk.
+    # A game-time name mapping to MORE THAN ONE current name is two different
+    # people sharing a rendering; drop it rather than pick one.
+    renames: dict[tuple[str, str], str] = {}
+    if name_changes is not None and name_changes.height:
+        nc = name_changes.select(
+            pl.col("team").cast(pl.Utf8),
+            normalize_player_key(pl.col("name_game_time").cast(pl.Utf8)).alias("old"),
+            normalize_player_key(pl.col("name_current").cast(pl.Utf8)).alias("new"),
+        ).unique()
+        seen: dict[tuple[str, str], set[str]] = {}
+        for team, old, new in nc.rows():
+            seen.setdefault((team, old), set()).add(new)
+        renames = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+
+    return renames
+
+
 def expand_xwalk_aliases(
     xwalk: pl.DataFrame,
     observed: pl.DataFrame,
     *,
-    name_changes: "pl.DataFrame | None" = None,
+    name_changes: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
     """Add alias rows for on-floor names the exact key misses.
 
@@ -294,7 +314,7 @@ def expand_xwalk_aliases(
                 build_player_xwalk(team_rosters), observed_pairs(possessions)
             )
     """
-    by_team: "dict[str, list[tuple[str, str]]]" = {}
+    by_team: dict[str, list[tuple[str, str]]] = {}
     for team, key, pid in xwalk.select("team", "player_key", "player_id").rows():
         by_team.setdefault(team, []).append((key, pid))
     known = {(t, k) for t, k, _ in xwalk.select("team", "player_key", "player_id").rows()}
@@ -304,24 +324,10 @@ def expand_xwalk_aliases(
         normalize_player_key(pl.col("player").cast(pl.Utf8)).alias("player_key"),
     ).unique()
 
-    # (team, game-time name) -> current name, from the id-bound crosswalk.
-    # A game-time name mapping to MORE THAN ONE current name is two different
-    # people sharing a rendering; drop it rather than pick one.
-    renames: "dict[tuple[str, str], str]" = {}
-    if name_changes is not None and name_changes.height:
-        nc = name_changes.select(
-            pl.col("team").cast(pl.Utf8),
-            normalize_player_key(pl.col("name_game_time").cast(pl.Utf8)).alias("old"),
-            normalize_player_key(pl.col("name_current").cast(pl.Utf8)).alias("new"),
-        ).unique()
-        seen: "dict[tuple[str, str], set[str]]" = {}
-        for team, old, new in nc.rows():
-            seen.setdefault((team, old), set()).add(new)
-        renames = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
-
+    renames = _team_renames(name_changes)
     by_key = {(t, k): pid for t, k, pid in xwalk.select("team", "player_key", "player_id").rows()}
 
-    rows: "list[dict[str, str]]" = []
+    rows: list[dict[str, str]] = []
     for team, key in obs.rows():
         if not key or key == TEAM_PSEUDO_PLAYER or (team, key) in known:
             continue
@@ -402,10 +408,80 @@ class _Union:
             self._p[max(ra, rb)] = min(ra, rb)
 
 
+def _canonical_roster(df: pl.DataFrame, name_changes: pl.DataFrame | None) -> pl.DataFrame:
+    """Resolve only the specific season and team where a name change was observed."""
+    # Fold renamed players onto their CURRENT name so both spellings land in
+    # the same link group.
+    if name_changes is not None and name_changes.height:
+        nc = name_changes.select(
+            pl.col("season").cast(pl.Utf8),
+            pl.col("team").cast(pl.Utf8),
+            normalize_player_key(pl.col("name_game_time").cast(pl.Utf8)).alias("old"),
+            normalize_player_key(pl.col("name_current").cast(pl.Utf8)).alias("new"),
+        ).unique()
+        # Scope the fold by SEASON. A (team, game-time name) -> current name
+        # mapping is evidence about ONE season's roster; applied to every
+        # season it would rewrite an unrelated player who happens to share the
+        # team and old rendering, merging two identities.
+        seen: dict[tuple[str, str, str], set[str]] = {}
+        for season_, team_, old_, new_ in nc.rows():
+            seen.setdefault((season_, team_, old_), set()).add(new_)
+        ren = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+        if ren:
+            df = df.with_columns(
+                pl.struct(["season", "team", "player_key"])
+                .map_elements(
+                    lambda s: ren.get((s["season"], s["team"], s["player_key"]), s["player_key"]),
+                    return_dtype=pl.Utf8,
+                )
+                .alias("canon_key")
+            )
+        else:
+            df = df.with_columns(pl.col("player_key").alias("canon_key"))
+    else:
+        df = df.with_columns(pl.col("player_key").alias("canon_key"))
+
+    return df
+
+
+def _link_roster_seasons(rows: list[tuple[str, str, float | None, str | None, str]]) -> _Union:
+    """Link consecutive seasons only when both sides are unique and height and class are compatible."""
+    by_name: dict[str, list[int]] = {}
+    for i, (_s, key, _h, _c, _t) in enumerate(rows):
+        by_name.setdefault(key, []).append(i)
+
+    uf = _Union(len(rows))
+    for idxs in by_name.values():
+        if len(idxs) < 2:
+            continue
+        by_season: dict[int, list[int]] = {}
+        for i in idxs:
+            try:
+                by_season.setdefault(int(rows[i][0]), []).append(i)
+            except (TypeError, ValueError):
+                continue
+        for season in sorted(by_season):
+            nxt = by_season.get(season + 1)
+            cur = by_season[season]
+            if not nxt or len(cur) != 1 or len(nxt) != 1:
+                continue  # ambiguous on either side -> do not link
+            a, b = cur[0], nxt[0]
+            ha, hb = rows[a][2], rows[b][2]
+            if ha is not None and hb is not None and abs(ha - hb) > _HT_TOLERANCE_IN:
+                continue
+            ca = _CLASS_ORDER.get(str(rows[a][3]).upper())
+            cb = _CLASS_ORDER.get(str(rows[b][3]).upper())
+            if ca is not None and cb is not None and cb < ca:
+                continue  # class cannot go backwards
+            uf.union(a, b)
+
+    return uf
+
+
 def build_person_keys(
     team_rosters: pl.DataFrame,
     *,
-    name_changes: "pl.DataFrame | None" = None,
+    name_changes: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
     """Synthesize a cross-season ``person_id`` for roster rows.
 
@@ -456,66 +532,9 @@ def build_person_keys(
         normalize_player_key(pl.col("player").cast(pl.Utf8)).alias("player_key"),
     )
 
-    # Fold renamed players onto their CURRENT name so both spellings land in
-    # the same link group.
-    if name_changes is not None and name_changes.height:
-        nc = name_changes.select(
-            pl.col("season").cast(pl.Utf8),
-            pl.col("team").cast(pl.Utf8),
-            normalize_player_key(pl.col("name_game_time").cast(pl.Utf8)).alias("old"),
-            normalize_player_key(pl.col("name_current").cast(pl.Utf8)).alias("new"),
-        ).unique()
-        # Scope the fold by SEASON. A (team, game-time name) -> current name
-        # mapping is evidence about ONE season's roster; applied to every
-        # season it would rewrite an unrelated player who happens to share the
-        # team and old rendering, merging two identities.
-        seen: "dict[tuple[str, str, str], set[str]]" = {}
-        for season_, team_, old_, new_ in nc.rows():
-            seen.setdefault((season_, team_, old_), set()).add(new_)
-        ren = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
-        if ren:
-            df = df.with_columns(
-                pl.struct(["season", "team", "player_key"])
-                .map_elements(
-                    lambda s: ren.get((s["season"], s["team"], s["player_key"]), s["player_key"]),
-                    return_dtype=pl.Utf8,
-                )
-                .alias("canon_key")
-            )
-        else:
-            df = df.with_columns(pl.col("player_key").alias("canon_key"))
-    else:
-        df = df.with_columns(pl.col("player_key").alias("canon_key"))
-
+    df = _canonical_roster(df, name_changes)
     rows = df.select("season", "canon_key", "ht_inches", "class", "team").rows()
-    by_name: "dict[str, list[int]]" = {}
-    for i, (_s, key, _h, _c, _t) in enumerate(rows):
-        by_name.setdefault(key, []).append(i)
-
-    uf = _Union(len(rows))
-    for idxs in by_name.values():
-        if len(idxs) < 2:
-            continue
-        by_season: "dict[int, list[int]]" = {}
-        for i in idxs:
-            try:
-                by_season.setdefault(int(rows[i][0]), []).append(i)
-            except (TypeError, ValueError):
-                continue
-        for season in sorted(by_season):
-            nxt = by_season.get(season + 1)
-            cur = by_season[season]
-            if not nxt or len(cur) != 1 or len(nxt) != 1:
-                continue  # ambiguous on either side -> do not link
-            a, b = cur[0], nxt[0]
-            ha, hb = rows[a][2], rows[b][2]
-            if ha is not None and hb is not None and abs(ha - hb) > _HT_TOLERANCE_IN:
-                continue
-            ca = _CLASS_ORDER.get(str(rows[a][3]).upper())
-            cb = _CLASS_ORDER.get(str(rows[b][3]).upper())
-            if ca is not None and cb is not None and cb < ca:
-                continue  # class cannot go backwards
-            uf.union(a, b)
+    uf = _link_roster_seasons(rows)
 
     # The person key must NOT depend on input row order -- a published
     # person_id has to survive a regenerated or differently-ordered roster
@@ -523,10 +542,10 @@ def build_person_keys(
     # property of the component instead of the union-find row index: every
     # member shares `canon_key`, so anchor on that plus the lexicographically
     # smallest "season:team" the component contains.
-    components: "dict[int, list[int]]" = {}
+    components: dict[int, list[int]] = {}
     for i in range(len(rows)):
         components.setdefault(uf.find(i), []).append(i)
-    person_of_root: "dict[int, str]" = {}
+    person_of_root: dict[int, str] = {}
     for root, members in components.items():
         anchor = min(f"{rows[m][0]}:{rows[m][4]}" for m in members)
         ident = f"{rows[members[0]][1]}|{anchor}"

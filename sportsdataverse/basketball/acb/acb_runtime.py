@@ -35,7 +35,7 @@ import os
 import re
 import threading
 import unicodedata
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -252,7 +252,7 @@ _INT_KEYS = frozenset(
 
 
 # --------------------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:
+def _fetch(url: str, params: dict[str, Any] | None = None, headers: dict[str, str] | None = None) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries 429 / 5xx up to :data:`ATTEMPTS` times with a ``Retry-After``-aware delay
@@ -272,13 +272,13 @@ def _fetch(url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[
         )
 
 
-def _read_key_from_bundle() -> Optional[str]:
+def _read_key_from_bundle() -> str | None:
     """The key in the live acb.com bundle, or ``None`` when it cannot be read (any failure is the same answer)."""
     try:
         home = _fetch(SITE)
         if getattr(home, "status_code", None) != 200:
             return None
-        seen: List[str] = []
+        seen: list[str] = []
         for chunk in _CHUNK_RE.findall(home.text or ""):
             if chunk not in seen:
                 seen.append(chunk)
@@ -326,7 +326,7 @@ class _Missing(Exception):
 _PART = re.compile(r"^([^\[\]]*)(\[\])?$")
 
 
-def _pluck(body: Any, path: str) -> List[Any]:
+def _pluck(body: Any, path: str) -> list[Any]:
     """Every value at the dotted ``path`` (``[]`` = each list element). Raises :class:`_Missing`."""
     vals = [body]
     for part in path.split("."):
@@ -334,7 +334,7 @@ def _pluck(body: Any, path: str) -> List[Any]:
         if not m:
             raise ValueError(f"bad path {path!r}")
         key, each = m.group(1), m.group(2)
-        nxt: List[Any] = []
+        nxt: list[Any] = []
         for v in vals:
             if not isinstance(v, dict) or key not in v:
                 raise _Missing(path)
@@ -378,23 +378,7 @@ def _involves(row: Any, club: int, home: str, away: str) -> bool:
     return _same(at(home), club) or _same(at(away), club)
 
 
-def _validate(path: str, body: Any, q: Dict[str, Any], where: str) -> None:
-    """Refuse everything that is not this route's answer. Raises ``AssetFetchError`` / ``NoDataError``."""
-    _req, rows, finished, scope = _ROUTES[path]
-    if not isinstance(body, dict):
-        raise AssetFetchError(f"{where}: the body is not an object")
-    if body and set(body) <= _ERROR_KEYS:
-        raise AssetFetchError(f"{where}: the body is an error envelope")
-    if rows:
-        vals = [_at(body, r) for r in rows]
-        if all(v is _ABSENT for v in vals):
-            raise AssetFetchError(f"{where}: not this route's shape ({' / '.join(rows)} missing)")
-        if not any(v not in (_ABSENT, None, [], {}) for v in vals):
-            raise NoDataError(f"{where}: the answer holds no rows ({' / '.join(rows)} is empty)")
-    if _all_empty(body):
-        raise AssetFetchError(f"{where}: the body is an empty stub")
-    if finished and body.get("matchFinished") is False:
-        raise AssetFetchError(f"{where}: the match is not finished (matchFinished is false); live data is partial")
+def _check_scope(body: dict[str, Any], q: dict[str, Any], where: str, scope: tuple[tuple[str, str], ...]) -> None:
     for bpath, key in scope:
         if q.get(key) is None:
             continue
@@ -405,6 +389,9 @@ def _validate(path: str, body: Any, q: Dict[str, Any], where: str) -> None:
         bad = [v for v in vals if not _same(v, q[key])]
         if bad:
             raise AssetFetchError(f"{where}: out of scope: {bpath}={bad[0]!r}, asked for {key}={q[key]!r}")
+
+
+def _check_club(path: str, body: dict[str, Any], q: dict[str, Any], where: str) -> None:
     if path == "/seasondata/TeamProfile/team-matches":
         _rows_involve(body, "matches", q, where, "homeTeam.clubId", "awayTeam.clubId")
     elif path == "/seasondata/TeamProfile/next-matches":
@@ -415,21 +402,56 @@ def _validate(path: str, body: Any, q: Dict[str, Any], where: str) -> None:
                 raise AssetFetchError(
                     f"{where}: out of scope: record {stat!r} is from a game without club {q['clubId']}"
                 )
+
+
+def _check_search(body: dict[str, Any], q: dict[str, Any], where: str) -> None:
+    term = _fold(q["searchTerm"])
+    for r in body.get("players") or []:
+        names = " ".join(_fold(r.get(k)) for k in ("nickname", "lastName", "firstInitialAndLastName", "firstName"))
+        if isinstance(r, dict) and term not in names:
+            raise AssetFetchError(f"{where}: out of scope: a player row does not match the search term")
+
+
+def _check_competitions(body: dict[str, Any], q: dict[str, Any], where: str) -> None:
+    ids: set = set()
+    for c in body.get("competitions") or []:
+        sent = c.get("id") if isinstance(c, dict) else None
+        if not isinstance(sent, bool) and re.fullmatch(r"\s*[0-9]+\s*", str(sent)):
+            ids.add(int(str(sent)))
+    wanted = set(q["competitionIds"])
+    if not wanted <= ids:
+        raise AssetFetchError(f"{where}: out of scope: competitions {sorted(ids)} lack the asked {sorted(wanted)}")
+
+
+def _check_rows(body: dict[str, Any], rows: tuple[str, ...], where: str) -> None:
+    vals = [_at(body, r) for r in rows]
+    if all(v is _ABSENT for v in vals):
+        raise AssetFetchError(f"{where}: not this route's shape ({' / '.join(rows)} missing)")
+    if not any(v not in (_ABSENT, None, [], {}) for v in vals):
+        raise NoDataError(f"{where}: the answer holds no rows ({' / '.join(rows)} is empty)")
+
+
+def _validate(path: str, body: Any, q: dict[str, Any], where: str) -> dict[str, Any]:
+    """Refuse everything that is not this route's answer. Raises ``AssetFetchError`` / ``NoDataError``."""
+    _req, rows, finished, scope = _ROUTES[path]
+    if not isinstance(body, dict):
+        raise AssetFetchError(f"{where}: the body is not an object")
+    if body and set(body) <= _ERROR_KEYS:
+        raise AssetFetchError(f"{where}: the body is an error envelope")
+    if rows:
+        _check_rows(body, rows, where)
+    if _all_empty(body):
+        raise AssetFetchError(f"{where}: the body is an empty stub")
+    if finished and body.get("matchFinished") is False:
+        raise AssetFetchError(f"{where}: the match is not finished (matchFinished is false); live data is partial")
+    _check_scope(body, q, where, scope)
+    if path.startswith("/seasondata/TeamProfile/"):
+        _check_club(path, body, q, where)
     elif path == "/seasondata/Search/search":
-        term = _fold(q["searchTerm"])
-        for r in body.get("players") or []:
-            names = " ".join(_fold(r.get(k)) for k in ("nickname", "lastName", "firstInitialAndLastName", "firstName"))
-            if isinstance(r, dict) and term not in names:
-                raise AssetFetchError(f"{where}: out of scope: a player row does not match the search term")
+        _check_search(body, q, where)
     elif path == "/matchdata/Menu/competition-data" and q.get("competitionIds") is not None:
-        ids: set = set()
-        for c in body.get("competitions") or []:
-            sent = c.get("id") if isinstance(c, dict) else None
-            if not isinstance(sent, bool) and re.fullmatch(r"\s*[0-9]+\s*", str(sent)):
-                ids.add(int(str(sent)))
-        wanted = set(q["competitionIds"])
-        if not wanted <= ids:
-            raise AssetFetchError(f"{where}: out of scope: competitions {sorted(ids)} lack the asked {sorted(wanted)}")
+        _check_competitions(body, q, where)
+    return body
 
 
 _ABSENT = object()
@@ -445,15 +467,14 @@ def _at(body: Any, path: str) -> Any:
     return cur
 
 
-def _rows_involve(body: Dict[str, Any], key: str, q: Dict[str, Any], where: str, home: str, away: str) -> None:
+def _rows_involve(body: dict[str, Any], key: str, q: dict[str, Any], where: str, home: str, away: str) -> None:
     for r in body.get(key) or []:
         if not (isinstance(r, dict) and _involves(r, q["clubId"], home, away)):
             raise AssetFetchError(f"{where}: out of scope: a match without club {q['clubId']}")
 
 
 # --------------------------------------------------------------------------------------- the getter
-def _normalise(path: str, params: Optional[dict]) -> Dict[str, Any]:
-    """Validate and convert the caller's params to the wire query (``season`` becomes ``editionId``)."""
+def _query_parameters(path: str, params: dict | None) -> dict[str, Any]:
     required, _rows, _fin, _scope = _ROUTES[path]
     allowed = set(required) | set(_OPTIONAL.get(path, ()))
     given = {k: v for k, v in (params or {}).items() if v is not None}
@@ -465,7 +486,13 @@ def _normalise(path: str, params: Optional[dict]) -> Dict[str, Any]:
         raise ValueError(f"{path} needs {missing}")
     if path == "/matchdata/Menu/competition-data":  # without an id the API sends an empty list
         given.setdefault("competitionIds", [_LIGA])
-    q: Dict[str, Any] = {}
+    return given
+
+
+def _normalise(path: str, params: dict | None) -> dict[str, Any]:
+    """Validate and convert the caller's params to the wire query (``season`` becomes ``editionId``)."""
+    given = _query_parameters(path, params)
+    q: dict[str, Any] = {}
     for k, v in given.items():
         if k == "season":
             q["editionId"] = edition_id(v)
@@ -489,7 +516,7 @@ def _normalise(path: str, params: Optional[dict]) -> Dict[str, Any]:
     return q
 
 
-def _stamp(q: Dict[str, Any]) -> Dict[str, Any]:
+def _stamp(q: dict[str, Any]) -> dict[str, Any]:
     """The request as the parsers read it (snake_case; ``season`` is the END year)."""
     names = {
         "matchId": "match_id",
@@ -501,7 +528,7 @@ def _stamp(q: Dict[str, Any]) -> Dict[str, Any]:
         "weekId": "week_id",
         "searchTerm": "search_term",
     }
-    out: Dict[str, Any] = {names[k]: v for k, v in q.items() if k in names}
+    out: dict[str, Any] = {names[k]: v for k, v in q.items() if k in names}
     if "editionId" in q:
         out["edition_id"] = q["editionId"]
         out["season"] = season_of(q["editionId"])
@@ -509,7 +536,7 @@ def _stamp(q: Dict[str, Any]) -> Dict[str, Any]:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     """GET an ACB route, refuse every wrong answer, return the body with the request stamped.
 
     Args:
@@ -557,6 +584,6 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
         body = json.loads(text)
     except ValueError:
         raise AssetFetchError(f"{where} answered a body that is not JSON") from None
-    _validate(path, body, q, where)
-    body[REQUEST_KEY] = _stamp(q)
-    return body
+    checked = _validate(path, body, q, where)
+    checked[REQUEST_KEY] = _stamp(q)
+    return checked

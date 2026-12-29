@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
@@ -80,17 +80,21 @@ _API_ROUTES = {
 _GAMES: Dict[int, Dict[str, Any]] = {}
 
 
+def _redact_personal_record(obj: dict[str, Any]) -> dict[str, Any]:
+    return {k: ("<redacted>" if _PERSONAL.search(str(k)) else _redact_personal(v)) for k, v in obj.items()}
+
+
 def _redact_personal(obj: Any) -> Any:
     """``obj`` with personal contact / birth-date values replaced by ``<redacted>`` by key name, any depth."""
     if isinstance(obj, dict):
-        return {k: ("<redacted>" if _PERSONAL.search(str(k)) else _redact_personal(v)) for k, v in obj.items()}
+        return _redact_personal_record(obj)
     if isinstance(obj, list):
         return [_redact_personal(v) for v in obj]
     return obj
 
 
 # ----------------------------------------------------------------------------- transport
-def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
+def _fetch(url: str, params: Optional[dict[str, Any]] = None) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response.
 
     ``dl_utils.download`` retries 429 / 5xx up to :data:`ATTEMPTS` times with a ``Retry-After``-aware delay and
@@ -121,7 +125,7 @@ def _check_status(url: str, resp: Any) -> None:
     raise AssetFetchError(f"{where} answered HTTP {status}, not 200")
 
 
-def _html(url: str, params: Optional[Dict[str, Any]] = None) -> str:
+def _html(url: str, params: Optional[dict[str, Any]] = None) -> str:
     """The text of an HTML route: HTTP 200, an HTML content type and a non-empty body."""
     resp = _fetch(url, params)
     _check_status(url, resp)
@@ -157,7 +161,7 @@ def _int_arg(value: Any, what: str) -> int:
 
 
 # ---------------------------------------------------------------------------- game page
-def _game(game_id: int) -> Dict[str, Any]:
+def _game(game_id: int) -> dict[str, Any]:
     """The game page record of a FINISHED game (cached); anything else raises.
 
     Raises:
@@ -182,22 +186,22 @@ def _game(game_id: int) -> Dict[str, Any]:
         players = (rec.get("players") or {}).get(side) if isinstance(rec.get("players"), dict) else None
         if not isinstance(_team(rec, side).get("id"), int) or not isinstance(players, list) or not players:
             raise AssetFetchError(f"{_rt._where(url)}: game page without a {side} team id or players")
-    rec = _redact_personal(rec)
+    rec = _redact_personal_record(rec)
     _GAMES[game_id] = rec
     return rec
 
 
-def _team(rec: Dict[str, Any], side: str) -> Dict[str, Any]:
+def _team(rec: dict[str, Any], side: str) -> dict[str, Any]:
     info = rec.get("teams_info")
     t = info.get(side) if isinstance(info, dict) else None
     return t if isinstance(t, dict) else {}
 
 
-def _roster(rec: Dict[str, Any], side: str) -> List[Dict[str, Any]]:
+def _roster(rec: dict[str, Any], side: str) -> list[dict[str, Any]]:
     return [p for p in (rec.get("players") or {}).get(side, []) if isinstance(p, dict)]
 
 
-def _request(rec: Dict[str, Any]) -> Dict[str, Any]:
+def _request(rec: dict[str, Any]) -> dict[str, Any]:
     """What the parsers need from the game page: team ids and the slug -> player id map."""
     players = {p["slug"]: p["id"] for side in ("home", "away") for p in _roster(rec, side) if p.get("slug")}
     return {
@@ -209,12 +213,12 @@ def _request(rec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------- JSON routes
-def _quarters(body: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def _quarters(body: dict[str, Any]) -> Optional[dict[str, Any]]:
     q = body.get("quarters") if "quarters" in body else body
     return q if isinstance(q, dict) and set(q) == {"regular", "overtime"} else None
 
 
-def _lines(q: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _lines(q: dict[str, Any]) -> list[dict[str, Any]]:
     reg, ot = q["regular"], q["overtime"]
     rows = [
         r for v in (reg.values() if isinstance(reg, dict) else reg or []) for r in (v if isinstance(v, list) else [v])
@@ -222,62 +226,50 @@ def _lines(q: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [r for r in rows + list(ot if isinstance(ot, list) else []) if isinstance(r, dict)]
 
 
-def _scope_error(kind: str, body: Dict[str, Any], rec: Dict[str, Any]) -> Optional[str]:
-    """Why ``body`` is not this finished game's, or ``None``. Fails closed."""
-    gid = rec["game_id"]
-    slugs = {s: {p.get("slug") for p in _roster(rec, s)} for s in ("home", "away")}
-    pids = {s: {p.get("id") for p in _roster(rec, s)} for s in ("home", "away")}
-    if kind in ("boxscore", "summary"):
-        gs = body.get("gameStatistics")
-        want = {str(_team(rec, "home")["id"]), str(_team(rec, "away")["id"])}
-        if not isinstance(gs, dict) or set(gs) != want:
-            return f"out of scope: gameStatistics teams {sorted(gs) if isinstance(gs, dict) else gs!r}, game has {sorted(want)}"
-        for tid, row in gs.items():
-            if (
-                not isinstance(row, dict)
-                or not _same(row.get("game_id"), gid)
-                or not _same(row.get("team_id"), int(tid))
-            ):
-                return f"out of scope: gameStatistics[{tid}] is not game {gid}'s row"
-            if not isinstance(row.get("points"), int):
-                return f"game not final: team {tid} has no points"
-        if kind == "boxscore":
-            box = body.get("boxscore")
-            for side in ("home", "away"):
-                players = (box.get(side) or {}).get("players") if isinstance(box, dict) else None
-                pts = ((((box or {}).get(side) or {}).get("team") or {}).get("points") or {}).get("value")
-                if not isinstance(players, list) or not players:
-                    return f"boxscore without {side} players"
-                if not _same(pts, body["gameStatistics"][str(_team(rec, side)["id"])]["points"]):
-                    return f"out of scope: boxscore {side} points {pts!r} != gameStatistics"
-                if any(not isinstance(p, dict) or p.get("slug") not in slugs[side] for p in players):
-                    return f"out of scope: a {side} box row is not a {side} player of game {gid}"
-        return None
-    if kind == "game_score":
-        if not (isinstance(body.get("home"), int) and isinstance(body.get("away"), int)):
-            return "game not final: score line without two integer scores"
-        return None
-    if kind == "game_stats":
-        comp = body.get("comparison")
-        if (
-            not isinstance(comp, dict)
-            or not isinstance(comp.get("all"), list)
-            or not isinstance(body.get("leads"), dict)
-        ):
-            return "game-stats without comparison.all / leads (layout drift)"
-        return None
-    if kind == "leaders":
-        cats = body.get("leaders")
-        if not isinstance(cats, dict) or not cats:
-            return "leaders without categories"
-        for cat in cats.values():
-            for side in ("home", "away"):
-                lead = cat.get(side) if isinstance(cat, dict) else None
-                rows = [lead] + list(lead.get("others") or []) if isinstance(lead, dict) else [None]
-                for r in rows:
-                    if not isinstance(r, dict) or r.get("slug") not in slugs[side]:
-                        return f"out of scope: a {side} leader is not a {side} player of game {gid}"
-        return None
+def _statistics_error(body: dict[str, Any], rec: dict[str, Any], gid: int) -> str | None:
+    gs = body.get("gameStatistics")
+    want = {str(_team(rec, "home")["id"]), str(_team(rec, "away")["id"])}
+    if not isinstance(gs, dict) or set(gs) != want:
+        return f"out of scope: gameStatistics teams {sorted(gs) if isinstance(gs, dict) else gs!r}, game has {sorted(want)}"
+    for tid, row in gs.items():
+        if not isinstance(row, dict) or not _same(row.get("game_id"), gid) or not _same(row.get("team_id"), int(tid)):
+            return f"out of scope: gameStatistics[{tid}] is not game {gid}'s row"
+        if not isinstance(row.get("points"), int):
+            return f"game not final: team {tid} has no points"
+    return None
+
+
+def _box_error(body: dict[str, Any], rec: dict[str, Any], gid: int, slugs: dict[str, set[Any]]) -> str | None:
+    box = body.get("boxscore")
+    for side in ("home", "away"):
+        players = (box.get(side) or {}).get("players") if isinstance(box, dict) else None
+        pts = ((((box or {}).get(side) or {}).get("team") or {}).get("points") or {}).get("value")
+        if not isinstance(players, list) or not players:
+            return f"boxscore without {side} players"
+        if not _same(pts, body["gameStatistics"][str(_team(rec, side)["id"])]["points"]):
+            return f"out of scope: boxscore {side} points {pts!r} != gameStatistics"
+        if any(not isinstance(p, dict) or p.get("slug") not in slugs[side] for p in players):
+            return f"out of scope: a {side} box row is not a {side} player of game {gid}"
+    return None
+
+
+def _leaders_error(body: dict[str, Any], gid: int, slugs: dict[str, set[Any]]) -> str | None:
+    cats = body.get("leaders")
+    if not isinstance(cats, dict) or not cats:
+        return "leaders without categories"
+    for cat in cats.values():
+        for side in ("home", "away"):
+            lead = cat.get(side) if isinstance(cat, dict) else None
+            rows = [lead] + list(lead.get("others") or []) if isinstance(lead, dict) else [None]
+            for r in rows:
+                if not isinstance(r, dict) or r.get("slug") not in slugs[side]:
+                    return f"out of scope: a {side} leader is not a {side} player of game {gid}"
+    return None
+
+
+def _quarter_rows_error(
+    kind: str, body: dict[str, Any], gid: int, slugs: dict[str, set[Any]], pids: dict[str, set[Any]]
+) -> str | None:
     q = _quarters(body)
     if q is None:
         return "no quarters.regular / quarters.overtime (layout drift)"
@@ -300,7 +292,37 @@ def _scope_error(kind: str, body: Dict[str, Any], rec: Dict[str, Any]) -> Option
     return None
 
 
-def _api(route: str, game_id: int) -> Dict[str, Any]:
+def _scope_error(kind: str, body: dict[str, Any], rec: dict[str, Any]) -> Optional[str]:
+    """Why ``body`` is not this finished game's, or ``None``. Fails closed."""
+    gid = rec["game_id"]
+    slugs = {s: {p.get("slug") for p in _roster(rec, s)} for s in ("home", "away")}
+    pids = {s: {p.get("id") for p in _roster(rec, s)} for s in ("home", "away")}
+    if kind in ("boxscore", "summary"):
+        error = _statistics_error(body, rec, gid)
+        if error:
+            return error
+        if kind == "boxscore":
+            return _box_error(body, rec, gid, slugs)
+        return None
+    if kind == "game_score":
+        if not (isinstance(body.get("home"), int) and isinstance(body.get("away"), int)):
+            return "game not final: score line without two integer scores"
+        return None
+    if kind == "game_stats":
+        comp = body.get("comparison")
+        if (
+            not isinstance(comp, dict)
+            or not isinstance(comp.get("all"), list)
+            or not isinstance(body.get("leads"), dict)
+        ):
+            return "game-stats without comparison.all / leads (layout drift)"
+        return None
+    if kind == "leaders":
+        return _leaders_error(body, gid, slugs)
+    return _quarter_rows_error(kind, body, gid, slugs, pids)
+
+
+def _api(route: str, game_id: int) -> dict[str, Any]:
     kind = _API_ROUTES[route]
     url = f"{API}/{route}/{game_id}"
     # the finished-game check is a lookup here: its 204 is an unknown answer (R4.1b-d-1); as the game-page
@@ -322,12 +344,12 @@ def _api(route: str, game_id: int) -> Dict[str, Any]:
     why = _scope_error(kind, body, rec)
     if why:
         raise AssetFetchError(f"{where}: {why}")
-    body = _redact_personal(body)
+    body = _redact_personal_record(body)
     body[REQUEST_KEY] = _request(rec)
     return body
 
 
-def _game_page(game_id: int) -> Dict[str, Any]:
+def _game_page(game_id: int) -> dict[str, Any]:
     rec = dict(_game(game_id))
     rec[REQUEST_KEY] = {"game_id": game_id}
     return rec
@@ -348,14 +370,14 @@ def _season_id(index_html: str, select_id: str, season: int, what: str) -> int:
     return ids[0]
 
 
-def _results(season: int) -> Dict[str, Any]:
+def _results(season: int) -> dict[str, Any]:
     index_url = f"{SITE}/rezultatai"
     with _rt._no_content_unknown(f"{_rt._where(index_url)} (the season index)"):  # a lookup
         index = _html(index_url)
     sid = _season_id(index, "season-lkl", season, _rt._where(index_url))
     url = f"{SITE}/loadResults"
     q = {"team": "-", "opponent": "-", "month": "-", "season": sid}
-    pages: List[str] = []
+    pages: list[str] = []
     last = 1
     while len(pages) < min(last, MAX_PAGES):
         # several pages make one list: a 204 on any leaves it partial, an unknown answer (R4.1b-d-8)
@@ -377,10 +399,10 @@ def _results(season: int) -> Dict[str, Any]:
             raise NoDataError(f"{_rt._where(url)}: {exc}") from None
         raise AssetFetchError(f"{_rt._where(url)}: not the list asked for: {exc}") from None
     rec[REQUEST_KEY] = {"season": season, "season_id": sid}
-    return _redact_personal(rec)
+    return _redact_personal_record(rec)
 
 
-def _standings(season: int) -> Dict[str, Any]:
+def _standings(season: int) -> dict[str, Any]:
     index_url = f"{SITE}/turnyrine-lentele"
     with _rt._no_content_unknown(f"{_rt._where(index_url)} (the season index)"):  # a lookup
         index = _html(index_url)
@@ -394,12 +416,12 @@ def _standings(season: int) -> Dict[str, Any]:
             raise NoDataError(f"{_rt._where(url)}: {exc}") from None
         raise AssetFetchError(f"{_rt._where(url)}: not the page asked for: {exc}") from None
     rec[REQUEST_KEY] = {"season": season, "season_id": sid}
-    return _redact_personal(rec)
+    return _redact_personal_record(rec)
 
 
 # ------------------------------------------------------------------------------ the getter
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
+def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
     """GET an LKL route, refuse every wrong answer, return the body or page record with the request stamped.
 
     Args:
@@ -426,7 +448,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
     parts = urlsplit(url)
     if parts.netloc != urlsplit(SITE).netloc:
         raise ValueError(f"not an LKL route: {_rt._where(url)}")
-    segs: Tuple[str, ...] = tuple(s for s in parts.path.split("/") if s)
+    segs: tuple[str, ...] = tuple(s for s in parts.path.split("/") if s)
     if len(segs) == 3 and segs[:2] == ("api", "livestream") and segs[2] in _API_ROUTES:
         raise ValueError(f"an LKL game route needs a game id: {_rt._where(url)}")
     if len(segs) == 4 and segs[:2] == ("api", "livestream") and segs[2] in _API_ROUTES:

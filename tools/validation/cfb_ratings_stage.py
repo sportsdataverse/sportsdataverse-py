@@ -35,7 +35,7 @@ def check_asset(staged: pl.DataFrame, public: pl.DataFrame, season: int, *, week
     return engine
 
 
-def _holdout_deltas(games: pl.DataFrame, weekly: pl.DataFrame) -> dict:
+def _input_deltas(games: pl.DataFrame, weekly: pl.DataFrame, season: int) -> dict:
     """Compare both sides with the frozen candidate's actual pregame inputs."""
     lookup = weekly.select(
         "season",
@@ -43,7 +43,9 @@ def _holdout_deltas(games: pl.DataFrame, weekly: pl.DataFrame) -> dict:
         pl.col("team_id").cast(pl.Int64),
         "adj_net",
     )
-    held = games.filter(pl.col("season") == 2025)
+    held = games.filter(pl.col("season") == season)
+    if held.is_empty():
+        raise ValueError(f"Missing frozen {season} inputs")
     sides = []
     for side in ("home", "away"):
         inputs = held.select(
@@ -57,7 +59,7 @@ def _holdout_deltas(games: pl.DataFrame, weekly: pl.DataFrame) -> dict:
         sides.append(inputs.join(lookup, on=["season", "week", "team_id"], how="left", validate="m:1"))
     both = pl.concat(sides)
     if both["adj_net"].null_count():
-        raise ValueError("Missing preceding-week rating for the 2025 holdout")
+        raise ValueError(f"Missing preceding-week rating for {season}")
     delta = (both["adj_net"] - both["frozen"]).abs()
     changed = both.filter(delta != 0)
     report: dict = {
@@ -66,6 +68,7 @@ def _holdout_deltas(games: pl.DataFrame, weekly: pl.DataFrame) -> dict:
         "max_abs_change": delta.max(),
     }
     if not changed.is_empty():
+        report["first_changed_through_week"] = int(changed["week"].min()) - 1
         # Retain the exact input values, including drift below display precision.
         report["changed_inputs"] = (
             changed.sort("game_id", "side")
@@ -87,6 +90,7 @@ def audit(staged: Path | None, public: Path) -> dict:
     )
     records = {}
     checks = {}
+    training = {}
     for season in (2024, 2025, 2026):
         for weekly in (False, True):
             name = f"cfb_ratings{'_weekly' if weekly else ''}_{season}.parquet"
@@ -116,15 +120,19 @@ def audit(staged: Path | None, public: Path) -> dict:
                 record["error"] = str(exc)
                 if not isinstance(exc, UserWarning):
                     continue
-            if season == 2025 and weekly:
+            if weekly and season in (2024, 2025):
                 try:
-                    checks = _holdout_deltas(games, frame)
+                    result = _input_deltas(games, frame, season)
                 except (ValueError, pl.exceptions.PolarsError) as exc:
                     if staged is not None:
                         raise
-                    checks = {"error": str(exc)}
+                    result = {"error": str(exc)}
+                if season == 2024:
+                    training = result
+                else:
+                    checks = result
     key = "published_holdout" if staged is None else "staged_holdout"
-    return {"assets": records, key: checks, "frozen_review": fit}
+    return {"assets": records, key: checks, "training_2024": training, "frozen_review": fit}
 
 
 def main() -> int:
@@ -136,7 +144,7 @@ def main() -> int:
     print(json.dumps(report, allow_nan=False, indent=2))
     key = "published_holdout" if args.staged is None else "staged_holdout"
     failed = any("error" in record for record in report["assets"].values())
-    return int(failed or "error" in report[key] or bool(report[key]["changed_games"]))
+    return int(failed or any("error" in r or r["changed_games"] for r in (report[key], report["training_2024"])))
 
 
 if __name__ == "__main__":

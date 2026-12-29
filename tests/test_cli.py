@@ -307,3 +307,22 @@ def test_cli_cache_clear_drops_entries(capsys):
     finally:
         cache_mod._MEMORY_CACHE.clear()
         cache_mod.set_cache_mode("off")
+
+
+def test_card_uses_first_valid_clubhouse_from_espn_capture():
+    import json
+    from pathlib import Path
+
+    from sdv_cli.render import _link
+
+    source = Path(__file__).parent / "fixtures/espn/teams_nba.json"
+    teams = json.loads(source.read_bytes())["sports"][0]["leagues"][0]["teams"]
+    for row in teams:
+        team = row["team"]
+        target = next(link for link in team["links"] if "clubhouse" in link["rel"])
+        assert _link(team, "clubhouse") == target["href"]
+        bad = [None, dict(target, href=team), dict(target, href="  "), dict(target, rel="clubhouse-extra")]
+        assert _link({"links": len(teams)}, "clubhouse") is None
+        assert _link({"logos": [None, *team["logos"]]}) == team["logos"][0]["href"]
+        assert _link({"links": bad}, "clubhouse") is None
+        assert _link({"links": bad + [dict(target, rel="clubhouse")]}, "clubhouse") == target["href"]

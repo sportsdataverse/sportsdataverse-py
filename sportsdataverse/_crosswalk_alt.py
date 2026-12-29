@@ -39,9 +39,10 @@ import gzip
 import json
 import logging
 import sys
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any
 
 import polars as pl
 
@@ -53,7 +54,7 @@ log = logging.getLogger(__name__)
 
 PROVIDERS = ("fox", "yahoo", "cbs")
 
-GAMES_SCHEMA: Dict[str, Any] = {
+GAMES_SCHEMA: dict[str, Any] = {
     "season": pl.Int32,
     "game_id": pl.Utf8,
     "game_date": pl.Date,
@@ -62,7 +63,7 @@ GAMES_SCHEMA: Dict[str, Any] = {
     "away_team_id": pl.Utf8,
     "away_team_name": pl.Utf8,
 }
-ROSTERS_SCHEMA: Dict[str, Any] = {
+ROSTERS_SCHEMA: dict[str, Any] = {
     "season": pl.Int32,
     "game_id": pl.Utf8,
     "team_id": pl.Utf8,
@@ -72,20 +73,20 @@ ROSTERS_SCHEMA: Dict[str, Any] = {
     "position": pl.Utf8,
 }
 #: ESPN inputs to :func:`match_season`.
-ESPN_GAMES_SCHEMA: Dict[str, Any] = {
+ESPN_GAMES_SCHEMA: dict[str, Any] = {
     "espn_game_id": pl.Utf8,
     "game_date": pl.Date,
     "home_espn_team_id": pl.Int32,
     "away_espn_team_id": pl.Int32,
 }
-ESPN_ROSTERS_SCHEMA: Dict[str, Any] = {
+ESPN_ROSTERS_SCHEMA: dict[str, Any] = {
     "espn_game_id": pl.Utf8,
     "espn_team_id": pl.Int32,
     "espn_athlete_id": pl.Utf8,
     "espn_full_name": pl.Utf8,
     "espn_jersey": pl.Utf8,
 }
-PLAYERS_SCHEMA: Dict[str, Any] = {
+PLAYERS_SCHEMA: dict[str, Any] = {
     "espn_team_id": pl.Int32,
     "espn_athlete_id": pl.Utf8,
     "player_id": pl.Utf8,
@@ -99,18 +100,18 @@ PLAYERS_SCHEMA: Dict[str, Any] = {
 #: Basketball player-crosswalk columns each provider fills (crosswalk column -> matched column).
 #: Fox box scores carry no jersey and a position (``SG``), not the roster's position group,
 #: so ``fox_jersey`` / ``fox_position_group`` stay as the live builder left them.
-BASKETBALL_PLAYER_LEGS: Dict[str, Dict[str, str]] = {
+BASKETBALL_PLAYER_LEGS: dict[str, dict[str, str]] = {
     "yahoo": {"yahoo_player_id": "player_id", "yahoo_player_name": "player_name"},
     "fox": {"fox_athlete_id": "player_id", "fox_player": "player_name"},
 }
 #: Basketball schedule-crosswalk legs per provider: (game id, home team id, away team id).
-BASKETBALL_GAME_LEGS: Dict[str, Tuple[str, Optional[str], Optional[str]]] = {
+BASKETBALL_GAME_LEGS: dict[str, tuple[str, str | None, str | None]] = {
     "yahoo": ("yahoo_game_id", None, None),
     "fox": ("fox_game_id", "fox_home_team_id", "fox_away_team_id"),
 }
 
 
-def known_teams(provider: str, league: str) -> Optional[pl.DataFrame]:
+def known_teams(provider: str, league: str) -> pl.DataFrame | None:
     """Fixed ESPN -> provider team pairs for :func:`match_season`, where sdv-py holds a map.
 
     Only CBS college football has one today (the ``cfb.cbs_pbp`` resolver's static map);
@@ -133,7 +134,7 @@ def known_teams(provider: str, league: str) -> Optional[pl.DataFrame]:
 _BOX_ENDPOINT = {"fox": "event_data", "yahoo": "playbook_boxscore", "cbs": "game_boxscore"}
 
 
-def _text(value: Any) -> Optional[str]:
+def _text(value: Any) -> str | None:
     if value is None:
         return None
     text = str(value).strip()
@@ -146,7 +147,7 @@ def _read(path: Path) -> Any:
         return json.load(fh)
 
 
-def _game_files(raw_root: Path, provider: str, league: str, season: int) -> List[Path]:
+def _game_files(raw_root: Path, provider: str, league: str, season: int) -> list[Path]:
     return sorted((raw_root / provider / league / _BOX_ENDPOINT[provider] / str(season)).glob("*.json.gz"))
 
 
@@ -185,7 +186,7 @@ def _yahoo_game(payload: Any, season: int) -> tuple:
     return row, players
 
 
-def _fox_player_name(link: Mapping[str, Any]) -> Optional[str]:
+def _fox_player_name(link: Mapping[str, Any]) -> str | None:
     alt = _text(link.get("imageAltText"))
     # College rows without a headshot carry the team logo, whose alt text is the team's name.
     if alt and alt.lower() != "default headshot" and "logo" not in str(link.get("imageType") or "").lower():
@@ -200,7 +201,7 @@ def _fox_game(payload: Any, season: int) -> tuple:
     # Bifrost lists the away side left and the home side right.
     sides = {"away": header.get("leftTeam") or {}, "home": header.get("rightTeam") or {}}
 
-    def team_name(t: Mapping[str, Any]) -> Optional[str]:
+    def team_name(t: Mapping[str, Any]) -> str | None:
         alt = _text(t.get("imageAltText"))
         # A team without a logo (most non-D1 opponents) carries the alt text "Default Logo".
         if alt and not alt.lower().startswith("default"):
@@ -214,7 +215,7 @@ def _fox_game(payload: Any, season: int) -> tuple:
         **{f"{s}_team_id": _uri_id(sides[s].get("uri")) for s in ("home", "away")},
         **{f"{s}_team_name": team_name(sides[s]) for s in ("home", "away")},
     }
-    players: Dict[tuple, Dict[str, Any]] = {}
+    players: dict[tuple, dict[str, Any]] = {}
     for sec in ((payload or {}).get("boxscore") or {}).get("boxscoreSections") or []:
         team_id = _uri_id(sec.get("contentUri"))
         for item in sec.get("boxscoreItems") or []:
@@ -239,8 +240,8 @@ def _fox_game(payload: Any, season: int) -> tuple:
     return row, list(players.values())
 
 
-def _cbs_players(payload: Any, season: int, gid: str) -> List[Dict[str, Any]]:
-    out: Dict[tuple, Dict[str, Any]] = {}
+def _cbs_players(payload: Any, season: int, gid: str) -> list[dict[str, Any]]:
+    out: dict[tuple, dict[str, Any]] = {}
     for box in (payload or {}).get("boxScores") or []:
         team_id = _text(box.get("teamId"))
         stats = (box or {}).get("playerStats")
@@ -268,9 +269,9 @@ def _cbs_players(payload: Any, season: int, gid: str) -> List[Dict[str, Any]]:
     return list(out.values())
 
 
-def _cbs_games(raw_root: Path, league: str, season: int) -> List[Dict[str, Any]]:
+def _cbs_games(raw_root: Path, league: str, season: int) -> list[dict[str, Any]]:
     """Games from the stored scoreboard week pages (the box payload carries no date or sides)."""
-    games: Dict[str, Dict[str, Any]] = {}
+    games: dict[str, dict[str, Any]] = {}
     for f in sorted((raw_root / "cbs" / league / "scoreboard" / str(season)).glob("*.json")):
         for card in (_read(f) or {}).get("cards") or []:
             gid = _text(card.get("cbs_game_id"))
@@ -294,7 +295,7 @@ def _is_final(status: Any) -> bool:
     return (_text(status) or "").upper().startswith("FINAL")
 
 
-def _fox_listing_games(raw_root: Path, league: str, season: int) -> List[Dict[str, Any]]:
+def _fox_listing_games(raw_root: Path, league: str, season: int) -> list[dict[str, Any]]:
     """Finished games from the stored scores-segment pages.
 
     Fox box scores start later than its listings (WBB boxes from 2023, listings from 2019), so a
@@ -304,7 +305,7 @@ def _fox_listing_games(raw_root: Path, league: str, season: int) -> List[Dict[st
     """
     from sportsdataverse._fox_layout import parse_segment_events
 
-    games: Dict[str, Dict[str, Any]] = {}
+    games: dict[str, dict[str, Any]] = {}
     for f in sorted((raw_root / "fox" / league / "scores_segment" / str(season)).glob("*.json*")):
         for r in parse_segment_events(_read(f) or {}):
             gid = _text(r.get("game_id"))
@@ -320,7 +321,7 @@ def _fox_listing_games(raw_root: Path, league: str, season: int) -> List[Dict[st
     return list(games.values())
 
 
-def parse_season(provider: str, league: str, season: int, raw_root: Union[str, Path]) -> Dict[str, pl.DataFrame]:
+def parse_season(provider: str, league: str, season: int, raw_root: str | Path) -> dict[str, pl.DataFrame]:
     """Parse one season of stored payloads into ``games`` and ``game_rosters`` frames.
 
     Args:
@@ -342,8 +343,8 @@ def parse_season(provider: str, league: str, season: int, raw_root: Union[str, P
     if provider not in PROVIDERS:
         raise ValueError(f"provider must be one of {PROVIDERS}, got {provider!r}")
     root = Path(raw_root)
-    games: List[Dict[str, Any]] = []
-    players: List[Dict[str, Any]] = []
+    games: list[dict[str, Any]] = []
+    players: list[dict[str, Any]] = []
     for f in _game_files(root, provider, league, season):
         payload = _read(f)
         if provider == "cbs":
@@ -367,14 +368,14 @@ def parse_season(provider: str, league: str, season: int, raw_root: Union[str, P
     }
 
 
-def season_path(alt_root: Union[str, Path], provider: str, league: str, dataset: str, season: int) -> Path:
+def season_path(alt_root: str | Path, provider: str, league: str, dataset: str, season: int) -> Path:
     """``{alt_root}/{provider}/{dataset}/parquet/{league}_{provider}_{dataset}_{season}.parquet``."""
     return Path(alt_root) / provider / dataset / "parquet" / f"{league}_{provider}_{dataset}_{season}.parquet"
 
 
 def write_season(
-    frames: Mapping[str, pl.DataFrame], alt_root: Union[str, Path], provider: str, league: str, season: int
-) -> List[Path]:
+    frames: Mapping[str, pl.DataFrame], alt_root: str | Path, provider: str, league: str, season: int
+) -> list[Path]:
     """Write :func:`parse_season` output under ``alt_root`` (see :func:`season_path`)."""
     paths = []
     for dataset, df in frames.items():
@@ -385,9 +386,7 @@ def write_season(
     return paths
 
 
-def read_season(
-    alt_root: Union[str, Path], provider: str, league: str, season: int
-) -> Optional[Dict[str, pl.DataFrame]]:
+def read_season(alt_root: str | Path, provider: str, league: str, season: int) -> dict[str, pl.DataFrame] | None:
     """Read a parsed season back; ``None`` when either file is missing."""
     paths = {d: season_path(alt_root, provider, league, d, season) for d in ("games", "game_rosters")}
     if not all(p.exists() for p in paths.values()):
@@ -398,13 +397,106 @@ def read_season(
 # --------------------------------------------------------------------------- match
 
 
+def _season_team_pairs(
+    espn_games: pl.DataFrame, alt_games: pl.DataFrame, known_teams: pl.DataFrame | None
+) -> tuple[pl.DataFrame, int]:
+    """Prefer fixed team links over date-based candidates and count conflicting pairs."""
+    pairs = _pair_teams(
+        espn_games,
+        alt_games.select(
+            "game_date",
+            pl.col("home_team_id").alias("alt_home_team_id"),
+            pl.col("away_team_id").alias("alt_away_team_id"),
+        ),
+        "alt",
+    ).rename({"alt_team_id": "team_id"})
+    contradicting = 0
+    if known_teams is not None:
+        known = known_teams.select(
+            pl.col("espn_team_id").cast(pl.Int32),
+            pl.col("team_id").cast(pl.Utf8),
+            pl.lit(1.0).alias("match_confidence"),
+        ).unique("espn_team_id", keep="first")
+        clash = pl.col("espn_team_id").is_in(known["espn_team_id"].implode()) | pl.col("team_id").is_in(
+            known["team_id"].implode()
+        )
+        contradicting = pairs.filter(clash).join(known, on=["espn_team_id", "team_id"], how="anti").height
+        pairs = pl.concat([known, pairs.filter(~clash)])
+    return pairs, contradicting
+
+
+def _season_game_pairs(espn_games: pl.DataFrame, alt_games: pl.DataFrame, to_espn: pl.DataFrame) -> pl.DataFrame:
+    """Require a unique game on both sides of the date and unordered team key."""
+
+    def keyed(df: pl.DataFrame, home: str, away: str) -> pl.DataFrame:
+        lo, hi = pl.min_horizontal(home, away), pl.max_horizontal(home, away)
+        return df.with_columns(
+            pl.concat_str([pl.col("game_date").cast(pl.Utf8), lo.cast(pl.Utf8), hi.cast(pl.Utf8)], separator="|").alias(
+                "_key"
+            )
+        ).filter(pl.col("_key").is_not_null() & (pl.len().over("_key") == 1))
+
+    espn = keyed(espn_games, "home_espn_team_id", "away_espn_team_id")
+    provider = keyed(
+        alt_games.join(
+            to_espn.rename({"team_id": "home_team_id", "espn_team_id": "_h"}), on="home_team_id", how="left"
+        ).join(to_espn.rename({"team_id": "away_team_id", "espn_team_id": "_a"}), on="away_team_id", how="left"),
+        "_h",
+        "_a",
+    )
+    return espn.select("_key", "espn_game_id").join(provider.select("_key", "game_id"), on="_key").drop("_key")
+
+
+def _season_player_matches(
+    espn_rosters: pl.DataFrame,
+    alt_rosters: pl.DataFrame,
+    alt_games: pl.DataFrame,
+    games: pl.DataFrame,
+    to_espn: pl.DataFrame,
+    min_confidence: float,
+) -> pl.DataFrame:
+    """Vote within paired games and teams, then take metadata from the last appearance."""
+    block = pl.concat_str([pl.col("espn_game_id"), pl.col("espn_team_id").cast(pl.Utf8)], separator="|")
+    left = espn_rosters.join(games.select("espn_game_id"), on="espn_game_id").filter(
+        pl.col("espn_athlete_id").is_not_null()
+    )
+    left = left.select(
+        block.alias("block"),
+        "espn_team_id",
+        pl.col("espn_athlete_id").alias("id"),
+        pl.Series("name_key", [normalize_name(v) for v in left["espn_full_name"].to_list()], dtype=pl.Utf8),
+        pl.col("espn_jersey").alias("jersey"),
+    )
+    rosters = alt_rosters.filter(pl.col("player_id").is_not_null())
+    assert rosters.schema["team_id"] == to_espn.schema["team_id"], "team_id dtype mismatch"
+    right = rosters.join(games, on="game_id").join(to_espn, on="team_id")
+    right = right.select(
+        block.alias("block"),
+        pl.col("player_id").alias("id"),
+        pl.Series("name_key", [normalize_name(v) for v in right["player_name"].to_list()], dtype=pl.Utf8),
+        "jersey",
+    )
+    best = vote_block_matches(left, right, min_confidence).rename({"right_id": "player_id"})
+
+    # Name / jersey / position as the provider showed them in the athlete's last game for that team.
+    order = alt_games.select("game_id", "game_date")
+    latest = (
+        rosters.join(to_espn, on="team_id")
+        .join(order, on="game_id", how="left")
+        .sort("game_date", nulls_last=False)
+        .unique(["player_id", "espn_team_id"], keep="last")
+        .select("player_id", "espn_team_id", "player_name", "jersey", "position")
+    )
+    return best.join(latest, on=["player_id", "espn_team_id"], how="left").select(list(PLAYERS_SCHEMA))
+
+
 def match_season(
     espn_games: pl.DataFrame,
     espn_rosters: pl.DataFrame,
     alt: Mapping[str, pl.DataFrame],
     min_confidence: float = 0.92,
-    known_teams: Optional[pl.DataFrame] = None,
-) -> Dict[str, Any]:
+    known_teams: pl.DataFrame | None = None,
+) -> dict[str, Any]:
     """Match one provider season to ESPN: teams, then games, then players (no I/O).
 
     Args:
@@ -434,79 +526,11 @@ def match_season(
         if bad:
             raise ValueError(f"{name}: columns {sorted(bad)} missing or not {schema}")
     alt_games = alt["games"].filter(pl.col("game_date").is_not_null())
-    pairs = _pair_teams(
-        espn_games,
-        alt_games.select(
-            "game_date",
-            pl.col("home_team_id").alias("alt_home_team_id"),
-            pl.col("away_team_id").alias("alt_away_team_id"),
-        ),
-        "alt",
-    ).rename({"alt_team_id": "team_id"})
-    contradicting = 0
-    if known_teams is not None:
-        known = known_teams.select(
-            pl.col("espn_team_id").cast(pl.Int32),
-            pl.col("team_id").cast(pl.Utf8),
-            pl.lit(1.0).alias("match_confidence"),
-        ).unique("espn_team_id", keep="first")
-        clash = pl.col("espn_team_id").is_in(known["espn_team_id"].implode()) | pl.col("team_id").is_in(
-            known["team_id"].implode()
-        )
-        contradicting = pairs.filter(clash).join(known, on=["espn_team_id", "team_id"], how="anti").height
-        pairs = pl.concat([known, pairs.filter(~clash)])
+    pairs, contradicting = _season_team_pairs(espn_games, alt_games, known_teams)
     to_espn = pairs.select("team_id", "espn_team_id")
 
-    def keyed(df: pl.DataFrame, home: str, away: str) -> pl.DataFrame:
-        lo, hi = pl.min_horizontal(home, away), pl.max_horizontal(home, away)
-        return df.with_columns(
-            pl.concat_str([pl.col("game_date").cast(pl.Utf8), lo.cast(pl.Utf8), hi.cast(pl.Utf8)], separator="|").alias(
-                "_key"
-            )
-        ).filter(pl.col("_key").is_not_null() & (pl.len().over("_key") == 1))
-
-    e = keyed(espn_games, "home_espn_team_id", "away_espn_team_id")
-    a = keyed(
-        alt_games.join(
-            to_espn.rename({"team_id": "home_team_id", "espn_team_id": "_h"}), on="home_team_id", how="left"
-        ).join(to_espn.rename({"team_id": "away_team_id", "espn_team_id": "_a"}), on="away_team_id", how="left"),
-        "_h",
-        "_a",
-    )
-    games = e.select("_key", "espn_game_id").join(a.select("_key", "game_id"), on="_key").drop("_key")
-
-    block = pl.concat_str([pl.col("espn_game_id"), pl.col("espn_team_id").cast(pl.Utf8)], separator="|")
-    left = espn_rosters.join(games.select("espn_game_id"), on="espn_game_id").filter(
-        pl.col("espn_athlete_id").is_not_null()
-    )
-    left = left.select(
-        block.alias("block"),
-        "espn_team_id",
-        pl.col("espn_athlete_id").alias("id"),
-        pl.Series("name_key", [normalize_name(v) for v in left["espn_full_name"].to_list()], dtype=pl.Utf8),
-        pl.col("espn_jersey").alias("jersey"),
-    )
-    rosters = alt["game_rosters"].filter(pl.col("player_id").is_not_null())
-    assert rosters.schema["team_id"] == to_espn.schema["team_id"], "team_id dtype mismatch"
-    right = rosters.join(games, on="game_id").join(to_espn, on="team_id")
-    right = right.select(
-        block.alias("block"),
-        pl.col("player_id").alias("id"),
-        pl.Series("name_key", [normalize_name(v) for v in right["player_name"].to_list()], dtype=pl.Utf8),
-        "jersey",
-    )
-    best = vote_block_matches(left, right, min_confidence).rename({"right_id": "player_id"})
-
-    # Name / jersey / position as the provider showed them in the athlete's last game for that team.
-    order = alt_games.select("game_id", "game_date")
-    latest = (
-        rosters.join(to_espn, on="team_id")
-        .join(order, on="game_id", how="left")
-        .sort("game_date", nulls_last=False)
-        .unique(["player_id", "espn_team_id"], keep="last")
-        .select("player_id", "espn_team_id", "player_name", "jersey", "position")
-    )
-    players = best.join(latest, on=["player_id", "espn_team_id"], how="left").select(list(PLAYERS_SCHEMA))
+    games = _season_game_pairs(espn_games, alt_games, to_espn)
+    players = _season_player_matches(espn_rosters, alt["game_rosters"], alt_games, games, to_espn, min_confidence)
     stats = {
         "alt_games": alt_games.height,
         "espn_games": espn_games.height,
@@ -554,7 +578,7 @@ def fill_player_legs(player_xwalk: pl.DataFrame, players: pl.DataFrame, columns:
 
 
 def fill_game_legs(
-    schedule_xwalk: pl.DataFrame, games: pl.DataFrame, teams: pl.DataFrame, columns: Sequence[Optional[str]]
+    schedule_xwalk: pl.DataFrame, games: pl.DataFrame, teams: pl.DataFrame, columns: Sequence[str | None]
 ) -> pl.DataFrame:
     """Write matched provider game and team ids into a schedule crosswalk where its game id is null.
 
@@ -584,7 +608,7 @@ def fill_game_legs(
         maintain_order="left",
     )
     fills = {gid_col: "_gid"}
-    for col, side in zip(columns[1:], ("home", "away")):
+    for col, side in zip(columns[1:], ("home", "away"), strict=False):
         if col is None:
             continue
         key = f"{side}_espn_team_id"
@@ -622,7 +646,7 @@ def with_alt_player_legs(
     player_xwalk: pl.DataFrame,
     espn_schedule: pl.DataFrame,
     espn_game_rosters: pl.DataFrame,
-    alt_root: Union[str, Path],
+    alt_root: str | Path,
     min_confidence: float = 0.92,
 ) -> pl.DataFrame:
     """Fill a basketball player crosswalk's Fox / Yahoo legs from the parsed ``*-alt-data`` season.
@@ -648,7 +672,7 @@ def with_alt_game_legs(
     schedule_xwalk: pl.DataFrame,
     espn_schedule: pl.DataFrame,
     espn_game_rosters: pl.DataFrame,
-    alt_root: Union[str, Path],
+    alt_root: str | Path,
 ) -> pl.DataFrame:
     """Fill a basketball schedule crosswalk's Fox / Yahoo game legs from the parsed ``*-alt-data`` season.
 
@@ -670,7 +694,7 @@ def with_alt_game_legs(
 # --------------------------------------------------------------------------- CLI
 
 
-def main(argv: Optional[Iterable[str]] = None) -> int:
+def main(argv: Iterable[str] | None = None) -> int:
     """``python -m sportsdataverse._crosswalk_alt`` -- parse one or more seasons into ``--out-root``."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--provider", required=True, choices=PROVIDERS)

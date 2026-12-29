@@ -392,11 +392,13 @@ def write_outcomes(
 ) -> None:
     """Match a deferred ID only to the same registry definition in a later run."""
     statuses = {r["id"]: _outcome(result) for r, result, _ in results}
+    timings = {r["id"]: round(result["seconds"], 3) for r, result, _ in results if "seconds" in result}
     entries = [
         {
             "id": r["id"],
             "definition": hashlib.sha256(json.dumps(r, sort_keys=True, default=str).encode()).hexdigest(),
             "status": statuses.get(r["id"], "untested"),
+            **({"seconds": timings[r["id"]]} if r["id"] in timings else {}),
         }
         for r in selected
     ]
@@ -518,7 +520,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             rc = f" rc={res['rc']}" if res.get("rc") is not None else ""
             detail = f"  {res['detail']}" if res.get("detail") else ""
             print(
-                f"{res['status'].upper():<9} {r['id']:<42} {r['finding']:<8} {res['seconds']:6.1f}s{rc}  [{verdict}]{detail}"
+                f"{res['status'].upper():<9} {r['id']:<42} {r['finding']:<8} {res['seconds']:6.1f}s{rc}  [{verdict}]{detail}",
+                flush=True,
             )
 
     groups: Dict[str, List[Any]] = {}

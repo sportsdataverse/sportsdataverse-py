@@ -14,7 +14,7 @@ BB-D3 ``pace``. There is no preseason blend (``team_strength`` has none).
 
 **The in-game WP prior (BB-D25).** The ``wp_prior_*`` columns are a different number:
 :func:`~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`, the pregame home win probability the
-in-game win-probability booster starts from when a game has no line. It rates the teams with the
+in-game win-probability model starts from when a game has no line. It rates the teams with the
 season sim's game model, shrunk toward last season (its preseason prior), so a team is rated from
 opening night. The margin is ``(wp_prior_home_rating - wp_prior_away_rating) * wp_prior_poss / 100
 + wp_prior_hfa`` (``wp_prior_hfa`` is the model's home term in points, 0 at a neutral site) and

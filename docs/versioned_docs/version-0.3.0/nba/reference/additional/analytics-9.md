@@ -424,7 +424,7 @@ strength = nba_team_strength_from_frames(load_nba_stats_possessions(2025), load_
 
 ### nba_tracking_drive_value {#nba_tracking_drive_value}
 
-`nba_tracking_drive_value(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_drive_value(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Drive value over expected + rim-pressure, per player-season.
 
@@ -442,9 +442,9 @@ is the z-score of `drive_fta / drives` within the player's role bucket
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
 
 **Returns**
 
@@ -462,7 +462,7 @@ print(df.sort("drive_pts_oe", descending=True).head())
 
 ### nba_tracking_pass_value {#nba_tracking_pass_value}
 
-`nba_tracking_pass_value(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, fetch_potential_assists: 'bool' = False, max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None, _pass_get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_pass_value(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, fetch_potential_assists: 'bool' = False, max_players: 'int' = 0, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None, _pass_get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Expected-assists / passer value: `ast_oe` per player-season.
 
@@ -484,12 +484,12 @@ not re-derived).
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within role buckets (default); `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame. |
 | `fetch_potential_assists` | `bool` | `False` | Enrich the top passers with `playerdashptpass` potential-assist counts. |
 | `max_players` | `int` | `0` | Cap on per-player enrichment fetches; `0` disables enrichment regardless of `fetch_potential_assists`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
-| `_pass_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_playerdashptpass`. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats`. |
+| `_pass_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_playerdashptpass`. |
 
 **Returns**
 
@@ -511,7 +511,7 @@ df = nba_tracking_pass_value(2024, fetch_potential_assists=True, max_players=50)
 
 ### nba_tracking_reb_oe {#nba_tracking_reb_oe}
 
-`nba_tracking_reb_oe(seasons: "'int | str | list'", *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False, _get_fn: 'Optional[Callable[..., dict]]' = None) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`nba_tracking_reb_oe(seasons: 'int | str | list', *, league_id: 'str' = '00', per_mode: 'str' = 'Totals', by_position: 'bool' = True, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False, _get_fn: 'Callable[..., dict] | None' = None) -> 'pl.DataFrame | pd.DataFrame'`
 
 Rebounding-over-expected: `reb_oe` plus OREB/DREB splits, per player-season.
 
@@ -533,9 +533,9 @@ call -- there is no fitted constant or bundled artifact.
 | `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
 | `per_mode` | `str` | `'Totals'` | `per_mode_simple` passed to the fetch (default `"Totals"`). |
 | `by_position` | `bool` | `True` | Compute the baseline within `guard`/`wing`/`big` buckets (default). `False` forces one league-wide bucket. |
-| `positions` | `Optional[DataFrame]` | `None` | Optional pre-fetched positions frame (see `_attach_role_bucket`); mostly for injecting a fixture in tests. |
+| `positions` | `DataFrame \| None` | `None` | Optional pre-fetched positions frame (see `_attach_role_bucket`); mostly for injecting a fixture in tests. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-| `_get_fn` | `Optional[Callable[..., dict]]` | `None` | Injectable replacement for `nba_stats_leaguedashptstats` returning the raw payload dict directly -- offline testing hook. |
+| `_get_fn` | `Callable[..., dict] \| None` | `None` | Injectable replacement for `nba_stats_leaguedashptstats` returning the raw payload dict directly -- offline testing hook. |
 
 **Returns**
 

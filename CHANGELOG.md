@@ -2,7 +2,7 @@
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
-- [0.3.0 Release: December 27, 2026](#030-release-december-27-2026)
+- [0.3.0 Release: December 29, 2026](#030-release-december-29-2026)
   - [Breaking changes](#breaking-changes)
   - [Added](#added)
   - [Changed](#changed)
@@ -175,7 +175,7 @@
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
-## 0.3.0 Release: December 27, 2026
+## 0.3.0 Release: December 29, 2026
 
 **Highlights**
 
@@ -189,9 +189,9 @@ code has to change and which numbers move on their own.
   football odds one row per game. `espn_*_game_propbets` takes a `provider_id` before `cid`, `espn_*_player_bio`
   returns a dict of two frames, and college football `yds_penalty` is signed by the fouling side. MLB baserunning and
   stolen-base values are rebuilt.
-- **Defaults that move numbers:** the NHL value functions score shots with `nhl_shot_quality` (`xg_model="v1"` keeps
-  `nhl_xg`), NHL WAR uses 6.081 goals per win, college season win probability starts from the prior-blended
-  projection, and tempo and pace leave overtime out.
+- **Defaults that move numbers:** NBA win probability during a game comes from a new formula, the NHL value functions
+  score shots with `nhl_shot_quality` (`xg_model="v1"` keeps `nhl_xg`), NHL WAR uses 6.081 goals per win, college
+  season win probability starts from the prior-blended projection, and tempo and pace leave overtime out.
 - **Many more leagues.** Tennis, racing, MMA, both rugby codes, Australian football, volleyball, water polo and field
   hockey from ESPN; the own feeds of NASCAR, IndyCar, MotoGP, UFC, World Rugby, the NRL, the AFL, the WTA, the LPGA,
   the NLL, Unrivaled and others; fantasy leagues from MyFantasyLeague and Fleaflicker; and basketball from the
@@ -204,7 +204,8 @@ code has to change and which numbers move on their own.
 - **Football.** Player WAR for the NFL and college, `calculate_cfb_player_stats()`, `load_nfl_espn_pbp()`, NFL
   contracts, Next Gen Stats team trends and projected college yards.
 - **Basketball.** Stat calculators that work on any set of plays, projected box scores, percentiles, rolling windows,
-  shot curves, transfer impact, a blended college player rating, and NBA and WNBA stints and on/off.
+  shot curves, transfer impact, a blended college player rating, college head and assistant coaches, and NBA and WNBA
+  stints and on/off.
 - **Everywhere.** Venues with weather, travel and rest; more than 280 new `load_*` functions; `sdv call`, `sdv load` and
   `sdv search` on the command line; and `load_field_descriptions()`, what every returned column means.
 
@@ -449,6 +450,9 @@ code has to change and which numbers move on their own.
   women's twin leave out teams with no schedule link to the rest and add display names. (#1784)
 - **MBB / WBB:** `load_ncaa_{mbb,wbb}_{linescore,team_stats,officials}()` load points by period, team totals by
   period and the referees of each college game, from the 2026-27 season on. (#2106)
+- **MBB / WBB:** `load_{mbb,wbb}_adjusted_breakdowns()`, `load_{mbb,wbb}_head_coaches()` and
+  `load_{mbb,wbb}_assistant_coaches()` load opponent-adjusted team rates and coaches by season. The coach tables are
+  CC BY-SA 4.0, partly from Wikipedia. (#2178)
 - **MBB / WBB:** `mbb_adjustment_ledger` / `wbb_adjustment_ledger` (frame-level `adjustment_ledger`): per game and
   team, the game's term in the season AdjO / AdjD / AdjEM, its contribution (summing to the rating) and its
   leave-one-game-out influence on AdjEM. (#1676)
@@ -698,6 +702,8 @@ code has to change and which numbers move on their own.
   each team's next one. On seasons it was not fitted on, its first choice started 77% of the time. (#1982)
 - **NHL:** `nhl_team_games` and `nhl_goalie_games` give one row per team, or per goalie, for each game and situation:
   time, shots and expected goals for and against, goals saved above expected, and box counts. (#1911)
+- **NHL:** Request native play IDs with `include_source_event_id=True` while retaining the existing ordinal keys.
+  Shift changes have no native ID. (#2204)
 - **NHL:** ten loaders over the ratings and pregame tables, 2010 on: `load_nhl_skater_war`, `_skater_rapm`,
   `_goalie_gsax`, `_team_ratings`, `_unit_ratings`, `_special_teams_value`, `_game_predictions`, `_player_props`,
   `_score_distribution` and `_total_goals_distribution`. (#2081)
@@ -856,7 +862,10 @@ code has to change and which numbers move on their own.
 - **ABA**: `aba_pbp` raises a `UserWarning` when the site's last running score, or the points of the made shots, miss
   the final score. This includes games that already loaded. (#2030)
 - **ACB:** play code 600 is named `MINUTE_MARKER` in `acb_pbp` (our name): it marks each minute, not an event. (#1932)
+- **Analytics and type coverage.** Separate college forecast windows, player matching and scoring.
+  Check return types in eight more modules and follow shared exports when previewing league docs. (#2227)
 - **Baseball and hockey:** Separate runner scoring and check paired feed inputs for length mismatches. (#1938)
+- **Basketball and hockey:** Separate lineup selection, possession scoring and feed validation. (#2195)
 - **Basketball loaders:** the NBA and WNBA stats coaches docs say each file is usually taken after its season, so it can
   hold the next season's hires, and the ESPN NBA and men's college box docs explain `active` (on the floor at the end,
   not active for the game), `did_not_play` and `reason`. (#2146)
@@ -866,6 +875,7 @@ code has to change and which numbers move on their own.
 - **Basketball:** `game_spread` is ESPN's home line in every season (negative = home favored), the
   negation of `home_team_spread`; newer seasons stored it unsigned. `home_team_spread` is unchanged. (#1675)
 - **Basketball:** Check recovery after a failed match download and compare cached pandas and Polars rows. (#2067)
+- **Basketball:** NBA shot models now reject malformed shot-type lists before scoring. (#2186)
 - **Basketball:** Pin ESPN and NCAA possession starts across steals, technical shots and held balls. (#2066)
 - **Basketball:** Replay WJBL and EASL captures in pandas and Polars during parser comparisons. (#1754)
 - **Basketball:** Separate NCAA event classification and check Italian playoff stages against captured games. (#2057)
@@ -939,6 +949,10 @@ code has to change and which numbers move on their own.
 - **Data access:** Lookup return types now distinguish a single match from a list. Soccer and cricket
   summary parsers warn about malformed sections. Football source failures retain the last underlying
   exception. (#1813)
+- **Data access:** Provider and parser return types now distinguish JSON arrays from objects.
+  KenPom schedules keep empty overtime markers null even when the page omits the entity terminator. (#2184)
+- **Data readers:** Preserve cached responses on interruption and check paired basketball identifiers. (#2190)
+- **Data readers:** Type HockeyTech readers and strengthen play parsing and release evidence checks. (#2187)
 - **Data validation:** the CFB line replay compares matched plays and first-play calibration by season and book.
   Football identity checks distinguish source gaps from missing processed plays. Weekly box reports track
   mismatches and missing inputs separately for each feed. (#1875)
@@ -988,6 +1002,8 @@ code has to change and which numbers move on their own.
 - **Football:** Separate NFL box tables and the NFL and CFB player credit calculations. (#1856)
 - **G League:** 3,798 more returned columns of the `nbagl_stats_*` functions have a description,
   the box-score stats and the team, player, game and season columns. (#1846)
+- **Game data:** Separate NBA rotation selection, college basketball lineup and possession parsing,
+  and college football scoring and standings calculations. (#2217)
 - **Hockey:** Separate player rating inputs and verify official shot counts across four leagues. (#1939)
 - **Hockey:** Type PWHL readers and compare shot calibration across two independent windows. (#2061)
 - **Hockey:** Use the selected league and shot model for replacement-level penalty selection. (#2075)
@@ -1052,8 +1068,11 @@ code has to change and which numbers move on their own.
 - **NBA / WNBA:** `nba_decay_rapm(asof=...)` fits at the league's fixed `rapm_penalty`, not a cross-validated grid
   that grew with the possession count, so dated ratings change; `alphas=oracle_rapm_alphas(n)` restores the grid.
   Without `asof` the ratings are the same, solved exactly: five NBA seasons no longer need 20 GB. (#2109)
+- **NBA:** `nba_in_game_win_prob` and `score_win_prob(league="nba")` use a new five-term formula, not XGBoost trees.
+  The old model ignored the score for very big favorites and underdogs. Live chances and excitement change. (#2222)
 - **NBA:** `nba_rookie_projection` returns `proj_soph_value` 4.68% higher for every pick (pick 1: 36.14 to 37.83). The
   curve is rescaled by 1.0468 to the level of the 2011-2015 classes; the order of the picks doesn't change. (#1676)
+- **NBA:** Separate response validation and player matching and extend checked returns. (#2189)
 - **NFL fourth downs:** the punt landing table is fit on 2010-2025 punts, not 1999-2025. On the 2026 punts its average
   landing spot is 1.9 yards off, where the old table's was 3.1, so punting looks slightly better in
   `get_4th_down_probs`: 89 of 7,727 recommendations in 2025-2026 move to "punt". (#1837)
@@ -1097,17 +1116,34 @@ code has to change and which numbers move on their own.
 - **NHL:** with `xg_scored=True` the player and team value functions read the model from the plays: `nhl_shot_quality`
   when they have `x_on_goal`, else `nhl_xg`, as in the published plays. `xg_model=` overrides that. (#2070)
 - **Odds** Replace wildcard imports while preserving package and top-level exports. (#1697)
+- **On3:** Correct team ranking and draft query examples and replay the results across both table backends.
+  Check changed documentation in one pass and validate protected paths on both sides of a merge. (#2216)
 - **Paper Index (cfb):** `WEIGHTS["cfb"]` and `LEAGUE_PTS_PER_OPP["cfb"]` are Game on Paper's 2026-12-14 refit on
   the rev 23 `espn_cfb_pbp` (holdout 2024-2025, 1,902 games, Brier 0.0668). The cfb oracle, the parity fixture, the
   bundled rows and the GOP compute fixture are re-captured from that release. (#1661)
 - **Parser checks** Compare six more basketball providers on real captures in pandas and Polars modes. (#1709)
 - **Parser checks:** Check 470 more parsers, in 47 provider families, against real captures already in the repo
   (Euroleague, Polymarket, Sleeper, SHL, Liiga, ESPN Fantasy and others). (#1840)
+- **Parser maintenance.** Modernize basketball annotations and separate play validation, college football
+  parsing, replay reviews and season assembly into focused helpers. (#2219)
+- **Parser maintenance:** Share basketball clock parsing, separate lineup and roster decisions and simplify
+  hockey and college game processing. Extend strict return checks and tighten complexity limits. (#2200)
+- **Provider examples and analytics.** Refresh On3 examples and optional filters, rebuild references from disk,
+  and tighten type checks across generation, basketball and field sports. (#2218)
+- **Provider replay and ratings:** Compare sparse Fox drives, NCAA starters and NHL stints in pull requests.
+  Check changed league references before the full push checks. Preserve college player ratings when the team
+  attempted no free throws. (#2199)
 - **Public API:** NBA league dashboards and MLB player stats now type runtime pandas flags explicitly.
   Source dispatch distinguishes programming errors from recoverable provider failures. The NCAA transport
   preserves programming errors without retrying. Tutorial links now resolve within their published versions. (#1874)
 - **Quality** Protect twelve improved code quality metrics and the shared football QBR module. (#1719)
 - **Quality** Run documentation and API count checks before push and on pull requests. (#1718)
+- **Reader checks and analytics.** Verify six On3 readers and separate downloads, coordinates and frame conversion.
+  NBA `top_k_ids` preserves numeric and missing IDs. Its return annotation is now `list[object]`. (#2225)
+- **Readers:** Separate basketball response checks, football participant identifiers and box comparisons.
+  Check more provider return types with mypy. (#2212)
+- **Readers:** Split basketball response checks and NFL drive assembly into smaller helpers while preserving
+  public entry points and recorded game results. (#2209)
 - **Readers:** Type hockey game logs and isolate game readers and college offensive rating calculations. (#1980)
 - **Release validation:** the NBA audit checks both opponents, scores and player coverage against the stamped pilot.
   The historical reconciliation keeps disputed games visible. Frozen CFB comparisons verify the holdout and training
@@ -1116,6 +1152,8 @@ code has to change and which numbers move on their own.
   longer needs more than 16 GB. The files are the same. (#2159)
 - **SCB:** Replay SCB objects and arrays with the original request metadata. (#1755)
 - **Sources** Share the alternate-source timeout and failure types across football and basketball. (#1693)
+- **Stats capture:** `capture_season` and the refill treat a season capture stored as `.json.gz` as
+  captured, read it, and refresh it in place, so a compressed raw repo is not downloaded again. (#2172)
 - **stats.ncaa.org:** a new browser session reuses the site's script and stylesheet from the last one,
   about 520 KB less traffic per session. Pages, cookies and session headers are not carried. (#1761)
 - **Tests:** Apply multiline mutations on Windows and check possession across CFB timeouts. (#1940)
@@ -1140,9 +1178,21 @@ code has to change and which numbers move on their own.
   All handwritten modules are covered by the existing type checks. (#1821)
 - **Typing:** Type-check eight ESPN team wrappers and four game roster wrappers. (#1743)
 - **Validation:** Check basketball clocks, hockey game panels, retry limits and workflow attempt identities. (#2075)
+- **Validation:** Check changed reference pages and report quality conflicts across branches.
+  Verify draft rankings and preserve cached NBA games during interrupted writes. (#2211)
+- **Validation:** Distinguish empty and restricted feeds from verified records, report exact test results by revision,
+  and compare more hockey and recruiting readers against recorded data. (#2208)
+- **Validation:** Flag changed capture inputs and reject duplicate replay IDs before comparing parser outputs. (#2192)
+- **Validation:** Identify missing test receipts, explain mutation timing gaps and flag lost reader coverage.
+  Keep standings, lineup and rating results stable while simplifying the calculations. (#2210)
 - **Validation:** the weekly cron validates every `nfl_model_pbp` season (1999 on, not 2020 on), one
   season at a time (1.07 GB peak, against 13.85 GB for all 28 in one frame). (#1675)
 - **Validation:** Trace NBA score gaps, Statcast contact fields, missing weeks and Pillow wheel support. (#1942)
+- **Validation:** Verify scheduled test and coverage archives, trace disputed basketball and college football plays,
+  and expand provider and player evaluation replays. (#2203)
+- **Validation:** Weekly box reports now retain game and player discrepancies with their aggregate
+  rates. Live test partitions record selection and results separately. Hockey reader documentation
+  checks now include return tables and examples. (#2185)
 - **WBB:** Declare WBB exports explicitly while preserving existing imports. (#1746)
 - **Yahoo:** `yahoo_cfb_team_season_stats` and its legacy form warn for 2013 to 2016 and 2018 to 2021, when Yahoo's sack
   and interception totals are zero or too high. (#1822)
@@ -1233,12 +1283,15 @@ code has to change and which numbers move on their own.
   off. Both were refused as "not final". (#2092)
 - **Basketball:** `game_page_frames` builds for a live college game whose plays have named only one player each so far,
   and `espn_wnba_pbp` / `espn_wbb_pbp` read a game with an empty play list instead of raising. (#1769)
+- **Basketball:** `score_win_prob` fills a play's missing clock from its own period, in all four leagues. One missing
+  clock moved that play's chance to a wrong value or left it null. (#2222)
 - **Basketball:** college games read from stats.ncaa.org pages no longer keep a reversed score when points tie:
   each basket shows whose column rose, a final listed the right way round stays, and unclear pages are refused.
   (#2007)
 - **Basketball:** game splits and second-chance counts read NBA threes that lack `points_attempted` (most ESPN shots of
   2020-21 to 2023-24); stats.nba.com offensive rebounds follow the player's own counter when a board is listed before
   its miss; and a block of a team heave names its blocker. (#1852)
+- **Basketball:** Keep ESPN plays and scores when a team abbreviation is missing (#2214)
 - **Basketligaen:** `sportality_stats_info()` and `sportality_player_crosswalk()` no longer refuse a season in which the
   site lists a player without a club. In `sportality_stats_info()` the player's `info_team_*` columns are null, and
   a player row the site repeats cell for cell comes once. (#2096)
@@ -1448,6 +1501,9 @@ code has to change and which numbers move on their own.
 - **CFB:** overtime WP: states the possession order can't have are worth the tie value and get no fourth-down board
   (16% of 2014-25 overtime fourth downs), the drive roll reads the spread (first snap vs horn 0.066 -> 0.028), and
   `live_bound` is fitted inside its range; 2014-21 level gap +0.14 -> -0.04 (design seen on 2004-25). (#1675)
+- **CFB:** place a lone overtime touchdown in the second overtime when both drive endpoints and
+  both teams' linescores confirm a scoreless first overtime. The original ESPN period stays in
+  `period.number`, and no missing plays are added. (#2182)
 - **CFB:** Prefer closing lines from pregame books and identify the core odds provider and quote type. (#1851)
 - **CFB:** Recognize failed overtime shootout tries filed as own recoveries. (#1727)
 - **CFB:** Reconcile delayed score credits and recover crossed regulation scoring drives. (#1738)
@@ -1536,10 +1592,13 @@ code has to change and which numbers move on their own.
 - **College football:** Correct the opening overtime possession, late-filed second-overtime scores,
   automatic timeouts and kick penalties. Keep recovery credit separate from penalties and repeated
   pass descriptions, and retain compound surnames on fumbles. (#2166)
+- **College football:** Keep Fox stats in their indexed columns when a cell is missing. (#2196)
 - **College football:** Keep optional ESPN media IDs and team participant fields nullable across seasons,
   and charge team timeouts when a recorded snap shows the automatic break has already passed. (#2166)
 - **College football:** Pass a complete NCAA game as `ncaa_plays` to `CFBPlayProcess` to fill missing
   tackles when the play and the defenders match uniquely. Existing ESPN credit stays in place. (#2166)
+- **College football:** Recognize separately listed copies of two-point conversions and penalties assessed
+  before a kickoff. Recover the down on a punt touchdown with a missing down marker. (#2206)
 - **Croatia:** the Genius docs list the Premijer liga's `comp_id` for each season from 2016-17 (2017-18 is not on the
   site); 49946 is the second tier's 2026-27 id. (#1936)
 - **Current impact:** a player carried from an earlier season who has not played yet this season now reports
@@ -1553,6 +1612,8 @@ code has to change and which numbers move on their own.
 - **Danish league:** a competition list under its older key is read, also beside an empty new key. (#2084)
 - **Danish league:** a play that was entered after the game-end line no longer makes a finished game look unfinished.
   (#2029)
+- **Data loading:** Keep KHL retries on the refreshed session and check paired WBB records before matching.
+  Extend recorded reader checks and report missing captures and interrupted test jobs separately. (#2205)
 - **Denmark:** a fixture without a date no longer refuses a whole `sportality_schedule` season. (#1890)
 - **Discovery:** League searches and counts exclude imported dependencies. The reference index now shows
   signatures for 340 NBA, WNBA and G League stats wrappers. Docs search ranks matches from the league
@@ -1668,6 +1729,8 @@ code has to change and which numbers move on their own.
   name is asked for again on the next call, not remembered for an hour. (#2051)
 - **German ProA:** a finished game is no longer refused because another game is being played at that moment. The site
   sends the live game's updates to every visitor, and the `proa_*` game functions now leave them out. (#2145)
+- **Hockey standings reference:** `points` in the `<league>_standings` tables is standings points, not goals plus
+  assists, and `row` in `kijhl_standings` is regulation and overtime wins. (#2194)
 - **Hockey** Require the fitted NHL shot features, preserve missing-strength coverage, and include
   the PWHL season and game type when the league identifies them. (#1898)
 - **hockeytech**: `pwhl_game_shifts()` and the other HockeyTech leagues' shift readers treat a shift that the league
@@ -1675,6 +1738,7 @@ code has to change and which numbers move on their own.
   end of the period in `on_ice_home` / `on_ice_away`, the strength state and time on ice. (#2097)
 - **HockeyTech:** a goal at the corner of the canvas, a placeholder in nine junior leagues, has no
   location, shot distance or angle. (#2138)
+- **HockeyTech:** Keep later power-play windows usable when a penalty has no duration. (#2191)
 - **HockeyTech:** play-by-play keeps the visiting faceoff taker, the player hit and the goalie going out
   (`goalie_out_*`); PWHL player impact charges a penalty to the player who took it, not the one who served it. (#1889)
 - **HockeyTech:** play-by-play names the blocker of a blocked shot (`player_two_*`), and the shooter, goalie and team of
@@ -1701,6 +1765,12 @@ code has to change and which numbers move on their own.
 - **Italian league:** `lba_calendar` reads a playoff round (2001 = game 1 of the quarterfinals) again. (#2029)
 - **Italian league:** a round that the site's list of rounds lacks is refused: nothing says which stage of the
   playoffs its games are from. (#2084)
+- **Italy Serie A2 (`lnp`):** `lnp_pbp` returns finished games whose period line merges or leaves out overtimes, or
+  whose plays lack the end mark, once the box score (and for the end mark the schedule) proves them. (#2198)
+- **Italy Serie A2 (`lnp`):** `overtimes` in `lnp_game` counts overtimes that the period line merges or leaves out,
+  and a finished game whose period line lost a quarter is returned without that line. (#2198)
+- **Italy Serie A2 (`lnp`):** a game whose period line does not add up to its final score is refused until its day is
+  over, because it can be in overtime. (#2198)
 - **KBL:** `kbl_pbp` leaves `clock_seconds_left` empty where the site gives more time than the period has. (#2033)
 - **KBL:** `kbl_player_box()` and `kbl_team_box()` serve games before 2006-07 whose text-cast is empty or partial, when
   the points add up to the final score. Their plays stay refused. (#2162)
@@ -1892,6 +1962,9 @@ code has to change and which numbers move on their own.
   releases change only when they are next rebuilt. (#1925)
 - **NBA, WNBA:** `is_steal` and `is_live_ball_turnover` count "X lost ball turnover Y", about 190 steals an NBA
   season from 2013 to 2018. (#1863)
+- **NBA, WNBA:** `nba_rated_priors()` and `nba_pregame_projections()` rate the 2001-02 to 2014-15 Clippers, the 2005-07
+  Hornets and the 1997 Charlotte Sting. ESPN and the leagues' stats sites spell those teams differently, so 1,373 games
+  had no probability. (#2207)
 - **NBA, WNBA:** `reb` in `basketball_team_games` is offensive plus defensive rebounds, the same in every season.
   (#1786)
 - **NBA, WNBA:** the repair of doubled team turnovers no longer halves a right total in other seasons, where a team's
@@ -1945,6 +2018,8 @@ code has to change and which numbers move on their own.
   `{"South Men"}`). (#2051)
 - **NBL1:** the new `rosetta_player_id` holds the player id of 2021 to 2024 plays, which the box score lacks, and
   `nbl_rosetta_matches` drops a cross-league exhibition instead of refusing the season. (#1890)
+- **NCAA basketball:** Player boxes keep assists, starts and minutes with the correct team and leave unresolved
+  opponent IDs blank. Offline checks flag incomplete basketball releases and football source discrepancies. (#2202)
 - **NCAA college baseball:** `parse_college_baseball_ncaa_pbp` reads runners printed as a uniform number after a colon
   or before "scores", and a scorer's comment that repeats a run is no longer a second run. (#1956)
 - **NCAA fetcher:** a proxy that was denied, banned or timed out is not used again until every other one has
@@ -2016,6 +2091,8 @@ code has to change and which numbers move on their own.
   the play feed in regular-season and postseason games from 2003 through 2025. (#1759)
 - **NFL team usage:** Count third-down kneels as attempts in the team box and season rate, as ESPN does.
   Kneels earn no conversions and stay out of expected conversions and player usage. (#1681)
+- **NFL tendencies reference:** `load_nfl_team_tendencies`, `load_nfl_coach_tendencies` and `load_nfl_coach_careers`
+  list the twelve `ties_*` columns the rebuilt files carry. (#2197)
 - **NFL** Corrected three illegal forward pass credits, a Carolina touchdown, a Raiders safety, and the value of
   a good extra point followed by a dead-ball foul. Spread-free win probability now settles on the last snap
   when a stoppage follows. (#1898)
@@ -2062,6 +2139,9 @@ code has to change and which numbers move on their own.
   the ratings' names, so `nfl_player_props` keeps the `OAK`, `SD` and `STL` players and their opponents. (#1676)
 - **NFL:** `nfl_season_standings()` and `calculate_nfl_standings()` use the six divisions of 1999 to
   2001; seeds now match the real playoff fields of those seasons. (#2138)
+- **NFL:** `NFLPlayProcess(snap_clocks=)` takes float ids and skips entries it cannot use. A score that is the newest
+  live play still ends at ESPN's clock. A score filed under the end-of-period row starts at its snap, and the play above
+  that row ends there and not at 0:00, which corrects its EPA. (#2176)
 - **NFL:** `pos_fumble_lost`, `def_fumble_lost`, `turnover_team` and the turnover box read who lost the ball from the
   play text. Turnover margins miss ESPN's box score in 156 games of 6,789 since 2002, down from 531. (#2158)
 - **NFL:** `power_rush_attempt` is False, not null, on every other run, so the box's `rushing_power_rate` is the share
@@ -2201,6 +2281,8 @@ code has to change and which numbers move on their own.
 - **Parsers:** Preserve pandas and Polars return types and distinguish bad provider data from reader failures. (#1855)
 - **PLL:** `pll_play_by_play` no longer returns rows the league's log repeats: every 2021 goal and one 2024 game's
   faceoffs. 2021 two-point goals are labeled `2_PT`, not `1_PT`. (#1891)
+- **ProA**: `proa_roster` and `proa_team_players` read the club pages that have an empty roster line, or season totals
+  that do not link the player, whose `player_id` is then null. (#2177)
 - **ProA:** an old game without a final whistle counts as finished when its last period has ended and the score is not
   tied. A game is refused when more than 1 in 20 of its shots and free throws, without that copy, come twice. (#2162)
 - **ProA:** many games that were refused are read now. In 2015-16 the site sends the last plays a second time after the
@@ -2215,9 +2297,13 @@ code has to change and which numbers move on their own.
   from 0.717 to 0.746. (#1929)
 - **PWHL:** `pwhl_player_props()` takes the caller's own `load_skater_boxscores` and `team_ratings`; passing either
   raised a `TypeError`. (#1951)
+- **PWHL:** `pwhl_predict_games()` and `pwhl_game_total()` expect the league's three-season average of 4.84 goals a
+  game, not 5.20. `home_win_prob` stays. The ratings of `pwhl_team_ratings()` shift level, not order. (#2183)
 - **PWHL:** `pwhl_team_game_xg_rates` picks its even-strength shots by the skaters on the ice, so the team rates,
   ratings and game predictions built on them move: 80% of shots are kept, not 73%, and those with an extra attacker on
   no longer are. (#1929)
+- **PWHL:** team ratings, predictions and props call Montréal by one name. The league's 2023-24 schedule leaves out the
+  accent, so that season's team looked like another one beside later seasons. (#2183)
 - **PWHL:** the impact functions credit a blocked shot to the team that took it and label autumn games with the
   season they open. Attempts, zone starts and season groups had both wrong. (#1911)
 - **PWHL:** the impact functions no longer give ice time to shifts the league never closed, unless the play-by-play
@@ -2288,9 +2374,21 @@ code has to change and which numbers move on their own.
 - **Validation:** `validate_game(source="ncaa")` checks six EP / WP rules on an `add_ep_wp` frame (EP and WP
   ranges, the touchdown end, home WP continuity); the other seven stay not applicable, each with its reason. (#1659)
 - **Validation:** Check NCAA win probability and WPA and explain unavailable ESPN checks. (#1733)
+- **Validation:** Flag missing, duplicate, malformed and stale weekly box receipts before review.
+  Older aggregate reports remain readable. (#2213)
+- **Validation:** Flag uncertain basketball scores and roster matches, verify football audit samples by season
+  and check weekly box rates against their counts and all 19 detail tables. (#2223)
 - **Validation:** Keep shot-game checks separate by capture and require weekly job provenance. (#2071)
+- **Validation:** Report disputed NCAA game links and missing feeds, flag ambiguous NBA and WNBA tracking data,
+  and reject incomplete hockey, baseball and softball evidence before reconciling boxes. (#2226)
 - **Validation:** the MLB box score check counts a caught stealing when the runner is safe only because of an
   error, as the official box does. (#1887)
+- **Validation:** Trace disputed football plays and NBA scoring credits, flag changes in NFL release inputs,
+  and identify missing college basketball team schedules without clearing unmatched games. (#2228)
+- **Validation:** Verify weekly box reports against their detail files and reconcile unique NCAA baseball suffixes.
+  Offline checks flag missing CFB drives and distinguish empty tracking responses from partial ones. (#2204)
+- **Validation:** Verify weekly files against published sizes and digests, flag conflicting basketball finals,
+  and report NFL package drift and collapsed passer effects. (#2206)
 - **VTB box score:** `vtb_infobasket_box_score()` gives one row for a player the feed lists under two shirt numbers,
   with number and position null. A game whose two entries differ in anything else, or sit under both clubs, is
   refused as a whole, play-by-play included. (#2041)
@@ -2364,6 +2462,11 @@ code has to change and which numbers move on their own.
 - **College basketball:** `ncaa_mbb_rapm` and `ncaa_wbb_rapm` are refitted for 2011 to 2027 with `link_floor_names`:
   2011 to 2018 count 13% to 21% more possessions, and more players get a rating. The `metric_curves` of 2019 to 2025
   now use the corrected shot files. (#2170)
+- **College football:** `load_cfb_adv_player_usage` and `load_cfb_adv_position_group_usage` add air yards, `adot` and
+  red-zone shares, and `load_cfb_adv_team_usage` adds `touches`, `rz_touches` and `so_touches`, every season. (#2230)
+- **mbb, wbb:** the college play-by-play files (men's 2006 to 2027, women's 2010 to 2027, 2009 without last season)
+  carry the prior-blended pregame number, and `home_win_prob` scored from it. Download again any file from before
+  December 29, 2026; only the win probability columns changed. (#2215)
 - **MLB:** `load_mlb_pitches` has a new last column, `is_placeholder`, in all 39 seasons from December 24, 2026. It
   marks pitches that look made up in MLB's own feed: 142,311 pitches in 1,353 games, all 1988-1999. Leave them out of
   pitch counts. No other value changed. (#1887, #1933)
@@ -2376,6 +2479,8 @@ code has to change and which numbers move on their own.
 - **MLB:** the new `mlb_retrosheet` release holds Retrosheet's plays, box scores, game logs and reference tables as
   parquet, 1871 to 2026; `load_mlb_retrosheet_plays()` and the box score loaders read a season from it when it is
   there, and from retrosheet.org otherwise. (#1908)
+- **NFL:** `load_nfl_espn_pbp` returns `air_yards_source`, and four of its columns that were decimals are whole numbers;
+  `load_nfl_adv_player_usage` and `load_nfl_adv_position_group_usage` have air yards and `adot` since 2006. (#2172)
 - **Venues:** `load_espn_venues()`'s `indoor` was wrong for 63 venues and is corrected in the `venues` release: 56 are
   now indoors (SoFi Stadium, the Fargodome) and 7 outdoors (Giants Stadium). A retractable roof counts, open or closed.
   (#1884)

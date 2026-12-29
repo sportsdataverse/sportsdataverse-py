@@ -11,15 +11,16 @@ import os
 import time
 import warnings
 from datetime import date
-from typing import Any, Callable, Optional
+from typing import Any
+from collections.abc import Callable
 from urllib.parse import urlparse
 
-from sportsdataverse._codegen_runtime import _json_text, _transport_errors, _wire_text
+from sportsdataverse._codegen_runtime import _JsonData, _json_text, _transport_errors, _wire_text
 from sportsdataverse.errors import AssetFetchError, EmptyResponseWarning
 
 __all__ = ["_get", "season_latest_with_data", "stats_headers"]
 
-Transport = Callable[[str, dict, dict, Optional[str]], tuple]
+Transport = Callable[[str, dict, dict, str | None], tuple]
 
 
 class _DefaultSeason(str):
@@ -57,7 +58,7 @@ _FIRST_ROWS = {
 
 
 def _latest_season(
-    league_id: str = "00", endpoint: str = "", today: Optional[date] = None, season_type: Optional[str] = None
+    league_id: str = "00", endpoint: str = "", today: date | None = None, season_type: str | None = None
 ) -> str:
     """The latest season that has rows on ``today``, labeled for ``league_id``.
 
@@ -82,7 +83,7 @@ def _latest_season(
     return str(start) if league_id == "10" or endpoint == "drafthistory" else f"{start}-{str(start + 1)[2:]}"
 
 
-def season_latest_with_data(season: Optional[str]) -> str:
+def season_latest_with_data(season: str | None) -> str:
     """Return ``season`` unchanged, or the latest season that has data when it is ``None``.
 
     The codegen transform behind every generated ``nba_stats_*`` season argument that hoopR gives a
@@ -192,7 +193,7 @@ def _curl_transport(
     url: str,
     params: dict,
     headers: dict,
-    proxy_url: Optional[str],
+    proxy_url: str | None,
 ) -> tuple:
     try:
         from curl_cffi import requests as creq
@@ -218,16 +219,69 @@ def _curl_transport(
     return r.status_code, r.text
 
 
+def _stats_request(path: str, host: str, params: dict | None) -> tuple[str, str, dict]:
+    """Normalize IDs and default seasons before sorting wire parameters."""
+    clean: dict = {k: v for k, v in (params or {}).items() if v is not None}
+    if "GameID" in clean:
+        clean["GameID"] = _wire_text(clean["GameID"]).zfill(10)  # 22400001.0 -> "0022400001", never "22400001.0"
+    if path.startswith(("http://", "https://")):
+        url = path
+    else:
+        url = f"https://{host}/stats/{path}"
+    host = urlparse(url).netloc or host
+    endpoint = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
+    league = str(clean.get("LeagueID") or ("10" if "wnba" in host else "00"))
+    for key in ("Season", "SeasonYear"):
+        if isinstance(clean.get(key), _DefaultSeason):  # a wrapper's default: date it for this request
+            clean[key] = _latest_season(league, endpoint, season_type=clean.get("SeasonType"))
+    # nba_api sorts query parameters alphabetically before sending -- their
+    # source carries the comment "for some reason this matters for some
+    # requests". Dict insertion order survives all the way through curl_cffi's
+    # query string, so match that canonical order. Free insurance against the
+    # order-sensitive endpoints; a no-op for everything else.
+    clean = dict(sorted(clean.items()))
+    return url, host, clean
+
+
+def _request_with_retries(
+    url: str, clean: dict, _headers: dict, proxy_url: str | None, _transport: Transport
+) -> tuple[_JsonData, int, str]:
+    """Retry transient errors and empty replies, preserving terminal errors and the final raw status."""
+    # Optional retry-with-backoff for the throttle/slowness failure modes.
+    # stats.nba.com intermittently hangs (curl timeout), errs or returns a blank /
+    # bare ``{}`` body under load for historical endpoints even though the data
+    # exists — a retry recovers it. Defaults to 0 retries (a single shot) unless
+    # SDV_PY_NBA_STATS_RETRIES is set (back-fill sweeps set it). A 404 (NoDataError)
+    # and a 400/422 (ValueError) are answers, never retried.
+    retries = _env_number("SDV_PY_NBA_STATS_RETRIES", "0", int)
+    backoff = _env_number("SDV_PY_NBA_STATS_BACKOFF", "1.5", float)
+    for attempt in range(retries + 1):
+        try:
+            with _transport_errors(url):
+                status, text = _transport(url, clean, _headers, proxy_url)
+            payload = _json_text(url, status, text)
+        except AssetFetchError:  # 401/403/429/5xx, a blank or non-JSON 2xx, a dead connection
+            if attempt == retries:
+                raise
+        else:
+            if payload:  # a valid, non-empty envelope
+                return payload, status, text
+            if attempt == retries:  # a bare {} (or a 204/205) that outlived the retries
+                break
+        time.sleep(backoff * (attempt + 1))
+    return {}, status, text
+
+
 def _get(
     path: str,
-    params: Optional[dict] = None,
+    params: dict | None = None,
     *,
     host: str = "stats.nba.com",
-    headers: Optional[dict] = None,
-    transport: Optional[Transport] = None,
-    proxy_url: Optional[str] = None,
+    headers: dict | None = None,
+    transport: Transport | None = None,
+    proxy_url: str | None = None,
     **kwargs: Any,
-) -> dict:
+) -> _JsonData:
     """Fetch a stats.nba.com (or stats.wnba.com) endpoint and return parsed JSON.
 
     Handles the JA3/TLS browser-fingerprint requirement by routing live calls
@@ -288,25 +342,7 @@ def _get(
                 transport=fake,
             )
     """
-    clean: dict = {k: v for k, v in (params or {}).items() if v is not None}
-    if "GameID" in clean:
-        clean["GameID"] = _wire_text(clean["GameID"]).zfill(10)  # 22400001.0 -> "0022400001", never "22400001.0"
-    if path.startswith("http://") or path.startswith("https://"):
-        url = path
-    else:
-        url = f"https://{host}/stats/{path}"
-    host = urlparse(url).netloc or host
-    endpoint = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
-    league = str(clean.get("LeagueID") or ("10" if "wnba" in host else "00"))
-    for key in ("Season", "SeasonYear"):
-        if isinstance(clean.get(key), _DefaultSeason):  # a wrapper's default: date it for this request
-            clean[key] = _latest_season(league, endpoint, season_type=clean.get("SeasonType"))
-    # nba_api sorts query parameters alphabetically before sending -- their
-    # source carries the comment "for some reason this matters for some
-    # requests". Dict insertion order survives all the way through curl_cffi's
-    # query string, so match that canonical order. Free insurance against the
-    # order-sensitive endpoints; a no-op for everything else.
-    clean = dict(sorted(clean.items()))
+    url, host, clean = _stats_request(path, host, params)
 
     _transport = transport or _curl_transport
     _headers = headers or stats_headers(host)
@@ -314,28 +350,9 @@ def _get(
     if proxy_url is None:
         proxy_url = os.environ.get("SDV_PY_NBA_STATS_PROXY") or None
 
-    # Optional retry-with-backoff for the throttle/slowness failure modes.
-    # stats.nba.com intermittently hangs (curl timeout), errs or returns a blank /
-    # bare ``{}`` body under load for historical endpoints even though the data
-    # exists — a retry recovers it. Defaults to 0 retries (a single shot) unless
-    # SDV_PY_NBA_STATS_RETRIES is set (back-fill sweeps set it). A 404 (NoDataError)
-    # and a 400/422 (ValueError) are answers, never retried.
-    retries = _env_number("SDV_PY_NBA_STATS_RETRIES", "0", int)
-    backoff = _env_number("SDV_PY_NBA_STATS_BACKOFF", "1.5", float)
-    for attempt in range(retries + 1):
-        try:
-            with _transport_errors(url):
-                status, text = _transport(url, clean, _headers, proxy_url)
-            payload = _json_text(url, status, text)
-        except AssetFetchError:  # 401/403/429/5xx, a blank or non-JSON 2xx, a dead connection
-            if attempt == retries:
-                raise
-        else:
-            if payload:  # a valid, non-empty envelope
-                return payload
-            if attempt == retries:  # a bare {} (or a 204/205) that outlived the retries
-                break
-        time.sleep(backoff * (attempt + 1))
+    payload, status, text = _request_with_retries(url, clean, _headers, proxy_url, _transport)
+    if payload:
+        return payload
     if not text.strip():
         reason = " with an empty body"
     elif status != 200:
