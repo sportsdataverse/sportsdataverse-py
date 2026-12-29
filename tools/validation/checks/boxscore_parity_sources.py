@@ -377,12 +377,14 @@ def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     Returns:
         ``(team, player)`` with the :data:`PWHL_SKATER` stats; both ids are Int64. The league's team box has no
         blocked shots. A shot blocked by the shooter's own teammate (25 of 7,436) goes to the wrong team, because
-        the row names only the shooter's.
+        the row names only the shooter's. When no opponent can be identified the block retains a null team
+        for the invalid-key audit.
     """
-    team, home, away = pl.coalesce("team_id", "player_team_id"), c("home_team_id"), c("away_team_id")
-    p = pbp.with_columns(team=team.cast(pl.Int64)).with_columns(
-        other=pl.when(c("team") == home.cast(pl.Int64)).then(away).otherwise(home).cast(pl.Int64)
-    )
+    home, away = c("home_team_id").cast(pl.Int64), c("away_team_id").cast(pl.Int64)
+    matchup = (home > 0) & (away > 0) & (home != away)
+    # A missing or third-team shooter is not evidence of a home-team block.
+    opponent = pl.when(matchup & (c("team") == home)).then(away).when(matchup & (c("team") == away)).then(home)
+    p = pbp.with_columns(team=pl.coalesce("team_id", "player_team_id").cast(pl.Int64)).with_columns(other=opponent)
     kind = c("event")
     return _credits(
         p,

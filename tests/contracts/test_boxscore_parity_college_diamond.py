@@ -114,3 +114,59 @@ def test_a_game_with_an_empty_box_or_no_plays_gives_empty_frames() -> None:
     team, player = diamond.espn_box(payload, "g")
     assert team.height == player.height == 0
     assert diamond.grade_outs(diamond.espn_plays(payload, "g")).height == 0
+
+
+@pytest.mark.parametrize("defect", ["same_id", "same_side", "missing_side", "duplicate_box"])
+def test_ambiguous_team_assignments_cannot_overwrite_a_side(defect: str) -> None:
+    payload = _payload(SOFTBALL)
+    competitors = payload["header"]["competitions"][0]["competitors"]
+    if defect == "same_id":
+        competitors[1]["team"] = competitors[0]["team"]
+    elif defect == "same_side":
+        competitors[1]["homeAway"] = competitors[0]["homeAway"]
+    elif defect == "missing_side":
+        competitors.pop()
+    else:
+        teams = payload["boxscore"]["teams"]
+        teams.append(teams[0])
+    with pytest.raises(ValueError, match="ambiguous|competitors|duplicate"):
+        diamond.espn_box(payload, "g")
+
+
+@pytest.mark.parametrize("defect", ["shifted", "duplicate_player", "duplicate_team"])
+def test_ambiguous_batting_columns(defect: str) -> None:
+    payload = _payload(BASEBALL)
+    block = payload["boxscore"]["players"][0]["statistics"][0]
+    if defect == "shifted":
+        block["athletes"][0]["stats"].pop(1)
+    elif defect == "duplicate_player":
+        block["names"][1] = block["names"][2]
+    else:
+        stats = payload["boxscore"]["teams"][0]["statistics"][0]["stats"]
+        stats.append(stats[0])
+    with pytest.raises(ValueError, match="misaligned|duplicate"):
+        diamond.espn_box(payload, "g")
+
+
+@pytest.mark.parametrize("outs", [None, 4, -1, 1.5, False])
+def test_live_outs_cannot_be_filled_from_another_play(outs: object) -> None:
+    payload = _payload(SOFTBALL)
+    payload["plays"][0]["outs"] = outs
+    with pytest.raises(ValueError, match="invalid ESPN outs"):
+        diamond.grade_outs(diamond.espn_plays(payload, "g"))
+
+
+def test_missing_half_inning_is_not_a_dropped_play() -> None:
+    payload = _payload(BASEBALL)
+    del payload["plays"][0]["period"]["type"]
+    with pytest.raises(ValueError, match="half-inning"):
+        diamond.espn_plays(payload, "g")
+
+
+def test_roster_count_does_not_switch_the_outs_convention() -> None:
+    plays = diamond.espn_plays(_payload(BASEBALL), "g")
+    original = diamond.grade_outs(plays)
+    roster = pl.col("play_type") == "substitution"
+    assert plays.filter(roster).height
+    changed = plays.with_columns(espn_outs=pl.when(roster).then(3).otherwise("espn_outs"))
+    assert diamond.grade_outs(changed)["espn_change"].to_list() == original["espn_change"].to_list()

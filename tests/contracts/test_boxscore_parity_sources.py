@@ -245,6 +245,22 @@ def test_pwhl_box_credits_the_right_player_and_team() -> None:
     assert _row(player, player_id=14)["penalty_minutes"] == 2
 
 
+def test_pwhl_block_with_unknown_shooting_side_stays_unassigned() -> None:
+    path = Path(__file__).parents[1] / "fixtures/game_story/pwhl_pbp_games.parquet"
+    blocks = pl.read_parquet(path).filter(pl.col("event") == "blocked_shot")
+    block = blocks.drop_nulls(["home_team_id", "away_team_id", "player_two_id", "team_id"]).head(1)
+    assert block.height == 1
+    for damaged in (
+        block.with_columns(pl.lit(None).alias("team_id"), pl.lit(None).alias("player_team_id")),
+        block.with_columns(team_id=pl.lit("0")),
+        block.with_columns(away_team_id=pl.col("home_team_id")),
+    ):
+        team, player = src.pwhl_box(damaged)
+        for frame in (team, player):
+            assert frame["team_id"].to_list() == [None]
+            assert frame["blocked_shots"].to_list() == [1]
+
+
 def _move(runner: int, event: str, end: "str | None" = None, out: bool = False, **details: object) -> dict:
     return {
         "movement": {"end": end, "isOut": out},

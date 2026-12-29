@@ -80,7 +80,20 @@ _STATCAST = {
     "sac_bunt_double_play": "sac",
     "catcher_interf": "ci",
     "truncated_pa": None,
-    "": None,
+    **dict.fromkeys(
+        (
+            "field_out",
+            "force_out",
+            "field_error",
+            "fielders_choice",
+            "fielders_choice_out",
+            "grounded_into_double_play",
+            "double_play",
+            "triple_play",
+            "other_out",
+        ),
+        "out",
+    ),
 }
 
 
@@ -108,6 +121,14 @@ def _add(line: "Counter[str]", kind: str) -> None:
 
 def _sides(lines: Mapping[str, "Counter[str]"], stats: Iterable[str]) -> Lines:
     return {side: {s: lines[side][s] for s in stats} for side in _SIDES}
+
+
+def _count(value: Any) -> int:
+    """Accept printed whole counts, including 0.0, without truncating fractional cells."""
+    text = str(value).strip()
+    if not re.fullmatch(r"[0-9]+(?:\.0+)?", text):
+        raise ValueError("expected a nonnegative whole count")
+    return int(text.split(".")[0])
 
 
 def _team_sum(frame: pl.DataFrame, payload: dict[str, Any], stats: Iterable[str]) -> Lines:
@@ -154,10 +175,12 @@ def feed_box_lines(payload: dict[str, Any]) -> Lines:
     """
     lines = _team_sum(mlb_official_box(payload)[0], payload, MLB_BATTING)
     box = payload["liveData"]["boxscore"]["teams"]
-    return {
-        side: {**lines[side], "e": int(box[side]["teamStats"].get("fielding", {}).get("errors") or 0)}
-        for side in _SIDES
-    }
+    for side in _SIDES:
+        errors = (box[side]["teamStats"].get("fielding") or {}).get("errors")
+        if errors is None:
+            raise ValueError(f"missing {side} fielding errors")
+        lines[side]["e"] = _count(errors)
+    return lines
 
 
 def espn_box_lines(summary: dict[str, Any]) -> Lines:
@@ -172,9 +195,17 @@ def espn_box_lines(summary: dict[str, Any]) -> Lines:
     out: Lines = {}
     for team in (summary.get("boxscore") or {}).get("teams") or []:
         for group in team.get("statistics") or []:
-            values = {s["name"]: s.get("displayValue") for s in group.get("stats") or []}
-            if group.get("name") == "batting" and "atBats" in values:
-                out[team["homeAway"]] = {k: int(float(values[v])) for k, v in ESPN_BATTING.items() if values.get(v)}
+            if group.get("name") != "batting":
+                continue
+            stats = group.get("stats") or []
+            values = {s["name"]: s.get("displayValue") for s in stats}
+            if len(values) != len(stats):
+                raise ValueError("duplicate ESPN batting statistic")
+            if "atBats" in values:
+                side = team.get("homeAway")
+                if side not in _SIDES or side in out:
+                    raise ValueError("ambiguous ESPN batting side")
+                out[side] = {k: _count(values[v]) for k, v in ESPN_BATTING.items() if values.get(v) not in (None, "")}
     return out
 
 
@@ -191,7 +222,13 @@ def yahoo_box_lines(game: dict[str, Any]) -> Lines:
     out: Lines = {}
     for side in _SIDES:
         stats = (game.get(f"{side}TeamGameStats") or {}).get("stats") or []
-        line = {names[s["statId"]]: int(s["value"]) for s in stats if s["statId"] in names and s["value"] is not None}
+        line = {}
+        for stat in stats:
+            if stat["statId"] in names and stat.get("value") is not None:
+                key = names[stat["statId"]]
+                if key in line:
+                    raise ValueError("duplicate Yahoo team statistic")
+                line[key] = _count(stat["value"])
         if line:
             out[side] = line
     return out
@@ -222,6 +259,24 @@ def company_play_lines(plays: Iterable[tuple[bool, str]], score: tuple[int, int]
     return _sides(lines, ("ab", "r", "h", "2b", "3b", "hr", "bb", "so", "hbp", "sb", "cs"))
 
 
+def _last_pitches(pitches: pl.DataFrame) -> pl.DataFrame:
+    keys = ["at_bat_number", "pitch_number"]
+    if pitches.is_empty():
+        raise ValueError("missing Statcast pitches")
+    if "game_pk" in pitches and (pitches["game_pk"].null_count() or pitches["game_pk"].n_unique() != 1):
+        raise ValueError("expected one Statcast game")
+    for key in keys:
+        if not pitches.schema[key].is_integer() or pitches[key].null_count() or pitches[key].min() <= 0:
+            raise ValueError(f"invalid Statcast {key}")
+    if pitches.select(keys).is_duplicated().any():
+        raise ValueError("ambiguous Statcast pitch order")
+    half = pl.col("inning_topbot")
+    invalid = ~half.is_in(["Top", "Bot"]).fill_null(False) | (half.n_unique().over("at_bat_number") != 1)
+    if pitches.filter(invalid).height:
+        raise ValueError("invalid Statcast half-inning")
+    return pitches.sort(keys).group_by("at_bat_number", maintain_order=True).last()
+
+
 def statcast_lines(pitches: pl.DataFrame) -> Lines:
     """Team batting lines from one game of Baseball Savant pitches.
 
@@ -231,14 +286,21 @@ def statcast_lines(pitches: pl.DataFrame) -> Lines:
 
     Returns:
         ``ab``, ``r``, ``h``, ``2b``, ``3b``, ``hr``, ``bb``, ``so`` and ``hbp`` per side.
+
+    Raises:
+        ValueError: Ambiguous ordering, mixed games, invalid sides, unknown results or missing final scores.
     """
-    last = pitches.sort("at_bat_number", "pitch_number").group_by("at_bat_number", maintain_order=True).last()
+    last = _last_pitches(pitches)
     lines: dict[str, Counter[str]] = {side: Counter() for side in _SIDES}
     for row in last.iter_rows(named=True):
-        kind = _STATCAST.get(row["events"] or "", "out")
+        if row["events"] not in _STATCAST:
+            raise ValueError("unknown or missing Statcast result")
+        kind = _STATCAST[row["events"]]
         if kind:
             _add(lines["away" if row["inning_topbot"] == "Top" else "home"], kind)
-    lines["away"]["r"], lines["home"]["r"] = int(last["post_away_score"].max()), int(last["post_home_score"].max())
+    # An earlier running score can be corrected. Never combine two unrelated maxima.
+    for side in _SIDES:
+        lines[side]["r"] = _count(last[f"post_{side}_score"][-1])
     return _sides(lines, ("ab", "r", "h", "2b", "3b", "hr", "bb", "so", "hbp"))
 
 
