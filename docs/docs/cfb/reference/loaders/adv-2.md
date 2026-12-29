@@ -41,6 +41,8 @@ One row per (offense, position group) per game: the position_group_usage section
 | `rz_targets` | Int64 | The group's targets in this game snapped in the red zone. |
 | `rz_touches` | Int64 | The group's touches (rushes plus receptions) in this game snapped in the red zone. |
 | `rz_touchdowns` | Int64 | The group's red-zone rushes and targets in this game that scored an offensive touchdown. |
+| `air_yards` | Float64 | Air yards summed over the position group's targets in this game that carry them (the play's air_yards: yards from the line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions, adds nothing -- the numerator of adot. 0 when no target carries one: the play text names the spot in nearly every game of 2026 and in 411 of 956 in 2025, and in almost none before. |
+| `air_yards_targets` | Int64 | The position group's targets in this game that carry air yards -- the denominator of adot. 0 in nearly every game before 2025, where the play text names no spot. |
 | `so_rushes` | Int64 | The group's rushes in this game snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone). |
 | `so_targets` | Int64 | The group's targets in this game snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | The group's touches (rushes plus receptions) in this game snapped in scoring-opportunity territory. |
@@ -54,6 +56,7 @@ One row per (offense, position group) per game: the position_group_usage section
 | `epa_per_opportunity` | Float64 | epa / opportunities for this game. |
 | `epa_per_rush` | Float64 | rush_epa / rushes for this game; null when there was no rush. |
 | `epa_per_target` | Float64 | target_epa / targets for this game; null when there was no target. |
+| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets for this game; null when no target carries air yards, which is nearly every row before 2025. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches for this game; null when there was no red-zone touch. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches for this game; null when there was no scoring-opportunity touch. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities for this game; null when there was no third-down play. |
@@ -61,9 +64,13 @@ One row per (offense, position group) per game: the position_group_usage section
 | `team_targets` | Int64 | The offense's targets in this game on every standing scrimmage play, whether or not a receiver was named -- the denominator of target_share. |
 | `team_first_downs` | Int64 | The offense's first downs created on standing scrimmage plays in this game -- the denominator of first_down_share. |
 | `team_touches` | Int64 | The offense's rushes plus completions in this game -- the denominator of touch_share. |
+| `team_rz_touches` | Int64 | The offense's rushes plus completions snapped in the red zone in this game (20 or fewer yards to the end zone), whether or not a player was named -- the denominator of rz_touch_share. |
+| `team_rz_targets` | Int64 | The offense's targets snapped in the red zone in this game, whether or not a receiver was named -- the denominator of rz_target_share. |
 | `target_share` | Float64 | targets / team_targets: the group's share of the offense's targets in this game (the team total counts every target, so group shares sum to at most 1). |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the group's share of the offense's first downs in this game. |
 | `touch_share` | Float64 | touches / team_touches: the group's share of the offense's touches in this game. |
+| `rz_touch_share` | Float64 | rz_touches / team_rz_touches: the position group's share of the offense's red-zone touches in this game; null when the offense had none. |
+| `rz_target_share` | Float64 | rz_targets / team_rz_targets: the position group's share of the offense's red-zone targets in this game; null when the offense had none. |
 | `game_id` | Int64 | ESPN game id of the game the row covers (Int64), stamped on every row by the producer. |
 | `season` | Int64 | Season of the game, keyed by the season's starting calendar year (Int64), stamped from the game payload. |
 | `week` | Int64 | ESPN week number of the game (Int64), stamped from the game payload; the table carries no season_type column. |
@@ -336,6 +343,7 @@ One row per offense per game: the team_usage section, built per game by cfbfastR
 | `rushes` | Int64 | Of those plays, the rushes (rush flag). |
 | `targets` | Int64 | Of those plays, the pass targets (target flag), whether or not a receiver was named. |
 | `completions` | Int64 | Of those plays, the completed passes (completion flag). |
+| `touches` | Int64 | The offense's rushes plus completions in this game on standing scrimmage plays, a play flagged as both counting once -- team_touches on the game's player rows. |
 | `first_downs` | Int64 | Of those plays, the ones that created a first down (first_down_created); a touchdown is one only past the line to gain. |
 | `touchdowns` | Int64 | Offensive touchdowns scored on those plays (a defensive return score is excluded). |
 | `explosive_plays` | Int64 | Of those plays, the ones flagged EPA_explosive on the play-by-play. |
@@ -344,24 +352,26 @@ One row per offense per game: the team_usage section, built per game by cfbfastR
 | `third_down_opportunities` | Int64 | Third-down standing scrimmage plays with a known yards to go in this game. |
 | `third_down_conversions` | Int64 | Of those third downs, the ones converted (a first down or an offensive touchdown). |
 | `third_down_expected` | Float64 | Expected conversions on those third downs: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when the team had no third down or no curve was loaded. The curve is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far. |
-| `rz_plays` | Int64 | Standing scrimmage plays the offense snapped in the red zone (rz_play: 20 or fewer yards to the end zone) in this game; every rz_* column is null when it ran none (75 of 1,846 team-games in 2026). |
+| `rz_plays` | Int64 | Standing scrimmage plays the offense snapped in the red zone (rz_play: 20 or fewer yards to the end zone) in this game; every rz_* column except rz_touches is null when it ran none (75 of 1,896 team-games in 2026). |
 | `rz_successes` | Int64 | Red-zone plays flagged EPA_success. |
 | `rz_epa` | Float64 | Play EPA summed over the red-zone plays. |
 | `rz_touchdowns` | Int64 | Red-zone plays that scored an offensive touchdown. |
 | `rz_targets` | Int64 | Red-zone plays that were pass targets. |
 | `rz_rushes` | Int64 | Red-zone plays that were rushes. |
+| `rz_touches` | Int64 | The offense's rushes plus completions snapped in the red zone in this game -- team_rz_touches on the game's player rows; 0 when it ran no red-zone play. |
 | `rz_trips` | Int64 | Drives with at least one standing scrimmage play in the red zone. |
 | `rz_points` | Float64 | Drive points summed over the red-zone trips: 7 for a drive whose drive.result is TD, 3 for FG, else 0. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_trips: red-zone touchdowns per trip. |
 | `rz_points_per_trip` | Float64 | rz_points / rz_trips. |
 | `rz_success_rate` | Float64 | rz_successes / rz_plays. |
 | `rz_epa_per_play` | Float64 | Red-zone EPA per play in this game, rz_epa / rz_plays; null when the offense ran no red-zone play. |
-| `so_plays` | Int64 | Standing scrimmage plays the offense snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone) in this game; every so_* column is null when it ran none (11 of 1,846 team-games in 2026). |
+| `so_plays` | Int64 | Standing scrimmage plays the offense snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone) in this game; every so_* column except so_touches is null when it ran none (11 of 1,896 team-games in 2026). |
 | `so_successes` | Int64 | Scoring-opportunity plays flagged EPA_success. |
 | `so_epa` | Float64 | Play EPA summed over the scoring-opportunity plays. |
 | `so_touchdowns` | Int64 | Scoring-opportunity plays that scored an offensive touchdown. |
 | `so_targets` | Int64 | Scoring-opportunity plays that were pass targets. |
 | `so_rushes` | Int64 | Scoring-opportunity plays that were rushes. |
+| `so_touches` | Int64 | The offense's rushes plus completions snapped in scoring-opportunity territory in this game (scoring_opp: 40 or fewer yards to the end zone); 0 when it ran no play there. |
 | `so_trips` | Int64 | Drives with at least one standing scrimmage play in scoring-opportunity territory. |
 | `so_points` | Float64 | Drive points summed over the scoring-opportunity trips: 7 for a drive whose drive.result is TD, 3 for FG, else 0. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_trips: scoring-opportunity touchdowns per trip. |
