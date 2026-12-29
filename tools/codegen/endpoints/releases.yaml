@@ -1697,7 +1697,7 @@ loaders:
   # id_play is a double in the older files and text once a season is rebuilt with exact ids; stacked as they
   # are, the doubles would print as "4.016355341018499e+17"
   season_hook: sportsdataverse.cfb._play_ids:_id_play_int64
-  id_int64: [id_play]
+  id_int64: [id_play, home_team_id, away_team_id]
   example_args:
     seasons: 2024
 - fn: load_mbb_player_crosswalk
