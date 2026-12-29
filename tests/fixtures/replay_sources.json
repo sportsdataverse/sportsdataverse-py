@@ -1981,6 +1981,90 @@
           "endpoint": "on3.collective_groups_key"
         }
       ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-29",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2025,
+      "transformation": "First two pages with all ranking and person identifiers, position and overall ranks. Pagination retained.",
+      "captures": [
+        {
+          "event": "person_sport_rankings_1_2025.json",
+          "file": "tests/fixtures/reader_replay/person_sport_rankings_1_2025.json",
+          "sha256": "f018db477cd2454914e9091a7590735404272f508db8f51e7b25d259211f210b",
+          "endpoint": "on3.person_sport_rankings"
+        },
+        {
+          "event": "person_sport_rankings_2_2025.json",
+          "file": "tests/fixtures/reader_replay/person_sport_rankings_2_2025.json",
+          "sha256": "61bce5fe6c9b520592ece401e9138a7679292d7146e96b0e0fb3ff0495a973d6",
+          "endpoint": "on3.person_sport_rankings"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-29",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": 2026,
+      "transformation": "First page, both person identifiers and six services per player. Preserve null ranks and ratings. Omit profile data and links.",
+      "captures": [
+        {
+          "event": "players_industry_comparision_list.json",
+          "file": "tests/fixtures/reader_replay/players_industry_comparision_list.json",
+          "sha256": "0ab0ad2e532744ac14569f07b62620bae6b6494dec4e088874a35c1c155294c4",
+          "endpoint": "on3.players_industry_comparision_list"
+        }
+      ]
+    },
+    {
+      "provider": "on3",
+      "date": "2026-12-29",
+      "date_kind": "captured",
+      "source": "tests/fixtures/reader_replay/README.md",
+      "season": null,
+      "transformation": "Evaluation identifiers, dates, flags, categories and author keys. Quote and video metadata without editorial content, media or links.",
+      "captures": [
+        {
+          "event": "person_89617_primary.json",
+          "file": "tests/fixtures/reader_replay/person_89617_primary.json",
+          "sha256": "fba551648271237fa99af4e98ad33f4b897339b52b4b71a78ae56937b38316ba",
+          "endpoint": "on3.person_primary_recruitment_evaluation"
+        },
+        {
+          "event": "person_15949_primary.json",
+          "file": "tests/fixtures/reader_replay/person_15949_primary.json",
+          "sha256": "cef56c4147463d64d1339b9fb87fccd2a0557a624c14c5509187d581f73275c3",
+          "endpoint": "on3.person_primary_recruitment_evaluation"
+        },
+        {
+          "event": "person_89617_evaluations.json",
+          "file": "tests/fixtures/reader_replay/person_89617_evaluations.json",
+          "sha256": "c522ea74e85c2430aae599c6927580da546c6beaa2dd0d1fe7c282c330d28710",
+          "endpoint": "on3.person_recruitment_evaluations"
+        },
+        {
+          "event": "person_15949_evaluations.json",
+          "file": "tests/fixtures/reader_replay/person_15949_evaluations.json",
+          "sha256": "96b0f437f38edf30325f422550a12209c6f4548d983a217122434b8edadde1da",
+          "endpoint": "on3.person_recruitment_evaluations"
+        },
+        {
+          "event": "quote_26.json",
+          "file": "tests/fixtures/reader_replay/quote_26.json",
+          "sha256": "06a3772430f7f8d9cc64018979dc9a79779cdb44e6dbde4c1e916699a3636e7d",
+          "endpoint": "on3.quotes_key"
+        },
+        {
+          "event": "video_159962.json",
+          "file": "tests/fixtures/reader_replay/video_159962.json",
+          "sha256": "5d44fcb29011602e3c3bf07f76cdc33cdddfb2b75794d4c01cc956f52edf8f5f",
+          "endpoint": "on3.videos_video_key"
+        }
+      ]
     }
   ]
 }

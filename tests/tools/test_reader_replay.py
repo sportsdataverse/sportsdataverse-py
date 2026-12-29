@@ -772,3 +772,130 @@ def test_on3_collective_detail_matches_recorded_list():
             source[key] for key in ("key", "name", "organizationKey", "organizationType", "slug", "mergedIntoGroupKey")
         )
     ]
+
+
+@pytest.mark.parametrize("person, keys", [(89617, [741]), (15949, [1753, 1774])])
+def test_on3_person_primary_matches_the_ordered_evaluation_history(person, keys):
+    if person == 89617:
+        identity = _load("on3/player_profile.json")
+    else:
+        identity = _load("reader_replay/person_sport_rankings_1_2025.json")["list"][0]["person"]
+    assert identity["key"] == person
+    prefix = f"reader_replay/person_{person}"
+    url = f"{_ON3_URL}person/{person}/"
+    primary = _replay(
+        on3.on3_person_primary_recruitment_evaluation,
+        _load(f"{prefix}_primary.json"),
+        url + "primary-recruitment-evaluation",
+        person,
+    )
+    raw = _load(f"{prefix}_evaluations.json")
+    history = _replay(on3.on3_person_recruitment_evaluations, raw, url + "recruitment-evaluations", person)
+    assert history.height == raw["pagination"]["count"] == len(keys)
+    assert history["key"].to_list() == keys
+    assert set(history["recruitment_key"]) == {identity["recruitmentKey"]}
+    assert history.select(
+        "author_key", "category", "primary", "date_added", "date_updated", "date_updated_unix"
+    ).rows() == [
+        (r["authorKey"], r["category"], r["primary"], r["dateAdded"], r["dateUpdated"], r["dateUpdatedUnix"])
+        for r in raw["list"]
+    ]
+    assert primary.height == 1
+    assert_frame_equal(primary, history.filter(pl.col("primary")), check_exact=True)
+
+
+def test_on3_sport_rankings_join_on_person_not_current_recruitment():
+    pages = []
+    for page in (1, 2):
+        raw = _load(f"reader_replay/person_sport_rankings_{page}_2025.json")
+        extra = {} if page == 1 else {"page": page}
+        result = _replay(
+            on3.on3_person_sport_rankings,
+            raw,
+            _ON3_URL + "person-sport-rankings",
+            sport_key=1,
+            year=2025,
+            query={"sportKey": 1, "year": 2025, **extra},
+            **extra,
+        )
+        assert raw["pagination"]["currentPage"] == page
+        assert result.height == 50
+        assert result.select(
+            "key",
+            "person_key",
+            "person_recruitment_key",
+            "recruitment_key",
+            "ranking_key",
+            "position_key",
+            "position_abbreviation",
+            "overall_rank",
+            "position_rank",
+            "consensus_position_rank",
+        ).rows() == [
+            (
+                row["key"],
+                row["person"]["key"],
+                row["person"]["recruitmentKey"],
+                row["recruitmentKey"],
+                row["rankingKey"],
+                row["positionKey"],
+                row["positionAbbreviation"],
+                row["overallRank"],
+                row["positionRank"],
+                row["consensusPositionRank"],
+            )
+            for row in raw["list"]
+        ]
+        pages.append(result)
+    table = pl.concat(pages)
+    assert table["person_key"].n_unique() == table["key"].n_unique() == 100
+    assert table["consensus_overall_rank"].to_list() == list(range(1, 101))
+    changed = table.filter(pl.col("person_recruitment_key") != pl.col("recruitment_key"))
+    assert changed.select("person_key", "person_recruitment_key", "recruitment_key").rows() == [
+        (158482, 219938, 177588)
+    ]
+
+
+def test_on3_industry_comparision_preserves_all_services_and_missing_ratings():
+    raw = _load("reader_replay/players_industry_comparision_list.json")
+    result = _replay(on3.on3_players_industry_comparision_list, raw, _ON3_URL + "players/industry-comparision-list")
+    assert result.height == result["person_key"].n_unique() == 50
+    assert result.select("person_key", "person_recruitment_key").rows() == [
+        (row["person"]["key"], row["person"]["recruitmentKey"]) for row in raw["list"]
+    ]
+    for rank, (encoded, source) in enumerate(zip(result["ratings"], raw["list"], strict=True), 1):
+        ratings = json.loads(encoded)
+        assert ratings == source["ratings"]
+        assert [service["type"] for service in ratings] == ["Industry", "Consensus", "On3", "247", "Espn", "Rivals"]
+        assert ratings[0]["overallRank"] == rank
+        assert all(service["rankingYear"] == 2026 for service in ratings)
+        assert all(ratings[-1][field] is None for field in ("rating", "overallRank", "positionRank", "stars"))
+
+
+def test_on3_quote_detail_matches_list_identity_without_quote_text():
+    source = next(row for row in _load("on3/quotes.json")["list"] if row["key"] == 26)
+    raw = _load("reader_replay/quote_26.json")
+    assert "body" not in raw
+    detail = _replay(on3.on3_quotes_key, raw, _ON3_URL + "quotes/26", 26)
+    assert detail.select("key", "person_key", "person_key_2", "category", "date_added", "date_updated").rows() == [
+        (
+            26,
+            source["personKey"],
+            source["person"]["key"],
+            source["category"],
+            source["dateAdded"],
+            source["dateUpdated"],
+        )
+    ]
+
+
+def test_on3_video_detail_preserves_category_and_missing_person():
+    source = next(row for row in _load("on3/player_videos.json")["list"] if row["key"] == 159962)
+    raw = _load("reader_replay/video_159962.json")
+    assert not {"sourceUrl", "thumbnail", "title", "description"}.intersection(raw)
+    detail = _replay(on3.on3_videos_video_key, raw, _ON3_URL + "videos/159962", 159962)
+    assert detail.select("key", "category_key", "category_value", "date", "is_featured").rows() == [
+        (159962, source["category"]["key"], source["category"]["value"], source["date"], source["isFeatured"])
+    ]
+    assert source["personKey"] == 89617
+    assert detail.select("person_key", "person_sport", "featured_order").rows() == [(None, None, None)]
