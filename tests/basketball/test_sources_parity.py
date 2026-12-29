@@ -130,7 +130,10 @@ def test_every_game_passes_every_gate(i: int) -> None:
 @pytest.mark.parametrize("i", range(len(CASES)), ids=IDS)
 def test_the_equalised_prior_is_espns(i: int) -> None:
     """The second WP correlation gives the live plays ESPN's own starting point, so only the plays differ."""
-    prior = _report(i).prior
+    report = _report(i)
+    if CASES[i][0] == "wnba":
+        assert report.wp_corr_equal_prior == report.wp_corr_equal_prior_raw
+    prior = report.prior
     assert prior["source_equalised"] == pytest.approx(prior["espn"], abs=1e-12)
 
 
@@ -161,11 +164,52 @@ def test_clock_formula_exposes_only_same_tick_score_order_differences() -> None:
     assert sorted(changed["id"]) == [401809837368, 401809837370, 401809837371, 401809837372, 401809837461]
     raw = parity._wp_corr(espn["pbp"], live_pbp)
     assert raw == pytest.approx(0.9994954999733, abs=1e-12)
+    report = _report(IDS.index("nba_401809837"))
+    assert report.wp_corr_equal_prior_raw == pytest.approx(raw, abs=1e-12)
+    assert report.wp_corr_equal_prior == pytest.approx(1.0, abs=1e-12)
+    assert report.score_row_agreement == 480 / 485
+    assert report.check() == []
+    replay = parity._replay_tied_scores(espn["pbp"], source["pbp"])
+    assert replay.drop("home_score", "away_score").equals(source["pbp"].drop("home_score", "away_score"))
+    assert replay.schema == source["pbp"].schema
+    assert parity._wp_corr(espn["pbp"], parity._equal_prior(espn, source, "nba")) == pytest.approx(raw, abs=1e-12)
     # The failure message must not round a breach into apparent equality.
     report = parity.ParityReport("nba", 401809837, "live", wp_corr_equal_prior=raw)
     assert report.check({"wp_corr_equal_prior": (0.9995, None)}) == [
         f"wp_corr_equal_prior {raw} outside [0.9995, None]"
     ]
+
+
+def test_incomplete_or_disputed_ticks_keep_native_scores() -> None:
+    legs = _legs(IDS.index("nba_401809837"))
+    # Include the previous play as the opening score, and stop before the next disputed tick.
+    frames = [legs[key][1]["pbp"].filter(pl.col("id") <= 401809837374) for key in ("espn", "live")]
+    espn, source = frames
+    assert not parity._replay_tied_scores(espn, source).equals(source)
+    dunk = pl.col("id") == 401809837372
+    for disputed in (
+        source.filter(~dunk),
+        pl.concat([source, source.filter(dunk)]),
+        source.with_columns(pl.when(dunk).then(None).otherwise(pl.col("team_id")).alias("team_id")),
+        source.with_columns(pl.when(dunk).then(18).otherwise(pl.col("team_id")).alias("team_id")),
+        source.with_columns((pl.col("home_score") + 1).alias("home_score")),
+        source.with_columns((pl.col("home_score") - dunk.cast(pl.Int32)).alias("home_score")),
+        source.with_columns(
+            (pl.col("start_game_seconds_remaining") + dunk.cast(pl.Int32)).alias("start_game_seconds_remaining")
+        ),
+    ):
+        assert parity._replay_tied_scores(espn, disputed).equals(disputed)
+
+
+def test_a_disputed_clock_does_not_prevent_an_independent_replay() -> None:
+    legs = _legs(IDS.index("nba_401809837"))
+    espn = legs["espn"][1]["pbp"]
+    source = legs["live"][1]["pbp"].filter(pl.col("id") != 401809837370)
+    replay = parity._replay_tied_scores(espn, source)
+    # Missing technical foul at 10:00. The complete 3:08 substitution still aligns.
+    changed = replay.filter(replay["home_score"] != source["home_score"])
+    assert changed["id"].to_list() == [401809837461]
+    assert replay["away_score"].equals(source["away_score"])
 
 
 def test_no_gate_is_looser_than_the_corpus_needs() -> None:
