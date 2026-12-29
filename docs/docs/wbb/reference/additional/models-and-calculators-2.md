@@ -1,10 +1,10 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–transfer_cohort"
-sidebar_label: "Models and calculators: build_productivity–transfer_cohort"
+title: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjusted"
+sidebar_label: "Models and calculators: build_productivity–wbb_adjusted"
 sidebar_position: 12
-description: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–transfer_cohort — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjusted — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: build_productivity–transfer_cohort
+# Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjusted
 
 ### build_productivity {#build_productivity}
 
@@ -871,86 +871,28 @@ mae(np.array([1.0, 2.0]), np.array([1.5, 2.5]))
 
 Adaptively pick a ridge-regression lambda and blend in the RAPM priors.
 
-Faithful port of `RapmUtils.pickRidgeRegression` (`RapmUtils.ts:1001-1540`)
--- the top-level driver that, per off/def side: scales a dimensionless
-`lambda_range` by the design matrix's mean singular value
-(`avg_eigen_val`) into an actual ridge strength, solves via
-`slow_regression`/`calculate_rapm`, blends in each player's
-strong prior (`_get_strong_weight`), reconciles the possession
--weighted team total against the actual team efficiency
-(`[IMPORTANT-EQUATION-01]`, see below), nudges the result back towards
-the weak priors on any remaining error (`apply_weak_priors`), and
-decides whether to keep sweeping `lambda` upward, roll back to the
-previous step, or stop.
+This port of `RapmUtils.pickRidgeRegression` (RapmUtils.ts lines 1001–1540)
+fits each side on every eligible lineup. It scales the penalty grid by
+the mean singular value of the designs. Each step solves the ridge
+system, blends strong priors and reconciles possession-weighted
+efficiency with the team total through weak priors.
 
-**`[IMPORTANT-EQUATION-01]`** (`RapmUtils.ts:1306-1314`/`:1325-1333`):
-`combined_adj_eff = sum(pct_by_player[i] * rapm[i] for i) +
-add_low_volume_adj_rtg`, compared against `actual_eff[off_or_def]`
-(the team's actual, prior-basis-adjusted efficiency, including
-bench/removed-player possessions) to derive `adj_eff_err` -- the error
-signal both the weak-prior nudge and the stopping rule react to.
+The search stops when either condition holds:
 
-**Stopping rule** (checked once per `lambda` step, in order): (1) once a
-*second* step has run (`not_first_step`) and, unless in `diag_mode`,
-the current step is past `lambda_range_to_use[3]`, roll back to the
-*previous* step's `soln_matrix`/`ridge_lambda` (but **not**
-`rapm_adj_ppp`/`rapm_raw_adj_ppp`/`sd_rapm`, which stay at the
-current, over-threshold step's values -- a faithful, non-obvious TS
-asymmetry, `RapmUtils.ts:1443-1448` vs `:1483-1484`) when
-`adj_eff_err >= error_exit_thresh` (`1.35` for the low-possession
--count offense special case, else `1.05`) **and** the error is still
-increasing (`>= last_error`); else (2) stop in place once
-`mean_diff` (the mean per-player RAPM change since the previous step)
-drops below `pick_ridge_thresh` (`0.061` off / `0.091` def --
-"more confident in offensive priors"); else (3) keep sweeping.
+- The adjusted efficiency error reaches 1.05 and does not decrease.
+  For offense below 200 possessions, the cutoff is 1.35. This rolls
+  back **only the solver matrix and penalty** to the preceding fit.
+  Player ratings and standard errors stay at the current step, as in
+  RapmUtils.ts lines 1443–1448 and 1483–1484.
+- The mean absolute change in player ratings falls below 0.061 on
+  offense or 0.091 on defense. This keeps the current fit.
 
-**Adaptive-weight / prior asymmetry** (the deep-equality oracle's load
--bearing behavior): the per-player strong-prior blend
-(`_get_strong_weight(ctx["prior_info"], adaptive_correl_weights[i])`)
-only consults `adaptive_correl_weights` when
-`ctx["prior_info"]["strong_weight"] < 0` (adaptive mode) -- a fixed,
-non-negative `strong_weight` always wins. A fixture whose
-`players_strong` entries carry no `def_adj_ppp` key makes the blend's
-`stat.get(f"{off_or_def}_adj_ppp") or 0.0` term (and, transitively,
-`calc_lineup_outputs`'s own `strong_val` term) contribute exactly
-`0` on the def side regardless of `strong_weight` or
-`adaptive_correl_weights` -- see the oracle test's `def_results1`/
-`def_results2` invariance assertions.
-
-**`svd` is `numpy.linalg.svd(..., compute_uv=False)`, singular values
-only.** Upstream's `SVD(weights[side].valueOf())` (`svd-js`) also
-computes `u`/`v`, but only `svd.q` (the singular values, via
-`mean(svd.off.q)`/`mean(svd.def.q)` at `avg_eigen_val`,
-`RapmUtils.ts:1077`) is ever read -- `u`/`v` are dead. Skipping them
-is an efficiency-only deviation with an identical result (singular
-values are unique to a matrix regardless of the underlying SVD
-implementation).
-
-**Dead-debug computation promoted to a real output (Python-side
-addition, not upstream's own shape):** upstream also computes
-`residuals`/`errSq`/`paramErrs`/`sdRapm` at this point
-(`RapmUtils.ts:1363-1394`) purely to feed a `console.log` gated
-behind the same hardcoded-`False` `debugMode` as
-`apply_weak_priors` -- none of the four is ever stored on
-`acc.output` upstream (`RapmProcessingInputs` has no `sdRapm`
-field there either). Since this module builds
-`calculate_predicted_out`/`calculate_residual_error`/
-`calc_slow_pseudo_inverse`/`calculate_sd_rapm` specifically
-so this task could surface real standard errors, this port keeps
-calling all four (matching TS's actual computation, which reuses the
-exact same `XᵀX + ridge_lambda·I` inverse `slow_regression`
-already computed -- so no *new* failure mode is introduced by keeping
-this) and additionally stores the result on `sd_rapm` -- a superset
-of, not a divergence from, the upstream return shape.
-
-**`soln_matrix`/`sd_rapm` are nested Python `list`s, not
-`NDArray`s.** Every field on the returned `RapmProcessingInputs`
-is a plain (possibly nested) Python `list`/`float` specifically so
-the whole dict stays comparable via plain `==` -- the oracle's deep
--equality assertions (e.g. `off_results1 == off_results`) would
-otherwise raise `ValueError: truth value of an array with more than one
-element is ambiguous` the moment Python's dict/list equality machinery
-tried to `bool()` a multi-element `ndarray` comparison.
+A nonnegative strong-prior weight takes precedence over adaptive
+weights. Players missing a side's strong-prior efficiency contribute
+zero for that side. Standard errors use the existing regularized
+inverse. The upstream implementation computed those errors only for
+diagnostics. Results store matrices and errors as nested lists so
+callers can compare the complete dictionaries.
 
 **Parameters**
 
@@ -959,8 +901,8 @@ tried to `bool()` a multi-element `ndarray` comparison.
 | `off_weights` | `NDArray[float64]` |  | The offensive design matrix (e.g. `calc_player_weights`'s first return value). |
 | `def_weights` | `NDArray[float64]` |  | The defensive design matrix. |
 | `ctx` | `RapmPlayerContext` |  | A `RapmPlayerContext`. |
-| `adaptive_correl_weights` | `list[float] \| None` |  | Optional per-player adaptive-correlation weights (index-aligned with `ctx["col_to_player"]`) -- see the "adaptive-weight / prior asymmetry" note above. |
-| `diag_mode` | `bool` |  | If `True`, keeps sweeping every remaining `lambda` step (collecting `prev_attempts` diagnostics for all of them) even after a stopping condition has already fired, and relaxes the rollback/pick eligibility guards for the first few (`< lambda_range_to_use[3]`) diagnostic-only steps. **Not exercised by this task's oracle** (always called with `False`) -- ported faithfully from TS, uncovered by test. |
+| `adaptive_correl_weights` | `list[float] \| None` |  | Per-player weights in column order for a negative strong-prior weight. |
+| `diag_mode` | `bool` |  | Record the full penalty sweep, including three early diagnostic steps in adaptive mode. Only eligible steps can determine the selected penalty. |
 | `agg_value_key` | `ValueKey` | `'value'` | `"value"` or `"old_value"` -- which key team/aggregate-level reads (`actual_eff`, the low-volume player adjustment) prefer when present. |
 | `lineup_value_keys` | `tuple[ValueKey, ValueKey]` | `('value', 'value')` | `(off_key, def_key)` -- forwarded to `calc_lineup_outputs` as its `use_old_val_if_possible` flag (translated: `key == "old_value"`). |
 
@@ -1473,4 +1415,64 @@ consecutive seasons.
 from sportsdataverse.mbb import mbb_box_bpm, transfer_cohort
 bpm = mbb_box_bpm([2025, 2026]).filter(pl.col("min") >= 150)
 moves = transfer_cohort(bpm.select("player_id", "team_id", "season"))
+```
+
+### wbb_adjusted_breakdowns {#wbb_adjusted_breakdowns}
+
+`wbb_adjusted_breakdowns(seasons: 'int | list[int]', *, metrics: 'Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's season opponent-adjusted team rates, shrunk toward the league mean.
+
+Delegates to `sportsdataverse.mbb.mbb_adjusted_breakdowns.mbb_adjusted_breakdowns` with
+`league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. ESPN's women's box has no turnovers before 2009. |
+| `metrics` | `Sequence[str] \| None` | `None` | Rates to return, in that order (default: every published one): `"efg"`, `"orb"`, `"three_share"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per (season, team) rated: `season`, `team_id`, `team`, then `<rate>_<side>_raw`, `_adj`, `_shrunk` (the display value), `_n` and `_rank` for `efg` and `orb` on both sides (`off` = the team's own, `def` = what it allowed) and `three_share` allowed.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `team_id` | String | ESPN team id (text). |
+| `team` | String | ESPN display name (null where the schedule has none). |
+| `efg_off_raw` | Float64 | Mean effective field-goal percentage per game, in percent, before any adjustment. |
+| `efg_off_adj` | Float64 | Opponent-adjusted effective field-goal percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `efg_off_shrunk` | Float64 | The display value: efg_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_off_n` | Int64 | Rated games behind the efg_off columns. |
+| `efg_off_rank` | Int64 | Rank on efg_off_shrunk within the season, highest first. |
+| `efg_def_raw` | Float64 | Mean effective field-goal percentage allowed per game, in percent, before any adjustment. |
+| `efg_def_adj` | Float64 | Opponent-adjusted effective field-goal percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `efg_def_shrunk` | Float64 | The display value: efg_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `efg_def_n` | Int64 | Rated games behind the efg_def columns. |
+| `efg_def_rank` | Int64 | Rank on efg_def_shrunk within the season, lowest first. |
+| `orb_off_raw` | Float64 | Mean offensive rebound percentage per game, in percent, before any adjustment. |
+| `orb_off_adj` | Float64 | Opponent-adjusted offensive rebound percentage, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `orb_off_shrunk` | Float64 | The display value: orb_off_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_off_n` | Int64 | Rated games behind the orb_off columns. |
+| `orb_off_rank` | Int64 | Rank on orb_off_shrunk within the season, highest first. |
+| `orb_def_raw` | Float64 | Mean offensive rebound percentage allowed per game, in percent, before any adjustment. |
+| `orb_def_adj` | Float64 | Opponent-adjusted offensive rebound percentage allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `orb_def_shrunk` | Float64 | The display value: orb_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `orb_def_n` | Int64 | Rated games behind the orb_def columns. |
+| `orb_def_rank` | Int64 | Rank on orb_def_shrunk within the season, lowest first. |
+| `three_share_def_raw` | Float64 | Mean three-point share of the field-goal attempts allowed per game, in percent, before any adjustment. |
+| `three_share_def_adj` | Float64 | Opponent-adjusted three-point share of the field-goal attempts allowed, in percent: the mean of its games, each less how far the opponent's level is from the season average and less the effect of playing at home or away. |
+| `three_share_def_shrunk` | Float64 | The display value: three_share_def_adj pulled toward the season's mean team by games / (games + k), k frozen. |
+| `three_share_def_n` | Int64 | Rated games behind the three_share_def columns. |
+| `three_share_def_rank` | Int64 | Rank on three_share_def_shrunk within the season, lowest first. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_adjusted_breakdowns
+bd = wbb_adjusted_breakdowns(2025)
+bd.sort("orb_off_rank").select("team", "orb_off_raw", "orb_off_adj", "orb_off_shrunk").head()
 ```
