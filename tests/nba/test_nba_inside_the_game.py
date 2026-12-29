@@ -287,6 +287,18 @@ def test_game_ids_from_the_schedule(monkeypatch):
     assert seen == {"league_id": "00", "season": "2026-27"}
 
 
+def test_repeated_schedule_pages_preserve_cup_game_order(monkeypatch):
+    import sportsdataverse.nba.nba_stats as stats
+
+    games = pl.read_parquet(Path(__file__).parents[1] / "fixtures" / "bb_nba_cup" / "nba_cup_schedule_2027.parquet")
+    repeated = pl.concat([games, games])
+    monkeypatch.setattr(stats, "nba_stats_scheduleleaguev2", lambda **kwargs: repeated)
+    for pregame, status in [(False, 3), (True, 1)]:
+        ids = games.filter(pl.col("game_status") == status)["game_id"].to_list()
+        assert ids and all(isinstance(game, str) for game in ids)
+        assert nba_game_report_game_ids(2027, pregame=pregame) == ids
+
+
 def test_game_ids_before_2026_27_raise():
     with pytest.raises(ValueError, match="2026-27"):
         nba_game_report_game_ids(2026)

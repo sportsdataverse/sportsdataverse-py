@@ -366,6 +366,24 @@ def test_yards_to_goal_bounded_and_populated(
         assert ytg.min() >= 0 and ytg.max() <= 100, cid
 
 
+def test_ot_projection_preserves_missing_fields_and_neighbors(
+    field_position_frames: "list[tuple[str, pl.DataFrame]]",
+) -> None:
+    """The 6386512 archive has untimed snaps and two possessions reconstructed from drives."""
+    df = dict(field_position_frames)["6386512"]
+    assert df.columns == list(CFBFASTR_SCHEMA)
+    assert df.schema == pl.Schema(CFBFASTR_SCHEMA)
+    assert df.height == 203
+    assert df.select("clock.minutes", "clock.seconds", "TimeSecsRem").null_count().row(0) == (10, 10, 10)
+    synthesized = df.filter(pl.col("ot_synthesized"))
+    assert synthesized.height == 2
+    for name in ("down", "distance", "yards_to_goal", "score_pts"):
+        assert df[name].is_null().equals(df["ot_synthesized"]), name
+    # Derive neighbors after the overtime rows have been appended.
+    assert df["lead_pos_team"].equals(df["pos_team"].shift(-1))
+    assert df["lag_play_type"].equals(df["play_type"].shift(1))
+
+
 def test_ot_bundle_final_and_synthesized_drives(
     field_position_frames: "list[tuple[str, pl.DataFrame]]",
 ) -> None:

@@ -659,34 +659,21 @@ def nba_crosswalks_from_archive(
 ) -> dict[str, pl.DataFrame]:
     """Build the NBA team, schedule and player crosswalks for a past season, offline.
 
-    The live builders read current-season endpoints, so they cannot produce
-    history. This one reads stored data only: the season's ESPN schedule and
-    ESPN game rosters (``espn_nba_schedules`` / ``espn_nba_game_rosters``
-    parquet, 2002+) and the local stats.nba.com JSON archive
-    (``hoopR-nba-stats-raw/nba_stats/json``: ``boxscoretraditionalv3``, with
-    ``leaguegamelog`` for the date a game was played and ``boxscoresummaryv2``,
-    which keeps a rescheduled game's first date, for a game the log lacks).
+    Use the season's ESPN schedule and game rosters (2002+) with local
+    stats.nba.com ``boxscoretraditionalv3`` files. Prefer the played date
+    in ``leaguegamelog`` to the original date in ``boxscoresummaryv2``.
 
-    * **Teams** pair by game-date co-occurrence (``match_method``
-      ``game_dates``; ``match_confidence`` is the share of the ESPN team's
-      home/away dates the Stats team shares), so relocated franchises resolve
-      without a name table.
-    * **Games** join on (US-Eastern date, home ESPN team, away ESPN team), as
-      :func:`nba_schedule_crosswalk` does (``both`` / ``espn_only`` /
-      ``stats_only``).
-    * **Players** match inside each matched (game, team) on normalized name,
-      tie-broken by jersey, then vote across the season into one row per ESPN
-      athlete per team. A name the two sources write in another word order
-      (ESPN "Yang Hansen", Stats "Hansen Yang") matches as ``name_order`` when
-      no other unmatched name in that game and team has the same words.
-      ``match_confidence`` is the share of that athlete's matched games that
-      agree on the chosen ``nba_player_id``.
+    Teams pair by shared home/away dates (``game_dates``, confidence is
+    the fraction of ESPN dates shared). Games join on US-Eastern date and
+    home and away team ids. Exhibition games stay in the schedule only.
+    Players match by normalized name and jersey within a game and team.
+    Reordered names (``name_order``) must be unique among unmatched players.
+    Each ESPN athlete gets one row per team, with ``match_confidence`` equal
+    to the fraction of matched games agreeing on the chosen NBA id.
 
-    All-Star and other exhibition sides are left out of the team and player
-    crosswalks (they never play a franchise); their games stay in the
-    schedule. Yahoo team and game ids are computed from 2014 on; Yahoo player
-    columns stay null unless ``alt_root`` is set, and Fox columns stay null
-    unless ``fox=True`` or ``alt_root`` is set.
+    NBA Yahoo team and game ids are computed from 2014 onward.
+    Live lookups are off by default. Provider failures log a warning
+    and leave missing ids null.
 
     Args:
         season: Season, ending year (``2025`` = 2024-25).
@@ -694,25 +681,15 @@ def nba_crosswalks_from_archive(
         espn_game_rosters: That season's ESPN game rosters parquet.
         stats_dir: The stats archive's ``json`` root.
         min_confidence: Jaro-Winkler floor for a fuzzy player match.
-        fox: Fetch the Fox legs live (the only network call). ``fox_team_id`` /
-            ``fox_team_name`` join on the normalized team name, so they fill for
-            any season whose franchise names match today's Fox names. The Fox
-            player columns fill only for the current season (Fox rosters are
-            today's) and stay null otherwise. A failed Fox fetch logs a warning
-            and leaves the columns null; it never fails the build.
-        fox_games: Fill ``fox_game_id`` and the Fox home/away team ids from
-            Fox's scoreboard, one Fox call per game date, matched on US-Eastern
-            date and teams (either home/away order), for any season Fox serves.
-            Fox teams resolve through ``fox_team_id`` (with ``fox``) or the
-            season's ESPN team names. A failed fetch logs a warning and leaves
-            the columns null.
-        alt_root: The league's ``*-alt-data`` checkout (e.g. ``hoopR-nba-alt-data``).
-            When set, the Fox and Yahoo player columns are filled offline from
-            its parsed history (``{provider}/game_rosters`` and
-            ``{provider}/games`` parquet for ``season``): provider games join
-            ESPN's on (US-Eastern date, team pair) and players match inside
-            each game and team, voted across the season. Only null ids are
-            filled; a provider with no parsed season is skipped.
+        fox: Fetch live Fox team ids by normalized name for any season.
+            Live rosters supply player ids only for the current season.
+        fox_games: Query the Fox scoreboard once per game date. Match on
+            US-Eastern date and both teams in either order, using Fox team
+            ids when available or the season's ESPN names.
+        alt_root: Local ``*-alt-data`` checkout. Fill missing Fox and Yahoo
+            player ids from the season's ``{provider}/games`` and
+            ``{provider}/game_rosters`` parquet using date, team pair and
+            player votes. Skip providers with no parsed season.
 
     Returns:
         ``{"team": ..., "schedule": ..., "player": ...}``, with the same columns
@@ -745,17 +722,14 @@ def nba_crosswalks_from_archive(
 
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    from sportsdataverse._crosswalk_basketball_archive import build_archive_crosswalks, read_stats_archive
+    from sportsdataverse._crosswalk_basketball_archive import _require_stats_archive, build_archive_crosswalks
 
-    stats = read_stats_archive(stats_dir, "nba", season)
-    if stats["games"].height == 0:
-        raise FileNotFoundError(f"no NBA box scores for season {season} under {stats_dir}")
     return build_archive_crosswalks(
         "nba",
         season,
         espn_schedule,
         espn_game_rosters,
-        stats,
+        _require_stats_archive(stats_dir, "nba", season),
         min_confidence,
         fox=fox,
         fox_games=fox_games,

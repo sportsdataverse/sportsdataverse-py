@@ -11,10 +11,11 @@ copied, so no license obligation).
 from __future__ import annotations
 
 from importlib.resources import files
-from typing import TYPE_CHECKING, Literal, overload
+from typing import TYPE_CHECKING, Literal, Protocol, overload
 
 import numpy as np
 import polars as pl
+from numpy.typing import NDArray as _NDArray
 
 from sportsdataverse._common import BoosterPredictor as _BoosterPredictor
 from sportsdataverse.mlb.mlb_pitching_constants import (
@@ -56,7 +57,7 @@ STUFF_FEATURES: list[str] = [
 ]
 
 
-def _to_plus(rv_hat: np.ndarray, mean_rv: float, sd_rv: float, *, scale: float = PLUS_SCALE) -> np.ndarray:
+def _to_plus(rv_hat: np.ndarray, mean_rv: float, sd_rv: float, *, scale: float = PLUS_SCALE) -> _NDArray[np.float64]:
     """Map predicted run value to the "+"-scale (100 = league average).
 
     Sign is inverted: a more-negative predicted run value (good for the
@@ -81,9 +82,16 @@ def _to_plus(rv_hat: np.ndarray, mean_rv: float, sd_rv: float, *, scale: float =
             _to_plus(np.array([0.0, -0.1, 0.1]), mean_rv=0.0, sd_rv=0.1, scale=10.0)
     """
     rv_hat = np.asarray(rv_hat, dtype=float)
-    if sd_rv == 0:
-        return np.full_like(rv_hat, 100.0)
-    return 100.0 - scale * (rv_hat - mean_rv) / sd_rv
+    scores: _NDArray[np.float64] = (
+        np.full_like(rv_hat, 100.0) if sd_rv == 0 else 100.0 - scale * (rv_hat - mean_rv) / sd_rv
+    )
+    return scores
+
+
+class _StuffBooster(_BoosterPredictor, Protocol):
+    """The loader needs file access in addition to the scorer's predict operation."""
+
+    def load_model(self, path: str, /) -> None: ...
 
 
 def _load_stuff_booster(models_dir: str | None = None) -> _BoosterPredictor:
@@ -94,7 +102,7 @@ def _load_stuff_booster(models_dir: str | None = None) -> _BoosterPredictor:
         path = f"{models_dir}/{STUFF_PLUS_ARTIFACT}"
     else:
         path = str(files("sportsdataverse.mlb.models").joinpath(STUFF_PLUS_ARTIFACT))
-    booster = Booster()
+    booster: _StuffBooster = Booster()
     booster.load_model(path)
     return booster
 

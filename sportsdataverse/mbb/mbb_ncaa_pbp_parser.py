@@ -254,7 +254,8 @@ def _v0_team_finder(doc: BeautifulSoup) -> list[str]:
 
 def _v0_event_finder(doc: BeautifulSoup) -> list[Tag]:
     """``table.mytable tr:has(td.smtext)``."""
-    return doc.select("table.mytable tr:has(td.smtext)")
+    rows: list[Tag] = doc.select("table.mytable tr:has(td.smtext)")
+    return rows
 
 
 def _smtext_at(event: Tag, n: int) -> Tag | None:
@@ -792,6 +793,36 @@ def get_sorted_pbp_events(
 # ---------------------------------------------------------------------------
 
 
+def _lineups_from_events(reversed_events: list[PlayByPlayEvent], box_lineup: LineupEvent) -> list[LineupEvent]:
+    """Group substitutions before enriching stints, retaining the parser's order within a clock tick."""
+    events = build_partial_lineup_list(reversed_events, box_lineup)
+    corrected = fix_possible_score_swap_bug(events, box_lineup)
+    return calculate_possessions([enrich_lineup(event) for event in corrected])
+
+
+def _partition_lineups(
+    lineups: list[LineupEvent], box_lineup: LineupEvent
+) -> tuple[list[LineupEvent], list[LineupEvent]]:
+    """Return valid stints first, followed by repairs, with unresolved stints in a separate list."""
+    player_codes = {p.code for p in box_lineup.players}
+    good: list[LineupEvent] = []
+    bad_pairs: list[tuple[LineupEvent, LineupEvent | None]] = []
+    for i, event in enumerate(lineups):
+        if validate_lineup(event, box_lineup, player_codes):
+            # Repair needs the immediately following stint, even if that stint is valid.
+            following = lineups[i + 1] if i + 1 < len(lineups) else None
+            bad_pairs.append((event, following))
+        else:
+            good.append(event)
+
+    bad: list[LineupEvent] = []
+    for clump in clump_bad_lineups(bad_pairs):
+        repaired, unresolved = analyze_and_fix_clumps(clump, box_lineup, player_codes)
+        good.extend(repaired)
+        bad.extend(replace(ev, player_count_error=len(ev.players)) for ev in unresolved.evs)
+    return good, bad
+
+
 def create_lineup_data(
     filename: str,
     in_html: str,
@@ -813,10 +844,9 @@ def create_lineup_data(
        trees.
     5. :func:`~sportsdataverse.mbb.mbb_ncaa_possessions.calculate_possessions`
        -- per-stint possession counts.
-    6. Zip each stint with its successor (``None`` for the last), then
-       :func:`~sportsdataverse.mbb.mbb_ncaa_stint_validation.validate_lineup`
-       partitions the ``(stint, next)`` pairs into good (empty error list)
-       and bad.
+    6. :func:`~sportsdataverse.mbb.mbb_ncaa_stint_validation.validate_lineup`
+       checks every stint once. Pair invalid stints with their immediate
+       successors (``None`` for the final stint) for repair.
     7. :func:`~sportsdataverse.mbb.mbb_ncaa_stint_validation.clump_bad_lineups`
        groups consecutive bad stints, then
        :func:`~sportsdataverse.mbb.mbb_ncaa_stint_validation.analyze_and_fix_clumps`
@@ -860,7 +890,6 @@ def create_lineup_data(
                 good, bad = result
                 sum(ev.duration_mins for ev in good + bad)
     """
-    player_codes = {p.code for p in box_lineup.players}
     builders = _BUILDERS_FROM_VERSION[format_version]
 
     home_hint, away_hint = sides_from_box(box_lineup)
@@ -876,37 +905,5 @@ def create_lineup_data(
     if reversed_events and isinstance(reversed_events[0], ParseError):
         return reversed_events
 
-    # There is a weird bug that has happened one time where the scores got
-    # swapped, so we'll identify and fix this case.
-    events = fix_possible_score_swap_bug(
-        build_partial_lineup_list(cast("list[PlayByPlayEvent]", reversed_events), box_lineup),
-        box_lineup,
-    )
-
-    processed_events = [enrich_lineup(ev) for ev in events]
-
-    # Calculate possessions per lineup.
-    lineups_with_poss = calculate_possessions(processed_events)
-
-    # Get good and bad lineups (together with context). Use the context to
-    # fix the bad lineups if possible.
-    # Retain the last lineup even though it has no following event.
-    zip_lineups = [
-        (event, lineups_with_poss[i + 1] if i + 1 < len(lineups_with_poss) else None)
-        for i, event in enumerate(lineups_with_poss)
-    ]
-
-    good_pairs = [pair for pair in zip_lineups if not validate_lineup(pair[0], box_lineup, player_codes)]
-    bad_pairs = [pair for pair in zip_lineups if validate_lineup(pair[0], box_lineup, player_codes)]
-
-    bad_lineup_clumps = clump_bad_lineups(bad_pairs)
-    fixed_or_not = [analyze_and_fix_clumps(clump, box_lineup, player_codes) for clump in bad_lineup_clumps]
-
-    final_good_lineups = [ev for ev, _ in good_pairs] + [fixed for fixed_evs, _ in fixed_or_not for fixed in fixed_evs]
-    final_bad_lineups = [ev for _, still_to_fix in fixed_or_not for ev in still_to_fix.evs]
-
-    return (
-        final_good_lineups,
-        # At the last moment, add the player_count_error.
-        [replace(ev, player_count_error=len(ev.players)) for ev in final_bad_lineups],
-    )
+    lineups = _lineups_from_events(cast("list[PlayByPlayEvent]", reversed_events), box_lineup)
+    return _partition_lineups(lineups, box_lineup)

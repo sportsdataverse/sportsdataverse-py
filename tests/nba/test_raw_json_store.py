@@ -5,7 +5,9 @@ exercise the three behaviors that matter: disabled passthrough, miss ->
 fetch + persist -> subsequent hit without network, and corrupt-file refetch.
 """
 
+import gzip
 import json
+from pathlib import Path
 
 import pytest
 
@@ -190,18 +192,25 @@ def test_fetch_pbp_routes_through_store(monkeypatch, tmp_path):
     monkeypatch.setenv("SDV_PY_NBA_RAW_JSON_DIR", str(tmp_path))
     import sportsdataverse.nba.nba_stats as nba_stats
 
-    calls = {"n": 0}
+    game_id = "0022500595"
+    fixture = Path(__file__).parents[1] / "fixtures" / "nba_lineup_totals" / game_id / "playbyplayv3.json.gz"
+    with gzip.open(fixture, "rt", encoding="utf-8") as f:
+        payload = json.load(f)
+    calls = []
 
-    def fake_pbp(**kwargs):
-        calls["n"] += 1
-        return dict(PAYLOAD)
+    def replay(**kwargs):
+        calls.append(kwargs["game_id"])
+        return payload
 
-    monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", fake_pbp)
-    assert _fetch_pbp("0022300001") == PAYLOAD
-    assert calls["n"] == 1
-    # Second call is served from the store; the transport is not re-invoked.
-    assert _fetch_pbp("0022300001") == PAYLOAD
-    assert calls["n"] == 1
+    monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", replay)
+    with pytest.raises(RawStoreMissError):
+        _fetch_pbp(game_id, raw_store_readonly=True)
+    assert calls == []
+    assert _fetch_pbp(game_id) == payload
+    assert calls == [game_id]
+    assert _fetch_pbp(game_id) == payload
+    assert _fetch_pbp(game_id, raw_store_readonly=True) == payload
+    assert calls == [game_id]
 
 
 @pytest.mark.parametrize("value", ["0", "false", "FALSE", "no", ""])

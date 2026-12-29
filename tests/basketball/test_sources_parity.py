@@ -134,6 +134,40 @@ def test_the_equalised_prior_is_espns(i: int) -> None:
     assert prior["source_equalised"] == pytest.approx(prior["espn"], abs=1e-12)
 
 
+def test_clock_formula_exposes_only_same_tick_score_order_differences() -> None:
+    """401809837 has a late dunk entry at 10:00 and a substitution between free throws at 3:08."""
+    legs = _legs(IDS.index("nba_401809837"))
+    espn, source = legs["espn"][1], legs["live"][1]
+    live_pbp = parity._equal_prior(espn, source, "nba")
+
+    def states(frame: pl.DataFrame) -> pl.DataFrame:
+        return frame.select(
+            "id",
+            "period_number",
+            "start_game_seconds_remaining",
+            "team_id",
+            "home_score",
+            "away_score",
+            "home_win_prob",
+            home_points=pl.col("home_score").diff(),
+            away_points=pl.col("away_score").diff(),
+        )
+
+    paired = states(espn["pbp"]).join(states(live_pbp), on="id", suffix="_src", validate="1:1")
+    assert paired.height == 485
+    for field in ("period_number", "start_game_seconds_remaining", "team_id", "home_points", "away_points"):
+        assert paired[field].equals(paired[field + "_src"]), field
+    changed = paired.filter(pl.col("home_win_prob") != pl.col("home_win_prob_src"))
+    assert sorted(changed["id"]) == [401809837368, 401809837370, 401809837371, 401809837372, 401809837461]
+    raw = parity._wp_corr(espn["pbp"], live_pbp)
+    assert raw == pytest.approx(0.9994954999733, abs=1e-12)
+    # The failure message must not round a breach into apparent equality.
+    report = parity.ParityReport("nba", 401809837, "live", wp_corr_equal_prior=raw)
+    assert report.check({"wp_corr_equal_prior": (0.9995, None)}) == [
+        f"wp_corr_equal_prior {raw} outside [0.9995, None]"
+    ]
+
+
 def test_no_gate_is_looser_than_the_corpus_needs() -> None:
     """Every bound sits within its stated margin of the corpus worst case: 0.01 on a share, 0.05 ft on a distance.
 

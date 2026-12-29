@@ -235,7 +235,7 @@ class ParityReport:
             if got is None or not math.isfinite(got):
                 fails.append(f"{name} is {got} (not measured)")
             elif (lo is not None and got < lo) or (hi is not None and got > hi):
-                fails.append(f"{name} {got:.4f} outside [{lo}, {hi}]")
+                fails.append(f"{name} {got} outside [{lo}, {hi}]")
         # the cells behind a breached count (a count within its bound, as NCAA_GATES allows, is no breach)
         breached = {f.split()[0] for f in fails}
         if self.period_score_mismatches and "period_score_mismatches" in breached:
@@ -343,7 +343,9 @@ def _align_play_ids(espn_pbp: pl.DataFrame, source_pbp: pl.DataFrame) -> pl.Data
     """
 
     def keys(frame: pl.DataFrame) -> list[tuple]:
-        return frame.select(pl.col(c).cast(pl.Utf8) for c in (*_ALIGN_KEY, "clock_display_value")).rows()
+        columns = (*_ALIGN_KEY, "clock_display_value")
+        pairs: list[tuple] = frame.select(pl.col(c).cast(pl.Utf8) for c in columns).rows()
+        return pairs
 
     ekeys, skeys = keys(espn_pbp), keys(source_pbp)
     renamed, espn_ids = source_pbp["id"].to_list(), espn_pbp["id"].to_list()

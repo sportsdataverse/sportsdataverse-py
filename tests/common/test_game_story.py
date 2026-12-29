@@ -599,7 +599,15 @@ def test_basketball_story_reads_the_corrected_play_order() -> None:
     m = story["moment"].row(0, named=True)
     assert (m["play_id"], m["period"], m["clock"]) == (401909281631, 4, "6:56")
     assert m["text"].startswith("Anthony Black makes 28-foot three point jumper")
-    assert m["wpa"] == pytest.approx(-0.157663, abs=1e-5)
+    # The NBA clock formula (#2222) supersedes the booster. With Toronto's
+    # 0.647732454 prior, +1 at 437s gives 0.658861324 and −2 at 416s gives
+    # 0.483598068. Check the inputs in corrected order as well as the swing.
+    before_and_after = pbp.sort("order_index").filter(pl.col("id").is_in([401909281626, 401909281631]))
+    assert before_and_after.select("home_score", "away_score", "start_game_seconds_remaining").rows() == [
+        (103, 102, 437),
+        (103, 105, 416),
+    ]
+    assert m["wpa"] == pytest.approx(-0.175263256, abs=1e-5)
     # order is the play's place in the corrected order, on game_play_number's scale (it starts at 1)
     assert m["order"] == pbp.filter(pl.col("id") == 401909281631)["order_index"][0] + 1
 
