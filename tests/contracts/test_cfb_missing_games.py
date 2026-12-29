@@ -90,3 +90,24 @@ def test_enforced_fourth_down_penalty_is_terminal_but_not_a_live_attempt() -> No
     drive, plays = data["drive"], data["plays"]
     assert drive["n_plays"] == 10 and not _drive_flags(drive, plays)
     assert _drive_flags(drive, [p for p in plays if p["play_number"] != 13]) == {"drive_ending"}
+
+
+def test_unverified_kick_reports_exact_drive_and_snap() -> None:
+    capture = _capture()
+    punt = capture["tables"]["pbp"][8]
+    assert punt["play_type"] == "punt"
+    punt["no_play"] = None
+    report = _compare(**capture)
+    (issue,) = report["drive_issues"]
+    assert issue["drive_number"] == 1 and issue["expected"] == "PUNT"
+    assert issue["flags"] == ["drive_ending", "unknown_live_status"]
+    assert issue["unknown_live_plays"] == [9]
+    assert issue["last_snaps"][0]["play_number"] == 9
+    assert issue["last_snaps"][0]["no_play"] is None
+
+
+def test_ambiguous_fourth_down_penalty_stays_unresolved() -> None:
+    data = json.loads((DATA / "ncaa_401644689_drive27.json").read_bytes())
+    fourth = next(p for p in data["plays"] if p["play_number"] == 13)
+    fourth["no_play"] = None
+    assert _drive_flags(data["drive"], data["plays"]) == {"drive_ending", "unknown_live_status"}

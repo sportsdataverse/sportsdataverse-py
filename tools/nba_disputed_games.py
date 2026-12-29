@@ -24,6 +24,9 @@ class _ScoringEvent(TypedDict):
     """A score change aligned across the v2 archive and processed play log."""
 
     event_num: int
+    clock: str | None
+    away_score: int
+    home_score: int
     period: int
     points: int
     order_index: int
@@ -38,6 +41,24 @@ class _DisputedCredit(TypedDict):
     observed_points: int
     official_points: int
     event_numbers: list[int]
+    offsetting_team_id: int | None
+    offsetting_event_numbers: list[int]
+
+
+def _count(value: object) -> bool:
+    """A recorded nonnegative integer, including whole-valued parquet floats."""
+    return (type(value) is int and value >= 0) or (isinstance(value, float) and value.is_integer() and value >= 0)
+
+
+def _score(value: object) -> int:
+    """The play feed may store running points as numeric strings."""
+    if isinstance(value, str):
+        value = value.strip()
+        if value.isascii() and value.isdecimal():
+            return int(value)
+    if isinstance(value, (int, float)) and _count(value):
+        return int(value)
+    raise ValueError(f"Invalid running score {value!r}")
 
 
 def _lineup(row: dict, team: int, scorer: int, roster: dict[int, int]) -> bool:
@@ -76,7 +97,7 @@ def _scoring(events: pl.DataFrame, possessions: pl.DataFrame, teams: tuple, rost
             continue
         team, scorer = event["team_id"], event["person_id"]
         delta = total - previous
-        if delta not in (1, 2, 3) or team not in teams or not scorer:
+        if delta not in (1, 2, 3) or team not in teams or not _count(scorer) or not scorer:
             raise ValueError("Unattributed scoring event")
         # Administrative events need no possession. Every scoring change does.
         if event["possession_number"] is None:
@@ -84,7 +105,7 @@ def _scoring(events: pl.DataFrame, possessions: pl.DataFrame, teams: tuple, rost
         by_possession[event["possession_number"], team] += delta
         by_player[team, scorer] += delta
         scores[team] += delta
-        if tuple(scores[t] for t in teams) != (int(event["score_home"]), int(event["score_away"])):
+        if tuple(scores[t] for t in teams) != (_score(event["score_home"]), _score(event["score_away"])):
             raise ValueError("Event attribution contradicts running score")
         row = rows.get(event["possession_number"])
         if (
@@ -120,15 +141,28 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
         raise ValueError(f"{game_id}: missing or duplicate game sources")
     game = schedule.row(0, named=True)
     teams = (game["home_team_id"], game["away_team_id"])
-    roster = dict(player_log.select("player_id", "team_id").iter_rows())
-    if len(roster) != player_log.height or None in roster or set(roster.values()) != set(teams):
-        raise ValueError(f"{game_id}: inconsistent player roster")
-    if (
-        player_log["pts"].null_count()
-        or possessions["points"].null_count()
-        or set(possessions["offense_team_id"]) != set(teams)
+    valid_teams = all(_count(team) and team for team in teams) and len(set(teams)) == 2
+    if not valid_teams or set(team_log["team_id"]) != set(teams):
+        raise ValueError(f"{game_id}: inconsistent schedule or team log IDs")
+    for source, values in (
+        ("schedule", [game["home_pts"], game["away_pts"]]),
+        ("team log", team_log["pts"].to_list()),
+        ("player log", player_log["pts"].to_list()),
     ):
+        if not all(_count(value) for value in values):
+            raise ValueError(f"{game_id}: invalid {source} points")
+    roster = dict(player_log.select("player_id", "team_id").iter_rows())
+    if (
+        len(roster) != player_log.height
+        or not all(_count(player) and player for player in roster)
+        or set(roster.values()) != set(teams)
+    ):
+        raise ValueError(f"{game_id}: inconsistent player roster")
+    if set(possessions["offense_team_id"]) != set(teams):
         raise ValueError(f"{game_id}: incomplete totals or unknown team")
+    for row in possessions.iter_rows(named=True):
+        if {row["offense_team_id"], row["defense_team_id"]} != set(teams) or not _count(row["points"]):
+            raise ValueError(f"{game_id}: invalid sides or points on possession {row['possession_number']}")
     scores, by_player, unresolved, mismatches = _scoring(events, possessions, teams, roster)
     official = {(t, p): pts for t, p, pts in player_log.select("team_id", "player_id", "pts").iter_rows()}
     result = {}
@@ -145,7 +179,7 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
             "events": scores[team],
             "events_minus_possessions": scores[team] - compiled,
             "official_minus_events_by_player": {
-                str(p): official.get((t, p), 0) - by_player[t, p]
+                str(int(p)): official.get((t, p), 0) - by_player[t, p]
                 for t, p in sorted(official.keys() | by_player.keys())
                 if t == team and official.get((t, p), 0) != by_player[t, p]
             },
@@ -190,21 +224,32 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[_
     trace: list[_ScoringEvent] = []
     previous = (0, 0)
     for row in original.drop_nulls("score").iter_rows(named=True):
-        score = tuple(map(int, row["score"].split(" - ")))
+        score = tuple(map(_score, row["score"].split(" - ")))
         # Start/end period markers also carry the unchanged score.
         if score == previous:
             continue
+        if len(score) != 2 or not (
+            (score[0] == previous[0] and score[1] - previous[1] in (1, 2, 3))
+            or (score[1] == previous[1] and score[0] - previous[0] in (1, 2, 3))
+        ):
+            raise ValueError(f"{gid}: scoring mismatch at NBA v2 event {row['event_num']}: {previous} to {score}")
         event = changes[len(trace)] if len(trace) < len(changes) else None
         if (
             event is None
-            or score != (int(event["score_away"]), int(event["score_home"]))
+            or event["points_total"] != sum(score)
+            or score != (_score(event["score_away"]), _score(event["score_home"]))
             or str(event["person_id"]) != row["player1_id"]
             or str(event["team_id"]) != row["player1_team_id"]
         ):
             raise ValueError(f"{gid}: scoring mismatch at NBA v2 event {row['event_num']}")
+        if not _count(event["possession_number"]) or not event["possession_number"]:
+            raise ValueError(f"{gid}: invalid scoring possession at order {event['order_index']}")
         trace.append(
             {
                 "event_num": int(row["event_num"]),
+                "clock": row.get("time_quarter"),
+                "away_score": score[0],
+                "home_score": score[1],
                 "period": row["period"],
                 "points": sum(score) - sum(previous),
                 "order_index": event["order_index"],
@@ -222,18 +267,23 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[_
 def disputed_credits(game: dict, trace: list[_ScoringEvent]) -> list[_DisputedCredit]:
     """Show the observed scoring events for each disputed team/player pair.
 
-    A scorer may appear on both sides of the discrepancy. A missing basket
-    has no event ID and cannot be located from the official total alone.
+    A scorer may appear on both sides of the discrepancy. Offsetting claims
+    keep their own event numbers and cross-reference the opposite team.
+    A missing basket has no event ID and cannot be located from the official total alone.
     """
     credits: list[_DisputedCredit] = []
-    for side in ("home", "away"):
+    for side, other in (("home", "away"), ("away", "home")):
         team = game[side]["team_id"]
+        opposite = game[other]
         events = [row for row in trace if row["team_id"] == team]
         if sum(row["points"] for row in events) != game[side]["events"]:
             raise ValueError(f"{game['game_id']}: incomplete scoring trace for {side}")
         for player, gap in game[side]["official_minus_events_by_player"].items():
             shots = [row for row in events if row["person_id"] == int(player)]
             observed = sum(row["points"] for row in shots)
+            # Equal and opposite gaps can signal an attribution error. Keep both claims for review.
+            paired = opposite["official_minus_events_by_player"].get(player) == -gap
+            partner = opposite["team_id"] if paired else None
             credits.append(
                 {
                     "team_id": team,
@@ -241,6 +291,12 @@ def disputed_credits(game: dict, trace: list[_ScoringEvent]) -> list[_DisputedCr
                     "observed_points": observed,
                     "official_points": observed + gap,
                     "event_numbers": [row["event_num"] for row in shots],
+                    "offsetting_team_id": partner,
+                    "offsetting_event_numbers": [
+                        row["event_num"]
+                        for row in trace
+                        if row["team_id"] == partner and row["person_id"] == int(player)
+                    ],
                 }
             )
     return credits
@@ -254,16 +310,23 @@ def quarter_trace(directory: Path, game: dict) -> list[dict]:
     teams = [game[side]["team_id"] for side in ("home", "away")]
     if len(lines) != 2 or {line["TEAM_ID"] for line in lines} != set(teams):
         raise ValueError(f"{gid}: expected a line for each team")
-    if set(events["period"].cast(pl.Int64)) != {1, 2, 3, 4}:
+    for line in lines:
+        for key in ("PTS", "PTS_QTR1", "PTS_QTR2", "PTS_QTR3", "PTS_QTR4"):
+            if not _count(line.get(key)):
+                raise ValueError(f"{gid}: invalid {key} for team {line['TEAM_ID']}")
+        for key, value in line.items():
+            if key.startswith("PTS_OT") and value is not None and (not _count(value) or value != 0):
+                raise ValueError(f"{gid}: unexpected overtime evidence in {key}")
+    if set(events["period"]) != {1, 2, 3, 4}:
         raise ValueError(f"{gid}: expected unique events from four periods")
     totals = {line["TEAM_ID"]: 0 for line in lines}
     trace = []
     for quarter in range(1, 5):
-        scores = events.filter(pl.col("period").cast(pl.Int64) == quarter).drop_nulls("score")
+        scores = events.filter(pl.col("period") == quarter).drop_nulls("score")
         if scores.is_empty():
             raise ValueError(f"{gid}: no scoring evidence in quarter {quarter}")
         event = scores.row(-1, named=True)
-        away, home = map(int, event["score"].split(" - "))
+        away, home = map(_score, event["score"].split(" - "))
         for line in lines:
             totals[line["TEAM_ID"]] += line[f"PTS_QTR{quarter}"]
         trace.append(

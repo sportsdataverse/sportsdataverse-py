@@ -27,7 +27,7 @@
    "repo": "sportsdataverse/hoopR-mbb-raw",
    "checkout": "hoopR-dev/hoopR-mbb-raw",
    "league": "mbb",
-   "schedule": {"path": "mbb/mbb_schedule_master.parquet", "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
+   "schedule": {"path": "mbb/mbb_schedule_master.parquet", "matchup_ids": true, "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
    "families": {
     "final": {"dir": "mbb/json/final", "suffix": ".json", "id_paths": [["gameId"], ["header", "id"]]},
     "raw": {"dir": "mbb/json/raw", "suffix": ".json", "id_paths": [["header", "id"]]}
@@ -49,7 +49,7 @@
    "repo": "sportsdataverse/wehoop-wbb-raw",
    "checkout": "wehoop-dev/wehoop-wbb-raw",
    "league": "wbb",
-   "schedule": {"path": "wbb/wbb_schedule_master.parquet", "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
+   "schedule": {"path": "wbb/wbb_schedule_master.parquet", "matchup_ids": true, "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
    "families": {
     "final": {"dir": "wbb/json/final", "suffix": ".json", "id_paths": [["gameId"], ["header", "id"]]},
     "raw": {"dir": "wbb/json/raw", "suffix": ".json", "id_paths": [["header", "id"]]}
