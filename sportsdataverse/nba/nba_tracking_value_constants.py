@@ -239,7 +239,7 @@ def residual_sums_to_zero(df: pl.DataFrame, oe_col: str, group_cols: list[str], 
     return bool((g["s"].abs() < tol).all())
 
 
-def top_k_ids(df: pl.DataFrame, value_col: str, id_col: str = "player_id", k: int = 25) -> list[str]:
+def top_k_ids(df: pl.DataFrame, value_col: str, id_col: str = "player_id", k: int = 25) -> list[object]:
     """Return the top-*k* ``id_col`` values sorted descending by *value_col*.
 
     Args:
@@ -249,7 +249,8 @@ def top_k_ids(df: pl.DataFrame, value_col: str, id_col: str = "player_id", k: in
         k: Number of ids to return.
 
     Returns:
-        List of the top-*k* ids, highest *value_col* first.
+        List of the top-*k* ids, highest *value_col* first. The tracking frames use
+        string ids. Other identity columns retain their native values, including nulls.
 
     Example:
         Quick start::
@@ -260,4 +261,5 @@ def top_k_ids(df: pl.DataFrame, value_col: str, id_col: str = "player_id", k: in
             df = pl.DataFrame({"player_id": ["a", "b", "c"], "v": [3.0, 1.0, 2.0]})
             assert top_k_ids(df, "v", k=2) == ["a", "c"]
     """
-    return df.sort(value_col, descending=True).head(k)[id_col].to_list()
+    ids: list[object] = df.sort(value_col, descending=True).head(k)[id_col].to_list()
+    return ids

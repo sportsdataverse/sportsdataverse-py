@@ -110,7 +110,10 @@ def _fetch_optional(fetcher: Any, contest_id: str, key: str) -> str | None:
     page instead, since its crew posts days later and :func:`refresh_officials` asks again.
     """
     try:
-        return fetcher.fetch_html(f"contests/{contest_id}/{key}", force=True)
+        html = fetcher.fetch_html(f"contests/{contest_id}/{key}", force=True)
+        if not isinstance(html, str):
+            raise AssetFetchError(f"contest {contest_id}: expected HTML text for {key}")
+        return html
     except NoDataError as exc:
         if key == "team_stats" and isinstance(exc, NotAvailableYetError):
             raise
@@ -612,6 +615,16 @@ def _parse_shard(spec: str) -> tuple[int, int]:
     return i, n
 
 
+def _contest_id_list(values: list[object]) -> list[str]:
+    """Preserve order and duplicates without stringifying null or malformed schedule ids."""
+    ids: list[str] = []
+    for value in values:
+        if not isinstance(value, str):
+            raise ValueError(f"expected a text NCAA contest id, got {value!r}")
+        ids.append(value)
+    return ids
+
+
 def _select_pending(master_path: str | Path, season: int) -> list[str]:
     """Contest ids not yet captured for *season* (dtype-matched Utf8 season key).
 
@@ -627,7 +640,7 @@ def _select_pending(master_path: str | Path, season: int) -> list[str]:
     import polars as pl
 
     master = pl.read_parquet(master_path)
-    return (
+    return _contest_id_list(
         master.filter((pl.col("captured") == False) & (pl.col("season") == str(season)))  # noqa: E712
         .get_column("contest_id")
         .to_list()

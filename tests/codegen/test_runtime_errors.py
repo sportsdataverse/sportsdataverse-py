@@ -954,3 +954,17 @@ def test_the_stats_wrappers_name_the_missing_curl_cffi_import_error():
         for fn in fns:
             raises = (fn.__doc__ or "").split("Raises:")[1].split("Example:")[0]
             assert raises.count("ImportError:") == 1, fn.__name__
+
+
+def test_statcast_preserves_schedule_json_and_leaderboard_csv(monkeypatch):
+    import json
+
+    from sportsdataverse.mlb import mlb_statcast_runtime as rt
+
+    folder = FIX.parent / "mlb_statcast"
+    schedule = (folder / "schedule.json").read_text(encoding="utf-8")
+    _serve(monkeypatch, 200, schedule)
+    assert rt._get("https://baseballsavant.mlb.com/schedule") == json.loads(schedule)
+    csv = (folder / "leaderboard_xstats.csv").read_text(encoding="utf-8")
+    _serve(monkeypatch, 200, csv, "text/csv")
+    assert rt._get("https://baseballsavant.mlb.com/leaderboard/expected_statistics") == csv

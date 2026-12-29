@@ -35,6 +35,7 @@ from sportsdataverse._codegen_runtime import (  # noqa: F401  (re-export for gen
     bool_str,
 )
 from sportsdataverse.dl_utils import download
+from sportsdataverse.errors import AssetFetchError
 
 #: The two leaderboards Savant serves as an HTML page even with ``csv=true`` (their rows sit in a
 #: ``const data=[...]`` script blob); from any other endpoint a page is an error or challenge page.
@@ -113,6 +114,9 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list | s
     ctype = (resp.headers.get("content-type") or "").lower() if getattr(resp, "headers", None) else ""
     if "json" in ctype:
         # A JSON-labeled body that will not decode is a failed fetch, never text to parse.
-        return _json_body(resp, url)
+        body = _json_body(resp, url)
+        if not isinstance(body, (dict, list, str)):
+            raise AssetFetchError("Statcast returned an unexpected JSON payload type")
+        return body
     # The path itself, not a substring: a query or a longer path naming a page must not allow HTML.
     return _text_body(resp, url, html=urlsplit(url).path.rstrip("/") in _HTML_PAGES)
