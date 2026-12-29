@@ -5526,6 +5526,24 @@ loaders:
   example_args:
     seasons: 2025
   notes: 'One row per player and game from stats.nba.com''s hustle box score: contested shots, deflections, screen assists, loose balls and box outs. 2015-16 is published for the playoffs only, when tracking began, and box outs start in 2017-18. Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data.'
+- fn: load_nba_stats_l2m
+  league: nba
+  base: sdv_releases
+  url: nba_stats_l2m/l2m_{season + 1}.parquet
+  tag: nba_stats_l2m
+  min_season: 2018
+  example_args:
+    seasons: 2025
+  notes: 'One row per play the NBA reviewed in a Last Two Minute report, with its grade in decision: CC (correct call), CNC (correct non-call), IC (incorrect call) or INC (incorrect non-call). Regular season, playoffs and play-in. Player ids are matched to the game''s box score by name, and null for a team or a coach. Earlier reports are PDFs and are not included. Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.'
+- fn: load_nba_stats_referee_assignments
+  league: nba
+  base: sdv_releases
+  url: nba_stats_referee_assignments/referee_assignments_{season + 1}.parquet
+  tag: nba_stats_referee_assignments
+  min_season: 2015
+  example_args:
+    seasons: 2025
+  notes: 'One row per official per game: the crew the NBA announced that morning, from December 2, 2015 on. A late change can differ from load_nba_stats_officials, which has the officials of the box score. Match the two by official_id first and then by name. The 12 games of April 3, 2019 are missing at the source. Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.'
 - fn: load_nba_timeout_habits_team
   league: nba
   base: sdv_releases

@@ -105,6 +105,8 @@ __all__ = [
     "load_nba_transactions",
     "load_nba_stats_game_rotations",
     "load_nba_stats_game_hustle",
+    "load_nba_stats_l2m",
+    "load_nba_stats_referee_assignments",
     "load_nba_timeout_habits_team",
     "load_nba_timeout_habits_coach",
     "load_nba_game_stints",
@@ -8037,6 +8039,178 @@ def load_nba_stats_game_hustle(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_nba_stats_game_hustle")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_l2m(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_l2m (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_l2m
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2018).
+            Pass the season's START year (e.g. ``2018`` for the
+            2018-19 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_l2m(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name                |type    |
+        |:-----------------------|:-------|
+        |season                  |Int64   |
+        |season_type_id          |String  |
+        |game_id                 |String  |
+        |game_date               |Date    |
+        |home_team_id            |Int64   |
+        |away_team_id            |Int64   |
+        |home_team_abbr          |String  |
+        |away_team_abbr          |String  |
+        |home_score              |Int64   |
+        |away_score              |Int64   |
+        |play_num                |Int64   |
+        |period                  |Int64   |
+        |period_name             |String  |
+        |pc_time                 |String  |
+        |seconds_remaining       |Float64 |
+        |call_type               |String  |
+        |call                    |String  |
+        |type                    |String  |
+        |committing              |String  |
+        |committing_player_id    |Int64   |
+        |disadvantaged           |String  |
+        |disadvantaged_player_id |Int64   |
+        |decision                |String  |
+        |decision_raw            |String  |
+        |comment                 |String  |
+        |difficulty              |String  |
+        |video_event_id          |String  |
+        |pos_id                  |Int64   |
+        |pos_start               |String  |
+        |pos_end                 |String  |
+        |pos_team_id             |Int64   |
+        |l2m_comments            |String  |
+
+    Note:
+        One row per play the NBA reviewed in a Last Two Minute report, with its grade in decision: CC (correct call), CNC (correct non-call), IC (incorrect call) or INC (incorrect non-call). Regular season, playoffs and play-in. Player ids are matched to the game's box score by name, and null for a team or a coach. Earlier reports are PDFs and are not included. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2018.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_l2m(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2018:
+            raise SeasonNotFoundError("season cannot be less than 2018")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_l2m/l2m_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_l2m: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_stats_l2m")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_referee_assignments(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_referee_assignments (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_referee_assignments
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2015).
+            Pass the season's START year (e.g. ``2015`` for the
+            2015-16 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_referee_assignments(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name       |type   |
+        |:--------------|:------|
+        |season         |Int64  |
+        |season_type_id |String |
+        |game_id        |String |
+        |game_date      |Date   |
+        |home_team_id   |Int64  |
+        |away_team_id   |Int64  |
+        |home_team_abbr |String |
+        |away_team_abbr |String |
+        |crew_position  |Int64  |
+        |official_id    |Int64  |
+        |official_name  |String |
+        |jersey_num     |String |
+
+    Note:
+        One row per official per game: the crew the NBA announced that morning, from December 2, 2015 on. A late change can differ from load_nba_stats_officials, which has the officials of the box score. Match the two by official_id first and then by name. The 12 games of April 3, 2019 are missing at the source. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2015.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_referee_assignments(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_referee_assignments/referee_assignments_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(
+            "load_nba_stats_referee_assignments: no data for season(s) {missing} (skipped)".format(missing=missing)
+        )
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_referee_assignments")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 

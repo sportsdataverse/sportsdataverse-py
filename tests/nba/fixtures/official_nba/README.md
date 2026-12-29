@@ -16,6 +16,7 @@ the maintainers' capture of `official.nba.com` (captured 2026-09-26).
 | File | URL | HTTP | Notes |
 |---|---|---|---|
 | `l2m_json_0042500405.json` | `https://official.nba.com/l2m/json/0042500405.json` | 200 `application/json` (S3 behind Akamai) | 2026 Finals G5, NYK @ SAS, 21 graded rows. Top-level keys: `game`, `l2m`, `stats`. |
+| `l2m_json_0022600433.json` | `https://official.nba.com/l2m/json/0022600433.json` | 200 `application/json` | Captured 2026-12-26. Spells the possession id `posId`, as the 2026-27 feed does; earlier files have `posID`. |
 | `l2m_json_0022500002_no_report_s3_403.xml` | `https://official.nba.com/l2m/json/0022500002.json` | **403** `application/xml` S3 `AccessDenied` | What "no L2M for this game" looks like. This is a 403, not a 404. |
 | `akamai_403_blocked_ua.html` | `https://official.nba.com/l2m/json/0042500405.json` (same URL as the first row, sent with a libcurl User-Agent: `libcurl/7.68.0 r-curl/4.3.2 httr/1.4.2`) | **403** `text/html` Akamai "Access Denied" | The WAF block on a non-browser User-Agent. |
 | `l2m_listing_2025-26.html` | `https://official.nba.com/2025-26-nba-officiating-last-two-minute-reports/` | 200 `text/html` | Season index page: `L2MReport.html?gameId=` links for the season. |
