@@ -51,7 +51,7 @@ the clock runs down, and the pregame chance for less. A bigger home lead never l
 **The other three:** those, the margin against the square root of the time left, and a possession mark. All but the time
 left can push only one way, so a bigger home lead never lowers the home team's chance there either. The college models
 work out who has the ball after each play. The WNBA model only reads whether the play belongs to the home team, so right
-after a home basket it still says home. In the NBA's tests possession added next to nothing, so the formula leaves it out.
+after a home basket it still says home. The NBA formula doesn't use possession.
 
 | League | Fitted on | Held out |
 |---|---|---|
@@ -114,8 +114,19 @@ accepted exception:
 
 - **2025-26 alone.** It had to rule out being worse by more than 0.002. It could only rule out 0.004.
 - **Calibration on 399 games of 2023-24.** Its largest gap was 5.6 points, over the limit of 5. The trees passed at 3.0. A
-  sample that small goes over the limit by chance alone most of the time. So we then scored the whole season, where the
-  formula's gap is 3.6 and the trees' is 5.9, and the check now uses that with the same limit.
+  sample that small goes over the limit by chance alone most of the time. So the check now uses the whole season with the
+  same limit, and starts each game from the betting line instead of a team rating. We made that change after the miss.
+
+On calibration the two are level. The formula gains on lopsided starts and on log loss. The largest gap, in points:
+
+| Season | Games | Formula | Trees |
+|---|---|---|---|
+| 2023-24 | 1,320 | 3.6 | 5.9 |
+| 2025-26 | 1,325 | 3.8 | 3.3 |
+| 2026-27 through late December | 478 | 10.1 | 7.8 |
+| All three | 3,123 | 2.7 | 2.8 |
+
+At 478 games a gap over 5 is about as likely as not by chance alone.
 
 **By quarter**, NBA with the betting line:
 

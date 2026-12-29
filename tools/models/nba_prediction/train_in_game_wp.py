@@ -19,7 +19,7 @@ NBA, 2026-12-28: why a formula. The pregame logit is one number a game, but the 
 booster's leaves past a 17% or 91% start held a handful of games that had all ended one way. It answered 0.04%
 or 99.7% there whatever the score: a home side that started at 10% and led by 25 with five minutes left showed
 15%. The design comparison (``in_game_wp_design.py`` beside this script, with the rule it was held to and the
-check it missed) picked five terms over more seasons, larger leaves and trees on top of the formula. Each
+check it missed) picked it over boosters on more seasons and with larger leaves. Each
 game weighs the same in the fit.
 
 What changed from the 2026-07 single-season fit (the late-game flatness, BB-D28 finding 1). Points 3 to 5 are

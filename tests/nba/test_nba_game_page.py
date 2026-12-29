@@ -506,16 +506,34 @@ def test_null_score_mid_game_is_carried_forward(monkeypatch: pytest.MonkeyPatch)
     assert out["home_score"][i] is None and out["away_score"][i] is None
 
 
-def test_null_clock_mid_game_is_carried_forward(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The NBA formula has no answer without a clock, so the last known one stands in; the column comes back as given."""
+def _scored_without_clock(
+    pbp: pl.DataFrame, i: int, stand_in: int, league: str = "nba"
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Row ``i`` scored with its clocks null, and with row ``stand_in``'s clocks in their place."""
+    clocks = ["start_game_seconds_remaining", "start_quarter_seconds_remaining"]
+    row = pl.int_range(pl.len()) == i
+    null = pbp.with_columns(pl.when(row).then(None).otherwise(pl.col(c)).alias(c) for c in clocks)
+    known = pbp.with_columns(pl.when(row).then(pl.lit(pbp[c][stand_in])).otherwise(pl.col(c)).alias(c) for c in clocks)
+    return gp.score_win_prob(null, league=league), gp.score_win_prob(known, league=league)
+
+
+def test_null_clock_takes_its_periods_own_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The last known clock of the period, or the next one at its start; the column comes back as given."""
     pbp = _fixture_pbp(monkeypatch)
-    i = pbp.height // 2
-    clock = pl.col("start_game_seconds_remaining")
-    hole = pl.int_range(pl.len()) == i
-    out = gp.score_win_prob(pbp.with_columns(pl.when(hole).then(None).otherwise(clock).alias(clock.meta.output_name())))
-    last = gp.score_win_prob(
-        pbp.with_columns(pl.when(hole).then(clock.shift(1)).otherwise(clock).alias("start_game_seconds_remaining"))
-    )
-    assert out["start_game_seconds_remaining"][i] is None
-    assert out["home_win_prob"].null_count() == 0
-    assert out["home_win_prob"].to_list() == last["home_win_prob"].to_list()
+    middle = pbp.height // 2
+    assert pbp["period_number"][middle] == pbp["period_number"][middle - 1]
+    for i, stand_in in ((middle, middle - 1), (0, 1)):
+        out, known = _scored_without_clock(pbp, i, stand_in)
+        assert out["start_game_seconds_remaining"][i] is None
+        assert out["home_win_prob"].null_count() == 0
+        assert out["home_win_prob"].to_list() == known["home_win_prob"].to_list()
+
+
+def test_null_clock_opening_overtime_does_not_inherit_regulations_zero() -> None:
+    """WNBA 401736329, a real overtime game: overtime's first play keeps an overtime clock."""
+    pbp = pl.read_parquet(FIX.parent / "nba_prediction" / "historical_wp.parquet")
+    pbp = pbp.filter(pl.col("game_id") == 401736329).sort("order_index")
+    i = int((pbp["period_number"] == 5).arg_true()[0])
+    out, known = _scored_without_clock(pbp, i, i + 1, league="wnba")
+    assert pbp["start_quarter_seconds_remaining"][i + 1] > 200
+    assert out["home_win_prob"].to_list() == known["home_win_prob"].to_list()

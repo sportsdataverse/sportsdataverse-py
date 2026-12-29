@@ -138,11 +138,30 @@
     "underdog_up_25_5_min": 0.9965,
     "favorite_down_25_5_min": 0.0035
   },
-  "calibration_2024": {
+  "check_1_limit": 0.002,
+  "check_1_passed": false,
+  "calibration": {
     "limit": 0.05,
-    "season_1320_games": {
-      "formula": 0.0364,
-      "booster": 0.0591
+    "largest_gap": {
+      "2024": {
+        "formula": 0.0364,
+        "booster": 0.0591,
+        "games": 1320
+      },
+      "2026": {
+        "formula": 0.0377,
+        "booster": 0.0328,
+        "games": 1325
+      },
+      "2027": {
+        "formula": 0.1009,
+        "booster": 0.0783,
+        "games": 478
+      }
+    },
+    "largest_gap_pooled": {
+      "formula": 0.027,
+      "booster": 0.0278
     },
     "old_sample_399_games": {
       "formula": 0.0557,
@@ -151,9 +170,8 @@
     "share_over_the_limit_by_chance": {
       "399_games_every_30th_play": 0.718,
       "399_games_every_play": 0.637,
-      "1320_games_every_play": 0.092
+      "1320_games_every_play": 0.092,
+      "478_games_every_play": 0.548
     }
-  },
-  "check_1_limit": 0.002,
-  "check_1_passed": false
+  }
 }

@@ -18,8 +18,12 @@ pass: -0.0110, standard error 0.0047.
 **Check 2 missed too.** ``test_in_game_wp_calibration_gate_2024`` read 399 games of 2024 and allows a gap of 0.05;
 the formula's largest was 0.056 (the booster's 0.030, a pass). 399 games are too few for that limit. Draws of 399
 games, with the real gaps taken out, still go over 0.05 most of the time; draws of 1,320 seldom do. On the whole
-season the formula's largest gap is 0.036 and the booster's 0.059, looked at after the miss. ``calibration_2024`` in
-the json holds these numbers.
+season the formula's largest gap is 0.036 and the booster's 0.059, looked at after the miss. The old sample started
+games from as-of team ratings, the season check starts them from the line. ``calibration`` in the json holds these
+numbers.
+
+**Calibration is a tie overall.** The booster has the smaller gap on 2026 and on 2027 to date, the formula on 2024, and
+over the three together they are level. The case for the formula is the extreme starts and the log loss.
 
 The owner took the formula on 2026-12-28 knowing both misses, and moved the calibration check to the whole
 season with the same 0.05 limit.
@@ -167,7 +171,7 @@ def noise_share(model: Any, plays: pl.DataFrame, games: int, *, draws: int = 200
 
 
 def old_sample_gap(model: Any) -> float:
-    """Largest gap on the 399-game sample the check read until 2026-12-28 (from git; it is no longer committed)."""
+    """Largest gap on the 399-game sample the check read until 2026-12-28 (read from git history, so not in a shallow clone)."""
     ref = f"{fit.LEAGUES['00']['baseline'][0]}:tests/fixtures/nba_prediction/pbp_sample_2024.parquet"
     raw = subprocess.run(["git", "-C", str(HERE), "show", ref], capture_output=True, check=True).stdout
     games = pl.read_parquet(io.BytesIO(raw)).partition_by("game_id", maintain_order=True)
@@ -178,17 +182,25 @@ def old_sample_gap(model: Any) -> float:
     return largest_gap(model, pl.concat(rows))
 
 
-def calibration_2024(formula: Any, booster: Any, plays: pl.DataFrame) -> dict[str, Any]:
+def calibration(formula: Any, booster: Any, cache: Path) -> dict[str, Any]:
+    """The largest gaps on each unseen season, on the check's old sample, and how much of a gap chance alone makes."""
+    seasons = {s: frame(s, cache) for s in sorted(SCORED)}
+    plays = seasons[2024]
     models = {"formula": formula, "booster": booster}
     every_30th = plays.filter(pl.int_range(pl.len()).over("game_id") % 30 == 0)
     return {
         "limit": 0.05,
-        "season_1320_games": {n: largest_gap(m, plays) for n, m in models.items()},
+        "largest_gap": {
+            str(s): {n: largest_gap(m, d) for n, m in models.items()} | {"games": d["game_id"].n_unique()}
+            for s, d in seasons.items()
+        },
+        "largest_gap_pooled": {n: largest_gap(m, pl.concat(seasons.values())) for n, m in models.items()},
         "old_sample_399_games": {n: old_sample_gap(m) for n, m in models.items()},
         "share_over_the_limit_by_chance": {
             "399_games_every_30th_play": noise_share(formula, every_30th, 399),
             "399_games_every_play": noise_share(formula, plays, 399),
             "1320_games_every_play": noise_share(formula, plays, 1320),
+            "478_games_every_play": noise_share(formula, plays, 478),
         },
     }
 
@@ -216,7 +228,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--cache", type=Path, default=Path(".cache/wp_design"))
     ap.add_argument("--calibration-fixture", action="store_true", help="write the 2024 calibration fixture and stop")
-    ap.add_argument("--calibration-only", action="store_true", help="rewrite calibration_2024 in the json and stop")
+    ap.add_argument("--calibration-only", action="store_true", help="rewrite calibration in the json and stop")
     args = ap.parse_args()
     if args.calibration_fixture:
         print(write_calibration_fixture())
@@ -227,9 +239,9 @@ def main() -> None:
     out = HERE / "in_game_wp_nba_design.json"
     if args.calibration_only:
         report = json.loads(out.read_text(encoding="utf-8"))
-        report["calibration_2024"] = calibration_2024(formula, shipped, frame(2024, cache))
+        report["calibration"] = calibration(formula, shipped, cache)
         out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps(report["calibration_2024"], indent=2))
+        print(json.dumps(report["calibration"], indent=2))
         return
     losses: dict[str, list[np.ndarray]] = {}
     shapes: dict[str, dict[str, Any]] = {}
@@ -255,7 +267,7 @@ def main() -> None:
         "against_the_shipped_booster": scored,
         "shipped_booster_shape": shape(shipped),
         "formula_shape": shape(formula),
-        "calibration_2024": calibration_2024(formula, shipped, frame(2024, cache)),
+        "calibration": calibration(formula, shipped, cache),
         "check_1_limit": 0.002,
         "check_1_passed": scored["2026"]["difference_plus_2se"] <= 0.002,
     }
