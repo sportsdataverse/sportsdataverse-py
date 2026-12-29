@@ -11494,6 +11494,8 @@ def load_cfb_adv_player_usage(seasons, return_as_pandas: bool = False):
         |rz_targets               |Int64   |
         |rz_touches               |Int64   |
         |rz_touchdowns            |Int64   |
+        |air_yards                |Float64 |
+        |air_yards_targets        |Int64   |
         |so_rushes                |Int64   |
         |so_targets               |Int64   |
         |so_touches               |Int64   |
@@ -11507,6 +11509,7 @@ def load_cfb_adv_player_usage(seasons, return_as_pandas: bool = False):
         |epa_per_opportunity      |Float64 |
         |epa_per_rush             |Float64 |
         |epa_per_target           |Float64 |
+        |adot                     |Float64 |
         |rz_touchdown_rate        |Float64 |
         |so_touchdown_rate        |Float64 |
         |third_down_rate          |Float64 |
@@ -11514,9 +11517,13 @@ def load_cfb_adv_player_usage(seasons, return_as_pandas: bool = False):
         |team_targets             |Int64   |
         |team_first_downs         |Int64   |
         |team_touches             |Int64   |
+        |team_rz_touches          |Int64   |
+        |team_rz_targets          |Int64   |
         |target_share             |Float64 |
         |first_down_share         |Float64 |
         |touch_share              |Float64 |
+        |rz_touch_share           |Float64 |
+        |rz_target_share          |Float64 |
         |player_id                |Int64   |
         |player_name              |String  |
         |position_group           |String  |
@@ -11662,6 +11669,8 @@ def load_cfb_adv_position_group_usage(seasons, return_as_pandas: bool = False):
         |rz_targets               |Int64   |
         |rz_touches               |Int64   |
         |rz_touchdowns            |Int64   |
+        |air_yards                |Float64 |
+        |air_yards_targets        |Int64   |
         |so_rushes                |Int64   |
         |so_targets               |Int64   |
         |so_touches               |Int64   |
@@ -11675,6 +11684,7 @@ def load_cfb_adv_position_group_usage(seasons, return_as_pandas: bool = False):
         |epa_per_opportunity      |Float64 |
         |epa_per_rush             |Float64 |
         |epa_per_target           |Float64 |
+        |adot                     |Float64 |
         |rz_touchdown_rate        |Float64 |
         |so_touchdown_rate        |Float64 |
         |third_down_rate          |Float64 |
@@ -11682,9 +11692,13 @@ def load_cfb_adv_position_group_usage(seasons, return_as_pandas: bool = False):
         |team_targets             |Int64   |
         |team_first_downs         |Int64   |
         |team_touches             |Int64   |
+        |team_rz_touches          |Int64   |
+        |team_rz_targets          |Int64   |
         |target_share             |Float64 |
         |first_down_share         |Float64 |
         |touch_share              |Float64 |
+        |rz_touch_share           |Float64 |
+        |rz_target_share          |Float64 |
         |game_id                  |Int64   |
         |season                   |Int64   |
         |week                     |Int64   |
@@ -12195,6 +12209,7 @@ def load_cfb_adv_team_usage(seasons, return_as_pandas: bool = False):
         |rushes                   |Int64   |
         |targets                  |Int64   |
         |completions              |Int64   |
+        |touches                  |Int64   |
         |first_downs              |Int64   |
         |touchdowns               |Int64   |
         |explosive_plays          |Int64   |
@@ -12209,6 +12224,7 @@ def load_cfb_adv_team_usage(seasons, return_as_pandas: bool = False):
         |rz_touchdowns            |Int64   |
         |rz_targets               |Int64   |
         |rz_rushes                |Int64   |
+        |rz_touches               |Int64   |
         |rz_trips                 |Int64   |
         |rz_points                |Float64 |
         |rz_touchdown_rate        |Float64 |
@@ -12221,6 +12237,7 @@ def load_cfb_adv_team_usage(seasons, return_as_pandas: bool = False):
         |so_touchdowns            |Int64   |
         |so_targets               |Int64   |
         |so_rushes                |Int64   |
+        |so_touches               |Int64   |
         |so_trips                 |Int64   |
         |so_points                |Float64 |
         |so_touchdown_rate        |Float64 |

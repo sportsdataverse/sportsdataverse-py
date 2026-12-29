@@ -632,6 +632,8 @@ One row per (offense, rusher or receiver) per game: the player_usage section, bu
 | `rz_targets` | Int64 | The player's targets in this game snapped in the red zone. |
 | `rz_touches` | Int64 | The player's touches (rushes plus receptions) in this game snapped in the red zone. |
 | `rz_touchdowns` | Int64 | The player's red-zone rushes and targets in this game that scored an offensive touchdown. |
+| `air_yards` | Float64 | Air yards summed over the player's targets in this game that carry them (the play's air_yards: yards from the line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions, adds nothing -- the numerator of adot. 0 when no target carries one: the play text names the spot in nearly every game of 2026 and in 411 of 956 in 2025, and in almost none before. |
+| `air_yards_targets` | Int64 | The player's targets in this game that carry air yards -- the denominator of adot. 0 in nearly every game before 2025, where the play text names no spot. |
 | `so_rushes` | Int64 | The player's rushes in this game snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone). |
 | `so_targets` | Int64 | The player's targets in this game snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | The player's touches (rushes plus receptions) in this game snapped in scoring-opportunity territory. |
@@ -645,6 +647,7 @@ One row per (offense, rusher or receiver) per game: the player_usage section, bu
 | `epa_per_opportunity` | Float64 | epa / opportunities for this game. |
 | `epa_per_rush` | Float64 | rush_epa / rushes for this game; null when there was no rush. |
 | `epa_per_target` | Float64 | target_epa / targets for this game; null when there was no target. |
+| `adot` | Float64 | Average depth of target: air_yards / air_yards_targets for this game; null when no target carries air yards, which is nearly every row before 2025. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches for this game; null when there was no red-zone touch. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches for this game; null when there was no scoring-opportunity touch. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities for this game; null when there was no third-down play. |
@@ -652,10 +655,14 @@ One row per (offense, rusher or receiver) per game: the player_usage section, bu
 | `team_targets` | Int64 | The offense's targets in this game on every standing scrimmage play, whether or not a receiver was named -- the denominator of target_share. |
 | `team_first_downs` | Int64 | The offense's first downs created on standing scrimmage plays in this game -- the denominator of first_down_share. |
 | `team_touches` | Int64 | The offense's rushes plus completions in this game -- the denominator of touch_share. |
+| `team_rz_touches` | Int64 | The offense's rushes plus completions snapped in the red zone in this game (20 or fewer yards to the end zone), whether or not a player was named -- the denominator of rz_touch_share. |
+| `team_rz_targets` | Int64 | The offense's targets snapped in the red zone in this game, whether or not a receiver was named -- the denominator of rz_target_share. |
 | `target_share` | Float64 | targets / team_targets: the player's share of the offense's targets in this game. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the player's share of the offense's first downs in this game. |
 | `touch_share` | Float64 | touches / team_touches: the player's share of the offense's touches in this game. |
-| `player_id` | Int64 | ESPN athlete id of the rusher or receiver (Int64); null when the play-by-play named him without an id (138 of 21,428 rows in 2026, several of them team names such as "TCU"). One 2026 row carries id -5866 named "TEAM". |
+| `rz_touch_share` | Float64 | rz_touches / team_rz_touches: the player's share of the offense's red-zone touches in this game; null when the offense had none. |
+| `rz_target_share` | Float64 | rz_targets / team_rz_targets: the player's share of the offense's red-zone targets in this game; null when the offense had none. |
+| `player_id` | Int64 | ESPN athlete id of the rusher or receiver (Int64); null when the play-by-play named him without an id (140 of 21,977 rows in 2026, several of them team names such as "TCU"). One 2026 row carries id -5866 named "TEAM". |
 | `player_name` | String | Rusher or receiver name as carried on the plays (rusher_player_name / receiver_player_name), the first non-null spelling in the game; can be abbreviated ("C.Kouemi") or a team name. Null on one 2026 row. |
 | `position_group` | String | Position group, one of QB, RB, WR, TE, OL, DL, LB, DB or ST (sportsdataverse.football.positions.position_group), from the ESPN position id on the play participants or, failing that, the game roster; null when neither lists the player (296 of 21,428 rows in 2026). |
 | `game_id` | Int64 | ESPN game id of the game the row covers (Int64), stamped on every row by the producer. |
