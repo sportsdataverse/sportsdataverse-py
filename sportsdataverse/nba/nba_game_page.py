@@ -383,6 +383,18 @@ def _opening_prior(
     )
 
 
+def _fill_clock(tagged: pl.DataFrame) -> pl.DataFrame:
+    """A null clock takes its period's last known one, or the next one at the start of the period.
+
+    Per period, so regulation's zero never runs into overtime. The NBA formula has no answer without a clock,
+    and the boosters jump.
+    """
+    clock = pl.col("start_game_seconds_remaining")
+    for fill in (clock.forward_fill(), clock.backward_fill()):
+        tagged = tagged.with_columns(fill.over("period_number"))
+    return tagged
+
+
 def _settled_win_prob(filled: pl.DataFrame, tagged: pl.DataFrame, lg: str, reg: int, prior: float) -> pl.Series:
     """Settle only a final play, using the same filled scores as the model."""
     wp = _in_game_win_prob(lg, tagged, prior)
@@ -480,13 +492,7 @@ def score_win_prob(
     # Only the model input is filled: the returned score columns stay as given.
     filled = pbp.with_columns(pl.col("home_score", "away_score").forward_fill().fill_null(0))
     prior, source = _opening_prior(filled, lg, neutral_site, rated_home_prob)
-    # A null clock takes the period's last known one, or its next at the start of a period: regulation's zero must
-    # not run into overtime. The NBA formula has no answer without a clock, and the boosters jump.
-    clock = pl.col("start_game_seconds_remaining")
-    tagged = ot_adjusted_seconds(filled, regulation_periods=reg).with_columns(
-        clock.forward_fill().over("period_number").alias("start_game_seconds_remaining")
-    )
-    tagged = tagged.with_columns(clock.backward_fill().over("period_number").alias("start_game_seconds_remaining"))
+    tagged = _fill_clock(ot_adjusted_seconds(filled, regulation_periods=reg))
     wp = _settled_win_prob(filled, tagged, lg, reg, prior)
     return pbp.with_columns(
         pl.lit(prior, dtype=pl.Float64).alias("pregame_home_prob"),
