@@ -11,7 +11,9 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import zlib
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 
 import polars as pl
@@ -31,6 +33,9 @@ def _validate(frame: pl.DataFrame, season: int) -> dict:
             raise ValueError(f"Invalid {key}")
     if frame.select(KEYS).is_duplicated().any():
         raise ValueError("Duplicate game, plate appearance and pitch key")
+    calls = frame["call_code"]
+    if calls.dtype != pl.String:
+        raise ValueError("Invalid pitch call type")
     flags = frame["is_placeholder"]
     if flags.dtype != pl.Boolean or flags.null_count() or (season >= 2000 and flags.any()):
         raise ValueError("Missing or out-of-era placeholder flag")
@@ -51,7 +56,7 @@ def _validate(frame: pl.DataFrame, season: int) -> dict:
         "rows": frame.height,
         "placeholders": flags.sum(),
         "unflagged": frame.height - flags.sum(),
-        "missing_calls": frame["call_code"].null_count(),
+        "missing_calls": (calls.str.strip_chars().fill_null("") == "").sum(),
         "challenges": frame[ABS[2]].count() if fields else None,
     }
 
@@ -114,7 +119,10 @@ def _official(feed: dict, season: int) -> dict:
     if len(teams) != 2 or not pitches:
         raise ValueError(f"{game}: missing opponent or pitches")
     for side in ("home", "away"):
-        pitching = live["boxscore"]["teams"][side]["teamStats"]["pitching"]
+        box = live["boxscore"]["teams"][side]
+        if _number(box["team"]["id"], 1) != meta["teams"][side]["id"]:
+            raise ValueError(f"{game}: {side} box team mismatch")
+        pitching = box["teamStats"]["pitching"]
         if counts[side] != _number(pitching["numberOfPitches"]):
             raise ValueError(f"{game}: {side} pitch total disagrees with box")
         if season >= 2026 or meta.get("absChallenges"):
@@ -138,10 +146,13 @@ def _compare(frame: pl.DataFrame, expected: dict) -> dict:
     return {"missing": missing, "extra": extra, "changed": changed}
 
 
-def audit(frame: pl.DataFrame, season: int, feeds: list[dict]) -> dict:
+def audit(frame: pl.DataFrame, season: int, feeds: Iterable[dict]) -> dict:
     """Report differences by game and pitch key. A partial feed cannot certify a game."""
     totals = _validate(frame, season)
     checked: dict[int, dict] = {}
+    # Group only row offsets. Release frames are narrow, but raw season feeds can be many gigabytes.
+    positions = frame.select("game_pk").with_row_index().group_by("game_pk").agg("index")
+    by_game = dict(positions.iter_rows())
     for feed in feeds:
         game = _number(feed["gamePk"], 1)
         if game in checked:
@@ -151,8 +162,29 @@ def audit(frame: pl.DataFrame, season: int, feeds: list[dict]) -> dict:
         except (KeyError, ValueError, TypeError, AttributeError) as exc:
             checked[game] = {"invalid_source": str(exc) or type(exc).__name__}
             continue
-        checked[game] = _compare(frame.filter(pl.col("game_pk") == game), expected)
-    return {**totals, "checked_games": checked}
+        part = frame[by_game[game]] if game in by_game else frame.head(0)
+        checked[game] = _compare(part, expected)
+    return {**totals, "scope": "selected_games" if checked else "asset_only", "checked_games": checked}
+
+
+def _unique(pairs: list[tuple]) -> dict:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate JSON field")
+    return fields
+
+
+def _feeds(paths: list[Path], invalid: list[dict]) -> Iterable[dict]:
+    for path in paths:
+        try:
+            content = path.read_bytes()
+            raw = gzip.decompress(content) if content.startswith(b"\x1f\x8b") else content
+            feed = json.loads(raw, object_pairs_hook=_unique)
+            _number(feed["gamePk"], 1)
+        except (OSError, EOFError, zlib.error, TypeError, KeyError, ValueError) as exc:
+            invalid.append({"file": path.name, "error": type(exc).__name__})
+            continue
+        yield feed
 
 
 def main() -> int:
@@ -161,15 +193,17 @@ def main() -> int:
     parser.add_argument("pitches", type=Path)
     parser.add_argument("feeds", nargs="*", type=Path)
     args = parser.parse_args()
-    cols = pl.read_parquet_schema(args.pitches)
-    frame = pl.read_parquet(args.pitches, columns=[c for c in BASE + ABS if c in cols])
-    feeds = []
-    for path in args.feeds:
-        content = path.read_bytes()
-        feeds.append(json.loads(gzip.decompress(content) if path.suffix == ".gz" else content))
-    report = audit(frame, args.season, feeds)
+    invalid: list[dict] = []
+    try:
+        cols = pl.read_parquet_schema(args.pitches)
+        frame = pl.read_parquet(args.pitches, columns=[c for c in BASE + ABS if c in cols])
+        report = audit(frame, args.season, _feeds(args.feeds, invalid))
+    except (OSError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
+        parser.error(str(exc))
+    report["invalid_files"] = invalid
     print(json.dumps(report, indent=2))
-    return int(bool(report["missing_calls"]) or any(any(diff.values()) for diff in report["checked_games"].values()))
+    differences = any(any(diff.values()) for diff in report["checked_games"].values())
+    return int(bool(invalid or report["missing_calls"] or differences))
 
 
 if __name__ == "__main__":

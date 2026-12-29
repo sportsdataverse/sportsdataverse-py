@@ -22,7 +22,7 @@ _SHARES = {
     "rz_touches": "rz_touch_share",
     "rz_targets": "rz_target_share",
 }
-_ROLLUP = ("rushes", "targets", "touches", "first_downs", "rz_touches", "rz_targets")
+_ROLLUP = ("rushes", "targets", "touches", "first_downs", "rz_touches", "rz_targets", "so_touches", "so_targets")
 _KEYS = ("game_id", "pos_team_id")
 
 
@@ -36,6 +36,13 @@ def _equal(value: object, expected: float | None) -> bool:
     return type(value) in (int, float) and math.isclose(float(value), expected, rel_tol=1e-9, abs_tol=1e-10)
 
 
+def _absent_zone(row: dict, zone: str) -> bool:
+    """Only the touches column is zero-filled after a missing zone join."""
+    fields = ("plays", "trips", "targets", "rushes", "touchdowns", "touchdown_rate", "points", "successes", "epa")
+    touches = row[zone + "_touches"]
+    return _whole(touches) and touches == 0 and all(row[zone + "_" + key] is None for key in fields)
+
+
 def _rates(row: dict, team: bool) -> list[str]:
     """Zone conversion uses trips for the offense, touches for an individual or position."""
     issues = []
@@ -43,8 +50,12 @@ def _rates(row: dict, team: bool) -> list[str]:
         denominator = row[zone + ("_trips" if team else "_touches")]
         scores = row[zone + "_touchdowns"]
         rate = row[zone + "_touchdown_rate"]
-        if team and denominator is None and scores is None and rate is None and row[zone + "_touches"] == 0:
-            continue  # No drive in this zone. Only touches are filled with zero by the producer.
+        if team:
+            if _absent_zone(row, zone):
+                continue
+            plays = row[zone + "_plays"]
+            if not _whole(plays) or not plays:
+                issues.append(zone + "_plays")
         if not _whole(denominator) or not _whole(scores) or scores > denominator:
             issues.append(zone + "_counts")
         elif not _equal(rate, scores / denominator if denominator else None):
@@ -71,23 +82,32 @@ def _volume(row: dict, team: dict | None) -> list[str]:
     issues = []
     caught = "receptions" if team is not None else "completions"
     for key in (*_ROLLUP, caught):
-        if key == "rz_targets" and team is None and row[key] is None and row["rz_plays"] is None:
-            continue
+        if key in ("rz_targets", "so_targets") and team is None and row[key] is None:
+            if _absent_zone(row, key[:2]):
+                continue
         if not _whole(row[key]):
             issues.append(key)
     if issues:
         return issues
     if row[caught] > row["targets"] or row["touches"] != row["rushes"] + row[caught]:
         issues.append("touches")
-    if row["rz_touches"] > row["touches"] or (row["rz_targets"] or 0) > row["targets"]:
-        issues.append("red_zone_volume")
+    for zone in ("rz", "so"):
+        if row[zone + "_touches"] > row["touches"] or (row[zone + "_targets"] or 0) > row["targets"]:
+            issues.append(zone + "_volume")
     if team is None:
         return issues
     if not _whole(row["opportunities"]) or row["opportunities"] != row["rushes"] + row["targets"]:
         issues.append("opportunities")
+    charted, yards = row["air_yards_targets"], row["air_yards"]
+    if not _whole(charted) or charted > row["targets"]:
+        issues.append("air_yards_targets")
+    elif type(yards) not in (float, int) or not math.isfinite(yards) or (not charted and yards != 0):
+        issues.append("air_yards")
+    elif not _equal(row["adot"], yards / charted if charted else None):
+        issues.append("adot")
     for key, share in _SHARES.items():
         total = team[key]
-        if key == "rz_targets" and total is None and team["rz_plays"] is None:
+        if key == "rz_targets" and _absent_zone(team, "rz"):
             total = 0
         if not _whole(total) or not _whole(row["team_" + key]) or row["team_" + key] != total:
             issues.append("team_" + key)
@@ -106,7 +126,9 @@ def _index(frame: pl.DataFrame, season: int, level: str) -> dict:
             raise ValueError(f"{level}: invalid game or team ID {key}")
         if level == "player":
             player = row["player_id"]
-            if not _whole(player) or not player:
+            if player is None and isinstance(row.get("player_name"), str) and row["player_name"].strip():
+                player = "name:" + row["player_name"].strip()
+            elif not _whole(player) or not player:
                 raise ValueError(f"{key}: missing or invalid player ID")
             key += (player,)
         elif level == "position_group":
@@ -139,7 +161,9 @@ def audit(season: int, team: pl.DataFrame, player: pl.DataFrame, position_group:
                 findings.append({"level": level, "key": key, "issues": ["missing_team"]})
                 continue
             errors = _rates(row, level == "team") + _volume(row, None if level == "team" else parent)
-            if row["week"] is None or row["week"] != parent["week"]:
+            if level == "player" and row["player_id"] is None:
+                errors.append("unresolved_player_id")
+            if not _whole(row["week"]) or row["week"] != parent["week"]:
                 errors.append("week")
             if errors:
                 findings.append({"level": level, "key": key, "issues": errors})
@@ -147,7 +171,7 @@ def audit(season: int, team: pl.DataFrame, player: pl.DataFrame, position_group:
                 counts = {field: row[field] for field in _ROLLUP if _whole(row[field])}
                 totals[key[:2]].update(counts)
                 group = row["position_group"]
-                if isinstance(group, str) and group.strip():
+                if row["player_id"] is not None and isinstance(group, str) and group.strip():
                     assigned[(*key[:2], group.strip())].update(counts)
     for key in sorted(groups.keys() | assigned.keys()):
         if key not in groups or key not in assigned:
@@ -175,7 +199,7 @@ def main() -> int:
             for level in ("team", "player", "position_group")
         }
         report = audit(args.season, **frames)
-    except (OSError, KeyError, ValueError, TypeError, pl.exceptions.PolarsError) as exc:
+    except (OSError, KeyError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         parser.error(str(exc))
     print(json.dumps(report, allow_nan=False))
     return int(bool(report["findings"]))

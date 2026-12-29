@@ -72,6 +72,7 @@ def test_partial_repair_and_new_errors_cannot_offset_each_other(tmp_path):
     rows.with_columns(label.alias(_LABEL)).write_parquet(staged)
     report = audit(source, "nba", 2004, staged)
     assert report["historical"] == 4
+    assert report["other_differences"] == 1
     assert {r["action_number"] for r in report["events"] if r["remaining"]} == {83, 123}
     # The unrelated illegal screen does not become part of the historical correction.
     assert audit(staged, "nba", 2004)["other_differences"] == 1
@@ -98,3 +99,16 @@ def test_cli_detects_non_label_mutation_or_missing_rows(tmp_path, monkeypatch, c
             main()
         assert stopped.value.code == 2
         assert not capsys.readouterr().out
+
+
+def test_missing_action_cannot_silently_drop_a_turnover(tmp_path):
+    source, _ = _captures(tmp_path)
+    rows = pl.read_parquet(source)
+    keep = pl.col("action_number") != 83
+    rows.with_columns(
+        action_type=pl.when(keep).then("action_type"),
+        is_turnover=pl.col("is_turnover") & keep,
+        turnover_type_std=pl.when(keep).then(_LABEL),
+    ).write_parquet(source)
+    with pytest.raises(ValueError, match="missing action type"):
+        audit(source, "nba", 2004)

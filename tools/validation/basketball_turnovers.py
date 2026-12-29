@@ -50,6 +50,9 @@ def _validate(frame: pl.DataFrame, league: str, season: int) -> None:
         raise ValueError("missing or invalid event order")
     if frame.select(_KEY).is_duplicated().any():
         raise ValueError("missing or ambiguous game and order key")
+    actions = frame["action_type"]
+    if actions.dtype != pl.String or actions.null_count() or (actions.str.strip_chars() == "").any():
+        raise ValueError("missing action type")
     flag = frame["is_turnover"]
     if flag.dtype != pl.Boolean or flag.null_count() or not flag.any():
         raise ValueError("missing or invalid turnover flags")
@@ -95,7 +98,7 @@ def audit(source: Path, league: str, season: int, candidate: Path | None = None)
     remaining = pl.col("observed").ne_missing(pl.col("expected"))
     target = ((pl.col("before") == "unspecified") & pl.col("expected").is_in(_HISTORICAL)).fill_null(False)
     detail = (
-        panel.with_columns(target=target, remaining=remaining, other=changed & ~target)
+        panel.with_columns(target=target, remaining=remaining, other=(changed | remaining) & ~target)
         .filter(changed | remaining)
         .sort(_KEY)
     )

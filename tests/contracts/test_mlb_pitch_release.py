@@ -2,12 +2,13 @@
 
 import gzip
 import json
+import sys
 from pathlib import Path
 
 import polars as pl
 import pytest
 
-from tools.validation.mlb_pitch_release import ABS, KEYS, _compare, _source, audit
+from tools.validation.mlb_pitch_release import ABS, KEYS, _compare, _source, audit, main
 
 TESTS = Path(__file__).parents[1]
 API = TESTS / "fixtures/mlb_api"
@@ -88,3 +89,25 @@ def test_incomplete_source_cannot_confirm_published_counts():
     assert "challenge counts" in audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]
     feed["liveData"]["plays"]["allPlays"].pop(1)
     assert "partial" in audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]
+
+
+def test_blank_calls_and_swapped_boxes_are_unverified():
+    feed, pitches = _capture()
+    assert audit(pitches.with_columns(call_code=pl.lit(" ")), 2026, [])["missing_calls"] == pitches.height
+    with pytest.raises(ValueError, match="call type"):
+        audit(pitches.with_columns(call_code=1), 2026, [])
+    teams = feed["liveData"]["boxscore"]["teams"]
+    teams["home"]["team"]["id"] = teams["away"]["team"]["id"]
+    assert "box team mismatch" in audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]
+
+
+def test_unreadable_capture_does_not_hide_a_verified_game(tmp_path, monkeypatch, capsys):
+    _, pitches = _capture()
+    path, broken = tmp_path / "pitches.parquet", tmp_path / "truncated.json.gz"
+    pitches.write_parquet(path)
+    broken.write_bytes(RAW.read_bytes()[:15])
+    monkeypatch.setattr(sys, "argv", ["mlb_pitch_release", "2026", str(path), str(broken), str(RAW)])
+    assert main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["invalid_files"][0]["file"] == broken.name
+    assert result["checked_games"]["824445"] == {"missing": [], "extra": [], "changed": []}

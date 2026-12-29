@@ -50,7 +50,10 @@ def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> 
         for column, value in row.items():
             if isinstance(value, float) and not math.isfinite(value):
                 raise ValueError(f"{entity}: nonfinite {column}")
-            if isinstance(value, int) and value < 0:
+            if isinstance(value, float) and column.endswith("_percentile") and not 0 <= value <= 1:
+                raise ValueError(f"{entity}: out-of-range {column}")
+            measurement = "speed" in column or column.startswith("distance_km")
+            if (isinstance(value, int) or (measurement and isinstance(value, float))) and value < 0:
                 raise ValueError(f"{entity}: negative {column}")
         if not row["games_played"]:
             raise ValueError(f"{entity}: no games played")

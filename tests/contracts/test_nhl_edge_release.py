@@ -84,3 +84,22 @@ def test_detail_evidence_must_belong_to_this_player_and_season(tmp_path):
     sidecar.write_text(json.dumps(source), encoding="utf-8")
     with pytest.raises(ValueError, match="substituted"):
         review(path, "goalie", 2024, 2, sidecar)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("top_speed", -1.0), ("distance_km", -0.1), ("top_speed_percentile", 2.0), ("top_speed_percentile", -0.1)],
+)
+def test_asset_only_bounds(tmp_path, field, value):
+    _, rows = _season()
+    path = tmp_path / "season.parquet"
+    rows.with_columns(pl.lit(value).alias(field)).write_parquet(path)
+    with pytest.raises(ValueError, match=field):
+        review(path, "skater", 2024, 2)
+
+
+def test_goalie_differentials_can_be_negative(tmp_path):
+    _, rows = _season("goalie")
+    path = tmp_path / "goalie.parquet"
+    rows.with_columns(goal_differential_per_60=pl.lit(-1.0)).write_parquet(path)
+    assert review(path, "goalie", 2024, 2)["scope"] == "asset_only"
