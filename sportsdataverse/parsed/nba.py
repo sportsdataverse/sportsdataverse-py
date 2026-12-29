@@ -348,6 +348,7 @@ from sportsdataverse.nba import load_nba_stats_handle_scores as load_nba_stats_h
 from sportsdataverse.nba import load_nba_stats_hustle_player as load_nba_stats_hustle_player  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_hustle_team as load_nba_stats_hustle_team  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_injury_report as load_nba_stats_injury_report  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_l2m as load_nba_stats_l2m  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_leaguedash as load_nba_stats_leaguedash  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_leverage as load_nba_stats_leverage  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_lineups as load_nba_stats_lineups  # noqa: F401
@@ -363,6 +364,7 @@ from sportsdataverse.nba import load_nba_stats_player_game_logs as load_nba_stat
 from sportsdataverse.nba import load_nba_stats_player_season_stats as load_nba_stats_player_season_stats  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_possessions as load_nba_stats_possessions  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_possessions_v3 as load_nba_stats_possessions_v3  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_referee_assignments as load_nba_stats_referee_assignments  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_rolling_windows as load_nba_stats_rolling_windows  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_rosters as load_nba_stats_rosters  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_schedules as load_nba_stats_schedules  # noqa: F401
@@ -925,6 +927,7 @@ __all__ = [
     "load_nba_stats_hustle_player",
     "load_nba_stats_hustle_team",
     "load_nba_stats_injury_report",
+    "load_nba_stats_l2m",
     "load_nba_stats_leaguedash",
     "load_nba_stats_leverage",
     "load_nba_stats_lineups",
@@ -940,6 +943,7 @@ __all__ = [
     "load_nba_stats_player_season_stats",
     "load_nba_stats_possessions",
     "load_nba_stats_possessions_v3",
+    "load_nba_stats_referee_assignments",
     "load_nba_stats_rolling_windows",
     "load_nba_stats_rosters",
     "load_nba_stats_schedules",

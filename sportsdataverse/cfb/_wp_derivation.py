@@ -361,6 +361,57 @@ def _end_margin(play_df: pl.DataFrame) -> pl.Expr:
     return pl.col("pos_score_diff_end")
 
 
+def _possession_handoff(wa: str, lwb: str, lead: _NextPlay) -> pl.Expr:
+    """Read the next board in the starting team's frame when the handoff is eligible."""
+    team = pl.col("start.pos_team.id")
+    lead_team, lead_same_stretch, lead_has_board = lead
+    return (
+        # B6: the flip below converts lead_wp_before -- which is stated in the
+        # NEXT play's possession perspective -- into this row's perspective. That
+        # is only a conversion when the next play really is the other team's
+        # possession. It usually is: on a punt or a turnover, lead_pos_team is the
+        # end possession team, so 1 - lead_wp_before is correct, and 97.0% of the
+        # 36,591 rows reaching this branch across 2022-24 are that case.
+        #
+        # The other 2.4% (867 rows) have lead_pos_team == start.pos_team.id -- the
+        # next row belongs to the SAME possession this row started with, so
+        # lead_wp_before is already in this row's perspective and flipping it
+        # returns the complement. A penalty on a kickoff that forces a re-kick is
+        # the clearest generator: the re-kick row carries the kicking team again,
+        # and 30.6% of re-kick kickoff penalties came out flipped against 0.25% of
+        # the rest. Punts (390) and missed field goals (94) dominate by count.
+        #
+        # Left uncorrected these are not small errors. 515 of the 867 published a
+        # |WPA| above 0.5 -- wp 0.020 -> 0.982 on an unsportsmanlike-conduct flag --
+        # and the subset's mean WPA sat at +0.145 where WPA should center on zero.
+        # Taking lead_wp_before unflipped leaves 6 above 0.5 and a mean of +0.011.
+        #
+        # Scoring plays follow the same rule (the NFL twin in nfl/ep_wp.py already
+        # does). They used to take lead_wp_before unflipped, which only holds when
+        # the next row is the start team's: the kickoff after a defensive touchdown.
+        # After a defensive two-point conversion the TD team kicks off, so the next
+        # row is the returner's; in 401858228 that published wp 0.999 -> 0.003 on a
+        # 24 -> 22 point lead. A safety's free kick and a defensive score's own try
+        # row are the same case: on a 311-game sample the 23 such rows (12 of them
+        # safeties) went from mean |WPA| 0.72, 16 above 0.5, to 0.05 and none.
+        pl.when(
+            (pl.col("start.pos_team.id") != pl.col("end.pos_team.id")).and_(
+                lead_team == pl.col("start.pos_team.id"),
+            ),
+        )
+        .then(pl.col(lwb))
+        .when(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
+        .then(1 - pl.col(lwb))
+        # ACC-0222: every other play hands over too, as the NFL does (nflfastR: wpa = lead wp - wp).
+        # The model's own end state read ESPN's end block, which on 9-13% of plays is not the next
+        # snap's start (spot, clock, a dead-ball row between), so per-game WPA summed to the result
+        # only on average. The next real play's board, restated for this play's team, makes it telescope.
+        .when(lead_has_board & lead_team.is_not_null() & team.is_not_null() & lead_same_stretch)
+        .then(pl.when(lead_team == team).then(pl.col(lwb)).otherwise(1 - pl.col(lwb)))
+        .otherwise(pl.col(wa))
+    )
+
+
 def _after_snap(
     play_df: pl.DataFrame,
     suffix: str,
@@ -371,7 +422,7 @@ def _after_snap(
 ) -> pl.DataFrame:
     """Prefer known results, then resolve half and possession changes in the starting frame."""
     team = pl.col("start.pos_team.id")
-    lead_team, lead_same_stretch, lead_has_board = lead
+    lead_team, _, lead_has_board = lead
     end_team_score_diff = _end_margin(play_df)
     wb = f"wp_before{suffix}"
     wa = f"wp_after{suffix}"
@@ -380,29 +431,16 @@ def _after_snap(
     # which ends the game whatever WP the trailing Timeout row was scored at.
     real_play = pl.col("type.text").fill_null("") != "Timeout"
     last_play_number = pl.when(real_play).then(pl.col("game_play_number")).max()
+    game_over = (pl.col("status_type_completed") == True) & (
+        pl.col("lead_play_type").is_null() | (pl.col("game_play_number") == last_play_number)
+    )
     return play_df.with_columns(
         # a stoppage just before a try took the touchdown's wp_after above and does not move it
         pl.when(pl.col("type.text").is_in(["Timeout"]) | before_try)
         .then(pl.col(wb))
-        .when(
-            (pl.col("status_type_completed") == True)
-            .and_(
-                (pl.col("lead_play_type").is_null()).or_(
-                    pl.col("game_play_number") == last_play_number,
-                ),
-            )
-            .and_(end_team_score_diff > 0),
-        )
+        .when(game_over & (end_team_score_diff > 0))
         .then(1.0)
-        .when(
-            (pl.col("status_type_completed") == True)
-            .and_(
-                (pl.col("lead_play_type").is_null()).or_(
-                    pl.col("game_play_number") == last_play_number,
-                ),
-            )
-            .and_(end_team_score_diff < 0),
-        )
+        .when(game_over & (end_team_score_diff < 0))
         .then(0.0)
         # left unknown on purpose: not borrowed from a later row past the null boards
         .when(pl.lit(wp_after_raw).is_nan())
@@ -455,49 +493,7 @@ def _after_snap(
             ),
         )
         .then(1 - pl.col(lwb))
-        # B6: the flip below converts lead_wp_before -- which is stated in the
-        # NEXT play's possession perspective -- into this row's perspective. That
-        # is only a conversion when the next play really is the other team's
-        # possession. It usually is: on a punt or a turnover, lead_pos_team is the
-        # end possession team, so 1 - lead_wp_before is correct, and 97.0% of the
-        # 36,591 rows reaching this branch across 2022-24 are that case.
-        #
-        # The other 2.4% (867 rows) have lead_pos_team == start.pos_team.id -- the
-        # next row belongs to the SAME possession this row started with, so
-        # lead_wp_before is already in this row's perspective and flipping it
-        # returns the complement. A penalty on a kickoff that forces a re-kick is
-        # the clearest generator: the re-kick row carries the kicking team again,
-        # and 30.6% of re-kick kickoff penalties came out flipped against 0.25% of
-        # the rest. Punts (390) and missed field goals (94) dominate by count.
-        #
-        # Left uncorrected these are not small errors. 515 of the 867 published a
-        # |WPA| above 0.5 -- wp 0.020 -> 0.982 on an unsportsmanlike-conduct flag --
-        # and the subset's mean WPA sat at +0.145 where WPA should center on zero.
-        # Taking lead_wp_before unflipped leaves 6 above 0.5 and a mean of +0.011.
-        #
-        # Scoring plays follow the same rule (the NFL twin in nfl/ep_wp.py already
-        # does). They used to take lead_wp_before unflipped, which only holds when
-        # the next row is the start team's: the kickoff after a defensive touchdown.
-        # After a defensive two-point conversion the TD team kicks off, so the next
-        # row is the returner's; in 401858228 that published wp 0.999 -> 0.003 on a
-        # 24 -> 22 point lead. A safety's free kick and a defensive score's own try
-        # row are the same case: on a 311-game sample the 23 such rows (12 of them
-        # safeties) went from mean |WPA| 0.72, 16 above 0.5, to 0.05 and none.
-        .when(
-            (pl.col("start.pos_team.id") != pl.col("end.pos_team.id")).and_(
-                lead_team == pl.col("start.pos_team.id"),
-            ),
-        )
-        .then(pl.col(lwb))
-        .when(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
-        .then(1 - pl.col(lwb))
-        # ACC-0222: every other play hands over too, as the NFL does (nflfastR: wpa = lead wp - wp).
-        # The model's own end state read ESPN's end block, which on 9-13% of plays is not the next
-        # snap's start (spot, clock, a dead-ball row between), so per-game WPA summed to the result
-        # only on average. The next real play's board, restated for this play's team, makes it telescope.
-        .when(lead_has_board & lead_team.is_not_null() & team.is_not_null() & lead_same_stretch)
-        .then(pl.when(lead_team == team).then(pl.col(lwb)).otherwise(1 - pl.col(lwb)))
-        .otherwise(pl.col(wa))
+        .otherwise(_possession_handoff(wa, lwb, lead))
         .alias(wa),
     )
 

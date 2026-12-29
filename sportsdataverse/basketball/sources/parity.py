@@ -17,7 +17,8 @@ selectable in Game on Paper, only once every game of a real captured corpus pass
 * the shot-coordinate error in feet (median and p95) and the share of ESPN's located shots located;
 * the Pearson correlation of the home win probability, aligned on play id, with each source's own prior
   and with the prior equalized (the alternate re-scored with ESPN's line and neutral-site flag, through
-  :func:`~sportsdataverse.nba.nba_game_page.score_win_prob`).
+  :func:`~sportsdataverse.nba.nba_game_page.score_win_prob`). For NBA liveData the report also retains the
+  raw equal-prior value before verified same-clock scoring permutations are replayed in ESPN order.
 
 A source with its own play ids (:data:`OWN_PLAY_IDS`: stats.ncaa.org, BB-D16) has its plays paired with ESPN's by
 :func:`_align_play_ids` first, so every play-level metric compares the same plays.
@@ -32,6 +33,8 @@ from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass, field
 from difflib import SequenceMatcher
+from itertools import groupby
+from operator import itemgetter
 from typing import Any
 
 import polars as pl
@@ -82,7 +85,8 @@ LIVE_GATES: dict[str, tuple[float | None, float | None]] = {
     # each source's own prior: liveData has no line, so the prior is home court (KNOWN_LOSSY). Worst 0.97329
     # (WNBA 401918020) since #1075's WP refit, which weighs the prior less (0.7905 before); margin 0.0033
     "wp_corr": (0.97, None),
-    # ESPN's line and neutral site given to both: worst 0.999705 (NBA 401809837); margin 0.000205
+    # Equal prior, verified same-clock permutations replayed for NBA liveData only.
+    # Worst 0.999697 (WNBA 401918300). The raw NBA 401809837 value remains visible in the report.
     "wp_corr_equal_prior": (0.9995, None),
 }
 #: stats.ncaa.org (BB-D16), derived 2026-11-12 from its 16-game corpus (8 MBB + 8 WBB 2026-27 finals; provenance
@@ -178,7 +182,8 @@ class ParityReport:
         | shot_error_median_ft | float | median distance between the two locations, feet |
         | shot_error_p95_ft | float | 95th percentile of that distance, feet |
         | wp_corr | float | Pearson r of ``home_win_prob`` on shared play ids, each source's own prior |
-        | wp_corr_equal_prior | float | the same after re-scoring the source with ESPN's line and neutral site |
+        | wp_corr_equal_prior_raw | float | shared play correlation with ESPN's prior and each feed's original scores |
+        | wp_corr_equal_prior | float | gated equal-prior correlation after replaying verified NBA liveData ties in ESPN order |
         | prior | dict | pregame home win probability: ``espn``, ``source`` and ``source_equalised`` (equals ``espn``) |
     """
 
@@ -206,9 +211,10 @@ class ParityReport:
     wp_corr: float = math.nan
     wp_corr_equal_prior: float = math.nan
     prior: dict[str, Any] = field(default_factory=dict)
+    wp_corr_equal_prior_raw: float = math.nan
 
     def metrics(self) -> dict[str, float]:
-        """The gated numbers: every float field, and the two mismatch lists as counts."""
+        """The measured numbers: every float field, and the two mismatch lists as counts."""
         out = {k: v for k, v in asdict(self).items() if isinstance(v, float)}
         out["period_score_mismatches"] = float(len(self.period_score_mismatches))
         out["team_box_mismatches"] = float(len(self.team_box_mismatches))
@@ -235,7 +241,7 @@ class ParityReport:
             if got is None or not math.isfinite(got):
                 fails.append(f"{name} is {got} (not measured)")
             elif (lo is not None and got < lo) or (hi is not None and got > hi):
-                fails.append(f"{name} {got:.4f} outside [{lo}, {hi}]")
+                fails.append(f"{name} {got} outside [{lo}, {hi}]")
         # the cells behind a breached count (a count within its bound, as NCAA_GATES allows, is no breach)
         breached = {f.split()[0] for f in fails}
         if self.period_score_mismatches and "period_score_mismatches" in breached:
@@ -303,6 +309,74 @@ def _wp_corr(espn_pbp: pl.DataFrame, source_pbp: pl.DataFrame) -> float:
     return float(r) if r is not None else math.nan
 
 
+_Clock = tuple[int, float]
+_Points = dict[int, tuple[int, str, int, int]]
+
+
+def _scoring_ticks(frame: pl.DataFrame) -> dict[_Clock, tuple[int, int, _Points]]:
+    """Index unambiguous tied clocks by opening score and ordered, team-specific play increments."""
+    ids = frame["id"]
+    if ids.null_count() or ids.n_unique() != frame.height:
+        return {}
+    rows = frame.select(
+        "period_number",
+        "start_game_seconds_remaining",
+        "id",
+        "team_id",
+        "clock_display_value",
+        "home_score",
+        "away_score",
+        pl.col("home_score").diff().alias("dh"),
+        pl.col("away_score").diff().alias("da"),
+    )
+    ticks: dict[_Clock, tuple[int, int, _Points]] = {}
+    seen: set[_Clock] = set()
+    for clock, group in groupby(rows.iter_rows(), itemgetter(0, 1)):
+        if clock in seen:
+            # Never stitch together separate visits to a clock after a correction.
+            ticks.pop(clock, None)
+            continue
+        seen.add(clock)
+        plays = list(group)
+        if len(plays) < 2 or any(None in row for row in plays):
+            continue
+        points = {key: (team, display, dh, da) for _, _, key, team, display, _, _, dh, da in plays}
+        if any(dh < 0 or da < 0 for _, _, dh, da in points.values()):
+            continue
+        home, away, dh, da = plays[0][-4:]
+        ticks[clock] = home - dh, away - da, points
+    return ticks
+
+
+def _replay_tied_scores(espn: pl.DataFrame, source: pl.DataFrame) -> pl.DataFrame:
+    """Replay source increments in ESPN order only for exact permutations of one clock.
+
+    Equality of the opening score and every play's increments implies equal closing scores.
+    Preserve source rows and IDs. Only the NBA clock formula reads this temporary score projection.
+    """
+    reference = _scoring_ticks(espn)
+    updates: dict[int, tuple[int, int]] = {}
+    for clock, (home, away, points) in _scoring_ticks(source).items():
+        # Dict equality checks the play identities and values independently of order.
+        if reference.get(clock) != (home, away, points):
+            continue
+        order = reference[clock][2]
+        if list(order) == list(points) or not any(dh or da for _, _, dh, da in points.values()):
+            continue
+        for key in order:
+            _, _, dh, da = points[key]
+            home += dh
+            away += da
+            updates[key] = (home, away)
+    if not updates:
+        return source
+    scores = [updates.get(key, (h, a)) for key, h, a in source.select("id", "home_score", "away_score").iter_rows()]
+    return source.with_columns(
+        pl.Series(name, [pair[i] for pair in scores], dtype=source.schema[name])
+        for i, name in enumerate(("home_score", "away_score"))
+    )
+
+
 def _equal_prior(espn_frames: dict, source_frames: dict, league: str) -> pl.DataFrame:
     """The source's plays re-scored with ESPN's line and neutral-site flag (the prior ESPN's WP started from)."""
     pbp, prior = source_frames["pbp"], espn_frames["prior"]
@@ -343,7 +417,9 @@ def _align_play_ids(espn_pbp: pl.DataFrame, source_pbp: pl.DataFrame) -> pl.Data
     """
 
     def keys(frame: pl.DataFrame) -> list[tuple]:
-        return frame.select(pl.col(c).cast(pl.Utf8) for c in (*_ALIGN_KEY, "clock_display_value")).rows()
+        columns = (*_ALIGN_KEY, "clock_display_value")
+        pairs: list[tuple] = frame.select(pl.col(c).cast(pl.Utf8) for c in columns).rows()
+        return pairs
 
     ekeys, skeys = keys(espn_pbp), keys(source_pbp)
     renamed, espn_ids = source_pbp["id"].to_list(), espn_pbp["id"].to_list()
@@ -439,7 +515,13 @@ def _compare_frames(
 
     rep.wp_corr = _wp_corr(epbp, spbp)
     equalised = _equal_prior(efr, sfr, league)
-    rep.wp_corr_equal_prior = _wp_corr(epbp, equalised)
+    rep.wp_corr_equal_prior_raw = _wp_corr(epbp, equalised)
+    rep.wp_corr_equal_prior = rep.wp_corr_equal_prior_raw
+    if (league, source) == ("nba", "live"):
+        replay = _replay_tied_scores(epbp, spbp)
+        if replay is not spbp:
+            aligned = _equal_prior(efr, {**sfr, "pbp": replay}, league)
+            rep.wp_corr_equal_prior = _wp_corr(epbp, aligned)
     rep.prior = {
         "espn": efr["prior"]["home_win_prob"],
         "source": sfr["prior"]["home_win_prob"],

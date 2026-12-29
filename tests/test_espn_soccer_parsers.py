@@ -26,6 +26,22 @@ def test_parse_soccer_scoreboard_returns_one_row_per_match():
     assert df.height == len(payload.get("events", []))
 
 
+@pytest.mark.parametrize("side", ["home", "away"])
+def test_scoreboard_keeps_the_available_side(side):
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_scoreboard
+
+    payload = _load("eng.1", "site-v2", "scoreboard")
+    match = payload["events"][0]["competitions"][0]
+    team = next(c for c in match["competitors"] if c["homeAway"] == side)
+    match["competitors"] = [team]
+    row = parse_soccer_scoreboard(payload).row(0, named=True)
+    other = "away" if side == "home" else "home"
+    assert row[f"{side}_team_id"] == int(team["team"]["id"])
+    assert row[f"{side}_score"] == team["score"]
+    assert row[f"{other}_team_id"] is None
+    assert row[f"{other}_score"] is None
+
+
 def test_parse_soccer_scoreboard_empty_payload_zero_rows():
     from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_scoreboard
 

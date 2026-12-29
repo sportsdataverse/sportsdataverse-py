@@ -30,11 +30,11 @@ it. The ESPN schedule is read once, for BB-D3's neutral sites and for the result
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse._common import SeasonLoader as _SeasonLoader
 from sportsdataverse._common.rate_gates import NCAA_LEVEL
 from sportsdataverse._common.team_season_rates import team_season_rates
 from sportsdataverse._common.team_strength import (
@@ -64,13 +64,15 @@ if TYPE_CHECKING:
 __all__ = ["mbb_team_strength"]
 
 
-def _load_ratings(league: str) -> Callable[..., Any]:
+def _load_ratings(league: str) -> _SeasonLoader:
     """The ratings loader for ``league``: ``load_wbb_ratings`` for ``"womens"``, else ``load_mbb_ratings``."""
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_wbb_ratings
 
-        return load_wbb_ratings
-    return load_mbb_ratings
+        loader: _SeasonLoader = load_wbb_ratings
+    else:
+        loader = load_mbb_ratings
+    return loader
 
 
 def _ratings(released: pl.DataFrame) -> pl.DataFrame:

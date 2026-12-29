@@ -310,7 +310,8 @@ def _l2m_calls(rows: list[dict[str, Any]], gid: str | None) -> pl.DataFrame:
                 "comment": r.get("Comment"),
                 "difficulty": r.get("Difficulty"),
                 "video_event_id": None if r.get("VideolLink") is None else str(r["VideolLink"]),
-                "pos_id": r.get("posID"),
+                # the 2026-27 reports spell it posId, earlier ones posID
+                "pos_id": r["posID"] if r.get("posID") is not None else r.get("posId"),
                 "pos_start": r.get("posStart"),
                 "pos_end": r.get("posEnd"),
                 "pos_team_id": r.get("posTeamId"),

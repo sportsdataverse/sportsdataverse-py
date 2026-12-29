@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Stats: team–game"
-sidebar_label: "Stats: team–game"
+title: "NBA dataset loaders — Stats: team–referee"
+sidebar_label: "Stats: team–referee"
 sidebar_position: 9
-description: "NBA dataset loaders — Stats: team–game — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA dataset loaders — Stats: team–referee — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Stats: team–game
+# NBA dataset loaders — Stats: team–referee
 
 ## load_nba_stats_team_strength
 
@@ -327,4 +327,82 @@ One row per player and game from stats.nba.com's hustle box score: contested sho
 
 ```python
 load_nba_stats_game_hustle(seasons=2025)
+```
+
+## load_nba_stats_l2m
+
+Release: [nba_stats_l2m](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_l2m) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_l2m/l2m_{season + 1}.parquet`
+
+:::caution[Coverage]
+One row per play the NBA reviewed in a Last Two Minute report, with its grade in decision: CC (correct call), CNC (correct non-call), IC (incorrect call) or INC (incorrect non-call). Regular season, playoffs and play-in. Player ids are matched to the game's box score by name, and null for a team or a coach. Earlier reports are PDFs and are not included. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.
+:::
+
+### Returns {#load_nba_stats_l2m-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2026 for 2025-26). |
+| `season_type_id` | String | NBA Stats season type code (String): "2" regular season, "4" playoffs, "5" play-in, "6" NBA Cup final. |
+| `game_id` | String | NBA Stats game id (String, 10 characters, e.g. 0022500001). |
+| `game_date` | Date | Date the game was played (Date, US Eastern). |
+| `home_team_id` | Int64 | NBA Stats team id of the home team (Int64). |
+| `away_team_id` | Int64 | NBA Stats team id of the away team (Int64). |
+| `home_team_abbr` | String | Home team's three-letter code. |
+| `away_team_abbr` | String | Away team's three-letter code. |
+| `home_score` | Int64 | Home team's final score, as the report gives it. |
+| `away_score` | Int64 | Away team's final score, as the report gives it. |
+| `play_num` | Int64 | Place of the play in the game's report, from 1. |
+| `period` | Int64 | Period number (1-4; 5 and up are overtimes). |
+| `period_name` | String | Period as the report prints it ("Q4"; "Q5" is the first overtime). |
+| `pc_time` | String | Game clock at the play, as printed ("01:58.7"). |
+| `seconds_remaining` | Float64 | Seconds left in the period at the play. |
+| `call_type` | String | What was reviewed, as printed ("Foul: Loose Ball"). |
+| `call` | String | FOUL, TURNOVER, VIOLATION, STOPPAGE or INSTANT REPLAY: the part of call_type before the colon. |
+| `type` | String | The kind of foul, turnover or violation (SHOOTING, LOOSE BALL): the part of call_type after the colon. |
+| `committing` | String | Who committed the foul or violation, or would have: a player, a team or a coach. |
+| `committing_player_id` | Int64 | NBA Stats player id of committing (Int64), matched by full name to the game's box score. Null for a team or a coach, and for a name the box score spells another way. |
+| `disadvantaged` | String | Who was fouled or hurt by the play, or would have been: a player or a team. |
+| `disadvantaged_player_id` | Int64 | NBA Stats player id of disadvantaged (Int64), matched the same way. |
+| `decision` | String | The NBA's grade: CC (correct call), CNC (correct non-call), IC (incorrect call) or INC (incorrect non-call). Null where it gave none. |
+| `decision_raw` | String | The grade as printed; null when blank. |
+| `comment` | String | The NBA's explanation of its grade. |
+| `difficulty` | String | How visible the play was, as printed ("Observable", "Undetectable"). |
+| `video_event_id` | String | The NBA's id for the clip of the play. |
+| `pos_id` | Int64 | Id of the possession in the report's own numbering. |
+| `pos_start` | String | Game clock when that possession began. |
+| `pos_end` | String | Game clock when that possession ended. |
+| `pos_team_id` | Int64 | NBA Stats team id of the team in possession (Int64). |
+| `l2m_comments` | String | The NBA's note on the whole report, repeated on each of its rows; null for most games. |
+
+```python
+load_nba_stats_l2m(seasons=2025)
+```
+
+## load_nba_stats_referee_assignments
+
+Release: [nba_stats_referee_assignments](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_referee_assignments) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_referee_assignments/referee_assignments_{season + 1}.parquet`
+
+:::caution[Coverage]
+One row per official per game: the crew the NBA announced that morning, from December 2, 2015 on. A late change can differ from load_nba_stats_officials, which has the officials of the box score. Match the two by official_id first and then by name. The 12 games of April 3, 2019 are missing at the source. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.
+:::
+
+### Returns {#load_nba_stats_referee_assignments-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2026 for 2025-26). |
+| `season_type_id` | String | NBA Stats season type code (String): "2" regular season, "4" playoffs, "5" play-in, "6" NBA Cup final. |
+| `game_id` | String | NBA Stats game id (String, 10 characters, e.g. 0022500001). |
+| `game_date` | Date | Date the game was played (Date, US Eastern). |
+| `home_team_id` | Int64 | NBA Stats team id of the home team (Int64). |
+| `away_team_id` | Int64 | NBA Stats team id of the away team (Int64). |
+| `home_team_abbr` | String | Home team's three-letter code. |
+| `away_team_abbr` | String | Away team's three-letter code. |
+| `crew_position` | Int64 | Place in the NBA's crew list, 1 to 4. The first is the crew chief by custom and the fourth the alternate; the source does not name the roles. |
+| `official_id` | Int64 | NBA Stats id of the official (Int64). A few officials carry another id in load_nba_stats_officials. |
+| `official_name` | String | The official's full name. |
+| `jersey_num` | String | The official's jersey number; null in 2015-16. |
+
+```python
+load_nba_stats_referee_assignments(seasons=2025)
 ```

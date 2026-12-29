@@ -1089,6 +1089,21 @@ def _project_frame(rows: list[_Row], game_completed: bool) -> pl.DataFrame:
     )
 
 
+def _project_game(
+    game: Game,
+    source: list[_Row],
+    ot_drives: pl.DataFrame | None,
+    scoring_summary: pl.DataFrame | None,
+) -> pl.DataFrame:
+    """Resolve regulation spots before synthesizing overtime and projecting adjacent plays."""
+    board = Scoreboard(game.sources, dict.fromkeys(game.teams, 0))
+    numbers, clock = _Numbers(), GameClock()
+    rows = _walk_plays(game, source, clock, board, numbers)
+    _repair_end_spots(rows, game)
+    _append_overtime(rows, game, numbers, board.score, ot_drives, scoring_summary)
+    return _project_frame(rows, clock.completed(rows, board.score))
+
+
 def to_cfbfastr(
     pbp: pl.DataFrame,
     *,
@@ -1108,44 +1123,29 @@ def to_cfbfastr(
             (one game).
         season: Season year (2025 = fall-2025), written to ``season``/``year``.
         week: Optional week number (from the schedule master).
-        drives: Optional :func:`sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives`
-            frame -- refines ``period`` per drive when quarter markers are
-            missing from the pbp page.
-        linescore: Optional
-            :func:`sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_linescore`
-            frame -- provides ``home``/``away`` team names and the official
-            per-team finals.
-        drive_titles: Optional
-            :func:`sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_drive_titles`
-            frame -- authoritative per-drive team labels (fixes graduated-parser
-            team truncation) and running-score checkpoints the play-level score
-            snaps to at each drive boundary (self-heals OT scoring rules +
-            missed events).
-        ot_drives: Optional
-            :func:`sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives`
-            frame for the OT-synthesis pass -- overtime rows (``period > 4``)
-            are selected internally, so the full drives frame can be passed
-            as-is.
-        scoring_summary: Optional
-            :func:`sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_scoring_summary`
-            frame -- running-score checkpoints for the synthesized OT rows and
-            the final-drive snap.
+        drives: :func:`sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_drives`
+            output to refine periods when quarter markers are missing.
+        linescore: :func:`sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_linescore`
+            output for home and away names and official final scores.
+        drive_titles: :func:`sportsdataverse.cfb.cfb_ncaa_pbp.parse_cfb_ncaa_drive_titles`
+            output to correct team labels and reconcile scores at drive boundaries.
+        ot_drives: Full drives frame for synthesizing overtime plays (period > 4).
+        scoring_summary: :func:`sportsdataverse.cfb.cfb_ncaa_box.parse_cfb_ncaa_scoring_summary`
+            output to reconcile synthesized overtime and final-drive scores.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of ``polars``.
 
     Returns:
-        A ``polars.DataFrame`` (or ``pandas.DataFrame`` when
-        ``return_as_pandas``) with one row per play (markers/furniture dropped)
-        and the columns of :data:`CFBFASTR_SCHEMA`. Empty input returns a
-        **zero-row frame carrying the documented schema**. ``game_completed`` is
-        True on every row when the score is not tied and either the page printed "End
-        of game" in the fourth quarter or later (pages from 2021 also print it at
-        halftime, which does not count) or, without that line, its last printed clock
-        reads 0:00 in the fourth quarter or later (overtime has no game clock) with no
-        touchdown waiting on its try. In overtime the line that ended regulation makes
-        the game read True as soon as the overtime score is untied, after any untied
-        possession, even while overtime goes on: pass ``completed=False`` to
-        :func:`~sportsdataverse.cfb.cfb_ncaa_ep_wp.add_ep_wp` (which reads the flag) for
-        a live game.
+        One row per play in :data:`CFBFASTR_SCHEMA` order, excluding markers.
+        Empty input preserves the schema. NCAA supplies no ESPN athlete IDs or
+        model estimates. Use :func:`~sportsdataverse.cfb.cfb_ncaa_ep_wp.add_ep_wp`
+        to compute EP and WP separately.
+
+        ``game_completed`` requires an untied score and either an "End of game"
+        marker in Q4 or later (some 2021 pages also print it at halftime), or a
+        final 0:00 clock in Q4 or later with no touchdown awaiting a try.
+        Overtime has no clock. The regulation marker can make any untied OT
+        possession look final, so pass ``completed=False`` to
+        :func:`~sportsdataverse.cfb.cfb_ncaa_ep_wp.add_ep_wp` for a live game.
 
         The parser's scramble, run / pass direction, pass depth, air yards and
         play-text flags (``cfb_ncaa_text_flags``) come through as they are, the
@@ -1197,10 +1197,5 @@ def to_cfbfastr(
         drive_titles=drive_titles,
         scoring_summary=scoring_summary,
     )
-    board = Scoreboard(game.sources, dict.fromkeys(game.teams, 0))
-    numbers, clock = _Numbers(), GameClock()
-    rows = _walk_plays(game, source, clock, board, numbers)
-    _repair_end_spots(rows, game)
-    _append_overtime(rows, game, numbers, board.score, ot_drives, scoring_summary)
-    df = _project_frame(rows, clock.completed(rows, board.score))
+    df = _project_game(game, source, ot_drives, scoring_summary)
     return _as_pandas(df) if return_as_pandas else df

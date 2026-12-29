@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import polars as pl
 import pytest
 
@@ -537,6 +538,17 @@ def cfb4th_scored():
     s = pl.read_csv(CFB4TH_SLICE, schema_overrides={"game_id": pl.Utf8, "id": pl.Utf8})
     assert s.height == 302 and (s["start.down"] == 4).all()
     return get_4th_down_probs(s)
+
+
+@requires_fd
+def test_fourth_down_options_follow_play_order_with_repeated_index(cfb4th_scored):
+    """Use the same oracle plays through both backends, including an empty slice."""
+    plays = pl.read_csv(CFB4TH_SLICE, schema_overrides={"game_id": pl.Utf8, "id": pl.Utf8})
+    rows = plays.to_pandas()
+    rows.index = rows["game_id"]
+    assert rows.index.has_duplicates
+    pd.testing.assert_frame_equal(get_4th_down_probs(rows), cfb4th_scored, check_exact=True)
+    pd.testing.assert_frame_equal(get_4th_down_probs(rows.iloc[:0]), get_4th_down_probs(plays.head(0)))
 
 
 @requires_fd

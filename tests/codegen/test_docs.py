@@ -545,3 +545,30 @@ def test_preview_since_includes_an_untracked_orphan(tmp_path, monkeypatch):
     assert preview.main(["--since", "HEAD"]) == 1
     git("add", "docs")
     assert preview.main(["--since", "HEAD"]) == 1
+
+
+def test_preview_since_notices_removed_and_rebound_cross_league_exports(tmp_path, monkeypatch):
+    """Use the real WNBA aliases added in 6ca655a9810, even when today's inventory has lost one."""
+    import subprocess
+
+    from tools.hooks import check_changed_docs as preview
+
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"):
+        monkeypatch.delenv(key, raising=False)
+    path = "sportsdataverse/wnba/wnba_shot_value.py"
+    original = (generate.ROOT / path).read_bytes()
+    alias = b"from sportsdataverse.nba.nba_shot_value import make_prob_joint as make_prob_joint"
+    assert original.count(alias) == 1
+    target = tmp_path / path
+    target.parent.mkdir(parents=True)
+    target.write_bytes(original)
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", path], cwd=tmp_path, check=True)
+    base = subprocess.check_output(["git", "write-tree"], cwd=tmp_path, text=True).strip()
+    monkeypatch.setattr(generate, "ROOT", tmp_path)
+    target.write_bytes(original + b"\n# documentation only\n")
+    assert not preview._lost_binding(base, path)
+    monkeypatch.setattr(generate, "_docs_stale", lambda: ["wnba/reference.md"])
+    for replacement in (b"", alias.replace(b"joint as", b"by_context as")):
+        target.write_bytes(original.replace(alias, replacement))
+        assert preview.check([path], base=base) == ["wnba/reference.md"]

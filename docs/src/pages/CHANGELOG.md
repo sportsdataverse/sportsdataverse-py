@@ -414,6 +414,8 @@ code has to change and which numbers move on their own.
   ends; the college team tables gain the `chance` family (second and first chances). (#1986)
 - **NBA:** `load_nba_best_stretches` rates every player over each run of one to five seasons, and
   `load_nba_players_from_college` and `load_nba_college_seasons` link college seasons to NBA careers. (#2015)
+- **NBA:** `load_nba_stats_l2m()` reads every play the league reviewed in a Last Two Minute report since 2018-19, with
+  its grade, and `load_nba_stats_referee_assignments()` the crew announced for each game since December 2015. (#2233)
 - **NBA:** `load_nba_stats_matchups(season_type=...)` reads the tag's playoff files: `"regular-season"` (the
   default, as before), `"playoffs"` (2017-18 on), or `None` for both, the values `load_nba_stats_matchups_rollup`
   takes. (#1675)
@@ -630,6 +632,8 @@ code has to change and which numbers move on their own.
   Paper's pbp-derived splits; NFL and basketball box parity now feed the platform run ingest with per-(reference,
   stat) gates. (#1676)
 - **Validation:** Check nightly mutations, notebook results and weekly box scores against recorded runs. (#1913)
+- **Validation:** Reconcile CFB usage, NBA and WNBA turnover labels, MLB pitch reviews and NHL EDGE
+  releases against local evidence without modifying published files. (#2232)
 - **Validation:** Rehearse independent PRs offline and check main job provenance by run and attempt. (#2068)
 - **Validation:** the weekly `validation-cron` grades `espn_cfb_pbp` against ESPN's team and player box
   (`boxscore_parity`, `boxscore_parity_player`) and opens the drift issue below a floor or when a dataset was
@@ -959,6 +963,9 @@ code has to change and which numbers move on their own.
   parsing, replay reviews and season assembly into focused helpers. (#2219)
 - **Parser maintenance:** Share basketball clock parsing, separate lineup and roster decisions and simplify
   hockey and college game processing. Extend strict return checks and tighten complexity limits. (#2200)
+- **Play analysis and provider checks.** Report raw and aligned NBA win probability correlations, using
+  verified same-clock replays for the existing threshold. Simplify scoring and archive reads, check returns
+  in nine more modules and detect removed re-exports in documentation previews. (#2229)
 - **Provider examples and analytics.** Refresh On3 examples and optional filters, rebuild references from disk,
   and tighten type checks across generation, basketball and field sports. (#2218)
 - **Provider replay and ratings:** Compare sparse Fox drives, NCAA starters and NHL stints in pull requests.
@@ -1824,6 +1831,8 @@ code has to change and which numbers move on their own.
   games and Lionel Simmons' in one. The lineups counted them as two players or left their spot empty. (#2107)
 - **NBA:** `load_nba_stats_matchups` documents `matchup_time_sec` (in every `totals` file) and the 2026-27
   totals file's Float64 counts. (#1675)
+- **NBA:** `nba_l2m()` fills `pos_id` for 2026-27 games again: the league spells that field another way this season.
+  (#2233)
 - **NBA:** `nba_referee_assignments()` returns zero rows for a league the feed holds nothing on that day (2015-16,
   2016-17, or crews not posted yet) and, with `raw=True`, the payload; it raised `AssetFetchError`. (#2116)
 - **NBA:** `orb_pct` and `drb_pct` are no longer null before 2020-21; ESPN's total also counts team rebounds, which

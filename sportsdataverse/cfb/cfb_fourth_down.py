@@ -1155,6 +1155,58 @@ def _recommend_fourth_down(out: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+_DECISION_COLUMNS = (
+    "go_wp",
+    "first_down_prob",
+    "wp_succeed",
+    "wp_fail",
+    "fg_make_prob",
+    "make_fg_wp",
+    "miss_fg_wp",
+    "fg_wp",
+    "punt_wp",
+    "go_boost",
+    "go_wp_diff",
+    "punt_wp_diff",
+    "fg_wp_diff",
+    "fourth_down_recommendation",
+)
+
+
+def _fourth_down_options(base: pd.DataFrame, pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
+    """Attach each model's outputs in play order, independent of the input index."""
+    go = get_go_wp(pbp_df)
+    fg = get_fg_wp(pbp_df)
+    punt = get_punt_wp(pbp_df)
+
+    out = base.copy()
+    out["go_wp"] = go["go_wp"].to_numpy()
+    out["first_down_prob"] = go["first_down_prob"].to_numpy()
+    out["wp_succeed"] = go["wp_succeed"].to_numpy()
+    out["wp_fail"] = go["wp_fail"].to_numpy()
+    out["fg_make_prob"] = fg["fg_make_prob"].to_numpy()
+    out["make_fg_wp"] = fg["make_fg_wp"].to_numpy()
+    out["miss_fg_wp"] = fg["miss_fg_wp"].to_numpy()
+    out["fg_wp"] = fg["fg_wp"].to_numpy()
+    out["punt_wp"] = punt["punt_wp"].to_numpy()
+
+    return out
+
+
+def _mask_impossible_overtime(out: pd.DataFrame, pbp_df: pl.DataFrame | pd.DataFrame) -> None:
+    """Remove unavailable win probabilities before ranking the options."""
+    # An overtime state its possession order can't have (cfb_wp_overtime.ot_state_impossible: a late score
+    # or a mis-filed period in ESPN's feed) has no board: every option would be valued on a state that did
+    # not happen (401677087's mis-filed second overtime read FG 0.977 / go 0.765 on a "level after the
+    # other team scored" snap). The branches are NaN and there is no recommendation, as for a row with no
+    # option available. The conversion and make probabilities don't read the margin and stay.
+    ot, margin, _, second, _, first_scored = _ot_rows(_to_pandas(pbp_df))
+    impossible = ot & _ot_state_impossible(margin, second, first_scored)
+    if impossible.any():
+        for c in ("go_wp", "wp_succeed", "wp_fail", "make_fg_wp", "miss_fg_wp", "fg_wp", "punt_wp"):
+            out.loc[impossible, c] = np.nan
+
+
 def get_4th_down_probs(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
     """Full 4th-down decision surface (cfb4th ``add_4th_probs``) + recommendation.
 
@@ -1228,52 +1280,12 @@ def get_4th_down_probs(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:
             print(out[["go_wp", "punt_wp", "fg_wp", "fourth_down_recommendation"]].head())
     """
     base = (pbp_df.to_pandas() if hasattr(pbp_df, "to_pandas") else pd.DataFrame(pbp_df)).reset_index(drop=True)
-    decision_cols = [
-        "go_wp",
-        "first_down_prob",
-        "wp_succeed",
-        "wp_fail",
-        "fg_make_prob",
-        "make_fg_wp",
-        "miss_fg_wp",
-        "fg_wp",
-        "punt_wp",
-        "go_boost",
-        "go_wp_diff",
-        "punt_wp_diff",
-        "fg_wp_diff",
-        "fourth_down_recommendation",
-    ]
     if len(base) == 0:
         out = base.copy()
-        for c in decision_cols:
+        for c in _DECISION_COLUMNS:
             out[c] = pd.Series([], dtype=object if c == "fourth_down_recommendation" else float)
         return out
 
-    go = get_go_wp(pbp_df)
-    fg = get_fg_wp(pbp_df)
-    punt = get_punt_wp(pbp_df)
-
-    out = base.copy()
-    out["go_wp"] = go["go_wp"].to_numpy()
-    out["first_down_prob"] = go["first_down_prob"].to_numpy()
-    out["wp_succeed"] = go["wp_succeed"].to_numpy()
-    out["wp_fail"] = go["wp_fail"].to_numpy()
-    out["fg_make_prob"] = fg["fg_make_prob"].to_numpy()
-    out["make_fg_wp"] = fg["make_fg_wp"].to_numpy()
-    out["miss_fg_wp"] = fg["miss_fg_wp"].to_numpy()
-    out["fg_wp"] = fg["fg_wp"].to_numpy()
-    out["punt_wp"] = punt["punt_wp"].to_numpy()
-
-    # An overtime state its possession order can't have (cfb_wp_overtime.ot_state_impossible: a late score
-    # or a mis-filed period in ESPN's feed) has no board: every option would be valued on a state that did
-    # not happen (401677087's mis-filed second overtime read FG 0.977 / go 0.765 on a "level after the
-    # other team scored" snap). The branches are NaN and there is no recommendation, as for a row with no
-    # option available. The conversion and make probabilities don't read the margin and stay.
-    ot, margin, _, second, _, first_scored = _ot_rows(_to_pandas(pbp_df))
-    impossible = ot & _ot_state_impossible(margin, second, first_scored)
-    if impossible.any():
-        for c in ("go_wp", "wp_succeed", "wp_fail", "make_fg_wp", "miss_fg_wp", "fg_wp", "punt_wp"):
-            out.loc[impossible, c] = np.nan
-
+    out = _fourth_down_options(base, pbp_df)
+    _mask_impossible_overtime(out, pbp_df)
     return _recommend_fourth_down(out)

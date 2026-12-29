@@ -1732,10 +1732,9 @@ orchestrator that chains the whole ported parsing surface:
    trees.
 5. `~sportsdataverse.mbb.mbb_ncaa_possessions.calculate_possessions`
    -- per-stint possession counts.
-6. Zip each stint with its successor (`None` for the last), then
-   `~sportsdataverse.mbb.mbb_ncaa_stint_validation.validate_lineup`
-   partitions the `(stint, next)` pairs into good (empty error list)
-   and bad.
+6. `~sportsdataverse.mbb.mbb_ncaa_stint_validation.validate_lineup`
+   checks every stint once. Pair invalid stints with their immediate
+   successors (`None` for the final stint) for repair.
 7. `~sportsdataverse.mbb.mbb_ncaa_stint_validation.clump_bad_lineups`
    groups consecutive bad stints, then
    `~sportsdataverse.mbb.mbb_ncaa_stint_validation.analyze_and_fix_clumps`

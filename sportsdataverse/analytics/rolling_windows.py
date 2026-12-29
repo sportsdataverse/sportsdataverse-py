@@ -527,6 +527,28 @@ def _window(ev: pl.DataFrame, size: int) -> pl.DataFrame:
     )
 
 
+def _index_active_history(ev: pl.DataFrame, season: int) -> pl.DataFrame:
+    """Index each active group from its latest event and from the prior season boundary."""
+    # ponytail: whole history in memory. Measured on real CFB data: ~1.5 GB peak
+    # RSS for 4 seasons / 2.2M events, scaling roughly linearly with event count,
+    # so a full 2004-2026 CFB history (~23 seasons) is roughly 5-7 GB. Pre-filter
+    # to the season's active entities first if a runner OOMs.
+    return (
+        ev.sort([*_KEY, "event_date", "game_id", "seq"], maintain_order=True)
+        .with_columns(
+            _i=pl.int_range(pl.len()).over(_KEY),
+            _n=pl.len().over(_KEY),
+            _prior=(pl.col("season") < season).sum().over(_KEY),
+            _in=(pl.col("season") == season).any().over(_KEY),
+        )
+        .filter(pl.col("_in"))
+        .with_columns(
+            _r=pl.col("_n") - 1 - pl.col("_i"),  # 0 = the latest event
+            _r0=pl.col("_prior") - 1 - pl.col("_i"),  # 0 = the last event before the season
+        )
+    )
+
+
 def rolling_windows(
     events: pl.DataFrame, season: int, windows: dict[str, tuple[int, ...]] | None = None
 ) -> pl.DataFrame:
@@ -592,25 +614,7 @@ def rolling_windows(
     if current.height == 0:
         return pl.DataFrame(schema=OUTPUT_SCHEMA)
     as_of = current["event_date"].max()
-    # ponytail: whole history in memory. Measured on real CFB data: ~1.5 GB peak
-    # RSS for 4 seasons / 2.2M events, scaling roughly linearly with event count,
-    # so a full 2004-2026 CFB history (~23 seasons) is roughly 5-7 GB. Pre-filter
-    # to the season's active entities first if a runner OOMs.
-    ev = (
-        ev.sort([*_KEY, "event_date", "game_id", "seq"], maintain_order=True)
-        .with_columns(
-            _i=pl.int_range(pl.len()).over(_KEY),
-            _n=pl.len().over(_KEY),
-            _prior=(pl.col("season") < season).sum().over(_KEY),
-            _in=(pl.col("season") == season).any().over(_KEY),
-        )
-        .filter(pl.col("_in"))
-        .with_columns(
-            _r=pl.col("_n") - 1 - pl.col("_i"),  # 0 = the latest event
-            _r0=pl.col("_prior") - 1 - pl.col("_i"),  # 0 = the last event before the season
-        )
-    )
-    by_unit = ev.partition_by("window_unit", as_dict=True)
+    by_unit = _index_active_history(ev, season).partition_by("window_unit", as_dict=True)
     parts = [_window(by_unit[(unit,)], size) for unit, sizes in windows.items() for size in sizes if (unit,) in by_unit]
     if not parts:
         return pl.DataFrame(schema=OUTPUT_SCHEMA)

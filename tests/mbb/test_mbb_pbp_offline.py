@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mbb import espn_mbb_pbp, mbb_pbp
 
@@ -49,3 +50,22 @@ def test_mbb_pbp_offline_reads_every_play_off_the_raw_clock(monkeypatch) -> None
     final = {int(t["id"]): int(t["score"]) for t in raw["header"]["competitions"][0]["competitors"]}
     last = plays.row(-1, named=True)
     assert (last["homeScore"], last["awayScore"]) == (final[last["homeTeamId"]], final[last["awayTeamId"]])
+
+
+@pytest.mark.parametrize("end", [100, None], ids=["first-half", "double-overtime"])
+def test_team_timeout_ids_follow_the_capture_through_overtime(monkeypatch, end: int | None) -> None:
+    with gzip.open(CAPTURE, "rt", encoding="utf-8") as f:
+        raw = json.load(f)
+    # Replay both a first-half snapshot and the complete game. TV timeouts have no team.
+    events = raw["plays"][:end]
+    monkeypatch.setattr(mbb_pbp, "download", lambda url, **kwargs: _Resp({**raw, "plays": events}))
+    result = espn_mbb_pbp(game_id=401830342, return_parsed=False)
+    expected = {int(team["id"]): {"1": [], "2": []} for team in raw["header"]["competitions"][0]["competitors"]}
+    for play in events:
+        if play["type"]["id"] in {"578", "579"}:
+            half = "1" if play["period"]["number"] == 1 else "2"
+            expected[int(play["team"]["id"])][half].append(int(play["id"]))
+    assert result["timeouts"] == expected
+    assert [(p["id"], p["homeScore"], p["awayScore"]) for p in result["plays"]] == [
+        (int(p["id"]), p["homeScore"], p["awayScore"]) for p in events
+    ]

@@ -12,25 +12,20 @@ description: "WNBA — additional Python functions — IDs and crosswalks — fu
 
 Build the WNBA team, schedule and player crosswalks for a past season, offline.
 
-The live builders read current-season endpoints, so they cannot produce
-history. This one reads stored data only: the season's ESPN schedule and
-ESPN game rosters (`espn_wnba_schedules` / `espn_wnba_game_rosters`
-parquet, 2002+) and the local stats.wnba.com JSON archive
-(`wehoop-wnba-stats-raw/wnba_stats/json`: `boxscoretraditionalv3`, with
-`leaguegamelog` for the date a game was played and `boxscoresummaryv2`,
-which keeps a rescheduled game's first date, for a game the log lacks).
+Use the season's ESPN schedule and game rosters (2002+) with local
+stats.wnba.com `boxscoretraditionalv3` files. Prefer the played date
+in `leaguegamelog` to the original date in `boxscoresummaryv2`.
 
-Teams pair by game-date co-occurrence (`match_method` `game_dates`),
-games join on (US-Eastern date, home ESPN team, away ESPN team), and
-players match inside each matched (game, team) on normalized name and
-jersey (a name written in another word order matches as `name_order`
-when no other unmatched name in that game and team has the same words),
-then vote across the season into one row per ESPN athlete per team
-(`match_confidence` = the share of matched games that agree).
-All-Star and other exhibition sides are left out of the team and player
-crosswalks; their games stay in the schedule. Yahoo columns stay null
-unless `yahoo=True` (Yahoo WNBA team ids differ from ESPN's), and Fox
-columns stay null unless `fox=True`.
+Teams pair by shared home/away dates (`game_dates`, confidence is
+the fraction of ESPN dates shared). Games join on US-Eastern date and
+home and away team ids. Exhibition games stay in the schedule only.
+Players match by normalized name and jersey within a game and team.
+Reordered names (`name_order`) must be unique among unmatched players.
+Each ESPN athlete gets one row per team, with `match_confidence` equal
+to the fraction of matched games agreeing on the chosen WNBA id.
+
+Live lookups are off by default. Provider failures log a warning
+and leave missing ids null.
 
 **Parameters**
 
@@ -41,10 +36,10 @@ columns stay null unless `fox=True`.
 | `espn_game_rosters` | `DataFrame` |  | That season's ESPN game rosters parquet. |
 | `stats_dir` | `str \| Path` |  | The stats archive's `json` root. |
 | `min_confidence` | `float` | `0.92` | Jaro-Winkler floor for a fuzzy player match. |
-| `fox` | `bool` | `False` | Fetch the Fox legs live (the only network call). `fox_team_id` / `fox_team_name` join on the normalized team name, so they fill for any season whose franchise names match today's Fox names. The Fox player columns fill only for the current season (Fox rosters are today's) and stay null otherwise. A failed Fox fetch logs a warning and leaves the columns null; it never fails the build. |
-| `fox_games` | `bool` | `False` | Fill `fox_game_id` and the Fox home/away team ids from Fox's scoreboard, one Fox call per game date, matched on US-Eastern date and teams (either home/away order), for any season Fox serves. Fox teams resolve through `fox_team_id` (with `fox`) or the season's ESPN team names. A failed fetch logs a warning and leaves the columns null. |
-| `yahoo` | `bool` | `False` | Fill `yahoo_team_id` / `yahoo_team_abbreviation` / `yahoo_team_name` from Yahoo's team listing (one call), joined on team name in tiers, so a relocated or renamed franchise stays null; and `yahoo_game_id` = `wnba.g.{YYYYMMDD ET}{home Yahoo id, 3 digits}`, kept only where Yahoo lists that id for the season (one call per week). A failed fetch logs a warning and leaves the columns null; it never fails the build. |
-| `alt_root` | `str \| Path \| None` | `None` | The league's `*-alt-data` checkout (e.g. `wehoop-wnba-alt-data`). When set, the Fox and Yahoo player columns are filled offline from its parsed history (`{provider}/game_rosters` and `{provider}/games` parquet for `season`): provider games join ESPN's on (US-Eastern date, team pair) and players match inside each game and team, voted across the season. Only null ids are filled; a provider with no parsed season is skipped. |
+| `fox` | `bool` | `False` | Fetch live Fox team ids by normalized name for any season. Live rosters supply player ids only for the current season. |
+| `fox_games` | `bool` | `False` | Query the Fox scoreboard once per game date. Match on US-Eastern date and both teams in either order, using Fox team ids when available or the season's ESPN names. |
+| `yahoo` | `bool` | `False` | Fetch Yahoo teams by name once (renamed franchises may stay null). Yahoo ids differ from ESPN's. Keep `wnba.g.` plus ET date (YYYYMMDD) and three-digit home Yahoo id only for games listed in Yahoo's weekly results. |
+| `alt_root` | `str \| Path \| None` | `None` | Local `*-alt-data` checkout. Fill missing Fox and Yahoo player ids from the season's `{provider}/games` and `{provider}/game_rosters` parquet using date, team pair and player votes. Skip providers with no parsed season. |
 
 **Returns**
 

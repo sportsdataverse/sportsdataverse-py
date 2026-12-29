@@ -461,6 +461,54 @@ def _add_goal_fields(base: dict[str, Any], d: dict[str, Any]) -> None:
             base[f"{sign}_player_{ord_name}_position"] = pp["pos"]
 
 
+def _event_base(d: dict[str, Any], ev: Any, game_id: Any, shooter_team: dict[str, Any]) -> dict[str, Any]:
+    """Keep the source clock and coordinates, including missing values."""
+    # period is normally a dict {"id": "1", ...} in dialect a
+    period_raw = d.get("period")
+    period = period_raw.get("id") if isinstance(period_raw, dict) else period_raw
+
+    # Normalize team_id to string to avoid mixed int/str column dtype; the frame exit casts it to Int64
+    # A penalty shot names its team in "shooter_team" and a shootout attempt in "shooterTeam", both as objects.
+    raw_team = d.get("team_id") or d.get("shooterTeamId") or d.get("teamId") or shooter_team.get("id")
+    return {
+        "game_id": game_id,
+        "event": ev,
+        "team_id": _str_or_none(raw_team),
+        "period_of_game": period,
+        "time_of_period": d.get("time"),
+        "x_coord": d.get("xLocation"),
+        "y_coord": d.get("yLocation"),
+        # defaults — overridden below per event type
+        "player_id": None,
+        "player_name_first": None,
+        "player_name_last": None,
+        "player_position": None,
+        "goal": None,
+        "is_goal_twin": False,
+        "goalie_id": None,
+        "goalie_first": None,
+        "goalie_last": None,
+        "goalie_out_id": None,
+        "goalie_out_first": None,
+        "goalie_out_last": None,
+    }
+
+
+def _add_player_pair(base: dict[str, Any], primary: Any, secondary: Any) -> None:
+    """Map the two event roles onto the fastRhockey player columns in order."""
+    first, second = _player(primary), _player(secondary)
+    base.update(
+        player_id=first["id"],
+        player_name_first=first["first"],
+        player_name_last=first["last"],
+        player_position=first["pos"],
+        player_two_id=second["id"],
+        player_two_name_first=second["first"],
+        player_two_name_last=second["last"],
+        player_two_position=second["pos"],
+    )
+
+
 def _parse_pbp_a(events: list[Any], game_id: Any = None) -> list[dict[str, Any]]:
     """Convert a list of raw HockeyTech dialect-a event dicts to flat row dicts."""
     rows: list[dict[str, Any]] = []
@@ -470,96 +518,27 @@ def _parse_pbp_a(events: list[Any], game_id: Any = None) -> list[dict[str, Any]]
         ev = e.get("event")
         d = e.get("details") or {}
 
-        # period is always a dict {"id": "1", ...} in dialect a
-        period_raw = d.get("period")
-        if isinstance(period_raw, dict):
-            period = period_raw.get("id")
-        else:
-            period = period_raw
-
-        # Normalize team_id to string to avoid mixed int/str column dtype; the frame exit casts it to Int64
-        # A penalty shot names its team in "shooter_team" and a shootout attempt in "shooterTeam", both as objects.
         shooter_team = d.get("shooter_team") or d.get("shooterTeam") or {}
-        raw_team = d.get("team_id") or d.get("shooterTeamId") or d.get("teamId") or shooter_team.get("id")
-        base: dict[str, Any] = {
-            "game_id": game_id,
-            "event": ev,
-            "team_id": _str_or_none(raw_team),
-            "period_of_game": period,
-            "time_of_period": d.get("time"),
-            "x_coord": d.get("xLocation"),
-            "y_coord": d.get("yLocation"),
-            # defaults — overridden below per event type
-            "player_id": None,
-            "player_name_first": None,
-            "player_name_last": None,
-            "player_position": None,
-            "goal": None,
-            "is_goal_twin": False,
-            "goalie_id": None,
-            "goalie_first": None,
-            "goalie_last": None,
-            "goalie_out_id": None,
-            "goalie_out_first": None,
-            "goalie_out_last": None,
-        }
-
+        base = _event_base(d, ev, game_id, shooter_team)
         if ev in ("shot", "blocked_shot", "penaltyshot", "shootout"):
             _add_shot_fields(base, d, ev, shooter_team)
         elif ev == "goal":
             _add_goal_fields(base, d)
         elif ev == "faceoff":
-            hp = _player(d.get("homePlayer"))
-            vp = _player(d.get("visitingPlayer"))
-            base.update(
-                {
-                    "player_id": hp["id"],
-                    "player_name_first": hp["first"],
-                    "player_name_last": hp["last"],
-                    "player_position": hp["pos"],
-                    "player_two_id": vp["id"],
-                    "player_two_name_first": vp["first"],
-                    "player_two_name_last": vp["last"],
-                    "player_two_position": vp["pos"],
-                    "home_win": d.get("homeWin"),
-                }
-            )
+            _add_player_pair(base, d.get("homePlayer"), d.get("visitingPlayer"))
+            base["home_win"] = d.get("homeWin")
         elif ev == "hit":
-            pl_info = _player(d.get("player"))
-            on = _player(d.get("onPlayer"))
-            base.update(
-                {
-                    "player_id": pl_info["id"],
-                    "player_name_first": pl_info["first"],
-                    "player_name_last": pl_info["last"],
-                    "player_position": pl_info["pos"],
-                    "player_two_id": on["id"],
-                    "player_two_name_first": on["first"],
-                    "player_two_name_last": on["last"],
-                    "player_two_position": on["pos"],
-                    "team_id": _str_or_none(d.get("teamId")) or base["team_id"],
-                }
-            )
+            _add_player_pair(base, d.get("player"), d.get("onPlayer"))
+            base["team_id"] = _str_or_none(d.get("teamId")) or base["team_id"]
         elif ev == "penalty":
-            # Fix 5: match fastRhockey -- servedBy is primary (player_id), takenBy is secondary (player_two_*)
-            sb = _player(d.get("servedBy"))
-            tb = _player(d.get("takenBy"))
+            # fastRhockey lists the player serving the penalty first.
+            _add_player_pair(base, d.get("servedBy"), d.get("takenBy"))
             against = d.get("againstTeam") or {}
             base.update(
-                {
-                    "player_id": sb["id"],
-                    "player_name_first": sb["first"],
-                    "player_name_last": sb["last"],
-                    "player_position": sb["pos"],
-                    "player_two_id": tb["id"],
-                    "player_two_name_first": tb["first"],
-                    "player_two_name_last": tb["last"],
-                    "player_two_position": tb["pos"],
-                    "team_id": _str_or_none(against.get("id")),
-                    "penalty_length": d.get("minutes"),
-                    "event_type": d.get("description"),
-                    "power_play": "1" if d.get("isPowerPlay") else "0",
-                }
+                team_id=_str_or_none(against.get("id")),
+                penalty_length=d.get("minutes"),
+                event_type=d.get("description"),
+                power_play="1" if d.get("isPowerPlay") else "0",
             )
         elif ev == "goalie_change":
             gc = _player(d.get("goalieComingIn"))
