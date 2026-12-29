@@ -29,10 +29,12 @@ import polars as pl
 
 from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.nba.nba_game_page import score_win_prob
+from sportsdataverse.nba.nba_prediction_constants import get_constants
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests/fixtures/nba_prediction/historical_wp.parquet"
 SEASONS = {"nba": (2024, 2026), "wnba": (2020, 2025)}
+ARTIFACT = {lg: get_constants(i).in_game_wp_artifact for lg, i in (("nba", "00"), ("wnba", "10"))}
 COLUMNS = [
     "game_id",
     "season",
@@ -76,7 +78,7 @@ def read_games(directory: Path, league: str, year: int, full: bool) -> pl.DataFr
 def score(frame: pl.DataFrame, league: str, year: int) -> pl.DataFrame:
     """Compare live probabilities with observed outcomes before final settlement."""
     card = json.loads((ROOT / f"sportsdataverse/nba/models/{league}_in_game_wp.card.json").read_bytes())
-    if year in card["training_seasons"] or year == card["early_stopping"]["validation_season"]:
+    if year in card["training_seasons"] or year == (card.get("early_stopping") or {}).get("validation_season"):
         raise ValueError(f"{league} {year} is not held out")
     rows = frame.filter((pl.col("league") == league) & (pl.col("season") == year))
     if rows.is_empty():
@@ -142,7 +144,7 @@ def provenance(result: pl.DataFrame, directory: Path) -> pl.DataFrame:
         pl.Series(
             "model_sha256",
             [
-                hashlib.sha256((ROOT / f"sportsdataverse/nba/models/{lg}_in_game_wp.ubj").read_bytes()).hexdigest()
+                hashlib.sha256((ROOT / "sportsdataverse/nba/models" / ARTIFACT[lg]).read_bytes()).hexdigest()
                 for lg, _ in seasons
             ],
         ),

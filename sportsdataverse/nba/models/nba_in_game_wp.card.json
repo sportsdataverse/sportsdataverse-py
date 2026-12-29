@@ -1,75 +1,82 @@
 {
   "model_type": "nba_in_game_wp",
-  "xgboost_version": "3.3.0",
-  "objective": "binary:logistic",
+  "form": "logistic, no intercept, each game weighing one",
+  "terms": [
+    "z",
+    "z_sqrt_r",
+    "z_r",
+    "logit_sqrt_r60",
+    "logit_r60"
+  ],
+  "coef": [
+    3.52336358006018,
+    6.321879018714001,
+    -7.042551827547288,
+    2.169056118856894,
+    -0.9885754594584841
+  ],
+  "regulation_seconds": 2880.0,
   "features": [
     "score_diff",
-    "sqrt_sec_left_60",
-    "pregame_logit",
-    "home_has_ball",
-    "margin_per_sqrt_sec"
+    "sec_left",
+    "pregame_logit"
   ],
-  "n_features": 5,
+  "n_features": 3,
   "label": "home team won (ties dropped)",
   "training_seasons": [
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
     2022,
     2023,
     2025
   ],
-  "early_stopping": {
-    "validation_season": 2025,
-    "refit_on_all_training_seasons": true
-  },
   "holdout_seasons": [
     2026
   ],
-  "n_training_rows": 1863631,
-  "hyperparameters": {
-    "max_depth": 4,
-    "eta": 0.1,
-    "objective": "binary:logistic",
-    "eval_metric": "logloss",
-    "subsample": 0.8,
-    "tree_method": "hist",
-    "seed": 42,
-    "monotone_constraints": "(1,0,1,1,1)"
-  },
-  "num_boost_round": 139,
+  "n_training_rows": 7136402,
+  "design_comparison": "tools/models/nba_prediction/in_game_wp_nba_design.json",
   "source": "sportsdataverse-data espn_nba_pbp releases (published)",
   "fitting_script": "tools/models/nba_prediction/train_in_game_wp.py",
   "card_script": "tools/models/nba_prediction/wp_model_cards.py",
-  "sha256": "b79d4bf72cde2a8d3259d548f9c307ae5d3b07fd914b64a6f7e42eb1ccbb3c2e",
+  "sha256": "2c7b53274dfccd7bcb774a51df4d214c93c081fe4a7feb0a1bfcf2eb368fc614",
   "fit_holdout": {
-    "baseline_ref": "3e967eb40d",
+    "baseline_ref": "27f962545e",
     "baseline": {
       "plays": 639829,
-      "brier": 0.152233636263066,
-      "log_loss": 0.4548486772456902,
-      "calibration_slope": 0.9157766767393115,
+      "brier": 0.14538862626578936,
+      "log_loss": 0.4381708825051755,
+      "calibration_slope": 0.9170016382813764,
       "games": 1321,
-      "horn_jump_share": 0.13701741105223317,
-      "horn_step_median": 0.026443779468536377,
-      "final_minute_pairs": 3407,
-      "final_minute_toward_share": 0.0,
+      "horn_jump_share": 0.000757002271006813,
+      "horn_step_median": 0.0003694295883178711,
+      "final_minute_pairs": 3394,
+      "final_minute_toward_share": 0.436652916912198,
       "final_minute_away_share": 0.0,
       "grid_violations": 0
     },
     "refit": {
       "plays": 639829,
-      "brier": 0.14467252026645755,
-      "log_loss": 0.436822075987754,
-      "calibration_slope": 0.9263542457648785,
+      "brier": 0.14435104783780198,
+      "log_loss": 0.4328053739180655,
+      "calibration_slope": 0.9477310466070141,
       "games": 1321,
       "horn_jump_share": 0.000757002271006813,
-      "horn_step_median": 0.0003694295883178711,
-      "final_minute_pairs": 3407,
-      "final_minute_toward_share": 0.43733489873789255,
+      "horn_step_median": 2.1559356366472374e-07,
+      "final_minute_pairs": 3394,
+      "final_minute_toward_share": 0.8022981732469063,
       "final_minute_away_share": 0.0,
       "grid_violations": 0
     }
   },
-  "holdout_metrics_scored_on": "2026-12-15",
-  "holdout_metrics_commit": "551364ef185",
+  "holdout_metrics_scored_on": "2026-12-28",
+  "holdout_metrics_commit": "f242169f015",
   "holdout_metrics": {
     "line_or_hfa": {
       "games": 1321,
@@ -82,54 +89,54 @@
       },
       "live": {
         "n": 639285,
-        "brier": 0.14539,
-        "log_loss": 0.43814,
-        "calibration_slope": 0.9165,
-        "calibration_in_the_large": -0.0089
+        "brier": 0.14433,
+        "log_loss": 0.43273,
+        "calibration_slope": 0.9474,
+        "calibration_in_the_large": -0.0025
       },
       "by_period": {
         "1": {
           "n": 151800,
-          "brier": 0.19256,
-          "log_loss": 0.56506,
-          "calibration_slope": 0.8878,
-          "calibration_in_the_large": -0.0054
+          "brier": 0.19169,
+          "log_loss": 0.56164,
+          "calibration_slope": 0.9458,
+          "calibration_in_the_large": 0.0007
         },
         "2": {
           "n": 163932,
-          "brier": 0.17095,
-          "log_loss": 0.51077,
-          "calibration_slope": 0.9163,
-          "calibration_in_the_large": -0.0085
+          "brier": 0.17006,
+          "log_loss": 0.50597,
+          "calibration_slope": 0.9473,
+          "calibration_in_the_large": -0.0003
         },
         "3": {
           "n": 158329,
-          "brier": 0.13681,
-          "log_loss": 0.41953,
-          "calibration_slope": 0.9472,
-          "calibration_in_the_large": -0.0054
+          "brier": 0.13607,
+          "log_loss": 0.4135,
+          "calibration_slope": 0.9417,
+          "calibration_in_the_large": 0.0005
         },
         "4": {
           "n": 161378,
-          "brier": 0.08306,
-          "log_loss": 0.2617,
-          "calibration_slope": 0.9204,
-          "calibration_in_the_large": -0.015
+          "brier": 0.08151,
+          "log_loss": 0.25484,
+          "calibration_slope": 0.9653,
+          "calibration_in_the_large": -0.0096
         },
         "ot": {
           "n": 3846,
-          "brier": 0.16236,
-          "log_loss": 0.50263,
-          "calibration_slope": 0.6979,
-          "calibration_in_the_large": -0.0506
+          "brier": 0.154,
+          "log_loss": 0.47897,
+          "calibration_slope": 0.8287,
+          "calibration_in_the_large": -0.0409
         }
       },
       "final_minute_of_regulation": {
         "n": 19106,
-        "brier": 0.04955,
-        "log_loss": 0.16308,
-        "calibration_slope": 0.8349,
-        "calibration_in_the_large": -0.0183
+        "brier": 0.04719,
+        "log_loss": 0.1552,
+        "calibration_slope": 0.9484,
+        "calibration_in_the_large": -0.0141
       },
       "final": {
         "rows": 2643,
@@ -138,171 +145,171 @@
       "reliability_deciles": [
         {
           "bin_mid": 0.05,
-          "mean_pred": 0.0256,
-          "mean_actual": 0.0441,
-          "n": 93071,
-          "games": 660,
+          "mean_pred": 0.0336,
+          "mean_actual": 0.0294,
+          "n": 86415,
+          "games": 657,
           "mean_actual_ci": [
-            0.0253,
-            0.0662
+            0.018,
+            0.0429
           ],
-          "gap": -0.0184,
+          "gap": 0.0042,
           "gap_ci": [
-            -0.0399,
-            -0.0005
+            -0.0087,
+            0.0157
           ]
         },
         {
           "bin_mid": 0.15,
-          "mean_pred": 0.1513,
-          "mean_actual": 0.175,
-          "n": 33370,
-          "games": 654,
+          "mean_pred": 0.1499,
+          "mean_actual": 0.1827,
+          "n": 47486,
+          "games": 703,
           "mean_actual_ci": [
-            0.1315,
-            0.2218
+            0.1416,
+            0.2266
           ],
-          "gap": -0.0237,
+          "gap": -0.0328,
           "gap_ci": [
-            -0.0711,
-            0.0202
+            -0.0767,
+            0.0086
           ]
         },
         {
           "bin_mid": 0.25,
-          "mean_pred": 0.2497,
-          "mean_actual": 0.2626,
-          "n": 47447,
-          "games": 736,
+          "mean_pred": 0.2507,
+          "mean_actual": 0.2685,
+          "n": 47449,
+          "games": 758,
           "mean_actual_ci": [
-            0.2204,
-            0.3071
+            0.2255,
+            0.313
           ],
-          "gap": -0.0129,
+          "gap": -0.0178,
           "gap_ci": [
-            -0.0572,
-            0.029
+            -0.0622,
+            0.0247
           ]
         },
         {
           "bin_mid": 0.35,
-          "mean_pred": 0.3492,
-          "mean_actual": 0.3823,
-          "n": 52515,
-          "games": 804,
+          "mean_pred": 0.3501,
+          "mean_actual": 0.3877,
+          "n": 46707,
+          "games": 791,
           "mean_actual_ci": [
-            0.3388,
-            0.4283
+            0.3445,
+            0.4331
           ],
-          "gap": -0.033,
+          "gap": -0.0376,
           "gap_ci": [
-            -0.0791,
-            0.0107
+            -0.083,
+            0.0056
           ]
         },
         {
           "bin_mid": 0.45,
-          "mean_pred": 0.448,
-          "mean_actual": 0.4755,
-          "n": 46257,
-          "games": 835,
+          "mean_pred": 0.45,
+          "mean_actual": 0.4809,
+          "n": 44730,
+          "games": 811,
           "mean_actual_ci": [
-            0.4328,
-            0.5192
+            0.4376,
+            0.5261
           ],
-          "gap": -0.0275,
+          "gap": -0.0308,
           "gap_ci": [
-            -0.0709,
-            0.0151
+            -0.076,
+            0.0125
           ]
         },
         {
           "bin_mid": 0.55,
-          "mean_pred": 0.5473,
-          "mean_actual": 0.5482,
-          "n": 55441,
-          "games": 842,
+          "mean_pred": 0.5515,
+          "mean_actual": 0.5588,
+          "n": 47412,
+          "games": 812,
           "mean_actual_ci": [
-            0.5046,
-            0.5931
+            0.5147,
+            0.6026
           ],
-          "gap": -0.0009,
+          "gap": -0.0073,
           "gap_ci": [
-            -0.0462,
-            0.0426
+            -0.0513,
+            0.0369
           ]
         },
         {
           "bin_mid": 0.65,
-          "mean_pred": 0.6509,
-          "mean_actual": 0.6475,
-          "n": 56789,
-          "games": 880,
+          "mean_pred": 0.6507,
+          "mean_actual": 0.6433,
+          "n": 54868,
+          "games": 853,
           "mean_actual_ci": [
-            0.6062,
-            0.6857
+            0.6012,
+            0.6837
           ],
-          "gap": 0.0034,
+          "gap": 0.0074,
           "gap_ci": [
-            -0.0351,
-            0.0446
+            -0.0332,
+            0.0496
           ]
         },
         {
           "bin_mid": 0.75,
-          "mean_pred": 0.7493,
-          "mean_actual": 0.7494,
-          "n": 72566,
-          "games": 869,
+          "mean_pred": 0.7505,
+          "mean_actual": 0.7227,
+          "n": 64291,
+          "games": 857,
           "mean_actual_ci": [
-            0.7121,
-            0.7861
+            0.6846,
+            0.7602
           ],
-          "gap": -0.0001,
+          "gap": 0.0277,
           "gap_ci": [
-            -0.0367,
-            0.0373
+            -0.0095,
+            0.0659
           ]
         },
         {
           "bin_mid": 0.85,
-          "mean_pred": 0.8479,
-          "mean_actual": 0.8291,
-          "n": 57246,
-          "games": 835,
+          "mean_pred": 0.8505,
+          "mean_actual": 0.8128,
+          "n": 71335,
+          "games": 870,
           "mean_actual_ci": [
-            0.7949,
-            0.8623
+            0.7782,
+            0.8465
           ],
-          "gap": 0.0187,
+          "gap": 0.0377,
           "gap_ci": [
-            -0.0141,
-            0.0533
+            0.0046,
+            0.0724
           ]
         },
         {
           "bin_mid": 0.95,
-          "mean_pred": 0.9692,
-          "mean_actual": 0.9755,
-          "n": 124583,
-          "games": 803,
+          "mean_pred": 0.9663,
+          "mean_actual": 0.9736,
+          "n": 128592,
+          "games": 812,
           "mean_actual_ci": [
-            0.9653,
-            0.9843
+            0.9634,
+            0.9826
           ],
-          "gap": -0.0063,
+          "gap": -0.0073,
           "gap_ci": [
-            -0.0148,
-            0.0033
+            -0.0161,
+            0.0026
           ]
         }
       ],
       "late_game": {
         "games": 1321,
         "horn_jump_share": 0.00076,
-        "horn_step_median": 0.00037,
-        "final_minute_pairs": 3396,
-        "final_minute_toward_share": 0.4364,
+        "horn_step_median": 0.0,
+        "final_minute_pairs": 3394,
+        "final_minute_toward_share": 0.8023,
         "final_minute_away_share": 0.0
       }
     },
@@ -317,54 +324,54 @@
       },
       "live": {
         "n": 639285,
-        "brier": 0.14539,
-        "log_loss": 0.43814,
-        "calibration_slope": 0.9165,
-        "calibration_in_the_large": -0.0089
+        "brier": 0.14433,
+        "log_loss": 0.43273,
+        "calibration_slope": 0.9474,
+        "calibration_in_the_large": -0.0025
       },
       "by_period": {
         "1": {
           "n": 151800,
-          "brier": 0.19256,
-          "log_loss": 0.56506,
-          "calibration_slope": 0.8878,
-          "calibration_in_the_large": -0.0054
+          "brier": 0.19169,
+          "log_loss": 0.56164,
+          "calibration_slope": 0.9458,
+          "calibration_in_the_large": 0.0007
         },
         "2": {
           "n": 163932,
-          "brier": 0.17095,
-          "log_loss": 0.51077,
-          "calibration_slope": 0.9163,
-          "calibration_in_the_large": -0.0085
+          "brier": 0.17006,
+          "log_loss": 0.50597,
+          "calibration_slope": 0.9473,
+          "calibration_in_the_large": -0.0003
         },
         "3": {
           "n": 158329,
-          "brier": 0.13681,
-          "log_loss": 0.41953,
-          "calibration_slope": 0.9472,
-          "calibration_in_the_large": -0.0054
+          "brier": 0.13607,
+          "log_loss": 0.4135,
+          "calibration_slope": 0.9417,
+          "calibration_in_the_large": 0.0005
         },
         "4": {
           "n": 161378,
-          "brier": 0.08306,
-          "log_loss": 0.2617,
-          "calibration_slope": 0.9204,
-          "calibration_in_the_large": -0.015
+          "brier": 0.08151,
+          "log_loss": 0.25484,
+          "calibration_slope": 0.9653,
+          "calibration_in_the_large": -0.0096
         },
         "ot": {
           "n": 3846,
-          "brier": 0.16236,
-          "log_loss": 0.50263,
-          "calibration_slope": 0.6979,
-          "calibration_in_the_large": -0.0506
+          "brier": 0.154,
+          "log_loss": 0.47897,
+          "calibration_slope": 0.8287,
+          "calibration_in_the_large": -0.0409
         }
       },
       "final_minute_of_regulation": {
         "n": 19106,
-        "brier": 0.04955,
-        "log_loss": 0.16308,
-        "calibration_slope": 0.8349,
-        "calibration_in_the_large": -0.0183
+        "brier": 0.04719,
+        "log_loss": 0.1552,
+        "calibration_slope": 0.9484,
+        "calibration_in_the_large": -0.0141
       },
       "final": {
         "rows": 2643,
@@ -373,171 +380,171 @@
       "reliability_deciles": [
         {
           "bin_mid": 0.05,
-          "mean_pred": 0.0256,
-          "mean_actual": 0.0441,
-          "n": 93071,
-          "games": 660,
+          "mean_pred": 0.0336,
+          "mean_actual": 0.0294,
+          "n": 86415,
+          "games": 657,
           "mean_actual_ci": [
-            0.0253,
-            0.0662
+            0.018,
+            0.0429
           ],
-          "gap": -0.0184,
+          "gap": 0.0042,
           "gap_ci": [
-            -0.0399,
-            -0.0005
+            -0.0087,
+            0.0157
           ]
         },
         {
           "bin_mid": 0.15,
-          "mean_pred": 0.1513,
-          "mean_actual": 0.175,
-          "n": 33370,
-          "games": 654,
+          "mean_pred": 0.1499,
+          "mean_actual": 0.1827,
+          "n": 47486,
+          "games": 703,
           "mean_actual_ci": [
-            0.1315,
-            0.2218
+            0.1416,
+            0.2266
           ],
-          "gap": -0.0237,
+          "gap": -0.0328,
           "gap_ci": [
-            -0.0711,
-            0.0202
+            -0.0767,
+            0.0086
           ]
         },
         {
           "bin_mid": 0.25,
-          "mean_pred": 0.2497,
-          "mean_actual": 0.2626,
-          "n": 47447,
-          "games": 736,
+          "mean_pred": 0.2507,
+          "mean_actual": 0.2685,
+          "n": 47449,
+          "games": 758,
           "mean_actual_ci": [
-            0.2204,
-            0.3071
+            0.2255,
+            0.313
           ],
-          "gap": -0.0129,
+          "gap": -0.0178,
           "gap_ci": [
-            -0.0572,
-            0.029
+            -0.0622,
+            0.0247
           ]
         },
         {
           "bin_mid": 0.35,
-          "mean_pred": 0.3492,
-          "mean_actual": 0.3823,
-          "n": 52515,
-          "games": 804,
+          "mean_pred": 0.3501,
+          "mean_actual": 0.3877,
+          "n": 46707,
+          "games": 791,
           "mean_actual_ci": [
-            0.3388,
-            0.4283
+            0.3445,
+            0.4331
           ],
-          "gap": -0.033,
+          "gap": -0.0376,
           "gap_ci": [
-            -0.0791,
-            0.0107
+            -0.083,
+            0.0056
           ]
         },
         {
           "bin_mid": 0.45,
-          "mean_pred": 0.448,
-          "mean_actual": 0.4755,
-          "n": 46257,
-          "games": 835,
+          "mean_pred": 0.45,
+          "mean_actual": 0.4809,
+          "n": 44730,
+          "games": 811,
           "mean_actual_ci": [
-            0.4328,
-            0.5192
+            0.4376,
+            0.5261
           ],
-          "gap": -0.0275,
+          "gap": -0.0308,
           "gap_ci": [
-            -0.0709,
-            0.0151
+            -0.076,
+            0.0125
           ]
         },
         {
           "bin_mid": 0.55,
-          "mean_pred": 0.5473,
-          "mean_actual": 0.5482,
-          "n": 55441,
-          "games": 842,
+          "mean_pred": 0.5515,
+          "mean_actual": 0.5588,
+          "n": 47412,
+          "games": 812,
           "mean_actual_ci": [
-            0.5046,
-            0.5931
+            0.5147,
+            0.6026
           ],
-          "gap": -0.0009,
+          "gap": -0.0073,
           "gap_ci": [
-            -0.0462,
-            0.0426
+            -0.0513,
+            0.0369
           ]
         },
         {
           "bin_mid": 0.65,
-          "mean_pred": 0.6509,
-          "mean_actual": 0.6475,
-          "n": 56789,
-          "games": 880,
+          "mean_pred": 0.6507,
+          "mean_actual": 0.6433,
+          "n": 54868,
+          "games": 853,
           "mean_actual_ci": [
-            0.6062,
-            0.6857
+            0.6012,
+            0.6837
           ],
-          "gap": 0.0034,
+          "gap": 0.0074,
           "gap_ci": [
-            -0.0351,
-            0.0446
+            -0.0332,
+            0.0496
           ]
         },
         {
           "bin_mid": 0.75,
-          "mean_pred": 0.7493,
-          "mean_actual": 0.7494,
-          "n": 72566,
-          "games": 869,
+          "mean_pred": 0.7505,
+          "mean_actual": 0.7227,
+          "n": 64291,
+          "games": 857,
           "mean_actual_ci": [
-            0.7121,
-            0.7861
+            0.6846,
+            0.7602
           ],
-          "gap": -0.0001,
+          "gap": 0.0277,
           "gap_ci": [
-            -0.0367,
-            0.0373
+            -0.0095,
+            0.0659
           ]
         },
         {
           "bin_mid": 0.85,
-          "mean_pred": 0.8479,
-          "mean_actual": 0.8291,
-          "n": 57246,
-          "games": 835,
+          "mean_pred": 0.8505,
+          "mean_actual": 0.8128,
+          "n": 71335,
+          "games": 870,
           "mean_actual_ci": [
-            0.7949,
-            0.8623
+            0.7782,
+            0.8465
           ],
-          "gap": 0.0187,
+          "gap": 0.0377,
           "gap_ci": [
-            -0.0141,
-            0.0533
+            0.0046,
+            0.0724
           ]
         },
         {
           "bin_mid": 0.95,
-          "mean_pred": 0.9692,
-          "mean_actual": 0.9755,
-          "n": 124583,
-          "games": 803,
+          "mean_pred": 0.9663,
+          "mean_actual": 0.9736,
+          "n": 128592,
+          "games": 812,
           "mean_actual_ci": [
-            0.9653,
-            0.9843
+            0.9634,
+            0.9826
           ],
-          "gap": -0.0063,
+          "gap": -0.0073,
           "gap_ci": [
-            -0.0148,
-            0.0033
+            -0.0161,
+            0.0026
           ]
         }
       ],
       "late_game": {
         "games": 1321,
         "horn_jump_share": 0.00076,
-        "horn_step_median": 0.00037,
-        "final_minute_pairs": 3396,
-        "final_minute_toward_share": 0.4364,
+        "horn_step_median": 0.0,
+        "final_minute_pairs": 3394,
+        "final_minute_toward_share": 0.8023,
         "final_minute_away_share": 0.0
       }
     },
@@ -552,54 +559,54 @@
       },
       "live": {
         "n": 639285,
-        "brier": 0.1639,
-        "log_loss": 0.48202,
-        "calibration_slope": 1.1415,
-        "calibration_in_the_large": 0.0259
+        "brier": 0.16266,
+        "log_loss": 0.47916,
+        "calibration_slope": 1.0801,
+        "calibration_in_the_large": 0.0074
       },
       "by_period": {
         "1": {
           "n": 151800,
-          "brier": 0.23143,
-          "log_loss": 0.65421,
-          "calibration_slope": 1.0992,
-          "calibration_in_the_large": 0.0437
+          "brier": 0.23033,
+          "log_loss": 0.65201,
+          "calibration_slope": 1.3224,
+          "calibration_in_the_large": 0.0158
         },
         "2": {
           "n": 163932,
-          "brier": 0.19526,
-          "log_loss": 0.57091,
-          "calibration_slope": 1.1719,
-          "calibration_in_the_large": 0.0341
+          "brier": 0.19356,
+          "log_loss": 0.567,
+          "calibration_slope": 1.1678,
+          "calibration_in_the_large": 0.0128
         },
         "3": {
           "n": 158329,
-          "brier": 0.14826,
-          "log_loss": 0.44866,
-          "calibration_slope": 1.1956,
-          "calibration_in_the_large": 0.0251
+          "brier": 0.14654,
+          "log_loss": 0.44417,
+          "calibration_slope": 1.0571,
+          "calibration_in_the_large": 0.0083
         },
         "4": {
           "n": 161378,
-          "brier": 0.0841,
-          "log_loss": 0.26244,
-          "calibration_slope": 1.0935,
-          "calibration_in_the_large": 0.0024
+          "brier": 0.08366,
+          "log_loss": 0.26163,
+          "calibration_slope": 1.0145,
+          "calibration_in_the_large": -0.0059
         },
         "ot": {
           "n": 3846,
-          "brier": 0.15347,
-          "log_loss": 0.48335,
-          "calibration_slope": 0.8177,
-          "calibration_in_the_large": -0.0092
+          "brier": 0.15376,
+          "log_loss": 0.48035,
+          "calibration_slope": 0.8357,
+          "calibration_in_the_large": -0.0309
         }
       },
       "final_minute_of_regulation": {
         "n": 19106,
-        "brier": 0.04654,
-        "log_loss": 0.15565,
-        "calibration_slope": 0.8955,
-        "calibration_in_the_large": -0.0106
+        "brier": 0.04687,
+        "log_loss": 0.15505,
+        "calibration_slope": 0.9571,
+        "calibration_in_the_large": -0.0132
       },
       "final": {
         "rows": 2643,
@@ -608,171 +615,171 @@
       "reliability_deciles": [
         {
           "bin_mid": 0.05,
-          "mean_pred": 0.0215,
-          "mean_actual": 0.0221,
-          "n": 57698,
-          "games": 639,
+          "mean_pred": 0.0309,
+          "mean_actual": 0.0256,
+          "n": 60612,
+          "games": 641,
           "mean_actual_ci": [
-            0.0119,
-            0.035
+            0.0148,
+            0.0383
           ],
-          "gap": -0.0005,
+          "gap": 0.0053,
           "gap_ci": [
-            -0.0129,
-            0.0095
+            -0.0072,
+            0.0156
           ]
         },
         {
           "bin_mid": 0.15,
-          "mean_pred": 0.1541,
-          "mean_actual": 0.1055,
-          "n": 20894,
-          "games": 651,
+          "mean_pred": 0.1492,
+          "mean_actual": 0.135,
+          "n": 30019,
+          "games": 700,
           "mean_actual_ci": [
-            0.0728,
-            0.1404
+            0.1029,
+            0.1692
           ],
-          "gap": 0.0486,
+          "gap": 0.0142,
           "gap_ci": [
-            0.0137,
-            0.0812
+            -0.0204,
+            0.0463
           ]
         },
         {
           "bin_mid": 0.25,
-          "mean_pred": 0.2482,
-          "mean_actual": 0.186,
-          "n": 25772,
-          "games": 722,
+          "mean_pred": 0.2518,
+          "mean_actual": 0.2312,
+          "n": 32902,
+          "games": 787,
           "mean_actual_ci": [
-            0.1489,
-            0.2255
+            0.1935,
+            0.2709
           ],
-          "gap": 0.0622,
+          "gap": 0.0206,
           "gap_ci": [
-            0.0226,
-            0.099
+            -0.0189,
+            0.0583
           ]
         },
         {
           "bin_mid": 0.35,
-          "mean_pred": 0.3548,
-          "mean_actual": 0.2888,
-          "n": 47849,
-          "games": 860,
+          "mean_pred": 0.353,
+          "mean_actual": 0.3297,
+          "n": 43187,
+          "games": 878,
           "mean_actual_ci": [
-            0.2515,
-            0.3279
+            0.291,
+            0.3693
           ],
-          "gap": 0.066,
+          "gap": 0.0233,
           "gap_ci": [
-            0.027,
-            0.1032
+            -0.016,
+            0.0621
           ]
         },
         {
           "bin_mid": 0.45,
-          "mean_pred": 0.454,
-          "mean_actual": 0.403,
-          "n": 65883,
-          "games": 1046,
+          "mean_pred": 0.4536,
+          "mean_actual": 0.4239,
+          "n": 63707,
+          "games": 1053,
           "mean_actual_ci": [
-            0.3651,
-            0.4409
+            0.386,
+            0.4623
           ],
-          "gap": 0.0511,
+          "gap": 0.0297,
           "gap_ci": [
-            0.0132,
-            0.089
+            -0.0085,
+            0.0671
           ]
         },
         {
           "bin_mid": 0.55,
-          "mean_pred": 0.5618,
-          "mean_actual": 0.5181,
-          "n": 88423,
+          "mean_pred": 0.5536,
+          "mean_actual": 0.5421,
+          "n": 111276,
           "games": 1321,
           "mean_actual_ci": [
-            0.4856,
-            0.5526
+            0.5104,
+            0.5744
           ],
-          "gap": 0.0437,
+          "gap": 0.0115,
           "gap_ci": [
-            0.0096,
-            0.0764
+            -0.0206,
+            0.0433
           ]
         },
         {
           "bin_mid": 0.65,
-          "mean_pred": 0.6585,
-          "mean_actual": 0.6126,
-          "n": 101796,
-          "games": 1294,
+          "mean_pred": 0.6468,
+          "mean_actual": 0.6424,
+          "n": 90529,
+          "games": 1200,
           "mean_actual_ci": [
-            0.5793,
-            0.6457
+            0.6086,
+            0.6775
           ],
-          "gap": 0.0459,
+          "gap": 0.0044,
           "gap_ci": [
-            0.013,
-            0.0792
+            -0.0305,
+            0.0383
           ]
         },
         {
           "bin_mid": 0.75,
-          "mean_pred": 0.7457,
-          "mean_actual": 0.736,
-          "n": 91113,
-          "games": 1072,
+          "mean_pred": 0.7474,
+          "mean_actual": 0.7522,
+          "n": 61226,
+          "games": 1008,
           "mean_actual_ci": [
-            0.7044,
-            0.7676
+            0.7189,
+            0.7857
           ],
-          "gap": 0.0097,
+          "gap": -0.0048,
           "gap_ci": [
-            -0.0217,
-            0.0411
+            -0.0384,
+            0.0287
           ]
         },
         {
           "bin_mid": 0.85,
-          "mean_pred": 0.8446,
-          "mean_actual": 0.8613,
-          "n": 52002,
-          "games": 866,
+          "mean_pred": 0.849,
+          "mean_actual": 0.8519,
+          "n": 52065,
+          "games": 871,
           "mean_actual_ci": [
-            0.8327,
-            0.8904
+            0.8229,
+            0.8808
           ],
-          "gap": -0.0166,
+          "gap": -0.0029,
           "gap_ci": [
-            -0.0458,
-            0.0121
+            -0.0319,
+            0.026
           ]
         },
         {
           "bin_mid": 0.95,
-          "mean_pred": 0.9702,
-          "mean_actual": 0.9829,
-          "n": 87855,
-          "games": 786,
+          "mean_pred": 0.9687,
+          "mean_actual": 0.9776,
+          "n": 93762,
+          "games": 796,
           "mean_actual_ci": [
-            0.9736,
-            0.9901
+            0.9675,
+            0.9857
           ],
-          "gap": -0.0127,
+          "gap": -0.0089,
           "gap_ci": [
-            -0.0196,
-            -0.0038
+            -0.0168,
+            0.0011
           ]
         }
       ],
       "late_game": {
         "games": 1321,
         "horn_jump_share": 0.0,
-        "horn_step_median": 0.00043,
-        "final_minute_pairs": 3396,
-        "final_minute_toward_share": 0.43669,
+        "horn_step_median": 0.0,
+        "final_minute_pairs": 3394,
+        "final_minute_toward_share": 0.80495,
         "final_minute_away_share": 0.0
       }
     },
@@ -787,54 +794,54 @@
       },
       "live": {
         "n": 639285,
-        "brier": 0.14899,
-        "log_loss": 0.45951,
-        "calibration_slope": 0.8677,
-        "calibration_in_the_large": -0.0148
+        "brier": 0.1469,
+        "log_loss": 0.44173,
+        "calibration_slope": 0.9476,
+        "calibration_in_the_large": -0.0043
       },
       "by_period": {
         "1": {
           "n": 151800,
-          "brier": 0.20031,
-          "log_loss": 0.60009,
-          "calibration_slope": 0.7749,
-          "calibration_in_the_large": -0.0161
+          "brier": 0.1981,
+          "log_loss": 0.58057,
+          "calibration_slope": 0.9173,
+          "calibration_in_the_large": -0.0024
         },
         "2": {
           "n": 163932,
-          "brier": 0.17629,
-          "log_loss": 0.5395,
-          "calibration_slope": 0.8464,
-          "calibration_in_the_large": -0.0157
+          "brier": 0.17422,
+          "log_loss": 0.51986,
+          "calibration_slope": 0.9387,
+          "calibration_in_the_large": -0.0029
         },
         "3": {
           "n": 158329,
-          "brier": 0.13817,
-          "log_loss": 0.43312,
-          "calibration_slope": 0.9352,
-          "calibration_in_the_large": -0.0104
+          "brier": 0.13634,
+          "log_loss": 0.41713,
+          "calibration_slope": 0.9618,
+          "calibration_in_the_large": -0.0014
         },
         "4": {
           "n": 161378,
-          "brier": 0.08347,
-          "log_loss": 0.27031,
-          "calibration_slope": 0.8977,
-          "calibration_in_the_large": -0.016
+          "brier": 0.08136,
+          "log_loss": 0.25547,
+          "calibration_slope": 0.97,
+          "calibration_in_the_large": -0.0094
         },
         "ot": {
           "n": 3846,
-          "brier": 0.15493,
-          "log_loss": 0.52637,
-          "calibration_slope": 0.6154,
-          "calibration_in_the_large": -0.0555
+          "brier": 0.14646,
+          "log_loss": 0.45938,
+          "calibration_slope": 0.9035,
+          "calibration_in_the_large": -0.0398
         }
       },
       "final_minute_of_regulation": {
         "n": 19106,
-        "brier": 0.05005,
-        "log_loss": 0.17007,
-        "calibration_slope": 0.8085,
-        "calibration_in_the_large": -0.0185
+        "brier": 0.0468,
+        "log_loss": 0.15428,
+        "calibration_slope": 0.9509,
+        "calibration_in_the_large": -0.0141
       },
       "final": {
         "rows": 2643,
@@ -843,171 +850,171 @@
       "reliability_deciles": [
         {
           "bin_mid": 0.05,
-          "mean_pred": 0.0265,
-          "mean_actual": 0.0471,
-          "n": 86856,
-          "games": 657,
+          "mean_pred": 0.0336,
+          "mean_actual": 0.0324,
+          "n": 82123,
+          "games": 651,
           "mean_actual_ci": [
-            0.0255,
-            0.0745
+            0.0184,
+            0.049
           ],
-          "gap": -0.0207,
+          "gap": 0.0012,
           "gap_ci": [
-            -0.048,
-            0.0013
+            -0.0156,
+            0.0149
           ]
         },
         {
           "bin_mid": 0.15,
-          "mean_pred": 0.1516,
-          "mean_actual": 0.172,
-          "n": 35138,
-          "games": 665,
+          "mean_pred": 0.1502,
+          "mean_actual": 0.1838,
+          "n": 45855,
+          "games": 717,
           "mean_actual_ci": [
-            0.1282,
-            0.2194
+            0.1436,
+            0.2269
           ],
-          "gap": -0.0204,
+          "gap": -0.0336,
           "gap_ci": [
-            -0.0672,
-            0.0232
+            -0.0763,
+            0.0063
           ]
         },
         {
           "bin_mid": 0.25,
-          "mean_pred": 0.2514,
-          "mean_actual": 0.2631,
-          "n": 51428,
-          "games": 761,
+          "mean_pred": 0.25,
+          "mean_actual": 0.2549,
+          "n": 47444,
+          "games": 781,
           "mean_actual_ci": [
-            0.2208,
-            0.3052
+            0.2147,
+            0.2967
           ],
-          "gap": -0.0117,
+          "gap": -0.0049,
           "gap_ci": [
-            -0.0537,
-            0.0306
+            -0.0467,
+            0.0355
           ]
         },
         {
           "bin_mid": 0.35,
-          "mean_pred": 0.3487,
-          "mean_actual": 0.3737,
-          "n": 57119,
-          "games": 868,
+          "mean_pred": 0.3496,
+          "mean_actual": 0.3671,
+          "n": 48660,
+          "games": 833,
           "mean_actual_ci": [
-            0.3311,
-            0.4194
+            0.3259,
+            0.412
           ],
-          "gap": -0.025,
+          "gap": -0.0174,
           "gap_ci": [
-            -0.0711,
-            0.0174
+            -0.0621,
+            0.0236
           ]
         },
         {
           "bin_mid": 0.45,
-          "mean_pred": 0.449,
-          "mean_actual": 0.4851,
-          "n": 51200,
-          "games": 894,
+          "mean_pred": 0.4511,
+          "mean_actual": 0.4813,
+          "n": 50448,
+          "games": 859,
           "mean_actual_ci": [
-            0.4447,
-            0.5262
+            0.4397,
+            0.5226
           ],
-          "gap": -0.0361,
+          "gap": -0.0302,
           "gap_ci": [
-            -0.0774,
-            0.004
+            -0.0714,
+            0.0108
           ]
         },
         {
           "bin_mid": 0.55,
-          "mean_pred": 0.5484,
-          "mean_actual": 0.5867,
-          "n": 60192,
-          "games": 888,
+          "mean_pred": 0.5505,
+          "mean_actual": 0.5822,
+          "n": 54100,
+          "games": 877,
           "mean_actual_ci": [
-            0.5459,
-            0.6268
+            0.5407,
+            0.6228
           ],
-          "gap": -0.0383,
+          "gap": -0.0317,
           "gap_ci": [
-            -0.0783,
-            0.0027
+            -0.0722,
+            0.0094
           ]
         },
         {
           "bin_mid": 0.65,
-          "mean_pred": 0.6515,
-          "mean_actual": 0.6549,
-          "n": 55476,
-          "games": 909,
+          "mean_pred": 0.6507,
+          "mean_actual": 0.6422,
+          "n": 56486,
+          "games": 887,
           "mean_actual_ci": [
-            0.6138,
-            0.693
+            0.6015,
+            0.6804
           ],
-          "gap": -0.0033,
+          "gap": 0.0085,
           "gap_ci": [
-            -0.0416,
-            0.0369
+            -0.0298,
+            0.0491
           ]
         },
         {
           "bin_mid": 0.75,
-          "mean_pred": 0.7496,
-          "mean_actual": 0.7665,
-          "n": 68758,
-          "games": 876,
+          "mean_pred": 0.7505,
+          "mean_actual": 0.732,
+          "n": 61111,
+          "games": 879,
           "mean_actual_ci": [
-            0.7305,
-            0.8021
+            0.696,
+            0.769
           ],
-          "gap": -0.0169,
+          "gap": 0.0185,
           "gap_ci": [
-            -0.0526,
-            0.0191
+            -0.0182,
+            0.0546
           ]
         },
         {
           "bin_mid": 0.85,
-          "mean_pred": 0.8481,
-          "mean_actual": 0.8519,
-          "n": 53464,
-          "games": 833,
+          "mean_pred": 0.8508,
+          "mean_actual": 0.8352,
+          "n": 68999,
+          "games": 868,
           "mean_actual_ci": [
-            0.8175,
-            0.8836
+            0.8011,
+            0.8665
           ],
-          "gap": -0.0038,
+          "gap": 0.0157,
           "gap_ci": [
-            -0.0354,
-            0.0305
+            -0.0157,
+            0.0493
           ]
         },
         {
           "bin_mid": 0.95,
-          "mean_pred": 0.97,
-          "mean_actual": 0.9633,
-          "n": 119654,
-          "games": 799,
+          "mean_pred": 0.9664,
+          "mean_actual": 0.9637,
+          "n": 124059,
+          "games": 810,
           "mean_actual_ci": [
-            0.9467,
-            0.9781
+            0.949,
+            0.9764
           ],
-          "gap": 0.0066,
+          "gap": 0.0027,
           "gap_ci": [
-            -0.008,
-            0.0234
+            -0.0095,
+            0.0172
           ]
         }
       ],
       "late_game": {
         "games": 1321,
-        "horn_jump_share": 0.00227,
-        "horn_step_median": 0.00038,
-        "final_minute_pairs": 3396,
-        "final_minute_toward_share": 0.4364,
+        "horn_jump_share": 0.0,
+        "horn_step_median": 0.0,
+        "final_minute_pairs": 3394,
+        "final_minute_toward_share": 0.80141,
         "final_minute_away_share": 0.0
       }
     }
@@ -1041,8 +1048,8 @@
       2025,
       2026
     ],
-    "gate_scored_on": "2026-11-18",
-    "gate_commit": "5801a629bd9",
+    "gate_scored_on": "2026-12-28",
+    "gate_commit": "f242169f015",
     "gate": {
       "games": 3961,
       "games_with_line": 3960,
@@ -1062,29 +1069,29 @@
         },
         "line_or_hfa": {
           "n": 3961,
-          "brier": 0.19988,
-          "log_loss": 0.58412,
-          "calibration_slope": 1.2088,
+          "brier": 0.20018,
+          "log_loss": 0.58485,
+          "calibration_slope": 1.2015,
           "calibration_in_the_large": 0.0012
         },
         "rated": {
           "n": 3961,
-          "brier": 0.21082,
-          "log_loss": 0.6091,
-          "calibration_slope": 1.0621,
-          "calibration_in_the_large": 0.0048
+          "brier": 0.21083,
+          "log_loss": 0.60908,
+          "calibration_slope": 1.0632,
+          "calibration_in_the_large": 0.0042
         },
         "line_or_rated": {
           "n": 3961,
-          "brier": 0.19988,
-          "log_loss": 0.58412,
-          "calibration_slope": 1.2088,
+          "brier": 0.20018,
+          "log_loss": 0.58485,
+          "calibration_slope": 1.2015,
           "calibration_in_the_large": 0.0012
         }
       },
       "paired_log_loss": {
         "rated - hfa": {
-          "diff": -0.07942,
+          "diff": -0.07944,
           "se": 0.00554,
           "games": 3961
         },
@@ -1097,13 +1104,13 @@
       "games_with_line_scores": {
         "rated": {
           "n": 3960,
-          "brier": 0.21081,
-          "log_loss": 0.60908
+          "brier": 0.21082,
+          "log_loss": 0.60906
         },
         "line_or_hfa": {
           "n": 3960,
-          "brier": 0.19986,
-          "log_loss": 0.58409
+          "brier": 0.20017,
+          "log_loss": 0.58483
         }
       }
     },
@@ -1134,8 +1141,8 @@
             "n": 1319,
             "brier": 0.21363,
             "log_loss": 0.61464,
-            "calibration_slope": 1.0926,
-            "calibration_in_the_large": 0.0162
+            "calibration_slope": 1.0936,
+            "calibration_in_the_large": 0.0156
           },
           "line_or_rated": {
             "n": 1319,
@@ -1148,7 +1155,7 @@
         "paired_log_loss": {
           "rated - hfa": {
             "diff": -0.07429,
-            "se": 0.00901,
+            "se": 0.009,
             "games": 1319
           },
           "line_or_rated - line_or_hfa": null
@@ -1160,7 +1167,7 @@
         "games_with_line_scores": {
           "rated": {
             "n": 1318,
-            "brier": 0.2136,
+            "brier": 0.21361,
             "log_loss": 0.61458
           },
           "line_or_hfa": {
@@ -1194,10 +1201,10 @@
           },
           "rated": {
             "n": 1321,
-            "brier": 0.21216,
-            "log_loss": 0.61123,
-            "calibration_slope": 1.0254,
-            "calibration_in_the_large": 0.0066
+            "brier": 0.21222,
+            "log_loss": 0.61132,
+            "calibration_slope": 1.0236,
+            "calibration_in_the_large": 0.0061
           },
           "line_or_rated": {
             "n": 1321,
@@ -1209,8 +1216,8 @@
         },
         "paired_log_loss": {
           "rated - hfa": {
-            "diff": -0.07808,
-            "se": 0.00973,
+            "diff": -0.07799,
+            "se": 0.00974,
             "games": 1321
           },
           "line_or_rated - line_or_hfa": null
@@ -1222,8 +1229,8 @@
         "games_with_line_scores": {
           "rated": {
             "n": 1321,
-            "brier": 0.21216,
-            "log_loss": 0.61123
+            "brier": 0.21222,
+            "log_loss": 0.61132
           },
           "line_or_hfa": {
             "n": 1321,
@@ -1249,30 +1256,30 @@
           },
           "line_or_hfa": {
             "n": 1321,
-            "brier": 0.19754,
-            "log_loss": 0.57782,
-            "calibration_slope": 1.1756,
+            "brier": 0.19845,
+            "log_loss": 0.58002,
+            "calibration_slope": 1.1557,
             "calibration_in_the_large": -0.0062
           },
           "rated": {
             "n": 1321,
-            "brier": 0.20669,
-            "log_loss": 0.60145,
-            "calibration_slope": 1.0817,
-            "calibration_in_the_large": -0.0085
+            "brier": 0.20663,
+            "log_loss": 0.60129,
+            "calibration_slope": 1.0864,
+            "calibration_in_the_large": -0.0092
           },
           "line_or_rated": {
             "n": 1321,
-            "brier": 0.19754,
-            "log_loss": 0.57782,
-            "calibration_slope": 1.1756,
+            "brier": 0.19845,
+            "log_loss": 0.58002,
+            "calibration_slope": 1.1557,
             "calibration_in_the_large": -0.0062
           }
         },
         "paired_log_loss": {
           "rated - hfa": {
-            "diff": -0.08586,
-            "se": 0.01002,
+            "diff": -0.08602,
+            "se": 0.00999,
             "games": 1321
           },
           "line_or_rated - line_or_hfa": null
@@ -1284,29 +1291,28 @@
         "games_with_line_scores": {
           "rated": {
             "n": 1321,
-            "brier": 0.20669,
-            "log_loss": 0.60145
+            "brier": 0.20663,
+            "log_loss": 0.60129
           },
           "line_or_hfa": {
             "n": 1321,
-            "brier": 0.19754,
-            "log_loss": 0.57782
+            "brier": 0.19845,
+            "log_loss": 0.58002
           }
         }
       }
     }
   },
   "caveats": [
-    "Inputs are the margin, the clock, possession and the pregame prior only: no fouls, timeouts, bonus or lineups.",
+    "Inputs are the margin, the clock and the pregame prior (and, for the WNBA booster, possession) only: no fouls, timeouts, bonus or lineups.",
     "The prior is a single number per game; injuries and rest after the line or rating are not seen.",
-    "NBA trains on the spread prior; a lineless NBA game gets the rated prior, which the booster saw only through the spread's scale.",
+    "NBA trains on the spread prior; a lineless NBA game gets the rated prior, which the model saw only through the spread's scale.",
     "WNBA trains on the weekly box-ratings prior and serves the possession-ridge rated prior: same scale, different estimator.",
     "Train and holdout seasons are whole seasons, so the holdout is out of sample in time but shares rules eras.",
     "The rated prior's constants were fit on other seasons, but the NBA penalty and probit scale were kept after a look at the 2024-2026 seasons the prior gate scores (nba_season_sim.PRIOR_CONSTANTS).",
     "The home-court baseline's constants were fit on 2024, a prior-gate season, which favours the baseline.",
     "The prior gate pools seasons; a single WNBA season is too small to clear two standard errors alone (gate_by_season).",
     "The rated prior's home term is shrunk toward last season's (nba_season_sim.HFA_PSEUDO_POSS, train-season fit); with no prior, or after a season with no home games (WNBA 2021), it is the free as-of fit.",
-    "The rated prior is opt-in: score_win_prob and game_page_tables serve it only when the caller passes rated_home_prob; without it a lineless game gets home court alone.",
-    "Scored at different commits: holdout_metrics on 2026-12-15 at 551364ef185 (line_or_hfa live Brier 0.14539 over 639,285 live rows), the prior gate on 2026-11-18 at 5801a629bd9. fit_holdout (Brier 0.14467 over 639,829 plays) is the fit report's, scored when the booster was fit."
+    "The rated prior is opt-in: score_win_prob and game_page_tables serve it only when the caller passes rated_home_prob; without it a lineless game gets home court alone."
   ]
 }

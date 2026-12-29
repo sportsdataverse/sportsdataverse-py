@@ -532,9 +532,9 @@
     }
   },
   "caveats": [
-    "Inputs are the margin, the clock, possession and the pregame prior only: no fouls, timeouts, bonus or lineups.",
+    "Inputs are the margin, the clock and the pregame prior (and, for the WNBA booster, possession) only: no fouls, timeouts, bonus or lineups.",
     "The prior is a single number per game; injuries and rest after the line or rating are not seen.",
-    "NBA trains on the spread prior; a lineless NBA game gets the rated prior, which the booster saw only through the spread's scale.",
+    "NBA trains on the spread prior; a lineless NBA game gets the rated prior, which the model saw only through the spread's scale.",
     "WNBA trains on the weekly box-ratings prior and serves the possession-ridge rated prior: same scale, different estimator.",
     "Train and holdout seasons are whole seasons, so the holdout is out of sample in time but shares rules eras.",
     "The rated prior's constants were fit on other seasons, but the NBA penalty and probit scale were kept after a look at the 2024-2026 seasons the prior gate scores (nba_season_sim.PRIOR_CONSTANTS).",

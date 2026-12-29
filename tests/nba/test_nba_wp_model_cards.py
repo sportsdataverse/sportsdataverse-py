@@ -65,7 +65,12 @@ def test_card_is_built_from_the_committed_artefacts(cards: Any, lg: str) -> None
 @pytest.mark.parametrize("lg", LEAGUES)
 def test_card_pins_the_bundled_booster(lg: str) -> None:
     card = _card(lg)
-    assert card["sha256"] == hashlib.sha256((MODELS / f"{lg}_in_game_wp.ubj").read_bytes()).hexdigest()
+    assert (
+        card["sha256"]
+        == hashlib.sha256(
+            (MODELS / {"nba": "nba_in_game_wp.json", "wnba": "wnba_in_game_wp.ubj"}[lg]).read_bytes()
+        ).hexdigest()
+    )
     assert not set(card["training_seasons"]) & set(card["holdout_seasons"])
     # every pass settles at the horn, the final minute never moves away from the leader, and a 20-point horn
     # step stays rare: observed at most 0.00303 (NBA with the line withheld, 4 of 1,321 games)

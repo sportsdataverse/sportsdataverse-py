@@ -103,7 +103,7 @@ class LeagueConstants:
     pts_sd_a: float
     pts_sd_b: float
     count_dispersion: float
-    in_game_wp_artifact: str = "nba_in_game_wp.ubj"
+    in_game_wp_artifact: str = "nba_in_game_wp.json"
     stat_dispersion: Mapping[str, float] = field(default_factory=dict)
     rate_prior_minutes: Mapping[str, float] = field(default_factory=dict)
     recent_mixture: Mapping[str, float] = field(default_factory=dict)
@@ -174,7 +174,7 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
         pts_sd_a=1.406,
         pts_sd_b=1.396,
         count_dispersion=1.24,
-        in_game_wp_artifact="nba_in_game_wp.ubj",
+        in_game_wp_artifact="nba_in_game_wp.json",
         stat_dispersion={"stl": 1.057, "blk": 1.039, "tov": 1.037, "fgm": 1.306, "ftm": 1.928},
         rate_prior_minutes={
             "pts": 50.0,

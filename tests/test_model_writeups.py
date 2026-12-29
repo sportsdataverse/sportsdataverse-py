@@ -49,20 +49,50 @@ def _row(*cells: object) -> str:
     return "| " + " | ".join(str(c) for c in cells) + " |"
 
 
+def _nba_formula_against_its_trees() -> Iterator[str]:
+    """The two comparison tables, the lopsided-start example and the two checks the formula missed."""
+    design = _read("tools/models/nba_prediction/in_game_wp_nba_design.json")
+    seasons = {"2026": "2025-26", "2027": "2026-27 through late December", "2024": "2023-24"}
+    gaps = design["calibration"]["largest_gap"]
+    for season, label in seasons.items():
+        d = design["against_the_shipped_booster"][season]
+        change = f"{d['difference']:.3f} ({2 * d['se']:.3f})"
+        yield _row(label, f"{d['games']:,}", f"{d['new']:.3f}", f"{d['old']:.3f}", change)
+        gap = gaps[season]
+        yield _row(label, f"{gap['games']:,}", f"{gap['formula'] * 100:.1f}", f"{gap['booster'] * 100:.1f}")
+    pooled = design["calibration"]["largest_gap_pooled"]
+    games = sum(g["games"] for g in gaps.values())
+    yield _row("All three", f"{games:,}", f"{pooled['formula'] * 100:.1f}", f"{pooled['booster'] * 100:.1f}")
+    old, new = (design[k]["underdog_up_25_5_min"] for k in ("shipped_booster_shape", "formula_shape"))
+    assert new > 0.99
+    yield f"a 10% underdog up 25 with five minutes left still showed {old:.0%}. The formula shows over 99%."
+    assert design["check_1_passed"] is False
+    limit, reached = design["check_1_limit"], design["against_the_shipped_booster"]["2026"]["difference_plus_2se"]
+    yield f"It had to rule out being worse by more than {limit}. It could only rule out {reached:.3f}."
+    sample, most = design["calibration"]["old_sample_399_games"], design["calibration"]["limit"]
+    assert sample["booster"] <= most < sample["formula"]
+    yield f"Its largest gap was {sample['formula'] * 100:.1f} points, over the limit of {most * 100:.0f}."
+    yield f"The trees passed at {sample['booster'] * 100:.1f}."
+    chance = design["calibration"]["share_over_the_limit_by_chance"]
+    assert min(chance["399_games_every_play"], chance["399_games_every_30th_play"]) > 0.6
+    assert 0.45 < chance["478_games_every_play"] < 0.55
+
+
 def _live_win_probability() -> Iterator[str]:
     folder = {"nba": "nba", "wnba": "nba", "mbb": "mbb", "wbb": "mbb"}
     cards = {lg: _read(f"sportsdataverse/{d}/models/{lg}_in_game_wp.card.json") for lg, d in folder.items()}
     names = {"nba": "NBA", "wnba": "WNBA", "mbb": "Men's college", "wbb": "Women's college"}
     for lg, seasons in {
-        "nba": "2022, 2023, 2025",
+        "nba": "2013 to 2023 and 2025",
         "wnba": "2021 to 2024",
         "mbb": "2022, 2023, 2025",
         "wbb": "2022, 2023, 2025",
     }.items():
         fitted = cards[lg]["training_seasons"]
         years = [int(y) for y in re.findall(r"\d{4}", seasons)]
-        assert fitted == (list(range(years[0], years[1] + 1)) if "to" in seasons else years)
-        yield _row(names[lg], f"{seasons} ({cards[lg]['n_training_rows']:,} plays)", cards[lg]["holdout_seasons"][0])
+        assert fitted == ([*range(years[0], years[1] + 1), *years[2:]] if "to" in seasons else years)
+        plays = f"{cards[lg]['n_training_rows']:,} plays" + (", each game counted once" if lg == "nba" else "")
+        yield _row(names[lg], f"{seasons} ({plays})", cards[lg]["holdout_seasons"][0])
     line, rating, home = "Betting line", "Team rating", "Home court only"
     for lg, key, label in [
         ("nba", "line_or_hfa", line),
@@ -88,9 +118,9 @@ def _live_win_probability() -> Iterator[str]:
             cells = [f"{gap[m]['delta']:.4f} {_range(gap[m]['ci95'], 4)}" for m in ("brier", "log_loss")]
             yield _row(names[lg], label, *cells)
     yield f"lowers the Brier score by {-cards['mbb']['rated_minus_hfa_in_game']['holdout']['brier']['delta']:.4f}"
-    for lg in ("nba", "wnba"):
-        fit = cards[lg]["fit_holdout"]
-        yield f"{fit['baseline']['log_loss']:.3f} to {fit['refit']['log_loss']:.3f} in the {names[lg]}"
+    fit = cards["wnba"]["fit_holdout"]
+    yield f"from {fit['baseline']['log_loss']:.3f} to {fit['refit']['log_loss']:.3f} (home court only)"
+    yield from _nba_formula_against_its_trees()
     nba = cards["nba"]["holdout_metrics"]["line_or_hfa"]
     for period, label in {"1": "1st", "2": "2nd", "3": "3rd", "4": "4th", "ot": "Overtime"}.items():
         by = nba["by_period"][period]
@@ -117,9 +147,10 @@ def _live_win_probability() -> Iterator[str]:
     home_gap, rated_gap = (clock[p]["share_0_minus_shipped"]["brier"]["ci95"] for p in ("hfa_prior", "rated_prior"))
     assert home_gap[0] > 0, "the page says the refit did worse with home court only"
     assert rated_gap[0] < 0 < rated_gap[1], "the page says the refit tied with a team rating"
-    low = nba["reliability_deciles"][0]
-    assert low["gap_ci"][1] < 0
-    yield f"({low['mean_pred']:.1%} on average), the home team won {low['mean_actual']:.1%} of the time"
+    clear = [d for d in nba["reliability_deciles"] if d["gap_ci"][0] > 0 or d["gap_ci"][1] < 0]
+    assert [d["bin_mid"] for d in clear] == [0.85], "the page names the one tenth whose gap is clear of zero"
+    high = clear[0]
+    yield f"({high['mean_pred']:.0%} on average), the home team won {high['mean_actual']:.0%} of the time"
 
 
 def _possession_value() -> Iterator[str]:
