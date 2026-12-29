@@ -54,3 +54,28 @@ def test_price_cells_preserve_event_visibility(scope, capsys):
     else:
         assert ns["moneylines"].is_empty()
         assert ns["opinions"].is_empty()
+
+
+def test_a_book_that_prices_one_side_of_a_game_gets_no_fair_chance():
+    # Detroit at Buffalo as The Odds API listed it on December 28, 2026 (rows of the rendered tutorial page).
+    quotes = pl.DataFrame(
+        {
+            "event_id": ["game"] * 4,
+            "bookmaker_key": ["draftkings", "draftkings", "fanatics", "fanatics"],
+            "outcome_name": ["Buffalo Sabres", "Detroit Red Wings"] * 2,
+            "outcome_price": [-125, 105, -125, 105],
+        }
+    )
+    cells = ["".join(c["source"]) for c in json.loads(NOTEBOOK.read_bytes())["cells"]]
+    code = next(c for c in cells if "opinions = " in c)
+
+    def opinions(moneylines):
+        ns = {"pl": pl, "moneylines": moneylines}
+        exec(compile(code, str(NOTEBOOK), "exec"), ns)
+        return ns["opinions"]
+
+    assert_frame_equal(opinions(quotes).select(quotes.columns), quotes)
+    one_side_gone = opinions(quotes.head(3))
+    assert set(one_side_gone["bookmaker_key"]) == {"draftkings"}
+    assert one_side_gone["fair"].sum() == pytest.approx(1)
+    assert one_side_gone["hold"].min() > 0
