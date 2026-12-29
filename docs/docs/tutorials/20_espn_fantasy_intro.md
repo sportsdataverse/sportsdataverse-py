@@ -70,8 +70,8 @@ ef.espn_fantasy_games().select("game_abbrev", "game_name", "current_season_id", 
     ╞═════════════╪═══════════════════════════╪═══════════════════╪═══════════════════════════╡
     │ FFL         ┆ Fantasy Football          ┆ 2026              ┆ 16                        │
     │ FLB         ┆ Fantasy Baseball          ┆ 2026              ┆ 188                       │
-    │ FBA         ┆ Fantasy Basketball        ┆ 2027              ┆ 64                        │
-    │ FHL         ┆ Fantasy Hockey            ┆ 2027              ┆ 85                        │
+    │ FBA         ┆ Fantasy Basketball        ┆ 2027              ┆ 70                        │
+    │ FHL         ┆ Fantasy Hockey            ┆ 2027              ┆ 91                        │
     │ WFBA        ┆ Fantasy Womens Basketball ┆ 2026              ┆ 141                       │
     └─────────────┴───────────────────────────┴───────────────────┴───────────────────────────┘
 
@@ -101,7 +101,7 @@ players.select("player_id", "full_name", "pro_team_id", "percent_owned").sort("p
     │ 3112335   ┆ Nikola Jokic            ┆ 7           ┆ 99.94         │
     │ 4278073   ┆ Shai Gilgeous-Alexander ┆ 25          ┆ 99.94         │
     │ 3908809   ┆ Donovan Mitchell        ┆ 5           ┆ 99.93         │
-    │ 3945274   ┆ Luka Doncic             ┆ 13          ┆ 99.93         │
+    │ 3032977   ┆ Giannis Antetokounmpo   ┆ 14          ┆ 99.93         │
     └───────────┴─────────────────────────┴─────────────┴───────────────┘
 
 
@@ -234,16 +234,16 @@ ef.espn_fantasy_league_teams("fba", SEASON, LEAGUE).select(
     │ ---     ┆ ---  ┆ ---    ┆ ---        ┆ ---          │
     │ i64     ┆ i64  ┆ i64    ┆ f64        ┆ i64          │
     ╞═════════╪══════╪════════╪════════════╪══════════════╡
-    │ 6       ┆ 5    ┆ 0      ┆ 6307.0     ┆ 1            │
-    │ 2       ┆ 5    ┆ 0      ┆ 5179.0     ┆ 2            │
-    │ 3       ┆ 4    ┆ 1      ┆ 5434.0     ┆ 3            │
-    │ 4       ┆ 4    ┆ 1      ┆ 5182.0     ┆ 4            │
-    │ 5       ┆ 2    ┆ 3      ┆ 5334.0     ┆ 5            │
-    │ 7       ┆ 2    ┆ 3      ┆ 4148.0     ┆ 6            │
-    │ 1       ┆ 1    ┆ 4      ┆ 4159.0     ┆ 7            │
-    │ 8       ┆ 1    ┆ 4      ┆ 3892.0     ┆ 8            │
-    │ 10      ┆ 1    ┆ 4      ┆ 3527.0     ┆ 9            │
-    │ 9       ┆ 0    ┆ 5      ┆ 3686.0     ┆ 10           │
+    │ 6       ┆ 6    ┆ 0      ┆ 7473.0     ┆ 1            │
+    │ 2       ┆ 6    ┆ 0      ┆ 6127.0     ┆ 2            │
+    │ 4       ┆ 5    ┆ 1      ┆ 6136.0     ┆ 3            │
+    │ 3       ┆ 4    ┆ 2      ┆ 6291.0     ┆ 4            │
+    │ 5       ┆ 3    ┆ 3      ┆ 6139.0     ┆ 5            │
+    │ 7       ┆ 3    ┆ 3      ┆ 4741.0     ┆ 6            │
+    │ 1       ┆ 1    ┆ 5      ┆ 4721.0     ┆ 7            │
+    │ 8       ┆ 1    ┆ 5      ┆ 4460.0     ┆ 8            │
+    │ 10      ┆ 1    ┆ 5      ┆ 3954.0     ┆ 9            │
+    │ 9       ┆ 0    ┆ 6      ┆ 4540.0     ┆ 10           │
     └─────────┴──────┴────────┴────────────┴──────────────┘
 
 
@@ -297,22 +297,22 @@ ef.espn_fantasy_player_pool("fba", SEASON, LEAGUE, fantasy_filter=FREE_AGENTS).s
 
 
     shape: (10, 5)
-    ┌───────────┬────────────────────┬───────────┬───────────────┬───────────────┐
-    │ player_id ┆ full_name          ┆ status    ┆ injury_status ┆ percent_owned │
-    │ ---       ┆ ---                ┆ ---       ┆ ---           ┆ ---           │
-    │ i64       ┆ str                ┆ str       ┆ str           ┆ f64           │
-    ╞═══════════╪════════════════════╪═══════════╪═══════════════╪═══════════════╡
-    │ 5160992   ┆ Alex Sarr          ┆ FREEAGENT ┆ ACTIVE        ┆ 71.21         │
-    │ 4277961   ┆ Jaren Jackson Jr.  ┆ FREEAGENT ┆ ACTIVE        ┆ 62.74         │
-    │ 4433249   ┆ Moussa Diabate     ┆ FREEAGENT ┆ ACTIVE        ┆ 60.62         │
-    │ 4591725   ┆ Ryan Rollins       ┆ FREEAGENT ┆ ACTIVE        ┆ 55.92         │
-    │ 4432194   ┆ Day'Ron Sharpe     ┆ FREEAGENT ┆ OUT           ┆ 54.12         │
-    │ 4278049   ┆ Daniel Gafford     ┆ FREEAGENT ┆ ACTIVE        ┆ 53.57         │
-    │ 4431767   ┆ Christian Braun    ┆ FREEAGENT ┆ ACTIVE        ┆ 50.99         │
-    │ 4277847   ┆ Wendell Carter Jr. ┆ FREEAGENT ┆ ACTIVE        ┆ 48.03         │
-    │ 4683778   ┆ Jared McCain       ┆ FREEAGENT ┆ ACTIVE        ┆ 44.69         │
-    │ 5107199   ┆ Daniss Jenkins     ┆ FREEAGENT ┆ ACTIVE        ┆ 41.62         │
-    └───────────┴────────────────────┴───────────┴───────────────┴───────────────┘
+    ┌───────────┬──────────────────────┬───────────┬───────────────┬───────────────┐
+    │ player_id ┆ full_name            ┆ status    ┆ injury_status ┆ percent_owned │
+    │ ---       ┆ ---                  ┆ ---       ┆ ---           ┆ ---           │
+    │ i64       ┆ str                  ┆ str       ┆ str           ┆ f64           │
+    ╞═══════════╪══════════════════════╪═══════════╪═══════════════╪═══════════════╡
+    │ 5160992   ┆ Alex Sarr            ┆ FREEAGENT ┆ ACTIVE        ┆ 74.06         │
+    │ 4277961   ┆ Jaren Jackson Jr.    ┆ FREEAGENT ┆ ACTIVE        ┆ 60.64         │
+    │ 4591725   ┆ Ryan Rollins         ┆ FREEAGENT ┆ ACTIVE        ┆ 58.2          │
+    │ 5093267   ┆ Collin Murray-Boyles ┆ FREEAGENT ┆ ACTIVE        ┆ 55.55         │
+    │ 4432194   ┆ Day'Ron Sharpe       ┆ FREEAGENT ┆ ACTIVE        ┆ 54.27         │
+    │ 4278049   ┆ Daniel Gafford       ┆ FREEAGENT ┆ ACTIVE        ┆ 53.4          │
+    │ 4683778   ┆ Jared McCain         ┆ FREEAGENT ┆ ACTIVE        ┆ 53.19         │
+    │ 4433249   ┆ Moussa Diabate       ┆ FREEAGENT ┆ OUT           ┆ 51.63         │
+    │ 5174983   ┆ Aday Mara            ┆ FREEAGENT ┆ ACTIVE        ┆ 49.56         │
+    │ 4431767   ┆ Christian Braun      ┆ FREEAGENT ┆ ACTIVE        ┆ 48.17         │
+    └───────────┴──────────────────────┴───────────┴───────────────┴───────────────┘
 
 
 
@@ -338,11 +338,11 @@ ef.espn_fantasy_player_news("fba", star).select("published", "type", "headline")
     │ ---                     ┆ ---      ┆ ---                             │
     │ datetime[ms, UTC]       ┆ str      ┆ str                             │
     ╞═════════════════════════╪══════════╪═════════════════════════════════╡
-    │ 2026-12-21 18:00:57 UTC ┆ Rotowire ┆ Wembanyama (rest) has been rul… │
-    │ 2026-12-21 16:42:54 UTC ┆ Rotowire ┆ Wembanyama posted 27 points (8… │
-    │ 2026-12-21 05:02:05 UTC ┆ Media    ┆ Wemby slams it over Stephon Ca… │
-    │ 2026-12-21 02:40:26 UTC ┆ Media    ┆ San Antonio Spurs vs. New Orle… │
-    │ 2026-12-21 00:18:27 UTC ┆ Media    ┆ Victor Wembanyama gets up for … │
+    │ 2026-12-27 18:21:09 UTC ┆ Rotowire ┆ Wembanyama (ankle) has been ru… │
+    │ 2026-12-26 22:44:17 UTC ┆ Rotowire ┆ Wembanyama (ankle) is listed a… │
+    │ 2026-12-25 23:11:45 UTC ┆ Media    ┆ Wemby gets a 41-point double-d… │
+    │ 2026-12-25 21:00:34 UTC ┆ Media    ┆ San Antonio Spurs vs New York … │
+    │ 2026-12-25 20:31:21 UTC ┆ Media    ┆ Wemby's and-1 trey fouls KAT o… │
     └─────────────────────────┴──────────┴─────────────────────────────────┘
 
 
@@ -579,16 +579,16 @@ board(SEASON, WEEK).join(available, on="athlete_id").with_columns(expect=pl.col(
     │ ---                ┆ ---  ┆ ---   ┆ ---   ┆ ---     ┆ ---       ┆ ---    │
     │ str                ┆ str  ┆ f64   ┆ u32   ┆ f64     ┆ f64       ┆ f64    │
     ╞════════════════════╪══════╪═══════╪═══════╪═════════╪═══════════╪════════╡
-    │ Ajay Mitchell      ┆ OKC  ┆ 30.83 ┆ 4     ┆ 30.8    ┆ 31.4      ┆ 123.4  │
-    │ Jrue Holiday       ┆ POR  ┆ 45.4  ┆ 4     ┆ 28.9    ┆ 25.0      ┆ 115.7  │
-    │ Daniss Jenkins     ┆ DET  ┆ 41.62 ┆ 4     ┆ 28.7    ┆ 31.4      ┆ 114.9  │
-    │ Paul Reed          ┆ DET  ┆ 23.67 ┆ 4     ┆ 28.3    ┆ 27.2      ┆ 113.1  │
-    │ Aday Mara          ┆ OKC  ┆ 37.39 ┆ 4     ┆ 28.1    ┆ 35.2      ┆ 112.5  │
-    │ Wendell Carter Jr. ┆ ORL  ┆ 48.03 ┆ 4     ┆ 28.0    ┆ 21.0      ┆ 111.8  │
-    │ Jalen Suggs        ┆ ORL  ┆ 39.37 ┆ 4     ┆ 27.5    ┆ 42.2      ┆ 109.9  │
-    │ Isaiah Joe         ┆ DET  ┆ 20.03 ┆ 4     ┆ 26.4    ┆ 21.4      ┆ 105.6  │
-    │ Grayson Allen      ┆ CHA  ┆ 20.53 ┆ 4     ┆ 26.3    ┆ 28.6      ┆ 105.0  │
-    │ Duncan Robinson    ┆ DET  ┆ 30.77 ┆ 4     ┆ 26.2    ┆ 24.4      ┆ 105.0  │
+    │ Ajay Mitchell      ┆ OKC  ┆ 24.27 ┆ 4     ┆ 30.8    ┆ 31.4      ┆ 123.4  │
+    │ Christian Braun    ┆ DEN  ┆ 48.17 ┆ 4     ┆ 29.2    ┆ 21.0      ┆ 116.6  │
+    │ Jrue Holiday       ┆ POR  ┆ 49.7  ┆ 4     ┆ 28.9    ┆ 25.0      ┆ 115.7  │
+    │ Daniss Jenkins     ┆ DET  ┆ 43.63 ┆ 4     ┆ 28.7    ┆ 31.4      ┆ 114.9  │
+    │ Paul Reed          ┆ DET  ┆ 25.25 ┆ 4     ┆ 28.3    ┆ 27.2      ┆ 113.1  │
+    │ Aday Mara          ┆ OKC  ┆ 49.56 ┆ 4     ┆ 28.1    ┆ 35.2      ┆ 112.5  │
+    │ Wendell Carter Jr. ┆ ORL  ┆ 47.04 ┆ 4     ┆ 28.0    ┆ 21.0      ┆ 111.8  │
+    │ Jalen Suggs        ┆ ORL  ┆ 45.77 ┆ 4     ┆ 27.5    ┆ 42.2      ┆ 109.9  │
+    │ Isaiah Joe         ┆ DET  ┆ 19.32 ┆ 4     ┆ 26.4    ┆ 21.4      ┆ 105.6  │
+    │ Grayson Allen      ┆ CHA  ┆ 18.66 ┆ 4     ┆ 26.3    ┆ 28.6      ┆ 105.0  │
     └────────────────────┴──────┴───────┴───────┴─────────┴───────────┴────────┘
 
 

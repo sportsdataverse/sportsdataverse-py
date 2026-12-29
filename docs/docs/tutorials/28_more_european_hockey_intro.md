@@ -125,7 +125,7 @@ shots.group_by("player_first_name", "player_last_name", "team_side").agg(shots=p
     │ Calle             ┆ Andersson        ┆ home      ┆ 8     │
     │ Filip             ┆ Zadina           ┆ home      ┆ 8     │
     │ Tino              ┆ Kessler          ┆ home      ┆ 7     │
-    │ Klas              ┆ Dahlbeck         ┆ home      ┆ 6     │
+    │ Nico              ┆ Gross            ┆ home      ┆ 6     │
     └───────────────────┴──────────────────┴───────────┴───────┘
 
 

@@ -74,8 +74,8 @@ team_box.group_by("team_display_name").agg(
     │ ---                    ┆ ---   ┆ ---  ┆ ---    ┆ ---     ┆ ---    │
     │ str                    ┆ u32   ┆ u32  ┆ f64    ┆ f64     ┆ f64    │
     ╞════════════════════════╪═══════╪══════╪════════╪═════════╪════════╡
-    │ Minnesota Lynx         ┆ 44    ┆ 33   ┆ 90.8   ┆ 83.7    ┆ 7.1    │
     │ Golden State Valkyries ┆ 44    ┆ 32   ┆ 82.2   ┆ 75.1    ┆ 7.1    │
+    │ Minnesota Lynx         ┆ 44    ┆ 33   ┆ 90.8   ┆ 83.7    ┆ 7.1    │
     │ Atlanta Dream          ┆ 44    ┆ 30   ┆ 91.3   ┆ 84.5    ┆ 6.8    │
     │ Indiana Fever          ┆ 44    ┆ 28   ┆ 96.0   ┆ 90.4    ┆ 5.6    │
     │ Las Vegas Aces         ┆ 45    ┆ 31   ┆ 91.3   ┆ 86.0    ┆ 5.3    │
@@ -172,7 +172,7 @@ player_box.with_columns(tens=pl.sum_horizontal(pl.col(STATS) >= 10)).group_by("a
     │ Jessica Shepard      ┆ 25             ┆ 6              │
     │ Kiki Iriafen         ┆ 23             ┆ 0              │
     │ A'ja Wilson          ┆ 20             ┆ 0              │
-    │ Shakira Austin       ┆ 20             ┆ 0              │
+    │ Jonquel Jones        ┆ 20             ┆ 0              │
     └──────────────────────┴────────────────┴────────────────┘
 
 
@@ -192,17 +192,17 @@ wnba.load_wnba_player_impact([SEASON]).filter(pl.col("season_type") == "Regular 
 
 
     shape: (5, 5)
-    ┌─────────────────┬────────────────────────┬─────┬──────┬──────┐
-    │ player_name     ┆ team_name              ┆ gp  ┆ rapm ┆ war  │
-    │ ---             ┆ ---                    ┆ --- ┆ ---  ┆ ---  │
-    │ str             ┆ str                    ┆ i64 ┆ f64  ┆ f64  │
-    ╞═════════════════╪════════════════════════╪═════╪══════╪══════╡
-    │ Jackie Young    ┆ Las Vegas Aces         ┆ 43  ┆ 5.5  ┆ 13.2 │
-    │ A'ja Wilson     ┆ Las Vegas Aces         ┆ 41  ┆ 5.8  ┆ 12.9 │
-    │ Kelsey Mitchell ┆ Indiana Fever          ┆ 44  ┆ 4.2  ┆ 11.4 │
-    │ Veronica Burton ┆ Golden State Valkyries ┆ 44  ┆ 5.7  ┆ 11.4 │
-    │ Natasha Howard  ┆ Minnesota Lynx         ┆ 44  ┆ 5.1  ┆ 11.2 │
-    └─────────────────┴────────────────────────┴─────┴──────┴──────┘
+    ┌─────────────────┬────────────────────────┬─────┬──────┬─────┐
+    │ player_name     ┆ team_name              ┆ gp  ┆ rapm ┆ war │
+    │ ---             ┆ ---                    ┆ --- ┆ ---  ┆ --- │
+    │ str             ┆ str                    ┆ i64 ┆ f64  ┆ f64 │
+    ╞═════════════════╪════════════════════════╪═════╪══════╪═════╡
+    │ Jackie Young    ┆ Las Vegas Aces         ┆ 43  ┆ 5.5  ┆ 6.6 │
+    │ A'ja Wilson     ┆ Las Vegas Aces         ┆ 41  ┆ 5.8  ┆ 6.5 │
+    │ Kelsey Mitchell ┆ Indiana Fever          ┆ 44  ┆ 4.2  ┆ 5.7 │
+    │ Veronica Burton ┆ Golden State Valkyries ┆ 44  ┆ 5.7  ┆ 5.7 │
+    │ Natasha Howard  ┆ Minnesota Lynx         ┆ 44  ┆ 5.1  ┆ 5.6 │
+    └─────────────────┴────────────────────────┴─────┴──────┴─────┘
 
 
 
@@ -389,7 +389,7 @@ wnba.espn_wnba_team_roster(team_id=17, season=SEASON).select(
     │ 3916514    ┆ Kalani Brown   ┆ 20     ┆ C                     ┆ 6' 7"          ┆ 29  │
     │ 4281190    ┆ Dana Evans     ┆ 11     ┆ G                     ┆ 5' 6"          ┆ 28  │
     │ 2529122    ┆ Chelsea Gray   ┆ 12     ┆ G                     ┆ 5' 11"         ┆ 34  │
-    │ 4609797    ┆ Ta'Niya Latson ┆ 5      ┆ G                     ┆ 5' 8"          ┆ 22  │
+    │ 4609797    ┆ Ta'Niya Latson ┆ 5      ┆ G                     ┆ 5' 8"          ┆ 23  │
     └────────────┴────────────────┴────────┴───────────────────────┴────────────────┴─────┘
 
 
@@ -552,8 +552,8 @@ teammates.group_by("role").agg(
     │ ---      ┆ ---                      │
     │ str      ┆ f64                      │
     ╞══════════╪══════════════════════════╡
-    │ Regulars ┆ -0.4                     │
     │ Reserves ┆ 5.4                      │
+    │ Regulars ┆ -0.4                     │
     └──────────┴──────────────────────────┘
 
 

@@ -598,8 +598,8 @@ clear.group_by("ydstogo").agg(chances=pl.len(), went_pct=(pl.col("went").mean() 
     Downloading wp_model.ubj from the nfl_model_artifacts release… (caching under /home/runner/.cache/sportsdataverse/nfl/models/nfl_model_artifacts)
 
 
-    692 times, going for it was worth at least 2 points of win probability
-    Coaches did it 61% of the time
+    666 times, going for it was worth at least 2 points of win probability
+    Coaches did it 62% of the time
 
 
 
@@ -611,17 +611,17 @@ clear.group_by("ydstogo").agg(chances=pl.len(), went_pct=(pl.col("went").mean() 
     │ ---     ┆ ---     ┆ ---      │
     │ f64     ┆ u32     ┆ f64      │
     ╞═════════╪═════════╪══════════╡
-    │ 1.0     ┆ 307     ┆ 78.0     │
-    │ 2.0     ┆ 112     ┆ 54.0     │
-    │ 3.0     ┆ 88      ┆ 48.0     │
-    │ 4.0     ┆ 55      ┆ 49.0     │
-    │ 5.0     ┆ 40      ┆ 30.0     │
+    │ 1.0     ┆ 302     ┆ 78.0     │
+    │ 2.0     ┆ 107     ┆ 55.0     │
+    │ 3.0     ┆ 83      ┆ 51.0     │
+    │ 4.0     ┆ 54      ┆ 50.0     │
+    │ 5.0     ┆ 36      ┆ 33.0     │
     └─────────┴─────────┴──────────┘
 
 
 
 We only count calls worth 2 points or more, because the model cannot settle a closer one. Coaches have learned to go on
-fourth and 1. With 5 yards to go, they still take fewer than a third of the good chances.
+fourth and 1. With 5 yards to go, they still pass up most of the good chances.
 
 ### 4. The bill
 
@@ -642,7 +642,7 @@ bill = (
 fig, ax = plt.subplots(figsize=(9, 7.5))
 ax.barh(bill["posteam"], bill["given_away"], color=sdvplot.team_colors("nfl", bill["posteam"].to_list()))
 ax.set_xlabel("Win probability given away over the season (100 = one win)")
-ax.set_title("Pittsburgh kicked away two thirds of a win", loc="left")
+ax.set_title("What each team gave away by kicking", loc="left")
 ax.spines[["top", "right"]].set_visible(False)
 ax.margins(y=0.01)
 plt.show()
@@ -664,11 +664,11 @@ bill.reverse().head()
     │ ---     ┆ ---     ┆ ---    ┆ ---        │
     │ str     ┆ u32     ┆ u32    ┆ f64        │
     ╞═════════╪═════════╪════════╪════════════╡
-    │ PIT     ┆ 38      ┆ 21     ┆ 68.9       │
-    │ HOU     ┆ 27      ┆ 17     ┆ 53.5       │
-    │ KC      ┆ 38      ┆ 15     ┆ 49.2       │
-    │ CHI     ┆ 33      ┆ 15     ┆ 46.2       │
-    │ LAC     ┆ 19      ┆ 15     ┆ 44.3       │
+    │ PIT     ┆ 35      ┆ 18     ┆ 60.9       │
+    │ HOU     ┆ 25      ┆ 15     ┆ 47.2       │
+    │ KC      ┆ 37      ┆ 14     ┆ 46.2       │
+    │ BAL     ┆ 22      ┆ 11     ┆ 41.1       │
+    │ CHI     ┆ 31      ┆ 13     ┆ 39.5       │
     └─────────┴─────────┴────────┴────────────┘
 
 
@@ -692,15 +692,29 @@ clear.filter(~pl.col("went")).sort("go_boost", descending=True).select(
     │ ---  ┆ ---     ┆ ---     ┆ --- ┆ ---   ┆ ---     ┆ ---                ┆ ---      │
     │ i32  ┆ str     ┆ str     ┆ f64 ┆ str   ┆ f64     ┆ f64                ┆ f64      │
     ╞══════╪═════════╪═════════╪═════╪═══════╪═════════╪════════════════════╪══════════╡
-    │ 1    ┆ BAL     ┆ BUF     ┆ 4.0 ┆ 01:33 ┆ 3.0     ┆ 2.0                ┆ 9.2      │
-    │ 17   ┆ CLE     ┆ PIT     ┆ 4.0 ┆ 02:24 ┆ 1.0     ┆ 4.0                ┆ 8.4      │
-    │ 7    ┆ PIT     ┆ CIN     ┆ 4.0 ┆ 05:26 ┆ 4.0     ┆ -6.0               ┆ 8.1      │
+    │ 1    ┆ BAL     ┆ BUF     ┆ 4.0 ┆ 01:33 ┆ 3.0     ┆ 2.0                ┆ 8.8      │
+    │ 7    ┆ PIT     ┆ CIN     ┆ 4.0 ┆ 05:26 ┆ 4.0     ┆ -6.0               ┆ 8.0      │
+    │ 17   ┆ CLE     ┆ PIT     ┆ 4.0 ┆ 02:24 ┆ 1.0     ┆ 4.0                ┆ 7.9      │
     └──────┴─────────┴─────────┴─────┴───────┴─────────┴────────────────────┴──────────┘
 
 
 
-**The answer:** Pittsburgh, then Houston. Pittsburgh kicked on 21 of its 38 clear chances, and the choices added up to
-about two thirds of a win. The Chargers were the most stubborn, going for it on only 4 of 19.
+
+```python
+worst = bill.row(-1, named=True)
+stubborn = bill.filter(pl.col("chances") >= 15).sort(pl.col("kicked") / pl.col("chances")).row(-1, named=True)
+for label, team in [("Gave away the most", worst), ("Most stubborn, from 15 chances", stubborn)]:
+    print(
+        f"{label}: {team['posteam']}, {team['kicked']} kicks in {team['chances']} chances, {team['given_away'] / 100:.2f} wins"
+    )
+```
+
+    Gave away the most: PIT, 18 kicks in 35 chances, 0.61 wins
+    Most stubborn, from 15 chances: LAC, 13 kicks in 17 chances, 0.39 wins
+
+
+**The answer:** Pittsburgh gave away the most, more than half a win. The Chargers were the most stubborn: they kicked on about
+three of every four clear chances.
 
 Before you print it: a season of these mistakes costs even the worst team less than one win, so "his punting cost them the
 playoffs" is a claim about one game, not the year. The model also doesn't know that the center was hurt or that it was
