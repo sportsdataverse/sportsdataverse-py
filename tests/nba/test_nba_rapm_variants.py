@@ -337,6 +337,27 @@ def test_decay_rapm_weighting_changes_fit():
     assert not np.allclose(neutral["decay_rapm"].to_numpy(), decayed["decay_rapm"].to_numpy(), atol=1e-3)
 
 
+def test_missing_date_is_excluded_only_for_a_dated_fit():
+    from pathlib import Path
+
+    from sportsdataverse.nba.nba_rapm_variants import _decay_sample
+
+    folder = Path(__file__).resolve().parents[1] / "fixtures" / "bb_box_prior_v2"
+    dates = pl.read_parquet(folder / "nba_player_logs_2024_slice.parquet", columns=["game_id", "game_date"])
+    dates = dates.unique().with_columns(pl.col("game_date").str.to_date())
+    sample = pl.read_parquet(folder / "nba_possessions_2024_slice.parquet").join(dates, on="game_id")
+    first = sample["game_id"][0]
+    sample = sample.with_columns(pl.when(pl.col("game_id") != first).then(pl.col("game_date")).alias("game_date"))
+    cutoff = sample["game_date"].sort()[sample.height // 2]
+    assert _decay_sample(sample, None, 180)[0].equals(sample)
+    dated, column = _decay_sample(sample, cutoff, 180)
+    assert column == "_w"
+    kept = sample.filter(pl.col("game_date") <= cutoff)
+    assert 0 < kept.height < sample.height
+    assert dated.drop(column).equals(kept)
+    np.testing.assert_array_equal(dated[column], decay_weights(kept["game_date"], cutoff, 180))
+
+
 def _real_dated_possessions(league_prefix: str = "00") -> pl.DataFrame:
     """The committed real NBA sample with one date per game id; ``league_prefix`` relabels the league."""
     poss = pl.read_parquet(_MULTISEASON_FIXTURE)

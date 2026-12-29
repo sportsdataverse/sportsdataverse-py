@@ -424,7 +424,8 @@ def _naive_wp(state: pl.DataFrame, second: np.ndarray | None = None) -> np.ndarr
     assert wp_x.columns == wp_naive_final_names
     forced = ot_forced_two_point(s["season"].to_numpy(), s["period"].to_numpy())
     wp = adjust_wp(wp_naive_model.predict(DMatrix(wp_x)), wp_x, second=second, forced=forced)
-    return np.asarray(wp, dtype=np.float64)
+    probabilities: np.ndarray[tuple[int], np.dtype[np.float64]] = np.asarray(wp, dtype=np.float64)
+    return probabilities
 
 
 def _touchdown_wpa(frame: pl.DataFrame) -> pl.DataFrame:
@@ -542,7 +543,8 @@ def _touchdown_value(td: pl.DataFrame) -> np.ndarray:
         )
         # a defensive score in overtime ends the game (NCAA): the offense's WP is 0
         value = np.where(ot, np.where(off_np, v, 0.0), value)
-    return np.asarray(value, dtype=np.float64)
+    probabilities: np.ndarray[tuple[int], np.dtype[np.float64]] = np.asarray(value, dtype=np.float64)
+    return probabilities
 
 
 def _catch_state(passes: pl.DataFrame) -> pl.DataFrame:
@@ -946,6 +948,40 @@ def _one_season(
     )
 
 
+def _season_inputs(
+    pbp: pl.DataFrame,
+    rosters: pl.DataFrame | None,
+    schedule: pl.DataFrame | None,
+    model_set: ModelSet,
+    seasons: list[int],
+) -> tuple[pl.DataFrame, pl.DataFrame | None]:
+    """Select FBS games and load positions only for seasons and models that use them."""
+    if schedule is None:
+        from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule
+
+        schedule = load_cfb_schedule(seasons)
+    if rosters is None and seasons[-1] >= _POSITIONS_FROM and model_set != "qb":
+        from sportsdataverse.cfb.cfb_loaders import load_cfb_rosters
+
+        rosters = load_cfb_rosters([s for s in seasons if s >= _POSITIONS_FROM])
+    if rosters is not None:
+        rosters = _positions_frame(rosters)
+    return _prepare(pbp, _fbs_flags(schedule)), rosters
+
+
+def _war_table(results: list[pl.DataFrame], n_boot: int) -> pl.DataFrame:
+    """Apply the release schema and sort players, retaining null intervals for point estimates."""
+    return (
+        pl.concat(results, how="diagonal_relaxed")
+        .with_columns(
+            pl.lit(None, dtype=pl.Float64).alias(c) for c in ("war_sd", "war_lower", "war_upper") if n_boot == 0
+        )
+        .select([pl.col(c).cast(t) for c, t in CFB_PLAYER_WAR_SCHEMA.items()])
+        .with_columns(pl.col(c).fill_nan(None) for c, t in CFB_PLAYER_WAR_SCHEMA.items() if t == pl.Float64)
+        .sort(["season", "war", "player_id"], descending=[False, True, False], nulls_last=True)
+    )
+
+
 @overload
 def cfb_player_war(
     pbp: pl.DataFrame,
@@ -1065,30 +1101,12 @@ def cfb_player_war(
     if not seasons:
         out = _empty()
         return out.to_pandas() if return_as_pandas else out
-    if schedule is None:
-        from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule
-
-        schedule = load_cfb_schedule(seasons)
-    if rosters is None and seasons[-1] >= _POSITIONS_FROM and model_set != "qb":
-        from sportsdataverse.cfb.cfb_loaders import load_cfb_rosters
-
-        rosters = load_cfb_rosters([s for s in seasons if s >= _POSITIONS_FROM])
-    if rosters is not None:
-        rosters = _positions_frame(rosters)
-    prepared = _prepare(pbp, _fbs_flags(schedule))
+    prepared, rosters = _season_inputs(pbp, rosters, schedule, model_set, seasons)
 
     results = []
     for season in seasons:
         season_pbp = prepared.filter(pl.col("season") == season)
         rng = np.random.default_rng([seed, season])  # per season: an interval does not depend on the others passed
         results.append(_one_season(season_pbp, rosters, model_set, n_boot, rng, season))
-    out = (
-        pl.concat(results, how="diagonal_relaxed")
-        .with_columns(
-            pl.lit(None, dtype=pl.Float64).alias(c) for c in ("war_sd", "war_lower", "war_upper") if n_boot == 0
-        )
-        .select([pl.col(c).cast(t) for c, t in CFB_PLAYER_WAR_SCHEMA.items()])
-        .with_columns(pl.col(c).fill_nan(None) for c, t in CFB_PLAYER_WAR_SCHEMA.items() if t == pl.Float64)
-        .sort(["season", "war", "player_id"], descending=[False, True, False], nulls_last=True)
-    )
+    out = _war_table(results, n_boot)
     return out.to_pandas() if return_as_pandas else out

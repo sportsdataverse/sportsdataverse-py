@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import gzip
 import json
 from pathlib import Path
 
@@ -15,6 +16,29 @@ from sportsdataverse.nba.nba_game_predict import win_prob_from_margin
 from sportsdataverse.nba.nba_prediction_constants import get_constants
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "espn"
+
+
+def test_downloaded_and_cached_espn_summary_preserve_play_order(tmp_path, monkeypatch):
+    from sportsdataverse.nba import nba_pbp
+
+    game_id = 401704638
+    body = gzip.decompress((FIX / "basketball_pbp" / f"nba_{game_id}.json.gz").read_bytes())
+    monkeypatch.setattr(nba_pbp, "_download_json", lambda *_args, **_kwargs: json.loads(body))
+    with pytest.raises(FileNotFoundError):
+        nba_pbp.nba_pbp_disk(game_id, tmp_path)
+    (tmp_path / f"{game_id}.json").write_bytes(body)
+    cached = nba_pbp.nba_pbp_disk(game_id, tmp_path)
+    assert len(cached["plays"]) == 531
+    assert cached == nba_pbp._espn_nba_summary_json(game_id)
+    assert cached["plays"] == nba_pbp.espn_nba_pbp(game_id, raw=True)["plays"]
+
+    # A plays-only file is valid JSON but cannot serve the box score or game metadata.
+    body = json.dumps(cached["plays"]).encode()
+    (tmp_path / f"{game_id}.json").write_bytes(body)
+    with pytest.raises(TypeError, match="JSON object"):
+        nba_pbp.nba_pbp_disk(game_id, tmp_path)
+    with pytest.raises(TypeError, match="JSON object"):
+        nba_pbp._espn_nba_summary_json(game_id)
 
 
 def test_in_game_win_prob_is_not_memoised_on_the_frame() -> None:

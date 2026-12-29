@@ -247,6 +247,82 @@ _SCHED_FLOAT64_COLS = (
 )
 
 
+def _np_repr(v: _Sized | None) -> str | None:
+    import numpy as np
+
+    if v is None:
+        return None
+    # Explicit 1-D object array (nested equal-length lists would
+    # otherwise build 2-D). array2string's kwargs govern only the OUTER
+    # array -- an ndarray nested inside a struct field is rendered by
+    # its own repr(), which reads the process-global print options --
+    # so pin them for the whole call, not just the outer one. These are
+    # numpy's defaults, so this is a no-op on today's output; it stops a
+    # numpy upgrade or a caller's set_printoptions from silently
+    # rewriting the released strings.
+    arr: np.ndarray = np.empty(len(v), dtype=object)
+    arr[:] = v
+    with np.printoptions(linewidth=75, threshold=1000, edgeitems=3):
+        return np.array2string(arr, max_line_width=75, threshold=1000, edgeitems=3)
+
+
+def _schedule_entries(df: pl.DataFrame, col: str) -> list[_Sized | None]:
+    # List(Struct) MUST go through to_pandas(): it surfaces each entry
+    # as a dict (keeping the field names) AND renders a list nested
+    # inside a struct field as a numpy object array -- which is how the
+    # scraper's writer wrote it ("devices": array([...], dtype=object)).
+    # to_list() would emit plain Python lists there and miss the
+    # released string.
+    #
+    # Everything else stays on to_list(), because to_pandas() UPCASTS a
+    # numeric list with nulls ([1, None, 3] -> [1.0 nan 3.0]) and would
+    # silently rewrite the repr of any numeric list column.
+    dtype = df.schema[col]
+    inner = getattr(dtype, "inner", None)
+    if isinstance(inner, pl.Struct):
+        return list(df.get_column(col).to_pandas())
+    entries: list[_Sized | None] = df.get_column(col).to_list()
+    return entries
+
+
+def _schedule_columns(sched: pl.DataFrame) -> pl.DataFrame:
+    """Match the scraper's R numeric types and serialized list columns."""
+    df = sched.drop([c for c in ("__index_level_0__",) if c in sched.columns])
+    # Float64 intermediate keeps R as.integer semantics ("59.0" -> 59, not null).
+    df = df.with_columns(
+        [pl.col(c).cast(pl.Float64, strict=False).cast(pl.Int32) for c in _SCHED_INT32_COLS if c in df.columns]
+    )
+    if "status_display_clock" in df.columns:
+        df = df.with_columns(pl.col("status_display_clock").cast(pl.Utf8))
+    # R read these as numeric from the scraper's rds (the raw parquet has
+    # Int64); released dtype is Float64.
+    df = df.with_columns([pl.col(c).cast(pl.Float64, strict=False) for c in _SCHED_FLOAT64_COLS if c in df.columns])
+    # The raw scraper's rds writer stringifies nested list columns as numpy
+    # object-array reprs (dict-per-line, Python None/float literals); the raw
+    # PARQUET keeps them nested. Released dtype is String -- mirror the repr.
+    list_cols = [c for c, dt in df.schema.items() if isinstance(dt, pl.List)]
+    if list_cols:
+        df = df.with_columns(
+            [pl.Series(c, [_np_repr(v) for v in _schedule_entries(df, c)], dtype=pl.Utf8) for c in list_cols]
+        )
+    return df
+
+
+def _schedule_dates(df: pl.DataFrame) -> pl.DataFrame:
+    """Derive the New York calendar day from the scheduled UTC tip."""
+    # R: ymd_hm(substr(date, 1, nchar - 1)) parsed UTC -> America/New_York;
+    # game_date is the New York date of the kickoff instant.
+    df = df.with_columns(
+        pl.col("date")
+        .str.replace(r"Z$", "")
+        .str.strptime(pl.Datetime("us"), "%Y-%m-%dT%H:%M", strict=False)
+        .dt.replace_time_zone("UTC")
+        .dt.convert_time_zone("America/New_York")
+        .alias("game_date_time")
+    )
+    return df.with_columns(pl.col("game_date_time").dt.date().alias("game_date"))
+
+
 def helper_wbb_schedule(
     sched: pl.DataFrame,
     *,
@@ -288,69 +364,7 @@ def helper_wbb_schedule(
 
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    df = sched.drop([c for c in ("__index_level_0__",) if c in sched.columns])
-    # Float64 intermediate keeps R as.integer semantics ("59.0" -> 59, not null).
-    df = df.with_columns(
-        [pl.col(c).cast(pl.Float64, strict=False).cast(pl.Int32) for c in _SCHED_INT32_COLS if c in df.columns]
-    )
-    if "status_display_clock" in df.columns:
-        df = df.with_columns(pl.col("status_display_clock").cast(pl.Utf8))
-    # R read these as numeric from the scraper's rds (the raw parquet has
-    # Int64); released dtype is Float64.
-    df = df.with_columns([pl.col(c).cast(pl.Float64, strict=False) for c in _SCHED_FLOAT64_COLS if c in df.columns])
-    # The raw scraper's rds writer stringifies nested list columns as numpy
-    # object-array reprs (dict-per-line, Python None/float literals); the raw
-    # PARQUET keeps them nested. Released dtype is String -- mirror the repr.
-    list_cols = [c for c, dt in df.schema.items() if isinstance(dt, pl.List)]
-    if list_cols:
-        import numpy as np
-
-        def _np_repr(v: _Sized | None) -> str | None:
-            if v is None:
-                return None
-            # Explicit 1-D object array (nested equal-length lists would
-            # otherwise build 2-D). array2string's kwargs govern only the OUTER
-            # array -- an ndarray nested inside a struct field is rendered by
-            # its own repr(), which reads the process-global print options --
-            # so pin them for the whole call, not just the outer one. These are
-            # numpy's defaults, so this is a no-op on today's output; it stops a
-            # numpy upgrade or a caller's set_printoptions from silently
-            # rewriting the released strings.
-            arr: np.ndarray = np.empty(len(v), dtype=object)
-            arr[:] = v
-            with np.printoptions(linewidth=75, threshold=1000, edgeitems=3):
-                return np.array2string(arr, max_line_width=75, threshold=1000, edgeitems=3)
-
-        def _entries(col: str) -> list[_Sized | None]:
-            # List(Struct) MUST go through to_pandas(): it surfaces each entry
-            # as a dict (keeping the field names) AND renders a list nested
-            # inside a struct field as a numpy object array -- which is how the
-            # scraper's writer wrote it ("devices": array([...], dtype=object)).
-            # to_list() would emit plain Python lists there and miss the
-            # released string.
-            #
-            # Everything else stays on to_list(), because to_pandas() UPCASTS a
-            # numeric list with nulls ([1, None, 3] -> [1.0 nan 3.0]) and would
-            # silently rewrite the repr of any numeric list column.
-            dtype = df.schema[col]
-            inner = getattr(dtype, "inner", None)
-            if isinstance(inner, pl.Struct):
-                return list(df.get_column(col).to_pandas())
-            entries: list[_Sized | None] = df.get_column(col).to_list()
-            return entries
-
-        df = df.with_columns([pl.Series(c, [_np_repr(v) for v in _entries(c)], dtype=pl.Utf8) for c in list_cols])
-    # R: ymd_hm(substr(date, 1, nchar - 1)) parsed UTC -> America/New_York;
-    # game_date is the New York date of the kickoff instant.
-    df = df.with_columns(
-        pl.col("date")
-        .str.replace(r"Z$", "")
-        .str.strptime(pl.Datetime("us"), "%Y-%m-%dT%H:%M", strict=False)
-        .dt.replace_time_zone("UTC")
-        .dt.convert_time_zone("America/New_York")
-        .alias("game_date_time")
-    )
-    df = df.with_columns(pl.col("game_date_time").dt.date().alias("game_date"))
+    df = _schedule_dates(_schedule_columns(sched))
     # R: ifelse(game_id %in% ids, TRUE, FALSE) -- NA game_id folds to FALSE.
     df = df.with_columns(
         pl.col("game_id").is_in(pbp_game_ids).fill_null(False).alias("PBP"),

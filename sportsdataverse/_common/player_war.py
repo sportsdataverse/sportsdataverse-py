@@ -110,6 +110,7 @@ convention); college has no published on-court possessions for every game, so it
 from __future__ import annotations
 
 import zlib
+from typing import TypedDict
 
 import numpy as np
 import polars as pl
@@ -348,14 +349,26 @@ def season_rows(player_games: pl.DataFrame, team_games: pl.DataFrame) -> tuple[p
     return stints, net.select("season", "team_id", "poss", (pl.col("margin") / pl.col("poss") * 100).alias("net"))
 
 
+_Replicates = np.ndarray[tuple[int, int], np.dtype[np.float64]]
+
+
+class _BootFrames(TypedDict):
+    """Input rows and sizes in the positional order used by the bootstrap."""
+
+    stints: pl.DataFrame
+    team_games: pl.DataFrame
+    player_games: pl.DataFrame
+    n_teams: int
+    n_players: int
+    net: np.ndarray[tuple[int], np.dtype[np.float64]]
+
+
 def _member(rows: np.ndarray, n: int) -> sparse.csr_matrix:
     """A rows-by-``n`` 0/1 membership matrix: row ``i`` belongs to group ``rows[i]``."""
     return sparse.csr_matrix((np.ones(len(rows)), (np.arange(len(rows)), rows)), shape=(len(rows), n))
 
 
-def _replicate_war(
-    frames: dict[str, pl.DataFrame], counts: np.ndarray, *, league: str, sources: list[str]
-) -> np.ndarray:
+def _replicate_war(frames: _BootFrames, counts: _Replicates, *, league: str, sources: list[str]) -> _Replicates:
     """WAR per player-season under each row of ``counts`` (replicates by team-games), as :func:`player_war`.
 
     ``frames`` are :func:`_boot_frames`; ``counts[b, g]`` is how often team-game ``g`` is drawn in
@@ -385,10 +398,14 @@ def _replicate_war(
         a -= ((season.T @ (a * poss).T) / (season.T @ poss.T)).T[:, z_of]
         rating += a / len(sources)
     par = (rating - REPLACEMENT_LEVEL[league]) * poss
-    return (_member(st["p"].to_numpy(), frames["n_players"]).T @ par.T).T / 100 / PTS_PER_WIN[league]
+    player_points = (_member(st["p"].to_numpy(), frames["n_players"]).T @ par.T).T
+    wins: _Replicates = player_points / 100 / PTS_PER_WIN[league]
+    return wins
 
 
-def _boot_frames(stints: pl.DataFrame, net: pl.DataFrame, team_games: pl.DataFrame, player_games: pl.DataFrame) -> dict:
+def _boot_frames(
+    stints: pl.DataFrame, net: pl.DataFrame, team_games: pl.DataFrame, player_games: pl.DataFrame
+) -> _BootFrames:
     """Integer-index the stints, teams, seasons, player-seasons and team-games for the bootstrap."""
     keys = ["season", "team_id"]
     teams = net.select(*keys, "net").sort(keys).with_row_index("t")
@@ -411,7 +428,7 @@ def _boot_frames(stints: pl.DataFrame, net: pl.DataFrame, team_games: pl.DataFra
     }
 
 
-def _draw_counts(team_games: pl.DataFrame, n_boot: int) -> np.ndarray:
+def _draw_counts(team_games: pl.DataFrame, n_boot: int) -> _Replicates:
     """``counts[b, g]``: how often team-game ``g`` is drawn in replicate ``b``.
 
     Each team-season (``t``) draws as many of its own games as it played, with replacement, so
@@ -419,7 +436,7 @@ def _draw_counts(team_games: pl.DataFrame, n_boot: int) -> np.ndarray:
     has its own generator, seeded on (seed, season, team id), so its draws do not depend on which
     other teams or seasons are in the call.
     """
-    counts = np.zeros((n_boot, team_games.height))
+    counts: _Replicates = np.zeros((n_boot, team_games.height), dtype=np.float64)
     groups = team_games.group_by("season", "team_id", "t", maintain_order=True).agg("g")
     for season, team, _, idx in groups.iter_rows():
         rng = np.random.default_rng([_SEED, int(season), zlib.crc32(str(team).encode())])

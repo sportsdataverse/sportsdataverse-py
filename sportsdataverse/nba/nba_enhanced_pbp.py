@@ -35,7 +35,19 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
     """
     from sportsdataverse.nba.nba_stats import nba_stats_playbyplayv3
 
-    return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    payload = nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    if not payload:
+        return {}
+    if not isinstance(payload, dict):
+        raise TypeError("playbyplayv3 must return a JSON object")
+    game = payload.get("game")
+    if game:
+        if not isinstance(game, dict):
+            raise TypeError("playbyplayv3 game must be a JSON object")
+        actions = game.get("actions")
+        if actions and not isinstance(actions, list):
+            raise TypeError("playbyplayv3 actions must be a JSON array")
+    return payload
 
 
 #: A free throw of a trip: ``subType`` "Free Throw 1 of 2", "Free Throw Flagrant 2 of 2", "Free Throw Clear
@@ -437,7 +449,9 @@ def _last_attempt_fits(order: list[dict[str, Any]], fts: list[dict[str, Any]]) -
     nxt, read = _next_ball_row(order, at[last["payload_position"]])
     if not read:
         return None  # a frame cut after the trip: no row says whether the ball was live
-    return (last["_result"] == "miss") == (nxt is not None and nxt["event_type"] == "rebound")
+    missed = bool(last["_result"] == "miss")
+    rebounded = nxt is not None and bool(nxt["event_type"] == "rebound")
+    return missed == rebounded
 
 
 def _attempt_order_fits(order: list[dict[str, Any]], fts: list[dict[str, Any]]) -> bool:

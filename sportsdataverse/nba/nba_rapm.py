@@ -261,16 +261,17 @@ def ridge_rapm_coef(X: csr_matrix, y: np.ndarray, alpha: float, sample_weight: n
         if not total > 0:
             raise ValueError("the sample weights sum to zero")
         w_mean = np.asarray(X.T @ sample_weight).ravel() / total
-        w_gram = (X.T @ X.multiply(sample_weight[:, None]).tocsr()).toarray() - total * np.outer(w_mean, w_mean)
-        w_gram[np.diag_indices_from(w_gram)] += alpha
+        gram = (X.T @ X.multiply(sample_weight[:, None]).tocsr()).toarray() - total * np.outer(w_mean, w_mean)
         w_y = sample_weight * y
-        return np.linalg.solve(w_gram, np.asarray(X.T @ w_y) - w_mean * w_y.sum())
-    n = X.shape[0]
-    mean = np.asarray(X.mean(axis=0)).ravel()
-    gram = (X.T @ X).toarray() - n * np.outer(mean, mean)
+        rhs = np.asarray(X.T @ w_y) - w_mean * w_y.sum()
+    else:
+        n = X.shape[0]
+        mean = np.asarray(X.mean(axis=0)).ravel()
+        gram = (X.T @ X).toarray() - n * np.outer(mean, mean)
+        rhs = np.asarray(X.T @ y) - n * np.multiply.outer(mean, y.mean(axis=0))
     gram[np.diag_indices_from(gram)] += alpha
-    rhs = np.asarray(X.T @ y) - n * np.multiply.outer(mean, y.mean(axis=0))
-    return np.linalg.solve(gram, rhs)
+    coefficients: np.ndarray = np.linalg.solve(gram, rhs)
+    return coefficients
 
 
 def nba_rapm(

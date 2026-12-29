@@ -472,3 +472,21 @@ def test_league_average_n_is_the_ranked_cohort(league: str) -> None:
     # war ranks every player of the season; the per-game columns every player with a game (the pro gate is 1)
     assert la.filter(metric="war")["n"].item() == out.height
     assert la.filter(metric="pts_pg")["n"].item() == out.filter(pl.col("pts_pg_n") >= 1).height
+
+
+@LEAGUES
+def test_a_player_with_no_games_in_a_draw_keeps_a_zero_war_column(league: str) -> None:
+    rated, net, _ = _season(league)
+    frames = _boot_frames(rated, net, *_games(league))
+    counts = _draw_counts(frames["team_games"], 20)
+    war = _replicate_war(frames, counts, league=league, sources=SOURCES)
+    assert counts.shape == (20, frames["team_games"].height) and counts.dtype == np.float64
+    assert war.shape == (20, frames["n_players"]) and war.dtype == np.float64
+    # Recover the games for each player across stints. A missed draw must not shift later columns.
+    games = frames["player_games"].join(frames["stints"].select("s", "p"), on="s", validate="m:1")
+    absent = 0
+    for player, played in games.group_by("p").agg("g").iter_rows():
+        missed = counts[:, played].sum(axis=1) == 0
+        absent += int(missed.sum())
+        assert (war[missed, player] == 0).all()
+    assert absent > 0

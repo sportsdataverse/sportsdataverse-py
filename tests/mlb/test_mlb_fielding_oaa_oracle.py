@@ -33,9 +33,17 @@ shrink a calibration gap, is the documented follow-up to tighten this to
 the design's 0.05).
 """
 
+import numpy as np
 import polars as pl
 
-from sportsdataverse.mlb.mlb_fielding_oaa import catch_prob_surface, mlb_fielding_oaa
+from sportsdataverse.mlb.mlb_fielding_oaa import (
+    _fit_catch_params,
+    _oaa_feature_matrix,
+    _predict_catch,
+    _prepare_oaa_frame,
+    catch_prob_surface,
+    mlb_fielding_oaa,
+)
 from sportsdataverse.mlb.mlb_run_values import mae, pearson_corr
 
 FIXTURE_DIR = "tests/fixtures/mlb_fielding"
@@ -94,3 +102,17 @@ def test_catch_prob_surface_internal_calibration():
     cal = calibration_table(scored["is_out"].to_numpy(), scored["p_catch"].to_numpy())
     gap = mae(cal["mean_pred"].to_numpy(), cal["mean_actual"].to_numpy())
     assert gap <= 0.20, f"surface calibration gap {gap:.4f} exceeds 0.20"
+
+
+def test_catch_matrix_and_scores_retain_the_order_of_real_chances():
+    bip = pl.read_parquet(f"{FIXTURE_DIR}/bip_2024.parquet")
+    chances = _prepare_oaa_frame(bip).filter(pl.col("position") == 8)
+    features = _oaa_feature_matrix(chances)
+    assert features.dtype == np.float64 and features.shape == (chances.height, 12)
+    np.testing.assert_array_equal(features[:, 0], chances["hit_dist"].to_numpy())
+    np.testing.assert_array_equal(features[:, 8], chances["spray_angle"].to_numpy())
+    params = _fit_catch_params(features, chances["is_out"].to_numpy().astype(float), 1e-4)
+    scores = _predict_catch(features, params)
+    assert scores.shape == (chances.height,) and scores.dtype == np.float64
+    assert ((scores > 0) & (scores < 1)).all()
+    np.testing.assert_allclose(_predict_catch(features[::-1], params), scores[::-1], rtol=1e-12, atol=1e-14)

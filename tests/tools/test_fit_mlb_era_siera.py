@@ -165,3 +165,14 @@ def test_the_report_gives_the_numbers_the_docs_quote(capsys):
         "refit minus average: -0.085 RMSE (95% -0.118 to -0.051)",
     ):
         assert line in out, line
+
+
+def test_scalar_and_vector_statistics_draw_the_same_pitcher_seasons(pitchers):
+    train, _ = fit.split(fit.season_pairs(pitchers))
+    terms = fit.design(train)
+    assert terms.shape == (train.height, len(fit.TERMS)) and terms.dtype == np.float64
+    vectors = fit.resampled(train, lambda rows: terms[rows].mean(axis=0), n=5)
+    rates = fit.resampled(train, lambda rows: float(terms[rows, 1].mean()), n=5)
+    assert vectors.shape == (5, len(fit.TERMS)) and rates.shape == (5,)
+    assert vectors.dtype == rates.dtype == np.float64
+    np.testing.assert_allclose(vectors[:, 1], rates, rtol=1e-12)

@@ -2240,3 +2240,19 @@ def test_the_box_gives_a_punting_team_touchdown_to_no_returner():
     assert [(r["punt_returns"] > 0, r["punt_return_tds"]) for r in forrest] == [(True, 0)]
     assert sum(r["punt_return_tds"] + r["punt_return_tds_allowed"] for r in box["st_team"]) == 0
     assert sum(r["punt_return_tds_allowed"] for r in box["st_punters"]) == 0
+
+
+def test_overtime_pipeline_keeps_scored_frame_and_payload_in_sync():
+    """San José State and South Florida went to five overtimes in the Hawaiʻi Bowl."""
+    with gzip.open(FIX / "summary_401677087_trimmed.json.gz", "rt", encoding="utf-8") as stream:
+        summary = json.load(stream)
+    proc = CFBPlayProcess(gameId=401677087, join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    payload = proc.run_processing_pipeline()
+    frame = proc.plays_frame
+    assert frame.height == len(payload["plays"]) == 226
+    assert frame["period"].max() == 9
+    assert "_series_start" not in frame.columns
+    assert frame["cpoe"].count() == 94
+    assert frame["play_id"].to_list() == [play["play_id"] for play in payload["plays"]]
+    assert frame["cpoe"].to_list() == [play["cpoe"] for play in payload["plays"]]

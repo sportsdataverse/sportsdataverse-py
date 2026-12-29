@@ -55,6 +55,19 @@ def _rapm(frame: pl.DataFrame) -> pl.DataFrame:
     return nba_rapm(frame, alpha=RAPM_PENALTY["00"]).select("player_id", "o_rapm", "d_rapm")
 
 
+def test_prior_weights_and_missing_age_alignment():
+    from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_AGE_CENTER, _age_lookup, _time_weight
+
+    bio = pl.read_parquet(_FX / "nba_bio_2023_2024.parquet")
+    weights = _time_weight(bio["season"].to_numpy(), 2024, 2.0)
+    assert weights.dtype == np.float64
+    np.testing.assert_array_equal(weights, [_time_weight(y, 2024, 2.0) for y in bio["season"]])
+    rows = bio.filter((pl.col("season") == 2024) & pl.col("age").is_not_null()).reverse()
+    ages = _age_lookup(rows.slice(1), 2024, rows["player_id"].to_numpy())
+    assert ages[0] == 0.0
+    np.testing.assert_array_equal(ages[1:], (rows["age"][1:].to_numpy() - BOX_PRIOR_AGE_CENTER) / 10)
+
+
 def test_one_season_without_ages_is_plain_rapm(poss) -> None:
     """The assembled career fit, on one season with no aging term, is nba_rapm at the same penalty."""
     t = career_rapm_target({2024: season_gram(poss)}, _NO_AGES, seasons=[2024], center=2024)

@@ -228,6 +228,20 @@ def _alias_released_pbp(plays: pl.DataFrame) -> pl.DataFrame:
     return plays.with_columns([pl.col(src).alias(canon) for canon, src in aliases.items()])
 
 
+def _offensive_pace(base: pl.DataFrame) -> pl.DataFrame:
+    """Count all scrimmage plays, including those excluded from the strength fit."""
+    return (
+        base.group_by("pos_team_id")
+        .agg(
+            pl.col("game_id").n_unique().cast(pl.Int64).alias("games"),
+            pl.len().alias("_plays"),
+        )
+        .with_columns(off_pace=(pl.col("_plays") / pl.col("games")).cast(pl.Float64))
+        .drop("_plays")
+        .rename({"pos_team_id": "team_id"})
+    )
+
+
 def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> pl.DataFrame:
     """One row per team: opponent-adjusted offensive/defensive efficiency.
 
@@ -301,18 +315,7 @@ def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = No
         .rename({"pos_team_id": "team_id"})
     )
 
-    # `off_pace` = scrimmage plays per game (the tempo input the totals model
-    # uses): `base` is already filtered to pass|rush plays by `_prepare`.
-    games = (
-        base.group_by("pos_team_id")
-        .agg(
-            pl.col("game_id").n_unique().cast(pl.Int64).alias("games"),
-            pl.len().alias("_plays"),
-        )
-        .with_columns(off_pace=(pl.col("_plays") / pl.col("games")).cast(pl.Float64))
-        .drop("_plays")
-        .rename({"pos_team_id": "team_id"})
-    )
+    games = _offensive_pace(base)
     assert games.schema["team_id"] == pl.Utf8
     assert netted.schema["team_id"] == pl.Utf8
 
@@ -630,6 +633,31 @@ def _combine_ratings(eff: pl.DataFrame, st: pl.DataFrame, fei: pl.DataFrame, sea
     )
 
 
+def _season_ratings(
+    seasons: list[int],
+    config: RatingsConfig,
+    *,
+    as_of_date: datetime.date | None,
+    fbs_only: bool,
+    drop_kneels: bool,
+) -> pl.DataFrame:
+    """Fit all three components to the same eligible plays, including the date cutoff."""
+    plays = load_cfb_pbp(seasons)
+    schedule = load_cfb_schedule(seasons)
+    if plays.is_empty() or schedule.is_empty():
+        return pl.DataFrame(schema=_RATINGS_OUTPUT_SCHEMA)
+
+    dated_plays = _prepare_rating_plays(
+        plays, schedule, fbs_only=fbs_only, drop_kneels=drop_kneels, as_of_date=as_of_date
+    )
+
+    eff = efficiency_ratings(dated_plays, config=config)
+    st = special_teams_ratings(dated_plays, config=config)
+    fei = fei_ratings(dated_plays, config=config)
+
+    return _combine_ratings(eff, st, fei, seasons)
+
+
 @overload
 def cfb_ratings(
     seasons: int | list[int],
@@ -661,15 +689,9 @@ def cfb_ratings(
 ) -> pl.DataFrame | pd.DataFrame:
     """One row per team: the full CFB ratings spine (off/def/ST EPA + FEI).
 
-    Public orchestrator over :func:`efficiency_ratings`,
-    :func:`special_teams_ratings`, and :func:`fei_ratings`. Loads play-by-play
-    + schedule via :func:`sportsdataverse.cfb.cfb_loaders.load_cfb_pbp` /
-    :func:`sportsdataverse.cfb.cfb_loaders.load_cfb_schedule`, joins the
-    schedule's per-game date onto the plays, optionally applies the
-    as-of-date leakage boundary
-    (:func:`sportsdataverse.cfb.cfb_prediction_constants.as_of_ratings_split`),
-    then fits all three component ratings on the (optionally filtered) plays
-    and reshapes them into one wide per-team table with dense ranks and a
+    Load the requested plays and schedules, then apply the same eligibility
+    and date filters to :func:`efficiency_ratings`, :func:`special_teams_ratings`
+    and :func:`fei_ratings`. The combined table includes dense ranks and a
     net-rating z-score.
 
     Args:
@@ -746,21 +768,6 @@ def cfb_ratings(
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
     cfg = config or RatingsConfig()
-    season_list: list[int] = [seasons] if isinstance(seasons, int) else list(seasons)
-
-    plays = load_cfb_pbp(season_list)
-    schedule = load_cfb_schedule(season_list)
-    if plays.is_empty() or schedule.is_empty():
-        empty = pl.DataFrame(schema=_RATINGS_OUTPUT_SCHEMA)
-        return empty.to_pandas() if return_as_pandas else empty
-
-    dated_plays = _prepare_rating_plays(
-        plays, schedule, fbs_only=fbs_only, drop_kneels=drop_kneels, as_of_date=as_of_date
-    )
-
-    eff = efficiency_ratings(dated_plays, config=cfg)
-    st = special_teams_ratings(dated_plays, config=cfg)
-    fei = fei_ratings(dated_plays, config=cfg)
-
-    out = _combine_ratings(eff, st, fei, season_list)
+    season_list = [seasons] if isinstance(seasons, int) else list(seasons)
+    out = _season_ratings(season_list, cfg, as_of_date=as_of_date, fbs_only=fbs_only, drop_kneels=drop_kneels)
     return out.to_pandas() if return_as_pandas else out

@@ -28,6 +28,46 @@ def _payload() -> dict:
     return json.loads((fx / "playbyplayv3.json").read_text())
 
 
+def test_provider_envelope_and_last_attempt_evidence(monkeypatch):
+    from sportsdataverse.nba import nba_stats
+    from sportsdataverse.nba.nba_enhanced_pbp import (
+        _fetch_pbp,
+        _ft_result,
+        _last_attempt_fits,
+        enhanced_pbp_from_payload,
+    )
+
+    payload = _payload()
+    game_id = payload["game"]["gameId"]
+    monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", lambda **_: payload)
+    df = enhanced_pbp_from_payload(_fetch_pbp(game_id)).sort("order_index").with_columns(_ft_result())
+    positions = {action["actionId"]: i for i, action in enumerate(payload["game"]["actions"])}
+
+    def sequence(first, last):
+        rows = df.filter(pl.col("action_id").is_between(first, last)).to_dicts()
+        for row in rows:
+            row["payload_position"] = positions[row["action_id"]]
+        return rows
+
+    # House missed before Griffin's rebound.
+    miss = sequence(141, 142)
+    assert [row["event_type"] for row in miss] == ["free_throw", "rebound"]
+    assert _last_attempt_fits(miss[:1], miss[:1]) is None
+    assert _last_attempt_fits(miss, miss[:1]) is True
+
+    # After Smart's make neither Horford's foul nor the sub establishes live play.
+    make = sequence(304, 307)
+    assert [row["event_type"] for row in make] == ["free_throw", "foul", "substitution", "made_shot"]
+    assert _last_attempt_fits(make[:3], make[:1]) is None
+    assert _last_attempt_fits(make, make[:1]) is True
+
+    actions = payload["game"].pop("actions")
+    assert enhanced_pbp_from_payload(_fetch_pbp(game_id)).is_empty()
+    payload["game"]["actions"] = actions[0]
+    with pytest.raises(TypeError, match="actions"):
+        _fetch_pbp(game_id)
+
+
 def test_ingest_normalizes_v3():
     """Test enhanced_pbp_from_payload ingests and normalizes v3 actions."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload

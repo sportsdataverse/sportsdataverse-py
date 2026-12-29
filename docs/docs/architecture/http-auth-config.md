@@ -37,7 +37,7 @@ hand-written scrapers call it, directly or through a thin per-source getter.
 ```python
 download(url, params=None, headers=None, proxy=None, timeout=_UNSET,
          num_retries=_UNSET, session=None, logger=None, cache_ttl=None,
-         retry_statuses=_RETRYABLE_STATUS)
+         retry_statuses=_RETRYABLE_STATUS, data=None, json_body=None)
 ```
 
 | Parameter | Env fallback | Default | Notes |
@@ -48,7 +48,7 @@ download(url, params=None, headers=None, proxy=None, timeout=_UNSET,
 | `proxy` | — | `None` | **No env fallback here.** `download()` takes whatever `proxies=` dict it's handed; env-var proxy resolution is implemented independently by the handful of callers listed in §2. |
 | `session` | — | shared pooled `requests.Session` | Pass your own for isolated cookies/auth/proxy lifecycle (the shared session's cookie jar is otherwise global). |
 | `retry_statuses` | — | `{403, 408, 429, 500, 502, 503, 504}` | Narrow this for an authenticated endpoint where a 403 is a real "forbidden," not host overload. |
-| `cache_ttl` | — | source-specific | Overrides the on-disk response cache TTL for one call; see §7. |
+| `cache_ttl` | — | source-specific | Overrides the response cache TTL for one call. See §10. |
 
 **Because every codegen-generated wrapper function accepts `**kwargs` that
 flow straight into its getter, `headers=`, `proxy=`, `timeout=`,
@@ -75,6 +75,35 @@ df = espn_nba_scoreboard(
     num_retries=3,
 )
 ```
+
+### Request lifecycle
+
+1. The gateway reads environment defaults at call time. Invalid or nonpositive
+   values fall back to package defaults. An explicit argument takes precedence.
+2. For GET, the gateway checks the cache before opening a connection. A credential
+   header, session cookies or session authentication bypass the cache because
+   credentials are absent from the key. A form body (`data`) or JSON body
+   (`json_body`) selects POST and also bypasses the cache. Use this only for
+   idempotent reads because the gateway may repeat the request.
+3. Transport failures and eligible responses share a retry budget. The gateway
+   caps individual `Retry-After` waits and skips retries that would exceed
+   `SDV_PY_HTTP_MAX_WAIT` in total. Malformed requests and unexpected adapter
+   errors propagate immediately.
+4. A 404, including an ESPN 200 with code 404, raises `NoDataError`. After
+   exhaustion a transport failure raises, while an HTTP response remains
+   available for inspection. The cache sees only the final answer. Failure
+   to persist an answer never sends another request.
+
+### ESPN Site API routing
+
+On a 403, the gateway can try the equivalent path on the other Site API host
+(`site.api.espn.com` or `site.web.api.espn.com`) once without waiting. Only a
+2xx response carrying usable data qualifies. A successful alternate route
+lasts 30 minutes. Set `SDV_PY_ESPN_TWIN=0` to disable this behavior.
+
+With `SDV_PY_ESPN_PROXY=1` and no explicit proxy, the configured proxy
+fallback can add a pool lookup and two request timeouts after a refusal.
+A working route is remembered for 30 minutes. A 404 still ends the request.
 
 ## 2. Proxy resolution, by source
 

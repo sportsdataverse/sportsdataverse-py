@@ -27,7 +27,16 @@ from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
 
-from .bundle import bundle_path, is_captured, read_bundle_with_tabs, stored_tab, tab_has_rows, tab_tree, write_bundle
+from .bundle import (
+    _store_bundle,
+    bundle_path,
+    is_captured,
+    read_bundle_with_tabs,
+    stored_tab,
+    tab_has_rows,
+    tab_tree,
+    write_bundle,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -189,6 +198,32 @@ def _check_failure_limit(consecutive_failures: int, max_consecutive_failures: in
         raise SystemExit(msg)
 
 
+def _pending_contests(
+    contest_ids: list[str], root: str | Path, league: str, season: str, counts: dict[str, int]
+) -> Iterator[str]:
+    """Check as we go so duplicate IDs and earlier chunks share the same resume marker."""
+    for contest_id in contest_ids:
+        if is_captured(root, league, season, contest_id):
+            counts["skipped"] += 1
+        else:
+            yield contest_id
+
+
+def _publish_contest(root: str | Path, league: str, season: str, contest_id: str, pages: dict[str, str]) -> bool:
+    """Keep optional pages and their URLs in sync. Never replace another worker's bundle."""
+    keys = tuple(k for k in PAGE_KEYS + OPTIONAL_PAGE_KEYS if k in pages)
+    return _store_bundle(
+        bundle_path(root, league, season, contest_id),
+        league,
+        season,
+        contest_id,
+        pages={key: pages[key] for key in keys},
+        urls=_page_urls(contest_id, keys),
+        captured_at=datetime.now(timezone.utc).isoformat(),
+        replace=False,
+    )
+
+
 def capture_contests(
     contest_ids: list[str],
     season: int,
@@ -230,7 +265,8 @@ def capture_contests(
             ``0`` disables the guard.
 
     Returns:
-        Counts: ``{"captured": int, "skipped": int, "failed": int}``.
+        Counts of captured, skipped, failed and not_ready contests. A bundle
+        published by another worker during the fetch counts as skipped.
 
     Raises:
         SystemExit: A fetch raised ``AssetFetchError`` (NcaaFetcher's
@@ -247,21 +283,16 @@ def capture_contests(
 
     fetch_fn = fetch_pages_fn if fetch_pages_fn is not None else _default_fetch_pages_fn()
 
-    # An injected *fetcher* (e.g. a canary-vendor transport from
-    # :func:`_vendor_fetcher`) takes precedence; ownership transfers here either
-    # way -- the ``finally`` below closes whichever fetcher this loop used.
-    if fetcher is None and fetch_pages_fn is None:
+    def open_fetcher() -> Any:
+        if fetcher is not None or fetch_pages_fn is not None:
+            return fetcher
         from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 
-        fetcher = NcaaFetcher.with_browser()
+        return NcaaFetcher.with_browser()
 
-    try:
-        for contest_id in contest_ids:
-            if is_captured(root, league, season_str, contest_id):
-                counts["skipped"] += 1
-                continue
-
-            pages = _fetch_contest_pages(fetch_fn, fetcher, contest_id, counts)
+    with _opened(open_fetcher) as session:
+        for contest_id in _pending_contests(contest_ids, root, league, season_str, counts):
+            pages = _fetch_contest_pages(fetch_fn, session, contest_id, counts)
             if pages is None:
                 continue
 
@@ -275,29 +306,17 @@ def capture_contests(
                 _check_failure_limit(consecutive_failures, max_consecutive_failures, contest_id)
                 continue
 
-            write_bundle(
-                root,
-                league,
-                season_str,
-                contest_id,
-                pages={key: pages[key] for key in PAGE_KEYS + OPTIONAL_PAGE_KEYS if key in pages},
-                urls=_page_urls(contest_id, tuple(k for k in PAGE_KEYS + OPTIONAL_PAGE_KEYS if k in pages)),
-                captured_at=datetime.now(timezone.utc).isoformat(),
-            )
+            consecutive_failures = 0  # even a competing writer's win follows a clean response
+            if not _publish_contest(root, league, season_str, contest_id, pages):
+                counts["skipped"] += 1
+                continue
             counts["captured"] += 1
-            consecutive_failures = 0  # a clear page proves the session is healthy
-
             if max_contests is not None and counts["captured"] >= max_contests:
                 logger.info(
                     "chunk complete: %d new bundles captured (--max-contests) -- stopping cleanly; re-run to continue",
                     counts["captured"],
                 )
                 break
-    finally:
-        if fetcher is not None:
-            closer = getattr(fetcher, "__exit__", None)
-            if callable(closer):
-                closer(None, None, None)
 
     return counts
 
