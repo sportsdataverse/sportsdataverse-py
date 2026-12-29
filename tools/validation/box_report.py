@@ -249,6 +249,44 @@ def _misses(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], rates: p
     return {"example_kind": kind, "misses": counts, "example": {"stat": stat, **example}}
 
 
+def _coverage(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: list[str]) -> dict[str, int]:
+    """Keep sparse zero credits distinct from actual measurements in the weekly table."""
+    values = [c(s).cast(pl.Int64).alias(f"{s}_box") for s in stats]
+    paired = ours.select(*key, *stats, _plays=pl.lit(True)).join(
+        official.select(*key, *values, _box=pl.lit(True)), on=key, how="full", coalesce=True, validate="1:1"
+    )
+    # A missing row can be normal for a player with no credited events. A null in an
+    # existing row is different: a zero match there may mask a broken statistic.
+    present = c("_plays").is_not_null()
+    return paired.select(
+        official_only_rows=c("_plays").null_count(),
+        rebuilt_only_rows=c("_box").null_count(),
+        ours_only=pl.sum_horizontal(
+            [(c(s).cast(pl.Int64).fill_null(0) != 0) & c(f"{s}_box").is_null() for s in stats]
+        ).sum(),
+        missing_rebuilt_values=pl.sum_horizontal(
+            [present & c(s).is_null() & c(f"{s}_box").is_not_null() for s in stats]
+        ).sum(),
+        unobserved_zero_matches=pl.sum_horizontal([c(s).is_null() & (c(f"{s}_box") == 0) for s in stats]).sum(),
+    ).row(0, named=True)
+
+
+def _key_problem(ours: pl.DataFrame, box: pl.DataFrame, key: list[str]) -> str | None:
+    for field in key:
+        if field not in ours or field not in box:
+            return f"missing key column {field}"
+        if ours.schema[field] != box.schema[field]:
+            return f"mismatched key type for {field}"
+    for frame in (ours, box):
+        try:
+            bad = box_audit._bad_key(key, frame)
+        except TypeError:
+            return "invalid box key type"
+        if frame.select(bad.any()).item():
+            return "missing or blank box key"
+    return None
+
+
 def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
     """Rate each level over the games both sides have: a game not published yet on one side is not a miss.
 
@@ -264,10 +302,15 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
         rated has ``error`` and the counts only.
     """
     out: dict[str, Any] = {}
+    cohorts = {}
     for level, (ours, official, stats) in pairs.items():
         key = _TEAM if level == "team" else _PLAYER
+        if problem := _key_problem(ours, official, key):
+            out[level] = {"error": problem, "games": 0}
+            continue
         held, wanted = set(ours["game_id"].unique()), set(official["game_id"].unique())
-        shared = c("game_id").is_in(list(held & wanted))
+        cohorts[level] = held & wanted
+        shared = c("game_id").is_in(list(cohorts[level]))
         ours, both = ours.filter(shared), official.filter(shared)
         graded = both.unique(key, keep="last", maintain_order=True)
         gaps: dict[str, Any] = {
@@ -280,10 +323,16 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
         if graded.is_empty():
             out[level] = {"error": "no game is on both sides", **gaps}
             continue
+        if ours.select(key).is_duplicated().any():
+            out[level] = {"error": "repeated rebuilt box key", **gaps}
+            continue
+        conflicts = 0
+        if gaps["repeated_rows"]:
+            versions = both.select(*key, *stats).unique()
+            conflicts = versions.group_by(key).len().filter(c("len") > 1).height
+        gaps["conflicting_keys"] = conflicts
         rates = src.compare(ours, graded, key, stats)
-        # no official row, or a row without the value: neither is in the rates
-        beside = ours.join(graded.select(*key, *(c(s).alias(f"{s}_box") for s in stats)), on=key, how="left")
-        gaps["ours_only"] = sum(beside.filter((c(s).fill_null(0) != 0) & c(f"{s}_box").is_null()).height for s in stats)
+        gaps.update(_coverage(ours, graded, key, stats))
         if rates.is_empty():
             out[level] = {"error": "the official box has no numbers", **gaps}
             continue
@@ -302,6 +351,9 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
                 for r in rates.iter_rows(named=True)
             },
         }
+    if "team" in cohorts and "player" in cohorts:
+        for level, other in (("team", "player"), ("player", "team")):
+            out[level]["games_only_at_level"] = sorted(cohorts[level] - cohorts[other])
     return out
 
 
@@ -436,12 +488,23 @@ def markdown(report: dict[str, Any]) -> str:
         "| Source | Season | Level | Games | Exact | Weakest stat | Not graded |",
         "|---|---|---|---|---|---|---|",
     ]
+    notes = []
     for name, r in report["sources"].items():
         if "error" in r:
             lines.append(f"| {name} | | | | | | {r['error']} |")
             continue
         for level, g in r["levels"].items():
-            gaps = [f"{words}: {g[k]:,}" for k, words in _GAPS.items() if g[k]]
+            gaps = [f"{words}: {g[k]:,}" for k, words in _GAPS.items() if g.get(k)]
+            findings = {
+                "conflicting official keys": g.get("conflicting_keys"),
+                "games only at this level": len(g.get("games_only_at_level", [])),
+                "official-only rows": g.get("official_only_rows"),
+                "rebuilt-only rows": g.get("rebuilt_only_rows"),
+                "missing values in rebuilt rows": g.get("missing_rebuilt_values"),
+                "zero matches without a rebuilt value": g.get("unobserved_zero_matches"),
+            }
+            if details := [f"{label}: {n:,}" for label, n in findings.items() if n]:
+                notes.append(f"- {name} ({level}) — " + ", ".join(details))
             if "error" in g:
                 said = ", ".join([g["error"], *gaps])
                 lines.append(f"| {name} | {r['season']} | {level} | {g['games']:,} | | | {said} |")
@@ -457,6 +520,8 @@ def markdown(report: dict[str, Any]) -> str:
             lines.append(
                 f"| {name} | {r['season']} | {level} | {g['games']:,} | {exact} | {weakest} | {', '.join(gaps)} |"
             )
+    if notes:
+        lines.extend(["", "Coverage details for shared games (sparse credits can be legitimate)", "", *notes])
     return "\n".join(lines) + "\n"
 
 
@@ -472,6 +537,8 @@ def _comparable_counts(levels):
     """Require the same games at each level and meaningful per-stat denominators."""
     games = None
     for row in levels.values():
+        if row.get("games_only_at_level"):
+            return False
         count = row.get("games")
         if type(count) is not int or count <= 0 or (games is not None and games != count):
             return False
@@ -522,6 +589,12 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                         "games_without_box",
                         "ours_only",
                         "repeated_rows",
+                        "conflicting_keys",
+                        "games_only_at_level",
+                        "official_only_rows",
+                        "rebuilt_only_rows",
+                        "missing_rebuilt_values",
+                        "unobserved_zero_matches",
                         "stats",
                         "example_kind",
                         "stats_without_numbers",
@@ -548,6 +621,9 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                 and set(levels) == ({"player"} if name == "ESPN NFL players" else {"player", "team"})
                 and all(
                     not v.get("error")
+                    and not v.get("games_only_at_level")
+                    and not v.get("conflicting_keys")
+                    and not v.get("missing_rebuilt_values")
                     and v.get("games")
                     and v.get("stats")
                     and v.get("nonzero_exact_pct") is not None
@@ -560,6 +636,8 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                 source.get("school_labels"),
                 source.get("runner_attribution"),
                 {k: sorted(v.get("stats", {})) for k, v in levels.items()},
+                # Do not join older windows to weeks that measured key and value coverage.
+                {k: "conflicting_keys" in v for k, v in levels.items()},
             )
             if not valid or current != signature or last is None or (day - last).days != 7:
                 weeks = 0

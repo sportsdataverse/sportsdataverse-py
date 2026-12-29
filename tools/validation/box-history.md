@@ -11,6 +11,27 @@
 
 Download the validation workflow's `box-report-*` artifacts to separate week folders. Pass their JSON paths to `python -m tools.validation.box_report --history week*/box_report.json --out history.json`. The history retains missing game counts on each side, unreadable sources, the nonzero agreement rate and a concrete example for each level that differs. The example picks the most frequently missed statistic, breaking ties alphabetically, then the first game, team and player by key. A null rebuild is scored as zero, as in the existing comparison.
 
+**Reading the coverage notes**
+
+The rates retain the historical zero rule. Check the counts below the weekly
+table before interpreting a high rate. A player with no credited events can
+legitimately be absent from the rebuilt box. `official_only_rows` counts
+those unmatched identities, while `missing_rebuilt_values` counts nulls on
+existing rows where the box supplies a number. `unobserved_zero_matches`
+counts the apparent zero matches from both situations. These counts overlap.
+
+The weekly comparison starts a new window when coverage reporting changes.
+Conflicting official credits, missing values on matched rows or a difference
+in the sets of graded games across levels interrupt the window. See
+`games_only_at_level` for the affected game IDs. A game missing from all
+inputs requires an independent schedule check.
+
+The ESPN basketball and NFL parity checks also emit warnings in the scheduled
+workflow. Investigate a missing side, disputed key or malformed pair before
+refreshing floors. For basketball, check the sampled season and game against
+both rosters and exclude bench-only lines. For NFL, inspect the individual
+passer counts and the two halves of the reported team statistic together.
+
 The following is a **single** local observation from December 23, 2026, replayed twice against the same downloaded release files. Both passes produced the same graded counts and rates. The source tags are in `box_report.SOURCES`. Read the final column as official value → value rebuilt from plays.
 
 | Source | Season | Games graded at this level | Example |
