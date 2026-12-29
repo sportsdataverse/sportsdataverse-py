@@ -540,6 +540,12 @@ def test_l2m_bad_cells_become_null_and_good_cells_survive():
     assert game["game_date"].isoformat() == "2026-06-13"
 
 
+def test_l2m_possession_id_is_read_under_either_spelling():
+    p = json.loads((FIX / "l2m_json_0022600433.json").read_text(encoding="utf-8"))
+    assert "posID" not in p["l2m"][0]
+    assert parse_nba_l2m(p)["calls"]["pos_id"].to_list() == [r["posId"] for r in p["l2m"]]
+
+
 def test_l2m_fetch_with_a_bad_cell_parses_instead_of_raising(monkeypatch):
     p = _payload()
     p["l2m"][0]["posTeamId"] = ""
