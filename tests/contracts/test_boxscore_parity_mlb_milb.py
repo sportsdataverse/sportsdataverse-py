@@ -130,6 +130,18 @@ def test_charges_the_box_makes_when_nobody_is_out(play: str, caught: int, errors
     assert (lines[fielding]["cs"], lines[batting]["e"]) == (0, 0)
 
 
+@pytest.mark.parametrize("event", ["caught_stealing_2b", "pickoff_1b", "pickoff_caught_stealing_home"])
+def test_runner_ending_an_inning_does_not_cost_the_batter_an_at_bat(game: dict[str, Any], event: str) -> None:
+    pitches = pl.DataFrame(game["statcast"], infer_schema_length=None)
+    before = box.statcast_lines(pitches)
+    out = pitches.filter(pl.col("events") == "field_out").row(0, named=True)
+    side = "away" if out["inning_topbot"] == "Top" else "home"
+    target = (pl.col("at_bat_number") == out["at_bat_number"]) & (pl.col("events") == "field_out")
+    changed = pitches.with_columns(events=pl.when(target).then(pl.lit(event)).otherwise("events"))
+    before[side]["ab"] -= 1
+    assert box.statcast_lines(changed) == before
+
+
 def test_statcast_uses_last_score_even_after_a_correction(game: dict[str, Any]) -> None:
     pitches = pl.DataFrame(game["statcast"], infer_schema_length=None)
     prior = pl.col("at_bat_number") == pl.col("at_bat_number").min()

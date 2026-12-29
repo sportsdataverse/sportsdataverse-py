@@ -901,6 +901,23 @@ def test_disputed_contest_links_do_not_claim_a_game(tmp_path, same_contest):
     assert findings[1].actual > 8
 
 
+def test_disputed_contest_remains_visible_in_an_earlier_season(tmp_path):
+    root = _ncaa_root(tmp_path)
+    cfg, _, sched, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    games = sched.filter((pl.col("season") == 2026) & pl.col("completed") & pl.col("id").is_not_null())
+    game = games.sort("id").row(0, named=True)
+    claim = {"contest_id": game["id"], "espn_game_id": game["espn_game_id"]}
+    _edit_crosswalk(root, lambda rows: [*rows, claim, claim])
+    _, _, sched, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    disputed = sched.filter(pl.col("id") == game["id"])
+    assert disputed["season"].sort().to_list() == [2026, 2027]
+    assert disputed["espn_game_id"].null_count() == 2
+    finding = rc.check_unlinked(cfg, sched, [2026], NCAA_AS_OF)[0]
+    assert finding.locator["kind"] == "ambiguous_link"
+    assert finding.severity.value == "error"
+    assert finding.sample == [{"id": game["id"], "season": 2026}]
+
+
 def test_wrong_season_cannot_supply_completion_or_hide_a_lost_game(tmp_path):
     from tools.validation.raw_repo import link_schedule
 

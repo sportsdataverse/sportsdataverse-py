@@ -79,7 +79,17 @@ _STATCAST = {
     "sac_bunt": "sac",
     "sac_bunt_double_play": "sac",
     "catcher_interf": "ci",
+    # A runner can make the third out while the batter is still at the plate.
     "truncated_pa": None,
+    "caught_stealing_2b": None,
+    "caught_stealing_3b": None,
+    "caught_stealing_home": None,
+    "pickoff_1b": None,
+    "pickoff_2b": None,
+    "pickoff_3b": None,
+    "pickoff_caught_stealing_2b": None,
+    "pickoff_caught_stealing_3b": None,
+    "pickoff_caught_stealing_home": None,
     **dict.fromkeys(
         (
             "field_out",

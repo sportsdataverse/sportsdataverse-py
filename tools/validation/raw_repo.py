@@ -378,7 +378,9 @@ def load_schedule(
     normalized = frame.select(cols)
     if link:
         normalized = _contest_links(normalized, link["column"])
-    sched = normalized.filter(pl.col("id").is_not_null()).unique("id", keep="last", maintain_order=True)
+    # A disputed contest must remain visible even when only its earlier season is audited.
+    keys = ["id", "season"] if link else ["id"]
+    sched = normalized.filter(pl.col("id").is_not_null()).unique(keys, keep="last", maintain_order=True)
     if link and linked is not None:
         sched = link_schedule(sched, linked, link["column"], int(link.get("season_shift", 0)))
     return sched
