@@ -9440,12 +9440,12 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
         |season_type                      |String  |
         |start_date                       |String  |
         |completed                        |Boolean |
-        |home_team_id                     |Int32   |
+        |home_team_id                     |Int64   |
         |home_team                        |String  |
         |home_team_division               |String  |
         |home_team_conference             |String  |
         |home_team_pregame_elo            |Int32   |
-        |away_team_id                     |Int32   |
+        |away_team_id                     |Int64   |
         |away_team                        |String  |
         |away_team_division               |String  |
         |away_team_conference             |String  |
@@ -9470,8 +9470,8 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
         |scoring                          |Boolean |
         |pos_team_timeouts_rem_before     |Float64 |
         |def_pos_team_timeouts_rem_before |Float64 |
-        |pos_team_timeouts                |Int32   |
-        |def_pos_team_timeouts            |Int32   |
+        |pos_team_timeouts                |Float64 |
+        |def_pos_team_timeouts            |Float64 |
         |pos_score_diff                   |Int32   |
         |pos_score_diff_start_end         |Float64 |
         |offense_play                     |String  |
@@ -9487,8 +9487,8 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
         |defense_conference               |String  |
         |off_timeout_called               |Float64 |
         |def_timeout_called               |Float64 |
-        |offense_timeouts                 |Int32   |
-        |defense_timeouts                 |Int32   |
+        |offense_timeouts                 |Float64 |
+        |defense_timeouts                 |Float64 |
         |off_timeouts_rem_before          |Float64 |
         |def_timeouts_rem_before          |Float64 |
         |rusher_player_name               |String  |
@@ -9661,8 +9661,8 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
         |sack_taken_player                |String  |
         |sack_taken_stat                  |Int32   |
         |pass_breakup_player_id           |Float64 |
-        |pass_breakup_player              |Boolean |
-        |pass_breakup_stat                |Boolean |
+        |pass_breakup_player              |String  |
+        |pass_breakup_stat                |Int32   |
         |field_goal_attempt_player_id     |String  |
         |field_goal_attempt_player        |String  |
         |field_goal_attempt_stat          |Int32   |
@@ -9712,7 +9712,7 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_pbp_r")
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
-    out = _cast_ids_int64(out, ["id_play"])
+    out = _cast_ids_int64(out, ["id_play", "home_team_id", "away_team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

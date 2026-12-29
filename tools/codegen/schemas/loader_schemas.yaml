@@ -5490,7 +5490,7 @@ load_cfb_pbp_r:
 - name: completed
   type: Boolean
 - name: home_team_id
-  type: Int32
+  type: Int64
 - name: home_team
   type: String
 - name: home_team_division
@@ -5500,7 +5500,7 @@ load_cfb_pbp_r:
 - name: home_team_pregame_elo
   type: Int32
 - name: away_team_id
-  type: Int32
+  type: Int64
 - name: away_team
   type: String
 - name: away_team_division
@@ -5550,9 +5550,9 @@ load_cfb_pbp_r:
 - name: def_pos_team_timeouts_rem_before
   type: Float64
 - name: pos_team_timeouts
-  type: Int32
+  type: Float64
 - name: def_pos_team_timeouts
-  type: Int32
+  type: Float64
 - name: pos_score_diff
   type: Int32
 - name: pos_score_diff_start_end
@@ -5584,9 +5584,9 @@ load_cfb_pbp_r:
 - name: def_timeout_called
   type: Float64
 - name: offense_timeouts
-  type: Int32
+  type: Float64
 - name: defense_timeouts
-  type: Int32
+  type: Float64
 - name: off_timeouts_rem_before
   type: Float64
 - name: def_timeouts_rem_before
@@ -5932,9 +5932,9 @@ load_cfb_pbp_r:
 - name: pass_breakup_player_id
   type: Float64
 - name: pass_breakup_player
-  type: Boolean
+  type: String
 - name: pass_breakup_stat
-  type: Boolean
+  type: Int32
 - name: field_goal_attempt_player_id
   type: String
 - name: field_goal_attempt_player
