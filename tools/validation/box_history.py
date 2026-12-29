@@ -212,6 +212,35 @@ def _check_example(label: str, grade: dict) -> None:
         raise ValueError(f"invalid example values for {label}")
 
 
+def _check_coverage(label: str, grade: dict, total: int, nonzero: int) -> None:
+    """Legacy reports have no coverage block. A partial block cannot establish a clean week."""
+    counts = {
+        "conflicting_keys",
+        "official_only_rows",
+        "rebuilt_only_rows",
+        "missing_rebuilt_values",
+        "unobserved_zero_matches",
+    }
+    if counts.isdisjoint(grade) and "games_only_at_level" not in grade:
+        return
+    if any(type(grade.get(key)) is not int or grade[key] < 0 for key in counts):
+        raise ValueError(f"invalid coverage counts for {label}")
+    if (
+        grade["conflicting_keys"] > grade["repeated_rows"]
+        or grade["missing_rebuilt_values"] > total
+        or grade["unobserved_zero_matches"] > total - nonzero
+    ):
+        raise ValueError(f"impossible coverage for {label}")
+    games = grade.get("games_only_at_level", [])
+    if (
+        not isinstance(games, list)
+        or any(type(game) not in (int, str) or not str(game).strip() for game in games)
+        or len(games) != len(set(games))
+        or len(games) > grade["games"]
+    ):
+        raise ValueError(f"invalid game coverage for {label}")
+
+
 def _check_grade(label: str, grade: dict) -> None:
     """Verify the arithmetic used by box_report.grade, including NFL's player-only report."""
     for field in ("games", "games_without_box", "games_without_plays", "repeated_rows", "ours_only"):
@@ -246,6 +275,7 @@ def _check_grade(label: str, grade: dict) -> None:
     _check_rate(grade.get("exact_pct"), total, missed, label)
     _check_rate(grade.get("nonzero_exact_pct"), nonzero, missed, label)
     _check_example(label, grade)
+    _check_coverage(label, grade, total, nonzero)
 
 
 def _check_sources(sources: dict) -> None:

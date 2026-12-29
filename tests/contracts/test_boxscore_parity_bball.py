@@ -380,7 +380,7 @@ def test_dnp_only_side_and_conflicting_keys_survive_coverage_review():
     assert "conflicting box keys" in conflict and "401823340" in conflict
 
 
-@pytest.mark.parametrize("value", [0.5, -1, True, float("nan")])
+@pytest.mark.parametrize("value", [0.5, -1, True, float("nan"), [1]])
 def test_invalid_counts_cannot_cast_to_valid_box_numbers(value):
     box = _fixture("nba")["team_box"].with_columns(assists=pl.lit(value))
     with pytest.raises(ValueError, match="assists"):
@@ -415,3 +415,21 @@ def test_entirely_missing_splits_still_cost_every_official_row():
     assert rates["joined_n"].min() > 0
     assert rates["joined_pct"].max() == 0
     assert rates.filter(pl.col("n") > 0)["exact_pct"].max() == 0
+
+
+def test_mixed_season_read_preserves_invalid_boolean_counts(wired):
+    frame = wired("nba")
+    season = int(frame["season"][0])
+    folder = Path(os.environ["SDV_VALIDATION_BBALL_DATA_ROOT"]) / "nba" / "team_box"
+    old = _fixture("nba")["team_box"].with_columns(
+        season=pl.lit(season - 1),
+        game_id=pl.col("game_id").cast(pl.Int64) - 100,
+        assists=pl.lit(True),
+    )
+    old.write_parquet(folder / f"team_box_{season - 1}.parquet")
+    combined = bb.read_box("nba", "team_box", [season - 1, season])
+    issues = []
+    rates = bb.measure(pl.DataFrame(), pl.DataFrame(), combined, None, issues=issues)
+    assert "assists" in issues[0] and str(season - 1) in issues[0]
+    counts = rates.filter(pl.col("stat") == "assisted_fgm").sort("season")
+    assert counts["n"].to_list() == [0, 4]

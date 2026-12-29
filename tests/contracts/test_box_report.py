@@ -364,6 +364,7 @@ def test_bad_player_keys_do_not_hide_team_results(rush_rows, missing):
 def test_equal_game_counts_must_describe_the_same_games(rush_rows, tmp_path):
     team, player = rush_rows.head(1).drop("player_id"), rush_rows.tail(1)
     levels = box_report.grade({"team": (team, team, ["rush_yards"]), "player": (player, player, ["rush_yards"])})
+    assert not box_report._comparable_counts(levels)
     assert levels["team"]["games_only_at_level"] == [401872657]
     assert levels["player"]["games_only_at_level"] == [401873053]
     assert "games only at this level: 1" in _table(levels)
@@ -382,3 +383,21 @@ def test_unjoinable_player_keys_preserve_other_levels(rush_rows):
         levels = box_report.grade({"team": (team, team, ["rush_yards"]), "player": (ours, box, ["rush_yards"])})
         assert levels["team"]["games"] == 2
         assert "error" in levels["player"]
+
+
+def test_archived_coverage_checks_allow_legacy_but_reject_partial_counts(rush_rows):
+    from tools.validation.box_history import _check_grade
+
+    level = box_report.grade({"player": (rush_rows, rush_rows, ["rush_yards", "rush_tds"])})["player"]
+    _check_grade("player", level)
+    for changed in (
+        dict(level, unobserved_zero_matches=3),
+        dict(level, missing_rebuilt_values=False),
+        dict(level, conflicting_keys=1),
+        dict(level, games_only_at_level=[401872657, 401872657]),
+    ):
+        with pytest.raises(ValueError, match="coverage"):
+            _check_grade("player", changed)
+    del level["rebuilt_only_rows"]
+    with pytest.raises(ValueError, match="coverage"):
+        _check_grade("player", level)

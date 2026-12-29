@@ -268,7 +268,9 @@ def test_one_unknown_passer_does_not_turn_into_a_zero(captured, tmp_path):
 
 
 @pytest.mark.parametrize("value", ["17/24/3", "17/", "25/24", "-1/24"])
-def test_bad_espn_pair_has_no_usable_half(captured, tmp_path, value):
+def test_bad_espn_pair_has_no_usable_half(captured, tmp_path, value, monkeypatch):
+    from tools.validation import registry
+
     path = tmp_path / "nfl/espn/team_box/team_box_2026.parquet"
     rows = pl.read_parquet(path)
     rows.with_columns(completionAttempts=pl.col("completionAttempts").replace("17/24", value)).write_parquet(path)
@@ -276,6 +278,9 @@ def test_bad_espn_pair_has_no_usable_half(captured, tmp_path, value):
     assert box.select("espn_completions", "espn_pass_attempts").rows() == [(23, 33), (None, None)]
     findings = bpn.run(bpn.DATASET, captured, _ctx())
     assert any("espn_completions: 1 missing or invalid pairs" in f.message for f in _warns(findings))
+    monkeypatch.setattr(registry, "resolve", lambda _: (captured, None))
+    monkeypatch.setattr(bpn, "refresh", lambda *args, **kwargs: pytest.fail("wrote invalid floors"))
+    assert bpn._refresh(accept_worse=True) == 3
 
 
 def test_conflicting_repeats_cannot_choose_the_passing_grade(captured):
@@ -308,7 +313,15 @@ def test_bad_passer_cannot_offset_another_passer(captured, tmp_path, bad):
     path = tmp_path / "nfl/espn/adv_passing/adv_passing_2026.parquet"
     rows = pl.read_parquet(path).filter(pl.col("pos_team_id") == 26)
     value = pl.lit(bad) if bad is True else pl.when(pl.col("Att") == 2).then(bad).otherwise("Comp")
-    team = bpn._passing_totals(rows.with_columns(Comp=value))
+    team = bpn._passing_totals(bpn._passing_counts(rows.with_columns(Comp=value)))
     assert team["completions"].item() is None
     if bad == 3:
         assert team["pass_attempts"].item() is None
+
+
+def test_mixed_season_read_cannot_promote_boolean_ids(captured, tmp_path):
+    folder = tmp_path / "nfl/espn/team_box"
+    box = pl.read_parquet(folder / "team_box_2026.parquet")
+    box.with_columns(team_id=pl.lit(True)).write_parquet(folder / "team_box_2025.parquet")
+    with pytest.raises(ValueError, match="team_id"):
+        bpn.espn_box([2025, 2026])

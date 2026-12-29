@@ -537,6 +537,8 @@ def _comparable_counts(levels):
     """Require the same games at each level and meaningful per-stat denominators."""
     games = None
     for row in levels.values():
+        if row.get("games_only_at_level"):
+            return False
         count = row.get("games")
         if type(count) is not int or count <= 0 or (games is not None and games != count):
             return False

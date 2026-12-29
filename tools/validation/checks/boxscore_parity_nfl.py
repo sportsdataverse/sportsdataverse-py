@@ -154,8 +154,13 @@ def _read(table: str, seasons: list[int], columns: list[str]) -> pl.DataFrame | 
     paths = sorted(p for s in seasons for p in glob.glob(f"{root}/{table}/{table}_{s}.parquet"))
     if not paths:
         return None
-    frame = pl.concat([pl.read_parquet(p, columns=columns) for p in paths], how="vertical_relaxed")
-    return _ids(frame, table, [k for k in ("game_id", "team_id", "pos_team_id") if k in columns])
+    keys = [k for k in ("game_id", "team_id", "pos_team_id") if k in columns]
+    frames = []
+    for path in paths:
+        # A relaxed union can otherwise promote Boolean keys and counts to integers.
+        frame = _ids(pl.read_parquet(path, columns=columns), table, keys)
+        frames.append(_passing_counts(frame) if table == "adv_passing" else frame)
+    return pl.concat(frames, how="vertical_relaxed")
 
 
 def _split(col: str, sep: str, names: tuple[str, str]) -> list[pl.Expr]:
@@ -167,8 +172,8 @@ def _split(col: str, sep: str, names: tuple[str, str]) -> list[pl.Expr]:
     return [pl.when(valid).then(value).alias(name) for value, name in zip((left, right), names, strict=True)]
 
 
-def _passing_totals(passing: pl.DataFrame) -> pl.DataFrame:
-    """One unknown count makes its sum unknown. Impossible pairs invalidate both sums."""
+def _passing_counts(passing: pl.DataFrame) -> pl.DataFrame:
+    """Normalize each raw count before combining files."""
     schema = passing.schema
 
     def count(name: str) -> pl.Expr:
@@ -181,12 +186,17 @@ def _passing_totals(passing: pl.DataFrame) -> pl.DataFrame:
             valid &= c(name) == value
         return pl.when(valid).then(value)
 
+    return passing.with_columns(Comp=count("Comp"), Att=count("Att"))
+
+
+def _passing_totals(passing: pl.DataFrame) -> pl.DataFrame:
+    """One unknown count makes its sum unknown. Impossible pairs invalidate both sums."""
+
     def total(name: str) -> pl.Expr:
         possible = (c("Comp") <= c("Att")).fill_null(True)
         return pl.when((possible & c(name).is_not_null()).all()).then(c(name).sum())
 
-    lines = passing.with_columns(Comp=count("Comp"), Att=count("Att"))
-    return lines.group_by("game_id", team_id=c("pos_team_id")).agg(
+    return passing.group_by("game_id", team_id=c("pos_team_id")).agg(
         completions=total("Comp"),
         pass_attempts=total("Att"),
     )
@@ -488,7 +498,17 @@ def _refresh(*, accept_worse: bool | tuple[str, ...] = False) -> int:
     from tools.validation.registry import resolve
 
     frame, _ = resolve(DATASET)
-    return refresh(DATASET, _measure_frame(frame), floor_path(), DEFAULT_TOLERANCE_PP, accept_worse=accept_worse)
+    issues: list[str] = []
+    try:
+        measured = _measure_frame(frame, issues)
+    except _InvalidBox as exc:
+        print(exc)
+        return 3
+    if issues:
+        for message in issues:
+            print(message)
+        return 3
+    return refresh(DATASET, measured, floor_path(), DEFAULT_TOLERANCE_PP, accept_worse=accept_worse)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -498,7 +518,7 @@ def main(argv: list[str] | None = None) -> int:
         argv: Arguments (default ``sys.argv[1:]``).
 
     Returns:
-        Process exit code: 0 on success, 2 when nothing was written.
+        Exit 0 on success, 2 for missing inputs, 3 for a blocked floor refresh.
     """
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     g = ap.add_mutually_exclusive_group(required=True)

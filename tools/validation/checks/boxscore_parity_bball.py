@@ -201,7 +201,21 @@ def read_box(league: str, table: str, seasons: list[int]) -> pl.DataFrame | None
     paths = sorted(p for s in seasons for p in glob.glob(f"{root}/{league}/{table}/{table}_{s}.parquet"))
     if not paths:
         return None
-    return pl.concat([pl.read_parquet(p) for p in paths], how="diagonal_relaxed")
+    # A relaxed union can turn Boolean counts into plausible ones and zeros.
+    # Keep invalidity on the original row so sampling and DNP filtering still apply.
+    fields = STATS["espn_team" if table == "team_box" else "espn_player"]
+    boxes = []
+    for path in paths:
+        box = pl.read_parquet(path)
+        schema = box.schema
+        checks = {}
+        for _, field in fields.values():
+            if field in schema:
+                checks[f"__invalid_{field}"] = _invalid_count(field, schema[field])
+                if not (schema[field].is_numeric() or schema[field] == pl.String):
+                    checks[field] = pl.lit(None, dtype=pl.Int64)
+        boxes.append(box.with_columns(**checks))
+    return pl.concat(boxes, how="diagonal_relaxed")
 
 
 def sample(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
@@ -288,7 +302,11 @@ def _rates(
     else:
         mine = gop.select(*key, *[c(g).alias(s) for s, (g, _) in stats.items()])
     schema = espn.schema
-    invalid = {e: _invalid_count(e, schema[e]) for _, e in stats.values()}
+    invalid = {}
+    for _, field in stats.values():
+        bad = _invalid_count(field, schema[field])
+        marker = f"__invalid_{field}"
+        invalid[field] = bad | c(marker).fill_null(False) if marker in schema else bad
     for row in espn.group_by("season").agg(**{e: bad.sum() for e, bad in invalid.items()}).sort("season").to_dicts():
         season = row.pop("season")
         if not any(row.values()):
@@ -299,7 +317,11 @@ def _rates(
         issues.append(message)
     # Withhold only the affected season's metric. Dropping damaged rows could improve its rate.
     as_int = {
-        f"espn_{s}": pl.when(~invalid[e].any().over("season")).then(c(e).cast(pl.Int64, strict=False))
+        f"espn_{s}": (
+            pl.when(~invalid[e].any().over("season")).then(c(e).cast(pl.Int64, strict=False))
+            if schema[e].is_numeric() or schema[e] == pl.String
+            else pl.lit(None, dtype=pl.Int64)
+        )
         for s, (_, e) in stats.items()
     }
     theirs = espn.select(*key, season=c("season").cast(pl.Int64), **as_int)
