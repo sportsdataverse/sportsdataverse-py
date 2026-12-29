@@ -530,10 +530,18 @@ def test_null_clock_takes_its_periods_own_clock(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_null_clock_opening_overtime_does_not_inherit_regulations_zero() -> None:
-    """WNBA 401736329, a real overtime game: overtime's first play keeps an overtime clock."""
+    """WNBA 401736329, a real overtime game: the plays that open overtime keep an overtime clock."""
     pbp = pl.read_parquet(FIX.parent / "nba_prediction" / "historical_wp.parquet")
     pbp = pbp.filter(pl.col("game_id") == 401736329).sort("order_index")
-    i = int((pbp["period_number"] == 5).arg_true()[0])
-    out, known = _scored_without_clock(pbp, i, i + 1, league="wnba")
-    assert pbp["start_quarter_seconds_remaining"][i + 1] > 200
-    assert out["home_win_prob"].to_list() == known["home_win_prob"].to_list()
+    pbp = pbp.with_row_index("row")
+    first = int((pbp["period_number"] == 5).arg_true()[0])
+    behind = first + 2  # overtime's first basket, away side up 2 with 280 seconds left
+    assert (pbp["home_score"][behind] - pbp["away_score"][behind], pbp["start_quarter_seconds_remaining"][behind]) == (
+        -2,
+        280,
+    )
+    clocks = ["start_game_seconds_remaining", "start_quarter_seconds_remaining"]
+    opening = pl.col("row").is_between(first, behind)
+    holed = pbp.with_columns(pl.when(opening).then(None).otherwise(pl.col(c)).alias(c) for c in clocks)
+    given, filled = (gp.score_win_prob(p, league="wnba")["home_win_prob"][behind] for p in (pbp, holed))
+    assert filled == pytest.approx(given, abs=0.05)

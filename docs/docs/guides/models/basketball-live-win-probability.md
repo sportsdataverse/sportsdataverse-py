@@ -101,7 +101,7 @@ loss went from 0.553 to 0.484 (home court only).
 
 **The NBA formula against the trees it replaced** (December 2026). The trees went by the pregame number alone when a team
 started under about 17% or over about 91%: a 10% underdog up 25 with five minutes left still showed 15%. The formula
-shows 99.6%. Here each game counts once, so the log loss differs from the first table:
+shows over 99%. Here each game counts once, so the log loss differs from the first table:
 
 | Season | Games | Formula | Trees | Difference (two standard errors) |
 |---|---|---|---|---|
