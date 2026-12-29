@@ -395,7 +395,10 @@ def test_changed_league_render_matches_complete_reference(first_render, tmp_path
 def test_changed_docs_fall_back_to_full_for_shared_inputs(monkeypatch):
     from tools.hooks import check_changed_docs as preview
 
-    assert preview.changed_leagues(["sportsdataverse/mbb/mbb_ratings.py"], generate._doc_leagues()) == {"mbb", "wbb"}
+    for module in ("mbb_ratings", "mbb_rapm"):
+        path = f"sportsdataverse/mbb/{module}.py"
+        assert preview.changed_leagues([path], generate._doc_leagues()) == {"mbb", "wbb"}
+        assert preview.changed_leagues([path], ["mbb"]) == {"mbb"}
     marker = ["nba/reference/additional/analytics.md"]
     monkeypatch.setattr(generate, "_docs_stale", lambda: marker)
     for shared in ("tools/codegen/templates/autodoc_page.md.jinja", "sportsdataverse/__init__.py"):

@@ -201,18 +201,9 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
         ``x_coord`` / ``y_coord`` in feet.
     """
     if pbp.height == 0:
-        return pbp.with_columns(
-            x_coord_original=pl.lit(None, dtype=pl.Float64),
-            y_coord_original=pl.lit(None, dtype=pl.Float64),
-            x_coord_neutral=pl.lit(None, dtype=pl.Float64),
-            y_coord_neutral=pl.lit(None, dtype=pl.Float64),
-            x_coord_fixed=pl.lit(None, dtype=pl.Float64),
-            y_coord_fixed=pl.lit(None, dtype=pl.Float64),
-            x_coord_right=pl.lit(None, dtype=pl.Float64),
-            y_coord_right=pl.lit(None, dtype=pl.Float64),
-            x_coord_vertical=pl.lit(None, dtype=pl.Float64),
-            y_coord_vertical=pl.lit(None, dtype=pl.Float64),
-        )
+        empty = pl.lit(None, dtype=pl.Float64)
+        suffixes = ("original", "neutral", "fixed", "right", "vertical")
+        return pbp.with_columns(empty.alias(f"{axis}_coord_{name}") for name in suffixes for axis in ("x", "y"))
 
     ox, oy = _canvas_coords(pbp)
     # Intermediate transformed coordinates (R lines 489-490):

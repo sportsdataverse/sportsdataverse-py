@@ -720,7 +720,7 @@ proj.sort("proj_box_bpm", descending=True).head(15)
 
 Adaptively pick a ridge-regression lambda and blend in the RAPM priors.
 
-This port of `RapmUtils.pickRidgeRegression` (RapmUtils.ts lines 1001–1540)
+This port of `RapmUtils.pickRidgeRegression` (RapmUtils.ts lines 1001-1540)
 fits each side on every eligible lineup. It scales the penalty grid by
 the mean singular value of the designs. Each step solves the ridge
 system, blends strong priors and reconciles possession-weighted
@@ -732,7 +732,7 @@ The search stops when either condition holds:
   For offense below 200 possessions, the cutoff is 1.35. This rolls
   back **only the solver matrix and penalty** to the preceding fit.
   Player ratings and standard errors stay at the current step, as in
-  RapmUtils.ts lines 1443–1448 and 1483–1484.
+  RapmUtils.ts lines 1443-1448 and 1483-1484.
 - The mean absolute change in player ratings falls below 0.061 on
   offense or 0.091 on defense. This keeps the current fit.
 

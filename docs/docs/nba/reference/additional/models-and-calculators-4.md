@@ -89,20 +89,20 @@ print(rating.sort("reml_rapm", descending=True).head())
 Project each pick's rookie and second-season value and rookie minutes from his pick.
 
 The curves fit by `tools/models/nba_draft/fit_pick_curve.py` on
-the 2003–2015 classes use only overall pick. Rookie value and minutes
+the 2003-2015 classes use only overall pick. Rookie value and minutes
 describe the first season played, even after an injury or delayed
 debut. Second-season value uses its own curve scaled by 1.0468
-(the 2011–2015 classes' mean). The 80% intervals use training
-residual quantiles for picks 1–14, 15–30 and 31–60.
+(the 2011-2015 classes' mean). The 80% intervals use training
+residual quantiles for picks 1-14, 15-30 and 31-60.
 
 **Use the values for ranking.** Every curve preserves pick order.
-On the 2016–2019 holdout, rookie value and pick both had Spearman
+On the 2016-2019 holdout, rookie value and pick both had Spearman
 correlation 0.477. The level gate failed its ±15% requirement.
 Rookie value was 35% low (-0.350) and second-season value 27% low
 (-0.270, previously -0.303). Both 80% intervals covered 0.800
 of observations despite the low centers. Later classes may have
 larger bias as box values rise. The four-season draft model was
-42% low on 2020–2022. See `tools/models/nba_draft/REGATE_PREREGISTRATION.md`.
+42% low on 2020-2022. See `tools/models/nba_draft/REGATE_PREREGISTRATION.md`.
 
 `sportsdataverse.nba.nba_availability.nba_availability` reports
 availability in the season ending `draft_year + 1` separately

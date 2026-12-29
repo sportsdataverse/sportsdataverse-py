@@ -778,14 +778,10 @@ def _execute_download(
                 continue
             return response, status
         except NoDataError:
-            # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
-            # answer — retrying cannot change it and only amplifies load against a
-            # rate-limited host. Fail fast instead of burning the retry budget.
+            # A 404, including an ESPN error body, is definitive.
             raise
         except ValueError as e:
-            # A malformed request (requests' MissingSchema / InvalidURL / InvalidSchema /
-            # InvalidHeader are all ValueErrors) fails the same way every time: raise it
-            # now instead of retrying it with backoff for ~50 s (A-L30).
+            # Malformed requests fail identically on every attempt (A-L30).
             _redact_exception(e)
             raise
         except Exception as e:
