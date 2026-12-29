@@ -5550,9 +5550,9 @@ load_cfb_pbp_r:
 - name: def_pos_team_timeouts_rem_before
   type: Float64
 - name: pos_team_timeouts
-  type: Float64
+  type: Int32
 - name: def_pos_team_timeouts
-  type: Float64
+  type: Int32
 - name: pos_score_diff
   type: Int32
 - name: pos_score_diff_start_end
@@ -5584,9 +5584,9 @@ load_cfb_pbp_r:
 - name: def_timeout_called
   type: Float64
 - name: offense_timeouts
-  type: Float64
+  type: Int32
 - name: defense_timeouts
-  type: Float64
+  type: Int32
 - name: off_timeouts_rem_before
   type: Float64
 - name: def_timeouts_rem_before

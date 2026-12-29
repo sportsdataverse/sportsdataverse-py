@@ -28,3 +28,16 @@ def test_team_ids_are_whole_numbers_when_the_files_store_text(monkeypatch) -> No
     out = cfb_loaders.load_cfb_pbp_r([2024, 2025])
     assert out.schema == {"home_team_id": pl.Int64, "away_team_id": pl.Int64}
     assert out.rows() == [(333, 61), (2, 2032)]
+
+
+def test_timeouts_are_whole_numbers_when_a_file_stores_doubles(monkeypatch) -> None:
+    """2021, 2022, 2025 and 2026 hold the four timeout counts as doubles, the other seasons as Int32."""
+    cols = ["pos_team_timeouts", "def_pos_team_timeouts", "offense_timeouts", "defense_timeouts"]
+    seasons = {
+        "2024": pl.DataFrame({c: [3, 2] for c in cols}, schema=dict.fromkeys(cols, pl.Int32)),
+        "2025": pl.DataFrame({c: [1.0, None] for c in cols}),
+    }
+    monkeypatch.setattr(cfb_loaders, "_read_release_parquet", lambda url: seasons[url[-12:-8]])
+    out = cfb_loaders.load_cfb_pbp_r([2024, 2025])
+    assert out.schema == dict.fromkeys(cols, pl.Int32)
+    assert out["offense_timeouts"].to_list() == [3, 2, 1, None]

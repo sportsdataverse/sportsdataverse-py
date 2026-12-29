@@ -9470,8 +9470,8 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
         |scoring                          |Boolean |
         |pos_team_timeouts_rem_before     |Float64 |
         |def_pos_team_timeouts_rem_before |Float64 |
-        |pos_team_timeouts                |Float64 |
-        |def_pos_team_timeouts            |Float64 |
+        |pos_team_timeouts                |Int32   |
+        |def_pos_team_timeouts            |Int32   |
         |pos_score_diff                   |Int32   |
         |pos_score_diff_start_end         |Float64 |
         |offense_play                     |String  |
@@ -9487,8 +9487,8 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
         |defense_conference               |String  |
         |off_timeout_called               |Float64 |
         |def_timeout_called               |Float64 |
-        |offense_timeouts                 |Float64 |
-        |defense_timeouts                 |Float64 |
+        |offense_timeouts                 |Int32   |
+        |defense_timeouts                 |Int32   |
         |off_timeouts_rem_before          |Float64 |
         |def_timeouts_rem_before          |Float64 |
         |rusher_player_name               |String  |

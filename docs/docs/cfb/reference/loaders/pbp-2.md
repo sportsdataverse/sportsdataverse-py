@@ -165,8 +165,8 @@ Release: [cfbfastR_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-d
 | `scoring` | Boolean | TRUE when the play results in a score (TD, FG, safety, two-point conversion). |
 | `pos_team_timeouts_rem_before` | Float64 | Possession team timeouts remaining before the play. |
 | `def_pos_team_timeouts_rem_before` | Float64 | Defensive team timeouts remaining before the play. |
-| `pos_team_timeouts` | Float64 | Possession team timeouts remaining after the play. |
-| `def_pos_team_timeouts` | Float64 | Defensive team timeouts remaining after the play. |
+| `pos_team_timeouts` | Int32 | Possession team timeouts remaining after the play. |
+| `def_pos_team_timeouts` | Int32 | Defensive team timeouts remaining after the play. |
 | `pos_score_diff` | Int32 | Score differential from the possession team's perspective. |
 | `pos_score_diff_start_end` | Float64 | Score differential aggregated from start to end of the play. |
 | `offense_play` | String | Offensive team name as labeled by CFBD on the play. |
@@ -182,8 +182,8 @@ Release: [cfbfastR_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-d
 | `defense_conference` | String | Conference name of the defense (e.g. "SEC", "ACC"). |
 | `off_timeout_called` | Float64 | Binary flag for an offensive timeout called during the play. |
 | `def_timeout_called` | Float64 | Binary flag for a defensive timeout called during the play. |
-| `offense_timeouts` | Float64 | Timeouts remaining for the offense at the end of the play. |
-| `defense_timeouts` | Float64 | Timeouts remaining for the defense at the end of the play. |
+| `offense_timeouts` | Int32 | Timeouts remaining for the offense at the end of the play. |
+| `defense_timeouts` | Int32 | Timeouts remaining for the defense at the end of the play. |
 | `off_timeouts_rem_before` | Float64 | Offense timeouts remaining before the play. |
 | `def_timeouts_rem_before` | Float64 | Defense timeouts remaining before the play. |
 | `rusher_player_name` | String | Name of the rusher on a rushing play. |
