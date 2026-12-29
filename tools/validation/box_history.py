@@ -12,19 +12,44 @@ from collections.abc import Iterable
 import hashlib
 import io
 import json
+import math
 import zipfile
+import zlib
 
 import polars as pl
 from datetime import date
 from pathlib import Path
 
-from tools.main_checks import timestamp
+from tools.main_checks import has_attempt, timestamp
 from tools.validation.box_audit import verified_detail
-from tools.validation.box_report import SOURCES, trend, valid_asset_metadata
+from tools.validation.box_report import ESPN_BASKETBALL, SOURCES, trend, valid_asset_metadata
 from tools.weekly_checks import Audit, artifact, pages
 
 
 Ledger = dict[str, set[tuple[str, ...]]]
+# Corrupt compressed streams can fail on read despite a valid ZIP index.
+_BAD_EVIDENCE = (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError, zlib.error, EOFError)
+
+
+def _evidence_json(raw: bytes) -> dict:
+    """Never pick a winning value from two conflicting receipts."""
+
+    def unique(pairs: list[tuple[str, object]]) -> dict:
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("duplicate JSON key")
+        return result
+
+    def finite(value: str) -> float:
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError("non-finite JSON value")
+        return number
+
+    result = json.loads(raw, object_pairs_hook=unique, parse_constant=finite, parse_float=finite)
+    if not isinstance(result, dict):
+        raise ValueError("expected a JSON object")
+    return result
 
 
 def _recurring(ledgers: Iterable[set[tuple[str, ...]]]) -> list[dict]:
@@ -54,12 +79,23 @@ def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None, *, lega
                 if level not in levels:
                     continue
                 stem = f"{name}-{level}"
-                summary = json.loads(archive.read(stem + ".json"))
+                summary = _evidence_json(archive.read(stem + ".json"))
                 keys = ["game_id", "team_id"] + (["player_id"] if level == "player" else [])
                 # Older archives carry the verified run digest only.
                 rows, counts[stem] = verified_detail(
                     summary, archive.read(stem + ".parquet"), level, stem, legacy=legacy
                 )
+                # The grade counts shared games. Each also needs a row on both
+                # sides of the audit, in addition to unpaired games and repeats.
+                grade = levels[level]
+                games = grade.get("games", 0)
+                # Each official stat counted by grade must fit within the
+                # unique shared rows, even when some games have many players.
+                graded = max((metric["n"] for metric in grade.get("stats", {}).values()), default=0)
+                official = max(games, graded) + grade.get("games_without_plays", 0) + grade.get("repeated_rows", 0)
+                rebuilt = games + grade.get("games_without_box", 0)
+                if summary["official"] < official or summary["rebuilt"] < rebuilt:
+                    raise ValueError(f"detail rows cannot cover reported games for {stem}")
                 if ledger is not None:
                     # Review identity is independent of changes to the reported
                     # values. Never combine players, teams or finding kinds.
@@ -123,6 +159,75 @@ def _input_problem(name: str, source: dict) -> str | None:
     return "missing receipts for " + ", ".join(missing) if missing else None
 
 
+def _check_rate(value: object, count: int, missed: int, label: str) -> None:
+    if count == 0 and value is None and missed == 0:
+        return  # The producer records no rate for a stat with only zeros.
+    if (
+        not isinstance(value, (int, float))
+        or isinstance(value, bool)
+        or not 0 <= value <= 100
+        or not count
+        or not math.isclose(value, 100 * (count - missed) / count, rel_tol=0, abs_tol=1e-9)
+    ):
+        raise ValueError(f"rate disagrees with miss count for {label}")
+
+
+def _check_grade(label: str, grade: dict) -> None:
+    """Verify the arithmetic used by box_report.grade, including NFL's player-only report."""
+    for field in ("games", "games_without_box", "games_without_plays", "repeated_rows", "ours_only"):
+        if type(grade.get(field)) is not int or grade[field] < 0:
+            raise ValueError(f"invalid {field} for {label}")
+    stats, misses = grade.get("stats"), grade.get("misses")
+    if not grade["games"] or not isinstance(stats, dict) or not stats or not isinstance(misses, dict):
+        raise ValueError(f"missing games, statistics or misses for {label}")
+    if not misses.keys() <= stats.keys():
+        raise ValueError(f"unknown missed statistic for {label}")
+    total = nonzero = missed = 0
+    for stat, metric in stats.items():
+        if not stat.strip() or not isinstance(metric, dict):
+            raise ValueError(f"invalid statistic for {label}")
+        n, nz, diff = metric.get("n"), metric.get("nonzero_n"), misses.get(stat, 0)
+        # Any difference implies at least one side was nonzero.
+        if any(type(v) is not int for v in (n, nz, diff)) or not 0 <= diff <= nz <= n or not n:
+            raise ValueError(f"invalid counts for {label}.{stat}")
+        _check_rate(metric.get("exact_pct"), n, diff, f"{label}.{stat}")
+        _check_rate(metric.get("nonzero_exact_pct"), nz, diff, f"{label}.{stat}")
+        total += n
+        nonzero += nz
+        missed += diff
+    _check_rate(grade.get("exact_pct"), total, missed, label)
+    _check_rate(grade.get("nonzero_exact_pct"), nonzero, missed, label)
+
+
+def _check_sources(sources: dict) -> None:
+    for name, source in sources.items():
+        if source.get("error") and "levels" not in source:
+            continue  # Retain the failed source for trend reporting.
+        levels = source.get("levels")
+        expected = {"player"} if name == "ESPN NFL players" else {"team", "player"}
+        if not isinstance(levels, dict) or set(levels) != expected:
+            raise ValueError(f"invalid levels for {name}")
+        for level, grade in levels.items():
+            label = f"{name}-{level}"
+            if not isinstance(grade, dict):
+                raise ValueError(f"invalid grade for {label}")
+            if "error" in grade:
+                if grade.get("error") and "stats" not in grade:
+                    continue
+                raise ValueError(f"ambiguous grade for {label}")
+            _check_grade(label, grade)
+
+
+def _detail_sources(report: dict) -> dict:
+    """Current archives also cover eight basketball tables outside the six-source trend."""
+    if "detail_format" not in report:
+        return report["sources"]
+    if report["detail_format"] != "sha256":
+        raise ValueError("unknown detail format")
+    samples = {name: {"levels": {"team": {}, "player": {}}} for name in ESPN_BASKETBALL}
+    return {**report["sources"], **samples}
+
+
 def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[date, bytes, dict]:
     if run["run_attempt"] != 1 or run["status"] != "completed":
         raise ValueError("retried or incomplete run")
@@ -133,9 +238,12 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
         if archive.namelist() != ["box_report.json"] or archive.infolist()[0].file_size > 4_000_000:
             raise ValueError("unexpected box report archive")
         content = archive.read("box_report.json")
-    report = json.loads(content)
+    report = _evidence_json(content)
     day = date.fromisoformat(report["date"])
-    if not timestamp(run["created_at"]).date() <= day <= timestamp(run["updated_at"]).date():
+    if not isinstance(run.get("updated_at"), str):
+        raise ValueError("missing update time")
+    created, updated = timestamp(run["created_at"]), timestamp(run["updated_at"])
+    if updated < created or not created.date() <= day <= updated.date():
         raise ValueError("report outside run dates")
     if (
         not isinstance(report["complete"], bool)
@@ -144,33 +252,24 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
         or not all(isinstance(row, dict) for row in report["sources"].values())
     ):
         raise ValueError("inconsistent sources or completion flag")
+    _check_sources(report["sources"])
     # Keep the aggregate even when the optional row audit failed or was not yet published.
     try:
         name = f"box-audit-{rid}-{run['run_attempt']}"
         details, proof = artifact(run, audit, files, name)
         path = directory / f"{name}.zip"
         _retain(path, details)
-        if report.get("detail_format", "sha256") != "sha256":
-            raise ValueError("unknown detail format")
         verified = dict(
             proof,
             file=path.name,
-            counts=_check_rows(details, report["sources"], ledger, legacy="detail_format" not in report),
+            counts=_check_rows(details, _detail_sources(report), ledger, legacy="detail_format" not in report),
             revision=run["head_sha"],
             run=rid,
             attempt=run["run_attempt"],
         )
         _retain(directory / f"details-{rid}.json", (json.dumps(verified, indent=2, sort_keys=True) + "\n").encode())
         provenance["details"] = verified
-    except (
-        OSError,
-        ValueError,
-        KeyError,
-        TypeError,
-        zipfile.BadZipFile,
-        pl.exceptions.PolarsError,
-        pl.exceptions.PanicException,
-    ) as exc:
+    except (*_BAD_EVIDENCE, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         provenance["details_unverified"] = str(exc)
     provenance["report_complete"] = report["complete"]
     provenance["source_errors"] = {name: row["error"] for name, row in report["sources"].items() if row.get("error")}
@@ -195,16 +294,24 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
     entries = []
     paths = []
     seen = set()
+    seen_runs: set[int] = set()
     ledgers = []
     for run in runs:
-        if (run["path"], run["head_branch"], run["event"]) != (
+        if not isinstance(run, dict) or (run.get("path"), run.get("head_branch"), run.get("event")) != (
             ".github/workflows/validation-cron.yml",
             "main",
             "schedule",
         ):
             raise ValueError("expected scheduled validation on main")
-        entry = {"run": run["id"], "revision": run["head_sha"], "created": run["created_at"]}
+        entry = {"run": run.get("id"), "revision": run.get("head_sha"), "created": run.get("created_at")}
         entries.append(entry)
+        if not has_attempt(run) or not isinstance(run.get("created_at"), str):
+            entry["unverified"] = "invalid run identity, attempt or creation time"
+            continue
+        if run["id"] in seen_runs:
+            entry["unverified"] = "duplicate scheduled run"
+            continue
+        seen_runs.add(run["id"])
         entry.update(
             workflow=run["path"],
             attempt=run["run_attempt"],
@@ -239,7 +346,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
             entry.update(provenance)
             if not provenance["report_complete"] or provenance["source_errors"] or provenance["input_errors"]:
                 entry["incomplete"] = "incomplete report, unavailable source or invalid inputs"
-        except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
+        except _BAD_EVIDENCE as exc:
             entry["unverified"] = str(exc)
 
     result = trend(paths)

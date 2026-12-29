@@ -56,6 +56,18 @@ a game roster but absent from that team's season snapshot needs review for
 transfers or trades. Findings count affected rows per check and show up to
 ten examples. Findings can overlap.
 
+If the schedule includes a Boolean `play_by_play_available` column, missing
+games are split into advertised, unavailable and unknown (null). All three
+still require review. A missing play number or tied last play leaves the
+ending ambiguous. Otherwise terminal conflicts are classified as incomplete,
+reversed or mismatched. No scores are swapped or filled in automatically.
+
+Invalid identities remain blocking findings. Only valid keys enter roster
+joins. Missing-player reports count affected games and distinct team and
+athlete pairs separately from rows. Duplicate participants cannot supply
+the five-player minimum. The points report separates sides with unverifiable
+totals from sides whose measured points disagree with the final.
+
 Exit 0 means clean for the supplied inputs. Exit 2 means review the JSON or
 resolve the input error on stderr and rerun with a new output path. Reconcile
 the schedule's freshness and the release timestamp separately. Keep the
