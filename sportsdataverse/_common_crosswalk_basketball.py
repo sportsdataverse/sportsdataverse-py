@@ -68,8 +68,7 @@ __all__ = [
     "fuzzy_match",
 ]
 
-#: Output column order of the ESPN+Fox player crosswalk (wbb / mbb).
-PLAYER_ESPN_FOX_COLUMNS = [
+_ESPN_PLAYER_COLUMNS = [
     "season",
     "espn_team_id",
     "team_abbreviation",
@@ -78,6 +77,8 @@ PLAYER_ESPN_FOX_COLUMNS = [
     "espn_full_name",
     "espn_jersey",
     "espn_position",
+]
+_OTHER_PLAYER_COLUMNS = [
     "fox_athlete_id",
     "fox_player",
     "fox_jersey",
@@ -88,6 +89,10 @@ PLAYER_ESPN_FOX_COLUMNS = [
     "match_confidence",
     "match_keys",
 ]
+
+#: Output column order of the ESPN+Fox player crosswalk (wbb / mbb).
+PLAYER_ESPN_FOX_COLUMNS = [*_ESPN_PLAYER_COLUMNS, *_OTHER_PLAYER_COLUMNS]
+
 
 _EASTERN = ZoneInfo("America/New_York") if ZoneInfo is not None else None
 
@@ -530,6 +535,38 @@ def _fox_detail(fox: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _espn_players(espn: pl.DataFrame, name_key: list[str], season: int) -> pl.DataFrame:
+    """Keep ESPN identifiers and player order as the anchor for every join."""
+    return espn.select(
+        pl.lit(season, dtype=pl.Int32).alias("season"),
+        pl.col("espn_team_id").cast(pl.Int32),
+        pl.col("team_abbreviation").cast(pl.Utf8),
+        pl.Series("player_name", name_key, dtype=pl.Utf8),
+        str_id(espn, "espn_athlete_id"),
+        pl.col("espn_full_name").cast(pl.Utf8),
+        str_id(espn, "espn_jersey"),
+        pl.col("espn_position").cast(pl.Utf8),
+    )
+
+
+def _fox_matches(left: pl.DataFrame, fox: pl.DataFrame, min_confidence: float, exact_tiebreak: bool) -> pl.DataFrame:
+    """Fox supplies jersey numbers but no birth dates."""
+    if not fox.height:
+        return _unmatched_like(left["id"].to_list())
+    right = _right_frame(fox, "fox_athlete_id", "fox_player", "fox_jersey", None)
+    return fuzzy_match(left, right, min_confidence, exact_tiebreak=exact_tiebreak)
+
+
+def _with_fox_detail(out: pl.DataFrame, fox: pl.DataFrame) -> pl.DataFrame:
+    if fox.height:
+        return out.join(_fox_detail(fox), on="fox_athlete_id", how="left", maintain_order="left")
+    return out.with_columns(
+        pl.lit(None, dtype=pl.Utf8).alias("fox_player"),
+        pl.lit(None, dtype=pl.Utf8).alias("fox_jersey"),
+        pl.lit(None, dtype=pl.Utf8).alias("fox_position_group"),
+    )
+
+
 def assemble_player_espn_fox(
     espn: pl.DataFrame,
     fox: pl.DataFrame,
@@ -572,24 +609,8 @@ def assemble_player_espn_fox(
             print(assemble_player_espn_fox(espn, pl.DataFrame(), 2026).columns)
     """
     name_key = _name_keys(espn, "espn_full_name")
-    left = _match_frame(espn, name_key, dob=False)
-
-    if fox.height:
-        right = _right_frame(fox, "fox_athlete_id", "fox_player", "fox_jersey", None)
-        matches = fuzzy_match(left, right, min_confidence, exact_tiebreak=exact_tiebreak)
-    else:
-        matches = _unmatched_like(left["id"].to_list())
-
-    out = espn.select(
-        pl.lit(season, dtype=pl.Int32).alias("season"),
-        pl.col("espn_team_id").cast(pl.Int32),
-        pl.col("team_abbreviation").cast(pl.Utf8),
-        pl.Series("player_name", name_key, dtype=pl.Utf8),
-        str_id(espn, "espn_athlete_id"),
-        pl.col("espn_full_name").cast(pl.Utf8),
-        str_id(espn, "espn_jersey"),
-        pl.col("espn_position").cast(pl.Utf8),
-    ).join(
+    matches = _fox_matches(_match_frame(espn, name_key, dob=False), fox, min_confidence, exact_tiebreak)
+    out = _espn_players(espn, name_key, season).join(
         matches.select(
             pl.col("left_id").alias("espn_athlete_id"),
             pl.col("right_id").alias("fox_athlete_id"),
@@ -601,20 +622,55 @@ def assemble_player_espn_fox(
         maintain_order="left",
     )
 
-    if fox.height:
-        out = out.join(_fox_detail(fox), on="fox_athlete_id", how="left", maintain_order="left")
-    else:
-        out = out.with_columns(
-            pl.lit(None, dtype=pl.Utf8).alias("fox_player"),
-            pl.lit(None, dtype=pl.Utf8).alias("fox_jersey"),
-            pl.lit(None, dtype=pl.Utf8).alias("fox_position_group"),
-        )
+    out = _with_fox_detail(out, fox)
 
     return out.with_columns(
         pl.lit(None, dtype=pl.Utf8).alias("yahoo_player_id"),
         pl.lit(None, dtype=pl.Utf8).alias("yahoo_player_name"),
         pl.lit(None, dtype=pl.Utf8).alias("match_keys"),
     ).select(PLAYER_ESPN_FOX_COLUMNS)
+
+
+def _with_stats_matches(
+    players: pl.DataFrame,
+    left: pl.DataFrame,
+    stats: pl.DataFrame,
+    prefix: str,
+    min_confidence: float,
+    exact_tiebreak: bool,
+) -> pl.DataFrame:
+    """Attach Stats identity, method and confidence before adding any Fox columns."""
+    pid, pname = f"{prefix}_player_id", f"{prefix}_player_name"
+    pjersey, ppos = f"{prefix}_jersey_num", f"{prefix}_position"
+
+    if stats.height:
+        right = _right_frame(stats, pid, pname, pjersey, f"{prefix}_birth_date")
+        m_stats = fuzzy_match(left, right, min_confidence, exact_tiebreak=exact_tiebreak)
+    else:
+        m_stats = _unmatched_like(left["id"].to_list())
+
+    return players.join(
+        m_stats.select(
+            pl.col("left_id").alias("espn_athlete_id"),
+            pl.col("right_id").alias(pid),
+            "match_method",
+            "match_confidence",
+        ),
+        on="espn_athlete_id",
+        how="left",
+        maintain_order="left",
+    ).join(
+        (
+            stats.select(
+                str_id(stats, pid), pl.col(pname).cast(pl.Utf8), str_id(stats, pjersey), pl.col(ppos).cast(pl.Utf8)
+            )
+            if stats.height
+            else pl.DataFrame(schema={pid: pl.Utf8, pname: pl.Utf8, pjersey: pl.Utf8, ppos: pl.Utf8})
+        ),
+        on=pid,
+        how="left",
+        maintain_order="left",
+    )
 
 
 def assemble_player_espn_stats_fox(
@@ -645,7 +701,9 @@ def assemble_player_espn_stats_fox(
         prefix: ``"nba"`` or ``"wnba"``.
         min_confidence: Jaro-Winkler floor for fuzzy matches.
         exact_tiebreak: hoopR (NBA) tie-breaks multiple exact hits by
-            jersey/DOB; wehoop (WNBA) does not.
+            jersey then DOB. Wehoop (WNBA) takes the first exact hit.
+            Fuzzy ties always use available jersey and DOB evidence, then
+            source order. Each source player can match only once per team.
 
     Returns:
         ``pl.DataFrame``, one row per ESPN athlete, 21 columns.
@@ -669,101 +727,29 @@ def assemble_player_espn_stats_fox(
     pjersey, ppos = f"{prefix}_jersey_num", f"{prefix}_position"
 
     name_key = _name_keys(espn, "espn_full_name")
-    left = _match_frame(espn, name_key, dob=True)
-    left_fox = _match_frame(espn, name_key, dob=False)
-
-    if stats.height:
-        right = _right_frame(stats, pid, pname, pjersey, f"{prefix}_birth_date")
-        m_stats = fuzzy_match(left, right, min_confidence, exact_tiebreak=exact_tiebreak)
-    else:
-        m_stats = _unmatched_like(left["id"].to_list())
-
-    if fox.height:
-        right_fox = _right_frame(fox, "fox_athlete_id", "fox_player", "fox_jersey", None)
-        m_fox = fuzzy_match(left_fox, right_fox, min_confidence, exact_tiebreak=exact_tiebreak)
-    else:
-        m_fox = _unmatched_like(left_fox["id"].to_list())
-
-    out = (
-        espn.select(
-            pl.lit(season, dtype=pl.Int32).alias("season"),
-            pl.col("espn_team_id").cast(pl.Int32),
-            pl.col("team_abbreviation").cast(pl.Utf8),
-            pl.Series("player_name", name_key, dtype=pl.Utf8),
-            str_id(espn, "espn_athlete_id"),
-            pl.col("espn_full_name").cast(pl.Utf8),
-            str_id(espn, "espn_jersey"),
-            pl.col("espn_position").cast(pl.Utf8),
-        )
-        .join(
-            m_stats.select(
-                pl.col("left_id").alias("espn_athlete_id"),
-                pl.col("right_id").alias(pid),
-                "match_method",
-                "match_confidence",
-            ),
-            on="espn_athlete_id",
-            how="left",
-            maintain_order="left",
-        )
-        .join(
-            (
-                stats.select(
-                    str_id(stats, pid), pl.col(pname).cast(pl.Utf8), str_id(stats, pjersey), pl.col(ppos).cast(pl.Utf8)
-                )
-                if stats.height
-                else pl.DataFrame(schema={pid: pl.Utf8, pname: pl.Utf8, pjersey: pl.Utf8, ppos: pl.Utf8})
-            ),
-            on=pid,
-            how="left",
-            maintain_order="left",
-        )
-        .join(
-            m_fox.select(pl.col("left_id").alias("espn_athlete_id"), pl.col("right_id").alias("fox_athlete_id")),
-            on="espn_athlete_id",
-            how="left",
-            maintain_order="left",
-        )
+    players = _with_stats_matches(
+        _espn_players(espn, name_key, season),
+        _match_frame(espn, name_key, dob=True),
+        stats,
+        prefix,
+        min_confidence,
+        exact_tiebreak,
+    )
+    m_fox = _fox_matches(_match_frame(espn, name_key, dob=False), fox, min_confidence, exact_tiebreak)
+    out = players.join(
+        m_fox.select(pl.col("left_id").alias("espn_athlete_id"), pl.col("right_id").alias("fox_athlete_id")),
+        on="espn_athlete_id",
+        how="left",
+        maintain_order="left",
     )
 
-    if fox.height:
-        out = out.join(_fox_detail(fox), on="fox_athlete_id", how="left", maintain_order="left")
-    else:
-        out = out.with_columns(
-            pl.lit(None, dtype=pl.Utf8).alias("fox_player"),
-            pl.lit(None, dtype=pl.Utf8).alias("fox_jersey"),
-            pl.lit(None, dtype=pl.Utf8).alias("fox_position_group"),
-        )
+    out = _with_fox_detail(out, fox)
 
     return out.with_columns(
         pl.lit(None, dtype=pl.Utf8).alias("yahoo_player_id"),
         pl.lit(None, dtype=pl.Utf8).alias("yahoo_player_name"),
         pl.lit(None, dtype=pl.Utf8).alias("match_keys"),
-    ).select(
-        [
-            "season",
-            "espn_team_id",
-            "team_abbreviation",
-            "player_name",
-            "espn_athlete_id",
-            "espn_full_name",
-            "espn_jersey",
-            "espn_position",
-            pid,
-            pname,
-            pjersey,
-            ppos,
-            "fox_athlete_id",
-            "fox_player",
-            "fox_jersey",
-            "fox_position_group",
-            "yahoo_player_id",
-            "yahoo_player_name",
-            "match_method",
-            "match_confidence",
-            "match_keys",
-        ]
-    )
+    ).select(*_ESPN_PLAYER_COLUMNS, pid, pname, pjersey, ppos, *_OTHER_PLAYER_COLUMNS)
 
 
 def pair_key(home: int | None, away: int | None) -> str | None:

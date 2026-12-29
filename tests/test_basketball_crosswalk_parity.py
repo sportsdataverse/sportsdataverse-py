@@ -556,6 +556,21 @@ def _player_espn_stats_fox(want: pl.DataFrame, prefix: str, *, exact_tiebreak: b
     return pl.concat(frames, how="diagonal_relaxed")
 
 
+def test_duplicate_names_keep_their_team_when_fox_rows_are_reversed() -> None:
+    from sportsdataverse._common_crosswalk_basketball import assemble_player_espn_fox
+
+    roster = golden("mbb_player")
+    players = roster.filter(pl.col("player_name").is_duplicated())
+    assert players.height == 73
+    exact = players.filter(pl.col("match_method") == "exact_name")
+    assert exact["player_name"].is_duplicated().any()
+    espn = exact.select(*_ESPN_PLAYER)
+    fox = distinct_where(exact, "fox_athlete_id", _FOX_PLAYER).reverse()
+    matched = assemble_player_espn_fox(espn, fox, SEASON, exact_tiebreak=True)
+    for key in ("espn_athlete_id", "fox_athlete_id"):
+        assert matched[key].to_list() == exact[key].to_list()
+
+
 def test_wnba_player_crosswalk_parity() -> None:
     want = golden("wnba_player")
     got = _player_espn_stats_fox(want, "wnba", exact_tiebreak=False)

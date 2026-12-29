@@ -193,9 +193,9 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`save_artifact`](reference/additional/models-and-calculators-3#save_artifact)
 - [`score_to_tuple`](reference/additional/models-and-calculators-3#score_to_tuple)
 - [`simulate_game`](reference/additional/models-and-calculators-3#simulate_game)
-- [`slow_regression`](reference/additional/models-and-calculators-4#slow_regression)
-- [`spearman_corr`](reference/additional/models-and-calculators-4#spearman_corr)
-- [`talent_split_mse`](reference/additional/models-and-calculators-4#talent_split_mse)
+- [`slow_regression`](reference/additional/models-and-calculators-3#slow_regression)
+- [`spearman_corr`](reference/additional/models-and-calculators-3#spearman_corr)
+- [`talent_split_mse`](reference/additional/models-and-calculators-3#talent_split_mse)
 - [`transfer_cohort`](reference/additional/models-and-calculators-4#transfer_cohort)
 - [`win_prob_from_margin`](reference/additional/models-and-calculators-4#win_prob_from_margin)
 
