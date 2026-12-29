@@ -12,7 +12,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.validation.basketball_tracking import ENDPOINTS, classify, main
+from tools.validation.basketball_tracking import ENDPOINTS, classify, inspect, main
 
 
 @pytest.fixture
@@ -67,9 +67,11 @@ def test_report_preserves_good_endpoints(tmp_path, captures):
     assert len(result) == 6
     assert all(v["listed"] == "True" for v in result)
     assert [v["status"] for v in result] == ["present"] * 3 + ["empty"] * 3
+    assert [v["empty_candidate"] for v in result] == ["False"] * 3 + ["True"] * 3
     assert main(argv) == 2
     pl.DataFrame(rows[:1]).write_parquet(schedule)
     assert main([*argv[:-1], str(tmp_path / "clean.csv")]) == 0
+    assert main([*argv[:-1], str(tmp_path / "full.csv"), "--require-opponents"]) == 1
     (tmp_path / "json/boxscoreplayertrackv3/2026/1022600001.json").unlink()
     assert main([*argv[:-1], str(tmp_path / "missing.csv")]) == 1
     pl.DataFrame([rows[0], rows[0]]).write_parquet(schedule)
@@ -97,3 +99,68 @@ def test_conflicting_empty_team_cannot_enter_recovery_queue(captures):
             assert classify(json.dumps(raw).encode(), name, game, None, None) == "wrong_team"
             return
     pytest.fail("expected a captured empty team")
+
+
+@pytest.mark.parametrize("league,season,label", [("nba", 2027, "2026-27"), ("wnba", 2027, "2027")])
+def test_schedule_game_id_must_match_league_and_start_year(tmp_path, captures, league, season, label):
+    row = dict(captures["1022600001"]["schedule"], season=label)
+    pl.DataFrame([row]).write_parquet(tmp_path / f"{league}_stats_schedule_master.parquet")
+    with pytest.raises(ValueError, match="schedule game"):
+        inspect(tmp_path, league, season)
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "1e999", '0, "teamId": 0'])
+def test_ambiguous_json_cannot_classify_as_empty(captures, value):
+    game = "1022600241"
+    name = "boxscoreplayertrackv3"
+    raw = json.dumps(captures[game][name]).replace('"teamId": 0', f'"teamId": {value}', 1)
+    assert classify(raw.encode(), name, game, None, None) == "malformed"
+
+
+def test_opposing_players_are_checked_per_matchup(captures):
+    game = "1022600001"
+    name = "boxscorematchupsv3"
+    doc = captures[game][name]
+    box = doc[ENDPOINTS[name]]
+    player = box["homeTeam"]["players"][0]
+    away = box["awayTeam"]["players"][0]
+
+    def status():
+        return classify(json.dumps(doc).encode(), name, game, None, None, require_opponents=True)
+
+    # The actual slice has only one player per team. Do not certify a full
+    # matchup list from the subset, or claim these opponents are teammates.
+    assert status() == "unlisted_opponent"
+    player["matchups"][0]["personId"] = player["personId"]
+    assert status() == "wrong_opponent"
+    player["matchups"][0]["personId"] = away["personId"]
+    away["matchups"][0]["personId"] = player["personId"]
+    assert status() == "present"
+    player["matchups"].append(player["matchups"][0])
+    assert status() == "duplicate_matchup"
+    player["matchups"].pop()
+    player["matchups"][0]["teamId"] = box["homeTeamId"]
+    assert status() == "wrong_opponent"
+    player["teamId"] = box["awayTeamId"]
+    assert status() == "wrong_team"
+
+
+def test_preserve_empty_player_lists_with_evidence_and_unconfirmed_schedule(tmp_path, captures):
+    game = "1022600241"
+    entry = captures[game]
+    name = "boxscoreplayertrackv3"
+    doc = entry[name]
+    folder = tmp_path / "json" / name / "2026"
+    folder.mkdir(parents=True)
+    (folder / f"{game}.json").write_text(json.dumps(doc))
+    for change in ({"home_team_id": None}, {"has_" + name: False}, {"has_" + name: None}):
+        pl.DataFrame([entry["schedule"] | change]).write_parquet(tmp_path / "wnba_stats_schedule_master.parquet")
+        rows = inspect(tmp_path, "wnba", 2026)
+        assert not any(row["empty_candidate"] for row in rows)
+    box = doc[ENDPOINTS[name]]
+    box["homeTeam"]["teamId"] = box["homeTeamId"]
+    assert classify(json.dumps(doc).encode(), name, game, None, None) == "partial"
+    box["homeTeam"]["teamId"] = 0
+    first = captures["1022600001"][name][ENDPOINTS[name]]["homeTeam"]["players"][0]
+    box["homeTeam"]["statistics"] = first["statistics"]
+    assert classify(json.dumps(doc).encode(), name, game, None, None) == "partial"

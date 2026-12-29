@@ -128,3 +128,58 @@ def test_charges_the_box_makes_when_nobody_is_out(play: str, caught: int, errors
     lines = box.feed_lines(payload)
     assert (lines[batting]["cs"], lines[fielding]["e"]) == (caught, errors)
     assert (lines[fielding]["cs"], lines[batting]["e"]) == (0, 0)
+
+
+@pytest.mark.parametrize("event", ["caught_stealing_2b", "pickoff_1b", "pickoff_caught_stealing_home"])
+def test_runner_ending_an_inning_does_not_cost_the_batter_an_at_bat(game: dict[str, Any], event: str) -> None:
+    pitches = pl.DataFrame(game["statcast"], infer_schema_length=None)
+    before = box.statcast_lines(pitches)
+    out = pitches.filter(pl.col("events") == "field_out").row(0, named=True)
+    side = "away" if out["inning_topbot"] == "Top" else "home"
+    target = (pl.col("at_bat_number") == out["at_bat_number"]) & (pl.col("events") == "field_out")
+    changed = pitches.with_columns(events=pl.when(target).then(pl.lit(event)).otherwise("events"))
+    before[side]["ab"] -= 1
+    assert box.statcast_lines(changed) == before
+
+
+def test_statcast_uses_last_score_even_after_a_correction(game: dict[str, Any]) -> None:
+    pitches = pl.DataFrame(game["statcast"], infer_schema_length=None)
+    prior = pl.col("at_bat_number") == pl.col("at_bat_number").min()
+    corrected = pitches.with_columns(post_home_score=pl.when(prior).then(2).otherwise("post_home_score"))
+    assert box.statcast_lines(corrected.reverse()) == box.statcast_lines(pitches)
+    missing = pitches.with_columns(post_home_score=pl.when(pl.col("at_bat_number") < 87).then("post_home_score"))
+    with pytest.raises(ValueError, match="whole count"):
+        box.statcast_lines(missing)
+
+
+def test_statcast_rejects_ambiguous_order_identity_and_result(game: dict[str, Any]) -> None:
+    pitches = pl.DataFrame(game["statcast"], infer_schema_length=None)
+    for invalid in (
+        pl.concat([pitches, pitches.head(1)]),
+        pitches.with_columns(game_pk=pl.col("at_bat_number")),
+        pitches.with_columns(pitch_number=pl.lit(None, dtype=pl.Int64)),
+        pitches.with_columns(inning_topbot=pl.lit(None, dtype=pl.String)),
+        pitches.with_columns(events=pl.lit("unknown")),
+    ):
+        with pytest.raises(ValueError, match="Statcast"):
+            box.statcast_lines(invalid)
+
+
+def test_unreported_errors_and_bad_batting_cells_cannot_become_zero(game: dict[str, Any]) -> None:
+    mlb = copy.deepcopy(game["mlb"])
+    del mlb["liveData"]["boxscore"]["teams"]["away"]["teamStats"]["fielding"]["errors"]
+    with pytest.raises(ValueError, match="fielding errors"):
+        box.feed_box_lines(mlb)
+    yahoo = copy.deepcopy(game["yahoo"])
+    yahoo["awayTeamGameStats"]["stats"][0]["value"] = False
+    with pytest.raises(ValueError, match="whole count"):
+        box.yahoo_box_lines(yahoo)
+    espn = copy.deepcopy(game["espn"])
+    stats = espn["boxscore"]["teams"][0]["statistics"][0]["stats"]
+    at_bats = next(s for s in stats if s["name"] == "atBats")
+    at_bats["displayValue"] = 0
+    side = espn["boxscore"]["teams"][0]["homeAway"]
+    assert box.espn_box_lines(espn)[side]["ab"] == 0
+    at_bats["displayValue"] = "0.5"
+    with pytest.raises(ValueError, match="whole count"):
+        box.espn_box_lines(espn)

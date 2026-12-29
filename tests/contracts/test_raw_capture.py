@@ -176,6 +176,7 @@ def test_orphans_warn_and_captures_past_the_schedule_error(setup):
     assert kinds["schedule_behind"].severity.value == "error"
     assert kinds["schedule_behind"].sample == [{"id": "401873999"}]
     assert kinds["orphan"].severity.value == "warn" and kinds["orphan"].needs_judgment
+    assert kinds["orphan"].locator["id_ranges"] == {"below": 1, "within": 0, "above": 0, "unknown": 0}
 
 
 def test_capture_lag_beyond_the_limit_is_an_error(root, tmp_path):
@@ -375,6 +376,7 @@ def test_section_that_empties_out_is_drift(setup, monkeypatch):
     (f,) = _by(_run(root, config, baselines), "raw_schema_drift", "error")
     assert f.locator["kind"] == "emptied" and f.sample[0]["key"] == "standings"
     assert f.sample[0]["newest_files"] == 5
+    assert f.locator["affected_files"] == len(COMPLETED)
 
 
 def test_newer_season_directory_means_a_stale_schedule_not_the_off_season(setup):
@@ -747,6 +749,7 @@ def test_ncaa_contests_take_date_and_result_from_the_espn_schedule(tmp_path):
     assert lost.height == 8
     (f,) = rc.check_unlinked(cfg, sched, seasons, NCAA_AS_OF)
     assert f.severity.value == "warn" and f.needs_judgment and f.actual == 8 and f.locator["lost_days"] == []
+    assert f.locator["play_feeds"] == {"advertised": 0, "unavailable": 0, "unknown": 8}
 
 
 def test_days_of_games_the_ncaa_scraper_never_found_are_an_error(tmp_path):
@@ -860,3 +863,88 @@ def test_ncaa_football_keeps_its_own_dates_and_adds_espns_unlisted_games(tmp_pat
     unlisted = sched.filter(pl.col("id").is_null())
     assert unlisted.height == linked.height - (own.height - fcs.height)
     assert unlisted.filter(~pl.col("completed")).height > 0  # bowls still to come
+
+
+def test_linked_feed_availability_never_excuses_a_missing_contest(tmp_path):
+    root = _ncaa_root(tmp_path)
+    repo = root / rc.load_config()["sources"]["mbb_raw"]["checkout"]
+    path = repo / "mbb/mbb_schedule_master.parquet"
+    # These four unlinked finals also had unavailable play feeds on Dec 28.
+    unavailable = ["401920378", "401921153", "401929181", "401929413"]
+    pl.read_parquet(path).with_columns(
+        play_by_play_available=pl.when(pl.col("game_id").cast(pl.Int64).cast(pl.String).is_in(unavailable)).then(False)
+    ).write_parquet(path)
+    _commit(repo)
+    cfg, _, sched, seasons = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    (finding,) = rc.check_unlinked(cfg, sched, seasons, NCAA_AS_OF)
+    assert finding.actual == 8
+    assert finding.locator["play_feeds"] == {"advertised": 0, "unavailable": 4, "unknown": 4}
+
+
+@pytest.mark.parametrize("same_contest", [True, False])
+def test_disputed_contest_links_do_not_claim_a_game(tmp_path, same_contest):
+    root = _ncaa_root(tmp_path)
+    cfg, _, sched, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    games = sched.filter((pl.col("season") == 2027) & pl.col("completed") & pl.col("id").is_not_null())
+    first, second = games.sort("date", "id").head(2).to_dicts()
+    conflict = {
+        "contest_id": first["id"] if same_contest else second["id"],
+        "espn_game_id": second["espn_game_id"] if same_contest else first["espn_game_id"],
+    }
+    _edit_crosswalk(root, lambda rows: [*rows, conflict])
+    _, _, sched, seasons = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    findings = rc.check_unlinked(cfg, sched, seasons, NCAA_AS_OF)
+    assert findings[0].locator["kind"] == "ambiguous_link"
+    assert findings[0].severity.value == "error"
+    assert first["id"] in {r["id"] for r in findings[0].sample}
+    assert sched.filter((pl.col("espn_game_id") == first["espn_game_id"]) & pl.col("id").is_null()).height == 1
+    assert findings[1].actual > 8
+
+
+def test_disputed_contest_remains_visible_in_an_earlier_season(tmp_path):
+    root = _ncaa_root(tmp_path)
+    cfg, _, sched, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    games = sched.filter((pl.col("season") == 2026) & pl.col("completed") & pl.col("id").is_not_null())
+    game = games.sort("id").row(0, named=True)
+    claim = {"contest_id": game["id"], "espn_game_id": game["espn_game_id"]}
+    _edit_crosswalk(root, lambda rows: [*rows, claim, claim])
+    _, _, sched, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    disputed = sched.filter(pl.col("id") == game["id"])
+    assert disputed["season"].sort().to_list() == [2026, 2027]
+    assert disputed["espn_game_id"].null_count() == 2
+    finding = rc.check_unlinked(cfg, sched, [2026], NCAA_AS_OF)[0]
+    assert finding.locator["kind"] == "ambiguous_link"
+    assert finding.severity.value == "error"
+    assert finding.sample == [{"id": game["id"], "season": 2026}]
+
+
+def test_wrong_season_cannot_supply_completion_or_hide_a_lost_game(tmp_path):
+    from tools.validation.raw_repo import link_schedule
+
+    root = _ncaa_root(tmp_path)
+    _, _, sched, _ = rc._prepare("ncaa_mbb_raw", root, NCAA_AS_OF)
+    row = sched.filter((pl.col("season") == 2027) & pl.col("completed") & pl.col("id").is_not_null()).head(1)
+    linked = row.select(pl.col("espn_game_id").alias("id"), "season", "date", "completed")
+    own = row.select("id", "season", "date", "completed", "espn_game_id").with_columns(
+        season=pl.col("season") - 1, date=pl.lit(None, dtype=pl.Date), completed=pl.lit(False)
+    )
+    joined = link_schedule(own, linked, "espn_game_id")
+    assert joined.filter(pl.col("id").is_not_null())["date"].item() is None
+    assert joined.filter(pl.col("id").is_null())["linked_completed"].item()
+
+
+def test_unlisted_contests_retain_warning_and_show_raw_years_missing_crosswalks(tmp_path):
+    files = {
+        "mbb/xwalk/espn_game_id/2026.json": NCAA / "mbb_xwalk_2026.json",
+        "mbb/raw/2027/6634733.json.gz": FIX / "single/ncaa_mbb_raw_6634733.json.gz",
+    }
+    repo, _ = _schedule_repo(tmp_path, "ncaa_mbb_raw", files)
+    cfg, _, schedule, _ = rc._prepare("ncaa_mbb_raw", _ncaa_root(tmp_path), NCAA_AS_OF)
+    prior = schedule.filter(pl.col("season") == 2026)
+    captured = _listed([*prior["id"].drop_nulls(), "6634733", "6645197"])
+    (finding,) = rc.check_completeness(
+        cfg, "json", cfg["families"]["json"], prior, captured, False, [2026], NCAA_AS_OF, repo=repo
+    )
+    assert finding.severity.value == "warn" and finding.metric == 2
+    assert finding.locator["raw_without_crosswalk"] == {"2027": 1}
+    assert finding.locator["matched_ids"] == finding.locator["remaining_ids"] == 1

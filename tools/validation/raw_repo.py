@@ -251,6 +251,21 @@ def _yearless_date(date: pl.Expr, season: pl.Expr, start_month: int) -> pl.Expr:
     return pl.when(parsed.dt.strftime("%a") == text.str.slice(0, 3)).then(parsed)
 
 
+def _contest_links(frame: pl.DataFrame, column: str) -> pl.DataFrame:
+    """Keep auditing unaffected games without using disputed IDs as evidence of coverage."""
+    # Football can carry the same claim twice (one row per team). Count distinct
+    # claims before dropping duplicates, including a conflict across seasons.
+    frame = frame.with_columns(pl.col(column).replace("", None))
+    if frame["id"].null_count() or (frame["id"] == "").any():
+        raise ValueError("missing NCAA contest ID")
+    disputed = (pl.struct("season", column).n_unique().over("id") > 1) | (
+        pl.col(column).is_not_null() & (pl.col("id").n_unique().over(column) > 1)
+    )
+    return frame.with_columns(disputed.alias("ambiguous_link")).with_columns(
+        pl.when(~pl.col("ambiguous_link")).then(pl.col(column)).alias(column)
+    )
+
+
 def link_schedule(sched: pl.DataFrame, linked: pl.DataFrame, column: str, season_shift: int = 0) -> pl.DataFrame:
     """Date and complete ``sched``'s games from a second source's schedule, and add the games it lacks.
 
@@ -271,16 +286,18 @@ def link_schedule(sched: pl.DataFrame, linked: pl.DataFrame, column: str, season
     Raises:
         ValueError: When the two game ids do not share a dtype.
     """
+    availability = "play_by_play_available"
     other = linked.select(
         pl.col("id").alias(column),
         (pl.col("season") + season_shift).alias("season"),
         pl.col("date").alias("_date"),
         pl.col("completed").alias("_completed"),
+        pl.col(availability) if availability in linked.columns else pl.lit(None, dtype=pl.Boolean).alias(availability),
     )
     if sched.schema[column] != other.schema[column]:
         raise ValueError(f"{column}: {sched.schema[column]} here, {other.schema[column]} in the linked schedule")
     own = (
-        sched.join(other.drop("season"), on=column, how="left", validate="m:1")
+        sched.join(other, on=[column, "season"], how="left", validate="m:1")
         .with_columns(
             pl.coalesce("date", "_date").alias("date"),
             (pl.col("completed") | pl.col("_completed").fill_null(False)).alias("completed"),
@@ -289,7 +306,7 @@ def link_schedule(sched: pl.DataFrame, linked: pl.DataFrame, column: str, season
         .drop("_date", "_completed")
     )
     unlinked = (
-        other.join(sched, on=column, how="anti")
+        other.join(sched, on=[column, "season"], how="anti")
         .filter(pl.col("season") >= sched.get_column("season").min())
         .rename({"_date": "date", "_completed": "completed"})
         .with_columns(pl.col("completed").alias("linked_completed"))
@@ -355,7 +372,15 @@ def load_schedule(
         completed.fill_null(False).alias("completed"),
     ]
     cols += [normalize_id(pl.col(c), frame.schema[c]).alias(c) for c in extra_ids if c != spec["id"]]
-    sched = frame.select(cols).filter(pl.col("id").is_not_null()).unique("id", keep="last", maintain_order=True)
+    # Never coerce strings such as "false" into evidence that plays exist.
+    if not link and frame.schema.get("play_by_play_available") == pl.Boolean:
+        cols.append(pl.col("play_by_play_available"))
+    normalized = frame.select(cols)
+    if link:
+        normalized = _contest_links(normalized, link["column"])
+    # A disputed contest must remain visible even when only its earlier season is audited.
+    keys = ["id", "season"] if link else ["id"]
+    sched = normalized.filter(pl.col("id").is_not_null()).unique(keys, keep="last", maintain_order=True)
     if link and linked is not None:
         sched = link_schedule(sched, linked, link["column"], int(link.get("season_shift", 0)))
     return sched
