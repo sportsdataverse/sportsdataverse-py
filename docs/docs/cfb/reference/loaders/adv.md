@@ -664,7 +664,7 @@ One row per (offense, rusher or receiver) per game: the player_usage section, bu
 | `rz_target_share` | Float64 | rz_targets / team_rz_targets: the player's share of the offense's red-zone targets in this game; null when the offense had none. |
 | `player_id` | Int64 | ESPN athlete id of the rusher or receiver (Int64); null when the play-by-play named him without an id (140 of 21,977 rows in 2026, several of them team names such as "TCU"). One 2026 row carries id -5866 named "TEAM". |
 | `player_name` | String | Rusher or receiver name as carried on the plays (rusher_player_name / receiver_player_name), the first non-null spelling in the game; can be abbreviated ("C.Kouemi") or a team name. Null on one 2026 row. |
-| `position_group` | String | Position group, one of QB, RB, WR, TE, OL, DL, LB, DB or ST (sportsdataverse.football.positions.position_group), from the ESPN position id on the play participants or, failing that, the game roster; null when neither lists the player (296 of 21,428 rows in 2026). |
+| `position_group` | String | Position group, one of QB, RB, WR, TE, OL, DL, LB, DB or ST (sportsdataverse.football.positions.position_group), from the ESPN position id on the play participants or, failing that, the game roster; null when neither lists the player (297 of 21,977 rows in 2026). |
 | `game_id` | Int64 | ESPN game id of the game the row covers (Int64), stamped on every row by the producer. |
 | `season` | Int64 | Season of the game, keyed by the season's starting calendar year (Int64), stamped from the game payload. |
 | `week` | Int64 | ESPN week number of the game (Int64), stamped from the game payload; the table carries no season_type column. |

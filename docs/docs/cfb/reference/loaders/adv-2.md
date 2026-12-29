@@ -352,7 +352,7 @@ One row per offense per game: the team_usage section, built per game by cfbfastR
 | `third_down_opportunities` | Int64 | Third-down standing scrimmage plays with a known yards to go in this game. |
 | `third_down_conversions` | Int64 | Of those third downs, the ones converted (a first down or an offensive touchdown). |
 | `third_down_expected` | Float64 | Expected conversions on those third downs: sdv-py's bundled CFB third-down curve (conversion rate by yards to go, clipped to 1-25) summed over them; null when the team had no third down or no curve was loaded. The curve is fitted on 2022-2025: on third and 1-3 it is 3.6 points too high in 2004-2013 and 1.4 in 2014-2021, and on third and 8 or more 1.2 too high in 2026 so far. |
-| `rz_plays` | Int64 | Standing scrimmage plays the offense snapped in the red zone (rz_play: 20 or fewer yards to the end zone) in this game; every rz_* column is null when it ran none (75 of 1,846 team-games in 2026). |
+| `rz_plays` | Int64 | Standing scrimmage plays the offense snapped in the red zone (rz_play: 20 or fewer yards to the end zone) in this game; every rz_* column except rz_touches is null when it ran none (75 of 1,896 team-games in 2026). |
 | `rz_successes` | Int64 | Red-zone plays flagged EPA_success. |
 | `rz_epa` | Float64 | Play EPA summed over the red-zone plays. |
 | `rz_touchdowns` | Int64 | Red-zone plays that scored an offensive touchdown. |
@@ -365,7 +365,7 @@ One row per offense per game: the team_usage section, built per game by cfbfastR
 | `rz_points_per_trip` | Float64 | rz_points / rz_trips. |
 | `rz_success_rate` | Float64 | rz_successes / rz_plays. |
 | `rz_epa_per_play` | Float64 | Red-zone EPA per play in this game, rz_epa / rz_plays; null when the offense ran no red-zone play. |
-| `so_plays` | Int64 | Standing scrimmage plays the offense snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone) in this game; every so_* column is null when it ran none (11 of 1,846 team-games in 2026). |
+| `so_plays` | Int64 | Standing scrimmage plays the offense snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone) in this game; every so_* column except so_touches is null when it ran none (11 of 1,896 team-games in 2026). |
 | `so_successes` | Int64 | Scoring-opportunity plays flagged EPA_success. |
 | `so_epa` | Float64 | Play EPA summed over the scoring-opportunity plays. |
 | `so_touchdowns` | Int64 | Scoring-opportunity plays that scored an offensive touchdown. |
