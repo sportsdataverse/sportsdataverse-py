@@ -887,7 +887,10 @@ def download(
         Settings are read at call time. ``SDV_PY_HTTP_MAX_WAIT`` bounds cumulative
         waits. ESPN Site API refusals can use the twin host unless
         ``SDV_PY_ESPN_TWIN=0``. The optional proxy fallback requires ``SDV_PY_ESPN_PROXY=1``.
-        See the HTTP, auth and proxy configuration guide for routing and wait limits.
+
+    See Also:
+        * :func:`init_request_settings` for shared session and logger defaults.
+        * The HTTP, auth and proxy configuration guide for routing and wait limits.
 
     Example:
         Read JSON or keep the original response::
