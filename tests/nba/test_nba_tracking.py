@@ -248,6 +248,20 @@ def test_additivity_player_only_in_one_season() -> None:
 # ---------------------------------------------------------------------------
 
 
+def test_team_totals_recompute_rates_across_incomplete_slices():
+    # Group the captured player rows for each team. Only the first slice has drive percentages.
+    frames = [_frame(tag).drop("player_id", "player_name") for tag in ("2223", "2324")]
+    frames[1] = frames[1].drop("drive_fg_pct")
+    totals = aggregate_tracking_frames(frames, entity_key="team_id")
+    assert totals.height == 30
+    team_id = totals["team_id"][0]
+    rows = [frame.filter(pl.col("team_id") == team_id) for frame in frames]
+    attempts = sum(row["drive_fga"].sum() for row in rows)
+    makes = sum(row["drive_fgm"].sum() for row in rows)
+    assert totals["drive_fga"][0] == attempts
+    assert totals["drive_fg_pct"][0] == pytest.approx(makes / attempts)
+
+
 def test_fetcher_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """Monkeypatch _fetch_ptstats with fixture data; verify aggregate matches engine output."""
     import sportsdataverse.nba.nba_tracking as T

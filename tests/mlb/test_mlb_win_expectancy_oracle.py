@@ -34,8 +34,10 @@ Savant's win expectancy per PA. Until December 2026 each WPA sat on the PA after
 from a one-season table of observed wins; on these games' released values that scored r = 0.00 with Savant.
 """
 
+import numpy as np
 import polars as pl
 
+from sportsdataverse.mlb import _win_expectancy_model as model
 from sportsdataverse.mlb.mlb_game_state_constants import spearman_corr
 import pytest
 
@@ -239,3 +241,20 @@ def test_postseason_extra_innings_match_savant_without_the_automatic_runner():
     # observed 0.0007 on average and 0.0025 at most; valued with the automatic runner, 0.040 and 0.226
     assert gap.mean() < 0.001
     assert gap.max() < 0.004
+
+
+def test_unknown_states_never_index_the_last_row_of_the_grid():
+    pbp = pl.read_parquet(f"{FIXTURE_DIR}/wpa_savant_games.parquet")
+    states = pbp_base_out_states(pbp).with_columns(pl.lit(9).alias("scheduled_innings"))
+    indices = model.state_index(states)
+    assert indices.dtype == np.int64 and set(indices) == set(range(24))
+    # Remove the outs for a subset of the real plays. Only those rows lose their prediction.
+    missing = states["outs_start"] == 0
+    partial = states.with_columns(pl.when(~missing).then(pl.col("outs_start")).alias("outs_start"))
+    np.testing.assert_array_equal(model.state_index(partial), np.where(missing.to_numpy(), -1, indices))
+    assert model.add_home_win_exp(partial)["home_win_exp"].is_null().equals(missing)
+
+    dist = model.run_distributions(model.run_counts(states), np.array(model._MLB_RUN_COUNTS), model.MLB_PRIOR_WEIGHT)
+    grid = model.win_expectancy_grid(dist, 9)
+    assert grid.shape == (11, 2, 24, 61) and grid.dtype == np.float64
+    assert np.isfinite(grid).all()

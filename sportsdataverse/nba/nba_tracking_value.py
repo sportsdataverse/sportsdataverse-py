@@ -347,6 +347,46 @@ _REB_OE_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
+def _per_36(metric: str) -> pl.Expr:
+    """Scale a player's residual only when their recorded minutes are positive."""
+    return (
+        pl.when(pl.col("min") > 0)
+        .then(pl.col(metric) / (pl.col("min") / 36.0))
+        .otherwise(None)
+        .alias(f"{metric}_per_36")
+    )
+
+
+def _tracking_sample(
+    season_list: list,
+    spec: MeasureSpec,
+    *,
+    league_id: str,
+    per_mode: str,
+    by_position: bool,
+    positions: pl.DataFrame | None,
+    _get_fn: Callable[..., dict] | None,
+) -> tuple[pl.DataFrame, list[str]]:
+    """Collect usable season rows and identify peers for the measure's baseline."""
+    frames = []
+    for season in season_list:
+        fetched = _fetch_leaguedash_tracking(
+            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=_get_fn
+        )
+        if fetched.height == 0:
+            continue
+        if spec.out_prefix == "ast" and spec.denom in fetched.columns and "passes" not in fetched.columns:
+            fetched = fetched.rename({spec.denom: "passes"})
+        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
+
+    if not frames:
+        return pl.DataFrame(), []
+    df = pl.concat(frames, how="diagonal_relaxed")
+    if by_position:
+        return _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions), ["position_bucket"]
+    return df.with_columns(pl.lit("all").alias("position_bucket")), []
+
+
 def nba_tracking_reb_oe(
     seasons: int | str | list,
     *,
@@ -416,27 +456,18 @@ def nba_tracking_reb_oe(
     season_list = _as_season_list(seasons)
     spec = MEASURE_SPECS["reb"]
 
-    frames = []
-    for season in season_list:
-        fetched = _fetch_leaguedash_tracking(
-            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=_get_fn
-        )
-        if fetched.height == 0:
-            continue
-        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
-
-    if not frames:
+    df, group_cols = _tracking_sample(
+        season_list,
+        spec,
+        league_id=league_id,
+        per_mode=per_mode,
+        by_position=by_position,
+        positions=positions,
+        _get_fn=_get_fn,
+    )
+    if df.is_empty():
         out = pl.DataFrame(schema=_REB_OE_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
-
-    df = pl.concat(frames, how="diagonal_relaxed")
-
-    if by_position:
-        df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-        group_cols: list[str] = ["position_bucket"]
-    else:
-        df = df.with_columns(pl.lit("all").alias("position_bucket"))
-        group_cols = []
 
     out = _over_expected(df, actual=spec.actual, denom=spec.denom, group_cols=group_cols, out_prefix=spec.out_prefix)
     out = _expected_from_difficulty(out, spec, group_cols)
@@ -448,13 +479,7 @@ def nba_tracking_reb_oe(
         else:
             out = out.with_columns(pl.lit(None, dtype=pl.Float64).alias(f"{sub}_oe"))
 
-    out = out.with_columns(
-        pl.when(pl.col("min") > 0)
-        .then(pl.col("reb_oe") / (pl.col("min") / 36.0))
-        .otherwise(None)
-        .alias("reb_oe_per_36")
-    )
-    out = out.with_columns(pl.lit(league_id).alias("league_id"))
+    out = out.with_columns(_per_36("reb_oe"), pl.lit(league_id).alias("league_id"))
 
     out = _finalize_schema(out, _REB_OE_SCHEMA)
     return out.to_pandas() if return_as_pandas else out
@@ -603,29 +628,18 @@ def nba_tracking_pass_value(
     season_list = _as_season_list(seasons)
     spec = MEASURE_SPECS["ast"]
 
-    frames = []
-    for season in season_list:
-        fetched = _fetch_leaguedash_tracking(
-            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=_get_fn
-        )
-        if fetched.height == 0:
-            continue
-        if spec.denom in fetched.columns and "passes" not in fetched.columns:
-            fetched = fetched.rename({spec.denom: "passes"})
-        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
-
-    if not frames:
+    df, group_cols = _tracking_sample(
+        season_list,
+        spec,
+        league_id=league_id,
+        per_mode=per_mode,
+        by_position=by_position,
+        positions=positions,
+        _get_fn=_get_fn,
+    )
+    if df.is_empty():
         out = pl.DataFrame(schema=_AST_OE_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
-
-    df = pl.concat(frames, how="diagonal_relaxed")
-
-    if by_position:
-        df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-        group_cols: list[str] = ["position_bucket"]
-    else:
-        df = df.with_columns(pl.lit("all").alias("position_bucket"))
-        group_cols = []
 
     denom_col = "passes"
     if fetch_potential_assists and max_players > 0 and "passes" in df.columns:
@@ -636,13 +650,7 @@ def nba_tracking_pass_value(
             denom_col = "potential_assists"
 
     out = _over_expected(df, actual="ast", denom=denom_col, group_cols=group_cols, out_prefix="ast")
-    out = out.with_columns(
-        pl.when(pl.col("min") > 0)
-        .then(pl.col("ast_oe") / (pl.col("min") / 36.0))
-        .otherwise(None)
-        .alias("ast_oe_per_36")
-    )
-    out = out.with_columns(pl.lit(league_id).alias("league_id"))
+    out = out.with_columns(_per_36("ast_oe"), pl.lit(league_id).alias("league_id"))
 
     out = _finalize_schema(out, _AST_OE_SCHEMA)
     return out.to_pandas() if return_as_pandas else out
@@ -838,22 +846,17 @@ def _fetch_and_score(
 ) -> pl.DataFrame:
     """Fetch one measure across *season_list*, attach role bucket, score OE."""
     spec = MEASURE_SPECS[spec_key]
-    frames = []
-    for season in season_list:
-        fetched = _fetch_leaguedash_tracking(
-            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=_get_fn
-        )
-        if fetched.height == 0:
-            continue
-        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
-    if not frames:
-        return pl.DataFrame()
-    df = pl.concat(frames, how="diagonal_relaxed")
-    if by_position:
-        df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-    else:
-        df = df.with_columns(pl.lit("all").alias("position_bucket"))
-    group_cols = ["position_bucket"] if by_position else []
+    df, group_cols = _tracking_sample(
+        season_list,
+        spec,
+        league_id=league_id,
+        per_mode=per_mode,
+        by_position=by_position,
+        positions=positions,
+        _get_fn=_get_fn,
+    )
+    if df.is_empty():
+        return df
     out = _over_expected(df, actual=spec.actual, denom=spec.denom, group_cols=group_cols, out_prefix=spec.out_prefix)
     # Rename the source actual/denom columns to the short documented output
     # names (e.g. catch_shoot_pts -> cs_pts) -- MEASURE_SPECS.actual/denom are
@@ -861,6 +864,39 @@ def _fetch_and_score(
     rename_map = {spec.denom: f"{spec.out_prefix}_fga", spec.actual: f"{spec.out_prefix}_pts"}
     rename_map = {k: v for k, v in rename_map.items() if k in out.columns and k != v}
     return out.rename(rename_map) if rename_map else out
+
+
+def _join_shot_types(cs: pl.DataFrame, pu: pl.DataFrame) -> pl.DataFrame:
+    """Combine catch-and-shoot and pull-up rows, preserving players with only one shot type."""
+    if "cs_oe" in cs.columns:
+        cs = cs.rename({"cs_oe": "cs_pts_oe"})
+    if "pu_oe" in pu.columns:
+        pu = pu.rename({"pu_oe": "pu_pts_oe"})
+
+    # Join on ids only: stats.nba spells a name differently across the two endpoints in
+    # one season ("Bobby Portis" vs "Bobby Portis Jr."), which split a player in two.
+    id_keys = ["season", "player_id", "team_id"]
+    if cs.height > 0 and pu.height > 0:
+        join_keys = [c for c in id_keys if c in cs.columns and c in pu.columns]
+        for k in join_keys:
+            assert cs.schema[k] == pu.schema[k], f"{k} dtype mismatch before cs/pu join"
+        pu_labels = [c for c in ("player_name", "position_bucket") if c in pu.columns]
+        pu_extra = pu.select([*join_keys, *pu_labels, "pu_fga", "pu_pts", "pu_pts_oe"])
+        # nulls_equal: a team_id that failed to parse is null on both sides; still one player.
+        out = cs.join(pu_extra, on=join_keys, how="full", coalesce=True, nulls_equal=True, suffix="_pu")
+        both = [c for c in pu_labels if f"{c}_pu" in out.columns]
+        out = out.with_columns(pl.coalesce(c, f"{c}_pu").alias(c) for c in both).drop(f"{c}_pu" for c in both)
+    elif cs.height > 0:
+        out = cs
+    else:
+        out = pu
+    keys = [c for c in id_keys if c in out.columns]
+    assert out.n_unique(subset=keys) == out.height, f"shot diet repeats a {keys} key"
+
+    for col in ("cs_fga", "cs_pts", "cs_pts_oe", "pu_fga", "pu_pts", "pu_pts_oe"):
+        if col not in out.columns:
+            out = out.with_columns(pl.lit(None, dtype=pl.Float64).alias(col))
+    return out
 
 
 def nba_tracking_shot_diet_value(
@@ -940,35 +976,7 @@ def nba_tracking_shot_diet_value(
         out = pl.DataFrame(schema=_SHOT_DIET_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    if "cs_oe" in cs.columns:
-        cs = cs.rename({"cs_oe": "cs_pts_oe"})
-    if "pu_oe" in pu.columns:
-        pu = pu.rename({"pu_oe": "pu_pts_oe"})
-
-    # Join on ids only: stats.nba spells a name differently across the two endpoints in
-    # one season ("Bobby Portis" vs "Bobby Portis Jr."), which split a player in two.
-    id_keys = ["season", "player_id", "team_id"]
-    if cs.height > 0 and pu.height > 0:
-        join_keys = [c for c in id_keys if c in cs.columns and c in pu.columns]
-        for k in join_keys:
-            assert cs.schema[k] == pu.schema[k], f"{k} dtype mismatch before cs/pu join"
-        pu_labels = [c for c in ("player_name", "position_bucket") if c in pu.columns]
-        pu_extra = pu.select([*join_keys, *pu_labels, "pu_fga", "pu_pts", "pu_pts_oe"])
-        # nulls_equal: a team_id that failed to parse is null on both sides; still one player.
-        out = cs.join(pu_extra, on=join_keys, how="full", coalesce=True, nulls_equal=True, suffix="_pu")
-        both = [c for c in pu_labels if f"{c}_pu" in out.columns]
-        out = out.with_columns(pl.coalesce(c, f"{c}_pu").alias(c) for c in both).drop(f"{c}_pu" for c in both)
-    elif cs.height > 0:
-        out = cs
-    else:
-        out = pu
-    keys = [c for c in id_keys if c in out.columns]
-    assert out.n_unique(subset=keys) == out.height, f"shot diet repeats a {keys} key"
-
-    for col in ("cs_fga", "cs_pts", "cs_pts_oe", "pu_fga", "pu_pts", "pu_pts_oe"):
-        if col not in out.columns:
-            out = out.with_columns(pl.lit(None, dtype=pl.Float64).alias(col))
-
+    out = _join_shot_types(cs, pu)
     out = out.with_columns(
         pl.when((pl.col("cs_fga") > 0) & (pl.col("pu_fga") > 0))
         .then((pl.col("cs_pts_oe") / pl.col("cs_fga")) - (pl.col("pu_pts_oe") / pl.col("pu_fga")))

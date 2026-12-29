@@ -19,6 +19,7 @@ Three pieces, chained by ``tools/fit_box_prior_v2.py`` and consumed by
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import overload as _overload
 from collections.abc import Iterable, Mapping, Sequence
 
 import numpy as np
@@ -82,8 +83,20 @@ def box_prior_training_seasons(season: int, available: Iterable[int]) -> list[in
     return [s for s in avail if s < season]
 
 
-def _time_weight(season: int | np.ndarray, center: int, half_life: float) -> float | np.ndarray:
-    return 0.5 ** (np.abs(np.asarray(season, dtype=np.float64) - center) / half_life)
+@_overload
+def _time_weight(season: int, center: int, half_life: float) -> np.float64: ...
+
+
+@_overload
+def _time_weight(season: np.ndarray, center: int, half_life: float) -> np.ndarray[tuple[int], np.dtype[np.float64]]: ...
+
+
+def _time_weight(
+    season: int | np.ndarray, center: int, half_life: float
+) -> np.float64 | np.ndarray[tuple[int], np.dtype[np.float64]]:
+    distance = np.abs(np.asarray(season, dtype=np.float64) - center)
+    weight: np.float64 | np.ndarray[tuple[int], np.dtype[np.float64]] = 0.5 ** (distance / half_life)
+    return weight
 
 
 @dataclass(frozen=True)
@@ -132,7 +145,10 @@ def _age_lookup(ages: pl.DataFrame, season: int, pids: np.ndarray) -> np.ndarray
     a = ages.filter(pl.col("season") == season)
     look = dict(zip(a["player_id"].cast(pl.Int64).to_list(), a["age"].to_list(), strict=True))
     vals = [look.get(int(p)) for p in pids]
-    return np.array([0.0 if v is None else (float(v) - BOX_PRIOR_AGE_CENTER) / 10.0 for v in vals])
+    centered: np.ndarray[tuple[int], np.dtype[np.float64]] = np.array(
+        [0.0 if v is None else (float(v) - BOX_PRIOR_AGE_CENTER) / 10.0 for v in vals], dtype=np.float64
+    )
+    return centered
 
 
 def career_rapm_target(

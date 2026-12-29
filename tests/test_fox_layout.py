@@ -354,6 +354,34 @@ def test_period_pbp_leaves_out_the_shootout_count():
     assert [(r["left_score"], r["right_score"]) for r in rows] == [(None, None), (5, 5)]
 
 
+@pytest.mark.parametrize(
+    ("getter", "filename"),
+    [(fox_get, "topevents_scoreboard_segment_1.json"), (fox_get_feed, "trending_videos.json")],
+)
+def test_fox_preserves_partial_objects_and_rejects_nested_lists(monkeypatch, getter, filename):
+    from sportsdataverse.errors import AssetFetchError
+
+    response = _load(filename)
+    seen = {}
+
+    def get(url, **kwargs):
+        seen.update(kwargs)
+        return response
+
+    monkeypatch.setattr(fox_layout, "_get", get)
+    params = {"api-version": "1.2", "duration": 4}
+    assert getter("example", params=params, timeout=6) is response
+    assert seen["timeout"] == 6
+    assert seen["params"]["api-version"] == "1.2"
+    assert seen["params"]["duration"] == 4
+    assert "apikey" not in params
+    response = dict(list(response.items())[1:])
+    assert getter("example") is response
+    response = _load("topevents_scoreboard_segment_1.json")["sectionList"]
+    with pytest.raises(AssetFetchError, match="JSON object"):
+        getter("example")
+
+
 def test_fox_get_builds_the_same_request(monkeypatch):
     seen: Dict[str, Any] = {}
 

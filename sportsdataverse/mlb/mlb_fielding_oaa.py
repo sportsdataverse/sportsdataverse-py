@@ -166,7 +166,12 @@ def _ev_fill(f: pl.DataFrame) -> float:
     return float(np.nanmean(ev))
 
 
-def _oaa_feature_matrix(f: pl.DataFrame, ev_fill: float | None = None) -> np.ndarray:
+_FeatureMatrix = np.ndarray[tuple[int, int], np.dtype[np.float64]]
+_Vector = np.ndarray[tuple[int], np.dtype[np.float64]]
+_CatchParams = tuple[_Vector, _Vector, _Vector]
+
+
+def _oaa_feature_matrix(f: pl.DataFrame, ev_fill: float | None = None) -> _FeatureMatrix:
     """Per-position catch logistic features: landing distance (+ cubic), launch
     angle, exit velocity, spray angle, and distance x (angle / |spray|)
     interactions -- exit velocity x launch angle proxy hang time. A null exit
@@ -179,12 +184,13 @@ def _oaa_feature_matrix(f: pl.DataFrame, ev_fill: float | None = None) -> np.nda
         ev = np.nan_to_num(ev, nan=_ev_fill(f) if ev_fill is None else ev_fill)
     else:
         ev = np.zeros(len(dist))
-    return np.column_stack(
+    features: _FeatureMatrix = np.column_stack(
         [dist, dist**2, dist**3, la, la**2, ev, ev**2, np.abs(spray), spray, spray**2, dist * la, dist * np.abs(spray)]
     )
+    return features
 
 
-def _fit_catch_params(x: np.ndarray, y: np.ndarray, l2: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _fit_catch_params(x: _FeatureMatrix, y: _Vector, l2: float) -> _CatchParams:
     """Fit the L2-regularized logistic P(out | features): ``(mean, sd, theta)`` of the fit."""
     mu = x.mean(0)
     sd = x.std(0) + 1e-9
@@ -199,14 +205,15 @@ def _fit_catch_params(x: np.ndarray, y: np.ndarray, l2: float) -> tuple[np.ndarr
     return mu, sd, res.x
 
 
-def _predict_catch(x: np.ndarray, params: tuple[np.ndarray, np.ndarray, np.ndarray]) -> np.ndarray:
+def _predict_catch(x: _FeatureMatrix, params: _CatchParams) -> _Vector:
     """P(out) for each row of ``x`` under a :func:`_fit_catch_params` fit."""
     mu, sd, theta = params
     z = ((x - mu) / sd) @ theta[:-1] + theta[-1]
-    return np.clip(1.0 / (1.0 + np.exp(-z)), 1e-9, 1 - 1e-9)
+    probabilities: _Vector = np.clip(1.0 / (1.0 + np.exp(-z)), 1e-9, 1 - 1e-9)
+    return probabilities
 
 
-def _fit_catch_logistic(x: np.ndarray, y: np.ndarray, l2: float) -> np.ndarray:
+def _fit_catch_logistic(x: _FeatureMatrix, y: _Vector, l2: float) -> _Vector:
     """L2-regularized logistic P(out | features); returns fitted P for each row of ``x``."""
     return _predict_catch(x, _fit_catch_params(x, y, l2))
 
@@ -306,7 +313,7 @@ def _score_balls_in_play(
     y_fit = f_fit["is_out"].to_numpy().astype(float)
     pos = f["position"].to_numpy()
     pos_fit = f_fit["position"].to_numpy()
-    p_catch: np.ndarray = np.empty(len(y), dtype=float)
+    p_catch: _Vector = np.empty(len(y), dtype=float)
     for pv in np.unique(pos):
         mask = pos == pv
         fit_mask = pos_fit == pv

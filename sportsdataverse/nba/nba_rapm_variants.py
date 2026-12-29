@@ -141,14 +141,14 @@ def decay_weights(
 
         .. _nba_api: https://github.com/swar/nba_api
     """
-    n = game_date.len()
+    weights: np.ndarray[tuple[int], np.dtype[np.float64]]
     if asof is None or half_life_days <= 0:
-        return np.ones(n, dtype=np.float64)
-    days = game_date.to_numpy()
-    asof_np = np.datetime64(asof)
-    days_ago = (asof_np - days).astype("timedelta64[D]").astype(np.float64)
-    days_ago = np.clip(days_ago, 0.0, None)
-    return np.power(0.5, days_ago / float(half_life_days)).astype(np.float64)
+        weights = np.ones(game_date.len(), dtype=np.float64)
+    else:
+        days_ago = (np.datetime64(asof) - game_date.to_numpy()).astype("timedelta64[D]").astype(np.float64)
+        days_ago = np.clip(days_ago, 0.0, None)
+        weights = np.power(0.5, days_ago / float(half_life_days)).astype(np.float64)
+    return weights
 
 
 def _prepare_design(possessions: pl.DataFrame) -> tuple[csr_matrix, pl.DataFrame, list[int]]:
@@ -285,6 +285,21 @@ def _empty(schema: dict[str, pl.DataType]) -> pl.DataFrame:
     return pl.DataFrame({c: pl.Series([], dtype=t) for c, t in schema.items()})
 
 
+def _decay_sample(
+    possessions: pl.DataFrame, asof: datetime.date | None, half_life_days: float
+) -> tuple[pl.DataFrame, str | None]:
+    """Filter at the cutoff and attach weights before dropping possessions with incomplete lineups."""
+    if asof is None or possessions.is_empty():
+        return possessions, None
+    if "game_date" not in possessions.columns:
+        raise ValueError("nba_decay_rapm(asof=...) requires a 'game_date' column")
+    frame = possessions.filter(pl.col("game_date") <= asof)
+    if frame.is_empty():
+        return frame, None
+    weights = decay_weights(frame["game_date"], asof, half_life_days)
+    return frame.with_columns(pl.Series("_w", weights)), "_w"
+
+
 def nba_decay_rapm(
     possessions: pl.DataFrame,
     *,
@@ -353,23 +368,7 @@ def nba_decay_rapm(
         .. _NBA_Tutorials (Ryan Davis): https://github.com/rd11490/NBA_Tutorials
         .. _nba_api: https://github.com/swar/nba_api
     """
-    if possessions.is_empty():
-        out = _empty(DECAY_RAPM_SCHEMA)
-        return out.to_pandas() if return_as_pandas else out
-
-    frame = possessions
-    weight_col: str | None = None
-    if asof is not None:
-        if "game_date" not in frame.columns:
-            raise ValueError("nba_decay_rapm(asof=...) requires a 'game_date' column")
-        frame = frame.filter(pl.col("game_date") <= asof)
-        if frame.is_empty():
-            out = _empty(DECAY_RAPM_SCHEMA)
-            return out.to_pandas() if return_as_pandas else out
-        w = decay_weights(frame["game_date"], asof, half_life_days)
-        frame = frame.with_columns(pl.Series("_w", w))
-        weight_col = "_w"
-
+    frame, weight_col = _decay_sample(possessions, asof, half_life_days)
     X, y, wv, pids = _prepare(frame, "points", weight_col=weight_col)
     if not pids:
         out = _empty(DECAY_RAPM_SCHEMA)

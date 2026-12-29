@@ -63,14 +63,16 @@ _MLB_RUN_COUNTS: tuple[tuple[int, ...], ...] = (
 )
 
 
-def state_index(states: pl.DataFrame) -> np.ndarray:
+def state_index(states: pl.DataFrame) -> np.ndarray[tuple[int], np.dtype[np.int64]]:
     """Row index into the 24 base-out states (``base * 3 + outs``); -1 where the state is not one of them."""
     base = states["base_state"].replace_strict(
         {b: i for i, b in enumerate(BASE_STATES)}, default=None, return_dtype=pl.Int64
     )
     outs = states["outs_start"].cast(pl.Int64)
     valid = base.is_not_null() & outs.is_between(0, 2).fill_null(False)
-    return np.where(valid.to_numpy(), base.fill_null(0).to_numpy() * 3 + outs.fill_null(0).to_numpy(), -1)
+    row = base.fill_null(0).to_numpy() * 3 + outs.fill_null(0).to_numpy()
+    indices: np.ndarray[tuple[int], np.dtype[np.int64]] = np.where(valid.to_numpy(), row, -1)
+    return indices
 
 
 def run_counts(states: pl.DataFrame) -> np.ndarray:
@@ -100,7 +102,9 @@ def run_distributions(counts: np.ndarray, prior: np.ndarray, prior_weight: float
     return out
 
 
-def win_expectancy_grid(dist: np.ndarray, scheduled_innings: int) -> np.ndarray:
+def win_expectancy_grid(
+    dist: np.ndarray, scheduled_innings: int
+) -> np.ndarray[tuple[int, int, int, int], np.dtype[np.float64]]:
     """P(home wins) as ``[level, half, base-out state, score difference + 30]``; half 0 is the top.
 
     Level ``i`` below ``scheduled_innings`` has ``i`` innings after it. The two levels beyond are extra
@@ -110,7 +114,9 @@ def win_expectancy_grid(dist: np.ndarray, scheduled_innings: int) -> np.ndarray:
     after_top = np.clip(_DIFFS[:, None] - runs, -_MAX_DIFF, _MAX_DIFF) + _MAX_DIFF
     after_bottom = np.clip(_DIFFS[:, None] + runs, -_MAX_DIFF, _MAX_DIFF) + _MAX_DIFF
     decided = np.where(_DIFFS > 0, 1.0, np.where(_DIFFS < 0, 0.0, 0.5))
-    grid = np.empty((scheduled_innings + 2, 2, dist.shape[0], _DIFFS.size))
+    grid: np.ndarray[tuple[int, int, int, int], np.dtype[np.float64]] = np.empty(
+        (scheduled_innings + 2, 2, dist.shape[0], _DIFFS.size), dtype=np.float64
+    )
     for level in range(scheduled_innings + 2):
         last = level == 0 or level >= scheduled_innings
         opening = _OPEN_RUNNER if level == scheduled_innings + 1 else _OPEN

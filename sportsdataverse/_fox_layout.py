@@ -29,12 +29,24 @@ if TYPE_CHECKING:
     import pandas as pd
 
 from sportsdataverse._codegen_runtime import _get
+from sportsdataverse.errors import AssetFetchError
 
 API = "https://api.foxsports.com/bifrost/v1"
 # Public data-tier key shipped in the foxsports.com web bundle. Overridable via
 # the SDV_PY_FOX_DATA_KEY env var so a key rotation does not require a release.
 DATA_KEY = os.getenv("SDV_PY_FOX_DATA_KEY", "jE7yBJVRNAwdDesMgTzTXUUSx1It41Fq")
 _HEADERS = {"Origin": "https://www.foxsports.com", "Referer": "https://www.foxsports.com/"}
+
+
+def _fox_object(url: str, key: str, params: dict | None, options: dict[str, Any]) -> dict[str, Any]:
+    """Keep endpoint-specific defaults overridable and validate the decoded envelope."""
+    query = {"apikey": key, "api-version": "1.1"}
+    if params:
+        query.update(params)
+    payload: object = _get(url, params=query, headers=_HEADERS, **options)
+    if not isinstance(payload, dict):
+        raise AssetFetchError(f"FOX expected a JSON object, got {type(payload).__name__}")
+    return payload
 
 
 def fox_get(path: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
@@ -46,12 +58,12 @@ def fox_get(path: str, params: dict | None = None, **kwargs: Any) -> dict[str, A
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        The parsed JSON response body as a ``dict``.
+        The parsed JSON object.
+
+    Raises:
+        AssetFetchError: The response is not a JSON object. Transport errors propagate.
     """
-    merged = {"apikey": DATA_KEY, "api-version": "1.1"}
-    if params:
-        merged.update(params)
-    return _get(f"{API}/{path}", params=merged, headers=_HEADERS, **kwargs)
+    return _fox_object(f"{API}/{path}", DATA_KEY, params, kwargs)
 
 
 #: The documented columns of a ``fox_<sport>_odds`` frame (hockey and baseball name the line column differently).
@@ -1074,8 +1086,10 @@ def fox_get_feed(path: str, params: dict | None = None, **kwargs: Any) -> dict[s
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        The parsed JSON response body as a ``dict``.
-        Transport failures surface from the underlying getter.
+        The parsed JSON object.
+
+    Raises:
+        AssetFetchError: The response is not a JSON object. Transport errors propagate.
 
     Example:
         Read the trending article feed::
@@ -1083,10 +1097,7 @@ def fox_get_feed(path: str, params: dict | None = None, **kwargs: Any) -> dict[s
             from sportsdataverse._fox_layout import fox_get_feed
             raw = fox_get_feed("bifrost/v1/general/trending/articles", params={"duration": 4})
     """
-    merged = {"apikey": FEED_KEY, "api-version": "1.1"}
-    if params:
-        merged.update(params)
-    return _get(f"{HOST}/{path}", params=merged, headers=_HEADERS, **kwargs)
+    return _fox_object(f"{HOST}/{path}", FEED_KEY, params, kwargs)
 
 
 _Result = Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]
@@ -1380,7 +1391,6 @@ def fox_polls(entity_ids: str, *, include_answers: bool = True, **kwargs: Any) -
 
     Returns:
         The raw JSON ``dict`` -- ``{"values": [...]}``.
-        Transport failures surface from the underlying getter.
 
     Example:
         Ask for a team's active fan poll::

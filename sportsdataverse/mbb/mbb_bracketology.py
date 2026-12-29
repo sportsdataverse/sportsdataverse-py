@@ -47,6 +47,41 @@ def _z(col: str) -> pl.Expr:
     return (pl.col(col) - pl.col(col).mean().over("season")) / (pl.col(col).std().over("season") + 1e-9)
 
 
+def _select_bids(resume: pl.DataFrame, auto_bids: set[str], field_size: int) -> tuple[pl.DataFrame, int]:
+    """Reserve automatic bids before assigning the remaining places by résumé score."""
+    score = sum(_RESUME_WEIGHTS[c] * (pl.col(c) if c == "adj_em_z" else _z(c)) for c in _RESUME_WEIGHTS)
+    df = resume.with_columns(
+        score.cast(pl.Float64).alias("resume_score"),
+        pl.col("team_id").is_in(sorted(auto_bids)).alias("auto_bid") if auto_bids else pl.lit(False).alias("auto_bid"),
+    ).sort("resume_score", descending=True)
+
+    n_auto = df.filter(pl.col("auto_bid") == True).height  # noqa: E712
+    at_large_slots = max(0, field_size - n_auto)
+    df = df.with_columns(
+        pl.when(pl.col("auto_bid") == False)  # noqa: E712
+        .then((pl.col("auto_bid") == False).cast(pl.Int64).cum_sum().over("season"))  # noqa: E712
+        .alias("at_large_rank")
+    ).with_columns(
+        ((pl.col("auto_bid") == True) | (pl.col("at_large_rank") <= at_large_slots)).alias("bid")  # noqa: E712
+    )
+    return df, at_large_slots
+
+
+def _seeded_bracket(df: pl.DataFrame) -> pl.DataFrame:
+    """Seed the selected field and preserve unselected teams with a null seed."""
+    seeds = _seed_field(
+        df.get_column("resume_score").to_numpy(),
+        df.get_column("bid").to_numpy(),
+        df.get_column("auto_bid").to_numpy(),
+    )
+    return (
+        df.with_columns(pl.Series("projected_seed", seeds, dtype=pl.Int64))
+        .with_columns(pl.when(pl.col("bid")).then(pl.col("projected_seed")).alias("projected_seed"))
+        .select(*_BRACKET_SCHEMA)
+        .sort("season", "resume_score", descending=[False, True])
+    )
+
+
 def project_bracket(
     resume: pl.DataFrame,
     auto_bids: set[str],
@@ -119,21 +154,7 @@ def project_bracket(
         return pl.concat([field.cast(dict(blank.schema)), blank.select(field.columns)])
     if field_size is None:
         field_size = tournament_field_size(int(resume.get_column("season")[0]), league)
-    score = sum(_RESUME_WEIGHTS[c] * (pl.col(c) if c == "adj_em_z" else _z(c)) for c in _RESUME_WEIGHTS)
-    df = resume.with_columns(
-        score.cast(pl.Float64).alias("resume_score"),
-        pl.col("team_id").is_in(sorted(auto_bids)).alias("auto_bid") if auto_bids else pl.lit(False).alias("auto_bid"),
-    ).sort("resume_score", descending=True)
-
-    n_auto = df.filter(pl.col("auto_bid") == True).height  # noqa: E712
-    at_large_slots = max(0, field_size - n_auto)
-    df = df.with_columns(
-        pl.when(pl.col("auto_bid") == False)  # noqa: E712
-        .then((pl.col("auto_bid") == False).cast(pl.Int64).cum_sum().over("season"))  # noqa: E712
-        .alias("at_large_rank")
-    ).with_columns(
-        ((pl.col("auto_bid") == True) | (pl.col("at_large_rank") <= at_large_slots)).alias("bid")  # noqa: E712
-    )
+    df, at_large_slots = _select_bids(resume, auto_bids, field_size)
 
     # at-large logistic: centered midway between the last at-large in and the
     # best at-large left out, scaled to a quarter of the score spread
@@ -146,18 +167,7 @@ def project_bracket(
     scale = max(float(df["resume_score"].std() or 1.0) * 0.25, 1e-9)
     df = df.with_columns((1.0 / (1.0 + (-(pl.col("resume_score") - cutoff) / scale).exp())).alias("at_large_prob"))
 
-    seeds = _seed_field(
-        df.get_column("resume_score").to_numpy(),
-        df.get_column("bid").to_numpy(),
-        df.get_column("auto_bid").to_numpy(),
-    )
-    out = (
-        df.with_columns(pl.Series("projected_seed", seeds, dtype=pl.Int64))
-        .with_columns(pl.when(pl.col("bid")).then(pl.col("projected_seed")).alias("projected_seed"))
-        .select(*_BRACKET_SCHEMA)
-        .sort("season", "resume_score", descending=[False, True])
-    )
-    return out
+    return _seeded_bracket(df)
 
 
 @overload

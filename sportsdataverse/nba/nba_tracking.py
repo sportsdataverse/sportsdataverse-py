@@ -192,6 +192,22 @@ def _percentage_pairs(
     return fg_pct_cols, ft_pct_cols
 
 
+def _group_tracking(combined: pl.DataFrame, entity_key: str) -> pl.DataFrame:
+    """Sum counts and keep each entity's first labels before deriving any rates."""
+    counts, labels, rates = _classify_columns(combined.schema, entity_key)
+    fields = [pl.col(name).sum() for name in counts]
+    fields.extend(pl.col(name).first() for name in labels)
+    grouped = combined.group_by(entity_key).agg(fields)
+    # Rates absent from these pairs have no denominator and stay out of the result.
+    fg, ft = _percentage_pairs(combined.schema, rates)
+    expressions = [
+        _null_safe_divide(pl.col(made), pl.col(attempted)).alias(name)
+        for pairs in (fg, ft)
+        for name, (made, attempted) in pairs.items()
+    ]
+    return grouped.with_columns(expressions) if expressions else grouped
+
+
 def aggregate_tracking_frames(
     frames: list[pl.DataFrame],
     *,
@@ -250,47 +266,7 @@ def aggregate_tracking_frames(
     if combined.shape[0] == 0:
         return pl.DataFrame()
 
-    schema = combined.schema
-    additive_cols, identity_cols, pct_cols = _classify_columns(schema, entity_key)
-
-    fg_pct_cols, ft_pct_cols = _percentage_pairs(schema, pct_cols)
-
-    # Build the group_by aggregation expressions
-    agg_exprs: list[pl.Expr] = []
-
-    for col in additive_cols:
-        agg_exprs.append(pl.col(col).sum())
-
-    for col in identity_cols:
-        agg_exprs.append(pl.col(col).first())
-
-    grouped: pl.DataFrame = combined.group_by(entity_key).agg(agg_exprs)
-
-    # Recompute fg_pct / ft_pct from the summed makes/attempts
-    recompute_exprs: list[pl.Expr] = []
-
-    for pct_col, (fgm_col, fga_col) in fg_pct_cols.items():
-        recompute_exprs.append(_null_safe_divide(pl.col(fgm_col), pl.col(fga_col)).alias(pct_col))
-
-    for pct_col, (ftm_col, fta_col) in ft_pct_cols.items():
-        recompute_exprs.append(_null_safe_divide(pl.col(ftm_col), pl.col(fta_col)).alias(pct_col))
-
-    if recompute_exprs:
-        grouped = grouped.with_columns(recompute_exprs)
-
-    # Drop non-recomputable *_pct columns.
-    # In the expected path this list is empty: the non-recomputable *_pct cols were
-    # never added to agg_exprs, so they are already absent after the group_by. The
-    # `c in existing_cols` filter is therefore defensive (dead in the normal path) —
-    # it keeps the drop safe for any future measure type whose schema routes a *_pct
-    # column into the grouped frame.
-    recomputable_pcts = set(fg_pct_cols) | set(ft_pct_cols)
-    existing_cols = set(grouped.columns)
-    cols_to_drop = [c for c in pct_cols if c not in recomputable_pcts and c in existing_cols]
-    if cols_to_drop:
-        grouped = grouped.drop(cols_to_drop)
-
-    return grouped
+    return _group_tracking(combined, entity_key)
 
 
 # ---------------------------------------------------------------------------
@@ -323,7 +299,7 @@ def _fetch_ptstats(
         Raw JSON payload as a ``dict`` (the ``return_parsed=False`` response
         from ``nba_stats_leaguedashptstats``).
     """
-    return nba_stats.nba_stats_leaguedashptstats(
+    payload: dict = nba_stats.nba_stats_leaguedashptstats(
         season=season,
         season_type_all_star=season_type,
         pt_measure_type=measure_type,
@@ -332,6 +308,7 @@ def _fetch_ptstats(
         league_id=league_id,
         return_parsed=False,
     )
+    return payload
 
 
 @overload
@@ -381,27 +358,12 @@ def nba_tracking_aggregate(
 ) -> pl.DataFrame | pd.DataFrame:
     """Aggregate ``leaguedashptstats`` tracking data across seasons and season types.
 
-    For each ``(season, season_type)`` combination, fetches raw Totals data
-    from ``stats.nba.com``, parses it into a tidy frame, then aggregates all
-    frames via :func:`aggregate_tracking_frames`.  Additive counting columns
-    are summed; ``*_fg_pct`` / ``*_ft_pct`` columns are recomputed from the
-    summed makes and attempts; all other ``*_pct`` columns (e.g.
-    ``drive_pts_pct``, ``drive_passes_pct``) are dropped because their
-    denominators are not present in the tracking frame and are therefore
-    not correctly aggregatable.
+    Fetch each season and season type in Totals mode, then combine the slices
+    with :func:`aggregate_tracking_frames`. Per-game and per-36 rates cannot
+    be added across slices.
 
-    .. note::
-        **Totals only** — the wrapper is always called with
-        ``per_mode_simple="Totals"``.  PerGame or Per36 modes would require
-        a different aggregation strategy (weighted averaging, not summation)
-        and are not supported in this phase.
-
-        **``leaguedashptstats`` measure types only** — supported values
-        include ``"Drives"``, ``"SpeedDistance"``, ``"Touches"``,
-        ``"Passing"``, ``"ElbowTouch"``, ``"PostTouch"``, ``"PaintTouch"``
-        and others from the ``pt_measure_type`` parameter.  Other tracking
-        endpoints (``leaguedashptdefend``, hustle, shot-zone dashboards) are
-        a planned follow-up (P3.1) and reuse the same engine.
+    Only ``leaguedashptstats`` measures are supported, including Drives, SpeedDistance,
+    Touches, Passing, ElbowTouch, PostTouch and PaintTouch.
 
     Args:
         measure_type: Tracking measure type, e.g. ``"Drives"`` (default),
@@ -475,8 +437,7 @@ def nba_tracking_aggregate(
     for season in seasons:
         for season_type in season_types:
             raw = _fetch_ptstats(season, season_type, measure_type, player_or_team, league_id)
-            parsed = parse_nba_stats_result_sets(raw)
-            frames.append(parsed)
+            frames.append(parse_nba_stats_result_sets(raw))
 
     result = aggregate_tracking_frames(frames, entity_key=entity_key)
 

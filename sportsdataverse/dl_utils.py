@@ -731,6 +731,15 @@ class _DownloadPlan:
     retry_statuses: _Container[int]
     body: dict[str, object]
 
+    def fetch(self, session: _Session, logger: logging.Logger, cache: _DownloadCache) -> requests.Response:
+        """Run the retry loop once. A local cache error must never repeat the request."""
+        response, status = _execute_download(self, session, logger)
+        try:
+            return cache.finish(response, status)
+        except Exception as error:
+            _redact_exception(error)
+            raise
+
     def request_args(self) -> dict[str, object]:
         """Use the original request parameters and payload on every fallback leg."""
         return {"params": self.params, "headers": self.headers, "timeout": self.timeout, **self.body}
@@ -842,143 +851,53 @@ def download(
 ) -> requests.Response | _CachedResponse:
     """Download a URL with retries and ESPN-aware error handling.
 
-    Only the final response is offered to the cache, outside the retry loop.
-
-    Canonical HTTP gateway used by every wrapper in the package. Wraps
-    :mod:`requests` with an exponential-style retry loop, raises
-    :class:`~sportsdataverse.errors.NoDataError` on any 404 -- an ESPN
-    200-with-``code:404`` body included, and release assets on GitHub too.
-    Retryable statuses (403/408/429/5xx) and connection failures are retried
-    and logged through ``logger``; once the status budget is spent the last
-    response is RETURNED, not raised, so read its body through
-    ``_codegen_runtime._download_json``. A connection failure that outlives
-    the budget is re-raised (see Raises).
-
-    A 403 from ``site.api.espn.com`` is tried once, with no wait, on
-    ``site.web.api.espn.com`` (and the reverse), which serves the same JSON
-    from a different edge. Only a 2xx from the twin that carries data (not an
-    error body or an HTML page) is used, and then the
-    host that answered 403 is skipped for 30 minutes; any other answer leaves
-    the call as it was. The swap can add one ``timeout`` to the first attempt.
-    ``SDV_PY_ESPN_TWIN=0`` (exactly ``"0"``) turns this off.
-
-    With ``SDV_PY_ESPN_PROXY=1`` (and no ``proxy=``), a 403 that neither host
-    answers with data is then tried once per call through ProxyBonanza and then
-    Decodo, credentials from the environment; the leg that answers carries that
-    host's calls for 30 minutes. This can add a pool lookup and two ``timeout``
-    to the call, and a 404 through a leg raises like any other 404.
+    Use POST only for idempotent reads. Form and JSON requests have the
+    same retry policy as GET and bypass the cache. Only the final successful
+    JSON response can enter the cache, outside the retry loop.
 
     Args:
         url: Target URL.
-        params: Query-string parameters as a ``dict``. Forwarded to
-            ``requests.Session.get``.
-        headers: Extra HTTP headers as a ``dict``.
-        proxy: Proxy configuration in the ``requests`` ``proxies=`` shape
-            (e.g. ``{"http": "http://host:port", "https": "http://host:port"}``).
-        timeout: Per-request timeout in seconds. When omitted, reads
-            ``SDV_PY_HTTP_TIMEOUT`` and falls back to ``30``. Pass ``None``
-            explicitly for NO timeout (``requests`` waits indefinitely) -- that is
-            forwarded unchanged and does NOT consult the environment.
-        num_retries: Maximum retries before giving up. When omitted or ``None``,
-            reads ``SDV_PY_HTTP_RETRIES`` and falls back to ``15``. Unlike
-            ``timeout``, ``None`` is treated as "omitted" -- there is no
-            "infinite retries" reading for it to mean.
-        session: Optional ``requests.Session`` to reuse. Defaults to the
-            module-level pooled ``_SHARED_SESSION`` when ``None`` — its
-            connection pool *and cookie jar* are shared across all calls that
-            don't pass their own session. Pass an explicit ``requests.Session``
-            when you need isolation (separate cookies / auth / proxy lifecycle).
-        logger: Optional ``logging.Logger``. Defaults to the package
-            logger ``"sdv.dl_utils"``.
-        cache_ttl: Response-cache lifetime (``timedelta`` or seconds; ``0`` never
-            caches); ``None`` uses the URL's tier. A request that authenticates
-            outside its URL -- a credential header (``Authorization``, ``Cookie``,
-            ``X-Api-Key``, ...) or a ``session`` holding cookies or ``auth`` -- is never
-            cached, whatever this says: the cache key holds no credential, so the body
-            would be served to another one.
-        retry_statuses: Iterable of HTTP status codes to retry (with the same
-            ``Retry-After``-aware backoff as connection failures). Defaults to
-            :data:`_RETRYABLE_STATUS` (403/408/429/500/502/503/504). Pass a
-            narrower set (e.g. ``{429, 503}``) for an auth'd endpoint where a
-            403 is a real forbidden rather than ESPN-under-load. A 403 from a host
-            in :data:`_PERMANENT_403_HOSTS` is never retried. The ESPN Site API twin
-            swap is not a retry (another host, no wait) and does not read this set.
-        data: Form body. When ``data`` or ``json_body`` is given the request is
-            a ``POST`` and is never cached. A POST is retried exactly like a GET
-            (same budget, statuses and backoff), which assumes the endpoint is an
-            idempotent READ API that takes its query as a body; do not send a
-            write through this gateway.
-        json_body: JSON body (see ``data``); sent as ``requests``' ``json=``.
-            Named ``json_body`` so it never shadows the :mod:`json` module here.
-
-    Raises:
-        NoDataError: When the host answers 404, or ESPN answers 200 with a
-            ``{"code": 404, ...}`` body. Not retried -- it is a definitive
-            "no data", and retrying only adds load against a rate-limited host.
-        requests.exceptions.RequestException: When the retry budget is exhausted
-            on a connection-level failure; the most recent exception is re-raised.
-            A malformed request (``MissingSchema``, ``InvalidURL``, ``InvalidHeader``,
-            all ``ValueError`` subclasses) is raised at once, without a retry.
-
-    Note:
-        Precedence for ``timeout`` / ``num_retries`` is **explicit argument >
-        environment > default**. The environment is read at CALL time, not import
-        time, so a test or CI step can set it after the module is imported. A
-        malformed or non-positive env value is ignored in favor of the default
-        rather than raising -- this runs on every request, so a typo must not take
-        the process down.
-
-        Transport failures (``OSError``, including requests connection errors)
-        use the retry budget. An unexpected adapter failure such as an
-        ``AttributeError`` propagates immediately, including on a fallback
-        host. The adapter never gets another attempt for that error.
-
-        The waits between retries share one budget of
-        :data:`_MAX_TOTAL_RETRY_WAIT` seconds per call (``SDV_PY_HTTP_MAX_WAIT``,
-        whole seconds, overrides it; a single ``Retry-After`` is capped at :data:`_MAX_RETRY_AFTER`);
-        a retry whose wait would cross it is not made, and a wait over
-        :data:`_LONG_RETRY_WAIT` seconds is logged at WARNING.
+        params: Query parameters forwarded to the session.
+        headers: Additional HTTP headers.
+        proxy: Explicit requests proxy mapping. Disables automatic proxy selection.
+        timeout: Seconds or a (connect, read) pair. Omission uses
+            ``SDV_PY_HTTP_TIMEOUT`` (default 30). Explicit None disables the timeout.
+        num_retries: Retries after the first attempt. Omission or None uses
+            ``SDV_PY_HTTP_RETRIES`` (default 15).
+        session: Defaults to a shared pool and cookie jar. Supply a session for isolation.
+        logger: Defaults to the package logger ``sdv.dl_utils``.
+        cache_ttl: Seconds or timedelta. None uses the URL tier, zero disables caching.
+            Requests with credential headers, session cookies or auth bypass the cache.
+        retry_statuses: Status codes eligible for backoff (403, 408, 429 and selected
+            5xx by default). Permanent 403 hosts are excluded. The immediate ESPN
+            twin-host attempt is independent of this set.
+        data: Form body for a POST.
+        json_body: JSON body for a POST.
 
     Returns:
-        The final ``requests.Response``. When the retry budget is exhausted on
-        a retryable status the last response is returned unchanged (callers key
-        on ``.status_code``); a connection-level failure re-raises instead.
+        The cached response or final requests response, including a retryable status
+        after exhaustion. Check its status or use the JSON gateway below.
+
+    Raises:
+        NoDataError: HTTP 404 or an ESPN 200 carrying code 404. No retry.
+        requests.exceptions.RequestException: An exhausted transport failure.
+            Malformed requests and unexpected adapter failures propagate immediately.
+
+    Note:
+        Settings are read at call time. ``SDV_PY_HTTP_MAX_WAIT`` bounds cumulative
+        waits. ESPN Site API refusals can use the twin host unless
+        ``SDV_PY_ESPN_TWIN=0``. The optional proxy fallback requires ``SDV_PY_ESPN_PROXY=1``.
+        See the HTTP, auth and proxy configuration guide for routing and wait limits.
 
     Example:
-        Quick start::
+        Read JSON or keep the original response::
 
             from sportsdataverse._codegen_runtime import _download_json
             from sportsdataverse.dl_utils import download
 
             url = "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams"
-            resp = download(url)  # the Response; check resp.status_code before using it
-            data = _download_json(download, url)  # JSON under the error vocabulary
-
-        Custom retries and timeout::
-
-            resp = download(url, num_retries=5, timeout=30)
-
-        Add headers::
-
-            resp = download(
-                "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams",
-                headers={"User-Agent": "sportsdataverse-py"},
-            )
-
-        Pass query-string parameters with ``params=``::
-
-            resp = download(
-                "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard",
-                params={"groups": "80", "dates": "20240907"},
-            )
-
-        See Also:
-            * `requests`_ -- underlying HTTP library.
-            * `httpx`_ -- modern async alternative if a future refactor
-              wants concurrent fetching.
-
-        .. _requests: https://requests.readthedocs.io
-        .. _httpx: https://www.python-httpx.org
+            data = _download_json(download, url)
+            resp = download(url, params={"limit": 50}, num_retries=3, timeout=30)
     """
     timeout, num_retries = _request_limits(timeout, num_retries)
     # Check credentials before substituting a shared session (A-M8).
@@ -1001,12 +920,7 @@ def download(
         retry_statuses=retry_statuses,
         body=body,
     )
-    response, status = _execute_download(plan, session, logger)
-    try:
-        return cache.finish(response, status)
-    except Exception as error:
-        _redact_exception(error)
-        raise
+    return plan.fetch(session, logger, cache)
 
 
 def init_request_settings(

@@ -75,15 +75,9 @@ preds = cfb_predict_games(week13_games, ratings_2026, model="hierarchical", hier
 
 One row per team: the full CFB ratings spine (off/def/ST EPA + FEI).
 
-Public orchestrator over `efficiency_ratings`,
-`special_teams_ratings`, and `fei_ratings`. Loads play-by-play
-+ schedule via `sportsdataverse.cfb.cfb_loaders.load_cfb_pbp` /
-`sportsdataverse.cfb.cfb_loaders.load_cfb_schedule`, joins the
-schedule's per-game date onto the plays, optionally applies the
-as-of-date leakage boundary
-(`sportsdataverse.cfb.cfb_prediction_constants.as_of_ratings_split`),
-then fits all three component ratings on the (optionally filtered) plays
-and reshapes them into one wide per-team table with dense ranks and a
+Load the requested plays and schedules, then apply the same eligibility
+and date filters to `efficiency_ratings`, `special_teams_ratings`
+and `fei_ratings`. The combined table includes dense ranks and a
 net-rating z-score.
 
 **Parameters**

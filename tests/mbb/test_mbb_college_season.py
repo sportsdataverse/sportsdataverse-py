@@ -387,6 +387,13 @@ def test_project_bracket_takes_the_resume_frame_as_it_is(corpus):
     assert out.height == sel.resume.height
     cols = ["season", "team_id", "resume_score", "projected_seed", "at_large_prob", "auto_bid", "at_large_rank", "bid"]
     assert_frame_equal(out.select(cols).sort("team_id"), br.select(cols).sort("team_id"))
+    assert set(out.filter(pl.col("auto_bid"))["team_id"]) == set(sel.auto_bids["team_id"])
+    assert out.filter(pl.col("auto_bid"))["bid"].all()
+    # Both 2024 fields had 32 automatic bids and 36 at-large spots.
+    last_in = out.filter(at_large_rank=36).row(0, named=True)
+    first_out = out.filter(at_large_rank=37).row(0, named=True)
+    assert last_in["bid"] and last_in["projected_seed"] is not None
+    assert not first_out["bid"] and first_out["projected_seed"] is None
 
 
 def test_project_bracket_in_the_first_days_of_a_season(corpus):

@@ -20,7 +20,7 @@ import zlib
 from pathlib import Path
 from typing import Any
 
-from ._storage import atomic_output
+from . import _storage
 
 __all__ = [
     "bundle_path",
@@ -107,6 +107,22 @@ def write_bundle(
     """
     path = bundle_path(root, league, season, contest_id, tree=tree)
 
+    _store_bundle(path, league, season, contest_id, pages, urls, captured_at, replace=True)
+    return path
+
+
+def _store_bundle(
+    path: Path,
+    league: str,
+    season: str,
+    contest_id: str,
+    pages: dict[str, Any],
+    urls: dict[str, Any],
+    captured_at: str,
+    *,
+    replace: bool,
+) -> bool:
+    """Stage before locking. Only fresh captures must yield to another successful capture."""
     bundle = {
         "contest_id": contest_id,
         "league": league,
@@ -118,15 +134,26 @@ def write_bundle(
     payload = json.dumps(bundle).encode("utf-8")
 
     # Never embed the random staging name in a published gzip header.
-    with atomic_output(path) as tmp, tmp.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb") as f:
-        f.write(payload)
-    return path
+    with _storage.staged_file(path) as tmp:
+        with tmp.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb") as f:
+            f.write(payload)
+        if replace:
+            _storage.publish(tmp, path)
+        else:
+            with _storage.page_lock(path):
+                if path.exists():
+                    return False
+                _storage.publish(tmp, path)
+    return True
 
 
 def read_bundle(path: str | Path) -> dict[str, Any]:
     """Gunzip and parse a contest bundle written by :func:`write_bundle`."""
     with gzip.open(path, "rb") as f:
-        return json.loads(f.read().decode("utf-8"))
+        bundle: object = json.loads(f.read().decode("utf-8"))
+    if not isinstance(bundle, dict):
+        raise ValueError("Expected a JSON object in the NCAA contest bundle")
+    return bundle
 
 
 def stored_tab(path: str | Path, tab: str) -> str | None:

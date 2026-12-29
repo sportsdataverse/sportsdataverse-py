@@ -34,6 +34,7 @@ import argparse
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import overload
 
 import numpy as np
 import polars as pl
@@ -139,14 +140,20 @@ def season_pairs(pitchers: pl.DataFrame, min_bf: int = MIN_BF) -> pl.DataFrame:
     return regulars.join(following, on=["pitcher", "season"], how="inner").sort("season", "pitcher")
 
 
-def design(pairs: pl.DataFrame) -> np.ndarray:
+_Vector = np.ndarray[tuple[int], np.dtype[np.float64]]
+_Matrix = np.ndarray[tuple[int, int], np.dtype[np.float64]]
+
+
+def design(pairs: pl.DataFrame) -> _Matrix:
     """The ``siera_like`` terms, in the order of ``siera_coef``."""
     k, bb, gb = (pairs[c].to_numpy() for c in ("k_pct", "bb_pct", "gb_pct"))
-    return np.column_stack([np.ones(len(k)), k, bb, gb, gb**2, k * gb])
+    terms: _Matrix = np.column_stack([np.ones(len(k)), k, bb, gb, gb**2, k * gb])
+    return terms
 
 
-def fit_siera(pairs: pl.DataFrame) -> np.ndarray:
+def fit_siera(pairs: pl.DataFrame) -> _Vector:
     """Least-squares ``siera_coef`` of next season's ERA."""
+    coef: _Vector
     coef, *_ = np.linalg.lstsq(design(pairs), pairs["next_era"].to_numpy(), rcond=None)
     return coef
 
@@ -157,15 +164,27 @@ def split(pairs: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     return pairs.filter(fitted), pairs.filter(~fitted)
 
 
-def resampled(pairs: pl.DataFrame, statistic: Callable[[np.ndarray], object], n: int = _BOOTSTRAPS) -> np.ndarray:
+@overload
+def resampled(pairs: pl.DataFrame, statistic: Callable[[np.ndarray], _Vector], n: int = _BOOTSTRAPS) -> _Matrix: ...
+
+
+@overload
+def resampled(pairs: pl.DataFrame, statistic: Callable[[np.ndarray], float], n: int = _BOOTSTRAPS) -> _Vector: ...
+
+
+def resampled(
+    pairs: pl.DataFrame, statistic: Callable[[np.ndarray], float | _Vector], n: int = _BOOTSTRAPS
+) -> _Vector | _Matrix:
     """``statistic(rows)`` over ``n`` resamples of whole pitchers (their seasons stay together)."""
     rng = np.random.default_rng(0)
     groups = [
         np.asarray(g) for g in pairs.with_row_index("row").group_by("pitcher", maintain_order=True).agg("row")["row"]
     ]
-    return np.array(
+    # One row per replicate, with one RMSE gap or a vector of coefficients.
+    draws: _Vector | _Matrix = np.array(
         [statistic(np.concatenate([groups[i] for i in rng.integers(0, len(groups), len(groups))])) for _ in range(n)]
     )
+    return draws
 
 
 def baselines(pitchers: pl.DataFrame, league: pl.DataFrame) -> pl.DataFrame:
@@ -232,7 +251,8 @@ def report(pitchers: pl.DataFrame, league: pl.DataFrame) -> None:
             held_out,
             lambda r: rmse(predictions["refit"][r], actual[r]) - rmse(predictions[rival][r], actual[r]),
         )
-        low, high = np.quantile(gap, [0.025, 0.975])
+        interval: _Vector = np.quantile(gap, [0.025, 0.975])
+        low, high = interval
         point = rmse(predictions["refit"], actual) - rmse(predictions[rival], actual)
         print(f"  refit minus {rival}: {point:+.3f} RMSE (95% {low:+.3f} to {high:+.3f})")
 

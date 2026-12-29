@@ -343,6 +343,58 @@ _COUNT_COLS = (
 )
 
 
+def _player_team_totals(box: pl.DataFrame) -> pl.DataFrame:
+    """Keep minutes, starts and box counts separate for each team a player appeared for."""
+    return (
+        _played_rows(box)
+        .group_by("season", "team_id", "player_id")
+        .agg(
+            pl.col("athlete_display_name").first().alias("player"),
+            (
+                pl.col("athlete_position_abbreviation").drop_nulls().first()
+                if "athlete_position_abbreviation" in box.columns
+                else pl.lit(None, dtype=pl.Utf8)
+            ).alias("position"),
+            pl.col("minutes").sum(),
+            pl.len().alias("games"),
+            (
+                pl.col("starter").cast(pl.Float64).mean()
+                if "starter" in box.columns
+                else pl.lit(None, dtype=pl.Float64)
+            ).alias("starter_share"),
+            *[pl.col(c).cast(pl.Float64).sum() for c in _COUNT_COLS if c in box.columns],
+        )
+        .select(pl.exclude("player_id"), "player_id")  # the documented column order
+    )
+
+
+def _season_shot_counts(shots: pl.DataFrame) -> pl.DataFrame:
+    """Count tracked attempts by player and season across all teams."""
+    cls = (
+        pl.when(pl.col("type_text").str.contains("(?i)layup|dunk|tip"))
+        .then(pl.lit("rim"))
+        .when(pl.col("shot_value") == 3)
+        .then(pl.lit("three"))
+        .otherwise(pl.lit("mid"))
+    )
+    return (
+        shots.with_columns(college_shot_value().alias("shot_value"))
+        # field-goal attempts only: a free throw or a shot of unknown value is null
+        .filter(pl.col("athlete_id_1").is_not_null() & pl.col("shot_value").is_not_null())
+        .with_columns(
+            pl.col("athlete_id_1").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("player_id"),
+            pl.col("season").cast(pl.Int64),
+            cls.alias("_bucket"),
+        )
+        .group_by("player_id", "season")
+        .agg(
+            (pl.col("_bucket") == "rim").cast(pl.Int64).sum().cast(pl.Float64).alias("fga_rim"),
+            (pl.col("_bucket") == "mid").cast(pl.Int64).sum().cast(pl.Float64).alias("fga_mid"),
+            (pl.col("_bucket") == "three").cast(pl.Int64).sum().cast(pl.Float64).alias("fga_three"),
+        )
+    )
+
+
 def aggregate_player_seasons(seasons: list[int], *, league: str = "mens") -> pl.DataFrame:
     """Canonical per-player-season counting frame from the boxscore release.
 
@@ -385,27 +437,7 @@ def aggregate_player_seasons(seasons: list[int], *, league: str = "mens") -> pl.
     box = _load_player_box(seasons, league)
     if box.is_empty():
         return pl.DataFrame()
-    agg = (
-        _played_rows(box)
-        .group_by("season", "team_id", "player_id")
-        .agg(
-            pl.col("athlete_display_name").first().alias("player"),
-            (
-                pl.col("athlete_position_abbreviation").drop_nulls().first()
-                if "athlete_position_abbreviation" in box.columns
-                else pl.lit(None, dtype=pl.Utf8)
-            ).alias("position"),
-            pl.col("minutes").sum(),
-            pl.len().alias("games"),
-            (
-                pl.col("starter").cast(pl.Float64).mean()
-                if "starter" in box.columns
-                else pl.lit(None, dtype=pl.Float64)
-            ).alias("starter_share"),
-            *[pl.col(c).cast(pl.Float64).sum() for c in _COUNT_COLS if c in box.columns],
-        )
-        .select(pl.exclude("player_id"), "player_id")  # the documented column order
-    )
+    agg = _player_team_totals(box)
 
     # _load_shots handles the per-season release floor internally (skips below-floor
     # seasons); any other error propagates rather than silently degrading to box-only.
@@ -417,29 +449,7 @@ def aggregate_player_seasons(seasons: list[int], *, league: str = "mens") -> pl.
             pl.col("three_point_field_goals_attempted").alias("fga_three"),
         )
 
-    cls = (
-        pl.when(pl.col("type_text").str.contains("(?i)layup|dunk|tip"))
-        .then(pl.lit("rim"))
-        .when(pl.col("shot_value") == 3)
-        .then(pl.lit("three"))
-        .otherwise(pl.lit("mid"))
-    )
-    shot_counts = (
-        shots.with_columns(college_shot_value().alias("shot_value"))
-        # field-goal attempts only: a free throw or a shot of unknown value is null
-        .filter(pl.col("athlete_id_1").is_not_null() & pl.col("shot_value").is_not_null())
-        .with_columns(
-            pl.col("athlete_id_1").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("player_id"),
-            pl.col("season").cast(pl.Int64),
-            cls.alias("_bucket"),
-        )
-        .group_by("player_id", "season")
-        .agg(
-            (pl.col("_bucket") == "rim").cast(pl.Int64).sum().cast(pl.Float64).alias("fga_rim"),
-            (pl.col("_bucket") == "mid").cast(pl.Int64).sum().cast(pl.Float64).alias("fga_mid"),
-            (pl.col("_bucket") == "three").cast(pl.Int64).sum().cast(pl.Float64).alias("fga_three"),
-        )
-    )
+    shot_counts = _season_shot_counts(shots)
     assert agg.schema["player_id"] == shot_counts.schema["player_id"] == pl.Utf8
     covered = shot_counts.get_column("season").unique().to_list()
     return agg.join(shot_counts, on=["player_id", "season"], how="left").with_columns(

@@ -51,6 +51,50 @@ def _written(root: Path) -> List[str]:
     return sorted(p.name for p in root.rglob("*.json.gz"))
 
 
+def test_concurrent_capture_counts_only_one_publication(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    both_fetching = Barrier(2, timeout=20)
+
+    def fetch(_session, contest_id):
+        assert contest_id == "385627"
+        both_fetching.wait()
+        return CLEAN
+
+    def capture_chunk():
+        return capture.capture_contests(
+            ["385627"], 2015, league="wbb", root=tmp_path, fetch_pages_fn=fetch, max_contests=1
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        workers = [pool.submit(capture_chunk) for _ in range(2)]
+        results = [worker.result() for worker in workers]
+    assert sorted((r["captured"], r["skipped"]) for r in results) == [(0, 1), (1, 0)]
+    assert _written(tmp_path) == ["385627.json.gz"]
+    assert read_bundle(bundle_path(tmp_path, "wbb", "2015", "385627"))["pages"] == CLEAN
+    assert not list(tmp_path.rglob("*.tmp"))
+
+
+def test_interrupted_capture_does_not_leave_a_resume_marker(tmp_path, monkeypatch):
+    from sportsdataverse.scrape.ncaa import _storage
+
+    def interrupt(tmp, path):
+        assert read_bundle(tmp)["pages"] == CLEAN
+        raise OSError("interrupted before publication")
+
+    def run():
+        return capture.capture_contests(["385627"], 2015, league="wbb", root=tmp_path, fetch_pages_fn=_Script([True]))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_storage, "publish", interrupt)
+        with pytest.raises(OSError, match="interrupted"):
+            run()
+    assert not _written(tmp_path)
+    assert not list(tmp_path.rglob("*.tmp"))
+    assert run()["captured"] == 1
+
+
 def test_clean_pages_write_the_bundle(tmp_path):
     fetch = _Script([True])
     counts = capture.capture_contests(["385627"], 2015, league="wbb", root=tmp_path, fetch_pages_fn=fetch)

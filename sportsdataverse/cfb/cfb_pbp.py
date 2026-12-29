@@ -10673,6 +10673,35 @@ class CFBPlayProcess:
         scored = _attach_ep(play_df, touchback=touchback, start=start, end=end, penalty=penalty)
         return _epa.adjust_epa(scored, _ot_drive_rows(pl.col("period"), pl.col("season")))
 
+    @staticmethod
+    def __cp_air_features(play_df: pl.DataFrame, base: pd.DataFrame) -> pd.DataFrame:
+        """Extend the game-state matrix with throw distance, direction and pressure."""
+        air_feat = base.copy()
+        extra = play_df.select(
+            pl.col("air_yards").cast(pl.Float64),
+            # null direction stays null: "not middle" is a different
+            # claim from "we don't know", and xgboost reads NaN as
+            # missing rather than as a zero.
+            pl.when(pl.col("pass_direction").is_null())
+            .then(None)
+            .otherwise(pl.col("pass_direction") == "middle")
+            .cast(pl.Float64)
+            .alias("pass_is_middle"),
+            pl.col("qb_hurry").cast(pl.Float64),
+        ).to_pandas()
+        for c in ("air_yards", "pass_is_middle", "qb_hurry"):
+            air_feat[c] = extra[c]
+        return air_feat[CP_AIR_YARDS_FEATURES]
+
+    @staticmethod
+    def __null_completion_probabilities(play_df: pl.DataFrame) -> pl.DataFrame:
+        return play_df.with_columns(
+            pl.lit(None, dtype=pl.Float64).alias("cp"),
+            pl.lit(None, dtype=pl.Float64).alias("cpoe"),
+            pl.lit(None, dtype=pl.Float64).alias("cp_game_state"),
+            pl.lit(None, dtype=pl.Utf8).alias("cp_model"),
+        )
+
     def __process_cpoe(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Completion probability + CPOE (nflfastR ``cp`` / ``cpoe`` analogue).
 
@@ -10717,12 +10746,7 @@ class CFBPlayProcess:
         }
         required = list(cp_sources.values()) + ["pass", "completion"]
         if any(c not in play_df.columns for c in required):
-            return play_df.with_columns(
-                pl.lit(None, dtype=pl.Float64).alias("cp"),
-                pl.lit(None, dtype=pl.Float64).alias("cpoe"),
-                pl.lit(None, dtype=pl.Float64).alias("cp_game_state"),
-                pl.lit(None, dtype=pl.Utf8).alias("cp_model"),
-            )
+            return self.__null_completion_probabilities(play_df)
         try:
             feat = play_df.select(
                 [pl.col(src).cast(pl.Float64).alias(name) for name, src in cp_sources.items()],
@@ -10735,23 +10759,9 @@ class CFBPlayProcess:
             # distance is unknown.
             air_ok = all(c in play_df.columns for c in ("air_yards", "pass_direction", "qb_hurry"))
             if air_ok:
-                air_feat = feat.copy()
-                extra = play_df.select(
-                    pl.col("air_yards").cast(pl.Float64),
-                    # null direction stays null: "not middle" is a different
-                    # claim from "we don't know", and xgboost reads NaN as
-                    # missing rather than as a zero.
-                    pl.when(pl.col("pass_direction").is_null())
-                    .then(None)
-                    .otherwise(pl.col("pass_direction") == "middle")
-                    .cast(pl.Float64)
-                    .alias("pass_is_middle"),
-                    pl.col("qb_hurry").cast(pl.Float64),
-                ).to_pandas()
-                for c in ("air_yards", "pass_is_middle", "qb_hurry"):
-                    air_feat[c] = extra[c]
+                air_feat = self.__cp_air_features(play_df, feat)
                 air_raw = cp_air_yards_model.predict(
-                    DMatrix(air_feat[CP_AIR_YARDS_FEATURES], feature_names=CP_AIR_YARDS_FEATURES),
+                    DMatrix(air_feat, feature_names=CP_AIR_YARDS_FEATURES),
                 )
                 has_air = pl.col("air_yards").is_not_null()
                 cp_expr = (
@@ -10786,12 +10796,7 @@ class CFBPlayProcess:
             )
         except Exception as err:  # noqa: BLE001 — degrade to null columns, never raise
             logger.warning("%s: __process_cpoe failed (%s); emitting null cp/cpoe", self.gameId, err)
-            play_df = play_df.with_columns(
-                pl.lit(None, dtype=pl.Float64).alias("cp"),
-                pl.lit(None, dtype=pl.Float64).alias("cpoe"),
-                pl.lit(None, dtype=pl.Float64).alias("cp_game_state"),
-                pl.lit(None, dtype=pl.Utf8).alias("cp_model"),
-            )
+            return self.__null_completion_probabilities(play_df)
         return play_df
 
     def __process_xpass(self, play_df: pl.DataFrame) -> pl.DataFrame:
@@ -11928,71 +11933,88 @@ class CFBPlayProcess:
             if (_summary_header(pbp_json).get("competitions")[0].get("playByPlaySource") != "none") and (
                 len(pbp_txt["drives"]) > 0
             ):
-                self.plays_json = (
-                    self.plays_json.pipe(self.__add_downs_data)
-                    .pipe(self.__add_play_type_flags)
-                    .pipe(self.__add_rush_pass_flags)
-                    .pipe(self.__add_team_score_variables)
-                    .pipe(self.__add_new_play_types)
-                    .pipe(self.__setup_penalty_data)
-                    .pipe(self.__add_play_category_flags)
-                    .pipe(self.__add_yardage_cols)
-                    .pipe(_credit_to_spot_of_foul)
-                    .pipe(_net_yards_of_penalty_typed_snap)
-                    .pipe(self.__add_air_yards_cols)
-                    .pipe(self.__add_player_cols)
-                    .pipe(self.__add_text_features)
-                    .pipe(self.__add_xp_suffix_cols)
-                    .pipe(self.__add_attribution_cols)
-                    .pipe(self.__refine_play_types_post_attribution)
-                    .pipe(self.__add_two_point_cols)
-                    .pipe(self.__after_cols)
-                    .pipe(self.__add_series_data, series_start="_series_start")
-                    .pipe(self.__add_spread_time)
-                    .pipe(self.__process_epa)
-                    .pipe(self.__process_qb_epa)
-                    .pipe(self.__process_wpa)
-                    .pipe(self.__process_cpoe)
-                    .pipe(self.__process_xpass)
-                    .pipe(self.__add_drive_data)
-                    .pipe(_add_possession_flags, league="cfb")
-                    .pipe(_add_fixed_drives_series, ot_drive_ids=True, series_from="_series_start")
-                    .drop("_series_start")
-                    .pipe(_add_qbr_features)
-                )
-                self.plays_json = self.plays_json.pipe(self.__join_participants)
-                self.plays_json = self.plays_json.pipe(self.__attach_player_ids)
-                self.plays_json = self.plays_json.pipe(self.__add_player_slots)
-                if getattr(self, "ncaa_plays", None) is not None:
-                    self.plays_json = _supplement_tackles(
-                        self.plays_json,
-                        self.ncaa_plays,
-                        self.__roster_records(self.game_roster) + self.__boxscore_records(),
-                        _norm_player_name,
-                    )
-                self.plays_json = self.plays_json.pipe(self.__add_actor_jersey_position)
-                # after the actor positions: CFB's fake punt / field goal reads the passer's or rusher's position
-                self.plays_json = self.plays_json.pipe(_add_play_flags)
-                if fourth_down_probs:
-                    self.plays_json = self.__add_fourth_down_probs(self.plays_json)
-                if two_pt_probs:
-                    self.plays_json = self.__add_two_pt_probs(self.plays_json)
+                self.__enrich_plays(fourth_down_probs=fourth_down_probs, two_pt_probs=two_pt_probs)
                 self.ran_pipeline = True
-                advBoxScore = self.plays_json.pipe(self.create_box_score)
-                # play_id: the play id under the name the game-story / win-probability frames use
-                self.plays_json = self.plays_json.pipe(self.__documented_dtypes).pipe(_with_play_id)
-                # Keep the enriched polars frame: plays_json becomes a list of
-                # dicts below (and callers mutate it), so consumers that need
-                # to re-aggregate windows (Game on Paper's ?span= boxes filter
-                # the frame and re-run create_box_score) read plays_frame.
-                self.plays_frame = self.plays_json
-                self.plays_json = self.plays_json.to_dicts()
-                pbp_json = _pipeline_payload(self.gameId, pbp_txt, self.plays_json, adv_box_score=advBoxScore)
-                self.json = pbp_json
+                self.__finalize_plays(pbp_txt)
             self.ran_pipeline = True
         if validate:
             self.json["validation"] = self._validation_report("cfb")
         return self.json if self.return_keys is None else {k: self.json.get(f"{k}") for k in self.return_keys}
+
+    def __build_play_features(self, plays: pl.DataFrame) -> pl.DataFrame:
+        """Derive and attribute plays before any scoring models consume the flags."""
+        return (
+            plays.pipe(self.__add_downs_data)
+            .pipe(self.__add_play_type_flags)
+            .pipe(self.__add_rush_pass_flags)
+            .pipe(self.__add_team_score_variables)
+            .pipe(self.__add_new_play_types)
+            .pipe(self.__setup_penalty_data)
+            .pipe(self.__add_play_category_flags)
+            .pipe(self.__add_yardage_cols)
+            .pipe(_credit_to_spot_of_foul)
+            .pipe(_net_yards_of_penalty_typed_snap)
+            .pipe(self.__add_air_yards_cols)
+            .pipe(self.__add_player_cols)
+            .pipe(self.__add_text_features)
+            .pipe(self.__add_xp_suffix_cols)
+            .pipe(self.__add_attribution_cols)
+            .pipe(self.__refine_play_types_post_attribution)
+            .pipe(self.__add_two_point_cols)
+            .pipe(self.__after_cols)
+            .pipe(self.__add_series_data, series_start="_series_start")
+            .pipe(self.__add_spread_time)
+        )
+
+    def __score_plays(self, plays: pl.DataFrame) -> pl.DataFrame:
+        """Score plays, then use that same series boundary for drive and QBR features."""
+        return (
+            plays.pipe(self.__process_epa)
+            .pipe(self.__process_qb_epa)
+            .pipe(self.__process_wpa)
+            .pipe(self.__process_cpoe)
+            .pipe(self.__process_xpass)
+            .pipe(self.__add_drive_data)
+            .pipe(_add_possession_flags, league="cfb")
+            .pipe(_add_fixed_drives_series, ot_drive_ids=True, series_from="_series_start")
+            .drop("_series_start")
+            .pipe(_add_qbr_features)
+        )
+
+    def __enrich_plays(self, *, fourth_down_probs: bool, two_pt_probs: bool) -> None:
+        """Attach participants and decisions after the scored frame is available."""
+        features = self.__build_play_features(self.plays_json)
+        self.plays_json = self.__score_plays(features)
+        self.plays_json = self.plays_json.pipe(self.__join_participants)
+        self.plays_json = self.plays_json.pipe(self.__attach_player_ids)
+        self.plays_json = self.plays_json.pipe(self.__add_player_slots)
+        if getattr(self, "ncaa_plays", None) is not None:
+            self.plays_json = _supplement_tackles(
+                self.plays_json,
+                self.ncaa_plays,
+                self.__roster_records(self.game_roster) + self.__boxscore_records(),
+                _norm_player_name,
+            )
+        self.plays_json = self.plays_json.pipe(self.__add_actor_jersey_position)
+        # after the actor positions: CFB's fake punt / field goal reads the passer's or rusher's position
+        self.plays_json = self.plays_json.pipe(_add_play_flags)
+        if fourth_down_probs:
+            self.plays_json = self.__add_fourth_down_probs(self.plays_json)
+        if two_pt_probs:
+            self.plays_json = self.__add_two_pt_probs(self.plays_json)
+
+    def __finalize_plays(self, pbp_txt: dict) -> None:
+        """Build the box before converting play types, then expose both the frame and the payload."""
+        box_score = self.plays_json.pipe(self.create_box_score)
+        # play_id: the play id under the name the game-story / win-probability frames use
+        self.plays_json = self.plays_json.pipe(self.__documented_dtypes).pipe(_with_play_id)
+        # Keep the enriched polars frame: plays_json becomes a list of
+        # dicts below (and callers mutate it), so consumers that need
+        # to re-aggregate windows (Game on Paper's ?span= boxes filter
+        # the frame and re-run create_box_score) read plays_frame.
+        self.plays_frame = self.plays_json
+        self.plays_json = self.plays_json.to_dicts()
+        self.json = _pipeline_payload(self.gameId, pbp_txt, self.plays_json, adv_box_score=box_score)
 
     def _validation_report(self, league: str) -> dict:
         """Score ``self.plays_frame`` with the packaged per-game gate (``validate=True``).

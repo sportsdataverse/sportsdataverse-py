@@ -128,10 +128,17 @@ def espn_nba_pbp(
     )
 
 
+def _summary_object(payload: object) -> dict[str, _Any]:
+    """Both on-disk and downloaded ESPN summaries must have an object envelope."""
+    if not isinstance(payload, dict):
+        raise TypeError("Expected a JSON object for the ESPN NBA summary")
+    return payload
+
+
 def _espn_nba_summary_json(game_id: int | str, **kwargs: object) -> dict:
     """The raw ESPN ``summary`` payload for one game (the one request every per-game wrapper makes)."""
     summary_url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={game_id}"
-    return _download_json(download, summary_url, **kwargs)
+    return _summary_object(_download_json(download, summary_url, **kwargs))
 
 
 def _nba_pbp_from_summary(
@@ -329,8 +336,7 @@ def nba_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> di
             print(list(pbp.keys()))
     """
     with open(os.path.join(path_to_json, f"{game_id}.json"), encoding="utf-8") as json_file:
-        pbp_txt = json.load(json_file)
-    return pbp_txt
+        return _summary_object(json.load(json_file))
 
 
 def helper_nba_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
