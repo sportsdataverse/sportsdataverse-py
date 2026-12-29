@@ -364,7 +364,7 @@ def test_enrich_pbp_coords_match_fastrhockey_oracle():
     (provenance in ``tests/fixtures/hockeytech/README.md``).
     """
     from sportsdataverse.hockeytech import _parsers as P
-    from sportsdataverse.hockeytech._analytics import enrich_pbp
+    from sportsdataverse.hockeytech._analytics import add_coord_transforms, enrich_pbp
     from tests.conftest import FIXTURES_ROOT
 
     py = enrich_pbp(
@@ -378,6 +378,12 @@ def test_enrich_pbp_coords_match_fastrhockey_oracle():
     assert r.height == 164 and r["x_coord"].abs().max() <= 100 < r["x_coord_original"].max()
     missing = py.filter(pl.col("x_coord_original").is_null())  # the 9 events with no coordinate stay null
     assert missing.height == py.height - 164 == 9
+
+    # Team orientation stays constant across periods. Read the original canvas
+    # again, even on a frame that already carries the feet and right-facing axes.
+    assert py["period_of_game"].n_unique() >= 3
+    assert py["team_id"].drop_nulls().n_unique() == 2
+    assert add_coord_transforms(py).equals(py)
     for col in ("x_coord", "y_coord", "x_coord_neutral", "y_coord_neutral", "x_coord_fixed", "y_coord_fixed",
                 "x_coord_right", "y_coord_right", "x_coord_vertical", "y_coord_vertical", "y_coord_original"):  # fmt: skip
         assert missing[col].is_null().all(), col

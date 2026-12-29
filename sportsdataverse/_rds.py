@@ -309,7 +309,7 @@ class _RdsWriter:
 
 def _int_column_bytes(series: pl.Series) -> bytes:
     filled = series.cast(pl.Int64).fill_null(_NA_INT)
-    return filled.to_numpy().astype(">i4").tobytes()
+    return bytes(filled.to_numpy().astype(">i4"))
 
 
 def _wide_integer_writer(writer: _RdsWriter, series: pl.Series) -> _ColumnWriter:
@@ -386,6 +386,43 @@ def _column_writer(writer: _RdsWriter, series: pl.Series) -> _ColumnWriter:
     )
 
 
+def _write_frame(
+    writer: _RdsWriter,
+    df: pl.DataFrame,
+    cls: list[str],
+    attributes: Mapping[str, _AttrValue] | None,
+) -> None:
+    """Stream the frame in R attribute order, retaining one converted column at a time."""
+    writer.header()
+
+    # Attribute order is mutation-history-dependent in R; this matches a
+    # data.frame that went through `$<-` column assignment (as in
+    # sportsdataverse_save's season/week coercion): names, row.names, class.
+    # Readers accept any order; the byte-golden fixture pins this one.
+    frame_attributes: list[tuple[str, _ColumnWriter]] = [
+        ("names", lambda: writer.strsxp(list(df.columns), length=df.width)),
+        (
+            "row.names",
+            # compact internal form: c(NA_integer_, -nrow)
+            lambda: writer.intsxp_raw(struct.pack(">ii", _NA_INT, -df.height), length=2),
+        ),
+        writer.class_attr(cls),
+    ]
+    for attr_name, attr_value in (attributes or {}).items():
+        if isinstance(attr_value, datetime):
+            frame_attributes.append((attr_name, partial(writer.posixct_scalar, attr_value)))
+        else:
+            frame_attributes.append((attr_name, partial(writer.scalar_string, attr_value)))
+
+    writer._flags(_VECSXP, is_object=True, has_attr=True)
+    writer._int(df.width)
+    for name in df.columns:
+        # one column at a time: each writer holds a converted copy of its column
+        _column_writer(writer, df[name])()
+    writer.attr_pairlist(frame_attributes)
+    writer.flush()  # the tail of the stream is still buffered
+
+
 def write_rds(
     df: pl.DataFrame,
     path: str | Path,
@@ -455,25 +492,8 @@ def write_rds(
             raise ValueError(f"cls must end with 'data.frame'; got {cls!r}")
     out_path = Path(path)
 
-    # Serialize straight into the file rather than buffering the stream and
-    # writing it at the end: a season-sized frame costs ~10x its own size to
-    # buffer (see _RdsWriter) and gets OOM-killed. Peak memory is now flat in the
-    # size of the output.
-    #
-    # Streaming does introduce a failure mode the buffered version could not
-    # have: a mid-write error leaves a truncated file where previously no file
-    # was created at all. A truncated .rds is worse than a missing one -- it
-    # reads as a corrupt object and can be published as if it were complete --
-    # so write to a temp sibling and rename on success, which is atomic within a
-    # filesystem and never exposes a partial file at `path`. The temp name is unique
-    # per writer: two processes writing the same `path` (two compiles sharing an
-    # out_dir) would otherwise interleave their bytes into one fixed temp file.
-    # Opened O_EXCL with mode 0666 rather than via tempfile.mkstemp: mkstemp forces
-    # 0600, and rename preserves the mode, so the output would silently become
-    # owner-only where opening the destination directly gave the usual 0644. Passing
-    # 0666 lets the kernel subtract the caller's umask exactly as open() would --
-    # reading the umask in-process instead would mean os.umask(), which mutates
-    # process-global state and races any other thread creating a file meanwhile.
+    # Stream to a unique sibling. A failed conversion must not expose a partial
+    # frame, and concurrent writers must never share a temporary file.
     fd, tmp_path = _create_temp_sibling(out_path)
     try:
         with os.fdopen(fd, "wb") as raw:
@@ -484,34 +504,7 @@ def write_rds(
             sink_ctx = gzip.GzipFile(filename=out_path.name, mode="wb", fileobj=raw) if compress else nullcontext(raw)
             with sink_ctx as f:
                 writer = _RdsWriter(sink=f)
-                writer.header()
-
-                # Attribute order is mutation-history-dependent in R; this matches a
-                # data.frame that went through `$<-` column assignment (as in
-                # sportsdataverse_save's season/week coercion): names, row.names, class.
-                # Readers accept any order; the byte-golden fixture pins this one.
-                frame_attributes: list[tuple[str, _ColumnWriter]] = [
-                    ("names", lambda: writer.strsxp(list(df.columns), length=df.width)),
-                    (
-                        "row.names",
-                        # compact internal form: c(NA_integer_, -nrow)
-                        lambda: writer.intsxp_raw(struct.pack(">ii", _NA_INT, -df.height), length=2),
-                    ),
-                    writer.class_attr(cls if cls is not None else ["data.frame"]),
-                ]
-                for attr_name, attr_value in (attributes or {}).items():
-                    if isinstance(attr_value, datetime):
-                        frame_attributes.append((attr_name, partial(writer.posixct_scalar, attr_value)))
-                    else:
-                        frame_attributes.append((attr_name, partial(writer.scalar_string, attr_value)))
-
-                writer._flags(_VECSXP, is_object=True, has_attr=True)
-                writer._int(df.width)
-                for name in df.columns:
-                    # one column at a time: each writer holds a converted copy of its column
-                    _column_writer(writer, df[name])()
-                writer.attr_pairlist(frame_attributes)
-                writer.flush()  # the tail of the stream is still buffered
+                _write_frame(writer, df, cls if cls is not None else ["data.frame"], attributes)
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise

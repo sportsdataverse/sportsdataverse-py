@@ -730,7 +730,6 @@ class _DownloadPlan:
     attempts: int
     retry_statuses: _Container[int]
     body: dict[str, object]
-    cache: _DownloadCache
 
     def request_args(self) -> dict[str, object]:
         """Use the original request parameters and payload on every fallback leg."""
@@ -753,7 +752,9 @@ class _DownloadPlan:
         return response, status
 
 
-def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Logger) -> requests.Response:
+def _execute_download(
+    plan: _DownloadPlan, session: _Session, logger: logging.Logger
+) -> tuple[requests.Response, int | None]:
     """Run one cache miss with its own fallback route and shared retry budget."""
     url = plan.url
     route = _DownloadRoute(url, plan.proxy)
@@ -775,7 +776,7 @@ def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Lo
                 response, status, attempt
             ):
                 continue
-            return plan.cache.finish(response, status)
+            return response, status
         except NoDataError:
             # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
             # answer — retrying cannot change it and only amplifies load against a
@@ -845,6 +846,8 @@ def download(
     json_body: object = None,
 ) -> requests.Response | _CachedResponse:
     """Download a URL with retries and ESPN-aware error handling.
+
+    Only the final response is offered to the cache, outside the retry loop.
 
     Canonical HTTP gateway used by every wrapper in the package. Wraps
     :mod:`requests` with an exponential-style retry loop, raises
@@ -1003,9 +1006,10 @@ def download(
         attempts=max(int(num_retries), 0) + 1,
         retry_statuses=retry_statuses,
         body=body,
-        cache=cache,
     )
-    return _execute_download(plan, session, logger)
+    # A persistence failure must never replay an already completed network request.
+    response, status = _execute_download(plan, session, logger)
+    return cache.finish(response, status)
 
 
 def init_request_settings(

@@ -128,3 +128,37 @@ def test_download_preserves_caller_response_and_session(monkeypatch, mode):
         assert send.call_count == (1 if mode == "memory" else 2)
         session.close.assert_not_called()
         response.close.assert_not_called()
+
+
+def test_persistence_failure_does_not_repeat_a_successful_request(monkeypatch):
+    raw = (_CAPTURES / f"{_VIEWS[0]}.json").read_bytes()
+    response = Transport(raw, (200,)).get(_URL)
+    monkeypatch.setattr(cache, "_MODE", "memory")
+    monkeypatch.setattr(cache, "_MEMORY_CACHE", {})
+    save = Mock(side_effect=OSError("cache unavailable"))
+    monkeypatch.setattr(cache, "cache_set", save)
+    with requests.Session() as session:
+        send = Mock(return_value=response)
+        monkeypatch.setattr(session, "get", send)
+        assert dl_utils.download(_URL, session=session, cache_ttl=3600) is response
+        send.assert_called_once()
+        save.assert_called_once()
+        assert response.content == raw
+
+
+def test_retry_budget_does_not_cover_persistence(monkeypatch):
+    raw = (_CAPTURES / f"{_VIEWS[0]}.json").read_bytes()
+    response = Transport(raw, (200,)).get(_URL)
+    # An unexpected I/O error outside cache_set's best-effort handling is
+    # local. Retrying the transport only repeats a successful request.
+    finish = Mock(side_effect=OSError("local persistence error"))
+    monkeypatch.setattr(dl_utils._DownloadCache, "finish", finish)
+    monkeypatch.setattr(cache, "_MODE", "off")
+    monkeypatch.setattr(dl_utils, "_wait", lambda *args: 0)
+    with requests.Session() as session:
+        send = Mock(return_value=response)
+        monkeypatch.setattr(session, "get", send)
+        with pytest.raises(OSError, match="local persistence"):
+            dl_utils.download(_URL, session=session, num_retries=2)
+        send.assert_called_once()
+        finish.assert_called_once_with(response, 200)
