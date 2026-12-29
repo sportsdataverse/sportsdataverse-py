@@ -45,6 +45,24 @@ else:
 CFB_PIN = "c92bd1b6bcb9963e35c7f0682f37813a5aafc6f9"
 # The archived clock audit predates the producer bump. Never relabel those measurements.
 CLOCK_PIN = "19cd0973882fe07ad8503eab2823ccc18687a8b7"
+# Frozen scoring audit at CLOCK_PIN, by year. Historical totals alone cannot
+# detect exchanged seasons. Columns are scores, unmatched, matched but different
+# and feed differences from the oracle (all five are in the 2026 control).
+_SCORING_PANEL = {
+    2014: (2236, 11, 13, 0),
+    2015: (2260, 3, 14, 0),
+    2016: (2284, 2, 15, 0),
+    2017: (2201, 1, 18, 0),
+    2018: (2272, 0, 19, 0),
+    2019: (2245, 2, 20, 0),
+    2020: (2424, 1, 27, 0),
+    2021: (2421, 0, 24, 0),
+    2022: (2347, 0, 9, 0),
+    2023: (2346, 2, 6, 0),
+    2024: (2461, 2, 3, 0),
+    2025: (2448, 1, 1, 0),
+    2026: (1990, 1, 1, 5),
+}
 NFL_PIN = "bbe42204f67dde3c7539b1e59f35090366c551ec"
 # Require exact school names. For example, Texas is not Texas State.
 PANEL = {
@@ -130,14 +148,24 @@ def _lock(path: Path, expected: str) -> str:
     return expected
 
 
+def _unique_metadata(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    data = dict(pairs)
+    _require(len(data) == len(pairs), "duplicate installation metadata key")
+    return data
+
+
 def _installed_nfl(site_packages: Path, expected: str) -> str:
     """Check the producer environment without importing code from it or exposing its URL."""
     installs = list(site_packages.glob("sportsdataverse-*.dist-info"))
     _require(len(installs) == 1, "expected exactly one sportsdataverse installation")
-    metadata = json.loads((installs[0] / "direct_url.json").read_bytes())
+    metadata = json.loads((installs[0] / "direct_url.json").read_bytes(), object_pairs_hook=_unique_metadata)
+    _require(isinstance(metadata, dict), "invalid installation metadata")
     vcs = metadata.get("vcs_info", {})
     _require(
-        metadata.get("url")
+        isinstance(vcs, dict)
+        and "archive_info" not in metadata
+        and "dir_info" not in metadata
+        and metadata.get("url")
         in (
             "https://github.com/sportsdataverse/sportsdataverse-py",
             "https://github.com/sportsdataverse/sportsdataverse-py.git",
@@ -147,6 +175,12 @@ def _installed_nfl(site_packages: Path, expected: str) -> str:
     )
     _require(vcs.get("commit_id") == expected, f"NFL producer installation does not match {expected}")
     return expected
+
+
+def _whole_number(value: object) -> bool:
+    # CFBD exports signed play IDs as floats. Reject booleans, fractions and
+    # floats outside the consecutive-integer range instead of rounding them.
+    return type(value) is int or (isinstance(value, float) and value.is_integer() and abs(value) < 2**53)
 
 
 def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
@@ -162,7 +196,7 @@ def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
     if periods != set(range(1, last_period + 1)):
         flags.add("period_coverage")
     ids = {p["id_play"] for p in plays}
-    if len(ids) != len(plays) or any(i is None or not math.isfinite(i) for i in ids):
+    if len(ids) != len(plays) or not all(map(_whole_number, ids)):
         flags.add("play_ids")
     previous = (0, 0)
     final = {}
@@ -170,7 +204,7 @@ def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
     for n, p in enumerate(plays, 1):
         if p["game_id"] != int(summary["game_id"]):
             flags.add("game_identity")
-        if p["game_row_number"] != n:
+        if not _whole_number(p["game_row_number"]) or p["game_row_number"] != n:
             flags.add("ordinal")
         h, a = p["home"], p["away"]
         if (
@@ -184,10 +218,12 @@ def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
         ):
             flags.add("team_identity")
         final = {p["pos_team"]: p["pos_team_score"], p["def_pos_team"]: p["def_pos_team_score"]}
-        if any(not isinstance(score, int) or score < 0 for score in final.values()):
+        if any(type(score) is not int or score < 0 for score in final.values()):
             flags.add("score")
         q, m, s = p["period"], p["clock_minutes"], p["clock_seconds"]
-        if None in (q, m, s) or not (0 <= m <= 15 and 0 <= s < 60 and m * 60 + s <= 900):
+        if not all(map(_whole_number, (q, m, s))) or not (
+            1 <= q <= last_period and 0 <= m <= 15 and 0 <= s < 60 and m * 60 + s <= 900
+        ):
             flags.add("clock")
         else:
             order = (q, -m * 60 - s)
@@ -196,7 +232,7 @@ def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
             previous = order
         if n > 1 and (h, a) != (plays[0]["home"], plays[0]["away"]):
             flags.add("team_identity")
-        if not p["play_type"]:
+        if not isinstance(p["play_type"], str) or not p["play_type"].strip():
             flags.add("missing_type")
         if p["play_type"] == "End of Game":
             end.append(n)
@@ -278,10 +314,19 @@ def _war(path: Path, assets: Path | None = None) -> dict[str, Any]:
     )
     collapsed = []
     all_zero = []
+    # The three components describe the same matched players each season.
+    groups: dict[tuple[int, str], int] = {}
+    matched: dict[int, int] = {}
     for row in rows:
+        year = int(row["year"])
         paired = _count(row, "group_paired")
+        total = _count(row, "matched_players")
         before, after = (_number(row[f"{side}_abs_max"]) for side in ("previous", "current"))
-        _require(0 < paired <= _count(row, "matched_players") and min(before, after) >= 0, "invalid WAR sample")
+        _require(0 < paired <= total and min(before, after) >= 0, "invalid WAR sample")
+        _require(
+            matched.setdefault(year, total) == total and groups.setdefault((year, row["group"]), paired) == paired,
+            f"inconsistent WAR sample in {year}",
+        )
         for side, value in (("previous", before), ("current", after)):
             zeros = _count(row, side + "_zero")
             _require(zeros <= paired and (zeros == paired) == (value == 0), "inconsistent WAR zeros")
@@ -303,6 +348,8 @@ def _war(path: Path, assets: Path | None = None) -> dict[str, Any]:
             )
             if assets is not None and row["group"] == "QB":
                 collapsed[-1]["effects"] = _effects(assets, row)
+    for year, total in matched.items():
+        _require(groups[year, "QB"] + groups[year, "other"] == total, f"incomplete WAR groups in {year}")
     return {"collapsed": collapsed, "groups": len(rows), "all_zero": all_zero}
 
 
@@ -369,7 +416,7 @@ def _parity(directory: Path) -> dict[str, Any]:
 
 def _clocks(path: Path) -> dict[str, Any]:
     rows = _rows(path, "year")
-    _require(sorted(int(row["year"]) for row in rows) == list(range(2014, 2027)), "incomplete scoring seasons")
+    _require({r["year"] for r in rows} == {str(y) for y in _SCORING_PANEL}, "incomplete scoring seasons")
     history: Counter[str] = Counter()
     control: dict[str, int] = {}
     for row in rows:
@@ -388,8 +435,12 @@ def _clocks(path: Path) -> dict[str, Any]:
                 "oracle_unavailable",
             )
         }
+        panel = (counts["scoring"], counts["unmatched"], counts["matched_different"], counts["oracle_feed_diff"])
         _require(
             row["sdv_py"] == CLOCK_PIN
+            and panel == _SCORING_PANEL[year]
+            and counts["oracle_unavailable"] == counts["unmatched"]
+            and counts["oracle_diff"] == counts["matched_different"] + counts["oracle_feed_diff"]
             and counts["scoring"] > 0
             and counts["matched"] + counts["unmatched"] == counts["scoring"]
             and counts["matched_different"] + counts["exact_after"] == counts["matched"]
@@ -421,6 +472,11 @@ def _non_scoring(path: Path) -> dict[str, int]:
     rows = _rows(path, "year", "category")
     totals: Counter[str] = Counter()
     seasons = set(range(2014, 2027))
+    categories = {"field_goal", "kickoff", "no_play", "pass", "punt", "qb_kneel", "qb_spike", "run", "unpaired"}
+    expected = set(product(seasons, categories))
+    # Keep the rare observed bins. Dropping them or merging them into other
+    # categories can preserve the grand total while changing the audit.
+    expected.update({(2015, "unknown"), (2021, "extra_point"), (2025, "extra_point"), (2026, "extra_point")})
     for row in rows:
         year = int(row["year"])
         _require(year in seasons and str(year) == row["year"], "unsupported non-scoring year")
@@ -428,13 +484,14 @@ def _non_scoring(path: Path) -> dict[str, int]:
         same, early, late = (_count(row, k) for k in ("same", "early", "late"))
         unpaired = row["category"] == "unpaired"
         _require(
-            same + early + late == (0 if unpaired else size)
+            size > 0
+            and same + early + late == (0 if unpaired else size)
             and late == sum(_count(row, k) for k in ("ordered_out", "over_30", "within_30")),
             "inconsistent non-scoring counts",
         )
         totals["unpaired" if unpaired else "matched"] += size
         totals["control_late" if year == 2026 else "historical_late"] += late
-    _require({int(r["year"]) for r in rows} == seasons, "incomplete non-scoring seasons")
+    _require({(int(r["year"]), r["category"]) for r in rows} == expected, "incomplete non-scoring panel")
     _require(totals["matched"] == 527886 and totals["unpaired"] == 49904, "non-scoring sample changed")
     return dict(totals)
 
