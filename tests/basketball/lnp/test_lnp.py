@@ -1077,7 +1077,7 @@ def test_an_archive_round_without_games(monkeypatch):
     monkeypatch.setattr(
         R, "_archive_round", lambda path, page, choice, r: page if r == "1" else {**page, "table": page["table"][:1]}
     )
-    with pytest.raises(AssetFetchError, match="round 2 is listed without games"):
+    with pytest.raises(AssetFetchError, match="listed without games: round 2, 3, .*, 30; 7 different games of 210"):
         R._archived_competition(first, 2002, "italega2")
 
 
@@ -1091,9 +1091,101 @@ def test_an_empty_first_round_does_not_drop_the_competition(monkeypatch):
 
     monkeypatch.setattr(R, "_archive_post", lambda *a: first)
     monkeypatch.setattr(R, "_archive_round", answer)
-    with pytest.raises(AssetFetchError, match="round 1 is listed without games"):
+    with pytest.raises(AssetFetchError, match="listed without games: round 1; 7 different games of 210"):
         R._archived_competition(first, 2002, "italega2")
-    assert asked == ["1", list(first["rounds"])[-1]]
+    assert asked == ["1", "30", *map(str, range(2, 31))]
+
+
+Rows2002 = Dict[str, List[str]]
+
+
+@pytest.fixture
+def rounds_2002() -> Rows2002:
+    """The table rows of every round of 2001-02: round 25 is empty, its games are under round 23.
+
+    Rounds 26 to 29 have not been fetched: here 26 is empty (176 to 182 are under 24 and 30), and 27 to 29 are the
+    first three rounds once more, with the game numbers and days still open.
+    """
+    import json
+
+    rounds = json.loads(gen.text("archive_x0102_italega2_rounds.json"))
+    rounds["26"], number = [], iter(range(183, 204))
+    for new, old, day in (("27", "1", "03"), ("28", "2", "10"), ("29", "3", "17")):
+        rows = [re.sub(r"italega2_\d+", f"italega2_{next(number)}", row) for row in rounds[old]]
+        rounds[new] = [re.sub(r"\d\d/\d\d/\d{4}", f"{day}/03/2002", row) for row in rows]
+    return rounds
+
+
+def _page_2002(rounds: Rows2002, round_: str) -> str:
+    """The site's page of round 1 with another round chosen and that round's rows."""
+    html = gen.text("archive_x0102_italega2_1.html")
+    head, start, rest = html.partition('id="edit-round"')
+    menu, end, tail = rest.partition("</select>")
+    menu = menu.replace(' selected="selected"', "").replace(
+        f'value="{round_}"', f'value="{round_}" selected="selected"'
+    )
+    before, table, after = tail.partition("<table")
+    top = after[: after.index("</tr>") + len("</tr>")]
+    return head + start + menu + end + before + table + top + "".join(rounds[round_]) + after[after.index("</table>") :]
+
+
+def _season_2002(site: Any, rounds: Rows2002, **other: Answer) -> List[Dict[str, Any]]:
+    """The season read through the runtime; ``other`` answers for a round (``r25=...``) in place of its page."""
+    menu = P._archive_page(gen.text("archive.html"))
+    site(lambda path, f: other.get(f"r{f['round']}") or (200, _page_2002(rounds, f["round"])))
+    return R._archived_competition(menu, 2002, "italega2")
+
+
+def _number(row: str) -> str:
+    return re.search(r"italega2_\d+", row)[0]
+
+
+def test_a_round_whose_games_are_under_other_rounds(site, rounds_2002):
+    said = "listed without games: round 25, 26; they are under other rounds: round 23 has 14 games, round 24 has 13 games, "
+    with pytest.warns(UserWarning, match=said + "round 30 has 8 games$"):
+        games = _season_2002(site, rounds_2002)
+    assert sorted(int(g["game_id"].removeprefix("italega2_")) for g in games) == list(range(1, 211))
+    # The round stays the site's: the games of February 17 were round 25's.
+    assert {g["game_id"]: g["round"] for g in games if g["game_date"] == "2002-02-17"} == {
+        f"italega2_{n}": "23" for n in range(169, 176)
+    }
+
+
+def test_an_empty_round_with_a_game_missing(site, rounds_2002):
+    del rounds_2002["5"][0]
+    with pytest.raises(AssetFetchError, match=r"round 25, 26; 209 different games of 210; .* 29, \S.* 29$"):
+        _season_2002(site, rounds_2002)
+
+
+def test_an_empty_round_with_a_game_twice(site, rounds_2002):
+    rounds_2002["6"].append(rounds_2002["5"][0])
+    with pytest.raises(AssetFetchError, match=r"round 25, 26; 210 different games of 210; .* 31, \S.* 31$"):
+        _season_2002(site, rounds_2002)
+
+
+def test_an_empty_round_with_one_game_in_the_place_of_another(site, rounds_2002):
+    """Every team still has 30 games: only the game number tells."""
+    again = _number(rounds_2002["27"][0])
+    rounds_2002["27"][0] = rounds_2002["1"][0]
+    assert again != _number(rounds_2002["1"][0])
+    with pytest.raises(AssetFetchError, match="209 different games of 210; teams without 30 games: none$"):
+        _season_2002(site, rounds_2002)
+
+
+def test_a_second_empty_round_that_no_other_makes_up(site, rounds_2002):
+    rounds_2002["10"] = []
+    with pytest.raises(AssetFetchError, match="round 10, 25, 26; 203 different games of 210"):
+        _season_2002(site, rounds_2002)
+
+
+def test_a_round_page_that_fails_or_is_cut_off_is_no_empty_round(site, rounds_2002):
+    whole = _page_2002(rounds_2002, "25")
+    cut = whole[: whole.index("</table>")]
+    assert R._p._archive_games(R._p._archive_page(cut + "</html>"), 2002, "italega2", "25") == []  # it would pass
+    with pytest.raises(AssetFetchError, match="the page is cut off"):
+        _season_2002(site, rounds_2002, r25=(200, cut))
+    with pytest.raises(AssetFetchError, match="500"):
+        _season_2002(site, rounds_2002, r25=(500, whole))
 
 
 def test_an_empty_first_game_of_a_series_is_warned_about(monkeypatch):
