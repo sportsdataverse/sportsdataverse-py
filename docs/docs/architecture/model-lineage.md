@@ -134,8 +134,8 @@ these values on 2026-12-03.
 | `sportsdataverse/mlb/models/mlb_stuff_plus.ubj` | sdv-py `tools/models/mlb_pitching/fit_stuff_plus.py`, names re-attached by `tools/models/mlb_pitching/relabel_boosters.py` (`9c883ae281`) | `9c883ae281` |
 | `sportsdataverse/mlb/models/mlb_command_plus.ubj` | sdv-py `tools/models/mlb_pitching/fit_command_plus.py`, names re-attached by `tools/models/mlb_pitching/relabel_boosters.py` (`9c883ae281`) | `9c883ae281` |
 
-The four in-game WP boosters each ship a `.card.json` beside them, built from the fit report, the holdout
-scoring and the booster: NBA and WNBA by sdv-py `tools/models/nba_prediction/wp_model_cards.py`
+The four in-game WP models (the NBA's formula and three boosters) each ship a `.card.json` beside them, built from the fit report, the holdout
+scoring and the model file: NBA and WNBA by sdv-py `tools/models/nba_prediction/wp_model_cards.py`
 (`tests/nba/test_nba_wp_model_cards.py`), MBB and WBB by `tools/models/mbb_prediction/wp_model_cards.py`
 (`tests/mbb/test_mbb_wp_model_cards.py`, which also holds the college holdout gate). Each test fails on a stale
 card. The four EPV models and shot-making model also ship cards checked against their retained reports.

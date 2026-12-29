@@ -1,4 +1,4 @@
-"""Model cards for the NBA / WNBA in-game WP boosters, and the holdout gate for the rated pregame prior (BB-D25).
+"""Model cards for the in-game WP models (NBA formula, WNBA booster), and the holdout gate for the rated pregame prior (BB-D25).
 
 Two steps, so every number on a card comes from a committed artifact:
 
@@ -14,7 +14,7 @@ Two steps, so every number on a card comes from a committed artifact:
      ``rated`` scores at least as well as ``hfa``, and ``line_or_rated`` at least as well as
      ``line_or_hfa``, on Brier AND log loss; calibration is reported, not gated. The
      per-game rows are the test fixture ``tests/fixtures/nba_prediction/<lg>_rated_prior_games.parquet``.
-   * **Card metrics.** Every game of the booster's holdout season (``train_in_game_wp.LEAGUES``)
+   * **Card metrics.** Every game of the model's holdout season (``train_in_game_wp.LEAGUES``)
      through :func:`~sportsdataverse.nba.nba_game_page.score_win_prob`: Brier, log loss, Cox
      calibration slope and calibration-in-the-large by period (live rows; the settled horn rows are
      scored apart as ``final``), the final minute, the decile reliability table (each decile with a
@@ -23,11 +23,11 @@ Two steps, so every number on a card comes from a committed artifact:
      and ``line_or_rated``, and (NBA, where nearly every game has a line) with the line withheld,
      which is the case the rated prior serves.
 
-   Writes ``in_game_wp_<lg>_card_metrics.json`` beside this script, with the sha256 of the booster it
+   Writes ``in_game_wp_<lg>_card_metrics.json`` beside this script, with the sha256 of the model it
    scored and of the fit report, and the season sim constants the rated prior used.
 
 2. ``card`` (offline): writes ``sportsdataverse/nba/models/<lg>_in_game_wp.card.json`` from that json,
-   the fit's ``in_game_wp_<lg>_holdout.json`` and the bundled booster (its sha256 and attributes).
+   the fit's ``in_game_wp_<lg>_holdout.json`` and the bundled model (its sha256 and attributes).
    ``tests/nba/test_nba_wp_model_cards.py`` rebuilds the cards and fails on any drift.
 
 Usage::

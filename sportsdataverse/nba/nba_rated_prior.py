@@ -1,6 +1,6 @@
 """NBA / WNBA rated pregame prior (BB-D25): home win probability from the as-of team ratings.
 
-The in-game win-probability booster takes a pregame home win probability. Without a betting line
+The in-game win-probability model takes a pregame home win probability. Without a betting line
 :func:`~sportsdataverse.nba.nba_game_page.home_prior` falls back to home-court advantage alone, the
 same number for every game; the WNBA release carries no lines, so every WNBA game got it. This
 module rates each game instead, from the season sim's game model (BB-D18,
@@ -16,7 +16,7 @@ its home term (shrunk toward last season's) and the as-of possessions per game g
 **As of the tip.** A game on date ``d`` is rated from the regular-season possessions of games
 dated strictly before ``d`` (the boundary is exclusive: a same-day game never rates another). The
 holdout that shows this prior beats the home-court fallback is
-``tools/models/nba_prediction/wp_model_cards.py``; its numbers are in the booster cards
+``tools/models/nba_prediction/wp_model_cards.py``; its numbers are in the model cards
 (``sportsdataverse/nba/models/<lg>_in_game_wp.card.json``).
 
 **ESPN games.** The ratings use the stats.nba.com / stats.wnba.com possessions; the game pages use

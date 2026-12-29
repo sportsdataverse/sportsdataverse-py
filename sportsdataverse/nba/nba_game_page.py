@@ -184,7 +184,7 @@ def _period_clock(pbp: pl.DataFrame) -> pl.Expr:
 
 
 def _in_game_win_prob(lg: str, tagged: pl.DataFrame, prior: float) -> pl.Series:
-    """The league's in-game model: NBA / WNBA booster through nba_in_game_win_prob, college through mbb_in_game_win_prob."""
+    """The league's in-game model: NBA / WNBA through nba_in_game_win_prob, college through mbb_in_game_win_prob."""
     if lg in _NCAA:
         from sportsdataverse.mbb.mbb_game_predict import mbb_in_game_win_prob
 
@@ -404,7 +404,7 @@ def score_win_prob(
 ) -> pl.DataFrame:
     """Per-play home win probability, its play-to-play delta, and the prior, for one game.
 
-    NBA and WNBA games score with the NBA / WNBA in-game booster
+    NBA and WNBA games score with the NBA formula / WNBA booster
     (:func:`~sportsdataverse.nba.nba_game_predict.nba_in_game_win_prob`), men's and women's college
     games with the men's / women's college booster
     (:func:`~sportsdataverse.mbb.mbb_game_predict.mbb_in_game_win_prob`).
@@ -433,7 +433,8 @@ def score_win_prob(
         rows go to overtime and keep the model value. A frame without ``type_text`` is not settled.
         An empty input returns an empty frame with those columns. A null ``home_score`` /
         ``away_score`` means "no change" and is carried forward within the game for the model (a
-        null before the first score is 0); the returned ``home_score`` / ``away_score`` are left as given.
+        null before the first score is 0), and a null clock is carried forward the same way; the returned
+        score and clock columns are left as given.
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If a required column is missing (``home_team_spread``,
@@ -478,7 +479,10 @@ def score_win_prob(
     # Only the model input is filled: the returned score columns stay as given.
     filled = pbp.with_columns(pl.col("home_score", "away_score").forward_fill().fill_null(0))
     prior, source = _opening_prior(filled, lg, neutral_site, rated_home_prob)
-    tagged = ot_adjusted_seconds(filled, regulation_periods=reg)
+    # a null clock is carried forward too: the NBA formula has no answer without one, and the trees jump
+    tagged = ot_adjusted_seconds(filled, regulation_periods=reg).with_columns(
+        pl.col("start_game_seconds_remaining").forward_fill()
+    )
     wp = _settled_win_prob(filled, tagged, lg, reg, prior)
     return pbp.with_columns(
         pl.lit(prior, dtype=pl.Float64).alias("pregame_home_prob"),

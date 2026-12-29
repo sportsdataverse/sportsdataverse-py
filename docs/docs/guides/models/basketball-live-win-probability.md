@@ -109,10 +109,13 @@ shows 99.6%. Here each game counts once, so the log loss differs from the first 
 | 2026-27 through late December | 478 | 0.443 | 0.446 | -0.003 (0.006) |
 | 2023-24 | 1,320 | 0.424 | 0.435 | -0.011 (0.009) |
 
-Neither model was fitted on these seasons. The formula missed two checks set before it was scored. On 2025-26 alone the
-gain had to be clear of noise, and it wasn't. And on a sample of 399 games from 2023-24 its largest calibration gap was
-5.6 points, over the limit of 5. On that whole season the gap is 3.6 points, against 5.9 for the trees. It shipped as an
-accepted exception.
+Neither model was fitted on these seasons. The formula missed two checks set before it was scored, and shipped as an
+accepted exception:
+
+- **2025-26 alone.** It had to rule out being worse by more than 0.002. It could only rule out 0.004.
+- **Calibration on 399 games of 2023-24.** Its largest gap was 5.6 points, over the limit of 5. The trees passed at 3.0. A
+  sample that small goes over the limit by chance alone most of the time. So we then scored the whole season, where the
+  formula's gap is 3.6 and the trees' is 5.9, and the check now uses that with the same limit.
 
 **By quarter**, NBA with the betting line:
 

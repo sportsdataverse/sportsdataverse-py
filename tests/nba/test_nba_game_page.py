@@ -504,3 +504,18 @@ def test_null_score_mid_game_is_carried_forward(monkeypatch: pytest.MonkeyPatch)
     assert (out["wp_delta"] - base["wp_delta"]).abs().max() < 1e-9
     # the fill feeds the model only; the caller's score columns come back as given
     assert out["home_score"][i] is None and out["away_score"][i] is None
+
+
+def test_null_clock_mid_game_is_carried_forward(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The NBA formula has no answer without a clock, so the last known one stands in; the column comes back as given."""
+    pbp = _fixture_pbp(monkeypatch)
+    i = pbp.height // 2
+    clock = pl.col("start_game_seconds_remaining")
+    hole = pl.int_range(pl.len()) == i
+    out = gp.score_win_prob(pbp.with_columns(pl.when(hole).then(None).otherwise(clock).alias(clock.meta.output_name())))
+    last = gp.score_win_prob(
+        pbp.with_columns(pl.when(hole).then(clock.shift(1)).otherwise(clock).alias("start_game_seconds_remaining"))
+    )
+    assert out["start_game_seconds_remaining"][i] is None
+    assert out["home_win_prob"].null_count() == 0
+    assert out["home_win_prob"].to_list() == last["home_win_prob"].to_list()

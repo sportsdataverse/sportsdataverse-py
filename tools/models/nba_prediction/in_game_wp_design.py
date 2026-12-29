@@ -13,13 +13,13 @@ was scored:
   is at most +0.002; (2) the repository's own gates pass. 2027 to date is a second look that can only stop it.
 
 **Result.** ``formula`` won the folds. **Check 1 missed its limit on 2026**: -0.0052, standard error 0.0045, so
-+0.0037 at two standard errors. The mean favors the formula, but one upset costs the booster 6.9 on its own and
-sets the noise. 2024, which neither model was fit on, was scored after that miss, so it is extra evidence and not a
++0.0037 at two standard errors. 2024, which neither model was fit on, was scored after that miss, so it is extra evidence and not a
 pass: -0.0110, standard error 0.0047.
 **Check 2 missed too.** ``test_in_game_wp_calibration_gate_2024`` read 399 games of 2024 and allows a gap of 0.05;
-the formula's largest was 0.056 (the booster's 0.030). A gap that size is inside the noise of 399 games: resamples
-of the same games centered on no gap at all go over 0.05 three times in four. On the whole season
-(``calibration_2024``) the formula's largest gap is 0.036 and the booster's 0.059, looked at after the miss.
+the formula's largest was 0.056 (the booster's 0.030, a pass). 399 games are too few for that limit. Draws of 399
+games, with the real gaps taken out, still go over 0.05 most of the time; draws of 1,320 seldom do. On the whole
+season the formula's largest gap is 0.036 and the booster's 0.059, looked at after the miss. ``calibration_2024`` in
+the json holds these numbers.
 
 The owner took the formula on 2026-12-28 knowing both misses, and moved the calibration check to the whole
 season with the same 0.05 limit.
@@ -33,7 +33,9 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import io
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -148,6 +150,49 @@ def largest_gap(model: Any, plays: pl.DataFrame) -> float:
     return round(max(abs(float((p - y)[tenth == t].mean())) for t in range(10)), 4)
 
 
+def noise_share(model: Any, plays: pl.DataFrame, games: int, *, draws: int = 2000) -> float:
+    """Share of draws of ``games`` games whose largest gap tops 0.05 with the season's own gaps taken out.
+
+    What is left is chance alone, so it is how often the check would fail a model with no gap at all.
+    """
+    p, y = predict(model, plays), plays["home_win"].to_numpy()
+    tenth = np.minimum((p * 10).astype(int), 9)
+    game = plays["game_id"].rank("dense").to_numpy().astype(int) - 1
+    n = int(game.max()) + 1
+    rows = np.stack([np.bincount(game, tenth == t, n) for t in range(10)], axis=1)
+    off = np.stack([np.bincount(game, (p - y) * (tenth == t), n) for t in range(10)], axis=1)
+    weight = np.random.default_rng(0).multinomial(games, np.full(n, 1 / n), draws)
+    gaps = (weight @ off) / (weight @ rows) - off.sum(0) / rows.sum(0)
+    return round(float((np.abs(gaps).max(1) > 0.05).mean()), 3)
+
+
+def old_sample_gap(model: Any) -> float:
+    """Largest gap on the 399-game sample the check read until 2026-12-28 (from git; it is no longer committed)."""
+    ref = f"{fit.LEAGUES['00']['baseline'][0]}:tests/fixtures/nba_prediction/pbp_sample_2024.parquet"
+    raw = subprocess.run(["git", "-C", str(HERE), "show", ref], capture_output=True, check=True).stdout
+    games = pl.read_parquet(io.BytesIO(raw)).partition_by("game_id", maintain_order=True)
+    rows = [
+        fit.in_game_features(g, float(g["pregame_home_prob"][0])).with_columns(g["home_win"].cast(pl.Float64))
+        for g in games
+    ]
+    return largest_gap(model, pl.concat(rows))
+
+
+def calibration_2024(formula: Any, booster: Any, plays: pl.DataFrame) -> dict[str, Any]:
+    models = {"formula": formula, "booster": booster}
+    every_30th = plays.filter(pl.int_range(pl.len()).over("game_id") % 30 == 0)
+    return {
+        "limit": 0.05,
+        "season_1320_games": {n: largest_gap(m, plays) for n, m in models.items()},
+        "old_sample_399_games": {n: old_sample_gap(m) for n, m in models.items()},
+        "share_over_the_limit_by_chance": {
+            "399_games_every_30th_play": noise_share(formula, every_30th, 399),
+            "399_games_every_play": noise_share(formula, plays, 399),
+            "1320_games_every_play": noise_share(formula, plays, 1320),
+        },
+    }
+
+
 def write_calibration_fixture() -> Path:
     """Every play of every 2024 game, with the line's start and the result: the season calibration check's fixture."""
     pbp = fit._load_pbp("00", 2024)
@@ -171,11 +216,21 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--cache", type=Path, default=Path(".cache/wp_design"))
     ap.add_argument("--calibration-fixture", action="store_true", help="write the 2024 calibration fixture and stop")
+    ap.add_argument("--calibration-only", action="store_true", help="rewrite calibration_2024 in the json and stop")
     args = ap.parse_args()
     if args.calibration_fixture:
         print(write_calibration_fixture())
         return
     cache = args.cache
+    shipped = fit._baseline(*fit.LEAGUES["00"]["baseline"])
+    formula = fit.load_model(fit.MODELS_DIR / fit.LEAGUES["00"]["artifact"])
+    out = HERE / "in_game_wp_nba_design.json"
+    if args.calibration_only:
+        report = json.loads(out.read_text(encoding="utf-8"))
+        report["calibration_2024"] = calibration_2024(formula, shipped, frame(2024, cache))
+        out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report["calibration_2024"], indent=2))
+        return
     losses: dict[str, list[np.ndarray]] = {}
     shapes: dict[str, dict[str, Any]] = {}
     for test, seasons in FOLDS.items():
@@ -186,14 +241,11 @@ def main() -> None:
             losses.setdefault(name, []).append(game_log_loss(held, predict(model, held)))
             shapes.setdefault(name, {})[str(test)] = shape(model)
     pooled = {n: np.concatenate(v) for n, v in losses.items()}
-    shipped = fit._baseline(*fit.LEAGUES["00"]["baseline"])
-    formula = fit.load_model(fit.MODELS_DIR / fit.LEAGUES["00"]["artifact"])
     scored = {}
     for season in SCORED:
         held = frame(season, cache)
         new, old = (game_log_loss(held, predict(m, held)) for m in (formula, shipped))
         scored[str(season)] = paired(new, old)
-    calibration = {n: largest_gap(m, frame(2024, cache)) for n, m in (("formula", formula), ("booster", shipped))}
     report = {
         "rule": "see the docstring of in_game_wp_design.py; written before any candidate was scored",
         "folds": {
@@ -203,11 +255,11 @@ def main() -> None:
         "against_the_shipped_booster": scored,
         "shipped_booster_shape": shape(shipped),
         "formula_shape": shape(formula),
-        "calibration_2024": calibration | {"games": 1320, "limit": 0.05},
+        "calibration_2024": calibration_2024(formula, shipped, frame(2024, cache)),
         "check_1_limit": 0.002,
         "check_1_passed": scored["2026"]["difference_plus_2se"] <= 0.002,
     }
-    (HERE / "in_game_wp_nba_design.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 

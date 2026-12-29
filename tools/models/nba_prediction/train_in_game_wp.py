@@ -409,7 +409,7 @@ def train(league_id: str, train_seasons: list[int], holdout: int) -> dict[str, A
     cfg = LEAGUES[league_id]
     lg = cfg["lg"]
     assert holdout not in train_seasons, "train and holdout seasons must be disjoint"
-    if len(train_seasons) < 2:
+    if league_id == "10" and len(train_seasons) < 2:  # the NBA formula has no early stopping
         raise ValueError(f"need at least two training seasons (fit + early-stopping validation), got {train_seasons}")
     frames = {s: season_frame(league_id, s) for s in train_seasons}
     model, block = _fit(

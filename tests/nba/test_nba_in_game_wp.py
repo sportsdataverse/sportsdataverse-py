@@ -132,8 +132,8 @@ def test_in_game_wp_calibration_gate_2024() -> None:
     2024 is in no NBA fit. Observed 2026-12-28: largest gap 0.0364, slope 1.012.
 
     Until then this read 399 games (~6,400 plays) under the same 0.05 limit, where the clock formula's largest gap
-    was 0.056. A sample that size cannot hold the limit: resampled around no gap at all it goes over 0.05 three
-    times in four. The owner moved the check to the whole season, limit unchanged, after that miss
+    was 0.056 and the old booster's 0.030. A sample that size cannot hold the limit: chance alone takes it over
+    0.05 most of the time (``calibration_2024`` in in_game_wp_nba_design.json). The owner moved the check to the whole season, limit unchanged, after that miss
     (tools/models/nba_prediction/in_game_wp_design.py).
     """
     max_gap, slope = _season_calibration()
