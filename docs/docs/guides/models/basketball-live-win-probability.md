@@ -29,8 +29,8 @@ print(wp.select("sec_left", "score_diff", "home_win_prob").tail(3))
 `wnba_in_game_win_prob`, `mbb_in_game_win_prob` and `wbb_in_game_win_prob` work the same way. Without
 `ot_adjusted_seconds`, every overtime play counts as no time left. Some games have two halves, not four quarters: all men's
 college games, women's college games before 2015-16 and WNBA games before 2006. Call it with `regulation_periods=2` for
-those, or let `game_regulation_periods("wbb", season=2015)` say which it is. The models other than the
-NBA's need XGBoost (`pip install "sportsdataverse[models]"`).
+those, or let `game_regulation_periods("wbb", season=2015)` say which it is. Everything the
+models need comes with `pip install sportsdataverse`.
 
 `score_win_prob(game, league="nba")` does it in one step, for any of the four leagues. It takes the pregame chance from
 the game's betting line where there is one and handles overtime. It sets the last play to the result when the plays carry
