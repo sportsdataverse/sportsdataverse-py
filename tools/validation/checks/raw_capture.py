@@ -357,6 +357,27 @@ def _orphan_ranges(known: list[str], unlisted: list[str]) -> dict[str, int]:
     return counts
 
 
+def _crosswalk_scope(repo: RawRepo, cfg: dict[str, Any], unlisted: list[str]) -> dict[str, Any]:
+    """Match flat NCAA JSON IDs to raw season directories with no corresponding crosswalk."""
+    spec = cfg["schedule"]
+    raw = cfg["families"].get("raw")
+    if spec.get("format") != "crosswalk" or not raw or not raw["dir"].endswith("/{season}"):
+        return {}
+    directory, _, template = spec["path"].rpartition("/")
+    files = {entry.name for entry in repo.list_dir(directory)}
+    ids = set(unlisted)
+    matched: set[str] = set()
+    by_year = {}
+    for year in sorted(repo.list_subdirs(raw["dir"].removesuffix("/{season}"))):
+        if not re.fullmatch(r"[0-9]{4}", year) or template.format(season=year) in files:
+            continue
+        overlap = ids.intersection(list_family(repo, raw, [int(year)])[0])
+        if overlap:
+            by_year[year] = len(overlap)
+            matched.update(overlap)
+    return {"raw_without_crosswalk": by_year, "matched_ids": len(matched), "remaining_ids": len(ids - matched)}
+
+
 def check_completeness(
     cfg: dict[str, Any],
     fam_name: str,
@@ -367,6 +388,8 @@ def check_completeness(
     seasons: list[int],
     as_of: dt.date,
     ahead: list[str] | None = None,
+    *,
+    repo: RawRepo | None = None,
 ) -> list[Finding]:
     """Completed, due games without a capture; captures the schedule lacks.
 
@@ -420,6 +443,7 @@ def check_completeness(
             )
         )
     if other:
+        scope = _crosswalk_scope(repo, cfg, other) if repo and not partitioned and fam_name == "json" else {}
         out.append(
             _finding(
                 "raw_completeness",
@@ -427,7 +451,7 @@ def check_completeness(
                 cfg,
                 f"{fam_name}: {len(other)} capture(s) not in the schedule"
                 + (f" for seasons {seasons}" if partitioned else ""),
-                locator={**loc, "kind": "orphan", "id_ranges": _orphan_ranges(known, other)},
+                locator={**loc, "kind": "orphan", "id_ranges": _orphan_ranges(known, other), **scope},
                 metric=float(len(other)),
                 needs_judgment=True,
                 sample=[{"id": i} for i in other[:n]],
@@ -1019,7 +1043,7 @@ def run_source(
     for fam_name, fam in cfg["families"].items():
         captured, partitioned = listed[fam_name] = list_family(repo, fam, seasons)
         ahead = captures_ahead(repo, fam, sched, captured, partitioned)
-        for f in check_completeness(cfg, fam_name, fam, sched, captured, partitioned, seasons, as_of, ahead):
+        for f in check_completeness(cfg, fam_name, fam, sched, captured, partitioned, seasons, as_of, ahead, repo=repo):
             (behind if f.locator.get("kind") == "schedule_behind" else findings).append(f)
         sample = _sample_for(
             cfg, fam, sched, captured, seasons, as_of, int(cfg["sample_random"]), f"{name}:{fam_name}:{as_of}"

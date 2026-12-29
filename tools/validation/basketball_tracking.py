@@ -23,6 +23,7 @@ import math
 import re
 import sys
 from pathlib import Path
+from typing import TypeGuard
 
 import polars as pl
 
@@ -33,7 +34,7 @@ ENDPOINTS = {
 }
 
 
-def _id(value: object) -> bool:
+def _id(value: object) -> TypeGuard[int]:
     return type(value) is int and value > 0
 
 

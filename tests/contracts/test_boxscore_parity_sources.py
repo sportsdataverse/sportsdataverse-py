@@ -246,10 +246,14 @@ def test_pwhl_box_credits_the_right_player_and_team() -> None:
 
 
 def test_pwhl_block_with_unknown_shooting_side_stays_unassigned() -> None:
-    path = Path(__file__).parents[1] / "fixtures/game_story/pwhl_pbp_games.parquet"
+    path = Path(__file__).parents[1] / "fixtures/pwhl_player_impact/play_by_play_2025_slice.parquet"
     blocks = pl.read_parquet(path).filter(pl.col("event") == "blocked_shot")
     block = blocks.drop_nulls(["home_team_id", "away_team_id", "player_two_id", "team_id"]).head(1)
     assert block.height == 1
+    # Game 105 credits the visiting team on this home shot before the identity is removed.
+    assert block["game_id"].item() == 105
+    team, player = src.pwhl_box(block)
+    assert team["team_id"].to_list() == player["team_id"].to_list() == [1]
     for damaged in (
         block.with_columns(pl.lit(None).alias("team_id"), pl.lit(None).alias("player_team_id")),
         block.with_columns(team_id=pl.lit("0")),

@@ -914,3 +914,20 @@ def test_wrong_season_cannot_supply_completion_or_hide_a_lost_game(tmp_path):
     joined = link_schedule(own, linked, "espn_game_id")
     assert joined.filter(pl.col("id").is_not_null())["date"].item() is None
     assert joined.filter(pl.col("id").is_null())["linked_completed"].item()
+
+
+def test_unlisted_contests_retain_warning_and_show_raw_years_missing_crosswalks(tmp_path):
+    files = {
+        "mbb/xwalk/espn_game_id/2026.json": NCAA / "mbb_xwalk_2026.json",
+        "mbb/raw/2027/6634733.json.gz": FIX / "single/ncaa_mbb_raw_6634733.json.gz",
+    }
+    repo, _ = _schedule_repo(tmp_path, "ncaa_mbb_raw", files)
+    cfg, _, schedule, _ = rc._prepare("ncaa_mbb_raw", _ncaa_root(tmp_path), NCAA_AS_OF)
+    prior = schedule.filter(pl.col("season") == 2026)
+    captured = _listed([*prior["id"].drop_nulls(), "6634733", "6645197"])
+    (finding,) = rc.check_completeness(
+        cfg, "json", cfg["families"]["json"], prior, captured, False, [2026], NCAA_AS_OF, repo=repo
+    )
+    assert finding.severity.value == "warn" and finding.metric == 2
+    assert finding.locator["raw_without_crosswalk"] == {"2027": 1}
+    assert finding.locator["matched_ids"] == finding.locator["remaining_ids"] == 1
