@@ -27,6 +27,19 @@ def _doc_consumers(homes: dict[tuple[str, ...], str]) -> dict[str, set[str]]:
     return consumers
 
 
+def _owner(source: PurePosixPath, homes: dict[tuple[str, ...], str]) -> str | None:
+    """Identify an owning league, leaving shared and ambiguous inputs for a full check."""
+    parts = source.parts
+    if ".." in parts:
+        return None
+    if len(parts) >= 4 and parts[:2] == ("docs", "docs"):
+        return parts[2]
+    # A removed re-export is invisible in today's module inventory.
+    if len(parts) < 3 or parts[0] != "sportsdataverse" or source.suffix != ".py" or source.name == "__init__.py":
+        return None
+    return homes.get(parts[1:3]) or homes.get(parts[1:2])
+
+
 def changed_leagues(paths: list[str], leagues: list[str], *, before_full: bool = False) -> set[str] | None:
     """Resolve source owners and every league that renders their public callables."""
     scopes: set[str] = set()
@@ -34,23 +47,14 @@ def changed_leagues(paths: list[str], leagues: list[str], *, before_full: bool =
     homes = {tuple(generate._league_module(league).split(".")): league for league in leagues}
     for path in paths:
         source = PurePosixPath(path.replace("\\", "/"))
-        parts = source.parts
-        scope = None
-        if ".." not in parts:
-            if len(parts) >= 3 and parts[0] == "sportsdataverse" and source.suffix == ".py":
-                scope = homes.get(parts[1:3]) or homes.get(parts[1:2])
-                if source.name == "__init__.py":
-                    # A removed re-export is invisible in today's module inventory.
-                    scope = None
-                elif scope:
-                    modules.add(".".join(source.with_suffix("").parts))
-            elif len(parts) >= 4 and parts[:2] == ("docs", "docs"):
-                scope = parts[2]
+        scope = _owner(source, homes)
         if not scope or scope not in leagues:
             if before_full:
                 continue
             return None
         scopes.add(scope)
+        if source.suffix == ".py":
+            modules.add(".".join(source.with_suffix("").parts))
     if modules:
         consumers = _doc_consumers(homes)
         for module in modules:
