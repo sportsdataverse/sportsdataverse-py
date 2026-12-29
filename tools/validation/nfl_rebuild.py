@@ -162,9 +162,11 @@ def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
             raise ValueError(f"{name}: missing rows or season values inconsistent with the metadata")
         if frame.schema["game_id"] != pl.String or not frame.schema["play_id"].is_integer():
             raise ValueError(f"{name}: expected NFL game strings and integer play IDs")
-        invalid = ~pl.col("game_id").str.contains(rf"^{int(season)}_[0-9]+_[A-Z]+_[A-Z]+$").fill_null(False)
-        if frame.filter(invalid).height:
-            raise ValueError(f"{name}: missing game ID or game key inconsistent with {season}")
+        key = re.compile(rf"{int(season)}_(?:0[1-9]|1[0-9]|2[0-2])_([A-Z]+)_([A-Z]+)")
+        for game in frame["game_id"].unique():
+            match = key.fullmatch(game or "")
+            if not match or match[1] == match[2]:
+                raise ValueError(f"{name}: missing game ID or game key inconsistent with {season}")
     plays = play_differences(left, right)
     return {
         "after_stamp": stamp,

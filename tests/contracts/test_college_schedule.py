@@ -63,3 +63,13 @@ def test_repeated_side_and_inconsistent_school_ids_are_not_missing_schools(tmp_p
     assert scope["invalid_matchups"] == ["401824238"]
     assert len(scope["inconsistent_schools"]) == 1
     assert scope["canceled_by_both"] == []
+
+
+def test_ncaa_key_listed_under_the_wrong_espn_id_is_disputed(tmp_path):
+    capture = json.loads(CAPTURE.read_bytes())
+    original = capture["teams"][0]["espn_team_id"]
+    capture["teams"][0]["espn_team_id"] = "2130"
+    scope = _review(tmp_path, capture)
+    assert set(scope["inconsistent_schools"]) == {"2130", original}
+    assert scope["canceled_by_both"] == []
+    assert all(s["espn"] != "2130" for s in scope["missing_schools"])

@@ -116,16 +116,25 @@ def candidates(play: dict, team: str, scorebook: dict) -> list[dict]:
 
 def _tag_claims(rows: list[dict]) -> None:
     """A seemingly unique scorebook play may also match another ESPN play on the panel."""
+    incomplete = {r["contest"] for r in rows if "issue" in r}
     claims = Counter((r["contest"], p["drive_number"], p["play_number"]) for r in rows for p in r["candidates"])
     for row in rows:
         matches = row["candidates"]
         if not matches:
-            row["match"] = "unmatched"
+            row["match"] = "invalid_evidence" if "issue" in row else "unmatched"
         elif len(matches) > 1:
             row["match"] = "multiple_candidates"
         else:
             key = (row["contest"], matches[0]["drive_number"], matches[0]["play_number"])
-            row["match"] = "shared_candidate" if claims[key] > 1 else "unique_on_panel"
+            unique = "incomplete_panel" if row["contest"] in incomplete else "unique_on_panel"
+            row["match"] = "shared_candidate" if claims[key] > 1 else unique
+
+
+def _pass_evidence(play: dict, team: str, scorebook: dict) -> dict:
+    try:
+        return {"candidates": candidates(play, team, scorebook)}
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
+        return {"candidates": [], "issue": f"{type(exc).__name__}: {exc}"}
 
 
 def trace(raw: Path, ncaa: Path) -> list[dict]:
@@ -154,9 +163,9 @@ def trace(raw: Path, ncaa: Path) -> list[dict]:
                     "contest": contest,
                     "play": play_id,
                     "team": team,
-                    "text": play["text"],
-                    "start": play["start"]["downDistanceText"],
-                    "candidates": candidates(play, team, scorebook),
+                    "text": play.get("text"),
+                    "start": play["start"].get("downDistanceText"),
+                    **_pass_evidence(play, team, scorebook),
                 }
             )
     _tag_claims(rows)

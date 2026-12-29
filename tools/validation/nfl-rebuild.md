@@ -38,7 +38,7 @@ AUDIT="$SDV_SOURCE/tools/validation/nfl_rebuild.py"
 Run the command outside an editable sdv-py checkout. The package must have
 Git installation metadata. Keep the producer interpreter fixed, including its
 installed package and models. Repeat the capture into a second file after
-processing. Stop if either capture fails or the files differ. The punt digest
+processing, saving it as `nfl-pins-after.json`. Stop if either capture fails or the files differ. The punt digest
 is the one approved for the two exceptions on the 606-play sample. A different
 table needs a new review. The 4,239-play limits stay in force.
 
@@ -50,7 +50,7 @@ Keep both input files so the digests can be checked again.
 ```sh
 "$PY" "$AUDIT" compare nfl-pins.json \
   previous/model_pbp_2024.parquet staged/model_pbp_2024.parquet \
-  > nfl-2024-review.json
+  --after-pins nfl-pins-after.json > nfl-2024-review.json
 ```
 
 The comparison checks season metadata, row seasons, the candidate stamp,
@@ -60,7 +60,9 @@ zero-based row positions. A missing position identifies an addition or removal.
 The changes map gives the old and new values for each changed field. An empty
 map on a moved row means its position alone changed. Values are printed
 without rounding. Keys and row counts stay visible even when all shared
-values match.
+values match. The summary separates missing plays and position changes from
+changed cells, including counts of fields lost or filled. Without
+`--after-pins`, the report records that only one capture was checked.
 
 An empty play report exits zero. A difference exits one with the JSON report.
 An invalid input exits two and prints no report. A matching short

@@ -49,8 +49,11 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
     csv = Path(__file__).parents[2] / "sportsdataverse" / league / "data" / f"ncaa_espn_team_crosswalk_{league}.csv"
     schools = pl.read_csv(csv, infer_schema=False).filter(pl.col("season") == f"{season - 1}-{season % 100:02}")
     expected = _pairs(schools, "ncaa_team_id")
-    roster = _pairs(teams, "ncaa_team_id")
+    if schools.is_empty():
+        raise ValueError("no bundled season crosswalk")
+    listed = _pairs(teams, "ncaa_team_id")
     scheduled = _pairs(schedule, "team_id")
+    present = set(listed.values()) | set(scheduled.values())
     canceled = _cancellations(schedule)
     missing: dict[str, list[str]] = defaultdict(list)
     conflicts, unknown, cancellations, bad_games = set(), set(), [], []
@@ -66,9 +69,9 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
         for team in (a, b):
             if team not in expected:
                 unknown.add(team)
-            elif team not in roster and team not in scheduled:
+            elif team not in listed and team not in scheduled and expected[team] not in present:
                 missing[team].append(game)
-            elif roster.get(team) != expected[team] or scheduled.get(team) != expected[team]:
+            elif listed.get(team) != expected[team] or scheduled.get(team) != expected[team]:
                 conflicts.add(team)
         if (expected.get(a), expected.get(b), date) in canceled and not {a, b} & conflicts:
             cancellations.append(game)
@@ -95,6 +98,6 @@ def school_scope(repo: RawRepo, league: str, season: int, lost: pl.DataFrame) ->
         repo.materialize(paths)
         teams, schedule = (pl.read_parquet(repo.root / path) for path in paths)
         return {"school_evidence": _evidence(league, season, lost, teams, schedule)}
-    except (OSError, RuntimeError, ValueError, pl.exceptions.PolarsError) as exc:
+    except (OSError, RuntimeError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         # These optional inputs must never erase the primary missing-game alert.
         return {"school_evidence": f"unavailable ({type(exc).__name__})"}

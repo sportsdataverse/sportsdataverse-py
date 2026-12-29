@@ -89,3 +89,18 @@ def test_offsetting_scorer_gaps_link_evidence_without_erasing_either_claim():
     assert away["offsetting_event_numbers"] == home["event_numbers"] == []
     assert len(others) == 4
     assert all(row["offsetting_team_id"] is None for row in others)
+
+
+def test_promoted_player_ids_preserve_cross_team_credits(tmp_path):
+    for path in CAPTURE.glob("*_1997.parquet"):
+        (tmp_path / path.name).write_bytes(path.read_bytes())
+    path = tmp_path / "player_game_logs_1997.parquet"
+    logs = pl.read_parquet(path)
+    logs.with_columns(pl.col("player_id").cast(pl.Float64)).write_parquet(path)
+    gid = GAMES[1997][0]
+    trace = scoring_trace(CAPTURE, CAPTURE, 1997, gid)
+    expected = disputed_credits(inspect_game(CAPTURE, 1997, gid), trace)
+    assert disputed_credits(inspect_game(tmp_path, 1997, gid), trace) == expected
+    logs.with_columns(player_id=pl.col("player_id") + 0.5).write_parquet(path)
+    with pytest.raises(ValueError, match="player roster"):
+        inspect_game(tmp_path, 1997, gid)

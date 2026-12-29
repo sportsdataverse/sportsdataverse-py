@@ -288,3 +288,13 @@ def test_compare_checks_the_whole_capture_not_just_the_stamp(tmp_path, monkeypat
             nfl_rebuild.main()
         assert stopped.value.code == 2
         assert not capsys.readouterr().out
+
+
+@pytest.mark.parametrize("bad", ["2024_00_HOU_IND", "2024_999_HOU_IND", "2024_1_HOU_IND", "2024_01_HOU_HOU"])
+def test_invalid_week_or_same_opponent_is_not_a_removed_game(tmp_path, bad):
+    meta = pl.read_parquet_metadata(_RELEASE)
+    path = tmp_path / _RELEASE.name
+    rows = pl.read_parquet(_RELEASE).with_columns(pl.col("game_id").replace("2024_01_HOU_IND", bad))
+    rows.write_parquet(path, metadata=meta)
+    with pytest.raises(ValueError, match="after: missing game ID or game key"):
+        nfl_rebuild.compare(_RELEASE, path, meta["processing_version"])

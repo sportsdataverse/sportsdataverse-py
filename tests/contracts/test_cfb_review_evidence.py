@@ -7,7 +7,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from tools.validation.cfb_passer_trace import _tag_claims, candidates
+from tools.validation.cfb_passer_trace import _pass_evidence, _tag_claims, candidates
 from tools.validation.football_snapshot import _college_error_keys, _college_plays
 
 TESTS = Path(__file__).parents[1]
@@ -96,3 +96,14 @@ def test_pinned_bytes_cannot_substitute_a_different_season_or_row_count(tmp_path
     moved = path.rename(root / f"model_pbp_{season + 1}.parquet")
     with pytest.raises(ValueError, match="Wrong or missing CFB season"):
         _college_error_keys(tmp_path, {f"cfb_model_pbp/{moved.name}": record})
+
+
+def test_partial_passer_state_preserves_other_evidence_without_claiming_uniqueness():
+    play, book = _pass()
+    good = {"contest": 200562, **_pass_evidence(play, "Ball St.", book)}
+    play["start"]["distance"] = None
+    bad = {"contest": 200562, **_pass_evidence(play, "Ball St.", book)}
+    _tag_claims([bad, good])
+    assert bad["match"] == "invalid_evidence" and "Incomplete ESPN pass state" in bad["issue"]
+    assert good["match"] == "incomplete_panel"
+    assert good["candidates"][0]["passer"] == "NEAL, Riley"

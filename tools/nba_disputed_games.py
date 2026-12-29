@@ -97,7 +97,7 @@ def _scoring(events: pl.DataFrame, possessions: pl.DataFrame, teams: tuple, rost
             continue
         team, scorer = event["team_id"], event["person_id"]
         delta = total - previous
-        if delta not in (1, 2, 3) or team not in teams or not scorer:
+        if delta not in (1, 2, 3) or team not in teams or not _count(scorer) or not scorer:
             raise ValueError("Unattributed scoring event")
         # Administrative events need no possession. Every scoring change does.
         if event["possession_number"] is None:
@@ -179,7 +179,7 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
             "events": scores[team],
             "events_minus_possessions": scores[team] - compiled,
             "official_minus_events_by_player": {
-                str(p): official.get((t, p), 0) - by_player[t, p]
+                str(int(p)): official.get((t, p), 0) - by_player[t, p]
                 for t, p in sorted(official.keys() | by_player.keys())
                 if t == team and official.get((t, p), 0) != by_player[t, p]
             },
@@ -219,8 +219,6 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[_
     for event in events.iter_rows(named=True):
         total = event["points_total"]
         if total and total != last:
-            if not _count(event["possession_number"]) or not event["possession_number"]:
-                raise ValueError(f"{gid}: invalid scoring possession at order {event['order_index']}")
             changes.append(event)
             last = total
     trace: list[_ScoringEvent] = []
@@ -244,6 +242,8 @@ def scoring_trace(directory: Path, archive: Path, year: int, gid: str) -> list[_
             or str(event["team_id"]) != row["player1_team_id"]
         ):
             raise ValueError(f"{gid}: scoring mismatch at NBA v2 event {row['event_num']}")
+        if not _count(event["possession_number"]) or not event["possession_number"]:
+            raise ValueError(f"{gid}: invalid scoring possession at order {event['order_index']}")
         trace.append(
             {
                 "event_num": int(row["event_num"]),
