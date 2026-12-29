@@ -265,6 +265,7 @@ The payload exactly as saved (the raw ESPN summary JSON), ready for `helper_nhl_
 | Exception | Description |
 |---|---|
 | `FileNotFoundError` | There is no `{game_id}.json` in `path_to_json`. |
+| `ValueError` | The file is invalid JSON or its root is not an object. |
 
 ### nhl_web_pbp_to_full {#nhl_web_pbp_to_full}
 

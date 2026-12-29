@@ -158,10 +158,13 @@ def nhl_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> di
 
     Raises:
         FileNotFoundError: There is no ``{game_id}.json`` in ``path_to_json``.
+        ValueError: The file is invalid JSON or its root is not an object.
     """
     with open(os.path.join(path_to_json, f"{game_id}.json"), encoding="utf-8") as json_file:
-        pbp_txt = json.load(json_file)
-    return pbp_txt
+        payload: object = json.load(json_file)
+    if not isinstance(payload, dict):
+        raise ValueError("Expected a JSON object for the ESPN NHL summary")
+    return payload
 
 
 def helper_nhl_pbp(game_id: int, pbp_txt: dict) -> dict:

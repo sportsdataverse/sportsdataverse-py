@@ -378,6 +378,58 @@ def _defense_rows(events: pl.DataFrame, season: int) -> pl.DataFrame:
     )
 
 
+def _defensive_credits(joined: pl.DataFrame) -> pl.DataFrame:
+    """Split sack and tackle-for-loss credit among the eligible defenders on each play."""
+    empty = pl.lit([], dtype=pl.List(pl.Utf8))
+    plays_ = joined.with_columns(
+        pl.col("sacked_by_player_ids").fill_null(empty).alias("sackers"),
+        pl.concat_list(
+            pl.col("tackler_player_ids").fill_null(empty),
+            pl.col("assisted_by_player_ids").fill_null(empty),
+            pl.col("sacked_by_player_ids").fill_null(empty),
+        )
+        .list.unique()
+        .alias("tacklers"),
+    ).with_columns(
+        pl.col("sackers").list.len().alias("n_sack"),
+        pl.col("tacklers").list.len().alias("n_tack"),
+        ((pl.col("yds") < 0) | (pl.col("sackers").list.len() > 0)).fill_null(False).alias("is_tfl"),
+    )
+
+    def credit(frame: pl.DataFrame, ids: str, weight: pl.Expr) -> pl.DataFrame:
+        return (
+            frame.filter(pl.col(ids).list.len() > 0)
+            .with_columns(weight.alias("prod_weight"))
+            .select("game_id", "def_team_id", pl.col(ids).alias("player_id"), "prod_weight")
+            .explode("player_id", empty_as_null=False)
+        )
+
+    w = _DEFENSE_BOX_WEIGHTS
+    return pl.concat(
+        [
+            credit(plays_, "tacklers", pl.lit(w["totalTackles"])),
+            credit(plays_, "sackers", w["sacks"] / pl.col("n_sack")),
+            credit(plays_.filter(pl.col("is_tfl") == True), "tacklers", w["tacklesForLoss"] / pl.col("n_tack")),
+            credit(
+                joined.with_columns(pl.col("pass_defender_player_ids").fill_null(empty)),
+                "pass_defender_player_ids",
+                pl.lit(w["passesDefended"]),
+            ),
+        ],
+        how="vertical_relaxed",
+    )
+
+
+def _assign_defense_teams(events: pl.DataFrame, rosters: pl.DataFrame) -> pl.DataFrame:
+    """Prefer the roster team, falling back to the defending team for unknown players."""
+    if rosters.height:
+        assert events.schema["player_id"] == rosters.schema["player_id"] == pl.Utf8
+        events = events.join(rosters, on=["game_id", "player_id"], how="left")
+    else:
+        events = events.with_columns(pl.lit(None, dtype=pl.Utf8).alias("roster_team_id"))
+    return events.select(pl.coalesce("roster_team_id", "def_team_id").alias("team_id"), "player_id", "prod_weight")
+
+
 def _defense_from_participants(season: int) -> pl.DataFrame:
     """Season defensive production from ESPN play participants (2014+).
 
@@ -441,51 +493,7 @@ def _defense_from_participants(season: int) -> pl.DataFrame:
             stacklevel=3,
         )
 
-    empty = pl.lit([], dtype=pl.List(pl.Utf8))
-    plays_ = joined.with_columns(
-        pl.col("sacked_by_player_ids").fill_null(empty).alias("sackers"),
-        pl.concat_list(
-            pl.col("tackler_player_ids").fill_null(empty),
-            pl.col("assisted_by_player_ids").fill_null(empty),
-            pl.col("sacked_by_player_ids").fill_null(empty),
-        )
-        .list.unique()
-        .alias("tacklers"),
-    ).with_columns(
-        pl.col("sackers").list.len().alias("n_sack"),
-        pl.col("tacklers").list.len().alias("n_tack"),
-        ((pl.col("yds") < 0) | (pl.col("sackers").list.len() > 0)).fill_null(False).alias("is_tfl"),
-    )
-
-    def credit(frame: pl.DataFrame, ids: str, weight: pl.Expr) -> pl.DataFrame:
-        return (
-            frame.filter(pl.col(ids).list.len() > 0)
-            .with_columns(weight.alias("prod_weight"))
-            .select("game_id", "def_team_id", pl.col(ids).alias("player_id"), "prod_weight")
-            .explode("player_id", empty_as_null=False)
-        )
-
-    w = _DEFENSE_BOX_WEIGHTS
-    events = pl.concat(
-        [
-            credit(plays_, "tacklers", pl.lit(w["totalTackles"])),
-            credit(plays_, "sackers", w["sacks"] / pl.col("n_sack")),
-            credit(plays_.filter(pl.col("is_tfl") == True), "tacklers", w["tacklesForLoss"] / pl.col("n_tack")),
-            credit(
-                joined.with_columns(pl.col("pass_defender_player_ids").fill_null(empty)),
-                "pass_defender_player_ids",
-                pl.lit(w["passesDefended"]),
-            ),
-        ],
-        how="vertical_relaxed",
-    )
-    rosters = _game_roster_teams(season)
-    if rosters.height:
-        assert events.schema["player_id"] == rosters.schema["player_id"] == pl.Utf8
-        events = events.join(rosters, on=["game_id", "player_id"], how="left")
-    else:
-        events = events.with_columns(pl.lit(None, dtype=pl.Utf8).alias("roster_team_id"))
-    events = events.select(pl.coalesce("roster_team_id", "def_team_id").alias("team_id"), "player_id", "prod_weight")
+    events = _assign_defense_teams(_defensive_credits(joined), _game_roster_teams(season))
     return _defense_rows(events, season)
 
 

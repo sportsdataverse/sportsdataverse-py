@@ -40,6 +40,33 @@ def test_playtype_sum_consistency(playtype_corpus):
     assert resid < 1e-6  # observed ~2.8e-14
 
 
+def test_partial_mix_rescales_only_classified_players(playtype_corpus):
+    base, mix = playtype_corpus["leaguedash_base"], playtype_corpus["synergy_off_player"]
+    # Keep only the data available from one team, including any players traded away.
+    partial = mix.filter(pl.col("team_id") == mix["team_id"][0])
+    result = nba_expected_turnovers("2023-24", base=base, player_mix=partial)
+    assert result.height == base.height
+    absent = result.join(partial.select("player_id"), on="player_id", how="anti")
+    assert 0 < absent.height < result.height
+    assert (absent["expected_tov"] == 0).all()
+    assert abs(result["expected_tov"].sum() - base["tov"].sum()) < 1e-8
+
+
+def test_partial_schedule_ignores_opponents_outside_the_sample(playtype_corpus):
+    off, defense = playtype_corpus["synergy_off_team"], playtype_corpus["synergy_def_team"]
+    schedule = playtype_corpus["gamelog"].select("team_id", "opp_team_id")
+    teams = sorted(off["team_id"].unique())[:10]
+    off = off.filter(pl.col("team_id").is_in(teams))
+    defense = defense.filter(pl.col("team_id").is_in(teams))
+    subset = schedule.filter(pl.col("team_id").is_in(teams) & pl.col("opp_team_id").is_in(teams))
+    assert 0 < subset.height < schedule.height
+    from polars.testing import assert_frame_equal
+
+    full = nba_playtype_ratings("2023-24", off_team=off, def_team=defense, schedule=schedule)
+    actual = nba_playtype_ratings("2023-24", off_team=off, def_team=defense, schedule=subset)
+    assert_frame_equal(actual, full, check_column_order=False)
+
+
 def test_playtype_rank_sanity(playtype_corpus):
     r = nba_playtype_ratings(
         "2023-24",

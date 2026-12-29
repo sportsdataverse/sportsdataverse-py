@@ -169,6 +169,16 @@ def test_player_transition_freq_is_a_rate(frames, game_id: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+def test_player_context_distinguishes_identical_possession_numbers_across_games(frames) -> None:
+    games = list(frames.values())
+    combined = player_play_context(pl.concat(games, how="diagonal_relaxed"), apply_ctg_filters=False)
+    keys = ["offense_team_id", "player_id"]
+    separate = pl.concat([player_play_context(game, apply_ctg_filters=False) for game in games])
+    counts = ["on_poss", "off_poss", "on_points", "off_points"]
+    expected = separate.group_by(keys).agg(pl.col(counts).sum())
+    assert combined.select(keys + counts).sort(keys).equals(expected.select(keys + counts).sort(keys))
+
+
 def test_missing_lineup_columns_raises_not_silently_wrong(frames) -> None:
     """Without off_player_1..5 these tables are meaningless — fail loudly."""
     no_lineups = frames[GAMES[0]].drop([f"off_player_{i}" for i in range(1, 6)])

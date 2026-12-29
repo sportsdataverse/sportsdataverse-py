@@ -592,6 +592,39 @@ def test_wnba_player_crosswalk_parity() -> None:
     assert lost == UNRECOVERABLE["wnba"], f"unreconstructable rejected-best rows moved: {lost}"
 
 
+def test_nba_rosters_keep_espn_players_when_stats_does_not_match(monkeypatch) -> None:
+    from sportsdataverse import _crosswalk_basketball_sources as sources
+    from sportsdataverse.nba import nba_crosswalk
+
+    roster = golden("nba_player")
+    teams = golden("nba_team")
+    monkeypatch.setattr(nba_crosswalk, "nba_team_crosswalk", lambda **_: teams)
+
+    def espn_roster(league, team_id, *args, **kwargs):
+        team = roster.filter(pl.col("espn_team_id") == team_id)
+        return team.select([pl.col(src).alias(dst) for src, dst in _ESPN_PLAYER.items()]).with_columns(
+            pl.lit(None, dtype=pl.Utf8).alias("espn_birth_date")
+        )
+
+    def fox_roster(league, team_id, *args, **kwargs):
+        team = roster.filter(pl.col("espn_team_id") == team_id)
+        return distinct_where(team, "fox_athlete_id", _FOX_PLAYER)
+
+    monkeypatch.setattr(sources, "espn_rosters", espn_roster)
+    monkeypatch.setattr(sources, "stats_rosters", lambda *_args, **_kwargs: pl.DataFrame())
+    monkeypatch.setattr(sources, "fox_rosters", fox_roster)
+    unmatched = nba_crosswalk.nba_player_crosswalk(SEASON)
+    assert unmatched.height == roster.height
+    assert unmatched["nba_player_id"].null_count() == roster.height
+    assert (unmatched["match_method"] == "unmatched").all()
+    assert unmatched["fox_athlete_id"].is_not_null().any()
+
+    monkeypatch.setattr(sources, "espn_rosters", lambda *_args, **_kwargs: pl.DataFrame())
+    empty = nba_crosswalk.nba_player_crosswalk(SEASON)
+    assert empty.is_empty()
+    assert empty.columns == unmatched.columns
+
+
 def test_nba_player_crosswalk_parity() -> None:
     want = golden("nba_player")
     got = _player_espn_stats_fox(want, "nba", exact_tiebreak=True)

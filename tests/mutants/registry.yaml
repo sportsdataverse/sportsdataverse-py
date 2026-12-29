@@ -1248,7 +1248,11 @@
   group: provider-gates
   finding: B-M34
   file: sportsdataverse/_espn_schedule.py
-  snippet: 'if not comps or not isinstance(comps[0], dict) or len(comps[0].get("competitors") or []) < 2:'
+  snippet: |-
+    if not isinstance(comps, list) or not comps or not isinstance(comps[0], dict):
+            return None
+        competitors = comps[0].get("competitors")
+        if not isinstance(competitors, list) or len(competitors) < 2:
   mutant: 'if not comps:'
   test: tests/cfb/test_cfb_schedule_teams_offline.py -k "placeholder_event_2014 or event_one_competitor"
   expected: kill

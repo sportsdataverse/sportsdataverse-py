@@ -363,7 +363,9 @@ def lottery_slots(
     return order, out
 
 
-def draw_picks(slot_chances: np.ndarray, draws: int, rng: np.random.Generator) -> np.ndarray:
+def draw_picks(
+    slot_chances: np.ndarray, draws: int, rng: np.random.Generator
+) -> np.ndarray[tuple[int, int], np.dtype[np.int64]]:
     """Draft pick per slot for many lotteries at once: ``draws`` weighted draws, then by slot.
 
     Sequential weighted draws without replacement are the order of the keys ``log(u) / w``
@@ -375,12 +377,12 @@ def draw_picks(slot_chances: np.ndarray, draws: int, rng: np.random.Generator) -
         rng: The generator.
 
     Returns:
-        ``(S, n)`` the pick (1-based) each slot gets.
+        ``(S, n)`` integer picks (1-based) for each slot, with one row per lottery.
     """
     s, n = slot_chances.shape
     keys = np.log(rng.random((s, n))) / slot_chances
     drawn = np.argsort(-keys, axis=1)[:, :draws]
-    picks = np.zeros((s, n), dtype=np.int64)
+    picks: np.ndarray[tuple[int, int], np.dtype[np.int64]] = np.zeros((s, n), dtype=np.int64)
     rows = np.arange(s)[:, None]
     picks[rows, drawn] = np.arange(1, draws + 1)
     rest = picks == 0

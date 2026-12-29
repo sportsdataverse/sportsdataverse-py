@@ -183,3 +183,10 @@ def test_empty_input_carries_schema(pbp: pl.DataFrame) -> None:
     assert empty.columns == list(LINEUPS_COLUMNS)
     empty_t = ncaa_mbb_lineups(pbp.head(0), include_transition=True)
     assert empty_t.columns == list(LINEUPS_TRANSITION_COLUMNS)
+
+
+def test_on_off_zeroes_status_rows_when_no_five_matches(oracle_lineups: pl.DataFrame) -> None:
+    # These mutually exclusive filters leave no candidate five on either side.
+    out = ncaa_mbb_on_off(ON_OFF_PLAYERS, oracle_lineups, included=ON_OFF_PLAYERS, excluded=ON_OFF_PLAYERS)
+    assert out["status"].to_list() == ["KEATON.WAGLER On", "KEATON.WAGLER Off"]
+    assert all(v == 0 for row in out.drop("status").rows() for v in row)

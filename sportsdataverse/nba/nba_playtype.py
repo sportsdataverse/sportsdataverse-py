@@ -97,6 +97,35 @@ def raw_playtype_efficiency(off_team: pl.DataFrame, def_team: pl.DataFrame) -> p
     )
 
 
+def _recenter(vals: np.ndarray, weights: np.ndarray, target: float) -> np.ndarray:
+    wsum: float = weights.sum()
+    if wsum <= 0:
+        return vals
+    cur = float((vals * weights).sum() / wsum)
+    centered: np.ndarray[tuple[int], np.dtype[np.float64]] = vals + (target - cur)
+    return centered
+
+
+def _scheduled_teams(schedule: pl.DataFrame, idx: dict[int, int]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Use games with known teams on both sides, keeping one slot per team in the ratings."""
+    team_ids = list(idx)
+    sched = schedule.filter(pl.col("team_id").is_in(team_ids) & pl.col("opp_team_id").is_in(team_ids))
+    team_idx_arr = np.array([idx[t] for t in sched["team_id"].to_list()], dtype=np.int64)
+    opp_idx_arr = np.array([idx[t] for t in sched["opp_team_id"].to_list()], dtype=np.int64)
+    counts: np.ndarray = np.bincount(team_idx_arr, minlength=len(team_ids)).astype(np.float64)
+    counts[counts == 0] = np.nan  # avoid div-by-zero; result is NaN for unscheduled teams (edge case)
+    return team_idx_arr, opp_idx_arr, counts
+
+
+def _opponent_average(
+    ratings: np.ndarray, team: np.ndarray, opponent: np.ndarray, counts: np.ndarray, fallback: float
+) -> np.ndarray:
+    """Average over scheduled opponents. An unscheduled team faces the league average."""
+    mean = np.bincount(team, weights=ratings[opponent], minlength=len(counts)) / counts
+    result: np.ndarray[tuple[int], np.dtype[np.float64]] = np.nan_to_num(mean, nan=fallback)
+    return result
+
+
 def adjust_playtype_efficiency(
     raw: pl.DataFrame,
     schedule: pl.DataFrame,
@@ -145,13 +174,7 @@ def adjust_playtype_efficiency(
 
     team_ids = sorted(raw["team_id"].unique().to_list())
     idx = {t: i for i, t in enumerate(team_ids)}
-    T = len(team_ids)
-
-    sched = schedule.filter(pl.col("team_id").is_in(team_ids) & pl.col("opp_team_id").is_in(team_ids))
-    team_idx_arr = np.array([idx[t] for t in sched["team_id"].to_list()], dtype=np.int64)
-    opp_idx_arr = np.array([idx[t] for t in sched["opp_team_id"].to_list()], dtype=np.int64)
-    counts: np.ndarray = np.bincount(team_idx_arr, minlength=T).astype(np.float64)
-    counts[counts == 0] = np.nan  # avoid div-by-zero; result is NaN for unscheduled teams (edge case)
+    team_idx_arr, opp_idx_arr, counts = _scheduled_teams(schedule, idx)
 
     out_frames: list[pl.DataFrame] = []
     for pt in raw["play_type"].unique().to_list():
@@ -173,21 +196,12 @@ def adjust_playtype_efficiency(
         adj_off = raw_off_ppp.copy()
         adj_def = raw_def_ppp.copy()
 
-        def _recenter(vals: np.ndarray, weights: np.ndarray, target: float) -> np.ndarray:
-            wsum: float = weights.sum()
-            if wsum <= 0:
-                return vals
-            cur = float((vals * weights).sum() / wsum)
-            return vals + (target - cur)
-
         adj_off = _recenter(adj_off, off_poss, lg_off_ppp)
         adj_def = _recenter(adj_def, def_poss, lg_def_ppp)
 
         for _ in range(max_iter):
-            mean_opp_def = np.bincount(team_idx_arr, weights=adj_def[opp_idx_arr], minlength=T) / counts
-            mean_opp_off = np.bincount(team_idx_arr, weights=adj_off[opp_idx_arr], minlength=T) / counts
-            mean_opp_def = np.nan_to_num(mean_opp_def, nan=lg_def_ppp)
-            mean_opp_off = np.nan_to_num(mean_opp_off, nan=lg_off_ppp)
+            mean_opp_def = _opponent_average(adj_def, team_idx_arr, opp_idx_arr, counts, lg_def_ppp)
+            mean_opp_off = _opponent_average(adj_off, team_idx_arr, opp_idx_arr, counts, lg_off_ppp)
 
             new_off = raw_off_ppp + (lg_off_ppp - mean_opp_def)
             new_def = raw_def_ppp + (lg_def_ppp - mean_opp_off)
@@ -246,6 +260,40 @@ def _fetch_schedule(league_id: str, season: str) -> pl.DataFrame:
     g = log.select(pl.col("game_id").cast(pl.Utf8), pl.col("team_id").cast(pl.Int64))
     pairs = g.join(g, on="game_id", suffix="_opp").filter(pl.col("team_id") != pl.col("team_id_opp"))
     return pairs.select(pl.col("team_id"), pl.col("team_id_opp").alias("opp_team_id"))
+
+
+def _team_ratings(adj: pl.DataFrame) -> pl.DataFrame:
+    """Weight each adjusted play type by its own offensive or defensive frequency."""
+    play_types = adj["play_type"].unique().to_list()
+
+    def pivot(metric: str) -> pl.DataFrame:
+        return adj.pivot(on="play_type", index="team_id", values=metric).rename(
+            {pt: f"{metric}_{pt}" for pt in play_types}
+        )
+
+    wide = pivot("adj_off_ppp")
+    for metric in ("adj_def_ppp", "off_freq", "def_freq"):
+        wide = wide.join(pivot(metric), on="team_id")
+
+    adj_off_expr = (
+        sum((pl.col(f"off_freq_{pt}").fill_null(0.0) * pl.col(f"adj_off_ppp_{pt}").fill_null(0.0)) for pt in play_types)
+        * 100.0
+    )
+    adj_def_expr = (
+        sum((pl.col(f"def_freq_{pt}").fill_null(0.0) * pl.col(f"adj_def_ppp_{pt}").fill_null(0.0)) for pt in play_types)
+        * 100.0
+    )
+
+    wide = wide.with_columns(adj_off_expr.alias("adj_off"), adj_def_expr.alias("adj_def")).with_columns(
+        (pl.col("adj_off") - pl.col("adj_def")).alias("adj_net")
+    )
+    # drop the internal def_freq_* helper columns (not part of the documented wide schema)
+    wide = wide.drop([f"def_freq_{pt}" for pt in play_types])
+
+    ordered = ["team_id", "adj_off", "adj_def", "adj_net"] + [
+        c for c in wide.columns if c not in ("team_id", "adj_off", "adj_def", "adj_net")
+    ]
+    return wide.select(ordered).sort("team_id").with_columns(pl.col("team_id").cast(pl.Int64))
 
 
 def nba_playtype_ratings(
@@ -314,42 +362,7 @@ def nba_playtype_ratings(
 
     adj = adjust_playtype_efficiency(raw, schedule)
 
-    off_pivot = adj.pivot(on="play_type", index="team_id", values="adj_off_ppp").rename(
-        {pt: f"adj_off_ppp_{pt}" for pt in adj["play_type"].unique().to_list()}
-    )
-    def_pivot = adj.pivot(on="play_type", index="team_id", values="adj_def_ppp").rename(
-        {pt: f"adj_def_ppp_{pt}" for pt in adj["play_type"].unique().to_list()}
-    )
-    off_freq_pivot = adj.pivot(on="play_type", index="team_id", values="off_freq").rename(
-        {pt: f"off_freq_{pt}" for pt in adj["play_type"].unique().to_list()}
-    )
-    def_freq_pivot = adj.pivot(on="play_type", index="team_id", values="def_freq").rename(
-        {pt: f"def_freq_{pt}" for pt in adj["play_type"].unique().to_list()}
-    )
-
-    play_types = adj["play_type"].unique().to_list()
-    wide = off_pivot.join(def_pivot, on="team_id").join(off_freq_pivot, on="team_id").join(def_freq_pivot, on="team_id")
-
-    adj_off_expr = (
-        sum((pl.col(f"off_freq_{pt}").fill_null(0.0) * pl.col(f"adj_off_ppp_{pt}").fill_null(0.0)) for pt in play_types)
-        * 100.0
-    )
-    adj_def_expr = (
-        sum((pl.col(f"def_freq_{pt}").fill_null(0.0) * pl.col(f"adj_def_ppp_{pt}").fill_null(0.0)) for pt in play_types)
-        * 100.0
-    )
-
-    wide = wide.with_columns(adj_off_expr.alias("adj_off"), adj_def_expr.alias("adj_def")).with_columns(
-        (pl.col("adj_off") - pl.col("adj_def")).alias("adj_net")
-    )
-    # drop the internal def_freq_* helper columns (not part of the documented wide schema)
-    wide = wide.drop([f"def_freq_{pt}" for pt in play_types])
-
-    ordered = ["team_id", "adj_off", "adj_def", "adj_net"] + [
-        c for c in wide.columns if c not in ("team_id", "adj_off", "adj_def", "adj_net")
-    ]
-    wide = wide.select(ordered).sort("team_id").with_columns(pl.col("team_id").cast(pl.Int64))
-
+    wide = _team_ratings(adj)
     if return_as_pandas:
         return wide.to_pandas()
     return wide

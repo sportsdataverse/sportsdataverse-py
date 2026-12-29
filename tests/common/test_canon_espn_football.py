@@ -16,7 +16,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._common.canon_adapt_espn_football import espn_football_record
-from sportsdataverse._common.canon_record import GameRecord, record_problems
+from sportsdataverse._common.canon_record import GameRecord, _orphans, concat_records, record_problems
 from sportsdataverse._common.canon_render_espn_summary import render_espn_summary
 
 TESTS = Path(__file__).parents[1]
@@ -68,6 +68,27 @@ def test_every_payload_comes_back_exactly() -> None:
     """Values, their types and the order of every object's keys."""
     wrong = [name for name, data, r in _games() if json.dumps(render_espn_summary(r, _key(r))) != json.dumps(data)]
     assert wrong == []
+
+
+def test_stacked_games_keep_local_row_order_and_links() -> None:
+    # A short, trimmed capture can have plays but no linked tries or penalties.
+    linked = next(game for game in _games() if game[2]["events"]["parent_event_key"].drop_nulls().len())
+    other = next(game for game in _games() if _key(game[2]) != _key(linked[2]))
+    games = [linked, other]
+    stacked = concat_records([record for _, _, record in games])
+    for _, payload, record in games:
+        assert json.dumps(render_espn_summary(stacked, _key(record))) == json.dumps(payload)
+    assert render_espn_summary(stacked, "") == {}
+
+    events = stacked["events"]
+    reference = "parent_event_key"
+    assert events[reference].null_count() > 0
+    assert _orphans(events, reference, events, "event_key") == 0
+    parent = events[reference].drop_nulls()[0]
+    remaining = events.filter(pl.col("event_key") != parent)
+    children = events.filter(pl.col(reference) == parent)
+    assert _orphans(events, reference, remaining, "event_key") == children.height
+    assert record_problems(stacked) == []
 
 
 def test_every_record_is_sound() -> None:

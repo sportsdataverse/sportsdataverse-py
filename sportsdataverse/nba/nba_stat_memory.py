@@ -22,7 +22,7 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, overload as _overload
 
 import numpy as np
 import pandas as pd
@@ -259,28 +259,50 @@ def stat_state(seq: GameSequence, x: np.ndarray, n: np.ndarray, memory: StatMemo
     return sx, sn
 
 
+_RateVector = np.ndarray[tuple[int], np.dtype[np.float64]]
+
+
+@_overload
+def stat_rate(
+    seq: GameSequence, state: tuple[np.ndarray, np.ndarray], rows: int, day: int, season: int, memory: StatMemory,
+) -> np.float64: ...  # fmt: skip
+
+
+@_overload
 def stat_rate(
     seq: GameSequence, state: tuple[np.ndarray, np.ndarray], rows: np.ndarray, day: np.ndarray | int,
     season: np.ndarray | int, memory: StatMemory,
-) -> np.ndarray:  # fmt: skip
+) -> _RateVector: ...  # fmt: skip
+
+
+def stat_rate(
+    seq: GameSequence, state: tuple[np.ndarray, np.ndarray], rows: np.ndarray | int, day: np.ndarray | int,
+    season: np.ndarray | int, memory: StatMemory,
+) -> _RateVector | np.float64:  # fmt: skip
     """The league-relative rate at ``day`` from the states of ``rows`` (each player's last game before it).
 
     Args:
         seq: The games' order.
         state: :func:`stat_state` output.
-        rows: Game rows.
+        rows: Game rows, or a single index with a scalar day and season.
         day: Days since 1970-01-01, one or per row.
         season: The season (end year) of ``day``, one or per row.
         memory: The stat's :class:`StatMemory`.
 
     Returns:
-        Rates per unit of exposure, 0 = league average.
+        A Float64 vector in row order, or a scalar for a single integer index.
+        Zero is league average. The Kalman state already includes the entry
+        prior. Decay adds the pad only after discounting the observations.
     """
     sx, sn = state[0][rows], state[1][rows]
+    rates: _RateVector | np.float64
     if memory.form == "kalman":  # a random walk's mean does not move between games
-        return sx / sn
-    g = 0.5 ** ((day - seq.day[rows]) / memory.half_life) * np.where(season > seq.season[rows], memory.season, 1.0)
-    return sx * g / (sn * g + memory.pad)
+        rates = sx / sn
+    else:
+        keep = 0.5 ** ((day - seq.day[rows]) / memory.half_life)
+        keep = keep * np.where(season > seq.season[rows], memory.season, 1.0)
+        rates = sx * keep / (sn * keep + memory.pad)
+    return rates
 
 
 def stat_line(

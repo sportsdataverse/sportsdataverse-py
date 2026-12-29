@@ -169,3 +169,17 @@ def test_a_game_with_a_play_or_two_is_read(count: int) -> None:
     summary = json.loads(path.read_text(encoding="utf-8"))
     summary["plays"] = summary["plays"][:count]
     assert len(nhl_pbp.helper_nhl_pbp(221121014, summary)["plays"]) == count
+
+
+def test_disk_rejects_incomplete_or_plays_only_summary(tmp_path: Path) -> None:
+    game_id = 401675111
+    saved = tmp_path / f"{game_id}.json"
+    body = CAPTURES[game_id].read_bytes()
+    with pytest.raises(FileNotFoundError):
+        nhl_pbp.nhl_pbp_disk(game_id, tmp_path)
+    saved.write_bytes(body[: len(body) // 2])
+    with pytest.raises(json.JSONDecodeError):
+        nhl_pbp.nhl_pbp_disk(game_id, tmp_path)
+    saved.write_text(json.dumps(json.loads(body)["plays"]), encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON object"):
+        nhl_pbp.nhl_pbp_disk(game_id, tmp_path)

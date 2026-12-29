@@ -333,7 +333,7 @@ def _current_season(league: str) -> int:
     return int(current())
 
 
-def _box_loader(league: str) -> Callable[..., Any]:
+def _box_loader(league: str) -> Callable[[int], pl.DataFrame | None]:
     if league == "mbb":
         from sportsdataverse.mbb.mbb_loaders import load_mbb_player_boxscore as loader
     elif league == "wbb":
@@ -344,7 +344,9 @@ def _box_loader(league: str) -> Callable[..., Any]:
         from sportsdataverse.wnba.wnba_loaders import load_wnba_player_boxscore as loader
     else:
         raise ValueError(f"unknown league {league!r}")
-    return loader
+    # The release loaders return Polars by default, and None when no file was found.
+    load_season: Callable[[int], pl.DataFrame | None] = loader
+    return load_season
 
 
 # (league, season) -> that season's box-score rosters; one release read per season,
@@ -481,6 +483,16 @@ def _ref_ids(frame: Any) -> list[int]:
     return [int(m.group(1)) for ref in frame["$ref"].drop_nulls() if (m := _REF_ID.search(str(ref)))]
 
 
+def _conference_members(group: Any, members: Any) -> list[tuple[str, str]]:
+    """Map a usable group name to each team id in its paired response."""
+    if not isinstance(group, pl.DataFrame) or group.height == 0 or "name" not in group.columns:
+        return []
+    name = group["name"][0]
+    if name is None:
+        return []
+    return [(str(team_id), str(name)) for team_id in _ref_ids(members)]
+
+
 def espn_conference_map(league: str, season: int, *, strict: bool = False, **kwargs: Any) -> pl.DataFrame:
     """ESPN team -> conference name for one NCAA season, via the Core v2 group tree.
 
@@ -566,15 +578,9 @@ def espn_conference_map(league: str, season: int, *, strict: bool = False, **kwa
         fetched = tally.fetch(f"group_id={group_id}", _pair)
         if fetched is None:
             continue
-        group, members = fetched
-        if not isinstance(group, pl.DataFrame) or group.height == 0 or "name" not in group.columns:
-            continue
-        name = group["name"][0]
-        if name is None:
-            continue
-        for team_id in _ref_ids(members):
-            team_ids.append(str(team_id))
-            names.append(str(name))
+        for team_id, name in _conference_members(*fetched):
+            team_ids.append(team_id)
+            names.append(name)
     tally.finish()
 
     if not team_ids:
@@ -587,6 +593,13 @@ def espn_conference_map(league: str, season: int, *, strict: bool = False, **kwa
         {"team_id": team_ids, "conference_name": names},
         schema={"team_id": pl.Utf8, "conference_name": pl.Utf8},
     ).unique(subset=["team_id"], keep="first", maintain_order=True)
+
+
+def _espn_memberships(raw: pl.DataFrame) -> pl.DataFrame:
+    """Keep the same ESPN join keys for historical names and changes of conference."""
+    return raw.filter(pl.col("team_id_source") == "espn").select(
+        pl.col("team_id").cast(pl.Utf8), pl.col("conference_id").cast(pl.Utf8)
+    )
 
 
 def sdv_conference_map(league: str, season: int) -> pl.DataFrame:
@@ -627,9 +640,7 @@ def sdv_conference_map(league: str, season: int) -> pl.DataFrame:
         lambda: _fetch_release_parquet(f"{base}team_group_seasons_{season}.parquet"),
     )
     groups = require_source(f"{league}_group_seasons", lambda: _fetch_release_parquet(f"{base}group_seasons.parquet"))
-    members = members.filter(pl.col("team_id_source") == "espn").select(
-        pl.col("team_id").cast(pl.Utf8), pl.col("conference_id").cast(pl.Utf8)
-    )
+    members = _espn_memberships(members)
     names = groups.filter(pl.col("season") == season).select(
         pl.col("group_id").cast(pl.Utf8).alias("conference_id"), pl.col("name").cast(pl.Utf8).alias("conference_name")
     )
@@ -823,11 +834,6 @@ def next_season_movers(league: str, season: int) -> list[str]:
 
     base = f"{SDVRELEASES}{league}_groups/{league}_team_group_seasons_"
 
-    def espn_ids(raw: pl.DataFrame) -> pl.DataFrame:
-        return raw.filter(pl.col("team_id_source") == "espn").select(
-            pl.col("team_id").cast(pl.Utf8), pl.col("conference_id").cast(pl.Utf8)
-        )
-
     def next_or_empty() -> pl.DataFrame:
         raw = _read_release_parquet(f"{base}{season + 1}.parquet")
         return pl.DataFrame() if raw is None else raw
@@ -838,10 +844,12 @@ def next_season_movers(league: str, season: int) -> list[str]:
     now = require_source(
         f"{league}_team_group_seasons_{season}", lambda: _fetch_release_parquet(f"{base}{season}.parquet")
     )
-    now, later = espn_ids(now), espn_ids(later)
+    now, later = _espn_memberships(now), _espn_memberships(later)
     assert now.schema["team_id"] == later.schema["team_id"] == pl.Utf8
     both = now.join(later, on="team_id", how="left", suffix="_next")
-    return both.filter(pl.col("conference_id").eq_missing(pl.col("conference_id_next")) == False)["team_id"].to_list()
+    movers = both.filter(~pl.col("conference_id").eq_missing(pl.col("conference_id_next")))
+    team_ids: list[str] = movers["team_id"].to_list()
+    return team_ids
 
 
 def drop_unconfirmed_fox_sections(xwalk: pl.DataFrame, movers: Sequence[str] = ()) -> pl.DataFrame:
@@ -1352,6 +1360,22 @@ def bart_super_sked(league: str, year: int, **kwargs: Any) -> pl.DataFrame:
     return parsed.filter(pl.col("game_date").is_not_null())
 
 
+def _schedule_teams(raw: pl.DataFrame, p: str) -> pl.DataFrame:
+    """Project each side of the schedule before deduplicating team identities."""
+    sides = []
+    for side in ("home", "away"):
+        sides.append(
+            raw.select(
+                str_id(raw, f"{side}_team_id").alias(f"{p}_team_id"),
+                _pick(raw, f"{side}_team_tricode").cast(pl.Utf8).alias(f"{p}_team_tricode"),
+                _pick(raw, f"{side}_team_name").cast(pl.Utf8).alias(f"{p}_team_name"),
+                _pick(raw, f"{side}_team_city").cast(pl.Utf8).alias(f"{p}_team_city"),
+                _pick(raw, f"{side}_team_slug").cast(pl.Utf8).alias(f"{p}_team_slug"),
+            )
+        )
+    return pl.concat(sides, how="diagonal_relaxed").unique(keep="first", maintain_order=True)
+
+
 def stats_schedule_games(league: str, season: int, *, teams: bool = False, **kwargs: Any) -> pl.DataFrame:
     """NBA/WNBA Stats league schedule, projected for the schedule assembler.
 
@@ -1436,18 +1460,7 @@ def stats_schedule_games(league: str, season: int, *, teams: bool = False, **kwa
         return pl.DataFrame(schema=team_schema if teams else game_schema)
 
     if teams:
-        sides = []
-        for side in ("home", "away"):
-            sides.append(
-                raw.select(
-                    str_id(raw, f"{side}_team_id").alias(f"{p}_team_id"),
-                    _pick(raw, f"{side}_team_tricode").cast(pl.Utf8).alias(f"{p}_team_tricode"),
-                    _pick(raw, f"{side}_team_name").cast(pl.Utf8).alias(f"{p}_team_name"),
-                    _pick(raw, f"{side}_team_city").cast(pl.Utf8).alias(f"{p}_team_city"),
-                    _pick(raw, f"{side}_team_slug").cast(pl.Utf8).alias(f"{p}_team_slug"),
-                )
-            )
-        return pl.concat(sides, how="diagonal_relaxed").unique(keep="first", maintain_order=True)
+        return _schedule_teams(raw, p)
 
     stamps = raw.select(_pick(raw, "game_date_time_utc", "game_date_est", "game_date")).to_series().to_list()
     return raw.select(

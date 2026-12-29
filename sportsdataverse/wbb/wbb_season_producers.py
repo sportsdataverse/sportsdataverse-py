@@ -346,6 +346,56 @@ def _season_team(chosen: dict | None, ident: dict[str, Any], teams_map: dict) ->
     return team_id, _coalesce_chr(team_block.get("displayName"), ident.get("team_display_name"))
 
 
+def _player_season_identity(
+    payload: dict, ident: dict[str, Any], chosen: dict | None, season: int, athlete_id: int | str
+) -> dict[str, Any]:
+    """Use one season and team identity for all categories of an athlete."""
+    team_id, team_display_name = _season_team(chosen, ident, payload.get("teams") or {})
+    athlete = payload.get("athlete") or {}
+    return {
+        "season": season,
+        "athlete_id": _rel_int(athlete_id),
+        "athlete_display_name": _coalesce_chr(ident.get("display_name"), athlete.get("displayName")),
+        "athlete_first_name": _coalesce_chr(ident.get("first_name"), athlete.get("firstName")),
+        "athlete_last_name": _coalesce_chr(ident.get("last_name"), athlete.get("lastName")),
+        "athlete_position_abbreviation": _coalesce_chr(
+            ident.get("position_abbreviation"),
+            (athlete.get("position") or {}).get("abbreviation"),
+        ),
+        "athlete_jersey": _coalesce_chr(ident.get("jersey"), athlete.get("jersey")),
+        "team_id": team_id,
+        "team_display_name": team_display_name,
+    }
+
+
+def _player_stat_rows(meta: dict[str, Any], cat: dict, season_vals: list[Any]) -> list[dict[str, Any]]:
+    """Align parallel label arrays to the values present in this category."""
+    if not season_vals:
+        return []
+    rows: list[dict[str, Any]] = []
+    vals = [_rel_chr(v) for v in season_vals]
+    n = len(vals)
+    cat_name = _coalesce_chr(cat.get("name"), cat.get("displayName"))
+    labels = _pad(cat.get("labels"), n)
+    names = _pad(cat.get("names"), n)
+    display_names = _pad(cat.get("displayNames"), n)
+    descriptions = _pad(cat.get("descriptions"), n)
+    for i in range(n):
+        rows.append(
+            {
+                **meta,
+                "category": cat_name,
+                "stat_label": labels[i],
+                "stat_name": names[i],
+                "stat_display_name": display_names[i],
+                "stat_description": descriptions[i],
+                "display_value": vals[i],
+                "value": _to_num(vals[i]),
+            }
+        )
+    return rows
+
+
 def helper_wbb_player_season_stats(
     payload: dict,
     *,
@@ -400,55 +450,12 @@ def helper_wbb_player_season_stats(
     ident = (identity_lookup or {}).get(str(_rel_int(athlete_id))) or {}
     season_int = int(season)
     legacy = all(cat.get("statistics") is None for cat in categories)
-    chosen = next((r for r in (_season_row(c, season_int, legacy)[0] for c in categories) if r), None)
-    team_id, team_display_name = _season_team(chosen, ident, payload.get("teams") or {})
-    athlete = payload.get("athlete") or {}
-    meta = {
-        "display_name": _coalesce_chr(ident.get("display_name"), athlete.get("displayName")),
-        "first_name": _coalesce_chr(ident.get("first_name"), athlete.get("firstName")),
-        "last_name": _coalesce_chr(ident.get("last_name"), athlete.get("lastName")),
-        "position_abbreviation": _coalesce_chr(
-            ident.get("position_abbreviation"),
-            (athlete.get("position") or {}).get("abbreviation"),
-        ),
-        "jersey": _coalesce_chr(ident.get("jersey"), athlete.get("jersey")),
-        "team_id": team_id,
-        "team_display_name": team_display_name,
-    }
-
-    rows: list[dict[str, Any]] = []
-    for cat in categories:
-        _, season_vals = _season_row(cat, season_int, legacy)
-        if not season_vals:
-            continue
-        vals = [_rel_chr(v) for v in season_vals]
-        n = len(vals)
-        cat_name = _coalesce_chr(cat.get("name"), cat.get("displayName"))
-        labels = _pad(cat.get("labels"), n)
-        names = _pad(cat.get("names"), n)
-        display_names = _pad(cat.get("displayNames"), n)
-        descriptions = _pad(cat.get("descriptions"), n)
-        for i in range(n):
-            rows.append(
-                {
-                    "season": season_int,
-                    "athlete_id": _rel_int(athlete_id),
-                    "athlete_display_name": meta["display_name"],
-                    "athlete_first_name": meta["first_name"],
-                    "athlete_last_name": meta["last_name"],
-                    "athlete_position_abbreviation": meta["position_abbreviation"],
-                    "athlete_jersey": meta["jersey"],
-                    "team_id": meta["team_id"],
-                    "team_display_name": meta["team_display_name"],
-                    "category": cat_name,
-                    "stat_label": labels[i],
-                    "stat_name": names[i],
-                    "stat_display_name": display_names[i],
-                    "stat_description": descriptions[i],
-                    "display_value": vals[i],
-                    "value": _to_num(vals[i]),
-                }
-            )
+    selected = [(category, *_season_row(category, season_int, legacy)) for category in categories]
+    chosen = next((row for _, row, _ in selected if row), None)
+    meta = _player_season_identity(payload, ident, chosen, season_int, athlete_id)
+    rows = []
+    for category, _, values in selected:
+        rows.extend(_player_stat_rows(meta, category, values))
     return _frame(
         _split_made_attempted(rows),
         _PLAYER_STATS_COLS,

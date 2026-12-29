@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import datetime
+from collections.abc import Iterator as _Iterator
 from dataclasses import dataclass
 from typing import Callable, Dict, Protocol, Tuple, TypeAlias, Union
 
@@ -748,6 +749,12 @@ class ExternalValidityResult:
     join: str
 
 
+def _oracle_key(join: str, id_col: str, name_col: str) -> pl.Expr:
+    if join == "id":
+        return pl.col(id_col).cast(pl.Int64)
+    return pl.col(name_col).map_elements(normalize_player_name, return_dtype=pl.Utf8)
+
+
 def external_validity(
     ratings: pl.DataFrame,
     oracle: pl.DataFrame,
@@ -818,25 +825,14 @@ def external_validity(
     if ratings.is_empty():
         return ExternalValidityResult(float("nan"), 0, 0.0, float("nan"), join)
 
-    if join == "id":
-        left = ratings.select(
-            pl.col(ratings_id_col).cast(pl.Int64).alias("_key"),
-            pl.col(rating_col).cast(pl.Float64).alias("_rating"),
-        )
-        right = oracle.select(
-            pl.col(oracle_id_col).cast(pl.Int64).alias("_key"),
-            pl.col(oracle_col).cast(pl.Float64).alias("_oracle"),
-        )
-    else:  # join == "name"
-        left = ratings.select(
-            pl.col(ratings_name_col).map_elements(normalize_player_name, return_dtype=pl.Utf8).alias("_key"),
-            pl.col(rating_col).cast(pl.Float64).alias("_rating"),
-        )
-        right = oracle.select(
-            pl.col(oracle_name_col).map_elements(normalize_player_name, return_dtype=pl.Utf8).alias("_key"),
-            pl.col(oracle_col).cast(pl.Float64).alias("_oracle"),
-        )
-
+    left = ratings.select(
+        _oracle_key(join, ratings_id_col, ratings_name_col).alias("_key"),
+        pl.col(rating_col).cast(pl.Float64).alias("_rating"),
+    )
+    right = oracle.select(
+        _oracle_key(join, oracle_id_col, oracle_name_col).alias("_key"),
+        pl.col(oracle_col).cast(pl.Float64).alias("_oracle"),
+    )
     matched = left.join(right, on="_key", how="inner").drop_nulls(["_rating", "_oracle"])
     n_matched = matched.height
     coverage = 100.0 * n_matched / ratings.height
@@ -976,6 +972,25 @@ def _default_checkpoints(
     return checkpoints
 
 
+def _walk_windows(
+    possessions: pl.DataFrame, dates: list[datetime.date], horizon_days: int
+) -> _Iterator[tuple[pl.DataFrame, pl.DataFrame]]:
+    """Skip empty windows, retaining incomplete lineups until after the checkpoint fit."""
+    game_date = pl.col("game_date")
+    for checkpoint in dates:
+        end = checkpoint + datetime.timedelta(days=horizon_days)
+        train = possessions.filter(game_date <= checkpoint)
+        test = possessions.filter((game_date > checkpoint) & (game_date <= end))
+        if not train.is_empty() and not test.is_empty():
+            yield train, test
+
+
+def _window_margins(test: pl.DataFrame, fit: FitResult, player_ids: list[int]) -> tuple[np.ndarray, np.ndarray]:
+    """Map test possessions to this fit's player columns, including carry-forward fits."""
+    design, _ = _design_with_ids(test, player_ids)
+    return _team_game_margins(test, predict_points(design, fit))
+
+
 def walk_forward(
     model: AnyModel,
     possessions: pl.DataFrame,
@@ -1022,15 +1037,11 @@ def walk_forward(
     if possessions.is_empty() or "game_date" not in possessions.columns:
         return WalkForwardResult(float("nan"), float("nan"), float("nan"), float("nan"), 0, 0)
 
-    dates = (
-        checkpoint_dates
-        if checkpoint_dates is not None
-        else _default_checkpoints(
+    dates = checkpoint_dates
+    if dates is None:
+        dates = _default_checkpoints(
             possessions, horizon_days=horizon_days, min_games_before_first=min_games_before_first_checkpoint
         )
-    )
-    if not dates:
-        return WalkForwardResult(float("nan"), float("nan"), float("nan"), float("nan"), 0, 0)
 
     pred_m: list[np.ndarray] = []
     act_m: list[np.ndarray] = []
@@ -1040,12 +1051,7 @@ def walk_forward(
     prior_fit: FitResult | None = None
     prior_pids: list[int] | None = None
 
-    for D in dates:
-        train = possessions.filter(pl.col("game_date") <= D)
-        window_end = D + datetime.timedelta(days=horizon_days)
-        test = possessions.filter((pl.col("game_date") > D) & (pl.col("game_date") <= window_end))
-        if train.is_empty() or test.is_empty():
-            continue
+    for train, test in _walk_windows(possessions, dates, horizon_days):
         fit, pids = _fit_on(model, train)
         if not pids:
             continue
@@ -1054,17 +1060,13 @@ def walk_forward(
             prior_fit, prior_pids = fit, pids
             continue
 
-        X_te, _ = _design_with_ids(test_valid, pids)
-        pp = predict_points(X_te, fit)
-        p_pred, p_act = _team_game_margins(test_valid, pp)
+        p_pred, p_act = _window_margins(test_valid, fit, pids)
         pred_m.append(p_pred)
         act_m.append(p_act)
         evaluated_games |= set(test_valid["game_id"].unique().to_list())
 
         if prior_fit is not None and prior_pids is not None:
-            X_cf, _ = _design_with_ids(test_valid, prior_pids)
-            pp_cf = predict_points(X_cf, prior_fit)
-            cfp_pred, cfp_act = _team_game_margins(test_valid, pp_cf)
+            cfp_pred, cfp_act = _window_margins(test_valid, prior_fit, prior_pids)
             cf_pred.append(cfp_pred)
             cf_act.append(cfp_act)
 
@@ -1135,6 +1137,25 @@ class ValidationReport:
     calibration: CalibrationResult | None = None
     external: ExternalValidityResult | None = None
     walk_forward: WalkForwardResult | None = None
+
+
+def _pool_seasons(season_frames: list[pl.DataFrame]) -> pl.DataFrame:
+    if not season_frames:
+        return pl.DataFrame(schema={"game_id": pl.Utf8})
+    return pl.concat(season_frames, how="diagonal_relaxed")
+
+
+def _external_comparison(
+    ratings: pl.DataFrame | None,
+    oracle: pl.DataFrame | None,
+    rating_col: str,
+    oracle_col: str,
+    join: str,
+    seed: int,
+) -> ExternalValidityResult:
+    if ratings is None or oracle is None:
+        raise ValueError("oracles includes 'external' but external_ratings/external_oracle were not provided")
+    return external_validity(ratings, oracle, rating_col=rating_col, oracle_col=oracle_col, join=join, seed=seed)
 
 
 def validate_model(
@@ -1210,20 +1231,11 @@ def validate_model(
             )
             print(rep.cross_season)   # None — not selected
     """
-    pooled = (
-        pl.concat(season_frames, how="diagonal_relaxed") if season_frames else pl.DataFrame(schema={"game_id": pl.Utf8})
-    )
-    external_result: ExternalValidityResult | None = None
+    pooled = _pool_seasons(season_frames)
+    external_result = None
     if "external" in oracles:
-        if external_ratings is None or external_oracle is None:
-            raise ValueError("oracles includes 'external' but external_ratings/external_oracle were not provided")
-        external_result = external_validity(
-            external_ratings,
-            external_oracle,
-            rating_col=external_rating_col,
-            oracle_col=external_oracle_col,
-            join=external_join,
-            seed=seed,
+        external_result = _external_comparison(
+            external_ratings, external_oracle, external_rating_col, external_oracle_col, external_join, seed
         )
     walk_forward_result: WalkForwardResult | None = None
     if "walk_forward" in oracles:

@@ -49,3 +49,16 @@ def test_helper_wbb_standings_matches_the_r_release_dtypes(pair):
     assert mine.schema == release.schema, {
         c: (mine.schema[c], release.schema[c]) for c in mine.columns if mine.schema[c] != release.schema[c]
     }
+
+
+def test_game_roster_preserves_same_surname_players_and_unused_subs():
+    from sportsdataverse.wbb.wbb_game_rosters import helper_wbb_game_rosters
+
+    capture = FIX.parent / "espn/basketball_pbp/eras/wbb_401584565.json.gz"
+    payload = json.loads(gzip.decompress(capture.read_bytes()))
+    season = payload["header"]["season"]["year"]
+    roster = helper_wbb_game_rosters(payload, season=season, game_id=401584565)
+    johnsons = roster.filter(pl.col("athlete_display_name").str.ends_with(" Johnson"))
+    assert johnsons["athlete_id"].n_unique() == 2
+    assert roster["did_not_play"].sum() == 10
+    assert roster.height == 26

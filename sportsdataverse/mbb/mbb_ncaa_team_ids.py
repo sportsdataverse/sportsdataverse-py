@@ -24,6 +24,7 @@ from __future__ import annotations
 import io
 import re
 import urllib.parse
+import warnings as _warnings
 from importlib import resources
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -146,6 +147,61 @@ def resolve_ncaa_team_id(team: str, season: str, league: str = "mbb") -> int | N
     return int(hit.get_column("id")[0])
 
 
+def _scoreboard_team_ids(fetcher: NcaaFetcher, season_division_id: int, dates: Sequence[str]) -> pl.DataFrame:
+    """Collect distinct team names and identifiers in first-seen order."""
+    from sportsdataverse.mbb.mbb_ncaa_html import parse_html
+
+    pairs: list[tuple[str, str]] = []
+    for date in dates:
+        path = (
+            f"season_divisions/{season_division_id}/scoreboards?utf8=%E2%9C%93"
+            f"&season_division_id=&game_date={urllib.parse.quote(date, safe='')}"
+            f"&conference_id=0&tournament_id=&commit=Submit"
+        )
+        soup = parse_html(fetcher.fetch_html(path))
+        for a in soup.find_all("a", href=True):
+            href = str(a["href"]).replace("/teams/", "", 1)
+            if not href or "/" in href or not href.isdigit():
+                continue
+            team = _RECORD_RE.sub("", _LEADING_WS_RE.sub("", a.get_text()))
+            pairs.append((team, href))
+
+    return pl.DataFrame(
+        {"team": [p[0] for p in pairs], "id": [p[1] for p in pairs]},
+        schema={"team": pl.Utf8, "id": pl.Utf8},
+    ).unique(maintain_order=True)
+
+
+def _proposed_teams(
+    harvested: pl.DataFrame,
+    prior_rows: pl.DataFrame,
+    season: str,
+    conference_overrides: dict[str, str] | None,
+    extra_teams: Iterable[dict[str, object]] | None,
+) -> pl.DataFrame:
+    """Carry conferences forward before applying realignments and new programs."""
+    prior_teams = set(prior_rows.get_column("team").to_list())
+    new_rows = (
+        harvested.filter(pl.col("team").is_in(sorted(prior_teams)))
+        .sort("team")
+        .with_columns(pl.col("id").cast(pl.Int64))
+        .join(prior_rows.select("team", "conference").unique(), on="team", how="left")
+        .with_columns(pl.lit(season).alias("season"))
+        .select("team", "conference", "id", "season")
+    )
+
+    for team, conference in (conference_overrides or {}).items():
+        new_rows = new_rows.with_columns(
+            pl.when(pl.col("team") == team).then(pl.lit(conference)).otherwise(pl.col("conference")).alias("conference")
+        )
+    additions = [dict(row) for row in extra_teams] if extra_teams is not None else []
+    if additions:
+        extra = pl.DataFrame(additions).with_columns(pl.col("id").cast(pl.Int64), pl.lit(season).alias("season"))
+        new_rows = pl.concat([new_rows, extra.select("team", "conference", "id", "season")])
+
+    return new_rows
+
+
 def refresh_ncaa_team_ids(
     season: str,
     season_division_id: int,
@@ -190,7 +246,8 @@ def refresh_ncaa_team_ids(
 
     Returns:
         The full refreshed crosswalk (historical rows + the new season),
-        deduplicated and sorted by season/team.
+        deduplicated and sorted by season/team. Conflicting assignments in the
+        target season issue a warning and remain available for review.
 
     Example:
         Refresh the men's table for a new season::
@@ -202,8 +259,6 @@ def refresh_ncaa_team_ids(
                                        fetcher=NcaaFetcher.with_browser())
             df.write_csv("sportsdataverse/mbb/data/ncaa_teamids_mbb.csv")
     """
-    from sportsdataverse.mbb.mbb_ncaa_html import parse_html
-
     if fetcher is None:
         from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 
@@ -212,51 +267,21 @@ def refresh_ncaa_team_ids(
     base = _ncaa_bb_team_ids(league)
     prior = prior_season if prior_season is not None else str(base.get_column("season").max())
     prior_rows = base.filter(pl.col("season") == prior)
-    prior_teams = set(prior_rows.get_column("team").to_list())
 
-    # 1-2. sweep the scoreboard dates, harvest <a href="/teams/{id}">Team</a>.
-    pairs: list[tuple[str, str]] = []
-    for date in dates:
-        path = (
-            f"season_divisions/{season_division_id}/scoreboards?utf8=%E2%9C%93"
-            f"&season_division_id=&game_date={urllib.parse.quote(date, safe='')}"
-            f"&conference_id=0&tournament_id=&commit=Submit"
+    harvested = _scoreboard_team_ids(fetcher, season_division_id, dates)
+    new_rows = _proposed_teams(harvested, prior_rows, season, conference_overrides, extra_teams)
+    candidate = pl.concat([base, new_rows]).unique(maintain_order=True).sort("season", "team")
+    current = candidate.filter(pl.col("season") == season)
+    # Exact duplicates are gone. A second assignment in either direction needs review.
+    ambiguous = current.filter(pl.col("team").is_duplicated() | pl.col("id").is_duplicated())
+    if not ambiguous.is_empty():
+        names = ", ".join(str(name) for name in ambiguous["team"].unique().sort())
+        _warnings.warn(
+            f"Review conflicting {league} team mappings for {season} before saving: {names}",
+            UserWarning,
+            stacklevel=2,
         )
-        soup = parse_html(fetcher.fetch_html(path))
-        for a in soup.find_all("a", href=True):
-            href = str(a["href"]).replace("/teams/", "", 1)
-            if not href or "/" in href or not href.isdigit():
-                continue
-            team = _RECORD_RE.sub("", _LEADING_WS_RE.sub("", a.get_text()))
-            pairs.append((team, href))
-
-    harvested = pl.DataFrame(
-        {"team": [p[0] for p in pairs], "id": [p[1] for p in pairs]},
-        schema={"team": pl.Utf8, "id": pl.Utf8},
-    ).unique(maintain_order=True)
-
-    # 3. keep known programs, carry the prior conference forward, stamp season.
-    new_rows = (
-        harvested.filter(pl.col("team").is_in(sorted(prior_teams)))
-        .sort("team")
-        .with_columns(pl.col("id").cast(pl.Int64))
-        .join(prior_rows.select("team", "conference").unique(), on="team", how="left")
-        .with_columns(pl.lit(season).alias("season"))
-        .select("team", "conference", "id", "season")
-    )
-
-    # 4. hand-patches: realignment overrides + brand-new programs.
-    for team, conference in (conference_overrides or {}).items():
-        new_rows = new_rows.with_columns(
-            pl.when(pl.col("team") == team).then(pl.lit(conference)).otherwise(pl.col("conference")).alias("conference")
-        )
-    if extra_teams is not None:
-        extra = pl.DataFrame([dict(row) for row in extra_teams]).with_columns(
-            pl.col("id").cast(pl.Int64), pl.lit(season).alias("season")
-        )
-        new_rows = pl.concat([new_rows, extra.select("team", "conference", "id", "season")])
-
-    return pl.concat([base, new_rows]).unique(maintain_order=True).sort("season", "team")
+    return candidate
 
 
 __all__ = [

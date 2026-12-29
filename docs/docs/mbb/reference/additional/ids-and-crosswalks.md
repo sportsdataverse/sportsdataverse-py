@@ -912,7 +912,7 @@ maintainer overwrites `sportsdataverse/<league>/data/ncaa_teamids_
 
 **Returns**
 
-The full refreshed crosswalk (historical rows + the new season), deduplicated and sorted by season/team.
+The full refreshed crosswalk (historical rows + the new season), deduplicated and sorted by season/team. Conflicting assignments in the target season issue a warning and remain available for review.
 
 No returns table is published for this function: no capture: it refreshes the stats.ncaa.org team-id table through a configured proxy, and the docs build has none.
 
