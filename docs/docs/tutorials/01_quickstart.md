@@ -219,6 +219,7 @@ sdv.list_functions("nba", search="injur")
      'espn_nba_injuries',
      'espn_nba_player_injuries',
      'espn_nba_team_injuries',
+     'load_nba_injuries',
      'load_nba_stats_injury_report',
      'nba_injury_report',
      'nba_injury_report_slots',

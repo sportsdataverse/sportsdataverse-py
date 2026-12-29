@@ -149,10 +149,10 @@ events.group_by("level").agg(tournaments=pl.len(), biggest_purse=pl.col("prize_m
     │ Grand Slam    ┆ 4           ┆ 48980000      │
     │ Finals        ┆ 1           ┆ 10000000      │
     │ WTA 1000      ┆ 10          ┆ 9415725       │
-    │ WTA 500       ┆ 19          ┆ 5903345       │
+    │ WTA 500       ┆ 18          ┆ 5903345       │
     │ WTA 250       ┆ 20          ┆ 283347        │
-    │ WTA 125       ┆ 72          ┆ 225000        │
-    │ ITF           ┆ 594         ┆ 100000        │
+    │ WTA 125       ┆ 69          ┆ 225000        │
+    │ ITF           ┆ 604         ┆ 100000        │
     │ International ┆ 1           ┆ 40000         │
     └───────────────┴─────────────┴───────────────┘
 

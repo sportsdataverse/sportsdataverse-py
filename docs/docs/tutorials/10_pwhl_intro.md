@@ -239,7 +239,7 @@ skaters.group_by("player_id", "first_name", "last_name", "position").agg(
     │ str        ┆ str             ┆ str      ┆ u32   ┆ i64   ┆ i64     ┆ i64    │
     ╞════════════╪═════════════════╪══════════╪═══════╪═══════╪═════════╪════════╡
     │ Kelly      ┆ Pannek          ┆ C        ┆ 30    ┆ 16    ┆ 17      ┆ 33     │
-    │ Taylor     ┆ Heise           ┆ C        ┆ 30    ┆ 13    ┆ 17      ┆ 30     │
+    │ Taylor     ┆ Fox             ┆ C        ┆ 30    ┆ 13    ┆ 17      ┆ 30     │
     │ Brianne    ┆ Jenner          ┆ C        ┆ 29    ┆ 12    ┆ 14      ┆ 26     │
     │ Grace      ┆ Zumwinkle       ┆ RW       ┆ 29    ┆ 13    ┆ 10      ┆ 23     │
     │ Kendall    ┆ Coyne Schofield ┆ LW       ┆ 23    ┆ 12    ┆ 11      ┆ 23     │
@@ -526,7 +526,7 @@ penalties.drop_nulls("taken_by_last").group_by("taken_by_first", "taken_by_last"
     │ Kristýna       ┆ Kaltounková   ┆ 45      ┆ 13        │
     │ Maggie         ┆ Flaherty      ┆ 35      ┆ 8         │
     │ Taylor         ┆ Girard        ┆ 34      ┆ 4         │
-    │ Peyton         ┆ Hemp          ┆ 31      ┆ 10        │
+    │ Abby           ┆ Roque         ┆ 31      ┆ 10        │
     └────────────────┴───────────────┴─────────┴───────────┘
 
 
@@ -552,17 +552,17 @@ shots.group_by("player_id").agg(
 
 
     shape: (5, 6)
-    ┌────────────┬───────────┬───────┬───────┬──────────┬───────┐
-    │ first_name ┆ last_name ┆ shots ┆ goals ┆ expected ┆ above │
-    │ ---        ┆ ---       ┆ ---   ┆ ---   ┆ ---      ┆ ---   │
-    │ str        ┆ str       ┆ u32   ┆ u32   ┆ f64      ┆ f64   │
-    ╞════════════╪═══════════╪═══════╪═══════╪══════════╪═══════╡
-    │ Kelly      ┆ Pannek    ┆ 57    ┆ 16    ┆ 6.2      ┆ 9.8   │
-    │ Jessie     ┆ Eldridge  ┆ 75    ┆ 14    ┆ 6.9      ┆ 7.1   │
-    │ Taylor     ┆ Heise     ┆ 89    ┆ 13    ┆ 6.5      ┆ 6.5   │
-    │ Brianne    ┆ Jenner    ┆ 79    ┆ 12    ┆ 6.4      ┆ 5.6   │
-    │ Fanuza     ┆ Kadirova  ┆ 48    ┆ 10    ┆ 4.9      ┆ 5.1   │
-    └────────────┴───────────┴───────┴───────┴──────────┴───────┘
+    ┌──────────────┬───────────┬───────┬───────┬──────────┬───────┐
+    │ first_name   ┆ last_name ┆ shots ┆ goals ┆ expected ┆ above │
+    │ ---          ┆ ---       ┆ ---   ┆ ---   ┆ ---      ┆ ---   │
+    │ str          ┆ str       ┆ u32   ┆ u32   ┆ f64      ┆ f64   │
+    ╞══════════════╪═══════════╪═══════╪═══════╪══════════╪═══════╡
+    │ Kelly        ┆ Pannek    ┆ 57    ┆ 16    ┆ 7.4      ┆ 8.6   │
+    │ Jessie       ┆ Eldridge  ┆ 75    ┆ 14    ┆ 7.4      ┆ 6.6   │
+    │ Taylor       ┆ Fox       ┆ 89    ┆ 13    ┆ 7.0      ┆ 6.0   │
+    │ Fanuza       ┆ Kadirova  ┆ 48    ┆ 10    ┆ 4.7      ┆ 5.3   │
+    │ Marie-Philip ┆ Poulin    ┆ 58    ┆ 9     ┆ 4.5      ┆ 4.5   │
+    └──────────────┴───────────┴───────┴───────┴──────────┴───────┘
 
 
 
@@ -593,9 +593,9 @@ shifts.filter(pl.col("player_id").is_in(skater_ids)).group_by("player_id", "firs
     ╞════════════╪═══════════╪═══════╪════════════════╪═════════════════╡
     │ Haley      ┆ Winn      ┆ 30    ┆ 26.8           ┆ 54.0            │
     │ Megan      ┆ Keller    ┆ 30    ┆ 26.7           ┆ 53.0            │
+    │ Lee        ┆ Stecklein ┆ 28    ┆ 24.7           ┆ 51.0            │
     │ Sophie     ┆ Jaques    ┆ 30    ┆ 24.7           ┆ 53.0            │
     │ Renata     ┆ Fast      ┆ 26    ┆ 24.7           ┆ 47.0            │
-    │ Lee        ┆ Stecklein ┆ 28    ┆ 24.7           ┆ 51.0            │
     └────────────┴───────────┴───────┴────────────────┴─────────────────┘
 
 

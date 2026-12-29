@@ -169,7 +169,7 @@ test = year_of_matches(SEASON)
 print(f"{learn.height:,} matches to learn from, {test.height:,} to test on")
 ```
 
-    4,154 matches to learn from, 4,524 to test on
+    4,154 matches to learn from, 4,529 to test on
 
 
 ### 2. Keep the five-setters and ask three questions
@@ -243,9 +243,9 @@ answers(five_setters(test))
     │ ---                          ┆ ---     ┆ ---           │
     │ str                          ┆ i64     ┆ f64           │
     ╞══════════════════════════════╪═════════╪═══════════════╡
-    │ Won the fourth set           ┆ 714     ┆ 0.525         │
-    │ Came back from two sets down ┆ 245     ┆ 0.604         │
-    │ Scored more points so far    ┆ 668     ┆ 0.575         │
+    │ Won the fourth set           ┆ 725     ┆ 0.527         │
+    │ Came back from two sets down ┆ 246     ┆ 0.606         │
+    │ Scored more points so far    ┆ 679     ┆ 0.573         │
     └──────────────────────────────┴─────────┴───────────────┘
 
 
@@ -273,9 +273,9 @@ table
     │ ---                          ┆ ---     ┆ ---           ┆ ---    │
     │ str                          ┆ i64     ┆ f64           ┆ f64    │
     ╞══════════════════════════════╪═════════╪═══════════════╪════════╡
-    │ Won the fourth set           ┆ 1383    ┆ 0.507         ┆ 0.026  │
-    │ Came back from two sets down ┆ 460     ┆ 0.557         ┆ 0.045  │
-    │ Scored more points so far    ┆ 1284    ┆ 0.562         ┆ 0.027  │
+    │ Won the fourth set           ┆ 1394    ┆ 0.508         ┆ 0.026  │
+    │ Came back from two sets down ┆ 461     ┆ 0.557         ┆ 0.045  │
+    │ Scored more points so far    ┆ 1295    ┆ 0.561         ┆ 0.027  │
     └──────────────────────────────┴─────────┴───────────────┴────────┘
 
 

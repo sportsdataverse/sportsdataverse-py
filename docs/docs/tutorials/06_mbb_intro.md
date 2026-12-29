@@ -102,8 +102,8 @@ team_box.group_by("team_short_display_name").agg(
     │ Belmont                 ┆ 32    ┆ 349  ┆ 865      ┆ 40.3      │
     │ Saint Louis             ┆ 35    ┆ 379  ┆ 958      ┆ 39.6      │
     │ Yale                    ┆ 31    ┆ 263  ┆ 664      ┆ 39.6      │
+    │ Cornell                 ┆ 28    ┆ 362  ┆ 922      ┆ 39.3      │
     │ Liberty                 ┆ 34    ┆ 351  ┆ 893      ┆ 39.3      │
-    │ Boston U                ┆ 34    ┆ 319  ┆ 811      ┆ 39.3      │
     └─────────────────────────┴───────┴──────┴──────────┴───────────┘
 
 
@@ -273,17 +273,17 @@ polls.select("poll_name", "week_display", "rank", "previous_rank", "team_locatio
 
 
     shape: (5, 6)
-    ┌───────────┬──────────────┬──────┬───────────────┬────────────────┬────────────────┐
-    │ poll_name ┆ week_display ┆ rank ┆ previous_rank ┆ team_location  ┆ record_summary │
-    │ ---       ┆ ---          ┆ ---  ┆ ---           ┆ ---            ┆ ---            │
-    │ str       ┆ str          ┆ i64  ┆ i64           ┆ str            ┆ str            │
-    ╞═══════════╪══════════════╪══════╪═══════════════╪════════════════╪════════════════╡
-    │ AP Top 25 ┆ Week 8       ┆ 1    ┆ 1             ┆ Illinois       ┆ 11-1           │
-    │ AP Top 25 ┆ Week 8       ┆ 2    ┆ 2             ┆ Texas          ┆ 12-0           │
-    │ AP Top 25 ┆ Week 8       ┆ 3    ┆ 3             ┆ Houston        ┆ 12-1           │
-    │ AP Top 25 ┆ Week 8       ┆ 4    ┆ 5             ┆ LSU            ┆ 11-0           │
-    │ AP Top 25 ┆ Week 8       ┆ 5    ┆ 4             ┆ Michigan State ┆ 11-1           │
-    └───────────┴──────────────┴──────┴───────────────┴────────────────┴────────────────┘
+    ┌──────────────┬──────────────┬──────┬───────────────┬────────────────┬────────────────┐
+    │ poll_name    ┆ week_display ┆ rank ┆ previous_rank ┆ team_location  ┆ record_summary │
+    │ ---          ┆ ---          ┆ ---  ┆ ---           ┆ ---            ┆ ---            │
+    │ str          ┆ str          ┆ i64  ┆ i64           ┆ str            ┆ str            │
+    ╞══════════════╪══════════════╪══════╪═══════════════╪════════════════╪════════════════╡
+    │ Coaches Poll ┆ Week 9       ┆ 1    ┆ 1             ┆ Illinois       ┆ 11-1           │
+    │ Coaches Poll ┆ Week 9       ┆ 2    ┆ 2             ┆ Texas          ┆ 13-0           │
+    │ Coaches Poll ┆ Week 9       ┆ 3    ┆ 3             ┆ Houston        ┆ 12-1           │
+    │ Coaches Poll ┆ Week 9       ┆ 4    ┆ 4             ┆ Michigan State ┆ 12-1           │
+    │ Coaches Poll ┆ Week 9       ┆ 5    ┆ 5             ┆ Vanderbilt     ┆ 13-0           │
+    └──────────────┴──────────────┴──────┴───────────────┴────────────────┴────────────────┘
 
 
 
