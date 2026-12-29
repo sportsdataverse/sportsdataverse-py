@@ -1417,6 +1417,9 @@ code has to change and which numbers move on their own.
 - **College football play-by-play:** a catch that ends in a safety is a completion, whichever source it comes from (53
   plays: ESPN 10, stats.ncaa.org 15, CBS 11, Fox 5, Yahoo 12), and in `clean_cfb_pbp`. A catch that the offense's foul
   wipes out still isn't one. (#1935)
+- **College football:** `load_cfb_pbp_r()` returns `home_team_id` and `away_team_id` as `Int64` and the four timeout
+  counts as `Int32` in every season. The release files store the ids as text and some seasons' timeouts as
+  decimals. (#2231)
 - **College football:** `parse_cfb_ncaa_pbp()` names both tacklers where a stats.ncaa.org page runs their
   names together ("Kelvin UmePete Balthrop", "GOFF, TraDariuADAMS, Blake"). Of the plays of 2013 to 2026,
   about 5,500 gain a name and 1,900 lose a wrongly cut one. (#2119)
@@ -2295,6 +2298,9 @@ code has to change and which numbers move on their own.
   now use the corrected shot files. (#2170)
 - **College football:** `load_cfb_adv_player_usage` and `load_cfb_adv_position_group_usage` add air yards, `adot` and
   red-zone shares, and `load_cfb_adv_team_usage` adds `touches`, `rz_touches` and `so_touches`, every season. (#2230)
+- **College football:** the play-by-play files and the tables built from them were rebuilt for 2004 to 2026 on
+  December 28, 2026, and the cfbfastR plays of `load_cfb_pbp_r()` for 2014 to 2025 on December 29. Download saved
+  files again: `yds_penalty` is signed, `id_play` is exact, and EPA in the cfbfastR plays is scored again. (#2231)
 - **mbb, wbb:** the college play-by-play files (men's 2006 to 2027, women's 2010 to 2027, 2009 without last season)
   carry the prior-blended pregame number, and `home_win_prob` scored from it. Download again any file from before
   December 29, 2026; only the win probability columns changed. (#2215)

@@ -135,12 +135,12 @@ Release: [cfbfastR_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-d
 | `season_type` | String | ESPN season type (2 = regular, 3 = postseason). |
 | `start_date` | String | Kickoff time of the game (ISO 8601, UTC). |
 | `completed` | Boolean | `TRUE` if the game is complete. |
-| `home_team_id` | Int32 | ESPN home team id (parsed from `home_team_ref`). |
+| `home_team_id` | Int64 | ESPN home team id (parsed from `home_team_ref`). |
 | `home_team` | String | Home team name. |
 | `home_team_division` | String | NCAA football division of the home team, such as `fbs` or `fcs`. |
 | `home_team_conference` | String | Conference name of the home team. |
 | `home_team_pregame_elo` | Int32 | Home team's pregame Elo rating, carried on the cfbfastR-shaped schema. |
-| `away_team_id` | Int32 | ESPN away team id (parsed from `away_team_ref`). |
+| `away_team_id` | Int64 | ESPN away team id (parsed from `away_team_ref`). |
 | `away_team` | String | Away team name. |
 | `away_team_division` | String | NCAA football division of the away team: `fbs`, `fcs`, `ii` (Division II) or `iii` (Division III). |
 | `away_team_conference` | String | Conference name of the away team. |
@@ -356,8 +356,8 @@ Release: [cfbfastR_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-d
 | `sack_taken_player` | String | Name of the QB charged with taking the sack. |
 | `sack_taken_stat` | Int32 | Sack-taken stat value reported by CFBD (typically 1 per sack taken). |
 | `pass_breakup_player_id` | Float64 | CFBD athlete_id of the defender credited with the pass breakup (PBU). |
-| `pass_breakup_player` | Boolean | Name of the defender credited with the pass breakup (PBU). |
-| `pass_breakup_stat` | Boolean | Pass breakup (PBU) stat value reported by CFBD (typically 1 per PBU). |
+| `pass_breakup_player` | String | Name of the defender credited with the pass breakup (PBU). |
+| `pass_breakup_stat` | Int32 | Pass breakup (PBU) stat value reported by CFBD (typically 1 per PBU). |
 | `field_goal_attempt_player_id` | String | CFBD athlete_id of the kicker attempting the field goal. |
 | `field_goal_attempt_player` | String | Name of the kicker attempting the field goal. |
 | `field_goal_attempt_stat` | Int32 | Field goal attempt distance in yards reported by CFBD. |
