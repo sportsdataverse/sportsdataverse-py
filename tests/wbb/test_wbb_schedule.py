@@ -15,3 +15,21 @@ def test_wbb_calendar_season_is_an_int(monkeypatch):
     assert calls[0].endswith("dates=2024")
     assert calls[1].endswith(f"dates={most_recent_wbb_season()}")
     assert cal.height == 116  # the capture's leagues[0].calendar
+
+
+def test_schedule_helper_keeps_espn_record_fields_in_list_strings(monkeypatch):
+    import json
+
+    from sportsdataverse.wbb.wbb_schedule import espn_wbb_schedule, helper_wbb_schedule
+
+    body = CAPTURE.read_text(encoding="utf-8")
+    _route(monkeypatch, lambda url: (200, body, "application/json"))
+    raw = espn_wbb_schedule(dates=20241201)
+    result = helper_wbb_schedule(raw, pbp_game_ids=[], team_box_game_ids=[], player_box_game_ids=[])
+    events = json.loads(body)["events"]
+    assert result.height == len(events) > 0
+    for event in events:
+        row = result.filter(game_id=int(event["id"])).row(0, named=True)
+        for team in event["competitions"][0]["competitors"]:
+            records = row[team["homeAway"] + "_records"]
+            assert team["records"] and all(record["summary"] in records for record in team["records"])

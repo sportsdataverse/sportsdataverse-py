@@ -40,6 +40,9 @@ if TYPE_CHECKING:
 
 __all__ = ["XThreat", "NotFittedError", "load_xthreat_model", "soccer_xthreat_rate"]
 
+_IndexArray = np.ndarray[tuple[int, ...], np.dtype[np.int64]]
+_FloatArray = np.ndarray[tuple[int, ...], np.dtype[np.float64]]
+
 GRID_W: int = 12  # cells across the width (y)
 GRID_L: int = 16  # cells along the length (x)
 MOVE_TYPES: tuple[str, ...] = ("pass", "dribble", "cross")
@@ -49,7 +52,7 @@ class NotFittedError(RuntimeError):
     """The grid is all zeros: call ``fit`` or load a model first."""
 
 
-def _cell_indexes(x: np.ndarray, y: np.ndarray, l: int, w: int) -> tuple[np.ndarray, np.ndarray]:  # noqa: E741
+def _cell_indexes(x: np.ndarray, y: np.ndarray, l: int, w: int) -> tuple[_IndexArray, _IndexArray]:  # noqa: E741
     """Convert continuous coordinates to cell indexes.
 
     Args:
@@ -66,7 +69,7 @@ def _cell_indexes(x: np.ndarray, y: np.ndarray, l: int, w: int) -> tuple[np.ndar
     return xi, yj
 
 
-def _flat_indexes(x: np.ndarray, y: np.ndarray, l: int, w: int) -> np.ndarray:  # noqa: E741
+def _flat_indexes(x: np.ndarray, y: np.ndarray, l: int, w: int) -> _IndexArray:  # noqa: E741
     """Convert continuous coordinates to flat indexes in row-major order.
 
     The grid origin (top-left) is at (0, 0) in the visual representation,
@@ -82,7 +85,8 @@ def _flat_indexes(x: np.ndarray, y: np.ndarray, l: int, w: int) -> np.ndarray:  
         Flat indexes into a ``(w * l,)`` shaped array.
     """
     xi, yj = _cell_indexes(x, y, l, w)
-    return (w - 1 - yj) * l + xi
+    indexes: _IndexArray = (w - 1 - yj) * l + xi
+    return indexes
 
 
 def _finite(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -116,7 +120,7 @@ def _count(x: np.ndarray, y: np.ndarray, l: int, w: int) -> np.ndarray:  # noqa:
     return counts.reshape((w, l))
 
 
-def _safe_divide(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+def _safe_divide(a: np.ndarray, b: np.ndarray) -> _FloatArray:
     """Divide arrays, returning 0 where denominator is 0.
 
     Args:
@@ -126,7 +130,9 @@ def _safe_divide(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     Returns:
         ``a / b`` as float64, 0 where ``b`` is 0.
     """
-    return np.divide(a, b, out=np.zeros_like(a, dtype=np.float64), where=b != 0)
+    result: _FloatArray = np.zeros_like(a, dtype=np.float64)
+    np.divide(a, b, out=result, where=b != 0)
+    return result
 
 
 def _xy(df: pl.DataFrame, prefix: str) -> tuple[np.ndarray, np.ndarray]:

@@ -93,7 +93,8 @@ def scoreboard_event_parsing(event: dict[str, _Any]) -> dict[str, _Any]:
             and loses ``competitors``, ``broadcasts``, ``notes``, ``odds``, ``leaders`` and the
             other nested blocks the schedule frame does not use.
     """
-    return _scoreboard_event(event, __extract_home_away)
+    parsed: dict[str, _Any] = _scoreboard_event(event, __extract_home_away)
+    return parsed
 
 
 __extract_home_away = _extract_home_away_college
@@ -320,7 +321,7 @@ def helper_wbb_schedule(
             with np.printoptions(linewidth=75, threshold=1000, edgeitems=3):
                 return np.array2string(arr, max_line_width=75, threshold=1000, edgeitems=3)
 
-        def _entries(col: str) -> list:
+        def _entries(col: str) -> list[_Sized | None]:
             # List(Struct) MUST go through to_pandas(): it surfaces each entry
             # as a dict (keeping the field names) AND renders a list nested
             # inside a struct field as a numpy object array -- which is how the
@@ -335,7 +336,8 @@ def helper_wbb_schedule(
             inner = getattr(dtype, "inner", None)
             if isinstance(inner, pl.Struct):
                 return list(df.get_column(col).to_pandas())
-            return df.get_column(col).to_list()
+            entries: list[_Sized | None] = df.get_column(col).to_list()
+            return entries
 
         df = df.with_columns([pl.Series(c, [_np_repr(v) for v in _entries(c)], dtype=pl.Utf8) for c in list_cols])
     # R: ymd_hm(substr(date, 1, nchar - 1)) parsed UTC -> America/New_York;

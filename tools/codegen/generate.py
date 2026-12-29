@@ -2776,9 +2776,14 @@ def _league_public_callables(league: str) -> list[tuple[str, Callable[..., Any]]
 
     Skips re-exported third-party names (pandas/polars/typing) by requiring
     ``__module__`` to live under ``sportsdataverse``."""
+    return _module_public_callables(_league_module(league))
+
+
+def _module_public_callables(module: str) -> list[tuple[str, Callable[..., Any]]]:
+    """Enumerate a resolved league package for both rendering and change detection."""
     import importlib
 
-    mod = importlib.import_module(f"sportsdataverse.{_league_module(league)}")
+    mod = importlib.import_module(f"sportsdataverse.{module}")
     out = []
     for name in sorted(dir(mod)):
         if name.startswith("_"):

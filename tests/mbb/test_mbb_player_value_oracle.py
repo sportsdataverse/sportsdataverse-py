@@ -87,6 +87,22 @@ def test_box_bpm_gate_mae_vs_barttorvik(joined: pl.DataFrame) -> None:
     assert m <= GATE_MAE, f"box-BPM vs Barttorvik MAE {m:.2f} > gate {GATE_MAE}"
 
 
+def test_qualified_minutes_recover_team_efficiency(box_bpm_2025: pl.DataFrame) -> None:
+    """The player adjustment must reproduce both sides of the actual team ratings."""
+    ratings = pl.read_parquet(_FIX / "team_ratings_2025.parquet").filter(pl.col("games") >= 10)
+    floor = bpm_mod.load_artifact("mbb_box_bpm")["min_minutes"]
+    teams = (
+        box_bpm_2025.filter(pl.col("min") >= floor)
+        .group_by("team_id")
+        .agg((pl.col("box_obpm", "box_dbpm") * 5 * pl.col("min")).sum() / pl.col("min").sum())
+        .join(ratings, on="team_id")
+    )
+    assert teams.height >= 350
+    for side, rating, sign in [("box_obpm", "adj_o", 1), ("box_dbpm", "adj_d", -1)]:
+        expected = sign * (teams[rating] - ratings[rating].mean())
+        np.testing.assert_allclose(teams[side].to_numpy(), expected.to_numpy(), rtol=0, atol=1e-10)
+
+
 def test_box_bpm_sane_scale(box_bpm_2025: pl.DataFrame) -> None:
     """Qualified players live on a plausible BPM scale (roughly -15..+15)."""
     q = box_bpm_2025.filter(pl.col("min") >= 200.0)
@@ -500,6 +516,11 @@ def test_draft_runtime_scores_shipped_artifact(bpm_all: pl.DataFrame, archetypes
         out = draft_mod.mbb_draft_projection(2025)
     finally:
         draft_mod.mbb_box_bpm, draft_mod.mbb_archetypes, draft_mod._load_roster_class = orig
+    # Lock the prospect and both heads to the 2025 capture before feature extraction.
+    leader = out.row(0, named=True)
+    assert (leader["season"], leader["player_id"], leader["pro_tier"]) == (2025, "5041939", "first round")
+    assert leader["draft_prob"] == pytest.approx(0.7944814683539816, abs=1e-10)
+    assert leader["projected_pick"] == pytest.approx(23.70777915461541, abs=1e-10)
     assert out.height > 2000
     prob = out.get_column("draft_prob").to_numpy()
     pick = out.get_column("projected_pick").to_numpy()

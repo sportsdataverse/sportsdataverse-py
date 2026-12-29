@@ -17,6 +17,7 @@ postseason strictly after the regular season. Engines see the offset week.
 
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 from typing import Union
 from collections.abc import Callable
@@ -139,6 +140,34 @@ def elo_predictor(
     return predict
 
 
+def _score_backtest(
+    probs: pl.DataFrame,
+    *,
+    league: str,
+    model_id: str,
+    variant: VariantConfig | None,
+    vintage_policy: str,
+    week_slice: str,
+    era: str,
+) -> pl.DataFrame:
+    """Score the requested sample and, for partial coverage, its market comparison subset."""
+    score = partial(
+        score_probs,
+        prob_col="p_home",
+        league=league,
+        model_id=model_id,
+        variant_hash=variant_hash(variant) if variant is not None else "none",
+        vintage_policy=vintage_policy,
+        era=era,
+    )
+    rows = score(probs, week_slice=week_slice)
+    # Append a like-for-like comparison only when the market covers some games.
+    if week_slice == "all" and "p_close" in probs.columns and 0 < probs["p_close"].null_count() < probs.height:
+        lined = score(probs.filter(pl.col("p_close").is_not_null()), week_slice="lined")
+        return pl.concat([rows, lined], how="vertical")
+    return rows
+
+
 def run_backtest(
     oracle: pl.DataFrame,
     predict: WeekPredictor,
@@ -224,38 +253,15 @@ def run_backtest(
         # ZERO predictions across the whole walk means broken wiring — a
         # same-dtype wrong join key fails as exactly this, silently
         raise ValueError("predictor produced no predictions at all — check the feature-table join keys")
-    vh = variant_hash(variant) if variant is not None else "none"
-    rows = score_probs(
+    rows = _score_backtest(
         probs,
-        "p_home",
         league=league,
         model_id=model_id,
-        variant_hash=vh,
+        variant=variant,
         vintage_policy=vintage_policy,
         week_slice=week_slice,
         era=era,
     )
-    # like-for-like model-vs-market rows: when the oracle's market coverage
-    # is partial (left-join contract), also score the model restricted to
-    # the LINED games — the only subset where a market comparison is fair.
-    # Full coverage would duplicate the "all" rows, so skip it there.
-    if week_slice == "all" and "p_close" in probs.columns and 0 < probs["p_close"].null_count() < probs.height:
-        rows = pl.concat(
-            [
-                rows,
-                score_probs(
-                    probs.filter(pl.col("p_close").is_not_null()),
-                    "p_home",
-                    league=league,
-                    model_id=model_id,
-                    variant_hash=vh,
-                    vintage_policy=vintage_policy,
-                    week_slice="lined",
-                    era=era,
-                ),
-            ],
-            how="vertical",
-        )
     if path is not None:
         append_results(rows, path)
     return probs, rows

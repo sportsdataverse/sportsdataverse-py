@@ -41,6 +41,40 @@ _SCHEMA = {
 }
 
 
+def _team_adjusted_scores(scored: pl.DataFrame, ratings: pl.DataFrame, min_floor: float) -> pl.DataFrame:
+    """Align each team's minute-weighted scores with its season-centered efficiency."""
+    assert scored.schema["team_id"] == ratings.schema["team_id"] == pl.Utf8
+    team_y = ratings.with_columns(
+        (pl.col("adj_o") - pl.col("adj_o").mean().over("season")).alias("_y_o"),
+        (-(pl.col("adj_d") - pl.col("adj_d").mean().over("season"))).alias("_y_d"),
+    ).select("season", "team_id", "_y_o", "_y_d")
+
+    # uniform team adjustment: minutes-weighted (w_i sums to 5) player scores
+    # must sum to the team rating -> c = (y_t - sum_i w_i * raw_i) / 5.
+    # Weights use qualified minutes only (>= the artifact's fit floor); bench
+    # slivers still get scored + the team constant, but can't distort the sum.
+    return (
+        scored.join(team_y, on=["season", "team_id"], how="left")
+        .with_columns((pl.col("min") >= min_floor).alias("_qual"))
+        .with_columns(
+            pl.when(pl.col("_qual"))
+            .then(5.0 * pl.col("min") / pl.col("min").filter(pl.col("_qual")).sum().over("season", "team_id"))
+            .otherwise(0.0)
+            .alias("_w")
+        )
+        .with_columns(
+            ((pl.col("_y_o") - (pl.col("_w") * pl.col("_raw_o")).sum().over("season", "team_id")) / 5.0).alias("_c_o"),
+            ((pl.col("_y_d") - (pl.col("_w") * pl.col("_raw_d")).sum().over("season", "team_id")) / 5.0).alias("_c_d"),
+        )
+        .with_columns(
+            (pl.col("_raw_o") + pl.col("_c_o").fill_null(0.0)).alias("box_obpm"),
+            (pl.col("_raw_d") + pl.col("_c_d").fill_null(0.0)).alias("box_dbpm"),
+        )
+        .with_columns((pl.col("box_obpm") + pl.col("box_dbpm")).alias("box_bpm"))
+        .select("player_id", "season", "team_id", "min", "box_obpm", "box_dbpm", "box_bpm")
+    )
+
+
 @overload
 def mbb_box_bpm(
     seasons: int | list[int],
@@ -150,37 +184,8 @@ def mbb_box_bpm(
         .filter(pl.col("games") >= 10)
         .select("season", "team_id", "adj_o", "adj_d")
     )
-    assert scored.schema["team_id"] == ratings.schema["team_id"] == pl.Utf8
-    team_y = ratings.with_columns(
-        (pl.col("adj_o") - pl.col("adj_o").mean().over("season")).alias("_y_o"),
-        (-(pl.col("adj_d") - pl.col("adj_d").mean().over("season"))).alias("_y_d"),
-    ).select("season", "team_id", "_y_o", "_y_d")
-
-    # uniform team adjustment: minutes-weighted (w_i sums to 5) player scores
-    # must sum to the team rating -> c = (y_t - sum_i w_i * raw_i) / 5.
-    # Weights use qualified minutes only (>= the artifact's fit floor); bench
-    # slivers still get scored + the team constant, but can't distort the sum.
-    min_floor = float(art.get("min_minutes", 0.0))
     out = (
-        scored.join(team_y, on=["season", "team_id"], how="left")
-        .with_columns((pl.col("min") >= min_floor).alias("_qual"))
-        .with_columns(
-            pl.when(pl.col("_qual") == True)  # noqa: E712
-            .then(
-                5.0 * pl.col("min") / pl.col("min").filter(pl.col("_qual") == True).sum().over("season", "team_id")  # noqa: E712
-            )
-            .otherwise(0.0)
-            .alias("_w")
-        )
-        .with_columns(
-            ((pl.col("_y_o") - (pl.col("_w") * pl.col("_raw_o")).sum().over("season", "team_id")) / 5.0).alias("_c_o"),
-            ((pl.col("_y_d") - (pl.col("_w") * pl.col("_raw_d")).sum().over("season", "team_id")) / 5.0).alias("_c_d"),
-        )
-        .with_columns(
-            (pl.col("_raw_o") + pl.col("_c_o").fill_null(0.0)).alias("box_obpm"),
-            (pl.col("_raw_d") + pl.col("_c_d").fill_null(0.0)).alias("box_dbpm"),
-        )
-        .with_columns((pl.col("box_obpm") + pl.col("box_dbpm")).alias("box_bpm"))
+        _team_adjusted_scores(scored, ratings, float(art.get("min_minutes", 0.0)))
         .join(agg.select("player_id", "season", "team_id", "player"), on=["player_id", "season", "team_id"], how="left")
         .select(list(_SCHEMA))
         .sort("season", "box_bpm", descending=[False, True])

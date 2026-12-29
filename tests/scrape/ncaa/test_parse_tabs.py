@@ -124,3 +124,11 @@ def test_family_failure_preserves_cause_without_copying_nested_payload(tmp_path,
     assert parsed["parse_errors"] == [
         {"family": "officials", "error": "ValueError (caused by JSONDecodeError): expected JSON"}
     ]
+
+
+def test_box_only_capture_retains_linescore_and_all_family_keys(tmp_path):
+    bundle = dict(BUNDLE, pages={"box_score": BUNDLE["pages"]["box_score"]})
+    record = parse_bundle(bundle, league="wbb", root=tmp_path)
+    assert len(record["linescore"]) == 4
+    assert all(row["contest_id"] == "385627" for row in record["linescore"])
+    assert all(record[family] == [] for family in PER_GAME_FAMILIES if family != "linescore")

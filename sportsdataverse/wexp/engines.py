@@ -60,6 +60,61 @@ _VINTAGE_SCHEMA: dict[str, type[pl.DataType]] = {
 }
 
 
+def _margin_game_sides(
+    walk: pl.DataFrame, resp_col: str, cap: float | None, close_filter: float | None
+) -> pl.DataFrame:
+    """Filter and cap the observed responses before mirroring each game."""
+    base = walk.filter(pl.col(resp_col).is_not_null())
+    if close_filter is not None:
+        base = base.filter(pl.col(resp_col).abs() <= close_filter)
+    if cap is not None:
+        base = base.with_columns(pl.col(resp_col).clip(-cap, cap))
+    # Symmetrize: each game from both perspectives. With offense always the
+    # home team the HFA indicator would be constant 1 and collinear with the
+    # unpenalized intercept (singular normal equations); the mirrored away
+    # view makes it vary and pins the intercept ~0 by construction.
+    return pl.concat(
+        [
+            base.select(
+                "season",
+                "week",
+                off=pl.col("home_team"),
+                deft=pl.col("away_team"),
+                resp=pl.col(resp_col),
+                homeflag=pl.when(pl.col("neutral_site").eq(True)).then(pl.lit("")).otherwise(pl.col("home_team")),
+            ),
+            base.select(
+                "season",
+                "week",
+                off=pl.col("away_team"),
+                deft=pl.col("home_team"),
+                resp=-pl.col(resp_col),
+                homeflag=pl.lit(""),
+            ),
+        ]
+    )
+
+
+def _margin_training_window(
+    games: pl.DataFrame, season: int, week: int, history_seasons: int, season_decay: float
+) -> pl.DataFrame:
+    """Use only earlier weeks this season, followed by weighted prior seasons in reverse order."""
+    in_season = games.filter((pl.col("season") == season) & (pl.col("week") < week))
+    if history_seasons <= 0:
+        return in_season
+    # integer-replication weighting: current season repeats
+    # `reps` times, each season back one decay step fewer, so the
+    # unweighted shared solver sees the intended relative weights
+    reps = max(1, round(1.0 / max(season_decay, 1e-6) ** history_seasons))
+    parts = [in_season] * reps
+    for back in range(1, history_seasons + 1):
+        prior = games.filter(pl.col("season") == season - back)
+        if prior.height == 0:
+            continue
+        parts += [prior] * max(1, round(reps * season_decay**back))
+    return pl.concat(parts, how="vertical")
+
+
 def ridge_margin_vintages(
     oracle: pl.DataFrame,
     *,
@@ -116,54 +171,11 @@ def ridge_margin_vintages(
             store = VintageStore()
             store.register("ridge", ridge_margin_vintages(oracle, lam=100.0), entity_key="team_id")
     """
-    base = normalize_walk_weeks(oracle).filter(pl.col(resp_col).is_not_null())
-    if close_filter is not None:
-        base = base.filter(pl.col(resp_col).abs() <= close_filter)
-    if cap is not None:
-        base = base.with_columns(pl.col(resp_col).clip(-cap, cap))
-    # Symmetrize: each game from both perspectives. With offense always the
-    # home team the HFA indicator would be constant 1 and collinear with the
-    # unpenalized intercept (singular normal equations); the mirrored away
-    # view makes it vary and pins the intercept ~0 by construction.
-    games = pl.concat(
-        [
-            base.select(
-                "season",
-                "week",
-                off=pl.col("home_team"),
-                deft=pl.col("away_team"),
-                resp=pl.col(resp_col),
-                homeflag=pl.when(pl.col("neutral_site") == True).then(pl.lit("")).otherwise(pl.col("home_team")),  # noqa: E712
-            ),
-            base.select(
-                "season",
-                "week",
-                off=pl.col("away_team"),
-                deft=pl.col("home_team"),
-                resp=-pl.col(resp_col),
-                homeflag=pl.lit(""),
-            ),
-        ]
-    )
+    walk = normalize_walk_weeks(oracle)
+    games = _margin_game_sides(walk, resp_col, cap, close_filter)
     frames: list[pl.DataFrame] = []
-    for season, week in (
-        normalize_walk_weeks(oracle).select("season", "week").unique().sort("season", "week").iter_rows()
-    ):
-        in_season = games.filter((pl.col("season") == season) & (pl.col("week") < week))
-        if history_seasons <= 0:
-            fit = in_season
-        else:
-            # integer-replication weighting: current season repeats
-            # `reps` times, each season back one decay step fewer, so the
-            # unweighted shared solver sees the intended relative weights
-            reps = max(1, round(1.0 / max(season_decay, 1e-6) ** history_seasons))
-            parts = [in_season] * reps
-            for back in range(1, history_seasons + 1):
-                prior = games.filter(pl.col("season") == season - back)
-                if prior.height == 0:
-                    continue
-                parts += [prior] * max(1, round(reps * season_decay**back))
-            fit = pl.concat(parts, how="vertical")
+    for season, week in walk.select("season", "week").unique().sort("season", "week").iter_rows():
+        fit = _margin_training_window(games, season, week, history_seasons, season_decay)
         if fit.height == 0:
             continue
         coefs, intercept, hfa = opponent_adjusted_ridge(

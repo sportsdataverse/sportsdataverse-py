@@ -190,6 +190,67 @@ def _abbr_to_name(spread: pl.DataFrame) -> pl.DataFrame:
 _CFB_GROUP_COLUMNS: list[str] = ["home_conference", "away_conference", "home_division", "away_division"]
 
 
+def _cfb_consensus_quotes(line_odds: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """Select eligible book rows and aggregate spreads, totals and moneylines by game."""
+    odds = line_odds.filter(pl.col("game_id").is_not_null()).with_columns(pl.col("game_id").cast(pl.Int64))
+    spread = odds.filter((pl.col("market_type") == "spread") & pl.col("lines").is_not_null())
+    a2n = _abbr_to_name(spread)
+    home_name = pl.col("game_desc").str.split_exact("@", 1).struct.field("field_1").str.strip_chars()
+    is_home = pl.col("team_name") == pl.col("home_name")
+
+    labelled = spread.with_columns(home_name=home_name).join(a2n, on="abbr", how="left").with_columns(is_home=is_home)
+    home_spread = (
+        labelled.filter(pl.col("is_home"))
+        .group_by("game_id")
+        .agg(
+            spread_close=(-pl.col("lines").median()).clip(-SPREAD_CLIP, SPREAD_CLIP),
+            spread_open=(-pl.col("opening_lines").median()).clip(-SPREAD_CLIP, SPREAD_CLIP),
+        )
+    )
+    totals = (
+        odds.filter((pl.col("market_type") == "total") & pl.col("lines").is_not_null())
+        .group_by("game_id")
+        .agg(total_close=pl.col("lines").median())
+    )
+    ml = (
+        # |price| < 100 is not a valid American quote (0.0 observed in the
+        # archive) — drop garbage rows before the median.
+        odds.filter(
+            (pl.col("market_type") == "money_line") & pl.col("odds").is_not_null() & (pl.col("odds").abs() >= 100)
+        )
+        .with_columns(home_name=home_name)
+        .join(a2n, on="abbr", how="left")
+        .with_columns(is_home=is_home)
+        .group_by("game_id")
+        .agg(
+            ml_home_close=pl.col("odds").filter(pl.col("is_home")).median(),
+            ml_away_close=pl.col("odds").filter(~pl.col("is_home")).median(),
+        )
+    )
+    return home_spread, totals, ml
+
+
+def _cfb_close_probabilities(games: pl.DataFrame, sigma: float, blend_weight: float) -> pl.DataFrame:
+    """Normalize outcomes and combine the available closing probabilities."""
+    raw_h = _p_american(pl.col("ml_home_close"))
+    raw_a = _p_american(pl.col("ml_away_close"))
+    p_ml = raw_h / (raw_h + raw_a)
+    out = games.with_columns(
+        league=pl.lit("cfb"),
+        game_id=pl.col("game_id").cast(pl.Utf8),
+        home_win=pl.when(pl.col("home_margin") > 0)
+        .then(1)
+        .when(pl.col("home_margin") < 0)
+        .then(0)
+        .otherwise(None)
+        .cast(pl.Int8),
+        ml_home_close=pl.col("ml_home_close").cast(pl.Float64),
+        ml_away_close=pl.col("ml_away_close").cast(pl.Float64),
+    ).with_columns(p_close_ml=p_ml)
+    out = out.with_columns(_p_spread_series(out, sigma))
+    return out.with_columns(p_close=_blend_probs(pl.col("p_close_spread"), pl.col("p_close_ml"), blend_weight))
+
+
 def cfb_market_oracle_from_lines(
     line_odds: pl.DataFrame,
     schedules: pl.DataFrame,
@@ -236,42 +297,7 @@ def cfb_market_oracle_from_lines(
             lines = load_cfb_betting_lines().filter(pl.col("season").cast(pl.Int32) == 2024)
             oracle = cfb_market_oracle_from_lines(lines, load_cfb_schedule(seasons=[2024]))
     """
-    odds = line_odds.filter(pl.col("game_id").is_not_null()).with_columns(pl.col("game_id").cast(pl.Int64))
-    spread = odds.filter((pl.col("market_type") == "spread") & pl.col("lines").is_not_null())
-    a2n = _abbr_to_name(spread)
-    home_name = pl.col("game_desc").str.split_exact("@", 1).struct.field("field_1").str.strip_chars()
-    is_home = pl.col("team_name") == pl.col("home_name")
-
-    labelled = spread.with_columns(home_name=home_name).join(a2n, on="abbr", how="left").with_columns(is_home=is_home)
-    home_spread = (
-        labelled.filter(pl.col("is_home") == True)  # noqa: E712
-        .group_by("game_id")
-        .agg(
-            spread_close=(-pl.col("lines").median()).clip(-SPREAD_CLIP, SPREAD_CLIP),
-            spread_open=(-pl.col("opening_lines").median()).clip(-SPREAD_CLIP, SPREAD_CLIP),
-        )
-    )
-    totals = (
-        odds.filter((pl.col("market_type") == "total") & pl.col("lines").is_not_null())
-        .group_by("game_id")
-        .agg(total_close=pl.col("lines").median())
-    )
-    ml = (
-        # |price| < 100 is not a valid American quote (0.0 observed in the
-        # archive) — drop garbage rows before the median.
-        odds.filter(
-            (pl.col("market_type") == "money_line") & pl.col("odds").is_not_null() & (pl.col("odds").abs() >= 100)
-        )
-        .with_columns(home_name=home_name)
-        .join(a2n, on="abbr", how="left")
-        .with_columns(is_home=is_home)
-        .group_by("game_id")
-        .agg(
-            ml_home_close=pl.col("odds").filter(pl.col("is_home") == True).median(),  # noqa: E712
-            ml_away_close=pl.col("odds").filter(pl.col("is_home") == False).median(),  # noqa: E712
-        )
-    )
-
+    home_spread, totals, ml = _cfb_consensus_quotes(line_odds)
     missing = [c for c in _CFB_GROUP_COLUMNS if group_columns and c not in schedules.columns]
     if missing:
         raise ValueError(f"group_columns=True needs schedule column(s) {missing}")
@@ -300,23 +326,7 @@ def cfb_market_oracle_from_lines(
         .join(totals, on="game_id", how="left")
         .join(ml, on="game_id", how="left")
     )
-    raw_h = _p_american(pl.col("ml_home_close"))
-    raw_a = _p_american(pl.col("ml_away_close"))
-    p_ml = raw_h / (raw_h + raw_a)
-    out = out.with_columns(
-        league=pl.lit("cfb"),
-        game_id=pl.col("game_id").cast(pl.Utf8),
-        home_win=pl.when(pl.col("home_margin") > 0)
-        .then(1)
-        .when(pl.col("home_margin") < 0)
-        .then(0)
-        .otherwise(None)
-        .cast(pl.Int8),
-        ml_home_close=pl.col("ml_home_close").cast(pl.Float64),
-        ml_away_close=pl.col("ml_away_close").cast(pl.Float64),
-    ).with_columns(p_close_ml=p_ml)
-    out = out.with_columns(_p_spread_series(out, sigma))
-    return out.with_columns(p_close=_blend_probs(pl.col("p_close_spread"), pl.col("p_close_ml"), blend_weight)).select(
+    return _cfb_close_probabilities(out, sigma, blend_weight).select(
         ORACLE_COLUMNS + (_CFB_GROUP_COLUMNS if group_columns else [])
     )
 

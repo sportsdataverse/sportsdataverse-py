@@ -1172,6 +1172,49 @@ def _enrich_shotdefend_rim_band(
     return df.drop(["d_fga", "d_fgm", "d_fg_pct"]).join(enriched, on="player_id", how="inner")
 
 
+def _rim_tracking_frames(
+    season_list: list[int | str],
+    league_id: str,
+    per_mode: str,
+    get_fn: Callable[..., dict] | None,
+) -> list[pl.DataFrame]:
+    """Normalize the Defense measure for each season that returned tracking rows."""
+    spec = MEASURE_SPECS["rim"]
+
+    frames = []
+    for season in season_list:
+        fetched = _fetch_leaguedash_tracking(
+            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=get_fn
+        )
+        if fetched.height == 0:
+            continue
+        rename_map = {spec.denom: "d_fga", spec.actual: "d_fgm"}
+        if "def_rim_fg_pct" in fetched.columns:
+            rename_map["def_rim_fg_pct"] = "d_fg_pct"
+        rename_map = {k: v for k, v in rename_map.items() if k in fetched.columns and k != v}
+        if rename_map:
+            fetched = fetched.rename(rename_map)
+        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
+    return frames
+
+
+def _rim_protection_metrics(df: pl.DataFrame, group_cols: list[str], used_source: str, league_id: str) -> pl.DataFrame:
+    """Translate makes above the selected baseline into points saved and per-36 rates."""
+    out = _over_expected(df, actual="d_fgm", denom="d_fga", group_cols=group_cols, out_prefix="rim")
+    out = out.rename({"rim_baseline_rate": "normal_fg_pct"})
+    out = out.with_columns((-(pl.col("rim_oe")) * 2.0).alias("rim_protect_pts_saved")).drop(
+        [c for c in ("rim_oe", "rim_expected") if c in out.columns]
+    )
+    out = out.with_columns(
+        pl.when(pl.col("min") > 0)
+        .then(pl.col("rim_protect_pts_saved") / (pl.col("min") / 36.0))
+        .otherwise(None)
+        .alias("rim_protect_pts_saved_per_36")
+    )
+    out = out.with_columns(pl.lit(used_source).alias("source"), pl.lit(league_id).alias("league_id"))
+    return _finalize_schema(out, _RIM_PROTECT_SCHEMA)
+
+
 def nba_tracking_rim_protect_value(
     seasons: int | str | list,
     *,
@@ -1239,23 +1282,7 @@ def nba_tracking_rim_protect_value(
         .. _nba_api: https://github.com/swar/nba_api
     """
     season_list = _as_season_list(seasons)
-    spec = MEASURE_SPECS["rim"]
-
-    frames = []
-    for season in season_list:
-        fetched = _fetch_leaguedash_tracking(
-            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=_get_fn
-        )
-        if fetched.height == 0:
-            continue
-        rename_map = {spec.denom: "d_fga", spec.actual: "d_fgm"}
-        if "def_rim_fg_pct" in fetched.columns:
-            rename_map["def_rim_fg_pct"] = "d_fg_pct"
-        rename_map = {k: v for k, v in rename_map.items() if k in fetched.columns and k != v}
-        if rename_map:
-            fetched = fetched.rename(rename_map)
-        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
-
+    frames = _rim_tracking_frames(season_list, league_id, per_mode, _get_fn)
     if not frames:
         out = pl.DataFrame(schema=_RIM_PROTECT_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
@@ -1277,18 +1304,5 @@ def nba_tracking_rim_protect_value(
     else:
         used_source = "leaguedash"
 
-    out = _over_expected(df, actual="d_fgm", denom="d_fga", group_cols=group_cols, out_prefix="rim")
-    out = out.rename({"rim_baseline_rate": "normal_fg_pct"})
-    out = out.with_columns((-(pl.col("rim_oe")) * 2.0).alias("rim_protect_pts_saved")).drop(
-        [c for c in ("rim_oe", "rim_expected") if c in out.columns]
-    )
-    out = out.with_columns(
-        pl.when(pl.col("min") > 0)
-        .then(pl.col("rim_protect_pts_saved") / (pl.col("min") / 36.0))
-        .otherwise(None)
-        .alias("rim_protect_pts_saved_per_36")
-    )
-    out = out.with_columns(pl.lit(used_source).alias("source"), pl.lit(league_id).alias("league_id"))
-
-    out = _finalize_schema(out, _RIM_PROTECT_SCHEMA)
+    out = _rim_protection_metrics(df, group_cols, used_source, league_id)
     return out.to_pandas() if return_as_pandas else out

@@ -209,3 +209,14 @@ def test_soccer_xthreat_rate_appends_the_column() -> None:
     assert out.filter(pl.col("xt_value").is_not_null()).height > 0
     pdf = xt.soccer_xthreat_rate(a, return_as_pandas=True)
     assert "xt_value" in pdf.columns
+
+
+def test_real_grid_keeps_integer_cell_indexes_and_empty_transition_rows() -> None:
+    actions = _oracle_actions()
+    indexes = xt._flat_indexes(*xt._xy(actions, "start"), 16, 12)
+    assert indexes.dtype == np.int64
+    empty_cells = np.bincount(indexes, minlength=16 * 12) == 0
+    assert empty_cells.any()
+    transitions = xt._move_transition_matrix(actions, 16, 12)
+    assert transitions.dtype == np.float64
+    assert (transitions[empty_cells] == 0).all()

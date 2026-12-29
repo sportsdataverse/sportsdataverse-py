@@ -87,6 +87,24 @@ def test_lineups_parity(pbp: pl.DataFrame) -> None:
     assert_frame_parity(got, exp, LINEUPS_COLUMNS)
 
 
+def test_lineup_minutes_cover_complete_non_substitution_intervals(pbp: pl.DataFrame) -> None:
+    """Check the elapsed minutes for every five independently of the possession counters."""
+    expected: dict[tuple[str, ...], float] = {}
+    for row in pbp.iter_rows(named=True):
+        if row["event_type"] in {"Enters Game", "Leaves Game"}:
+            continue
+        players = {side: [row[f"{side}_{i}"] for i in range(1, 6)] for side in ("home", "away")}
+        if any(None in five for five in players.values()):
+            continue
+        for side, five in players.items():
+            key = (*sorted(five), row[side])
+            expected[key] = expected.get(key, 0.0) + (row["event_length"] or 0.0)
+    actual = ncaa_mbb_lineups(pbp).select("p1", "p2", "p3", "p4", "p5", "team", "mins")
+    assert actual.height == len(expected)
+    for *lineup, minutes in actual.iter_rows():
+        assert minutes == pytest.approx(expected[tuple(lineup)] / 60, abs=0.0005)
+
+
 def test_lineups_transition_parity(pbp: pl.DataFrame) -> None:
     got = ncaa_mbb_lineups(pbp, include_transition=True, fix_tip_in=False)
     exp = load_expected("lineups_transition", LINEUPS_TRANSITION_COLUMNS, LEAGUE)

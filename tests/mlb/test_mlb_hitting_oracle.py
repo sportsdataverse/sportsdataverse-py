@@ -206,3 +206,18 @@ def test_expected_home_runs_full_season_concurrent_validity_live(statcast_2024: 
     a = joined["xhr_neutral"].to_numpy()
     b = joined["xhr"].to_numpy()
     assert spearman_corr(a, b) >= 0.90  # the real design-doc gate, full season vs full season
+
+
+def test_expected_stats_date_fallback_preserves_batter_season_rates():
+    from polars.testing import assert_frame_equal
+
+    sample = _sample()
+    assert "game_year" in sample.columns
+
+    def calculate(frame):
+        values = mlb_expected_stats("2024-06-01", "2024-06-21", puller=lambda *a, **kw: frame)
+        return values.sort("season", "batter")
+
+    expected = calculate(sample)
+    assert expected.height == 445
+    assert_frame_equal(calculate(sample.drop("game_year")), expected)

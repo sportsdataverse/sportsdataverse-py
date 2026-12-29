@@ -397,6 +397,99 @@ def read_season(alt_root: str | Path, provider: str, league: str, season: int) -
 # --------------------------------------------------------------------------- match
 
 
+def _season_team_pairs(
+    espn_games: pl.DataFrame, alt_games: pl.DataFrame, known_teams: pl.DataFrame | None
+) -> tuple[pl.DataFrame, int]:
+    """Prefer fixed team links over date-based candidates and count conflicting pairs."""
+    pairs = _pair_teams(
+        espn_games,
+        alt_games.select(
+            "game_date",
+            pl.col("home_team_id").alias("alt_home_team_id"),
+            pl.col("away_team_id").alias("alt_away_team_id"),
+        ),
+        "alt",
+    ).rename({"alt_team_id": "team_id"})
+    contradicting = 0
+    if known_teams is not None:
+        known = known_teams.select(
+            pl.col("espn_team_id").cast(pl.Int32),
+            pl.col("team_id").cast(pl.Utf8),
+            pl.lit(1.0).alias("match_confidence"),
+        ).unique("espn_team_id", keep="first")
+        clash = pl.col("espn_team_id").is_in(known["espn_team_id"].implode()) | pl.col("team_id").is_in(
+            known["team_id"].implode()
+        )
+        contradicting = pairs.filter(clash).join(known, on=["espn_team_id", "team_id"], how="anti").height
+        pairs = pl.concat([known, pairs.filter(~clash)])
+    return pairs, contradicting
+
+
+def _season_game_pairs(espn_games: pl.DataFrame, alt_games: pl.DataFrame, to_espn: pl.DataFrame) -> pl.DataFrame:
+    """Require a unique game on both sides of the date and unordered team key."""
+
+    def keyed(df: pl.DataFrame, home: str, away: str) -> pl.DataFrame:
+        lo, hi = pl.min_horizontal(home, away), pl.max_horizontal(home, away)
+        return df.with_columns(
+            pl.concat_str([pl.col("game_date").cast(pl.Utf8), lo.cast(pl.Utf8), hi.cast(pl.Utf8)], separator="|").alias(
+                "_key"
+            )
+        ).filter(pl.col("_key").is_not_null() & (pl.len().over("_key") == 1))
+
+    espn = keyed(espn_games, "home_espn_team_id", "away_espn_team_id")
+    provider = keyed(
+        alt_games.join(
+            to_espn.rename({"team_id": "home_team_id", "espn_team_id": "_h"}), on="home_team_id", how="left"
+        ).join(to_espn.rename({"team_id": "away_team_id", "espn_team_id": "_a"}), on="away_team_id", how="left"),
+        "_h",
+        "_a",
+    )
+    return espn.select("_key", "espn_game_id").join(provider.select("_key", "game_id"), on="_key").drop("_key")
+
+
+def _season_player_matches(
+    espn_rosters: pl.DataFrame,
+    alt_rosters: pl.DataFrame,
+    alt_games: pl.DataFrame,
+    games: pl.DataFrame,
+    to_espn: pl.DataFrame,
+    min_confidence: float,
+) -> pl.DataFrame:
+    """Vote within paired games and teams, then take metadata from the last appearance."""
+    block = pl.concat_str([pl.col("espn_game_id"), pl.col("espn_team_id").cast(pl.Utf8)], separator="|")
+    left = espn_rosters.join(games.select("espn_game_id"), on="espn_game_id").filter(
+        pl.col("espn_athlete_id").is_not_null()
+    )
+    left = left.select(
+        block.alias("block"),
+        "espn_team_id",
+        pl.col("espn_athlete_id").alias("id"),
+        pl.Series("name_key", [normalize_name(v) for v in left["espn_full_name"].to_list()], dtype=pl.Utf8),
+        pl.col("espn_jersey").alias("jersey"),
+    )
+    rosters = alt_rosters.filter(pl.col("player_id").is_not_null())
+    assert rosters.schema["team_id"] == to_espn.schema["team_id"], "team_id dtype mismatch"
+    right = rosters.join(games, on="game_id").join(to_espn, on="team_id")
+    right = right.select(
+        block.alias("block"),
+        pl.col("player_id").alias("id"),
+        pl.Series("name_key", [normalize_name(v) for v in right["player_name"].to_list()], dtype=pl.Utf8),
+        "jersey",
+    )
+    best = vote_block_matches(left, right, min_confidence).rename({"right_id": "player_id"})
+
+    # Name / jersey / position as the provider showed them in the athlete's last game for that team.
+    order = alt_games.select("game_id", "game_date")
+    latest = (
+        rosters.join(to_espn, on="team_id")
+        .join(order, on="game_id", how="left")
+        .sort("game_date", nulls_last=False)
+        .unique(["player_id", "espn_team_id"], keep="last")
+        .select("player_id", "espn_team_id", "player_name", "jersey", "position")
+    )
+    return best.join(latest, on=["player_id", "espn_team_id"], how="left").select(list(PLAYERS_SCHEMA))
+
+
 def match_season(
     espn_games: pl.DataFrame,
     espn_rosters: pl.DataFrame,
@@ -433,79 +526,11 @@ def match_season(
         if bad:
             raise ValueError(f"{name}: columns {sorted(bad)} missing or not {schema}")
     alt_games = alt["games"].filter(pl.col("game_date").is_not_null())
-    pairs = _pair_teams(
-        espn_games,
-        alt_games.select(
-            "game_date",
-            pl.col("home_team_id").alias("alt_home_team_id"),
-            pl.col("away_team_id").alias("alt_away_team_id"),
-        ),
-        "alt",
-    ).rename({"alt_team_id": "team_id"})
-    contradicting = 0
-    if known_teams is not None:
-        known = known_teams.select(
-            pl.col("espn_team_id").cast(pl.Int32),
-            pl.col("team_id").cast(pl.Utf8),
-            pl.lit(1.0).alias("match_confidence"),
-        ).unique("espn_team_id", keep="first")
-        clash = pl.col("espn_team_id").is_in(known["espn_team_id"].implode()) | pl.col("team_id").is_in(
-            known["team_id"].implode()
-        )
-        contradicting = pairs.filter(clash).join(known, on=["espn_team_id", "team_id"], how="anti").height
-        pairs = pl.concat([known, pairs.filter(~clash)])
+    pairs, contradicting = _season_team_pairs(espn_games, alt_games, known_teams)
     to_espn = pairs.select("team_id", "espn_team_id")
 
-    def keyed(df: pl.DataFrame, home: str, away: str) -> pl.DataFrame:
-        lo, hi = pl.min_horizontal(home, away), pl.max_horizontal(home, away)
-        return df.with_columns(
-            pl.concat_str([pl.col("game_date").cast(pl.Utf8), lo.cast(pl.Utf8), hi.cast(pl.Utf8)], separator="|").alias(
-                "_key"
-            )
-        ).filter(pl.col("_key").is_not_null() & (pl.len().over("_key") == 1))
-
-    e = keyed(espn_games, "home_espn_team_id", "away_espn_team_id")
-    a = keyed(
-        alt_games.join(
-            to_espn.rename({"team_id": "home_team_id", "espn_team_id": "_h"}), on="home_team_id", how="left"
-        ).join(to_espn.rename({"team_id": "away_team_id", "espn_team_id": "_a"}), on="away_team_id", how="left"),
-        "_h",
-        "_a",
-    )
-    games = e.select("_key", "espn_game_id").join(a.select("_key", "game_id"), on="_key").drop("_key")
-
-    block = pl.concat_str([pl.col("espn_game_id"), pl.col("espn_team_id").cast(pl.Utf8)], separator="|")
-    left = espn_rosters.join(games.select("espn_game_id"), on="espn_game_id").filter(
-        pl.col("espn_athlete_id").is_not_null()
-    )
-    left = left.select(
-        block.alias("block"),
-        "espn_team_id",
-        pl.col("espn_athlete_id").alias("id"),
-        pl.Series("name_key", [normalize_name(v) for v in left["espn_full_name"].to_list()], dtype=pl.Utf8),
-        pl.col("espn_jersey").alias("jersey"),
-    )
-    rosters = alt["game_rosters"].filter(pl.col("player_id").is_not_null())
-    assert rosters.schema["team_id"] == to_espn.schema["team_id"], "team_id dtype mismatch"
-    right = rosters.join(games, on="game_id").join(to_espn, on="team_id")
-    right = right.select(
-        block.alias("block"),
-        pl.col("player_id").alias("id"),
-        pl.Series("name_key", [normalize_name(v) for v in right["player_name"].to_list()], dtype=pl.Utf8),
-        "jersey",
-    )
-    best = vote_block_matches(left, right, min_confidence).rename({"right_id": "player_id"})
-
-    # Name / jersey / position as the provider showed them in the athlete's last game for that team.
-    order = alt_games.select("game_id", "game_date")
-    latest = (
-        rosters.join(to_espn, on="team_id")
-        .join(order, on="game_id", how="left")
-        .sort("game_date", nulls_last=False)
-        .unique(["player_id", "espn_team_id"], keep="last")
-        .select("player_id", "espn_team_id", "player_name", "jersey", "position")
-    )
-    players = best.join(latest, on=["player_id", "espn_team_id"], how="left").select(list(PLAYERS_SCHEMA))
+    games = _season_game_pairs(espn_games, alt_games, to_espn)
+    players = _season_player_matches(espn_rosters, alt["game_rosters"], alt_games, games, to_espn, min_confidence)
     stats = {
         "alt_games": alt_games.height,
         "espn_games": espn_games.height,
