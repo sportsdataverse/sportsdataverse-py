@@ -3829,6 +3829,8 @@ load_cfb_passing:
   type: Float64
 - name: dropbacks
   type: Float64
+- name: yards_per_att
+  type: Float64
 - name: sack_adj_yards
   type: Float64
 - name: yardsdropback
@@ -6647,6 +6649,8 @@ load_cfb_receiving:
 - name: yardsgame
   type: Float64
 - name: catchpct
+  type: Float64
+- name: yards_per_catch
   type: Float64
 - name: dispersion_games
   type: Int64

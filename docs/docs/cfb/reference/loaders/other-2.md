@@ -29,7 +29,7 @@ Release: [espn_cfb_passing](https://github.com/sportsdataverse/sportsdataverse-d
 | `yards` | Float64 | Total passing yards for the season. |
 | `success` | Float64 | Success rate over the passer's dropbacks (completions, incompletions, sacks and interceptions), like EPAplay. A sack keeps its own success value; an interception is never a success. |
 | `comp` | Float64 | Completed passes. |
-| `att` | Float64 | Pass attempts thrown. |
+| `att` | Float64 | Completions plus incompletions; interceptions (pass_int) and sacks (sacked) are counted apart. |
 | `comppct` | Float64 | Completion percentage. |
 | `passing_td` | Float64 | Passing touchdowns. |
 | `playsgame` | Float64 | Plays per game. |
@@ -44,6 +44,7 @@ Release: [espn_cfb_passing](https://github.com/sportsdataverse/sportsdataverse-d
 | `detmer` | Float64 | Detmer rating -- the composite passing-efficiency measure this pipeline publishes, named for the college passing-efficiency tradition. |
 | `detmergame` | Float64 | Detmer rating expressed per game. |
 | `dropbacks` | Float64 | Dropbacks taken by the passer. |
+| `yards_per_att` | Float64 | Passing yards per throw: yards / (att + pass_int), since att leaves interceptions out. Sacks do not count as throws. Null for a passer with no throw (162 of 11,723 player-seasons, 2004-2026). |
 | `sack_adj_yards` | Float64 | Passing yards adjusted for sack yardage lost. |
 | `yardsdropback` | Float64 | Yards per dropback. |
 | `dispersion_games` | Int64 | Games with at least one dropback by the passer: the sample the dispersion columns (EPAplay_sd, EPAplay_p10, EPAplay_p90, boom_rate, bust_rate) are computed over. Those five are null below 3 games. |
@@ -188,6 +189,7 @@ Release: [espn_cfb_receiving](https://github.com/sportsdataverse/sportsdataverse
 | `yardsplay` | Float64 | Yards per target. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |
 | `yardsgame` | Float64 | Yards per game. |
 | `catchpct` | Float64 | Catch rate on a 0-to-1 scale, receptions divided by targets for the season. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |
+| `yards_per_catch` | Float64 | Receiving yards per catch: yards / comp. Null for a player with targets and no catch (2,621 of 45,547 player-seasons, 2004-2026). Unlike yardsplay it does not use targets, so 2021-2024 have it too. |
 | `dispersion_games` | Int64 | Games with at least one target by the receiver: the sample the dispersion columns (EPAplay_sd, EPAplay_p10, EPAplay_p90, boom_rate, bust_rate) are computed over. Those five are null below 3 games. |
 | `EPAplay_sd` | Float64 | Population standard deviation (ddof=0) of the receiver's per-game EPA per play (a game's EPA summed over the receiver's targets, divided by those targets), across dispersion_games. Null when dispersion_games is below 3. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |
 | `EPAplay_p10` | Float64 | 10th percentile (the floor) of the receiver's per-game EPA per play (a game's EPA summed over the receiver's targets, divided by those targets), across dispersion_games; linear interpolation (R type 7). Null when dispersion_games is below 3. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |

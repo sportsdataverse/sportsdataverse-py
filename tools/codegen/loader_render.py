@@ -179,6 +179,7 @@ class _LoaderView:
         self.single = _loader_is_single(ld)
         has_table = ld.fn in schemas
         self.empty = f'_empty_from_schema("loader_schemas:{ld.fn}")' if has_table else "pl.DataFrame()"
+        self.table = f"loader_schemas:{ld.fn}" if has_table else ""
 
 
 def render_loader_module(league: str, loaders: list[spec.Loader], bases: dict, schemas: dict) -> str:

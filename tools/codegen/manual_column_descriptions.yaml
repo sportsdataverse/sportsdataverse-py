@@ -13225,7 +13225,7 @@ load_cfb_passing:
     in the group have the metric. Rows with a null metric are excluded from the denominator.
   TEPA_rank: Rank of the passer's total EPA summed over every play among passers clearing the leaderboard minimum of 14 dropbacks
     per team game, where 1 is best.
-  att: Pass attempts thrown.
+  att: Completions plus incompletions; interceptions (pass_int) and sacks (sacked) are counted apart.
   boom_rate: Share of dispersion_games in which the passer's EPA per play was more than one EPAplay_sd ABOVE their own unweighted
     per-game mean (not the play-weighted EPAplay). Strict, so a player whose games are all equal is neither a boom nor a bust.
     Null when dispersion_games is below 3.
@@ -13342,6 +13342,8 @@ load_cfb_passing:
   success_rank: Rank of the passer's success rate across their plays among passers clearing the leaderboard minimum of 14
     dropbacks per team game, where 1 is best.
   team_games: Games the team played, used as the per-game denominator.
+  yards_per_att: 'Passing yards per throw: yards / (att + pass_int), since att leaves interceptions out. Sacks do not count
+    as throws. Null for a passer with no throw (162 of 11,723 player-seasons, 2004-2026).'
   yards_pct: Percentile position (0-100) of the player's yards among qualifying players that season.
   yards_pos_pct: Percentile (0-100) of total yards among passers clearing the leaderboard minimum of 14 dropbacks per team
     game at the same position group (position_group), where higher is better. Direction is already encoded in the matching
@@ -15262,6 +15264,8 @@ load_cfb_receiving:
     group have the metric. Rows with a null metric are excluded from the denominator.
   targets_rank: Ordinal rank of the player's targets among qualifying players that season; ties share a fractional rank.
   team_games: Games the team played, used as the per-game denominator.
+  yards_per_catch: 'Receiving yards per catch: yards / comp. Null for a player with targets and no catch (2,621 of 45,547
+    player-seasons, 2004-2026). Unlike yardsplay it does not use targets, so 2021-2024 have it too.'
   yards_pct: Percentile position (0-100) of the player's yards among qualifying players that season.
   yards_pos_pct: Percentile (0-100) of total yards among receivers clearing the leaderboard minimum of 1.875 targets per team
     game at the same position group (position_group), where higher is better. Direction is already encoded in the matching

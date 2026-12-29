@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _type_untyped,  # noqa: F401
     _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
@@ -300,6 +301,7 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_pbp")
+    out = _type_untyped("loader_schemas:load_wbb_pbp", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -378,6 +380,7 @@ def load_wbb_percentiles(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_percentiles")
     )
+    out = _type_untyped("loader_schemas:load_wbb_percentiles", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -496,6 +499,7 @@ def load_wbb_player_boxscore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_player_boxscore")
     )
+    out = _type_untyped("loader_schemas:load_wbb_player_boxscore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -640,6 +644,7 @@ def load_wbb_schedule(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_schedule")
     )
+    out = _type_untyped("loader_schemas:load_wbb_schedule", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -777,6 +782,7 @@ def load_wbb_team_boxscore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_team_boxscore")
     )
+    out = _type_untyped("loader_schemas:load_wbb_team_boxscore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -840,6 +846,7 @@ def load_wbb_ratings(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_ratings")
+    out = _type_untyped("loader_schemas:load_wbb_ratings", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -920,6 +927,7 @@ def load_wbb_team_adjustment_ledger(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_team_adjustment_ledger")
     )
+    out = _type_untyped("loader_schemas:load_wbb_team_adjustment_ledger", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -999,6 +1007,7 @@ def load_wbb_adjusted_breakdowns(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_adjusted_breakdowns")
     )
+    out = _type_untyped("loader_schemas:load_wbb_adjusted_breakdowns", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1049,6 +1058,7 @@ def load_wbb_head_coaches(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_head_coaches: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_head_coaches")
+    out = _type_untyped("loader_schemas:load_wbb_head_coaches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1095,6 +1105,7 @@ def load_wbb_assistant_coaches(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_assistant_coaches: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_assistant_coaches")
+    out = _type_untyped("loader_schemas:load_wbb_assistant_coaches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1152,6 +1163,7 @@ def load_wbb_player_value(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_player_value")
     )
+    out = _type_untyped("loader_schemas:load_wbb_player_value", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1224,6 +1236,7 @@ def load_wbb_rolling_windows(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_rolling_windows")
     )
+    out = _type_untyped("loader_schemas:load_wbb_rolling_windows", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["entity_id", "team_id"])
@@ -1298,6 +1311,7 @@ def load_wbb_game_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_game_rosters")
     )
+    out = _type_untyped("loader_schemas:load_wbb_game_rosters", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["game_id"])
@@ -1359,6 +1373,7 @@ def load_wbb_officials(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_officials")
     )
+    out = _type_untyped("loader_schemas:load_wbb_officials", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1425,6 +1440,7 @@ def load_wbb_player_season_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_player_season_stats")
     )
+    out = _type_untyped("loader_schemas:load_wbb_player_season_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1506,6 +1522,7 @@ def load_wbb_rosters(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_rosters")
+    out = _type_untyped("loader_schemas:load_wbb_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1574,6 +1591,7 @@ def load_wbb_shots(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_shots")
+    out = _type_untyped("loader_schemas:load_wbb_shots", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1645,6 +1663,7 @@ def load_wbb_standings(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_standings")
     )
+    out = _type_untyped("loader_schemas:load_wbb_standings", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1710,6 +1729,7 @@ def load_wbb_team_season_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_team_season_stats")
     )
+    out = _type_untyped("loader_schemas:load_wbb_team_season_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1777,6 +1797,7 @@ def load_wbb_player_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_player_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_wbb_player_crosswalk", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_team_id", "espn_athlete_id"])
@@ -1843,6 +1864,7 @@ def load_wbb_schedule_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_schedule_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_wbb_schedule_crosswalk", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "home_espn_team_id", "away_espn_team_id"])
@@ -1913,6 +1935,7 @@ def load_wbb_team_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_team_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_wbb_team_crosswalk", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_team_id"])
@@ -2001,6 +2024,7 @@ def load_wbb_player_core(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_player_core")
     )
+    out = _type_untyped("loader_schemas:load_wbb_player_core", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["athlete_id"])
@@ -2064,6 +2088,7 @@ def load_ncaa_wbb_rapm(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_ncaa_wbb_rapm")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_rapm", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2263,6 +2288,7 @@ def load_ncaa_wbb_pbp(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_ncaa_wbb_pbp")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_pbp", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(
@@ -2324,6 +2350,7 @@ def load_ncaa_wbb_schedule(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_schedule")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_schedule", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2497,6 +2524,7 @@ def load_ncaa_wbb_player_box(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_player_box")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_player_box", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "home_espn_team_id", "away_espn_team_id", "team_espn_team_id"])
@@ -2629,6 +2657,7 @@ def load_ncaa_wbb_team_box(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_team_box")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_team_box", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "home_espn_team_id", "away_espn_team_id", "team_espn_team_id"])
@@ -2684,6 +2713,7 @@ def load_ncaa_wbb_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_rosters")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2748,6 +2778,7 @@ def load_ncaa_wbb_team_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_team_rosters")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_team_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2800,6 +2831,7 @@ def load_ncaa_wbb_team_ids(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_team_ids")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_team_ids", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2904,6 +2936,7 @@ def load_ncaa_wbb_possessions(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_possessions")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_possessions", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "home_espn_team_id", "away_espn_team_id", "poss_team_espn_team_id"])
@@ -2976,6 +3009,7 @@ def load_ncaa_wbb_blended_rating(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_blended_rating")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_blended_rating", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3040,6 +3074,7 @@ def load_ncaa_wbb_linescore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_linescore")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_linescore", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["team_espn_team_id", "espn_game_id"])
@@ -3099,6 +3134,7 @@ def load_ncaa_wbb_officials(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_officials")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_officials", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id"])
@@ -3166,6 +3202,7 @@ def load_ncaa_wbb_team_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_team_stats")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_team_stats", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["away_team_espn_team_id", "home_team_espn_team_id", "espn_game_id"])
@@ -3294,6 +3331,7 @@ def load_ncaa_wbb_lineups(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_lineups")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_lineups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3375,6 +3413,7 @@ def load_ncaa_wbb_matchup_stints(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_matchup_stints")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_matchup_stints", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3440,6 +3479,7 @@ def load_ncaa_wbb_metric_curves(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_metric_curves")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_metric_curves", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["entity_id", "team_id"])
@@ -3510,6 +3550,7 @@ def load_ncaa_wbb_shots(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_shots")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_shots", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "espn_team_id"])
@@ -3572,6 +3613,7 @@ def load_ncaa_wbb_rapm_within_team(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_wbb_rapm_within_team")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_wbb_rapm_within_team", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3613,6 +3655,7 @@ def load_wbb_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_groups")
+    out = _type_untyped("loader_schemas:load_wbb_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3657,6 +3700,7 @@ def load_wbb_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_group_seasons")
+    out = _type_untyped("loader_schemas:load_wbb_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3700,6 +3744,7 @@ def load_wbb_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_group_aliases")
+    out = _type_untyped("loader_schemas:load_wbb_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3762,6 +3807,7 @@ def load_wbb_team_group_seasons(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_wbb_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3809,6 +3855,7 @@ def load_wbb_team_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_team_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_team_aliases")
+    out = _type_untyped("loader_schemas:load_wbb_team_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3856,6 +3903,7 @@ def load_wbb_player_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_player_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_player_aliases")
+    out = _type_untyped("loader_schemas:load_wbb_player_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3908,6 +3956,7 @@ def load_wbb_ncaa_tournament_games(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wbb_ncaa_tournament_games: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wbb_ncaa_tournament_games")
+    out = _type_untyped("loader_schemas:load_wbb_ncaa_tournament_games", out)
     out = _cast_ids_int64(out, ["winner_id", "loser_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -3974,6 +4023,7 @@ def load_wbb_official_seasons(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_official_seasons")
     )
+    out = _type_untyped("loader_schemas:load_wbb_official_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4117,6 +4167,7 @@ def load_wbb_game_team_splits(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_game_team_splits")
     )
+    out = _type_untyped("loader_schemas:load_wbb_game_team_splits", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4206,6 +4257,7 @@ def load_wbb_game_player_splits(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_game_player_splits")
     )
+    out = _type_untyped("loader_schemas:load_wbb_game_player_splits", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4261,6 +4313,7 @@ def load_wbb_coaches(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wbb_coaches")
+    out = _type_untyped("loader_schemas:load_wbb_coaches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4342,4 +4395,5 @@ def load_wbb_event_odds(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wbb_event_odds")
     )
+    out = _type_untyped("loader_schemas:load_wbb_event_odds", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

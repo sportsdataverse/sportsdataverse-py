@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _type_untyped,  # noqa: F401
     _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
@@ -219,6 +220,7 @@ def load_nhl_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_pbp")
+    out = _type_untyped("loader_schemas:load_nhl_pbp", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -304,6 +306,7 @@ def load_nhl_player_boxscore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_player_boxscore")
     )
+    out = _type_untyped("loader_schemas:load_nhl_player_boxscore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -385,6 +388,7 @@ def load_nhl_schedule(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_schedule")
     )
+    out = _type_untyped("loader_schemas:load_nhl_schedule", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -452,6 +456,7 @@ def load_nhl_team_boxscore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_team_boxscore")
     )
+    out = _type_untyped("loader_schemas:load_nhl_team_boxscore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -521,6 +526,7 @@ def load_nhl_depth_charts(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_depth_charts")
     )
+    out = _type_untyped("loader_schemas:load_nhl_depth_charts", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -577,6 +583,7 @@ def load_nhl_game_info(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_game_info")
     )
+    out = _type_untyped("loader_schemas:load_nhl_game_info", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -637,6 +644,7 @@ def load_nhl_game_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_game_rosters")
     )
+    out = _type_untyped("loader_schemas:load_nhl_game_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -709,6 +717,7 @@ def load_nhl_goalie_boxscores(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_goalie_boxscores")
     )
+    out = _type_untyped("loader_schemas:load_nhl_goalie_boxscores", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -765,6 +774,7 @@ def load_nhl_linescore(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_linescore")
     )
+    out = _type_untyped("loader_schemas:load_nhl_linescore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -816,6 +826,7 @@ def load_nhl_officials(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_officials")
     )
+    out = _type_untyped("loader_schemas:load_nhl_officials", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -961,6 +972,7 @@ def load_nhl_pbp_full(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_pbp_full")
     )
+    out = _type_untyped("loader_schemas:load_nhl_pbp_full", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1106,6 +1118,7 @@ def load_nhl_pbp_lite(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_pbp_lite")
     )
+    out = _type_untyped("loader_schemas:load_nhl_pbp_lite", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1201,6 +1214,7 @@ def load_nhl_penalties(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_penalties")
     )
+    out = _type_untyped("loader_schemas:load_nhl_penalties", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1286,6 +1300,7 @@ def load_nhl_player_boxscores(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_player_boxscores")
     )
+    out = _type_untyped("loader_schemas:load_nhl_player_boxscores", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1352,6 +1367,7 @@ def load_nhl_pregame_snapshots(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_pregame_snapshots")
     )
+    out = _type_untyped("loader_schemas:load_nhl_pregame_snapshots", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1407,6 +1423,7 @@ def load_nhl_rosters(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_rosters")
+    out = _type_untyped("loader_schemas:load_nhl_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1488,6 +1505,7 @@ def load_nhl_schedules(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_schedules")
     )
+    out = _type_untyped("loader_schemas:load_nhl_schedules", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1583,6 +1601,7 @@ def load_nhl_scoring(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_scoring")
+    out = _type_untyped("loader_schemas:load_nhl_scoring", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1633,6 +1652,7 @@ def load_nhl_scratches(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_scratches")
     )
+    out = _type_untyped("loader_schemas:load_nhl_scratches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1694,6 +1714,7 @@ def load_nhl_shifts(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_shifts")
+    out = _type_untyped("loader_schemas:load_nhl_shifts", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1772,6 +1793,7 @@ def load_nhl_shootout(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_shootout")
     )
+    out = _type_untyped("loader_schemas:load_nhl_shootout", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1829,6 +1851,7 @@ def load_nhl_shots_by_period(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_shots_by_period")
     )
+    out = _type_untyped("loader_schemas:load_nhl_shots_by_period", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1901,6 +1924,7 @@ def load_nhl_skater_boxscores(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_skater_boxscores")
     )
+    out = _type_untyped("loader_schemas:load_nhl_skater_boxscores", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1968,6 +1992,7 @@ def load_nhl_team_boxscores(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_team_boxscores")
     )
+    out = _type_untyped("loader_schemas:load_nhl_team_boxscores", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2040,6 +2065,7 @@ def load_nhl_three_stars(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_three_stars")
     )
+    out = _type_untyped("loader_schemas:load_nhl_three_stars", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2081,6 +2107,7 @@ def load_nhl_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_nhl_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_nhl_groups")
+    out = _type_untyped("loader_schemas:load_nhl_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2125,6 +2152,7 @@ def load_nhl_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_nhl_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_nhl_group_seasons")
+    out = _type_untyped("loader_schemas:load_nhl_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2168,6 +2196,7 @@ def load_nhl_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_nhl_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_nhl_group_aliases")
+    out = _type_untyped("loader_schemas:load_nhl_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2230,6 +2259,7 @@ def load_nhl_team_group_seasons(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_nhl_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2277,6 +2307,7 @@ def load_nhl_team_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_nhl_team_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_nhl_team_aliases")
+    out = _type_untyped("loader_schemas:load_nhl_team_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2318,6 +2349,7 @@ def load_ncaa_mhockey_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_mhockey_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_mhockey_groups")
+    out = _type_untyped("loader_schemas:load_ncaa_mhockey_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2362,6 +2394,7 @@ def load_ncaa_mhockey_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_mhockey_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_mhockey_group_seasons")
+    out = _type_untyped("loader_schemas:load_ncaa_mhockey_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2405,6 +2438,7 @@ def load_ncaa_mhockey_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_mhockey_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_mhockey_group_aliases")
+    out = _type_untyped("loader_schemas:load_ncaa_mhockey_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2469,6 +2503,7 @@ def load_ncaa_mhockey_team_group_seasons(seasons, return_as_pandas: bool = False
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mhockey_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mhockey_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2510,6 +2545,7 @@ def load_ncaa_whockey_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_whockey_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_whockey_groups")
+    out = _type_untyped("loader_schemas:load_ncaa_whockey_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2554,6 +2590,7 @@ def load_ncaa_whockey_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_whockey_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_whockey_group_seasons")
+    out = _type_untyped("loader_schemas:load_ncaa_whockey_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2597,6 +2634,7 @@ def load_ncaa_whockey_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_whockey_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_whockey_group_aliases")
+    out = _type_untyped("loader_schemas:load_ncaa_whockey_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2661,6 +2699,7 @@ def load_ncaa_whockey_team_group_seasons(seasons, return_as_pandas: bool = False
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_whockey_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_whockey_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2719,6 +2758,7 @@ def load_nhl_futures(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_futures")
+    out = _type_untyped("loader_schemas:load_nhl_futures", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2859,6 +2899,7 @@ def load_nhl_edge_skater_season(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_edge_skater_season")
     )
+    out = _type_untyped("loader_schemas:load_nhl_edge_skater_season", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2972,6 +3013,7 @@ def load_nhl_edge_goalie_season(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_edge_goalie_season")
     )
+    out = _type_untyped("loader_schemas:load_nhl_edge_goalie_season", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3110,6 +3152,7 @@ def load_nhl_edge_team_season(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_edge_team_season")
     )
+    out = _type_untyped("loader_schemas:load_nhl_edge_team_season", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3169,6 +3212,7 @@ def load_nhl_edge_skating_value(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_edge_skating_value")
     )
+    out = _type_untyped("loader_schemas:load_nhl_edge_skating_value", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3224,6 +3268,7 @@ def load_nhl_coaches(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_coaches")
+    out = _type_untyped("loader_schemas:load_nhl_coaches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3305,6 +3350,7 @@ def load_nhl_event_odds(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_event_odds")
     )
+    out = _type_untyped("loader_schemas:load_nhl_event_odds", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3381,6 +3427,7 @@ def load_nhl_injuries(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nhl_injuries")
     )
+    out = _type_untyped("loader_schemas:load_nhl_injuries", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3441,6 +3488,7 @@ def load_nhl_transactions(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_transactions")
     )
+    out = _type_untyped("loader_schemas:load_nhl_transactions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3503,6 +3551,7 @@ def load_nhl_unit_ratings(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_unit_ratings")
     )
+    out = _type_untyped("loader_schemas:load_nhl_unit_ratings", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3559,6 +3608,7 @@ def load_nhl_total_goals_distribution(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_total_goals_distribution")
     )
+    out = _type_untyped("loader_schemas:load_nhl_total_goals_distribution", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3623,6 +3673,7 @@ def load_nhl_team_ratings(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_team_ratings")
     )
+    out = _type_untyped("loader_schemas:load_nhl_team_ratings", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3680,6 +3731,7 @@ def load_nhl_special_teams_value(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_special_teams_value")
     )
+    out = _type_untyped("loader_schemas:load_nhl_special_teams_value", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3741,6 +3793,7 @@ def load_nhl_skater_war(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_skater_war")
     )
+    out = _type_untyped("loader_schemas:load_nhl_skater_war", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3798,6 +3851,7 @@ def load_nhl_skater_rapm(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_skater_rapm")
     )
+    out = _type_untyped("loader_schemas:load_nhl_skater_rapm", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3856,6 +3910,7 @@ def load_nhl_score_distribution(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_score_distribution")
     )
+    out = _type_untyped("loader_schemas:load_nhl_score_distribution", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3918,6 +3973,7 @@ def load_nhl_player_props(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_player_props")
     )
+    out = _type_untyped("loader_schemas:load_nhl_player_props", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3977,6 +4033,7 @@ def load_nhl_goalie_gsax(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_goalie_gsax")
     )
+    out = _type_untyped("loader_schemas:load_nhl_goalie_gsax", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4044,4 +4101,5 @@ def load_nhl_game_predictions(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_game_predictions")
     )
+    out = _type_untyped("loader_schemas:load_nhl_game_predictions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

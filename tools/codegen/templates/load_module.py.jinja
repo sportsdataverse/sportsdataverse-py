@@ -13,6 +13,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _type_untyped,  # noqa: F401
     _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
@@ -56,6 +57,9 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
     if df is None:
         cli_warn("{{ ld.fn }}: no published asset (returning an empty frame)")
     out = df if df is not None else {{ ld.empty }}
+{% if ld.table %}
+    out = _type_untyped("{{ ld.table }}", out)
+{% endif %}
 {% if ld.column_aliases %}
     out = _alias_columns(out, {{ ld.column_aliases|py_repr }})
 {% endif %}
@@ -120,6 +124,9 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else {{ ld.empty }}
+{% if ld.table %}
+    out = _type_untyped("{{ ld.table }}", out)
+{% endif %}
 {% if ld.column_aliases %}
     # diagonal_relaxed appends a column first seen in a later season at the end; restore the pair order.
     out = _alias_columns(out, {{ ld.column_aliases|py_repr }})

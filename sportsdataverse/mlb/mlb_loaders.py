@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _type_untyped,  # noqa: F401
     _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
@@ -155,6 +156,7 @@ def load_mlb_re24_matrix(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_re24_matrix")
     )
+    out = _type_untyped("loader_schemas:load_mlb_re24_matrix", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -214,6 +216,7 @@ def load_mlb_we_table(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_we_table")
     )
+    out = _type_untyped("loader_schemas:load_mlb_we_table", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -265,6 +268,7 @@ def load_mlb_wpa(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_wpa")
+    out = _type_untyped("loader_schemas:load_mlb_wpa", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -326,6 +330,7 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_leverage_index")
     )
+    out = _type_untyped("loader_schemas:load_mlb_leverage_index", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -393,6 +398,7 @@ def load_mlb_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_pbp")
+    out = _type_untyped("loader_schemas:load_mlb_pbp", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -469,6 +475,7 @@ def load_mlb_pitches(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_pitches")
+    out = _type_untyped("loader_schemas:load_mlb_pitches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -525,6 +532,7 @@ def load_mlb_officials(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_officials")
     )
+    out = _type_untyped("loader_schemas:load_mlb_officials", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -585,6 +593,7 @@ def load_mlb_runners(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_runners")
+    out = _type_untyped("loader_schemas:load_mlb_runners", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -751,6 +760,7 @@ def load_mlb_statcast(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_statcast")
     )
+    out = _type_untyped("loader_schemas:load_mlb_statcast", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["on_1b", "on_2b", "on_3b"])
@@ -819,6 +829,7 @@ def load_mlb_schedule(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_schedule")
     )
+    out = _type_untyped("loader_schemas:load_mlb_schedule", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -900,6 +911,7 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_expected_stats")
     )
+    out = _type_untyped("loader_schemas:load_mlb_expected_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -978,6 +990,7 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_expected_hr")
     )
+    out = _type_untyped("loader_schemas:load_mlb_expected_hr", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1030,6 +1043,7 @@ def load_mlb_batter_projection(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_batter_projection")
     )
+    out = _type_untyped("loader_schemas:load_mlb_batter_projection", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1103,6 +1117,7 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_oaa")
+    out = _type_untyped("loader_schemas:load_mlb_oaa", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1181,6 +1196,7 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_oaa_direction")
     )
+    out = _type_untyped("loader_schemas:load_mlb_oaa_direction", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1259,6 +1275,7 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_catcher_framing")
     )
+    out = _type_untyped("loader_schemas:load_mlb_catcher_framing", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1331,6 +1348,7 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_xera")
+    out = _type_untyped("loader_schemas:load_mlb_xera", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1408,6 +1426,7 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_stuff_plus")
     )
+    out = _type_untyped("loader_schemas:load_mlb_stuff_plus", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1484,6 +1503,7 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_command_plus")
     )
+    out = _type_untyped("loader_schemas:load_mlb_command_plus", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1572,6 +1592,7 @@ def load_ncaa_baseball_pbp(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_pbp")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_pbp", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1634,6 +1655,7 @@ def load_ncaa_baseball_schedule(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_schedule")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_schedule", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1686,6 +1708,7 @@ def load_ncaa_baseball_teams(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_teams")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_teams", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1749,6 +1772,7 @@ def load_ncaa_baseball_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_rosters")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1813,6 +1837,7 @@ def load_ncaa_baseball_linescore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_linescore")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_linescore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1876,6 +1901,7 @@ def load_ncaa_baseball_team_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_team_stats")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_team_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1983,6 +2009,7 @@ def load_ncaa_baseball_player_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_player_stats")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_player_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2061,6 +2088,7 @@ def load_ncaa_baseball_player_batting_from_pbp(seasons, return_as_pandas: bool =
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_player_batting_from_pbp")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_player_batting_from_pbp", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2144,6 +2172,7 @@ def load_ncaa_baseball_situational_stats(seasons, return_as_pandas: bool = False
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_situational_stats")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_situational_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2202,6 +2231,7 @@ def load_ncaa_baseball_games(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_games")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_games", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2243,6 +2273,7 @@ def load_mlb_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_groups")
+    out = _type_untyped("loader_schemas:load_mlb_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2287,6 +2318,7 @@ def load_mlb_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_group_seasons")
+    out = _type_untyped("loader_schemas:load_mlb_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2330,6 +2362,7 @@ def load_mlb_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_group_aliases")
+    out = _type_untyped("loader_schemas:load_mlb_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2392,6 +2425,7 @@ def load_mlb_team_group_seasons(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_mlb_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2433,6 +2467,7 @@ def load_ncaa_baseball_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_baseball_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_baseball_groups")
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2477,6 +2512,7 @@ def load_ncaa_baseball_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_baseball_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_baseball_group_seasons")
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2520,6 +2556,7 @@ def load_ncaa_baseball_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_baseball_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_baseball_group_aliases")
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2584,6 +2621,7 @@ def load_ncaa_baseball_team_group_seasons(seasons, return_as_pandas: bool = Fals
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2631,6 +2669,7 @@ def load_mlb_team_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_team_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_team_aliases")
+    out = _type_untyped("loader_schemas:load_mlb_team_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2686,6 +2725,7 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_park_dimensions: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_park_dimensions")
+    out = _type_untyped("loader_schemas:load_mlb_park_dimensions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2737,6 +2777,7 @@ def load_mlb_park_outlines(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_park_outlines: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_park_outlines")
+    out = _type_untyped("loader_schemas:load_mlb_park_outlines", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2806,6 +2847,7 @@ def load_mlb_depth_charts(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_depth_charts")
     )
+    out = _type_untyped("loader_schemas:load_mlb_depth_charts", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2853,6 +2895,7 @@ def load_ncaa_softball_espn_team_crosswalk(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_softball_espn_team_crosswalk: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_espn_team_crosswalk")
+    out = _type_untyped("loader_schemas:load_ncaa_softball_espn_team_crosswalk", out)
     out = _cast_ids_int64(out, ["espn_team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -2895,6 +2938,7 @@ def load_ncaa_softball_espn_schools(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_softball_espn_schools: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_espn_schools")
+    out = _type_untyped("loader_schemas:load_ncaa_softball_espn_schools", out)
     out = _cast_ids_int64(out, ["espn_team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -2956,6 +3000,7 @@ def load_mlb_lahman_people(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_people: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_people")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_people", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3039,6 +3084,7 @@ def load_mlb_lahman_teams(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_teams: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_teams")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_teams", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3078,6 +3124,7 @@ def load_mlb_lahman_teams_franchises(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_teams_franchises: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_teams_franchises")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_teams_franchises", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3123,6 +3170,7 @@ def load_mlb_lahman_teams_half(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_teams_half: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_teams_half")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_teams_half", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3165,6 +3213,7 @@ def load_mlb_lahman_parks(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_parks: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_parks")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_parks", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3209,6 +3258,7 @@ def load_mlb_lahman_home_games(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_home_games: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_home_games")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_home_games", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3266,6 +3316,7 @@ def load_mlb_lahman_batting(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_batting: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_batting")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_batting", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3331,6 +3382,7 @@ def load_mlb_lahman_pitching(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_pitching: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_pitching")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_pitching", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3384,6 +3436,7 @@ def load_mlb_lahman_fielding(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_fielding: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_fielding")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_fielding", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3425,6 +3478,7 @@ def load_mlb_lahman_fielding_of(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_fielding_of: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_fielding_of")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_fielding_of", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3478,6 +3532,7 @@ def load_mlb_lahman_fielding_of_split(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_fielding_of_split: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_fielding_of_split")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_fielding_of_split", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3534,6 +3589,7 @@ def load_mlb_lahman_appearances(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_appearances: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_appearances")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_appearances", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3579,6 +3635,7 @@ def load_mlb_lahman_managers(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_managers: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_managers")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_managers", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3624,6 +3681,7 @@ def load_mlb_lahman_managers_half(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_managers_half: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_managers_half")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_managers_half", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3681,6 +3739,7 @@ def load_mlb_lahman_batting_post(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_batting_post: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_batting_post")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_batting_post", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3746,6 +3805,7 @@ def load_mlb_lahman_pitching_post(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_pitching_post: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_pitching_post")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_pitching_post", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3798,6 +3858,7 @@ def load_mlb_lahman_fielding_post(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_fielding_post: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_fielding_post")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_fielding_post", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3842,6 +3903,7 @@ def load_mlb_lahman_series_post(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_series_post: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_series_post")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_series_post", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3885,6 +3947,7 @@ def load_mlb_lahman_all_star(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_all_star: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_all_star")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_all_star", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3926,6 +3989,7 @@ def load_mlb_lahman_awards_players(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_awards_players: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_awards_players")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_awards_players", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3967,6 +4031,7 @@ def load_mlb_lahman_awards_managers(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_awards_managers: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_awards_managers")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_awards_managers", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4009,6 +4074,7 @@ def load_mlb_lahman_awards_share_players(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_awards_share_players: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_awards_share_players")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_awards_share_players", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4051,6 +4117,7 @@ def load_mlb_lahman_awards_share_managers(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_awards_share_managers: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_awards_share_managers")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_awards_share_managers", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4095,6 +4162,7 @@ def load_mlb_lahman_hall_of_fame(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_hall_of_fame: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_hall_of_fame")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_hall_of_fame", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4133,6 +4201,7 @@ def load_mlb_lahman_college_playing(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_college_playing: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_college_playing")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_college_playing", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4173,6 +4242,7 @@ def load_mlb_lahman_schools(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_schools: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_schools")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_schools", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4213,6 +4283,7 @@ def load_mlb_lahman_salaries(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_mlb_lahman_salaries: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_mlb_lahman_salaries")
+    out = _type_untyped("loader_schemas:load_mlb_lahman_salaries", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4254,6 +4325,7 @@ def load_ncaa_softball_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_softball_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_groups")
+    out = _type_untyped("loader_schemas:load_ncaa_softball_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4298,6 +4370,7 @@ def load_ncaa_softball_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_softball_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_group_seasons")
+    out = _type_untyped("loader_schemas:load_ncaa_softball_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4341,6 +4414,7 @@ def load_ncaa_softball_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_softball_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_softball_group_aliases")
+    out = _type_untyped("loader_schemas:load_ncaa_softball_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4405,6 +4479,7 @@ def load_ncaa_softball_team_group_seasons(seasons, return_as_pandas: bool = Fals
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_softball_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_softball_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4460,6 +4535,7 @@ def load_mlb_coaches(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_coaches")
+    out = _type_untyped("loader_schemas:load_mlb_coaches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4518,6 +4594,7 @@ def load_mlb_futures(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_futures")
+    out = _type_untyped("loader_schemas:load_mlb_futures", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4594,6 +4671,7 @@ def load_mlb_injuries(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mlb_injuries")
     )
+    out = _type_untyped("loader_schemas:load_mlb_injuries", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4654,6 +4732,7 @@ def load_mlb_transactions(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_mlb_transactions")
     )
+    out = _type_untyped("loader_schemas:load_mlb_transactions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4701,6 +4780,7 @@ def load_ncaa_baseball_espn_team_crosswalk(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_baseball_espn_team_crosswalk: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_baseball_espn_team_crosswalk")
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_espn_team_crosswalk", out)
     out = _cast_ids_int64(out, ["espn_team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -4743,5 +4823,6 @@ def load_ncaa_baseball_espn_schools(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_ncaa_baseball_espn_schools: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_baseball_espn_schools")
+    out = _type_untyped("loader_schemas:load_ncaa_baseball_espn_schools", out)
     out = _cast_ids_int64(out, ["espn_team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
