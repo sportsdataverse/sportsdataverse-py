@@ -192,25 +192,41 @@ def _nfl(plays: pl.DataFrame, box: pl.DataFrame, *, raw: bool = False) -> dict[s
     _, ours = src.espn_nfl_box(plays)
 
     def part(i: int) -> pl.Expr:
-        return c("completions/passingAttempts").str.split("/").list.get(i, null_on_oob=True)
+        name = "completions/passingAttempts"
+        if box.schema.get(name) != pl.String:
+            return pl.lit(None, dtype=pl.Int64)
+        parts = c(name).str.split("/")
+        pair = [parts.list.get(j, null_on_oob=True).str.strip_chars().cast(pl.Int64, strict=False) for j in (0, 1)]
+        valid = (parts.list.len() == 2) & (pair[0] >= 0) & (pair[0] <= pair[1])
+        return pl.when(valid).then(pair[i])
+
+    def field(name: str, *, yards: bool = False) -> pl.Expr:
+        # An absent field on a reported line is unknown. Preserve malformed text
+        # in the optional diagnostic before the report's strict cast.
+        if name not in box:
+            return pl.lit(None, dtype=pl.Int64)
+        value = src._nfl_whole(box, name)
+        if box.schema[name] == pl.String:
+            return c(name) if yards else pl.when(value < 0).then(None).otherwise(c(name))
+        return value if yards else pl.when(value >= 0).then(value)
 
     groups: dict[str, dict[str, pl.Expr]] = {
         "passing": {
             "completions": part(0),
             "pass_attempts": part(1),
-            "pass_yards": c("passingYards"),
-            "pass_tds": c("passingTouchdowns"),
-            "interceptions": c("interceptions"),
+            "pass_yards": field("passingYards", yards=True),
+            "pass_tds": field("passingTouchdowns"),
+            "interceptions": field("interceptions"),
         },
         "rushing": {
-            "carries": c("rushingAttempts"),
-            "rush_yards": c("rushingYards"),
-            "rush_tds": c("rushingTouchdowns"),
+            "carries": field("rushingAttempts"),
+            "rush_yards": field("rushingYards", yards=True),
+            "rush_tds": field("rushingTouchdowns"),
         },
         "receiving": {
-            "receptions": c("receptions"),
-            "rec_yards": c("receivingYards"),
-            "targets": c("receivingTargets"),
+            "receptions": field("receptions"),
+            "rec_yards": field("receivingYards", yards=True),
+            "targets": field("receivingTargets"),
         },
     }
     official: pl.DataFrame | None = None
@@ -579,6 +595,8 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                 "season": source.get("season"),
                 "complete": report["complete"],
             }
+            if "credit_rules" in source:
+                observation["credit_rules"] = source["credit_rules"]
             if "runner_attribution" in source:
                 observation["runner_attribution"] = source["runner_attribution"]
             observation["levels"] = {
@@ -635,6 +653,7 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                 source.get("season"),
                 source.get("school_labels"),
                 source.get("runner_attribution"),
+                source.get("credit_rules"),
                 {k: sorted(v.get("stats", {})) for k, v in levels.items()},
                 # Do not join older windows to weeks that measured key and value coverage.
                 {k: "conflicting_keys" in v for k, v in levels.items()},
@@ -717,6 +736,7 @@ def main(argv: list[str] | None = None) -> int:
                     "season": batch.season,
                     "newest": batch.newest,
                     "inputs": batch.inputs,
+                    "credit_rules": "partial-credits-v1",
                     "levels": grade(pairs),
                 }
         except (Exception, pl.exceptions.PanicException) as e:  # noqa: BLE001 -- one bad source must not hide the others
