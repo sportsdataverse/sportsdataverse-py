@@ -51,3 +51,35 @@ check did not finish. Never reuse an output directory or infer success from
 the absence of a findings file. A clean report covers only the supplied
 files, statistics and schedule. Existing validation floors and the separate
 decision to publish still apply.
+
+
+**League checks**
+
+Run these commands from the same checkout with local files. Each command writes JSON to
+standard output on a completed comparison. Retain the report with the files it describes.
+Exit 1 means findings need review. Exit 2 means the requested check could not finish.
+Neither exit status authorizes a repair or a publication.
+
+```sh
+python -m tools.validation.cfb_usage_release usage/ 2026
+python -m tools.validation.basketball_turnovers nba 2004 published.parquet --candidate staged.parquet
+python -m tools.validation.mlb_pitch_release 2026 mlb_pitches_2026.parquet 824445.json.gz
+python -m tools.validation.nhl_edge_release skater 2024 skaters.parquet --game-type 2 --capture season.json.gz
+```
+
+- **CFB** expects `adv_team_usage_2026.parquet`, `adv_position_group_usage_2026.parquet` and
+  `adv_player_usage_2026.parquet` together. Use the requested ending year in each filename.
+  A positive team-minus-players gap can include plays without an identified player.
+  Check the game and team keys before assigning credit. The files alone cannot identify
+  a game absent from all three. Check schedule coverage separately.
+- **NBA and WNBA** use the NBA ending year or the WNBA calendar year. First run against
+  the published partition alone to inventory discrepancies. Then supply a staged file
+  for a row-by-row check. Match source hashes and event keys before comparing counts.
+- **MLB** accepts zero or more Stats API game feeds in JSON or gzip. Only supplied finals
+  get independent checks. With no feeds, the season argument selects validation rules.
+  Pitch keys alone cannot prove the year or the completeness of a partition.
+- **NHL EDGE** accepts skater, goalie or team files for a single ending year. Use game
+  type 2 for the regular season or 3 for playoffs. For a source comparison include all
+  pages for the same cohort and the club totals for player files. A 404 is represented
+  by null. A missing page key means the capture is incomplete. A check without a
+  capture covers only the supplied file.
