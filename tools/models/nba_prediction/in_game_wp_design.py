@@ -18,8 +18,11 @@ sets the noise. 2024, which neither model was fit on, was scored after that miss
 pass: -0.0110, standard error 0.0047.
 **Check 2 missed too.** ``test_in_game_wp_calibration_gate_2024`` read 399 games of 2024 and allows a gap of 0.05;
 the formula's largest was 0.056 (the booster's 0.030). A gap that size is inside the noise of 399 games: resamples
-of the same games centered on no gap at all pass 0.05 three times in four. On the whole season
+of the same games centered on no gap at all go over 0.05 three times in four. On the whole season
 (``calibration_2024``) the formula's largest gap is 0.036 and the booster's 0.059, looked at after the miss.
+
+The owner took the formula on 2026-12-28 knowing both misses, and moved the calibration check to the whole
+season with the same 0.05 limit.
 
 Run (any IP; the pbp releases; about 12 minutes without the cache)::
 
@@ -145,10 +148,34 @@ def largest_gap(model: Any, plays: pl.DataFrame) -> float:
     return round(max(abs(float((p - y)[tenth == t].mean())) for t in range(10)), 4)
 
 
+def write_calibration_fixture() -> Path:
+    """Every play of every 2024 game, with the line's start and the result: the season calibration check's fixture."""
+    pbp = fit._load_pbp("00", 2024)
+    finals = pbp.group_by("game_id", maintain_order=True).agg(pl.col("home_score", "away_score").last())
+    finals = finals.filter(pl.col("home_score") != pl.col("away_score")).select(
+        "game_id", (pl.col("home_score") > pl.col("away_score")).alias("home_win")
+    )
+    starts = fit._priors("00", 2024, pbp)
+    plays = fit.ot_adjusted_seconds(pbp, regulation_periods=4).join(finals, on="game_id", maintain_order="left")
+    path = HERE.parents[2] / "tests" / "fixtures" / "nba_prediction" / "nba_calibration_2024.parquet"
+    plays.select(
+        "game_id",
+        pl.col("start_game_seconds_remaining", "home_score", "away_score", "team_id", "home_team_id").cast(pl.Int32),
+        pl.col("game_id").replace_strict(starts, return_dtype=pl.Float64).alias("pregame_home_prob"),
+        "home_win",
+    ).write_parquet(path, compression="zstd", compression_level=19)
+    return path
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--cache", type=Path, default=Path(".cache/wp_design"))
-    cache = ap.parse_args().cache
+    ap.add_argument("--calibration-fixture", action="store_true", help="write the 2024 calibration fixture and stop")
+    args = ap.parse_args()
+    if args.calibration_fixture:
+        print(write_calibration_fixture())
+        return
+    cache = args.cache
     losses: dict[str, list[np.ndarray]] = {}
     shapes: dict[str, dict[str, Any]] = {}
     for test, seasons in FOLDS.items():

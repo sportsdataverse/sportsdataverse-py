@@ -8,7 +8,7 @@ Run (any IP: the ESPN pbp releases, no stats.nba.com)::
 Defaults (train and holdout seasons disjoint):
 
 * NBA  ``00``: a logistic formula (:class:`~sportsdataverse.nba.nba_game_predict._ClockFormula`), train
-  2013-2023 and 2025, every season with real lines; holdout 2026. 2024 is left out so the ``pbp_sample_2024``
+  2013-2023 and 2025, every season with real lines; holdout 2026. 2024 is left out so the season
   calibration gate (tests/nba/test_nba_in_game_wp.py) stays out-of-sample.
 * WNBA ``10``: an xgboost booster, train 2021-2024; holdout 2025. 2024 is IN training: without it the 2025 holdout
   calibration slope was 0.79-0.85 (worse than the baseline's 1.12 by distance from 1); with it

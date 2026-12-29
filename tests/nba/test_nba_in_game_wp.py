@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import polars as pl
+import pytest
 
 from sportsdataverse.nba.nba_game_predict import in_game_features, nba_in_game_win_prob
 from sportsdataverse.nba.nba_prediction_constants import calibration_table
@@ -106,38 +108,49 @@ def test_scorer_return_as_pandas() -> None:
     assert "home_win_prob" in out.columns
 
 
-def test_in_game_wp_calibration_gate_2024() -> None:
-    """Gate (a): per-decile realized-outcome calibration on the 2024 pbp sample."""
-    sample = pl.read_parquet(FIXTURE_DIR / "pbp_sample_2024.parquet")
-    assert sample.height > 0
-
-    preds = []
-    labels = []
-    for gid, g in sample.group_by("game_id"):
+def _season_calibration(model: Any = None) -> tuple[float, float]:
+    """Largest decile gap and calibration slope over every play of 2024; ``model`` stands in for the packaged one."""
+    preds, labels = [], []
+    season = pl.read_parquet(FIXTURE_DIR / "nba_calibration_2024.parquet")
+    assert (season["game_id"].n_unique(), season.height) == (1320, 614447)
+    for g in season.partition_by("game_id", maintain_order=True):
         pregame = float(g["pregame_home_prob"][0])
-        wp = nba_in_game_win_prob(g, pregame)
-        preds.append(wp["home_win_prob"].to_numpy())
+        if model is None:
+            preds.append(nba_in_game_win_prob(g, pregame)["home_win_prob"].to_numpy())
+        else:
+            preds.append(model.inplace_predict(in_game_features(g, pregame).select(model.feature_names).to_numpy()))
         labels.append(g["home_win"].to_numpy().astype(float))
-    p = np.concatenate(preds)
-    y = np.concatenate(labels)
-
-    tbl = calibration_table(y, p, n_bins=10).filter(pl.col("n") >= 20)
-    max_gap = float((tbl["mean_pred"] - tbl["mean_actual"]).abs().max())
+    tbl = calibration_table(np.concatenate(labels), np.concatenate(preds), n_bins=10)
+    assert (tbl.height, tbl["n"].min() > 30_000) == (10, True)  # every tenth is well filled for either model
     slope = float(np.polyfit(tbl["mean_pred"].to_numpy(), tbl["mean_actual"].to_numpy(), 1)[0])
-    # Observed at gate time (2026-07-08, 399-game / ~6400-play sample; home_win_rate
-    # 0.541 matches the population, so the earlier small-sample base-rate skew is gone):
-    # the shipped shallow-xgboost model (escalated from a plain logistic that maxed at
-    # ~0.11) gives max bucket gap 0.039 and calibration slope 0.965. Floors from observed,
-    # rounded to the safe side. NOTE: gate (b) "MAE vs native winprobabilitypbp" is
-    # unobtainable (dead endpoint); this realized-outcome calibration is the only gate.
-    assert max_gap <= 0.05, f"in-game WP calibration max bucket gap {max_gap:.3f} above 0.05 floor"
+    return float((tbl["mean_pred"] - tbl["mean_actual"]).abs().max()), slope
+
+
+def test_in_game_wp_calibration_gate_2024() -> None:
+    """Gate (a): predicted against realized win rate, by tenth, on every play of all 1,320 games of 2023-24.
+
+    2024 is in no NBA fit. Observed 2026-12-28: largest gap 0.0364, slope 1.012.
+
+    Until then this read 399 games (~6,400 plays) under the same 0.05 limit, where the clock formula's largest gap
+    was 0.056. A sample that size cannot hold the limit: resampled around no gap at all it goes over 0.05 three
+    times in four. The owner moved the check to the whole season, limit unchanged, after that miss
+    (tools/models/nba_prediction/in_game_wp_design.py).
+    """
+    max_gap, slope = _season_calibration()
+    assert max_gap <= 0.05, f"in-game WP calibration max bucket gap {max_gap:.3f} above 0.05"
     assert 0.85 <= slope <= 1.15, f"in-game WP calibration slope {slope:.3f} outside [0.85, 1.15]"
+
+
+def test_the_replaced_booster_fails_the_season_calibration_gate() -> None:
+    """The check can fail: the booster the formula replaced is 0.0591 off in one tenth (observed 2026-12-28)."""
+    xgb = pytest.importorskip("xgboost")
+    booster = xgb.Booster()
+    booster.load_model(FIXTURE_DIR / "baseline_in_game_wp" / "nba_in_game_wp_27f962545e.ubj")
+    assert _season_calibration(booster)[0] > 0.05
 
 
 def test_gleague_in_game_missing_artifact_friendly_error() -> None:
     """G-League ('20') ships no in-game artifact -> a friendly FileNotFoundError, not a raw one."""
-    import pytest
-
     from sportsdataverse.nba.nba_game_predict import _load_in_game_artifact
 
     _load_in_game_artifact.cache_clear()
