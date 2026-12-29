@@ -48,7 +48,7 @@ def test_team_and_anonymous_events_never_create_a_player(game):
 def test_unknown_free_throw_outcome_is_not_a_make(game):
     attempt = game.filter(pl.col("is_free_throw") & (pl.col("team_id") > 0) & (pl.col("person_id") > 0)).head(1)
     assert attempt.height
-    for text in (None, "  ", "   MISS Free Throw"):
+    for text in (None, "  ", "   MISS Free Throw", "Unknown", "Free Throw 2 of 2"):
         team, player = stats_v3_box(attempt.with_columns(description=pl.lit(text, dtype=pl.String)))
         for box in (team, player):
             assert box.select("fta", "ftm", "points").row(0) == (1, 0, 0)
@@ -60,3 +60,12 @@ def test_unknown_rebound_side_cannot_be_defaulted_to_defense(game):
     team, player = stats_v3_box(rebound.with_columns(is_offensive_rebound=pl.lit(None, dtype=pl.Boolean)))
     for box in (team, player):
         assert box.select("reb", "oreb", "dreb").row(0) == (1, 0, 0)
+
+
+def test_captured_free_throws_retain_every_confirmed_point(game):
+    attempts = game.filter(pl.col("is_free_throw") & (pl.col("team_id") > 0) & (pl.col("person_id") > 0))
+    expected = [line for line in attempts["description"] if not line.startswith("MISS ")]
+    assert expected and all("PTS)" in line for line in expected)
+    for box in stats_v3_box(attempts):
+        assert box["fta"].sum() == attempts.height
+        assert box["ftm"].sum() == box["points"].sum() == len(expected)

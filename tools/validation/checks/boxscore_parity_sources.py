@@ -218,7 +218,10 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         made=c("is_made_shot").fill_null(False),
         shot=(c("is_made_shot") | c("is_missed_shot")).fill_null(False),
         ft=c("is_free_throw").fill_null(False),
-        hit=(c("description").fill_null("") != "") & ~c("description").str.contains(r"(?i)^MISS\b"),
+        # The scorer's running points confirm a make. A truncated attempt can still
+        # name a free throw, and the absence of a MISS prefix alone proves nothing.
+        hit=c("description").str.contains(r"(?i)\bfree throw\b.*\([0-9]+ PTS?\)")
+        & ~c("description").str.contains(r"(?i)\bMISS\b"),
         assisted=flagged.fill_null(c("assist_name").is_not_null()),
         three=c("shot_value") == 3,
     )
@@ -438,8 +441,10 @@ def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """
     home, away = _hockey_number(pbp, "home_team_id"), _hockey_number(pbp, "away_team_id")
     matchup = home.is_not_null() & away.is_not_null() & (home != away)
-    side = pl.when(c("team_id").is_null()).then(_hockey_number(pbp, "player_team_id")).otherwise(
-        _hockey_number(pbp, "team_id")
+    side = (
+        pl.when(c("team_id").is_null())
+        .then(_hockey_number(pbp, "player_team_id"))
+        .otherwise(_hockey_number(pbp, "team_id"))
     )
     ids = ("player_id", "player_two_id", "player_three_id")
     p = pbp.with_columns(
