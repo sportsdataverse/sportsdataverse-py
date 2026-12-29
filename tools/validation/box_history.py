@@ -22,7 +22,7 @@ from pathlib import Path
 
 from tools.main_checks import has_attempt, timestamp
 from tools.validation.box_audit import verified_detail
-from tools.validation.box_report import SOURCES, trend, valid_asset_metadata
+from tools.validation.box_report import ESPN_BASKETBALL, SOURCES, trend, valid_asset_metadata
 from tools.weekly_checks import Audit, artifact, pages
 
 
@@ -218,6 +218,16 @@ def _check_sources(sources: dict) -> None:
             _check_grade(label, grade)
 
 
+def _detail_sources(report: dict) -> dict:
+    """Current archives also cover eight basketball tables outside the six-source trend."""
+    if "detail_format" not in report:
+        return report["sources"]
+    if report["detail_format"] != "sha256":
+        raise ValueError("unknown detail format")
+    samples = {name: {"levels": {"team": {}, "player": {}}} for name in ESPN_BASKETBALL}
+    return {**report["sources"], **samples}
+
+
 def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[date, bytes, dict]:
     if run["run_attempt"] != 1 or run["status"] != "completed":
         raise ValueError("retried or incomplete run")
@@ -249,12 +259,10 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
         details, proof = artifact(run, audit, files, name)
         path = directory / f"{name}.zip"
         _retain(path, details)
-        if report.get("detail_format", "sha256") != "sha256":
-            raise ValueError("unknown detail format")
         verified = dict(
             proof,
             file=path.name,
-            counts=_check_rows(details, report["sources"], ledger, legacy="detail_format" not in report),
+            counts=_check_rows(details, _detail_sources(report), ledger, legacy="detail_format" not in report),
             revision=run["head_sha"],
             run=rid,
             attempt=run["run_attempt"],

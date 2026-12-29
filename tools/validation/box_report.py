@@ -39,6 +39,9 @@ from tools.validation.checks import boxscore_parity_sources as src
 
 c = pl.col
 REPO = "sportsdataverse/sportsdataverse-data"
+# The weekly workflow also includes ESPN samples from the basketball parity
+# gates. These have detail files but no aggregate trend in SOURCES.
+ESPN_BASKETBALL = ("ESPN nba", "ESPN wnba", "ESPN mbb", "ESPN wbb")
 _TEAM = ["game_id", "team_id"]
 _PLAYER = ["game_id", "team_id", "player_id"]
 #: One graded level: our box, the official box, the stats to grade.

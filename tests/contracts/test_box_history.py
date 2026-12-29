@@ -202,6 +202,40 @@ def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
         _check_rows(archive(), sources)
 
 
+def test_current_archive_requires_all_eight_espn_basketball_samples(tmp_path):
+    import io
+    import zipfile
+
+    import polars as pl
+
+    from tools.validation.box_audit import review
+    from tools.validation.box_history import _check_rows, _detail_sources
+
+    capture = Path(__file__).parent / "fixtures/bball_box_parity"
+    report = {"sources": {}}
+    assert not _detail_sources(report)
+    sources = _detail_sources(dict(report, detail_format="sha256"))
+    assert not report["sources"]  # No synthetic aggregate grade for these samples.
+    for league in ("nba", "wnba", "mbb", "wbb"):
+        for level in ("team", "player"):
+            frame = pl.read_parquet(capture / f"{league}_{level}_box.parquet")
+            if level == "player":
+                frame = frame.with_columns(player_id=pl.col("athlete_id").cast(pl.Int64))
+            review(tmp_path, f"ESPN {league}", level, frame.slice(1), frame, ["team_score"])
+
+    def archive():
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as bundle:
+            for path in tmp_path.iterdir():
+                bundle.write(path, path.name)
+        return buf.getvalue()
+
+    assert len(_check_rows(archive(), sources)) == 8
+    (tmp_path / "ESPN wbb-player.parquet").unlink()
+    with pytest.raises(KeyError, match="ESPN wbb-player"):
+        _check_rows(archive(), sources)
+
+
 def test_optional_archive_io_failure_keeps_aggregate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Fault-inject the two optional writes during a replay, without claiming a scheduled artifact."""
     import io
