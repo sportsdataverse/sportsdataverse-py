@@ -10,12 +10,12 @@ import registry from './src/data/leagues.json';
 // the rolling `current` tree plus the latest N release snapshots. Older snapshots
 // always stay under versioned_docs/ in git; this only controls what's built/served.
 //
-// Default 3: the rolling `current`/`main` tree plus the latest 2 release snapshots
-// = 4 versions built/served. The site is built by .github/workflows/docs-deploy.yml on a
-// 16 GB GitHub runner and pushed to gh-pages, which Vercel serves as-is (it builds nothing).
-// Rolling cap, so older snapshots stop building as versions.json grows; raise it only after
-// a build-only dispatch of docs-deploy shows the "mem peak" log line leaves headroom.
-const VERSIONS_TO_KEEP = 2;
+// 1: the rolling `current`/`main` tree plus the newest release snapshot. With the 0.2.0 snapshot (43 MB)
+// beside the 0.3.0 one (62 MB), the build of 2026-12-27 used 40.9 GB and the one of 2026-12-29 killed the
+// runner. The site is built by .github/workflows/docs-deploy.yml on a 16 GB GitHub runner and pushed to
+// gh-pages, which Vercel serves as-is (it builds nothing). Raise it only after a build-only dispatch of
+// docs-deploy shows that the "mem+swap peak" log lines leave headroom.
+const VERSIONS_TO_KEEP = 1;
 const allReleasedVersions: string[] = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'versions.json'), 'utf-8'),
 );
@@ -201,11 +201,11 @@ const config: Config = {
           // that the per-release snapshots cut at release time
           // (`yarn version:docs x.y.z`, which freezes a copy under
           // versioned_docs/version-x.y.z) get the exact release numbers without
-          // ever clashing with `current`'s label. VERSIONS_TO_KEEP = 2 means only
-          // the two newest snapshots are built, so older archives (including the
+          // ever clashing with `current`'s label. VERSIONS_TO_KEEP = 1 means only
+          // the newest snapshot is built, so older archives (including the
           // pre-codegen /docs/0.0.50/ tree) are NOT served any more.
           lastVersion: 'current',
-          // `current` + the latest 2 release snapshots (see builtVersions above).
+          // `current` + the newest release snapshot (see builtVersions above).
           // Auto-derived from versions.json so new releases never re-break the
           // Vercel build by accumulating versioned-docs copies.
           onlyIncludeVersions: builtVersions,

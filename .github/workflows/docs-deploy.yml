@@ -1,7 +1,7 @@
 # Builds the Docusaurus static site and publishes it to the `gh-pages` branch
 # as a single orphan commit (no history growth). Hosting serves that branch as
 # a plain static deploy — no build step runs on the hosting provider, which is
-# the point: the heavyweight rspack build (current + 2 versioned snapshots +
+# the point: the heavyweight rspack build (current + the newest versioned snapshot +
 # the local-search index) runs here on free public-repo Actions minutes.
 #
 # Path-filtered: most pushes to main don't touch docs/** and skip this entirely.
