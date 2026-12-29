@@ -7,12 +7,15 @@ The installed metadata captures an earlier local producer environment.
 Failure cases drop or duplicate real rows rather than invent game data.
 """
 
+import hashlib
+import json
 from pathlib import Path
 
 import polars as pl
 import pytest
 
 from tools.validation import football_preflight as audit
+from tools.validation import nfl_rebuild
 
 DATA = Path(__file__).parent / "fixtures" / "football_preflight"
 
@@ -180,3 +183,108 @@ def test_clock_snapshot_cannot_be_relabelled_to_a_newer_producer(tmp_path: Path)
     file.write_text(capture.replace(audit.CLOCK_PIN, audit.NFL_PIN, 1))
     with pytest.raises(ValueError, match="inconsistent evidence"):
         audit._clocks(file)
+
+
+def test_war_separates_group_zero_changes_from_material_collapses() -> None:
+    result = audit._war(DATA / "war.csv")
+    changes = {
+        (r["year"], r["group"], r["component"]): (r["previous_zero"], r["current_zero"])
+        for r in result["zero_count_changes"]
+    }
+    assert changes[2021, "QB", "air"] == (28, 79)
+    assert changes[2022, "QB", "air"] == (26, 83)  # already near zero
+    assert changes[2023, "QB", "yac"] == (25, 80)
+    assert changes[2025, "QB", "air"] == (79, 24)  # fewer zeroes
+
+
+def test_effects_require_a_complete_identified_qb_panel(tmp_path: Path) -> None:
+    # Zero the 2015 oracle's QB air WAR to exercise the collapsed-component path.
+    oracle = Path(__file__).parents[1] / "nfl" / "fixtures" / "nfl_player_war" / "golden_nflwar_2015.csv"
+    qb = pl.col("position") == "QB"
+    frame = pl.read_csv(oracle, null_values="NA", infer_schema_length=None).select(
+        "position",
+        player_id="Player_ID_Name",
+        season=pl.lit(2015),
+        pass_attempts="Pass_Attempts",
+        air_war=pl.when(qb).then(0.0).otherwise("air_WAR"),
+        air_ipa="air_iPA",
+    )
+    row = next(
+        r
+        for r in audit._rows(DATA / "war.csv", "year", "component", "group")
+        if (r["year"], r["component"], r["group"]) == ("2015", "air", "QB")
+    )
+    path = tmp_path / "nfl_player_war_2015.parquet"
+
+    def read(panel: pl.DataFrame) -> dict:
+        panel.write_parquet(path)
+        row["published_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        return audit._effects(tmp_path, row)
+
+    assert 0 < read(frame)["qbs_with_attempts"] < 73
+    with pytest.raises(ValueError, match="player-season"):
+        read(frame.with_columns(season=pl.lit(2014)))
+    with pytest.raises(ValueError, match="player-season"):
+        read(frame.with_columns(player_id=pl.when(~qb).then("player_id")))
+    with pytest.raises(ValueError, match="opportunities"):
+        read(frame.with_columns(pass_attempts=pl.when(pl.col("pass_attempts") != 250).then("pass_attempts")))
+
+
+_RELEASE = Path(__file__).parents[1] / "fixtures" / "nfl_producer_twins" / "rebuild_2024_slice.parquet"
+
+
+def test_compare_marks_cell_loss_separately_from_play_loss(tmp_path: Path) -> None:
+    meta = pl.read_parquet_metadata(_RELEASE)
+    path = tmp_path / _RELEASE.name
+    frame = pl.read_parquet(_RELEASE)
+    target = (pl.col("game_id") == "2024_01_HOU_IND") & (pl.col("play_id") == 3367)
+    changed = frame.head(5).with_columns(wp=pl.when(~target).then("wp"))
+    changed.write_parquet(path, metadata=meta)
+    report = nfl_rebuild.compare(_RELEASE, path, meta["processing_version"])
+    assert report["summary"]["games"]["2024_17_DEN_CIN"]["removed"] == 1
+    assert report["summary"]["fields"]["wp"]["lost"] == 1
+    restored = nfl_rebuild.compare(path, _RELEASE, meta["processing_version"])
+    assert restored["summary"]["fields"]["wp"]["filled"] == 1
+    assert restored["summary"]["games"]["2024_17_DEN_CIN"]["added"] == 1
+
+
+def test_compare_rejects_stale_game_keys_despite_current_season_metadata(tmp_path: Path) -> None:
+    meta = pl.read_parquet_metadata(_RELEASE)
+    path = tmp_path / _RELEASE.name
+    frame = pl.read_parquet(_RELEASE).with_columns(pl.col("game_id").str.replace("2024", "2023"))
+    frame.write_parquet(path, metadata=meta)
+    with pytest.raises(ValueError, match="after: missing game ID or game key"):
+        nfl_rebuild.compare(_RELEASE, path, meta["processing_version"])
+
+
+def test_compare_checks_the_whole_capture_not_just_the_stamp(tmp_path, monkeypatch, capsys) -> None:
+    before, after = tmp_path / "before.json", tmp_path / "after.json"
+    actual = json.loads((DATA / "nfl-install.json").read_bytes())["vcs_info"]["commit_id"]
+    pins = {
+        "sdv_py": actual,
+        "producer": audit.NFL_PIN,
+        "raw": audit.CLOCK_PIN,
+        "version": "0.2.0",
+        "schema_rev": 16,
+        "punt_sha256": nfl_rebuild._APPROVED_PUNT,
+    }
+    pins["processing_version"] = nfl_rebuild._stamp(pins)
+    staged = tmp_path / _RELEASE.name
+    meta = {**pl.read_parquet_metadata(_RELEASE), "processing_version": pins["processing_version"]}
+    pl.read_parquet(_RELEASE).write_parquet(staged, metadata=meta)
+    command = ["nfl_rebuild", "compare", str(before), str(_RELEASE), str(staged), "--after-pins", str(after)]
+    monkeypatch.setattr("sys.argv", command)
+    before.write_text(json.dumps(pins))
+    after.write_text(json.dumps(pins))
+    assert nfl_rebuild.main() == 0
+    assert json.loads(capsys.readouterr().out)["pins_rechecked"]
+    for text in (
+        json.dumps({**pins, "raw": audit.NFL_PIN}),
+        json.dumps({**pins, "sdv_py": actual[:8] + audit.NFL_PIN[8:]}),
+        '{"raw": "stale", ' + json.dumps(pins)[1:],
+    ):
+        after.write_text(text)
+        with pytest.raises(SystemExit) as stopped:
+            nfl_rebuild.main()
+        assert stopped.value.code == 2
+        assert not capsys.readouterr().out

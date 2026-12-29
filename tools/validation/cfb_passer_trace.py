@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+from collections import Counter
 from pathlib import Path
 
 # ESPN game, NCAA contest, offense IDs and names, and unresolved ESPN play keys
@@ -57,31 +58,74 @@ _CROSSWALK = (
 )
 
 
+def _whole(value: object) -> bool:
+    return type(value) is int
+
+
+def _signature(play: dict) -> tuple[str | None, tuple]:
+    start = play["start"]
+    down, distance = start["down"], start["distance"]
+    period, yards = play["period"]["number"], play["statYardage"]
+    if not all(map(_whole, (period, down, distance, yards))) or period < 1 or not 1 <= down <= 4 or distance < 0:
+        raise ValueError(f"Incomplete ESPN pass state for {play['id']}")
+    complete = {"Pass Reception": True, "Pass Incompletion": False}[play["type"]["text"]]
+    # Midfield alone needs no side. Do not compare a bare yard number on another spot.
+    spot = (start.get("possessionText") or "").split()
+    if spot == ["50"]:
+        side, line = None, 50
+    elif len(spot) == 2 and spot[1].isascii() and spot[1].isdigit() and 0 < int(spot[1]) <= 50:
+        side, line = spot[0], int(spot[1])
+    else:
+        raise ValueError(f"Invalid possession spot for {play['id']}")
+    return side, (down, distance, line, complete, yards)
+
+
 def candidates(play: dict, team: str, scorebook: dict) -> list[dict]:
     """Return named, counted passes on single-period drives with the same state and result."""
-    start = play["start"]
-    complete = {"Pass Reception": True, "Pass Incompletion": False}[play["type"]["text"]]
+    side, signature = _signature(play)
+    period = play["period"]["number"]
+    drive_counts = Counter(d["drive_number"] for d in scorebook["drives"])
+    play_counts = Counter((p.get("drive_number"), p.get("play_number")) for p in scorebook["pbp"])
     drives = {
         d["drive_number"]
         for d in scorebook["drives"]
-        if d["team"] == team and d["start_period"] == d["end_period"] == play["period"]["number"]
+        if d["team"] == team
+        and all(map(_whole, (d["drive_number"], d["start_period"], d["end_period"])))
+        and d["drive_number"] > 0
+        and drive_counts[d["drive_number"]] == 1
+        and d["start_period"] == d["end_period"] == period
     }
-    # NCAA and ESPN can use different abbreviations (BALLST vs BALL).
-    # Midfield has no side. For every other spot in this panel they agree.
-    spot = start["possessionText"].split()
-    signature = (start["down"], start["distance"], int(spot[-1]), complete, play["statYardage"])
     results = []
+    numeric = ("drive_number", "play_number", "down", "distance", "yard_line_number", "yards_gained")
     for p in scorebook["pbp"]:
-        if p["drive_number"] not in drives or p["offense"] != team or p["play_type"] != "pass":
+        if p.get("drive_number") not in drives or p.get("offense") != team or p.get("play_type") != "pass":
             continue
-        if p["no_play"] is not False or not p["passer"]:
+        if p.get("no_play") is not False or not isinstance(p.get("passer"), str) or not p["passer"].strip():
             continue
-        if spot != ["50"] and spot[0] != p["yard_line_side"]:
+        if type(p.get("pass_complete")) is not bool or not all(_whole(p.get(k)) for k in numeric):
+            continue
+        if p["play_number"] < 1 or play_counts[p["drive_number"], p["play_number"]] != 1:
+            continue
+        if side is not None and side != p.get("yard_line_side"):
             continue
         observed = (p["down"], p["distance"], p["yard_line_number"], p["pass_complete"], p["yards_gained"])
         if observed == signature:
             results.append({key: p[key] for key in ("drive_number", "play_number", "passer", "play_text")})
     return results
+
+
+def _tag_claims(rows: list[dict]) -> None:
+    """A seemingly unique scorebook play may also match another ESPN play on the panel."""
+    claims = Counter((r["contest"], p["drive_number"], p["play_number"]) for r in rows for p in r["candidates"])
+    for row in rows:
+        matches = row["candidates"]
+        if not matches:
+            row["match"] = "unmatched"
+        elif len(matches) > 1:
+            row["match"] = "multiple_candidates"
+        else:
+            key = (row["contest"], matches[0]["drive_number"], matches[0]["play_number"])
+            row["match"] = "shared_candidate" if claims[key] > 1 else "unique_on_panel"
 
 
 def trace(raw: Path, ncaa: Path) -> list[dict]:
@@ -115,6 +159,7 @@ def trace(raw: Path, ncaa: Path) -> list[dict]:
                     "candidates": candidates(play, team, scorebook),
                 }
             )
+    _tag_claims(rows)
     return rows
 
 

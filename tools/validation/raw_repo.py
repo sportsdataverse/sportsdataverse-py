@@ -292,6 +292,7 @@ def link_schedule(sched: pl.DataFrame, linked: pl.DataFrame, column: str, season
         (pl.col("season") + season_shift).alias("season"),
         pl.col("date").alias("_date"),
         pl.col("completed").alias("_completed"),
+        *(pl.col(key) for key in ("home_id", "away_id") if key in linked.columns),
         pl.col(availability) if availability in linked.columns else pl.lit(None, dtype=pl.Boolean).alias(availability),
     )
     if sched.schema[column] != other.schema[column]:
@@ -375,6 +376,8 @@ def load_schedule(
     # Never coerce strings such as "false" into evidence that plays exist.
     if not link and frame.schema.get("play_by_play_available") == pl.Boolean:
         cols.append(pl.col("play_by_play_available"))
+    if spec.get("matchup_ids"):
+        cols.extend(pl.col(key) for key in ("home_id", "away_id") if key in frame.columns and key not in extra_ids)
     normalized = frame.select(cols)
     if link:
         normalized = _contest_links(normalized, link["column"])
