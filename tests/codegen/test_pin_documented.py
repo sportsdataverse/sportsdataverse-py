@@ -39,3 +39,24 @@ def test_pin_documented_casts_only_what_survives(table, col, values, dtype, pinn
     want = runtime._empty_from_schema(table).schema[col]
     assert out.schema[col] == (want if pinned else dtype)
     assert out[col].cast(dtype).equals(df[col]) if pinned else out.equals(df)  # values never change
+
+
+def test_type_untyped_moves_only_columns_without_a_type(table):
+    """A column an asset stores with no type takes the documented dtype; every other column keeps its own."""
+    df = pl.DataFrame({"i": [1.0, 2.0], "f": [None, None], "s": [None, None], "extra": [None, None]})
+    assert df.schema["f"] == df.schema["s"] == df.schema["extra"] == pl.Null
+    out = runtime._type_untyped(table, df)
+    assert dict(out.schema) == {"i": pl.Float64, "f": pl.Float64, "s": pl.String, "extra": pl.Null}
+    assert out.null_count().equals(df.null_count()) and out["i"].equals(df["i"])
+    typed = pl.DataFrame({"f": [1.0]})
+    assert runtime._type_untyped(table, typed) is typed
+
+
+def test_a_season_with_an_empty_column_loads_with_the_documented_dtype(monkeypatch):
+    """``adot`` is empty in every college season before 2023, and its assets then store it with no type."""
+    from sportsdataverse.cfb import cfb_loaders
+
+    seasons = {"2020": pl.DataFrame({"season": [2020], "adot": [None]}), "2026": pl.DataFrame({"adot": [8.5]})}
+    monkeypatch.setattr(cfb_loaders, "_read_release_parquet", lambda url: seasons[url[-12:-8]])
+    for fn in (cfb_loaders.load_cfb_adv_player_usage, cfb_loaders.load_cfb_adv_position_group_usage):
+        assert fn(2020).schema["adot"] == fn([2020, 2026]).schema["adot"] == pl.Float64

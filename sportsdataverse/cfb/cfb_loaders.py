@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _type_untyped,  # noqa: F401
     _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
@@ -814,6 +815,7 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_pbp")
+    out = _type_untyped("loader_schemas:load_cfb_pbp", out)
     from sportsdataverse.cfb.cfb_player_slots import _load_cfb_pbp_post_hook  # deferred: the hook may call this module
 
     out = _load_cfb_pbp_post_hook(out)
@@ -880,6 +882,7 @@ def load_cfb_ratings(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_ratings")
+    out = _type_untyped("loader_schemas:load_cfb_ratings", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -936,6 +939,7 @@ def load_cfb_recruiting_proj(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_recruiting_proj")
     )
+    out = _type_untyped("loader_schemas:load_cfb_recruiting_proj", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -1015,6 +1019,7 @@ def load_cfb_player_war(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_player_war")
     )
+    out = _type_untyped("loader_schemas:load_cfb_player_war", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1091,6 +1096,7 @@ def load_cfb_injuries(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_injuries")
     )
+    out = _type_untyped("loader_schemas:load_cfb_injuries", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id", "athlete_id"])
@@ -1149,6 +1155,7 @@ def load_cfb_recruits(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_recruits")
     )
+    out = _type_untyped("loader_schemas:load_cfb_recruits", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -1209,6 +1216,7 @@ def load_cfb_returning_production(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_returning_production")
     )
+    out = _type_untyped("loader_schemas:load_cfb_returning_production", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -1342,6 +1350,7 @@ def load_cfb_rosters(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_rosters")
+    out = _type_untyped("loader_schemas:load_cfb_rosters", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id", "athlete_id"])
@@ -1411,6 +1420,7 @@ def load_cfb_rosters_cfbd(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_rosters_cfbd")
     )
+    out = _type_untyped("loader_schemas:load_cfb_rosters_cfbd", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1500,6 +1510,7 @@ def load_cfb_schedule(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_schedule")
     )
+    out = _type_untyped("loader_schemas:load_cfb_schedule", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1589,6 +1600,7 @@ def load_cfb_team_info(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_team_info")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_info", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -1690,6 +1702,7 @@ def load_cfb_teams(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_teams")
+    out = _type_untyped("loader_schemas:load_cfb_teams", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -1753,6 +1766,7 @@ def load_cfb_team_portal(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_team_portal")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_portal", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -1811,6 +1825,7 @@ def load_cfb_team_talent(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_team_talent")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_talent", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -1873,6 +1888,7 @@ def load_cfb_teams_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_teams_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_cfb_teams_crosswalk", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1932,6 +1948,7 @@ def load_cfb_schedule_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_schedule_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_cfb_schedule_crosswalk", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1993,6 +2010,7 @@ def load_cfb_players_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_players_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_cfb_players_crosswalk", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2066,6 +2084,7 @@ def load_cfb_team_box(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_team_box")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_box", out)
     from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
 
     out = _attach_season_type(out)
@@ -2184,6 +2203,7 @@ def load_cfb_player_box(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_player_box")
     )
+    out = _type_untyped("loader_schemas:load_cfb_player_box", out)
     from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
 
     out = _attach_season_type(out)
@@ -2257,6 +2277,7 @@ def load_cfb_drives(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_drives")
+    out = _type_untyped("loader_schemas:load_cfb_drives", out)
     from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
 
     out = _attach_season_type(out)
@@ -2402,6 +2423,7 @@ def load_cfb_play_participants(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_play_participants")
     )
+    out = _type_untyped("loader_schemas:load_cfb_play_participants", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2534,6 +2556,7 @@ def load_cfb_game_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_game_rosters")
     )
+    out = _type_untyped("loader_schemas:load_cfb_game_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2587,6 +2610,7 @@ def load_cfb_linescores(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_linescores")
     )
+    out = _type_untyped("loader_schemas:load_cfb_linescores", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2643,6 +2667,7 @@ def load_cfb_betting(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_betting")
+    out = _type_untyped("loader_schemas:load_cfb_betting", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2742,6 +2767,7 @@ def load_cfb_fpi_weekly(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_fpi_weekly")
     )
+    out = _type_untyped("loader_schemas:load_cfb_fpi_weekly", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -2800,6 +2826,7 @@ def load_cfb_power_index(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_power_index")
     )
+    out = _type_untyped("loader_schemas:load_cfb_power_index", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -2937,6 +2964,7 @@ def load_cfb_adv_team(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_adv_team")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_team", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3022,6 +3050,7 @@ def load_cfb_adv_passing(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_passing")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_passing", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3086,6 +3115,7 @@ def load_cfb_adv_rushing(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_rushing")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_rushing", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3156,6 +3186,7 @@ def load_cfb_adv_receiving(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_receiving")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_receiving", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3226,6 +3257,7 @@ def load_cfb_adv_defensive(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_defensive")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_defensive", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3288,6 +3320,7 @@ def load_cfb_adv_defensive_players(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_defensive_players")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_defensive_players", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3349,6 +3382,7 @@ def load_cfb_adv_drives(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_drives")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_drives", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3471,6 +3505,7 @@ def load_cfb_adv_situational(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_situational")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_situational", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3533,6 +3568,7 @@ def load_cfb_adv_specialists(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_specialists")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_specialists", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3606,6 +3642,7 @@ def load_cfb_adv_turnover(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_turnover")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_turnover", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3711,6 +3748,7 @@ def load_cfb_model_pbp(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_model_pbp")
     )
+    out = _type_untyped("loader_schemas:load_cfb_model_pbp", out)
     from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
 
     out = _attach_season_type(out)
@@ -3762,6 +3800,7 @@ def load_cfb_passing(seasons, return_as_pandas: bool = False):
         |detmer                 |Float64 |
         |detmergame             |Float64 |
         |dropbacks              |Float64 |
+        |yards_per_att          |Float64 |
         |sack_adj_yards         |Float64 |
         |yardsdropback          |Float64 |
         |dispersion_games       |Int64   |
@@ -3856,6 +3895,7 @@ def load_cfb_passing(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_passing")
+    out = _type_untyped("loader_schemas:load_cfb_passing", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -3936,6 +3976,7 @@ def load_cfb_percentiles(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_percentiles")
     )
+    out = _type_untyped("loader_schemas:load_cfb_percentiles", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3977,6 +4018,7 @@ def load_cfb_receiving(seasons, return_as_pandas: bool = False):
         |yardsplay            |Float64 |
         |yardsgame            |Float64 |
         |catchpct             |Float64 |
+        |yards_per_catch      |Float64 |
         |dispersion_games     |Int64   |
         |EPAplay_sd           |Float64 |
         |EPAplay_p10          |Float64 |
@@ -4059,6 +4101,7 @@ def load_cfb_receiving(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_receiving")
     )
+    out = _type_untyped("loader_schemas:load_cfb_receiving", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -4184,6 +4227,7 @@ def load_cfb_rushing(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_rushing")
+    out = _type_untyped("loader_schemas:load_cfb_rushing", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -5039,6 +5083,7 @@ def load_cfb_team_summaries(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_team_summaries")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_summaries", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -5188,6 +5233,7 @@ def load_cfb_adv_team_gamelog(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_team_gamelog")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_team_gamelog", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -5256,6 +5302,7 @@ def load_cfb_ratings_weekly(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_ratings_weekly")
     )
+    out = _type_untyped("loader_schemas:load_cfb_ratings_weekly", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -6112,6 +6159,7 @@ def load_cfb_team_summaries_weekly(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_team_summaries_weekly")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_summaries_weekly", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -6190,6 +6238,7 @@ def load_cfb_team_adjustment_ledger(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_team_adjustment_ledger")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_adjustment_ledger", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["game_id", "team_id", "opponent_id"])
@@ -6377,6 +6426,7 @@ def load_cfb_adjusted_breakdowns(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adjusted_breakdowns")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adjusted_breakdowns", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -6461,6 +6511,7 @@ def load_cfb_special_teams_phase(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_special_teams_phase")
     )
+    out = _type_untyped("loader_schemas:load_cfb_special_teams_phase", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -6571,6 +6622,7 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_players")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_players", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["player_id"])
@@ -6684,6 +6736,7 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_position_groups")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_position_groups", out)
     from sportsdataverse.football._usage_split import (
         _usage_position_groups_post_hook,
     )  # deferred: the hook may call this module
@@ -6754,6 +6807,7 @@ def load_cfb_usage_tackles(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_tackles")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_tackles", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["player_id"])
@@ -6822,6 +6876,7 @@ def load_cfb_usage_position_group_tackles(seasons, return_as_pandas: bool = Fals
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_position_group_tackles")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_position_group_tackles", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -6918,6 +6973,7 @@ def load_cfb_usage_teams(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_teams")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_teams", out)
     from sportsdataverse.football._usage_split import _usage_teams_post_hook  # deferred: the hook may call this module
 
     out = _usage_teams_post_hook(out)
@@ -6988,6 +7044,7 @@ def load_cfb_usage_drive_scripting(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_drive_scripting")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_drive_scripting", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -7069,6 +7126,7 @@ def load_cfb_usage_st_kickers(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_kickers")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_st_kickers", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["player_id"])
@@ -7144,6 +7202,7 @@ def load_cfb_usage_st_punters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_punters")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_st_punters", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["player_id"])
@@ -7213,6 +7272,7 @@ def load_cfb_usage_st_returners(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_returners")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_st_returners", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["player_id"])
@@ -7276,6 +7336,7 @@ def load_cfb_usage_st_blocks(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_blocks")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_st_blocks", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["player_id"])
@@ -7368,6 +7429,7 @@ def load_cfb_usage_st_team(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_team")
     )
+    out = _type_untyped("loader_schemas:load_cfb_usage_st_team", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -8014,6 +8076,7 @@ def load_cfb_team_tendencies(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_team_tendencies")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_tendencies", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -8665,6 +8728,7 @@ def load_cfb_coach_tendencies(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_coach_tendencies")
     )
+    out = _type_untyped("loader_schemas:load_cfb_coach_tendencies", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -9301,6 +9365,7 @@ def load_cfb_coach_careers(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_cfb_coach_careers: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_cfb_coach_careers")
+    out = _type_untyped("loader_schemas:load_cfb_coach_careers", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -9710,6 +9775,7 @@ def load_cfb_pbp_r(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_pbp_r")
+    out = _type_untyped("loader_schemas:load_cfb_pbp_r", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["id_play", "home_team_id", "away_team_id"])
@@ -9835,6 +9901,7 @@ def load_ncaa_mfb_pbp(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_ncaa_mfb_pbp")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_pbp", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10041,6 +10108,7 @@ def load_ncaa_mfb_pbp_cfbfastr(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_pbp_cfbfastr")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_pbp_cfbfastr", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10106,6 +10174,7 @@ def load_ncaa_mfb_drives(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_drives")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_drives", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10168,6 +10237,7 @@ def load_ncaa_mfb_schedule(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_schedule")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_schedule", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10232,6 +10302,7 @@ def load_ncaa_mfb_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_rosters")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10288,6 +10359,7 @@ def load_ncaa_mfb_teams(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_teams")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_teams", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10346,6 +10418,7 @@ def load_ncaa_mfb_team_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_team_stats")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_team_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10451,6 +10524,7 @@ def load_ncaa_mfb_player_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_player_stats")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_player_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10517,6 +10591,7 @@ def load_ncaa_mfb_player_defense(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_player_defense")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_player_defense", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10570,6 +10645,7 @@ def load_ncaa_mfb_officials(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_officials")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_officials", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10629,6 +10705,7 @@ def load_ncaa_mfb_linescore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_linescore")
     )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_linescore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10670,6 +10747,7 @@ def load_cfb_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_cfb_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_cfb_groups")
+    out = _type_untyped("loader_schemas:load_cfb_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10714,6 +10792,7 @@ def load_cfb_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_cfb_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_cfb_group_seasons")
+    out = _type_untyped("loader_schemas:load_cfb_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10757,6 +10836,7 @@ def load_cfb_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_cfb_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_cfb_group_aliases")
+    out = _type_untyped("loader_schemas:load_cfb_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10819,6 +10899,7 @@ def load_cfb_team_group_seasons(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10866,6 +10947,7 @@ def load_cfb_team_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_cfb_team_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_cfb_team_aliases")
+    out = _type_untyped("loader_schemas:load_cfb_team_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10913,6 +10995,7 @@ def load_cfb_player_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_cfb_player_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_cfb_player_aliases")
+    out = _type_untyped("loader_schemas:load_cfb_player_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -10989,6 +11072,7 @@ def load_cfb_defense_vs_position(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_defense_vs_position")
     )
+    out = _type_untyped("loader_schemas:load_cfb_defense_vs_position", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11050,6 +11134,7 @@ def load_cfb_league_averages(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_league_averages")
     )
+    out = _type_untyped("loader_schemas:load_cfb_league_averages", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11115,6 +11200,7 @@ def load_cfb_metric_curves(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_metric_curves")
     )
+    out = _type_untyped("loader_schemas:load_cfb_metric_curves", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11179,6 +11265,7 @@ def load_cfb_poll_analytics(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_poll_analytics")
     )
+    out = _type_untyped("loader_schemas:load_cfb_poll_analytics", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11238,6 +11325,7 @@ def load_cfb_poll_week_summary(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_poll_week_summary")
     )
+    out = _type_untyped("loader_schemas:load_cfb_poll_week_summary", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11309,6 +11397,7 @@ def load_cfb_rolling_windows(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_rolling_windows")
     )
+    out = _type_untyped("loader_schemas:load_cfb_rolling_windows", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11384,6 +11473,7 @@ def load_cfb_team_opponent_splits(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_team_opponent_splits")
     )
+    out = _type_untyped("loader_schemas:load_cfb_team_opponent_splits", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11455,6 +11545,7 @@ def load_cfb_adv_drive_scripting(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_drive_scripting")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_drive_scripting", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11563,6 +11654,7 @@ def load_cfb_adv_player_usage(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_player_usage")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_player_usage", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11629,6 +11721,7 @@ def load_cfb_adv_position_group_tackles(seasons, return_as_pandas: bool = False)
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_position_group_tackles")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_position_group_tackles", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11735,6 +11828,7 @@ def load_cfb_adv_position_group_usage(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_position_group_usage")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_position_group_usage", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11796,6 +11890,7 @@ def load_cfb_adv_st_blocks(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_st_blocks")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_st_blocks", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11881,6 +11976,7 @@ def load_cfb_adv_st_kickers(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_st_kickers")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_st_kickers", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -11957,6 +12053,7 @@ def load_cfb_adv_st_punters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_st_punters")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_st_punters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12027,6 +12124,7 @@ def load_cfb_adv_st_returners(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_st_returners")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_st_returners", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12119,6 +12217,7 @@ def load_cfb_adv_st_team(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_st_team")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_st_team", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12185,6 +12284,7 @@ def load_cfb_adv_tackles(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_tackles")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_tackles", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12285,6 +12385,7 @@ def load_cfb_adv_team_usage(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_adv_team_usage")
     )
+    out = _type_untyped("loader_schemas:load_cfb_adv_team_usage", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12353,6 +12454,7 @@ def load_cfb_paper_index_games(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_paper_index_games")
     )
+    out = _type_untyped("loader_schemas:load_cfb_paper_index_games", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12449,6 +12551,7 @@ def load_cfb_matchup_features(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_matchup_features")
     )
+    out = _type_untyped("loader_schemas:load_cfb_matchup_features", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12768,6 +12871,7 @@ def load_cfb_matchup_line(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_matchup_line")
     )
+    out = _type_untyped("loader_schemas:load_cfb_matchup_line", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12823,6 +12927,7 @@ def load_cfb_coaches(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_coaches")
+    out = _type_untyped("loader_schemas:load_cfb_coaches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12881,6 +12986,7 @@ def load_cfb_futures(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_futures")
+    out = _type_untyped("loader_schemas:load_cfb_futures", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -12962,4 +13068,5 @@ def load_cfb_event_odds(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_event_odds")
     )
+    out = _type_untyped("loader_schemas:load_cfb_event_odds", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

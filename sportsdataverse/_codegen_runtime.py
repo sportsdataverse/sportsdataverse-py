@@ -336,6 +336,23 @@ def _pin_documented(name: str, df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(casts) if casts else df
 
 
+def _type_untyped(name: str, df: pl.DataFrame) -> pl.DataFrame:
+    """Give the columns of ``df`` that carry no type (``pl.Null``) the dtype the returns table ``name`` documents.
+
+    A release asset stores a column that is empty for a whole season without a type, so loading that season
+    alone returned ``pl.Null`` where a load with any other season returned the documented dtype. Only a
+    ``pl.Null`` column moves, so no value and no published dtype can change.
+    """
+    from sportsdataverse._returns_schemas import SCHEMAS
+
+    if pl.Null not in df.dtypes:
+        return df
+    documented = SCHEMAS[name]
+    return df.with_columns(
+        pl.col(c).cast(documented[c]) for c, t in df.schema.items() if t == pl.Null and c in documented
+    )
+
+
 def _league_tables(name: str) -> bool:
     """Whether the returns table ``name`` has per-league variants (``scoreboard/mbb``, ``summary/nfl:plays``)."""
     from sportsdataverse._returns_schemas import SCHEMAS

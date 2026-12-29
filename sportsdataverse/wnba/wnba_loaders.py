@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _type_untyped,  # noqa: F401
     _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
@@ -301,6 +302,7 @@ def load_wnba_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_pbp")
+    out = _type_untyped("loader_schemas:load_wnba_pbp", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -379,6 +381,7 @@ def load_wnba_percentiles(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_percentiles")
     )
+    out = _type_untyped("loader_schemas:load_wnba_percentiles", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -496,6 +499,7 @@ def load_wnba_player_boxscore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_player_boxscore")
     )
+    out = _type_untyped("loader_schemas:load_wnba_player_boxscore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -625,6 +629,7 @@ def load_wnba_schedule(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_schedule")
     )
+    out = _type_untyped("loader_schemas:load_wnba_schedule", out)
     from sportsdataverse._common.schedule_types import _retype_exhibitions  # deferred: the hook may call this module
 
     out = _retype_exhibitions(out)
@@ -765,6 +770,7 @@ def load_wnba_team_boxscore(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_team_boxscore")
     )
+    out = _type_untyped("loader_schemas:load_wnba_team_boxscore", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -848,6 +854,7 @@ def load_wnba_draft(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_draft")
+    out = _type_untyped("loader_schemas:load_wnba_draft", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -919,6 +926,7 @@ def load_wnba_game_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_game_rosters")
     )
+    out = _type_untyped("loader_schemas:load_wnba_game_rosters", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["game_id"])
@@ -982,6 +990,7 @@ def load_wnba_officials(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_officials")
     )
+    out = _type_untyped("loader_schemas:load_wnba_officials", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["game_id"])
@@ -1050,6 +1059,7 @@ def load_wnba_player_season_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_player_season_stats")
     )
+    out = _type_untyped("loader_schemas:load_wnba_player_season_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1137,6 +1147,7 @@ def load_wnba_rosters(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_rosters")
     )
+    out = _type_untyped("loader_schemas:load_wnba_rosters", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["athlete_id"])
@@ -1205,6 +1216,7 @@ def load_wnba_shots(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_shots")
+    out = _type_untyped("loader_schemas:load_wnba_shots", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1278,6 +1290,7 @@ def load_wnba_standings(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_standings")
     )
+    out = _type_untyped("loader_schemas:load_wnba_standings", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1343,6 +1356,7 @@ def load_wnba_team_season_stats(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_team_season_stats")
     )
+    out = _type_untyped("loader_schemas:load_wnba_team_season_stats", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1416,6 +1430,7 @@ def load_wnba_player_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_player_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_wnba_player_crosswalk", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["wnba_player_id"])
@@ -1490,6 +1505,7 @@ def load_wnba_schedule_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_schedule_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_wnba_schedule_crosswalk", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["wnba_home_team_id", "wnba_away_team_id"])
@@ -1573,6 +1589,7 @@ def load_wnba_team_power_index(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_team_power_index")
     )
+    out = _type_untyped("loader_schemas:load_wnba_team_power_index", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
@@ -1647,6 +1664,7 @@ def load_wnba_team_crosswalk(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_team_crosswalk")
     )
+    out = _type_untyped("loader_schemas:load_wnba_team_crosswalk", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["wnba_team_id"])
@@ -1738,6 +1756,7 @@ def load_wnba_player_core(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_player_core")
     )
+    out = _type_untyped("loader_schemas:load_wnba_player_core", out)
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["athlete_id"])
@@ -1886,6 +1905,7 @@ def load_wnba_player_impact(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_player_impact")
     )
+    out = _type_untyped("loader_schemas:load_wnba_player_impact", out)
     # diagonal_relaxed appends a column first seen in a later season at the end; restore the pair order.
     out = _alias_columns(
         out,
@@ -1963,6 +1983,7 @@ def load_wnba_current_impact(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_current_impact")
     )
+    out = _type_untyped("loader_schemas:load_wnba_current_impact", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2027,6 +2048,7 @@ def load_wnba_shot_value_players(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_shot_value_players")
     )
+    out = _type_untyped("loader_schemas:load_wnba_shot_value_players", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2089,6 +2111,7 @@ def load_wnba_shot_value_teams(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_shot_value_teams")
     )
+    out = _type_untyped("loader_schemas:load_wnba_shot_value_teams", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2145,6 +2168,7 @@ def load_wnba_playtype_impact(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_playtype_impact")
     )
+    out = _type_untyped("loader_schemas:load_wnba_playtype_impact", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2207,6 +2231,7 @@ def load_wnba_stats_coaches(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_coaches")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_coaches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2269,6 +2294,7 @@ def load_wnba_stats_draft(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_draft")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_draft", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2327,6 +2353,7 @@ def load_wnba_stats_game_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_game_rosters")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_game_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2392,6 +2419,7 @@ def load_wnba_stats_metric_curves(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_metric_curves")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_metric_curves", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["entity_id", "team_id"])
@@ -2449,6 +2477,7 @@ def load_wnba_stats_officials(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_officials")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_officials", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2595,6 +2624,7 @@ def load_wnba_stats_pbp(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_pbp")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_pbp", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2691,6 +2721,7 @@ def load_wnba_stats_possessions(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_possessions")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_possessions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2754,6 +2785,7 @@ def load_wnba_stats_game_lineups(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_game_lineups")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_game_lineups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2836,6 +2868,7 @@ def load_wnba_stats_player_boxscores(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_player_boxscores")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_player_boxscores", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2919,6 +2952,7 @@ def load_wnba_stats_player_game_logs(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_player_game_logs")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_player_game_logs", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -2991,6 +3025,7 @@ def load_wnba_stats_rolling_windows(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_rolling_windows")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_rolling_windows", out)
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["entity_id", "team_id"])
@@ -3060,6 +3095,7 @@ def load_wnba_stats_rosters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_rosters")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_rosters", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3123,6 +3159,7 @@ def load_wnba_stats_schedules(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_schedules")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_schedules", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3197,6 +3234,7 @@ def load_wnba_stats_shots(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_shots")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_shots", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3271,6 +3309,7 @@ def load_wnba_stats_team_boxscores(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_team_boxscores")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_team_boxscores", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3312,6 +3351,7 @@ def load_wnba_groups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wnba_groups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wnba_groups")
+    out = _type_untyped("loader_schemas:load_wnba_groups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3356,6 +3396,7 @@ def load_wnba_group_seasons(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wnba_group_seasons: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wnba_group_seasons")
+    out = _type_untyped("loader_schemas:load_wnba_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3399,6 +3440,7 @@ def load_wnba_group_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wnba_group_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wnba_group_aliases")
+    out = _type_untyped("loader_schemas:load_wnba_group_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3461,6 +3503,7 @@ def load_wnba_team_group_seasons(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_team_group_seasons")
     )
+    out = _type_untyped("loader_schemas:load_wnba_team_group_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3508,6 +3551,7 @@ def load_wnba_team_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wnba_team_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wnba_team_aliases")
+    out = _type_untyped("loader_schemas:load_wnba_team_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3555,6 +3599,7 @@ def load_wnba_player_aliases(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_wnba_player_aliases: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_wnba_player_aliases")
+    out = _type_untyped("loader_schemas:load_wnba_player_aliases", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3668,6 +3713,7 @@ def load_wnba_stats_shot_quality(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_shot_quality")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_shot_quality", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3796,6 +3842,7 @@ def load_wnba_stats_team_strength(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_team_strength")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_team_strength", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3877,6 +3924,7 @@ def load_wnba_stats_gravity(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_gravity")
     )
+    out = _type_untyped("loader_schemas:load_wnba_stats_gravity", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3942,6 +3990,7 @@ def load_wnba_official_seasons(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_official_seasons")
     )
+    out = _type_untyped("loader_schemas:load_wnba_official_seasons", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4085,6 +4134,7 @@ def load_wnba_game_team_splits(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_game_team_splits")
     )
+    out = _type_untyped("loader_schemas:load_wnba_game_team_splits", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4174,6 +4224,7 @@ def load_wnba_game_player_splits(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_game_player_splits")
     )
+    out = _type_untyped("loader_schemas:load_wnba_game_player_splits", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4248,6 +4299,7 @@ def load_wnba_shot_lineups(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_shot_lineups")
     )
+    out = _type_untyped("loader_schemas:load_wnba_shot_lineups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4305,6 +4357,7 @@ def load_wnba_coaches(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_coaches")
     )
+    out = _type_untyped("loader_schemas:load_wnba_coaches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4365,6 +4418,7 @@ def load_wnba_futures(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_futures")
     )
+    out = _type_untyped("loader_schemas:load_wnba_futures", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4441,6 +4495,7 @@ def load_wnba_injuries(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_wnba_injuries")
     )
+    out = _type_untyped("loader_schemas:load_wnba_injuries", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4501,6 +4556,7 @@ def load_wnba_transactions(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_transactions")
     )
+    out = _type_untyped("loader_schemas:load_wnba_transactions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4583,6 +4639,7 @@ def load_wnba_game_stints(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_game_stints")
     )
+    out = _type_untyped("loader_schemas:load_wnba_game_stints", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4698,6 +4755,7 @@ def load_wnba_game_units(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_game_units")
     )
+    out = _type_untyped("loader_schemas:load_wnba_game_units", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -4784,4 +4842,5 @@ def load_wnba_game_on_off(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_game_on_off")
     )
+    out = _type_untyped("loader_schemas:load_wnba_game_on_off", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

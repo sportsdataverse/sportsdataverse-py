@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _type_untyped,  # noqa: F401
     _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
@@ -90,6 +91,7 @@ def load_soccer_world_cup_matches(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_soccer_world_cup_matches: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_soccer_world_cup_matches")
+    out = _type_untyped("loader_schemas:load_soccer_world_cup_matches", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -143,6 +145,7 @@ def load_soccer_world_cup_goals(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_soccer_world_cup_goals: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_soccer_world_cup_goals")
+    out = _type_untyped("loader_schemas:load_soccer_world_cup_goals", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -195,6 +198,7 @@ def load_soccer_world_cup_lineups(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_soccer_world_cup_lineups: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_soccer_world_cup_lineups")
+    out = _type_untyped("loader_schemas:load_soccer_world_cup_lineups", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -243,6 +247,7 @@ def load_soccer_world_cup_bookings(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_soccer_world_cup_bookings: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_soccer_world_cup_bookings")
+    out = _type_untyped("loader_schemas:load_soccer_world_cup_bookings", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -292,6 +297,7 @@ def load_soccer_world_cup_shootouts(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_soccer_world_cup_shootouts: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_soccer_world_cup_shootouts")
+    out = _type_untyped("loader_schemas:load_soccer_world_cup_shootouts", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -333,6 +339,7 @@ def load_soccer_world_cup_referees(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_soccer_world_cup_referees: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_soccer_world_cup_referees")
+    out = _type_untyped("loader_schemas:load_soccer_world_cup_referees", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -380,6 +387,7 @@ def load_soccer_world_cup_squads(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_soccer_world_cup_squads: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_soccer_world_cup_squads")
+    out = _type_untyped("loader_schemas:load_soccer_world_cup_squads", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -424,4 +432,5 @@ def load_soccer_world_cup_stadiums(return_as_pandas: bool = False):
     if df is None:
         cli_warn("load_soccer_world_cup_stadiums: no published asset (returning an empty frame)")
     out = df if df is not None else _empty_from_schema("loader_schemas:load_soccer_world_cup_stadiums")
+    out = _type_untyped("loader_schemas:load_soccer_world_cup_stadiums", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
