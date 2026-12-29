@@ -130,7 +130,8 @@ def _espn_mbb_summary_json(game_id: int | str, **kwargs: object) -> dict:
     summary_url = (
         f"https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event={game_id}"
     )
-    return _download_json(download, summary_url, **kwargs)
+    summary: dict[str, _Any] = _download_json(download, summary_url, **kwargs)
+    return summary
 
 
 def _mbb_pbp_from_summary(
@@ -342,7 +343,7 @@ def mbb_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> di
         FileNotFoundError: There is no ``{game_id}.json`` in ``path_to_json``.
     """
     with open(os.path.join(path_to_json, f"{game_id}.json"), encoding="utf-8") as json_file:
-        pbp_txt = json.load(json_file)
+        pbp_txt: dict[str, _Any] = json.load(json_file)
     return pbp_txt
 
 
@@ -407,6 +408,49 @@ def helper_mbb_pickcenter(pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
     return _pickcenter_odds(pbp_txt.get("pickcenter"), None, default_spread=None)
 
 
+def _mbb_game_context(
+    game_id: int | str, plays: pl.DataFrame, season: dict[str, _Any], init: dict[str, _Any]
+) -> pl.DataFrame:
+    """Attach game identifiers, both teams and the nullable home spread to each play."""
+    return plays.with_columns(
+        game_id=pl.lit(game_id).cast(pl.Int32),
+        id=(pl.col("id").cast(pl.Int64)),
+        sequenceNumber=pl.col("sequenceNumber").cast(pl.Int32),
+        season=pl.lit(season["year"]),
+        seasonType=pl.lit(season["type"]),
+        homeTeamId=pl.lit(init["homeTeamId"]),
+        homeTeamName=pl.lit(init["homeTeamName"]),
+        homeTeamMascot=pl.lit(init["homeTeamMascot"]),
+        homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"], dtype=pl.String),
+        homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
+        awayTeamId=pl.lit(init["awayTeamId"]),
+        awayTeamName=pl.lit(init["awayTeamName"]),
+        awayTeamMascot=pl.lit(init["awayTeamMascot"]),
+        awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"], dtype=pl.String),
+        awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
+        # A game with no line keeps these null (helper_mbb_pickcenter), so homeTeamSpread is null too.
+        gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64),  # ESPN home line, negative = home favored
+        homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
+        gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
+    ).with_columns(
+        homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
+        .then(pl.col("gameSpread").abs())
+        .otherwise(-1 * pl.col("gameSpread").abs()),
+    )
+
+
+def _mbb_timeout_ids(plays: pl.DataFrame, init: dict[str, _Any]) -> dict[int, dict[str, list[int]]]:
+    """Keep timeout ids in play order. Overtime belongs to the second half."""
+    timeouts = {}
+    for side in ("home", "away"):
+        called = plays.filter(pl.col(f"{side}TimeoutCalled"))
+        timeouts[init[f"{side}TeamId"]] = {
+            "1": called.filter(pl.col("period.number") <= 1).get_column("id").to_list(),
+            "2": called.filter(pl.col("period.number") > 1).get_column("id").to_list(),
+        }
+    return timeouts
+
+
 def helper_mbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> dict[str, _Any]:
     pbp_txt["plays_mod"] = []
     for play in pbp_txt["plays"]:
@@ -416,33 +460,7 @@ def helper_mbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: 
     # hoopR / wehoop shot coordinates; ESPN's values kept as coordinate.{x,y}.raw (C-M20)
     pbp_txt["plays"] = _hoopr_coordinates(_club_team_ids(pbp_txt["plays"], pbp_txt), init["homeTeamId"])
     pbp_txt["plays"] = (
-        pbp_txt["plays"]
-        .with_columns(
-            game_id=pl.lit(game_id).cast(pl.Int32),
-            id=(pl.col("id").cast(pl.Int64)),
-            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int32),
-            season=pl.lit(pbp_txt["header"]["season"]["year"]),
-            seasonType=pl.lit(pbp_txt["header"]["season"]["type"]),
-            homeTeamId=pl.lit(init["homeTeamId"]),
-            homeTeamName=pl.lit(init["homeTeamName"]),
-            homeTeamMascot=pl.lit(init["homeTeamMascot"]),
-            homeTeamAbbrev=pl.lit(init["homeTeamAbbrev"], dtype=pl.String),
-            homeTeamNameAlt=pl.lit(init["homeTeamNameAlt"]),
-            awayTeamId=pl.lit(init["awayTeamId"]),
-            awayTeamName=pl.lit(init["awayTeamName"]),
-            awayTeamMascot=pl.lit(init["awayTeamMascot"]),
-            awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"], dtype=pl.String),
-            awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
-            # A game with no line keeps these null (helper_mbb_pickcenter), so homeTeamSpread is null too.
-            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64),  # ESPN home line, negative = home favored
-            homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
-            gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
-        )
-        .with_columns(
-            homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-            .then(pl.col("gameSpread").abs())
-            .otherwise(-1 * pl.col("gameSpread").abs()),
-        )
+        _mbb_game_context(game_id, pbp_txt["plays"], pbp_txt["header"]["season"], init)
         .with_columns(
             pl.col("period.number").cast(pl.Int32).alias("period.number"),
             pl.col("period.number").cast(pl.Int32).alias("half"),
@@ -487,35 +505,7 @@ def helper_mbb_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init: 
             pl.col("start.game_seconds_remaining").shift(-1).alias("end.game_seconds_remaining"),
         )
     )
-    pbp_txt["timeouts"] = {
-        init["homeTeamId"]: {"1": [], "2": []},
-        init["awayTeamId"]: {"1": [], "2": []},
-    }
-    pbp_txt["timeouts"][init["homeTeamId"]]["1"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("homeTimeoutCalled") == True).and_(pl.col("period.number") <= 1))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["homeTeamId"]]["2"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("homeTimeoutCalled") == True).and_(pl.col("period.number") > 1))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["awayTeamId"]]["1"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("awayTimeoutCalled") == True).and_(pl.col("period.number") <= 1))
-        .get_column("id")
-        .to_list()
-    )
-    pbp_txt["timeouts"][init["awayTeamId"]]["2"] = (
-        pbp_txt["plays"]
-        .filter((pl.col("awayTimeoutCalled") == True).and_(pl.col("period.number") > 1))
-        .get_column("id")
-        .to_list()
-    )
-
+    pbp_txt["timeouts"] = _mbb_timeout_ids(pbp_txt["plays"], init)
     pbp_txt["plays"] = pbp_txt["plays"].with_row_index("game_play_number", offset=1)
 
     pbp_txt["plays"] = pbp_txt["plays"].with_columns(_period_end_seconds("period", ("game",)))

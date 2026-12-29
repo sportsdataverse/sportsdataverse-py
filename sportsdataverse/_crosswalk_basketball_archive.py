@@ -222,6 +222,47 @@ def _read_boxscores(
     return games, players, teams
 
 
+def _archive_games(root: Path, league: str, season: int, games: list[dict[str, str | None]]) -> pl.DataFrame:
+    """Prefer the played date from the season log. Retain the summary date for postponed games."""
+    p = league
+    summary_dates, codes = _summary_dates(root, season)
+    log_dates = _game_log_dates(root, season)
+    cup = _CUP_LABEL.get(league)
+    game_schema = {
+        f"{p}_game_id": pl.Utf8,
+        f"{p}_game_code": pl.Utf8,
+        "game_date": pl.Utf8,
+        "summary_date": pl.Utf8,
+        "season_type": pl.Utf8,
+        f"{p}_home_team_id": pl.Utf8,
+        f"{p}_away_team_id": pl.Utf8,
+    }
+    rows = []
+    for game in games:
+        game_id = str(game[f"{p}_game_id"])
+        summary_date = summary_dates.get(game_id)
+        rows.append(
+            {
+                **game,
+                f"{p}_game_code": codes.get(game_id),
+                "game_date": log_dates.get(game_id) or summary_date,
+                "summary_date": summary_date,
+                "season_type": _SEASON_TYPES.get(game_id[2:3], cup),
+            }
+        )
+    return pl.DataFrame(rows, schema=game_schema).with_columns(
+        as_date(pl.col("game_date")), as_date(pl.col("summary_date"))
+    )
+
+
+def _require_stats_archive(stats_dir: str | Path, league: str, season: int) -> dict[str, pl.DataFrame]:
+    """Require local box scores before attempting any optional provider lookups."""
+    stats = read_stats_archive(stats_dir, league, season)
+    if stats["games"].is_empty():
+        raise FileNotFoundError(f"no {league.upper()} box scores for season {season} under {stats_dir}")
+    return stats
+
+
 def read_stats_archive(stats_dir: str | Path, league: str, season: int) -> dict[str, pl.DataFrame]:
     """Read one season of the local stats JSON archive into frames.
 
@@ -246,32 +287,7 @@ def read_stats_archive(stats_dir: str | Path, league: str, season: int) -> dict[
     root = Path(stats_dir)
     games, players, teams = _read_boxscores(root, league, season)
 
-    summary_dates, codes = _summary_dates(root, season)
-    log_dates = _game_log_dates(root, season)
-
-    cup = _CUP_LABEL.get(league)
-    game_schema = {
-        f"{p}_game_id": pl.Utf8,
-        f"{p}_game_code": pl.Utf8,
-        "game_date": pl.Utf8,
-        "summary_date": pl.Utf8,
-        "season_type": pl.Utf8,
-        f"{p}_home_team_id": pl.Utf8,
-        f"{p}_away_team_id": pl.Utf8,
-    }
-    game_rows = [
-        {
-            **g,
-            f"{p}_game_code": codes.get(str(g[f"{p}_game_id"])),
-            "game_date": log_dates.get(str(g[f"{p}_game_id"])) or summary_dates.get(str(g[f"{p}_game_id"])),
-            "summary_date": summary_dates.get(str(g[f"{p}_game_id"])),
-            "season_type": _SEASON_TYPES.get(str(g[f"{p}_game_id"])[2:3], cup),
-        }
-        for g in games
-    ]
-    games_df = pl.DataFrame(game_rows, schema=game_schema).with_columns(
-        as_date(pl.col("game_date")), as_date(pl.col("summary_date"))
-    )
+    games_df = _archive_games(root, league, season, games)
     players_df = pl.DataFrame(
         players,
         schema={

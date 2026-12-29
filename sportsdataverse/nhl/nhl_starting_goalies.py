@@ -22,6 +22,7 @@ from typing import Any, Literal, TypedDict, overload
 import numpy as np
 import pandas as pd
 import polars as pl
+from numpy.typing import NDArray as _NDArray
 
 from sportsdataverse._temporal import as_date
 from sportsdataverse.espn_snapshots import pregame_state_as_of as _pregame_state_as_of
@@ -373,17 +374,20 @@ def starter_inputs(box: pl.DataFrame, schedule: pl.DataFrame, season: int, *, up
     return pl.DataFrame(out, schema=schema, orient="row")
 
 
-def choice_probabilities(margin: np.ndarray, group: np.ndarray) -> np.ndarray:
+def choice_probabilities(margin: np.ndarray, group: np.ndarray) -> _NDArray[np.float64]:
     """Softmax of ``margin`` within each ``group`` (integer codes from 0)."""
     top = np.full(group.max() + 1, -np.inf)
     np.maximum.at(top, group, margin)
     e = np.exp(margin - top[group])
-    return e / np.bincount(group, e)[group]
+    probabilities: _NDArray[np.float64] = e / np.bincount(group, e)[group]
+    return probabilities
 
 
-def team_game_codes(inputs: pl.DataFrame) -> np.ndarray:
+def team_game_codes(inputs: pl.DataFrame) -> _NDArray[np.int64]:
     """An integer code per team-game, for :func:`choice_probabilities`."""
-    return inputs.select(pl.struct("game_id", "team").rank("dense").cast(pl.Int64) - 1).to_series().to_numpy()
+    code = pl.struct("game_id", "team").rank("dense").cast(pl.Int64) - 1
+    codes: _NDArray[np.int64] = inputs.select(code).to_series().to_numpy()
+    return codes
 
 
 @lru_cache(maxsize=1)

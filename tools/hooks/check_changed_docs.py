@@ -8,6 +8,7 @@ invocation (python -m tools.hooks.check_changed_docs --since origin/main) checks
 from __future__ import annotations
 
 import argparse
+import ast
 import subprocess
 import sys
 from pathlib import PurePosixPath
@@ -73,12 +74,44 @@ def render_scopes(scopes: set[str], leagues: list[str]) -> dict[str, str]:
     return {key: value.rstrip() + "\n" for key, value in pages.items()}
 
 
-def check(paths: list[str], *, before_full: bool = False) -> list[str]:
+def _export_bindings(source: bytes) -> set[tuple[str, str]]:
+    """Conservative identities for potential exports, independent of function bodies."""
+    bindings: set[tuple[str, str]] = set()
+    for node in ast.parse(source).body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bindings.add((node.name, type(node).__name__))
+        elif isinstance(node, ast.ImportFrom):
+            owner = "." * node.level + (node.module or "")
+            for alias in node.names:
+                bindings.add((alias.asname or alias.name, f"{owner}:{alias.name}"))
+        elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                if isinstance(target, ast.Name) and node.value is not None:
+                    bindings.add((target.id, ast.dump(node.value)))
+    return {(name, origin) for name, origin in bindings if name == "__all__" or not name.startswith("_")}
+
+
+def _lost_binding(base: str, path: str) -> bool:
+    """A re-export can disappear from the current consumer map. Never import old code."""
+    previous = subprocess.run(["git", "show", f"{base}:{path}"], cwd=generate.ROOT, capture_output=True, check=False)
+    if previous.returncode:
+        # New file or unavailable history. Let the full render decide.
+        return True
+    try:
+        return bool(_export_bindings(previous.stdout) - _export_bindings((generate.ROOT / path).read_bytes()))
+    except (OSError, SyntaxError):
+        return True
+
+
+def check(paths: list[str], *, before_full: bool = False, base: str | None = None) -> list[str]:
     leagues = generate._doc_leagues()
     # Current exports cannot identify consumers of a deleted module.
     if not before_full and any(
         path.endswith(".py") and not (generate.ROOT / path.replace("\\", "/")).is_file() for path in paths
     ):
+        return generate._docs_stale()
+    if base and any(_lost_binding(base, path) for path in paths if path.endswith(".py")):
         return generate._docs_stale()
     scopes = changed_leagues(paths, leagues, before_full=before_full)
     if scopes is None:
@@ -105,6 +138,7 @@ def main(paths: list[str]) -> int:
     parser.add_argument("files", nargs="*")
     args = parser.parse_args(paths)
     paths = args.files
+    base = None
     if args.since:
         base = subprocess.check_output(
             ["git", "merge-base", "--", args.since, "HEAD"], cwd=generate.ROOT, text=True
@@ -128,7 +162,7 @@ def main(paths: list[str]) -> int:
 
     # The pre-push stage runs the mandatory full drift hook after this
     # preview. Running the entire corpus twice on shared changes buys nothing.
-    stale = check(paths, before_full=True) if args.before_full else check(paths)
+    stale = check(paths, before_full=True) if args.before_full else check(paths, base=base)
     if stale:
         print("Regenerate with python tools/codegen/generate.py --docs", file=sys.stderr)
         print(*stale, sep="\n", file=sys.stderr)

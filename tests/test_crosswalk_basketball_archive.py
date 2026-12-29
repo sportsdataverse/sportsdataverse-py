@@ -152,10 +152,14 @@ def test_wnba_archive_crosswalks_have_no_yahoo_ids_by_default() -> None:
     assert (out["player"]["match_method"] == "exact_name").all()
 
 
-def test_missing_season_raises() -> None:
-    schedule, rosters = _espn("nba")
-    with pytest.raises(FileNotFoundError, match="no NBA box scores for season 1990"):
-        nba_crosswalks_from_archive(1990, schedule, rosters, F / "nba_stats" / "json")
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+def test_missing_season_raises(league: str) -> None:
+    schedule, rosters = _espn(league)
+    build = nba_crosswalks_from_archive if league == "nba" else wnba_crosswalks_from_archive
+    root = F / f"{league}_stats" / "json"
+    assert read_stats_archive(root, league, 1990)["games"].is_empty()
+    with pytest.raises(FileNotFoundError, match=f"no {league.upper()} box scores for season 1990"):
+        build(1990, schedule, rosters, root)
 
 
 def test_yahoo_ids_only_for_franchises_from_2014() -> None:

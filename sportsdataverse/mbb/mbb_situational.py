@@ -32,7 +32,6 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse._common import SeasonLoader as _SeasonLoader
 from sportsdataverse._common.situational_splits import (
     DEF_SLOTS,
     OFF_SLOTS,
@@ -49,6 +48,7 @@ from sportsdataverse.mbb.mbb_team_season_rates import (
     _check_league,
     _final_period,
     _league_loaders,
+    _league_pbp_loader,
     _no_counts,
     _with_own_box,
     ncaa_possession_rate_rows,
@@ -176,17 +176,6 @@ def _with_counts(team_games: pl.DataFrame, counts: pl.DataFrame) -> pl.DataFrame
     return out.sort("_i").select(list(_TEAM_GAMES)).cast(_TEAM_GAMES)
 
 
-def _load_pbp(league: str) -> _SeasonLoader:
-    """The stats.ncaa.org pbp loader (the mens core serves wbb too)."""
-    if league == "womens":
-        from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_pbp
-
-        return load_ncaa_wbb_pbp
-    from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
-
-    return load_ncaa_mbb_pbp
-
-
 def ncaa_situation_rows(
     possessions: pl.DataFrame, schedule: pl.DataFrame, *, league: str = "mens", pbp: pl.DataFrame | None = None
 ) -> pl.DataFrame:
@@ -251,6 +240,15 @@ def _qualified_ratings(released: pl.DataFrame) -> pl.DataFrame:
     return _ratings(released.filter(keep))
 
 
+def _box_plays(seasons: int | list[int], league: str) -> pl.DataFrame | None:
+    """Retain only box-score inputs from the roughly 150-column play release."""
+    plays: pl.DataFrame | None = _league_pbp_loader(league)(seasons)
+    if plays is None or not plays.height:
+        return None
+    columns: pl.DataFrame = plays.select(_BOX_PBP_COLUMNS)
+    return columns
+
+
 def _load(
     seasons: int | list[int], league: str, *, own_box: bool = False
 ) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame | None]:
@@ -258,9 +256,7 @@ def _load(
     _check_league(league)
     load_possessions, _, load_schedule = _league_loaders(league)
     possessions = load_possessions(seasons)
-    # the release has some 150 columns: a season of them all does not fit next to the possessions
-    pbp = _load_pbp(league)(seasons) if own_box and possessions.height else None
-    pbp = pbp.select(_BOX_PBP_COLUMNS) if pbp is not None and pbp.height else None  # no asset: no shots, no chance
+    pbp = _box_plays(seasons, league) if own_box and possessions.height else None
     rows = ncaa_situation_rows(possessions, load_schedule(seasons), league=league, pbp=pbp)
     ratings = _qualified_ratings(_load_ratings(league)(seasons)) if rows.height else pl.DataFrame()
     return rows, ratings, pbp

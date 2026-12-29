@@ -389,10 +389,11 @@ def _text(value: Any) -> Any:
 
 def _report_of(payload: Any) -> dict[str, Any]:
     """The report dict from a ``__NEXT_DATA__`` document, or ``payload`` itself when it is a bare report."""
-    payload = _as_dict(payload)
-    if "props" in payload:
-        payload = _as_dict(_as_dict(_as_dict(payload.get("props")).get("pageProps")).get("report"))
-    return payload
+    report: dict[str, Any] = _as_dict(payload)
+    if "props" in report:
+        page = _as_dict(_as_dict(report.get("props")).get("pageProps"))
+        report = _as_dict(page.get("report"))
+    return report
 
 
 def _header_team(report: dict[str, Any], key: str) -> dict[str, Any]:
@@ -673,6 +674,14 @@ def nba_game_report(
     return parse_nba_game_report(report, pregame=pregame, return_as_pandas=return_as_pandas)
 
 
+def _scheduled_report_ids(schedule: pl.DataFrame, *, pregame: bool) -> list[str]:
+    """Keep the first occurrence of each eligible game in schedule order."""
+    status = 1 if pregame else 3
+    games = schedule.filter(pl.col("game_status") == status)
+    ids: list[str] = games["game_id"].unique(maintain_order=True).to_list()
+    return ids
+
+
 def nba_game_report_game_ids(season: int, *, pregame: bool = False) -> list[str]:
     """The season's game ids worth a blueprint request, from stats.nba.com's schedule.
 
@@ -711,8 +720,7 @@ def nba_game_report_game_ids(season: int, *, pregame: bool = False) -> list[str]
     if season < NBA_GAME_REPORT_FIRST_SEASON:
         raise ValueError(f"blueprint reports start with season {NBA_GAME_REPORT_FIRST_SEASON} (2026-27), got {season}")
     sched = nba_stats_scheduleleaguev2(league_id="00", season=f"{season - 1}-{season % 100:02d}")
-    status = 1 if pregame else 3
-    return sched.filter(pl.col("game_status") == status)["game_id"].unique(maintain_order=True).to_list()
+    return _scheduled_report_ids(sched, pregame=pregame)
 
 
 def nba_game_reports(

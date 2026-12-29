@@ -32,9 +32,9 @@ def _out(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFram
 
 
 def _competitor(comp: dict, home_away: str) -> dict:
-    for c in comp.get("competitors", []) or []:
-        if c.get("homeAway") == home_away:
-            return c
+    for competitor in comp.get("competitors", []) or []:
+        if isinstance(competitor, dict) and competitor.get("homeAway") == home_away:
+            return competitor
     return {}
 
 
@@ -612,7 +612,9 @@ def _paired_row(items: list[dict], n: int) -> str | None:
     if _read_form(items[n].get("text"))[1] == "handball":  # nobody was fouled
         return None
     if len(halves) == 1 and _other_halves(items, halves[0]) == [n]:
-        return _read_form(items[halves[0]].get("text"))[0].get("p")
+        fields = _read_form(items[halves[0]].get("text"))[0]
+        player = fields.get("p") if fields else None
+        return player if isinstance(player, str) else None
     return None
 
 

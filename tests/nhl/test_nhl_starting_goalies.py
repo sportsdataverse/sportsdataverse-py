@@ -23,6 +23,7 @@ from sportsdataverse.nhl.nhl_starting_goalies import (
     choice_probabilities,
     nhl_starting_goalies,
     starter_inputs,
+    team_game_codes,
 )
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "nhl_prediction"
@@ -51,6 +52,14 @@ def goalies(box, schedule) -> pl.DataFrame:
 @pytest.fixture(scope="module")
 def inputs(box, schedule) -> pl.DataFrame:
     return starter_inputs(box, schedule, 2027)
+
+
+def test_dense_team_game_codes_follow_candidate_order(inputs):
+    sides = inputs.select(SIDE).rows()
+    expected = {side: code for code, side in enumerate(sorted(set(sides)))}
+    codes = team_game_codes(inputs)
+    assert codes.dtype == np.int64
+    np.testing.assert_array_equal(codes, [expected[side] for side in sides])
 
 
 def test_schema_and_chances(goalies):

@@ -1430,6 +1430,29 @@ def nba_raw_store_season_frame(
     return parsed
 
 
+def _fetch_and_persist(path: Path, fetch: Callable[[], dict]) -> dict:
+    """Fill a writable local miss, leaving empty responses retryable."""
+    payload = fetch()
+    # Never persist an empty/dataless payload. A stats.nba.com fetch that
+    # returns a bare ``{}`` (a transient failure, an empty envelope, or a
+    # genuinely-dataless endpoint like gamerotation for very old games) is
+    # indistinguishable from a real capture once on disk, and a present file
+    # counts as a cache HIT that never refetches — so caching ``{}`` poisons
+    # the game permanently. Leaving it unwritten keeps it retryable. A valid
+    # payload for these endpoints always carries ``resultSets``/``resource``,
+    # so it is never falsy.
+    if not payload:
+        return payload
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.parent / (path.name + ".tmp")
+        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        logger.warning("raw store: persist failed for %s", path, exc_info=True)
+    return payload
+
+
 def _through_raw_store(
     endpoint: str,
     game_id: str,
@@ -1505,15 +1528,12 @@ def _through_raw_store(
                 "or drop read-only to allow a live fetch."
             )
         return fetch()
+    relative_path = _raw_store_relpath(endpoint, game_id, suffix)
+    stored = _store_get_json(root, relative_path)
     if _is_url_root(root):
-        # URL store: offline-authoritative and inherently read-only (you can't
-        # write to a URL). A root is a URL precisely where the live stats API is
-        # unreachable — GitHub Actions with no proxy — so a miss returns empty
-        # rather than falling back to a live fetch that would hang. The caller
-        # then skips that game/endpoint just as it does for a genuinely-absent one.
-        return _store_get_json(root, _raw_store_relpath(endpoint, game_id, suffix)) or {}
-    path = Path(root) / _raw_store_relpath(endpoint, game_id, suffix)
-    stored = _store_get_json(root, _raw_store_relpath(endpoint, game_id, suffix))
+        # URL stores are authoritative. Never fall back to a live API for a missing game.
+        return stored or {}
+    path = Path(root) / relative_path
     if stored is not None:
         return stored
     if ro:
@@ -1525,25 +1545,7 @@ def _through_raw_store(
             f"raw store read-only: no usable capture for endpoint {endpoint!r}, game {game_id!r} "
             f"(expected {path}). Capture it in the -raw repo, or drop read-only to allow a live fetch."
         )
-    payload = fetch()
-    # Never persist an empty/dataless payload. A stats.nba.com fetch that
-    # returns a bare ``{}`` (a transient failure, an empty envelope, or a
-    # genuinely-dataless endpoint like gamerotation for very old games) is
-    # indistinguishable from a real capture once on disk, and a present file
-    # counts as a cache HIT that never refetches — so caching ``{}`` poisons
-    # the game permanently. Leaving it unwritten keeps it retryable. A valid
-    # payload for these endpoints always carries ``resultSets``/``resource``,
-    # so it is never falsy.
-    if not payload:
-        return payload
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.parent / (path.name + ".tmp")
-        tmp.write_text(json.dumps(payload), encoding="utf-8")
-        os.replace(tmp, path)
-    except OSError:
-        logger.warning("raw store: persist failed for %s", path, exc_info=True)
-    return payload
+    return _fetch_and_persist(path, fetch)
 
 
 # ---------------------------------------------------------------------------

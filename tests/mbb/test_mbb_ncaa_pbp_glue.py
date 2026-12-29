@@ -507,6 +507,7 @@ def test_wisconsin_overtime_shot_credits() -> None:
     """Pin all shot and assist assignments from 28a379e7b09 for NCAA contest 6479592."""
     import hashlib
     import json
+    import math
     from pathlib import Path
 
     from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
@@ -527,6 +528,13 @@ def test_wisconsin_overtime_shot_credits() -> None:
     shots = create_shot_event_data(chart.name, chart.read_text(encoding="utf-8"), box)
     enriched = enrich_shot_events_with_pbp(shots, events, good, bad, box)
     assert (len(events), len(good), len(bad), len(enriched)) == (502, 23, 1, 136)
+    # Two simultaneous substitutions at 16:21 in the first half produce one 118-second stint.
+    (stint,) = [ev for ev in good + bad if round(ev.start_min * 60) == 219]
+    assert [p.code for p in stint.players_in] == ["AuRapp", "BrCarrington"]
+    assert [p.code for p in stint.players_out] == ["AnRohde", "AlBieliauska"]
+    assert {p.code for p in stint.players} == {"AuRapp", "BrCarrington", "JoBlackwell", "NiBoyd", "WiGarlock"}
+    assert round(stint.duration_mins * 60) == 118
+    assert math.isclose(sum(ev.duration_mins for ev in good + bad), 45.0)
     assert sum(shot.lineup_id is None for shot in enriched) == 1
     credits = [
         (

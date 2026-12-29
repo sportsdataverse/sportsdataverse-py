@@ -294,6 +294,48 @@ def _folded_two_point_attempt(play_df: pl.DataFrame) -> tuple[pl.Expr, pl.Expr]:
     return two_pt_good, two_pt_failed
 
 
+def _touchdown_with_kick() -> pl.Expr:
+    """Credit six for a miss, seven for a make, or the expected try value if unknown."""
+    # Use the parsed miss flag first. The legacy "(Name KICK)" form and the 2025+
+    # "#96 C.Hawkins kick attempt good" vendor form both indicate a made kick.
+    return (
+        pl.when((pl.col("xp_attempt") == True) & (pl.col("xp_made") == False))
+        .then(6.0)
+        .when(pl.col("text").str.to_lowercase().str.contains(r"kick\)") | (pl.col("xp_made") == True))
+        .then(7.0)
+        .otherwise(6.92)
+    )
+
+
+def _defensive_points(two_pt_good: pl.Expr, two_pt_failed: pl.Expr) -> pl.Expr:
+    """Points credited to the defense on a safety or a touchdown with its folded try."""
+    return (
+        pl.when(pl.col("text").str.to_lowercase().str.contains(r"(?i)safety"))
+        .then(2.0)
+        .when(two_pt_good)
+        .then(8.0)
+        .when(two_pt_failed)
+        .then(6.0)
+        .otherwise(_touchdown_with_kick())
+    )
+
+
+def _offensive_points(two_pt_good: pl.Expr, two_pt_failed: pl.Expr) -> pl.Expr:
+    """Net points for the offense, including a folded defensive return worth two."""
+    kind = pl.col("type.text").str.to_lowercase()
+    return (
+        pl.when(pl.col("defensive_two_point_conv") == True)
+        .then(4.0)  # Touchdown less the defensive return.
+        .when(two_pt_failed)
+        .then(6.0)
+        .when(two_pt_good)
+        .then(8.0)
+        .when(kind.str.contains(r"(?i)field goal") & kind.str.contains(r"(?i)good"))
+        .then(3.0)
+        .otherwise(_touchdown_with_kick())
+    )
+
+
 def _realize_scores(play_df: pl.DataFrame, ot_rows: pl.Expr) -> pl.DataFrame:
     """Replace field-position estimates with points realized or conceded on this play."""
     two_pt_good, two_pt_failed = _folded_two_point_attempt(play_df)
@@ -314,73 +356,11 @@ def _realize_scores(play_df: pl.DataFrame, ot_rows: pl.Expr) -> pl.DataFrame:
         # Defensive 2pt Conversion
         .when(pl.col("type.text").is_in(["Defensive 2pt Conversion"]))
         .then(-2)
-        # Safeties
-        .when(
-            (pl.col("type.text").is_in(defense_score_vec)).and_(
-                pl.col("text").str.to_lowercase().str.contains(r"(?i)safety"),
-            ),
-        )
-        .then(-2)
-        # Defense TD + Successful Two-Point Conversion
-        .when((pl.col("type.text").is_in(defense_score_vec)).and_(two_pt_good))
-        .then(-8)
-        # Defense TD + Failed Two-Point Conversion
-        .when((pl.col("type.text").is_in(defense_score_vec)).and_(two_pt_failed))
-        .then(-6)
-        # Defense TD + Kick/PAT Missed. Reads __add_xp_suffix_cols: the old text test
-        # matched an upper-case "PAT" against lower-cased text, so it never fired.
-        .when(
-            (pl.col("type.text").is_in(defense_score_vec))
-            .and_(pl.col("xp_attempt") == True)
-            .and_(pl.col("xp_made") == False),
-        )
-        .then(-6)
-        # Defense TD + Kick/PAT Good
-        .when(
-            (pl.col("type.text").is_in(defense_score_vec)).and_(
-                # "(Name KICK)"; xp_made adds the 2025+ vendor "#96 C.Hawkins kick attempt good"
-                pl.col("text").str.to_lowercase().str.contains(r"kick\)").or_(pl.col("xp_made") == True),
-            ),
-        )
-        .then(-7)
-        # Defense TD
+        # EP is reported from the team in possession at the start of the play.
         .when(pl.col("type.text").is_in(defense_score_vec))
-        .then(-6.92)
-        # Offense TD + a try the defense returned for two, folded into the row
-        # (defensive_two_point_conv above): 6 - 2
-        .when((pl.col("type.text").is_in(offense_score_vec)).and_(pl.col("defensive_two_point_conv") == True))
-        .then(4)
-        # Offense TD + Failed Two-Point Conversion
-        .when((pl.col("type.text").is_in(offense_score_vec)).and_(two_pt_failed))
-        .then(6)
-        # Offense TD + Successful Two-Point Conversion
-        .when((pl.col("type.text").is_in(offense_score_vec)).and_(two_pt_good))
-        .then(8)
-        # Offense Made FG
-        .when(
-            (pl.col("type.text").is_in(offense_score_vec))
-            .and_(pl.col("type.text").str.to_lowercase().str.contains(r"(?i)field goal"))
-            .and_(pl.col("type.text").str.to_lowercase().str.contains(r"(?i)good")),
-        )
-        .then(3)
-        # Offense TD + Kick/PAT Missed (see the defense branch)
-        .when(
-            (pl.col("type.text").is_in(offense_score_vec))
-            .and_(pl.col("xp_attempt") == True)
-            .and_(pl.col("xp_made") == False),
-        )
-        .then(6)
-        # Offense TD + Kick/PAT Good
-        .when(
-            (pl.col("type.text").is_in(offense_score_vec)).and_(
-                # "(Name KICK)"; xp_made adds the 2025+ vendor "#96 C.Hawkins kick attempt good"
-                pl.col("text").str.to_lowercase().str.contains(r"kick\)").or_(pl.col("xp_made") == True),
-            ),
-        )
-        .then(7)
-        # Offense TD
+        .then(-_defensive_points(two_pt_good, two_pt_failed))
         .when(pl.col("type.text").is_in(offense_score_vec))
-        .then(6.92)
+        .then(_offensive_points(two_pt_good, two_pt_failed))
         # Extra Point Good
         .when(pl.col("type.text").is_in(["Extra Point Good"]))
         .then(1)
