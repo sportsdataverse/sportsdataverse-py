@@ -255,6 +255,15 @@ def test_a_game_key_held_twice_is_left_unmatched():
     assert m["games"].height == 0 and m["players"].height == 0
 
 
+def test_duplicate_espn_game_key_cannot_supply_player_votes():
+    games, rosters = _nba_espn(2024, 401584775)
+    yahoo = parse_season("yahoo", "nba", 2024, RAW)
+    result = match_season(pl.concat([games, games]), rosters, yahoo)
+    assert result["teams"].height == 2
+    assert result["games"].is_empty() and result["players"].is_empty()
+    assert result["stats"]["espn_athletes"] == 0
+
+
 def test_with_alt_player_legs_fills_yahoo_and_skips_missing_providers(tmp_path):
     from sportsdataverse._crosswalk_alt import with_alt_player_legs
 

@@ -442,29 +442,27 @@ df.filter(pl.col("match_method") == "both").select("espn_game_id", "bart_muid").
 
 Build the MBB cross-source team crosswalk (ESPN / Fox / Torvik / KenPom / Yahoo).
 
-One row per ESPN team, keyed on `espn_team_id`. Fox joins on the
-normalized mascot name via `FOX_DISPLAY_ALIAS`; Torvik and KenPom
-each join on the normalized school name after `BART_ALIAS` /
-`KP_ALIAS`. The NCAA, ESPN play-by-play, Warren Nolan, 247Sports and
-Sports-Reference names (`NAME_COLUMNS`) come from the bundled
-`mbb_team_names.csv` (hoopR's `mbb_team_names`), joined on
-`espn_team_id`.
+Fox joins by normalized mascot (`FOX_DISPLAY_ALIAS`). Torvik
+and KenPom use the normalized school after `BART_ALIAS` and
+`KP_ALIAS`, respectively. Bundled `mbb_team_names.csv`
+(hoopR's `mbb_team_names`) adds NCAA, ESPN play-by-play, Warren
+Nolan, 247Sports and Sports-Reference names by `espn_team_id`.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `season` | `int \| None` | `None` | Season year (e.g. `2026`). Defaults to the most recent MBB season. |
-| `fox` | `DataFrame \| None` | `None` | Pre-fetched frame with `fox_team_id` / `fox_team_name` / `fox_section`. `None` fetches *season*'s conference standings live (`~sportsdataverse._crosswalk_basketball_sources.fox_season_teams`); Fox has none before 2017-18, so earlier seasons get null `fox_*`. Pass an empty frame to skip Fox. |
-| `bart` | `DataFrame \| None` | `None` | Pre-fetched `torvik_ratings()` frame. `None` fetches live; Torvik starts in 2008, so earlier seasons get null `bart_*`. |
-| `kenpom` | `DataFrame \| None` | `None` | KenPom teams frame with `Team` / `Conf`. `None` (the default) uses the KenPom team/conference directory bundled with sdv-py (hoopR's `teams_links`, seasons 2002-2027), filtered to *season*. A season the bundle does not carry gets null `kp_*` columns -- never another season's labels. Pass an empty frame to skip KenPom. No KenPom subscription or credential is involved: the bundled data is the public directory, not ratings. |
+| `fox` | `DataFrame \| None` | `None` | Frame with `fox_team_id` / `fox_team_name` / `fox_section`. `None` fetches standings via `~sportsdataverse._crosswalk_basketball_sources.fox_season_teams`. Before 2017-18, `fox_*` columns are null. |
+| `bart` | `DataFrame \| None` | `None` | Pre-fetched `torvik_ratings()` frame. `None` fetches live. Before 2008, `bart_*` columns are null. |
+| `kenpom` | `DataFrame \| None` | `None` | Frame with `Team` / `Conf`. `None` uses the public KenPom directory (hoopR's `teams_links`, 2002-2027) for this season only. Uncovered seasons get null `kp_*`. This directory contains no ratings and requires no subscription or credentials. |
 | `return_as_pandas` | `bool` | `False` | Return pandas instead of polars. |
-| `strict` | `bool` | `False` | Accepted for parity with the schedule and player crosswalks, which forward it; the team build has no per-item fetch loop to relax, so every source failure raises. |
-| `yahoo` | `bool` | `False` | Fill `yahoo_team_id` / `yahoo_team_name` from Yahoo's Division I listing (one call), joined on the full name, then the school, then the nickname. A failed Yahoo fetch logs a warning and leaves them null; Yahoo teams no ESPN team took are logged. |
+| `strict` | `bool` | `False` | Accepted for parity with schedule and player crosswalks. The team build has no per-item fetch loop to relax. |
+| `yahoo` | `bool` | `False` | Fill `yahoo_team_id` / `yahoo_team_name` from one Division I listing, matching full name, school, then nickname. A failed fetch warns and leaves both null. Unused Yahoo teams are logged. |
 
 **Returns**
 
-`pl.DataFrame` (or pandas), one row per ESPN team, with `TEAM_COLUMNS`.
+One row per ESPN team with `TEAM_COLUMNS` in Polars or pandas.
 
 | col_name | type | description |
 |---|---|---|
@@ -500,7 +498,7 @@ Sports-Reference names (`NAME_COLUMNS`) come from the bundled
 
 | Exception | Description |
 |---|---|
-| `CrosswalkSourceError` | A source that was not passed in pre-fetched could not be produced: Fox or Torvik failed, or returned no teams for a season they cover, or the conference reference, ESPN's Division I index or the published schedule for *season* could not be read (the newest season's schedule appears in October). Building on a missing source would emit a well-formed crosswalk whose columns are silently all-null, so it fails here instead. Pass an explicit empty frame (`fox=pl.DataFrame()`) to opt Fox, Torvik or KenPom out. |
+| `CrosswalkSourceError` | A required source failed, including a missing conference reference, ESPN index or schedule (new seasons appear in October), or Fox or Torvik returned no teams in a covered year. Pass an empty frame (e.g. `fox=pl.DataFrame()`) to opt out of Fox, Torvik or KenPom. |
 
 **Example**
 

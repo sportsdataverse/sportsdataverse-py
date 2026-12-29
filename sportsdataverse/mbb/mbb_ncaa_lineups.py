@@ -500,6 +500,45 @@ def _venue_counts(
     return out.with_columns([pl.col(c).cast(pl.Float64) for c in cnt])
 
 
+def _lineup_events(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Exclude incomplete fives and substitutions before canonicalizing the on-court players."""
+    # all_functions.R:1947-1952 — drop rows with missing on-court players and
+    # substitution rows. R's `!Event_Type %in% c(...)` keeps NA event types.
+    df = pbp.filter(pl.all_horizontal([pl.col(c).is_not_null() for c in _LINEUP_INPUT_COLS]))
+    is_sub = pl.col("event_type").is_in(["Enters Game", "Leaves Game"]).fill_null(False)
+    df = df.filter(~is_sub)
+
+    # all_functions.R:1955-1964 — row-wise alphabetical (C-locale byte) sort of
+    # each five; R chr-coerces the whole frame doing so, we keep dtypes.
+    return (
+        df.with_columns(
+            pl.concat_list([pl.col(c) for c in _HOME_COLS]).list.sort().alias("_hs"),
+            pl.concat_list([pl.col(c) for c in _AWAY_COLS]).list.sort().alias("_as"),
+        )
+        .with_columns(
+            [pl.col("_hs").list.get(i).alias(c) for i, c in enumerate(_HOME_COLS)]
+            + [pl.col("_as").list.get(i).alias(c) for i, c in enumerate(_AWAY_COLS)]
+        )
+        .drop("_hs", "_as")
+    )
+
+
+def _lineup_counts(df: pl.DataFrame, rim_types: Sequence[str], include_transition: bool) -> pl.DataFrame:
+    """Combine home and away contributions before deriving ratios or rounding minutes."""
+    home = _venue_counts(df, "home", "away", rim_types, include_transition)
+    away = _venue_counts(df, "away", "home", rim_types, include_transition)
+    cnt_cols = [c for c in home.columns if c not in _KEY_COLS]
+
+    # all_functions.R:2349-2351 — cross-venue combine; dplyr emits groups in
+    # C-locale sorted key order, matched by polars' byte-wise sort.
+    return (
+        pl.concat([home, away])
+        .group_by(list(_KEY_COLS))
+        .agg([pl.col(c).sum() for c in cnt_cols])
+        .sort(list(_KEY_COLS), nulls_last=True)
+    )
+
+
 @overload
 def ncaa_mbb_lineups(
     pbp: pl.DataFrame,
@@ -587,38 +626,7 @@ def ncaa_mbb_lineups(
     """
     rim_types = RIM_TYPES_FIXED if fix_tip_in else RIM_TYPES_LITERAL
 
-    # all_functions.R:1947-1952 — drop rows with missing on-court players and
-    # substitution rows. R's `!Event_Type %in% c(...)` keeps NA event types.
-    df = pbp.filter(pl.all_horizontal([pl.col(c).is_not_null() for c in _LINEUP_INPUT_COLS]))
-    is_sub = pl.col("event_type").is_in(["Enters Game", "Leaves Game"]).fill_null(False)
-    df = df.filter(is_sub == False)  # noqa: E712 — explicit bool mask
-
-    # all_functions.R:1955-1964 — row-wise alphabetical (C-locale byte) sort of
-    # each five; R chr-coerces the whole frame doing so, we keep dtypes.
-    df = (
-        df.with_columns(
-            pl.concat_list([pl.col(c) for c in _HOME_COLS]).list.sort().alias("_hs"),
-            pl.concat_list([pl.col(c) for c in _AWAY_COLS]).list.sort().alias("_as"),
-        )
-        .with_columns(
-            [pl.col("_hs").list.get(i).alias(c) for i, c in enumerate(_HOME_COLS)]
-            + [pl.col("_as").list.get(i).alias(c) for i, c in enumerate(_AWAY_COLS)]
-        )
-        .drop("_hs", "_as")
-    )
-
-    home = _venue_counts(df, "home", "away", rim_types, include_transition)
-    away = _venue_counts(df, "away", "home", rim_types, include_transition)
-    cnt_cols = [c for c in home.columns if c not in _KEY_COLS]
-
-    # all_functions.R:2349-2351 — cross-venue combine; dplyr emits groups in
-    # C-locale sorted key order, matched by polars' byte-wise sort.
-    out = (
-        pl.concat([home, away])
-        .group_by(list(_KEY_COLS))
-        .agg([pl.col(c).sum() for c in cnt_cols])
-        .sort(list(_KEY_COLS), nulls_last=True)
-    )
+    out = _lineup_counts(_lineup_events(pbp), rim_types, include_transition)
 
     derived = [_eposs_expr()] + _derived_exprs()
     round_cols = list(STAT_COLUMNS)

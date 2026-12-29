@@ -28,6 +28,47 @@ def _empty() -> pl.DataFrame:
     return pl.DataFrame({c: pl.Series([], dtype=d) for c, d in FOUL_DRAWING_SCHEMA.items()})
 
 
+def _expected_trips(player_mix: pl.DataFrame) -> pl.DataFrame:
+    """Apply possession-weighted league trip rates to each player's play mix."""
+    mix = player_mix.select(
+        pl.col("player_id").cast(pl.Int64),
+        pl.col("play_type"),
+        pl.col("poss").cast(pl.Float64),
+        pl.col("ft_freq").cast(pl.Float64),
+    )
+    lg_rate = mix.group_by("play_type").agg(
+        ((pl.col("ft_freq") * pl.col("poss")).sum() / pl.col("poss").sum()).alias("lg_ft_rate")
+    )
+    return (
+        mix.join(lg_rate, on="play_type", how="left")
+        .with_columns((pl.col("poss") * pl.col("lg_ft_rate")).alias("component"))
+        .group_by("player_id")
+        .agg(pl.col("component").sum().alias("expected_fta"))
+    )
+
+
+def _calibrated_rates(base: pl.DataFrame, expected: pl.DataFrame) -> pl.DataFrame:
+    """Calibrate trips to observed attempts, using base possessions for the residual."""
+    observed = base.select(
+        pl.col("player_id").cast(pl.Int64), pl.col("fta").cast(pl.Float64), pl.col("poss").cast(pl.Float64)
+    )
+    assert observed.schema["player_id"] == expected.schema["player_id"]  # join-key dtype guard
+
+    joined = observed.join(expected, on="player_id", how="left").with_columns(pl.col("expected_fta").fill_null(0.0))
+    # Synergy's ft_freq counts FT-drawing *trips*, not individual FTA (a shooting foul is
+    # commonly a 2-shot trip); self-normalize the trip-based raw estimate to real FTA units
+    # via a data-derived scale (Sigma actual / Sigma raw) rather than a hard-coded
+    # attempts-per-trip constant -- this is what makes calibration hold by construction.
+    raw_total = float(joined["expected_fta"].sum())
+    actual_total = float(joined["fta"].sum())
+    scale = actual_total / raw_total if raw_total > 0 else 1.0
+    return joined.with_columns(
+        (pl.col("expected_fta") * scale).alias("expected_fta"),
+    ).with_columns(
+        (100.0 * (pl.col("fta") - pl.col("expected_fta")) / pl.col("poss")).alias("foul_draw_skill"),
+    )
+
+
 def nba_foul_drawing(
     season: str,
     *,
@@ -103,38 +144,7 @@ def nba_foul_drawing(
     if base is None or base.is_empty() or player_mix is None or player_mix.is_empty():
         return _empty()
 
-    mix = player_mix.select(
-        pl.col("player_id").cast(pl.Int64),
-        pl.col("play_type"),
-        pl.col("poss").cast(pl.Float64),
-        pl.col("ft_freq").cast(pl.Float64),
-    )
-    lg_rate = mix.group_by("play_type").agg(
-        ((pl.col("ft_freq") * pl.col("poss")).sum() / pl.col("poss").sum()).alias("lg_ft_rate")
-    )
-    expected = (
-        mix.join(lg_rate, on="play_type", how="left")
-        .with_columns((pl.col("poss") * pl.col("lg_ft_rate")).alias("component"))
-        .group_by("player_id")
-        .agg(pl.col("component").sum().alias("expected_fta"))
-    )
-
-    b = base.select(pl.col("player_id").cast(pl.Int64), pl.col("fta").cast(pl.Float64), pl.col("poss").cast(pl.Float64))
-    assert b.schema["player_id"] == expected.schema["player_id"]  # join-key dtype guard
-
-    joined = b.join(expected, on="player_id", how="left").with_columns(pl.col("expected_fta").fill_null(0.0))
-    # Synergy's ft_freq counts FT-drawing *trips*, not individual FTA (a shooting foul is
-    # commonly a 2-shot trip); self-normalize the trip-based raw estimate to real FTA units
-    # via a data-derived scale (Sigma actual / Sigma raw) rather than a hard-coded
-    # attempts-per-trip constant -- this is what makes calibration hold by construction.
-    raw_total = float(joined["expected_fta"].sum())
-    actual_total = float(joined["fta"].sum())
-    scale = actual_total / raw_total if raw_total > 0 else 1.0
-    out = joined.with_columns(
-        (pl.col("expected_fta") * scale).alias("expected_fta"),
-    ).with_columns(
-        (100.0 * (pl.col("fta") - pl.col("expected_fta")) / pl.col("poss")).alias("foul_draw_skill"),
-    )
+    out = _calibrated_rates(base, _expected_trips(player_mix))
 
     if advanced is not None and not advanced.is_empty() and "pfd" in advanced.columns:
         adv = advanced.select(pl.col("player_id").cast(pl.Int64), pl.col("pfd").cast(pl.Float64))

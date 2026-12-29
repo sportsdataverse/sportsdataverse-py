@@ -325,7 +325,7 @@ def team_fullname_to_abbr(name: str) -> str | None:
     return NHL_TEAM_FULLNAME_TO_ABBR.get(name)
 
 
-def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarray:
+def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarray[tuple[int], np.dtype[np.float64]]:
     """Solve the weighted ridge normal equations ``(X'WX + lam*I)^-1 X'Wy``.
 
     Dense path (``numpy.linalg.solve``) for small/dense ``X``; a direct sparse solve
@@ -361,6 +361,7 @@ def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarr
     """
     y = np.asarray(y, float)
     w = np.asarray(w, float)
+    beta: np.ndarray[tuple[int], np.dtype[np.float64]]
     if sp.issparse(X):
         W = sp.diags(w)
         A = (X.T @ W @ X).tocsc()
@@ -375,4 +376,5 @@ def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarr
     X = np.asarray(X, float)
     A = X.T @ (w[:, None] * X) + lam * np.eye(X.shape[1])
     b = X.T @ (w * y)
-    return np.linalg.solve(A, b)
+    beta = np.linalg.solve(A, b)
+    return beta

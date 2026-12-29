@@ -15,26 +15,50 @@ from pathlib import PurePosixPath
 from tools.codegen import generate
 
 
+def _doc_consumers(homes: dict[tuple[str, ...], str]) -> dict[str, set[str]]:
+    """Index real exports once per check, including callable aliases across leagues."""
+    consumers: dict[str, set[str]] = {}
+    for home, league in homes.items():
+        # Loader-only pages need not have an importable package.
+        if league not in generate._COVERAGE_LEAGUES:
+            continue
+        for _, fn in generate._module_public_callables(".".join(home)):
+            consumers.setdefault(fn.__module__, set()).add(league)
+    return consumers
+
+
+def _owner(source: PurePosixPath, homes: dict[tuple[str, ...], str]) -> str | None:
+    """Identify an owning league, leaving shared and ambiguous inputs for a full check."""
+    parts = source.parts
+    if ".." in parts:
+        return None
+    if len(parts) >= 4 and parts[:2] == ("docs", "docs"):
+        return parts[2]
+    # A removed re-export is invisible in today's module inventory.
+    if len(parts) < 3 or parts[0] != "sportsdataverse" or source.suffix != ".py" or source.name == "__init__.py":
+        return None
+    return homes.get(parts[1:3]) or homes.get(parts[1:2])
+
+
 def changed_leagues(paths: list[str], leagues: list[str], *, before_full: bool = False) -> set[str] | None:
-    """A shared generator, top-level export or unknown path needs a full render."""
-    scopes = set()
+    """Resolve source owners and every league that renders their public callables."""
+    scopes: set[str] = set()
+    modules: set[str] = set()
     homes = {tuple(generate._league_module(league).split(".")): league for league in leagues}
     for path in paths:
-        parts = PurePosixPath(path.replace("\\", "/")).parts
-        if len(parts) >= 3 and parts[0] == "sportsdataverse":
-            scope = homes.get(parts[1:3], parts[1]) if len(parts) >= 4 else parts[1]
-        elif len(parts) >= 4 and parts[:2] == ("docs", "docs"):
-            scope = parts[2]
-        else:
-            scope = None
-        if scope not in leagues or ".." in parts:
+        source = PurePosixPath(path.replace("\\", "/"))
+        scope = _owner(source, homes)
+        if not scope or scope not in leagues:
             if before_full:
                 continue
             return None
         scopes.add(scope)
-        # WBB re-exports these functions and their docstrings verbatim.
-        if scope == "mbb" and parts[2:] in {("mbb_ratings.py",), ("mbb_rapm.py",)} and "wbb" in leagues:
-            scopes.add("wbb")
+        if source.suffix == ".py":
+            modules.add(".".join(source.with_suffix("").parts))
+    if modules:
+        consumers = _doc_consumers(homes)
+        for module in modules:
+            scopes.update(consumers.get(module, ()))
     return scopes or None
 
 
@@ -51,6 +75,11 @@ def render_scopes(scopes: set[str], leagues: list[str]) -> dict[str, str]:
 
 def check(paths: list[str], *, before_full: bool = False) -> list[str]:
     leagues = generate._doc_leagues()
+    # Current exports cannot identify consumers of a deleted module.
+    if not before_full and any(
+        path.endswith(".py") and not (generate.ROOT / path.replace("\\", "/")).is_file() for path in paths
+    ):
+        return generate._docs_stale()
     scopes = changed_leagues(paths, leagues, before_full=before_full)
     if scopes is None:
         if before_full:

@@ -225,10 +225,12 @@ def _league_pbp_loader(league: str) -> _SeasonLoader:
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_pbp
 
-        return load_ncaa_wbb_pbp
-    from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
+        loader: _SeasonLoader = load_ncaa_wbb_pbp
+    else:
+        from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
 
-    return load_ncaa_mbb_pbp
+        loader = load_ncaa_mbb_pbp
+    return loader
 
 
 def _league_loaders(league: str) -> tuple[_SeasonLoader, _SeasonLoader, _SeasonLoader]:

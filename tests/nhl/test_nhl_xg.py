@@ -68,3 +68,19 @@ def test_missing_booster_features_rejected_on_real_shots():
     for name in ("shot_distance", "shot_angle"):
         with pytest.raises(ValueError, match=name):
             nhl_xg(_pbp().drop(name), model_dir=MODELS)
+
+
+def test_feature_matrix_respects_trained_column_order_on_real_shots():
+    import numpy as np
+
+    from sportsdataverse.nhl.nhl_xg import _feature_matrix, load_xg_models
+
+    models = load_xg_models(MODELS)
+    shots = prepare_xg_features(_pbp())
+    for state, key in ((True, "feats_5v5"), (False, "feats_st")):
+        group = shots.filter((pl.col("strength_state") == "5v5") == state)
+        columns = models[key]
+        expected = group.select(columns).cast(pl.Float64).fill_null(0).to_numpy().astype(np.float32)
+        matrix = _feature_matrix(group, columns)
+        assert group.height > 0 and matrix.dtype == np.float32
+        np.testing.assert_array_equal(matrix, expected)

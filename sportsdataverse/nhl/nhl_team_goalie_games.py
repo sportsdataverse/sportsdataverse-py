@@ -498,7 +498,7 @@ def _context_rows(
     """One row per shot, in the column order of :func:`nhl_shot_shift_context`."""
     rows: list[tuple] = []
     for g, c in found:
-        since = np.full(c.on.shape, -1, dtype=np.int32)
+        since: np.ndarray[tuple[int, int], np.dtype[np.int32]] = np.full(c.on.shape, -1, dtype=np.int32)
         for r, start, stop in c.shifts:
             since[r, start:stop] = start
         kind = np.array(["G" if k else pos.get(i, "F") for i, k in zip(c.players, c.goalie, strict=True)])

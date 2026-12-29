@@ -175,3 +175,20 @@ def test_top_k_ids_keeps_native_identity_values_from_tracking_feed():
     joined = frame.join(subset, on="PLAYER_ID", how="left")
     ids = top_k_ids(joined, "REB", "matched_id", k=joined.height)
     assert ids.count(None) == frame.height - subset.height
+
+
+def test_rim_tracking_skips_missing_season_and_deduplicates_season_labels():
+    from polars.testing import assert_frame_equal
+
+    raw = _load_fixture("leaguedashptstats_defense_2324.json")
+    expected = nba_tracking_rim_protect_value(2024, by_position=False, _get_fn=lambda **kw: raw)
+    calls = []
+
+    def fetch(**kwargs):
+        calls.append(kwargs["season"])
+        return raw if kwargs["season"] == "2023-24" else {}
+
+    actual = nba_tracking_rim_protect_value([2023, 2024, "2023-24"], by_position=False, _get_fn=fetch)
+    assert calls == ["2022-23", "2023-24"]
+    assert expected.height == 572
+    assert_frame_equal(actual, expected)

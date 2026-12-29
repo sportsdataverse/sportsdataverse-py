@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import io
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import polars as pl
 
@@ -350,6 +350,48 @@ def _team_names() -> pl.DataFrame:
     return _TEAM_NAMES_CACHE["all"]
 
 
+def _espn_team_keys(espn: pl.DataFrame) -> pl.DataFrame:
+    """Preserve the first ESPN directory row per ID, with mascot and school keys."""
+    espn = espn.unique(subset=["team_id"], keep="first", maintain_order=True)
+    ct_keys = [normalize_college_team(v) for v in espn["team"].to_list()]
+    return espn.select(
+        pl.col("team_id").cast(pl.Int32).alias("espn_team_id"),
+        pl.col("abbreviation").cast(pl.Utf8).alias("espn_abbreviation"),
+        pl.col("display_name").cast(pl.Utf8).alias("espn_display_name"),
+        pl.col("short_name").cast(pl.Utf8).alias("espn_short_name"),
+        pl.col("team").cast(pl.Utf8).alias("espn_location"),
+        pl.col("mascot").cast(pl.Utf8).alias("espn_mascot"),
+        (
+            pl.col("conference_name").cast(pl.Utf8)
+            if "conference_name" in espn.columns
+            else pl.lit(None, dtype=pl.Utf8)
+        ).alias("espn_conference"),
+    ).with_columns(
+        pl.Series("fox_key", [normalize_team(v) for v in espn["display_name"].to_list()], dtype=pl.Utf8),
+        pl.Series("ct_key_bart", ct_keys, dtype=pl.Utf8),
+        pl.Series("ct_key_kp", ct_keys, dtype=pl.Utf8),
+    )
+
+
+def _rating_directory(frame: pl.DataFrame | None, source: Literal["bart", "kp"]) -> pl.DataFrame:
+    """Keep the first team per normalized school name after provider-specific aliases."""
+    key = f"ct_key_{source}"
+    if frame is None or frame.is_empty():
+        return pl.DataFrame(schema={f"{source}_team": pl.Utf8, f"{source}_conf": pl.Utf8, key: pl.Utf8})
+
+    team_col = "Team" if source == "kp" and "Team" in frame.columns else "team"
+    conf_col = "Conf" if source == "kp" and "Conf" in frame.columns else "conf"
+    keys = _kp_keys if source == "kp" else _bart_keys
+    return (
+        frame.select(
+            pl.col(team_col).cast(pl.Utf8).alias(f"{source}_team"),
+            pl.col(conf_col).cast(pl.Utf8).alias(f"{source}_conf"),
+        )
+        .with_columns(pl.Series(key, keys(frame[team_col].to_list()), dtype=pl.Utf8))
+        .unique(subset=[key], keep="first", maintain_order=True)
+    )
+
+
 def _assemble_team_crosswalk(
     espn: pl.DataFrame,
     fox: pl.DataFrame | None,
@@ -373,26 +415,7 @@ def _assemble_team_crosswalk(
     Returns:
         ``pl.DataFrame`` with :data:`TEAM_COLUMNS`.
     """
-    espn = espn.unique(subset=["team_id"], keep="first", maintain_order=True)
-    ct_keys = [normalize_college_team(v) for v in espn["team"].to_list()]
-    espn2 = espn.select(
-        pl.col("team_id").cast(pl.Int32).alias("espn_team_id"),
-        pl.col("abbreviation").cast(pl.Utf8).alias("espn_abbreviation"),
-        pl.col("display_name").cast(pl.Utf8).alias("espn_display_name"),
-        pl.col("short_name").cast(pl.Utf8).alias("espn_short_name"),
-        pl.col("team").cast(pl.Utf8).alias("espn_location"),
-        pl.col("mascot").cast(pl.Utf8).alias("espn_mascot"),
-        (
-            pl.col("conference_name").cast(pl.Utf8)
-            if "conference_name" in espn.columns
-            else pl.lit(None, dtype=pl.Utf8)
-        ).alias("espn_conference"),
-    ).with_columns(
-        pl.Series("fox_key", [normalize_team(v) for v in espn["display_name"].to_list()], dtype=pl.Utf8),
-        pl.Series("ct_key_bart", ct_keys, dtype=pl.Utf8),
-        pl.Series("ct_key_kp", ct_keys, dtype=pl.Utf8),
-    )
-
+    espn2 = _espn_team_keys(espn)
     if fox is None or fox.height == 0:
         fox2 = pl.DataFrame(
             schema={"fox_team_id": pl.Utf8, "fox_team_name": pl.Utf8, "fox_section": pl.Utf8, "fox_key": pl.Utf8}
@@ -409,32 +432,8 @@ def _assemble_team_crosswalk(
             .unique(subset=["fox_key"], keep="first", maintain_order=True)
         )
 
-    if bart is None or bart.height == 0:
-        bart2 = pl.DataFrame(schema={"bart_team": pl.Utf8, "bart_conf": pl.Utf8, "ct_key_bart": pl.Utf8})
-    else:
-        bart2 = (
-            bart.select(
-                pl.col("team").cast(pl.Utf8).alias("bart_team"),
-                pl.col("conf").cast(pl.Utf8).alias("bart_conf"),
-            )
-            .with_columns(pl.Series("ct_key_bart", _bart_keys(bart["team"].to_list()), dtype=pl.Utf8))
-            .unique(subset=["ct_key_bart"], keep="first", maintain_order=True)
-        )
-
-    if kp is None or kp.height == 0:
-        kp2 = pl.DataFrame(schema={"kp_team": pl.Utf8, "kp_conf": pl.Utf8, "ct_key_kp": pl.Utf8})
-    else:
-        team_col = "Team" if "Team" in kp.columns else "team"
-        conf_col = "Conf" if "Conf" in kp.columns else "conf"
-        kp2 = (
-            kp.select(
-                pl.col(team_col).cast(pl.Utf8).alias("kp_team"),
-                pl.col(conf_col).cast(pl.Utf8).alias("kp_conf"),
-            )
-            .with_columns(pl.Series("ct_key_kp", _kp_keys(kp[team_col].to_list()), dtype=pl.Utf8))
-            .unique(subset=["ct_key_kp"], keep="first", maintain_order=True)
-        )
-
+    bart2 = _rating_directory(bart, "bart")
+    kp2 = _rating_directory(kp, "kp")
     names2 = _team_names().select("espn_team_id", *NAME_COLUMNS)
     assert names2.schema["espn_team_id"] == espn2.schema["espn_team_id"]
 
@@ -565,6 +564,27 @@ def _assemble_schedule_crosswalk(
     )
 
 
+def _team_crosswalk_for_season(
+    season: int,
+    fox: pl.DataFrame | None,
+    bart: pl.DataFrame | None,
+    kenpom: pl.DataFrame | None,
+    kwargs: dict[str, Any],
+) -> pl.DataFrame:
+    """Resolve only missing sources. An explicitly empty frame opts that provider out."""
+    espn = espn_team_directory("mbb", season=season, **kwargs)
+    if fox is None:
+        fox = require_source(f"fox_season_teams('mbb', {season})", lambda: fox_season_teams("mbb", season, **kwargs))
+    if bart is None:
+        # torvik_teams imports the provider itself, so a missing/broken torvik
+        # module surfaces as CrosswalkSourceError, and a caller who supplied
+        # `bart` never pays for (or trips over) the import at all.
+        bart = require_source(f"torvik_ratings(year={season})", lambda: torvik_teams("mbb", season, **kwargs))
+    if kenpom is None:
+        kenpom = _kenpom_teams(season)
+    return _assemble_team_crosswalk(espn, fox, bart, kenpom, season)
+
+
 def mbb_team_crosswalk(
     season: int | None = None,
     *,
@@ -578,75 +598,54 @@ def mbb_team_crosswalk(
 ) -> pl.DataFrame | pd.DataFrame:
     """Build the MBB cross-source team crosswalk (ESPN / Fox / Torvik / KenPom / Yahoo).
 
-    One row per ESPN team, keyed on ``espn_team_id``. Fox joins on the
-    normalized mascot name via :data:`FOX_DISPLAY_ALIAS`; Torvik and KenPom
-    each join on the normalized school name after :data:`BART_ALIAS` /
-    :data:`KP_ALIAS`. The NCAA, ESPN play-by-play, Warren Nolan, 247Sports and
-    Sports-Reference names (:data:`NAME_COLUMNS`) come from the bundled
-    ``mbb_team_names.csv`` (hoopR's ``mbb_team_names``), joined on
-    ``espn_team_id``.
+    Fox joins by normalized mascot (:data:`FOX_DISPLAY_ALIAS`). Torvik
+    and KenPom use the normalized school after :data:`BART_ALIAS` and
+    :data:`KP_ALIAS`, respectively. Bundled ``mbb_team_names.csv``
+    (hoopR's ``mbb_team_names``) adds NCAA, ESPN play-by-play, Warren
+    Nolan, 247Sports and Sports-Reference names by ``espn_team_id``.
 
     Args:
-        season: Season year (e.g. ``2026``). Defaults to the most recent MBB
-            season.
-        fox: Pre-fetched frame with ``fox_team_id`` / ``fox_team_name`` /
-            ``fox_section``. ``None`` fetches *season*'s conference standings
-            live (:func:`~sportsdataverse._crosswalk_basketball_sources.fox_season_teams`);
-            Fox has none before 2017-18, so earlier seasons get null ``fox_*``.
-            Pass an empty frame to skip Fox.
-        bart: Pre-fetched ``torvik_ratings()`` frame. ``None`` fetches live;
-            Torvik starts in 2008, so earlier seasons get null ``bart_*``.
-        kenpom: KenPom teams frame with ``Team`` / ``Conf``. ``None`` (the
-            default) uses the KenPom team/conference directory bundled with
-            sdv-py (hoopR's ``teams_links``, seasons 2002-2027), filtered to
-            *season*. A season the bundle does not carry gets null ``kp_*``
-            columns -- never another season's labels. Pass an empty frame to
-            skip KenPom. No KenPom subscription or credential is involved: the
-            bundled data is the public directory, not ratings.
+        season: Season year (e.g. ``2026``). Defaults to the most recent MBB season.
+        fox: Frame with ``fox_team_id`` / ``fox_team_name`` / ``fox_section``.
+            ``None`` fetches standings via
+            :func:`~sportsdataverse._crosswalk_basketball_sources.fox_season_teams`.
+            Before 2017-18, ``fox_*`` columns are null.
+        bart: Pre-fetched ``torvik_ratings()`` frame. ``None`` fetches live.
+            Before 2008, ``bart_*`` columns are null.
+        kenpom: Frame with ``Team`` / ``Conf``. ``None`` uses the public
+            KenPom directory (hoopR's ``teams_links``, 2002-2027) for this
+            season only. Uncovered seasons get null ``kp_*``. This directory
+            contains no ratings and requires no subscription or credentials.
         return_as_pandas: Return pandas instead of polars.
-        strict: Accepted for parity with the schedule and player crosswalks,
-            which forward it; the team build has no per-item fetch loop to
-            relax, so every source failure raises.
-        yahoo: Fill ``yahoo_team_id`` / ``yahoo_team_name`` from Yahoo's
-            Division I listing (one call), joined on the full name, then the
-            school, then the nickname. A failed Yahoo fetch logs a warning and
-            leaves them null; Yahoo teams no ESPN team took are logged.
+        strict: Accepted for parity with schedule and player crosswalks.
+            The team build has no per-item fetch loop to relax.
+        yahoo: Fill ``yahoo_team_id`` / ``yahoo_team_name`` from one Division I
+            listing, matching full name, school, then nickname. A failed fetch
+            warns and leaves both null. Unused Yahoo teams are logged.
         **kwargs: Forwarded to the underlying HTTP calls.
 
     Returns:
-        ``pl.DataFrame`` (or pandas), one row per ESPN team, with
-        :data:`TEAM_COLUMNS`.
+        One row per ESPN team with :data:`TEAM_COLUMNS` in Polars or pandas.
 
     Note:
-        Every source is read AS OF *season*. ``espn_conference`` is the
-        conference the team was in that season under that season's name, from
-        the SDV reference release (``mbb_groups``; see
-        :func:`~sportsdataverse._crosswalk_basketball_sources.sdv_conference_map`).
-        The rows are that season's Division I members: ESPN's Division I group
-        for the season (a team only the group lists needs ten games that
-        season, which leaves out Hartford 2024-2027 and St. Francis Brooklyn
-        2024), the reference's teams, and any team whose own side of
-        at least ten games in the season's schedule carries a Division I
-        conference id (see
-        :func:`~sportsdataverse._crosswalk_basketball_sources.espn_team_directory`).
-        Names are ESPN's current ones for teams it still lists, else the
-        season's.
-        ``fox_section`` is that season's Fox conference, nulled where Fox lists
-        the team under the conference it moved to the next season (see
-        :func:`~sportsdataverse._crosswalk_basketball_sources.drop_unconfirmed_fox_sections`).
-        The :data:`NAME_COLUMNS` are the exception: each team has one set of
-        names (as the 2023 source recorded them, so some predate a rename),
-        applied to every season; an unknown name is null, never a guess.
+        ``espn_conference`` follows the season's ``mbb_groups`` reference
+        (:func:`~sportsdataverse._crosswalk_basketball_sources.sdv_conference_map`).
+        Members include reference teams, ESPN Division I group members and
+        teams with a Division I conference ID on their own side of at least
+        ten games. Group-only teams need ten games too, excluding Hartford
+        2024-2027 and St. Francis Brooklyn 2024. ESPN uses current names
+        where listed and season names otherwise. See
+        :func:`~sportsdataverse._crosswalk_basketball_sources.espn_team_directory`.
+        ``fox_section`` is null for conference changes shown one season early
+        (:func:`~sportsdataverse._crosswalk_basketball_sources.drop_unconfirmed_fox_sections`).
+        :data:`NAME_COLUMNS` retain 2023 names across seasons, with unknowns null.
 
     Raises:
-        CrosswalkSourceError: A source that was not passed in pre-fetched could
-            not be produced: Fox or Torvik failed, or returned no teams for a
-            season they cover, or the conference reference, ESPN's Division I
-            index or the published schedule for *season* could not be read (the
-            newest season's schedule appears in October). Building on a missing source would emit a well-formed
-            crosswalk whose columns are silently all-null, so it fails here
-            instead. Pass an explicit empty frame (``fox=pl.DataFrame()``) to
-            opt Fox, Torvik or KenPom out.
+        CrosswalkSourceError: A required source failed, including a missing
+            conference reference, ESPN index or schedule (new seasons appear
+            in October), or Fox or Torvik returned no teams in a covered year.
+            Pass an empty frame (e.g. ``fox=pl.DataFrame()``) to opt out of
+            Fox, Torvik or KenPom.
 
     Example:
         Quick start::
@@ -674,17 +673,7 @@ def mbb_team_crosswalk(
     from sportsdataverse.mbb.mbb_schedule import most_recent_mbb_season
 
     season = int(season) if season is not None else most_recent_mbb_season()
-    espn = espn_team_directory("mbb", season=season, **kwargs)
-    if fox is None:
-        fox = require_source(f"fox_season_teams('mbb', {season})", lambda: fox_season_teams("mbb", season, **kwargs))
-    if bart is None:
-        # torvik_teams imports the provider itself, so a missing/broken torvik
-        # module surfaces as CrosswalkSourceError, and a caller who supplied
-        # `bart` never pays for (or trips over) the import at all.
-        bart = require_source(f"torvik_ratings(year={season})", lambda: torvik_teams("mbb", season, **kwargs))
-    if kenpom is None:
-        kenpom = _kenpom_teams(season)
-    out = _assemble_team_crosswalk(espn, fox, bart, kenpom, season)
+    out = _team_crosswalk_for_season(season, fox, bart, kenpom, kwargs)
     if out["fox_section"].is_not_null().any():
         out = drop_unconfirmed_fox_sections(out, next_season_movers("mbb", season))
     if yahoo:

@@ -109,3 +109,22 @@ def test_weighted_ridge_sparse_singular_system_raises():
     X = sp.csr_matrix(np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]]))
     with pytest.raises(np.linalg.LinAlgError, match="singular"):
         weighted_ridge(X, np.array([1.0, 2.0, 3.0]), np.ones(3), lam=0.0)
+
+
+def test_weighted_ridge_keeps_one_coefficient_per_design_column_on_real_stints():
+    from pathlib import Path
+
+    import polars as pl
+
+    from sportsdataverse.nhl.nhl_rapm import build_design, build_stints
+    from sportsdataverse.nhl.nhl_xg import nhl_xg
+
+    root = Path(__file__).parents[1] / "fixtures" / "nhl_player_impact"
+    shots = nhl_xg(pl.read_parquet(root / "pbp_sample.parquet"), model_dir=root / "xg_models")
+    stints = build_stints(pl.read_parquet(root / "shifts_sample.parquet"), shots)
+    design, y, weights, _ = build_design(stints.filter(pl.col("strength_state") == "5v5"))
+    sparse = weighted_ridge(design, y, weights, lam=100.0)
+    dense = weighted_ridge(design.toarray(), y, weights, lam=100.0)
+    assert sparse.shape == dense.shape == (design.shape[1],)
+    assert sparse.dtype == dense.dtype == np.float64
+    np.testing.assert_allclose(sparse, dense, rtol=1e-10, atol=1e-12)

@@ -392,6 +392,30 @@ def test_changed_league_render_matches_complete_reference(first_render, tmp_path
     assert preview.check([source]) == [page]
 
 
+def test_changed_docs_cover_all_cross_league_callable_exports(monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    leagues = generate._doc_leagues()
+    homes = {tuple(generate._league_module(name).split(".")): name for name in leagues}
+    consumers = preview._doc_consumers(homes)
+    monkeypatch.setattr(preview, "_doc_consumers", lambda _: consumers)
+    import importlib
+
+    covered, _ = generate._coverage_scope_names()
+    for league, names in covered.items():
+        home = f"sportsdataverse.{generate._league_module(league)}"
+        module = importlib.import_module(home)
+        origins = {getattr(module, name).__module__ for name in names}
+        for origin in origins:
+            if origin == home or origin.startswith(home + "."):
+                continue
+            path = origin.replace(".", "/") + ".py"
+            scopes = preview.changed_leagues([path], leagues)
+            assert scopes is None or league in scopes, (path, league, scopes)
+    paths = ["sportsdataverse/nba/nba_shot_value.py", "sportsdataverse/mbb/mbb_ncaa_events.py"]
+    assert preview.changed_leagues(paths, leagues) == {"nba", "wnba", "mbb", "wbb"}
+
+
 def test_changed_docs_fall_back_to_full_for_shared_inputs(monkeypatch):
     from tools.hooks import check_changed_docs as preview
 
@@ -404,6 +428,8 @@ def test_changed_docs_fall_back_to_full_for_shared_inputs(monkeypatch):
     for shared in ("tools/codegen/templates/autodoc_page.md.jinja", "sportsdataverse/__init__.py"):
         assert preview.check(["sportsdataverse/nba/nba_play_context.py", shared]) == marker
 
+    assert preview.check(["sportsdataverse/nba/__init__.py"]) == marker
+
     # A mixed push still gets a fast diagnosis for known leagues.
     source = r"sportsdataverse\nba\nba_play_context.py"
     observed = []
@@ -415,6 +441,25 @@ def test_changed_docs_fall_back_to_full_for_shared_inputs(monkeypatch):
     observed.clear()
     assert preview.main(["--before-full", shared, *([source] * 100)]) == 1
     assert observed == leagues
+
+
+def test_loader_only_leagues_do_not_require_a_module(monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    monkeypatch.setattr(generate, "_COVERAGE_LEAGUES", ["nba"])
+    homes = {("nba",): "nba", ("loaders_only",): "loaders_only"}
+    consumers = preview._doc_consumers(homes)
+    assert consumers["sportsdataverse.nba.nba_shot_value"] == {"nba"}
+
+
+def test_removed_source_needs_full_render(tmp_path, monkeypatch):
+    from tools.hooks import check_changed_docs as preview
+
+    monkeypatch.setattr(generate, "ROOT", tmp_path)
+    monkeypatch.setattr(generate, "_doc_leagues", lambda: ["nba", "wnba"])
+    marker = ["wnba/reference/additional/analytics.md"]
+    monkeypatch.setattr(generate, "_docs_stale", lambda: marker)
+    assert preview.check(["sportsdataverse/nba/nba_shot_value.py"]) == marker
 
 
 def test_preview_maps_nested_package_and_changed_reference_pages(tmp_path, monkeypatch):

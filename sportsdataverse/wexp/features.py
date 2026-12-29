@@ -26,6 +26,44 @@ from sportsdataverse.wexp.backtest import normalize_walk_weeks
 __all__ = ["carry_forward_weights", "cfb_scoring_opportunities", "sos_sor_vintages"]
 
 
+def _schedule_sides(walk: pl.DataFrame) -> pl.DataFrame:
+    """Keep both perspectives on the full schedule, including unplayed opponents."""
+    return pl.concat(
+        [
+            walk.select(
+                "season",
+                "week",
+                team_id="home_team_id",
+                opp_id="away_team_id",
+                is_home=pl.lit(True),
+                neutral_site="neutral_site",
+                won=pl.col("home_win").cast(pl.Float64),
+            ),
+            walk.select(
+                "season",
+                "week",
+                team_id="away_team_id",
+                opp_id="home_team_id",
+                is_home=pl.lit(False),
+                neutral_site="neutral_site",
+                won=1.0 - pl.col("home_win").cast(pl.Float64),
+            ),
+        ]
+    )
+
+
+def _played_strength(prior: pl.DataFrame, sigma: float, hfa: float) -> pl.DataFrame:
+    """Compare actual wins to expected wins by a rating-zero team at the same sites."""
+    site_edge = pl.when(pl.col("is_home")).then(hfa).otherwise(-hfa)
+    edge = pl.when(pl.col("neutral_site").eq(True)).then(0.0).otherwise(site_edge)
+    prior = prior.with_columns(exp_win=_norm_cdf((edge - pl.col("opp_rating")) / sigma))
+    return prior.group_by("team_id").agg(
+        sos_played=pl.col("opp_rating").mean(),
+        sor=(pl.col("won").sum() - pl.col("exp_win").sum()),
+        games_played=pl.len(),
+    )
+
+
 def sos_sor_vintages(
     oracle: pl.DataFrame,
     ratings: pl.DataFrame,
@@ -73,66 +111,32 @@ def sos_sor_vintages(
             sos.filter(pl.col("as_of_week") == 10).sort("sor", descending=True).head()
     """
     walk = normalize_walk_weeks(oracle)
-    # long form: one row per (game, team) with that team's opponent + result
-    sides = pl.concat(
-        [
-            walk.select(
-                "season",
-                "week",
-                team_id="home_team_id",
-                opp_id="away_team_id",
-                is_home=pl.lit(True),
-                neutral_site="neutral_site",
-                won=pl.col("home_win").cast(pl.Float64),
-            ),
-            walk.select(
-                "season",
-                "week",
-                team_id="away_team_id",
-                opp_id="home_team_id",
-                is_home=pl.lit(False),
-                neutral_site="neutral_site",
-                won=1.0 - pl.col("home_win").cast(pl.Float64),
-            ),
-        ]
-    )
+    sides = _schedule_sides(walk)
     played = sides.drop_nulls("won")
     weeks = walk.select("season", "week").unique().sort("season", "week")
 
     frames: list[pl.DataFrame] = []
     for season, week in weeks.iter_rows():
-        vint = ratings.filter((pl.col("season") == season) & (pl.col("as_of_week") == week)).select(
+        this_season = pl.col("season") == season
+        opponents = ratings.filter(this_season & (pl.col("as_of_week") == week)).select(
             opp_id="team_id", opp_rating="rating"
         )
-        if vint.height == 0:
+        if opponents.is_empty():
             continue
-        prior = played.filter((pl.col("season") == season) & (pl.col("week") < week)).join(
-            vint, on="opp_id", how="inner"
-        )
-        if prior.height == 0:
+        # A result first contributes after its week. Its opponent still counts
+        # toward the remaining schedule at the start of that same week.
+        prior = played.filter(this_season & (pl.col("week") < week)).join(opponents, on="opp_id", how="inner")
+        if prior.is_empty():
             continue
-        # expected wins for a rating-0 team facing this slate at these sites
-        edge = (
-            pl.when(pl.col("neutral_site") == True)
-            .then(0.0)
-            .otherwise(  # noqa: E712
-                pl.when(pl.col("is_home") == True).then(hfa).otherwise(-hfa)  # noqa: E712
-            )
-        )
-        prior = prior.with_columns(exp_win=_norm_cdf((edge - pl.col("opp_rating")) / sigma))
-        agg = prior.group_by("team_id").agg(
-            sos_played=pl.col("opp_rating").mean(),
-            sor=(pl.col("won").sum() - pl.col("exp_win").sum()),
-            games_played=pl.len(),
-        )
-        future = (
-            sides.filter((pl.col("season") == season) & (pl.col("week") >= week))
-            .join(vint, on="opp_id", how="inner")
+        record = _played_strength(prior, sigma, hfa)
+        remaining = (
+            sides.filter(this_season & (pl.col("week") >= week))
+            .join(opponents, on="opp_id", how="inner")
             .group_by("team_id")
             .agg(sos_remaining=pl.col("opp_rating").mean())
         )
         frames.append(
-            agg.join(future, on="team_id", how="left").with_columns(
+            record.join(remaining, on="team_id", how="left").with_columns(
                 season=pl.lit(season, dtype=pl.Int32),
                 as_of_week=pl.lit(week, dtype=pl.Int32),
             )

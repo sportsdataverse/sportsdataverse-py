@@ -251,6 +251,20 @@ def test_mbb_team_crosswalk_matches_the_hoopr_assembler() -> None:
     assert got.filter(pl.col("ncaa_team").is_null())["espn_location"].to_list() == ["West Florida"]
 
 
+def test_mbb_team_directory_preserves_order_with_duplicate_provider_rows(monkeypatch) -> None:
+    """Repeated provider rows cannot fan out the public team table or drop unmatched IDs."""
+    espn = espn_from(golden("mbb_team"))
+    monkeypatch.setattr(mbb_crosswalk, "espn_team_directory", lambda *args, **kwargs: espn)
+    torvik = pl.read_parquet(FIXTURES / f"mbb_torvik_teams_{SEASON}.parquet")
+    kenpom = mbb_crosswalk._kenpom_teams(SEASON)
+    got = mbb_crosswalk.mbb_team_crosswalk(
+        SEASON, fox=pl.DataFrame(), bart=pl.concat([torvik, torvik]), kenpom=pl.concat([kenpom, kenpom])
+    )
+    assert got["espn_team_id"].to_list() == espn["team_id"].cast(pl.Int32).to_list()
+    assert got["fox_team_id"].null_count() == got.height
+    assert got["bart_team"].null_count() == got["kp_team"].null_count() == 1
+
+
 def test_mbb_st_thomas_joins_fox_torvik_and_kenpom() -> None:
     """ESPN's current "St. Thomas" joins all three sources (no stale alias in the way)."""
     espn = pl.DataFrame(

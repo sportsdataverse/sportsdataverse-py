@@ -338,6 +338,33 @@ def _expected_rates(merged: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _season_pitches(pitches: pl.DataFrame) -> pl.DataFrame:
+    """Attach batter IDs, season keys and realized values before selecting games."""
+    pitches = pitches.with_columns(pl.col("batter").cast(pl.Int64))
+    if "game_year" in pitches.columns:
+        season_expr = pl.col("game_year").cast(pl.Int64)
+    elif pitches.schema["game_date"] == pl.Utf8:
+        season_expr = pl.col("game_date").str.to_date().dt.year().cast(pl.Int64)
+    else:
+        season_expr = as_date(pl.col("game_date")).dt.year().cast(pl.Int64)
+    return _add_value_columns(pitches.with_columns(season_expr.alias("season")))
+
+
+def _score_batters(pitches: pl.DataFrame | None, season_type: str) -> pl.DataFrame:
+    """Fit contact values on the eligible sample and aggregate the requested plate appearances."""
+    if pitches is None or pitches.is_empty():
+        return pl.DataFrame(schema=_EXPECTED_STATS_SCHEMA)
+    pitches = _season_pitches(pitches)
+    # Season type by Savant game_type, never by date: the grid is fit on the
+    # regular season and scores the chosen season type's plate appearances.
+    scored = filter_season_type(pitches, season_type)
+    if scored.is_empty():
+        return pl.DataFrame(schema=_EXPECTED_STATS_SCHEMA)
+    fit_rows = season_type_fit_frame(pitches, season_type)
+    bip, non_bip_pa = _contact_values(scored, fit_rows)
+    return _expected_rates(_batter_totals(bip, non_bip_pa))
+
+
 @overload
 def mlb_expected_stats(
     start_dt: str,
@@ -444,33 +471,7 @@ def mlb_expected_stats(
     season_type_game_types(season_type)
     puller = puller or mlb_statcast_search
     pitches = puller(start_dt, end_dt, player_type="batter")
-    if pitches is None or pitches.height == 0:
-        empty = pl.DataFrame(schema=_EXPECTED_STATS_SCHEMA)
-        if return_as_pandas:
-            return empty.to_pandas()
-        return empty
-
-    pitches = pitches.with_columns(pl.col("batter").cast(pl.Int64))
-    if "game_year" in pitches.columns:
-        season_expr = pl.col("game_year").cast(pl.Int64)
-    elif pitches.schema["game_date"] == pl.Utf8:
-        season_expr = pl.col("game_date").str.to_date().dt.year().cast(pl.Int64)
-    else:
-        season_expr = as_date(pl.col("game_date")).dt.year().cast(pl.Int64)
-    pitches = _add_value_columns(pitches.with_columns(season_expr.alias("season")))
-
-    # Season type by Savant game_type, never by date: the grid is fit on the
-    # regular season and scores the chosen season type's plate appearances.
-    scored = filter_season_type(pitches, season_type)
-    if scored.height == 0:
-        empty = pl.DataFrame(schema=_EXPECTED_STATS_SCHEMA)
-        if return_as_pandas:
-            return empty.to_pandas()
-        return empty
-    fit_rows = season_type_fit_frame(pitches, season_type)
-    bip, non_bip_pa = _contact_values(scored, fit_rows)
-    result = _expected_rates(_batter_totals(bip, non_bip_pa))
-
+    result = _score_batters(pitches, season_type)
     if return_as_pandas:
         return result.to_pandas()
     return result

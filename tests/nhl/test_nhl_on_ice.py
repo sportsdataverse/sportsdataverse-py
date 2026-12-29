@@ -311,3 +311,20 @@ def test_a_penalty_against_the_side_with_an_empty_net_was_not_a_delayed_call() -
     assert {s: (n, m) for s, n, m in mine.iter_rows()} == {
         "all": (1, 2), "5v5": (0, 0), "5v4": (0, 0), "4v5": (0, 0), "other": (1, 2),
     }  # fmt: skip
+
+
+def test_real_line_changes_show_the_correct_players_at_both_endpoints(pbp: pl.DataFrame) -> None:
+    module = importlib.import_module("sportsdataverse.nhl.nhl_on_ice")
+    charts = dict(module._charts(*module._prepare(pbp, None)))
+    assert charts
+    for chart in charts.values():
+        assert chart.shifts
+        for row, start, stop in chart.shifts:
+            # Faceoffs use the newly installed line. Other events at the same
+            # second belong to the line that just left the ice.
+            assert chart.on[row, module._on_at(chart, start, "FACEOFF")]
+            assert chart.on[row, module._on_at(chart, stop, "SHOT")]
+        for home in (True, False):
+            labels = module._labels(chart, home)
+            assert len(labels) == chart.on.shape[1]
+            assert set(labels) <= set(module.SITUATIONS)
