@@ -352,3 +352,66 @@ def test_box_games_after_the_pbps_newest_date_are_lag_not_misses(wired):
     m = bb.measure_frame(frame.filter(pl.col("game_id") != late), "wnba")
     rates = {(r["reference"], r["stat"]): (r["joined_pct"], r["joined_n"]) for r in m.to_dicts()}
     assert rates[("espn_team", "points")] == (100.0, 2)
+
+
+def test_weekly_warns_when_a_sampled_team_box_disappears_without_losing_other_rates(wired):
+    frame = wired("wnba", _floors_at("wnba", "espn_team", "points", 100.0, 3))
+    folder = Path(os.environ["SDV_VALIDATION_BBALL_DATA_ROOT"]) / "wnba" / "team_box"
+    (path,) = folder.glob("*.parquet")
+    box = pl.read_parquet(path)
+    box.slice(1).write_parquet(path)
+    findings = bb.run("wnba_espn_pbp", frame, _ctx("wnba"))
+    (warning,) = _warns(findings)
+    assert "espn_team: 1 missing" in warning.message and str(box["game_id"][0]) in warning.message
+    assert any(f.severity == Severity.INFO and f.actual == 100.0 for f in findings)
+
+
+def test_dnp_only_side_and_conflicting_keys_survive_coverage_review():
+    data = _fixture("mbb")
+    team, player = data["team_box"], data["player_box"]
+    plays = data["pbp"]
+    assert not bb._coverage(plays, pl.concat([team, team.head(1)]), player)
+    side = (pl.col("game_id") == 401823340) & (pl.col("team_id") == 3155)
+    dnp = player.with_columns(did_not_play=side | pl.col("did_not_play"))
+    (missing,) = bb._coverage(plays, team, dnp)
+    assert "espn_player: 1 missing" in missing and "401823340" in missing and "3155" in missing
+    both = pl.concat([player, dnp.filter(side)])
+    (conflict,) = bb._coverage(plays, team, both)
+    assert "conflicting box keys" in conflict and "401823340" in conflict
+
+
+@pytest.mark.parametrize("value", [0.5, -1, True, float("nan")])
+def test_invalid_counts_cannot_cast_to_valid_box_numbers(value):
+    box = _fixture("nba")["team_box"].with_columns(assists=pl.lit(value))
+    with pytest.raises(ValueError, match="assists"):
+        bb.measure(pl.DataFrame(), pl.DataFrame(), box, None)
+    issues = []
+    rates = bb.measure(pl.DataFrame(), pl.DataFrame(), box, None, issues=issues)
+    assert "assists" in issues[0]
+    assert rates.filter(pl.col("stat") == "assisted_fgm")["n"].item() == 0
+    assert rates.filter(pl.col("stat") == "points")["n"].item() == 4
+
+
+def test_invalid_count_does_not_suppress_the_other_season():
+    box = _fixture("nba")["team_box"]
+    first = pl.col("game_id") == 401810985
+    box = box.with_columns(
+        season=pl.when(first).then(2025).otherwise(2026),
+        assists=pl.when(pl.int_range(pl.len()) == 0).then(-1).otherwise("assists"),
+    )
+    invalid = box["season"][0]
+    issues = []
+    rates = bb.measure(pl.DataFrame(), pl.DataFrame(), box, None, issues=issues)
+    assert str(invalid) in issues[0]
+    assists = rates.filter(pl.col("stat") == "assisted_fgm")
+    assert assists.filter(pl.col("season") == invalid)["n"].item() == 0
+    assert assists.filter(pl.col("season") != invalid)["n"].item() == 2
+
+
+def test_entirely_missing_splits_still_cost_every_official_row():
+    data = _fixture("wbb")
+    rates = bb.measure(pl.DataFrame(), pl.DataFrame(), data["team_box"], data["player_box"])
+    assert rates.height == sum(len(stats) for stats in bb.STATS.values())
+    assert rates["joined_n"].min() > 0
+    assert rates["joined_pct"].max() == 0
+    assert rates.filter(pl.col("n") > 0)["exact_pct"].max() == 0

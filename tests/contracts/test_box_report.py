@@ -308,3 +308,77 @@ def test_missing_asset_provenance_stops_before_download(tmp_path, monkeypatch):
     monkeypatch.setattr(box_report, "_gh", listing)
     with pytest.raises(ValueError, match="missing size or SHA-256"):
         box_report._load(["team_box"], tmp_path)
+
+
+@pytest.fixture
+def rush_rows():
+    capture = json.loads((Path(__file__).parent / "fixtures" / "nfl_box_audit.json").read_bytes())
+    return pl.DataFrame(capture["rebuilt"]).select("game_id", "team_id", "player_id", "rush_yards", "rush_tds")
+
+
+def test_sparse_zeros_are_counted_separately_from_observed_zeros(rush_rows):
+    team = rush_rows.drop("player_id")
+    player = rush_rows.with_columns(rush_tds=pl.lit(None, dtype=pl.Int64))
+    grades = box_report.grade({"team": (team, team, ["rush_tds"]), "player": (player, rush_rows, ["rush_tds"])})
+    assert grades["team"]["unobserved_zero_matches"] == 0
+    assert grades["player"]["unobserved_zero_matches"] == 2
+    assert grades["player"]["missing_rebuilt_values"] == 2
+    assert "zero matches without a rebuilt value: 2" in _table(grades)
+
+
+def test_absent_keys_are_visible_even_with_matching_zeros(rush_rows):
+    shifted = rush_rows.with_columns(player_id=pl.col("player_id").reverse())
+    result = box_report.grade({"player": (shifted, rush_rows, ["rush_tds"])})["player"]
+    assert result["official_only_rows"] == result["rebuilt_only_rows"] == 2
+    assert result["missing_rebuilt_values"] == 0
+    assert result["exact_pct"] == 100.0 and result["unobserved_zero_matches"] == 2
+
+
+def test_repeated_rows_with_different_credits_break_the_window(rush_rows, tmp_path):
+    name = "ESPN NFL players"
+    path = tmp_path / "weekly.json"
+    corrected = rush_rows.head(1).with_columns(rush_yards=pl.lit(65, dtype=pl.Int64))
+    for extra, conflicts in ((rush_rows.head(1), 0), (corrected, 1)):
+        box = pl.concat([extra, rush_rows])
+        levels = box_report.grade({"player": (rush_rows, box, ["rush_yards"])})
+        assert levels["player"]["repeated_rows"] == 1
+        assert levels["player"]["conflicting_keys"] == conflicts
+        source = {"season": 2026, "newest": 2026, "levels": levels}
+        path.write_text(json.dumps({"date": "2026-12-23", "complete": True, "sources": {name: source}}))
+        assert box_report.trend([path])[name]["comparable_weeks"] == 1 - conflicts
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_bad_player_keys_do_not_hide_team_results(rush_rows, missing):
+    if missing:
+        player = rush_rows.with_columns(player_id=pl.lit(" "))
+    else:
+        player = pl.concat([rush_rows, rush_rows.head(1)])
+    team = rush_rows.drop("player_id")
+    levels = box_report.grade({"team": (team, team, ["rush_yards"]), "player": (player, rush_rows, ["rush_yards"])})
+    assert levels["team"]["games"] == 2
+    assert "error" in levels["player"]
+    assert levels["player"]["error"] in _table(levels)
+
+
+def test_equal_game_counts_must_describe_the_same_games(rush_rows, tmp_path):
+    team, player = rush_rows.head(1).drop("player_id"), rush_rows.tail(1)
+    levels = box_report.grade({"team": (team, team, ["rush_yards"]), "player": (player, player, ["rush_yards"])})
+    assert levels["team"]["games_only_at_level"] == [401872657]
+    assert levels["player"]["games_only_at_level"] == [401873053]
+    assert "games only at this level: 1" in _table(levels)
+    path = tmp_path / "weekly.json"
+    name = next(name for name in box_report.SOURCES if name != "ESPN NFL players")
+    source = {"season": 2026, "newest": 2026, "levels": levels}
+    path.write_text(json.dumps({"date": "2026-12-23", "complete": True, "sources": {name: source}}))
+    assert box_report.trend([path])[name]["comparable_weeks"] == 0
+
+
+def test_unjoinable_player_keys_preserve_other_levels(rush_rows):
+    team = rush_rows.drop("player_id")
+    floats = rush_rows.with_columns(pl.col("player_id").cast(pl.Float64))
+    text = rush_rows.with_columns(pl.col("player_id").cast(pl.String))
+    for ours, box in ((team, rush_rows), (floats, floats), (text, rush_rows)):
+        levels = box_report.grade({"team": (team, team, ["rush_yards"]), "player": (ours, box, ["rush_yards"])})
+        assert levels["team"]["games"] == 2
+        assert "error" in levels["player"]

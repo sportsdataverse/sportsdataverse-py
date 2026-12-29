@@ -132,20 +132,64 @@ def floor_path() -> Path:
     return _FLOOR_DIR / f"{DATASET}.json"
 
 
+class _InvalidBox(ValueError):
+    """A source has ambiguous identities or invalid counts."""
+
+
+def _ids(frame: pl.DataFrame, source: str, keys: list[str]) -> pl.DataFrame:
+    """Do not let a fractional team ID truncate to a real team's key."""
+    for key in keys:
+        values = frame[key]
+        ids = values.cast(pl.Int64, strict=False)
+        if ids.null_count() or (ids <= 0).any() or values.dtype == pl.Boolean:
+            raise _InvalidBox(f"{source}: invalid {key}")
+        if (values.dtype.is_float() or values.dtype.is_decimal()) and (values != ids).any():
+            raise _InvalidBox(f"{source}: fractional {key}")
+        frame = frame.with_columns(ids)
+    return frame
+
+
 def _read(table: str, seasons: list[int], columns: list[str]) -> pl.DataFrame | None:
     root = os.path.expandvars(_ESPN_DIR)
     paths = sorted(p for s in seasons for p in glob.glob(f"{root}/{table}/{table}_{s}.parquet"))
     if not paths:
         return None
     frame = pl.concat([pl.read_parquet(p, columns=columns) for p in paths], how="vertical_relaxed")
-    # Cast the join keys before any join: a dtype change upstream then fails
-    # here, loudly, instead of in a join.
-    return frame.with_columns(c([k for k in ("game_id", "team_id", "pos_team_id") if k in columns]).cast(pl.Int64))
+    return _ids(frame, table, [k for k in ("game_id", "team_id", "pos_team_id") if k in columns])
 
 
 def _split(col: str, sep: str, names: tuple[str, str]) -> list[pl.Expr]:
-    parts = c(col).str.split(sep)
-    return [parts.list.get(i, null_on_oob=True).cast(pl.Int64, strict=False).alias(n) for i, n in enumerate(names)]
+    parts = c(col).cast(pl.String).str.split(sep)
+    left, right = (parts.list.get(i, null_on_oob=True).str.strip_chars().cast(pl.Int64, strict=False) for i in range(2))
+    valid = (left >= 0) & (right >= 0) & (parts.list.len() == 2)
+    if col != "totalPenaltiesYards":
+        valid &= left <= right
+    return [pl.when(valid).then(value).alias(name) for value, name in zip((left, right), names, strict=True)]
+
+
+def _passing_totals(passing: pl.DataFrame) -> pl.DataFrame:
+    """One unknown count makes its sum unknown. Impossible pairs invalidate both sums."""
+    schema = passing.schema
+
+    def count(name: str) -> pl.Expr:
+        dtype = schema[name]
+        if not (dtype.is_numeric() or dtype == pl.String):
+            return pl.lit(None, dtype=pl.Int64)
+        value = c(name).cast(pl.Int64, strict=False)
+        valid = value >= 0
+        if dtype.is_float() or dtype.is_decimal():
+            valid &= c(name) == value
+        return pl.when(valid).then(value)
+
+    def total(name: str) -> pl.Expr:
+        possible = (c("Comp") <= c("Att")).fill_null(True)
+        return pl.when((possible & c(name).is_not_null()).all()).then(c(name).sum())
+
+    lines = passing.with_columns(Comp=count("Comp"), Att=count("Att"))
+    return lines.group_by("game_id", team_id=c("pos_team_id")).agg(
+        completions=total("Comp"),
+        pass_attempts=total("Att"),
+    )
 
 
 def _same_dtypes(left: pl.DataFrame, right: pl.DataFrame, keys: list[str]) -> None:
@@ -165,11 +209,13 @@ def gop_box(adv_team: pl.DataFrame) -> pl.DataFrame:
         ``adv_passing`` and ``adv_team_usage`` are read from the data root for
         the same seasons (their stats are null when those files are absent).
     """
-    seasons = sorted(adv_team.get_column("season").unique().to_list())
-    team = adv_team.filter(c("season_type").is_in(_SEASON_TYPES)).select(
+    regular = adv_team.filter(c("season_type").is_in(_SEASON_TYPES))
+    regular = _ids(regular, "adv_team", ["game_id", "pos_team_id", "season"])
+    seasons = sorted(regular.get_column("season").unique().to_list())
+    team = regular.select(
         "season",
-        c("game_id").cast(pl.Int64),
-        team_id=c("pos_team_id").cast(pl.Int64),
+        "game_id",
+        team_id=c("pos_team_id"),
         first_downs=c("first_downs") if "first_downs" in adv_team.columns else pl.lit(None, pl.Int64),
         total_yards=c("off_yards"),
         pass_yards=c("pass_yards"),
@@ -180,13 +226,7 @@ def gop_box(adv_team: pl.DataFrame) -> pl.DataFrame:
     )
     passing = _read("adv_passing", seasons, ["game_id", "pos_team_id", "Comp", "Att"])
     if passing is not None:
-        team = team.join(
-            passing.group_by("game_id", team_id=c("pos_team_id")).agg(
-                completions=c("Comp").sum(), pass_attempts=c("Att").sum()
-            ),
-            on=_KEY,
-            how="left",
-        )
+        team = team.join(_passing_totals(passing), on=_KEY, how="left")
     usage = _read(
         "adv_team_usage", seasons, ["game_id", "pos_team_id", "third_down_conversions", "third_down_opportunities"]
     )
@@ -239,42 +279,68 @@ def espn_box(seasons: list[int]) -> pl.DataFrame | None:
     )
 
 
-def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None) -> pl.DataFrame:
+def measure(
+    gop: pl.DataFrame,
+    espn: pl.DataFrame,
+    nflverse: pl.DataFrame | None,
+    *,
+    issues: list[str] | None = None,
+) -> pl.DataFrame:
     """Exact and joined rates per (reference, stat, season).
 
     Args:
         gop: Output of :func:`gop_box`.
         espn: Output of :func:`espn_box`.
         nflverse: The committed nflverse oracle, or None to grade ESPN only.
+        issues: Collect conflicting duplicate diagnostics while grading unambiguous rows.
+            Without this list an ambiguous source stops the measurement or floor refresh.
 
     Returns:
         ``reference``, ``stat``, ``season``, ``n`` (joined team-games with the
         reference value present), ``exact_pct`` (null when ``n`` is 0),
         ``joined_n`` (GoP team-games) and ``joined_pct``; every season GoP has gets a row per stat.
     """
-    # A re-scraped game can repeat in a release; one row per key (the last file
-    # read, files sorted) keeps the left join from duplicating GoP rows. The
-    # marker columns say a row joined, whatever its values.
-    once = {"keep": "last", "maintain_order": True}
+
+    def once(source: str, frame: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
+        # Repeated captures are fine when every graded value agrees.
+        distinct = frame.unique()
+        duplicates = distinct.select(keys).is_duplicated()
+        if duplicates.any():
+            conflict = distinct.filter(duplicates).select(keys).unique().sort(keys)
+            message = f"{source}: {conflict.height} conflicting team-game keys, first {conflict.row(0)}"
+            if issues is None:
+                raise _InvalidBox(message)
+            issues.append(message)
+            return distinct.filter(~duplicates)
+        return distinct
+
     _same_dtypes(gop, espn, _KEY)
-    with_espn = gop.unique(_KEY, **once).join(
-        espn.unique(_KEY, **once).with_columns(__espn=pl.lit(True)), on=_KEY, how="left", coalesce=True
+    with_espn = once("GoP", gop, _KEY).join(
+        once("ESPN", espn, _KEY).with_columns(__espn=pl.lit(True)), on=_KEY, how="left", coalesce=True
     )
+    if issues is not None:
+        for column in ("espn_completions", "espn_penalties", "espn_third_down_conversions"):
+            missing = with_espn.filter(c("__espn") & c(column).is_null()).select(_KEY).sort(_KEY)
+            if missing.height:
+                issues.append(f"{column}: {missing.height} missing or invalid pairs, first {missing.row(0)}")
     refs = {"espn": (with_espn, c("__espn").fill_null(False), 0)}
     if nflverse is not None:
+        nflverse = _ids(nflverse, "nflverse", ["season"])
         nv = nflverse.select(
+            "season",
             nflverse_game_id=c("game_id"),
             team=c("team"),
             nflverse_total_yards=c("passing_yards") + c("rushing_yards") - c("sack_yards_lost").abs(),
             **{f"nflverse_{col}": c(col) for col in _NFLVERSE_COLUMNS[3:] if col != "sack_yards_lost"},
         )
-        _same_dtypes(with_espn, nv, ["nflverse_game_id", "team"])
+        keys = ["season", "nflverse_game_id", "team"]
+        _same_dtypes(with_espn, nv, keys)
         refs["nflverse"] = (
             # Only seasons the oracle covers: a season extracted later is not
             # graded against nflverse until the oracle is refreshed.
             with_espn.filter(c("season").is_in(nflverse.get_column("season").unique().implode())).join(
-                nv.unique(["nflverse_game_id", "team"], **once).with_columns(__nflverse=pl.lit(True)),
-                on=["nflverse_game_id", "team"],
+                once("nflverse", nv, keys).with_columns(__nflverse=pl.lit(True)),
+                on=keys,
                 how="left",
             ),
             c("__nflverse").fill_null(False),
@@ -305,13 +371,13 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
     return pl.concat(rows).select("reference", "stat", "season", "n", "exact_pct", "joined_n", "joined_pct")
 
 
-def _measure_frame(frame: pl.DataFrame) -> pl.DataFrame:
+def _measure_frame(frame: pl.DataFrame, issues: list[str] | None = None) -> pl.DataFrame:
     gop = gop_box(frame)
     espn = espn_box(sorted(gop.get_column("season").unique().to_list()))
     if espn is None:
         return pl.DataFrame()
     nflverse = pl.read_parquet(oracle_path()) if oracle_path().exists() else None
-    return measure(gop, espn, nflverse)
+    return measure(gop, espn, nflverse, issues=issues)
 
 
 _REQUIRED = (
@@ -353,7 +419,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         One WARN per (reference, stat, season, metric) below floor minus
         tolerance or not measured, per floor season missing from ``frame`` and
         per ``frame`` season without floors; one INFO gate per (reference,
-        stat, metric); one WARN alone when the check was skipped.
+        stat, metric). Ambiguous keys and missing ESPN pairs also produce WARNs.
 
     Example:
         Run over the registered dataset::
@@ -377,17 +443,22 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         why = f"no floors at {fp.name}" if not fp.exists() else f"missing columns {missing}"
         return [finding(Severity.WARN, f"GoP box parity skipped: {why}")]
     floors = json.loads(fp.read_text(encoding="utf-8"))
-    measured = _measure_frame(frame)
+    issues: list[str] = []
+    try:
+        measured = _measure_frame(frame, issues)
+    except _InvalidBox as exc:
+        return [finding(Severity.WARN, f"GoP box parity skipped: {exc}")]
+    warnings = [finding(Severity.WARN, message, needs_judgment=True) for message in issues]
     if measured.is_empty():
-        return [
+        return warnings + [
             finding(
                 Severity.WARN,
                 "GoP box parity skipped: nothing measured (no ESPN team_box under the data root, or no regular/post-season rows)",
             )
         ]
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
-    seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
-    return grade("boxscore_parity_nfl", dataset, ctx.domain, seasons, floors, measured, tol)
+    seasons = {str(s) for s in frame.get_column("season").unique().to_list() if s is not None}
+    return warnings + grade("boxscore_parity_nfl", dataset, ctx.domain, seasons, floors, measured, tol)
 
 
 def _extract(first: int, last: int) -> int:

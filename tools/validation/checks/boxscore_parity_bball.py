@@ -253,7 +253,25 @@ def _same_dtypes(left: pl.DataFrame, right: pl.DataFrame, keys: list[str]) -> No
             raise TypeError(f"join key {k!r}: {left.schema[k]} vs {right.schema[k]}")
 
 
-def _rates(ref: str, gop: pl.DataFrame, espn: pl.DataFrame, key: list[str]) -> list[pl.DataFrame]:
+def _invalid_count(name: str, dtype: pl.DataType) -> pl.Expr:
+    """Int64 casts alone truncate fractions and convert booleans into counts."""
+    value = c(name)
+    if not (dtype.is_numeric() or dtype == pl.String):
+        return value.is_not_null()
+    count = value.cast(pl.Int64, strict=False)
+    bad = count.is_null() | (count < 0)
+    if dtype.is_numeric() and not dtype.is_integer():
+        bad |= value != count
+    return value.is_not_null() & bad
+
+
+def _rates(
+    ref: str,
+    gop: pl.DataFrame,
+    espn: pl.DataFrame,
+    key: list[str],
+    issues: list[str] | None,
+) -> list[pl.DataFrame]:
     """Exact and joined rates per (stat, season) of one reference, driven by ESPN's sampled box rows.
 
     ``joined`` is the share of ESPN's rows (the sampled games' teams, or their players who played)
@@ -264,13 +282,26 @@ def _rates(ref: str, gop: pl.DataFrame, espn: pl.DataFrame, key: list[str]) -> l
             drop it from the rates without a word).
     """
     stats = STATS[ref]
-    mine = gop.select(*key, *[c(g).alias(s) for s, (g, _) in stats.items()])
-    as_int = {f"espn_{s}": c(e).cast(pl.Int64, strict=False) for s, (_, e) in stats.items()}
-    bad = espn.select(
-        *[(x.is_null() & c(e).is_not_null()).sum().alias(e) for x, (_, e) in zip(as_int.values(), stats.values())]
-    ).row(0, named=True)
-    if any(bad.values()):
-        raise ValueError(f"{ref}: ESPN box values that are not integers: { {k: v for k, v in bad.items() if v} }")
+    if gop.is_empty():
+        # Even when every sampled game lacks splits, keep every official row as a miss.
+        mine = espn.head(0).select(*key).with_columns(**{s: pl.lit(None, dtype=pl.Int64) for s in stats})
+    else:
+        mine = gop.select(*key, *[c(g).alias(s) for s, (g, _) in stats.items()])
+    schema = espn.schema
+    invalid = {e: _invalid_count(e, schema[e]) for _, e in stats.values()}
+    for row in espn.group_by("season").agg(**{e: bad.sum() for e, bad in invalid.items()}).sort("season").to_dicts():
+        season = row.pop("season")
+        if not any(row.values()):
+            continue
+        message = f"{ref} {season}: invalid counts: { {k: v for k, v in row.items() if v} }"
+        if issues is None:
+            raise ValueError(message)
+        issues.append(message)
+    # Withhold only the affected season's metric. Dropping damaged rows could improve its rate.
+    as_int = {
+        f"espn_{s}": pl.when(~invalid[e].any().over("season")).then(c(e).cast(pl.Int64, strict=False))
+        for s, (_, e) in stats.items()
+    }
     theirs = espn.select(*key, season=c("season").cast(pl.Int64), **as_int)
     _same_dtypes(mine, theirs, key)
     # A re-scraped game can repeat in a release: one row per key keeps the join 1:1.
@@ -296,7 +327,12 @@ def _rates(ref: str, gop: pl.DataFrame, espn: pl.DataFrame, key: list[str]) -> l
 
 
 def measure(
-    team: pl.DataFrame, player: pl.DataFrame, team_box: pl.DataFrame | None, player_box: pl.DataFrame | None
+    team: pl.DataFrame,
+    player: pl.DataFrame,
+    team_box: pl.DataFrame | None,
+    player_box: pl.DataFrame | None,
+    *,
+    issues: list[str] | None = None,
 ) -> pl.DataFrame:
     """Exact and joined rates per (reference, stat, season) of the graded games.
 
@@ -305,6 +341,7 @@ def measure(
         player: GoP player split rows (:func:`gop_splits`).
         team_box: ESPN's team box of the graded games (:func:`sample`), or None to skip ``espn_team``.
         player_box: ESPN's player box of the graded games, or None to skip ``espn_player``.
+        issues: Collect malformed count warnings and keep unaffected rates instead of raising.
 
     Returns:
         ``reference``, ``stat``, ``season``, ``n`` (ESPN rows with the value present),
@@ -313,11 +350,11 @@ def measure(
     """
     parts = []
     if team_box is not None and team_box.height:
-        parts += _rates("espn_team", team, team_box, _TEAM_KEY)
+        parts += _rates("espn_team", team, team_box, _TEAM_KEY, issues)
     if player_box is not None and player_box.height:
         # the players who played: a DNP's zeros would match trivially
         played = player_box.filter(c("did_not_play").fill_null(False) == False)  # noqa: E712
-        parts += _rates("espn_player", player, played, _PLAYER_KEY)
+        parts += _rates("espn_player", player, played, _PLAYER_KEY, issues)
     if not parts:
         return pl.DataFrame()
     return (
@@ -327,7 +364,33 @@ def measure(
     )
 
 
-def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
+def _coverage(plays: pl.DataFrame, team: pl.DataFrame | None, player: pl.DataFrame | None) -> list[str]:
+    """Check the reverse direction of the ESPN-driven grade, before key deduplication."""
+    expected = set()
+    for side in ("home_team_id", "away_team_id"):
+        expected.update(plays.select("season", "game_id", side).unique().iter_rows())
+    issues = []
+    for ref, box, key in (("espn_team", team, _TEAM_KEY), ("espn_player", player, _PLAYER_KEY)):
+        present = set()
+        if box is not None:
+            fields = ["season", *(name for _, name in STATS[ref].values())]
+            if ref == "espn_player":
+                fields.append("did_not_play")
+            # Identical re-scrapes are harmless. Compare DNP flags before dropping bench rows.
+            unique = box.select(*key, *fields).unique()
+            conflicts = unique.group_by(key).len().filter(c("len") > 1).sort(key)
+            if conflicts.height:
+                issues.append(f"{ref}: {conflicts.height} conflicting box keys, first {conflicts.select(key).row(0)}")
+            if ref == "espn_player":
+                box = box.filter(~c("did_not_play").fill_null(False))
+            present.update(box.select("season", *_TEAM_KEY).unique().iter_rows())
+        missing = expected - present
+        if missing:
+            issues.append(f"{ref}: {len(missing)} missing (season, game, team) rows, first {min(missing, key=str)}")
+    return issues
+
+
+def measure_frame(pbp: pl.DataFrame, league: str, *, issues: list[str] | None = None) -> pl.DataFrame:
     """Sample ``pbp``, build GoP's splits and grade them against the ESPN boxes under the data root.
 
     Only the box games dated on or before the pbp's newest ``game_date`` are graded (release lag).
@@ -335,6 +398,7 @@ def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     Args:
         pbp: Plays of one league (the registered dataset's frame).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``.
+        issues: Collect coverage and count warnings for weekly runs and floor refreshes.
 
     Returns:
         :func:`measure`'s rates; empty when no ESPN box is under the data root.
@@ -346,7 +410,8 @@ def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     player_box = read_box(league, "player_box", seasons)
     if team_box is None and player_box is None:
         return pl.DataFrame()
-    team, player = gop_splits(sample(pbp, league), player_box, league)
+    plays = sample(pbp, league)
+    team, player = gop_splits(plays, player_box, league)
     # The box release can run ahead of the pbp release: a game boxed after the pbp's newest
     # game date has no plays yet, which is lag, not a lost game.
     cutoff = pbp.get_column("game_date").max()
@@ -377,7 +442,9 @@ def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
                     box.select(**keys, **{s: b for s, (_, b) in mapping.items()}),
                     list(mapping),
                 )
-    return measure(team, player, *graded)
+    if issues is not None:
+        issues.extend(_coverage(plays, *graded))
+    return measure(team, player, *graded, issues=issues)
 
 
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
@@ -426,11 +493,14 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             f"{fp.name} was measured on every {floors.get('sample_every')}th game, the check samples every "
             f"{SAMPLE_EVERY[league]}th (refresh the floors)"
         )
-    if frame.is_empty() or (measured := measure_frame(frame, league)).is_empty():
-        return skipped("nothing measured (no plays, or no ESPN team_box / player_box under the data root)")
+    issues: list[str] = []
+    measured = pl.DataFrame() if frame.is_empty() else measure_frame(frame, league, issues=issues)
+    warnings = [Finding(CHECK, Severity.WARN, ctx.domain, dataset, msg, needs_judgment=True) for msg in issues]
+    if measured.is_empty():
+        return warnings + skipped("nothing measured (no plays, or no ESPN team_box / player_box under the data root)")
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
     seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
-    return grade(CHECK, dataset, ctx.domain, seasons, floors, measured, tol, z=SAMPLING_Z)
+    return warnings + grade(CHECK, dataset, ctx.domain, seasons, floors, measured, tol, z=SAMPLING_Z)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -459,11 +529,16 @@ def main(argv: list[str] | None = None) -> int:
     dataset = args.refresh or args.measure
     league = LEAGUES[dataset]
     frame, _ = resolve(dataset)
-    measured = measure_frame(frame, league)
+    issues: list[str] = []
+    measured = measure_frame(frame, league, issues=issues)
+    for issue in issues:
+        print(issue)
+    if issues and args.refresh:
+        return 3
     if args.measure:
         with pl.Config(tbl_rows=-1, tbl_cols=-1):
             print(measured)
-        return 0 if measured.height else 2
+        return 0 if measured.height and not issues else 2
     accept = args.accept_worse
     return refresh(
         dataset,

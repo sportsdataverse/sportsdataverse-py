@@ -100,6 +100,50 @@ def test_missing_levels_and_impossible_rates_do_not_reach_trend():
             _check_sources({name: {"levels": {"player": player | change}}})
 
 
+def test_weekly_outcomes_must_distinguish_errors_from_grades():
+    from tools.validation.box_history import _check_sources, _evidence_json
+
+    path = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    name = "ESPN NFL players"
+    source = _evidence_json(path.read_bytes())["sources"][name]
+    _check_sources({name: {"error": "not reached before the run stopped"}})
+    _check_sources({name: {"levels": {"player": {"error": "no game is on both sides"}}}})
+    for error in (False, "  ", ["failed"], "no box"):
+        with pytest.raises(ValueError, match="ambiguous source"):
+            _check_sources({name: dict(source, error=error)})
+        with pytest.raises(ValueError, match="ambiguous grade"):
+            _check_sources({name: {"levels": {"player": {"error": error, "misses": {}}}}})
+
+
+def test_weekly_examples_and_absences_match_the_graded_statistics():
+    from tools.validation.box_history import _check_grade, _evidence_json
+
+    path = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    sources = _evidence_json(path.read_bytes())["sources"]
+    grade = sources["NBA.com"]["levels"]["team"]
+    example = grade["example"]
+    assert example["stat"] == "ast" and grade["misses"]["ast"] == grade["misses"]["points"]
+    for absent in (None, "ast", ["ast"], [None], [" "], ["new", "new"]):
+        with pytest.raises(ValueError, match="unreported"):
+            _check_grade("NBA.com-team", dict(grade, stats_without_numbers=absent))
+    for changed in (
+        None,
+        dict(example, stat="points"),
+        dict(example, official=example["rebuilt"]),
+        dict(example, rebuilt=False),
+    ):
+        with pytest.raises(ValueError, match="example"):
+            _check_grade("NBA.com-team", dict(grade, example=changed))
+    zero = sources["WNBA.com"]["levels"]["team"]
+    with pytest.raises(ValueError, match="example without misses"):
+        _check_grade("WNBA.com-team", dict(zero, example=example))
+    with pytest.raises(ValueError, match="empty missed statistic"):
+        _check_grade("WNBA.com-team", dict(zero, misses={"points": 0}))
+    missing = sources["NCAA baseball"]["levels"]["player"]
+    with pytest.raises(ValueError, match="example values"):
+        _check_grade("NCAA baseball-player", dict(missing, example=dict(missing["example"], rebuilt=1)))
+
+
 def test_an_empty_listing_cannot_make_a_complete_window(tmp_path):
     result = collect([], Audit(), tmp_path)
     assert not result["all_inputs_documented"]
@@ -196,7 +240,16 @@ def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
         _check_rows(archive(), sources)
     summary.write_text(json.dumps(counts))
     parquet = tmp_path / "ESPN nba-team.parquet"
-    partial = pl.read_parquet(parquet).drop("game_id")
+    # A valid digest does not tie a discrepancy table to the correct set of stats.
+    import hashlib
+
+    original = pl.read_parquet(parquet)
+    original.with_columns(stat=pl.lit("other")).write_parquet(parquet)
+    summary.write_text(json.dumps(dict(counts, sha256=hashlib.sha256(parquet.read_bytes()).hexdigest())))
+    grade = {"stats": {"team_score": {"n": 1}}}
+    with pytest.raises(ValueError, match="unknown detail statistic"):
+        _check_rows(archive(), {"ESPN nba": {"levels": {"team": grade}}})
+    partial = original.drop("game_id")
     partial.write_parquet(parquet)
     with pytest.raises(pl.exceptions.ColumnNotFoundError):
         _check_rows(archive(), sources)
@@ -334,3 +387,22 @@ def test_release_receipts_require_each_tag_once_and_current():
         ):
             damaged = [inputs[0] | change, *inputs[1:]]
             assert _input_problem(name, dict(source, inputs=damaged))
+
+
+def test_weekly_receipts_must_cover_games_on_the_correct_side():
+    from tools.validation.box_history import _evidence_json, _input_problem
+
+    root = Path(__file__).parents[1] / "fixtures/ci"
+    name = "NBA.com"
+    source = _evidence_json((root / "box-inputs-2026-12-27.json").read_bytes())[name]
+    # Use the earlier capture to exercise lower bounds only, not to certify a release.
+    team = _evidence_json((root / "box-2026-12-24.json").read_bytes())["sources"][name]["levels"]["team"]
+    assert team["games_without_plays"] == 1 and team["games_without_box"] == 0
+    source["levels"] = {"team": team}
+    plays, box, _ = source["inputs"]
+    plays["rows"] = box["rows"] = team["games"]
+    assert _input_problem(name, source) == "too few official rows for team games"
+    box["rows"] += 1
+    assert _input_problem(name, source) is None
+    team["games_without_box"] += 1
+    assert _input_problem(name, source) == "too few play rows for team games"

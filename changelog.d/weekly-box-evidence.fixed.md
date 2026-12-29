@@ -1,2 +1,2 @@
-- **Validation:** Verify weekly box reports against their detail files and reconcile unique NCAA baseball suffixes.
-  Offline checks flag missing CFB drives and distinguish empty tracking responses from partial ones. (#2204)
+- **Validation:** Flag partial basketball and NFL boxes, unobserved zeros and inconsistent weekly
+  reports before comparing releases. (#2235)

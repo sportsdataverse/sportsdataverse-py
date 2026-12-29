@@ -96,6 +96,12 @@ def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None, *, lega
                 rebuilt = games + grade.get("games_without_box", 0)
                 if summary["official"] < official or summary["rebuilt"] < rebuilt:
                     raise ValueError(f"detail rows cannot cover reported games for {stem}")
+                # Samples and failed grades have no comparison schema. A usable
+                # grade names both the rated and the entirely unreported fields.
+                if "stats" in grade:
+                    known = set(grade["stats"]).union(grade.get("stats_without_numbers", ()))
+                    if not set(rows["stat"].drop_nulls().unique()) <= known:
+                        raise ValueError(f"unknown detail statistic for {stem}")
                 if ledger is not None:
                     # Review identity is independent of changes to the reported
                     # values. Never combine players, teams or finding kinds.
@@ -156,7 +162,20 @@ def _input_problem(name: str, source: dict) -> str | None:
         if type(item.get("rows")) is not int or item["rows"] <= 0:
             return f"missing or invalid row count for {tag}"
     missing = sorted(set(tags) - seen)
-    return "missing receipts for " + ", ".join(missing) if missing else None
+    if missing:
+        return "missing receipts for " + ", ".join(missing)
+    # Every represented game needs at least one input row on that side.
+    # Baseball derives both official levels from the same player stats file.
+    rows = {item["tag"]: item["rows"] for item in inputs}
+    for level, grade in source.get("levels", {}).items():
+        if "error" in grade:
+            continue
+        box = tags[1] if level == "team" else tags[-1]
+        if rows[tags[0]] < grade["games"] + grade["games_without_box"]:
+            return f"too few play rows for {level} games"
+        if rows[box] < grade["games"] + grade["games_without_plays"]:
+            return f"too few official rows for {level} games"
+    return None
 
 
 def _check_rate(value: object, count: int, missed: int, label: str) -> None:
@@ -172,6 +191,27 @@ def _check_rate(value: object, count: int, missed: int, label: str) -> None:
         raise ValueError(f"rate disagrees with miss count for {label}")
 
 
+def _check_example(label: str, grade: dict) -> None:
+    """Match box_report._misses, including its tie break and missing-row zero rule."""
+    misses, example, kind = grade["misses"], grade.get("example"), grade.get("example_kind")
+    if not misses:
+        if example is not None or kind is not None:
+            raise ValueError(f"example without misses for {label}")
+        return
+    expected = min(misses, key=lambda stat: (-misses[stat], stat))
+    if not isinstance(example, dict) or example.get("stat") != expected:
+        raise ValueError(f"missing or unrelated example for {label}")
+    official, rebuilt = example.get("official"), example.get("rebuilt")
+    if (
+        type(official) is not int
+        or type(rebuilt) is not int
+        or official == rebuilt
+        or kind not in ("missing rebuilt row", "different value")
+        or (kind == "missing rebuilt row" and rebuilt != 0)
+    ):
+        raise ValueError(f"invalid example values for {label}")
+
+
 def _check_grade(label: str, grade: dict) -> None:
     """Verify the arithmetic used by box_report.grade, including NFL's player-only report."""
     for field in ("games", "games_without_box", "games_without_plays", "repeated_rows", "ours_only"):
@@ -180,8 +220,16 @@ def _check_grade(label: str, grade: dict) -> None:
     stats, misses = grade.get("stats"), grade.get("misses")
     if not grade["games"] or not isinstance(stats, dict) or not stats or not isinstance(misses, dict):
         raise ValueError(f"missing games, statistics or misses for {label}")
-    if not misses.keys() <= stats.keys():
-        raise ValueError(f"unknown missed statistic for {label}")
+    absent = grade.get("stats_without_numbers")
+    if (
+        not isinstance(absent, list)
+        or any(not isinstance(field, str) or not field.strip() for field in absent)
+        or len(set(absent)) != len(absent)
+        or not set(absent).isdisjoint(stats)
+    ):
+        raise ValueError(f"invalid unreported statistics for {label}")
+    if not misses.keys() <= stats.keys() or any(value == 0 for value in misses.values()):
+        raise ValueError(f"unknown or empty missed statistic for {label}")
     total = nonzero = missed = 0
     for stat, metric in stats.items():
         if not stat.strip() or not isinstance(metric, dict):
@@ -197,11 +245,14 @@ def _check_grade(label: str, grade: dict) -> None:
         missed += diff
     _check_rate(grade.get("exact_pct"), total, missed, label)
     _check_rate(grade.get("nonzero_exact_pct"), nonzero, missed, label)
+    _check_example(label, grade)
 
 
 def _check_sources(sources: dict) -> None:
     for name, source in sources.items():
-        if source.get("error") and "levels" not in source:
+        if "error" in source:
+            if not isinstance(source["error"], str) or not source["error"].strip() or "levels" in source:
+                raise ValueError(f"ambiguous source for {name}")
             continue  # Retain the failed source for trend reporting.
         levels = source.get("levels")
         expected = {"player"} if name == "ESPN NFL players" else {"team", "player"}
@@ -212,9 +263,10 @@ def _check_sources(sources: dict) -> None:
             if not isinstance(grade, dict):
                 raise ValueError(f"invalid grade for {label}")
             if "error" in grade:
-                if grade.get("error") and "stats" not in grade:
-                    continue
-                raise ValueError(f"ambiguous grade for {label}")
+                results = {"stats", "misses", "exact_pct", "nonzero_exact_pct", "example"}
+                if not isinstance(grade["error"], str) or not grade["error"].strip() or results.intersection(grade):
+                    raise ValueError(f"ambiguous grade for {label}")
+                continue
             _check_grade(label, grade)
 
 

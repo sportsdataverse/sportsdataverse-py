@@ -1,12 +1,12 @@
 """NFL team box parity graded on Game on Paper's displayed definitions.
 
-Synthetic adv / team-box parquet under a tmp data root keeps these fast and
-independent of the published data.
+Exercise small isolated inputs and stamped NFL releases under a temporary data root.
 """
 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import polars as pl
 import pytest
@@ -227,10 +227,88 @@ def test_a_season_without_floors_warns(wired):
 def test_the_cron_opens_an_issue_on_this_checks_warns():
     """The drift issue opens on ERRORs; this check only WARNs, so it must be gated by name."""
     import re
-    from pathlib import Path
 
     cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
     gated = re.search(r"GATED_WARN = new Set\(\[([^\]]*)\]\)", cron)
     assert gated, "GATED_WARN not found"
     assert "'boxscore_parity_nfl'" in gated.group(1) and "'run_skipped'" in gated.group(1)
     assert "findings.some(gating)" in cron
+
+
+@pytest.fixture
+def captured(tmp_path, monkeypatch):
+    """Install the stamped 2026 releases, including Seattle's two passers."""
+    monkeypatch.setenv("SDV_VALIDATION_NFL_DATA_ROOT", str(tmp_path))
+    root = Path("tests/fixtures/tag_release_loaders")
+    for table in ("adv_passing", "adv_team_usage", "team_box"):
+        folder = tmp_path / "nfl" / "espn" / table
+        folder.mkdir(parents=True)
+        filename = f"{table}_2026.parquet"
+        (folder / filename).write_bytes((root / f"espn_nfl_{table}" / filename).read_bytes())
+    return pl.read_parquet(root / "espn_nfl_adv_team/adv_team_2026.parquet").filter(pl.col("game_id") == 401872656)
+
+
+@pytest.mark.parametrize("bad", [None, 0, -1, 26.5, True])
+def test_invalid_team_does_not_alias_a_valid_one(captured, bad):
+    broken = captured.with_columns(pos_team_id=pl.lit(bad))
+    (warning,) = _warns(bpn.run(bpn.DATASET, broken, _ctx()))
+    assert "pos_team_id" in warning.message
+
+
+def test_one_unknown_passer_does_not_turn_into_a_zero(captured, tmp_path):
+    path = tmp_path / "nfl/espn/adv_passing/adv_passing_2026.parquet"
+    lines = pl.read_parquet(path)
+    lines.with_columns(Comp=pl.when(pl.col("Comp") != 1).then("Comp")).write_parquet(path)
+    team = bpn.gop_box(captured).sort("team_id")
+    assert team["completions"].to_list() == [23, None]
+    assert team["pass_attempts"].to_list() == [33, 24]
+    rates = bpn.measure(team, bpn.espn_box([2026]), None)
+    passes = rates.filter(pl.col("stat") == "completions").row(0, named=True)
+    assert (passes["n"], passes["exact_pct"]) == (2, 50.0)
+
+
+@pytest.mark.parametrize("value", ["17/24/3", "17/", "25/24", "-1/24"])
+def test_bad_espn_pair_has_no_usable_half(captured, tmp_path, value):
+    path = tmp_path / "nfl/espn/team_box/team_box_2026.parquet"
+    rows = pl.read_parquet(path)
+    rows.with_columns(completionAttempts=pl.col("completionAttempts").replace("17/24", value)).write_parquet(path)
+    box = bpn.espn_box([2026]).filter(pl.col("game_id") == 401872656).sort("team_id")
+    assert box.select("espn_completions", "espn_pass_attempts").rows() == [(23, 33), (None, None)]
+    findings = bpn.run(bpn.DATASET, captured, _ctx())
+    assert any("espn_completions: 1 missing or invalid pairs" in f.message for f in _warns(findings))
+
+
+def test_conflicting_repeats_cannot_choose_the_passing_grade(captured):
+    team, box = bpn.gop_box(captured), bpn.espn_box([2026])
+    repeated = pl.concat([box, box])
+    baseline = bpn.measure(team, repeated, None)
+    assert baseline["joined_n"].unique().to_list() == [2]
+    mismatch = box.filter(pl.col("team_id") == 26).with_columns(espn_completions=pl.col("espn_completions") - 1)
+    both = pl.concat([mismatch, repeated])
+    with pytest.raises(ValueError, match="ESPN.*conflicting"):
+        bpn.measure(team, both, None)
+    issues = []
+    rates = bpn.measure(team, both, None, issues=issues)
+    assert "401872656" in issues[0]
+    assert rates["joined_pct"].unique().to_list() == [50.0]
+
+
+def test_nflverse_game_mapping_cannot_borrow_another_season(captured):
+    oracle = pl.read_parquet(bpn.oracle_path())
+    previous = oracle.filter((pl.col("season") == 2025) & (pl.col("team") == "NE")).head(1)
+    # Point New England's ESPN mapping to a real previous-season key. Keep both seasons in scope.
+    box = bpn.espn_box([2026]).with_columns(nflverse_game_id=pl.lit(previous["game_id"].item()))
+    other = oracle.filter(pl.col("team") == "SEA").head(1).with_columns(season=pl.lit(2026, dtype=pl.Int64))
+    rates = bpn.measure(bpn.gop_box(captured), box, pl.concat([previous, other]))
+    assert rates.filter(pl.col("reference") == "nflverse")["joined_pct"].unique().to_list() == [0.0]
+
+
+@pytest.mark.parametrize("bad", [-1, 1.5, 3, True])
+def test_bad_passer_cannot_offset_another_passer(captured, tmp_path, bad):
+    path = tmp_path / "nfl/espn/adv_passing/adv_passing_2026.parquet"
+    rows = pl.read_parquet(path).filter(pl.col("pos_team_id") == 26)
+    value = pl.lit(bad) if bad is True else pl.when(pl.col("Att") == 2).then(bad).otherwise("Comp")
+    team = bpn._passing_totals(rows.with_columns(Comp=value))
+    assert team["completions"].item() is None
+    if bad == 3:
+        assert team["pass_attempts"].item() is None
