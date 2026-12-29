@@ -965,6 +965,6 @@ def test_statcast_preserves_schedule_json_and_leaderboard_csv(monkeypatch):
     schedule = (folder / "schedule.json").read_text(encoding="utf-8")
     _serve(monkeypatch, 200, schedule)
     assert rt._get("https://baseballsavant.mlb.com/schedule") == json.loads(schedule)
-    csv = (folder / "leaderboard_xstats.csv").read_text(encoding="utf-8")
+    csv = (folder / "leaderboard_sprint_speed.csv").read_text(encoding="utf-8")
     _serve(monkeypatch, 200, csv, "text/csv")
-    assert rt._get("https://baseballsavant.mlb.com/leaderboard/expected_statistics") == csv
+    assert rt._get("https://baseballsavant.mlb.com/leaderboard/sprint_speed") == csv
