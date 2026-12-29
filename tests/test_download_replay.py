@@ -151,14 +151,15 @@ def test_retry_budget_does_not_cover_persistence(monkeypatch):
     response = Transport(raw, (200,)).get(_URL)
     # An unexpected I/O error outside cache_set's best-effort handling is
     # local. Retrying the transport only repeats a successful request.
-    finish = Mock(side_effect=OSError("local persistence error"))
+    finish = Mock(side_effect=OSError("local persistence error?token=private-marker"))
     monkeypatch.setattr(dl_utils._DownloadCache, "finish", finish)
     monkeypatch.setattr(cache, "_MODE", "off")
     monkeypatch.setattr(dl_utils, "_wait", lambda *args: 0)
     with requests.Session() as session:
         send = Mock(return_value=response)
         monkeypatch.setattr(session, "get", send)
-        with pytest.raises(OSError, match="local persistence"):
+        with pytest.raises(OSError, match="local persistence") as failure:
             dl_utils.download(_URL, session=session, num_retries=2)
+        assert "private-marker" not in str(failure.value)
         send.assert_called_once()
         finish.assert_called_once_with(response, 200)

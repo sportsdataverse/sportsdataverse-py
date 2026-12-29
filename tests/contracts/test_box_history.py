@@ -50,6 +50,55 @@ def test_missing_week_cannot_reuse_local_reports(tmp_path: Path):
     assert result["verified_reports"] == 0 and not result["all_artifacts_verified"]
     assert all(row["weeks_short"] == 4 for row in result["sources"].values())
 
+    invalid = [run, run, dict(run, run_attempt=True), dict(run, run_attempt=2)]
+    repeated = collect(invalid, audit, tmp_path)
+    assert [row["unverified"] for row in repeated["runs"]] == [
+        "missing box-report-50892489224",
+        "duplicate scheduled run",
+        "invalid run identity, attempt or creation time",
+        "duplicate scheduled run",
+    ]
+    assert not repeated["all_artifacts_verified"]
+
+
+@pytest.mark.parametrize("bad", [b'{"inputs":{"size":4,"size":5}}', b'{"rate":NaN}', b'{"rate":1e999}', b"[]"])
+def test_ambiguous_weekly_json_is_unverified(bad):
+    from tools.validation.box_history import _evidence_json
+
+    with pytest.raises(ValueError):
+        _evidence_json(bad)
+
+
+def test_missing_levels_and_impossible_rates_do_not_reach_trend():
+    from tools.validation.box_history import _check_sources, _evidence_json
+
+    path = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    sources = _evidence_json(path.read_bytes())["sources"]
+    _check_sources(sources)
+    name = "ESPN NFL players"
+    player = sources[name]["levels"]["player"]
+    stat = "completions"
+    metric = player["stats"][stat]
+    for levels in (None, {}, {"player": []}, {"team": player}):
+        with pytest.raises(ValueError, match="levels|grade"):
+            _check_sources({name: {"levels": levels}})
+    for change in (
+        {"games": True},
+        {"games_without_plays": -1},
+        {"stats": []},
+        {"stats": dict(player["stats"], completions=None)},
+        {"stats": dict(player["stats"], completions=dict(metric, nonzero_n=metric["n"] + 1))},
+        {"stats": dict(player["stats"], completions=dict(metric, nonzero_exact_pct=100))},
+        {"misses": {stat: True}},
+        {"misses": {stat: metric["nonzero_n"] + 1}},
+        {"misses": dict(player["misses"], unknown=1)},
+        {"misses": {}},
+        {"exact_pct": 100},
+        {"nonzero_exact_pct": False},
+    ):
+        with pytest.raises(ValueError, match="ESPN NFL players"):
+            _check_sources({name: {"levels": {"player": player | change}}})
+
 
 def test_an_empty_listing_cannot_make_a_complete_window(tmp_path):
     result = collect([], Audit(), tmp_path)
@@ -116,6 +165,14 @@ def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
 
     ledger = {}
     assert _check_rows(archive(), sources, ledger)["ESPN nba-team"] == counts["counts"]
+    for grade in (
+        {"games": 1, "games_without_plays": data.height},
+        {"games": 1, "games_without_box": data.height},
+        {"games": 1, "repeated_rows": data.height},
+        {"games": 1, "stats": {"team_score": {"n": data.height + 1}}},
+    ):
+        with pytest.raises(ValueError, match="detail rows cannot cover reported games"):
+            _check_rows(archive(), {"ESPN nba": {"levels": {"team": grade}}})
     (key,) = ledger["ESPN nba"]
     assert key[0] == "team" and "missing_rebuilt_row" in key
     # Legacy weekly summaries predate per-table hashes. Only the historical
@@ -142,6 +199,40 @@ def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
     partial = pl.read_parquet(parquet).drop("game_id")
     partial.write_parquet(parquet)
     with pytest.raises(pl.exceptions.ColumnNotFoundError):
+        _check_rows(archive(), sources)
+
+
+def test_current_archive_requires_all_eight_espn_basketball_samples(tmp_path):
+    import io
+    import zipfile
+
+    import polars as pl
+
+    from tools.validation.box_audit import review
+    from tools.validation.box_history import _check_rows, _detail_sources
+
+    capture = Path(__file__).parent / "fixtures/bball_box_parity"
+    report = {"sources": {}}
+    assert not _detail_sources(report)
+    sources = _detail_sources(dict(report, detail_format="sha256"))
+    assert not report["sources"]  # No synthetic aggregate grade for these samples.
+    for league in ("nba", "wnba", "mbb", "wbb"):
+        for level in ("team", "player"):
+            frame = pl.read_parquet(capture / f"{league}_{level}_box.parquet")
+            if level == "player":
+                frame = frame.with_columns(player_id=pl.col("athlete_id").cast(pl.Int64))
+            review(tmp_path, f"ESPN {league}", level, frame.slice(1), frame, ["team_score"])
+
+    def archive():
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as bundle:
+            for path in tmp_path.iterdir():
+                bundle.write(path, path.name)
+        return buf.getvalue()
+
+    assert len(_check_rows(archive(), sources)) == 8
+    (tmp_path / "ESPN wbb-player.parquet").unlink()
+    with pytest.raises(KeyError, match="ESPN wbb-player"):
         _check_rows(archive(), sources)
 
 
@@ -196,6 +287,20 @@ def test_optional_archive_io_failure_keeps_aggregate(tmp_path: Path, monkeypatch
         assert result["runs"][0]["details_unverified"] == "detail write failed"
         assert (tmp_path / result["runs"][0]["report"]).read_bytes() == capture
         assert not any(r["review_eligible"] for r in result["sources"].values())
+
+    # A damaged aggregate must not crash collection or erase the retained week.
+    import json
+
+    partial = json.loads(capture)
+    partial["sources"]["NBA.com"]["levels"] = None
+    broken = io.BytesIO()
+    with zipfile.ZipFile(broken, "w") as bundle:
+        bundle.writestr("box_report.json", json.dumps(partial))
+    monkeypatch.setattr(box_history, "artifact", lambda *args: (broken.getvalue(), {}))
+    failed = collect([run], Audit(), tmp_path)
+    assert "invalid levels" in failed["runs"][0]["unverified"]
+    assert not failed["verified_reports"]
+    assert (tmp_path / result["runs"][0]["report"]).read_bytes() == capture
 
 
 def test_release_receipts_require_each_tag_once_and_current():

@@ -10,7 +10,7 @@ from pathlib import Path
 import polars as pl
 
 from tools.validation.box_audit import verified_detail
-from tools.validation.box_report import SOURCES
+from tools.validation.box_report import ESPN_BASKETBALL, SOURCES
 
 
 def _summary(folder: Path) -> tuple[list[str], bool]:
@@ -35,7 +35,7 @@ def _summary(folder: Path) -> tuple[list[str], bool]:
         "| Source | Level | Official rows | Rebuilt rows | Findings |",
         "|---|---|---:|---:|---|",
     ]
-    for source in [*SOURCES, "ESPN nba", "ESPN wnba", "ESPN mbb", "ESPN wbb"]:
+    for source in [*SOURCES, *ESPN_BASKETBALL]:
         for level in ["player"] if source == "ESPN NFL players" else ["team", "player"]:
             stem = f"{source}-{level}"
             try:

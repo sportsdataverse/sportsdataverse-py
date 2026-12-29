@@ -111,13 +111,12 @@ print(ff.sort("efg__off", descending=True).head())
 
 Per-play home win probability from the bundled in-game model.
 
-Scores `in_game_features` through the committed artifact
-(`sportsdataverse/nba/models/nba_in_game_wp.ubj` for NBA, `wnba_in_game_wp.ubj`
-for WNBA): a shallow monotone-constrained xgboost booster fit by
-`tools/models/nba_prediction/train_in_game_wp.py` (NBA on 2022, 2023 and 2025,
-held out on 2026; WNBA on 2021-2024, held out on 2025). Within the final minute
-the clock reaches the model only through `margin_per_sqrt_sec`, so at a fixed
-lead the probability moves toward the leader as time runs out. This is the raw
+Scores `in_game_features` through the committed artifact, fit by
+`tools/models/nba_prediction/train_in_game_wp.py`. The NBA's
+(`sportsdataverse/nba/models/nba_in_game_wp.json`) is a logistic formula in the lead, the clock and the
+pregame number (fit on 2013-2023 and 2025, held out on 2026); possession is returned but not read. The
+WNBA's (`wnba_in_game_wp.ubj`) is a shallow monotone-constrained xgboost booster (2021-2024, held out on
+2025). Within the final minute both move toward the leader as time runs out at a fixed lead. This is the raw
 model output: it never applies the game result. `nba_game_page.score_win_prob` sets the
 last play of a finished game to the result, and that settle step is small now but
 not always zero (the WNBA booster saturates near 0.99 for a lead of 5 or more).
@@ -138,7 +137,7 @@ feed. See the fixtures README + SDD ledger.
 
 **Returns**
 
-One row per play: the `in_game_features` columns plus `home_win_prob`.
+One row per play: the `in_game_features` columns plus `home_win_prob`. For the NBA it is null on a play with no score or clock.
 
 | col_name | type | description |
 |---|---|---|
@@ -155,7 +154,7 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 
 | Exception | Description |
 |---|---|
-| `ImportError` | If the bundled artifact is an xgboost `.ubj` and `xgboost` is not installed. |
+| `ImportError` | If the bundled artifact is an xgboost `.ubj` (the WNBA's) and `xgboost` is not installed. |
 
 **Example**
 

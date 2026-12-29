@@ -43,3 +43,14 @@ Its `aggregate_window_complete` field identifies comparable weeks. It leaves
 `review_eligible` false because local aggregate files cannot verify scheduled runs
 or matching discrepancy archives. Use `python -m tools.validation.box_history DIRECTORY`
 to verify both artifacts and determine eligibility for manual review.
+
+Each scheduled run counts once. The verifier rejects duplicate JSON keys,
+nonfinite numbers and missing levels. It reconciles reported percentages
+with counts of misses, including the player-only NFL report. The row audit
+also has to cover the graded games and statistics, unpaired games and
+repeated official rows. An unusable detail file leaves the aggregate
+available for inspection and prevents the window from qualifying.
+
+Current archives include 11 graded tables from six sources and eight ESPN
+basketball samples (team and player for NBA, WNBA, MBB and WBB). All 19
+must verify. The samples do not contribute extra weeks or season totals.

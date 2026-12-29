@@ -1530,6 +1530,7 @@ files = [
     "tools/models/mbb_prediction/rating_ideas.py",
     "tools/models/mbb_prediction/site_design.py",
     "tools/models/mbb_prediction/torvik_comparison.py",
+    "tools/models/nba_prediction/in_game_wp_design.py",
     "tools/models/cbb_blended_rating/capture_fixtures.py",
     "tools/models/cbb_blended_rating/data.py",
     "tools/models/cbb_blended_rating/fit.py",

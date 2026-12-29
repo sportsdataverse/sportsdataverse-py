@@ -762,8 +762,7 @@ def _execute_download(
     budget = _RetryBudget(url, logger, attempts, _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT)))
     permanent_403 = urlsplit(str(url)).hostname in _PERMANENT_403_HOSTS
     for attempt in range(attempts):
-        # A connection error must not reuse the previous attempt's response: its Retry-After would
-        # be honored again and spend the wait budget on a stale answer.
+        # A connection error must not charge a previous response's Retry-After twice.
         response = None
         try:
             send = session.post if plan.body else session.get
@@ -776,7 +775,7 @@ def _execute_download(
                 response, status, attempt
             ):
                 continue
-            return response, status
+            return selected
         except NoDataError:
             # A 404, including an ESPN error body, is definitive.
             raise
@@ -982,8 +981,7 @@ def download(
         .. _httpx: https://www.python-httpx.org
     """
     timeout, num_retries = _request_limits(timeout, num_retries)
-    # An authenticated request is never cached (A-M8): checked before the shared session
-    # stands in for a missing one.
+    # Check credentials before substituting a shared session (A-M8).
     credentialed = _carries_credential(headers, session)
     session, params, logger = init_request_settings(params, session, logger)
 
@@ -1003,9 +1001,12 @@ def download(
         retry_statuses=retry_statuses,
         body=body,
     )
-    # A persistence failure must never replay an already completed network request.
     response, status = _execute_download(plan, session, logger)
-    return cache.finish(response, status)
+    try:
+        return cache.finish(response, status)
+    except Exception as error:
+        _redact_exception(error)
+        raise
 
 
 def init_request_settings(

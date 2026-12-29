@@ -214,15 +214,15 @@ def test_season_ranks(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_season_reads_the_corrected_play_order() -> None:
     """Released NBA 401909281: its scores fit ``order_index``, so the season's number is the game's in that order.
 
-    Observed 2026-12-22: 7.1459 in the corrected order, 7.7698 in ESPN's, where 13 plays drop a side's score.
+    Observed 2026-12-28 with the clock formula: 6.8785 in the corrected order, 7.3292 in ESPN's, where 13 plays drop a side's score.
     """
     pbp = pl.read_parquet(STORY / "nba_401909281_pbp.parquet")
     got = gp.season_game_excitement(pbp)
-    assert got["gei"][0] == pytest.approx(7.145904, abs=1e-5)
+    assert got["gei"][0] == pytest.approx(6.878536, abs=1e-5)
     assert got["gei"][0] == pytest.approx(gp.game_excitement(gp.score_win_prob(pbp.sort("order_index")))["gei"])
     # without a corrected order the game reads as before
     espn = gp.season_game_excitement(pbp.drop("order_index"))
-    assert espn["gei"][0] == pytest.approx(7.769778, abs=1e-5)
+    assert espn["gei"][0] == pytest.approx(7.329243, abs=1e-5)
     assert espn["gei"][0] == pytest.approx(gp.game_excitement(gp.score_win_prob(pbp.sort("game_play_number")))["gei"])
 
 

@@ -435,85 +435,6 @@ def capture_team_net(season_int: int, season_str: str, out_name: str) -> None:
     print(f"  {out_name}: {out.height} rows")
 
 
-def capture_pbp_sample(*, n_games: int = 400, play_stride: int = 30) -> None:
-    """Capture the Phase-3 in-game-WP calibration sample: sampled 2024 plays + as-of
-    pregame home prob + realized home_win label.
-
-    Each sampled game's ``pregame_home_prob`` is the leakage-safe as-of-date pregame
-    prediction (``nba_team_ratings(..., as_of_date=game.date)`` then
-    ``nba_predict_games``), so the calibration gate is honest. Every ``play_stride``-th
-    play of each game is kept (a few plays from many games beats every play from few
-    games -- plays within a game are correlated). Columns match ``load_nba_pbp`` so
-    ``in_game_features`` runs against it offline: ``game_id, start_game_seconds_remaining,
-    home_score, away_score, team_id, home_team_id`` + ``pregame_home_prob, home_win``.
-    """
-    from sportsdataverse.nba.nba_game_predict import nba_predict_games
-    from sportsdataverse.nba.nba_loaders import load_nba_pbp
-    from sportsdataverse.nba.nba_team_ratings import nba_team_ratings
-
-    print("capturing pbp_sample_2024 (in-game-WP calibration; ESPN release download)...")
-    results = _load_results()
-    # sample regular-season games with a decent as-of warmup (skip the first ~200 games)
-    warmup_cut = results.sort("date")["date"][200]
-    pool = results.filter((pl.col("date") >= warmup_cut) & (pl.col("date") < dt.date(2024, 4, 15))).sort("date")
-    sample = pool.gather_every(max(1, pool.height // n_games)).head(n_games)
-
-    pbp_all = load_nba_pbp([SEASON_INT]).with_columns(pl.col("game_id").cast(pl.Int64, strict=False).cast(pl.Utf8))
-
-    frames = []
-    for g in sample.iter_rows(named=True):
-        ratings = nba_team_ratings(SEASON_INT, league_id="00", as_of_date=g["date"])
-        one = pl.DataFrame(
-            {
-                "game_id": [g["game_id"]],
-                "home_team_id": [g["home_team_id"]],
-                "away_team_id": [g["away_team_id"]],
-                "neutral_site": [g["neutral_site"]],
-            }
-        )
-        pr = nba_predict_games(one, ratings, league_id="00")
-        if pr.height == 0 or pr["home_win_prob"][0] is None:
-            continue
-        pregame = float(pr["home_win_prob"][0])
-        home_win = int(g["home_score"] > g["away_score"])
-        gp = (
-            pbp_all.filter(pl.col("game_id") == g["game_id"])
-            .select(
-                "game_id",
-                pl.col("start_game_seconds_remaining").cast(pl.Float64),
-                pl.col("home_score").cast(pl.Int64),
-                pl.col("away_score").cast(pl.Int64),
-                pl.col("team_id").cast(pl.Int64, strict=False).cast(pl.Utf8),
-                pl.col("home_team_id").cast(pl.Int64, strict=False).cast(pl.Utf8),
-            )
-            .gather_every(play_stride)
-            .with_columns(
-                pl.lit(pregame, dtype=pl.Float64).alias("pregame_home_prob"),
-                pl.lit(home_win, dtype=pl.Int64).alias("home_win"),
-            )
-        )
-        frames.append(gp)
-
-    out = (
-        pl.concat(frames)
-        if frames
-        else pl.DataFrame(
-            schema={
-                "game_id": pl.Utf8,
-                "start_game_seconds_remaining": pl.Float64,
-                "home_score": pl.Int64,
-                "away_score": pl.Int64,
-                "team_id": pl.Utf8,
-                "home_team_id": pl.Utf8,
-                "pregame_home_prob": pl.Float64,
-                "home_win": pl.Int64,
-            }
-        )
-    )
-    out.write_parquet(FIXTURE_DIR / "pbp_sample_2024.parquet")
-    print(f"  pbp_sample_2024: {out.height} rows from {out['game_id'].n_unique()} games")
-
-
 def capture_wnba() -> None:
     """WNBA (league_id=10) oracle corpus for the Phase-6 gates (season 2024).
 
@@ -615,8 +536,6 @@ def main() -> None:
         capture_clutch(SEASON_INT, SEASON_STR, "clutch_team_2024.parquet")
         capture_team_net(PRIOR_SEASON_INT, PRIOR_SEASON_STR, "team_net_2023.parquet")
         capture_team_net(SEASON_INT, SEASON_STR, "team_net_2024.parquet")
-    if "all" in steps or "pbp" in steps:
-        capture_pbp_sample()
     if "all" in steps or "wnba" in steps:
         capture_wnba()
     if "all" in steps or "wnba" in steps or "wnba-props" in steps:

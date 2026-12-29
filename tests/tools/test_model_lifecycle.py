@@ -176,10 +176,10 @@ def rated_prior_diffs() -> pl.DataFrame:
 
 
 def test_season_record_reproduces_the_committed_paired_figure(rated_prior_diffs: pl.DataFrame) -> None:
-    """The ledger's adoption margin for nba/rated_pregame_prior is the card's paired -0.07942 (SE 0.00554)."""
+    """The ledger's adoption margin for nba/rated_pregame_prior is the card's paired -0.07944 (SE 0.00554)."""
     rec = retire.season_record(2026, rated_prior_diffs["d"].to_numpy(), rated_prior_diffs["game_id"].to_numpy())
     row = retire.ledger_row(_ledger(), "nba", "rated_pregame_prior")
-    assert round(rec["diff"], 5) == row["adoption_margin"] == -0.07942
+    assert round(rec["diff"], 5) == row["adoption_margin"] == -0.07944
     assert round(rec["se"], 5) == 0.00554  # CR1; G/(G-1) is 1.0003 at 3,961 games
     assert rec["upper"] < 0
 
@@ -198,20 +198,20 @@ def test_retire_rule_on_real_season_records(rated_prior_diffs: pl.DataFrame) -> 
     """
     recs = _records(rated_prior_diffs)
     assert len(recs) == 3 and all(r["upper"] < 0 for r in recs)
-    assert retire.retire_status(recs, -0.07942, holdout_end=2023)["status"] == "KEEP"
+    assert retire.retire_status(recs, -0.07944, holdout_end=2023)["status"] == "KEEP"
     worse = [r | {"diff": -r["diff"], "upper": -r["diff"] + retire.Z * r["se"]} for r in recs]
-    out = retire.retire_status(worse, -0.07942, holdout_end=2023)
+    out = retire.retire_status(worse, -0.07944, holdout_end=2023)
     assert out["status"] == "RETIRE-candidate"
     assert sum("both fail" in x for x in out["reasons"]) == 2  # 2024-25 and 2025-26
     # the margin trigger needs the loss beyond the margin at 1.96 SE, not just at the point estimate
-    beyond = sum(w["diff"] - retire.Z * w["se"] > 0.07942 for w in worse)
-    assert sum(w["diff"] > 0.07942 for w in worse) > beyond
+    beyond = sum(w["diff"] - retire.Z * w["se"] > 0.07944 for w in worse)
+    assert sum(w["diff"] > 0.07944 for w in worse) > beyond
     assert sum("adoption margin" in x for x in out["reasons"]) == beyond
     sure = [w | {"diff": 0.2, "upper": 0.2 + retire.Z * w["se"]} for w in worse[:1]]
-    assert "adoption margin" in retire.retire_status(sure, -0.07942, holdout_end=2023)["reasons"][0]
-    d = 0.07942 + retire.Z * worse[0]["se"] - 1e-12  # just inside the bar
+    assert "adoption margin" in retire.retire_status(sure, -0.07944, holdout_end=2023)["reasons"][0]
+    d = 0.07944 + retire.Z * worse[0]["se"] - 1e-12  # just inside the bar
     edge = [worse[0] | {"diff": d, "upper": d + retire.Z * worse[0]["se"]}]
-    assert retire.retire_status(edge, -0.07942, holdout_end=2023)["status"] == "WATCH"  # exactly at the bar
+    assert retire.retire_status(edge, -0.07944, holdout_end=2023)["status"] == "WATCH"  # exactly at the bar
 
     def failing(r: dict, upper: float) -> dict:  # the bound at ``upper``, the SE kept
         return r | {"diff": upper - retire.Z * r["se"], "upper": upper}
@@ -231,9 +231,9 @@ def test_retire_rule_on_real_season_records(rated_prior_diffs: pl.DataFrame) -> 
     skip = [failing(recs[0], 0.001), failing(recs[2], 0.001)]
     assert [r["season"] for r in skip] == [2024, 2026]
     assert retire.retire_status(skip, None, holdout_end=2023)["status"] == "RETIRE-candidate"
-    assert retire.retire_status([], -0.07942, holdout_end=2023)["status"] == "UNSCORED"
+    assert retire.retire_status([], -0.07944, holdout_end=2023)["status"] == "UNSCORED"
     with pytest.raises(ValueError, match="fit's window"):
-        retire.retire_status(recs, -0.07942, holdout_end=2026)
+        retire.retire_status(recs, -0.07944, holdout_end=2026)
 
 
 @pytest.mark.parametrize(
@@ -250,7 +250,7 @@ def test_retire_rule_refuses_a_malformed_record(rated_prior_diffs: pl.DataFrame,
     if bad == {"se": 0.0}:
         rec["upper"] = rec["diff"]
     with pytest.raises(ValueError, match=needle):
-        retire.retire_status([rec], -0.07942, holdout_end=2023)
+        retire.retire_status([rec], -0.07944, holdout_end=2023)
 
 
 def test_retire_cli_uses_the_ledger_holdout(rated_prior_diffs: pl.DataFrame, tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]

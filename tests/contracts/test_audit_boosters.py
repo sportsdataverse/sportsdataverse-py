@@ -15,7 +15,7 @@ def test_shipped_boosters_agree_with_declared_evidence():
 
 
 def test_real_card_mismatches_are_reported(tmp_path):
-    relative = "sportsdataverse/nba/models/nba_in_game_wp.ubj"
+    relative = "sportsdataverse/nba/models/wnba_in_game_wp.ubj"
     path = tmp_path / relative
     path.parent.mkdir(parents=True)
     shutil.copyfile(ROOT / relative, path)

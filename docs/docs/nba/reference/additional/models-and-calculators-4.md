@@ -890,7 +890,7 @@ One pass of the filter over `possessions`, snapshotting before each `as_of` date
 
 Per-play home win probability, its play-to-play delta, and the prior, for one game.
 
-NBA and WNBA games score with the NBA / WNBA in-game booster
+NBA and WNBA games score with the NBA formula / WNBA booster
 (`~sportsdataverse.nba.nba_game_predict.nba_in_game_win_prob`), men's and women's college
 games with the men's / women's college booster
 (`~sportsdataverse.mbb.mbb_game_predict.mbb_in_game_win_prob`).
@@ -908,7 +908,7 @@ games with the men's / women's college booster
 
 **Returns**
 
-The input plus `pregame_home_prob`, `prior_source` (`"spread"`, `"rated"`, `"neutral"` or `"hfa"`), `wp_regime`, `home_win_prob` and `wp_delta` (the first play's delta is measured from the prior). `home_win_prob` is settled to 1.0 / 0.0 on "End Game" / "End Period" rows (`type_text`) from the last regulation period on (period 2 in a halves game, 4 in a quarters game) where the score is not tied, before `wp_delta` is taken; tied rows go to overtime and keep the model value. A frame without `type_text` is not settled. An empty input returns an empty frame with those columns. A null `home_score` / `away_score` means "no change" and is carried forward within the game for the model (a null before the first score is 0); the returned `home_score` / `away_score` are left as given.
+The input plus `pregame_home_prob`, `prior_source` (`"spread"`, `"rated"`, `"neutral"` or `"hfa"`), `wp_regime`, `home_win_prob` and `wp_delta` (the first play's delta is measured from the prior). `home_win_prob` is settled to 1.0 / 0.0 on "End Game" / "End Period" rows (`type_text`) from the last regulation period on (period 2 in a halves game, 4 in a quarters game) where the score is not tied, before `wp_delta` is taken; tied rows go to overtime and keep the model value. A frame without `type_text` is not settled. An empty input returns an empty frame with those columns. A null `home_score` / `away_score` means "no change" and is carried forward within the game for the model (a null before the first score is 0), and a null clock takes the last known one of its period (the next one at the start of a period); the returned score and clock columns are left as given.
 
 | col_name | type | description |
 |---|---|---|

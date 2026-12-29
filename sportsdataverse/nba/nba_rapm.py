@@ -494,26 +494,15 @@ def nba_rapm_from_games(
         .. _08-nba-rapm: https://github.com/EvanZ/nba-rapm
         .. _nba_api: https://github.com/swar/nba_api
     """
-    if not game_ids:
-        result: pl.DataFrame = _empty_rapm_frame()
-        if return_as_pandas:
-            return result.to_pandas()
-        return result
-
     frames: list[pl.DataFrame] = []
-    for gid in game_ids:
+    for gid in game_ids or ():
         poss = _fetch_possessions(gid, league_id)
         if not poss.is_empty():
             frames.append(poss)
 
-    if not frames:
+    if frames:
+        combined = pl.concat(frames, how="diagonal_relaxed")
+        result = nba_rapm(combined, league_id=league_id)
+    else:
         result = _empty_rapm_frame()
-        if return_as_pandas:
-            return result.to_pandas()
-        return result
-
-    combined = pl.concat(frames, how="diagonal_relaxed")
-    result = nba_rapm(combined, league_id=league_id)
-    if return_as_pandas:
-        return result.to_pandas()
-    return result
+    return result.to_pandas() if return_as_pandas else result
