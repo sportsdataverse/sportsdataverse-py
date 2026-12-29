@@ -88,37 +88,25 @@ print(rating.sort("reml_rapm", descending=True).head())
 
 Project each pick's rookie and second-season value and rookie minutes from his pick.
 
-Three pick curves (`tools/models/nba_draft/fit_pick_curve.py`, fit on
-draft classes 2003-2015) score the class
-`sportsdataverse.nba.nba_draft_model.nba_draft_model` returns:
+The curves fit by `tools/models/nba_draft/fit_pick_curve.py` on
+the 2003-2015 classes use only overall pick. Rookie value and minutes
+describe the first season played, even after an injury or delayed
+debut. Second-season value uses its own curve scaled by 1.0468
+(the 2011-2015 classes' mean). The 80% intervals use training
+residual quantiles for picks 1-14, 15-30 and 31-60.
 
-- `proj_rookie_value`: box value of the first NBA season the pick
-  played (the corpus labels the first and second seasons played, so a
-  pick stashed or injured in year one is labeled from his first season
-  on the floor; `proj_avail_pct` is still for `draft_year + 1`).
-- `proj_soph_value`: box value of the second season played. Its curve is the 2003-2015 fit
-  times 1.0468 (the 2011-2015 classes' mean), the level design the re-gate picked on training
-  classes only; rank is unchanged.
-- `proj_rookie_min`: minutes in the first season played.
-- `*_p10` / `*_p90`: an 80% interval around `proj_rookie_value` and `proj_soph_value`,
-  from the 10th / 90th percentile of the training residuals in the pick's band (1-14, 15-30,
-  31-60).
+**Use the values for ranking.** Every curve preserves pick order.
+On the 2016-2019 holdout, rookie value and pick both had Spearman
+correlation 0.477. The level gate failed its ±15% requirement.
+Rookie value was 35% low (-0.350) and second-season value 27% low
+(-0.270, previously -0.303). Both 80% intervals covered 0.800
+of observations despite the low centers. Later classes may have
+larger bias as box values rise. The four-season draft model was
+42% low on 2020-2022. See `tools/models/nba_draft/REGATE_PREREGISTRATION.md`.
 
-**Read the values as ranks.** In the pre-registered re-gate
-(`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) the curves ran low on the 2016-2019
-classes: rookie value 35% low (mean bias -0.350) and second season 27% low (-0.270; the
-curve before the rescale was -0.303, never gated), both outside the +/-15% gate. The likely
-cause is that the box-value label inflates with the era, so later classes likely run lower
-still (the four-season value of `nba_draft_model` ran 42% low on 2020-2022). Interval
-coverage held on 2016-2019 (0.800 for both), but around that low center. The level gate FAILED,
-and the intervals and the rescale ship with that known bias.
-
-Each curve ranks a class exactly as the pick does, so it ties the pick
-baseline by construction. On the 2016-2019 holdout Spearman is 0.477 for
-rookie value and the pick alike. `proj_avail_pct` comes from
-`sportsdataverse.nba.nba_availability.nba_availability` at the debut
-season. It is reported on its own and never multiplied into the value
-columns.
+`sportsdataverse.nba.nba_availability.nba_availability` reports
+availability in the season ending `draft_year + 1` separately
+from the scoring curves.
 
 **Parameters**
 
@@ -126,8 +114,8 @@ columns.
 |---|---|---|---|
 | `draft_year` | `int \| list[int]` |  | A draft year or list of years. |
 | `league` | `str` | `'nba'` | `"nba"` only; the WNBA has `sportsdataverse.wnba.wnba_rookie_projection.wnba_rookie_projection`. |
-| `pre_draft_features` | `bool` | `False` | Attach the pre-draft college and EuroLeague columns, as `~sportsdataverse.nba.nba_draft_model.nba_draft_model` does. They are information only; no curve reads them. |
-| `college_prior` | `DataFrame \| None` | `None` | Optional frame keyed on `player_id:Utf8`, forwarded to `~sportsdataverse.nba.nba_draft_model.nba_draft_model` as extra columns. |
+| `pre_draft_features` | `bool` | `False` | Include college and EuroLeague features for reference only. |
+| `college_prior` | `DataFrame \| None` | `None` | Optional extra columns keyed on `player_id:Utf8`, passed to `~sportsdataverse.nba.nba_draft_model.nba_draft_model`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

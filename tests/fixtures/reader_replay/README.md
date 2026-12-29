@@ -133,6 +133,25 @@ a separate season-specific route from the bare index. The state route requires
 `abr` even when a `stateKey` is supplied. The captures test field identity and
 null handling only.
 
+Public GET captures on 2026-12-29 UTC under the same v1 gateway keep all rows on the
+requested pages and preserve pagination. They omit names, editorial text, links and media.
+
+| Path | Query | Fields kept |
+| --- | --- | --- |
+| `person/{key}/primary-recruitment-evaluation` | None | Evaluation, recruitment and author keys, primary flag, category and dates |
+| `person/{key}/recruitment-evaluations` | None | Same projection and provider order for both histories |
+| `person-sport-rankings` | `sportKey=1&year=2025`, then append `&page=2` | All 100 ranking, person and recruitment IDs, position and consensus ranks |
+| `players/industry-comparision-list` | None | First 50 people in the 2026 class, recruitment IDs and all six rating services |
+| `quotes/26` | None | Quote and person IDs, category and dates |
+| `videos/159962` | None | Video ID, category, date, nullable person and feature fields |
+
+The two person keys are 89617 from the player profile and 15949 from the first
+ranking page. The pages use consensus order. Player 158482 has distinct historical
+and nested recruitment keys. The industry URL uses the provider's spelling
+`comparision`. Each service retains its type, ranking key and year, overall and
+position rank, rating and stars, including missing Rivals values. The video detail
+does not attach the person ID in the player video list. Preserve the detail null.
+
 ## NWSL
 
 Full responses from 2026-12-28 UTC. GET

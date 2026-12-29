@@ -297,6 +297,7 @@ this module was already importing it (the ``calc_player_weights``/
 from __future__ import annotations
 
 import math
+from collections.abc import Iterator
 from typing import Any, Callable, Literal, NamedTuple, TypedDict, cast
 
 import numpy as np
@@ -1808,6 +1809,33 @@ def _ridge_choice(
     return None
 
 
+def _ridge_candidates(
+    grid: list[float],
+    off_or_def: str,
+    side: _RidgeSide,
+    ctx: RapmPlayerContext,
+    adaptive_correl_weights: list[float] | None,
+    avg_eigen_val: float,
+) -> Iterator[tuple[float, _RidgeCandidate]]:
+    """Fit only the grid steps consumed by the selector, preserving diagnostic sweeps."""
+    for scale in grid:
+        yield (
+            scale,
+            _score_ridge_candidate(
+                off_or_def=off_or_def,
+                ridge_lambda=scale * avg_eigen_val,
+                ctx=ctx,
+                weights=side.weights,
+                adj_poss=side.adj_poss,
+                adaptive_correl_weights=adaptive_correl_weights,
+                pct_by_player=side.pct_by_player,
+                add_low_volume_adj_rtg=side.add_low_volume_adj_rtg,
+                actual_eff=side.actual_eff,
+                use_weak_priors_to_fix_errors=side.weak_prior,
+            ),
+        )
+
+
 def _pick_ridge_side(
     off_or_def: str,
     side: _RidgeSide,
@@ -1832,31 +1860,16 @@ def _pick_ridge_side(
     previous: _RidgeCandidate | None = None
     found_lambda = False
 
-    for lambda_ in used_lambda_range:
-        if found_lambda and not diag_mode:
-            break
-        ridge_lambda = lambda_ * avg_eigen_val
-
-        candidate = _score_ridge_candidate(
-            off_or_def=off_or_def,
-            ridge_lambda=ridge_lambda,
-            ctx=ctx,
-            weights=side.weights,
-            adj_poss=side.adj_poss,
-            adaptive_correl_weights=adaptive_correl_weights,
-            pct_by_player=side.pct_by_player,
-            add_low_volume_adj_rtg=side.add_low_volume_adj_rtg,
-            actual_eff=side.actual_eff,
-            use_weak_priors_to_fix_errors=side.weak_prior,
-        )
-
+    for scale, candidate in _ridge_candidates(
+        used_lambda_range, off_or_def, side, ctx, adaptive_correl_weights, avg_eigen_val
+    ):
         if not found_lambda:
             _record_ridge_fit(output, candidate, ctx["prior_info"], off_or_def)
             selected = _ridge_choice(
                 candidate,
                 previous,
-                allow_previous=not diag_mode or lambda_ > lower_bound,
-                allow_current=not diag_mode or lambda_ >= lower_bound,
+                allow_previous=not diag_mode or scale > lower_bound,
+                allow_current=not diag_mode or scale >= lower_bound,
                 low_volume=is_low_poss_count_off,
                 threshold=pick_ridge_thresh[off_or_def],
             )
@@ -1870,10 +1883,12 @@ def _pick_ridge_side(
                     output["ridge_lambda"] = selected.ridge_lambda
         output["prev_attempts"].append(
             {
-                "ridge_lambda": ridge_lambda,
+                "ridge_lambda": candidate.ridge_lambda,
                 "results": [n - ctx["prior_info"]["basis"][off_or_def] for n in candidate.results],
             }
         )
+        if found_lambda and not diag_mode:
+            break
     return output
 
 
@@ -1888,102 +1903,39 @@ def pick_ridge_regression(
 ) -> tuple[RapmProcessingInputs, RapmProcessingInputs]:
     """Adaptively pick a ridge-regression lambda and blend in the RAPM priors.
 
-    Faithful port of ``RapmUtils.pickRidgeRegression`` (``RapmUtils.ts:1001-1540``)
-    -- the top-level driver that, per off/def side: scales a dimensionless
-    ``lambda_range`` by the design matrix's mean singular value
-    (``avg_eigen_val``) into an actual ridge strength, solves via
-    :func:`slow_regression`/:func:`calculate_rapm`, blends in each player's
-    strong prior (:func:`_get_strong_weight`), reconciles the possession
-    -weighted team total against the actual team efficiency
-    (``[IMPORTANT-EQUATION-01]``, see below), nudges the result back towards
-    the weak priors on any remaining error (:func:`apply_weak_priors`), and
-    decides whether to keep sweeping ``lambda`` upward, roll back to the
-    previous step, or stop.
+    This port of ``RapmUtils.pickRidgeRegression`` (RapmUtils.ts lines 1001-1540)
+    fits each side on every eligible lineup. It scales the penalty grid by
+    the mean singular value of the designs. Each step solves the ridge
+    system, blends strong priors and reconciles possession-weighted
+    efficiency with the team total through weak priors.
 
-    **``[IMPORTANT-EQUATION-01]``** (``RapmUtils.ts:1306-1314``/``:1325-1333``):
-    ``combined_adj_eff = sum(pct_by_player[i] * rapm[i] for i) +
-    add_low_volume_adj_rtg``, compared against ``actual_eff[off_or_def]``
-    (the team's actual, prior-basis-adjusted efficiency, including
-    bench/removed-player possessions) to derive ``adj_eff_err`` -- the error
-    signal both the weak-prior nudge and the stopping rule react to.
+    The search stops when either condition holds:
 
-    **Stopping rule** (checked once per ``lambda`` step, in order): (1) once a
-    *second* step has run (``not_first_step``) and, unless in ``diag_mode``,
-    the current step is past ``lambda_range_to_use[3]``, roll back to the
-    *previous* step's ``soln_matrix``/``ridge_lambda`` (but **not**
-    ``rapm_adj_ppp``/``rapm_raw_adj_ppp``/``sd_rapm``, which stay at the
-    current, over-threshold step's values -- a faithful, non-obvious TS
-    asymmetry, ``RapmUtils.ts:1443-1448`` vs ``:1483-1484``) when
-    ``adj_eff_err >= error_exit_thresh`` (``1.35`` for the low-possession
-    -count offense special case, else ``1.05``) **and** the error is still
-    increasing (``>= last_error``); else (2) stop in place once
-    ``mean_diff`` (the mean per-player RAPM change since the previous step)
-    drops below ``pick_ridge_thresh`` (``0.061`` off / ``0.091`` def --
-    "more confident in offensive priors"); else (3) keep sweeping.
+    - The adjusted efficiency error reaches 1.05 and does not decrease.
+      For offense below 200 possessions, the cutoff is 1.35. This rolls
+      back **only the solver matrix and penalty** to the preceding fit.
+      Player ratings and standard errors stay at the current step, as in
+      RapmUtils.ts lines 1443-1448 and 1483-1484.
+    - The mean absolute change in player ratings falls below 0.061 on
+      offense or 0.091 on defense. This keeps the current fit.
 
-    **Adaptive-weight / prior asymmetry** (the deep-equality oracle's load
-    -bearing behavior): the per-player strong-prior blend
-    (``_get_strong_weight(ctx["prior_info"], adaptive_correl_weights[i])``)
-    only consults ``adaptive_correl_weights`` when
-    ``ctx["prior_info"]["strong_weight"] < 0`` (adaptive mode) -- a fixed,
-    non-negative ``strong_weight`` always wins. A fixture whose
-    ``players_strong`` entries carry no ``def_adj_ppp`` key makes the blend's
-    ``stat.get(f"{off_or_def}_adj_ppp") or 0.0`` term (and, transitively,
-    :func:`calc_lineup_outputs`'s own ``strong_val`` term) contribute exactly
-    ``0`` on the def side regardless of ``strong_weight`` or
-    ``adaptive_correl_weights`` -- see the oracle test's ``def_results1``/
-    ``def_results2`` invariance assertions.
-
-    **``svd`` is ``numpy.linalg.svd(..., compute_uv=False)``, singular values
-    only.** Upstream's ``SVD(weights[side].valueOf())`` (``svd-js``) also
-    computes ``u``/``v``, but only ``svd.q`` (the singular values, via
-    ``mean(svd.off.q)``/``mean(svd.def.q)`` at ``avg_eigen_val``,
-    ``RapmUtils.ts:1077``) is ever read -- ``u``/``v`` are dead. Skipping them
-    is an efficiency-only deviation with an identical result (singular
-    values are unique to a matrix regardless of the underlying SVD
-    implementation).
-
-    **Dead-debug computation promoted to a real output (Python-side
-    addition, not upstream's own shape):** upstream also computes
-    ``residuals``/``errSq``/``paramErrs``/``sdRapm`` at this point
-    (``RapmUtils.ts:1363-1394``) purely to feed a ``console.log`` gated
-    behind the same hardcoded-``False`` ``debugMode`` as
-    :func:`apply_weak_priors` -- none of the four is ever stored on
-    ``acc.output`` upstream (``RapmProcessingInputs`` has no ``sdRapm``
-    field there either). Since this module builds
-    :func:`calculate_predicted_out`/:func:`calculate_residual_error`/
-    :func:`calc_slow_pseudo_inverse`/:func:`calculate_sd_rapm` specifically
-    so this task could surface real standard errors, this port keeps
-    calling all four (matching TS's actual computation, which reuses the
-    exact same ``XᵀX + ridge_lambda·I`` inverse :func:`slow_regression`
-    already computed -- so no *new* failure mode is introduced by keeping
-    this) and additionally stores the result on ``sd_rapm`` -- a superset
-    of, not a divergence from, the upstream return shape.
-
-    **``soln_matrix``/``sd_rapm`` are nested Python ``list``s, not
-    ``NDArray``s.** Every field on the returned :class:`RapmProcessingInputs`
-    is a plain (possibly nested) Python ``list``/``float`` specifically so
-    the whole dict stays comparable via plain ``==`` -- the oracle's deep
-    -equality assertions (e.g. ``off_results1 == off_results``) would
-    otherwise raise ``ValueError: truth value of an array with more than one
-    element is ambiguous`` the moment Python's dict/list equality machinery
-    tried to ``bool()`` a multi-element ``ndarray`` comparison.
+    A nonnegative strong-prior weight takes precedence over adaptive
+    weights. Players missing a side's strong-prior efficiency contribute
+    zero for that side. Standard errors use the existing regularized
+    inverse. The upstream implementation computed those errors only for
+    diagnostics. Results store matrices and errors as nested lists so
+    callers can compare the complete dictionaries.
 
     Args:
         off_weights: The offensive design matrix (e.g.
             :func:`calc_player_weights`'s first return value).
         def_weights: The defensive design matrix.
         ctx: A :class:`RapmPlayerContext`.
-        adaptive_correl_weights: Optional per-player adaptive-correlation
-            weights (index-aligned with ``ctx["col_to_player"]``) -- see the
-            "adaptive-weight / prior asymmetry" note above.
-        diag_mode: If ``True``, keeps sweeping every remaining ``lambda``
-            step (collecting ``prev_attempts`` diagnostics for all of them)
-            even after a stopping condition has already fired, and relaxes
-            the rollback/pick eligibility guards for the first few
-            (``< lambda_range_to_use[3]``) diagnostic-only steps. **Not
-            exercised by this task's oracle** (always called with
-            ``False``) -- ported faithfully from TS, uncovered by test.
+        adaptive_correl_weights: Per-player weights in column order for
+            a negative strong-prior weight.
+        diag_mode: Record the full penalty sweep, including three early
+            diagnostic steps in adaptive mode. Only eligible steps can
+            determine the selected penalty.
         agg_value_key: ``"value"`` or ``"old_value"`` -- which key
             team/aggregate-level reads (``actual_eff``, the low-volume
             player adjustment) prefer when present.

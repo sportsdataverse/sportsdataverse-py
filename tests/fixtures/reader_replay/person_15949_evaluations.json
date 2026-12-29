@@ -1,0 +1,32 @@
+{
+  "pagination": {
+    "count": 2,
+    "offset": 0,
+    "limit": 25,
+    "itemsPerPage": 25,
+    "currentPage": 1,
+    "pageCount": 1
+  },
+  "list": [
+    {
+      "key": 1753,
+      "recruitmentKey": 124541,
+      "authorKey": 39,
+      "primary": true,
+      "category": "Summary",
+      "dateAdded": "2024-07-15T00:00:00Z",
+      "dateUpdatedUnix": 1732314736,
+      "dateUpdated": "2024-11-22T22:32:16Z"
+    },
+    {
+      "key": 1774,
+      "recruitmentKey": 124541,
+      "authorKey": 39,
+      "primary": false,
+      "category": "RankingEvaluation",
+      "dateAdded": "2023-03-27T00:00:00Z",
+      "dateUpdatedUnix": 1721057779,
+      "dateUpdated": "2024-07-15T15:36:19Z"
+    }
+  ]
+}

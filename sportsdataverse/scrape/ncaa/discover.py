@@ -28,7 +28,7 @@ import polars as pl
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mbb.mbb_ncaa_schedule import parse_ncaa_bb_team_schedule
 
-from .capture import _env_int  # a leaf too (bundle only)
+from .capture import _contest_id_list, _env_int  # a leaf too (bundle only)
 
 # The schedules dataset tree is a pure side effect of the sweep below: this
 # module already fetches every team's page, so persisting it costs zero extra
@@ -92,11 +92,10 @@ def _contest_ids_from_html(html: str, team_id: int, league: str, season: int, ro
     dataset tree costs no extra parse and no extra fetch.
     """
     if root is None:
-        return (
-            parse_ncaa_bb_team_schedule(html, int(team_id), league=league).get_column("game_id").drop_nulls().to_list()
-        )
-    df = persist_schedule(html, team_id, season, league=league, root=root)
-    return df.get_column("contest_id").drop_nulls().to_list()
+        ids = parse_ncaa_bb_team_schedule(html, int(team_id), league=league).get_column("game_id")
+    else:
+        ids = persist_schedule(html, team_id, season, league=league, root=root).get_column("contest_id")
+    return _contest_id_list(ids.drop_nulls().to_list())
 
 
 def _team_contest_ids(team_id: int, fetch_fn: FetchFn, league: str, season: int, root: str | Path | None) -> list[str]:

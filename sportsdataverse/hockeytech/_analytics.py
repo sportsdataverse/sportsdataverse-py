@@ -101,6 +101,42 @@ def add_clock_columns(pbp: pl.DataFrame) -> pl.DataFrame:
 _CANVAS_CORNER = (600.0, 300.0)
 
 
+def _canvas_coords(pbp: pl.DataFrame) -> tuple[pl.Expr, pl.Expr]:
+    """Read original rink coordinates on both fresh and previously transformed rows."""
+    # Coerce raw coords to Float64. Incomplete/current-season games whose PBP
+    # carries no coordinate-bearing events yield an all-null column that
+    # pd.json_normalize -> pl.from_pandas infers as Utf8; dividing a String
+    # column raises ``InvalidOperationError: division with 'String' datatypes``.
+    # strict=False also rescues feeds that serialize coords as numeric strings.
+    ox = pl.col("x_coord").cast(pl.Float64, strict=False)
+    oy = pl.col("y_coord").cast(pl.Float64, strict=False)
+    # Idempotent: a transformed row reads its canvas from *_original, never its feet x_coord.
+    # Per row, so freshly parsed rows concatenated onto a transformed frame keep their coords.
+    if {"x_coord_original", "y_coord_original"} <= set(pbp.columns):
+        ox = pl.coalesce(pl.col("x_coord_original").cast(pl.Float64, strict=False), ox)
+        oy = pl.coalesce(pl.col("y_coord_original").cast(pl.Float64, strict=False), oy)
+
+    placeholder = (ox == _CANVAS_CORNER[0]) & (oy == _CANVAS_CORNER[1])
+    ox, oy = (pl.when(placeholder.fill_null(False)).then(None).otherwise(v) for v in (ox, oy))
+    return ox, oy
+
+
+def _attacking_side(pbp: pl.DataFrame) -> pl.Expr:
+    """HockeyTech uses team identity, independent of period, for the right-facing frame."""
+    # The home team attacks x = 0, so a 180-degree turn puts it on the right. (The old
+    # flips applied a 0-200 x 0-85 mirror to these center-origin feet: home events landed
+    # 100-300 ft out.) ``home_team_id`` arrives with the game-summary meta-join; without it,
+    # or for an event with no team, the side is unknown and the right frame is null.
+    # enrich_pbp writes home_team_id null when the game summary is unavailable (MJHL's gc/gamesummary
+    # is access-denied; it wrote "" before task 5.2), so an empty id is as unknown as a null one.
+    if {"team_id", "home_team_id"} <= set(pbp.columns):
+        tid, hid = pl.col("team_id").cast(pl.Utf8), pl.col("home_team_id").cast(pl.Utf8)
+        is_home: pl.Expr = pl.when((tid.fill_null("") != "") & (hid.fill_null("") != "")).then(tid == hid)
+    else:
+        is_home = pl.lit(None, dtype=pl.Boolean)
+    return pl.when(is_home).then(-1.0).when(~is_home).then(1.0)
+
+
 def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     """Add normalized coordinate columns from the raw canvas ``x_coord``/``y_coord``.
 
@@ -165,35 +201,11 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
         ``x_coord`` / ``y_coord`` in feet.
     """
     if pbp.height == 0:
-        return pbp.with_columns(
-            x_coord_original=pl.lit(None, dtype=pl.Float64),
-            y_coord_original=pl.lit(None, dtype=pl.Float64),
-            x_coord_neutral=pl.lit(None, dtype=pl.Float64),
-            y_coord_neutral=pl.lit(None, dtype=pl.Float64),
-            x_coord_fixed=pl.lit(None, dtype=pl.Float64),
-            y_coord_fixed=pl.lit(None, dtype=pl.Float64),
-            x_coord_right=pl.lit(None, dtype=pl.Float64),
-            y_coord_right=pl.lit(None, dtype=pl.Float64),
-            x_coord_vertical=pl.lit(None, dtype=pl.Float64),
-            y_coord_vertical=pl.lit(None, dtype=pl.Float64),
-        )
+        empty = pl.lit(None, dtype=pl.Float64)
+        suffixes = ("original", "neutral", "fixed", "right", "vertical")
+        return pbp.with_columns(empty.alias(f"{axis}_coord_{name}") for name in suffixes for axis in ("x", "y"))
 
-    # Coerce raw coords to Float64. Incomplete/current-season games whose PBP
-    # carries no coordinate-bearing events yield an all-null column that
-    # pd.json_normalize -> pl.from_pandas infers as Utf8; dividing a String
-    # column raises ``InvalidOperationError: division with 'String' datatypes``.
-    # strict=False also rescues feeds that serialize coords as numeric strings.
-    ox = pl.col("x_coord").cast(pl.Float64, strict=False)
-    oy = pl.col("y_coord").cast(pl.Float64, strict=False)
-    # Idempotent: a transformed row reads its canvas from *_original, never its feet x_coord.
-    # Per row, so freshly parsed rows concatenated onto a transformed frame keep their coords.
-    if {"x_coord_original", "y_coord_original"} <= set(pbp.columns):
-        ox = pl.coalesce(pl.col("x_coord_original").cast(pl.Float64, strict=False), ox)
-        oy = pl.coalesce(pl.col("y_coord_original").cast(pl.Float64, strict=False), oy)
-
-    placeholder = (ox == _CANVAS_CORNER[0]) & (oy == _CANVAS_CORNER[1])
-    ox, oy = (pl.when(placeholder.fill_null(False)).then(None).otherwise(v) for v in (ox, oy))
-
+    ox, oy = _canvas_coords(pbp)
     # Intermediate transformed coordinates (R lines 489-490):
     #   x_coord = (x_coord / 3) - 100
     #   y_coord = 42.5 - (((y_coord * 85) / 300) - 42.5) - 42.5
@@ -202,18 +214,7 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     x_t = (ox / 3.0) - 100.0
     y_t = 42.5 - (oy * 85.0 / 300.0)
 
-    # The home team attacks x = 0, so a 180-degree turn puts it on the right. (The old
-    # flips applied a 0-200 x 0-85 mirror to these center-origin feet: home events landed
-    # 100-300 ft out.) ``home_team_id`` arrives with the game-summary meta-join; without it,
-    # or for an event with no team, the side is unknown and the right frame is null.
-    # enrich_pbp writes home_team_id null when the game summary is unavailable (MJHL's gc/gamesummary
-    # is access-denied; it wrote "" before task 5.2), so an empty id is as unknown as a null one.
-    if {"team_id", "home_team_id"} <= set(pbp.columns):
-        tid, hid = pl.col("team_id").cast(pl.Utf8), pl.col("home_team_id").cast(pl.Utf8)
-        is_home: pl.Expr = pl.when((tid.fill_null("") != "") & (hid.fill_null("") != "")).then(tid == hid)
-    else:
-        is_home = pl.lit(None, dtype=pl.Boolean)
-    side = pl.when(is_home == True).then(-1.0).when(is_home == False).then(1.0)  # null when unknown
+    side = _attacking_side(pbp)
 
     out = pbp.with_columns(
         x_coord_original=ox,

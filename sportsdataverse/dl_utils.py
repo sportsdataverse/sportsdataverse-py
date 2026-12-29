@@ -730,7 +730,6 @@ class _DownloadPlan:
     attempts: int
     retry_statuses: _Container[int]
     body: dict[str, object]
-    cache: _DownloadCache
 
     def request_args(self) -> dict[str, object]:
         """Use the original request parameters and payload on every fallback leg."""
@@ -753,7 +752,9 @@ class _DownloadPlan:
         return response, status
 
 
-def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Logger) -> requests.Response:
+def _execute_download(
+    plan: _DownloadPlan, session: _Session, logger: logging.Logger
+) -> tuple[requests.Response, int | None]:
     """Run one cache miss with its own fallback route and shared retry budget."""
     url = plan.url
     route = _DownloadRoute(url, plan.proxy)
@@ -761,8 +762,7 @@ def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Lo
     budget = _RetryBudget(url, logger, attempts, _env_int(_ENV_MAX_WAIT, int(_MAX_TOTAL_RETRY_WAIT)))
     permanent_403 = urlsplit(str(url)).hostname in _PERMANENT_403_HOSTS
     for attempt in range(attempts):
-        # A connection error must not reuse the previous attempt's response: its Retry-After would
-        # be honored again and spend the wait budget on a stale answer.
+        # A connection error must not charge a previous response's Retry-After twice.
         response = None
         try:
             send = session.post if plan.body else session.get
@@ -775,16 +775,12 @@ def _execute_download(plan: _DownloadPlan, session: _Session, logger: logging.Lo
                 response, status, attempt
             ):
                 continue
-            return plan.cache.finish(response, status)
+            return selected
         except NoDataError:
-            # A 404 (or ESPN's 200-with-`code:404` body) is a definitive "no data"
-            # answer — retrying cannot change it and only amplifies load against a
-            # rate-limited host. Fail fast instead of burning the retry budget.
+            # A 404, including an ESPN error body, is definitive.
             raise
         except ValueError as e:
-            # A malformed request (requests' MissingSchema / InvalidURL / InvalidSchema /
-            # InvalidHeader are all ValueErrors) fails the same way every time: raise it
-            # now instead of retrying it with backoff for ~50 s (A-L30).
+            # Malformed requests fail identically on every attempt (A-L30).
             _redact_exception(e)
             raise
         except Exception as e:
@@ -845,6 +841,8 @@ def download(
     json_body: object = None,
 ) -> requests.Response | _CachedResponse:
     """Download a URL with retries and ESPN-aware error handling.
+
+    Only the final response is offered to the cache, outside the retry loop.
 
     Canonical HTTP gateway used by every wrapper in the package. Wraps
     :mod:`requests` with an exponential-style retry loop, raises
@@ -983,8 +981,7 @@ def download(
         .. _httpx: https://www.python-httpx.org
     """
     timeout, num_retries = _request_limits(timeout, num_retries)
-    # An authenticated request is never cached (A-M8): checked before the shared session
-    # stands in for a missing one.
+    # Check credentials before substituting a shared session (A-M8).
     credentialed = _carries_credential(headers, session)
     session, params, logger = init_request_settings(params, session, logger)
 
@@ -1003,9 +1000,13 @@ def download(
         attempts=max(int(num_retries), 0) + 1,
         retry_statuses=retry_statuses,
         body=body,
-        cache=cache,
     )
-    return _execute_download(plan, session, logger)
+    response, status = _execute_download(plan, session, logger)
+    try:
+        return cache.finish(response, status)
+    except Exception as error:
+        _redact_exception(error)
+        raise
 
 
 def init_request_settings(

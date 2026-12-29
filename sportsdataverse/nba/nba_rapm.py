@@ -282,11 +282,9 @@ def nba_rapm(
 ) -> pl.DataFrame:
     """Fit plain Regularized Adjusted Plus-Minus (RAPM) via ridge regression.
 
-    Builds the sparse offense/defense indicator design matrix from *possessions*
-    (via :func:`build_rapm_design`) then fits an intercept-fitted ridge at the league's
-    fixed penalty (:data:`RAPM_PENALTY`, see :func:`rapm_penalty`), the same in every
-    season and season type so the RAPM scale is comparable across them.  Coefficients
-    are converted to a **per-100-possessions** scale.
+    Fits ridge with an intercept on :func:`build_rapm_design`. The fixed league
+    penalty (:data:`RAPM_PENALTY`, see :func:`rapm_penalty`) keeps the per-100
+    possession scale comparable across seasons and season types.
 
     .. warning::
         Until the penalty was frozen (November 2026) each call picked it by
@@ -297,21 +295,10 @@ def nba_rapm(
         the change, is on a different and season-varying scale: do not compare it across
         seasons or with RAPM fit now.
 
-    **Sign convention**
-
-    * ``o_rapm`` = offensive coefficient × 100.  Positive means the player
-      helped his team score more points per 100 possessions when on offense.
-    * ``d_rapm`` = **negative** defensive coefficient × 100.  The regression
-      models points *allowed*, so a good defender has a negative raw coefficient
-      (he suppresses opponent scoring).  Negating produces a positive ``d_rapm``
-      for good defenders — consistent with the convention that higher is better.
-    * ``rapm`` = ``o_rapm + d_rapm``.
-
     .. note::
-        This is a **plain-RAPM pilot** (single-season ridge, no Bayesian prior,
-        no prior-year regression).  A full season of ~90 000 possessions is
-        needed for meaningful individual estimates.  With fewer data the ridge
-        penalty dominates and estimates shrink toward zero.
+        Single-season ridge uses no Bayesian or prior-year estimates.
+        With much less than a full season (about 90,000 possessions),
+        the penalty can shrink individual estimates heavily toward zero.
 
     Args:
         possessions: A :class:`polars.DataFrame` with columns
@@ -334,8 +321,8 @@ def nba_rapm(
 
         * **player_id** (Int64) — player identifier.
         * **o_rapm** (Float64) — offensive RAPM per 100 possessions.
-        * **d_rapm** (Float64) — defensive RAPM per 100 possessions
-          (positive = good defender).
+        * **d_rapm** (Float64) — negative of the points-allowed coefficient
+          times 100, so a positive value indicates good defense.
         * **rapm** (Float64) — total RAPM (``o_rapm + d_rapm``).
         * **off_poss** (Int64) — number of possessions the player appeared
           on offense.
@@ -363,19 +350,13 @@ def nba_rapm(
 
             df.filter(pl.col("off_poss") >= 500).sort("rapm", descending=True)
 
-        See Also:
-            * `nflverse`_ — nflfastR EPA/WPA (parallel metric philosophy)
-            * `nba_api`_ — upstream play-by-play source
-
-        .. _nflverse: https://nflverse.nflverse.com
-        .. _nba_api: https://github.com/swar/nba_api
+    See Also:
+        * `nba_api <https://github.com/swar/nba_api>`_ — upstream play-by-play source
     """
     X, y, player_ids = build_rapm_design(possessions)
 
     if not player_ids:
         return _empty_rapm_frame()
-
-    P = len(player_ids)
 
     if alphas is not None:
         warn_deprecated(
@@ -390,17 +371,23 @@ def nba_rapm(
         penalty = rapm_penalty(possessions, league_id) if alpha is None else alpha
     coef: np.ndarray = ridge_rapm_coef(X, y, penalty)  # shape (2P,)
 
+    return _rapm_frame(X, player_ids, coef)
+
+
+def _rapm_frame(X: csr_matrix, player_ids: list[int], coef: np.ndarray) -> pl.DataFrame:
+    """Convert offense-first design columns into signed player rates and exposure."""
+    count = len(player_ids)
     # Per-100-possessions scale; sign-flip defense so positive = good defender
-    o_rapm: np.ndarray = coef[:P] * 100.0
-    d_rapm: np.ndarray = -coef[P:] * 100.0
+    o_rapm: np.ndarray = coef[:count] * 100.0
+    d_rapm: np.ndarray = -coef[count:] * 100.0
     rapm: np.ndarray = o_rapm + d_rapm
 
     # Possession counts: sum each design column (sparse column sums)
     col_sums: np.ndarray = np.asarray(X.sum(axis=0), dtype=np.float64).ravel()  # shape (2P,)
-    off_poss: np.ndarray = col_sums[:P]
-    def_poss: np.ndarray = col_sums[P:]
+    off_poss: np.ndarray = col_sums[:count]
+    def_poss: np.ndarray = col_sums[count:]
 
-    df = pl.DataFrame(
+    return pl.DataFrame(
         {
             "player_id": pl.Series(player_ids, dtype=pl.Int64),
             "o_rapm": pl.Series(o_rapm.astype(np.float64), dtype=pl.Float64),
@@ -410,8 +397,6 @@ def nba_rapm(
             "def_poss": pl.Series(def_poss.astype(np.int64), dtype=pl.Int64),
         }
     ).sort("player_id")
-
-    return df
 
 
 def _fetch_possessions(game_id: str, league_id: str) -> pl.DataFrame:
@@ -509,26 +494,15 @@ def nba_rapm_from_games(
         .. _08-nba-rapm: https://github.com/EvanZ/nba-rapm
         .. _nba_api: https://github.com/swar/nba_api
     """
-    if not game_ids:
-        result: pl.DataFrame = _empty_rapm_frame()
-        if return_as_pandas:
-            return result.to_pandas()
-        return result
-
     frames: list[pl.DataFrame] = []
-    for gid in game_ids:
+    for gid in game_ids or ():
         poss = _fetch_possessions(gid, league_id)
         if not poss.is_empty():
             frames.append(poss)
 
-    if not frames:
+    if frames:
+        combined = pl.concat(frames, how="diagonal_relaxed")
+        result = nba_rapm(combined, league_id=league_id)
+    else:
         result = _empty_rapm_frame()
-        if return_as_pandas:
-            return result.to_pandas()
-        return result
-
-    combined = pl.concat(frames, how="diagonal_relaxed")
-    result = nba_rapm(combined, league_id=league_id)
-    if return_as_pandas:
-        return result.to_pandas()
-    return result
+    return result.to_pandas() if return_as_pandas else result

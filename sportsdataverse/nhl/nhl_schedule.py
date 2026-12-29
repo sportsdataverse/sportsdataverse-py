@@ -73,7 +73,8 @@ def scoreboard_event_parsing(event: dict) -> dict:
             and loses ``competitors``, ``broadcasts``, ``notes``, ``odds``, ``leaders`` and the
             other nested blocks the schedule frame does not use.
     """
-    return _scoreboard_event(event, __extract_home_away)
+    _scoreboard_event(event, __extract_home_away)
+    return event
 
 
 def __extract_home_away(event: dict, arg1: int, arg2: str) -> dict:

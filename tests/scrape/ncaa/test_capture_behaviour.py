@@ -957,3 +957,33 @@ def test_discovery_reuses_illinois_schedule_across_duplicates_and_missing_pages(
     assert calls == [609554, 7, 7]
     assert (root / "mbb/schedule_master.parquet").is_file()
     assert list(tmp_path.iterdir()) == [root]
+
+
+def test_discovery_and_capture_use_the_same_contest_ids(tmp_path):
+    import csv
+
+    import polars as pl
+
+    season = FIX / "bigballr"
+    html = (season / "html/team_609554.html").read_text(encoding="utf-8")
+    with (season / "oracle/mbb/team_schedule.csv").open(encoding="utf-8") as f:
+        expected = [r["Game_ID"] for r in csv.DictReader(f) if r["Game_ID"].isdigit()]
+    assert expected
+    for root in (None, tmp_path):
+        assert discover._contest_ids_from_html(html, 609554, "mbb", 2026, root) == expected
+
+    master = tmp_path / "mbb/schedule_master.parquet"
+    discover.discover_season(2026, league="mbb", fetch_fn=lambda _: html, team_ids=[609554], root=tmp_path)
+    assert capture._select_pending(master, 2026) == sorted(set(expected))
+    assert capture._select_pending(master, 2025) == []
+    # Losing the text type at the parquet boundary must not silently change path keys.
+    pl.read_parquet(master).with_columns(pl.col("contest_id").cast(pl.Int64)).write_parquet(master)
+    with pytest.raises(ValueError, match="contest id"):
+        capture._select_pending(master, 2026)
+
+
+def test_optional_tab_requires_decoded_html_before_persistence(tmp_path):
+    fetcher = _TabFetcher({"team_stats": TEAM_STATS.encode(), "officials": OFFICIALS})
+    with pytest.raises(SystemExit, match="expected HTML text"):
+        capture.capture_contests(["5722355"], 2025, league="mbb", root=tmp_path, fetcher=fetcher)
+    assert not bundle_path(tmp_path, "mbb", "2025", "5722355").exists()

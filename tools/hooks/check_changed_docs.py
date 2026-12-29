@@ -32,8 +32,8 @@ def changed_leagues(paths: list[str], leagues: list[str], *, before_full: bool =
                 continue
             return None
         scopes.add(scope)
-        # WBB re-exports these ratings functions and their docstrings verbatim.
-        if parts == ("sportsdataverse", "mbb", "mbb_ratings.py") and "wbb" in leagues:
+        # WBB re-exports these functions and their docstrings verbatim.
+        if scope == "mbb" and parts[2:] in {("mbb_ratings.py",), ("mbb_rapm.py",)} and "wbb" in leagues:
             scopes.add("wbb")
     return scopes or None
 

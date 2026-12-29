@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 146,
+      "value": 140,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -58,7 +58,7 @@
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 90,
+      "value": 89,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },
@@ -73,7 +73,7 @@
       "label": "Slow loop patterns (ruff PERF)"
     },
     "lint_ruff_specific": {
-      "value": 611,
+      "value": 609,
       "better": "lower",
       "label": "Ruff-specific correctness and style rules (ruff RUF, without RUF100)"
     },

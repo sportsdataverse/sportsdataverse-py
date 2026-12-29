@@ -309,6 +309,20 @@ def test_rapm_is_the_ridge_at_the_league_penalty():
     assert np.abs(-100 * ref.coef_[P:] - out["d_rapm"].to_numpy()).max() < 1e-8
 
 
+def test_rapm_exposure_matches_complete_possession_lineups():
+    from collections import Counter
+
+    rows = _wnba(2025)
+    out = nba_rapm(rows)
+    slots = {side: [f"{side}_player_{i}" for i in range(1, 6)] for side in ("off", "def")}
+    complete = rows.drop_nulls(subset=slots["off"] + slots["def"])
+    assert out["player_id"].is_sorted()
+    assert out.height == out["player_id"].n_unique() == 181
+    for side, cols in slots.items():
+        appearances = Counter(complete.select(cols).to_numpy().ravel())
+        assert out[f"{side}_poss"].to_list() == [appearances[player] for player in out["player_id"]]
+
+
 def test_penalty_does_not_follow_the_season():
     # The old rule (RidgeCV leave-one-possession-out over DEFAULT_RAPM_ALPHAS, per fit) picks a
     # different penalty for the 2024 regular season and its playoffs; the league penalty is one value.

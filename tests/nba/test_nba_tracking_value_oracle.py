@@ -162,3 +162,16 @@ def test_rim_protect_pts_saved_rank_sanity_and_sum_to_zero():
     top_ids = set(top_k_ids(qualified, "rim_protect_pts_saved", k=30))
     elite = set(ELITE_ORACLE["2023-24"]["rim"])
     assert elite.issubset(top_ids), elite - top_ids
+
+
+def test_top_k_ids_keeps_native_identity_values_from_tracking_feed():
+    raw = _load_fixture("leaguedashptstats_rebounding_2324.json")["resultSets"][0]
+    frame = pl.DataFrame(raw["rowSet"], schema=raw["headers"], orient="row", infer_schema_length=None)
+    expected = frame.sort("REB", descending=True)["PLAYER_ID"].to_list()
+    assert len(expected) == 560
+    assert top_k_ids(frame, "REB", "PLAYER_ID", k=frame.height) == expected
+    # Preserve missing identities after an incomplete join.
+    subset = frame.head(10).select("PLAYER_ID").with_columns(pl.col("PLAYER_ID").alias("matched_id"))
+    joined = frame.join(subset, on="PLAYER_ID", how="left")
+    ids = top_k_ids(joined, "REB", "matched_id", k=joined.height)
+    assert ids.count(None) == frame.height - subset.height

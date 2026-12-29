@@ -293,7 +293,11 @@ def _serves(fetcher: Any, folder: Path, tab: str) -> bool | None:
 def _stored_pages(file: Path) -> dict[str, str] | None:
     """The pages of a bundle; ``None`` if there is none or it is damaged."""
     try:
-        return read_bundle(file)["pages"]
+        bundle = read_bundle(file)
+        pages = bundle.get("pages") if isinstance(bundle, dict) else None
+        if not isinstance(pages, dict) or not all(isinstance(html, str) for html in pages.values()):
+            raise ValueError("expected a mapping of tab names to HTML text")
+        return pages
     except FileNotFoundError:
         return None
     except (OSError, EOFError, ValueError, zlib.error) as exc:

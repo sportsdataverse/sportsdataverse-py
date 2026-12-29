@@ -752,6 +752,9 @@ def test_low_possession_offense_uses_its_own_ridge_grid(inputs: dict, rating_inp
         assert side["ridge_lambda"] == pytest.approx(attempts[-1])
         assert side["rapm_adj_ppp"] == pytest.approx([coefficient] * 5)
         assert len(sweep["prev_attempts"]) == count
+        # The selector stops asking for scores as soon as the first stable
+        # adjacent fit is eligible. Diagnostics also record the earlier grid.
+        assert sweep["prev_attempts"][3:5] == side["prev_attempts"]
         # Diagnostics also see the three early steps, so the first eligible
         # penalty already has a preceding coefficient vector to compare.
         assert sweep["ridge_lambda"] == pytest.approx(attempts[0])
