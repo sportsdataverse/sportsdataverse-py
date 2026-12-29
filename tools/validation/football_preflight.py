@@ -31,6 +31,7 @@ import sys
 from collections import Counter
 from collections.abc import Callable
 from functools import partial
+from io import BytesIO
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -282,25 +283,39 @@ def _coverage(csv_file: Path, directory: Path) -> dict[str, Any]:
 def _effects(directory: Path, row: Row) -> dict[str, Any]:
     """Locate the collapse upstream of replacement adjustment, without a refit."""
     asset = directory / f"nfl_player_war_{int(row['year'])}.parquet"
+    data = asset.read_bytes()
     _require(
-        hashlib.sha256(asset.read_bytes()).hexdigest() == row["published_sha256"].removeprefix("sha256:"),
+        hashlib.sha256(data).hexdigest() == row["published_sha256"].removeprefix("sha256:"),
         f"{asset.name}: published digest mismatch",
     )
-    frame = pl.read_parquet(asset)
+    frame = pl.read_parquet(BytesIO(data))
+    _require(
+        frame["season"].unique().to_list() == [int(row["year"])]
+        and frame["position"].null_count() == 0
+        and frame["position"].str.strip_chars().ne("").all()
+        and frame["player_id"].null_count() == 0
+        and frame["player_id"].str.strip_chars().ne("").all()
+        and frame["player_id"].n_unique() == frame.height,
+        f"{asset.name}: invalid player-season identity",
+    )
     qbs = frame.filter(pl.col("position") == "QB")
     part = row["component"]
     _require(
-        qbs.height == _count(row, "group_paired")
-        and qbs["player_id"].n_unique() == qbs.height
-        and qbs[part + "_war"].to_list() == [0.0] * qbs.height,
+        qbs.height == _count(row, "group_paired") and qbs[part + "_war"].to_list() == [0.0] * qbs.height,
         "QB panel disagrees with WAR report",
+    )
+    attempts = qbs["pass_attempts"]
+    _require(
+        attempts.dtype.is_integer() and attempts.null_count() == 0 and (attempts >= 0).all() and (attempts > 0).any(),
+        f"{asset.name}: missing or invalid QB opportunities",
     )
     _require(qbs[part + "_ipa"].is_finite().sum() == qbs.height, "missing QB effects")
     other = frame.filter(pl.col("position") != "QB")[part + "_war"].abs().max()
     _require(isinstance(other, (int, float)) and math.isfinite(other), "missing non-QB WAR comparison")
     return {
         "max_abs_qb_ipa": qbs[part + "_ipa"].abs().max(),
-        "pass_attempts": qbs["pass_attempts"].sum(),
+        "pass_attempts": attempts.sum(),
+        "qbs_with_attempts": (attempts > 0).sum(),
         "non_qb_max_abs_war": other,
     }
 
@@ -314,6 +329,7 @@ def _war(path: Path, assets: Path | None = None) -> dict[str, Any]:
     )
     collapsed = []
     all_zero = []
+    zero_count_changes = []
     # The three components describe the same matched players each season.
     groups: dict[tuple[int, str], int] = {}
     matched: dict[int, int] = {}
@@ -330,6 +346,18 @@ def _war(path: Path, assets: Path | None = None) -> dict[str, Any]:
         for side, value in (("previous", before), ("current", after)):
             zeros = _count(row, side + "_zero")
             _require(zeros <= paired and (zeros == paired) == (value == 0), "inconsistent WAR zeros")
+        # Changes in totals do not identify which individual players moved to or from zero.
+        if int(row["previous_zero"]) != int(row["current_zero"]):
+            zero_count_changes.append(
+                {
+                    "year": year,
+                    "component": row["component"],
+                    "group": row["group"],
+                    "paired": paired,
+                    "previous_zero": int(row["previous_zero"]),
+                    "current_zero": int(row["current_zero"]),
+                }
+            )
         if after == 0:
             all_zero.append(
                 {"year": int(row["year"]), "group": row["group"], "component": row["component"], "previous_max": before}
@@ -350,7 +378,12 @@ def _war(path: Path, assets: Path | None = None) -> dict[str, Any]:
                 collapsed[-1]["effects"] = _effects(assets, row)
     for year, total in matched.items():
         _require(groups[year, "QB"] + groups[year, "other"] == total, f"incomplete WAR groups in {year}")
-    return {"collapsed": collapsed, "groups": len(rows), "all_zero": all_zero}
+    return {
+        "collapsed": collapsed,
+        "groups": len(rows),
+        "all_zero": all_zero,
+        "zero_count_changes": zero_count_changes,
+    }
 
 
 def _parity(directory: Path) -> dict[str, Any]:
@@ -582,7 +615,16 @@ def assess(
     for key, run in tasks.items():
         try:
             checks[key] = run()
-        except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error, pl.exceptions.PolarsError) as exc:
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            AttributeError,
+            csv.Error,
+            pl.exceptions.PolarsError,
+            pl.exceptions.PanicException,
+        ) as exc:
             errors[key] = f"{type(exc).__name__}: {exc}"
     return {
         "status": "invalid" if errors else "review",

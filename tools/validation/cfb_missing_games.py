@@ -42,6 +42,7 @@ _FIELDS = {
 }
 _SIDES = ("home", "away")
 _RUSH = {"rush", "sack", "kneel"}
+_SNAPS = _RUSH | {"pass", "punt", "field_goal"}
 _STATS = ("Pass Attempts", "Completions", "Pass Yards", "Rush Attempts", "Rush Yds Gained", "Rush Yds Lost")
 Row = dict[str, Any]
 
@@ -89,7 +90,7 @@ def _boxes(side: str, rows: list[Row], team: Row) -> tuple[tuple[int, ...], tupl
 def _lost_on_downs(rows: list[Row]) -> bool:
     # An enforced penalty on fourth down may end possession without
     # contributing a live pass or rush (Kent State, 401644689 drive 27).
-    snaps = [p for p in rows if p["play_type"] in _RUSH | {"pass", "punt", "field_goal"}]
+    snaps = [p for p in rows if p["play_type"] in _SNAPS]
     last = max(snaps, key=lambda p: p["play_number"], default={})
     return bool(
         last.get("turnover_type") == "downs"
@@ -101,7 +102,7 @@ def _lost_on_downs(rows: list[Row]) -> bool:
 
 def _drive_flags(drive: Row, rows: list[Row]) -> set[str]:
     """Check the independent drive summary, including kicks outside offensive totals."""
-    live = [p for p in rows if p["no_play"] is False and p["play_type"] in _RUSH | {"pass", "field_goal", "punt"}]
+    live = [p for p in rows if p["no_play"] is False and p["play_type"] in _SNAPS]
     # NCAA counts field goals as plays, but excludes punts and conversions.
     count = sum(p["play_type"] != "punt" for p in live)
     flags = set()
@@ -120,9 +121,26 @@ def _drive_flags(drive: Row, rows: list[Row]) -> set[str]:
         "FUMB": last.get("turnover_type") == "fumble",
         "DOWNS": _lost_on_downs(rows),
     }
+    if any(p["play_type"] in _SNAPS and type(p["no_play"]) is not bool for p in rows):
+        flags.add("unknown_live_status")
     if not evidence.get(end, False):
         flags.add("drive_ending")
     return flags
+
+
+def _drive_evidence(drive: Row, rows: list[Row], issues: set[str]) -> Row:
+    """Keep the last snap, including a nullified fourth-down attempt, beside the expected result."""
+    snaps = [p for p in rows if p["play_type"] in _SNAPS]
+    terminal = max((p["play_number"] for p in snaps), default=None)
+    fields = ("play_number", "play_type", "down", "no_play", "penalty_flag", "turnover_type")
+    return {
+        "drive_number": drive["drive_number"],
+        "team": drive["team"],
+        "expected": drive["end_how"],
+        "flags": sorted(issues),
+        "unknown_live_plays": sorted(p["play_number"] for p in snaps if type(p["no_play"]) is not bool),
+        "last_snaps": [{k: p[k] for k in fields} for p in snaps if p["play_number"] == terminal],
+    }
 
 
 def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
@@ -165,8 +183,13 @@ def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
         drive = by_drive.get(p["drive_number"])
         if not drive or drive["team"] != p["offense"] or _school(p["offense"]) not in teams:
             flags.add("offense")
-    for number, drive in by_drive.items():
-        flags.update(_drive_flags(drive, [p for p in plays if p["drive_number"] == number]))
+    drive_issues = []
+    for number, drive in sorted(by_drive.items()):
+        sequence_rows = [p for p in plays if p["drive_number"] == number]
+        issues = _drive_flags(drive, sequence_rows)
+        if issues:
+            flags.update(issues)
+            drive_issues.append(_drive_evidence(drive, sequence_rows, issues))
     deltas = []
     for side, name in zip(_SIDES, teams, strict=True):
         (competitor,) = [t for t in competitors if t["homeAway"] == side]
@@ -190,6 +213,7 @@ def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
         if any(_school(r[side + "_team"]) != name for r in tables["team_stats"]):
             flags.add("box_identity")
         live = [p for p in plays if _school(p["offense"]) == name and p["play_type"] in _RUSH | {"pass"}]
+        # Keep the game-level alert even when the snap's drive is itself missing.
         if any(not isinstance(p["no_play"], bool) for p in live):
             flags.add("unknown_live_status")
         ncaa, provider = _boxes(side, tables["team_stats"], box)
@@ -207,6 +231,7 @@ def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
         "drives": len(drives),
         "plays": len(plays),
         "missing_drives": absent,
+        "drive_issues": drive_issues,
         "flags": sorted(flags),
         "differences": deltas,
     }

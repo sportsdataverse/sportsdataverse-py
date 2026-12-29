@@ -6,6 +6,8 @@ python -m tools.validation.football_snapshot ROOT --before before.json > compari
 For CFB-only replacements, add --college-only --college-original ORIGINAL_ROOT.
 The comparison lists added, removed and changed play keys by field and rule.
 Scoring dates are counted separately because every row can be restamped.
+Inspect removed_evidence for lost plays and null rule inputs, and skipped_rules
+for missing columns. A removed finding alone cannot establish a correction.
 Use --college-only --college-error-keys to trace every error on the current
 release to the game and play, even for seasons whose bytes did not change.
 """
@@ -90,18 +92,46 @@ def compare(before: dict, after: dict) -> list[dict]:
     return changes
 
 
+_PLAY_KEYS = ["game_id", "id"]
+
+
+def _validate_college_keys(frame: pl.DataFrame, season: int) -> None:
+    if not frame.schema["season"].is_integer() or frame["season"].unique().to_list() != [season]:
+        raise ValueError(f"Wrong or missing CFB season {season}")
+    # A double cannot identify ESPN's 18-digit plays, even where it happens to be unique.
+    for key in _PLAY_KEYS:
+        ids = frame[key]
+        if not ids.dtype.is_integer() or ids.null_count() or ids.min() <= 0:
+            raise ValueError(f"Missing or invalid CFB play key {key}")
+    if frame.select(_PLAY_KEYS).is_duplicated().any():
+        raise ValueError("Missing or duplicate CFB play key")
+
+
+def _removed_evidence(frame: pl.DataFrame, removed: list[dict], columns: tuple[str, ...]) -> list[dict]:
+    """Separate lost keys from plays still observable after a violation disappears."""
+    keys = pl.DataFrame(removed, schema={k: frame.schema[k] for k in _PLAY_KEYS})
+    fields = list(dict.fromkeys([*_PLAY_KEYS, *columns]))
+    values = frame.select(fields).with_columns(pl.lit(True).alias("_present"))
+    records = []
+    for row in keys.join(values, on=_PLAY_KEYS, how="left").sort(_PLAY_KEYS).iter_rows(named=True):
+        key = {k: row[k] for k in _PLAY_KEYS}
+        if row["_present"] is None:
+            records.append({**key, "state": "play_missing"})
+        else:
+            missing = [column for column in columns if row[column] is None]
+            records.append({**key, "state": "play_present", "null_inputs": missing})
+    return records
+
+
 def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> dict:
     """Report every changed CFB play and rule key, including rows beyond the sample."""
     from tools.validation.checks.definitional import RULES
 
-    keys = ["game_id", "id"]
+    keys = _PLAY_KEYS
     if before.schema != after.schema:
         raise ValueError("Inspect CFB schema changes before comparing plays")
     for frame in (before, after):
-        if frame["season"].unique().to_list() != [season]:
-            raise ValueError(f"Wrong or missing CFB season {season}")
-        if frame.select(keys).is_duplicated().any() or frame.drop_nulls(keys).height != frame.height:
-            raise ValueError("Missing or duplicate CFB play key")
+        _validate_college_keys(frame, season)
 
     def differences(a: pl.DataFrame, b: pl.DataFrame) -> list[dict]:
         return a.select(keys).join(b.select(keys), on=keys, how="anti").sort(keys).to_dicts()
@@ -120,16 +150,23 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
             changes[column] = old.select(keys).filter(changed).to_dicts()
 
     rules = {}
+    removed_evidence = {}
+    skipped_rules = {}
     for rule in RULES["cfb_model_pbp"]:
-        if not all(c in before.columns for c in rule.columns):
+        absent = [c for c in rule.columns if c not in before.columns]
+        if absent:
+            skipped_rules[rule.name] = absent
             continue
         left = before.filter(rule.violation)
         right = after.filter(rule.violation)
         if left.height or right.height:
+            removed = differences(left, right)
+            if removed:
+                removed_evidence[rule.name] = _removed_evidence(after, removed, rule.columns)
             rules[rule.name] = {
                 "severity": rule.severity.value,
                 "added": differences(right, left),
-                "removed": differences(left, right),
+                "removed": removed,
                 "retained": shared(left, right).height,
             }
     return {
@@ -140,6 +177,8 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
         "scored_date_changes": dates,
         "changed_fields": changes,
         "rules": rules,
+        "skipped_rules": skipped_rules,
+        "removed_evidence": removed_evidence,
     }
 
 
@@ -149,7 +188,7 @@ def _college_error_keys(root: Path, assets: dict) -> list[dict]:
 
     tag = RELEASES["cfb_model_pbp"][0]
     rules = {f"definitional/{r.name}": r for r in RULES["cfb_model_pbp"]}
-    keys = ["game_id", "id"]
+    keys = _PLAY_KEYS
     rows = []
     for asset, record in sorted(assets.items()):
         if not record["errors"]:
@@ -159,8 +198,9 @@ def _college_error_keys(root: Path, assets: dict) -> list[dict]:
         if hashlib.sha256(raw).hexdigest() != record["sha256"]:
             raise ValueError(f"CFB snapshot mismatch for {path}")
         frame = pl.read_parquet(raw)
-        if frame.select(keys).is_duplicated().any() or frame.drop_nulls(keys).height != frame.height:
-            raise ValueError(f"Missing or duplicate CFB play key in {asset}")
+        _validate_college_keys(frame, int(path.stem[-4:]))
+        if "rows" in record and record["rows"] != frame.height:
+            raise ValueError(f"CFB snapshot row count mismatch for {asset}")
         for label, finding in sorted(record["errors"].items()):
             if label not in rules:
                 raise ValueError(f"Cannot trace {label} to individual plays in {asset}")

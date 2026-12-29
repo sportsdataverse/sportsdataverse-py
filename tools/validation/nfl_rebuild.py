@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import re
+from collections import Counter
 from importlib import metadata
 from io import BytesIO
 from pathlib import Path
@@ -27,11 +28,19 @@ _APPROVED_PUNT = "1325157d400287936768171243565cbf4d00aa084511e5ad17f1c3248d75bb
 # polars panics on some damaged files, and a panic is not an Exception
 _BAD_INPUT = (
     ValueError,
+    KeyError,
     OSError,
     metadata.PackageNotFoundError,
     pl.exceptions.PolarsError,
     pl.exceptions.PanicException,
 )
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate provenance field")
+    return fields
 
 
 def _stamp(pins: Any) -> str:
@@ -53,11 +62,12 @@ def _stamp(pins: Any) -> str:
 def capture(producer: str, raw: str, schema_rev: int) -> dict[str, Any]:
     """Read PEP 610 provenance from the installed wheel rather than resolving a moving branch."""
     dist = metadata.distribution("sportsdataverse")
-    direct = json.loads(dist.read_text("direct_url.json") or "{}")
-    vcs = direct.get("vcs_info", {})
-    if vcs.get("vcs") != "git" or direct.get("url", "").removesuffix(".git") != (
-        "https://github.com/sportsdataverse/sportsdataverse-py"
-    ):
+    direct = json.loads(dist.read_text("direct_url.json") or "{}", object_pairs_hook=_unique_fields)
+    if not isinstance(direct, dict) or "archive_info" in direct or "dir_info" in direct:
+        raise ValueError("Ambiguous installation origin")
+    vcs = direct.get("vcs_info")
+    repo = "https://github.com/sportsdataverse/sportsdataverse-py"
+    if not isinstance(vcs, dict) or vcs.get("vcs") != "git" or direct.get("url") not in (repo, repo + ".git"):
         raise ValueError("Expected the producer's Git installation of sportsdataverse")
     pins = {
         "sdv_py": vcs.get("commit_id"),
@@ -111,6 +121,27 @@ def play_differences(before: pl.DataFrame, after: pl.DataFrame) -> list[dict[str
     return rows
 
 
+def _game_changes(plays: list[dict[str, Any]]) -> dict[str, Any]:
+    """Separate coverage loss from edits and positional shifts, keeping the original play detail."""
+    games: dict[str, Counter[str]] = {}
+    fields: dict[str, Counter[str]] = {}
+    for play in plays:
+        counts = games.setdefault(play["game_id"], Counter())
+        if play["before"] is None:
+            counts["added"] += 1
+        elif play["after"] is None:
+            counts["removed"] += 1
+        elif play["changes"]:
+            counts["edited"] += 1
+            for column, (old, new) in play["changes"].items():
+                # These are repr strings. A literal text value "None" includes its quotes.
+                kind = "lost" if new == "None" else "filled" if old == "None" else "changed"
+                fields.setdefault(column, Counter())[kind] += 1
+        else:
+            counts["position_only"] += 1
+    return {"games": games, "fields": fields}
+
+
 def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
     """Compare one rebuilt season against its predecessor and reject stale or mixed inputs."""
     if not stamp:
@@ -124,8 +155,19 @@ def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
     if not season or season != left_meta.get("season") or not left_meta.get("processing_version"):
         raise ValueError("Expected two stamped releases of the same season")
     left, right = pl.read_parquet(BytesIO(old)), pl.read_parquet(BytesIO(new))
-    if any(frame["season"].unique().to_list() != [int(season)] for frame in (left, right)):
-        raise ValueError("Missing rows or season values inconsistent with the metadata")
+    for name, frame in (("before", left), ("after", right)):
+        if not {"season", *_KEYS}.issubset(frame.columns):
+            raise ValueError(f"{name}: missing a season or play identity column")
+        if not frame.schema["season"].is_integer() or frame["season"].unique().to_list() != [int(season)]:
+            raise ValueError(f"{name}: missing rows or season values inconsistent with the metadata")
+        if frame.schema["game_id"] != pl.String or not frame.schema["play_id"].is_integer():
+            raise ValueError(f"{name}: expected NFL game strings and integer play IDs")
+        key = re.compile(rf"{int(season)}_(?:0[1-9]|1[0-9]|2[0-2])_([A-Z]+)_([A-Z]+)")
+        for game in frame["game_id"].unique():
+            match = key.fullmatch(game or "")
+            if not match or match[1] == match[2]:
+                raise ValueError(f"{name}: missing game ID or game key inconsistent with {season}")
+    plays = play_differences(left, right)
     return {
         "after_stamp": stamp,
         "season": int(season),
@@ -133,8 +175,16 @@ def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
         "before_sha256": hashlib.sha256(old).hexdigest(),
         "after_sha256": hashlib.sha256(new).hexdigest(),
         "row_counts": [left.height, right.height],
-        "plays": play_differences(left, right),
+        "summary": _game_changes(plays),
+        "plays": plays,
     }
+
+
+def _read_pins(path: Path) -> dict[str, Any]:
+    pins = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_fields)
+    if not isinstance(pins, dict) or pins.get("processing_version") != _stamp(pins):
+        raise ValueError("Inconsistent pin record")
+    return pins
 
 
 def main() -> int:
@@ -148,16 +198,20 @@ def main() -> int:
     diff.add_argument("pins", type=Path)
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
+    diff.add_argument("--after-pins", type=Path, help="Require a matching full pin capture after processing")
     args = parser.parse_args()
     try:
         if args.command == "pin":
             print(json.dumps(capture(args.producer, args.raw, args.schema_rev), indent=2))
             return 0
-        pins = json.loads(args.pins.read_text(encoding="utf-8-sig"))
-        stamp = _stamp(pins)
-        if pins.get("processing_version") != stamp:
-            raise ValueError("Inconsistent pin record")
-        report = {"pins": pins, **compare(args.before, args.after, stamp)}
+        pins = _read_pins(args.pins)
+        if args.after_pins is not None:
+            if args.after_pins.samefile(args.pins):
+                raise ValueError("Expected separate pin captures")
+            if _read_pins(args.after_pins) != pins:
+                raise ValueError("Producer pins changed during processing")
+        report = {"pins": pins, "pins_rechecked": args.after_pins is not None}
+        report.update(compare(args.before, args.after, pins["processing_version"]))
     except _BAD_INPUT as exc:
         parser.error(str(exc))  # exit 2: 1 means that plays differ
     print(json.dumps(report, indent=2))

@@ -59,6 +59,7 @@ import polars as pl
 
 from sportsdataverse.validation.findings import Finding, Severity
 from tools.validation.checks._refresh_guard import _within, parse_accept, write_guarded
+from tools.validation.college_schedule import school_scope
 from tools.validation.raw_repo import Entry, RawRepo, id_text, load_schedule
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "raw_sources.json"
@@ -488,7 +489,9 @@ def _ambiguous_links(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int
     ]
 
 
-def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int], as_of: dt.date) -> list[Finding]:
+def check_unlinked(
+    cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int], as_of: dt.date, *, repo: RawRepo | None = None
+) -> list[Finding]:
     """The linked source's completed games that this source has no row for, per scanned season.
 
     A scraper that misses a day of games never lists them, so :func:`check_completeness` cannot see them; the
@@ -534,6 +537,7 @@ def check_unlinked(cfg: dict[str, Any], sched: pl.DataFrame, seasons: list[int],
                     "season": season,
                     "linked_source": link["source"],
                     "play_feeds": _feed_coverage(lost),
+                    **(school_scope(repo, cfg["league"], season, lost) if repo else {}),
                     "lost_days": [str(d) for d in days.get_column("date")],
                 },
                 expected=limit,
@@ -1054,7 +1058,7 @@ def run_source(
         findings += check_freshness(cfg, fam_name, fam, sched, captured, as_of, ahead)
         coverage["families"][fam_name] = {"listed": len(captured), "sampled": len(sample), "parsed": len(sigs)}
     findings += _one_per_cause(cfg, behind)
-    findings += check_unlinked(cfg, sched, seasons, as_of)
+    findings += check_unlinked(cfg, sched, seasons, as_of, repo=repo)
     fams = list(cfg["families"].items())
     for fam_name, fam in fams[1:]:
         first_name, first = fams[0]

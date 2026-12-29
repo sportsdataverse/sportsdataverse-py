@@ -39,6 +39,9 @@ for all, the NBA included) were downloaded on 2026-12-22.
 The `espn_nfl_pbp`, `espn_nfl_adv_player_usage` and `espn_nfl_adv_position_group_usage` files (season 2026) were
 downloaded again on 2026-12-27, after the NFL rebuild filled air yards from the NFL's charting and added `air_yards_source`.
 
+The three `espn_cfb_adv_{player,position_group,team}_usage` files (season 2026) were downloaded again on 2026-12-29, after
+the college football rebuild added air yards, red-zone shares and team touch columns.
+
 The `nba_best_stretches` and `nba_college_to_pro` files were taken on 2026-12-25 from the files published that day.
 
 The files of the 18 tags added for ACC-2026-0286 (`cfb_matchup_*`, `*_paper_index_games`, `espn_nfl_{adv_team,coaches,
