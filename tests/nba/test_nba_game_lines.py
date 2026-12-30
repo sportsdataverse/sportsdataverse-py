@@ -181,7 +181,10 @@ def test_wp_variants(game_401704638: pl.DataFrame) -> None:
     assert pbp["prior_source"][0] == "hfa"
     same = gl.wp_variants(pbp, pbp["pregame_home_prob"][0], league="nba")
     assert (same["home_win_prob_market"] - pbp["home_win_prob"]).abs().max() < 1e-12
-    assert gl.wp_variants(pbp, None, league="nba")["home_win_prob_market"].is_null().all()
+    missing = gl.wp_variants(pbp, None, league="nba")
+    assert missing["home_win_prob_market"].is_null().all()
+    assert gl.wp_variants(pbp, float("nan"), league="nba").equals(missing)
+    assert missing.select("game_id", "game_play_number").equals(pbp.select("game_id", "game_play_number"))
     with pytest.raises(ValueError, match=r"\[0, 1\]"):
         gl.wp_variants(pbp, 1.2, league="nba")
 

@@ -10040,8 +10040,8 @@
   group: bb-possession-flags
   finding: BB-D7
   file: sportsdataverse/nba/nba_possession_flags.py
-  snippet: '.then(pl.col("end_seconds_remaining").shift(1).over("game_id"))'
-  mutant: '.then(pl.col("start_seconds_remaining"))'
+  snippet: 'pl.coalesce(pl.col("end_seconds_remaining").shift(1).over("game_id", "period"), "start_seconds_remaining")'
+  mutant: 'pl.col("start_seconds_remaining")'
   test: tests/nba/test_nba_possession_flags.py::test_transition_tracks_synergy_2024
   expected: kill
   note: Timing from the possession's first row (often the shot itself) calls most possessions transition.
