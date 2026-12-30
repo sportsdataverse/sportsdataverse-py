@@ -18,6 +18,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.pwhl import pwhl_in_game_win_prob
+from sportsdataverse.wnba import wnba_in_game_win_prob
 
 pytestmark = pytest.mark.guard
 
@@ -29,6 +30,11 @@ WRITE_UPS = (
     "current-player-impact",
     "mlb-player-value",
     "pwhl-live-win-probability",
+)
+
+#: A WNBA tip-off: no score, all 40 minutes left, the away team's play.
+_TIP = pl.DataFrame(
+    {"start_game_seconds_remaining": [2400], "home_score": [0], "away_score": [0], "team_id": [2], "home_team_id": [1]}
 )
 
 
@@ -78,6 +84,26 @@ def _nba_formula_against_its_trees() -> Iterator[str]:
     assert 0.45 < chance["478_games_every_play"] < 0.55
 
 
+def _wnba_opening_band() -> Iterator[str]:
+    """The band the WNBA booster opens in, the start that caused it and the formula that waits for 2027."""
+    design = _read("tools/models/nba_prediction/in_game_wp_wnba_design.json")
+    weekly = design["starts"]["weekly"]
+    yield f"starts of 80% or more said {weekly['said']:.1%} and won {weekly['won']:.1%}"
+    looks = design["second_look_rated_start"]
+    assert [n for n, r in looks.items() if r["passes_every_shape_check"]] == [next(iter(looks))] == ["formula"]
+    assert not any(r["passes_every_shape_check"] for r in design["first_look_weekly_start"].values())
+    formula = looks["formula"]
+    assert formula["difference_plus_2se"] < 0
+    assert max(f["largest_opening_gap"] for f in formula["folds"].values()) < 0.03
+    yield f"(log loss {formula['new']:.3f} against {formula['old']:.3f})"
+    opening = [
+        wnba_in_game_win_prob(_TIP, start)["home_win_prob"][0] for start in (0.001, 0.03, 0.5, 0.8, 0.95, 0.97, 0.999)
+    ]
+    assert opening == sorted(opening)
+    assert 0.095 < opening[0]
+    assert opening[4] == pytest.approx(0.80, abs=0.005) == opening[-1]
+
+
 def _live_win_probability() -> Iterator[str]:
     folder = {"nba": "nba", "wnba": "nba", "mbb": "mbb", "wbb": "mbb"}
     cards = {lg: _read(f"sportsdataverse/{d}/models/{lg}_in_game_wp.card.json") for lg, d in folder.items()}
@@ -121,6 +147,7 @@ def _live_win_probability() -> Iterator[str]:
     fit = cards["wnba"]["fit_holdout"]
     yield f"from {fit['baseline']['log_loss']:.3f} to {fit['refit']['log_loss']:.3f} (home court only)"
     yield from _nba_formula_against_its_trees()
+    yield from _wnba_opening_band()
     nba = cards["nba"]["holdout_metrics"]["line_or_hfa"]
     for period, label in {"1": "1st", "2": "2nd", "3": "3rd", "4": "4th", "ot": "Overtime"}.items():
         by = nba["by_period"][period]
