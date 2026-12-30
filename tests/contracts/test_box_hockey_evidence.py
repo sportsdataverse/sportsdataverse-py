@@ -333,3 +333,28 @@ def test_nhl_goal_scoreboard_is_independent_of_shootout_result(key, value, issue
     assert result["nhl_score_path"]["issues"] == {issue: 1}
     assert result["nhl_score_path"]["event_idx_sample"] == [281]
     assert CONVENTION not in result["flags"]
+
+
+@pytest.mark.parametrize(
+    ("field", "damage", "issue"),
+    [
+        ("time_of_period", "20:01", "elapsed"),
+        ("time_of_period", "18:60", "elapsed"),
+        ("clock", None, "remaining"),
+        ("clock", "1:39", "complement"),
+        ("minute_start", 17, "minute_start"),
+        ("second_start", 21, "second_start"),
+        ("sec_from_start", 1102, "sec_from_start"),
+    ],
+)
+def test_pwhl_regulation_clock_preserves_other_goals(field, damage, issue):
+    plays = _pwhl(105)
+    example = dict(game_id=105, team_id=6, stat="goals")
+    clean = hockey(plays, example, nhl=False)["pwhl_goal_clocks"]
+    assert clean["regulation_goals_checked"] == 3 and not clean["issues"]
+    target = (pl.col("event") == "goal") & (pl.col("time_of_period") == "18:22")
+    damaged = plays.with_columns(pl.when(target).then(pl.lit(damage)).otherwise(field).alias(field))
+    report = hockey(damaged, example, nhl=False)
+    clock = report["pwhl_goal_clocks"]
+    assert report["side_goals"] == 3
+    assert clock["issues"] == {issue: 1} and clock["side_goal_ordinal_sample"] == [2]

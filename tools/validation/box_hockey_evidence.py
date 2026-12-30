@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import re
 
 import polars as pl
 
@@ -189,6 +190,55 @@ def _assist_slots(goals: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
         "repeated_helpers": duplicate,
         "self_helpers": own,
         "second_helper_without_first": secondary_only,
+    }
+
+
+def _pwhl_goal_clocks(goals: pl.DataFrame, flags: list[str]) -> dict:
+    """Check elapsed and remaining regulation clocks without assuming an overtime format."""
+
+    def parse(value: object) -> int | None:
+        if not isinstance(value, str) or not re.fullmatch("[0-9]{1,2}:[0-5][0-9]", value):
+            return None
+        minute, second = map(int, value.split(":"))
+        total = 60 * minute + second
+        return total if total <= 1200 else None
+
+    issues: Counter[str] = Counter()
+    samples: list[int] = []
+    checked = 0
+    for index, row in enumerate(goals.iter_rows(named=True)):
+        period = str(row.get("period_of_game"))
+        if period not in ("1", "2", "3"):
+            continue
+        checked += 1
+        elapsed = parse(row.get("time_of_period"))
+        remaining = parse(row.get("clock"))
+        problems = []
+        if remaining is None:
+            problems.append("remaining")
+        if elapsed is None:
+            problems.append("elapsed")
+        else:
+            if remaining is not None and elapsed + remaining != 1200:
+                problems.append("complement")
+            expected = {
+                "minute_start": elapsed // 60,
+                "second_start": elapsed % 60,
+                "sec_from_start": 1200 * (int(period) - 1) + elapsed,
+            }
+            for key, value in expected.items():
+                if type(row.get(key)) is not int or row[key] != value:
+                    problems.append(key)
+        if problems and len(samples) < 5:
+            samples.append(index + 1)
+        issues.update(problems)
+    if issues:
+        flags.append("Review PWHL regulation goal clocks")
+    return {
+        "regulation_goals_checked": checked,
+        "other_goals": goals.height - checked,
+        "issues": issues,
+        "side_goal_ordinal_sample": samples,
     }
 
 
@@ -434,7 +484,9 @@ def hockey(plays: pl.DataFrame, example: dict, *, nhl: bool) -> dict:
     if attempts.height and (abs(extra) > 1 or min(ours.height, opponents.height) == 0 or extra * margin == 1):
         flags.append("Incomplete shootout attempt coverage")
     if not nhl:
-        report.update(_pwhl_on_ice(plays.filter(rows["goal"] & (rows["side"] == team)), flags))
+        side_goals = plays.filter(rows["goal"] & (rows["side"] == team))
+        report.update(_pwhl_on_ice(side_goals, flags))
+        report["pwhl_goal_clocks"] = _pwhl_goal_clocks(side_goals, flags)
         invalid_matchup = rows.filter((c("goal") | c("attempt")) & ~c("matchup")).height
         report["game_scoring_rows_invalid_matchup"] = invalid_matchup
         if invalid_matchup:

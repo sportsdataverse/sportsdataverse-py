@@ -230,6 +230,24 @@ def _linked(teams: pl.DataFrame, players: pl.DataFrame) -> dict:
     return result
 
 
+def _comparison(before: dict, after: dict) -> dict:
+    """Summarize verified table changes without asserting comparability of the samples."""
+    if not before["complete"] or not after["complete"] or before["levels"].keys() != after["levels"].keys():
+        raise ValueError("two complete audits required")
+    levels = {}
+    for stem, right in after["levels"].items():
+        left = before["levels"][stem]
+        kinds = left["counts"].keys() | right["counts"].keys()
+        levels[stem] = dict(
+            same_detail=left["sha256"] == right["sha256"],
+            official_change=right["official"] - left["official"],
+            rebuilt_change=right["rebuilt"] - left["rebuilt"],
+            findings_change=sum(right["counts"].values()) - sum(left["counts"].values()),
+            by_kind={k: right["counts"].get(k, 0) - left["counts"].get(k, 0) for k in kinds},
+        )
+    return {"baseline_sha256": before["archive_sha256"], "levels": levels}
+
+
 def _levels(source: str) -> tuple[str, ...]:
     return ("player",) if source == "ESPN NFL players" else ("team", "player")
 
@@ -428,13 +446,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--archive-sha256", help="Treat the input as a ZIP and verify it against this independent SHA-256 digest"
     )
+    parser.add_argument("--baseline-zip", type=Path, help="Compare the current ZIP against a second verified ZIP")
+    parser.add_argument("--baseline-sha256", help="Independent digest of the comparison ZIP")
     args = parser.parse_args(argv)
+    compare = args.baseline_zip is not None or args.baseline_sha256 is not None
+    if compare and not (args.baseline_zip and args.baseline_sha256 and args.archive_sha256 and args.json_out):
+        print("::error::Comparison requires both ZIP digests, a baseline ZIP and a new JSON output path.")
+        return 2
     receipt: dict = {}
     if args.archive_sha256 is not None:
         try:
             lines, complete, findings = _offline(args.directory, args.archive_sha256, receipt)
+            if compare:
+                before: dict = {}
+                _offline(args.baseline_zip, args.baseline_sha256, before)
+                receipt["comparison"] = _comparison(before, receipt)
+                lines.extend(["", "Baseline changes are in the JSON report. Coverage can differ between runs."])
         except (OSError, ValueError, KeyError, zipfile.BadZipFile, RuntimeError, zlib.error, EOFError):
-            print("::error::Invalid weekly ZIP, digest or table inventory.")
+            print("::error::Invalid weekly ZIP, digest or table inventory. Comparisons require two complete audits.")
             return 2
     elif args.directory.is_file():
         print("::error::A weekly ZIP requires --archive-sha256.")

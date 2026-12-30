@@ -583,3 +583,44 @@ def test_detail_exclusivity_respects_companion_diagnostics(weekly_difference):
     check(kind("missing_official_row"), kind("invalid_count"))
     check(kind("invalid_official_key"), kind("invalid_official_key"))
     check(kind("unreported_official"), kind("invalid_count"))
+
+
+def _weekly_zip(tmp_path, monkeypatch, tag, mutate=False):
+    import zipfile
+
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(box_audit_summary, "SOURCES", {})
+    monkeypatch.setattr(box_audit_summary, "ESPN_BASKETBALL", ("ESPN nba",))
+    folder = tmp_path / tag
+    folder.mkdir()
+    path = folder.with_suffix(".zip")
+    for level in ("player", "team"):
+        data = pl.read_parquet(FIX / f"nba_{level}_box.parquet")
+        if level == "player":
+            data = data.with_columns(player_id=pl.col("athlete_id"))
+        changed = data.slice(1) if mutate else data
+        qa.review(folder, "ESPN nba", level, changed, data, ["team_score"])
+    with zipfile.ZipFile(path, "w") as bundle:
+        for f in folder.iterdir():
+            bundle.write(f, f.name)
+    return str(path), hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_offline_comparison_tracks_coverage_and_verifies_both_inputs(tmp_path, monkeypatch):
+    first, h1 = _weekly_zip(tmp_path, monkeypatch, "a")
+    second, h2 = _weekly_zip(tmp_path, monkeypatch, "b", True)
+    out = tmp_path / "review.json"
+    base = [second, "--archive-sha256", h2, "--json-out", str(out), "--baseline-zip", first]
+    assert box_audit_summary.main(base) == 2
+    assert box_audit_summary.main([*base, "--baseline-sha256", h2]) == 2
+    assert not out.exists()
+    assert box_audit_summary.main([*base, "--baseline-sha256", h1, "--fail-on-findings"]) == 1
+    current = json.loads(out.read_bytes())
+    comparison = current["comparison"]
+    assert comparison["baseline_sha256"] == h1
+    t = comparison["levels"]["ESPN nba-team"]
+    assert not t["same_detail"] and t["rebuilt_change"] == -1 and not t["official_change"]
+    assert t["findings_change"] == t["by_kind"]["missing_rebuilt_row"] == 1
+    for old, new in ((False, True), (True, False)):
+        with pytest.raises(ValueError, match="complete"):
+            box_audit_summary._comparison(dict(current, complete=old), dict(current, complete=new))

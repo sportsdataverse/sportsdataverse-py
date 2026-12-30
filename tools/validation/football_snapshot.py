@@ -224,6 +224,33 @@ def _game_coverage(before: pl.DataFrame, after: pl.DataFrame, shared: pl.DataFra
     return changes
 
 
+def _failure_evidence(
+    before: pl.DataFrame, failed: pl.DataFrame, prior: pl.DataFrame, columns: tuple[str, ...]
+) -> list[dict]:
+    """Distinguish a new broken play from changed evidence on a retained key."""
+    indexed = failed.select(_PLAY_KEYS).sort(_PLAY_KEYS)
+    fields = list(dict.fromkeys(k for k in columns if k not in _PLAY_KEYS))
+    old = before.select(*_PLAY_KEYS, *fields).with_columns(pl.lit(True).alias("_observed"))
+    old = indexed.join(old, on=_PLAY_KEYS, how="left").sort(_PLAY_KEYS)
+    current = failed.select(*_PLAY_KEYS, *fields).sort(_PLAY_KEYS)
+    retained = set(prior.select(_PLAY_KEYS).iter_rows())
+    changed = {k: old[k].ne_missing(current[k]).to_list() for k in fields}
+    records = []
+    for i, key in enumerate(indexed.iter_rows()):
+        existing = old["_observed"][i] is True
+        state = "play_added" if not existing else ("persistent" if key in retained else "new_failure")
+        records.append(
+            dict(
+                zip(_PLAY_KEYS, key),
+                state=state,
+                changed_inputs=[k for k in fields if existing and changed[k][i]],
+                lost_inputs=[k for k in fields if existing and changed[k][i] and current[k][i] is None],
+                filled_inputs=[k for k in fields if existing and changed[k][i] and old[k][i] is None],
+            )
+        )
+    return records
+
+
 def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> dict:
     """Report every changed CFB play and rule key, including rows beyond the sample."""
     from tools.validation.checks.definitional import RULES
@@ -256,6 +283,7 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
 
     rules = {}
     removed_evidence = {}
+    failure_evidence = {}
     skipped_rules = {}
     for rule in RULES["cfb_model_pbp"]:
         absent = [c for c in rule.columns if c not in before.columns]
@@ -265,6 +293,8 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
         left = before.filter(rule.violation)
         right = after.filter(rule.violation)
         if left.height or right.height:
+            if right.height:
+                failure_evidence[rule.name] = _failure_evidence(before, right, left, rule.columns)
             removed = differences(left, right)
             if removed:
                 removed_evidence[rule.name] = _removed_evidence(after, removed, rule.columns)
@@ -286,6 +316,7 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
         "rules": rules,
         "skipped_rules": skipped_rules,
         "removed_evidence": removed_evidence,
+        "failure_evidence": failure_evidence,
     }
 
 
