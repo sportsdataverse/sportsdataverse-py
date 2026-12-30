@@ -18,6 +18,8 @@ def _load(tags, folder):
 
 
 def test_weekly_evidence_is_additive_and_survives_history(tmp_path, monkeypatch):
+    # Replay the original unresolved attribution before applying the new roster guard.
+    monkeypatch.setattr(box_report.box_v3_identity, "adjust", lambda plays, player, rebuilt: rebuilt)
     source = "WNBA.com"
     monkeypatch.setattr(box_report, "SOURCES", {source: box_report.SOURCES[source]})
     monkeypatch.setattr(box_report, "_load", _load)
@@ -62,7 +64,11 @@ def test_baseball_isolates_official_example_and_preserves_unpaired_keys(contest,
     ours, official, _ = pairs[level]
     assert official.filter(**keys)["ab"].item() == ab
     if player:
-        assert ours.filter(**keys).is_empty()
+        assert ours.filter(**keys)["ab"].item() == ab
+        # The diagnostic must still identify the original unresolved name on raw credits.
+        _, raw = box_report.src.ncaa_baseball_box(frames[0])
+        assert raw.filter(**keys).is_empty()
+        pairs[level] = (raw, official, pairs[level][2])
     else:
         assert ours.filter(**keys)["ab"].item() == 30
     levels = {level: {"example": {**keys, "stat": "ab", "official": ab, "rebuilt": 0 if player else 30}}}

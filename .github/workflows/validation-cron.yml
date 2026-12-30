@@ -789,7 +789,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 20
-        run: uv run --frozen python -m tools.validation.box_report --out box_report.json --audit-dir box-audit
+        run: uv run --frozen python -m tools.validation.box_report --out box_report.json --audit-dir box-audit --capture-dir box-games
 
       # Its own step: the table is rewritten after each source, so the time limit above keeps what was done.
       - name: Show the box-score report
@@ -814,6 +814,17 @@ jobs:
         env:
           SDV_BOX_DELIVERED: ${{ steps.box_detail.outcome == 'success' && steps.box_detail.outputs.artifact-id != '' }}
         run: uv run --frozen python -m tools.validation.box_audit_summary box-audit --require-complete
+
+      # Separate from the report and detailed ledgers. Each source has a digest in box_report.json.
+      - name: Retain example game inputs for offline replay
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: box-games-${{ github.run_id }}-${{ github.run_attempt }}
+          path: box-games/
+          if-no-files-found: warn
+          retention-days: 90
 
       - name: Upload the box-score report
         if: always()
