@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import importlib.resources
+import json
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 import yaml
@@ -115,7 +118,8 @@ def test_every_packaged_identifier_round_trips_in_order(entries):
     assert list(registry._index()) == [e["key"] for e in entries]
     for entry in entries:
         key = entry["key"]
-        assert resolve(key)["key"] == key
+        # a table's own entry answers with the column's name, ``passing.comp`` with ``comp``
+        assert resolve(key)["key"] == key.rpartition(".")[2]
         for suffix in registry._SUFFIXES:
             assert registry._split(key + suffix) == (key, None, None, suffix)
 
@@ -160,6 +164,72 @@ def test_the_passing_table_columns_resolve():
         "passing_td": ("passing_td", "int", "higher"),
         "pass_int_rank": ("pass_int", "int", "lower"),
     }
+
+
+@pytest.fixture(scope="module")
+def published():
+    """Column names of the published 2025 passing and receiving files, and three passers of each (see its README)."""
+    path = Path(__file__).parent / "fixtures" / "registry" / "espn_passing_receiving_2025.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_a_column_two_tables_share_resolves_to_the_table_s_own_meaning(published):
+    def shown(table, column):
+        assert column in published[table]["columns"]
+        r = resolve(column, table)
+        return r["key"], r["label"], r["qualifier"]
+
+    for league in ("cfb", "nfl"):
+        assert shown(f"{league}.passing", "comp") == ("comp", "Completions", "dropbacks")
+        assert shown(f"{league}.receiving", "comp") == ("comp", "Catches", "targets")
+        assert shown(f"{league}.passing", "passing_td") == ("passing_td", "Passing TDs", "dropbacks")
+        assert shown(f"{league}.receiving", "passing_td") == ("passing_td", "Receiving TDs", "targets")
+        assert shown(f"{league}.receiving", "passing_td_rank")[1] == "Receiving TDs"
+    # the table alone, no table, and a table with no entry of its own
+    assert resolve("comp", "passing")["label"] == "Completions"
+    assert resolve("comp")["label"] == resolve("comp", "")["label"] == resolve("comp", "cfb.team")["label"] == "Catches"
+    assert resolve("passing_td")["label"] == "Passing TDs"
+    # naming a table never changes a column that means the same everywhere
+    for table, file in published.items():
+        for column in file["columns"]:
+            if registry._split(column) == registry._split(column, table):
+                assert resolve(column) == resolve(column, table)
+
+
+def test_att_leaves_interceptions_out_in_college_only(published):
+    """The published rows settle what ``att`` counts: ``comppct`` divides by every pass thrown."""
+    for row in published["cfb.passing"]["rows"]:
+        assert row["comppct"] == pytest.approx(row["comp"] / (row["att"] + row["pass_int"]), abs=1e-12)
+    for row in published["nfl.passing"]["rows"]:
+        assert row["comppct"] == pytest.approx(row["comp"] / row["att"], abs=1e-12)
+    assert resolve("att", "cfb.passing")["axis"] == "Attempts without interceptions"
+    assert resolve("att", "nfl.passing")["axis"] == resolve("att")["axis"] == "Pass attempts"
+
+
+def test_detmer_and_sacked_resolve_the_way_the_producer_ranks_them(published):
+    for table in ("cfb.passing", "nfl.passing"):
+        rows = published[table]["rows"]
+        for row in rows:
+            yards, games, td, ints = row["yards"], row["games"], row["passing_td"], row["pass_int"]
+            detmer = yards / (400 * games) * (td + ints) / (1 + abs(td - ints))
+            per_game = yards / (400 * games) * ((td + ints) / games) / (1 + abs(td - ints) / games)
+            assert (row["detmer"], row["detmergame"]) == pytest.approx((detmer, per_game), abs=1e-12)
+        by_detmer = sorted(rows, key=lambda r: r["detmer_rank"])
+        assert [r["detmer"] for r in by_detmer] == sorted((r["detmer"] for r in rows), reverse=True)
+        by_sacks = sorted(rows, key=lambda r: r["sacked_rank"])
+        assert [r["sacked"] for r in by_sacks] == sorted(r["sacked"] for r in rows)
+        got = {c: resolve(c, table) for c in ("detmer_rank", "detmergame_rank", "sacked_rank")}
+        assert {c: (r["key"], r["format"], r["polarity"]) for c, r in got.items()} == {
+            "detmer_rank": ("detmer", "num2", "higher"),
+            "detmergame_rank": ("detmergame", "num2", "higher"),
+            "sacked_rank": ("sacked", "int", "lower"),
+        }
+
+
+def test_a_table_s_entry_needs_a_general_one(entries):
+    for key in ("passing.not_a_metric", ".comp"):
+        with pytest.raises(ValueError, match="needs a general one"):
+            registry._validate([*entries, _entry(key)])
 
 
 def test_def_flips_polarity_and_a_margin_is_always_higher():
@@ -230,6 +300,39 @@ def test_render_ts_is_deterministic_and_headed(entries):
     assert "covers the body" in head[1]  # the consumer verifies the body, not the file
     with pytest.raises(ValueError, match="target"):
         render_ts(entries, target="astro")  # type: ignore[arg-type]
+
+
+def test_the_ts_keeps_a_table_s_entry_out_of_metrics(entries):
+    """Consumers build pickers from METRICS and use each key as a column, so only column names go in it."""
+    ts = render_ts(entries, target="web")
+    general, own = ts.split("export const TABLE_METRICS", 1)
+    assert '  "comp": {' in general and '"passing.comp"' not in general.split("export const METRICS", 1)[1]
+    assert '  "passing.comp": {' in own and '  "cfb.passing.att": {' in own
+
+
+def test_the_ts_resolver_answers_as_resolve_does(entries, published, tmp_path):
+    """Run the rendered module and compare it with ``resolve`` on every published column, with and without its table."""
+    node = shutil.which("node")
+    probe = [node, "-p", "process.features.typescript"]
+    if not node or subprocess.run(probe, capture_output=True, text=True).stdout.strip() not in ("strip", "transform"):
+        pytest.skip("needs a node that runs TypeScript (22.18 or newer)")
+    cases = [[c, t] for table, file in published.items() for c in file["columns"] for t in (None, table)]
+    cases += [[c, None] for c in ("EPAplay_def_rush_rank", "havoc_margin", "net_adj_epa", "adj_def_epa", "nope")]
+    (tmp_path / "registry.ts").write_text(render_ts(entries, target="gop"), encoding="utf-8")
+    (tmp_path / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+    (tmp_path / "run.mts").write_text(
+        'import { readFileSync } from "node:fs";\nimport { resolveMetric } from "./registry.ts";\n'
+        'const cases = JSON.parse(readFileSync(new URL("cases.json", import.meta.url), "utf8"));\n'
+        "console.log(JSON.stringify(cases.map(([c, t]) => resolveMetric(c, t ?? undefined))));\n",
+        encoding="utf-8",
+    )
+    run = subprocess.run([node, str(tmp_path / "run.mts")], capture_output=True, text=True, encoding="utf-8")
+    assert run.returncode == 0, run.stderr
+    expected = [resolve(c, t) for c, t in cases]
+    # the TypeScript leaves an absent side, phase or suffix out
+    parts = ("side", "phase", "suffix")
+    bare = [r and {k: v for k, v in r.items() if k not in parts or v is not None} for r in expected]
+    assert json.loads(run.stdout) == bare
 
 
 def test_the_cli_writes_the_same_module(entries):
