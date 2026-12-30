@@ -194,8 +194,11 @@ def test_penalty_evidence_distinguishes_unknown_amount_bench_and_goalie():
     partial = hockey(damaged, dict(team, player_id=8467351), nhl=True)
     assert partial["side_total"] is partial["identified_skaters_total"] is partial["player_total"] is None
     assert partial["player_present"] and partial["known_minutes_subtotal"] == 2
-    pwhl = hockey(_pwhl(106), dict(game_id=106, stat="penalty_minutes", team_id=3), nhl=False)
-    assert pwhl["penalty_rows"] == 4 and pwhl["side_total"] == 8
+    game106 = _pwhl(106)
+    for team_id, count in ((3, 3), (5, 7)):
+        pwhl = hockey(game106, dict(game_id=106, stat="penalty_minutes", team_id=team_id), nhl=False)
+        assert pwhl["penalty_rows"] == count
+        assert pwhl["side_total"] == pwhl["known_minutes_subtotal"] == 2 * count
     json.dumps(partial, allow_nan=False)
 
 

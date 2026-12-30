@@ -31,7 +31,7 @@ def _shots(line: list, labels: list) -> tuple[int, ...]:
     """Validate one player or team line before comparing its totals."""
     if not isinstance(line, list) or len(line) != len(labels) or len(set(labels)) != len(labels):
         raise ValueError("incomplete shooting line")
-    result = []
+    result: list[int] = []
     for key in ("FG", "3PT", "FT"):
         made, attempts = map(_points, line[labels.index(key)].split("-"))
         if made > attempts:
