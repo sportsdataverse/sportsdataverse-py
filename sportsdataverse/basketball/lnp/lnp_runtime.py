@@ -142,11 +142,18 @@ def _archive_round(path: str, page: dict[str, Any], choice: str, round_: str) ->
 def _missing(games: Rows, rounds: int) -> str:
     """What a competition of so many rounds lacks when every team plays once a round; empty when it is whole.
 
-    The teams are those of the games themselves. As many games for each team as there are rounds, and no game twice,
-    is half as many games as teams, times the rounds. With an odd number of teams one rests each round: never whole.
+    The teams are those of the games themselves, so a team without a single game is not noticed. As many games for each
+    team as there are rounds, and no game twice (by number, or by day and teams), is half as many games as teams, times
+    the rounds. With an odd number of teams one rests each round: never whole.
     """
+    if not games:
+        return "no other round has games"
     played = Counter(team for game in games for team in (game["home_team"], game["away_team"]))
-    expected, different = rounds * len(played) // 2, len({game["game_id"] for game in games})
+    expected = rounds * len(played) // 2
+    different = min(
+        len({game["game_id"] for game in games}),
+        len({(game["game_date"], game["home_team"], game["away_team"]) for game in games}),
+    )
     wrong = [f"{team} {n}" for team, n in sorted(played.items()) if n != rounds]
     if not wrong and different == len(games):
         return ""
@@ -156,7 +163,8 @@ def _missing(games: Rows, rounds: int) -> str:
 def _archived_competition(page: dict[str, Any], season: int, competition: str) -> Rows:
     """Every game of a competition from the archive form, one request a round.
 
-    A numbered round without games is accepted only when the other rounds hold its games (:func:`_missing`).
+    A numbered round without games is accepted only when the other rounds hold its games (:func:`_missing`). When the
+    first and the last round are both empty, the rounds between are not asked for: the site holds no game then.
     """
     choice = f"{_p.season_code(season)}-{competition}"
     where = f"{_ARCHIVE}: {choice}"
@@ -166,12 +174,13 @@ def _archived_competition(page: dict[str, Any], season: int, competition: str) -
     games: Rows = []
     rounds, empty = page["rounds"], []
     hollow: list[str] = []  # numbered rounds without games
+    last: dict[str, Any] = {}  # the last round's page, when it was needed first
     for round_ in list(rounds):
-        page = _archive_round(_ARCHIVE, page, choice, round_)
+        page = last if last.get("round") == round_ else _archive_round(_ARCHIVE, page, choice, round_)
         found = _read(where, _p._archive_games, page, season, competition, round_)
         if not found and round_.isdigit():
             if not games and not hollow:
-                page = _archive_round(_ARCHIVE, page, choice, list(rounds)[-1])
+                page = last = _archive_round(_ARCHIVE, page, choice, list(rounds)[-1])
                 if not _read(where, _p._archive_games, page, season, competition, page["round"]):
                     return []  # the site lists the season and holds none of its games
             hollow.append(round_)
@@ -180,14 +189,15 @@ def _archived_competition(page: dict[str, Any], season: int, competition: str) -
         games += found
     if hollow:
         numbered = [game for game in games if game["round"].isdigit()]
-        lacks = _missing(numbered, sum(r.isdigit() for r in rounds))
+        count = sum(r.isdigit() for r in rounds)
+        lacks = _missing(numbered, count)
         if lacks:
             raise AssetFetchError(f"{where}: listed without games: round {', '.join(hollow)}; {lacks}")
         sizes = Counter(game["round"] for game in numbered)
-        usual = min(sizes.values())
-        more = ", ".join(f"round {r} has {n} games" for r, n in sizes.items() if n > usual)
+        usual = len(numbered) // count
+        more = ", ".join(f"round {r} has {n}" for r, n in sizes.items() if n > usual)
         warnings.warn(
-            f"{where}: listed without games: round {', '.join(hollow)}; they are under other rounds: {more}",
+            f"{where}: listed without games: round {', '.join(hollow)}; their games are under rounds with more than {usual}: {more}",
             UserWarning,
             stacklevel=7,
         )

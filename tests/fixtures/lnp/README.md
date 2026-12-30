@@ -10,8 +10,9 @@
 
 Real pages of `https://www.legapallacanestro.com` and files of the feed its calendar loads
 (`https://lnpstat.domino.it/getstatisticsfiles`), all fetched live on **2026-12-26** (the four games marked with a date
-and their schedule file: **2026-12-27**), without a key and ten seconds apart. Gzipped. Pages are cut to the `main-container` block: head, site header and footer (menus, sponsors) and
-scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON files are untouched.
+and their schedule file: **2026-12-27**; `archive_x0102_italega2_rounds.json`: **2026-12-29**), without a key and ten seconds apart. Gzipped. Pages are cut to the `main-container` block: head, site header and footer (menus, sponsors) and
+scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON files are untouched, except
+`archive_x0102_italega2_rounds.json`, which holds only the table rows of its pages.
 
 | File | Source | What |
 |---|---|---|
