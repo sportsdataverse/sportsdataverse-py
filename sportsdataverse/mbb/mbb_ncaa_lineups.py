@@ -970,6 +970,40 @@ def ncaa_mbb_player_combos(
     return out
 
 
+def _on_off_sample(
+    df: pl.DataFrame,
+    plist: list[str],
+    included: str | Sequence[str] | None,
+    excluded: str | Sequence[str] | None,
+) -> pl.DataFrame:
+    """Infer a unique team even when membership filters replace the team filter."""
+    # all_functions.R:2568-2582 — infer the team from the players' lineups.
+    on_any = pl.any_horizontal([pl.col(c).is_in(plist) for c in _P_COLS])
+    teams = df.filter(on_any)["team"].unique().to_list()
+    if len(teams) != 1:
+        raise ValueError("Player team not found")
+
+    inc = _norm_players(included)
+    exc = _norm_players(excluded)
+    if inc is not None or exc is not None:
+        return _filter_lineups(df, inc, exc)
+    return df.filter(pl.col("team") == teams[0])
+
+
+def _on_off_rates(out: pl.DataFrame, num_cols: list[str]) -> pl.DataFrame:
+    """Recompute possession denominators from summed counters before rounding rates."""
+    # all_functions.R:2623-2663 — recompute ePOSS + ratio block on the summed
+    # counters, round-3, reorder, then NA/Inf->0.
+    out = (
+        out.with_columns([_eposs_expr()] + _derived_exprs())
+        .with_columns([_r_round(pl.col(c), 3).alias(c) for c in num_cols])
+        .with_columns(_zero_bad(num_cols))
+    )
+    head = ["mins", "o_mins", "d_mins", "o_poss", "d_poss", "ortg", "drtg", "netrtg", "pts"]
+    order = ["status"] + head + [c for c in num_cols if c not in head]
+    return out.select(order)
+
+
 @overload
 def ncaa_mbb_on_off(
     players: str | Sequence[str],
@@ -1067,18 +1101,7 @@ def ncaa_mbb_on_off(
         raise ValueError("players must name at least one player")
     df = _drop_split_cols(lineups)
 
-    # all_functions.R:2568-2582 — infer the team from the players' lineups.
-    on_any = pl.any_horizontal([pl.col(c).is_in(plist) for c in _P_COLS])
-    teams = df.filter(on_any)["team"].unique().to_list()
-    if len(teams) != 1:
-        raise ValueError("Player team not found")
-
-    inc = _norm_players(included)
-    exc = _norm_players(excluded)
-    if inc is not None or exc is not None:
-        data = _filter_lineups(df, inc, exc)
-    else:
-        data = df.filter(pl.col("team") == teams[0])
+    data = _on_off_sample(df, plist, included, excluded)
 
     rows = data.select(list(_P_COLS)).rows()
     member = [[p in r for r in rows] for p in plist]
@@ -1089,22 +1112,12 @@ def ncaa_mbb_on_off(
     for i in range(2**k):
         # expand.grid(rep(list(c(T, F)), k)) — first player varies fastest.
         combo = [((i >> j) & 1) == 0 for j in range(k)]
-        mask = pl.Series([all(member[j][r] == combo[j] for j in range(k)) for r in range(len(rows))])
+        mask = pl.Series([all(member[j][r] == combo[j] for j in range(k)) for r in range(len(rows))], dtype=pl.Boolean)
         summed = pl.DataFrame(_fsum_row(data.filter(mask), num_cols))
         status = " | ".join(f"{p} {'On' if on else 'Off'}" for p, on in zip(plist, combo, strict=True))
         frames.append(summed.with_columns(pl.lit(status).alias("status")))
 
-    out = pl.concat(frames)
-    # all_functions.R:2623-2663 — recompute ePOSS + ratio block on the summed
-    # counters, round-3, reorder, then NA/Inf->0.
-    out = (
-        out.with_columns([_eposs_expr()] + _derived_exprs())
-        .with_columns([_r_round(pl.col(c), 3).alias(c) for c in num_cols])
-        .with_columns(_zero_bad(num_cols))
-    )
-    head = ["mins", "o_mins", "d_mins", "o_poss", "d_poss", "ortg", "drtg", "netrtg", "pts"]
-    order = ["status"] + head + [c for c in num_cols if c not in head]
-    out = out.select(order)
+    out = _on_off_rates(pl.concat(frames), num_cols)
     if return_as_pandas:
         return out.to_pandas()
     return out

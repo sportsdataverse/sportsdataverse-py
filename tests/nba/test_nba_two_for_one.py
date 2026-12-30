@@ -360,6 +360,16 @@ def test_summary_binned_difference_and_interval(seasons: dict[str, pl.DataFrame]
     assert again.equals(s)
 
 
+def test_player_slots_without_a_matched_clock_have_no_estimate(seasons: dict[str, pl.DataFrame]) -> None:
+    """One player slot per possession, including players with no matched went/held bin."""
+    players = two_for_one_summary(seasons["nba_2024"], by=("off_player_1",), n_boot=50, seed=99)
+    assert players.height == 243
+    assert players["net_diff"].null_count() == 136
+    missing = players.filter(pl.col("net_diff").is_null())
+    for c in ("net_diff_lo", "net_diff_hi"):
+        assert missing[c].null_count() == missing.height
+
+
 def test_summary_per_team_and_missing_columns(seasons: dict[str, pl.DataFrame]) -> None:
     out = seasons["wnba_2025"]
     teams = two_for_one_summary(out, n_boot=50)

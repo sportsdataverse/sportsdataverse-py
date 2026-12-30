@@ -7,6 +7,7 @@ on 2016-10-01 were checked against the schools' scoring summaries.
 
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -16,6 +17,18 @@ from sportsdataverse.cfb.cfb_two_point import TWO_PT_MODEL_AVAILABLE, get_2pt_pr
 pytestmark = pytest.mark.skipif(not TWO_PT_MODEL_AVAILABLE, reason="two_pt_model not bundled")
 CAPTURE = Path(__file__).parent / "fixtures" / "try_scorer.parquet"
 DECISIONS = ["two_pt_wp", "xp_wp", "prob_2pt", "two_pt_wp_diff"]
+
+
+def test_try_probabilities_preserve_input_order() -> None:
+    from sportsdataverse.cfb.cfb_two_point import _prob_2pt, _to_pandas, _wp_after_pts
+
+    state = _to_pandas(pl.read_parquet(CAPTURE))
+    assert (state["period"] > 4).any() and (state["period"] <= 4).any()
+    flipped = state.iloc[::-1].reset_index(drop=True)
+    for score, args in ((_prob_2pt, ()), (_wp_after_pts, (0,)), (_wp_after_pts, (1,)), (_wp_after_pts, (2,))):
+        values = score(state, *args)
+        assert values.shape == (len(state),) and values.dtype == np.float64
+        np.testing.assert_array_equal(values, score(flipped, *args)[::-1])
 
 
 @pytest.fixture(scope="module")

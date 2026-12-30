@@ -116,12 +116,18 @@ _CODECS: dict[str, Callable[[Any], Any]] = {
 }
 
 
+def _game_rows(frame: pl.DataFrame, game_key: str) -> list[dict[str, Any]]:
+    """Select an exact game key in source order. First and last references depend on that order."""
+    selected = frame.filter(pl.col("game_key") == game_key)
+    return list(selected.iter_rows(named=True))
+
+
 class _Reader:
     """One game's rows by the key a reference reads them with."""
 
     def __init__(self, record: GameRecord, game_key: str) -> None:
         def rows(table: str) -> list[dict[str, Any]]:
-            return record[table].filter(pl.col("game_key") == game_key).to_dicts()
+            return _game_rows(record[table], game_key)
 
         events = rows("events")
         row_of = {event["event_key"]: event["source_row_key"] for event in events}

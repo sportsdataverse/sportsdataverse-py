@@ -20,6 +20,7 @@ from sportsdataverse.mbb.mbb_ncaa_schedule import (
 )
 from sportsdataverse.mbb.mbb_ncaa_team_ids import (
     ncaa_mbb_team_ids,
+    refresh_ncaa_team_ids,
     resolve_ncaa_team_id,
 )
 from tests.mbb._bigballr_oracle import HTML_DIR, load_oracle
@@ -180,3 +181,30 @@ class TestPublicSurface:
     def test_improper_request(self) -> None:
         with pytest.raises(ValueError):
             ncaa_mbb_team_schedule()
+
+
+def test_refresh_retains_conflicts_for_review_and_reuses_repeated_scoreboards(tmp_path):
+    class RecordedScoreboard:
+        def fetch_html(self, path):
+            assert "game_date=11%2F11%2F2025" in path
+            return (HTML_DIR / "scoreboard_18703_11-11-2025.html").read_text(encoding="utf-8")
+
+    def refresh(dates):
+        with pytest.warns(UserWarning, match="Delaware"):
+            return refresh_ncaa_team_ids(
+                "2025-26", 18703, dates, prior_season="2024-25", fetcher=RecordedScoreboard(), extra_teams=[]
+            )
+
+    original = ncaa_mbb_team_ids()
+    once = refresh(["11/11/2025"])
+    twice = refresh(["11/11/2025"] * 2)
+    assert_frame_equal(once, twice)
+    delaware = once.filter((pl.col("season") == "2025-26") & (pl.col("team") == "Delaware"))
+    assert set(delaware["conference"]) == {"CAA", "C-USA"}
+    assert_frame_equal(ncaa_mbb_team_ids(), original)
+    # The caller explicitly chooses when and where to persist the candidate.
+    path = tmp_path / "candidate.csv"
+    once.write_csv(path)
+    first = path.read_bytes()
+    twice.write_csv(path)
+    assert path.read_bytes() == first

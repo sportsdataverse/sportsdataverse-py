@@ -536,6 +536,52 @@ def nba_schedule_crosswalk(
     return out.to_pandas() if return_as_pandas else out
 
 
+def _team_player_matches(
+    teams: pl.DataFrame, season: int, min_confidence: float, strict: bool, kwargs: dict[str, Any]
+) -> list[pl.DataFrame]:
+    """Anchor on ESPN. Within each team the assembler reserves exact names before fuzzy matches."""
+    from sportsdataverse._crosswalk_basketball_sources import FetchTally, espn_rosters, fox_rosters, stats_rosters
+
+    stats_season = f"{season - 1}-{str(season)[-2:]}"
+    frames: list[pl.DataFrame] = []
+    espn_tally = FetchTally("espn_nba_team_roster", strict=strict)
+    fox_tally = FetchTally("fox_nba_team_roster", strict=strict)
+    for row in teams.iter_rows(named=True):
+        espn = espn_rosters("nba", row["espn_team_id"], row["espn_abbreviation"], season, tally=espn_tally, **kwargs)
+        if espn.height == 0:
+            continue
+        stats = stats_rosters("nba", row["espn_team_id"], row["nba_team_id"], stats_season, **kwargs)
+        fox = fox_rosters("nba", row["espn_team_id"], row["fox_team_id"], tally=fox_tally, **kwargs)
+        frames.append(
+            assemble_player_espn_stats_fox(espn, stats, fox, season, "nba", min_confidence, exact_tiebreak=True)
+        )
+    espn_tally.finish()
+    fox_tally.finish()
+    return frames
+
+
+def _empty_player_crosswalk(season: int) -> pl.DataFrame:
+    """Use the same assembler for the no-rosters case so its schema stays in sync."""
+    return assemble_player_espn_stats_fox(
+        pl.DataFrame(
+            schema={
+                "espn_team_id": pl.Int32,
+                "team_abbreviation": pl.Utf8,
+                "espn_athlete_id": pl.Utf8,
+                "espn_full_name": pl.Utf8,
+                "espn_jersey": pl.Utf8,
+                "espn_position": pl.Utf8,
+                "espn_birth_date": pl.Utf8,
+            }
+        ),
+        pl.DataFrame(),
+        pl.DataFrame(),
+        season,
+        "nba",
+        exact_tiebreak=True,
+    )
+
+
 def nba_player_crosswalk(
     season: int | None = None,
     min_confidence: float = 0.92,
@@ -601,48 +647,12 @@ def nba_player_crosswalk(
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _nba_api: https://github.com/swar/nba_api
     """
-    from sportsdataverse._crosswalk_basketball_sources import FetchTally, espn_rosters, fox_rosters, stats_rosters
     from sportsdataverse.nba.nba_schedule import most_recent_nba_season
 
     season = int(season) if season is not None else most_recent_nba_season()
-    stats_season = f"{season - 1}-{str(season)[-2:]}"
-    team_xwalk = nba_team_crosswalk(season=season, **kwargs)
-    frames: list[pl.DataFrame] = []
-    espn_tally = FetchTally("espn_nba_team_roster", strict=strict)
-    fox_tally = FetchTally("fox_nba_team_roster", strict=strict)
-    for row in team_xwalk.iter_rows(named=True):
-        espn = espn_rosters("nba", row["espn_team_id"], row["espn_abbreviation"], season, tally=espn_tally, **kwargs)
-        if espn.height == 0:
-            continue
-        stats = stats_rosters("nba", row["espn_team_id"], row["nba_team_id"], stats_season, **kwargs)
-        fox = fox_rosters("nba", row["espn_team_id"], row["fox_team_id"], tally=fox_tally, **kwargs)
-        frames.append(
-            assemble_player_espn_stats_fox(espn, stats, fox, season, "nba", min_confidence, exact_tiebreak=True)
-        )
-    espn_tally.finish()
-    fox_tally.finish()
-    out = (
-        pl.concat(frames, how="diagonal_relaxed")
-        if frames
-        else assemble_player_espn_stats_fox(
-            pl.DataFrame(
-                schema={
-                    "espn_team_id": pl.Int32,
-                    "team_abbreviation": pl.Utf8,
-                    "espn_athlete_id": pl.Utf8,
-                    "espn_full_name": pl.Utf8,
-                    "espn_jersey": pl.Utf8,
-                    "espn_position": pl.Utf8,
-                    "espn_birth_date": pl.Utf8,
-                }
-            ),
-            pl.DataFrame(),
-            pl.DataFrame(),
-            season,
-            "nba",
-            exact_tiebreak=True,
-        )
-    )
+    teams = nba_team_crosswalk(season=season, **kwargs)
+    frames = _team_player_matches(teams, season, min_confidence, strict, kwargs)
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_player_crosswalk(season)
     return out.to_pandas() if return_as_pandas else out
 
 

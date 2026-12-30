@@ -147,8 +147,10 @@ def _key_problems(name: str, table: Table, frame: pl.DataFrame) -> list[str]:
 
 
 def _orphans(child: pl.DataFrame, column: str, parent: pl.DataFrame, key: str) -> int:
-    """Rows whose ``column`` names nothing in the parent table."""
-    return child.filter(pl.col(column).is_not_null() & ~pl.col(column).is_in(parent[key].implode())).height
+    """Count child rows with a non-null reference missing from the parent keys."""
+    reference = pl.col(column)
+    missing = reference.is_not_null() & ~reference.is_in(parent[key].implode())
+    return int(child.select(missing.sum()).item())
 
 
 def _link_problems(record: GameRecord) -> list[str]:

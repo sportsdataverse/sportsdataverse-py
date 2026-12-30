@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 99,
+      "value": 84,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -58,7 +58,7 @@
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 86,
+      "value": 85,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },

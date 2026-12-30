@@ -1308,6 +1308,30 @@ def lineup_play_context(
     return out.to_pandas() if return_as_pandas else out
 
 
+def _player_context_counts(df: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Count each player once per possession, then subtract counts before computing rates."""
+    keep = ["game_id", "possession_number", "offense_team_id", "points", "is_transition_ctg", "transition_source"]
+    long = (
+        df.select(keep + _OFF_PLAYER_COLS)
+        .unpivot(index=keep, on=_OFF_PLAYER_COLS, variable_name="_slot", value_name="player_id")
+        .drop_nulls("player_id")
+        # a player occupying two slots of the same possession would double-count
+        .unique(subset=["game_id", "possession_number", "player_id"])
+    )
+
+    on_counts = _context_counts(long, ["offense_team_id", "player_id"])
+    team_counts = _context_counts(df, ["offense_team_id"])
+
+    # _context_counts returns only grouping keys and additive statistics.
+    count_cols = [name for name in team_counts.columns if name != "offense_team_id"]
+    off_counts = on_counts.join(team_counts, on="offense_team_id", how="inner", suffix="_team").select(
+        "offense_team_id",
+        "player_id",
+        *[(pl.col(f"{c}_team") - pl.col(c)).alias(c) for c in count_cols],
+    )
+    return on_counts, off_counts
+
+
 def player_play_context(
     possessions: pl.DataFrame,
     *,
@@ -1370,34 +1394,7 @@ def player_play_context(
     df = _ctg_filtered(possessions) if apply_ctg_filters else possessions
     league_ppp = _league_non_transition_ppp(df, league_non_transition_ppp)
 
-    keep = ["game_id", "possession_number", "offense_team_id", "points", "is_transition_ctg", "transition_source"]
-    long = (
-        df.select(keep + _OFF_PLAYER_COLS)
-        .unpivot(index=keep, on=_OFF_PLAYER_COLS, variable_name="_slot", value_name="player_id")
-        .drop_nulls("player_id")
-        # a player occupying two slots of the same possession would double-count
-        .unique(subset=["game_id", "possession_number", "player_id"])
-    )
-
-    on_counts = _context_counts(long, ["offense_team_id", "player_id"])
-    team_counts = _context_counts(df, ["offense_team_id"])
-
-    count_cols = [
-        "poss",
-        "points",
-        "transition_poss",
-        "transition_points",
-        "halfcourt_poss",
-        "halfcourt_points",
-        "_trans_steal",
-        "_trans_reb",
-    ]
-    off_counts = on_counts.join(team_counts, on="offense_team_id", how="inner", suffix="_team").select(
-        "offense_team_id",
-        "player_id",
-        *[(pl.col(f"{c}_team") - pl.col(c)).alias(c) for c in count_cols],
-    )
-
+    on_counts, off_counts = _player_context_counts(df)
     on_rates = _context_rates(on_counts, league_ppp)
     off_rates = _context_rates(off_counts, league_ppp)
 

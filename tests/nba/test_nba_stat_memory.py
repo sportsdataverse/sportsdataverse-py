@@ -141,6 +141,10 @@ def test_filter_matches_a_game_by_game_loop(two, stat, memory) -> None:
         rows = seq.last_before(day)
         assert rows.size >= 15
         got = stat_rate(seq, state, rows, (day - dt.date(1970, 1, 1)).days, 2013, memory)
+        assert got.dtype == np.float64 and got.shape == rows.shape
+        scalar = stat_rate(seq, state, int(rows[0]), (day - dt.date(1970, 1, 1)).days, 2013, memory)
+        assert isinstance(scalar, np.float64)
+        assert scalar == pytest.approx(got[0], abs=1e-12)
         for r, v in zip(rows, got, strict=True):
             hand = _by_hand(two.filter(pl.col("player_id") == int(seq.pid[r])), stat, memory, day, 2013)
             assert v == pytest.approx(hand, abs=1e-10)

@@ -190,3 +190,21 @@ def test_recorded_frame_backends(recorded):
         pandas = join(espn, market, league, return_as_pandas=True)
         assert isinstance(default, pl.DataFrame)
         pd.testing.assert_frame_equal(pandas, default.to_pandas())
+
+
+def test_eastern_dates_through_both_clock_changes():
+    from zoneinfo import ZoneInfo
+
+    from sportsdataverse.odds.market_join import _eastern_dates, _utc
+
+    season = pathlib.Path(__file__).parents[1] / "fixtures/venues_locations/nba_schedule_2025.parquet"
+    starts = [_utc(s) for s in pl.read_parquet(season, columns=["date"])["date"]]
+    eastern = ZoneInfo("America/New_York")
+    local = [s.astimezone(eastern) for s in starts]
+    # The season runs from October through June and includes both offset changes.
+    ordered = sorted(local)
+    offsets = [s.utcoffset() for s in ordered]
+    assert sum(a != b for a, b in zip(offsets, offsets[1:], strict=False)) == 2
+    assert sum(s.date() != t.date() for s, t in zip(starts, local, strict=True)) == 997
+    assert _eastern_dates([*starts, None]) == [*(s.date() for s in local), None]
+    assert _utc(starts[0].replace(tzinfo=None)) == starts[0]

@@ -436,6 +436,12 @@ def test_tied_lottery_slots_share_their_chances() -> None:
     assert (by_team[DET], by_team[WAS_NBA], by_team[SAS]) == (140.0, 140.0, 105.0)
     assert sum(by_team.values()) == 1000.0
 
+    # Pinned from the pre-refactor draw on these tied slots. A lottery is a permutation.
+    picks = draw_picks(np.tile(chances, (128, 1)), 4, np.random.default_rng(111))
+    assert picks.dtype == np.int64 and picks.shape == (128, 14)
+    assert picks[0].tolist() == [5, 6, 7, 4, 2, 8, 3, 1, 9, 10, 11, 12, 13, 14]
+    assert np.all(np.sort(picks, axis=1) == np.arange(1, 15))
+
 
 def test_rating_shift_widens_the_season_spread() -> None:
     """The per-season rating shift is applied: every team's win sd grows (2025-26 midseason: x1.28+)."""

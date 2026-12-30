@@ -996,11 +996,12 @@ def _binned_diff_boot(w: pl.DataFrame, keys: list[str], n_boot: int, ci: float, 
     return pl.DataFrame(rows, schema=schema).fill_nan(None)
 
 
-def _diff_from(S: np.ndarray, K: np.ndarray, cols: pl.DataFrame) -> np.ndarray:
+def _diff_from(S: np.ndarray, K: np.ndarray, cols: pl.DataFrame) -> np.ndarray[tuple[int], np.dtype[np.float64]]:
     """Rows of (bin, choice) sums and counts -> the count-weighted mean of per-bin went minus held."""
 
     bins = cols["_bin"].unique().sort().to_list()
-    num, den = np.zeros(S.shape[0]), np.zeros(S.shape[0])
+    num: np.ndarray[tuple[int], np.dtype[np.float64]] = np.zeros(S.shape[0])
+    den: np.ndarray[tuple[int], np.dtype[np.float64]] = np.zeros(S.shape[0])
     choice = cols["two_for_one"].to_list()
     at = {(b, c): i for i, (b, c) in enumerate(zip(cols["_bin"].to_list(), choice, strict=True))}
     for b in bins:
@@ -1012,5 +1013,7 @@ def _diff_from(S: np.ndarray, K: np.ndarray, cols: pl.DataFrame) -> np.ndarray:
         wgt = np.where(both, K[:, i] + K[:, j], 0.0)
         num += d * wgt
         den += wgt
-    with np.errstate(invalid="ignore", divide="ignore"):
-        return num / den
+    # Rows without a bin containing both choices have no comparison.
+    diff: np.ndarray[tuple[int], np.dtype[np.float64]] = np.full_like(num, np.nan)
+    np.divide(num, den, out=diff, where=den > 0)
+    return diff

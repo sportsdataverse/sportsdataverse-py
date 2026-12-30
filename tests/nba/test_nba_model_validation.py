@@ -691,6 +691,23 @@ def test_walk_forward_missing_game_date_column_is_nan_not_a_crash():
     assert np.isnan(res.game_margin_rmse)
 
 
+def test_walk_windows_follow_inclusive_game_date_cutoffs():
+    from sportsdataverse.nba.nba_model_validation import _walk_windows
+
+    logs = pl.read_parquet(Path("tests/fixtures/bb_box_prior_v2/nba_player_logs_2024_slice.parquet"))
+    games = logs.select("game_id", pl.col("game_date").str.slice(0, 10).str.to_date()).unique()
+    dates = sorted(games["game_date"].unique())
+    windows = list(_walk_windows(games, dates, 3))
+    expected = []
+    for start in dates:
+        training = {gid for gid, day in games.iter_rows() if day <= start}
+        evaluated = {gid for gid, day in games.iter_rows() if 0 < (day - start).days <= 3}
+        if evaluated:
+            expected.append((training, evaluated))
+    assert len(expected) > 1
+    assert [(set(train["game_id"]), set(test["game_id"])) for train, test in windows] == expected
+
+
 def test_walk_forward_boundary_date_trains_never_evaluates():
     # _synthetic_possessions(start_date=...) puts exactly one game per calendar
     # day (game index g -> start_date + g days), so a single explicit checkpoint

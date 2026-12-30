@@ -1640,6 +1640,16 @@ def _serve_group_fixtures(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(runtime, "_fetch_release_parquet", fake)
 
 
+def test_next_season_movers_preserves_both_release_years(monkeypatch: pytest.MonkeyPatch) -> None:
+    _serve_group_fixtures(monkeypatch)
+    for year, members, changes in [(2025, 364, 5), (2026, 365, 27)]:
+        mapping = sdv_conference_map("mbb", year)
+        assert mapping.height == members
+        movers = next_season_movers("mbb", year)
+        assert len(set(movers)) == len(movers) == changes
+        assert set(movers) <= set(mapping["team_id"])
+
+
 def test_next_season_movers_reads_both_seasons(monkeypatch: pytest.MonkeyPatch) -> None:
     """2025-26 -> 2026-27: the rebuilt Pac-12 is all movers; San Jose State stayed in the MWC."""
     _serve_group_fixtures(monkeypatch)

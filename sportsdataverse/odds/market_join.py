@@ -210,9 +210,14 @@ def _utc(value: Any) -> dt.datetime | None:
 
 
 def _eastern_dates(starts: list[dt.datetime | None]) -> list[dt.date | None]:
-    """US-Eastern calendar date of each UTC start, through polars' bundled tz database (no tzdata needed)."""
-    s = pl.Series("s", starts, dtype=pl.Datetime("us", "UTC"))
-    return s.dt.convert_time_zone("America/New_York").dt.date().to_list()
+    """Convert UTC starts to Eastern dates in input order, preserving missing starts.
+
+    The caller treats naive timestamps as UTC. Convert before dropping the time
+    so Polars uses the offset in effect at each game, including DST changes.
+    """
+    utc = pl.Series("start", starts, dtype=pl.Datetime("us", "UTC"))
+    dates: list[dt.date | None] = utc.dt.convert_time_zone("America/New_York").dt.date().to_list()
+    return dates
 
 
 _ESPN_COLUMNS = ("game_id", "date", "home_abbreviation", "away_abbreviation")

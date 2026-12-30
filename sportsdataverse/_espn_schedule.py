@@ -214,14 +214,18 @@ def _schedule_ids(df: pl.DataFrame) -> pl.DataFrame:
 def _competition(event: Any, parse_event: Callable[[dict], dict], league: str, week: bool) -> dict[str, Any] | None:
     """One event's flattened ``competitions[0]`` row, or ``None`` when the event has no game.
 
+    If several competitions are present, use only the first. Never substitute a later game.
     ESPN ships placeholder events (``{}``, null or one-sided ``competitors``; the 2010/2014 CFB
     scoreboards) that carry no game, so they are skipped quietly. A game the league parser cannot
     read is skipped with a warning naming it: the rest of the day survives either way.
     """
     if not isinstance(event, dict):
         return None
-    comps = event.get("competitions") or []
-    if not comps or not isinstance(comps[0], dict) or len(comps[0].get("competitors") or []) < 2:
+    comps = event.get("competitions")
+    if not isinstance(comps, list) or not comps or not isinstance(comps[0], dict):
+        return None
+    competitors = comps[0].get("competitors")
+    if not isinstance(competitors, list) or len(competitors) < 2:
         return None
     event = copy.deepcopy(event)  # the league parsers pop keys; never touch the caller's payload
     comp = event["competitions"][0]
@@ -229,7 +233,9 @@ def _competition(event: Any, parse_event: Callable[[dict], dict], league: str, w
         if not isinstance(comp.get(key), list):
             comp[key] = []
     try:
-        comp = parse_event(event)["competitions"][0]
+        parsed: object = parse_event(event)["competitions"][0]
+        if not isinstance(parsed, dict):
+            raise TypeError("expected a competition object")
     except (AttributeError, IndexError, KeyError, TypeError) as exc:
         warnings.warn(
             f"espn_{league}_schedule: skipped event {event.get('id')!r} the parser could not read ({exc!r})",
@@ -238,11 +244,11 @@ def _competition(event: Any, parse_event: Callable[[dict], dict], league: str, w
         )
         return None
     season = event.get("season") or {}
-    comp["season"] = season.get("year")
-    comp["season_type"] = season.get("type")
+    parsed["season"] = season.get("year")
+    parsed["season_type"] = season.get("type")
     if week:
-        comp["week"] = (event.get("week") or {}).get("number")
-    return comp
+        parsed["week"] = (event.get("week") or {}).get("number")
+    return parsed
 
 
 def _schedule_frame(

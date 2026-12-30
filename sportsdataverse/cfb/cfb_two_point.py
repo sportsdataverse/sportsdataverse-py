@@ -107,7 +107,10 @@ except Exception:  # pragma: no cover - defensive
 TWO_PT_MODEL_AVAILABLE: bool = two_pt_model is not None
 
 
-def _prob_2pt(st: pd.DataFrame) -> np.ndarray:
+_Probabilities = np.ndarray[tuple[int], np.dtype[np.float64]]
+
+
+def _prob_2pt(st: pd.DataFrame) -> _Probabilities:
     """P(convert two-point try) per play from the bundled CFB two-point model.
 
     Features (in order): ``posteam_spread, posteam_total, pos_score_diff``, the last
@@ -123,10 +126,11 @@ def _prob_2pt(st: pd.DataFrame) -> np.ndarray:
             "pos_score_diff": st["pos_score_diff_start"].to_numpy().astype(float),
         }
     )[TWO_PT_FEATURES]
-    return two_pt_model.predict(DMatrix(X)).astype(float)
+    probabilities: _Probabilities = two_pt_model.predict(DMatrix(X)).astype(np.float64)
+    return probabilities
 
 
-def _wp_after_pts(st: pd.DataFrame, pts: int) -> np.ndarray:
+def _wp_after_pts(st: pd.DataFrame, pts: int) -> _Probabilities:
     """WP (scoring team's perspective) of the opponent's ensuing drive after ``pts``.
 
     The scoring team has just made the try worth ``pts`` (so their lead grows by
@@ -153,7 +157,7 @@ def _wp_after_pts(st: pd.DataFrame, pts: int) -> np.ndarray:
     # flip the WP back to the scoring (originally possessing) team.
     orig_is_home = s["is_home"].to_numpy().astype(float)
     new_is_home = flipped["is_home"].to_numpy().astype(float)
-    wp = np.where(new_is_home != orig_is_home, 1.0 - wp, wp)
+    result: _Probabilities = np.where(new_is_home != orig_is_home, 1.0 - wp, wp)
     # Overtime: no kickoff follows. The try ends the possession, and the other team
     # answers from the 25 or the period is over (see cfb_wp_overtime).
     ot = st["period"].to_numpy().astype(float) >= 5
@@ -161,8 +165,8 @@ def _wp_after_pts(st: pd.DataFrame, pts: int) -> np.ndarray:
         margin = st["pos_score_diff_start"].to_numpy().astype(float)  # after the touchdown
         second = _infer_second(st["ot_second"].to_numpy() if "ot_second" in st.columns else None, margin - 6.0)
         tie = _tie_value(st["pos_team_spread"].to_numpy())
-        wp = np.where(ot, _ot_possession_over_wp(margin + pts, tie, second, _ot_forced(st)), wp)
-    return wp
+        result = np.where(ot, _ot_possession_over_wp(margin + pts, tie, second, _ot_forced(st)), result)
+    return result
 
 
 def get_2pt_probs(pbp_df: Any) -> pd.DataFrame:

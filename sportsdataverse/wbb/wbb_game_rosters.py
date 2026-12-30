@@ -220,6 +220,27 @@ _GAME_ROSTER_COLS = (
 )
 
 
+def _game_athletes(team_block: dict) -> list[dict]:
+    """Use the roster when present, falling back to the first box-score group."""
+    athletes: list[dict] = team_block.get("roster") or team_block.get("athletes") or []
+    if not athletes:
+        stats = team_block.get("statistics")
+        if isinstance(stats, list) and stats and isinstance(stats[0], dict):
+            athletes = stats[0].get("athletes") or []
+    return athletes
+
+
+def _participation(entry: dict, ath: dict) -> dict:
+    """Explicit flags on a game entry take priority, including false and null."""
+    return {
+        "starter": _rel_bool(entry.get("starter") if "starter" in entry else ath.get("starter")),
+        "did_not_play": _rel_bool(entry.get("didNotPlay") if "didNotPlay" in entry else ath.get("didNotPlay")),
+        "active": _rel_bool(entry.get("active") if "active" in entry else ath.get("active")),
+        "ejected": _rel_bool(entry.get("ejected") if "ejected" in entry else ath.get("ejected")),
+        "reason": _rel_chr(entry.get("reason") if entry.get("reason") is not None else ath.get("reason")),
+    }
+
+
 def helper_wbb_game_rosters(payload: dict, *, season: int, game_id: int | str) -> pl.DataFrame:
     """Parse one game's rosters sidecar into the released game-rosters frame.
 
@@ -260,14 +281,7 @@ def helper_wbb_game_rosters(payload: dict, *, season: int, game_id: int | str) -
     rows: list[dict] = []
     for team_block in rosters:
         team = team_block.get("team") or {}
-        athletes = team_block.get("roster") or team_block.get("athletes") or []
-        if not athletes:
-            stats = team_block.get("statistics")
-            if isinstance(stats, list) and stats and isinstance(stats[0], dict):
-                athletes = stats[0].get("athletes") or []
-        if not athletes:
-            continue
-        for entry in athletes:
+        for entry in _game_athletes(team_block):
             ath = entry.get("athlete") or entry
             position = (
                 (entry.get("position") or {}).get("abbreviation") if isinstance(entry.get("position"), dict) else None
@@ -302,13 +316,7 @@ def helper_wbb_game_rosters(payload: dict, *, season: int, game_id: int | str) -
                     ),
                     "athlete_position": _rel_chr(position),
                     "athlete_headshot": _rel_chr(headshot),
-                    "starter": _rel_bool(entry.get("starter") if "starter" in entry else ath.get("starter")),
-                    "did_not_play": _rel_bool(
-                        entry.get("didNotPlay") if "didNotPlay" in entry else ath.get("didNotPlay")
-                    ),
-                    "active": _rel_bool(entry.get("active") if "active" in entry else ath.get("active")),
-                    "ejected": _rel_bool(entry.get("ejected") if "ejected" in entry else ath.get("ejected")),
-                    "reason": _rel_chr(entry.get("reason") if entry.get("reason") is not None else ath.get("reason")),
+                    **_participation(entry, ath),
                 }
             )
     if not rows:

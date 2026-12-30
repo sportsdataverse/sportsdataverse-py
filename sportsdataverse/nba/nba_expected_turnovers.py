@@ -24,6 +24,25 @@ def _empty() -> pl.DataFrame:
     return pl.DataFrame({c: pl.Series([], dtype=d) for c, d in EXPECTED_TURNOVERS_SCHEMA.items()})
 
 
+def _expected_by_player(player_mix: pl.DataFrame) -> pl.DataFrame:
+    """Use all classified possessions for league rates before joining the box-score population."""
+    mix = player_mix.select(
+        pl.col("player_id").cast(pl.Int64),
+        pl.col("play_type"),
+        pl.col("poss").cast(pl.Float64),
+        pl.col("turnover_freq").cast(pl.Float64),
+    )
+    lg_rate = mix.group_by("play_type").agg(
+        ((pl.col("turnover_freq") * pl.col("poss")).sum() / pl.col("poss").sum()).alias("lg_to_rate")
+    )
+    return (
+        mix.join(lg_rate, on="play_type", how="left")
+        .with_columns((pl.col("poss") * pl.col("lg_to_rate")).alias("component"))
+        .group_by("player_id")
+        .agg(pl.col("component").sum().alias("expected_tov"))
+    )
+
+
 def nba_expected_turnovers(
     season: str,
     *,
@@ -99,22 +118,7 @@ def nba_expected_turnovers(
     if base is None or base.is_empty() or player_mix is None or player_mix.is_empty():
         return _empty()
 
-    mix = player_mix.select(
-        pl.col("player_id").cast(pl.Int64),
-        pl.col("play_type"),
-        pl.col("poss").cast(pl.Float64),
-        pl.col("turnover_freq").cast(pl.Float64),
-    )
-    lg_rate = mix.group_by("play_type").agg(
-        ((pl.col("turnover_freq") * pl.col("poss")).sum() / pl.col("poss").sum()).alias("lg_to_rate")
-    )
-    expected = (
-        mix.join(lg_rate, on="play_type", how="left")
-        .with_columns((pl.col("poss") * pl.col("lg_to_rate")).alias("component"))
-        .group_by("player_id")
-        .agg(pl.col("component").sum().alias("expected_tov"))
-    )
-
+    expected = _expected_by_player(player_mix)
     b = base.select(pl.col("player_id").cast(pl.Int64), pl.col("tov").cast(pl.Float64), pl.col("poss").cast(pl.Float64))
     assert b.schema["player_id"] == expected.schema["player_id"]  # join-key dtype guard
 
