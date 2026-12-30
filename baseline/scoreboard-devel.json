@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1532,
+      "value": 1537,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1329,
+      "value": 1334,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1176,6 +1176,7 @@
       "sportsdataverse/nba/nba_pbp.py",
       "sportsdataverse/nba/nba_pbp_canonical.py",
       "sportsdataverse/nba/nba_pbp_constants.py",
+      "sportsdataverse/nba/nba_pbp_roles.py",
       "sportsdataverse/nba/nba_play_by_play.py",
       "sportsdataverse/nba/nba_play_context.py",
       "sportsdataverse/nba/nba_play_context_constants.py",
@@ -1510,6 +1511,7 @@
       "sportsdataverse/scrape/stats/staff_log.py",
       "sportsdataverse/soccer/__init__.py",
       "sportsdataverse/soccer/_frames.py",
+      "sportsdataverse/soccer/_open_csv.py",
       "sportsdataverse/soccer/asa_parsers.py",
       "sportsdataverse/soccer/bundesliga/__init__.py",
       "sportsdataverse/soccer/epl/__init__.py",
@@ -1532,7 +1534,9 @@
       "sportsdataverse/soccer/seriea/__init__.py",
       "sportsdataverse/soccer/soccer_espn_parsers.py",
       "sportsdataverse/soccer/soccer_events.py",
+      "sportsdataverse/soccer/soccer_football_charts.py",
       "sportsdataverse/soccer/soccer_game_story.py",
+      "sportsdataverse/soccer/soccer_international_results.py",
       "sportsdataverse/soccer/soccer_reep_crosswalk.py",
       "sportsdataverse/soccer/soccer_transfermarkt.py",
       "sportsdataverse/soccer/spadl.py",
@@ -1546,6 +1550,7 @@
       "sportsdataverse/soccer/wc/__init__.py",
       "sportsdataverse/soccer/wwc/__init__.py",
       "sportsdataverse/soccer/xthreat.py",
+      "sportsdataverse/source_pbp.py",
       "sportsdataverse/sumo/__init__.py",
       "sportsdataverse/sumo/sumo_parsers.py",
       "sportsdataverse/sumo/sumo_runtime.py",
@@ -1937,7 +1942,7 @@
       "tools/weekly_checks.py",
       "tools/worktree_audit.py"
     ],
-    "mypy_provenance": "Protect all 1,532 explicit mypy targets, including 1,329 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,537 explicit mypy targets, including 1,334 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
