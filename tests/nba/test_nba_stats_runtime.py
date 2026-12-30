@@ -329,6 +329,21 @@ def test_game_id_cannot_round_into_a_different_game(value):
         _get("playbyplayv3", {"GameID": value}, transport=lambda *args: pytest.fail("invalid ID was sent"))
 
 
+@GETTERS
+def test_blank_game_id_means_every_game(get):
+    """NM-1032: the season endpoints default to a blank GameID, which the ID check refused."""
+    sent = []
+
+    def transport(url, params, headers, proxy_url):
+        sent.append((url, params))
+        return 200, '{"resultSets": []}'
+
+    get("shotchartdetail", {"GameID": "", "PlayerID": "2544"}, transport=transport)
+    get("https://stats.nba.com/stats/shotchartdetail?GameID=&PlayerID=2544", {}, transport=transport)
+    assert sent[0][1]["GameID"] == ""
+    assert sent[1][0].endswith("?GameID=&PlayerID=2544")
+
+
 def test_box_summary_id_round_trip():
     import json
 
