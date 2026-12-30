@@ -5639,6 +5639,11 @@ def _misfiled_snaps(plays: pl.DataFrame, boxscore: object) -> dict[int, int]:
     return found
 
 
+def _is_snap(row: dict) -> bool:
+    """A play from scrimmage: ESPN gives a timeout a down as well."""
+    return row["start.down"] in (1, 2, 3, 4) and not re.search(r"(?i)\btime-?out\b", row["text"] or "")
+
+
 def _refiled_snap(rows: list[dict], i: int, side: int, found: dict[int, int]) -> dict[str, int | None]:
     """The start and end of a snap that *side* took, from a row ESPN read from the other goal line.
 
@@ -5653,19 +5658,15 @@ def _refiled_snap(rows: list[dict], i: int, side: int, found: dict[int, int]) ->
     period, down, distance = (row[c] for c in ("period.number", "start.down", "start.distance"))
     half = (period + 1) // 2
     before: dict = next(
-        (
-            r
-            for r in reversed(rows[:i])
-            if r["start.down"] in (1, 2, 3, 4) and ((r["period.number"] or 0) + 1) // 2 == half
-        ),
+        (r for r in reversed(rows[:i]) if _is_snap(r) and ((r["period.number"] or 0) + 1) // 2 == half),
         {},
     )
     # the next snap by the offense that took it, which may be misfiled as well
-    j, after = next(((j, r) for j, r in enumerate(rows[i + 1 :], i + 1) if r["start.down"] in (1, 2, 3, 4)), (i, {}))
+    j, after = next(((j, r) for j, r in enumerate(rows[i + 1 :], i + 1) if _is_snap(r)), (i, {}))
     taker = found.get(j, after["start.team.id"]) if after else None
     text = row["text"] or ""
-    lost = re.search(r"(?i)intercept", text) or (re.search(r"(?i)fumbl", text) and taker != side)
-    lost = lost or (down == 4 and not re.search(r"(?i)1st down|touchdown| td\b", text))
+    failed = down == 4 and not re.search(r"(?i)1st down|touchdown| td\b", text)
+    lost = re.search(r"(?i)intercept", text) or (taker != side and (failed or re.search(r"(?i)fumbl", text)))
     spot, end = row["start.yardsToEndzone"], row["end.yardsToEndzone"]
     spot = None if spot is None else 100 - spot
     end = end if end is None or end < 0 else 100 - end  # -1 is a spot ESPN does not have

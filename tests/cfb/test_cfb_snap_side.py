@@ -98,5 +98,11 @@ def test_the_end_of_a_refiled_snap_follows_who_kept_the_ball():
     kept = [r | {"text": r["text"] + " fumbled, recovered by OKST"} if k == i else r for k, r in enumerate(rows)]
     assert _refiled_snap(kept, i, 197, {i: 197, i + 1: 197})["end.team.id"] == 197
     assert _refiled_snap(kept, i, 197, {i: 197})["end.team.id"] == rows[i]["end.team.id"]  # the other team's snap next
+    fourth = [r | {"start.down": 4} if k == i else r for k, r in enumerate(rows)]
+    assert _refiled_snap(fourth, i, 197, {i: 197, i + 1: 197})["end.team.id"] == 197
+    assert _refiled_snap(fourth, i, 197, {i: 197})["end.team.id"] == rows[i]["end.team.id"]
+    timeout = rows[i] | {"text": "Timeout TEXAS, clock 14:20"}  # with a down, by the other team
+    called = [*kept[: i + 1], timeout, *kept[i + 1 :]]
+    assert _refiled_snap(called, i, 197, {i: 197, i + 2: 197})["end.team.id"] == 197
     unknown = [r | {"end.yardsToEndzone": -1} if k == i else r for k, r in enumerate(rows)]
     assert _refiled_snap(unknown, i, 197, {i: 197, i + 1: 197})["end.yardsToEndzone"] == -1
