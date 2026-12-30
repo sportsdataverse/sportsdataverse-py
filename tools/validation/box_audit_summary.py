@@ -4,15 +4,20 @@ from __future__ import annotations
 
 import argparse
 from decimal import Decimal
+import hashlib
+import io
 import json
 import os
 import re
+import zipfile
+import zlib
 from pathlib import Path
 from typing import Any
 
 import polars as pl
 
 from tools.validation.box_audit import verified_detail
+from tools.validation.box_history import _inventory
 from tools.validation.box_report import ESPN_BASKETBALL, SOURCES
 
 
@@ -88,14 +93,26 @@ def _offsets(rows: pl.DataFrame) -> dict[str, int]:
     )
 
 
-def _summary(folder: Path, *, receipt: dict | None = None) -> tuple[list[str], bool, int]:
+def _levels(source: str) -> tuple[str, ...]:
+    return ("player",) if source == "ESPN NFL players" else ("team", "player")
+
+
+def _summary(
+    folder: Path, *, receipt: dict | None = None, archive: zipfile.ZipFile | None = None
+) -> tuple[list[str], bool, int]:
     """Emit workflow warnings from fixed labels and counts only."""
+
+    def read(member: str) -> bytes:
+        return archive.read(member) if archive is not None else (folder / member).read_bytes()
+
     artifact = "box-audit"
     if "GITHUB_RUN_ID" in os.environ and "GITHUB_RUN_ATTEMPT" in os.environ:
         artifact += f"-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
     complete = True
     delivery = f"Local results in {folder}"
-    if os.environ.get("SDV_BOX_DELIVERED") == "true":
+    if archive is not None:
+        delivery = "Offline review of digest-verified archive"
+    elif os.environ.get("SDV_BOX_DELIVERED") == "true":
         delivery = f"Details in {artifact}"
     elif "SDV_BOX_DELIVERED" in os.environ or os.environ.get("GITHUB_ACTIONS") == "true":
         complete = False
@@ -116,12 +133,12 @@ def _summary(folder: Path, *, receipt: dict | None = None) -> tuple[list[str], b
     levels: dict[str, dict] = {}
     checked = failed = affected = findings = 0
     for source in [*SOURCES, *ESPN_BASKETBALL]:
-        for level in ["player"] if source == "ESPN NFL players" else ["team", "player"]:
+        for level in _levels(source):
             stem = f"{source}-{level}"
             levels[stem] = {"verified": False}
             try:
-                r = json.loads((folder / f"{stem}.json").read_text(encoding="utf8"), object_pairs_hook=_unique)
-                rows, counts = verified_detail(r, (folder / f"{stem}.parquet").read_bytes(), level, stem)
+                r = json.loads(read(f"{stem}.json").decode("utf8"), object_pairs_hook=_unique)
+                rows, counts = verified_detail(r, read(f"{stem}.parquet"), level, stem)
                 if any(not re.fullmatch(r"[a-zA-Z0-9_]+", k) for k in counts):
                     raise ValueError("unexpected finding label")
                 impact = _impact(rows)
@@ -150,7 +167,18 @@ def _summary(folder: Path, *, receipt: dict | None = None) -> tuple[list[str], b
                 lines.append(f"| {source} | {level} | {r['official']:,} | {r['rebuilt']:,} | {detail or '0'} |")
                 if total:
                     print(f"::warning::{stem} has {total} box findings. {delivery}.")
-            except (OSError, ValueError, KeyError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException):
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                zipfile.BadZipFile,
+                RuntimeError,
+                zlib.error,
+                EOFError,
+                pl.exceptions.PolarsError,
+                pl.exceptions.PanicException,
+            ):
                 failed += 1
                 complete = False
                 lines.append(f"| {source} | {level} | | | Not validated |")
@@ -220,9 +248,25 @@ def summarize(folder: Path) -> list[str]:
     return _summary(folder)[0]
 
 
+def _offline(path: Path, digest: str, receipt: dict) -> tuple[list[str], bool, int]:
+    """Read the same bytes that were hashed. Never materialize archive member paths."""
+    if not re.fullmatch("[0-9a-fA-F]{64}", digest) or not path.is_file():
+        raise ValueError("expected a digest and local ZIP")
+    limit = 256_000_000
+    with path.open("rb") as handle:
+        raw = handle.read(limit + 1)
+    if len(raw) > limit or hashlib.sha256(raw).hexdigest() != digest.lower():
+        raise ValueError("archive size or digest mismatch")
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        expected = {source: {"levels": dict.fromkeys(_levels(source))} for source in [*SOURCES, *ESPN_BASKETBALL]}
+        _inventory(archive, expected)
+        receipt["archive_sha256"] = digest.lower()
+        return _summary(path, receipt=receipt, archive=archive)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path)
+    parser.add_argument("directory", metavar="INPUT", type=Path, help="Directory of audit tables or a weekly ZIP")
     parser.add_argument(
         "--require-complete",
         action="store_true",
@@ -234,9 +278,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--json-out", type=Path, help="Write a new JSON receipt including all statistics and unverified levels"
     )
+    parser.add_argument(
+        "--archive-sha256", help="Treat the input as a ZIP and verify it against this independent SHA-256 digest"
+    )
     args = parser.parse_args(argv)
     receipt: dict = {}
-    lines, complete, findings = _summary(args.directory, receipt=receipt)
+    if args.archive_sha256 is not None:
+        try:
+            lines, complete, findings = _offline(args.directory, args.archive_sha256, receipt)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile, RuntimeError, zlib.error, EOFError):
+            print("::error::Invalid weekly ZIP, digest or table inventory.")
+            return 2
+    elif args.directory.is_file():
+        print("::error::A weekly ZIP requires --archive-sha256.")
+        return 2
+    else:
+        lines, complete, findings = _summary(args.directory, receipt=receipt)
     table = "\n".join(lines) + "\n"
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf8") as f:

@@ -79,8 +79,47 @@ def _box_points(players: list[dict], team: str, seen: set[str], findings: list[s
             active.append(_points(row["stats"][index]))
         total = _points(stats["totals"][index])
         return total if len(active) >= 5 and sum(active) == total else None
-    except (ValueError, KeyError, TypeError, IndexError):
+    except (AttributeError, ValueError, KeyError, TypeError, IndexError):
         return None
+
+
+def _rotation_issues(boxes: list[dict], sides: tuple[dict, dict], regulation: int) -> list[str]:
+    """Corroborate the roster independently of points and terminal clock.
+
+    ESPN lists whole minutes. Allow half a minute of rounding per active
+    player, but never credit minutes to a DNP or assume a missing zero.
+    """
+    issues: set[str] = set()
+    try:
+        lengths = [len(side["linescores"]) for side in sides]
+        if lengths[0] != lengths[1] or lengths[0] < regulation:
+            return ["rotation_duration"]
+        duration = 40 + 5 * (lengths[0] - regulation)
+        for box in boxes:
+            (stats,) = box["statistics"]
+            (index,) = [i for i, key in enumerate(stats["labels"]) if key == "MIN"]
+            starters = 0
+            minutes: list[int] = []
+            for row in stats["athletes"]:
+                starter = row.get("starter")
+                if type(starter) is not bool:
+                    issues.add("starter_unknown")
+                if row["didNotPlay"] is True:
+                    if starter is True:
+                        issues.add("starter_inactive")
+                    continue
+                if starter is True:
+                    starters += 1
+                minutes.append(_points(row["stats"][index]))
+            if starters != 5:
+                issues.add("starter_count")
+            if any(value > duration for value in minutes):
+                issues.add("player_duration")
+            if 2 * abs(sum(minutes) - 5 * duration) > len(minutes):
+                issues.add("rotation_minutes")
+    except (AttributeError, ValueError, KeyError, TypeError, IndexError):
+        issues.add("rotation_incomplete")
+    return sorted(issues)
 
 
 def _replay(summary: dict, league: str, game_id: int) -> pl.DataFrame:
@@ -237,6 +276,7 @@ def review(summary: dict, game_id: int) -> dict:
         findings.append("regulation_format")
     else:
         findings.extend(_period_issues(plays, sides, periods))
+        findings.extend(_rotation_issues(boxes, sides, periods))
     marker = (
         raw != expected
         and prior == expected

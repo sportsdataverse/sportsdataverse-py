@@ -119,8 +119,8 @@ from sportsdataverse.mbb.mbb_ncaa_names import name_is_initials
 from sportsdataverse.mbb.mbb_ncaa_stints import build_player_code, name_in_v0_box_format
 
 __all__ = [
-    "parse_roster",
     "get_unified_ncaa_id",
+    "parse_roster",
 ]
 
 #: Error-reporter location tags (``` `ncaa.parse_roster` ```/``` `ncaa.parse_player` ```,

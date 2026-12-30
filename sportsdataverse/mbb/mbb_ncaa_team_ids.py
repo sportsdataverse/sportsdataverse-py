@@ -285,6 +285,6 @@ def refresh_ncaa_team_ids(
 
 __all__ = [
     "ncaa_mbb_team_ids",
-    "resolve_ncaa_team_id",
     "refresh_ncaa_team_ids",
+    "resolve_ncaa_team_id",
 ]
