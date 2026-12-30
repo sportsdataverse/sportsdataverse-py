@@ -138,3 +138,16 @@ def test_job_replacement_during_verification_requires_another_review(monkeypatch
     monkeypatch.setattr(merge_inputs, "check_live", lambda *args: next(results))
     with pytest.raises(ValueError, match="Required jobs changed"):
         merge_inputs.verify_pr("2075", "main", first["baseRefOid"], first["headRefOid"])
+
+
+def test_required_jobs_must_not_reuse_one_actions_id():
+    pr = capture(2075)
+    rollup = contexts(pr)
+    jobs = rollup["nodes"]
+    windows = next(row for row in jobs if row["name"] == "installed (windows-latest)")
+    windows["databaseId"] = next(row for row in jobs if row["name"] == "codegen tests")["databaseId"]
+    with pytest.raises(ValueError, match="Duplicate check identity"):
+        checked_jobs(pr, pr["headRefOid"], PACKAGE)
+    rollup["pageInfo"]["hasNextPage"] = None
+    with pytest.raises(ValueError, match="incomplete"):
+        checked_jobs(pr, pr["headRefOid"], PACKAGE)

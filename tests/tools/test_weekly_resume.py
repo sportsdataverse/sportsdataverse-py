@@ -189,3 +189,20 @@ def test_cache_errors_preserve_complete_responses(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "replace", deny)
     assert audit.jobs(run) == jobs and audit.cache_warnings and not audit.errors
     assert not [p for p in tmp_path.rglob("*") if p.is_file()]
+
+
+def test_a_second_job_name_cannot_reuse_the_same_job_id():
+    run, jobs = json.loads((CI / "main-2203-2205.json").read_bytes())[0]
+    from tools.main_checks import attempt_jobs
+
+    assert attempt_jobs(run, jobs) == jobs
+    jobs[-1]["id"] = jobs[0]["id"]
+    assert not attempt_jobs(run, jobs)
+
+
+def test_workflow_api_rejects_lists_instead_of_run_objects(monkeypatch):
+    from tools.main_checks import api
+
+    monkeypatch.setattr(subprocess, "check_output", lambda *_: (CI / "main-2203-2205.json").read_bytes())
+    with pytest.raises(ValueError, match="response object"):
+        api("actions/workflows/tests.yml/runs")
