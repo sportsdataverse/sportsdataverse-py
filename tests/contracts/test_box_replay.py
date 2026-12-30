@@ -118,7 +118,8 @@ def test_invalid_archives_never_claim_a_replay(archive, damage):
     assert box_replay.main([str(report), str(directory), "--source", NAME]) == 2
 
 
-def test_absent_rebuilt_key_is_distinct_from_zero_or_unknown():
+@pytest.fixture
+def player_game():
     frames = _load(box_report.SOURCES[NAME][0], None).frames
     ours, official, stats = box_report._v3(*frames)["player"]
     example = {
@@ -129,6 +130,12 @@ def test_absent_rebuilt_key_is_distinct_from_zero_or_unknown():
         "official": 1,
         "rebuilt": 0,
     }
+
+    return ours, official, stats, example
+
+
+def test_absent_rebuilt_key_is_distinct_from_zero_or_unknown(player_game):
+    ours, official, stats, example = player_game
 
     def compare(frame):
         return box_replay._compare((frame, official, stats), "player", example, "missing rebuilt row")
@@ -143,6 +150,62 @@ def test_absent_rebuilt_key_is_distinct_from_zero_or_unknown():
         compare(pl.concat([ours, ours]))
     with pytest.raises(ValueError, match="official value"):
         box_replay._compare((ours, official, stats), "player", {**example, "official": 2}, "different value")
+
+
+def test_replay_identifies_player_and_distinguishes_row_and_cell_gaps(player_game):
+    ours, official, stats, example = player_game
+    damaged = ours.filter(pl.col("player_id") != example["player_id"]).with_columns(
+        ast=pl.when(pl.int_range(pl.len()) != 0).then(pl.col("ast"))
+    )
+    row = box_replay._compare((damaged, official, stats), "player", example, "missing rebuilt row")
+    assert row["team_id"] == example["team_id"] and row["player_id"] == example["player_id"]
+    coverage = row["game_coverage"]
+    assert coverage["official_rows"] == official.height
+    assert coverage["rebuilt_rows"] == ours.height - 1
+    assert coverage["official_only_rows"] >= 1
+    assert coverage["missing_rebuilt_values"] == damaged["ast"].null_count() >= 1
+    assert coverage["teams_without_rebuilt_rows"] == []
+
+
+def test_missing_team_is_not_an_isolated_player_discrepancy(player_game):
+    ours, official, stats, example = player_game
+    partial = ours.filter(pl.col("team_id") != example["team_id"])
+    row = box_replay._compare((partial, official, stats), "player", example, "missing rebuilt row")
+    assert row["status"] == "missing_team"
+    assert row["game_coverage"]["teams_without_rebuilt_rows"] == [example["team_id"]]
+
+
+@pytest.mark.parametrize("side", [0, 1])
+def test_duplicate_other_player_cannot_pass_replay(player_game, side):
+    ours, official, stats, example = player_game
+    frames = [ours, official]
+    frame = frames[side]
+    sibling = frame.filter(pl.col("player_id") != example["player_id"]).head(1)
+    frames[side] = pl.concat([frame, sibling])
+    with pytest.raises(ValueError, match="ambiguous"):
+        box_replay._compare((*frames, stats), "player", example, "different value")
+
+
+def test_cli_preserves_successful_player_replay_and_failed_team_grade(archive, capsys):
+    path, directory = archive
+    data = json.loads(path.read_bytes())
+    data["sources"][NAME]["levels"]["team"] = {"error": "unavailable"}
+    path.write_text(json.dumps(data), encoding="utf8")
+    capsys.readouterr()
+    assert box_replay.main([str(path), str(directory), "--source", NAME]) == 1
+    replay = json.loads(capsys.readouterr().out)
+    assert replay["status"] == "incomplete" and replay["incomplete_levels"] == ["team"]
+    assert replay["levels"]["player"]["status"] == "reproduced"
+
+
+def test_cli_marks_rule_changes_even_with_the_same_result(archive, monkeypatch, capsys):
+    path, directory = archive
+    monkeypatch.setattr(box_report, "credit_rules", lambda name: "changed")
+    capsys.readouterr()
+    assert box_replay.main([str(path), str(directory), "--source", NAME]) == 1
+    replay = json.loads(capsys.readouterr().out)
+    assert replay["status"] == "rules_changed"
+    assert replay["levels"]["player"]["status"] == "reproduced"
 
 
 def _zip(entries):

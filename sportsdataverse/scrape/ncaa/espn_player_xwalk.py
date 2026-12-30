@@ -375,13 +375,28 @@ def write_season_xwalk(root: str | Path, league: str, season: int, frame: pl.Dat
 
 def summarize(frame: pl.DataFrame) -> dict[str, int]:
     """Per-tier hit counts and per-reason misses, for the build log."""
+    matched = pl.col("match_method").is_not_null()
+    if frame.filter(matched == pl.col("unmatched_reason").is_not_null()).height:
+        raise ValueError("Each roster row needs exactly one match method or unmatched reason")
+    if "espn_athlete_id" in frame.columns and frame.filter(matched != pl.col("espn_athlete_id").is_not_null()).height:
+        raise ValueError("Match methods and ESPN athlete IDs disagree")
     counts = {k: 0 for k in (*MATCH_METHODS, *UNMATCHED_REASONS)}
-    for col in ("match_method", "unmatched_reason"):
+    for col, labels in (("match_method", MATCH_METHODS), ("unmatched_reason", UNMATCHED_REASONS)):
         for key, n in frame.drop_nulls(col).group_by(col).agg(pl.len()).iter_rows():
+            if key not in labels:
+                raise ValueError(f"Unknown {col}: {key!r}")
             counts[key] = n
     counts["players"] = frame.height
     counts["matched"] = sum(counts[m] for m in MATCH_METHODS)
     return counts
+
+
+def _report_unmatched(frame: pl.DataFrame, league: str, season: int) -> None:
+    """List unresolved roster IDs by season, team and reason without merging transfers."""
+    unresolved = frame.filter(pl.col("unmatched_reason").is_not_null())
+    groups = unresolved.group_by("ncaa_team_id", "unmatched_reason").agg(pl.col("ncaa_player_id").sort())
+    for team, reason, ids in groups.sort("ncaa_team_id", "unmatched_reason").iter_rows():
+        logger.info("%s %s team=%s %s NCAA player IDs=%s", league, season, team, reason, ids)
 
 
 def _main(default_league: str, default_root: str) -> None:
@@ -404,6 +419,8 @@ def _main(default_league: str, default_root: str) -> None:
     for season in args.seasons:
         frame = build_season_xwalk(args.root, league=args.league, season=season)
         s = summarize(frame)
+        if s["players"] != s["matched"]:
+            _report_unmatched(frame, args.league, season)
         pct = round(100 * s["matched"] / s["players"], 2) if s["players"] else 0.0
         if not args.dry_run and s["players"]:
             write_season_xwalk(args.root, args.league, season, frame)

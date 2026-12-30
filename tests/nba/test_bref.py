@@ -443,3 +443,16 @@ def test_finish_keeps_a_zero_padded_column_as_text() -> None:
 def test_finish_keeps_the_jersey_column_text_without_a_00() -> None:
     """``number`` is text on every roster, not only on the ones that carry a "00" (one dtype per column)."""
     assert bref._finish(pl.DataFrame({"number": ["44", "33"]})).schema["number"] == pl.Utf8
+
+
+@pytest.mark.parametrize(("league", "teams"), [("nba", 30), ("wnba", 12)])
+def test_standings_require_requested_page(calls: _Transport, league: str, teams: int) -> None:
+    page = Path(__file__).resolve().parents[1] / "fixtures" / "bref" / f"{league}_standings_2024.html.gz"
+    calls.serve(".html", gzip.decompress(page.read_bytes()).decode())
+    standings = bref.bref_standings(2024, league)
+    assert standings["team"].n_unique() == standings.height == teams
+    assert standings["wins"].sum() == standings["losses"].sum()
+    with pytest.raises(ValueError, match="standings page"):
+        bref.bref_standings(2023, league)
+    with pytest.raises(ValueError, match="standings page"):
+        bref.bref_standings(2024, "wnba" if league == "nba" else "nba")

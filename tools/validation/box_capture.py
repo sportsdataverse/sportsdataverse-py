@@ -64,6 +64,17 @@ def examples_for(source: dict) -> tuple[dict[str, dict], list[str | int]]:
             keys.add("player_id")
         if not isinstance(example, dict) or set(example) != keys:
             raise ValueError("Invalid capture example")
+        kind = source["levels"][level].get("example_kind")
+        if (
+            not isinstance(example["stat"], str)
+            or not example["stat"].strip()
+            or type(example["official"]) is not int
+            or type(example["rebuilt"]) is not int
+            or example["official"] == example["rebuilt"]
+            or kind not in ("different value", "missing rebuilt row")
+            or (kind == "missing rebuilt row" and example["rebuilt"] != 0)
+        ):
+            raise ValueError("Invalid capture discrepancy")
         game = example["game_id"]
         if type(game) not in (str, int) or not str(game).strip():
             raise ValueError("Invalid capture game key")
@@ -108,17 +119,44 @@ def _write_slice(folder: Path, tag: str, part: pl.DataFrame) -> dict:
     }
 
 
+def _check_levels(name: str, source: dict) -> bool:
+    """Return whether this source includes weekly grades as well as selected examples."""
+    from tools.validation import box_history
+
+    levels = source.get("levels")
+    if (
+        "error" in source
+        or not isinstance(levels, dict)
+        or not levels
+        or set(levels) - {"team", "player"}
+        or any(not isinstance(grade, dict) for grade in levels.values())
+    ):
+        raise ValueError("Invalid capture levels")
+    # Full weekly grades must obey the same miss, coverage and receipt rules as history.
+    # Older example-only extracts do not carry the season-wide counts.
+    graded = any(set(grade) - {"example", "example_kind"} for grade in levels.values())
+    if graded:
+        box_history._check_sources({name: source})
+    return graded
+
+
 def capture(directory: Path, name: str, frames: list[pl.DataFrame], source: dict) -> dict:
     """Publish all game slices and their manifest in one rename, or raise without publishing."""
+    from tools.validation import box_history, box_replay, box_report
+
+    graded = _check_levels(name, source)
+    levels = source["levels"]
     examples, games = examples_for(source)
     if not games:
         return {"status": "no_examples"}
-    from tools.validation.box_history import _input_problem
-
+    current_rules = box_report.credit_rules(name)
+    rules = source.get("credit_rules")
+    if rules not in (current_rules, "partial-credits-v1"):
+        raise ValueError("Unknown capture credit rules")
     inputs = source["inputs"]
     tags = validate_inputs(name, source["season"], inputs)
-    metadata = {key: source[key] for key in ("inputs", "season", "newest")}
-    if _input_problem(name, metadata):
+    metadata = source if graded else {key: source[key] for key in ("inputs", "season", "newest")}
+    if box_history._input_problem(name, metadata):
         raise ValueError("Missing, stale or inconsistent capture receipt")
     if len(frames) != len(tags) or any(f.height != item["rows"] for f, item in zip(frames, inputs, strict=True)):
         raise ValueError("Capture frames do not match receipts")
@@ -132,7 +170,17 @@ def capture(directory: Path, name: str, frames: list[pl.DataFrame], source: dict
     with TemporaryDirectory(dir=directory) as tmp:
         stage = Path(tmp) / tags[0]
         stage.mkdir()
-        files = [_write_slice(stage, tag, _extract(frame, key, games)) for tag, frame in zip(tags, frames, strict=True)]
+        slices = [_extract(frame, key, games) for frame in frames]
+        # Reuse replay's exact key and official-value checks before publishing. Only a
+        # current-rules example must still produce the original discrepancy.
+        pairs = box_report.SOURCES[name][1](*slices)
+        for level, example in examples.items():
+            if level not in pairs:
+                raise ValueError("Unsupported capture level")
+            result = box_replay._compare(pairs[level], level, example, levels[level]["example_kind"])
+            if rules == current_rules and result["status"] != "reproduced":
+                raise ValueError(f"Unreproducible {level} capture example")
+        files = [_write_slice(stage, tag, part) for tag, part in zip(tags, slices, strict=True)]
         manifest = {
             "version": 1,
             "source": name,

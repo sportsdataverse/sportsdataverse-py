@@ -223,3 +223,26 @@ def test_no_games_yet_is_an_empty_frame() -> None:
     empty = project_box(LOGS.clear(), PRIOR, REPORT, PRIOR_REPORT, season=2027)
     assert empty.height == 0
     assert empty.schema == PROJECTED_BOX_SCHEMA
+
+
+def test_partial_box_grades_only_observed_values(out: pl.DataFrame) -> None:
+    keys = ["game_id", "team_id", "player_id"]
+    eligible = out.drop_nulls("proj_min")
+    active = LOGS.filter(pl.col("min") > 0)
+    day = eligible.join(active, on=keys, how="anti")["game_date"].min()
+    slate = eligible.filter(pl.col("game_date") == day)
+    actual = active.filter(_day() == day)
+    played = slate.join(actual, on=keys)
+    assert 1 < played.height < slate.height
+    missing = played["player_id"][0]
+    partial = actual.with_columns(
+        pl.when(pl.col("player_id") != missing).then(pl.col("pts")).alias("pts"),
+        pl.lit(None, dtype=pl.Float64).alias("reb"),
+    )
+    counted = played.filter(pl.col("player_id") != missing)
+    grades = {r["stat"]: r for r in grade_projected_box(slate, partial).to_dicts()}
+    assert grades["pts"]["n"] == counted.height
+    assert grades["pts"]["error"] == pytest.approx((counted["proj_pts"] - counted["pts"]).abs().mean())
+    assert grades["reb"]["n"] == 0 and grades["reb"]["error"] is None
+    assert grades["min"]["n"] == played.height
+    assert grades["play"]["n"] == slate.height

@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import copy
 import datetime
+from collections.abc import Callable
 from collections.abc import Iterator as _Iterator
 from dataclasses import dataclass
-from typing import Callable, Dict, Protocol, Tuple, TypeAlias, Union
+from itertools import pairwise as _pairwise
+from typing import Protocol, TypeAlias
 from typing import cast as _cast
 
 import numpy as np
@@ -89,10 +91,10 @@ class PriorModel(Protocol):
 
 
 # a harness model is a design-matrix RapmModel, a box/ratings RatingsModel, or a prior-informed PriorModel
-AnyModel: TypeAlias = Union[RapmModel, RatingsModel, PriorModel]
+AnyModel: TypeAlias = RapmModel | RatingsModel | PriorModel
 
 # builds a prior, {player_id: (o_prior, d_prior)} per 100 possessions, from the possessions it is given
-PriorBuilder: TypeAlias = Callable[[pl.DataFrame], Dict[int, Tuple[float, float]]]
+PriorBuilder: TypeAlias = Callable[[pl.DataFrame], dict[int, tuple[float, float]]]
 
 
 def _fit_on(model: object, possessions: pl.DataFrame) -> tuple[FitResult, list[int]]:
@@ -606,7 +608,7 @@ def cross_season(
     rate_corrs: list[float] = []
     covs: list[float] = []
     shared_counts: list[int] = []
-    for n, np1 in zip(season_frames, season_frames[1:], strict=False):
+    for n, np1 in _pairwise(season_frames):
         fit_n, pids_n = _fit_on(model, n)
         if not pids_n:
             continue
@@ -913,7 +915,7 @@ def _synthetic_possessions(
                 def5 = rng.choice(team_players[def_team], size=5, replace=False)
                 mu = base_points + sum(o_ratings[int(p)] for p in off5) - sum(d_ratings[int(p)] for p in def5)
                 pts = max(0.0, mu + rng.normal(0.0, noise_sd))
-                row: dict = {"game_id": gid, "offense_team_id": off_team, "points": int(round(pts))}
+                row: dict = {"game_id": gid, "offense_team_id": off_team, "points": round(pts)}
                 for i in range(5):
                     row[f"off_player_{i + 1}"] = int(off5[i])
                     row[f"def_player_{i + 1}"] = int(def5[i])
@@ -922,7 +924,7 @@ def _synthetic_possessions(
         "game_id": pl.Utf8,
         "offense_team_id": pl.Int64,
         "points": pl.Int64,
-        **{c: pl.Int64 for c in _OFF + _DEF},
+        **dict.fromkeys(_OFF + _DEF, pl.Int64),
     }
     df = pl.DataFrame(rows, schema=schema)
     if start_date is not None:

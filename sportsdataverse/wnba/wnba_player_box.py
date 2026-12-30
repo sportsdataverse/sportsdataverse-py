@@ -24,7 +24,7 @@ from sportsdataverse.wbb.wbb_player_box import (
 # R's WNBA final select = the WBB select with plus_minus after fouls
 # (espn_wnba_data.R final dplyr::select list).
 _PLUS_MINUS_AT = _WBB_FINAL_ORDER.index("fouls") + 1
-_FINAL_ORDER: tuple[str, ...] = _WBB_FINAL_ORDER[:_PLUS_MINUS_AT] + ("plus_minus",) + _WBB_FINAL_ORDER[_PLUS_MINUS_AT:]
+_FINAL_ORDER: tuple[str, ...] = (*_WBB_FINAL_ORDER[:_PLUS_MINUS_AT], "plus_minus", *_WBB_FINAL_ORDER[_PLUS_MINUS_AT:])
 
 __all__ = ["helper_wnba_player_box"]
 

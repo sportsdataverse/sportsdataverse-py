@@ -222,14 +222,19 @@ def hoopr_coordinates(df: pl.DataFrame, home_team_id: int | None) -> pl.DataFram
     ).drop("_espn_x", "_espn_y")
 
 
+def _team_id(record: dict[str, Any]) -> int | None:
+    """Read the nested team id from a competitor or box-score row."""
+    try:
+        return int((record.get("team") or {})["id"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def _box_athletes(final: dict[str, Any]) -> list[tuple[int, int | None, str | None]]:
     """``(athlete_id, team_id, displayName)`` for every box-score athlete row with an integer id."""
     out = []
     for team in (final.get("boxscore") or {}).get("players") or []:
-        try:
-            tid: int | None = int((team.get("team") or {})["id"])
-        except (KeyError, TypeError, ValueError):
-            tid = None
+        tid = _team_id(team)
         for stats in team.get("statistics") or []:
             for a in stats.get("athletes") or []:
                 ath = a.get("athlete") or {}
@@ -250,10 +255,10 @@ def _clubs(final: dict[str, Any]) -> list[int]:
     comp = ((final.get("header") or {}).get("competitions") or [{}])[0] or {}
     ids = []
     for c in sorted(comp.get("competitors") or [], key=lambda c: c.get("homeAway") != "home"):
-        try:
-            ids.append(int((c.get("team") or {})["id"]))
-        except (KeyError, TypeError, ValueError):
+        tid = _team_id(c)
+        if tid is None:
             return []
+        ids.append(tid)
     return ids if len(set(ids)) == 2 else []
 
 
@@ -580,3 +585,21 @@ def timeout_ids(plays: pl.DataFrame, init: dict[str, Any], first_half_periods: i
             "2": plays.filter(called & (periods > first_half_periods)).get_column("id").to_list(),
         }
     return result
+
+
+def _uses_halves(summary: dict[str, Any], first_quarter_season: int) -> bool:
+    """Honor explicit ESPN regulation metadata. Never infer quarters from overtime periods."""
+    import warnings
+
+    fmt = summary.get("format")
+    regulation = fmt.get("regulation") if isinstance(fmt, dict) else None
+    periods = regulation.get("periods") if isinstance(regulation, dict) else None
+    year = ((summary.get("header") or {}).get("season") or {}).get("year")
+    if periods in (2, 4, "2", "4"):
+        halves = periods in (2, "2")
+        if year is not None and str(year).isdecimal() and halves != (int(year) < first_quarter_season):
+            warnings.warn(
+                f"ESPN regulation has {periods} periods for season {year}. Using the explicit format.", stacklevel=3
+            )
+        return halves
+    return int(summary["header"]["season"]["year"]) < first_quarter_season

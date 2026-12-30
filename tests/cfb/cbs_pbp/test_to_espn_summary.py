@@ -827,3 +827,24 @@ def test_kick_returns_keep_their_own_yardage(osu_tex_cbs):
         del _subplay_body(partial[1])["yards_on_play"]
         assert _stat_yardage(partial) == 0
     assert _stat_yardage([kick[0], punt[1]]) == 0
+
+
+@pytest.mark.parametrize("file", ["cbs_cfb_401856682.json.gz", "cbs_cfb_401524025_two_point.json.gz"])
+def test_score_periods_and_overtime_gaps(file):
+    from sportsdataverse.cfb.cbs_pbp.to_espn_summary import _competitor
+
+    board = _load(file)["scoreboard"]["scoreboard"]["game_status"]
+    for side in ("home", "away"):
+        score = board[f"{side}score"]
+        quarters = dict(reversed(list(score["quarter"].items())))
+
+        def render():
+            row = _competitor(side, 0, "0", {**score, "quarter": quarters}, False)
+            return [q["displayValue"] for q in row["linescores"]]
+
+        values = render()
+        assert sum(map(int, values)) == int(score["total"])
+        assert values == [quarters[str(i)] for i in range(1, len(quarters) + 1)]
+        if len(quarters) == 7:
+            del quarters["6"]
+            assert render()[4:] == [quarters["5"], "", quarters["7"]]

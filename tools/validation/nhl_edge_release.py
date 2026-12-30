@@ -50,6 +50,44 @@ def _unique_fields(pairs: list[tuple[str, object]]) -> dict:
     return obj
 
 
+def _shot_locations(row: dict, entity: int, kind: EdgeKind) -> None:
+    """Reconcile EDGE location bands without assigning shots from unclassified areas."""
+    if kind == "team" and all(
+        row[field] is None for field, cell in _COLUMNS[kind].items() if cell.path[0] == "shotLocationTotals"
+    ):
+        return  # Explicit 404s yield a fully null team page. Replay still checks the detail summary.
+    goalie = kind == "goalie"
+    shot_key, goal_key, pct_key = (
+        ("shots_against", "goals_against", "save_pct") if goalie else ("sog", "goals", "shooting_pct")
+    )
+    # NHL EDGE publishes shooting fractions to four decimals and save fractions to six.
+    tolerance = (0.5e-6 if goalie else 0.5e-4) + 1e-12
+    remaining_shots = remaining_goals = 0
+    for suffix in ("", "_high", "_mid", "_long"):
+        shots, goals, rate = (row[key + suffix] for key in (shot_key, goal_key, pct_key))
+        label = f"{entity}: {suffix.lstrip('_') or 'overall'}"
+        if shots is None or goals is None:
+            raise ValueError(f"{label} incomplete shot location counts")
+        if goals > shots:
+            raise ValueError(f"{label} goals exceed shots")
+        if goalie and row["saves" + suffix] != shots - goals:
+            raise ValueError(f"{label} saves disagree with shots against")
+        numerator = shots - goals if goalie else goals
+        if shots == 0:
+            if rate is not None:
+                raise ValueError(f"{label} {pct_key} without shots")
+        elif rate is None or not math.isclose(rate, numerator / shots, rel_tol=0, abs_tol=tolerance):
+            raise ValueError(f"{label} {pct_key} differs from shot counts")
+        if not suffix:
+            remaining_shots, remaining_goals = shots, goals
+        else:
+            remaining_shots -= shots
+            remaining_goals -= goals
+    # The remaining shots may include goals, but there cannot be more goals than shots.
+    if not 0 <= remaining_goals <= remaining_shots:
+        raise ValueError(f"{entity}: impossible unclassified shots or goals")
+
+
 def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> dict[int, dict]:
     schema = nhl_edge_season_rows({}, season, kind, game_type=game_type).schema
     if frame.is_empty() or dict(frame.schema) != dict(schema):
@@ -103,6 +141,7 @@ def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> 
                 raise ValueError(f"{entity}: incomplete or inconsistent team record")
             if game_type == 2 and row["points"] != 2 * row["wins"] + row["ot_losses"]:
                 raise ValueError(f"{entity}: inconsistent team points")
+        _shot_locations(row, entity, kind)
         by_id[entity] = row
     return by_id
 
@@ -163,6 +202,8 @@ def _measurements(bundle: dict, entity: int, kind: EdgeKind) -> None:
                 raise ValueError(f"{entity}: malformed {field}")
             node = node.get(key)
         valid = isinstance(node, str) if cell.dtype == pl.String else type(node) in (int, float)
+        if block == "shotLocationTotals" and cell.dtype == pl.Int64:
+            valid = type(node) is int
         if isinstance(node, float) and not math.isfinite(node):
             raise ValueError(f"{entity}: nonfinite {field}")
         if node is not None and not valid:

@@ -328,7 +328,7 @@ def _cast_numerics(frame: pl.DataFrame) -> pl.DataFrame:
 
 
 _WP_VAR_RE = {name: re.compile(rf"var {name}\s*=\s*([\[{{].*?[\]}}])\s*;", re.DOTALL) for name in ("dataset", "runs")}
-_WP_DATA_RE = re.compile(r"var data\s*=\s*\{(.*?)\}\s*makeWP", re.DOTALL)
+_WP_DATA_RE = re.compile(r"var data\s*=\s*\{(.*?)\}(?:\s*;)?\s*makeWP", re.DOTALL)
 # one ``key:value`` pair of a JS object literal: a bare or quoted key, then a single- or double-quoted
 # string (its own quote ``\``-escaped) or a bare token (number / identifier) value
 _JS_PAIR_RE = re.compile(r"""['"]?(\w+)['"]?\s*:\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^,}\s]+)""")
@@ -430,8 +430,7 @@ def _wp_frames(raw: str) -> dict[str, pl.DataFrame]:
         "game_data": game_data,
         "runs": _js_records(runs.group(1) if runs else "[]", _WP_RUNS_NAMES).with_columns(keys),
     }
-    tidied = {k: _wp_typed(v) for k, v in tidied.items()}
-    return tidied
+    return {k: _wp_typed(v) for k, v in tidied.items()}
 
 
 def parse_kenpom_win_probability(

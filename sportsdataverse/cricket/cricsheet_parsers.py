@@ -181,7 +181,7 @@ INNINGS = {
     "deliveries": INT,
     "runs_batter": INT,
     "runs_extras": INT,
-    **{k: INT for k in _EXTRAS},
+    **dict.fromkeys(_EXTRAS, INT),
     "penalty_runs_before": INT,
     "penalty_runs_after": INT,
     "target_runs": INT,
@@ -200,7 +200,7 @@ DELIVERIES = {
     "runs_extras": INT,
     "runs_total": INT,
     "non_boundary": BOOL,
-    **{k: INT for k in _EXTRAS},
+    **dict.fromkeys(_EXTRAS, INT),
     "is_legal": BOOL,
     "powerplay": STR,
     "wickets": INT,
@@ -261,7 +261,10 @@ def _balls(inn: dict[str, Any]) -> Iterator[tuple[int, int, dict[str, Any]]]:
     """Each delivery with its over (from 0) and its place in the over (from 1)."""
     for over in inn.get("overs") or []:
         for place, d in enumerate(over["deliveries"], start=1):
-            yield over["over"], place, d
+            # Preserve the positions of the remaining deliveries if a feed
+            # contains a null placeholder rather than discarding the innings.
+            if d is not None:
+                yield over["over"], place, d
 
 
 def _legal(extras: dict[str, int]) -> bool:

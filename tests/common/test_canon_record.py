@@ -126,6 +126,7 @@ def _small(**changes: object) -> GameRecord:
         ({"event_key": "a"}, "share a key"),
         ({"event_key": None}, "have no event_key"),
         ({"team_key": "52.0"}, "built from a float"),
+        ({"team_key": "52.00"}, "built from a float"),
         ({"game_key": "1"}, "are not in games"),
         ({"parent_event_key": "b"}, "are not in events"),
         ({"link_type": None}, "without a link type"),
@@ -180,3 +181,21 @@ def test_a_game_without_a_season_is_not_dropped_on_the_way_to_a_file(tmp_path: P
     with pytest.raises(ValueError, match="without a league or a season"):
         write_record(record, tmp_path)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_editing_returned_vocabularies_does_not_change_the_packaged_rules():
+    source = sources()
+    expected_bit = source["espn"]["bit"]
+    source["espn"].pop("bit")
+    assert sources()["espn"]["bit"] == expected_bit
+
+    vocab = canonical_vocab("baseball")
+    vocab["families"].clear()
+    assert canonical_vocab("baseball")["families"]
+
+    mapped = source_values("football", "espn", "type.text")
+    mapped["Sack"].clear()
+    assert source_values("football", "espn", "type.text")["Sack"]["outcome"] == "sacked"
+    name = next(value for value, row in mapped.items() if row.get("facts"))
+    event_type("football", "espn", "type.text", name).facts.clear()
+    assert event_type("football", "espn", "type.text", name).facts == mapped[name]["facts"]

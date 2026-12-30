@@ -1020,6 +1020,12 @@ def test_big_east_prior_uncertainty_preserves_keyed_estimates() -> None:
     fixed, _ = solve_rapm_league(stints, prior_mean=prior)
     propagated, _ = solve_rapm_league(stints, prior_mean=prior, prior_variance=True)
     assert propagated.drop(*_SE6).equals(fixed.drop(*_SE6))
+    # One bin must reproduce each published uncertainty measure independently.
+    summary = possession_deciles(propagated, n_bins=1)
+    assert summary["n"].to_list() == [propagated.height]
+    assert [c for c in summary.columns if c.startswith("median_")] == [f"median_{c}" for c in _SE6]
+    for c in _SE6:
+        assert summary[f"median_{c}"].item() == propagated[c].median()
     for column in _SE6:
         assert (propagated[column] >= fixed[column]).all()
         assert (propagated[column] > fixed[column]).any()

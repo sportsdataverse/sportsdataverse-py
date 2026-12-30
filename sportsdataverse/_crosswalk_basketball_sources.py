@@ -1302,14 +1302,12 @@ def parse_super_sked(payload: Any, year: int | None = None) -> pl.DataFrame:
             df = parse_super_sked("[]", 2026)
             print(df.height)
     """
-    schema = {name: pl.Utf8 for name in SUPER_SKED_FIELDS}
-    schema["game_date"] = pl.Date
-    schema["year"] = pl.Int32
+    fields = dict.fromkeys(SUPER_SKED_FIELDS, pl.Utf8)
     rows = _sked_rows(payload)
     if not rows:
-        return pl.DataFrame(schema=schema)
+        return pl.DataFrame(schema={**fields, "game_date": pl.Date, "year": pl.Int32})
 
-    df = pl.DataFrame(rows, schema={name: pl.Utf8 for name in SUPER_SKED_FIELDS})
+    df = pl.DataFrame(rows, schema=fields)
     dates = [_sked_date(v) for v in df["date"].to_list()]
     # year=None: the season end-year of each game (July onward is next season)
     years = [year if year is not None else (None if d is None else d.year + (d.month >= 7)) for d in dates]
@@ -1354,25 +1352,25 @@ def bart_super_sked(league: str, year: int, **kwargs: Any) -> pl.DataFrame:
         raise CrosswalkSourceError(f"{url} failed: {type(exc).__name__}: {exc}") from exc
     parsed = parse_super_sked(payload, year)
     if parsed.height == 0 and payload not in (None, "", "[]", []):
-        raise CrosswalkSourceError(
-            f"{url} returned a payload that parsed to zero games ({type(payload).__name__}, {len(payload)} items/chars)"
-        )
-    return parsed.filter(pl.col("game_date").is_not_null())
+        raise CrosswalkSourceError(f"{url} returned a payload that parsed to zero games ({type(payload).__name__})")
+    dated = parsed.filter(pl.col("game_date").is_not_null())
+    if parsed.height and dated.is_empty():
+        raise CrosswalkSourceError(f"{url} returned {parsed.height} games without a readable date")
+    return dated
 
 
 def _schedule_teams(raw: pl.DataFrame, p: str) -> pl.DataFrame:
     """Project each side of the schedule before deduplicating team identities."""
-    sides = []
-    for side in ("home", "away"):
-        sides.append(
-            raw.select(
-                str_id(raw, f"{side}_team_id").alias(f"{p}_team_id"),
-                _pick(raw, f"{side}_team_tricode").cast(pl.Utf8).alias(f"{p}_team_tricode"),
-                _pick(raw, f"{side}_team_name").cast(pl.Utf8).alias(f"{p}_team_name"),
-                _pick(raw, f"{side}_team_city").cast(pl.Utf8).alias(f"{p}_team_city"),
-                _pick(raw, f"{side}_team_slug").cast(pl.Utf8).alias(f"{p}_team_slug"),
-            )
+    sides = [
+        raw.select(
+            str_id(raw, f"{side}_team_id").alias(f"{p}_team_id"),
+            _pick(raw, f"{side}_team_tricode").cast(pl.Utf8).alias(f"{p}_team_tricode"),
+            _pick(raw, f"{side}_team_name").cast(pl.Utf8).alias(f"{p}_team_name"),
+            _pick(raw, f"{side}_team_city").cast(pl.Utf8).alias(f"{p}_team_city"),
+            _pick(raw, f"{side}_team_slug").cast(pl.Utf8).alias(f"{p}_team_slug"),
         )
+        for side in ("home", "away")
+    ]
     return pl.concat(sides, how="diagonal_relaxed").unique(keep="first", maintain_order=True)
 
 

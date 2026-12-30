@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 #: ``worse(path, old, new)``: True when ``new`` is worse than ``old`` at ``path``.
 Worse = Callable[[tuple[str, ...], float, float], bool]
@@ -35,25 +36,81 @@ def changes_for_the_worse(old: dict, new: dict, worse: Worse, path: tuple[str, .
     Returns:
         One ``"a/b/c: old -> new"`` line per worsened or removed leaf.
     """
-    out: list[str] = []
+    return [f"{'/'.join(keys)}: {detail}" for keys, detail in _changes(old, new, worse, path)]
+
+
+def _changes(old: dict, new: dict, worse: Worse, path: tuple[str, ...]) -> Iterator[tuple[tuple[str, ...], str]]:
     for key, ov in old.items():
         here = (*path, key)
-        nv = new.get(key) if isinstance(new, dict) else None
+        nv = new.get(key)
         if isinstance(ov, dict):
-            out += changes_for_the_worse(ov, nv if isinstance(nv, dict) else {}, worse, here)
-        elif _number(ov) and nv is None:
-            out.append(f"{'/'.join(here)}: {ov} -> removed")
-        elif _number(ov) and (not _number(nv) or not math.isfinite(nv)):
-            out.append(f"{'/'.join(here)}: {ov} -> {nv!r}")
-        elif _number(ov) and _number(nv) and worse(here, ov, nv):
-            out.append(f"{'/'.join(here)}: {ov} -> {nv}")
-    return out
+            yield from _changes(ov, nv if isinstance(nv, dict) else {}, worse, here)
+        elif _number(ov):
+            if nv is None:
+                yield here, f"{ov} -> removed"
+            elif not _number(nv) or (isinstance(nv, float) and not math.isfinite(nv)):
+                yield here, f"{ov} -> {nv!r}"
+            elif (path == ("games",) and nv < ov) or worse(here, ov, nv):
+                yield here, f"{ov} -> {nv}"
+
+
+def _validate(data: dict) -> None:
+    if not isinstance(data, dict) or not data:
+        raise ValueError("expected a nonempty baseline object")
+    if "tolerance_pp" in data:
+        tol = data["tolerance_pp"]
+        if not _number(tol) or tol < 0:
+            raise ValueError("invalid tolerance_pp")
+    if "ceilings" in data and "dataset" in data and "games" not in data:
+        raise ValueError("missing season game counts")
+    if "games" in data:
+        games = data["games"]
+        if not isinstance(games, dict) or any(
+            not isinstance(n, int) or isinstance(n, bool) or n <= 0 for n in games.values()
+        ):
+            raise ValueError("invalid season game count")
+        ceilings = data.get("ceilings", {})
+        if not games or not isinstance(ceilings, dict):
+            raise ValueError("missing games or invalid ceilings")
+        for counts in ceilings.values():
+            if not isinstance(counts, dict) or not counts.keys() <= games.keys():
+                raise ValueError("ceiling without a season game count")
+
+
+def _finite(text: str) -> float:
+    number = float(text)
+    if not math.isfinite(number):
+        raise ValueError("nonfinite committed baseline")
+    return number
+
+
+def _unique(pairs: list[tuple[str, object]]) -> dict:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate baseline key")
+    return obj
+
+
+def _replace(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fh = NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", newline="\n", delete=False)
+    temp = Path(fh.name)
+    try:
+        with fh:
+            fh.write(text)
+        if path.exists():
+            temp.chmod(path.stat().st_mode)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def write_guarded(path: Path, payload: dict, worse: Worse, *, accept_worse: bool | Iterable[str]) -> int:
     """Write ``payload`` as the committed JSON unless it makes a value worse.
 
-    Every worsened value is printed, accepted or not.
+    Every worsened value is printed, accepted or not. Approval applies to
+    metric changes only. Invalid JSON, identity changes and unusable season
+    denominators always block replacement.
 
     Args:
         path: The committed floors / ceilings file.
@@ -67,20 +124,39 @@ def write_guarded(path: Path, payload: dict, worse: Worse, *, accept_worse: bool
     Returns:
         0 when written, 3 when refused.
     """
-    if path.exists():
-        bad = changes_for_the_worse(json.loads(path.read_text(encoding="utf-8")), payload, worse)
-        scopes = None if accept_worse is True else tuple(p.strip("/") for p in accept_worse or () if p.strip("/"))
-        refused = [b for b in bad if scopes is not None and not _within(b.split(":")[0], scopes)]
-        for line in bad:
-            print(f"  {'REFUSED' if line in refused else 'accepted'}: {line}")
-        if refused:
-            print(f"refusing to write {path}: {len(refused)} value(s) got worse or were removed")
-            print("explain each one, then rerun with --accept-worse (all) or --accept-worse=PATH[,PATH]")
-            return 3
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
-        json.dump(payload, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    try:
+        _validate(payload)
+        text = json.dumps(payload, indent=1, sort_keys=True, allow_nan=False) + "\n"
+        if path.exists():
+            old = json.loads(
+                path.read_text(encoding="utf-8"), object_pairs_hook=_unique, parse_constant=_finite, parse_float=_finite
+            )
+            _validate(old)
+            for field in ("dataset", "source", "repo"):
+                if field in old and old[field] != payload.get(field):
+                    raise ValueError(f"changed or missing {field}")
+            if "games" in old and "games" not in payload:
+                raise ValueError("missing season game counts")
+            if isinstance(accept_worse, str):
+                accept_worse = (accept_worse,)
+            scopes = (
+                []
+                if isinstance(accept_worse, bool)
+                else [tuple(p.strip("/").split("/")) for p in accept_worse if p.strip("/")]
+            )
+            refused = 0
+            for keys, detail in _changes(old, payload, worse, ()):
+                accepted = accept_worse is True or any(keys[: len(scope)] == scope for scope in scopes)
+                print(f"  {'accepted' if accepted else 'REFUSED'}: {'/'.join(keys)}: {detail}")
+                refused += not accepted
+            if refused:
+                print(f"refusing to write {path}: {refused} value(s) got worse or were removed")
+                print("explain each one, then rerun with --accept-worse (all) or --accept-worse=PATH[,PATH]")
+                return 3
+    except (TypeError, ValueError) as exc:
+        print(f"refusing to write {path}: {exc}")
+        return 3
+    _replace(path, text)
     return 0
 
 
@@ -112,5 +188,7 @@ def parse_accept(args: list[str]) -> tuple[list[str], bool | tuple[str, ...]]:
 
 
 def lower_is_worse(path: tuple[str, ...], old: float, new: float) -> bool:
-    """Comparator for rate floors (higher is better); ``tolerance_pp`` is not a floor."""
+    """Lower rates and wider tolerance bands weaken the check."""
+    if path == ("tolerance_pp",):
+        return new > old
     return len(path) > 1 and new < old

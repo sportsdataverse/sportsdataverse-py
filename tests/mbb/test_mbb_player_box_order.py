@@ -45,3 +45,18 @@ def test_mbb_order_is_wbb_order_with_active_last():
     # Same column set, differing only in active's position.
     assert set(_MBB_FINAL_ORDER) == set(_FINAL_ORDER)
     assert _MBB_FINAL_ORDER == tuple(c for c in _FINAL_ORDER if c != "active") + ("active",)
+
+
+def test_captured_mbb_box_preserves_active_at_the_tail():
+    import gzip
+    import json
+    from pathlib import Path
+
+    from sportsdataverse.mbb.mbb_player_box import helper_mbb_player_box
+
+    capture = Path(__file__).parents[1] / "fixtures/espn/basketball_pbp/mbb_401830342.json.gz"
+    summary = json.loads(gzip.decompress(capture.read_bytes()))
+    players = helper_mbb_player_box(summary)
+    assert players.height == 28
+    assert players.columns[-1] == "active"
+    assert players["team_id"].n_unique() == 2

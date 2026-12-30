@@ -675,3 +675,27 @@ def test_schedule_page_refuses_mixed_seasons(transport):
     transport["queue"] = [_Resp(200, text=_page(props), ctype="text/html")]
     with pytest.raises(AssetFetchError, match="mixes seasons"):
         R._get(f"{HOST}/pages/matcher")
+
+
+def test_flight_recovery_stops_at_a_broken_chunk(caplog):
+    props = _load("pages__matcher.json")
+    markup = _page(props, split=70)
+    broken = '<script>self.__next_f.push([1,"truncated</script>'
+    gap = markup.replace("</script><script>", "</script>" + broken + "<script>")
+    with pytest.raises(AssetFetchError, match="damaged flight chunks .*2"):
+        R.extract_game_list(gap)
+    with pytest.raises(AssetFetchError, match="undecodable .*2"):
+        R.flight_text(gap)
+    recovered = R.extract_game_list(broken + markup)
+    assert "damaged chunks [1]" in caplog.text
+    assert [r["id"] for r in recovered["games"]] == [r["id"] for r in props["games"]]
+    assert recovered == props
+
+
+def test_rookie_flags_tolerate_whitespace_in_text_form():
+    raw = _load("api__all-players.json")
+    original = P.parse_ha_players(raw)
+    assert original["is_rookie"].to_list() == [False] * 3
+    for player in raw["players"]:
+        player["isRookie"] = f" {player['isRookie']} "
+    assert P.parse_ha_players(raw).equals(original)

@@ -490,14 +490,15 @@ def add_strength_state(pbp: pl.DataFrame, goalie_ids: list | set | None = None) 
             out = add_strength_state(pbp, goalie_ids={"99", "88"})
             out.select("strength_state", "skaters_home", "strength_state_valid")
     """
-    gset = [str(g) for g in (goalie_ids or [])]
-    have_g = len(gset) > 0
-    null_cols = dict(
-        skaters_home=pl.lit(None, dtype=pl.Int64),
-        skaters_away=pl.lit(None, dtype=pl.Int64),
-        strength_state=pl.lit(None, dtype=pl.Utf8),
-        strength_state_valid=pl.lit(None, dtype=pl.Boolean),
-    )
+    # A goalie may appear in the roster and the shift report under different scalar types.
+    gset = sorted({str(g).strip() for g in (goalie_ids or []) if g is not None and str(g).strip()})
+    have_g = bool(gset)
+    null_cols = {
+        "skaters_home": pl.lit(None, dtype=pl.Int64),
+        "skaters_away": pl.lit(None, dtype=pl.Int64),
+        "strength_state": pl.lit(None, dtype=pl.Utf8),
+        "strength_state_valid": pl.lit(None, dtype=pl.Boolean),
+    }
     if pbp.height == 0 or not {"on_ice_home", "on_ice_away"}.issubset(pbp.columns):
         return pbp.with_columns(**null_cols)
 

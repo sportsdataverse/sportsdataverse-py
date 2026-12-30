@@ -117,6 +117,21 @@ def test_game_rosters_raw_payload(league, monkeypatch):
     assert len(calls) == 1  # the roster, team and athlete $refs are not followed
 
 
+@pytest.mark.parametrize("league", ["wbb", "wnba", "nba"])
+def test_basketball_roster_ids_match_in_both_path_segments(league, monkeypatch):
+    body = _payload("event_competitors", league)
+    href = body["items"][0]["$ref"]
+    game_id = int(re.search(r"/events/(\d+)/", href).group(1))
+    url = re.sub(r"/competitors/.*", "/competitors", href)
+    calls = _serve(monkeypatch, {_key(url): body})
+    read = getattr(_mod(league), f"espn_{league}_game_rosters")
+    assert read(game_id=float(game_id), raw=True) == body
+    for bad in (game_id + 0.5, False, f"{game_id}/roster"):
+        with pytest.raises(ValueError, match="game_id"):
+            read(game_id=bad, raw=True)
+    assert len(calls) == 1
+
+
 def test_mlb_game_rosters_empty_competitors_is_a_schemad_frame(monkeypatch):
     body = _payload("event_competitors", "mlb")
     game_id = int(re.search(r"/events/(\d+)/", body["items"][0]["$ref"]).group(1))
@@ -468,3 +483,49 @@ def test_mlb_game_rosters_reject_conflicting_links(monkeypatch, conflict):
     _serve(monkeypatch, {_key(url): body})
     with pytest.raises(ValueError, match="ESPN MLB game 401701038"):
         _mod("mlb").espn_mlb_game_rosters(401701038, raw=True)
+
+
+def test_nhl_roster_rejects_opponent_team_reference(monkeypatch):
+    first, second = _payload("event_competitors", "nhl")["items"]
+    linked = _key(first["roster"]["$ref"])
+    _serve(monkeypatch, {linked: {"team": second["team"], "entries": [second]}})
+    with pytest.raises(ValueError, match="roster team"):
+        _mod("nhl").helper_nhl_roster_items(
+            items=pl.DataFrame({"team_id": [int(first["id"])]}),
+            summary_url=linked.split("/competitors/")[0] + "/competitors",
+        )
+
+
+def test_mlb_roster_rejects_another_athletes_link(monkeypatch):
+    game_id, rosters = _serve_mlb_rosters(monkeypatch)
+    entries = next(iter(rosters.values()))["entries"]
+    assert entries[0]["playerId"] != entries[1]["playerId"]
+    entries[0]["athlete"], entries[1]["athlete"] = entries[1]["athlete"], entries[0]["athlete"]
+    ids = [e["playerId"] for payload in rosters.values() for e in payload["entries"]]
+    read = _mod("mlb").espn_mlb_game_rosters
+    assert [row["athlete_id"] for row in read(game_id, raw=True)["rows"]] == ids
+    with pytest.warns(UserWarning, match="2 ESPN MLB roster entries match no athlete record read"):
+        assert read(game_id)["athlete_id"].to_list() == ids[2:]
+
+
+def test_mbb_game_rosters_uses_whole_event_ids_in_both_path_segments(monkeypatch):
+    body = _payload("event_competitors", "mbb")
+    href = body["items"][0]["$ref"]
+    game_id = int(re.search(r"/events/(\d+)/", href).group(1))
+    url = re.sub(r"/competitors/.*", "/competitors", href)
+    calls = _serve(monkeypatch, {_key(url): body})
+    read = _mod("mbb").espn_mbb_game_rosters
+    assert read(game_id=float(game_id), raw=True) == body
+    with pytest.raises(ValueError, match="game_id"):
+        read(game_id=game_id + 0.5, raw=True)
+    assert len(calls) == 1
+
+
+def test_duplicate_nba_competitor_stops_before_fetching_rosters(monkeypatch):
+    body = _payload("event_competitors", "nba")
+    body["items"].append(body["items"][0])
+    url = re.sub(r"/competitors/.*", "/competitors", body["items"][0]["$ref"])
+    calls = _serve(monkeypatch, {_key(url): body})
+    with pytest.raises(ValueError, match="Duplicate ESPN NBA competitor"):
+        _mod("nba").espn_nba_game_rosters(game_id=401584793)
+    assert len(calls) == 1

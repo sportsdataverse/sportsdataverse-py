@@ -337,3 +337,9 @@ def test_market_catalog_and_prices_agree_on_keys_with_partial_outcomes():
     market.pop("outcomes")
     assert toap.parse_toa_event_markets(event).equals(catalog)
     assert toap.parse_toa_event_odds(event).select(keys).rows() == [expected]
+
+
+def test_quota_headers_are_case_insensitive_and_independent():
+    toa._record_usage({"X-Requests-Used": "9", "x-requests-Remaining": "491", "X-REQUESTS-LAST": "1"})
+    toa._record_usage({"X-Requests-Used": "unknown", "X-Requests-Remaining": "0", "x-requests-last": "2"})
+    assert toa.toa_usage().row(0, named=True) == {"requests_used": 9, "requests_remaining": 0, "last_cost": 2}

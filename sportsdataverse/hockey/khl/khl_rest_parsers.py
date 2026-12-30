@@ -47,7 +47,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from typing import Any, Optional, Union
+from typing import Any, TypeAlias as _TypeAlias
 
 import pandas as pd
 import polars as pl
@@ -73,8 +73,8 @@ __all__ = [
     "parse_khl_stat_filters",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
-Columns = Optional[Sequence[str]]
+Frame: _TypeAlias = pl.DataFrame | pd.DataFrame
+Columns: _TypeAlias = Sequence[str] | None
 
 #: Generic id columns (wire names snake_cased), cast losslessly to Int64.
 _ID = re.compile(r"(^|_)(id|khl_id|tn_id|clubid|clubidt|cid|gid|tid|teid|teama|teamb|arenaid|key)$")
@@ -151,7 +151,9 @@ def _coerce(value: Any, dtype: Any) -> str | int | float | bool | list[int] | No
     if dtype == pl.Float64:
         return _float(value)
     if dtype == pl.Boolean:
-        return None if value is None or value == "" else bool(value)
+        if isinstance(value, str):
+            return {"true": True, "1": True, "false": False, "0": False}.get(value.strip().lower())
+        return None if value is None else bool(value)
     if dtype == _IDS:
         return [i for i in map(_int, value) if i is not None] or None if isinstance(value, list) else None
     return _str(value)

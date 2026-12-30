@@ -1311,3 +1311,13 @@ def test_wpbl_pitch_counts_match_the_play_text():
     text = last["description"].str.extract_groups(r"\((\d)-(\d)(?: |\))").struct.unnest().cast(pl.Int64)
     assert text.height > 60 and text.null_count().row(0) == (0, 0)
     assert text.rows() == last.select("balls", "strikes").rows()
+
+
+def test_cricsheet_empty_delivery_slot_keeps_the_remaining_innings():
+    raw = _load("cricsheet", "innings")
+    innings = _parser("cricsheet", "parse_cricsheet_innings")
+    expected = innings(raw)
+    balls = raw["items"][0]["innings"][0]["overs"][0]["deliveries"]
+    assert len(balls) > 1
+    balls.insert(1, None)
+    assert innings(raw).equals(expected)

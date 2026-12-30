@@ -105,7 +105,10 @@ MARKET_ALIASES: dict[str, dict[str, dict[str, str]]] = {
 }
 
 _TICKER = re.compile(r"^(?P<series>[A-Z0-9]+)-(?P<yy>\d{2})(?P<mon>[A-Z]{3})(?P<dd>\d{2})(?P<blob>[A-Z0-9]+)$")
-_MONTHS = {m: i for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), start=1)}
+_MONTHS = {
+    m: i
+    for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], start=1)
+}
 
 
 def parse_kalshi_event_ticker(event_ticker: str, codes: Iterable[str]) -> tuple[dt.date, str, str] | None:

@@ -375,21 +375,21 @@ def _filed_next_credit(col: str) -> pl.Expr:
     ``col``): the next possession must be the other team's, in the same period and numbered next, and this one must
     have a miss to end or extend and no defensive rebound of its own.
     """
-    nxt = [pl.col(c).shift(-1).over("contest_id", order_by="poss_num") for c in (col, "__team", "__period")]
-    step = pl.col("poss_num").shift(-1).over("contest_id", order_by="poss_num") - pl.col("poss_num")
-    credit = (
+    next_credit, next_team, next_period, next_number = (
+        pl.col(c).shift(-1).over("contest_id", order_by="poss_num") for c in (col, "__team", "__period", "poss_num")
+    )
+    return (
         pl.when(
-            (nxt[1] != pl.col("__team"))
-            & (nxt[2] == pl.col("__period"))
-            & (step == 1)
+            (next_team != pl.col("__team"))
+            & (next_period == pl.col("__period"))
+            & ((next_number - pl.col("poss_num")) == 1)
             & pl.col("__missed")
             & (pl.col("dreb") == 0)
         )
-        .then(nxt[0])
+        .then(next_credit)
         .otherwise(0)
         .fill_null(0)
     )
-    return credit
 
 
 def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:

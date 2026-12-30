@@ -14,6 +14,7 @@ failure in one pass rather than the first.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from math import isfinite
 from typing import NamedTuple
 
 __all__ = ["check_box_invariants"]
@@ -34,18 +35,36 @@ def _grp_ok(name: str, g: dict) -> Iterable[_Violation]:
     if not isinstance(g, dict) or "plays" not in g:
         return
     plays = g["plays"]
+    if not isinstance(plays, int) or isinstance(plays, bool):
+        yield _Violation(name, f"invalid plays {plays}")
+        return
     if plays < 0:
         yield _Violation(name, f"plays {plays} < 0")
+        return
     for r in _RATES:
         v = g.get(r)
         if plays == 0 and v is not None:
             yield _Violation(name, f"{r} is {v} on an empty slice")
         if v is not None and not (0.0 <= v <= 1.0):
             yield _Violation(name, f"{r} {v} outside [0, 1]")
-    if plays and g.get("epa_play") is not None and g.get("epa_total") is not None:
-        # total = mean * n, to rounding
-        if abs(g["epa_total"] - g["epa_play"] * plays) > 0.05 * plays + 0.05:
-            yield _Violation(name, f"epa_total {g['epa_total']} != epa_play {g['epa_play']} x {plays}")
+    if "epa_play" in g or "epa_total" in g:
+        yield from _epa_checks(name, plays, g.get("epa_play"), g.get("epa_total"))
+
+
+def _epa_checks(name: str, plays: int, mean: float | None, total: float | None) -> Iterable[_Violation]:
+    """Only a populated slice has a denominator. Zero EPA is a valid observation."""
+    if plays == 0:
+        if mean is not None or total != 0:
+            yield _Violation(name, f"empty slice has epa_play {mean}, epa_total {total}")
+    elif (
+        not isinstance(mean, (int, float))
+        or not isinstance(total, (int, float))
+        or not isfinite(mean)
+        or not isfinite(total)
+    ):
+        yield _Violation(name, f"missing or nonfinite EPA for {plays} plays: epa_play {mean}, epa_total {total}")
+    elif abs(total - mean * plays) > 0.05 * plays + 0.05:
+        yield _Violation(name, f"epa_total {total} != epa_play {mean} x {plays}")
 
 
 def _walk_grps(prefix: str, node: object) -> Iterable[_Violation]:

@@ -70,7 +70,7 @@ companion/nested object into plain module-level members (see
 ``mbb_ncaa_models.py``, ``mbb_ncaa_names.py``'s ``NameFixer`` note), so the
 same is done here -- no unrequested ``Model`` class wrapper.
 
-**``PlayByPlayEvent`` traits become ``Union`` aliases + ``isinstance``
+**``PlayByPlayEvent`` traits become union aliases + ``isinstance``
 checks, not a class hierarchy.** Scala's ``sealed trait PlayByPlayEvent``
 (with sub-traits ``MiscGameEvent`` / ``SubEvent`` / ``MiscGameBreak``) lets
 each case class implement a shared interface; giving every dataclass a
@@ -78,7 +78,7 @@ common base class would work too, but the Scala guards that dispatch on
 these traits (``case ev: Model.MiscGameEvent if ...``) are themselves
 *disjunctions over concrete case classes* (``OtherTeamEvent |
 OtherOpponentEvent``, etc.) -- an ``isinstance(ev, (OtherTeamEvent,
-OtherOpponentEvent))`` check against a plain ``Union`` type alias reproduces
+OtherOpponentEvent))`` check against a plain union type alias reproduces
 that exactly, with no inheritance machinery to invent. ``is_team_dir`` on
 ``OtherTeamEvent``/``OtherOpponentEvent`` is a Scala ``def`` returning a
 fixed literal (``true``/``false``), not a constructor field -- ported as a
@@ -138,7 +138,7 @@ import unicodedata
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from itertools import groupby as _groupby
-from typing import TYPE_CHECKING, Literal, Union
+from typing import TYPE_CHECKING, Literal
 from collections.abc import Iterable, Sequence
 
 from sportsdataverse.mbb.mbb_ncaa_data_quality import (
@@ -740,18 +740,18 @@ class GameEndEvent:
 
 #: Events referencing a substituting player (``Model.SubEvent``,
 #: ``ExtractorUtils.scala``).
-SubEvent = Union[SubInEvent, SubOutEvent]
+SubEvent = SubInEvent | SubOutEvent
 
 #: Events carrying a raw event string + team/opponent direction
 #: (``Model.MiscGameEvent``).
-MiscGameEvent = Union[OtherTeamEvent, OtherOpponentEvent]
+MiscGameEvent = OtherTeamEvent | OtherOpponentEvent
 
 #: Game-break events (``Model.MiscGameBreak``).
-MiscGameBreak = Union[GameBreakEvent, GameEndEvent]
+MiscGameBreak = GameBreakEvent | GameEndEvent
 
 #: The full play-by-play event ADT (``Model.PlayByPlayEvent``,
 #: ``ExtractorUtils.scala``).
-PlayByPlayEvent = Union[SubInEvent, SubOutEvent, OtherTeamEvent, OtherOpponentEvent, GameBreakEvent, GameEndEvent]
+PlayByPlayEvent = SubEvent | MiscGameEvent | MiscGameBreak
 
 
 @dataclass
@@ -783,7 +783,7 @@ class LineupBuildingState:
 
     def build(self) -> list[LineupEvent]:
         """The full chronological lineup-event list (``(curr :: prev).reverse``)."""
-        return list(reversed(self.prev)) + [self.curr]
+        return [*reversed(self.prev), self.curr]
 
     def is_sub(self, raw: RawGameEvent) -> bool:
         """Whether ``raw`` is an *opponent*-side substitution line.
@@ -807,12 +807,7 @@ class LineupBuildingState:
         if raw.opponent is None:
             return False
         s_lower = raw.opponent.lower().strip()
-        return (
-            s_lower.endswith("leaves game")
-            or s_lower.endswith("enters game")
-            or s_lower.endswith("substitution in")
-            or s_lower.endswith("substitution out")
-        )
+        return s_lower.endswith(("leaves game", "enters game", "substitution in", "substitution out"))
 
     def is_active(self, min: float) -> bool:
         """Whether the current lineup has non-sub activity, or has simply
@@ -836,7 +831,7 @@ class LineupBuildingState:
             self,
             curr=replace(
                 self.curr,
-                players_in=[_code(player_name, self.tidy_ctx.box_lineup, self.curr.team.team)] + self.curr.players_in,
+                players_in=[_code(player_name, self.tidy_ctx.box_lineup, self.curr.team.team), *self.curr.players_in],
             ),
         )
 
@@ -846,7 +841,7 @@ class LineupBuildingState:
             self,
             curr=replace(
                 self.curr,
-                players_out=[_code(player_name, self.tidy_ctx.box_lineup, self.curr.team.team)] + self.curr.players_out,
+                players_out=[_code(player_name, self.tidy_ctx.box_lineup, self.curr.team.team), *self.curr.players_out],
             ),
         )
 
@@ -864,7 +859,7 @@ class LineupBuildingState:
             curr=replace(
                 self.curr,
                 end_min=min,
-                raw_game_events=[RawGameEvent.for_team(event_string, min)] + self.curr.raw_game_events,
+                raw_game_events=[RawGameEvent.for_team(event_string, min), *self.curr.raw_game_events],
             ),
         )
 
@@ -875,7 +870,7 @@ class LineupBuildingState:
             curr=replace(
                 self.curr,
                 end_min=min,
-                raw_game_events=[RawGameEvent.for_opponent(event_string, min)] + self.curr.raw_game_events,
+                raw_game_events=[RawGameEvent.for_opponent(event_string, min), *self.curr.raw_game_events],
             ),
         )
 
@@ -1281,7 +1276,7 @@ def _apply_substitution(
     current = _new_lineup_event(
         completed, in_name=name if entering else None, out_name=None if entering else name, box_lineup=box_lineup
     )
-    return replace(state, curr=current, tidy_ctx=context, prev=[completed] + state.prev, old_format=old_format)
+    return replace(state, curr=current, tidy_ctx=context, prev=[completed, *state.prev], old_format=old_format)
 
 
 def build_partial_lineup_list(
@@ -1372,7 +1367,7 @@ def build_partial_lineup_list(
                     lineup_id=new_lineup_id,
                     players=new_players,
                 ),
-                prev=[completed_curr] + state.prev,
+                prev=[completed_curr, *state.prev],
             )
         elif isinstance(event, GameEndEvent):
             state = replace(state, curr=_complete_lineup(state.curr, state.prev, event.min))

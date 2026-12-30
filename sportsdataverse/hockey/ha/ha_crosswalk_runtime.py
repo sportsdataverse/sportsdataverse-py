@@ -9,7 +9,7 @@ in the requested SHL season simply gets nulls.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import Any, Union
+from typing import Any, TypeAlias as _TypeAlias
 
 import pandas as pd
 import polars as pl
@@ -18,7 +18,7 @@ from sportsdataverse.hockey.shl.shl_runtime import shl_player_crosswalk
 
 __all__ = ["ha_player_crosswalk"]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: _TypeAlias = pl.DataFrame | pd.DataFrame
 _KEEP = ("athlete_uuid", "full_name", "date_of_birth")
 
 
@@ -80,7 +80,9 @@ def ha_player_crosswalk(
     else:
         ids = pl.Series("player_statnet_id", list(players))
     cast = ids.cast(pl.Int64, strict=False)
-    if cast.null_count() > ids.null_count():
+    # A successful cast can still turn a fractional id into another player's integer id.
+    truncated = ids.dtype.is_numeric() and (ids != cast).any()
+    if ids.dtype == pl.Boolean or truncated or cast.null_count() > ids.null_count():
         raise ValueError("ha_player_crosswalk: player_statnet_id holds a non-integer id")
     ids = cast.drop_nulls().unique(maintain_order=True)
     if shl_crosswalk is None:
@@ -95,5 +97,5 @@ def ha_player_crosswalk(
         raise ValueError(
             f"ha_player_crosswalk: SHL player_id is {shl.schema['player_statnet_id']}, expected {ids.dtype}"
         )
-    out = ids.to_frame().join(shl, on="player_statnet_id", how="left")
+    out = ids.to_frame().join(shl, on="player_statnet_id", how="left", maintain_order="left")
     return out.to_pandas() if return_as_pandas else out

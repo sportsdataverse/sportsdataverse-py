@@ -133,16 +133,20 @@ _NULLABLE_KEYS = {("provenance", "event_key"), ("box_provenance", "team_key"), (
 
 
 def _key_problems(name: str, table: Table, frame: pl.DataFrame) -> list[str]:
-    lines = []
     required = [c for c in table.key if (name, c) not in _NULLABLE_KEYS]
-    for column in dict.fromkeys([*required, "game_key"]):
-        if nulls := frame[column].null_count():
-            lines.append(f"{name}: {nulls} rows have no {column}")
+    lines = [
+        f"{name}: {nulls} rows have no {column}"
+        for column in dict.fromkeys([*required, "game_key"])
+        if (nulls := frame[column].null_count())
+    ]
     if repeats := int(frame.select(pl.struct(table.key).is_duplicated().sum()).item()):
         lines.append(f"{name}: {repeats} rows share a key {table.key}")
-    for column in (c for c in frame.columns if c.endswith("_key")):
-        if floats := int(frame[column].str.contains(r"^\d+\.0$").sum()):
-            lines.append(f"{name}: {floats} values of {column} were built from a float")
+    lines.extend(
+        f"{name}: {floats} values of {column} were built from a float"
+        for column, dtype in frame.schema.items()
+        if column.endswith("_key") and dtype == pl.String
+        if (floats := int(frame[column].str.contains(r"^[+-]?\d+\.0+$").sum()))
+    )
     return lines
 
 

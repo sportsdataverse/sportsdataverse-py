@@ -138,16 +138,16 @@ def espn_nhl_calendar(
         .. _fastRhockey: https://fastRhockey.sportsdataverse.org
         .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
-    if ondays is not None:
+    if ondays:
         full_schedule = __ondays_nhl_calendar(season, **kwargs)
     else:
         url = f"https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates={season}"
         txt = _download_json(download, url, **kwargs).get("leagues")[0].get("calendar")
-        datenum = list(map(lambda x: x[:10].replace("-", ""), txt))
-        date = list(map(lambda x: x[:10], txt))
-        year = list(map(lambda x: x[:4], txt))
-        month = list(map(lambda x: x[5:7], txt))
-        day = list(map(lambda x: x[8:10], txt))
+        date = [stamp[:10] for stamp in txt]
+        datenum = [day.replace("-", "") for day in date]
+        year = [day[:4] for day in date]
+        month = [day[5:7] for day in date]
+        day = [stamp[8:10] for stamp in date]
         data = {
             "season": season,
             "datetime": txt,
@@ -169,11 +169,9 @@ def __ondays_nhl_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
     result = pl.DataFrame(txt, schema=["dates"])
     result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
-    result = result.with_columns(
+    return result.with_columns(
         url="https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=" + pl.col("dateURL"),
     )
-
-    return result
 
 
 def most_recent_nhl_season() -> int:
@@ -203,8 +201,7 @@ def most_recent_nhl_season() -> int:
     """
     if int(str(datetime.date.today())[5:7]) >= 10:
         return int(str(datetime.date.today())[:4]) + 1
-    else:
-        return int(str(datetime.date.today())[:4])
+    return int(str(datetime.date.today())[:4])
 
 
 def year_to_season(year: int | str) -> str:

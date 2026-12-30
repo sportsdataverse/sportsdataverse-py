@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import warnings
-from functools import lru_cache
+from functools import cache
 from importlib.resources import files
 from typing import Any, Literal, overload
 
@@ -36,7 +36,7 @@ __all__ = [
 ]
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_wp_artifact(league: str) -> dict[str, Any]:
     """Bundled in-game WP artifact: ``.ubj`` xgboost booster or ``.json`` logistic."""
     name = get_constants(league).in_game_wp_artifact
@@ -52,7 +52,10 @@ def _load_wp_artifact(league: str) -> dict[str, Any]:
         ) from exc
     booster = xgb.Booster()
     booster.load_model(bytearray(path.read_bytes()))
-    return {"kind": "xgboost", "booster": booster, "features": booster.feature_names}
+    features = booster.feature_names
+    if not features or len(features) != booster.num_features() or len(set(features)) != len(features):
+        raise ValueError("in-game WP artifact requires a unique name for every feature")
+    return {"kind": "xgboost", "booster": booster, "features": features}
 
 
 def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFrame:

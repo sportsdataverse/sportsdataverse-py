@@ -72,7 +72,9 @@ def build_matchup_drapm_design(
     if matchups.is_empty():
         return csr_matrix((0, 0)), np.empty(0), np.empty(0), [], []
 
-    m = matchups.filter(pl.col("partial_poss") >= min_poss)
+    # Even a zero inclusion floor cannot define a rate at zero exposure.
+    poss = pl.col("partial_poss")
+    m = matchups.filter(poss.is_finite(), poss > 0, poss >= min_poss)
     if m.is_empty():
         return csr_matrix((0, 0)), np.empty(0), np.empty(0), [], []
 
@@ -166,7 +168,7 @@ def nba_matchup_drapm(
 
         matchups = nba_stats_leagueseasonmatchups(league_id=league_id, season=season, per_mode_simple="Totals")
 
-    X, y, w, def_ids, off_ids = build_matchup_drapm_design(matchups, min_poss=cfg.min_matchup_poss)
+    X, y, w, def_ids, _ = build_matchup_drapm_design(matchups, min_poss=cfg.min_matchup_poss)
 
     if X.shape[0] == 0 or not def_ids:
         out = _empty_drapm_frame()

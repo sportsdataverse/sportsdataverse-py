@@ -281,3 +281,35 @@ def test_cup_standings_before_the_games_are_set():
     assert df.columns == whole.columns[: len(df.columns)] and "game_id1" not in df.columns
     raw["teams"] = []
     assert parse_nba_stats_result_sets(raw).height == 0
+
+
+def test_malformed_row_does_not_hide_its_valid_neighbors():
+    import pytest
+
+    from sportsdataverse.errors import SchemaDriftWarning
+
+    raw = _load("cap_leaguedashplayerstats_nba.json")
+    rs = raw["resultSets"][0]
+    expected = parse_nba_stats_result_sets(raw, result_set=rs["name"])
+    assert expected.height > 1
+    for bad in (None, "x" * len(rs["headers"]), dict.fromkeys(rs["headers"])):
+        rs["rowSet"].insert(1, bad)
+        with pytest.warns(SchemaDriftWarning, match=r"rowSet\[1\]"):
+            result = parse_nba_stats_result_sets(raw, result_set=rs["name"])
+        assert result.equals(expected)
+        rs["rowSet"].pop(1)
+
+
+def test_non_tabular_row_set_warns_and_preserves_empty_schema():
+    import pytest
+
+    from sportsdataverse.errors import SchemaDriftWarning
+
+    raw = _load("cap_leaguedashplayerstats_nba.json")
+    rs = raw["resultSets"][0]
+    expected = parse_nba_stats_result_sets(raw, result_set=rs["name"])
+    rs["rowSet"] = dict.fromkeys(rs["headers"])
+    with pytest.warns(SchemaDriftWarning, match="expected a list of rows"):
+        result = parse_nba_stats_result_sets(raw, result_set=rs["name"])
+    assert result.is_empty()
+    assert result.schema == dict.fromkeys(expected.columns, pl.Utf8)
