@@ -281,6 +281,8 @@ def synergy_mix(synergy: pl.DataFrame, *, by: str, grouping: str) -> pl.DataFram
     stint's total (``poss_pct`` is the play type's share of all his possessions with that team),
     and a share is ``poss`` over that total, as stats.nba.com computes it; an unpublished play
     type counts 0. A player traded mid-season sums his stints, and a team sums its players'.
+    Since 2024-25 stats.nba.com leaves a traded player's later team out of several play types
+    (:func:`load_nba_stats_synergy` lists them), so his shares of those types come out too low.
 
     Args:
         synergy: ``load_nba_stats_synergy`` totals rows (one season type) with ``season``,

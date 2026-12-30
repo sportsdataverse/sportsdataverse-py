@@ -412,6 +412,9 @@ def load_nba_stats_synergy(
     ``season_type`` and ``per_mode`` are stamped from the file name when a file's
     rows do not carry them, so every row says which file it came from.
 
+    Since 2024-25 stats.nba.com leaves a traded player's later team out of most play types (offensive ``cut``, ``misc``,
+    ``offrebound``, ``spotup``, ``transition``; defensive ``isolation``, ``prballhandler``, ``spotup``): never sum them.
+
     Args:
         seasons (int | Iterable[int]): Season START year(s), e.g. ``2024`` for
             2024-25 (the asset is keyed by the END year; the loader translates).

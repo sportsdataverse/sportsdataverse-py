@@ -53025,6 +53025,7 @@ load_ncaa_baseball_player_stats:
   opp_dp: Double plays turned by the opposing defense against this side.
   pb: Passed balls charged to the catcher.
   picked: Times the baserunner was picked off.
+  player_id: stats.ncaa.org id of the player that season, as in load_ncaa_baseball_rosters(); null on a team's total row, where name is the school.
   po: Putouts recorded by the fielder.
   position: 'Position the NCAA baseball feed reports for the player.'
   sb: Stolen bases by the baserunner.
@@ -53037,6 +53038,8 @@ load_ncaa_baseball_player_stats:
   so: 'Strikeouts: the batter''s strikeouts on the batting line, the pitcher''s strikeouts recorded on the pitching line.'
   tb: Total bases accumulated by the batter.
   tc: Total chances for the fielder (putouts + assists + errors).
+  team: School name as the box page writes it.
+  team_id: stats.ncaa.org id of the team that season, as in load_ncaa_baseball_rosters() (which lacks some lower-division opponents); null for an opponent outside the NCAA.
   tp: Triple plays the player took part in.
   tuer: Team unearned runs scored while this pitcher was in the game.
   wp: 'Wild pitches charged to the pitcher.'

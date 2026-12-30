@@ -16,9 +16,57 @@ import polars as pl
 from sportsdataverse.nba.nba_rapm import build_rapm_design
 from tools.verified_nba_release import _check_games, load
 
+_LINEUP = [f"{side}_player_{n}" for side in ("off", "def") for n in range(1, 6)]
+_EVIDENCE_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, pl.exceptions.PolarsError)
+
+
+def _failure(exc: Exception) -> str:
+    if isinstance(exc, OSError):
+        return f"{type(exc).__name__}: {Path(exc.filename).name if exc.filename else 'release file'}"
+    return str(exc)
+
+
+def _whole(frame: pl.DataFrame, fields: list[str], *, minimum: int = 0) -> None:
+    """Preserve whole counts promoted to floats, without accepting lossy casts."""
+    for name in fields:
+        values = frame[name]
+        if not (values.dtype.is_integer() or values.dtype.is_float()) or values.null_count():
+            raise ValueError(f"Missing or invalid {name}")
+        if (values < minimum).any() or (
+            values.dtype.is_float() and (~values.is_finite() | (values != values.floor())).any()
+        ):
+            raise ValueError(f"Invalid whole number in {name}")
+
+
+def lineup_coverage(rows: pl.DataFrame) -> dict:
+    """Expose the complete-lineup mask used for both NBA and WNBA player counts."""
+    partial = rows.filter(pl.any_horizontal(pl.col(_LINEUP).is_null()))
+    sample = partial.select("game_id", "possession_number").head(10)
+    if not sample.schema["possession_number"].is_integer():
+        sample = sample.with_columns(pl.col("possession_number").cast(pl.String))
+    return {
+        "complete": rows.height - partial.height,
+        "excluded": partial.height,
+        "sample": sample.to_dicts(),
+    }
+
 
 def count_differences(rows: pl.DataFrame, impact: pl.DataFrame) -> dict:
     """Compare the intersection as well as players appearing on only one side."""
+    _whole(impact, ["player_id"], minimum=1)
+    _whole(impact, ["off_poss", "def_poss"])
+    # The sparse design sums duplicate entries. Validate its complete rows before that happens.
+    complete = rows.select(_LINEUP).drop_nulls()
+    _whole(complete, _LINEUP, minimum=1)
+    repeated = rows.drop_nulls(_LINEUP).filter(pl.concat_list(_LINEUP).list.n_unique() != len(_LINEUP))
+    if repeated.height:
+        example = repeated.select(*[k for k in ("game_id", "possession_number") if k in repeated]).head(1).to_dicts()
+        raise ValueError(f"Repeated player in {repeated.height} complete lineups, first occurrence {example}")
+    return _fit_counts(rows, impact)
+
+
+def _fit_counts(rows: pl.DataFrame, impact: pl.DataFrame) -> dict:
+    """Compare the recorded matrix counts independently of lineup validity."""
     matrix, _, ids = build_rapm_design(rows)
     counts = matrix.sum(axis=0).A1.tolist()
     rebuilt = dict(zip(ids, zip(counts[: len(ids)], counts[len(ids) :])))
@@ -26,7 +74,7 @@ def count_differences(rows: pl.DataFrame, impact: pl.DataFrame) -> dict:
         player: (off, defense)
         for player, off, defense in impact.select("player_id", "off_poss", "def_poss").iter_rows()
     }
-    if None in fitted or not rebuilt or len(fitted) != impact.height:
+    if not fitted or not rebuilt or len(fitted) != impact.height:
         raise ValueError("Empty design or ambiguous fitted player IDs")
     common = rebuilt.keys() & fitted.keys()
     return {
@@ -41,7 +89,10 @@ def review(directory: Path, year: int) -> dict:
     """Report independent problems even when a disputed year has no alignment stamp."""
 
     def read(stem: str) -> pl.DataFrame:
-        frame = pl.read_parquet(directory / f"nba_{stem}_{year}.parquet")
+        path = directory / f"nba_{stem}_{year}.parquet"
+        if not path.is_file():
+            raise ValueError(f"Missing release file: {path.name}")
+        frame = pl.read_parquet(path)
         if frame["season"].unique().to_list() != [year]:
             raise ValueError(f"Unexpected season in {stem}")
         return frame
@@ -49,7 +100,6 @@ def review(directory: Path, year: int) -> dict:
     schedule = read("schedule").filter(pl.col("season_type") == "regular-season")
     games = schedule.drop_nulls(["home_pts", "away_pts"])
     possessions = read("possessions")
-    impact = read("player_impact").filter(pl.col("season_type") == "Regular Season")
     rows = possessions.filter(pl.col("game_id").str.starts_with("002"))
     if schedule["game_id"].null_count() or possessions["game_id"].null_count():
         raise ValueError("Missing game id")
@@ -65,22 +115,33 @@ def review(directory: Path, year: int) -> dict:
     ):
         errors["schedule"] = "Incomplete or inconsistent regular-season game list"
     try:
+        _whole(rows, ["possession_number"], minimum=1)
+        _whole(rows, ["points"])
+        _whole(games, ["home_pts", "away_pts"])
         _check_games(rows, games)
-    except ValueError as exc:
-        errors["scores_or_sequence"] = str(exc)
-    differences = count_differences(rows, impact)
-    if any(differences.values()):
-        errors["player_counts"] = "Regular season player set or possession totals differ"
+    except _EVIDENCE_ERRORS as exc:
+        errors["scores_or_sequence"] = _failure(exc)
+    coverage = differences = player_count = None
+    try:
+        coverage = lineup_coverage(rows)
+        impact = read("player_impact").filter(pl.col("season_type") == "Regular Season")
+        player_count = impact.height
+        differences = count_differences(rows, impact)
+        if any(differences.values()):
+            errors["player_counts"] = "Regular season player set or possession totals differ"
+    except _EVIDENCE_ERRORS as exc:
+        errors["player_counts"] = _failure(exc)
     try:
         load(directory, year, published=True)
-    except ValueError as exc:
-        errors["published_fit"] = str(exc)
+    except _EVIDENCE_ERRORS as exc:
+        errors["published_fit"] = _failure(exc)
     return {
         "games": games.height,
         "missing": missing,
         "extra": extra,
         "possessions": rows.height,
-        "players": impact.height,
+        "players": player_count,
+        "lineup_coverage": coverage,
         "player_differences": differences,
         "errors": errors,
     }
@@ -91,8 +152,13 @@ def main() -> int:
     parser.add_argument("directory", type=Path)
     parser.add_argument("years", nargs="+", type=int)
     args = parser.parse_args()
-    reports = {year: review(args.directory, year) for year in args.years}
-    print(json.dumps(reports, indent=2))
+    reports = {}
+    for year in args.years:
+        try:
+            reports[year] = review(args.directory, year)
+        except _EVIDENCE_ERRORS as exc:
+            reports[year] = {"errors": {"inputs": _failure(exc)}}
+    print(json.dumps(reports, indent=2, allow_nan=False))
     return int(any(r["errors"] for r in reports.values()))
 
 
