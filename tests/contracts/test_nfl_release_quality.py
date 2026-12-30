@@ -184,3 +184,58 @@ def test_2024_wildcard_does_not_use_regular_season_classification(tmp_path):
     assert not _check_same(game, tmp_path)["review_required"]
     wrong = _check_same(game.with_columns(season_type=pl.lit("REG")), tmp_path)
     assert wrong["quality"]["after"]["issues"] == {"season_type": 3}
+
+
+@pytest.mark.parametrize(
+    ("key", "bad", "issue"),
+    [
+        ("fixed_drive", False, "fixed_drive"),
+        ("down", 5, "down"),
+        ("down", None, "missing_snap_down"),
+        ("ydstogo", 0, "ydstogo"),
+        ("yardline_100", 0, "yardline_100"),
+        ("yardline_100", 1, "distance_beyond_goal"),
+    ],
+)
+def test_scrimmage_evidence_uses_only_live_snaps(opening, tmp_path, key, bad, issue):
+    plays = opening.with_columns(pl.lit(bad).alias(key))
+    result = _check_same(plays, tmp_path)["quality"]["after"]
+    assert result["issues"] == {issue: 3}
+    assert len(result["examples"][issue]) == 3
+
+
+def test_captured_try_distances_and_absent_columns_do_not_invent_a_down():
+    from tools.validation.nfl_rebuild import _snap_issues
+
+    plays = pl.read_parquet(_ROOT / "nfl_model_pbp_2024.parquet").filter(
+        pl.col("play_type").is_in(["pass", "run", "qb_kneel", "qb_spike"])
+    )
+    assert plays.height == 35562 and plays["down"].null_count() == 148
+    assert all(
+        not _snap_issues(r)
+        for r in plays.select("play_type", "fixed_drive", "down", "ydstogo", "yardline_100").iter_rows(named=True)
+    )
+    assert not _snap_issues(plays.select("play_type").row(0, named=True))
+
+
+@pytest.mark.parametrize(("flag", "bad"), [("shotgun", 2), ("no_huddle", -1), ("qb_dropback", None), ("success", 0.5)])
+def test_scrimmage_flags_need_binary_values_in_identical_files(opening, tmp_path, flag, bad):
+    snap = opening.filter(pl.col("play_type") == "run").head(1)
+    frame = snap.with_columns(pl.lit(bad).alias(flag))
+    result = _check_same(frame, tmp_path)
+    assert result["review_required"]
+    assert result["quality"]["after"]["examples"][flag] == snap.select("game_id", "play_id").to_dicts()
+
+
+def test_success_only_compares_against_finite_epa_when_both_columns_present(opening, tmp_path):
+    snaps = opening.filter(pl.col("play_type").is_in(["run", "pass"]))
+    assert set(snaps["success"]) == {0.0, 1.0}
+    flipped = snaps.with_columns(success=1 - pl.col("success"))
+    quality = _check_same(flipped, tmp_path)["quality"]["after"]
+    assert quality["issues"] == {"success_epa_disagreement": snaps.height}
+    row = snaps.row(0, named=True)
+    for epa, expected in ((None, ["missing_success_epa"]), (float("nan"), []), (0, [])):
+        assert nfl_rebuild._snap_issues({**row, "success": 0, "epa": epa}) == expected
+    del row["epa"]
+    assert not nfl_rebuild._snap_issues(row)
+    assert not nfl_rebuild._snap_issues({**row, "play_type": None, "shotgun": None})

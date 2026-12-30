@@ -1032,7 +1032,7 @@ class TestPlayoffSeeds2026:
     """2026 CFP selection edge cases (P4 champions, best G6 team, Notre Dame)."""
 
     @staticmethod
-    def _seed(rows: list[tuple[str, str, bool]], playoff_seeds: int = 12, season: int = 2026) -> dict:
+    def _seed(rows: list[tuple[str, str, bool]], playoff_seeds: int | None = 12, season: int | None = 2026) -> dict:
         """rows: (team, conference, conf_champ) in committee rank order -> {team: seed}."""
         n = len(rows)
         st = pl.DataFrame(
@@ -1116,6 +1116,26 @@ class TestPlayoffSeeds2026:
         rows = self._filler(12) + [("OTH1", "Other", True)]
         assert self._seed(rows, season=2025)["OTH1"] == 12
         assert self._seed(rows, season=2026)["OTH1"] is None
+
+    def test_field_size_follows_the_season(self) -> None:
+        rows = self._filler(30)
+        assert [
+            sum(s is not None for s in self._seed(rows, playoff_seeds=None, season=season).values())
+            for season in (2024, 2026, 2027, 2031, None)
+        ] == [12, 12, 24, 24, 12]
+
+    def test_2027_rule_has_no_notre_dame_bid(self) -> None:
+        # ranked 24th behind 23 others, with two automatic qualifiers below: under 2026's rule Notre Dame would keep its place
+        rows = self._filler(23) + [
+            ("87", "FBS Independents", False),
+            ("ACC1", "ACC", True),
+            ("SBC1", "Sun Belt", False),
+        ]
+        seeds = self._seed(rows, playoff_seeds=24, season=2027)
+        assert seeds["87"] is None
+        assert (seeds["AL22"], seeds["AL23"]) == (22, None)
+        assert (seeds["ACC1"], seeds["SBC1"]) == (23, 24)
+        assert self._seed(rows, playoff_seeds=24, season=2026)["87"] == 22
 
     def test_automatic_bids_capped_at_field_size(self) -> None:
         rows = self._filler(2) + [("SEC1", "SEC", True), ("B1G1", "Big Ten", True), ("ACC1", "ACC", True)]

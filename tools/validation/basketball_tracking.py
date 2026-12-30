@@ -94,6 +94,34 @@ _COUNTS = (
 )
 
 
+_TIME_RATES = ("percentageDefenderTotalTime", "percentageOffensiveTotalTime", "percentageTotalTimeBothOn")
+_SHOT_ALIASES = {name: group + "Rate" for group, rates in _SHOTS.items() for name in rates}
+_DETAIL_FIELDS = frozenset(
+    (*_COUNTS, *_TIME_RATES, "matchupMinutesSort", "partialPossessions", *(prefix + "Made" for prefix in _SHOTS))
+)
+
+
+def _uneven_details(box: dict, endpoint: str) -> bool:
+    """Compare both rosters, without requiring new fields of older feeds.
+
+    _stat_issue already enforces made/attempted pairs and the rate checks.
+    Normalize defensive-v2 and matchup-v3 shot percentage spellings.
+    """
+    signatures: set[frozenset[str]] = set()
+    for side in ("homeTeam", "awayTeam"):
+        for player in box[side]["players"]:
+            rows = player["matchups"] if endpoint == "boxscorematchupsv3" else [player]
+            for row in rows:
+                signatures.add(
+                    frozenset(
+                        _SHOT_ALIASES.get(k, k) for k in row["statistics"] if k in _DETAIL_FIELDS or k in _SHOT_ALIASES
+                    )
+                )
+                if len(signatures) > 1:
+                    return True
+    return False
+
+
 def _stat_issue(stats: dict, clock: str) -> str:
     """Validate only supplied families. The schedule slices include just the clock."""
     for key in _COUNTS:
@@ -109,12 +137,7 @@ def _stat_issue(stats: dict, clock: str) -> str:
         seconds = int(clock[:-3]) * 60 + int(clock[-2:])
         if not seconds - 0.5 <= stats["matchupMinutesSort"] <= seconds + 0.5:
             return "clock_conflict"
-    for key in (
-        "percentageDefenderTotalTime",
-        "percentageOffensiveTotalTime",
-        "percentageTotalTimeBothOn",
-        "fieldGoalPercentage",
-    ):
+    for key in (*_TIME_RATES, "fieldGoalPercentage"):
         if key in stats and (type(stats[key]) not in (int, float) or not 0 <= stats[key] <= 1):
             return "invalid_rate"
     for group, rates in _SHOTS.items():
@@ -155,21 +178,28 @@ def _stat_issue(stats: dict, clock: str) -> str:
             and abs(stats["fieldGoalPercentage"] - makes / attempts) > _RATE_TOLERANCE
         ):
             return "invalid_rate"
-    if "teamPoints" in stats and "playerPoints" in stats and stats["playerPoints"] > stats["teamPoints"]:
-        return "scoring_conflict"
-    if "matchupFieldGoalsMade" in stats and "matchupThreePointersMade" in stats:
-        fg, threes = stats["matchupFieldGoalsMade"], stats["matchupThreePointersMade"]
+    for prefix, blocks in (("matchup", "matchupBlocks"), ("help", "helpBlocks")):
+        shots = prefix + "FieldGoals"
+        if blocks in stats and shots + "Made" in stats:
+            if stats[blocks] > stats[shots + "Attempted"] - stats[shots + "Made"]:
+                return "invalid_blocks"
+    # Partial shooting evidence gives a lower bound, never an inferred zero.
+    fg = stats.get("matchupFieldGoalsMade")
+    threes = stats.get("matchupThreePointersMade")
+    if fg is not None and threes is not None:
         twos_attempted = stats["matchupFieldGoalsAttempted"] - stats["matchupThreePointersAttempted"]
         if not 0 <= fg - threes <= twos_attempted:
             return "invalid_shots"
-        # Defensive summaries omit free throws. Do not assume they were zero.
-        points = stats.get("playerPoints")
-        minimum = 2 * fg + threes
-        if points is not None and (
-            points < minimum
-            or ("matchupFreeThrowsMade" in stats and points != minimum + stats["matchupFreeThrowsMade"])
-        ):
-            return "scoring_conflict"
+    points = stats.get("playerPoints")
+    free = stats.get("matchupFreeThrowsMade")
+    minimum = 2 * max(fg or 0, threes or 0) + (threes or 0) + (free or 0)
+    if points is not None and (
+        points < minimum or (fg is not None and threes is not None and free is not None and points != minimum)
+    ):
+        return "scoring_conflict"
+    # A player's own points cannot also carry their assists.
+    if "teamPoints" in stats and stats["teamPoints"] < max(points or 0, minimum) + 2 * stats.get("matchupAssists", 0):
+        return "scoring_conflict"
     return ""
 
 
@@ -366,6 +396,8 @@ def classify(
             return "unlisted_opponent"
     if active == 2 and invalid_clock:
         return "noncanonical_clock"
+    if active == 2 and endpoint in ("boxscoredefensivev2", "boxscorematchupsv3") and _uneven_details(box, endpoint):
+        return "partial"
     if active == 2 and endpoint == "boxscoreplayertrackv3":
         if duration := _duration_issue(box):
             return duration

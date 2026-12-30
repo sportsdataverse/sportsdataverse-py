@@ -441,7 +441,9 @@ _COMMENTARY_FORMS = [
 _SHARED_PLAYS = {"free-kick-won": ("foul",), "shot-off-target": ("free-kick",)}
 # lines about the match that name no player
 _MATCH_LINE = re.compile(r"^(?:Delay |Match |Penalty Shootout |(?:First|Second) Half|Lineups |Fourth official|Game )")
-_PARTICLES = frozenset("da das de del den der di do dos du el la le van von".split())
+_PARTICLES = frozenset(
+    ["da", "das", "de", "del", "den", "der", "di", "do", "dos", "du", "el", "la", "le", "van", "von"]
+)
 
 
 # letters NFKD leaves whole: ESPN writes "Bodø/Glimt" in the text and "Bodo/Glimt" in the header

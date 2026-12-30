@@ -81,5 +81,5 @@ def _get(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> Any:
         headers[FILTER_HEADER] = flt if isinstance(flt, str) else json.dumps(flt, separators=(",", ":"))
     headers.update(kwargs.pop("headers", None) or {})
     # League bodies change daily and the response cache keys ignore the filter header: never cache.
-    kwargs.setdefault("cache_ttl", 0)
+    kwargs["cache_ttl"] = 0
     return _rt._get(url, query, headers=headers, transport=_transport, **kwargs)

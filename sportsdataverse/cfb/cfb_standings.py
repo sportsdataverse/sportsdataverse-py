@@ -100,10 +100,10 @@ same restart rule (sportsdataverse/cfbseedR#13), so outputs cross-validate):
   recorded in ``tiebreak_notes`` (see :func:`cfb_standings`). Big 12
   NCAA-exempt games are not modeled.
 * **CFP selection rule evolves by season.** :func:`cfb_playoff_seeds` holds
-  both 12-team straight-seeding rules in ONE function: the 2026 rule (P4
-  champions, best-ranked Group-of-6 team (champion or not), Notre Dame if
-  top 12, at-large) and the 2024-2025 rule (5 highest-ranked champions,
-  at-large).
+  every rule in ONE function: the 24-team field from 2027 (P4 champions,
+  best-ranked Group-of-6 team, at-large), the 12-team rule of 2026 (the same
+  plus Notre Dame if top 12) and that of 2024-2025 (5 highest-ranked
+  champions, at-large).
 """
 
 from __future__ import annotations
@@ -118,7 +118,11 @@ import pandas as _pd
 import polars as pl
 
 from sportsdataverse.cfb.cfb_tiebreaker_rules import CONFERENCE_TIEBREAKERS, _conf_rules, _Rung
-from sportsdataverse.cfb.model_vars import CFB_CFP_AUTOBID_2026_FROM, CFB_CFP_CHAMPION_BYES_THROUGH
+from sportsdataverse.cfb.model_vars import (
+    CFB_CFP_24_TEAMS_FROM,
+    CFB_CFP_AUTOBID_2026_FROM,
+    CFB_CFP_CHAMPION_BYES_THROUGH,
+)
 
 __all__ = ["cfb_standings", "cfb_playoff_seeds", "cfb_games_from_schedule", "CONFERENCE_TIEBREAKERS"]
 
@@ -932,7 +936,12 @@ def _standings_result(
             if season is not None
             else (pl.col("sim") <= CFB_CFP_CHAMPION_BYES_THROUGH if season_keyed else pl.lit(False))
         )
-        st = _seed_field(st, rankings, playoff_seeds, rule_2026, champion_byes)
+        notre_dame_bid = (
+            pl.lit(season < CFB_CFP_24_TEAMS_FROM)
+            if season is not None
+            else (pl.col("sim") < CFB_CFP_24_TEAMS_FROM if season_keyed else pl.lit(True))
+        )
+        st = _seed_field(st, rankings, playoff_seeds, rule_2026, champion_byes, notre_dame_bid)
     return st.sort(["sim", "conference", "conf_rank", "team"], nulls_last=True)
 
 
@@ -1115,11 +1124,13 @@ def _seed_field(
     playoff_seeds: int,
     rule_2026: pl.Expr,
     champion_byes: pl.Expr,
+    notre_dame_bid: pl.Expr,
 ) -> pl.DataFrame:
     """Select and seed the field per sim.
 
-    Two bool expressions pick the rules per row: ``rule_2026`` the automatic bids, and ``champion_byes``
-    (2024) seeds 1 to 4 for the four highest-ranked conference champions instead of straight seeding.
+    Three bool expressions pick the rules per row: ``rule_2026`` the automatic bids, ``champion_byes``
+    (2024) seeds 1 to 4 for the four highest-ranked conference champions instead of straight seeding, and
+    ``notre_dame_bid`` (2026 only) a bid for a Notre Dame ranked inside the field.
     """
     st = standings.drop("seed") if "seed" in standings.columns else standings
     # cfbseedR #32: a division other than "fbs" (any case, ends trimmed) is never seeded; null stays eligible.
@@ -1149,12 +1160,13 @@ def _seed_field(
         .with_columns(
             pl.when(rule_2026)
             # 2026: P4 champions regardless of rank, the best-ranked G6 team
-            # (champion or not), Notre Dame when it ranks inside the field size
+            # (champion or not), Notre Dame (2026 only) when it ranks inside the field size
             .then(
                 (is_champ & pl.col("conference").is_in(_P4_CONFS))
                 | (g6_team & (pl.col("_g6_cum") == 1))
                 | (
-                    pl.col("team").is_in(_NOTRE_DAME)
+                    notre_dame_bid
+                    & pl.col("team").is_in(_NOTRE_DAME)
                     & ((pl.col("rank") if rankings is not None else pl.col("_pos")) <= n)
                 )
             )
@@ -1196,20 +1208,28 @@ def _seed_field(
     return ordered.sort(["sim", "seed"], nulls_last=True)
 
 
+def _playoff_field_size(season: int | None) -> int:
+    """Teams in the CFP: 24 from 2027, else 12 (also the size when no season is known)."""
+    return 24 if season is not None and season >= CFB_CFP_24_TEAMS_FROM else 12
+
+
 def cfb_playoff_seeds(
     standings: FrameLike,
     rankings: FrameLike | None = None,
-    playoff_seeds: int = 12,
+    playoff_seeds: int | None = None,
     *,
     season: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | Any:
-    """Assign College Football Playoff seeds (12 teams, by season).
+    """Assign College Football Playoff seeds (12 teams, 24 from 2027), by season.
 
-    Two selection rules, picked by ``season``. The field is seeded straight by ranking order, except in 2024, when the
+    The selection rules are picked by ``season``. The field is seeded straight by ranking order, except in 2024, when the
     four highest-ranked conference champions took seeds 1 to 4 (and the first-round byes):
 
-    * **2026+** (``season=None`` or ``>= 2026``, the current rule): the ACC,
+    * **2027+** (``season >= 2027``): 24 teams. The ACC, Big Ten, Big 12 and SEC champions and the
+      highest-ranked team of the six conferences below are in; the other 19 are the highest-ranked teams
+      left. Notre Dame has no bid of its own.
+    * **2026** (``season=None`` or ``2026``, the current rule): the ACC,
       Big Ten, Big 12 and SEC champions are in regardless of ranking; so is
       the highest-ranked team (champion or not) of the American, Conference
       USA, MAC, Mountain West, Pac-12 and Sun Belt; and Notre Dame (``"Notre Dame"`` or
@@ -1238,6 +1258,9 @@ def cfb_playoff_seeds(
     Called on its own, this function cannot see a season: pass ``season=`` for standings of a pre-2026 season
     (``cfb_standings(..., playoff_seeds=...)`` reads it from ``season``-keyed games instead).
 
+    The CFP has not said where an automatic qualifier ranked below the 24-team field is seeded. The 12-team
+    rule is carried over: it takes the lowest seed.
+
     Args:
         standings: Output of :func:`cfb_standings` (needs ``sim``, ``team``, ``conference``, ``conf_champ``,
             ``win_pct``, ``sov``, ``sos``, ``pd``). An optional ``division`` column (from
@@ -1247,7 +1270,8 @@ def cfb_playoff_seeds(
             ranked ones by the fallback. With a ``sim`` column each simulation is seeded from its own
             rows (:func:`sportsdataverse.cfb.cfb_committee_rankings` returns that shape), so every
             simulation needs some; leave the column out to use one ranking for all of them.
-        playoff_seeds: Field size (default 12). Automatic qualifiers are capped at this size.
+        playoff_seeds: Field size. The default (``None``) follows ``season``: 24 from 2027, 12 before it and
+            with no season. Automatic qualifiers are capped at this size.
         season: Season whose selection rule applies (default ``None`` = the current, 2026 rule).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
@@ -1272,13 +1296,19 @@ def cfb_playoff_seeds(
 
             seeded = cfb_playoff_seeds(st, rankings=ranks_df, season=2025)
 
+        The 24-team field of 2027::
+
+            seeded = cfb_playoff_seeds(st, rankings=ranks_df, season=2027)
+
     See Also:
         * `cfbseedR <https://cfbseedR.sportsdataverse.org>`_ -- the R port (``autobid``).
         * `nflseedR <https://nflseedr.com>`_ -- NFL seeding equivalent.
     """
     rule_2026 = pl.lit(season is None or season >= CFB_CFP_AUTOBID_2026_FROM)
     champion_byes = pl.lit(season is not None and season <= CFB_CFP_CHAMPION_BYES_THROUGH)
-    ordered = _seed_field(_to_polars(standings), rankings, playoff_seeds, rule_2026, champion_byes)
+    notre_dame_bid = pl.lit(season is None or season < CFB_CFP_24_TEAMS_FROM)
+    size = _playoff_field_size(season) if playoff_seeds is None else playoff_seeds
+    ordered = _seed_field(_to_polars(standings), rankings, size, rule_2026, champion_byes, notre_dame_bid)
     return ordered.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else ordered
 
 

@@ -263,3 +263,37 @@ def test_penalty_or_return_yards_are_not_observed_pass_gains():
             if p["turnover_type"] is None:
                 p["penalty_flag"] = True
     assert "incomplete_pass_yardage" not in _compare(**capture)["flags"]
+
+
+@pytest.mark.parametrize(
+    ("field", "flag"),
+    [
+        ("id", "competition_identity"),
+        ("completed", "unconfirmed_final"),
+        ("period", "final_period"),
+        ("winner", "final_winner"),
+        ("espn_game_id", "crosswalk_game"),
+    ],
+)
+def test_optional_competition_evidence_cannot_contradict_captured_final(field, flag):
+    evidence = _capture()
+    game = evidence["summary"]["game_id"]
+    comp = evidence["espn"]["header"]["competitions"][0]
+    comp.update(id=game, status={"type": {"completed": True, "state": "post"}, "period": 4})
+    comp["competitors"][0]["winner"] = True
+    row = evidence["tables"]["pbp"][0]
+    row["espn_game_id"] = game
+    assert not _compare(**evidence)["flags"]
+    if field == "id":
+        comp["id"] = 401644689
+    elif field == "completed":
+        comp["status"]["type"]["completed"] = 1
+    elif field == "period":
+        comp["status"]["period"] = 5
+    elif field == "winner":
+        comp["competitors"][0]["winner"] = False
+    else:
+        row["espn_game_id"] = "401644689"
+    observed = _compare(**evidence)
+    assert observed["flags"] == [flag]
+    assert not observed["differences"]

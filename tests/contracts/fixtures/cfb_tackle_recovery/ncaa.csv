@@ -1,0 +1,108 @@
+clock,contest_id,distance,down,espn_game_id,is_fumble,is_touchdown,is_turnover,no_play,offense,pass_complete,penalty_flag,play_type,receiver,rusher,tackler_1,tackler_2,yard_line_number,yards_gained
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel",,,12,3
+,1641217,7,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","WILLIAMS, Tyson",,15,4
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Chambers, Tajhe",,19,-5
+,1641217,15,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Chambers, Tajhe",,14,1
+,1641217,14,3,401035252,false,false,,false,Nevada,true,false,pass,"TAUA, Toa",,"Edmonds, B.J.",,15,6
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Bayless, Omar",,"DOTSON, Jomon",,38,30
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","PETERSON, Dom",,32,3
+,1641217,7,2,401035252,false,false,,false,Arkansas St.,true,false,pass,"Merritt, Kirk",,"BABER, Dameon",,29,-5
+,1641217,12,3,401035252,false,false,,false,Arkansas St.,,false,rush,,"Hansen, Justice","RUSH, Korey",,34,8
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Jackson, Darreo",,26,3
+,1641217,7,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Merrill, Forres",,29,1
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Merritt, Kirk",,"BROWN, Daniel",,23,9
+,1641217,1,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","SEWELL, Gabe",,32,13
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Merritt, Kirk",,"WILLIAMS, Tyson","RUFUS, Asauni",45,8
+,1641217,2,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","BRENT, Justin",,47,11
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","RUSH, Korey",,36,6
+,1641217,1,4,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","MEDER, Kaleb",,27,3
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","RUFUS, Asauni",,24,2
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"GANGI, Ty","Jackson, Darreo",,30,11
+,1641217,15,1,401035252,false,false,,false,Nevada,,false,rush,,"MOORE, Kelton","Merrill, Forres",,36,4
+,1641217,10,2,401035252,false,false,,false,Nevada,,false,rush,,"MOORE, Kelton","Bonner, Caleb",,45,7
+,1641217,3,3,401035252,false,false,,false,Nevada,,false,rush,,"MOORE, Kelton","Bonner, Caleb",,38,1
+,1641217,2,4,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Clifton, Justin","Edmonds, B.J.",37,-2
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","SEWELL, Gabe",,46,1
+,1641217,9,2,401035252,false,false,,false,Arkansas St.,true,false,pass,"Merritt, Kirk",,"RUSH, Korey",,45,-2
+,1641217,10,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Jackson, Darreo",,20,0
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","SEWELL, Gabe",,45,0
+,1641217,10,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","MEDER, Kaleb",,45,6
+,1641217,4,3,401035252,false,false,,false,Arkansas St.,true,false,pass,"McInnis, Justin",,"SEWELL, Gabe","WILLIAMS, Tyson",49,9
+,1641217,15,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Hansen, Justice","WILLIAMS, Tyson",,45,10
+,1641217,5,3,401035252,false,false,,false,Arkansas St.,,false,rush,,"Merritt, Kirk","DOTSON, Jomon","BABER, Dameon",35,3
+,1641217,10,2,401035252,false,false,,false,Nevada,true,false,pass,"FOSSUM, Kaleb",,"Gibson, Jefferi",,32,9
+,1641217,1,3,401035252,false,false,,false,Nevada,,false,rush,,"LEE, Devonte","Clifton, Justin",,41,0
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Merritt, Kirk",,"BABER, Dameon",,21,-1
+,1641217,11,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","REED, Malik",,20,4
+,1641217,10,1,401035252,false,false,,false,Nevada,true,false,pass,"PUTMAN, Ben",,"Edmonds, B.J.",,38,21
+,1641217,10,1,401035252,false,false,,false,Nevada,true,false,pass,"PUTMAN, Ben",,"Edmonds, B.J.","Clifton, Justin",41,5
+,1641217,5,3,401035252,false,false,,false,Nevada,,false,rush,,"MOORE, Kelton","Chandler, Jarro",,36,6
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"MOORE, Kelton","Clifton, Justin",,30,3
+,1641217,2,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Thurmon, Kevin",,22,3
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Merrill, Forres","Clifton, Justin",19,1
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Merritt, Kirk",,"DOTSON, Jomon",,25,43
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","REED, Malik",,17,3
+,1641217,7,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","RUFUS, Asauni",,14,0
+,1641217,7,3,401035252,false,false,,false,Arkansas St.,true,false,pass,"Merritt, Kirk",,"BRENT, Justin",,14,12
+,1641217,18,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Emory, Dajon",,17,-2
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Hansen, Justice","WEBER, Lucas",,6,4
+,1641217,6,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","REED, Malik",,10,38
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Bayless, Omar",,"DOTSON, Jomon",,48,8
+,1641217,2,2,401035252,false,false,,false,Arkansas St.,true,false,pass,"Bayless, Omar",,"DOTSON, Jomon",,44,36
+,1641217,9,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Edmonds, B.J.",,26,3
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel",,,22,9
+,1641217,1,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","REED, Malik",,31,3
+,1641217,11,2,401035252,false,false,,false,Arkansas St.,true,false,pass,"Bayless, Omar",,"DOTSON, Jomon",,33,25
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","RUFUS, Asauni",,42,3
+,1641217,7,2,401035252,false,false,,false,Arkansas St.,true,false,pass,"McInnis, Justin",,"BROADY, Maliek",,39,10
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","GREEN, Chris",,29,0
+,1641217,10,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Hansen, Justice","BROADY, Maliek","WEBER, Lucas",29,4
+,1641217,6,3,401035252,false,false,,false,Arkansas St.,true,false,pass,"Wand, Warren",,"BROWN, Daniel",,25,5
+,1641217,1,4,401035252,false,false,,false,Arkansas St.,true,false,pass,"McInnis, Justin",,"BRENT, Justin",,20,9
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Merrill, Forres",,5,2
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Bayless, Omar",,"BABER, Dameon",,39,4
+,1641217,6,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","BRENT, Justin",,35,10
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Wand, Warren",,,,25,12
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","HAMMOND, Sam",,13,6
+,1641217,4,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","HAMMOND, Sam",,7,1
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"LEE, Devonte","Jackson, Darreo",,5,15
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","REED, Malik",,48,4
+,1641217,6,2,401035252,false,false,,false,Arkansas St.,true,false,pass,"McInnis, Justin",,"BRENT, Justin",,48,8
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Hansen, Justice",,,40,0
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Carbonell, Javi",,2,4
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Hansen, Justice","RUFUS, Asauni",,34,3
+,1641217,7,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","WEBER, Lucas","BABER, Dameon",31,22
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Chambers, Tajhe",,1,11
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Chambers, Tajhe",,12,1
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,true,false,pass,"Wand, Warren",,"SEWELL, Gabe",,38,-1
+,1641217,11,2,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","BROWN, Daniel",,37,2
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"MOORE, Kelton","Wescott, Logan",,20,1
+,1641217,9,2,401035252,false,false,,false,Nevada,true,false,pass,"TURNER, Cole",,,,21,13
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"MOORE, Kelton","Thurmon, Kevin",,34,-2
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Murray, Marcel","BROWN, Daniel",,22,23
+,1641217,21,2,401035252,true,false,false,false,Arkansas St.,,false,rush,,"Murray, Marcel",,,34,2
+,1641217,19,3,401035252,false,false,,false,Arkansas St.,,false,rush,,"Hansen, Justice","RUSH, Korey",,36,6
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Byner, Brandon",,23,5
+,1641217,5,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Smith, Jeremy","Chambers, Tajhe",28,11
+,1641217,10,1,401035252,false,false,,false,Nevada,true,false,pass,"PUTMAN, Ben",,"Jackson, Darreo",,39,44
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Brown, Jeffmari",,17,3
+,1641217,7,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Bean, Derrick",,14,0
+,1641217,10,1,401035252,false,false,,false,Arkansas St.,,false,rush,,"Wand, Warren","SEWELL, Gabe",,24,1
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Bonner, Caleb",,26,7
+,1641217,10,1,401035252,false,false,,false,Nevada,true,false,pass,"TAUA, Toa",,"Chambers, Tajhe",,37,2
+,1641217,8,2,401035252,false,false,,false,Nevada,,false,rush,,"GANGI, Ty",,,39,1
+,1641217,10,2,401035252,false,false,,false,Nevada,true,false,pass,"PUTMAN, Ben",,"Gibson, Jefferi",,45,44
+,1641217,10,1,401035252,false,false,,false,Nevada,true,false,pass,"Bayless, Omar",,"SEWELL, Gabe",,25,9
+,1641217,1,2,401035252,false,false,,false,Nevada,true,false,pass,"Wand, Warren",,"BROADY, Maliek",,34,8
+,1641217,10,1,401035252,false,false,,false,Nevada,true,false,pass,"Bayless, Omar",,"ARNOLD, Austin",,42,17
+,1641217,10,2,401035252,false,false,,false,Nevada,true,false,pass,"McInnis, Justin",,"ROBINS, Berdale",,41,18
+,1641217,10,1,401035252,false,false,,false,Nevada,true,false,pass,"Wand, Warren",,"BROADY, Maliek",,23,-1
+,1641217,11,2,401035252,false,false,,false,Nevada,,false,rush,,"Wand, Warren","PETERSON, Dom",,24,5
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"Wand, Warren","MCDADE, Jarius",,25,7
+,1641217,3,2,401035252,false,false,,false,Nevada,,false,rush,,"Wand, Warren","BRENT, Justin",,18,7
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"Wand, Warren","MCDADE, Jarius",,11,3
+,1641217,7,3,401035252,false,false,,false,Nevada,,false,rush,,"Hansen, Justice","MCDADE, Jarius",,8,1
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Jackson, Darreo",,25,6
+,1641217,4,2,401035252,false,false,,false,Nevada,,false,rush,,"GANGI, Ty","Chandler, Jarro",,19,5
+,1641217,10,1,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Merrill, Forres",,14,1
+,1641217,9,2,401035252,false,false,,false,Nevada,,false,rush,,"TAUA, Toa","Chambers, Tajhe",,13,2

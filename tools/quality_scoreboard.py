@@ -117,8 +117,29 @@ def ruff_findings(root: Path, *args: str) -> list[tuple[str, str, str]]:
 
 def ruff_diagnostics(root: Path, *args: str) -> list[tuple[str, str, str, int]]:
     """Keep the diagnostic row for matching C901 to a qualified function name."""
-    # argv is a static list (no shell=True, nothing from the environment); *args are the literal ruff flags below.
-    cmd = [sys.executable, "-m", "ruff", "check", PACKAGE, "--no-fix", "--exit-zero", "--output-format", "json", *args]
+    # Limit callers to rule selection. Later CLI options could otherwise override
+    # --no-fix or redirect the JSON report into a source file.
+    for i in range(0, len(args), 2):
+        flag = args[i]
+        if i + 1 == len(args) or args[i + 1].startswith("-"):
+            raise ValueError(f"expected a Ruff rule selection after {flag!r}")
+        if flag == "--config" and args[i + 1] == "lint.ignore = []":
+            continue
+        if flag not in {"--select", "--extend-select", "--ignore"}:
+            raise ValueError(f"unsupported scoreboard Ruff option: {flag!r}")
+    cmd = [
+        sys.executable,
+        "-m",
+        "ruff",
+        "check",
+        PACKAGE,
+        "--no-fix",
+        "--no-fix-only",
+        "--exit-zero",
+        "--output-format",
+        "json",
+        *args,
+    ]
     out = subprocess.run(cmd, cwd=root, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     return [
         (

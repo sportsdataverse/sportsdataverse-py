@@ -74,3 +74,41 @@ def test_same_bytes_with_incompatible_row_counts_are_invalid():
     next(iter(after.values()))["rows"] -= 1
     with pytest.raises(ValueError, match="identical release bytes"):
         compare(data, after)
+
+
+def test_changed_counts_need_the_release_denominator():
+    original = json.loads(_FILE.read_bytes())
+    prior = next(iter(original.values()))
+    label = next(iter(prior["errors"]))
+    replacement = deepcopy(original)
+    current = next(iter(replacement.values()))
+    current["sha256"] = "0" * 64
+    current["rows"] //= 2
+    issue = current["errors"][label]
+    issue["violations"] -= 1
+    issue["sample"].pop()
+    (asset,) = compare(original, replacement)
+    result = next(check for check in asset["checks"] if check["check"] == label)
+    assert result["transition"] == "persisting"
+    assert result["violation_delta"] == -1 and result["per_release_row"] == "higher"
+    assert result["sample_changed"] and not result["message_changed"]
+    del current["errors"][label]
+    for left, right, status in [(original, replacement, "no_longer_reported"), (replacement, original, "new_finding")]:
+        (asset,) = compare(left, right)
+        issue = next(check for check in asset["checks"] if check["check"] == label)
+        assert issue["transition"] == status and "per_release_row" not in issue
+
+
+def test_changed_schema_scope_is_not_a_row_rate():
+    original = json.loads(_FILE.read_bytes())
+    replacement = deepcopy(original)
+    current = next(iter(replacement.values()))
+    label = "schema_contract/play_id"
+    field = {"violations": None, "sample": None, "message": "Missing required column 'play_id'"}
+    next(iter(original.values()))["errors"][label] = field
+    current["errors"][label] = deepcopy(field)
+    current["errors"][label]["message"] += " (review)"
+    (asset,) = compare(original, replacement)
+    issue = next(check for check in asset["checks"] if check["check"] == label)
+    assert issue["transition"] == "schema_check" and issue["message_changed"]
+    assert "per_release_row" not in issue

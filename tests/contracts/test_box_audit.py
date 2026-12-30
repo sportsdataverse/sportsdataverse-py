@@ -313,3 +313,149 @@ def test_finding_labels_cannot_add_summary_rows(tmp_path):
     path.with_suffix(".json").write_text(json.dumps(info))
     table = "\n".join(summarize(tmp_path))
     assert "bad|label" not in table and "Validated 0/" in table
+
+
+@pytest.mark.parametrize("fault", ["grain", "id_type", "missing_id", "unexpected_kind", "false_invalid", "field_type"])
+def test_rehashed_weekly_detail_needs_the_correct_grain(tmp_path, fault):
+    import hashlib
+
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    qa.review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    detail = tmp_path / "ESPN nba-team.parquet"
+    summary = json.loads(detail.with_suffix(".json").read_bytes())
+    rows = pl.read_parquet(detail)
+    if fault == "grain":
+        rows = rows.with_columns(player_id=pl.lit(None, dtype=pl.Int64))
+    elif fault == "id_type":
+        rows = rows.with_columns(pl.col("game_id").cast(pl.Float64))
+    elif fault == "missing_id":
+        rows = rows.with_columns(team_id=pl.lit(None, dtype=rows.schema["team_id"]))
+    elif fault == "field_type":
+        rows = rows.with_columns(pl.col("official").cast(pl.Int32))
+    else:
+        kind = "invalid_rebuilt_key" if fault == "false_invalid" else "unrecognized"
+        rows = rows.with_columns(kind=pl.lit(kind))
+        summary["counts"] = {kind: 1}
+    rows.write_parquet(detail)
+    raw = detail.read_bytes()
+    summary["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises((ValueError, TypeError)):
+        qa.verified_detail(summary, raw, "team", "ESPN nba-team")
+
+
+@pytest.fixture
+def weekly_difference(tmp_path):
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    shifted = data.with_columns(team_score=pl.col("team_score") + 1)
+    qa.review(tmp_path, "ESPN nba", "team", shifted, data, ["team_score"])
+    rows = pl.read_parquet(tmp_path / "ESPN nba-team.parquet")
+    assert rows.height == data.height
+    return rows
+
+
+@pytest.mark.parametrize(
+    ("kind", "value", "stat"),
+    [
+        ("difference", None, "team_score"),
+        ("difference", "NaN", "team_score"),
+        ("difference", "1.5", "team_score"),
+        ("difference", "1", " "),
+        ("missing_official_row", "2", None),
+        ("unreported_official", "1", "team_score"),
+        ("unreported_rebuilt", "1", "team_score"),
+    ],
+)
+def test_value_shape_cannot_contradict_finding(weekly_difference, kind, value, stat):
+    rows = weekly_difference.with_columns(
+        kind=pl.lit(kind), rebuilt=pl.lit(value, dtype=pl.String), stat=pl.lit(stat, dtype=pl.String)
+    )
+    with pytest.raises(ValueError):
+        qa._weekly_values(rows, "nba")
+
+
+def test_equal_count_with_different_format_is_not_a_difference(weekly_difference):
+    qa._weekly_values(weekly_difference, "nba")
+    with pytest.raises(ValueError, match="invalid difference"):
+        qa._weekly_values(weekly_difference.with_columns(rebuilt=pl.col("official") + ".0"), "nba")
+
+
+def test_game_impact_separates_duplicate_and_unidentified_findings(weekly_difference):
+    first = weekly_difference.head(1)
+    lost = first.with_columns(kind=pl.lit("missing_rebuilt_row"))
+    rows = pl.concat([first, first, lost, first.with_columns(game_id=pl.lit(None, dtype=first.schema["game_id"]))])
+    assert box_audit_summary._impact(rows) == dict(
+        games=1, unidentified=1, missing_rows=1, different_values=1, max_findings=3
+    )
+    assert not any(box_audit_summary._impact(rows.clear()).values())
+    assert box_audit_summary._impact(rows.with_columns(game_id=pl.lit(" ")))["unidentified"] == 4
+
+
+def test_step_summary_retains_verified_game_impact(tmp_path):
+    data = pl.read_parquet(FIX / "mbb_team_box.parquet")
+    qa.review(tmp_path, "ESPN mbb", "team", data.slice(1), data, ["team_score"])
+    lines = summarize(tmp_path)
+    assert "| ESPN mbb | team | 1 | 0 | 1 | 0 | 1 |" in lines
+
+
+def test_measured_differences_preserve_opposing_errors_with_zero_net(weekly_difference):
+    one = weekly_difference.head(1)
+    reverse = one.with_columns(rebuilt=pl.col("official"), official=pl.col("rebuilt"))
+    unknown = one.with_columns(kind=pl.lit("unreported_rebuilt"), rebuilt=pl.lit(None, dtype=pl.String))
+    movement = box_audit_summary._movement(pl.concat([one, reverse, unknown]))
+    assert movement == {"team_score": dict(above=1, below=1, net=0, absolute=2, largest=1)}
+    assert not box_audit_summary._movement(unknown)
+    lines = box_audit_summary._differences("NBA", "team", {"bad|label": movement["team_score"]})
+    assert "(see details)" in lines[0] and "bad" not in lines[0]
+
+
+def test_single_game_summary_keeps_signed_direction(tmp_path):
+    data = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    shifted = pl.concat([data.head(1).with_columns(team_score=pl.col("team_score") - 3), data.slice(1)])
+    qa.review(tmp_path, "ESPN wbb", "team", shifted, data, ["team_score"])
+    assert "| ESPN wbb | team | team_score | 0 | 1 | -3 | 3 | 3 |" in summarize(tmp_path)
+
+
+def test_opposing_player_gaps_are_grouped_by_game_side_and_stat(tmp_path):
+    data = (
+        pl.read_parquet(FIX / "nba_player_box.parquet")
+        .filter(~pl.col("did_not_play"))
+        .select("game_id", "team_id", player_id=pl.col("athlete_id"), points=pl.col("points").cast(pl.Int64))
+    )
+    side = data.filter(pl.col("points") > 2)
+    side = side.filter((pl.col("game_id") == side["game_id"][0]) & (pl.col("team_id") == side["team_id"][0])).head(3)
+    assert side.height == 3
+    rebuilt = side.with_columns(points=pl.col("points") + pl.Series([1, -1, 0]))
+    qa.review(tmp_path, "ESPN nba", "player", rebuilt, side, ["points"])
+    rows = pl.read_parquet(tmp_path / "ESPN nba-player.parquet")
+    assert box_audit_summary._offsets(rows) == dict(
+        games=1, sides=1, fully_offset=1, partially_offset=0, player_differences=2
+    )
+    with pytest.raises(ValueError, match="repeated player measurement"):
+        box_audit_summary._offsets(pl.concat([rows, rows]))
+    assert "| ESPN nba | 1 | 1 | 1 | 0 | 2 |" in summarize(tmp_path)
+    for key in ("game_id", "team_id", "stat"):
+        changed = rows.tail(1).with_columns(pl.lit("other").alias(key))
+        assert not box_audit_summary._offsets(pl.concat([rows.head(1), changed], how="vertical_relaxed"))["games"]
+    partial = side.with_columns(points=pl.col("points") + pl.Series([1, -2, 0]))
+    diff = qa.audit(partial, side, ["points"], player=True)
+    assert box_audit_summary._offsets(diff)["partially_offset"] == 1
+
+
+def test_json_summary_retains_partial_evidence_without_overwriting_it(tmp_path, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    qa.review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    report = tmp_path / "receipt.json"
+    args = [str(tmp_path), "--json-out", str(report)]
+    assert box_audit_summary.main([*args, "--require-complete"]) == 2
+    saved = report.read_bytes()
+    result = json.loads(saved)
+    assert result["version"] == 1 and result["complete"] is False
+    assert (result["checked"], result["unverified"], result["affected"], result["findings"]) == (1, 18, 1, 1)
+    assert result["levels"]["ESPN wbb-player"] == {"verified": False}
+    table = result["levels"]["ESPN nba-team"]
+    assert table["verified"] and table["impact"]["missing_rows"] == 1
+    assert not table["opposing"] and not table["differences"]
+    assert table["official"] == data.height and table["rebuilt"] == data.height - 1
+    qa.review(tmp_path, "ESPN nba", "team", data, data, ["team_score"])
+    assert box_audit_summary.main(args) == 2 and report.read_bytes() == saved
