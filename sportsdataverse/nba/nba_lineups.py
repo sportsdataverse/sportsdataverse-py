@@ -119,6 +119,7 @@ import logging
 import re
 import unicodedata
 from collections.abc import Callable, Sequence
+from collections.abc import Iterable as _Iterable
 
 import numpy as np
 import pandas as pd
@@ -190,7 +191,29 @@ def _period_start_range(period: int) -> tuple[str, str]:
 _MINUTES_ZERO = {None, "", "0:00", "00:00", "PT00M00.00S", "PT00M00S"}
 
 
-def _period_box_oncourt(period_box_payload: dict) -> dict[int, list[int]]:
+def _period_rosters(bt: dict, sides: tuple[int, int] | None = None) -> dict[int, list[dict]]:
+    """Keep each available side only when its declared team IDs agree."""
+    rosters: dict[int, list[dict]] = {}
+    for index, side in enumerate(("homeTeam", "awayTeam")):
+        team = bt.get(side)
+        if not team:
+            continue
+        ids = (team.get("teamId"), bt.get(side + "Id"))
+        # The WNBA store probes these readers and drops malformed periods
+        # on conversion errors. Do not swallow corrupt non-numeric IDs.
+        present = {int(tid) for tid in ids if tid is not None}
+        if len(present) != 1:
+            continue
+        tid = present.pop()
+        if tid in rosters and sides is None:
+            # Two sides claim the same ID and no full-game IDs can disambiguate it.
+            return {}
+        if tid > 0 and (sides is None or tid == sides[index]):
+            rosters[tid] = team.get("players") or []
+    return rosters
+
+
+def _period_box_oncourt(period_box_payload: dict, sides: tuple[int, int] | None = None) -> dict[int, list[int]]:
     """team_id -> on-court person_ids from one period's range-boxscore.
 
     A player showing the **zero-minutes sentinel** in the period-opening
@@ -247,6 +270,7 @@ def _period_box_oncourt(period_box_payload: dict) -> dict[int, list[int]]:
     The first half of the two-halves era keeps the zero-minutes rule.
 
     Args:
+        sides: Expected home and away team IDs from the game, if known.
         period_box_payload: One period's raw range-boxscore payload (the same
             ``boxscoretraditionalv3`` shape as :func:`_starters_from_boxscore_v3`,
             captured at the window from :func:`_period_start_range`).
@@ -274,15 +298,12 @@ def _period_box_oncourt(period_box_payload: dict) -> dict[int, list[int]]:
     wnba_quarters = game_id.startswith("10") and _regulation_clock(game_id)[0] == 4
     trusted = not wnba_quarters or window_is_corrected(period_box_payload, "10")
     out: dict[int, list[int]] = {}
-    for side in ("homeTeam", "awayTeam"):
-        t = bt.get(side) or {}
-        tid = int(t.get("teamId") or 0)
-        on = [
+    for tid, players in _period_rosters(bt, sides).items():
+        out[tid] = [
             int(p["personId"])
-            for p in (t.get("players") or [])
+            for p in players
             if trusted and (wnba_quarters or (p.get("statistics") or {}).get("minutes") in _MINUTES_ZERO)
         ]
-        out[tid] = on
     return out
 
 
@@ -441,18 +462,23 @@ def _boxscore_name_map(raw_box: dict) -> dict[int, dict[str, list[int]]]:
         tid = team.get("teamId")
         if not tid:
             continue
-        m: dict[str, list[int]] = {}
-        for p in team.get("players") or []:
-            pid = p.get("personId")
-            fam = _fold_name(p.get("familyName"))
-            if not (pid and fam):
-                continue
-            m.setdefault(fam, []).append(int(pid))
-            first = _fold_name(p.get("firstName"))
-            if first:
-                m.setdefault(f"{first[0]}. {fam}", []).append(int(pid))
-        out[int(tid)] = m
+        out[int(tid)] = _team_name_map(team.get("players") or [])
     return out
+
+
+def _team_name_map(players: _Iterable[dict]) -> dict[str, list[int]]:
+    """Index a single team's roster by surname and first initial."""
+    m: dict[str, list[int]] = {}
+    for p in players:
+        pid = p.get("personId")
+        fam = _fold_name(p.get("familyName"))
+        if not (pid and fam):
+            continue
+        m.setdefault(fam, []).append(int(pid))
+        first = _fold_name(p.get("firstName"))
+        if first:
+            m.setdefault(f"{first[0]}. {fam}", []).append(int(pid))
+    return m
 
 
 def _parse_sub_in_name(description: str) -> str | None:
@@ -1861,7 +1887,9 @@ def _finish_lineups(out_rows: list[dict]) -> pl.DataFrame:
     return df.select(list(LINEUPS_SCHEMA.keys()))
 
 
-def _name_map_from_period_boxes(period_boxscores: dict[int, dict]) -> dict[int, dict[str, list[int]]]:
+def _name_map_from_period_boxes(
+    period_boxscores: dict[int, dict], sides: tuple[int, int] | None = None
+) -> dict[int, dict[str, list[int]]]:
     """Build a :func:`_boxscore_name_map`-shaped map from the UNION of every period's range-box.
 
     :func:`_period_starters` / :func:`_apply_tick_subs` need a
@@ -1869,37 +1897,19 @@ def _name_map_from_period_boxes(period_boxscores: dict[int, dict]) -> dict[int, 
     ``SUB: X FOR Y`` descriptions. :func:`players_on_court_from_quarter_boxscores`
     has no single full-game boxscore to draw that from — only the per-period
     range payloads its caller supplies — so this merges every period's player
-    rows per team (deduped by ``personId``) into one synthetic boxscore and
-    delegates to :func:`_boxscore_name_map`. A player who appears in ANY
-    period's range-box is present in the resulting union, a superset
-    sufficient for name resolution across the whole game.
-
-    Args:
-        period_boxscores: ``{period: raw_boxscoretraditionalv3_range_payload}``,
-            the same dict passed to :func:`players_on_court_from_quarter_boxscores`.
-
-    Returns:
-        ``{team_id: {familyname_lower: [person_id, ...], "i. familyname": [person_id]}}``.
-        Empty dict on malformed/empty input (never raises).
+    rows by team ID and person ID. A missing side in one period does not
+    shift a player's name onto the opposite roster.
     """
     merged: dict[int, dict[int, dict]] = {}
     for payload in (period_boxscores or {}).values():
         bt = (payload or {}).get("boxScoreTraditional") or {}
-        for side in ("homeTeam", "awayTeam"):
-            team = bt.get(side) or {}
-            tid = team.get("teamId")
-            if not tid:
-                continue
-            bucket = merged.setdefault(int(tid), {})
-            for p in team.get("players") or []:
+        for tid, players in _period_rosters(bt, sides).items():
+            bucket = merged.setdefault(tid, {})
+            for p in players:
                 pid = p.get("personId")
-                if pid:
+                if pid and p.get("familyName"):
                     bucket[int(pid)] = p
-
-    synthetic_sides: dict[str, dict] = {}
-    for key, (tid, players) in zip(("homeTeam", "awayTeam"), merged.items()):
-        synthetic_sides[key] = {"teamId": tid, "players": list(players.values())}
-    return _boxscore_name_map({"boxScoreTraditional": synthetic_sides})
+    return {tid: _team_name_map(bucket.values()) for tid, bucket in merged.items()}
 
 
 def _name_map_from_pbp_actors(rows: list[dict]) -> dict[int, dict[str, list[int]]]:
@@ -2111,13 +2121,13 @@ def _quarter_box_rows(enhanced_pbp: pl.DataFrame) -> list[dict]:
 
 
 def _quarter_box_name_map(
-    rows: list[dict], period_boxscores: dict[int, dict], raw_box: dict | None
+    rows: list[dict], period_boxscores: dict[int, dict], raw_box: dict | None, sides: tuple[int, int]
 ) -> dict[int, dict[str, list[int]]]:
     """Resolve substitutes from period boxes, actions and the full roster when available."""
     return _sub_name_map(
         rows,
         raw_box,
-        _name_map_from_period_boxes(period_boxscores),
+        _name_map_from_period_boxes(period_boxscores, sides),
         _name_map_from_pbp_actors(rows),
         _boxscore_name_map(raw_box) if raw_box else {},
     )
@@ -2162,7 +2172,7 @@ def _quarter_lineups(
             if len(starters.get(away_team_id, [])) == 5:
                 away_pbp_seed = _seed_five(starters[away_team_id])
         box = period_boxscores.get(period)
-        on = _period_box_oncourt(box) if box is not None else {}
+        on = _period_box_oncourt(box, (home_team_id, away_team_id)) if box is not None else {}
         home5 = _quarter_box_seed(on.get(home_team_id, []), home_pbp_seed, period_rows, name_map, home_team_id)
         away5 = _quarter_box_seed(on.get(away_team_id, []), away_pbp_seed, period_rows, name_map, away_team_id)
         out_rows += _walk_period(period_rows, name_map, home5, away5, home_team_id, away_team_id)
@@ -2248,7 +2258,7 @@ def players_on_court_from_quarter_boxscores(
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
     rows = _quarter_box_rows(enhanced_pbp)
-    name_map = _quarter_box_name_map(rows, period_boxscores, raw_box)
+    name_map = _quarter_box_name_map(rows, period_boxscores, raw_box, (home_team_id, away_team_id))
     rows_by_period = _group_periods(rows)
     starters = _starters_from_boxscore_v3(raw_box) if raw_box else {}
     out_rows = _quarter_lineups(rows_by_period, period_boxscores, starters, name_map, home_team_id, away_team_id)

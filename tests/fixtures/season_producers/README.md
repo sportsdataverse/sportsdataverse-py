@@ -34,3 +34,8 @@ Captured 2026-11-13. Nothing is synthetic.
 | `mbb_team_stats_2026_150_core_type0.json.gz` | `https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2026/types/0/teams/150/statistics` (Duke): the whole season, 38 games, 1,079 FGM, 612 / 840 FT, gzip |
 | `mbb_team_box_2026_duke_games.parquet` | `load_mbb_team_boxscore([2026])` (the `espn_mens_college_basketball_team_boxscores` release) filtered to Duke's 38 `game_id`s: 76 rows, both teams of each game, every column, zstd 19 |
 | `wbb_team_stats_{2026,2027}_52.json.gz` | Florida State season totals, whole JSON payloads from `sportsdataverse/wehoop-wbb-raw` at `a486e75cc44ae1ae88b90941b6b82d931aaadb8e`, `wbb/team_stats/json/{season}/52.json`, gzip |
+
+`nba_player_season_stats_3945274.json.gz` is the unmodified response from
+<https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3945274/stats>
+captured 2026-12-30 UTC and gzip-compressed. The category width regression uses
+the 2025 entries and drops selected values in memory to test incomplete input.

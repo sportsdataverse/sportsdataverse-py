@@ -3,6 +3,7 @@
 import json
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_run_expectancy import (
     _season_game_pks,
@@ -192,3 +193,31 @@ def test_twice_collected_games_count_once():
     deduped = pbp.unique(subset=["game_id", "about_at_bat_index"], keep="first", maintain_order=True)
     assert states.height == deduped.height == pbp.height - 155
     assert mlb_run_expectancy_matrix(pbp=pbp).equals(mlb_run_expectancy_matrix(pbp=deduped))
+
+
+def test_final_schedule_keeps_doubleheader_and_excludes_cancelled_and_playoffs(monkeypatch):
+    import sportsdataverse.mlb.mlb_api_extra as api_extra
+
+    dates = []
+    for path in (
+        "mlb_api/schedule_2024_09_29",
+        "mlb_game_state/schedule_2024_09_30",
+        "mlb_api/schedule_postseason_2024",
+    ):
+        with open(f"tests/fixtures/{path}.json", encoding="utf-8") as f:
+            dates.extend(json.load(f)["dates"])
+    calls = []
+
+    def read(*, season, game_type):
+        calls.append((season, game_type))
+        return {"dates": dates}
+
+    monkeypatch.setattr(api_extra, "mlb_schedule", read)
+    ids = _season_game_pks([2024, 2024])
+    assert calls == [(2024, "R")]
+    assert len(ids) == len(set(ids)) == 16
+    assert ids[-2:] == [747139, 747064]
+    assert ids[:-2] == [g["gamePk"] for g in dates[0]["games"] if g["status"]["detailedState"] == "Final"]
+    del dates[1]["games"][0]["gamePk"]
+    with pytest.raises(ValueError, match="gamePk"):
+        _season_game_pks(2024)

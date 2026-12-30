@@ -235,7 +235,7 @@ def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bo
     return _scrimmage_type_id(first, touchdown, text)
 
 
-def _stat_yardage(types: Sequence[str], subplays: Sequence[Mapping[str, Any]]) -> int:
+def _stat_yardage(subplays: Sequence[Mapping[str, Any]]) -> int:
     """ESPN's ``statYardage`` for one CBS row.
 
     ESPN books the **return** on a kick or a punt and zero on an incompletion that stayed one;
@@ -243,16 +243,19 @@ def _stat_yardage(types: Sequence[str], subplays: Sequence[Mapping[str, Any]]) -
     official yardage of a plain play, and :func:`_trailing_end` derives the newest row's end
     spot from it.
     """
-    first = types[0] if types else ""
-    head = _int(_subplay_body(subplays[0]).get("yards_on_play")) if subplays else 0
-    if first in ("Kickoff", "Punt"):
-        returned = next((s for s, t in zip(subplays[1:], types[1:]) if t.endswith("Return")), None)
-        return _int(_subplay_body(returned).get("yards_on_play")) or 0 if returned else 0
+    if not subplays:
+        return 0
+    first = subplays[0].get("type")
     if first in ("IncompletePass", "Penalty"):
         return 0
-    if first in ("FieldGoal", "MissedFieldGoal"):
-        return head or 0
-    return head or 0
+    if first in ("Kickoff", "Punt"):
+        # A later fumble recovery can have its own return on the same play.
+        kind = "KickReturn" if first == "Kickoff" else "PuntReturn"
+        for sub in subplays[1:]:
+            if sub.get("type") == kind:
+                return _int(_subplay_body(sub).get("yards_on_play")) or 0
+        return 0
+    return _int(_subplay_body(subplays[0]).get("yards_on_play")) or 0
 
 
 def _field_goal_line_of_scrimmage(text: str, kick_spot: int | None) -> int | None:
@@ -772,7 +775,7 @@ class _PlayLog:
             "clock": {"displayValue": _clock(str(play.get("time_remaining") or "0:00"))},
             "scoringPlay": bool(scored),
             "priority": bool(scored),
-            "statYardage": _stat_yardage(types, subplays),
+            "statYardage": _stat_yardage(subplays),
             "wallclock": play.get("real_clock"),
             "start": start,
             "end": {},

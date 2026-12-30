@@ -198,24 +198,49 @@ def _side_signs(game: _Game, plays: list[_Play]) -> dict[int, int]:
     return {period: 1 if vote > 0 else -1 for period, vote in votes.items() if vote}
 
 
-def _known_goalies(game: _Game, plays: list[_Play]) -> dict[int, list[int | None]]:
-    """Each team's goalie at every play: the one of the shots around it, or none where those before and after differ."""
-    known: dict[int, list[int | None]] = {}
-    for team, other in ((game.home, game.away), (game.away, game.home)):
-        faced = [
-            play.details.get("goalieInNetId") if play.details.get("eventOwnerTeamId") == other else None
-            for play in plays
-        ]
-        before: list[int | None] = []
-        after: list[int | None] = []
-        for order, out in ((faced, before), (faced[::-1], after)):
-            last = None
-            for goalie in order:
-                last = goalie or last
-                out.append(last)
-        after.reverse()
-        known[team] = [a if a == b or b is None else b if a is None else None for a, b in zip(before, after)]
+def _faced_goalie(game: _Game, play: _Play, team: int, other: int) -> int | None:
+    """Only a shot against this side can establish its goalie for nearby plays."""
+    if ("goalie", 1, "goalieInNetId") not in _ROLES.get(play.kind, ()):
+        return None
+    goalie = play.details.get("goalieInNetId")
+    if goalie is None or play.period_type == "SO" or play.details.get("eventOwnerTeamId") != other:
+        return None
+    if isinstance(goalie, str) and goalie.isdecimal():
+        goalie = int(goalie)
+    if not isinstance(goalie, int) or goalie <= 0 or isinstance(goalie, bool):
+        return None
+    code = play.raw.get("situationCode")
+    if code and len(code) == 4 and code[3 if team == game.home else 0] == "0":
+        return None
+    player = game.people.get(goalie, {})
+    if player.get("teamId") not in (None, team) or player.get("positionCode") not in (None, "G"):
+        return None
+    return goalie
+
+
+def _goalie_gaps(faced: list[int | None]) -> list[int | None]:
+    """Carry one-sided evidence at the edges but leave a gap between distinct goalies."""
+    known: list[int | None] = []
+    previous = None
+    for goalie in faced:
+        previous = goalie or previous
+        known.append(previous)
+    following = None
+    for i in range(len(faced) - 1, -1, -1):
+        following = faced[i] or following
+        if known[i] is None:
+            known[i] = following
+        elif following is not None and known[i] != following:
+            known[i] = None
     return known
+
+
+def _known_goalies(game: _Game, plays: list[_Play]) -> dict[int, list[int | None]]:
+    """Keep the same event indices in both passes, including plays with no observation."""
+    return {
+        team: _goalie_gaps([_faced_goalie(game, play, team, other) for play in plays])
+        for team, other in ((game.home, game.away), (game.away, game.home))
+    }
 
 
 def _goalie(game: _Game, team: int, in_net: bool | None, on_ice: list[int], known: int | None) -> int | None:
@@ -365,8 +390,8 @@ def _hockey_event(
     goalies = {
         team: None
         if shootout
-        else _goalie(game, team, None if nets[team] is None else nets[team] == 1, on_ice.get(team, []), goalie)
-        for team, goalie in zip((game.home, game.away), known)
+        else _goalie(game, team, None if nets[team] is None else nets[team] == 1, on_ice.get(team, []), known[i])
+        for i, team in enumerate((game.home, game.away))
     }
     facing = game.away if details.get("eventOwnerTeamId") == game.home else game.home
     penalty = play.kind == "penalty"

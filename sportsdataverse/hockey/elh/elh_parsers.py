@@ -609,6 +609,16 @@ def parse_elh_shots(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     return _frame(rows, _SHOTS, return_as_pandas)
 
 
+def _minute_totals(raw: Any) -> dict[int, int | None]:
+    """Normalize minute keys before joining the two cumulative series."""
+    totals: dict[int, int | None] = {}
+    for key, count in _dict(raw).items():
+        minute = _int(key)
+        if minute is not None and (minute not in totals or key == str(minute)):
+            totals[minute] = _int(count)
+    return totals
+
+
 def parse_elh_events(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     """Per-minute cumulative shots (``visualization/events/{id}.json``): one row per team and game minute.
 
@@ -639,23 +649,21 @@ def parse_elh_events(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
     body = _dict(raw)
-    rows = []
+    rows: list[dict[str, Any]] = []
     for key, side in _SIDES:
         team = _dict(body.get(key))
-        shots, on_goal = _dict(team.get("shots")), _dict(team.get("shotsOnGoal"))
-        minutes = sorted({m for m in (_int(k) for k in (*shots, *on_goal)) if m is not None})
-        for minute in minutes:
-            rows.append(
-                {
-                    "start_date": _str(body.get("startDate")),
-                    "team_side": side,
-                    "team_name": _str(team.get("teamName")),
-                    "team_score": _int(team.get("score")),
-                    "minute": minute,
-                    "shots": _int(shots.get(str(minute))),
-                    "shots_on_goal": _int(on_goal.get(str(minute))),
-                }
-            )
+        shots = _minute_totals(team.get("shots"))
+        on_goal = _minute_totals(team.get("shotsOnGoal"))
+        context = {
+            "start_date": _str(body.get("startDate")),
+            "team_side": side,
+            "team_name": _str(team.get("teamName")),
+            "team_score": _int(team.get("score")),
+        }
+        rows.extend(
+            {**context, "minute": minute, "shots": shots.get(minute), "shots_on_goal": on_goal.get(minute)}
+            for minute in sorted(shots.keys() | on_goal.keys())
+        )
     return _frame(rows, _EVENTS, return_as_pandas)
 
 

@@ -9,6 +9,7 @@ projection for season *Y* only ever sees rows with ``season < Y``.
 
 from __future__ import annotations
 
+import warnings as _warnings
 from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
@@ -67,15 +68,19 @@ def aging_curve(player_seasons: pl.DataFrame, *, metric: str = "xwoba", min_pa: 
     """
     prev = player_seasons.select(
         pl.col("batter"),
-        pl.col("age").alias("_age_from"),
+        (pl.col("season") + 1).alias("season"),
         (pl.col("age") + 1).alias("age"),
         pl.col(metric).alias("_metric_from"),
         pl.col("pa").alias("_pa_from"),
     )
     cur = player_seasons.select(
-        pl.col("batter"), pl.col("age"), pl.col(metric).alias("_metric_to"), pl.col("pa").alias("_pa_to")
+        pl.col("batter"),
+        pl.col("season"),
+        pl.col("age"),
+        pl.col(metric).alias("_metric_to"),
+        pl.col("pa").alias("_pa_to"),
     )
-    pairs = prev.join(cur, on=["batter", "age"], how="inner").filter(
+    pairs = prev.join(cur, on=["batter", "season", "age"], how="inner").filter(
         (pl.col("_pa_from") >= min_pa) & (pl.col("_pa_to") >= min_pa)
     )
     if pairs.height == 0:
@@ -130,7 +135,7 @@ def marcel_projection(
             computed as the PA-weighted mean of the as-of history.
 
     Returns:
-        One row per ``batter``: ``proj_xwoba``, ``proj_pa`` (Float64).
+        One row per ``batter``: ``age`` in the target season, ``proj_xwoba``, ``proj_pa`` (Float64).
 
     Example:
         Quick start::
@@ -142,7 +147,7 @@ def marcel_projection(
     """
     asof = as_of_seasons_split(player_seasons, target_season)
     if asof.height == 0:
-        return pl.DataFrame(schema={"batter": pl.Int64, "proj_xwoba": pl.Float64, "proj_pa": pl.Float64})
+        return pl.DataFrame(schema=_PROJECTION_SCHEMA)
 
     if league_xwoba is None:
         league_xwoba = float((asof["xwoba"] * asof["pa"]).sum() / asof["pa"].sum())
@@ -161,14 +166,13 @@ def marcel_projection(
         (pl.col("xwoba") * pl.col("_w")).sum().alias("_wsum"),
         pl.col("_w").sum().alias("_wtotal"),
         pl.col("pa").sum().alias("_recent_pa"),
-        pl.col("age").sort_by("season", descending=True).first().alias("_last_age"),
+        (pl.col("age") + pl.col("_years_back")).sort_by("season", descending=True).first().alias("_target_age"),
     )
     per_batter = per_batter.with_columns(
         (
             (pl.col("_wsum") + pl.lit(league_xwoba) * pl.lit(regression_pa))
             / (pl.col("_wtotal") + pl.lit(regression_pa))
         ).alias("_regressed_xwoba"),
-        (pl.col("_last_age") + 1).alias("_target_age"),
     )
 
     aging_lookup = aging.select(pl.col("age"), pl.col("delta"))
@@ -181,6 +185,36 @@ def marcel_projection(
         pl.col("_recent_pa").cast(pl.Float64).alias("proj_pa"),
         pl.col("_target_age").alias("age"),
     ).select("batter", "age", "proj_xwoba", "proj_pa")
+
+
+def _projection_history(target_season: int) -> pl.DataFrame:
+    """Use only the requested calendar seasons, without compressing gaps in the weight schedule."""
+    frames: list[pl.DataFrame] = []
+    missing: list[int] = []
+    for year in range(target_season - 3, target_season):
+        frame = mlb_expected_stats(f"{year}-01-01", f"{year}-12-01", season_type="regular")
+        if frame.is_empty():
+            missing.append(year)
+        elif "season" not in frame.columns or frame["season"].unique().to_list() != [year]:
+            raise ValueError(f"mlb_batter_projection: unexpected season in expected stats for {year}")
+        elif frame["batter"].is_duplicated().any():
+            raise ValueError(f"mlb_batter_projection: repeated batter in expected stats for {year}")
+        else:
+            frames.append(frame)
+    if missing:
+        _warnings.warn(f"mlb_batter_projection: no expected stats for seasons {missing}", UserWarning, stacklevel=3)
+    if not frames:
+        return pl.DataFrame()
+    history = pl.concat(frames, how="diagonal_relaxed")
+    if "age" not in history.columns:
+        _warnings.warn(
+            "Expected stats omit age. Returning null ages and unadjusted estimates. "
+            "Pass history with ages to apply the aging curve.",
+            UserWarning,
+            stacklevel=3,
+        )
+        history = history.with_columns(pl.lit(None, dtype=pl.Int64).alias("age"))
+    return history
 
 
 @overload
@@ -201,9 +235,10 @@ def mlb_batter_projection(
 
     If ``history`` is ``None``, builds player-season xwOBA history via
     :func:`sportsdataverse.mlb.mlb_expected_stats.mlb_expected_stats` across
-    the three seasons before ``target_season`` (ages must already be present
-    on a supplied ``history`` frame -- this convenience path is intended for
-    callers who already maintain an age-joined roster history).
+    the three preceding seasons. A warning identifies empty seasons. Each
+    batter contributes only observed seasons, weighted by calendar distance.
+    Expected stats lack age, so automatic estimates warn, return null ages
+    and omit the age adjustment. Supply age-joined history for that adjustment.
 
     Season type: the projection is regular season only, by construction. It
     reads ``mlb_expected_stats`` history, which is built from regular-season
@@ -244,12 +279,9 @@ def mlb_batter_projection(
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
     if history is None:
-        frames = []
-        for yr in (target_season - 3, target_season - 2, target_season - 1):
-            frames.append(mlb_expected_stats(f"{yr}-01-01", f"{yr}-12-01", season_type="regular"))
-        history = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
+        history = _projection_history(target_season)
 
-    if history is None or history.height == 0:
+    if history.is_empty():
         empty = pl.DataFrame(schema=_PROJECTION_SCHEMA)
         if return_as_pandas:
             return empty.to_pandas()

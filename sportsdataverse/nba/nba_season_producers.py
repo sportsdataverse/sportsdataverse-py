@@ -189,10 +189,13 @@ def _category_rows(
     cat: dict, chosen: dict, ident: dict, season_int: int, athlete_id: int | str
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    vals = [_rel_chr(v) for v in (chosen.get("stats") or [])]
-    n = len(vals)
-    if n == 0:
+    stats = chosen.get("stats")
+    if not stats:
         return []
+    # These arrays share an ordinal, including explicit nulls. A shortened
+    # value row must not erase trailing stats identified by name or label.
+    n = max(len(stats), len(cat.get("names") or []), len(cat.get("labels") or []))
+    vals = _pad(stats, n)
 
     cat_name = _coalesce_chr(cat.get("name"), cat.get("displayName"))
     labels = _pad(cat.get("labels"), n)
@@ -246,7 +249,9 @@ def helper_nba_player_season_stats(
     down to the ones tagged with the requested ``season`` year; when a player
     was traded mid-season ESPN ships one stint per team plus a whole-season
     "Totals" row (``teamSlug`` containing ``"Totals"``, case-insensitive) --
-    the Totals row is preferred, falling back to the last stint.
+    the Totals row is preferred, falling back to the last stint. Missing
+    trailing values on a nonempty stat row retain their names and labels
+    with null values.
 
     Args:
         payload: One athlete's ``nba/player_season_stats/json/{athlete_id}.json``

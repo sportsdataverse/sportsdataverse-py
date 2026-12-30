@@ -868,3 +868,38 @@ def test_glickman_stern_predicts_before_observing_this_week(nfl_oracle):
     expected = predict(history, slate, None)
     assert len(expected) == slate.height > 0
     assert predict(history, slate.drop("home_margin"), None).equals(expected)
+
+
+@pytest.mark.parametrize("engine", ["elo", "gs"])
+def test_cfb_predictors_snapshot_adjustments_and_isolate_seasons(engine):
+    from sportsdataverse.wexp.backtest import elo_predictor
+    from sportsdataverse.wexp.elo import EloConfig
+    from sportsdataverse.wexp.engines import GSConfig, cfb_continuity_shifts, glickman_stern_predictor
+    from sportsdataverse.wexp.oracle_market import cfb_market_oracle_from_lines
+
+    def sample(name):
+        return pl.read_parquet(FIXDIR / f"cfb_{name}_sample.parquet")
+
+    games = cfb_market_oracle_from_lines(sample("line_odds"), sample("schedule"))
+    shifts = cfb_continuity_shifts(games, sample("talent"), sample("returning"), beta_talent=50, beta_returning=100)
+    build, config = (elo_predictor, EloConfig()) if engine == "elo" else (glickman_stern_predictor, GSConfig())
+    home = {2015: 0.0}
+    kwargs = {"hfa_by_season": home} if engine == "elo" else {}
+    original = shifts.clone()
+    predict = build(season_priors=shifts, **kwargs)
+    weeks = {}
+    expected = {}
+    for year in (2015, 2024):
+        season = games.filter(pl.col("season") == year)
+        history = season.filter(pl.col("week") == 1)
+        slate = season.filter(pl.col("week") == 2)
+        weeks[year] = history, slate
+        expected[year] = build(config, season_priors=original, **kwargs)(history, slate, None)
+        assert predict(history, slate, None).equals(expected[year])
+    assert shifts.equals(original) and home == {2015: 0.0}
+    shifts.replace_column(shifts.get_column_index("prior_shift"), -shifts["prior_shift"])
+    home.clear()
+    for year in (2024, 2015):
+        history, slate = weeks[year]
+        assert predict(history, slate, None).equals(expected[year])
+        assert not build(season_priors=shifts, **kwargs)(history, slate, None).equals(expected[year])

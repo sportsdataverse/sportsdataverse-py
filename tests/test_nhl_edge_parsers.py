@@ -347,3 +347,33 @@ def test_edge_nested_shot_location_drift_warns(json_normalize_flavour):
     drifted = {"all": {"shotLocationDetails": [zones[0], *map(str, zones[1:])]}}
     with pytest.warns(SchemaDriftWarning, match=r"parse_edge_shot_location: all\.shotLocationDetails"):
         assert parse_edge_shot_location(drifted).height == 0
+
+
+@pytest.mark.parametrize("n_seasons", [4, 5])
+def test_generic_edge_prefers_measurements_to_season_metadata(n_seasons):
+    from sportsdataverse.nhl.nhl_edge_parsers import parse_edge_payload
+
+    page = _load("skater_detail")
+    summary = {"sogSummary": page["sogSummary"]}
+    metadata = {"seasonsWithEdgeStats": page["seasonsWithEdgeStats"][:n_seasons]}
+    expected = parse_edge_payload(summary)
+    assert expected.height == 4
+    for body in ({**metadata, **summary}, {**summary, **metadata}):
+        actual = parse_edge_payload(body)
+        assert actual.schema == expected.schema
+        assert actual.equals(expected)
+        assert parse_edge_payload(body, return_as_pandas=True).equals(
+            parse_edge_payload(summary, return_as_pandas=True)
+        )
+
+
+def test_generic_edge_counts_only_records_and_retains_wire_order_on_ties():
+    from sportsdataverse.nhl.nhl_edge_parsers import parse_edge_payload
+
+    page = _load("goalie_comparison")
+    first = {"savePctg5v5Last10": page["savePctg5v5Last10"]}
+    second = {"savePctgLast10": page["savePctgLast10"]}
+    assert parse_edge_payload({**first, **second}).equals(parse_edge_payload(first))
+    assert parse_edge_payload({**second, **first}).equals(parse_edge_payload(second))
+    padded = [None, *page["savePctg5v5Last10"][:-1], None]
+    assert parse_edge_payload({"savePctg5v5Last10": padded, **second}).equals(parse_edge_payload(second))
