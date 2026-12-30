@@ -47,3 +47,14 @@ def test_missing_game_identifier_requires_review():
     result = review(game)
     assert result["failures"]["game_pk"] == "invalid"
     assert result["status"] == "review"
+
+
+def test_one_sided_feed_does_not_supply_zero_batting_counts():
+    game = json.loads(gzip.decompress(_GAME.read_bytes()))
+    plays = game["mlb"]["liveData"]["plays"]
+    plays["allPlays"] = [p for p in plays["allPlays"] if p["about"]["halfInning"] == "top"]
+    report = review(game)
+    assert report["status"] == "review"
+    assert report["failures"]["plays_home"] == "no_plate_appearances"
+    hits = {r["side"]: r["values"]["plays"] for r in report["rows"] if r["stat"] == "h"}
+    assert hits["away"] > 0 and hits["home"] is None

@@ -240,3 +240,11 @@ def test_missing_result_text_cannot_reduce_the_play_count(text: object) -> None:
     payload["plays"][0]["text"] = text
     with pytest.raises(ValueError, match="missing ESPN Play Result text"):
         diamond.espn_plays(payload, "g")
+
+
+def test_null_softball_marker_cannot_hide_a_score_change():
+    payload = _payload(SOFTBALL)
+    marker = next(p for p in payload["plays"] if p["text"] is None)
+    marker["awayScore"] += 1
+    with pytest.raises(ValueError, match="missing ESPN Play Result text"):
+        diamond.espn_plays(payload, "g")

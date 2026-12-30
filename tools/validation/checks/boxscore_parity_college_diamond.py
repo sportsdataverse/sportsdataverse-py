@@ -209,6 +209,32 @@ def espn_box(payload: Mapping[str, Any], game_id: str) -> "tuple[pl.DataFrame, p
     return team, player
 
 
+def _inning_marker(plays: list[dict[str, Any]], index: int) -> bool:
+    """ESPN softball sometimes emits a null description at the side change."""
+    p = plays[index]
+    if (
+        index == 0
+        or index + 1 >= len(plays)
+        or "text" not in p
+        or p["text"] is not None
+        or _whole(p.get("outs")) != 0
+        or plays[index + 1].get("period") != p.get("period")
+    ):
+        return False
+    prev = plays[index - 1]
+    period = p.get("period") or {}
+    before = prev.get("period") or {}
+    if before == period:
+        return _whole(prev.get("outs")) == 0 and bool(
+            re.fullmatch(r".+ in (?:left|right|center) field[.]", str(prev.get("text")))
+        )
+    inning = _whole(period.get("number"))
+    if not inning or _whole(prev.get("outs")) != 3:
+        return False
+    top = period.get("type") == "Top"
+    return before.get("type") == ("Bottom" if top else "Top") and _whole(before.get("number")) == inning - int(top)
+
+
 def espn_plays(payload: Mapping[str, Any], game_id: str) -> pl.DataFrame:
     """ESPN's play rows read by the stats.ncaa.org play parser.
 
@@ -221,11 +247,21 @@ def espn_plays(payload: Mapping[str, Any], game_id: str) -> pl.DataFrame:
         outs in the half-inning beside the play. Empty when the game has no plays.
     """
     rows, outs = [], []
-    for p in payload.get("plays") or []:
+    plays = payload.get("plays") or []
+    for i, p in enumerate(plays):
         half = str((p.get("period") or {}).get("type") or "").lower()
         if (p.get("type") or {}).get("text") != "Play Result":
             continue
         if not isinstance(p.get("text"), str) or not p["text"].strip():
+            if (
+                half in ("top", "bottom")
+                and _whole((p.get("period") or {}).get("number"))
+                and _inning_marker(plays, i)
+                and all(
+                    _whole(p.get(k)) is not None and p[k] == plays[i - 1].get(k) for k in ("awayScore", "homeScore")
+                )
+            ):
+                continue
             raise ValueError(f"{game_id}: missing ESPN Play Result text")
         inning = _whole((p.get("period") or {}).get("number"))
         if half not in ("top", "bottom") or not inning:

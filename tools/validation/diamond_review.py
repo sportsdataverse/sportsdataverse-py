@@ -47,6 +47,15 @@ def review(game: dict[str, Any]) -> dict[str, Any]:
             pl.exceptions.PolarsError,
         ) as exc:
             failures[source] = type(exc).__name__
+    # The play reader also serves isolated runner and fielding examples.
+    # A whole-game comparison needs actual plate appearances for both sides.
+    if "plays" in lines:
+        for side in ("away", "home"):
+            if not lines["plays"][side]["pa"]:
+                lines["plays"][side] = {k: v for k, v in lines["plays"][side].items() if k == "e"}
+                other = "home" if side == "away" else "away"
+                lines["plays"][other].pop("e", None)
+                failures[f"plays_{side}"] = "no_plate_appearances"
     mlb = game.get("mlb")
     pk = mlb.get("gamePk") if isinstance(mlb, dict) else None
     if not isinstance(pk, int) or isinstance(pk, bool) or pk <= 0:
