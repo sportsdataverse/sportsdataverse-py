@@ -149,6 +149,17 @@ def _opposing_teams(frame: pl.DataFrame) -> pl.DataFrame:
     return distinct.filter(pl.len().over("game_id", "player_id") > 1)
 
 
+def _bounds(stats: list[str], nonnegative: list[str], at_most: list[tuple[str, str]]) -> list[tuple[str, str | None]]:
+    bounds: list[tuple[str, str | None]] = [(field, None) for field in nonnegative]
+    for pair in at_most:
+        if len(pair) != 2 or pair[0] == pair[1]:
+            raise ValueError("Provide two different count fields per bound")
+        bounds.append((pair[0], pair[1]))
+    if len(set(bounds)) != len(bounds) or any(a not in stats or (b is not None and b not in stats) for a, b in bounds):
+        raise ValueError("Bounds must be distinct and use requested stats")
+    return bounds
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -162,6 +173,8 @@ def audit(
     matchups: bool = False,
     final_score: str | None = None,
     one_team: bool = False,
+    nonnegative: list[str] | None = None,
+    at_most: list[tuple[str, str]] | None = None,
 ) -> pl.DataFrame:
     """Return every ambiguous key, gap and difference, never treating absence as a measured zero.
 
@@ -227,6 +240,19 @@ def audit(
         if rebuilt.schema[key] != official.schema[key]:
             raise TypeError(f"{key} types differ: {rebuilt.schema[key]} vs {official.schema[key]}")
     left, right = clean(rebuilt, "rebuilt"), clean(official, "official")
+    for field, limit in _bounds(stats, nonnegative or [], at_most or []):
+        name = f"{field} <= {limit}" if limit is not None else f"{field} >= 0"
+        for label, frame in [("rebuilt", left), ("official", right)]:
+            measured = _number(field, frame.schema[field])
+            bound = _number(limit, frame.schema[limit]) if limit is not None else pl.lit(0)
+            rows = frame.select(
+                *keys,
+                _pbp=c(field),
+                _box=c(limit) if limit is not None else pl.lit(0),
+                _failed=measured > bound if limit is not None else measured < bound,
+            )
+            record(rows.filter(c("_failed").is_null()), f"{label}_bound_unverified", name)
+            record(rows.filter(c("_failed")), f"{label}_bound", name)
     if one_team:
         if not player:
             raise ValueError("One-team checks require player data")
@@ -377,6 +403,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--expected-keys", type=Path, help="Independent game/team or game/team/player keys")
     parser.add_argument("--team-totals", type=Path, help="Team boxes with the same additive player stat names")
     parser.add_argument("--stats", nargs="+", required=True)
+    parser.add_argument(
+        "--nonnegative", action="append", metavar="STAT", help="Require a nonnegative count. Repeatable"
+    )
+    parser.add_argument(
+        "--at-most",
+        action="append",
+        nargs=2,
+        metavar=("STAT", "LIMIT_STAT"),
+        help="Check a count against another stat. Repeatable",
+    )
     parser.add_argument("--player", action="store_true")
     parser.add_argument("--one-team", action="store_true", help="Require a single team per game and player ID")
     parser.add_argument("--out", type=Path, required=True)
@@ -390,6 +426,8 @@ def main(argv: list[str] | None = None) -> int:
             args.stats,
             player=args.player,
             one_team=args.one_team,
+            nonnegative=args.nonnegative,
+            at_most=args.at_most,
             matchups=args.matchups,
             final_score=args.final_score,
             expected=pl.read_parquet(args.expected) if args.expected else None,

@@ -764,3 +764,23 @@ def test_roster_side_checks(league):
         run(box, pl.concat([keys, swapped.select(keys.columns)]))
     with pytest.raises(ValueError, match="scheduled sides"):
         run(box, keys.slice(0, 1))
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_bounds_find_shared_errors_without_inventing_counts(league):
+    box = pl.read_parquet(FIX / f"{league}_team_box.parquet")
+    made, attempt = "field_goals_made", "field_goals_attempted"
+
+    def run(frame):
+        return qa.audit(frame, frame, [made, attempt], nonnegative=[made], at_most=[(made, attempt)])
+
+    assert run(box).is_empty()
+    exceeded = run(box.with_columns((pl.col(attempt) + 1).alias(made)))
+    assert set(exceeded["kind"]) == {"official_bound", "rebuilt_bound"}
+    assert all(int(x) == int(y) + 1 for x, y in exceeded.select("rebuilt", "official").iter_rows())
+    assert run(box.with_columns(pl.lit(-1).alias(made))).height == box.height * 2
+    assert "official_bound_unverified" in run(box.with_columns(pl.lit(None).alias(made)))["kind"]
+    with pytest.raises(ValueError, match="Bounds"):
+        qa.audit(box, box, [made], at_most=[(made, attempt)])
+    with pytest.raises(ValueError, match="Bounds"):
+        qa.audit(box, box, [made], nonnegative=[made, made])
