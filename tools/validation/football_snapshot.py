@@ -73,6 +73,25 @@ def _unique(pairs: list[tuple[str, object]]) -> dict:
     return data
 
 
+def _valid_error(label: str, detail: dict, rows: int) -> bool:
+    """Keep dataset-level schema findings separate from sampled row violations."""
+    if not isinstance(label, str) or not isinstance(detail, dict) or not {"violations", "sample"} <= detail.keys():
+        return False
+    check, _, name = label.partition("/")
+    message = detail.get("message")
+    if not name.strip() or not isinstance(message, str) or not message.strip():
+        return False
+    count, sample = detail["violations"], detail["sample"]
+    if count is not None and not (type(count) is int or (type(count) is float and count.is_integer())):
+        return False
+    if sample is not None and (not isinstance(sample, list) or not all(isinstance(r, dict) and r for r in sample)):
+        return False
+    if check == "schema_contract":
+        # Missing columns have no row sample. The metric may count missing fields.
+        return count is None or count >= 0
+    return check == "definitional" and count is not None and sample is not None and 0 < len(sample) <= count <= rows
+
+
 def _validate_assets(assets: dict) -> None:
     if not isinstance(assets, dict) or not assets:
         raise ValueError("empty or invalid release snapshot")
@@ -89,18 +108,7 @@ def _validate_assets(assets: dict) -> None:
         if type(record.get("rows")) is not int or record["rows"] <= 0:
             raise ValueError(f"invalid row count for {key}")
         if not isinstance(record.get("errors"), dict) or any(
-            not label.strip()
-            or not isinstance(detail, dict)
-            or (
-                "sample" not in detail
-                or (
-                    not isinstance(detail["sample"], list)
-                    and not (label.startswith("schema_contract/") and detail["sample"] is None)
-                )
-            )
-            or not isinstance(detail.get("message"), str)
-            or "violations" not in detail
-            for label, detail in record["errors"].items()
+            not _valid_error(label, detail, record["rows"]) for label, detail in record["errors"].items()
         ):
             raise ValueError(f"invalid errors for {key}")
 
@@ -116,13 +124,15 @@ def compare(before: dict, after: dict) -> list[dict]:
             continue
         record = {"asset": key, "before": old and old["sha256"], "after": new and new["sha256"]}
         if not old or not new:
-            evidence = new if new else old
+            evidence = after[key] if new else before[key]
             changes.append(
                 dict(record, status="added" if new else "missing", rows=evidence["rows"], errors=evidence["errors"])
             )
             continue
         delta = new["rows"] - old["rows"]
         if old["sha256"] == new["sha256"]:
+            if delta:
+                raise ValueError(f"conflicting row counts for identical release bytes: {key}")
             status = "same bytes, different validation"
         elif delta < 0:
             status = "fewer rows, check coverage"
@@ -144,7 +154,7 @@ def _validate_college_keys(frame: pl.DataFrame, season: int) -> None:
     # A double cannot identify ESPN's 18-digit plays, even where it happens to be unique.
     for key in _PLAY_KEYS:
         ids = frame[key]
-        if not ids.dtype.is_integer() or ids.null_count() or ids.min() <= 0:
+        if not ids.dtype.is_integer() or ids.null_count() or (ids <= 0).any():
             raise ValueError(f"Missing or invalid CFB play key {key}")
     if frame.select(_PLAY_KEYS).is_duplicated().any():
         raise ValueError("Missing or duplicate CFB play key")
@@ -232,7 +242,7 @@ def _college_error_keys(root: Path, assets: dict) -> list[dict]:
     tag = RELEASES["cfb_model_pbp"][0]
     rules = {f"definitional/{r.name}": r for r in RULES["cfb_model_pbp"]}
     keys = _PLAY_KEYS
-    rows = []
+    rows: list[dict] = []
     for asset, record in sorted(assets.items()):
         if not record["errors"]:
             continue
@@ -271,7 +281,7 @@ def _college_details(changes: list[dict], original: Path, replacement: Path) -> 
             if hashlib.sha256(raw).hexdigest() != digest:
                 raise ValueError(f"CFB snapshot mismatch for {path}")
             frames.append(pl.read_parquet(raw))
-        change["plays"] = _college_plays(*frames, season=int(asset.stem[-4:]))
+        change["plays"] = _college_plays(frames[0], frames[1], season=int(asset.stem[-4:]))
 
 
 def main() -> None:
