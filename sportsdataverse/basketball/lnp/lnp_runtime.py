@@ -16,8 +16,8 @@ Measured against the live site (2026-12-26):
 * The archive form checks a round against the rounds of the page it was sent from. Sent without that page's
   ``form_build_id``, a playoff round of an old season is answered with the newest season's first round under the old
   season's title. The key is always sent along, the echoed season and round are checked, and so is every game link.
-* The archive files some games under another round and leaves their own round empty (2001-02: round 25 is empty, its
-  games are under round 23). ``round`` stays what the site says.
+* The archive files some games under another round and leaves their own round empty (2001-02, seen 2026-12-29: round 25
+  is empty, its games are under round 23). ``round`` stays what the site says.
 """
 
 from __future__ import annotations
@@ -142,9 +142,10 @@ def _archive_round(path: str, page: dict[str, Any], choice: str, round_: str) ->
 def _missing(games: Rows, rounds: int) -> str:
     """What a competition of so many rounds lacks when every team plays once a round; empty when it is whole.
 
-    The teams are those of the games themselves, so a team without a single game is not noticed. As many games for each
-    team as there are rounds, and no game twice (by number, or by day and teams), is half as many games as teams, times
-    the rounds. With an odd number of teams one rests each round: never whole.
+    The teams are those of the games themselves. As many games for each team as there are rounds, and no game twice (by
+    number, or by day and teams), is half as many games as teams, times the rounds. With an odd number of teams one
+    rests each round: never whole. Not noticed: a missing group of teams that only play each other, and a game that is
+    there once more with another number and day in the place of a missing one.
     """
     if not games:
         return "no other round has games"
@@ -164,7 +165,8 @@ def _archived_competition(page: dict[str, Any], season: int, competition: str) -
     """Every game of a competition from the archive form, one request a round.
 
     A numbered round without games is accepted only when the other rounds hold its games (:func:`_missing`). When the
-    first and the last round are both empty, the rounds between are not asked for: the site holds no game then.
+    first and the last round are both empty, the rounds between are not asked for, and the competition counts as one
+    without games. That is an assumption: it saves a request a round for the seasons the site only lists.
     """
     choice = f"{_p.season_code(season)}-{competition}"
     where = f"{_ARCHIVE}: {choice}"
@@ -182,7 +184,7 @@ def _archived_competition(page: dict[str, Any], season: int, competition: str) -
             if not games and not hollow:
                 page = last = _archive_round(_ARCHIVE, page, choice, list(rounds)[-1])
                 if not _read(where, _p._archive_games, page, season, competition, page["round"]):
-                    return []  # the site lists the season and holds none of its games
+                    return []  # taken for a season that the site lists without holding its games
             hollow.append(round_)
         if not found and rounds[round_].endswith("Gara 1"):  # later games of a series may not have been needed
             empty.append(rounds[round_])
@@ -197,7 +199,8 @@ def _archived_competition(page: dict[str, Any], season: int, competition: str) -
         usual = len(numbered) // count
         more = ", ".join(f"round {r} has {n}" for r, n in sizes.items() if n > usual)
         warnings.warn(
-            f"{where}: listed without games: round {', '.join(hollow)}; their games are under rounds with more than {usual}: {more}",
+            f"{where}: listed without games: round {', '.join(hollow)}; "
+            f"their games are under rounds with more than {usual}: {more}",
             UserWarning,
             stacklevel=7,
         )
@@ -316,8 +319,10 @@ def _schedule(season: int) -> Rows:
     listed = [choice.removeprefix(prefix) for choice in page["menu"] if choice.startswith(prefix)]
     competitions = [c for c in listed if not _NOT_LEAGUE.search(c)]
     links = [link for link in page["postseason"] if link.startswith(f"/serie/1/playoff-playout/{season}/")]
+    games: Rows = []
     if competitions:
-        games = [game for c in competitions for game in _listed(page, season, c)]
+        for competition in competitions:  # a comprehension is a frame of its own before Python 3.12: see stacklevel
+            games += _listed(page, season, competition)
         if not any(_POSTSEASON.fullmatch(c) for c in competitions):
             if links:
                 games += _postseason(links, season, set(competitions))

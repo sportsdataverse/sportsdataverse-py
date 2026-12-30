@@ -1087,11 +1087,11 @@ def test_an_empty_first_round_does_not_drop_the_competition(monkeypatch):
 
     def answer(path, page, choice, round_):
         asked.append(round_)
-        return {**first, "round": round_, "table": first["table"][:1] if round_ == "1" else first["table"]}
+        return {**first, "round": round_, "table": first["table"][:1] if round_ in ("1", "2") else first["table"]}
 
     monkeypatch.setattr(R, "_archive_post", lambda *a: first)
     monkeypatch.setattr(R, "_archive_round", answer)
-    with pytest.raises(AssetFetchError, match="listed without games: round 1; 7 different games of 210"):
+    with pytest.raises(AssetFetchError, match="listed without games: round 1, 2; 7 different games of 210"):
         R._archived_competition(first, 2002, "italega2")
     assert asked == ["1", "30", *map(str, range(2, 30))]  # no round twice
 
@@ -1182,6 +1182,47 @@ def test_an_empty_round_with_a_game_under_two_numbers(site, rounds_2002):
     rounds_2002["27"][0] = re.sub(r"italega2_\d+", number, rounds_2002["1"][0])
     with pytest.raises(AssetFetchError, match="209 different games of 210; teams without 30 games: none$"):
         _season_2002(site, rounds_2002)
+
+
+def test_an_empty_first_round_asks_with_the_key_of_the_page_before(site, rounds_2002):
+    """The last round's page comes second then, and the rounds after it are asked from that page."""
+    rounds_2002["2"] += rounds_2002["1"]
+    rounds_2002["1"] = []
+    menu = P._archive_page(gen.text("archive.html"))
+    sent = []
+
+    def answer(path, f):
+        sent.append((f["round"], f["form_build_id"]))
+        page = _page_2002(rounds_2002, f["round"])
+        return 200, re.sub(r'(name="form_build_id" value=")[^"]+', rf"\g<1>key-of-{f['round']}", page)
+
+    site(answer)
+    with pytest.warns(
+        UserWarning, match="round 1, 25, 26; their games are under rounds with more than 7: round 2 has 14, "
+    ):
+        assert len(R._archived_competition(menu, 2002, "italega2")) == 210
+    order = ["1", "30", *map(str, range(2, 30))]
+    assert sent == list(zip(order, [menu["form"]["form_build_id"], *(f"key-of-{r}" for r in order[:-1])]))
+
+
+def test_named_rounds_do_not_count_for_the_season(monkeypatch, rounds_2002):
+    """Two rounds of a season, the first empty and both under the second, and a final."""
+    pages = {"1": "25", "2": "23", "f1": "5"}
+    pages = {new: P._archive_page(_page_2002(rounds_2002, old)) for new, old in pages.items()}
+    menu = {"rounds": {"1": "1", "2": "2", "f1": "Finale Gara 1"}}
+    pages = {r: {**page, **menu, "round": r} for r, page in pages.items()}
+    monkeypatch.setattr(R, "_archive_post", lambda *a: pages["1"])
+    monkeypatch.setattr(R, "_archive_round", lambda path, page, choice, r: pages[r])
+    with pytest.warns(UserWarning, match="round 1; their games are under rounds with more than 7: round 2 has 14$"):
+        assert len(R._archived_competition(pages["1"], 2002, "italega2")) == 21
+
+
+def test_the_warning_points_at_the_caller(site, rounds_2002):
+    menu = gen.text("archive.html").replace("x0102-italega2_ply", "x0102-ita3_ply")  # without its playoffs
+    site(lambda path, f: (200, _page_2002(rounds_2002, f["round"]) if f else menu))
+    with pytest.warns(UserWarning, match="round 25, 26; their games") as seen:
+        assert pkg.lnp_schedule(season=2002).height == 210
+    assert [w.filename for w in seen] == [__file__]
 
 
 def test_only_a_named_round_has_games(monkeypatch):
