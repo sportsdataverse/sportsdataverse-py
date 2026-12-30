@@ -86,3 +86,13 @@ def test_team_stat_rows_follow_the_recorded_categories(season: int, count: int) 
     assert partial.slice(1).equals(stats.slice(1, partial.height - 1))
     categories.clear()
     assert helper_wbb_team_season_stats(raw, season=season, team_id=52).is_empty()
+
+
+def test_malformed_siblings_preserve_all_reported_conference_rows(pair):
+    with gzip.open(FIX / "wbb_standings_2026_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        payload = json.load(fh)
+    entries = payload["children"][0]["standings"]["entries"]
+    entries[0]["stats"].insert(0, None)
+    entries.insert(1, None)
+    payload["children"].insert(0, None)
+    assert helper_wbb_standings(payload, season=2026).equals(pair[0])

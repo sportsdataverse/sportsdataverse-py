@@ -105,3 +105,25 @@ def test_draft_projection_empty(monkeypatch) -> None:
     monkeypatch.setattr(_mod, "_player_feature_frame", lambda years, division: empty)
     out = cfb_draft_projection(2023)
     assert out["players"].height == 0 and out["teams"].height == 0
+
+
+def test_no_eligible_class_needs_no_draft_or_production_load(monkeypatch):
+    from pathlib import Path
+
+    talent = importlib.import_module("sportsdataverse.cfb.cfb_roster_talent")
+    path = Path(__file__).parents[1] / "fixtures" / "cfb_projection" / "recruits_2014_2023.parquet"
+    recruits = pl.read_parquet(path).filter(pl.col("season") == 2023)
+    assert not recruits.is_empty()
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("no eligible class should require another data source")
+
+    monkeypatch.setattr(_mod, "load_draft_outcomes", unexpected)
+    monkeypatch.setattr(_mod, "_career_production", unexpected)
+    monkeypatch.setattr(talent, "load_recruit_classes", unexpected)
+    empty = _mod._player_feature_frame([], "fbs")
+    assert empty.is_empty()
+    assert empty.columns == ["draft_year", "team_id", "player_id", "player_name", *_mod._FEATURES, "drafted"]
+    for rows in (recruits, recruits.clear()):
+        monkeypatch.setattr(talent, "load_recruit_classes", lambda *args, data=rows, **kwargs: data)
+        assert _mod._player_feature_frame([2024], "fbs").equals(empty)

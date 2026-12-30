@@ -628,10 +628,7 @@ def clean_cfb_pbp(
     missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
     if missing:
         raise ValueError(f"clean_cfb_pbp() needs cfbfastR's play-by-play columns; missing: {', '.join(missing)}")
-    if "orig_play_type" in df.columns:
-        start = pl.coalesce("orig_play_type", "play_type")
-    else:
-        start = pl.col("play_type")
+    start = pl.coalesce("orig_play_type", "play_type") if "orig_play_type" in df.columns else pl.col("play_type")
     text = pl.col("play_text").cast(pl.String)
     out = df.with_columns(text, play_type=start.cast(pl.String), orig_play_type=start.cast(pl.String))
     out = _score_and_kick_flags(out, _fair_catch_rule(df, season))

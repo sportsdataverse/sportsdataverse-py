@@ -239,12 +239,14 @@ def _selections(payload: dict[str, Any]) -> _Iterator[tuple[dict, dict]]:
 def _merge_selection(number: int, prior: dict, pick: dict) -> dict:
     """A repeated selection cannot silently replace a team or athlete."""
 
-    def identity(row: dict) -> tuple[int | None, int | None]:
+    def identity(row: dict) -> tuple[int | None, int | None, int | None]:
         team = row.get("team")
         athlete = row.get("athlete")
         team_id = team.get("id") if isinstance(team, dict) else None
         athlete_id = athlete.get("id") if isinstance(athlete, dict) else None
-        return _coerce_int(team_id or row.get("teamId")), _coerce_int(athlete_id)
+        # Alternative IDs are a separate namespace. Compare like with like.
+        alternative = athlete.get("alternativeId") if isinstance(athlete, dict) else None
+        return _coerce_int(team_id or row.get("teamId")), _coerce_int(athlete_id), _coerce_int(alternative)
 
     for first, second in zip(identity(prior), identity(pick), strict=True):
         if first is not None and second is not None and first != second:
@@ -297,7 +299,7 @@ def _pick_to_row(
     if not isinstance(headshot, dict):
         headshot = {}
 
-    row: dict[str, Any] = {col: None for col in _OUTPUT_COLUMNS}
+    row: dict[str, Any] = dict.fromkeys(_OUTPUT_COLUMNS)
     row["season"] = int(season)
     row["round_number"] = _coerce_int(pick.get("round")) or round_default
     row["pick_number"] = _coerce_int(pick.get("pick"))

@@ -209,3 +209,16 @@ def test_pbp_without_season_type_raises(cfb_pbp, cfb_rosters, league, col):
 def test_unknown_league_raises(cfb_pbp, cfb_rosters):
     with pytest.raises(ValueError, match="league"):
         defense_vs_position(cfb_pbp, cfb_rosters, "nba")
+
+
+def test_cfb_hybrid_roster_falls_back_to_the_older_code(cfb_pbp, cfb_rosters, cfb):
+    from polars.testing import assert_frame_equal
+
+    # A blank current abbreviation must not hide an older position code.
+    hybrid = cfb_rosters.with_columns(
+        position=pl.col("position_abbreviation"),
+        position_abbreviation=pl.when(pl.col("position_abbreviation") == "TE")
+        .then(pl.lit(" - "))
+        .otherwise(pl.col("position_abbreviation")),
+    )
+    assert_frame_equal(defense_vs_position(cfb_pbp, hybrid, "cfb"), cfb)

@@ -624,9 +624,7 @@ def _record_drive(
     # drive success, both named metrics
     if _succeeded_by_first_down(drive, frame, tid):
         team["success_fd"] += 1
-    if yte and (yards / yte) >= 0.5:
-        team["success_ay"] += 1
-    elif result == "TD":
+    if result == "TD" or (yte and yards / yte >= 0.5):
         team["success_ay"] += 1
 
 

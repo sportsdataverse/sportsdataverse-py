@@ -1145,7 +1145,7 @@ def key_check(
         See Also:
             * :func:`flatten_json_iterative` -- flatten a whole payload instead
     """
-    if key in obj.keys():
+    if key in obj:
         return obj[key]
     return np.array([]) if replacement is _EMPTY_ARRAY else replacement
 
@@ -1202,6 +1202,27 @@ class ColumnJanitor:
             removed_in="0.4.0",
         )
         return self._df.rename({c: kebabize(c) for c in self._df.columns})
+
+
+def _unique_column_names(names: list[str]) -> list[str]:
+    """Disambiguate normalized columns without claiming a real suffixed field.
+
+    For example, x, x, x_2 becomes x, x_3, x_2. Keep the first occurrence
+    of every source name and the input order.
+    """
+    reserved = set(names)
+    if len(reserved) == len(names):
+        return names
+    counts: dict[str, int] = {}
+    out = []
+    for name in names:
+        suffix = counts.get(name, 0) + 1
+        if suffix > 1:
+            while f"{name}_{suffix}" in reserved:
+                suffix += 1
+        counts[name] = suffix
+        out.append(name if suffix == 1 else f"{name}_{suffix}")
+    return out
 
 
 def underscore(word: str) -> str:
@@ -1319,10 +1340,9 @@ def camelize(string: str, uppercase_first_letter: bool = True) -> str:
         See Also:
             * :func:`underscore` / :func:`kebabize` / :func:`camelize` -- the three case converters
     """
-    if uppercase_first_letter:
+    if uppercase_first_letter or not string:
         return re.sub(r"(?:^|_)(.)", lambda m: m.group(1).upper(), string)
-    else:
-        return string[0].lower() + camelize(string)[1:]
+    return string[0].lower() + camelize(string)[1:]
 
 
 class _ESPNResponse:

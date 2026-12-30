@@ -29,6 +29,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _cast_ids_int64, _pandas_ids
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 
 _LINESCORES = pl.List(pl.Struct({"value": pl.Float64, "displayValue": pl.String, "period": pl.Int64}))
 _RECORDS = pl.List(pl.Struct({"name": pl.String, "abbreviation": pl.String, "type": pl.String, "summary": pl.String}))
@@ -366,3 +367,37 @@ def _extract_home_away_nba(event: dict[str, Any], arg1: int, arg2: str) -> dict[
 def _extract_home_away_college(event: dict[str, Any], arg1: int, arg2: str) -> dict[str, Any]:
     """CFB and WBB use four periods and college records."""
     return _schedule_team(event, arg1, arg2, college=True, periods=4)
+
+
+def _calendar_frame(payload: dict, season: int | None, url_prefix: str, *, ondays: bool) -> pl.DataFrame:
+    """Preserve the two ESPN calendar layouts, including each endpoint's URL date format."""
+    if not isinstance(payload, dict):
+        raise _AssetFetchError("Expected an ESPN calendar object")
+    if ondays:
+        node = payload.get("eventDate")
+        key = "dates"
+    else:
+        leagues = payload.get("leagues")
+        node = leagues[0] if isinstance(leagues, list) and leagues else None
+        key = "calendar"
+    dates = node.get(key) if isinstance(node, dict) else None
+    if not isinstance(dates, list) or not all(isinstance(date, str) for date in dates):
+        raise _AssetFetchError(f"Expected an ESPN calendar with a list of {key}")
+
+    # An explicitly empty calendar is valid. Give it the same dtypes as a populated one.
+    if ondays:
+        frame = pl.DataFrame({"dates": dates}, schema={"dates": pl.String}).with_columns(
+            dateURL=pl.col("dates").str.slice(0, 10)
+        )
+    else:
+        date = pl.col("datetime").str.slice(0, 10)
+        frame = pl.DataFrame({"datetime": dates}, schema={"datetime": pl.String}).select(
+            pl.lit(season).alias("season"),
+            "datetime",
+            date=date,
+            year=date.str.slice(0, 4),
+            month=date.str.slice(5, 2),
+            day=date.str.slice(8, 2),
+            dateURL=date.str.replace_all("-", ""),
+        )
+    return frame.with_columns(url=url_prefix + pl.col("dateURL"))

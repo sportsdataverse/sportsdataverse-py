@@ -696,3 +696,12 @@ def test_positional_aware_filter_own_code_identity_sweep(index: int) -> None:
     code = lineup[index]["code"].lower()
     assert _test_positional_aware_filter(lineup, [{"filter": code, "pos": [index]}], []) is True
     assert _test_positional_aware_filter(lineup, [], [{"filter": code, "pos": [index]}]) is False
+
+
+def test_maryland_rule_outputs_are_independent_across_games():
+    fixture = load_fixture("position_utils_inputs.json")
+    first = apply_relative_positional_overrides(fixture["expectedResultUnsorted"], "Men_Maryland_2019/20")
+    second = apply_relative_positional_overrides(fixture["expectedResultUnsorted"], "Men_Maryland_2019/20")
+    assert first == second == fixture["expectedResult"]
+    assert first[2] is not second[2]
+    assert first[3] is not second[3]
