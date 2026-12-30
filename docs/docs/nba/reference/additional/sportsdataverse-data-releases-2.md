@@ -176,6 +176,8 @@ rows do not carry them, so every row says which file it came from.
 
 Since 2024-25 stats.nba.com leaves a traded player's later team out of most play types (offensive `cut`, `misc`,
 `offrebound`, `spotup`, `transition`; defensive `isolation`, `prballhandler`, `spotup`): never sum them.
+A few one-team players who signed during the season have the same gap, and 2023-24 lacks rows of any type for about
+a third of players. `poss / poss_pct` gives a player's full possessions with a team, so it shows what is missing.
 
 **Parameters**
 

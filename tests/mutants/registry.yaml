@@ -11289,6 +11289,16 @@
   expected: kill
   note: Fitting on every season would put the holdout seasons inside the centers they are scored against.
 
+- id: nm1031-synergy-covered-base
+  group: bb-play-style
+  finding: NM-1031
+  file: sportsdataverse/nba/nba_play_style.py
+  snippet: 'gap = (pl.col("_unlisted") - pl.col("_floor") > usual).fill_null(False)'
+  mutant: 'gap = pl.lit(False)'
+  test: tests/nba/test_nba_play_style.py -k test_covered_only_takes_a_traded_players_shares_over_the_team_that_lists_them
+  expected: kill
+  note: Without the gap test a traded player's spot-ups with one team are divided by both teams' possessions.
+
 - id: bb-ps-synergy-implied-total
   group: bb-play-style
   finding: BB-D20
