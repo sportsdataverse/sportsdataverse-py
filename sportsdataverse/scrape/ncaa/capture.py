@@ -535,7 +535,7 @@ def capture_tabs(
     """
     if tab not in OPTIONAL_PAGE_KEYS:
         raise ValueError(f"unknown tab {tab!r}; expected one of {OPTIONAL_PAGE_KEYS}")
-    todo = [c for c in contest_ids if _needs_tab(root, league, str(season), c, tab)]
+    todo = [c for c in dict.fromkeys(contest_ids) if _needs_tab(root, league, str(season), c, tab)]
     counts = {"captured": 0, "skipped": len(contest_ids) - len(todo), "unavailable": 0, "failed": 0}
     if not todo:
         return counts

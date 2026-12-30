@@ -429,6 +429,8 @@ def _season_game_pairs(espn_games: pl.DataFrame, alt_games: pl.DataFrame, to_esp
     """Require a unique game on both sides of the date and unordered team key."""
 
     def keyed(df: pl.DataFrame, home: str, away: str) -> pl.DataFrame:
+        # Horizontal min/max ignore nulls. A lone team is not a usable pair.
+        df = df.filter(pl.col(home) != pl.col(away))
         lo, hi = pl.min_horizontal(home, away), pl.max_horizontal(home, away)
         return df.with_columns(
             pl.concat_str([pl.col("game_date").cast(pl.Utf8), lo.cast(pl.Utf8), hi.cast(pl.Utf8)], separator="|").alias(
