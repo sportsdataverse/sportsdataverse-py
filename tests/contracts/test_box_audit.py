@@ -439,3 +439,23 @@ def test_opposing_player_gaps_are_grouped_by_game_side_and_stat(tmp_path):
     partial = side.with_columns(points=pl.col("points") + pl.Series([1, -2, 0]))
     diff = qa.audit(partial, side, ["points"], player=True)
     assert box_audit_summary._offsets(diff)["partially_offset"] == 1
+
+
+def test_json_summary_retains_partial_evidence_without_overwriting_it(tmp_path, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    qa.review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    report = tmp_path / "receipt.json"
+    args = [str(tmp_path), "--json-out", str(report)]
+    assert box_audit_summary.main([*args, "--require-complete"]) == 2
+    saved = report.read_bytes()
+    result = json.loads(saved)
+    assert result["version"] == 1 and result["complete"] is False
+    assert (result["checked"], result["unverified"], result["affected"], result["findings"]) == (1, 18, 1, 1)
+    assert result["levels"]["ESPN wbb-player"] == {"verified": False}
+    table = result["levels"]["ESPN nba-team"]
+    assert table["verified"] and table["impact"]["missing_rows"] == 1
+    assert not table["opposing"] and not table["differences"]
+    assert table["official"] == data.height and table["rebuilt"] == data.height - 1
+    qa.review(tmp_path, "ESPN nba", "team", data, data, ["team_score"])
+    assert box_audit_summary.main(args) == 2 and report.read_bytes() == saved

@@ -169,6 +169,41 @@ def _inning_index(plays: list[dict], innings: list[dict]) -> None:
         raise ValueError("Incomplete inning partition")
 
 
+def _runner_events(play: dict, cursor: int) -> None:
+    """Runner offsets address runners, while each runner's playIndex addresses playEvents."""
+    events, runners = play["playEvents"], play["runners"]
+    actions = play["actionIndex"]
+    # Not every action is indexed. Verify only the advertised references.
+    if (
+        not isinstance(actions, list)
+        or [_number(i) for i in actions] != sorted(set(actions))
+        or any(i >= len(events) or events[i]["type"] != "action" for i in actions)
+    ):
+        raise ValueError(f"Invalid action index at plate appearance {cursor}")
+    offsets = play["runnerIndex"]
+    if (
+        not isinstance(runners, list)
+        or not isinstance(offsets, list)
+        or [_number(i) for i in offsets] != list(range(len(runners)))
+    ):
+        raise ValueError(f"Invalid runner index at plate appearance {cursor}")
+    recorded: set[int] = set()
+    outs = _number(play["count"]["outs"])
+    if outs > 3:
+        raise ValueError(f"Impossible out count at plate appearance {cursor}")
+    for runner in runners:
+        if _number(runner["details"]["playIndex"]) >= len(events):
+            raise ValueError(f"Unlinked runner at plate appearance {cursor}")
+        movement = runner["movement"]
+        number = movement["outNumber"]
+        if movement["isOut"] is not (number is not None):
+            raise ValueError(f"Runner out marker disagrees at plate appearance {cursor}")
+        if number is not None:
+            if _number(number, 1) > outs or number in recorded:
+                raise ValueError(f"Invalid runner out number at plate appearance {cursor}")
+            recorded.add(number)
+
+
 def _event_index(play: dict, cursor: int) -> None:
     events = play["playEvents"]
     if not isinstance(events, list) or not isinstance(play["pitchIndex"], list):
@@ -185,6 +220,7 @@ def _event_index(play: dict, cursor: int) -> None:
             raise ValueError(f"Pitch classification mismatch at plate appearance {cursor}")
         if _number(event["index"]) != pos or (event["isPitch"] and pos not in indexed):
             raise ValueError(f"Unindexed event at plate appearance {cursor}")
+    _runner_events(play, cursor)
 
 
 def _pitch_counts(stats: dict, label: str) -> Counter:
