@@ -6,7 +6,8 @@ each over the repo's own schedule/manifest and its committed captures:
 * ``raw_integrity``: every listed capture is non-empty (from the listing, no
   reads), and each sampled capture parses, is not an empty payload, and carries
   the game id its filename names (or, for a family with ``inner_id_column``, the
-  id the schedule maps that filename to).
+  id the schedule maps that filename to). Configured final states must be present,
+  and all resolved id paths must agree. Integrity errors block baseline refresh.
 * ``raw_completeness``: every completed, due game of the scanned seasons has a
   capture in each family (ERROR, with a sample of missing ids), except those the
   source's ``known_missing`` explains; captures newer
@@ -166,13 +167,15 @@ def signature(payload: Any) -> dict[str, dict]:
             always: set[str] | None = None
             for elem in value[:LIST_ELEMENTS]:
                 if not isinstance(elem, dict):
+                    # A null or scalar row cannot satisfy an every-row key requirement.
+                    always = set()
                     continue
                 keys = {_child(ck) for ck in elem}
                 always = keys if always is None else always & keys
                 for ck, cv in elem.items():
                     types[_child(ck)].add(jtype(cv))
-            if types:
-                second[key + "[]"] = {"types": dict(types), "always": always or set()}
+            # Retain nonempty lists even if every object lost every child.
+            second[key + "[]"] = {"types": dict(types), "always": always or set()}
     return {"top": top, "second": second}
 
 
@@ -255,7 +258,7 @@ def unfinished(payload: Any, final: dict[str, Any] | None) -> str | None:
 
     Returns:
         ``None`` for a finished game, for a family without the config, and for a capture that carries no state
-        (a missing key is the schema check's finding).
+        (:func:`check_integrity` reports a missing configured state separately).
     """
     state = id_text(_resolve(payload, final["path"])) if final else None
     return state if final and state and state not in final["in"] else None
@@ -602,7 +605,7 @@ def check_integrity(
     """Empty blobs over the whole listing; parse / payload / final-state / id checks over the sample.
 
     Returns:
-        The findings and ``(id, signature)`` for every sampled capture that parsed and is final, in sample order.
+        The findings and ``(id, signature)`` for final captures with matching identities, in sample order.
     """
     out: list[Finding] = []
     loc = {"family": fam_name, "dir": fam["dir"]}
@@ -637,19 +640,27 @@ def check_integrity(
         if not payload:
             bad["empty payload"].append({"id": gid})
             continue
-        state = unfinished(payload, fam.get("final"))
-        if state is None:
-            sigs.append((gid, signature(payload)))
-        else:  # a pregame payload's keys say nothing about drift
+        final = fam.get("final")
+        state = unfinished(payload, final)
+        missing_state = bool(final) and not id_text(_resolve(payload, final["path"]))
+        if missing_state:
+            # A nested final-state key can disappear below the two levels covered by schema drift.
+            bad["missing game state"].append({"id": gid})
+        elif state is not None:
             bad["saved before the game was final"].append({"id": gid, "state": state})
-        if inner_col and gid not in expect_inner:
-            continue  # the schedule maps no inner id for this game; nothing to compare
-        want = expect_inner[gid] if inner_col else gid
-        got = inner_id(payload, fam["id_paths"])
-        if got is None:
+        ids = sorted({value for path in fam["id_paths"] if (value := id_text(_resolve(payload, path)))})
+        want = expect_inner.get(gid) if inner_col else gid
+        if not ids:
             bad["no game id inside"].append({"id": gid})
-        elif got != want:
-            bad["game id mismatch"].append({"id": gid, "expected": want, "inside": got})
+        elif len(ids) > 1:
+            bad["conflicting game ids"].append({"id": gid, "inside": ids})
+        elif not want:
+            bad["missing schedule game id"].append({"id": gid, "column": inner_col})
+        elif ids[0] != want:
+            bad["game id mismatch"].append({"id": gid, "expected": want, "inside": ids[0]})
+        elif state is None and not missing_state:
+            # A renamed capture cannot teach us the schema of the game it replaced.
+            sigs.append((gid, signature(payload)))
     for what, rows in bad.items():
         out.append(
             _finding(
@@ -1123,7 +1134,7 @@ def refresh(
         as_of: The reference date that picks the scanned seasons (default: today, UTC).
 
     Returns:
-        0 when written, 3 when refused: a key or type disappeared, a gated share
+        0 when written, 3 when refused: capture integrity failed, a key or type disappeared, a gated share
         fell from 1.0 (:func:`baseline_worse`), or an existing key gained a type
         (:func:`added_types`).
     """
@@ -1134,7 +1145,11 @@ def refresh(
         captured, _ = list_family(repo, fam, seasons)
         rand = int(cfg["baseline_sample"]) - int(cfg["sample_newest"])
         sample = _sample_for(cfg, fam, sched, captured, seasons, as_of, rand, f"baseline:{name}:{fam_name}")
-        _, sigs = check_integrity(cfg, fam_name, fam, repo, sched, captured, sample)
+        integrity, sigs = check_integrity(cfg, fam_name, fam, repo, sched, captured, sample)
+        if integrity:
+            for issue in integrity:
+                print(f"REFUSED: {name}/{fam_name}: {issue.message}")
+            return 3
         families[fam_name] = build_baseline([s for _, s in sigs])
         print(f"{name}/{fam_name}: {len(sigs)} captures measured")
     payload = {"source": name, "repo": cfg["repo"], "commit": repo.head(), "seasons": seasons, "families": families}

@@ -27,7 +27,19 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     actual = {name: str(dtype) for name, dtype in frame.schema.items()}
     expected_cols, actual_cols = set(ctx.schema), set(actual)
 
-    for col in sorted(expected_cols - actual_cols):
+    required = set(ctx.required_columns)
+    if required and frame.is_empty():
+        findings.append(
+            Finding(
+                "schema_contract",
+                Severity.ERROR,
+                ctx.domain,
+                dataset,
+                "no rows to validate required columns",
+                metric=0.0,
+            )
+        )
+    for col in sorted((expected_cols | required) - actual_cols):
         findings.append(
             Finding(
                 "schema_contract",
@@ -36,7 +48,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                 dataset,
                 f"missing column {col!r}",
                 locator={"column": col},
-                expected=ctx.schema[col],
+                expected=ctx.schema.get(col),
                 actual=None,
             )
         )
@@ -54,6 +66,18 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             )
         )
     for col, (lacking, files, added_later) in ctx.partial_columns.items():
+        if not 0 < lacking < files:
+            findings.append(
+                Finding(
+                    "schema_contract",
+                    Severity.ERROR,
+                    ctx.domain,
+                    dataset,
+                    f"invalid partial coverage for {col!r}: {lacking}/{files}",
+                    locator={"column": col},
+                )
+            )
+            continue
         # a column only the oldest files lack was added later (a WARN); a newer file dropping it is an ERROR
         how = "a newer season added it" if added_later else "a newer file dropped it or a file in between lacks it"
         findings.append(
@@ -85,7 +109,30 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                     actual=actual[col],
                 )
             )
-    for col in ctx.required_columns:
+    for col in sorted(required & actual_cols):
+        series = frame.get_column(col)
+        if series.dtype == pl.String:
+            invalid = series.str.strip_chars().eq("")
+            reason = "blank"
+        elif series.dtype.is_float():
+            invalid = ~series.is_finite()
+            reason = "nonfinite"
+        else:
+            continue
+        count = int(invalid.sum())
+        if count:
+            findings.append(
+                Finding(
+                    "schema_contract",
+                    Severity.ERROR,
+                    ctx.domain,
+                    dataset,
+                    f"{count} {reason} value(s) in required column {col!r}",
+                    locator={"column": col, "first_row": invalid.arg_true()[0], "is_join_key": col in ctx.join_keys},
+                    metric=float(count),
+                )
+            )
+    for col in sorted(required):
         if col in actual_cols:
             n_null = frame.select(pl.col(col).is_null().sum()).item()
             if n_null > 0:
