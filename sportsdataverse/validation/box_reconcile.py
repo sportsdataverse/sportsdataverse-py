@@ -757,7 +757,7 @@ def _mirror(box: dict[str, Any] | None, teams: set[int]) -> Any:
     )
 
 
-def _turnovers(plays: pl.DataFrame, box: dict[str, Any] | None) -> Any:
+def _turnovers(plays: pl.DataFrame, box: dict[str, Any] | None, teams: set[int]) -> Any:
     """``box.turnovers_match_flags`` -- the turnover section counts the frame's turnover rows.
 
     Compared against the ``*_pbp`` keys: ``turnovers`` / ``Int`` / ``fumbles_lost``
@@ -769,7 +769,8 @@ def _turnovers(plays: pl.DataFrame, box: dict[str, Any] | None) -> Any:
     if any(col not in plays.columns for col in need):
         return tally.result("box.turnovers_match_flags", "the turnover section counts the frame's turnover rows")
     rows = _section(box, "turnover")
-    if rows is None:
+    expected = teams if len(teams) == 2 and _is_full_box(box) else set()
+    if rows is None and not expected:
         return tally.result("box.turnovers_match_flags", "the turnover section counts the frame's turnover rows")
     # to_events: a lost turnover is charged to pos_team on an offensive row and to
     # def_pos_team on a defensive one (create_box_score's pos_ev / def_ev)
@@ -783,15 +784,19 @@ def _turnovers(plays: pl.DataFrame, box: dict[str, Any] | None) -> Any:
     dfn = plays.filter(_t("is_def_pos_team_turnover"))
     for tid, value in _frame_totals(dfn, "def_pos_team", pl.len()).items():
         lost[tid] = lost.get(tid, 0.0) + value
-    indexed = _by_team(rows, "pos_team")
-    for tid in sorted(indexed):
-        row = indexed[tid]
+    # Full boxes report both teams, including a side with zero turnovers.
+    indexed = _by_team(rows or [], "pos_team")
+    for tid in sorted(indexed.keys() | expected):
+        row = indexed.get(tid)
         for column, ours in (
             ("turnovers_pbp", lost.get(tid, 0.0)),
             ("Int_pbp", ints.get(tid, 0.0)),
             ("fumbles_lost_pbp", lost.get(tid, 0.0) - ints.get(tid, 0.0)),
         ):
             sample = {"section": "turnover", "column": column, "team_id": tid}
+            if row is None:
+                tally.miss({**sample, "reason": "no box row for this team", "plays": ours})
+                continue
             if column not in row:
                 tally.miss({**sample, "reason": "column absent from the box row", "plays": ours})
                 continue
@@ -1093,7 +1098,7 @@ def evaluate_box(plays: pl.DataFrame, box: dict[str, Any] | None, league: str = 
         _player_sums(plays, box, league),
         _rates(box),
         _mirror(box, teams),
-        _turnovers(plays, box),
+        _turnovers(plays, box, teams),
         _drives(plays, box, standing),
         _shares(box),
         _team_ids(box, teams),

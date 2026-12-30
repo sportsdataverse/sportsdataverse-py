@@ -29,6 +29,7 @@ Example:
 
 from __future__ import annotations
 
+import math
 from importlib.resources import files
 from pathlib import Path
 
@@ -48,9 +49,12 @@ PATH = Path(str(files("sportsdataverse.validation") / "thresholds.yaml"))
 
 def _number(text: str, line_no: int) -> float:
     try:
-        return float(text)
+        value = float(text)
     except ValueError:
         raise ValueError(f"thresholds.yaml line {line_no}: {text!r} is not a number") from None
+    if not math.isfinite(value):
+        raise ValueError(f"thresholds.yaml line {line_no}: {text!r} is not finite")
+    return value
 
 
 def parse(text: str) -> dict[str, dict[str, float]]:
@@ -64,7 +68,7 @@ def parse(text: str) -> dict[str, dict[str, float]]:
 
     Raises:
         ValueError: If a line is not a comment, a blank, a top-level
-            ``section:`` / ``section: {}`` or an indented ``name: <number>`` --
+            ``section:`` / ``section: {}`` or an indented ``name: <finite number>`` --
             the reader never guesses at a construct it was not written for.
 
     Example:

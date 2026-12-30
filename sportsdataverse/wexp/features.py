@@ -186,6 +186,22 @@ def _norm_cdf(expr: pl.Expr) -> pl.Expr:
     return 1.0 / (1.0 + (-1.702 * expr).exp())
 
 
+def _check_weight_keys(frame: pl.DataFrame, source: str) -> None:
+    """Reject duplicate keys after normalizing the team identifier."""
+    if frame.select("season", "team_id").is_duplicated().any():
+        raise ValueError(f"{source} has duplicate (season, team_id) rows")
+
+
+def _returning_weights(returning: pl.DataFrame) -> pl.DataFrame:
+    base_frame = returning.select(
+        season=pl.col("season").cast(pl.Int32),
+        team_id=_team_id_utf8(returning),
+        ret=pl.col("overall_returning").cast(pl.Float64).clip(0.0, 1.0),
+    )
+    _check_weight_keys(base_frame, "returning")
+    return base_frame
+
+
 def carry_forward_weights(
     returning: pl.DataFrame,
     *,
@@ -228,7 +244,8 @@ def carry_forward_weights(
         ``1..last_week+1`` with ``carry_weight`` in ``[0, 1]``.
 
     Raises:
-        ValueError: A continuity table shares no ``(season, team_id)`` key with ``returning``.
+        ValueError: An input repeats a team-season or a continuity table
+            shares no ``(season, team_id)`` key with ``returning``.
 
     Example:
         Quick start::
@@ -237,11 +254,7 @@ def carry_forward_weights(
             from sportsdataverse.wexp.features import carry_forward_weights
             w = carry_forward_weights(load_cfb_returning_production(seasons=[2024]))
     """
-    base_frame = returning.select(
-        season=pl.col("season").cast(pl.Int32),
-        team_id=_team_id_utf8(returning),
-        ret=pl.col("overall_returning").cast(pl.Float64).clip(0.0, 1.0),
-    )
+    base_frame = _returning_weights(returning)
     for frame, col, name in (
         (qb_continuity, "qb_continuity", "qb"),
         (hc_continuity, "hc_continuity", "hc"),
@@ -254,6 +267,7 @@ def carry_forward_weights(
             team_id=_team_id_utf8(frame),
             **{name: pl.col(col).cast(pl.Float64)},
         )
+        _check_weight_keys(tidy, f"{name}_continuity")
         # A key that matches NOTHING degrades silently: the left join misses
         # on every row, `fill_null(0.5)` hands back the neutral credence for
         # the whole league, and the result looks like a plausible answer.

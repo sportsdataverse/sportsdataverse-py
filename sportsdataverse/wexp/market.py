@@ -41,7 +41,7 @@ def prob_from_american(price: float) -> float:
         The implied probability including vig (does not sum to 1 across sides).
 
     Raises:
-        ValueError: If ``price`` is 0.
+        ValueError: If ``price`` is 0 or non-finite.
 
     Example:
         Quick start::
@@ -52,6 +52,8 @@ def prob_from_american(price: float) -> float:
     if price == 0:
         raise ValueError("American price cannot be 0")
     p = float(price)
+    if not math.isfinite(p):
+        raise ValueError("American price must be finite")
     return -p / (-p + 100) if p < 0 else 100 / (p + 100)
 
 
