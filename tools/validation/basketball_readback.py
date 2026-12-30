@@ -162,7 +162,7 @@ def _valid_key(keys: list[str]) -> pl.Expr:
     return pl.all_horizontal(pl.col(keys) > 0).fill_null(False)
 
 
-def _missing_people(findings: dict, source: str, expected: pl.DataFrame, observed: pl.DataFrame) -> None:
+def _missing_people(findings: dict, source: str, expected: pl.DataFrame, observed: pl.DataFrame) -> pl.DataFrame:
     keys = _PERSON[1:] if source == "rosters" else _PERSON
     missing = expected.join(observed, on=keys, how="anti")
     if not missing.is_empty():
@@ -170,6 +170,7 @@ def _missing_people(findings: dict, source: str, expected: pl.DataFrame, observe
         _flag(findings, name, missing)
         pairs = missing.select(_PERSON[1:]).unique().height
         findings[name].update(games=missing["game_id"].n_unique(), team_athlete_pairs=pairs)
+    return missing
 
 
 def _invalid_count(stat: str, *, player: bool) -> pl.Expr:
@@ -215,14 +216,17 @@ def _check_shots(findings: dict, name: str, frame: pl.DataFrame) -> None:
 
 
 def _player_totals(
-    findings: dict, identified: pl.DataFrame, teams: pl.DataFrame, sides: pl.DataFrame, participant: pl.Expr
+    findings: dict,
+    identified: pl.DataFrame,
+    teams: pl.DataFrame,
+    sides: pl.DataFrame,
+    participant: pl.Expr,
+    covered: pl.Expr,
 ) -> None:
     """Compare only common columns. A partial line invalidates that stat, not unrelated totals."""
     shared = [key for key in _COUNTS if key in teams and key in identified]
     if not shared:
         return
-    dnp = pl.col("did_not_play")
-    covered = (participant.sum() >= 5) & ~(~dnp & ~pl.col("identified")).any()
     totals = identified.group_by(_SIDE).agg(
         pl.when(covered & ~_invalid_count(key, player=True).any())
         .then(pl.col(key).cast(pl.Int128).filter(participant).sum())
@@ -245,7 +249,9 @@ def _player_totals(
             findings[label].update(unverified_sides=count, mismatched_sides=bad.height - count)
 
 
-def _player_scores(findings: dict, players: pl.DataFrame, sides: pl.DataFrame, teams: pl.DataFrame) -> None:
+def _player_scores(
+    findings: dict, players: pl.DataFrame, sides: pl.DataFrame, teams: pl.DataFrame, missing: pl.DataFrame | None
+) -> None:
     # ESPN active is not a participation flag. A DNP may have null or zero
     # points. Reject unknown statuses and incomplete lines before summing:
     # a missing zero-point player would otherwise leave a plausible total.
@@ -259,15 +265,18 @@ def _player_scores(findings: dict, players: pl.DataFrame, sides: pl.DataFrame, t
     unique = valid & (valid.sum().over("game_id", "athlete_id") == 1)
     identified = players.with_columns(unique.alias("identified"))
     participant = ~dnp & pl.col("identified")
-    _player_totals(findings, identified, teams, sides, participant)
+    covered = (participant.sum() >= 5) & ~(~dnp & ~pl.col("identified")).any()
+    if missing is not None and not missing.is_empty():
+        gaps = missing.select(_SIDE).unique().with_columns(roster_gap=pl.lit(True))
+        identified = identified.join(gaps, on=_SIDE, how="left")
+        covered = covered & ~pl.col("roster_gap").fill_null(False).any()
+    _player_totals(findings, identified, teams, sides, participant, covered)
     totals = identified.group_by(_SIDE).agg(
         participant.sum().alias("players"),
-        pl.when((participant.sum() >= 5) & ~(invalid | (~dnp & ~pl.col("identified"))).any())
-        .then(points.cast(pl.Int128).filter(participant).sum())
-        .alias("points"),
+        pl.when(covered & ~invalid.any()).then(points.cast(pl.Int128).filter(participant).sum()).alias("points"),
     )
     _flag(findings, "player_box.incomplete", totals.filter(pl.col("players") < 5))
-    bad = totals.join(sides, on=_SIDE).filter(points.ne_missing(pl.col("expected")))
+    bad = sides.join(totals, on=_SIDE, how="left").filter(points.ne_missing(pl.col("expected")))
     if not bad.is_empty():
         _flag(findings, "player_box.points", bad)
         unknown = bad["points"].null_count()
@@ -308,11 +317,12 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
             )
     for name in ("team_box", "player_box"):
         _check_shots(findings, name, data[name])
-    _player_scores(findings, data["player_box"], sides, data["team_box"])
+    missing = None
     if "game_rosters" in data:
-        _missing_people(findings, "player_box", people["game_rosters"], people["player_box"])
+        missing = _missing_people(findings, "player_box", people["game_rosters"], people["player_box"])
         _missing_people(findings, "game_rosters", people["player_box"], people["game_rosters"])
         _missing_people(findings, "rosters", people["game_rosters"], people["rosters"])
+    _player_scores(findings, data["player_box"], sides, data["team_box"], missing)
     _play_scores(findings, games, sides, data["pbp"])
     return findings
 

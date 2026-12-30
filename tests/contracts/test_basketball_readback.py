@@ -499,3 +499,20 @@ def test_matching_assists_cannot_exceed_team_makes(tmp_path: Path) -> None:
     result = audit(plan, schedule, release)
     assert set(result["findings"]) == {"team_box.assists_above_makes"}
     assert result["findings"]["team_box.assists_above_makes"]["rows"] == 4
+
+
+@pytest.mark.parametrize("scored", [False, True])
+def test_roster_gap_invalidates_only_the_affected_side(tmp_path: Path, scored: bool) -> None:
+    args = _bundle(tmp_path, rosters=True)
+    path = args[2] / "player_box.parquet"
+    players = pl.read_parquet(path)
+    keys = ["game_id", "team_id", "athlete_id"]
+    missing = players.filter(~pl.col("did_not_play") & ((pl.col("points") > 0) == scored)).select(keys).head(1)
+    players.join(missing, on=keys, how="anti").write_parquet(path)
+    findings = audit(*args)["findings"]
+    assert findings["player_box.missing_player"]["rows"] == 1
+    assert "player_box.incomplete" not in findings
+    for key in ("points", "field_goals_made", "assists"):
+        gap = findings["player_box." + key]
+        assert gap["unverified_sides"] == 1
+        assert gap["mismatched_sides"] == 0

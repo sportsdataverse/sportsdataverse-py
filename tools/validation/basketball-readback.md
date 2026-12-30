@@ -80,7 +80,10 @@ reversed or mismatched. No scores are swapped or filled in automatically.
 Invalid identities remain blocking findings. Only valid keys enter roster
 joins. Missing-player reports count affected games and distinct team and
 athlete pairs separately from rows. Duplicate participants cannot supply
-the five-player minimum. The points report separates sides with unverifiable
+the five-player minimum. If the game roster identifies a missing player,
+points and all available shooting and assist totals for that side are
+unverified even when five participants remain and the sums match.
+The points report separates sides with unverifiable
 totals from sides whose measured points disagree with the final.
 
 Exit 0 means clean for the supplied inputs. Exit 2 means review the JSON or
