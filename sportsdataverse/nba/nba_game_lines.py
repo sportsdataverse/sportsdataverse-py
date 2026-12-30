@@ -31,6 +31,8 @@ event's home side is the listed one; an ESPN crosswalk row matched with the team
 
 from __future__ import annotations
 
+import math
+
 import polars as pl
 
 from sportsdataverse.nba.nba_game_page import _resolve_league, score_win_prob
@@ -507,7 +509,8 @@ def wp_variants(
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     lg = _resolve_league(league, None)
-    market = None if market_home_prob is None or market_home_prob != market_home_prob else float(market_home_prob)
+    probability = float(market_home_prob) if market_home_prob is not None else math.nan
+    market = None if math.isnan(probability) else probability
     if market is not None and not 0.0 <= market <= 1.0:
         raise ValueError(f"market_home_prob must be in [0, 1]; got {market_home_prob!r}")
     keep = [c for c in ("game_id", "game_play_number") if c in pbp.columns]

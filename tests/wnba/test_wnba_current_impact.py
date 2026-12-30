@@ -118,3 +118,36 @@ def test_the_window_prior_pads_at_the_wnba_possessions() -> None:
         assert (got[c] - want[c]).abs().max() < 1e-9, c  # polars sums reorder
     assert WNBA_BOX_PRIOR_PAD_POSS != BOX_PRIOR_PAD_POSS
     assert (got["o_prior"] - nba["o_prior"]).abs().max() > 0.01
+
+
+def test_snapshot_ignores_future_corrections_and_compares_calendar_days(poss, priors):
+    # Move a previous estimate for the same player onto June 19 at noon.
+    prior = priors.filter(pl.col("prior_date") == dt.date(2015, 6, 12))
+    latest = priors.filter(pl.col("prior_date") == _ASOF)
+    changed = prior.join(latest, on="player_id").filter(pl.col("o_prior") != pl.col("o_prior_right")).head(1)
+    assert changed.height == 1
+    timed = priors.with_columns(pl.col("prior_date").cast(pl.Datetime))
+    correction = changed.select(priors.columns).with_columns(pl.lit(dt.datetime(2015, 6, 19, 12)).alias("prior_date"))
+    replay = pl.concat([timed, correction])
+    days = ["2015-06-12", dt.date(2015, 6, 18)]
+    assert wnba_current_impact(poss, replay, days).equals(wnba_current_impact(poss, priors, days))
+    with pytest.raises(ValueError, match="Conflicting WNBA player records"):
+        wnba_current_impact(poss, replay, _ASOF)
+
+
+def test_game_conflicts_apply_only_inside_the_window():
+    logs = pl.read_parquet(_D38 / "nba_player_logs_2024_slice.parquet")
+    day = dt.date.fromisoformat(str(logs["game_date"][0])[:10])
+    game = logs.filter(pl.col("game_id") == logs["game_id"][0]).head(2)
+    assert game["player_id"].n_unique() == 2
+    conflict = game.with_columns(pl.col("player_id").first())
+    empty = pl.read_parquet(_D38 / "nba_possessions_2024_slice.parquet").head(0)
+
+    def prior(as_of):
+        # No possessions or fitted model are needed for an empty window.
+        return wnba_current_impact_prior(conflict, empty, empty, empty, None, as_of, window_days=1)
+
+    assert prior(day).is_empty()
+    assert prior(day + dt.timedelta(days=2)).is_empty()
+    with pytest.raises(ValueError, match="Conflicting WNBA player records"):
+        prior(day + dt.timedelta(days=1))

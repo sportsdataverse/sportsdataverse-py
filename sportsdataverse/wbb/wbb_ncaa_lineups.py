@@ -48,7 +48,9 @@ def ncaa_wbb_lineups(
     Args:
         pbp: Play-by-play frame in the sdv-py 35-column snake_case bigballR
             contract (``ncaa_wbb_game_pbp`` output).
-        include_transition: Append the ``_trans``/``_half`` split surface.
+        include_transition: Append the transition and half-court splits using
+            the supplied possession and substitution timing, without reordering
+            events that share a quarter clock.
         fix_tip_in: Count the real ``"Tip In"`` vocabulary (default); False
             reproduces R's ``"Tip-In"`` bug for oracle parity.
         return_as_pandas: Return a pandas DataFrame instead of polars.

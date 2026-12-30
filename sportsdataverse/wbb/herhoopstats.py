@@ -176,18 +176,19 @@ def _team_links(html: str, n_rows: int) -> list[str | None] | None:
     """
     from bs4 import BeautifulSoup
 
-    table = BeautifulSoup(html or "", "lxml").find("table")
-    if table is None:
-        return None
-    body = table.find("tbody") or table
-    links: list[str | None] = []
-    for row in body.find_all("tr"):
-        href = next(
-            (a.get("href") for a in row.find_all("a") if "/team/" in (a.get("href") or "")),
-            None,
-        )
-        links.append(href)
-    return links if len(links) == n_rows else None
+    # A navigation or roster table can precede the research results. Match
+    # the parsed height before reading links, keeping missing cells in place.
+    for table in BeautifulSoup(html or "", "lxml").find_all("table"):
+        body = table.find("tbody") or table
+        rows = [row for row in body.find_all("tr") if row.find("td") is not None]
+        if len(rows) != n_rows:
+            continue
+        links = [
+            next((a.get("href") for a in row.find_all("a") if "/team/" in (a.get("href") or "")), None) for row in rows
+        ]
+        if any(links):
+            return links
+    return None
 
 
 def herhoopstats_teams(

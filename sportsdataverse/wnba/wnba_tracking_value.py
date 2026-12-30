@@ -8,6 +8,7 @@ G-League needs no shim -- call the nba core function with ``league_id="20"``.
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 from collections.abc import Callable
 
@@ -26,6 +27,32 @@ __all__ = [
     "wnba_tracking_touch_value",
     "wnba_tracking_rim_protect_value",
 ]
+
+
+def _with_exposure(get: Callable[..., dict] | None) -> Callable[..., dict]:
+    """Exclude nonparticipants before the shared model computes its peer baseline."""
+
+    def fetch(**kwargs: object) -> dict:
+        raw = (get or _core.nba_stats_leaguedashptstats)(**kwargs)
+        tables = raw.get("resultSets") if isinstance(raw, dict) else None
+        if not isinstance(tables, list) or len(tables) != 1 or not isinstance(tables[0], dict):
+            return raw
+        table = tables[0]
+        headers = table.get("headers") or []
+        if "MIN" not in headers or not isinstance(table.get("rowSet"), list):
+            return raw
+        index = headers.index("MIN")
+        rows = []
+        for row in table["rowSet"]:
+            try:
+                minutes = float(row[index])
+            except (IndexError, KeyError, TypeError, ValueError):
+                continue
+            if math.isfinite(minutes) and minutes > 0:
+                rows.append(row)
+        return {**raw, "resultSets": [{**table, "rowSet": rows}]}
+
+    return fetch
 
 
 def wnba_tracking_reb_oe(
@@ -77,7 +104,7 @@ def wnba_tracking_reb_oe(
         by_position=by_position,
         positions=positions,
         return_as_pandas=return_as_pandas,
-        _get_fn=_get_fn,
+        _get_fn=_with_exposure(_get_fn),
     )
 
 
@@ -140,7 +167,7 @@ def wnba_tracking_pass_value(
         fetch_potential_assists=fetch_potential_assists,
         max_players=max_players,
         return_as_pandas=return_as_pandas,
-        _get_fn=_get_fn,
+        _get_fn=_with_exposure(_get_fn),
         _pass_get_fn=_pass_get_fn,
     )
 
@@ -194,7 +221,7 @@ def wnba_tracking_drive_value(
         by_position=by_position,
         positions=positions,
         return_as_pandas=return_as_pandas,
-        _get_fn=_get_fn,
+        _get_fn=_with_exposure(_get_fn),
     )
 
 
@@ -246,7 +273,7 @@ def wnba_tracking_shot_diet_value(
         by_position=by_position,
         positions=positions,
         return_as_pandas=return_as_pandas,
-        _get_fn=_get_fn,
+        _get_fn=_with_exposure(_get_fn),
     )
 
 
@@ -298,7 +325,7 @@ def wnba_tracking_touch_value(
         by_position=by_position,
         positions=positions,
         return_as_pandas=return_as_pandas,
-        _get_fn=_get_fn,
+        _get_fn=_with_exposure(_get_fn),
     )
 
 
@@ -362,6 +389,6 @@ def wnba_tracking_rim_protect_value(
         source=source,
         max_players=max_players,
         return_as_pandas=return_as_pandas,
-        _get_fn=_get_fn,
+        _get_fn=_with_exposure(_get_fn),
         _defend_get_fn=_defend_get_fn,
     )

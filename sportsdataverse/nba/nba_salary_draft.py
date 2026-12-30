@@ -261,9 +261,9 @@ def _num(value: Any) -> float | None:
 
 
 def _int(value: Any) -> int | None:
-    """Coerce a JSON scalar to ``int``, or ``None`` when it is not numeric."""
+    """Read a season key without rounding a malformed value into another contract year."""
     number = _num(value)
-    return None if number is None else int(number)
+    return int(number) if number is not None and number.is_integer() else None
 
 
 def _flag(value: Any) -> bool | None:
@@ -554,7 +554,10 @@ def nbadraft_mock_draft(
     """
     url = "https://www.nbadraft.net/nba-mock-drafts/"
     if year is not None:
-        url = f"{url}{int(year)}/"
+        draft_year = _int(year)
+        if draft_year is None:
+            raise ValueError("year must be a whole draft year")
+        url = f"{url}{draft_year}/"
 
     response = _fetch(url, proxy=proxy)
     if response is None:
@@ -568,11 +571,11 @@ def nbadraft_mock_draft(
 
     frames: list[pl.DataFrame] = []
     # Only the FIRST TWO pick tables -- the third repeats round 1.
-    for round_number, frame in enumerate(picks[:2], start=1):
+    for round_number, table in enumerate(picks[:2], start=1):
         renames = {
-            old: new for old, new in _NBADRAFT_RENAME.items() if old in frame.columns and new not in frame.columns
+            old: new for old, new in _NBADRAFT_RENAME.items() if old in table.columns and new not in table.columns
         }
-        frame = frame.rename(renames)
+        frame = table.rename(renames)
         if "team" in frame.columns and frame.schema["team"] == pl.Utf8:
             frame = frame.with_columns(pl.col("team").str.replace_all(r"\*", "").str.strip_chars().alias("team"))
         frames.append(frame.with_columns(pl.lit(round_number, pl.Int64).alias("round")))
