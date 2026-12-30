@@ -38,6 +38,7 @@ from sportsdataverse.nba.nba_current_impact import (
     CURRENT_IMPACT_LEVEL_SD,
     CURRENT_IMPACT_PRIOR_WINDOW_DAYS,
     CurrentImpactParams,
+    _date,
     current_impact_prior,
     nba_current_impact,
 )
@@ -179,8 +180,12 @@ def wnba_current_impact_prior(
             prior = wnba_current_impact_prior(player_logs, team_logs, poss, bio, model_2026, "2026-05-08")
     """
     _require_wnba(possessions)
+    # An out-of-window correction must not invalidate an earlier snapshot.
+    day = _date(as_of)
+    dates = pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()
+    window = player_logs.filter((dates >= day - dt.timedelta(days=window_days)) & (dates < day))
     return current_impact_prior(
-        _player_records(player_logs, "game_id"),
+        _player_records(window, "game_id"),
         team_logs,
         possessions,
         bio,
@@ -243,10 +248,17 @@ def wnba_current_impact(
             cur = wnba_current_impact(possessions, priors, ["2026-06-15", "2026-08-01"])
     """
     _require_wnba(possessions)
+    days = [_date(as_of)] if isinstance(as_of, (str, dt.date)) else [_date(d) for d in as_of]
+    if not days:
+        raise ValueError("as_of must hold at least one date")
+    # The filter selects priors by calendar day, including the snapshot date.
+    available = priors.with_columns(pl.col("prior_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()).filter(
+        pl.col("prior_date") <= max(days)
+    )
     return nba_current_impact(
         possessions,
-        _player_records(priors, "prior_date"),
-        as_of,
+        _player_records(available, "prior_date"),
+        days,
         params=WNBA_CURRENT_IMPACT_PARAMS if params is None else params,
         return_as_pandas=return_as_pandas,
     )
