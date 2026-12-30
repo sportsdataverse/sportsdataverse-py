@@ -18,6 +18,8 @@ from typing import Any
 
 import polars as pl
 
+from tools.validation.release_check import finding_changes
+
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result = dict(pairs)
@@ -98,6 +100,11 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
             raise ValueError("incomplete evidence inventory")
         if actual - required:
             issues.append("additional control evidence")
+        sides = {"candidate", "baseline"} | ({"readback"} if "readback" in inputs else set())
+        if set(data["findings"]) != sides:
+            raise ValueError("incorrect finding inventory")
+        details: dict[str, pl.DataFrame] = {}
+        keys = ["game_id", "team_id"] + (["player_id"] if data["level"] == "player" else [])
         for name in sorted(actual):
             path = folder / name
             if path.is_symlink() or not path.is_file():
@@ -106,29 +113,14 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
             if hashlib.sha256(raw).hexdigest() != outputs[name]:
                 raise ValueError(f"changed evidence: {name}")
             if name == "finding-changes.parquet":
-                changes = pl.read_parquet(io.BytesIO(raw), columns=["introduced", "retained", "disappeared"])
-                totals = {}
-                for k in changes.columns:
-                    series = changes[k]
-                    if not series.dtype.is_integer() or series.null_count() or (series < 0).any():
-                        raise ValueError(f"invalid {k} change counts")
-                    totals[k] = sum(series.to_list())
-                for side, field in [("candidate", "introduced"), ("baseline", "disappeared")]:
-                    counts_by_kind = data["findings"].get(side)
-                    if not isinstance(counts_by_kind, dict) or totals[field] + totals["retained"] != sum(
-                        counts_by_kind.values()
-                    ):
-                        raise ValueError(f"unreconciled {side} changes")
-                if not isinstance(data.get("finding_changes"), dict) or any(
-                    type(v) is not int for v in data["finding_changes"].values()
-                ):
-                    raise ValueError("invalid change totals")
-                if totals != data.get("finding_changes"):
-                    raise ValueError("incorrect change totals")
-                if totals["introduced"] or totals["retained"]:
-                    issues.append("unresolved findings")
-            if name in ("candidate.parquet", "baseline.parquet", "readback.parquet"):
-                rows = pl.read_parquet(io.BytesIO(raw), columns=["kind"])
+                details["changes"] = pl.read_parquet(io.BytesIO(raw))
+            if path.stem in sides:
+                rows = pl.read_parquet(io.BytesIO(raw))
+                if rows.columns != [*keys, "kind", "stat", "official", "rebuilt"]:
+                    raise ValueError(f"invalid finding columns: {name}")
+                if rows["kind"].null_count() or not rows["stat"].drop_nulls().is_in(stats).all():
+                    raise ValueError(f"invalid finding classification: {name}")
+                details[path.stem] = rows
                 counts = dict(rows.group_by("kind").len().iter_rows())
                 declared = data["findings"].get(path.stem)
                 if not isinstance(declared, dict) or any(type(n) is not int or n < 1 for n in declared.values()):
@@ -137,6 +129,18 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
                     raise ValueError(f"incorrect finding counts: {name}")
                 if counts and path.stem != "baseline":
                     issues.append(f"{path.stem} discrepancies")
+        # Counts can agree after a finding moves to another team or player.
+        # Rebuild the full multiset, including null keys and repeated findings.
+        expected = finding_changes(details)
+        changes = details["changes"]
+        if changes.schema != expected.schema or not changes.equals(expected):
+            raise ValueError("finding changes disagree with the evidence")
+        totals = {k: int(expected[k].sum()) for k in ("introduced", "retained", "disappeared")}
+        declared_totals = data.get("finding_changes")
+        if totals != declared_totals or any(type(v) is not int for v in declared_totals.values()):
+            raise ValueError("incorrect change totals")
+        if totals["introduced"] or totals["retained"]:
+            issues.append("unresolved findings")
     return label, issues
 
 

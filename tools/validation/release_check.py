@@ -77,7 +77,7 @@ def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, 
     return frames, inputs
 
 
-def _changes(issues: dict[str, pl.DataFrame]) -> pl.DataFrame:
+def finding_changes(issues: dict[str, pl.DataFrame]) -> pl.DataFrame:
     """Compare multisets of full findings, including repeated invalid rows and null IDs."""
     old, new = issues["baseline"], issues["candidate"]
     fields = old.columns
@@ -115,7 +115,7 @@ def _compare(args: argparse.Namespace) -> _Comparison:
         )
         for name in ("baseline", "candidate")
     }
-    changes = _changes(issues)
+    changes = finding_changes(issues)
     if "readback" in frames:
         issues["readback"] = audit(
             frames["readback"],

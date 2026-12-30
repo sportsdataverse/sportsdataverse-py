@@ -58,3 +58,35 @@ def test_one_sided_feed_does_not_supply_zero_batting_counts():
     assert report["failures"]["plays_home"] == "no_plate_appearances"
     hits = {r["side"]: r["values"]["plays"] for r in report["rows"] if r["stat"] == "h"}
     assert hits["away"] > 0 and hits["home"] is None
+
+
+def test_optional_savant_rows_keep_independent_coverage():
+    game = json.loads(gzip.decompress(_GAME.read_bytes()))
+    rows = game.pop("statcast")
+    assert review(game)["statcast"] is None
+    game["statcast"] = rows[::-1]
+    result = review(game)
+    assert result["status"] == "clean"
+    assert len(result["statcast"]) == 18
+    game["statcast"] = [r for r in rows if r["inning_topbot"] == "Top"]
+    assert review(game)["failures"]["statcast"] == "missing_half"
+    game["statcast"] = rows[:25] + rows[26:]  # truncated PA has no batter credit
+    assert review(game)["failures"] == {"statcast": "missing_at_bat"}
+
+
+def test_savant_rejects_coerced_keys_mixed_games_and_divergent_totals():
+    game = json.loads(gzip.decompress(_GAME.read_bytes()))
+    rows = game["statcast"]
+    rows[0]["at_bat_number"] = True
+    assert review(game)["failures"]["statcast"] == "invalid_order"
+    rows[0]["at_bat_number"] = 1
+    for row in rows:
+        row["game_pk"] = game["mlb"]["gamePk"] + 1
+    assert review(game)["failures"]["statcast"] == "wrong_game"
+    for row in rows:
+        row["game_pk"] = game["mlb"]["gamePk"]
+    rows[-1]["post_home_score"] += 1
+    result = review(game)
+    assert result["failures"] == {"statcast_box": "conflict"}
+    assert result["conflicts"] == 0
+    assert len(result["statcast"]) == 18

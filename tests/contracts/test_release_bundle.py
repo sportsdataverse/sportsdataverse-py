@@ -144,3 +144,49 @@ def test_empty_historical_release_still_checks_candidate_and_readback(tmp_path):
     meta["inputs"]["baseline"]["rows"] = -1
     path.write_text(json.dumps(meta))
     assert release_bundle.main(command) == 2
+
+
+@pytest.mark.parametrize("damage", ["game", "team", "multiplicity", "stat", "grain", "inventory"])
+def test_rehashed_evidence_requires_the_original_findings(receipt, tmp_path, damage):
+    args, _, _ = receipt
+    out = tmp_path / "repair"
+    cmd = [
+        "--dataset",
+        "mbb",
+        "--producer",
+        "a" * 40,
+        "--library",
+        "b" * 40,
+        "--stats",
+        "team_score",
+        "--out",
+        str(out),
+    ]
+    baseline = tmp_path / "baseline"
+    pl.read_parquet(baseline).slice(1).write_parquet(baseline)
+    for name in ("official", "candidate", "baseline", "readback", "finals"):
+        cmd.extend(["--" + name, str(tmp_path / name)])
+    assert release_check.main(cmd) == 0
+    args[-1] = str(out)
+    assert release_bundle.main(args) == 0
+    path = out / "manifest.json"
+    meta = json.loads(path.read_bytes())
+    if damage == "inventory":
+        meta["findings"]["other"] = {}
+    else:
+        name = "baseline.parquet" if damage in {"stat", "grain"} else "finding-changes.parquet"
+        file = out / name
+        rows = pl.read_parquet(file)
+        if damage in {"team", "game"}:
+            key = damage + "_id"
+            rows = rows.with_columns(pl.lit(None, dtype=rows.schema[key]).alias(key))
+        elif damage == "multiplicity":
+            rows = rows.with_columns((pl.col("baseline") + 1).alias("baseline"))
+        elif damage == "grain":
+            rows = rows.drop("team_id")
+        else:
+            rows = rows.with_columns(stat=pl.lit("assists"))
+        rows.write_parquet(file)
+        meta["outputs"][name] = hashlib.sha256(file.read_bytes()).hexdigest()
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
