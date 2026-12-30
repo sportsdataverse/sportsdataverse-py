@@ -105,3 +105,12 @@ def test_context_fit_reproduces_real_cell_win_rates() -> None:
     pp = rows.filter(pl.col("strength_state") == "pp")["expected_win"].mean()
     assert 0.545 <= pp <= 0.56, pp
     print("NHL_FACEOFF_FIT_OK", round(pp, 4))
+
+
+def test_missing_winner_side_does_not_imply_away_strength():
+    pbp = pl.read_parquet("tests/fixtures/nhl_microstat/pbp_2024_slice.parquet")
+    uneven = pbp.filter((pl.col("type_desc_key") == "faceoff") & pl.col("situation_code").is_in(["1451", "1541"]))
+    assert uneven.height > 0
+    draws = extract_faceoffs(uneven.with_columns(event_owner_team_id=pl.lit(None)))
+    assert draws["is_home_win"].null_count() == uneven.height
+    assert draws["strength_state"].null_count() == uneven.height

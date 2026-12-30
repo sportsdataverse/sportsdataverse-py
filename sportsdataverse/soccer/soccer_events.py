@@ -16,12 +16,13 @@ import dataclasses
 import importlib
 import json
 import os
+from collections.abc import Callable
 from types import ModuleType as _ModuleType
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse.dl_utils import underscore
+from sportsdataverse.dl_utils import _unique_column_names, underscore
 from sportsdataverse.errors import AssetFetchError
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports (PEP 563 defers eval)
@@ -188,7 +189,9 @@ def soccer_events_to_frame(dataset: Any, *, return_as_pandas: bool = False) -> p
     if not callable(to_df):
         raise TypeError("Expected a kloppy dataset with a callable to_df method")
     df = to_df(engine="polars")
-    renames = {c: underscore(c) for c in df.columns if underscore(c) != c}
+    columns = df.columns
+    names = _unique_column_names([underscore(c) for c in columns])
+    renames = {c: name for c, name in zip(columns, names, strict=True) if c != name}
     if renames:
         df = df.rename(renames)
     return _as_pandas(df) if return_as_pandas else df

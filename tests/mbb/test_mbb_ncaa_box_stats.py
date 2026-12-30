@@ -13,7 +13,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.errors import AssetFetchError, NoDataError
-from sportsdataverse.mbb.mbb_ncaa_box_stats import ncaa_mbb_box_scores
+from sportsdataverse.mbb.mbb_ncaa_box_stats import ncaa_mbb_box_scores, parse_ncaa_bb_box
 from sportsdataverse.wbb.wbb_ncaa_box_stats import ncaa_wbb_box_scores
 from tests.mbb._bigballr_oracle import GAMES, HTML_DIR
 
@@ -92,3 +92,12 @@ def test_fetch_failure_wbb_shim_passes_errors_through() -> None:
 def test_fetch_failure_bad_errors_arguments_raise(kwargs: dict, match: str) -> None:
     with pytest.raises(ValueError, match=match):
         ncaa_mbb_box_scores([GOOD], fetcher=_Fetcher(), **kwargs)
+
+
+def test_ambiguous_player_header_is_rejected_before_mapping_columns() -> None:
+    html = (HTML_DIR / f"individual_stats_{GOOD}.html").read_text(encoding="utf-8")
+    # A duplicate would locate TEAM using the first Name but assign players from the last.
+    duplicate = html.replace(">PTS</th>", ">Name</th>", 1)
+    assert duplicate != html
+    with pytest.warns(UserWarning, match="not an individual_stats page"):
+        assert parse_ncaa_bb_box(duplicate, GOOD).is_empty()

@@ -8,7 +8,7 @@ import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas, _download_json
-from sportsdataverse._espn_schedule import _schedule_frame, _schedule_team, _scoreboard_event
+from sportsdataverse._espn_schedule import _calendar_frame, _schedule_frame, _schedule_team, _scoreboard_event
 from sportsdataverse.dl_utils import _DownloadOptionsWithHeaders, download
 from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 from sportsdataverse.errors import SeasonNotFoundError
@@ -193,44 +193,16 @@ def espn_mbb_calendar(
     season = most_recent_mbb_season() if season is None else int(season)  # B-L9: never `2024.0` in a URL
     if season < 2002:
         raise SeasonNotFoundError("season cannot be less than 2002")
-    if ondays is not None:
-        full_schedule = __ondays_mbb_calendar(season, **kwargs)
-    else:
-        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates={season}"
-        txt = _download_json(download, url, **kwargs).get("leagues")[0].get("calendar")
-        datenum = list(map(lambda x: x[:10].replace("-", ""), txt))
-        date = list(map(lambda x: x[:10], txt))
-        year = list(map(lambda x: x[:4], txt))
-        month = list(map(lambda x: x[5:7], txt))
-        day = list(map(lambda x: x[8:10], txt))
-        data = {
-            "season": season,
-            "datetime": txt,
-            "date": date,
-            "year": year,
-            "month": month,
-            "day": day,
-            "dateURL": datenum,
-        }
-        full_schedule = pl.DataFrame(data)
-        full_schedule = full_schedule.with_columns(
-            url="https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates="
-            + pl.col("dateURL"),
-        )
-    return _as_pandas(full_schedule) if return_as_pandas else full_schedule
-
-
-def __ondays_mbb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
-    url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/{season}/types/2/calendar/ondays?groups=50"
-    txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
-    result = pl.DataFrame(txt, schema=["dates"])
-    result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
-    result = result.with_columns(
-        url="https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates="
-        + pl.col("dateURL"),
+    prefix = (
+        "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&dates="
     )
-
-    return result
+    if ondays is not None:
+        url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/{season}/types/2/calendar/ondays?groups=50"
+    else:
+        url = f"{prefix}{season}"
+    payload = _download_json(download, url, **kwargs)
+    full_schedule = _calendar_frame(payload, season, prefix, ondays=ondays is not None)
+    return _as_pandas(full_schedule) if return_as_pandas else full_schedule
 
 
 def most_recent_mbb_season() -> int:
@@ -257,10 +229,8 @@ def most_recent_mbb_season() -> int:
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    if datetime.datetime.now().month >= 10:
-        return datetime.datetime.now().year + 1
-    else:
-        return datetime.datetime.now().year
+    now = datetime.datetime.now()
+    return now.year + 1 if now.month >= 10 else now.year
 
 
 def helper_mbb_schedule(

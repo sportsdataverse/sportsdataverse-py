@@ -271,3 +271,31 @@ def test_backup_makes_no_espn_request(monkeypatch):
     out = fox_cfb_play_process(41616)
     assert len(out["plays"]) > 150
     assert calls == []
+
+
+@pytest.mark.parametrize("file", ["fox_cfb_event_41616_data.json", "fox/fox_cfb_401856679.json"])
+def test_drive_scores_resolve_by_team_and_preserve_previous_score(file):
+    raw = _load_fox(file)
+    groups = [g for s in raw["pbp"]["sections"] for g in s["groups"]]
+
+    def timeline():
+        drives = fox_to_espn_summary(raw)["drives"]["previous"]
+        return [(p["homeScore"], p["awayScore"]) for d in drives for p in d["plays"]]
+
+    expected = timeline()
+    assert expected[-1] == (raw["header"]["rightTeam"]["score"], raw["header"]["leftTeam"]["score"])
+    for g in groups:
+        for sc in g["scores"]:
+            team = next(t for t in (raw["header"]["leftTeam"], raw["header"]["rightTeam"]) if sc["title"] == t["name"])
+            sc.update(uri=team["uri"], title="same label")
+        g["scores"].reverse()
+    assert timeline() == expected
+    scoring = next(g for g in groups if any(sc["changed"] for sc in g["scores"]))
+    changed = next(sc for sc in scoring["scores"] if sc["changed"])
+    scoring["scores"].append({**changed, "score": "100"})
+    conflict = timeline()
+    assert conflict != expected and conflict[-1] == expected[-1]
+    assert all(100 not in pair for pair in conflict)
+    scoring["scores"].remove(changed)
+    scoring["scores"].pop()
+    assert timeline() == conflict

@@ -832,3 +832,28 @@ def test_announced_sihf_rows_cannot_silently_disappear():
     for bad in (True, -1, "35.0"):
         with pytest.raises(AssetFetchError, match="invalid SIHF row count"):
             _check_complete("table", {**body, "pages": bad})
+
+
+@pytest.mark.parametrize("fixture", [GAME, SHOOTOUT])
+def test_team_stats_follow_named_columns_and_skip_incomplete_pairs(fixture):
+    game = _load(fixture)
+    table = next(t for t in game["stats"] if t["alias"] == "gameTeamStats")
+    expected = parse_sihf_game_team_stats(game)
+    info = parse_sihf_game_info(game).row(0, named=True)
+    stats = {r["statistic"]: r for r in expected.to_dicts()}
+    for side in ("home", "away"):
+        field = side + "_value"
+        assert int(stats["SOG Total"][field]) == sum(info[f"{side}_shots_by_period"])
+        assert int(stats["FO Total"][field]) == int(stats["FOW Total"][field]) + int(stats["FOL Total"][field])
+    # Extra column and swapped sides must not shift the statistic.
+    for row in [table["header"], *table["data"]]:
+        row[1], row[2] = row[2], row[1]
+        row.insert(1, None)
+    assert parse_sihf_game_team_stats(game).equals(expected)
+    damaged = _load(fixture)
+    rows = next(t for t in damaged["stats"] if t["alias"] == "gameTeamStats")["data"]
+    rows[0].pop()
+    rows[1][0] = " "
+    result = parse_sihf_game_team_stats(damaged)
+    assert result.row(0) == (int(game["gameId"]), None, None, None)
+    assert result.slice(1).equals(expected.slice(2))

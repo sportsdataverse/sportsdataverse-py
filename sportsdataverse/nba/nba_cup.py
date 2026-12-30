@@ -624,11 +624,17 @@ def _replacement_games(
     games): the east path's first team plays at the west path's last, the west's first at the
     east's last.
     """
+    if out.ndim != 2 or out.shape[1] != cup.conf.size or out.dtype != np.bool_:
+        raise ValueError("NBA Cup replacement games need a boolean mask per simulation and team")
+    conferences = {side: np.flatnonzero(cup.conf == side) for side in ("East", "West")}
+    # Validate all draws before consuming random numbers or scheduling games.
+    for side, idx in conferences.items():
+        if idx.size != 15 or not np.all(out[:, idx].sum(axis=1) == 11):
+            raise ValueError(f"NBA Cup replacement games require 11 eliminated teams per draw in the {side}")
     paths = {}
-    for c in ("East", "West"):
-        idx = np.flatnonzero(cup.conf == c)
+    for c, idx in conferences.items():
         keys = rng.random((out.shape[0], idx.size)) + ~out[:, idx]  # out-of-knockout teams sort first, randomly
-        paths[c] = idx[np.argsort(keys, axis=1)[:, : int(out[0, idx].sum())]]
+        paths[c] = idx[np.argsort(keys, axis=1)[:, :11]]
     games = []
     for p in paths.values():
         for i in range(p.shape[1] - 1):

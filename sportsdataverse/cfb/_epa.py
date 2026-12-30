@@ -661,7 +661,7 @@ def _scrimmage_splits(play_df: pl.DataFrame) -> pl.DataFrame:
         EPA_pass=pl.when(pl.col("pass") == True).then(pl.col("EPA")).otherwise(None),
         EPA_explosive=pl.when((pl.col("pass") == True).and_(pl.col("EPA") >= 2.4))
         .then(True)
-        .when(((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8)))
+        .when((pl.col("rush") == True).and_(pl.col("EPA") >= 1.8))
         .then(True)
         .otherwise(False),
     )

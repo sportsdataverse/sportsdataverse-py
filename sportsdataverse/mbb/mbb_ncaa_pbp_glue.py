@@ -373,7 +373,7 @@ def find_pbp_clump(
                 continue
             if tmp_maybe_next_pbp_event.min == shot_time:
                 # next pbp is part of clump
-                tmp_curr_pbp_clump = tmp_curr_pbp_clump + [tmp_maybe_next_pbp_event]
+                tmp_curr_pbp_clump.append(tmp_maybe_next_pbp_event)
                 tmp_maybe_next_pbp_event = _pbp_clump_matcher(pbp_it, shot_time)
                 continue
             # next pbp is not part of clump (min > shot_time), so we're done for now
@@ -542,7 +542,7 @@ def _scan_lineups(
             return (None, fallback_lineups, updated_stash)
         if not _lineup_matcher(maybe_matching_lineup, shot.min):
             # 2.2] This lineup starts after the shot, so no match but keep it in the stash
-            return (None, fallback_lineups, [maybe_matching_lineup] + updated_stash)
+            return (None, fallback_lineups, [maybe_matching_lineup, *updated_stash])
         if not fallback_lineups and shot.min < maybe_matching_lineup.end_min:
             # 2.3] Strictly inside the lineup and the previous lineup(s) didn't match
             return (maybe_matching_lineup, fallback_lineups, updated_stash)
@@ -550,11 +550,8 @@ def _scan_lineups(
         if curr_pbp is None or (
             curr_pbp.event_string in _pbp_event_str(maybe_matching_lineup.raw_game_events, shot.is_off)
         ):
-            return (
-                maybe_matching_lineup,
-                fallback_lineups + [maybe_matching_lineup],
-                updated_stash,
-            )
+            fallback_lineups.append(maybe_matching_lineup)
+            return (maybe_matching_lineup, fallback_lineups, updated_stash)
         # this lineup matches but didn't match the PbP event so keep looking
         # (we save the *first* matching lineup in case we can't find a matching PbP event)
         curr_lineup = None  # (force it to take a new lineup)

@@ -170,3 +170,15 @@ def test_repeated_wnba_pick_cannot_silently_change_the_traded_team():
         helper_wnba_draft(payload, season=2024)
     with pytest.raises(ValueError, match="overall pick 3"):
         list(_iter_pick_rows(payload, 2024))
+
+
+def test_conflicting_alternative_athlete_ids_do_not_merge():
+    from sportsdataverse.wnba.wnba_draft import _iter_pick_rows
+
+    payload = _draft_payload("wnba")
+    first, second = payload["picks"][:2]
+    first["athlete"].pop("id")
+    other = {**first["athlete"], "alternativeId": second["athlete"]["alternativeId"]}
+    payload["rounds"] = [{"number": 1, "picks": [{**first, "athlete": other}]}]
+    with pytest.raises(ValueError, match="overall pick 1"):
+        list(_iter_pick_rows(payload, 2024))

@@ -898,6 +898,14 @@ def _season_log(season: int, fn: str) -> pl.DataFrame:
     return log
 
 
+def _available_season_log(season: int, fn: str) -> pl.DataFrame | None:
+    """Only a missing file in both casings is a skippable gap."""
+    try:
+        return _season_log(season, fn)
+    except NoDataError:
+        return None
+
+
 def load_mlb_retrosheet_game_logs(
     seasons: Seasons | None = None, kind: str = "regular", return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
@@ -979,10 +987,11 @@ def load_mlb_retrosheet_game_logs(
         raise ValueError("seasons is required for kind='regular': each season is a download of its own")
     frames, missing = [], []
     for season in _rs._season_list(seasons):
-        try:
-            frames.append(_season_log(season, fn))
-        except NoDataError:
+        log = _available_season_log(season, fn)
+        if log is None:
             missing.append(season)
+        else:
+            frames.append(log)
     _warn_missing(fn, missing)
     if not frames:
         return _output(_rt._empty_from_schema("autodoc/mlb/load_mlb_retrosheet_game_logs"), return_as_pandas)

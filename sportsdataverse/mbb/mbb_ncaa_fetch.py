@@ -482,7 +482,7 @@ def _is_challenge(text: str) -> bool:
 #: just falls back to the stub rule.
 _NOT_AVAILABLE_RE = re.compile(
     r"^\s*(?:box score|play by play|(?:individual|team|situational) stats|officials|umpires|drives) not available\.?\s*$",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -577,9 +577,11 @@ def _normalize_path(path_or_url: str) -> str:
     Raises:
         ValueError: *path_or_url* is a full URL for a different host.
     """
-    if path_or_url.startswith("http://") or path_or_url.startswith("https://"):
+    # Fragments never reach the server, whether the input is a path or a URL.
+    path_or_url = path_or_url.partition("#")[0]
+    if path_or_url.lower().startswith(("http://", "https://")):
         parsed = urlsplit(path_or_url)
-        if parsed.netloc != NCAA_HOST:
+        if parsed.netloc.lower() != NCAA_HOST:
             raise ValueError(f"NcaaFetcher only fetches {NCAA_HOST!r}; got host {parsed.netloc!r}")
         path = parsed.path.lstrip("/")
         return f"{path}?{parsed.query}" if parsed.query else path

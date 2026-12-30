@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from typing import Protocol, Union
+from typing import Protocol
 
 import numpy as np
 import polars as pl
@@ -64,7 +64,7 @@ _R_MIN_VERSION = (2 << 16) | (3 << 8) | 0
 _TEMP_NAME_ATTEMPTS = 8
 
 # runtime-evaluated alias: `str | datetime` needs py3.10+, floor is 3.9
-_AttrValue = Union[str, datetime]
+_AttrValue = str | datetime
 _ColumnWriter = Callable[[], None]
 
 
@@ -295,10 +295,9 @@ class _RdsWriter:
         return ("class", lambda: self.strsxp(list(classes), length=len(classes)))
 
     def posixct_scalar(self, value: datetime) -> None:
-        if value.tzinfo is None:
-            epoch = value.replace(tzinfo=timezone.utc).timestamp()
-        else:
-            epoch = value.timestamp()
+        # Python treats a tzinfo returning no UTC offset as naive too.
+        instant = value.replace(tzinfo=timezone.utc) if value.utcoffset() is None else value
+        epoch = instant.timestamp()
         self.realsxp(
             np.array([epoch]),
             np.array([False]),

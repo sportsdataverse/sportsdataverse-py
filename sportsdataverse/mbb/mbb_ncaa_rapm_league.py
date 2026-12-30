@@ -167,8 +167,10 @@ _PLAYERS_SCHEMA: dict[str, pl.DataType] = {
     "rapm_net_se_sampling": pl.Float64,
 }
 
+_SE_SUFFIXES = ("_se", "_se_sampling")
+
 #: SE columns of :func:`solve_rapm_league`, posterior first, sampling (sandwich) second.
-_SE_COLS = tuple(c for c in _PLAYERS_SCHEMA if c.endswith("_se") or c.endswith("_se_sampling"))
+_SE_COLS = tuple(c for c in _PLAYERS_SCHEMA if c.endswith(_SE_SUFFIXES))
 
 
 def aggregate_stints(resolved: pl.DataFrame) -> pl.DataFrame:
@@ -1022,7 +1024,7 @@ def possession_deciles(players: pl.DataFrame, *, n_bins: int = 10) -> pl.DataFra
             assert d["median_rapm_net_se"][0] > d["median_rapm_net_se"][-1]
     """
     poss = pl.col("poss") if "poss" in players.columns else (pl.col("off_poss") + pl.col("def_poss"))
-    se_cols = [c for c in players.columns if c.endswith("_se") or c.endswith("_se_sampling")]
+    se_cols = [c for c in players.columns if c.endswith(_SE_SUFFIXES)]
     cov_cols = [c for c in players.columns if "_covered" in c]
     binned = players.with_columns(poss.alias("_poss")).with_columns(
         ((pl.col("_poss").rank(method="ordinal") - 1) * n_bins // pl.len()).cast(pl.Int32).alias("decile")

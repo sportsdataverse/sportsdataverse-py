@@ -159,3 +159,15 @@ def test_build_combine_features_empty_input_has_full_schema() -> None:
     assert out.height == 0
     for col in COMBINE_FEATURES:
         assert col in out.columns
+
+
+def test_repeated_drills_cannot_multiply_draft_prospects():
+    from sportsdataverse.nba.nba_draft_constants import build_combine_features
+
+    raw = pl.read_parquet(Path(__file__).parents[1] / "fixtures/nba_draft/combine_2016_2019.parquet")
+    drills = raw.select("player_id", "draft_year", "lane_agility")
+    anthro, empty = raw.drop("lane_agility"), raw.head(0)
+    expected = build_combine_features(raw, empty, empty, empty)
+    assert build_combine_features(anthro, drills, empty, empty).equals(expected)
+    with pytest.raises(pl.exceptions.ComputeError, match="m:1"):
+        build_combine_features(anthro, drills.vstack(drills.head(1)), empty, empty)

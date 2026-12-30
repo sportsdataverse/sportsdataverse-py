@@ -22,3 +22,11 @@ name hygiene. Rows are only filtered and columns only projected; nothing is synt
 
 To recapture, run the capture script from the BB-D37 PR description with
 `uv run python <capture.py> tests/fixtures/ncaa_espn_player_crosswalk`.
+
+
+`mbb_2024_tournament_links.parquet` contains the 1,083 roster links in
+`ncaa-mbb-hoops-raw` at `ac080a5cab87ad4bd816aea34f15fb9cf10e6bed`,
+`mbb/xwalk/espn_athlete_id/2024.json`, filtered by the 68 distinct ESPN
+team IDs in `../mbb_prediction/ncaa_tourney_2024.parquet`. The NCAA team
+and player ID pairs were verified against `mbb/rosters/parquet/2024.parquet`
+from the same commit.

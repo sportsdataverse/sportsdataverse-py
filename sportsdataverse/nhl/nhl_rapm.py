@@ -66,7 +66,8 @@ def _parse_ids(s: str | None) -> list[int]:
     """Parse a comma-space-joined id string (``"1, 2, 3"``) into an int list, dropping ``"0"``."""
     if not s:
         return []
-    return [int(x) for x in s.split(", ") if x and x.strip() != "0"]
+    tokens = (token.strip() for token in s.split(","))
+    return [int(token) for token in tokens if token and token != "0"]
 
 
 _STATE_COLS = ("home_goalie_id", "away_goalie_id", "strength_state")
@@ -451,7 +452,7 @@ def _player_coefficients(stints: pl.DataFrame, player_index: list[int], beta: np
     off_coef = beta[:n]
     def_coef = beta[n : 2 * n]
 
-    toi_seconds = {p: 0.0 for p in player_index}
+    toi_seconds = dict.fromkeys(player_index, 0.0)
     for rec in stints.to_dicts():
         for pid in (rec["home_ids"] or []) + (rec["away_ids"] or []):
             if pid in toi_seconds:

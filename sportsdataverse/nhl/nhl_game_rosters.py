@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from urllib.parse import urlsplit as _urlsplit
+
 import pandas as pd
 import polars as pl
 
@@ -80,11 +82,7 @@ def espn_nhl_game_rosters(
         .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
     # summary endpoint for pickcenter array
-    summary_url = (
-        "https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{x}/competitions/{x}/competitors".format(
-            x=game_id,
-        )
-    )
+    summary_url = f"https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{game_id}/competitions/{game_id}/competitors"
     summary = _download_json(download, summary_url, **kwargs)
     if raw:
         return summary
@@ -113,16 +111,24 @@ def helper_nhl_roster_items(items: pl.DataFrame, summary_url: str, **kwargs: obj
     team_ids = list(items["team_id"])
     game_rosters = pl.DataFrame()
     for tm in team_ids:
-        team_roster_url = "{x}/{t}/roster".format(x=summary_url, t=tm)
+        team_roster_url = f"{summary_url}/{tm}/roster"
         try:
-            entries = _download_json(download, team_roster_url, **kwargs).get("entries", [])
+            roster = _download_json(download, team_roster_url, **kwargs)
         except NoDataError:
             # ESPN has no roster resource for this team in this game (a 404 —
             # common for older games). Skip it so the other team's roster is
             # still recovered instead of failing the whole game.
             continue
+        entries = roster.get("entries", [])
         if not entries:
             continue
+        # Team ID is assigned from the request, so verify any explicit response references first.
+        ref = roster.get("$ref")
+        team_ref = (roster.get("team") or {}).get("$ref")
+        if ref and _urlsplit(ref).path.rstrip("/") != _urlsplit(team_roster_url).path:
+            raise ValueError("Unexpected ESPN NHL roster resource")
+        if team_ref and not _urlsplit(team_ref).path.rstrip("/").endswith(f"/teams/{tm}"):
+            raise ValueError("Unexpected ESPN NHL roster team")
         team_roster = pl.from_pandas(_json_normalize(entries, sep="_"))
         team_roster.columns = [col.replace("$ref", "href") for col in team_roster.columns]
         team_roster.columns = [underscore(c) for c in team_roster.columns]
@@ -131,11 +137,10 @@ def helper_nhl_roster_items(items: pl.DataFrame, summary_url: str, **kwargs: obj
     if game_rosters.is_empty():
         # No team in this game exposes a roster resource — genuinely no data.
         raise NoDataError(f"NoDataError: No roster data found for any team at {summary_url}")
-    game_rosters = game_rosters.with_columns(
+    return game_rosters.with_columns(
         player_id=pl.col("player_id").cast(pl.Int64),
         team_id=pl.col("team_id").cast(pl.Int32),
     )
-    return game_rosters
 
 
 helper_nhl_athlete_items = _espn_game_rosters.athlete_items

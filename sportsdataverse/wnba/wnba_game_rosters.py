@@ -81,9 +81,10 @@ def espn_wnba_game_rosters(
         .. _nba_api: https://github.com/swar/nba_api
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    # summary endpoint for pickcenter array
-    summary_url = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/events/{x}/competitions/{x}/competitors".format(
-        x=game_id,
+    event = _espn_game_rosters._event_id(game_id)
+    summary_url = (
+        "https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/"
+        f"events/{event}/competitions/{event}/competitors"
     )
     summary = _download_json(download, summary_url, **kwargs)
     if raw:
@@ -95,7 +96,7 @@ def espn_wnba_game_rosters(
     teams_rosters = team_rosters.join(teams_df, how="left", on="team_id")
     athletes = helper_wnba_athlete_items(teams_rosters=team_rosters, **kwargs)
     rosters = athletes.join(teams_rosters, how="left", left_on="athlete_id", right_on="player_id")
-    rosters = rosters.with_columns(game_id=pl.lit(game_id).cast(pl.Int64))
+    rosters = rosters.with_columns(game_id=pl.lit(event).cast(pl.Int64))
     rosters.columns = [underscore(c) for c in rosters.columns]
     rosters = _espn_game_rosters.roster_ids(rosters)
     return _pandas_ids(rosters) if return_as_pandas else rosters

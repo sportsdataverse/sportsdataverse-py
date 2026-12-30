@@ -70,7 +70,7 @@ PLAYER_DEFENSE_SCHEMA: dict[str, Any] = {
 }
 
 _KICKS = ("kickoff", "punt")
-_INTERCEPTED_RE = re.compile(r"\bintercept", re.I)
+_INTERCEPTED_RE = re.compile(r"\bintercept", re.IGNORECASE)
 _TEAM_NAMES = ("team", "tm")
 
 
@@ -85,11 +85,12 @@ def _ball_holders(play: dict[str, Any], text: str, other: dict[str, str]) -> lis
     recoveries = list(_RECOVERED_BY_RE.finditer(text))
     if recoveries and play["fumble_recovery_team"]:
         held.append((recoveries[-1].start(), play["fumble_recovery_team"]))
-    return held
+    return sorted(held, key=lambda change: change[0])
 
 
 def _holder_at(held: list[tuple[int, str]], position: int) -> str:
-    return [team for start, team in held if start <= position][-1]
+    # The offense or receiving team always holds the ball at position zero.
+    return next(team for start, team in reversed(held) if start <= position)
 
 
 def _stop_credits(play: dict[str, Any], tacklers: list[str]) -> list[tuple[str, str, float]]:

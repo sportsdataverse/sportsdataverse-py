@@ -251,3 +251,15 @@ def test_aging_windows_keep_recorded_cohorts_aligned():
     for invalid in (0, -1, 2, True, 1.5):
         with pytest.raises(ValueError, match="positive odd"):
             fit_aging_curve(panel, ages, smooth=invalid)
+
+
+def test_age_lookup_and_duplicate_player_seasons():
+    raw = pl.read_parquet(Path(__file__).parents[1] / "fixtures/bb_box_prior_v2/nba_panel_2022_2023.parquet")
+    panel = raw.select("player_id", "season", rating="o_target")
+    ages = raw.select("player_id", "season", age=pl.col("age_c") * 10 + BOX_PRIOR_AGE_CENTER)
+    curve = fit_aging_curve(panel, ages)
+    assert curve.delta(24.5) == curve.delta_by_age[24]
+    with pytest.raises(ValueError, match="age must be finite"):
+        curve.delta(float("nan"))
+    with pytest.raises(pl.exceptions.ComputeError, match="m:1"):
+        fit_aging_curve(panel, ages.vstack(ages.head(1)))

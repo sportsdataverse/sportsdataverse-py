@@ -49,7 +49,7 @@ def _load_projection_artifact() -> dict:
 
 
 def _rel(curve: pl.DataFrame, age: float) -> float:
-    rounded = int(round(age))
+    rounded = round(age)
     row = curve.filter(pl.col("age") == rounded)
     if row.height == 0:
         return 1.0

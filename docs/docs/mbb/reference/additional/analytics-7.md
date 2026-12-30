@@ -681,7 +681,7 @@ Filter a lineups frame by on-court player membership.
 
 Port of bigballR `get_player_lineups` (`all_functions.R:2761-2792`):
 keep rows where every `included` player is on the court (in `p1..p5`)
-and no `excluded` player is. With both filters `None` the input is
+and no `excluded` player is. With both filters empty or `None` the input is
 returned unchanged (R's `Included = NA, Excluded = NA` passthrough).
 Membership is tested by name against `p1..p5` (R tests the positional
 first five columns); row order is preserved.

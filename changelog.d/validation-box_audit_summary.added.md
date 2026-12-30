@@ -1,0 +1,1 @@
+- **Validation:** Distinguish incomplete weekly evidence from box discrepancies. (#2258)

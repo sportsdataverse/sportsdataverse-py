@@ -48,3 +48,18 @@ def test_espn_wbb_standings_raw_returns_dict():
     assert isinstance(raw, dict)
     # ESPN nests conferences under children[]; tolerate either shape.
     assert "children" in raw or "standings" in raw
+
+
+def test_malformed_conference_and_team_do_not_erase_other_standings():
+    import json
+    from pathlib import Path
+    from sportsdataverse.wbb.wbb_standings import _iter_rows
+
+    raw = Path(__file__).parents[1] / "fixtures/espn/standings_wbb.json"
+    payload = json.loads(raw.read_bytes())
+    rows = list(_iter_rows(payload, payload["season"]["year"]))
+    assert len(payload["children"]) == 33 and len(rows) == 359
+    entries = payload["children"][0]["standings"]["entries"]
+    entries.insert(0, {**entries[0], "team": ["unavailable"]})
+    payload["children"].insert(0, {"standings": ["unavailable"]})
+    assert list(_iter_rows(payload, payload["season"]["year"])) == rows

@@ -142,7 +142,13 @@ def _shooters(players: pl.DataFrame | None) -> pl.DataFrame:
     if players is None:
         return pl.DataFrame(schema={"_pid": pl.Int64, "shooter_is_defence": pl.Float64, "_right": pl.Float64})
     _require(players, ("player_id", "position_code", "shoots_catches"), "nhl_shot_features(players=)")
-    position, side = pl.col("position_code").str.to_uppercase(), pl.col("shoots_catches").str.to_uppercase()
+
+    # An all-missing roster field can be inferred as Null. A blank on a
+    # later row should not erase an earlier, observed value for that player.
+    def label(name: str) -> pl.Expr:
+        return pl.col(name).cast(pl.String).str.strip_chars().str.to_uppercase().replace("", None)
+
+    position, side = label("position_code"), label("shoots_catches")
     return (
         players.group_by(_pid=pl.col("player_id").cast(pl.Int64))
         .agg(position.drop_nulls().last(), side.drop_nulls().last())
@@ -186,7 +192,7 @@ def _features(pbp: pl.DataFrame, players: pl.DataFrame | None) -> pl.DataFrame:
         return e.fill_null(False).cast(pl.Float64)
 
     shooters = _shooters(players)
-    out = (
+    return (
         plays.filter(pl.col("event_type").is_in(_UNBLOCKED))
         .with_columns(_pid=pl.col("event_player_1_id").cast(pl.Int64, strict=False))
         .join(shooters, on="_pid", how="left", maintain_order="left")
@@ -220,7 +226,6 @@ def _features(pbp: pl.DataFrame, players: pl.DataFrame | None) -> pl.DataFrame:
             y_off_wing=pl.when(pl.col("_right") == 1).then(y).when(pl.col("_right") == 0).then(-y),
         )
     )
-    return out
 
 
 def shot_feature_matrix(features: pl.DataFrame) -> tuple[np.ndarray, list[str]]:

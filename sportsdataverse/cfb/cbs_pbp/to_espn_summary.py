@@ -459,11 +459,15 @@ def _competitor(side: str, order: int, espn_team_id: str, score: Mapping[str, An
     team = _cbs_team(espn_team_id)
     _cbs_id, abbreviation, location, mascot = team if team else (None, str(espn_team_id), str(espn_team_id), "")
     mascot = mascot or location
-    quarters = [(score.get("quarter") or {}).get(str(q)) for q in (1, 2, 3, 4)]
-    for extra in sorted(
-        (k for k in (score.get("quarter") or {}) if (_int(k, 0) or 0) > 4), key=lambda k: int(_int(k, 0) or 0)
-    ):
-        quarters.append((score.get("quarter") or {})[extra])
+    quarters = score.get("quarter") or {}
+    # List index encodes period. Never collapse a missing OT into a later one.
+    # Ignore malformed keys rather than allocating up to an arbitrary integer.
+    extra = (int(key) for key in quarters if re.fullmatch(r"[1-9][0-9]?", str(key)))
+    through = max(4, max(extra, default=0))
+    linescores = []
+    for q in range(1, through + 1):
+        points = _int(quarters.get(str(q), quarters.get(q)), 0 if q <= 4 else None)
+        linescores.append({"displayValue": str(points) if points is not None else ""})
     return {
         "id": str(espn_team_id),
         "uid": f"s:20~l:23~t:{espn_team_id}",
@@ -484,7 +488,7 @@ def _competitor(side: str, order: int, espn_team_id: str, score: Mapping[str, An
             "logos": [],
         },
         "score": str(_int(score.get("total")) or 0),
-        "linescores": [{"displayValue": str(_int(q) or 0)} for q in quarters],
+        "linescores": linescores,
         "record": [],
     }
 

@@ -156,7 +156,7 @@ def _plays(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
         df = pbp.filter(keep)
         dropback, carry, sack = _flag("pass"), _flag("rush"), _flag("sack")
         target = _flag("target") & pl.col("receiver_player_id").is_not_null()
-        cols = dict(team="def_pos_team_id", play="game_play_number", epa="EPA")
+        cols = {"team": "def_pos_team_id", "play": "game_play_number", "epa": "EPA"}
         # ESPN leaves yds_rushed null on ~0.2% of carries (most of them 0-yard rushes);
         # statYardage carries the play's yards there, so a null is never skipped by the mean
         rush_yds = pl.col("yds_rushed").fill_null(pl.col("statYardage"))
@@ -204,7 +204,8 @@ def _roster_groups(rosters: pl.DataFrame, league: str) -> pl.DataFrame:
     if league == "cfb" and "position_abbreviation" in rosters.columns:
         # current loader: abbreviation in position_abbreviation, full name in position;
         # the older shape carries the abbreviation in position itself (sdv-db #124)
-        pos = pl.coalesce("position_abbreviation", "position")
+        abbreviation = pl.col("position_abbreviation").cast(pl.String).str.strip_chars()
+        pos = pl.coalesce(pl.when(~abbreviation.is_in(["", "-"])).then(abbreviation), "position")
     return (
         rosters.select(
             season=pl.col("season").cast(pl.Int64),

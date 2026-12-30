@@ -113,7 +113,7 @@ def _fetch_recruit_page(*, season: int, page: int) -> pl.DataFrame | None:
                 time.sleep(backoff * attempt)
     warnings.warn(
         f"247 recruit page {page} for {season} failed after {attempts} attempts "
-        f"({type(last).__name__}: {last}). That season's class is incomplete.",
+        f"({type(last).__name__}). That season's class is incomplete.",
         UserWarning,
         stacklevel=2,
     )
@@ -535,6 +535,9 @@ def load_recruit_classes(
 ) -> pl.DataFrame | pd.DataFrame:
     """Load recruiting classes as per-recruit rows from the 247 RDB feed.
 
+    A request that exhausts its retries warns and omits that season, including
+    any already downloaded pages. An empty page after a full page ends the class.
+
     Args:
         seasons: A single recruiting-class year or a list of them.
         division: Division slug (reserved for constant lookups downstream; the feed
@@ -567,20 +570,32 @@ def load_recruit_classes(
     frames: list[pl.DataFrame] = []
     for season in season_list:
         page = 1
+        season_frames: list[pl.DataFrame] = []
         got = 0
         usable = 0
         while True:
             raw = _fetch_recruit_page(season=season, page=page)
-            if raw is None or raw.height == 0:
+            if raw is None:
+                if got:
+                    warnings.warn(
+                        f"247 recruit page {page} unavailable for {season}. Omitting {got} earlier rows "
+                        "to avoid reporting a partial recruiting class.",
+                        UserWarning,
+                        stacklevel=2,
+                    )
+                season_frames.clear()
+                break
+            if raw.height == 0:
                 break
             norm = _normalize_recruit_page(raw, season)
-            frames.append(norm)
+            season_frames.append(norm)
             got += raw.height
             usable += norm.height
             if raw.height < _PAGE_SIZE:
                 break
             page += 1
             time.sleep(_env_num("SDV_PY_247_DELAY", 0.5, float))
+        frames.extend(season_frames)
         # A season that yields nothing is a FAILURE, not an empty class. Every
         # request timing out (which is what _PAGE_SIZE=500 caused) looked
         # identical to "247 has no recruits for 2023" -- so the whole talent
