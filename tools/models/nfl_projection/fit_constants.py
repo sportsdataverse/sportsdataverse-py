@@ -105,7 +105,7 @@ def fit_shrinkage() -> bool:
                 )
                 told = blend.select("player_id", said=pl.col("_blend_ppg") * pl.col("aging_mult"))
                 missed.append(told.join(realized, on="player_id").select((pl.col("said") - pl.col("ppg")).abs()))
-            return float(pl.concat(missed).to_series().mean())  # type: ignore[arg-type]
+            return float(pl.concat(missed).to_series().mean())
 
         best = (np.inf, shipped)
         for weights in RECENCY_WEIGHTS:
@@ -140,7 +140,7 @@ def fit_availability() -> bool:
     ok = True
     recent = seasons.filter(pl.col("season") >= 2021)
     for pos in POSITIONS:
-        rate = float(recent.filter(pl.col("position") == pos)["availability_rate"].mean())  # type: ignore[arg-type]
+        rate = float(recent.filter(pl.col("position") == pos)["availability_rate"].mean())
         ships = POSITION_CONSTANTS[pos].base_availability
         ok &= round(rate, 4) == ships
         print(f"availability {pos}: base {rate:.4f}, ships {ships}")

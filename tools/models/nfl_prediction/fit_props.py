@@ -23,6 +23,7 @@ import importlib
 import sys
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import polars as pl
@@ -81,14 +82,15 @@ def _next_week_error(games: pl.DataFrame, family: str, config: PropConfig) -> fl
                 .join(came, on="player_id")
                 .select((pl.col("said") - pl.col("came")).abs())
             )
-    return float(pl.concat(missed).to_series().mean())  # type: ignore[arg-type]
+    return float(pl.concat(missed).to_series().mean())
 
 
 def fit_kappas(games: pl.DataFrame) -> bool:
     """Shrinkage with the least error on the next week, from games before it only."""
     ok = True
     for family in FAMILIES:
-        errors = {k: _next_week_error(games, family, replace(SHIPPED, **{family: k})) for k in KAPPAS}
+        trials: dict[float, dict[str, Any]] = {k: {family: k} for k in KAPPAS}
+        errors = {k: _next_week_error(games, family, replace(SHIPPED, **trial)) for k, trial in trials.items()}
         best, ships = min(errors, key=errors.__getitem__), getattr(SHIPPED, family)
         ok &= best == ships
         print(
@@ -106,7 +108,7 @@ def fit_spreads(games: pl.DataFrame) -> bool:
     for stat, ships in SHIPPED.proj_sds.items():
         came = games.select("player_id", "week", came=stat)
         pairs = told.filter(pl.col("stat") == stat).join(came, on=["player_id", "week"])
-        spread = float((pairs["came"] - pairs["proj_mean"]).std())  # type: ignore[arg-type]
+        spread = float((pairs["came"] - pairs["proj_mean"]).std())
         same = abs(spread / ships - 1) <= SPREAD_TOLERANCE
         ok &= same
         print(f"spreads {stat}: fit {spread:.4f} n={pairs.height}; ships {ships} {'ok' if same else 'DIFFERS'}")

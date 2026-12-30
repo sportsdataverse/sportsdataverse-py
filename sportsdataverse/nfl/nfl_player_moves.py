@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from typing import TYPE_CHECKING, Literal, NamedTuple, overload
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple, overload
 
 import polars as pl
 
@@ -88,9 +88,10 @@ _JOINT = r"(?:, and |, | and |; )"
 _PLAYERS_RE = re.compile(
     rf"(?<![A-Za-z])(?:{_POS} )?(?P<pos>{_POS}) (?P<names>{_NAME}(?:{_JOINT}(?!{_POS} ){_NAME})*)(?![A-Za-z])"
 )
-#: A player with no position straight after the verb: "Elevated KhaDarel Hodge from the practice squad".
+#: Players with no position straight after the verb: "Elevated KhaDarel Hodge from the practice squad".
 _NO_POSITION_RE = re.compile(
-    rf"^[A-Z][a-z/-]+ (?!{_POS} )(?P<name>{_NAME})(?= (?:to|from|off|on|with|as|after|by|and)\b|, |$)"
+    rf"^[A-Z][a-z/-]+ (?!{_POS} )(?P<names>{_NAME}(?:{_JOINT}(?!{_POS} ){_NAME})*)"
+    r"(?= (?:to|from|off|on|with|as|after|by|and)\b|, |$)"
 )
 #: A stray code before a name, not initials: "RN Jadarian Price".
 _STRAY_CODE_RE = re.compile(r"^[A-Z]{1,3} (?=[A-Z][a-zÀ-ÿ'’.-]+ [A-Z])")
@@ -185,6 +186,7 @@ _FAMILY: dict[str, str] = {
     "reverted": "list",
     "reinstated": "activated",
 }
+_TURNS = {"join": "leave", "leave": "join"}
 #: Of two names for one event, keep the one that says more.
 _SAYS_LESS = {"signed", "waived", "released", "injured_reserve", "reserve_list", "activated", "reverted"}
 #: Yahoo's own type decides where its sentence is silent or misspelled.
@@ -198,6 +200,49 @@ _YAHOO_TYPES: dict[str, str] = {
     "traded": "traded",
     "retired": "retired",
 }
+#: ESPN's club ids. Yahoo's are the same numbers: "nfl.t.25" is club 25.
+_CLUBS: dict[int, str] = {
+    1: "Atlanta Falcons",
+    2: "Buffalo Bills",
+    3: "Chicago Bears",
+    4: "Cincinnati Bengals",
+    5: "Cleveland Browns",
+    6: "Dallas Cowboys",
+    7: "Denver Broncos",
+    8: "Detroit Lions",
+    9: "Green Bay Packers",
+    10: "Tennessee Titans",
+    11: "Indianapolis Colts",
+    12: "Kansas City Chiefs",
+    13: "Las Vegas Raiders",
+    14: "Los Angeles Rams",
+    15: "Miami Dolphins",
+    16: "Minnesota Vikings",
+    17: "New England Patriots",
+    18: "New Orleans Saints",
+    19: "New York Giants",
+    20: "New York Jets",
+    21: "Philadelphia Eagles",
+    22: "Arizona Cardinals",
+    23: "Pittsburgh Steelers",
+    24: "Los Angeles Chargers",
+    25: "San Francisco 49ers",
+    26: "Seattle Seahawks",
+    27: "Tampa Bay Buccaneers",
+    28: "Washington Commanders",
+    29: "Carolina Panthers",
+    30: "Jacksonville Jaguars",
+    33: "Baltimore Ravens",
+    34: "Houston Texans",
+}
+_CITIES = [name.rpartition(" ")[0] for name in _CLUBS.values()]
+#: What a sentence can call a club: its name, its nickname, or a city it has to itself ("Chicago", not "New York").
+_CLUB_NAMES: dict[str, int] = {
+    **{name: club for club, name in _CLUBS.items()},
+    **{name.rpartition(" ")[2]: club for club, name in _CLUBS.items()},
+    **{city: club for club, city in zip(_CLUBS, _CITIES, strict=True) if _CITIES.count(city) == 1},
+}
+_YAHOO_CLUBS = {f"nfl.t.{club}": club for club in _CLUBS}
 _MATCH_DAYS = 3
 #: Yahoo dates a March trade when it is agreed, ESPN when the league year opens and it counts.
 _TRADE_MATCH_DAYS = 14
@@ -244,7 +289,8 @@ def _named_players(sentence: str) -> list[tuple[str | None, str]]:
         if name.strip(" ,")
     ]
     if bare := _NO_POSITION_RE.search(sentence):
-        named.insert(0, (None, _STRAY_CODE_RE.sub("", bare["name"])))
+        told = [name.strip(" ,") for name in _NAME_JOINT_RE.split(_STRAY_CODE_RE.sub("", bare["names"]))]
+        named = [(None, name) for name in told if name] + named
     return named
 
 
@@ -276,24 +322,11 @@ def _dated(feed: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _club_names(espn: pl.DataFrame) -> dict[str, int]:
-    """Every name one club alone goes by: "New York Jets", "Jets", and "Chicago" but not "New York"."""
-    names: dict[str, set[int]] = {}
-    for team, name in (
-        espn.select(pl.col("team_id").cast(pl.Int64), "team_display_name").drop_nulls().unique().iter_rows()
-    ):
-        city, _, nickname = name.rpartition(" ")
-        for known in (name, nickname, city):
-            if known:
-                names.setdefault(known, set()).add(team)
-    return {name: next(iter(teams)) for name, teams in names.items() if len(teams) == 1}
-
-
-def _trade_clubs(sentence: str, filed_by: int | None, clubs: dict[str, int]) -> tuple[int | None, int | None]:
+def _trade_clubs(sentence: str, filed_by: int | None) -> tuple[int | None, int | None]:
     """``(new club, old club)`` of a traded player. The other club is null where the sentence only says "Los Angeles"."""
     named = re.search(r"\b(?:to|from)\b(.*?)(?:\b(?:in exchange|for)\b|$)", sentence)
     told = named[1] if named else ""
-    other = next((team for name, team in clubs.items() if re.search(rf"\b{re.escape(name)}\b", told)), None)
+    other = next((team for name, team in _CLUB_NAMES.items() if re.search(rf"\b{re.escape(name)}\b", told)), None)
     other = None if other == filed_by else other  # "from Dallas", filed by Dallas
     gave_up = re.match(r"traded", sentence, re.I) is not None
     return (other, filed_by) if gave_up else (filed_by, other)
@@ -313,7 +346,6 @@ def _same_trade(a: _Move, b: _Move) -> bool:
 
 
 def _espn_moves(espn: pl.DataFrame) -> list[_Move]:
-    clubs = _club_names(espn)
     kept: list[_Move] = []
     last: dict[tuple[object, ...], int] = {}
     trades: dict[str, list[int]] = {}
@@ -325,7 +357,7 @@ def _espn_moves(espn: pl.DataFrame) -> list[_Move]:
         # a day's entry is appended to, so a repeated sentence is the same move
         for move, pos, name, line in dict.fromkeys(_espn_entry_moves(text)):
             if move == "traded":  # each club files its own side of one, and some file it twice
-                new, old = _trade_clubs(line, team, clubs)
+                new, old = _trade_clubs(line, team)
                 m = _Move(date, move, new, old, name, pos, None, line, key)
                 told = trades.setdefault(normalize_name(name), [])
                 i = next((i for i in told if _same_trade(kept[i], m)), None)
@@ -339,13 +371,16 @@ def _espn_moves(espn: pl.DataFrame) -> list[_Move]:
             # an entry can come again the next day
             again = last.get((team, name, move, line))
             if again is None or (date - kept[again].date).days > _MATCH_DAYS:
+                turned = _TURNS.get(_FAMILY.get(move, move))
+                for told_before in [k for k in last if k[:2] == (team, name)] if turned else ():
+                    if _FAMILY.get(str(told_before[2])) == turned and kept[last[told_before]].date < date:
+                        del last[told_before]  # signed, let go, signed again: the second signing is a new one
                 last[(team, name, move, line)] = len(kept)
                 kept.append(_Move(date, move, team, None, name, pos, None, line, key))
     return kept
 
 
 def _yahoo_moves(yahoo: pl.DataFrame) -> list[_Move]:
-    clubs = dict(yahoo.select("yahoo_team_id", pl.col("espn_team_id").cast(pl.Int64)).drop_nulls().unique().iter_rows())
     once = _dated(yahoo).unique(
         ["transaction_date", "yahoo_player_id", "type_id", "yahoo_team_from_id", "yahoo_team_to_id"],
         keep="first",
@@ -355,14 +390,17 @@ def _yahoo_moves(yahoo: pl.DataFrame) -> list[_Move]:
     for r in once.iter_rows(named=True):
         text = re.sub(r"\s+", " ", r["comment"] or "").strip()
         move = _YAHOO_TYPES.get(r["type_name"]) or _move_type(text)
-        came, went = clubs.get(r["yahoo_team_from_id"]), clubs.get(r["yahoo_team_to_id"])
-        team = (went if r["type_name"] in {"Claimed", "traded"} else None) or clubs.get(r["yahoo_team_id"])
+        came, went = _YAHOO_CLUBS.get(r["yahoo_team_from_id"]), _YAHOO_CLUBS.get(r["yahoo_team_to_id"])
+        two_clubs = r["type_name"] in {"Claimed", "traded"}
+        team = _YAHOO_CLUBS.get(r["yahoo_team_id"])
+        if two_clubs and (went is not None or team == came):  # the club that let a player go doesn't have him
+            team = went
         out.append(
             _Move(
                 r["transaction_date"],
                 move,
                 team,
-                came if r["type_name"] in {"Claimed", "traded"} and came != team else None,
+                came if two_clubs and came != team else None,
                 r["player_display_name"] or "",
                 r["player_position"],
                 r["yahoo_player_id"],
@@ -384,8 +422,50 @@ def _yahoo_moves(yahoo: pl.DataFrame) -> list[_Move]:
     ]
 
 
-def _pair(espn: list[_Move], yahoo: list[_Move]) -> list[tuple[_Move | None, _Move | None]]:
-    """Pair each ESPN move with at most one Yahoo move of the same player, club and kind within three days."""
+def _unit(position: str | None) -> str | None:
+    return _POSITION_UNITS.get(_position(position or ""))
+
+
+class _People:
+    """nflverse's players by name."""
+
+    def __init__(self, players: pl.DataFrame) -> None:
+        self.by_name: dict[str, dict[str, dict[str, Any]]] = {}
+        for p in players.filter(pl.col("gsis_id").is_not_null()).iter_rows(named=True):
+            firsts = (p.get("first_name"), p.get("common_first_name"), p.get("football_name"))
+            for name in {p.get("display_name"), *(f"{f} {p.get('last_name')}" for f in firsts if f)}:
+                self.by_name.setdefault(normalize_name(name), {})[p["gsis_id"]] = p
+
+    def active(self, name: str, year: int) -> list[dict[str, Any]]:
+        """Players of that name whose career spans the year, give or take."""
+        return [
+            p
+            for p in self.by_name.get(normalize_name(name), {}).values()
+            if (p["rookie_season"] or year) - 1 <= year <= (p["last_season"] or year) + 2
+        ]
+
+    def are_two(self, e: _Move, y: _Move) -> bool:
+        """Whether ESPN's and Yahoo's player of one name are two known players, by the units they play in."""
+        units = {_unit(e.position), _unit(y.position)}
+        if len(units) == 1 or None in units:
+            return False
+        return units <= {_POSITION_UNITS.get(p["position"] or "") for p in self.active(y.name, y.date.year)}
+
+    def gsis_id(self, name: str, position: str | None, year: int) -> str | None:
+        """The nflverse id, by name, then career span, then the unit the position plays in; null when not unique."""
+        found = self.active(name, year)
+        if len(found) > 1:
+            unit = _unit(position)
+            found = [p for p in found if unit and _POSITION_UNITS.get(p["position"] or "") == unit]
+        return str(found[0]["gsis_id"]) if len(found) == 1 else None
+
+
+def _pair(espn: list[_Move], yahoo: list[_Move], people: _People) -> list[tuple[_Move | None, _Move | None]]:
+    """Pair each ESPN move with at most one Yahoo move of the same player, club and kind within three days.
+
+    The feeds often list one player in two units, so that alone doesn't part them. Two players of that name do, one in
+    each unit.
+    """
     by_name: dict[str, list[int]] = {}
     for i, y in enumerate(yahoo):
         by_name.setdefault(normalize_name(y.name), []).append(i)
@@ -398,7 +478,7 @@ def _pair(espn: list[_Move], yahoo: list[_Move]) -> list[tuple[_Move | None, _Mo
             same_club = _same_trade(move, y) if trade else move.team_id == y.team_id
             kind = _FAMILY.get(move.move, move.move) == _FAMILY.get(y.move, y.move)
             window = _TRADE_MATCH_DAYS if trade else _MATCH_DAYS
-            if days <= window and same_club and kind:
+            if days <= window and same_club and kind and not people.are_two(move, y):
                 options.append((move.move != y.move, days, e, i))
     paired: dict[int, int] = {}
     taken: set[int] = set()
@@ -412,17 +492,19 @@ def _pair(espn: list[_Move], yahoo: list[_Move]) -> list[tuple[_Move | None, _Mo
     return rows + [(None, y) for i, y in enumerate(yahoo) if i not in taken]
 
 
-def _row(e: _Move | None, y: _Move | None) -> dict[str, object]:
-    """One output row, without its nflverse id, from ESPN's telling of a move, Yahoo's, or both."""
+def _row(e: _Move | None, y: _Move | None, people: _People) -> dict[str, object]:
+    """One output row from ESPN's telling of a move, Yahoo's, or both."""
     first = e or y
     assert first is not None
+    name, position = y.name if y else first.name, first.position or (y.position if y else None)
     return {
         "transaction_date": first.date,
         "move": y.move if e and y and e.move in _SAYS_LESS and y.move != "other" else first.move,
         "team_id": (y.team_id if y else None) or first.team_id,
         "from_team_id": (y.from_team_id if y else None) or first.from_team_id,
-        "player_name": y.name if y else first.name,
-        "position": first.position,
+        "player_name": name,
+        "position": position,
+        "gsis_id": people.gsis_id(name, position, first.date.year),
         "yahoo_player_id": y.yahoo_player_id if y else None,
         "in_espn": e is not None,
         "in_yahoo": y is not None,
@@ -431,30 +513,6 @@ def _row(e: _Move | None, y: _Move | None) -> dict[str, object]:
         "espn_transaction_key": e.key if e else None,
         "yahoo_transaction_key": y.key if y else None,
     }
-
-
-def _gsis_ids(rows: list[dict[str, object]], players: pl.DataFrame) -> list[str | None]:
-    """Each row's nflverse id, by name, then career span, then the unit the position plays in; null when not unique."""
-    index: dict[str, set[int]] = {}
-    people = players.filter(pl.col("gsis_id").is_not_null()).to_dicts()
-    for i, p in enumerate(people):
-        firsts = (p.get("first_name"), p.get("common_first_name"), p.get("football_name"))
-        for name in {p.get("display_name"), *(f"{f} {p.get('last_name')}" for f in firsts if f)}:
-            index.setdefault(normalize_name(name), set()).add(i)
-
-    def find(row: dict[str, object]) -> str | None:
-        year = row["transaction_date"].year  # type: ignore[attr-defined]
-        found = [
-            people[i]
-            for i in index.get(normalize_name(str(row["player_name"])), ())
-            if (people[i]["rookie_season"] or year) - 1 <= year <= (people[i]["last_season"] or year) + 2
-        ]
-        if len(found) > 1:
-            unit = _POSITION_UNITS.get(_position(str(row["position"] or "")))
-            found = [p for p in found if unit and _POSITION_UNITS.get(p["position"] or "") == unit]
-        return str(found[0]["gsis_id"]) if len(found) == 1 else None
-
-    return [find(row) for row in rows]
 
 
 @overload
@@ -557,10 +615,10 @@ def nfl_player_moves(
     yahoo = load_nfl_transactions(seasons) if yahoo is None else yahoo
     told = _espn_moves(espn) if espn.height else []
     listed = _yahoo_moves(yahoo) if yahoo.height else []
-    rows = [_row(e, y) for e, y in _pair(told, listed)]
-    if rows:
-        ids = _gsis_ids(rows, load_nfl_players() if players is None else players)
-        rows = [{**row, "gsis_id": gsis} for row, gsis in zip(rows, ids, strict=True)]
+    rows: list[dict[str, object]] = []
+    if told or listed:
+        people = _People(load_nfl_players() if players is None else players)
+        rows = [_row(e, y, people) for e, y in _pair(told, listed, people)]
     out = pl.DataFrame(rows, schema=NFL_PLAYER_MOVES_SCHEMA).sort(
         "transaction_date", "team_id", "player_name", "move", maintain_order=True
     )

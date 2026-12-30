@@ -9,5 +9,5 @@ Rows of the `sportsdataverse-data` releases `espn_nfl_transactions` and `yahoo_n
 `players.parquet` is the part of nflverse's `players.parquet` that holds the players named in them, cut to
 the nine columns `nfl_player_moves` reads.
 
-On the whole 2026 files the function gives 11,206 moves. Of the 538 players new to a club in weeks 3 to 16 of
+On the whole 2026 files the function gives 11,207 moves. Of the 538 players new to a club in weeks 3 to 16 of
 nflverse's weekly rosters, it has the move of 99.4%; ESPN alone has 95.0% and Yahoo alone 95.9%.

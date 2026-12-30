@@ -10,7 +10,6 @@ import pytest
 
 from sportsdataverse.nfl.nfl_player_moves import (
     NFL_PLAYER_MOVES_SCHEMA,
-    _club_names,
     _espn_entry_moves,
     _trade_clubs,
     nfl_player_moves,
@@ -101,23 +100,12 @@ def test_a_row_with_no_date_is_left_out() -> None:
         ("Traded CB Joey Porter Jr. to Dallas in exchange for a 2027 sixth-round pick", (6, 23)),
         ("Acquired DB Joey Porter Jr. from the Steelers in exchange for a 2027 sixth-round pick", (6, 23)),
         ("Traded DE Myles Garrett to Los Angeles for DE Jared Verse", (None, 5)),
+        ("Traded DE Myles Garrett to the Los Angeles Chargers for a 2027 first-round pick", (24, 5)),
     ],
 )
 def test_reads_both_clubs_of_a_trade(sentence: str, clubs: tuple[int | None, int | None]) -> None:
-    league = pl.DataFrame(
-        {
-            "team_id": [6, 23, 5, 14, 24],
-            "team_display_name": [
-                "Dallas Cowboys",
-                "Pittsburgh Steelers",
-                "Cleveland Browns",
-                "Los Angeles Rams",
-                "Los Angeles Chargers",
-            ],
-        }
-    )
     filed_by = {"Traded CB": 23, "Acquired DB": 6, "Traded DE": 5}[" ".join(sentence.split()[:2])]
-    assert _trade_clubs(sentence, filed_by, _club_names(league)) == clubs
+    assert _trade_clubs(sentence, filed_by) == clubs
 
 
 def test_an_elevation_ends_by_itself(moves: pl.DataFrame) -> None:
@@ -188,6 +176,10 @@ def test_an_elevation_ends_by_itself(moves: pl.DataFrame) -> None:
             "Elevated Matthew Wright and DB Erick Hallett.",
             [("elevated", None, "Matthew Wright"), ("elevated", "DB", "Erick Hallett")],
         ),
+        (
+            "Signed Matthew Wright and Erick Hallett to the practice squad.",
+            [("signed_practice_squad", None, "Matthew Wright"), ("signed_practice_squad", None, "Erick Hallett")],
+        ),
         ("Signed RN Jadarian Price to a contract.", [("signed", None, "Jadarian Price")]),
         ("Hired Ryan Grigson as senior football advisor.", []),
         (
@@ -198,3 +190,105 @@ def test_an_elevation_ends_by_itself(moves: pl.DataFrame) -> None:
 )
 def test_reads_an_espn_sentence(text: str, expected: list[tuple[str, str | None, str]]) -> None:
     assert [move[:3] for move in _espn_entry_moves(text)] == expected
+
+
+def _espn_rows(*entries: tuple[dt.date, int, str]) -> pl.DataFrame:
+    rows = [
+        {"transaction_date": day, "team_id": club, "description": text, "transaction_key": str(i)}
+        for i, (day, club, text) in enumerate(entries)
+    ]
+    return pl.DataFrame(
+        rows, schema=dict.fromkeys(rows[0], pl.String) | {"transaction_date": pl.Date, "team_id": pl.Int64}
+    )
+
+
+def _yahoo_rows(*rows: dict[str, object]) -> pl.DataFrame:
+    schema = pl.read_parquet_schema(FIX / "yahoo.parquet")
+    return pl.DataFrame(rows, schema={c: schema[c] for c in schema})
+
+
+def test_two_players_of_one_name_stay_apart() -> None:
+    # Arizona signed a tackle and a defensive end named Jonah Williams on March 12, 2026
+    day = dt.date(2026, 3, 12)
+    espn = _espn_rows((day, 22, "Signed LS Casey Kreiter, OL Matt Pryor, DL Jonah Williams to one-year contracts."))
+    yahoo = _yahoo_rows(
+        {
+            "transaction_date": day,
+            "yahoo_team_id": "nfl.t.22",
+            "type_name": "re-signed",
+            "comment": "The Arizona Cardinals re-signed OL Jonah Williams.",
+            "yahoo_player_id": "nfl.p.31843",
+            "player_display_name": "Jonah Williams",
+            "player_position": "OL",
+        }
+    )
+    people = pl.DataFrame(
+        {
+            "gsis_id": ["00-0035629", "00-0035944"],
+            "display_name": ["Jonah Williams"] * 2,
+            "position": ["OT", "DE"],
+            "rookie_season": [2019, 2020],
+            "last_season": [2025, 2026],
+        }
+    )
+    both = nfl_player_moves(espn=espn, yahoo=yahoo, players=people).filter(player_name="Jonah Williams")
+    assert both.select("position", "gsis_id", "yahoo_player_id").rows() == [
+        ("OL", "00-0035629", "nfl.p.31843"),
+        ("DL", "00-0035944", None),
+    ]
+    # with one player of that name the units may differ: ESPN's label is wrong
+    one = nfl_player_moves(espn=espn, yahoo=yahoo, players=people.head(1)).filter(player_name="Jonah Williams")
+    assert one.select("in_espn", "in_yahoo", "gsis_id").rows() == [(True, True, "00-0035629")]
+
+
+def test_yahoo_gives_the_position_espn_left_out() -> None:
+    day = dt.date(2026, 11, 7)
+    yahoo = _yahoo_rows(
+        {
+            "transaction_date": day,
+            "yahoo_team_id": "nfl.t.25",
+            "type_name": "elevated",
+            "comment": "The San Francisco 49ers elevated WR KhaDarel Hodge from the practice squad.",
+            "player_display_name": "KhaDarel Hodge",
+            "player_position": "WR",
+        }
+    )
+    told = nfl_player_moves(
+        espn=_espn_rows((day, 25, "Elevated KhaDarel Hodge from the practice squad")),
+        yahoo=yahoo,
+        players=pl.read_parquet(FIX / "players.parquet").head(0),
+    )
+    assert told.select("position", "in_espn", "in_yahoo").rows() == [("WR", True, True)]
+
+
+def test_a_player_signed_again_after_his_release_has_two_signings() -> None:
+    signed, let_go = "Signed WR Bo Melton to the practice squad.", "Released WR Bo Melton."
+    first = dt.date(2026, 10, 1)
+    entries = [(first, 9, signed), (first + dt.timedelta(1), 9, let_go), (first + dt.timedelta(2), 9, signed)]
+    nobody = pl.read_parquet(FIX / "players.parquet").head(0)
+    yahoo = _yahoo_rows().head(0)
+    told = nfl_player_moves(espn=_espn_rows(*entries), yahoo=yahoo, players=nobody)
+    assert told["move"].to_list() == ["signed_practice_squad", "released", "signed_practice_squad"]
+    # an entry that only comes again is still one move
+    again = nfl_player_moves(
+        espn=_espn_rows(entries[0], (first + dt.timedelta(1), 9, signed)), yahoo=yahoo, players=nobody
+    )
+    assert again.height == 1
+
+
+def test_a_trade_only_the_old_club_filed_keeps_the_new_club_open() -> None:
+    row = {
+        "transaction_date": dt.date(2026, 10, 1),
+        "yahoo_team_id": "nfl.t.5",
+        "yahoo_team_from_id": "nfl.t.5",
+        "type_name": "traded",
+        "comment": "The Cleveland Browns traded DE Myles Garrett.",
+        "player_display_name": "Myles Garrett",
+        "player_position": "DE",
+    }
+    nobody = pl.read_parquet(FIX / "players.parquet").head(0)
+    espn = pl.read_parquet(FIX / "espn.parquet").head(0)
+    for to, clubs in ((None, (None, 5)), ("nfl.t.14", (14, 5))):
+        yahoo = _yahoo_rows({**row, "yahoo_team_to_id": to})
+        told = nfl_player_moves(espn=espn, yahoo=yahoo, players=nobody)
+        assert told.select("team_id", "from_team_id").row(0) == clubs

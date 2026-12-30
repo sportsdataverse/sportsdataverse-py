@@ -391,7 +391,7 @@ One row per player on a stats.ncaa.org roster. A player no ESPN roster has keeps
 | `espn_team_id` | Int64 | ESPN id of the player's school. |
 | `espn_athlete_id` | Int64 | ESPN athlete id of the same player; empty when none was found (see `unmatched_reason`). |
 | `match_method` | String | How the two rosters were matched: `name_jersey` (name and number), `name`, `last_jersey` (surname and number) or `jaro_winkler` (a close spelling); empty without a match. |
-| `unmatched_reason` | String | Why there is no ESPN id: `no_espn_players` (ESPN has no roster for the school that season), `no_candidate`, `ambiguous` (several players fit) or `no_espn_team`; empty with a match. |
+| `unmatched_reason` | String | Why there is no ESPN id: `no_espn_players` (ESPN's game rosters have no players for the school that season), `no_candidate`, `ambiguous` (several players fit) or `no_espn_team`; empty with a match. |
 | `season` | Int64 | Season as a 4-digit starting year (integer). |
 
 ```python

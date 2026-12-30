@@ -53985,7 +53985,7 @@ load_ncaa_mfb_player_crosswalk:
   position: Position on the stats.ncaa.org roster.
   season: Season as a 4-digit starting year (integer).
   team_name: School name as stats.ncaa.org lists it.
-  unmatched_reason: "Why there is no ESPN id: `no_espn_players` (ESPN has no roster for the school that season), `no_candidate`, `ambiguous` (several players fit) or `no_espn_team`; empty with a match."
+  unmatched_reason: "Why there is no ESPN id: `no_espn_players` (ESPN's game rosters have no players for the school that season), `no_candidate`, `ambiguous` (several players fit) or `no_espn_team`; empty with a match."
 load_ncaa_mfb_player_defense:
   contest_id: stats.ncaa.org contest id, as text.
   team: Team the player was defending for, as the page's drive titles name it.
