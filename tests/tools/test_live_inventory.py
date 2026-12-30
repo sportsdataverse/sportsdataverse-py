@@ -40,6 +40,14 @@ def test_inventory_ids_are_disjoint_and_attempt_scoped(
     assert result["run"] == "52132879469"
     passed = [dict(report, exit_code=0, tests=dict.fromkeys(report["tests"], "passed")) for report in reports]
     assert compare(*passed, reference)["both_partitions_succeeded"]
+    classified = [dict(part, live_ids=[]) for part in passed]
+    result = compare(*classified, reference)
+    assert result["mlb_live_marked"] == result["other_live_marked"] == {}
+    assert not result["both_partitions_succeeded"]
+    with pytest.raises(ValueError, match="live markers"):
+        compare(dict(classified[0], live_ids=list(other["tests"])), classified[1])
+    with pytest.raises(ValueError, match="reference"):
+        compare(*passed, dict(reference, attempt="2"))
     for index in range(2):
         skipped = passed.copy()
         skipped[index] = dict(passed[index], tests=dict.fromkeys(passed[index]["tests"], "skipped"))
@@ -64,3 +72,12 @@ def test_checkpoint_is_private_and_cannot_certify_completion(
     log = capsys.readouterr().err
     assert "reported=1/1" in log and digest in log and node not in log
     assert not (tmp_path / "inventory-other.json").exists()
+
+
+def test_capture_only_item_cannot_count_as_live(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
+    # Exercise the actual collected item rather than guessing from the test path.
+    monkeypatch.setattr(request.session, "items", [request.node])
+    inventory = Inventory("reference")
+    inventory.pytest_collection_finish(request.session)
+    assert inventory.selected == [inventory.identity(request.node.nodeid)]
+    assert inventory.live_ids == []

@@ -262,3 +262,22 @@ def test_shootout_requires_tied_game_and_deciding_attempts():
     report = hockey(tied, dict(game_id=106, team_id=3, stat="goals"), nhl=False)
     assert "No deciding shootout margin" in report["flags"]
     assert report["shootout_conflicting_shooters"] == 0
+
+
+def test_converted_shots_need_the_same_clock_and_scorer():
+    game = _pwhl(106)
+    example = dict(game_id=106, stat="shots", team_id=3)
+
+    def pairs(frame):
+        return hockey(frame, example, nhl=False)
+
+    assert pairs(game)["paired_conversions"] == 3
+    select = (pl.col("event") == "goal") & (pl.col("player_id") == 114)
+    for field, new in [("time_of_period", "5:36"), ("player_id", 32), ("period_of_game", "3")]:
+        result = pairs(game.with_columns(pl.when(select).then(pl.lit(new)).otherwise(pl.col(field)).alias(field)))
+        assert result["paired_conversions"] == 2
+        assert result["unmatched_conversions"] == result["unmatched_goals"] == 1
+    duplicate = pairs(pl.concat([game, game.filter(select)]))
+    assert duplicate["repeated_conversion_keys"] == 1 and duplicate["paired_conversions"] == 2
+    partial = pairs(game.with_columns(time_of_period=pl.when(select).then(None).otherwise("time_of_period")))
+    assert partial["unidentified_scoring_rows"] == 1

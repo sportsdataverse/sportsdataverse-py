@@ -484,6 +484,42 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
     return findings
 
 
+def _score_transitions(plays: pl.DataFrame) -> dict:
+    """Locate feed corrections separately from terminal score agreement.
+
+    Never bridge a gap, duplicate ordinal, missing score or game boundary.
+    """
+    order = "game_play_number"
+    keys = ["game_id", order]
+    scores = ["home_score", "away_score"]
+    frame = plays.select(*keys, "id", *scores).sort(keys)
+    usable = (
+        ~pl.struct(keys).is_duplicated() & pl.all_horizontal(pl.col(keys) > 0) & pl.all_horizontal(pl.col(scores) >= 0)
+    ).fill_null(False)
+    paired = usable & usable.shift(1, fill_value=False) & (pl.col(order).cast(pl.Int128).diff() == 1)
+    panel = frame.with_columns(
+        paired=paired.over("game_id"),
+        home_change=pl.col(scores[0]).cast(pl.Int128).diff().over("game_id"),
+        away_change=pl.col(scores[1]).cast(pl.Int128).diff().over("game_id"),
+    )
+    changes = panel.filter("paired")
+    home, away = pl.col("home_change"), pl.col("away_change")
+    reasons = {
+        "decrease": (home < 0) | (away < 0),
+        "both_teams": (home != 0) & (away != 0),
+        "above_three": (home > 3) | (away > 3),
+    }
+    review = changes.filter(pl.any_horizontal(*reasons.values())).with_columns(**reasons).drop("paired")
+    return {
+        "compared": changes.height,
+        "uncompared": frame.height - frame["game_id"].n_unique() - changes.height,
+        "rows": review.height,
+        "games": review["game_id"].n_unique(),
+        "reasons": {key: int(review[key].sum()) for key in reasons},
+        "sample": review.head(10).to_dicts(),
+    }
+
+
 def _play_scores(findings: dict, games: pl.DataFrame, sides: pl.DataFrame, plays: pl.DataFrame) -> None:
     missing = games.join(plays, on="game_id", how="anti")
     _flag(findings, "pbp.missing_game", missing)
@@ -514,6 +550,7 @@ def _play_scores(findings: dict, games: pl.DataFrame, sides: pl.DataFrame, plays
     )
     scores = ["home_score", "away_score"]
     _flag(findings, "pbp.negative_score", plays.filter(pl.any_horizontal(pl.col(scores) < 0)))
+    _flag(findings, "pbp.missing_score", plays.filter(pl.any_horizontal(pl.col(scores).is_null())))
     order = pl.col("game_play_number")
     # Do not break ties on file order, or let a missing ordinal pick the final score.
     end = plays.group_by("game_id").agg(
@@ -638,6 +675,7 @@ def audit(
         skipped_comparisons=[key for key in _COUNTS if key not in data["team_box"] or key not in data["player_box"]],
         checks=checks,
         findings=findings,
+        score_transitions=_score_transitions(data["pbp"]),
         rosters_checked="rosters" in checks,
         mirrors_checked=mirrors is not None,
     )

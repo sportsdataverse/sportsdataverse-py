@@ -50,3 +50,25 @@ def test_static_basketball_exports_match_runtime(league):
         and all(isinstance(element, ast.Constant) for element in node.value.elts)
     ]
     assert ast.literal_eval(declaration) == sorted(package.__all__)
+
+
+def test_rejects_source_imports_with_local_distribution_metadata(tmp_path):
+    from importlib import metadata
+
+    from tools.check_installed import check_origins
+
+    import_module("sportsdataverse")
+    installed = metadata.distribution("sportsdataverse")
+    with pytest.raises(RuntimeError, match="metadata escaped"):
+        check_origins(tmp_path, installed)
+
+    # Keep the real metadata in the target while Python still holds the checkout's modules.
+    metadata_dir = tmp_path / "sportsdataverse.dist-info"
+    metadata_dir.mkdir()
+    # A source checkout can expose egg-info before the wheel on sys.path.
+    record = installed.read_text("METADATA") or installed.read_text("PKG-INFO")
+    assert record
+    (metadata_dir / "METADATA").write_text(record, encoding="utf-8")
+    (local,) = metadata.distributions(path=[str(tmp_path)])
+    with pytest.raises(RuntimeError, match="escaped the wheel installation:"):
+        check_origins(tmp_path, local)

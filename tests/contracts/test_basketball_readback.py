@@ -680,3 +680,42 @@ def test_defensive_counts_and_unassigned_team_credits(tmp_path, league):
         assert findings[f"player_box.known_{k}_above_team"]["rows"] == 1
     assert findings["player_box.rebound_identity"]["rows"] == 1
     assert "team_box.rebound_identity" not in findings
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_score_changes_keep_corrections_distinct_from_final_agreement(tmp_path, league):
+    plan, schedule, root = _bundle(tmp_path, league)
+    result = audit(plan, schedule, root)
+    changes = result["score_transitions"]
+    plays = pl.read_parquet(root / "pbp.parquet")
+    assert changes["compared"] == plays.height - 2 and changes["uncompared"] == 0
+    assert not result["findings"]
+    if league == "mbb":
+        assert changes["rows"] == 0
+    else:
+        assert changes["reasons"]["decrease"] > 0
+    if league == "wbb":
+        assert all(changes["reasons"].values())
+    assert len(changes["sample"]) <= 10
+    plays.reverse().write_parquet(root / "pbp.parquet")
+    assert audit(plan, schedule, root)["score_transitions"] == changes
+
+
+@pytest.mark.parametrize(("damage", "skipped"), [("gap", 1), ("duplicate", 3), ("missing", 2)])
+def test_ambiguous_transitions_do_not_generate_score_changes(tmp_path, damage, skipped):
+    plan, schedule, root = _bundle(tmp_path)
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    pick = (pl.col("game_id") == 401804860) & (pl.col("game_play_number") == 5)
+    if damage == "gap":
+        plays = plays.filter(~pick)
+    elif damage == "duplicate":
+        plays = pl.concat([plays, plays.filter(pick)])
+    else:
+        plays = plays.with_columns(pl.when(~pick).then("home_score").alias("home_score"))
+    plays.write_parquet(path)
+    report = audit(plan, schedule, root)
+    assert report["score_transitions"]["uncompared"] == skipped
+    assert report["score_transitions"]["rows"] == 0
+    if damage == "missing":
+        assert "pbp.missing_score" in report["findings"]

@@ -395,3 +395,21 @@ def test_step_summary_retains_verified_game_impact(tmp_path):
     qa.review(tmp_path, "ESPN mbb", "team", data.slice(1), data, ["team_score"])
     lines = summarize(tmp_path)
     assert "| ESPN mbb | team | 1 | 0 | 1 | 0 | 1 |" in lines
+
+
+def test_measured_differences_preserve_opposing_errors_with_zero_net(weekly_difference):
+    one = weekly_difference.head(1)
+    reverse = one.with_columns(rebuilt=pl.col("official"), official=pl.col("rebuilt"))
+    unknown = one.with_columns(kind=pl.lit("unreported_rebuilt"), rebuilt=pl.lit(None, dtype=pl.String))
+    movement = box_audit_summary._movement(pl.concat([one, reverse, unknown]))
+    assert movement == {"team_score": dict(above=1, below=1, net=0, absolute=2, largest=1)}
+    assert not box_audit_summary._movement(unknown)
+    lines = box_audit_summary._differences("NBA", "team", {"bad|label": movement["team_score"]})
+    assert "(see details)" in lines[0] and "bad" not in lines[0]
+
+
+def test_single_game_summary_keeps_signed_direction(tmp_path):
+    data = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    shifted = pl.concat([data.head(1).with_columns(team_score=pl.col("team_score") - 3), data.slice(1)])
+    qa.review(tmp_path, "ESPN wbb", "team", shifted, data, ["team_score"])
+    assert "| ESPN wbb | team | team_score | 0 | 1 | -3 | 3 | 3 |" in summarize(tmp_path)
