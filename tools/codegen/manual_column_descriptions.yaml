@@ -59806,6 +59806,8 @@ load_players:
   weight: Player's listed weight in pounds.
   years_of_experience: Number of accrued NFL seasons of experience.
 load_pwhl_pbp:
+  game_season: Calendar year of game_date, not the season's end year (a game on 2024-12-01 gives 2024); game_season_id
+    identifies the season itself.
   skaters_away: Number of away skaters on the ice for the event, derived from HockeyTech shift data.
   skaters_home: Number of home skaters on the ice for the event, derived from HockeyTech shift data.
   strength_state: Skater-strength state formatted home-first as skaters_home v skaters_away (5v4 = home has the extra skater),
@@ -115346,6 +115348,8 @@ prepare_xg_features:
   last_penalty: 1 when the event immediately before the shot in the same period was a penalty, otherwise 0.
   last_goal: 1 when the event immediately before the shot in the same game and period was a goal, otherwise 0.
 pwhl_pbp:
+  game_season: Calendar year of game_date, not the season's end year (a game on 2024-12-01 gives 2024); game_season_id
+    identifies the season itself.
   is_goal_twin: True on the duplicate shot row the feed emits alongside a goal row; twin shot rows count toward boxscore shots-on-goal
     totals, and dropping them gives a deduplicated event stream.
 raw_game_efficiency:

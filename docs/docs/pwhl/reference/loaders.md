@@ -511,7 +511,7 @@ Release: [pwhl_pbp](https://github.com/sportsdataverse/sportsdataverse-data/rele
 | `minus_player_five_position` | String | On-ice minus player five position. |
 | `penalty_length` | String | Penalty length in minutes. |
 | `game_date` | String | Game date. |
-| `game_season` | Int64 | Season (concluding year, YYYY). |
+| `game_season` | Int64 | Calendar year of game_date, not the season's end year (a game on 2024-12-01 gives 2024); game_season_id identifies the season itself. |
 | `game_season_id` | String | HockeyTech season identifier. |
 | `home_team` | String | Home team name. |
 | `home_team_id` | String | Home team identifier. |
