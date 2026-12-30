@@ -20,6 +20,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.nfl import nfl_fourth_down
 from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess
 
 FIX = Path(__file__).parent / "fixtures"
@@ -44,9 +45,12 @@ def _summary(game_id: int) -> dict:
 
 
 def _plays(game_id: int, summary: dict) -> pl.DataFrame:
-    proc = NFLPlayProcess(gameId=game_id, join_participants=False, odds_override=ODDS)
-    proc.espn_nfl_pbp(summary=summary)
-    proc.run_processing_pipeline()
+    with pytest.MonkeyPatch.context() as patch:
+        # the fourth-down models are fetched on first use; nothing here reads them
+        patch.setattr(nfl_fourth_down, "_try_load", lambda name: None)
+        proc = NFLPlayProcess(gameId=game_id, join_participants=False, odds_override=ODDS)
+        proc.espn_nfl_pbp(summary=summary)
+        proc.run_processing_pipeline()
     return proc.plays_frame
 
 
@@ -185,6 +189,9 @@ def test_a_live_touchdown_is_valued_by_its_try():
     # the same touchdown before its try: a made kick ties it and Denver gets the ball
     kick_to_come = _washington(_edited(summary, text_ends="TOUCHDOWN."), WAS_TOUCHDOWN)
     assert 0.3 < kick_to_come < 0.5
+    # going for two instead: 49% to win at once, not 95% to tie
+    declared = _washington(_edited(summary, text_ends="TWO-POINT CONVERSION ATTEMPT."), WAS_TOUCHDOWN)
+    assert declared == pytest.approx(0.49, abs=0.02)
     # trailing by eight it needs two
     two_to_come = _washington(_edited(summary, text_ends="TOUCHDOWN.", den=1), WAS_TOUCHDOWN)
     assert 0.4 * kick_to_come < two_to_come < 0.65 * kick_to_come

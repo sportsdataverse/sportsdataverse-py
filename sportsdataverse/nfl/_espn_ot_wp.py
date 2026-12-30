@@ -122,7 +122,8 @@ class EspnOvertime:
     def put(self, scored: np.ndarray, values: np.ndarray) -> None:
         """Write the overtime rows' ``values`` into ``scored``, a regulation model's score of every play.
 
-        A play the overtime model cannot value (a feed that names no drive) keeps its regulation score.
+        A play without a state of its own holds a neighbor's value by now. Where no overtime play has one (a feed
+        that names no drive), all of them keep their regulation scores.
         """
         valued = np.isfinite(values)
         scored[self.rows[valued]] = values[valued]
@@ -216,17 +217,19 @@ class EspnOvertime:
     ) -> np.ndarray:
         """The value of the offense's touchdown or try to it, ``lead`` ahead with the points on the board.
 
-        A touchdown worth six still has its try to come, for two when that ties (a team that trailed by eight),
-        unless its text says the try failed. NaN for a row that is neither.
+        A touchdown worth six still has its try to come, unless its text says the try failed: for two when the text
+        says so or when that ties (a team that trailed by eight). NaN for a row that is neither.
         """
         types = self._plays["type.text"][rows]
         is_try = types.is_in(_TRY_TYPES).fill_null(False).to_numpy()
-        failed = self._plays["text"][rows].cast(pl.Utf8).str.contains(_FAILED_TRY).fill_null(False).to_numpy()
+        text = self._plays["text"][rows].cast(pl.Utf8)
+        failed = text.str.contains(_FAILED_TRY).fill_null(False).to_numpy()
+        for_two = text.str.contains(r"(?i)\btwo-point conversion\b").fill_null(False).to_numpy()
         pending = (gain == _TOUCHDOWN) & ~failed & ~is_try
         kick = _ot_wp.pat_make_prob(self._season[rows], [self._roof[i] for i in rows])
         blank = np.full(rows.size, np.nan)
         kind = np.where((gain > 0) | is_try, "pat", None).astype(object)
-        kind[pending & (lead == -2)] = "twopt"
+        kind[pending & (for_two | (lead == -2))] = "twopt"
         return self._value(
             rows,
             kind=kind,
