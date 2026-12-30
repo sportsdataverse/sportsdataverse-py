@@ -356,3 +356,26 @@ def test_partial_yahoo_listing_keeps_games() -> None:
     next(league for league in leagues if league.get("games"))["games"].insert(0, None)
     leagues.insert(0, None)
     assert xh._yahoo_games(raw) == expected
+
+
+def test_yahoo_slot_cap_and_incomplete_responses_remain_retryable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sportsdataverse.providers.yahoo.yahoo_shangrila as shangrila
+
+    raw = _load("yahoo_nba_game_ids_by_date_20250617_20250623.json")
+    game = xh._yahoo_games(raw)[0]
+    day = xh._et_date(game["startTime"])
+    assert day is not None
+    league = next(lg for lg in raw["data"]["leagues"] if lg.get("games"))
+    raw["data"]["leagues"] = [league]
+    league["games"] = [game] * (xh._YAHOO_ROW_CAP - 1) + [None]
+    assert not xh._yahoo_answers_date(raw, day)
+    monkeypatch.setattr(shangrila, "yahoo_league_game_ids_by_date", lambda **kwargs: raw)
+    monkeypatch.setattr(xh, "_sweep_dates", lambda window: [day])
+    store = xh.Store(tmp_path, "yahoo", "nba")
+    for entries in ([None], [None, game]):
+        league["games"] = entries
+        games = xh.yahoo_listing(store, xh.Pacer("yahoo"), "nba", 2025, refresh=False)
+        assert len(games) == len(entries) - 1
+        assert not store.has("game_ids_by_date", 2025, f"{day:%Y%m%d}_{day:%Y%m%d}")

@@ -27,7 +27,7 @@ from collections.abc import Callable
 
 import polars as pl
 
-from sportsdataverse.dl_utils import _unique_column_names, underscore
+from sportsdataverse.dl_utils import underscore
 
 __all__ = ["html_tables"]
 
@@ -142,12 +142,20 @@ def _dedupe_headers(names: list[str]) -> list[str]:
             # ['team', 'adj_o', 'adj_o_rk', 'adj_d', 'adj_d_rk']
     """
     out: list[str] = []
+    used: set[str] = set()
+    reserved = set(names)
     for i, name in enumerate(names):
-        candidate = name
-        if not candidate or (out and candidate == out[-1]):
-            candidate = f"{out[-1]}_rk" if out else f"column_{i}"
+        # Rank fields depend on the final name of the preceding value.
+        rank = not name or (i > 0 and name == out[-1])
+        base = (f"{out[-1]}_rk" if out else f"column_{i}") if rank else name
+        candidate = base
+        suffix = 1
+        while candidate in used or (candidate != name and candidate in reserved):
+            suffix += 1
+            candidate = f"{base}_{suffix}"
+        used.add(candidate)
         out.append(candidate)
-    return _unique_column_names(out)
+    return out
 
 
 def _table_key(node: Any, index: int, used: set[str]) -> str:
