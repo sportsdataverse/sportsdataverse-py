@@ -91,6 +91,13 @@ Pass the `table` the column is in, as `league.table`, whenever you know it.
 `resolve("comp", "cfb.passing")` tries `cfb.passing.comp`, then `passing.comp`,
 then `comp`; without a table only the general entry answers, so a passing table's
 `comp` reads "Catches". The `key` returned is the column's own name either way.
+A release's name works too: `espn_cfb_passing` and `cfb_passing` are read as
+`cfb.passing`, and `nfl_passing` as `nfl.passing`.
+
+The table alone (`passing`) gives only what holds in every league.
+`resolve("att", "passing")` answers "Attempts", because the college meaning
+("Attempts (no INT)") belongs to `cfb.passing` and a bare `passing` doesn't say
+which league it is.
 
 The resolver returns the entry's ten keys plus `side`, `phase`,
 `suffix` (each `None` when absent) and the **effective** `polarity`:

@@ -204,6 +204,25 @@ def test_att_leaves_interceptions_out_in_college_only(published):
         assert row["comppct"] == pytest.approx(row["comp"] / row["att"], abs=1e-12)
     assert resolve("att", "cfb.passing")["axis"] == "Attempts without interceptions"
     assert resolve("att", "nfl.passing")["axis"] == resolve("att")["axis"] == "Pass attempts"
+    college = resolve("att", "cfb.passing")
+    assert (college["label"], college["short"]) == ("Attempts (no INT)", "Att (no INT)")
+    assert resolve("att", "nfl.passing")["label"] == resolve("att")["label"] == "Attempts"
+    # a bare table name says nothing of the league, so it cannot give the college meaning
+    assert resolve("att", "passing") == resolve("att")
+    # volume: the leader threw the most
+    assert {resolve("att", t)["polarity"] for t in (None, "cfb.passing", "nfl.passing")} == {"higher"}
+
+
+@pytest.mark.parametrize("league", ["cfb", "nfl"])
+def test_a_release_s_name_is_read_as_its_table(published, league):
+    for kind in ("passing", "receiving"):
+        table = f"{league}.{kind}"
+        for name in (f"espn_{league}_{kind}", f"{league}_{kind}"):
+            for column in published[table]["columns"]:
+                assert resolve(column, name) == resolve(column, table), (column, name)
+    assert resolve("comp", f"{league}_passing")["label"] == "Completions"
+    # a release with no entries of its own still falls back to the general one
+    assert resolve("comp", f"espn_{league}_team_summaries") == resolve("comp")
 
 
 def test_detmer_and_sacked_resolve_the_way_the_producer_ranks_them(published):
@@ -317,6 +336,12 @@ def test_the_ts_resolver_answers_as_resolve_does(entries, published, tmp_path):
     if not node or subprocess.run(probe, capture_output=True, text=True).stdout.strip() not in ("strip", "transform"):
         pytest.skip("needs a node that runs TypeScript (22.18 or newer)")
     cases = [[c, t] for table, file in published.items() for c in file["columns"] for t in (None, table)]
+    cases += [
+        [c, name]
+        for c in ("comp", "att", "att_rank", "passing_td", "EPAplay")
+        for league in ("cfb", "nfl")
+        for name in (f"espn_{league}_passing", f"{league}_passing", f"{league}_receiving", "passing", "")
+    ]
     cases += [[c, None] for c in ("EPAplay_def_rush_rank", "havoc_margin", "net_adj_epa", "adj_def_epa", "nope")]
     (tmp_path / "registry.ts").write_text(render_ts(entries, target="gop"), encoding="utf-8")
     (tmp_path / "cases.json").write_text(json.dumps(cases), encoding="utf-8")

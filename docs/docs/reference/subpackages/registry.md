@@ -120,7 +120,7 @@ table to get its meaning. Without one the general entry answers (catches).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `column` | `str` |  | a published column name, e.g. `"EPAplay_off_pass_rank"`. |
-| `table` | `str \| None` | `None` | the table the column is in, as `league.table` (`"cfb.passing"`) or the table alone (`"passing"`). A table with no entries of its own changes nothing. |
+| `table` | `str \| None` | `None` | the table the column is in, as `league.table` (`"cfb.passing"`) or its release's name (`"espn_cfb_passing"`, `"nfl_passing"`). The table alone (`"passing"`) gives only what holds in every league: `att` leaves interceptions out in `cfb.passing`, and a bare `"passing"` cannot say so. A table with no entries of its own changes nothing. |
 
 **Returns**
 

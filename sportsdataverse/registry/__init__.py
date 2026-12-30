@@ -137,8 +137,12 @@ function phased(text: string, phase: MetricPhase | undefined, words: PhaseWords)
 \treturn text.startsWith(prefix) ? text : `${prefix} ${text}`;
 }
 
-// most specific first: cfb.passing.comp, passing.comp, comp
-const scopes = (table: string | undefined): string[] => (table ? [`${table}.`, `${table.slice(table.lastIndexOf(".") + 1)}.`, ""] : [""]);
+// most specific first: cfb.passing.comp, passing.comp, comp. A release's name is read as its table (espn_cfb_passing, nfl_passing).
+function scopes(table: string | undefined): string[] {
+\tif (!table) return [""];
+\tconst name = table.replace(/^(?:espn_)?(cfb|nfl)_/, "$1.");
+\treturn [`${name}.`, `${name.slice(name.lastIndexOf(".") + 1)}.`, ""];
+}
 
 function split(column: string, table?: string): [string, MetricSide | undefined, MetricPhase | undefined, string | undefined] | null {
 \t// the exact column first, so a registered X_pct is never read as X + _pct
@@ -166,7 +170,8 @@ function split(column: string, table?: string): [string, MetricSide | undefined,
 
 /**
  * The entry behind a published column, or null. `_def` flips the polarity; a `_margin` is always higher-is-better.
- * `table` (`cfb.passing`) picks that table's meaning of a column such as `comp`; `key` stays the column's own name.
+ * `table` (`cfb.passing`, or its release's name `espn_cfb_passing`) picks that table's meaning of a column such as `comp`;
+ * `key` stays the column's own name. A bare `passing` gives only what holds in every league, so not college's `att`.
  */
 export function resolveMetric(column: string, table?: string): ResolvedMetric | null {
 \tconst found = split(column, table);
@@ -361,9 +366,19 @@ def _adjusted_stem(stem: str, index: dict[str, dict[str, Any]]) -> tuple[str, st
     return None
 
 
+_RELEASE_TABLE = re.compile(r"^(?:espn_)?(cfb|nfl)_")
+
+
 def _scopes(table: str | None) -> tuple[str, ...]:
-    """Key prefixes to try, most specific first: ``cfb.passing.``, ``passing.``, none."""
-    return (f"{table}.", f"{table.rpartition('.')[2]}.", "") if table else ("",)
+    """Key prefixes to try, most specific first: ``cfb.passing.``, ``passing.``, none.
+
+    A release's name is read as its table: ``espn_cfb_passing`` and ``nfl_passing`` are ``cfb.passing`` and
+    ``nfl.passing``.
+    """
+    if not table:
+        return ("",)
+    table = _RELEASE_TABLE.sub(r"\1.", table)
+    return (f"{table}.", f"{table.rpartition('.')[2]}.", "")
 
 
 def _split(column: str, table: str | None = None) -> tuple[str, str | None, str | None, str | None] | None:
@@ -418,8 +433,11 @@ def resolve(column: str, table: str | None = None) -> dict[str, Any] | None:
     Args:
         column: a published column name, e.g. ``"EPAplay_off_pass_rank"``.
         table: the table the column is in, as ``league.table``
-            (``"cfb.passing"``) or the table alone (``"passing"``). A table with
-            no entries of its own changes nothing.
+            (``"cfb.passing"``) or its release's name (``"espn_cfb_passing"``,
+            ``"nfl_passing"``). The table alone (``"passing"``) gives only what
+            holds in every league: ``att`` leaves interceptions out in
+            ``cfb.passing``, and a bare ``"passing"`` cannot say so. A table
+            with no entries of its own changes nothing.
 
     Returns:
         dict | None: the entry's ten keys (``key`` is the column's base name,
