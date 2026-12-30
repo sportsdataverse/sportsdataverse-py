@@ -408,3 +408,23 @@ def test_pandas_and_missing_input(pbp: pl.DataFrame, shots: pl.DataFrame, positi
             call(game.drop("ids_on"))
         with pytest.raises(ValueError, match="event_player_2_id"):
             call(game.drop("event_player_2_id"))
+
+
+def test_empty_net_events_do_not_name_a_goalie(pbp, shots, goalies):
+    from sportsdataverse.nhl.nhl_team_goalie_games import _goalies_seen
+
+    empty = pbp.filter(pl.col("empty_net"))
+    assert sorted(empty["event_id"]) == [787, 792]
+    previous = (
+        pbp.filter(
+            (pl.col("game_id") == 2025020528) & (pl.col("game_seconds") < 3521) & (pl.col("event_team_abbr") == "COL")
+        )["event_goalie_id"]
+        .drop_nulls()
+        .last()
+    )
+    assert previous is not None
+    stale = empty.with_columns(pl.lit(previous).alias("event_goalie_id"))
+    assert _goalies_seen(stale)[1] == {}
+    stale_shots = shots.with_columns(goalie_id=pl.when("empty_net").then(previous).otherwise("goalie_id"))
+    assert stale_shots.filter("empty_net").height == 2
+    assert nhl_goalie_games(pbp, stale_shots).sort(GOALIE).equals(goalies.sort(GOALIE))

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import zipfile
 from collections.abc import Callable, Iterable
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -64,7 +64,7 @@ _SUBSETS = (
     "tripleplays",
 )
 
-Seasons = Union[int, Iterable[int]]
+Seasons = int | Iterable[int]
 
 
 def _output(frame: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
@@ -107,7 +107,10 @@ def _from_release(table: str, season: int, fn: str) -> pl.DataFrame | None:
     """A season's rows from our release, or None where it does not have them (with a warning if the read failed)."""
     url = RETROSHEET_RELEASE_URL.format(table=table, season=season)
     try:
-        return _rt._fetch_release_parquet(url).drop("season")
+        frame = _rt._fetch_release_parquet(url)
+        if "season" not in frame.columns or (not frame.is_empty() and frame["season"].unique().to_list() != [season]):
+            raise AssetFetchError(f"unexpected season metadata for {table} {season}")
+        return frame.drop("season")
     except NoDataError:
         return None
     except AssetFetchError as error:

@@ -106,6 +106,8 @@ def _edge_zcomposite(
         ``components`` with ``skating_value`` (Float64) and
         ``skating_value_rank`` (Int64, 1 = highest) appended.
     """
+    if method not in ("zscore", "percentile"):
+        raise ValueError("method must be 'zscore' or 'percentile'")
     component_names: tuple[str, ...]
     if include_zone_balance and "dz_time_pct" in components.columns and "oz_time_pct" in components.columns:
         components = components.with_columns(
@@ -136,10 +138,9 @@ def _edge_zcomposite(
         terms.append(term * weights[c])
     composite = sum(terms) / total_w
     out = components.with_columns(composite.alias("skating_value"))
-    out = out.with_columns(
+    return out.with_columns(
         pl.col("skating_value").rank(method="ordinal", descending=True).cast(pl.Int64).alias("skating_value_rank")
     )
-    return out
 
 
 @overload

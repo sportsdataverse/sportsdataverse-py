@@ -86,3 +86,22 @@ def test_reproducible_with_fixed_seed():
     out1 = mlb_pitch_classify(df, seed=0)
     out2 = mlb_pitch_classify(df, seed=0)
     assert out1["pitch_type_reclass"].to_list() == out2["pitch_type_reclass"].to_list()
+
+
+def test_nonfinite_features_and_unknown_pitchers_preserve_rows():
+    source = pl.read_parquet("tests/fixtures/mlb_pitching/pitches_2024-06-15.parquet")
+    group = pitch_features(source).filter(pl.col("pitcher") == 607074)
+    assert group.height >= 30
+    partial = group.with_columns(
+        pl.when(pl.int_range(pl.len()) < 2).then(float("nan")).otherwise(pl.col("spin_z")).alias("spin_z")
+    )
+    unknown = group.with_columns(pl.lit(None, dtype=group.schema["pitcher"]).alias("pitcher"))
+    classified = mlb_pitch_classify(pl.concat([partial, unknown]))
+    assert classified.height == 2 * group.height
+    assert classified.tail(group.height)["pitch_type_reclass"].equals(group["pitch_type"])
+    assert classified.tail(group.height)["reclass_confidence"].min() == 1
+    for missing in (float("nan"), float("inf")):
+        bad_id = group.with_columns(pl.lit(missing).alias("pitcher"))
+        kept = mlb_pitch_classify(bad_id)
+        assert kept["pitch_type_reclass"].equals(group["pitch_type"])
+        assert kept["reclass_confidence"].min() == 1

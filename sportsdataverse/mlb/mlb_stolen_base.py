@@ -144,15 +144,18 @@ def sb_attempts_from_pitches(pitches: pl.DataFrame) -> pl.DataFrame:
     if pitches.height == 0 or not _REQUIRED_ATTEMPT_COLS.issubset(set(pitches.columns)):
         return pl.DataFrame(schema=_ATTEMPTS_SCHEMA)
 
-    is_sb = pl.col("des").str.contains(_SB_PATTERN).fill_null(False)
-    is_cs = pl.col("des").str.contains(_CS_PATTERN).fill_null(False)
+    description = pl.col("des").cast(pl.String)
+    is_sb = description.str.contains(_SB_PATTERN).fill_null(False)
+    is_cs = description.str.contains(_CS_PATTERN).fill_null(False)
     att = pitches.filter(is_sb | is_cs).with_columns(
         pl.col("fielder_2").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("catcher_id"),
         pl.when(is_cs).then(pl.lit("caught")).otherwise(pl.lit("success")).alias("outcome"),
         pl.coalesce(
-            pl.col("des").str.extract(_CS_PATTERN, 1),
-            pl.col("des").str.extract(_SB_PATTERN, 1),
-        ).alias("base_raw"),
+            description.str.extract(_CS_PATTERN, 1),
+            description.str.extract(_SB_PATTERN, 1),
+        )
+        .str.to_lowercase()
+        .alias("base_raw"),
     )
     att = att.with_columns(
         pl.col("base_raw").replace_strict(_BASE_LABELS, default=None, return_dtype=pl.Utf8).alias("base"),
@@ -169,7 +172,7 @@ def sb_attempts_from_pitches(pitches: pl.DataFrame) -> pl.DataFrame:
 
     cols = ["runner_id", "catcher_id", "base", "outcome"]
     if "game_date" in att.columns:
-        cols = ["game_date"] + cols
+        cols = ["game_date", *cols]
     out = att.filter(pl.col("runner_id").is_not_null() & pl.col("base").is_not_null()).select(cols)
     if "game_date" not in out.columns:
         out = out.with_columns(pl.lit(None, dtype=pl.Date).alias("game_date")).select(list(_ATTEMPTS_SCHEMA.keys()))
