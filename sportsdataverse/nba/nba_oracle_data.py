@@ -292,11 +292,6 @@ DARKO_DPM_ORACLE_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
-def _signed_int(s: str) -> int:
-    """Parse a sign-prefixed integer string (``"+7"`` / ``"-2"``) -> int."""
-    return int(s.replace("+", "").strip())
-
-
 def load_darko_dpm(path: str) -> pl.DataFrame:
     """Parse a DARKO DPM leaderboard CSV (e.g. ``2026-darko-dpm-leaderboard.csv``).
 
@@ -323,7 +318,7 @@ def load_darko_dpm(path: str) -> pl.DataFrame:
             oracle = load_darko_dpm(f"{oracle_dir}/2026-darko-dpm-leaderboard.csv")
             print(oracle.sort("dpm", descending=True).head())
     """
-    with open(path, "r", encoding="utf-8-sig", newline="") as fh:
+    with open(path, encoding="utf-8-sig", newline="") as fh:
         rows = list(csv.DictReader(fh))
     if not rows:
         return pl.DataFrame(schema=DARKO_DPM_ORACLE_SCHEMA)
@@ -331,9 +326,9 @@ def load_darko_dpm(path: str) -> pl.DataFrame:
         {
             "player_name": [r["Player"] for r in rows],
             "team": [r["Team"] for r in rows],
-            "dpm": [_signed_int(r["DPM"]) for r in rows],
-            "odpm": [_signed_int(r["ODPM"]) for r in rows],
-            "ddpm": [_signed_int(r["DDPM"]) for r in rows],
+            "dpm": [int(r["DPM"]) for r in rows],
+            "odpm": [int(r["ODPM"]) for r in rows],
+            "ddpm": [int(r["DDPM"]) for r in rows],
         },
         schema=DARKO_DPM_ORACLE_SCHEMA,
     )

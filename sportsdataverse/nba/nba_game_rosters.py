@@ -78,14 +78,16 @@ def espn_nba_game_rosters(
             * `wehoop <https://wehoop.sportsdataverse.org>`_ -- women's basketball parallel
             * `nba_api <https://github.com/swar/nba_api>`_ -- Python alternative to the NBA Stats API
     """
-    # summary endpoint for pickcenter array
-    summary_url = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{x}/competitions/{x}/competitors".format(
-        x=game_id,
+    summary_url = (
+        f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{game_id}"
+        f"/competitions/{game_id}/competitors"
     )
     summary = _download_json(download, summary_url, **kwargs)
     if raw:
         return summary
     items = helper_nba_game_items(summary)
+    if items["team_id"].is_duplicated().any():
+        raise ValueError("Duplicate ESPN NBA competitor team_id")
     team_rosters = helper_nba_roster_items(items=items, summary_url=summary_url, **kwargs)
     team_rosters = team_rosters.join(items[["team_id", "order", "home_away", "winner"]], how="left", on="team_id")
     teams_df = helper_nba_team_items(items=items, **kwargs)

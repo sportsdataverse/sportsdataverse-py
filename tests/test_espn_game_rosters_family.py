@@ -491,3 +491,13 @@ def test_mlb_roster_rejects_another_athletes_link(monkeypatch):
     assert [row["athlete_id"] for row in read(game_id, raw=True)["rows"]] == ids
     with pytest.warns(UserWarning, match="2 ESPN MLB roster entries match no athlete record read"):
         assert read(game_id)["athlete_id"].to_list() == ids[2:]
+
+
+def test_duplicate_nba_competitor_stops_before_fetching_rosters(monkeypatch):
+    body = _payload("event_competitors", "nba")
+    body["items"].append(body["items"][0])
+    url = re.sub(r"/competitors/.*", "/competitors", body["items"][0]["$ref"])
+    calls = _serve(monkeypatch, {_key(url): body})
+    with pytest.raises(ValueError, match="Duplicate ESPN NBA competitor"):
+        _mod("nba").espn_nba_game_rosters(game_id=401584793)
+    assert len(calls) == 1

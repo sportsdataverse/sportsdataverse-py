@@ -28,7 +28,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import logging
 import warnings
-from typing import Literal, Union, overload
+from typing import Literal, overload
 from collections.abc import Iterable, Sequence
 
 import pandas as pd
@@ -296,7 +296,7 @@ NBA_STATS_SYNERGY_PLAY_TYPES: dict[str, tuple[str, ...]] = {
     "defensive": ("handoff", "isolation", "offscreen", "postup", "prballhandler", "prrollman", "spotup"),
 }
 
-_Choice = Union[str, Iterable[str], None]
+_Choice = str | Iterable[str] | None
 _Asset = tuple[str, dict[str, str]]
 
 
@@ -305,11 +305,13 @@ def _pick(name: str, value: _Choice, valid: Sequence[str]) -> tuple[str, ...]:
     if value is None:
         return tuple(valid)
     # dict.fromkeys de-duplicates in order, so per_mode=["totals", "totals"] reads once
-    picked = tuple(dict.fromkeys((value,) if isinstance(value, str) else value))
-    bad = [v for v in picked if v not in valid]
+    if not isinstance(value, Iterable):
+        raise ValueError(f"expected {name} to be a string or iterable of strings")
+    picked = (value,) if isinstance(value, str) else tuple(value)
+    bad = [v for v in picked if not isinstance(v, str) or v not in valid]
     if bad or not picked:
         raise ValueError(f"unknown {name} {bad or picked!r}; expected one of {', '.join(valid)}")
-    return picked
+    return tuple(dict.fromkeys(picked))
 
 
 def _read_season_file(fn_name: str, tag: str, filename: str, season: int) -> pl.DataFrame | None:

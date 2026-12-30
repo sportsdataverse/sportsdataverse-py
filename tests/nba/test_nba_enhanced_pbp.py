@@ -31,6 +31,7 @@ def _payload() -> dict:
 def test_provider_envelope_and_last_attempt_evidence(monkeypatch):
     from sportsdataverse.nba import nba_stats
     from sportsdataverse.nba.nba_enhanced_pbp import (
+        _attempt_order_fits,
         _fetch_pbp,
         _ft_result,
         _last_attempt_fits,
@@ -60,6 +61,9 @@ def test_provider_envelope_and_last_attempt_evidence(monkeypatch):
     assert [row["event_type"] for row in make] == ["free_throw", "foul", "substitution", "made_shot"]
     assert _last_attempt_fits(make[:3], make[:1]) is None
     assert _last_attempt_fits(make, make[:1]) is True
+    assert _attempt_order_fits(miss, miss[:1])
+    assert not _attempt_order_fits(make[:3], make[:1])
+    assert _attempt_order_fits(make, make[:1])
 
     actions = payload["game"].pop("actions")
     assert enhanced_pbp_from_payload(_fetch_pbp(game_id)).is_empty()
