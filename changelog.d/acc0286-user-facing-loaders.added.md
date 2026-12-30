@@ -1,4 +1,4 @@
-- **CFB:** `load_cfb_matchup_features` (2014 on) and `load_cfb_matchup_line` (2015 on) load each FBS team's form before
+- **CFB:** `load_cfb_matchup_features` (2014 on) and `load_cfb_matchup_line` (2004 on) load each FBS team's form before
   the game and the wide game-by-game table; `load_cfb_paper_index_games` loads the Paper Index per game. (#1960)
 - **NFL:** `load_nfl_team_box`, `load_nfl_adv_team` and `load_nfl_paper_index_games` load team boxes, the advanced
   box's team section and the Paper Index per game, 2002 on. (#1960)
