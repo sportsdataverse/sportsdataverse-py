@@ -10,6 +10,7 @@
   - [`in_game_wp_holdout_plays.parquet`](#in_game_wp_holdout_playsparquet)
   - [`season_levels_2024_2026.parquet`](#season_levels_2024_2026parquet)
   - [`montreal_2024_{schedule,pbp,game_info,skater_box}.parquet`](#montreal_2024_schedulepbpgame_infoskater_boxparquet)
+  - [`upcoming_*.parquet`](#upcoming_parquet)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -156,3 +157,19 @@ discipline in `CLAUDE.md`.
 - **Source:** `load_pwhl_schedules`, `load_pwhl_pbp`, `load_pwhl_game_info` and `load_pwhl_skater_boxscores` for
   2023-24, read 2026-12-27, cut to Montréal's first four games (3, 6, 9 and 11) and to the columns that hold a value.
 - The 2023-24 schedule is the only one that writes the team's name without its accent.
+
+## `upcoming_*.parquet`
+
+Inputs and expected rows for `pwhl_upcoming_predictions`
+(`tests/pwhl/test_pwhl_upcoming_predictions.py`). Captured 2026-12-30 04:45-04:57 UTC, when 36 of the 180
+regular-season games of 2026-27 were final.
+
+- **`upcoming_schedules.parquet`** (313 rows): `pwhl_schedule` for feed seasons 8 and 9 (2025-26 regular season and
+  playoffs, 133 games) and 11 (2026-27 regular season, 180 games), without the scores. `season` is added.
+- **`upcoming_ratings.parquet`** (24 rows): `pwhl_team_ratings(season, as_of_date=...)` at three cutoffs, named in the
+  added `as_of_date` column: 2025-11-22 (4 of 8 teams had played), 2026-01-28 and 2026-12-29.
+- **`upcoming_published.parquet`** (163 rows): the 2026 and 2027 files of the `pwhl_game_predictions` release, whole.
+- **`upcoming_team_names.parquet`** (20 rows): one row per season and home team from `load_pwhl_schedules([2026, 2027])`,
+  whose short names ("Boston") the ratings use.
+- **`upcoming_called_off.parquet`** (8 rows): seven postponed games and one suspended game from the USHL and BCHL
+  schedules, read by the same parser. No PWHL game on the feed has been called off.

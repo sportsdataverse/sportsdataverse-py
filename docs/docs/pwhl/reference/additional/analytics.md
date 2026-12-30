@@ -258,3 +258,85 @@ The NHL core's per-game prediction frame, computed with PWHL constants. A game w
 from sportsdataverse.pwhl.pwhl_market import pwhl_predict_games
 preds = pwhl_predict_games(games, ratings)
 ```
+
+### pwhl_upcoming_predictions {#pwhl_upcoming_predictions}
+
+`pwhl_upcoming_predictions(season: 'int | None' = None, *, as_of_date: '_dt.date | None' = None, schedule: 'pl.DataFrame | None' = None, ratings: 'pl.DataFrame | None' = None, include_played: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Forecast the PWHL games that have not been played yet.
+
+The published `pwhl_game_predictions` table holds games already played, each forecast from the games before its
+date. This function gives the same columns for the games still to come, from the league's schedule and from ratings
+built on this season's games dated before `as_of_date`. No score is read from the schedule.
+
+Which games are forecast:
+
+* Games dated on or after `as_of_date` whose status is a start time, "TBD" or blank. A game that has started,
+  finished, or been postponed, suspended, cancelled or forfeited is left out. A postponed game comes back once the
+  league gives it a new date and time.
+* The regular season and the playoffs, not the preseason. The league lists "if necessary" playoff games with a
+  start time, so they are forecast too.
+
+Every game uses the same ratings, however far off it is. They are built from the published play-by-play, so a game
+counts once that day's files are out. A team with no game yet this season has no rating, so its games come back
+with null forecasts.
+
+The league does not mark neutral-site games. They are forecast with the home edge, as in the published table,
+unless `schedule` has a Boolean `neutral_site` column.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int \| None` | `None` | Season as an END year (2027 = the 2026-27 season, `>= 2024`). Defaults to the newest regular season. |
+| `as_of_date` | `date \| None` | `None` | The day to forecast from. Defaults to today in US Eastern time. |
+| `schedule` | `DataFrame \| None` | `None` | A frame shaped like `pwhl_schedule` (`game_id`, `game_date` starting `YYYY-MM-DD`, `game_status`, `home_team`, `away_team`, and the two team ids). Fetched live when omitted. |
+| `ratings` | `DataFrame \| None` | `None` | A `pwhl_team_ratings` frame already built from games before `as_of_date`. Built here when omitted. |
+| `include_played` | `bool` | `False` | Also forecast games on or after `as_of_date` that have been played since, for checking past dates. The ratings still stop the day before `as_of_date`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per game, in date order. A zero-row frame with the same columns when nothing is upcoming.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2027 for 2026-27). |
+| `game_id` | Int64 | PWHL game id (Int64), the one pwhl_schedule and the published PWHL files use. |
+| `game_date` | Date | Date of the game (Date). |
+| `as_of_date` | Date | Day the forecast is made (Date): it uses only games played before that day. |
+| `home_team` | String | Home team's city, as the ratings name it (e.g. 'Boston'). |
+| `away_team` | String | Away team's city, as the ratings name it (e.g. 'Montreal'). |
+| `neutral_site` | Boolean | Whether the game is forecast without a home edge. The league does not mark neutral-site games, so it is False unless the schedule passed in says otherwise. |
+| `exp_margin` | Float64 | Expected home margin in goals from the two teams' ratings. Null, like every forecast column, when a team has no game yet this season. |
+| `home_win_prob` | Float64 | Probability the home team wins, overtime and shootout included. |
+| `exp_total` | Float64 | Expected total goals in the final score. |
+| `market_edge` | Float64 | exp_margin less the closing puck line. Always null: no PWHL line is attached. |
+| `home_reg_win_prob` | Float64 | Probability the home team leads after 60 minutes. |
+| `reg_tie_prob` | Float64 | Probability the game is tied after 60 minutes. |
+| `away_reg_win_prob` | Float64 | Probability the away team leads after 60 minutes. |
+| `exp_home_reg_goals` | Float64 | Expected home goals in the first 60 minutes. |
+| `exp_away_reg_goals` | Float64 | Expected away goals in the first 60 minutes. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | The league lists no such season, or no `game_date` in `schedule` holds a full date (the published schedule's "Wed, May 8" has no year). |
+| `NoDataError` | The schedule feed answered 404. |
+| `AssetFetchError` | The schedule or a published file could not be fetched. |
+
+**Example**
+
+```python
+from sportsdataverse.pwhl import pwhl_upcoming_predictions
+
+games = pwhl_upcoming_predictions()
+print(games.select("game_date", "home_team", "away_team", "home_win_prob"))
+
+# What it would have said on a past date
+
+import datetime as dt
+
+pwhl_upcoming_predictions(2026, as_of_date=dt.date(2026, 3, 1), include_played=True)
+```

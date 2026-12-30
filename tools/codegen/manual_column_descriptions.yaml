@@ -73980,6 +73980,23 @@ pwhl_player_toi:
   avg_shift_s: Average duration of a single shift for the player during the game or reporting period, measured in seconds.
   num_shifts: Total number of shifts the player took during the game or reporting period.
   toi_seconds: Total time on ice for the PWHL player during the game or reporting period, recorded in seconds.
+pwhl_upcoming_predictions:
+  season: 'Season (Int64), keyed by its END year (2027 for 2026-27).'
+  game_id: 'PWHL game id (Int64), the one pwhl_schedule and the published PWHL files use.'
+  game_date: 'Date of the game (Date).'
+  as_of_date: 'Day the forecast is made (Date): it uses only games played before that day.'
+  home_team: 'Home team''s city, as the ratings name it (e.g. ''Boston'').'
+  away_team: 'Away team''s city, as the ratings name it (e.g. ''Montreal'').'
+  neutral_site: 'Whether the game is forecast without a home edge. The league does not mark neutral-site games, so it is False unless the schedule passed in says otherwise.'
+  exp_margin: 'Expected home margin in goals from the two teams'' ratings. Null, like every forecast column, when a team has no game yet this season.'
+  home_win_prob: 'Probability the home team wins, overtime and shootout included.'
+  exp_total: 'Expected total goals in the final score.'
+  market_edge: 'exp_margin less the closing puck line. Always null: no PWHL line is attached.'
+  home_reg_win_prob: 'Probability the home team leads after 60 minutes.'
+  reg_tie_prob: 'Probability the game is tied after 60 minutes.'
+  away_reg_win_prob: 'Probability the away team leads after 60 minutes.'
+  exp_home_reg_goals: 'Expected home goals in the first 60 minutes.'
+  exp_away_reg_goals: 'Expected away goals in the first 60 minutes.'
 pwhl_transactions:
   transaction_type: HockeyTech transaction category code, for example '2' for a signing.
   title: Display title of the transaction, for example 'Signed'.

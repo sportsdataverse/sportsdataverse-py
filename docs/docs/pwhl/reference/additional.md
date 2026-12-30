@@ -81,6 +81,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pwhl_in_game_win_prob](additional/analytics.md#pwhl_in_game_win_prob) | PWHL per-play live home win probability from the bundled in-game model. |
 | [pwhl_player_props](additional/analytics.md#pwhl_player_props) | PWHL empirical-Bayes shots/points player-prop projections. |
 | [pwhl_predict_games](additional/analytics.md#pwhl_predict_games) | PWHL vectorized pregame margin/win-prob/total (+ market edge). |
+| [pwhl_upcoming_predictions](additional/analytics.md#pwhl_upcoming_predictions) | Forecast the PWHL games that have not been played yet. |
 
 ## Dates and seasons
 

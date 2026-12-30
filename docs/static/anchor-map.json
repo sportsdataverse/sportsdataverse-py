@@ -11685,6 +11685,7 @@
   "pwhl_teams": "hockeytech-leaguestat-3",
   "pwhl_transactions": "hockeytech-leaguestat-3",
   "pwhl_unit_ratings": "hockeytech-leaguestat-3",
+  "pwhl_upcoming_predictions": "analytics",
   "spearman_corr": "models-and-calculators"
  },
  "/docs/racing/reference/core": {
