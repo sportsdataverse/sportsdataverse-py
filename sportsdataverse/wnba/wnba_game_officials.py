@@ -133,8 +133,8 @@ def helper_wnba_officials(payload: dict, *, season: int, game_id: int | str) -> 
         game_id: ESPN game id the sidecar belongs to (released dtype String).
 
     Returns:
-        pl.DataFrame: One row per official; empty (zero-column) frame for
-        degenerate payloads -- season builders skip empty frames.
+        pl.DataFrame: One row per assignment, with a typed empty frame for
+        missing crews. Unidentified officials retain separate slots.
 
     Example:
         Quick start::
@@ -152,4 +152,9 @@ def helper_wnba_officials(payload: dict, *, season: int, game_id: int | str) -> 
     """
     from sportsdataverse.wbb.wbb_game_officials import helper_wbb_officials
 
+    # A summary may arrive alongside the sidecar. Never attribute another
+    # game's crew to the requested ID.
+    header = payload.get("header")
+    if isinstance(header, dict) and header.get("id") is not None and str(header["id"]) != str(game_id):
+        raise ValueError("WNBA officials summary belongs to a different game")
     return helper_wbb_officials(payload, season=season, game_id=game_id)

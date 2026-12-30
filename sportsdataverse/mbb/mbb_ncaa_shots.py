@@ -183,7 +183,7 @@ def _shot_row(call: str, game_id: str, period_model: tuple[int, int, int]) -> di
         "game_seconds": secs,
         "team": team,
         "player": player_m.group(1) if player_m else None,
-        "shot_result": "made" if parts[3] == "true" else "missed",
+        "shot_result": {"true": "made", "false": "missed"}.get(parts[3]),
         "x": raw_x / 100 * 94 if raw_x is not None else None,
         "y": 50 - raw_y / 100 * 50 if raw_y is not None else None,
     }
@@ -400,6 +400,50 @@ def _check_shot_join(pbp: pl.DataFrame, shots: pl.DataFrame) -> None:
             )
 
 
+def _align_partial_shots(attempts: pl.DataFrame, chart: pl.DataFrame) -> pl.DataFrame:
+    """Use the PBP ordinal only for a unique team and player at an incomplete timestamp."""
+    clock = ["game_id", "game_seconds"]
+    unknown = ~pl.col("event_result").is_in(["made", "missed"]).fill_null(False)
+    incomplete = chart.filter(unknown).select(clock).unique()
+    if incomplete.is_empty():
+        return chart
+
+    # Without a result we cannot know which sequence lost an ordinal.
+    ordered = chart.join(incomplete, on=clock, how="anti")
+    if not {"event_team", "player_1"} <= set(attempts.columns):
+        return ordered
+
+    # The chart writes "Olivia Miles" where PBP writes "OLIVIA.MILES".
+    # Require the identity to be unique even counting the unresolved chart row.
+    identity = [*clock, "__team", "__player"]
+    once = (pl.len().over(identity) == 1) & (pl.col("__player") != "") & (pl.col("__team") != "")
+    plays = (
+        attempts.join(incomplete, on=clock, how="semi")
+        .select(
+            *clock,
+            "event_result",
+            "__shot_no",
+            pl.col("event_team").cast(pl.String).alias("__team"),
+            pl.col("player_1").cast(pl.String).alias("__player"),
+        )
+        .filter(once)
+    )
+    candidates = (
+        chart.join(incomplete, on=clock, how="semi")
+        .with_columns(
+            pl.col("team").cast(pl.String).alias("__team"),
+            pl.col("player")
+            .cast(pl.String)
+            .str.to_uppercase()
+            .str.replace_all(" ", ".", literal=True)
+            .alias("__player"),
+        )
+        .filter(once)
+    )
+    matched = candidates.drop("__shot_no").join(plays, on=[*identity, "event_result"], how="inner", validate="1:1")
+    return pl.concat([ordered, matched.select(chart.columns)])
+
+
 @overload
 def ncaa_mbb_join_pbp_shots(
     pbp: pl.DataFrame,
@@ -434,7 +478,7 @@ def ncaa_mbb_join_pbp_shots(
     """Attach shot-chart coordinates to play-by-play rows (bigballR
     ``join_pbp_shots``, ``get_shot_locations.R:93-135``).
 
-    FG attempts (``shot_value`` 2/3) are matched to chart shots on
+    FG attempts (``shot_value`` 2/3, made or missed) are matched to chart shots on
     ``(game_id, game_seconds, event_result == shot_result, shot_no)`` where
     ``shot_no`` is the within-second same-result sequence number on BOTH
     sides — free throws and non-shot rows are deliberately excluded from
@@ -442,7 +486,8 @@ def ncaa_mbb_join_pbp_shots(
     count and per-game row order are preserved; the explicit ``shot_dist``
     carry-through is fork-skew fix #11 (wbigballR's unexported copy drops
     it). Works identically for the WBB extension — feed it quarter-model
-    pbp + shots frames.
+    pbp + shots frames. If a chart result is unknown, other shots in that
+    second require a unique team and player match as well as a known result.
 
     Args:
         pbp: The snake_case pbp contract frame (see
@@ -486,8 +531,9 @@ def ncaa_mbb_join_pbp_shots(
     """
     _check_shot_join(pbp, shots)
     pbp_rowed = pbp.with_columns(pl.int_range(pl.len()).over("game_id").alias("__row"))
-    shot_att = pbp_rowed.filter(pl.col("shot_value").is_in([2, 3]))
-    no_shot_att = pbp_rowed.filter(pl.col("shot_value").is_null() | (pl.col("shot_value") == 1))
+    resolved = (pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", "missed"])).fill_null(False)
+    shot_att = pbp_rowed.filter(resolved)
+    no_shot_att = pbp_rowed.filter(~resolved)
 
     shot_att = shot_att.with_columns(
         pl.int_range(pl.len()).over(["game_id", "game_seconds", "event_result"]).alias("__shot_no")
@@ -506,11 +552,9 @@ def ncaa_mbb_join_pbp_shots(
         "shot_dist",
     )
 
-    # ponytail: dplyr left_join matches NA keys to NA keys; polars does not.
-    # The shots side never carries null keys (result/clock always parse), so
-    # both engines produce "no match" for a null pbp key — equivalent here.
+    # An unresolved chart entry cannot supply coordinates to a scored play.
     joined = shot_att.join(
-        shots_keyed,
+        _align_partial_shots(shot_att, shots_keyed),
         on=["game_id", "game_seconds", "event_result", "__shot_no"],
         how="left",
     )

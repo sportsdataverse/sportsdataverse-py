@@ -32,7 +32,16 @@ FEED = LeagueFeed(min_interval=1.0)
 #: Seconds the last archive is kept, and the largest archive kept.
 KEEP_SECONDS = 900.0
 KEEP_BYTES = 100_000_000
-_kept: tuple[str, float, bytes] | None = None
+
+
+@dataclass
+class _ArchiveCache:
+    """Keep at most one validated archive, including its fetch time."""
+
+    entry: tuple[str, float, bytes] | None = None
+
+
+_cache = _ArchiveCache()
 
 #: What Retrosheet types where a number is not known, or was not played. Each reads as null in an integer column.
 STRAYS = ("?", "x", "X", "1-5", "6500?", "<1000", "hot", "cool", "unknown")
@@ -138,9 +147,8 @@ def _fetch(url: str) -> bytes:
 
 def _archive(path: str) -> zipfile.ZipFile:
     """Open one of retrosheet.org's archives, from memory when it was the last one read."""
-    global _kept
     url = f"{RETROSHEET}/{path}"
-    kept = _kept
+    kept = _cache.entry
     if kept and kept[0] == url and time.monotonic() - kept[1] < KEEP_SECONDS:
         return zipfile.ZipFile(io.BytesIO(kept[2]))
     content = _fetch(url)
@@ -148,7 +156,10 @@ def _archive(path: str) -> zipfile.ZipFile:
         archive = zipfile.ZipFile(io.BytesIO(content))
     except zipfile.BadZipFile as error:
         raise AssetFetchError(f"{_rt._where(url)} answered with something other than a zip archive") from error
-    _kept = (url, time.monotonic(), content) if len(content) <= KEEP_BYTES else None
+    if not any(not item.is_dir() for item in archive.infolist()):
+        archive.close()
+        raise AssetFetchError(f"{_rt._where(url)} answered with an empty zip archive")
+    _cache.entry = (url, time.monotonic(), content) if len(content) <= KEEP_BYTES else None
     return archive
 
 
@@ -159,11 +170,10 @@ def _season_list(seasons: Any) -> list[int]:
 
 def _bytes(archive: zipfile.ZipFile, name: str) -> bytes:
     """One file of an archive. A damaged one is a failed download, not an absent file, and is not kept for a retry."""
-    global _kept
     try:
         return archive.read(name)
     except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError) as error:
-        _kept = None
+        _cache.entry = None
         raise AssetFetchError(f"{name} in a Retrosheet archive is damaged: {error}") from error
 
 
@@ -207,9 +217,11 @@ def _typed(data: bytes, table: Table, where: str, names: list[str] | None = None
     The integer columns are parsed as the file is read. A file with a value the parser refuses is read again as text,
     where the known ``STRAYS`` become null and a column holding any other text stays text, with a warning.
     """
+    if not data or data.isspace():
+        raise AssetFetchError(f"{where} has no CSV header or rows")
     ints: dict[str, Any] = dict.fromkeys(table.ints, pl.Int64)
     if names is None:
-        header = data[: data.find(b"\n")].decode().strip().split(",")
+        header = _text(data.partition(b"\n")[0]).strip().split(",")
         ints = {c: pl.Int64 for c in header if c in ints}
     else:
         ints = {c: pl.Int64 for c in names if c in ints}

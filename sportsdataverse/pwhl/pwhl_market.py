@@ -374,8 +374,14 @@ def _games_to_forecast(schedule: pl.DataFrame, as_of_date: _dt.date, include_pla
         raise ValueError("no game_date in the schedule holds a full date (YYYY-MM-DD)")
     # One row per game before any is dropped, or a finished game's old "7:00 pm EST" row would be forecast. The rows
     # that say more than a start time go last, so they are the ones kept; then the rows with a date.
+    # Keep result/status precedence. Among otherwise tied listings prefer a complete
+    # matchup, then the feed's last update, without mixing teams from different rows.
     games = games.sort(
-        pl.col("_kind").eq_missing("scheduled"), pl.col("game_date").is_null(), descending=True, maintain_order=True
+        pl.col("_kind").eq_missing("scheduled"),
+        pl.col("game_date").is_null(),
+        pl.any_horizontal(pl.col("home_team", "away_team").is_null()),
+        descending=True,
+        maintain_order=True,
     ).unique("game_id", keep="last", maintain_order=True)
 
     undated = games.filter(pl.col("game_date").is_null())

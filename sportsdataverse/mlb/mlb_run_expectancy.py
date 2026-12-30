@@ -402,7 +402,13 @@ def _pa_transitions(pbp: pl.DataFrame, by_event: bool) -> pl.DataFrame:
         states.join(post, on=["game_id", "at_bat_index"], how="left", validate="1:1")
         .sort("game_id", "at_bat_index")
         .filter(~((pl.col("half") == "bottom") & (pl.col("inning") >= 9)))
-        .filter((pl.col("outs_end").last().over(half_grp) == 3) & (pl.col("outs_start").max().over(half_grp) < 3))
+        .filter(
+            (pl.col("outs_end").last().over(half_grp) == 3)
+            & (pl.col("outs_start").max().over(half_grp) < 3)
+            & pl.col("outs_end").is_between(pl.col("outs_start"), 3).fill_null(False).all().over(half_grp)
+            & pl.col("runs_on_play").is_not_null().all().over(half_grp)
+            & (pl.col("at_bat_index").diff().drop_nulls() == 1).all().over(half_grp)
+        )
         .with_columns(
             pl.col("base_state").shift(-1).over(half_grp).fill_null("___").alias("to_base_state"),
             pl.col("outs_start").shift(-1).over(half_grp).fill_null(3).alias("to_outs"),

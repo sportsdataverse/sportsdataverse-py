@@ -707,6 +707,8 @@ def test_deciding_score_is_the_lead_the_winner_keeps(lg: str, name: str, order: 
     story = nba_game_story(pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias("wp_delta")), tb, pb, league=lg)
     m = story["moment"].row(0, named=True)
     assert m["rule"] == "deciding_score" and m["order"] == order and m["text"].startswith(text)
+    source = pbp.filter(pl.col("game_play_number") == order)
+    assert source.height == 1 and m["play_id"] == source["id"][0]
     s = story["summary"].row(0, named=True)
     sign = 1 if s["winner_team_id"] == s["home_team_id"] else -1
     run = pbp.sort("game_play_number").with_columns(pl.col("home_score", "away_score").forward_fill().fill_null(0))

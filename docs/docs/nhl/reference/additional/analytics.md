@@ -646,7 +646,7 @@ Vectorized pregame margin/win-prob/total (+ market edge) over a schedule.
 | `games` | `DataFrame` |  | a schedule-shaped frame with `game_id`, `home_team`, `away_team`, `neutral_site` (`home_team`/`away_team` must share `nhl_team_ratings`'s `team` dtype -- asserted below). |
 | `ratings` | `DataFrame` |  | the output of `sportsdataverse.nhl.nhl_team_ratings.nhl_team_ratings` (`team`, `adj_xgf`, `adj_xga`). |
 | `league` | `str` | `'nhl'` | resolves HFA/sigma via `get_constants`. |
-| `odds` | `DataFrame \| None` | `None` | optional frame with `game_id`, `close_puck_line_home`; when supplied, `market_edge = exp_margin - close_puck_line_home`. |
+| `odds` | `DataFrame \| None` | `None` | optional frame with `game_id`, `close_puck_line_home`; when supplied, `market_edge = exp_margin - close_puck_line_home`. Shared team and date columns must agree. Conflicting lines for the same game leave its edge unknown. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**

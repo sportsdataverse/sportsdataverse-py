@@ -121,7 +121,13 @@ def _seconds(clock: str | None) -> int | None:
 def _plays(payload: Mapping[str, Any]) -> list[_Play]:
     """The plays in the order they happened. Before 2019-20 some stand a second or two out of place in the feed."""
     plays = []
+    seen: set[str] = set()
     for raw in sorted(payload.get("plays") or [], key=lambda p: p["sortOrder"]):
+        # Text is the canonical identity in events, participants and hockey_events.
+        event_id = str(raw["eventId"])
+        if event_id in seen:
+            raise ValueError(f"{payload['id']}: duplicate eventId {event_id}")
+        seen.add(event_id)
         period = raw["periodDescriptor"]
         elapsed = _seconds(raw.get("timeInPeriod")) or 0
         kind = raw["typeDescKey"]

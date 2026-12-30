@@ -281,13 +281,20 @@ def _prepare_oaa_frame(bip: pl.DataFrame) -> pl.DataFrame:
         return bip
     f = _assign_fielder(bip_trajectory_features(bip))
 
-    return f.filter(
+    eligible = f.filter(
         pl.col("fielder_id").is_not_null()
         & pl.col("position").is_not_null()
         & pl.col("hit_dist").is_not_null()
         & pl.col("launch_angle").is_not_null()
         & pl.col("spray_angle").is_not_null()
     )
+    # A repeated Savant pitch is one opportunity, even across overlapping pulls.
+    # Partial extracts may not carry the pitch key and cannot be deduplicated.
+    pitch = ["game_pk", "at_bat_number", "pitch_number"]
+    if set(pitch) <= set(eligible.columns):
+        complete = pl.all_horizontal(pl.col(pitch).is_not_null())
+        return eligible.filter(~complete | pl.struct(pitch).is_first_distinct())
+    return eligible
 
 
 def _score_balls_in_play(

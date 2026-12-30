@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse._basketball_pbp_flags import _row_order
 from sportsdataverse._common.game_story import drop_rows_without_game_id
 from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS, _ratio, _resolve_league, shot_coordinates
 from sportsdataverse.nba.nba_game_splits import _SC_COUNTS, _SC_PLAYER_SCHEMA, _SC_TEAM_SCHEMA, _split_events
@@ -225,9 +226,9 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     """
     poss = ["game_id", "_poss"]
     offense = rows.filter(pl.col("_new") == True).select(*poss, pl.col("_team").alias("_offense"))
-    oreb = pl.col("_oreb").cast(pl.Int64)
+    oreb = pl.col("_oreb").fill_null(False).cast(pl.Int64)
     in_poss = pl.col("_poss").is_not_null()
-    tagged = rows.join(offense, on=poss, how="left", maintain_order="left").with_columns(
+    tagged = rows.join(offense, on=poss, how="left", maintain_order="left", validate="m:1").with_columns(
         pl.when(in_poss).then(1 + oreb.cum_sum().over(poss) - oreb).alias("_chance"),
         pl.when(in_poss).then(pl.col("_oreb").any().over(poss)).alias("_scp"),
         pl.when(pl.col("_offense") == pl.col("_home")).then(pl.col("_dh")).otherwise(pl.col("_da")).alias("_own_rise"),
@@ -265,8 +266,6 @@ def _games(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Empty (no columns) when no game has one.
     """
-    from sportsdataverse._basketball_pbp_flags import _row_order
-
     keep = [c for c in pbp.columns if c in _SC_COLUMNS or c in _CLOCK_COLUMNS or c in _OPTIONAL or c == "order_index"]
     keep += [c for c in ("x_legacy", "y_legacy") if c not in keep]
     pbp = _with_coordinates(pbp.with_row_index(_ROW)).select(_ROW, *keep)

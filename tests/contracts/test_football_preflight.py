@@ -298,3 +298,39 @@ def test_invalid_week_or_same_opponent_is_not_a_removed_game(tmp_path, bad):
     rows.write_parquet(path, metadata=meta)
     with pytest.raises(ValueError, match="after: missing game ID or game key"):
         nfl_rebuild.compare(_RELEASE, path, meta["processing_version"])
+
+
+def test_season_swap_cannot_hide_in_a_complete_year_set() -> None:
+    finals = {r["game_id"]: r for r in audit._rows(DATA / "finals.csv", "game_id")}
+    plays = pl.read_csv(DATA / "plays.csv")
+    older, newer = finals["401643737"], finals["401778314"]
+    relabelled = plays.with_columns(year=pl.lit(int(newer["season"])))
+    assert "season_identity" in audit._sequence(dict(older, season=newer["season"]), relabelled)
+    assert "season_identity" in audit._sequence(dict(newer, season=older["season"]), plays.clear())
+
+
+def test_cfb_score_path_follows_schools_through_kickoff() -> None:
+    summary = next(r for r in audit._rows(DATA / "finals.csv", "game_id") if r["game_id"] == "401643737")
+    plays = pl.read_csv(DATA / "plays.csv")
+    at = pl.col("game_row_number")
+    # Possession changes after the kickoff. Utah State's seven points move
+    # to the defensive score column without any actual change in score.
+    assert plays.filter(at == 23).select("def_pos_team", "def_pos_team_score").row(0) == ("Utah State", 7)
+    lost = plays.with_columns(def_pos_team_score=pl.when(at == 23).then(0).otherwise("def_pos_team_score"))
+    assert "score_reversal" in audit._sequence(summary, lost)
+
+    def changed(ordinal: int, score: int | None) -> set[str]:
+        frame = plays.with_columns(pos_team_score=pl.when(at == ordinal).then(score).otherwise("pos_team_score"))
+        return set(audit._sequence(summary, frame))
+
+    # Each mutation leaves the last row untouched. A final-only check misses these.
+    assert "score_above_final" in changed(35, int(summary["home_score"]) + 1)
+    assert "score_jump" in changed(34, 21)
+    assert "touchdown_score" in changed(20, 0)
+    for score in (6, 7, 8):
+        assert "touchdown_score" not in changed(20, score)
+    assert {"score", "touchdown_unverified"} <= changed(19, None)
+    gap = audit._sequence(summary, plays.filter(at != 19))
+    assert "touchdown_unverified" in gap and "touchdown_score" not in gap
+    both = audit._sequence(summary, plays.filter((at < 20) | (at >= 34)))
+    assert "touchdown_unverified" in both and "score_jump" not in both

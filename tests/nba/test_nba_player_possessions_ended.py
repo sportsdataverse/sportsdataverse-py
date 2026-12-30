@@ -196,3 +196,17 @@ def test_empty_input_and_bad_arguments() -> None:
     with pytest.raises(ValueError, match="league_id"):
         mod_fn(2026, league_id="20")
     assert inspect.signature(wnba_player_possessions_ended).parameters["league_id"].default == "10"
+
+
+def test_overlapping_pbp_pages_count_each_terminal_event_once(nba: pl.DataFrame) -> None:
+    plays = _read("nba", "pbp")
+    overlap = plays.filter(pl.col("is_steal") | pl.col("is_block"))
+    assert overlap.height > 0
+    replay = _possessions_ended(
+        pl.concat([plays, overlap]),
+        _read("nba", "possessions"),
+        _regular("nba"),
+        _read("nba", "hustle_player"),
+        min_poss=1000,
+    )
+    assert replay.equals(nba)

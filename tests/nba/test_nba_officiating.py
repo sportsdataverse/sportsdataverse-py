@@ -181,6 +181,10 @@ def test_assignments_nba_long_format():
     out = parse_nba_referee_assignments(_assign(), "nba")
     o = out["officials"]
     assert o.height == 4  # 1 game x 4 slots
+    game = _assign()["nba"]["Table"]["rows"][0]
+    assert o.select("crew_position", "official_id", "official_name").rows() == [
+        (slot, int(game[f"official{slot}_code"]), game[f"official{slot}"]) for slot in range(1, 5)
+    ]
     chief = o.filter(pl.col("crew_position") == 1).row(0, named=True)
     assert (chief["official_id"], chief["official_name"], chief["jersey_num"]) == (1162, "Scott Foster", "48")
     assert (chief["season"], chief["season_type"], chief["game_id"]) == (2026, "playoffs", "0042500405")

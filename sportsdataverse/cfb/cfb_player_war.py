@@ -255,11 +255,16 @@ def _coverage_depth(pass_df: pl.DataFrame, rush_df: pl.DataFrame, model_set: str
     """The season's replacement depths (multiples of ``n_teams``): per pool, the fewest players, ranked as the
     shared :func:`~sportsdataverse.football.player_war.league_replacement` ranks them, whose usage reaches the
     pool's :data:`REPLACEMENT_SHARE`, over ``n_teams``. That cuts the pool at exactly those players."""
+    if n_teams <= 0:
+        raise ValueError("cfb_player_war: replacement depth requires at least one team")
     tables = _position_tables(pass_df, rush_df, model_set)  # type: ignore[arg-type]
 
     def depth(table: pl.DataFrame, stat: str, key: str) -> float:
         n = table.sort([stat, "_order"], descending=[True, False])[stat]
-        cum = n.cum_sum() / n.sum()
+        total = n.sum()
+        if not total:
+            return 0.0  # No usage to cover, so no arbitrary first player above replacement.
+        cum = n.cum_sum() / total
         return int((cum < REPLACEMENT_SHARE[key] - 1e-12).sum() + 1) / n_teams
 
     if model_set == "qb":

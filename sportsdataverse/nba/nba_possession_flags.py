@@ -254,7 +254,9 @@ def _change_clock(p: pl.DataFrame) -> pl.DataFrame:
     """
     return p.sort("game_id", "possession_number").with_columns(
         pl.when(pl.col("number_in_period") > 1)
-        .then(pl.col("end_seconds_remaining").shift(1).over("game_id"))
+        .then(
+            pl.coalesce(pl.col("end_seconds_remaining").shift(1).over("game_id", "period"), "start_seconds_remaining")
+        )
         .otherwise(pl.col("start_seconds_remaining"))
         .alias("_ball_clock")
     )

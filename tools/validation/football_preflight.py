@@ -184,14 +184,62 @@ def _whole_number(value: object) -> bool:
     return type(value) is int or (isinstance(value, float) and value.is_integer() and abs(value) < 2**53)
 
 
+def _score_path(summary: Row, plays: list[dict[str, Any]]) -> set[str]:
+    """Trace the frozen CFB scoreboard by school, even when possession flips.
+
+    Corrections and combined conversion rows need review. Never infer credits from
+    a gap, or assume the team in possession scored on a defensive return.
+    """
+    game = int(summary["game_id"])
+    home, away = PANEL[game]
+    limits = {home: _count(summary, "home_score"), away: _count(summary, "away_score")}
+    prior = {home: 0, away: 0}
+    prior_row: int | None = 0
+    flags = set()
+    for play in plays:
+        possession = play["pos_team"]
+        scores = {possession: play["pos_team_score"], play["def_pos_team"]: play["def_pos_team_score"]}
+        offensive_td = play["play_type"] in ("Rushing Touchdown", "Passing Touchdown")
+        ordinal = play["game_row_number"]
+        if (
+            scores.keys() != limits.keys()
+            or (play["home"], play["away"]) != (home, away)
+            or play["game_id"] != game
+            or play["year"] != int(summary["season"])
+            or any(type(score) is not int or score < 0 for score in scores.values())
+        ):
+            prior_row = None
+            if offensive_td:
+                flags.add("touchdown_unverified")
+            continue
+        if any(scores[team] > limits[team] for team in limits):
+            flags.add("score_above_final")
+        if any(scores[team] < prior[team] for team in limits):
+            flags.add("score_reversal")
+        if _whole_number(ordinal) and prior_row is not None and ordinal == prior_row + 1:
+            if any(scores[team] - prior[team] > 8 for team in limits):
+                flags.add("score_jump")
+            if offensive_td and scores[possession] - prior[possession] not in (6, 7, 8):
+                flags.add("touchdown_score")
+        elif offensive_td:
+            flags.add("touchdown_unverified")
+        prior, prior_row = scores, int(ordinal) if _whole_number(ordinal) else None
+    return flags
+
+
 def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
     """Test necessary conditions only. Even contiguous row numbers can hide upstream omissions."""
     flags: set[str] = set()
+    # The frozen panel has one 2025 exception. A season swap preserves the
+    # overall set of years, even for the game with no CFBD rows.
+    if summary["season"] != ("2025" if summary["game_id"] == "401778314" else "2024"):
+        flags.add("season_identity")
     if frame.height != _count(summary, "cfbd_r_rows"):
         flags.add("row_count")
     if not frame.height:
         return sorted(flags | {"no_plays"})
     plays = frame.sort("game_row_number").to_dicts()
+    flags.update(_score_path(summary, plays))
     last_period = int(summary["last_period"])
     periods = {p["period"] for p in plays}
     if periods != set(range(1, last_period + 1)):
