@@ -178,3 +178,24 @@ def test_missing_context_columns_preserve_the_recorded_gain(plays):
     assert report["credit_context"]["supported_subtotal"] is None
     issues = report["credit_context"]["issues"]
     assert issues["gain_not_comparable"] == issues["unknown_matchup"] == issues["missing_passer_or_receiver"] == 1
+
+
+@pytest.mark.parametrize(
+    ("stat", "player", "column", "value", "issue"),
+    [
+        ("pass_attempts", 3912547, "sack", True, "conflicting_sack"),
+        ("receptions", 4430878, "rush", True, "conflicting_rush"),
+        ("carries", 4685512, "pass_attempt", True, "conflicting_pass_attempt"),
+        ("rush_yards", 4685512, "completion", True, "conflicting_completion"),
+        ("targets", 4430878, "passer_player_id", None, "missing_target_passer"),
+        ("targets", 4430878, "sack", 0, "unknown_sack"),
+    ],
+)
+def test_credit_classification_requires_compatible_flags(plays, stat, player, column, value, issue):
+    key = dict(RECEIVER, stat=stat, player_id=player)
+    baseline = football(plays, key)
+    assert baseline["credit_context"]["supported_rows"] == 1
+    report = football(plays.with_columns(pl.lit(value).alias(column)), key)
+    assert report["counted"] == baseline["counted"]
+    assert report["credit_context"]["issues"] == {issue: 1}
+    assert report["credit_context"]["supported_rows"] == 0

@@ -405,7 +405,6 @@ def game_flow(score_rows: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFra
         .join(_runs(st), on=[_G, "side"], how="left")
         .join(_droughts(st), on=[_G, "side"], how="left")
         .join(_kills(poss.join(st.select(_G).unique(), on=_G, how="semi")), on=[_G, "team_id"], how="left")
-        .filter(pl.col("team_id").is_not_null())
         .with_columns(
             (pl.col("pts") > pl.col("opp_pts")).alias("won"),
             (pl.col("lead_sec") / pl.col("game_seconds")).alias("lead_pct"),
@@ -413,6 +412,7 @@ def game_flow(score_rows: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFra
         )
         # before the team filter, so a non-D1 opponent's runs still count against the D1 side
         .with_columns((pl.col("runs_10").sum().over(_G) - pl.col("runs_10")).alias("opp_runs_10"))
+        .filter(pl.col("team_id").is_not_null())
         .with_columns(pl.when(pl.col("won")).then(pl.col("largest_deficit")).otherwise(0).alias("comeback"))
     )
     return out.sort(_G, "is_home", descending=[False, True]).select(list(GAME_FLOW_SCHEMA)).cast(GAME_FLOW_SCHEMA)

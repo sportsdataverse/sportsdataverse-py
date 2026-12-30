@@ -50,7 +50,7 @@ def served(monkeypatch):
 
     monkeypatch.setattr(rs, "_fetch", fetch)
     monkeypatch.setattr(mf._rs, "_fetch", fetch)
-    monkeypatch.setattr(rs, "_kept", None)
+    monkeypatch.setattr(rs._cache, "entry", None)
     monkeypatch.setattr(mr, "_SUBSETS", ("natlassn",))  # the sets and logs the fixtures hold
     monkeypatch.setattr(mf, "_SPECIAL_LOGS", {"world_series": mf._SPECIAL_LOGS["world_series"]})
     return calls

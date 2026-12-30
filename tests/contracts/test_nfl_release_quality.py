@@ -116,3 +116,71 @@ def test_game_without_win_probabilities_needs_review_even_when_unchanged(tmp_pat
     assert report["review_required"]
     assert report["quality"]["after"]["no_valid_wp"] == ["2024_01_ARI_BUF"]
     assert _check_same(frame.drop("wp"), tmp_path)["review_required"]
+
+
+@pytest.fixture
+def overtime() -> pl.DataFrame:
+    return pl.read_parquet(_ROOT / "nfl_model_pbp_2024.parquet").filter(
+        (pl.col("game_id") == "2024_01_LA_DET") & (pl.col("play_id") >= 4265)
+    )
+
+
+def test_overtime_wp_keeps_unscored_end_markers_separate(overtime, tmp_path):
+    report = _check_same(overtime, tmp_path)
+    assert not report["review_required"]
+    assert report["quality"]["after"]["overtime_wp"] == {"2024_01_LA_DET": {"scored": 9, "unclassified": 1}}
+
+
+@pytest.mark.parametrize("value", [None, float("nan"), -1.0])
+def test_regulation_cannot_hide_a_failed_overtime_model(overtime, tmp_path, value):
+    failed = overtime.with_columns(wp=pl.when(pl.col("qtr") == 5).then(pl.lit(value)).otherwise("wp"))
+    report = _check_same(failed, tmp_path)
+    quality = report["quality"]["after"]
+    assert report["review_required"] and not quality["no_valid_wp"]
+    assert quality["no_valid_overtime_wp"] == ["2024_01_LA_DET"]
+    assert quality["overtime_wp"]["2024_01_LA_DET"]["missing" if value is None else "invalid"] == 9
+
+
+def test_partial_overtime_gap_and_missing_play_type_are_visible(overtime, tmp_path):
+    damaged = overtime.with_columns(wp=pl.when(pl.col("play_id") != 4368).then("wp"))
+    report = _check_same(damaged, tmp_path)
+    assert report["review_required"]
+    quality = report["quality"]["after"]
+    assert not quality["no_valid_overtime_wp"]
+    assert quality["examples"]["missing_overtime_wp"] == [{"game_id": "2024_01_LA_DET", "play_id": 4368}]
+    assert _check_same(overtime.drop("play_type"), tmp_path)["quality"]["after"]["issues"]["overtime_play_type"] == 10
+
+
+@pytest.mark.parametrize(
+    ("field", "changed", "flag"),
+    [
+        ("season_type", "POST", "season_type"),
+        ("game_seconds_remaining", 601, "game_seconds_remaining"),
+        ("half_seconds_remaining", 900, "half_seconds_remaining"),
+        ("quarter_seconds_remaining", 601, "quarter_seconds_remaining"),
+        ("half_seconds_remaining", 599, "clock_disagreement"),
+    ],
+)
+def test_overtime_cannot_reuse_a_regulation_clock(overtime, tmp_path, field, changed, flag):
+    kickoff = overtime.filter(play_id=4285)
+    assert kickoff["half_seconds_remaining"].item() == kickoff["game_seconds_remaining"].item() == 600
+    damaged = kickoff.with_columns(pl.lit(changed).alias(field))
+    report = _check_same(damaged, tmp_path)
+    assert report["review_required"]
+    assert report["quality"]["after"]["issues"] == {flag: 1}
+
+
+def test_overtime_clock_absence_and_partial_projection(overtime, tmp_path):
+    kickoff = overtime.filter(play_id=4285)
+    projected = kickoff.drop("half_seconds_remaining")
+    assert not _check_same(projected, tmp_path)["review_required"]
+    report = _check_same(projected.drop("game_seconds_remaining"), tmp_path)
+    assert report["quality"]["after"]["issues"] == {"missing_overtime_clock": 1}
+
+
+def test_2024_wildcard_does_not_use_regular_season_classification(tmp_path):
+    game = pl.read_parquet(_ROOT / "nfl_model_pbp_2024.parquet").filter(game_id="2024_19_DEN_BUF").head(3)
+    assert game["season_type"].to_list() == ["POST"] * 3
+    assert not _check_same(game, tmp_path)["review_required"]
+    wrong = _check_same(game.with_columns(season_type=pl.lit("REG")), tmp_path)
+    assert wrong["quality"]["after"]["issues"] == {"season_type": 3}

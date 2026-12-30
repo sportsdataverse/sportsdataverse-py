@@ -339,6 +339,32 @@ def _basketball(frame: pl.DataFrame, one_and_one: str = "never") -> pl.DataFrame
     return out.frame()
 
 
+def _join_nba_possessions(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFrame:
+    """Attach the one offense responsible for each counted NBA or WNBA possession."""
+    p = pbp.with_columns(pl.col("game_id").cast(pl.String))
+    q = possessions.with_columns(pl.col("game_id").cast(pl.String))
+    if "possession_number" not in p.columns:  # the WNBA release: place each row in the possession that started last
+        order = pl.col("order_index").cast(pl.Int64)
+        span = q.select("game_id", "possession_number", order_index=pl.col("start_order_index").cast(pl.Int64))
+        p = (
+            p.with_columns(order)
+            .sort("order_index")
+            .join_asof(span.sort("order_index"), on="order_index", by="game_id", check_sortedness=False)
+        )
+    if p.height and q.height and p.join(q, on="game_id", how="semi").is_empty():
+        raise ValueError(
+            "pbp and possessions share no game_id: check that both are written the same way (leading zeros)"
+        )
+    # Overlapping pages may repeat a possession. Never multiply a shot by the
+    # number of copies, or silently credit two different offenses for it.
+    q = (
+        q.filter(pl.col("count_as_possession") == True)
+        .select("game_id", "possession_number", "offense_team_id")
+        .unique(maintain_order=True)
+    )
+    return p.join(q, on=["game_id", "possession_number"], how="inner", validate="m:1")
+
+
 def nba_chain_steps(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFrame:
     """Possession steps for the NBA or WNBA from the stats.nba.com / stats.wnba.com releases.
 
@@ -373,24 +399,9 @@ def nba_chain_steps(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFram
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    p = pbp.with_columns(pl.col("game_id").cast(pl.String))
-    q = possessions.with_columns(pl.col("game_id").cast(pl.String))
-    if "possession_number" not in p.columns:  # the WNBA release: place each row in the possession that started last
-        order = pl.col("order_index").cast(pl.Int64)
-        span = q.select("game_id", "possession_number", order_index=pl.col("start_order_index").cast(pl.Int64))
-        p = (
-            p.with_columns(order)
-            .sort("order_index")
-            .join_asof(span.sort("order_index"), on="order_index", by="game_id", check_sortedness=False)
-        )
-    if p.height and q.height and p.join(q, on="game_id", how="semi").is_empty():
-        raise ValueError(
-            "pbp and possessions share no game_id: check that both are written the same way (leading zeros)"
-        )
-    q = q.filter(pl.col("count_as_possession") == True).select("game_id", "possession_number", "offense_team_id")
     e, ft, trip = pl.col("event_type"), pl.col("event_type") == "free_throw", pl.col("ft_trip_kind")
     f = (
-        p.join(q, on=["game_id", "possession_number"], how="inner")
+        _join_nba_possessions(pbp, possessions)
         .select(
             pl.col("game_id").alias("game"),
             pl.col("possession_number").alias("poss"),
@@ -412,7 +423,7 @@ def nba_chain_steps(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFram
             .alias("kind"),
             pl.when(pl.col("shot_value") == 3)
             .then(pl.lit("Three"))
-            .when((pl.col("shot_distance") <= RIM_DISTANCE_FT) & _is_unlocated(p.columns).not_())
+            .when((pl.col("shot_distance") <= RIM_DISTANCE_FT) & _is_unlocated(pbp.columns).not_())
             .then(pl.lit("Rim shot"))
             .otherwise(pl.lit("Midrange"))
             .alias("zone"),

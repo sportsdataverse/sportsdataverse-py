@@ -27,6 +27,7 @@ import gzip
 import json as _json
 import os
 import re
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -127,7 +128,7 @@ def decode_payload(value: Any) -> Any:
         return value
     try:
         decoded = _json.loads(gzip.decompress(base64.b64decode(value["payload"])))
-    except (binascii.Error, OSError, EOFError, ValueError) as exc:
+    except (binascii.Error, OSError, EOFError, ValueError, zlib.error) as exc:
         raise AssetFetchError(f"{GRAPHQL_URL} sent a payload that is not base64 gzip JSON") from exc
     return {**value, "payload": decoded}
 

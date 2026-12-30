@@ -238,7 +238,7 @@ def _id_cast(games: pl.DataFrame, col: str, want: pl.DataType, label: str) -> pl
 
 
 def drop_unusable_possession_rows(paired: pl.DataFrame) -> pl.DataFrame:
-    """Drop game rows whose possession estimate is not usable (``poss <= 0`` / null).
+    """Drop game rows with unusable possessions or missing or non-finite scores.
 
     ESPN ships the occasional boxscore shell -- a final score with every
     shooting counter zeroed (MBB game ``310573129``, 2011-02-26; WBB game
@@ -267,6 +267,10 @@ def drop_unusable_possession_rows(paired: pl.DataFrame) -> pl.DataFrame:
     for side in ("team_poss", "opp_poss"):
         if side in paired.columns:
             usable_expr = usable_expr & pl.col(side).is_not_null() & pl.col(side).is_finite() & (pl.col(side) > 0.0)
+    # A box can carry possession counts before the final score arrives.
+    for score in ("pts", "opp_pts"):
+        if score in paired.columns:
+            usable_expr = usable_expr & pl.col(score).is_finite()
     usable = paired.filter(usable_expr)
     dropped = paired.height - usable.height
     if dropped:
@@ -275,7 +279,7 @@ def drop_unusable_possession_rows(paired: pl.DataFrame) -> pl.DataFrame:
         ].unique(maintain_order=True)
         warnings.warn(
             f"raw_game_efficiency: dropped {dropped} team-game row(s) with a non-positive possession "
-            f"estimate (empty boxscore) from {games.len()} game(s): {games.head(10).to_list()}",
+            f"estimate (empty boxscore) or missing score from {games.len()} game(s): {games.head(10).to_list()}",
             UserWarning,
             stacklevel=3,
         )

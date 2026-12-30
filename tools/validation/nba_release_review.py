@@ -40,14 +40,37 @@ def _whole(frame: pl.DataFrame, fields: list[str], *, minimum: int = 0) -> None:
 
 def lineup_coverage(rows: pl.DataFrame) -> dict:
     """Expose the complete-lineup mask used for both NBA and WNBA player counts."""
-    partial = rows.filter(pl.any_horizontal(pl.col(_LINEUP).is_null()))
-    sample = partial.select("game_id", "possession_number").head(10)
-    if not sample.schema["possession_number"].is_integer():
-        sample = sample.with_columns(pl.col("possession_number").cast(pl.String))
+    key = "possession_number" if "possession_number" in rows else "input_row_index"
+    # Some historical WNBA exports do not include possession numbers. The zero-based
+    # index locates a row in the supplied frame only, never a synthetic possession.
+    indexed = rows if key == "possession_number" else rows.select("game_id", *_LINEUP).with_row_index(key)
+    if not indexed.schema[key].is_integer():
+        indexed = indexed.with_columns(pl.col(key).cast(pl.String))
+    offense = pl.concat_list(_LINEUP[:5]).list.drop_nulls()
+    defense = pl.concat_list(_LINEUP[5:]).list.drop_nulls()
+    diagnostics = indexed.select(
+        "game_id",
+        key,
+        partial=pl.any_horizontal(pl.col(_LINEUP).is_null()),
+        repeated_offense=offense.list.n_unique() < offense.list.len(),
+        repeated_defense=defense.list.n_unique() < defense.list.len(),
+        on_both_sides=offense.list.set_intersection(defense).list.len() > 0,
+    )
+    partial = diagnostics.filter("partial")
+    collisions = diagnostics.filter(pl.any_horizontal("repeated_offense", "repeated_defense", "on_both_sides"))
     return {
         "complete": rows.height - partial.height,
         "excluded": partial.height,
-        "sample": sample.to_dicts(),
+        "sample": partial.select("game_id", key).head(10).to_dicts(),
+        "slot_conflicts": {
+            "rows": collisions.height,
+            "games": collisions["game_id"].n_unique(),
+            "partial": collisions["partial"].sum(),
+            "offense": collisions["repeated_offense"].sum(),
+            "defense": collisions["repeated_defense"].sum(),
+            "both_sides": collisions["on_both_sides"].sum(),
+            "sample": collisions.head(10).to_dicts(),
+        },
     }
 
 

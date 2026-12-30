@@ -269,3 +269,17 @@ def test_a_summary_without_the_live_absent_keys_parses_as_if_defaulted(
     for key in _LIVE_ABSENT:
         assert got[key] == defaulted[key] and not got[key], key
     assert parse(_game_id(summary), copy.deepcopy(summary))["article"] == summary["article"]
+
+
+def test_missing_plays_are_reported_without_spending_the_alternate_budget() -> None:
+    path = next(p for p in CAPTURES if _league(p) == "nba")
+    summary = _load(path)
+    adapter = dispatch._adapter_for("nba", "espn")
+    assert adapter is not None
+    budget = dispatch._Budget()
+    # An offline payload may have a header but no plays. It is not a timeout.
+    summary.pop("plays")
+    result = dispatch._bounded(adapter, "espn", budget)("nba", _game_id(summary), dispatch.SourceContext(summary))
+    report = _validate_summary(result.summary, "nba")
+    assert not report.gop_ok and report.n_plays == 0
+    assert budget.deadline is None

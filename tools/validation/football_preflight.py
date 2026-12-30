@@ -338,18 +338,25 @@ def _effects(directory: Path, row: Row) -> dict[str, Any]:
     )
     frame = pl.read_parquet(BytesIO(data))
     _require(
-        frame["season"].unique().to_list() == [int(row["year"])]
+        frame["season"].dtype.is_integer()
+        and frame["season"].unique().to_list() == [int(row["year"])]
+        and frame["position"].dtype == frame["player_id"].dtype == pl.String
         and frame["position"].null_count() == 0
         and frame["position"].str.strip_chars().ne("").all()
         and frame["player_id"].null_count() == 0
         and frame["player_id"].str.strip_chars().ne("").all()
+        and all(frame[k].eq(frame[k].str.strip_chars()).all() for k in ("player_id", "position"))
         and frame["player_id"].n_unique() == frame.height,
         f"{asset.name}: invalid player-season identity",
     )
+    paired = _count(row, "matched_players")
+    _require(frame.height >= paired, f"{asset.name}: fewer players than matched pairs")
     qbs = frame.filter(pl.col("position") == "QB")
     part = row["component"]
+    war, effect = part + "_war", part + "_ipa"
+    _require(all(frame[k].dtype.is_numeric() for k in (war, effect)), "non-numeric WAR evidence")
     _require(
-        qbs.height == _count(row, "group_paired") and qbs[part + "_war"].to_list() == [0.0] * qbs.height,
+        qbs.height == _count(row, "group_paired") and qbs[war].to_list() == [0.0] * qbs.height,
         "QB panel disagrees with WAR report",
     )
     attempts = qbs["pass_attempts"]
@@ -357,12 +364,16 @@ def _effects(directory: Path, row: Row) -> dict[str, Any]:
         attempts.dtype.is_integer() and attempts.null_count() == 0 and (attempts >= 0).all() and (attempts > 0).any(),
         f"{asset.name}: missing or invalid QB opportunities",
     )
-    _require(qbs[part + "_ipa"].is_finite().sum() == qbs.height, "missing QB effects")
-    other = frame.filter(pl.col("position") != "QB")[part + "_war"].abs().max()
+    _require(qbs[effect].is_finite().sum() == qbs.height, "missing QB effects")
+    comparison = frame.filter(pl.col("position") != "QB")[war]
+    _require(comparison.is_finite().sum() == len(comparison), "incomplete non-QB WAR comparison")
+    other = comparison.abs().max()
     _require(isinstance(other, (int, float)) and math.isfinite(other), "missing non-QB WAR comparison")
     return {
-        "max_abs_qb_ipa": qbs[part + "_ipa"].abs().max(),
-        "pass_attempts": attempts.sum(),
+        "max_abs_qb_ipa": qbs[effect].abs().max(),
+        "unpaired_players": frame.height - paired,
+        "active_qbs_with_nonzero_effect": ((attempts > 0) & (qbs[effect] != 0)).sum(),
+        "pass_attempts": sum(attempts.to_list()),
         "qbs_with_attempts": (attempts > 0).sum(),
         "non_qb_max_abs_war": other,
     }
@@ -549,9 +560,30 @@ def _clocks(path: Path) -> dict[str, Any]:
     return {"history": dict(history), "control_2026": control}
 
 
-def _non_scoring(path: Path) -> dict[str, int]:
+# The frozen 2014-26 non-scoring control. Never apply these counts to a new
+# release without reviewing its play keys and clock source separately.
+_CLOCK_BINS = ("matched", "unpaired", "early", "late", "over_30", "ordered_out")
+_NON_SCORING_PANEL = {
+    2014: (40782, 2584, 380, 3971, 50, 106),
+    2015: (41146, 2595, 523, 4552, 33, 56),
+    2016: (40726, 2581, 525, 4305, 56, 94),
+    2017: (40433, 2618, 585, 4437, 65, 115),
+    2018: (39997, 2744, 423, 4695, 55, 149),
+    2019: (40291, 2624, 506, 5627, 65, 149),
+    2020: (40351, 2756, 482, 5069, 36, 116),
+    2021: (42415, 2942, 540, 5465, 33, 101),
+    2022: (42104, 2865, 425, 5435, 24, 63),
+    2023: (42425, 6701, 489, 4870, 20, 39),
+    2024: (41974, 6756, 217, 3108, 7, 19),
+    2025: (41269, 6726, 14, 54, 0, 0),
+    2026: (33973, 5412, 17, 81, 0, 0),
+}
+
+
+def _non_scoring(path: Path) -> dict[str, Any]:
     rows = _rows(path, "year", "category")
     totals: Counter[str] = Counter()
+    by_year: dict[int, Counter[str]] = {}
     seasons = set(range(2014, 2027))
     categories = {"field_goal", "kickoff", "no_play", "pass", "punt", "qb_kneel", "qb_spike", "run", "unpaired"}
     expected = set(product(seasons, categories))
@@ -570,11 +602,18 @@ def _non_scoring(path: Path) -> dict[str, int]:
             and late == sum(_count(row, k) for k in ("ordered_out", "over_30", "within_30")),
             "inconsistent non-scoring counts",
         )
-        totals["unpaired" if unpaired else "matched"] += size
+        bucket = "unpaired" if unpaired else "matched"
+        totals[bucket] += size
+        counts = by_year.setdefault(year, Counter())
+        counts[bucket] += size
+        counts.update({k: _count(row, k) for k in _CLOCK_BINS[2:]})
         totals["control_late" if year == 2026 else "historical_late"] += late
     _require({(int(r["year"]), r["category"]) for r in rows} == expected, "incomplete non-scoring panel")
     _require(totals["matched"] == 527886 and totals["unpaired"] == 49904, "non-scoring sample changed")
-    return dict(totals)
+    for year, baseline in _NON_SCORING_PANEL.items():
+        for key, value in zip(_CLOCK_BINS, baseline, strict=True):
+            _require(by_year[year][key] == value, f"non-scoring {key} changed in {year}")
+    return {**totals, "by_season": {str(year): dict(by_year[year]) for year in sorted(by_year)}}
 
 
 def _rating(values: list[str]) -> bool:

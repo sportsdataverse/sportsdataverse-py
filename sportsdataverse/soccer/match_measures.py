@@ -251,7 +251,12 @@ def _before_first_substitute(actions: pl.DataFrame) -> pl.DataFrame:
     rank = pl.col("action_id").rank("ordinal").over(_KEYS)
     cut = debuts.filter(rank == 12).select(*_KEYS, pl.col("action_id").alias("_cut"))
     kept = actions.join(cut, on=_KEYS, how="left", maintain_order="left")
-    return kept.filter(pl.col("_cut").is_null() | (pl.col("action_id") + 1 < pl.col("_cut"))).drop("_cut")
+    # Filtered feeds can skip action ids. Look up the actual next action in the
+    # period so that a pass to the first substitute stays out of the network.
+    next_id = pl.col("action_id").shift(-1).over("game_id", "period_id")
+    finds_sub = (next_id == pl.col("_cut")) & (pl.col("_next_team") == pl.col("team_id"))
+    before = (pl.col("action_id") < pl.col("_cut")) & ~finds_sub.fill_null(False)
+    return kept.filter(pl.col("_cut").is_null() | before).drop("_cut")
 
 
 def soccer_pass_network(

@@ -46,6 +46,7 @@ _EVENT_FLAGS = (
     "target",
     "pass_attempt",
     "rush",
+    "sack",
     "int",
     "pass_td",
     "rush_td",
@@ -82,6 +83,12 @@ def _check_credit(row: dict, team: str | int, flag: str, yards: str | None, amou
     required: dict[str, bool] = {}
     if flag in ("completion", "target", "int", "pass_td"):
         required["pass_attempt"] = True
+    if flag in ("completion", "target", "pass_attempt", "int", "pass_td"):
+        required.update(sack=False, rush=False)
+    if flag in ("rush", "rush_td"):
+        required.update(pass_attempt=False, completion=False)
+    if flag == "target" and _key(row["passer_player_id"]) is None:
+        issues.append("missing_target_passer")
     if flag in ("completion", "pass_td"):
         required.update(completion=True, target=True, int=False)
         if any(_key(row[k]) is None for k in _PASSERS):

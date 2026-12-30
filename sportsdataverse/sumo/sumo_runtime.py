@@ -10,6 +10,7 @@ from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse._league_feeds import ITEMS_KEY, LeagueFeed, later_page
+from sportsdataverse.errors import AssetFetchError
 
 __all__: list = []
 
@@ -21,13 +22,17 @@ FEED = LeagueFeed(
     )
 )
 
+# Keep room for every historical rank row while bounding a feed that never returns a short page.
+MAX_PAGES = 10_000
 #: The most rows a route sends at once, whatever ``limit`` says. The answer does not say it was cut.
 PAGE_ROWS = {"rikishis": 1000, "measurements": 100, "ranks": 100, "shikonas": 100}
 
 
-def _rows(body: dict[str, Any]) -> list[Any]:
-    """The list an answer holds, itself and not a copy."""
-    return next((body[k] for k in ("records", ITEMS_KEY) if isinstance(body.get(k), list)), [])
+def _page(body: dict[str, Any], key: str, number: int) -> list[Any]:
+    rows = body.get(key)
+    if not isinstance(rows, list):
+        raise AssetFetchError(f"Sumo-API answered page {number} without a {key} list")
+    return rows
 
 
 @_rt._no_content_is_empty
@@ -41,18 +46,26 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     Raises:
         NoDataError: HTTP 404.
         ValueError: HTTP 400 / 422.
-        AssetFetchError: any other non-2xx after retries, a dead connection, or a body that is not JSON.
+        AssetFetchError: any other non-2xx after retries, a dead connection, an unreadable or repeated page,
+            or a listing that never ends.
     """
-    body = FEED.get(url, params, **kwargs)
+    body: dict[str, Any] = FEED.get(url, params, **kwargs)
     size = PAGE_ROWS.get(url.rsplit("/", 1)[-1])
     if size is None or {"limit", "skip"} & {k for k, v in (params or {}).items() if v is not None}:
         return body
-    rows = _rows(body)
-    while rows and len(rows) % size == 0:
-        with later_page(url, len(rows) // size + 1):
+    key = "records" if "records" in body else ITEMS_KEY
+    previous = _page(body, key, 1)
+    if len(previous) < size:
+        return body
+    rows = previous.copy()
+    for number in range(2, MAX_PAGES + 1):
+        with later_page(url, number):
             more = FEED.get(url, {**(params or {}), "skip": len(rows)}, **kwargs)
-        page = _rows(more)
-        if not page:
-            break
+        page = _page(more, key, number)
+        if page == previous:
+            raise AssetFetchError(f"Sumo-API repeated page {number - 1} at offset {len(rows)}")
         rows.extend(page)
-    return body
+        if len(page) < size:
+            return {**body, key: rows}
+        previous = page
+    raise AssetFetchError(f"Sumo-API listing did not end within {MAX_PAGES} pages")

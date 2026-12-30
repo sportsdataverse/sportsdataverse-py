@@ -150,6 +150,32 @@ def _period_issues(plays: list[dict], sides: tuple[dict, dict], regulation: int)
     return sorted(findings)
 
 
+def _event_issues(plays: list[dict], game_id: int) -> list[str]:
+    """Sequence numbers can be padded in the event ID and can decrease at the buzzer."""
+    prefix = str(game_id)
+    findings: set[str] = set()
+    seen: set[str] = set()
+    for play in plays:
+        key, sequence = play.get("id"), play.get("sequenceNumber")
+        if not isinstance(key, str) or not key.startswith(prefix):
+            findings.add("foreign_play_id")
+            continue
+        suffix = key[len(prefix) :]
+        if not isinstance(sequence, str) or not re.fullmatch(r"[0-9]+", sequence):
+            findings.add("invalid_sequence")
+            continue
+        number = sequence.lstrip("0")
+        if not suffix or suffix.lstrip("0") != number:
+            findings.add("sequence_mismatch")
+        if number in seen:
+            findings.add("duplicate_sequence")
+        seen.add(number)
+    ends = [i for i, play in enumerate(plays) if (play.get("type") or {}).get("id") == "402"]
+    if ends != [len(plays) - 1]:
+        findings.add("end_marker")
+    return sorted(findings)
+
+
 def _play_issues(plays: list[dict], home: dict, away: dict, expected: list[int]) -> list[str]:
     findings = []
     last = plays[-1]
@@ -204,6 +230,7 @@ def review(summary: dict, game_id: int) -> dict:
     if frame.height == 0 or parsed != expected or frame.height != len(plays) or frame["score_source"][-1] != "rebuilt":
         findings.append("scoring_sequence")
     findings.extend(_play_issues(plays, home, away, expected))
+    findings.extend(_event_issues(plays, game_id))
     regulation = (summary.get("format") or {}).get("regulation") or {}
     periods = regulation.get("periods")
     if type(periods) is not int or periods not in (2, 4):

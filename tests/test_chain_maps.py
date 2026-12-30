@@ -544,3 +544,11 @@ def test_a_jumper_with_no_recorded_location_is_not_a_rim_shot():
     assert (zones == "Rim shot").sum() == twos.filter(
         (pl.col("shot_distance") <= 4) & (at_origin & rim_type.not_()).not_()
     ).height
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+def test_replayed_possession_page_cannot_duplicate_shot_credit(league):
+    pbp, poss = _read(f"{league}_pbp"), _read(f"{league}_poss")
+    expected = cm.nba_chain_steps(pbp, poss)
+    replay = pl.concat([poss, poss.head(30)])
+    assert cm.nba_chain_steps(pbp, replay).equals(expected)

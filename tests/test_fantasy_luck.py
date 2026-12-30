@@ -245,3 +245,21 @@ def test_the_fetchers_ask_for_what_the_parsers_read(monkeypatch):
     monkeypatch.setattr(sleeper, "sleeper_matchups", lambda lid, week, **k: weeks.append(week) or raw["matchups"][week])
     assert fl.sleeper_fantasy_season("289646328504385536").games.equals(_league("sleeper_289646328504385536").games)
     assert weeks == [str(week) for week in range(1, 14)]
+
+
+@pytest.mark.parametrize("missing", ["winner", "totalPoints"])
+def test_an_undecided_matchup_in_a_partly_final_week_has_no_score(missing):
+    raw = _raw(ESPN[0])
+    matchup = next(m for m in raw["schedule"] if m["matchupPeriodId"] == 9)
+    source = matchup if missing == "winner" else matchup["away"]
+    assert source.pop(missing) is not None
+    league = fl.parse_espn_fantasy_season(raw)
+    week = league.games.filter(week=matchup["matchupPeriodId"])
+    assert week.height == 10 and not week["is_final"].any()
+    for col in ("points", "opponent_points", "result"):
+        assert week[col].null_count() == week.height
+    expected = _through(_league(ESPN[0]), 8)
+    assert fl.fantasy_luck(league).equals(fl.fantasy_luck(expected))
+    assert fl.fantasy_playoff_odds(league, n_sims=20, seed=1).equals(
+        fl.fantasy_playoff_odds(expected, n_sims=20, seed=1)
+    )
