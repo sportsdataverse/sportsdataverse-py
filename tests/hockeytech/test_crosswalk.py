@@ -187,3 +187,22 @@ def test_birth_dates_as_the_feeds_write_them(text, day):
 )
 def test_first_names(a, b, same):
     assert cw._same_first(a, b) is same and cw._same_first(b, a) is same
+
+
+def test_conflicting_seasons_cannot_supply_a_birth_date(feeds):
+    players = cw.read_players([2025, 2026], ["ahl", "echl"])
+    pair = players.filter(
+        ((pl.col("league") == "ahl") & (pl.col("player_id") == 10000))
+        | ((pl.col("league") == "echl") & (pl.col("player_id") == 10071))
+    )
+    assert cw.match_players(pair)["hockey_id"].n_unique() == 1
+    # Conflict in an earlier season must not be hidden by the later match.
+    conflict = pair.with_columns(
+        pl.when((pl.col("league") == "ahl") & (pl.col("season") == 2025))
+        .then(pl.col("birth_date").dt.offset_by("1d"))
+        .otherwise(pl.col("birth_date"))
+        .alias("birth_date")
+    )
+    for frame in (conflict, conflict.reverse()):
+        assert cw.match_players(frame)["hockey_id"].n_unique() == 2
+    assert cw._birth_date("03/04/2004") is None

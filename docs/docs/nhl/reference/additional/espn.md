@@ -131,7 +131,7 @@ rosters_pd[["athlete_display_name", "team_abbreviation", "did_not_play"]].head()
 
 ### espn_nhl_pbp {#espn_nhl_pbp}
 
-`espn_nhl_pbp(game_id: 'int', raw: 'bool' = False, **kwargs: 'object') -> 'Dict'`
+`espn_nhl_pbp(game_id: 'int', raw: 'bool' = False, **kwargs: 'object') -> 'dict'`
 
 espn_nhl_pbp() - Pull the game by id. Data from API endpoints - `nhl/playbyplay`, `nhl/summary`
 

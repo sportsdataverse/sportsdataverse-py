@@ -149,6 +149,20 @@ def _career_production(years: list[int]) -> pl.DataFrame:
     return pl.concat(frames) if frames else empty
 
 
+def _empty_player_features() -> pl.DataFrame:
+    """Keep the same feature schema when recruit classes or eligible cohorts are empty."""
+    return pl.DataFrame(
+        schema={
+            "draft_year": pl.Int64,
+            "team_id": pl.Utf8,
+            "player_id": pl.Utf8,
+            "player_name": pl.Utf8,
+            **dict.fromkeys(_FEATURES, pl.Float64),
+            "drafted": pl.Int64,
+        }
+    )
+
+
 def _player_feature_frame(years: list[int], division: str) -> pl.DataFrame:
     """Per player-draft-year features + drafted label for the given draft years.
 
@@ -166,20 +180,13 @@ def _player_feature_frame(years: list[int], division: str) -> pl.DataFrame:
 
     consts = get_constants(division)
     class_years = sorted({y - off for y in years for off in (3, 4, 5, 6)})
+    if not class_years:
+        return _empty_player_features()
     rec = load_recruit_classes(class_years, division=division)
     if isinstance(rec, pd.DataFrame):
         rec = pl.from_pandas(rec)
-    if rec.height == 0:
-        return pl.DataFrame(
-            schema={
-                "draft_year": pl.Int64,
-                "team_id": pl.Utf8,
-                "player_id": pl.Utf8,
-                "player_name": pl.Utf8,
-                **{f: pl.Float64 for f in _FEATURES},
-                "drafted": pl.Int64,
-            }
-        )
+    if rec.is_empty() or not rec["season"].is_in(class_years).any():
+        return _empty_player_features()
     picks = load_draft_outcomes(years)
     assert isinstance(picks, pl.DataFrame)
     drafted_names = picks.select(
@@ -222,16 +229,7 @@ def _player_feature_frame(years: list[int], division: str) -> pl.DataFrame:
             .drop("_name")
         )
     if not frames:
-        return pl.DataFrame(
-            schema={
-                "draft_year": pl.Int64,
-                "team_id": pl.Utf8,
-                "player_id": pl.Utf8,
-                "player_name": pl.Utf8,
-                **{f: pl.Float64 for f in _FEATURES},
-                "drafted": pl.Int64,
-            }
-        )
+        return _empty_player_features()
     return pl.concat(frames)
 
 

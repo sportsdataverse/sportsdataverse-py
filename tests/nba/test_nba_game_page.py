@@ -569,3 +569,20 @@ def test_null_clock_opening_overtime_does_not_inherit_regulations_zero() -> None
     holed = pbp.with_columns(pl.when(opening).then(None).otherwise(pl.col(c)).alias(c) for c in clocks)
     given, filled = (gp.score_win_prob(p, league="wnba")["home_win_prob"][behind] for p in (pbp, holed))
     assert filled == pytest.approx(given, abs=0.05)
+
+
+def test_partial_summary_distinguishes_absent_keys_from_null(monkeypatch):
+    from sportsdataverse.nba import nba_pbp
+
+    game_id = 401704638
+    body = json.loads(gzip.decompress((FIX / "basketball_pbp" / f"nba_{game_id}.json.gz").read_bytes()))
+    body.pop("boxscore")
+    body.pop("plays")
+    body["gameInfo"] = None
+    monkeypatch.setattr(nba_pbp, "_download_json", lambda *_args, **_kwargs: body)
+    out = nba_pbp.espn_nba_pbp(game_id, raw=True)
+    assert out["boxscore"] == {}
+    assert out["plays"] == []
+    assert out["gameInfo"] is None
+    assert out["header"] == body["header"]
+    assert "boxscore" not in body and "plays" not in body

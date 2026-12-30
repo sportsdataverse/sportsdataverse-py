@@ -13,7 +13,7 @@ import importlib
 import sys
 from collections.abc import Callable
 from types import ModuleType
-from typing import TYPE_CHECKING, Dict, Literal, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 # ``sportsdataverse``. Written by tools/codegen/generate.py from the league registry the docs site reads
 # (docs/src/data/leagues.json); edit the registry, never this table.
 # BEGIN generated: league homes
-_LEAGUES: Dict[str, str] = {
+_LEAGUES: dict[str, str] = {
     "cfb": "cfb",
     "nfl": "nfl",
     "ufl": "football.ufl",
@@ -256,7 +256,7 @@ def list_functions(
     if parsers_only and wrappers_only:
         raise ValueError("parsers_only and wrappers_only are mutually exclusive")
 
-    needle = (search or "").lower()
+    needle = (search or "").strip().lower()
 
     def matches(leaf: str) -> list[str]:
         names = sorted(_league_callables(leaf))
@@ -269,7 +269,7 @@ def list_functions(
         return names
 
     if league is not None:
-        return matches(league.lower())
+        return matches(league.strip().lower())
     return {leaf: names for leaf in _LEAGUES if (names := matches(leaf))}
 
 

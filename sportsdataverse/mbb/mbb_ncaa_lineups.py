@@ -628,7 +628,7 @@ def ncaa_mbb_lineups(
 
     out = _lineup_counts(_lineup_events(pbp), rim_types, include_transition)
 
-    derived = [_eposs_expr()] + _derived_exprs()
+    derived = [_eposs_expr(), *_derived_exprs()]
     round_cols = list(STAT_COLUMNS)
     if include_transition:
         derived += _derived_exprs("_trans") + _derived_exprs("_half")
@@ -672,15 +672,14 @@ def _filter_lineups(
     excluded: list[str] | None,
 ) -> pl.DataFrame:
     """Row-filter primitive of ``get_player_lineups`` (``all_functions.R:2766-2790``)."""
-    if included is None and excluded is None:
+    if not included and not excluded:
         return lineups
-    masks: list[pl.Expr] = []
-    for p in included or []:
-        masks.append(pl.any_horizontal([pl.col(c) == pl.lit(p) for c in _P_COLS]))
-    for p in excluded or []:
-        masks.append(
-            pl.any_horizontal([pl.col(c) == pl.lit(p) for c in _P_COLS]) == False  # noqa: E712
-        )
+
+    def present(player: str) -> pl.Expr:
+        return pl.any_horizontal([pl.col(c) == pl.lit(player) for c in _P_COLS])
+
+    masks = [present(p) for p in included or []]
+    masks.extend(~present(p) for p in excluded or [])
     return lineups.filter(pl.all_horizontal(masks))
 
 
@@ -723,7 +722,7 @@ def ncaa_mbb_player_lineups(
 
     Port of bigballR ``get_player_lineups`` (``all_functions.R:2761-2792``):
     keep rows where every ``included`` player is on the court (in ``p1..p5``)
-    and no ``excluded`` player is. With both filters ``None`` the input is
+    and no ``excluded`` player is. With both filters empty or ``None`` the input is
     returned unchanged (R's ``Included = NA, Excluded = NA`` passthrough).
     Membership is tested by name against ``p1..p5`` (R tests the positional
     first five columns); row order is preserved.
@@ -993,7 +992,7 @@ def _on_off_rates(out: pl.DataFrame, num_cols: list[str]) -> pl.DataFrame:
     # all_functions.R:2623-2663 — recompute ePOSS + ratio block on the summed
     # counters, round-3, reorder, then NA/Inf->0.
     out = (
-        out.with_columns([_eposs_expr()] + _derived_exprs())
+        out.with_columns([_eposs_expr(), *_derived_exprs()])
         .with_columns([_r_round(pl.col(c), 3).alias(c) for c in num_cols])
         .with_columns(_zero_bad(num_cols))
     )

@@ -139,12 +139,14 @@ def _clean(name: str | None) -> str:
 
 def _birth_date(text: str | None) -> date | None:
     """The feeds write ``2004-05-13`` or ``May 13, 2004``; anything else is no birth date."""
-    for pattern in ("%Y-%m-%d", "%b %d, %Y"):
-        try:
-            return datetime.strptime(" ".join((text or "").split()), pattern).date()
-        except ValueError:
-            continue
-    return None
+    if not isinstance(text, str) or not text.strip():
+        return None
+    value = " ".join(text.split())
+    pattern = "%Y-%m-%d" if "-" in value else "%b %d, %Y"
+    try:
+        return datetime.strptime(value, pattern).date()
+    except ValueError:
+        return None
 
 
 def _int(value: object) -> int | None:
@@ -371,6 +373,12 @@ def _match(players: list[_Player]) -> _Groups:
     return groups
 
 
+def _agreed_birth_date() -> pl.Expr:
+    """Only consistent non-missing dates can anchor an identity across leagues."""
+    dates = pl.col("birth_date").drop_nulls()
+    return pl.when(dates.n_unique() == 1).then(dates.first())
+
+
 def _players(rows: pl.DataFrame) -> list[_Player]:
     """One :class:`_Player` per league and id, named as in the latest season."""
     ids = (
@@ -380,7 +388,7 @@ def _players(rows: pl.DataFrame) -> list[_Player]:
             pl.col("first", "last").last(),
             pl.col("shoots").last().fill_null(""),
             goalie=(pl.col("position") == "G").mean().fill_null(0) > 0.5,
-            born=pl.col("birth_date").drop_nulls().last(),
+            born=_agreed_birth_date(),
             seasons=pl.col("season").unique(),
         )
         .sort("league", "player_id")
@@ -409,6 +417,12 @@ def read_players(seasons: Iterable[int], leagues: Iterable[str]) -> pl.DataFrame
     # The BCHL lists its British Columbia and Alberta halves of 2023-24 as two seasons: one row for who played in both.
     return (
         pl.DataFrame(rows, schema=_PLAYERS)
+        # Conflicts inside a split season must not be hidden by the season aggregation.
+        .with_columns(
+            pl.when(pl.col("birth_date").drop_nulls().n_unique().over("league", "player_id") <= 1)
+            .then(pl.col("birth_date"))
+            .alias("birth_date")
+        )
         .group_by(keys, maintain_order=True)
         .agg(
             pl.all().exclude(*keys, *counts).drop_nulls().last(),

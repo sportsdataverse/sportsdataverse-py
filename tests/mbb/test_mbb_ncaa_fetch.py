@@ -1817,3 +1817,12 @@ def test_captured_denial_server_error_and_recovery(
     assert "<redacted>" in caplog.text and "u:p@" not in caplog.text
     assert fetcher.fetch_html("teams/609554/roster") == roster
     assert len(transport.calls) == 3
+
+
+def test_cache_key_ignores_fragment_and_url_host_case(tmp_path: Path) -> None:
+    path = "contests/4690813/box_score?period_no=2"
+    expected = cached_path(path, cache_dir=tmp_path)
+    assert cached_path(f"HTTPS://STATS.NCAA.ORG/{path}#box", cache_dir=tmp_path) == expected
+    assert cached_path(f"/{path}#box", cache_dir=tmp_path) == expected
+    with pytest.raises(ValueError, match="only fetches"):
+        cached_path(f"HTTPS://OTHER.EXAMPLE/{path}", cache_dir=tmp_path)

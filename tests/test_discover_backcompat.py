@@ -80,3 +80,10 @@ def test_a_stats_family_counts_with_its_league():
     fns = list_functions(league="nbagl")
     assert set(stats.__all__) <= set(fns)
     assert "nbagl_stats_leaguedashplayerstats" in fns
+
+
+def test_pasted_league_and_search_ignore_outer_whitespace():
+    expected = list_functions("cricket", search="cricsheet")
+    assert expected
+    assert list_functions(" Cricket\n", search=" CRICSHEET ") == expected
+    assert function_count(" Cricket\n") == len(list_functions("cricket"))

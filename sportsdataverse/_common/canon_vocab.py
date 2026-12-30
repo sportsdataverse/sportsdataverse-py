@@ -11,7 +11,8 @@ PyYAML is not a dependency of the base package, so it is imported when a file is
 
 from __future__ import annotations
 
-from functools import lru_cache
+from copy import deepcopy
+from functools import cache
 from importlib.resources import files
 from typing import Any, NamedTuple
 
@@ -34,7 +35,7 @@ class EventType(NamedTuple):
 UNMAPPED = EventType("unknown", "unknown", None, None, {}, False, "unmapped")
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load(name: str) -> dict[str, Any]:
     try:
         import yaml
@@ -61,7 +62,7 @@ def sources() -> dict[str, dict[str, Any]]:
         >>> sources()["espn"]["bit"]
         0
     """
-    return _load("sources")
+    return deepcopy(_load("sources"))
 
 
 def canonical_vocab(sport: str) -> dict[str, Any]:
@@ -81,7 +82,7 @@ def canonical_vocab(sport: str) -> dict[str, Any]:
         >>> canonical_vocab("football")["families"]["scrimmage"]["pass"]["outcomes"]
         ['complete', 'incomplete', 'intercepted', 'sacked']
     """
-    return _load(f"vocab_{sport}")
+    return deepcopy(_load(f"vocab_{sport}"))
 
 
 def source_values(sport: str, source: str, field: str) -> dict[str, Any]:
@@ -100,7 +101,9 @@ def source_values(sport: str, source: str, field: str) -> dict[str, Any]:
         >>> source_values("football", "espn", "drive.result")["PUNT"]
         'punt'
     """
-    return {str(value): row for value, row in _load(f"map_{sport}")[source][field].items()}
+    # Public views must not expose the cached YAML dictionaries for mutation.
+    rows = _load(f"map_{sport}")[source][field]
+    return {str(value): deepcopy(row) for value, row in rows.items()}
 
 
 def event_type(sport: str, source: str, field: str, value: str | None) -> EventType:
@@ -120,10 +123,13 @@ def event_type(sport: str, source: str, field: str, value: str | None) -> EventT
         >>> event_type("football", "espn", "type.text", "Sack").outcome
         'sacked'
     """
-    return UNMAPPED if value is None else _event_types(sport, source, field).get(value, UNMAPPED)
+    if value is None:
+        return UNMAPPED
+    event = _event_types(sport, source, field).get(value)
+    return UNMAPPED if event is None else event._replace(facts=event.facts.copy())
 
 
-@lru_cache(maxsize=None)
+@cache
 def _event_types(sport: str, source: str, field: str) -> dict[str, EventType]:
     return {value: _event_type(row) for value, row in source_values(sport, source, field).items()}
 

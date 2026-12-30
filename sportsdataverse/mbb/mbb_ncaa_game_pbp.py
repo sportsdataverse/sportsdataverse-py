@@ -405,16 +405,15 @@ def _backfill_starters(
     # branch's `home_enter_players` reference is an R bug (used before defined
     # on period 1); the spec-directed fix is `entering`, matching the away arm.
     if any(s is None for s in starters):
-        numb = sum(1 for s in starters if s is None)
+        eligible_periods = range(1, period + 1)
         if period == 1:
-            half_using = [2, 1] if n_ot == 0 else list(range(2, n_ot + 2))
-        else:
-            half_using = list(range(1, period + 1))
+            # Only membership matters; retain the R port's special OT window.
+            eligible_periods = range(1, 3) if n_ot == 0 else range(2, n_ot + 2)
         banned = {s for s in starters if s is not None} | set(entering) | set(leaving) | {"TEAM"}
         prior = [
             r
             for r in all_rows
-            if r["period"] in half_using
+            if r["period"] in eligible_periods
             and r["event_team"] == side_team
             and r["player_1"] not in banned
             and r["event_type"] != "Enters Game"
@@ -424,13 +423,9 @@ def _backfill_starters(
         last_pos: dict[str, int] = {}
         for idx, r in enumerate(prior):
             last_pos[r["player_1"]] = idx
-        ordered = sorted(last_pos, key=lambda p: last_pos[p])
-        fill: list[str | None] = []
-        fill.extend(ordered[:numb] if period == 1 else list(reversed(ordered))[:numb])
-        while len(fill) < numb:
-            fill.append(None)
-        fill_iter = iter(fill)
-        starters = [s if s is not None else next(fill_iter) for s in starters]
+        ordered = sorted(last_pos, key=last_pos.__getitem__, reverse=period != 1)
+        fill_iter = iter(ordered)
+        starters = [s if s is not None else next(fill_iter, None) for s in starters]
         logger.info("5 starters not found for period %s; using estimate", period)
     return starters
 

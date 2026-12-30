@@ -458,7 +458,7 @@ def _luck_get(field: Any, fallback: float) -> float:
         return fallback
     old_value = field.get("old_value")
     resolved = field.get("value") if old_value is None else old_value
-    return resolved if resolved else fallback
+    return resolved or fallback
 
 
 def _deserialize_lineup_sum(n: Any) -> list[int]:

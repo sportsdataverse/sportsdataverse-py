@@ -9,6 +9,7 @@ import inspect as _inspect
 import re as _re
 import warnings as _warnings
 from collections.abc import Callable
+from contextlib import suppress as _suppress
 from typing import TYPE_CHECKING, Any
 from typing import TypeVar as _TypeVar
 from typing import cast as _cast
@@ -135,10 +136,8 @@ def _redact_error_fields(err: BaseException) -> None:
     request = getattr(err, "request", None)
     url = getattr(request, "url", None)
     if request is not None and isinstance(url, str):
-        try:
+        with _suppress(AttributeError, TypeError):
             request.url = _redact_secrets(url)
-        except (AttributeError, TypeError):
-            pass
     headers = getattr(request, "headers", None)
     if headers is not None:
         try:
@@ -216,8 +215,6 @@ class SeasonNotFoundError(SportsDataverseError):
         * :func:`season_not_found_error` -- the guard that raises it
     """
 
-    pass
-
 
 def season_not_found_error(season: int, min_season: int) -> None:
     """Raise :class:`SeasonNotFoundError` when ``season`` predates ``min_season``.
@@ -246,8 +243,7 @@ def season_not_found_error(season: int, min_season: int) -> None:
     """
     if int(season) >= int(min_season):
         return
-    else:
-        raise SeasonNotFoundError(f"Season {season} not found, season cannot be less than {min_season}")
+    raise SeasonNotFoundError(f"Season {season} not found, season cannot be less than {min_season}")
 
 
 class RawStoreMissError(SportsDataverseError):
@@ -348,8 +344,6 @@ class NoDataError(SportsDataverseError):
         * :class:`AssetFetchError` -- the "fetch failed, answer unknown" counterpart
         * :func:`suggest_next_action` -- the resolver hint a 404 message carries
     """
-
-    pass
 
 
 #: Back-compat alias. The error was ESPN-only when it was named, but

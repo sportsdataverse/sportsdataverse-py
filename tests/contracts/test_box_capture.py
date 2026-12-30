@@ -164,3 +164,50 @@ def test_game_identity_is_not_coerced_and_no_examples_write_nothing(tmp_path: Pa
     source["levels"]["team"] = {"example": None}
     assert box_capture.capture(tmp_path, BASEBALL, frames, source) == {"status": "no_examples"}
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("change", [{"official": True}, {"rebuilt": 0.0}, {"rebuilt": 1}, {"stat": " "}])
+def test_invalid_discrepancy_cannot_be_archived(tmp_path, change):
+    frames, source = _case(WNBA)
+    source["levels"]["player"]["example"].update(change)
+    with pytest.raises(ValueError, match="Invalid capture discrepancy"):
+        box_capture.capture(tmp_path, WNBA, frames, source)
+    assert not list(tmp_path.iterdir())
+
+
+def test_misses_cannot_disappear_as_no_examples(tmp_path):
+    frames, source = _case(BASEBALL)
+    source["levels"] = box_report.grade(box_report.SOURCES[BASEBALL][1](*frames))
+    assert source["levels"]["team"]["misses"]
+    for level in source["levels"].values():
+        level["example"] = None
+    with pytest.raises(ValueError, match="example"):
+        box_capture.capture(tmp_path, BASEBALL, frames, source)
+    assert not list(tmp_path.iterdir())
+
+
+def test_weekly_game_counts_cannot_exceed_parent_receipts(tmp_path):
+    frames, source = _case(BASEBALL)
+    source["levels"] = box_report.grade(box_report.SOURCES[BASEBALL][1](*frames))
+    source["levels"]["team"]["games_without_plays"] = frames[1].height
+    with pytest.raises(ValueError, match="receipt"):
+        box_capture.capture(tmp_path, BASEBALL, frames, source)
+    assert not list(tmp_path.iterdir())
+
+
+def test_official_value_must_match_the_selected_game_even_under_prior_rules(tmp_path):
+    frames, source = _case(WNBA)
+    # Preserve every key and row count but remove the credited assist from this player.
+    frames[-1] = frames[-1].with_columns(assists=pl.when(pl.col("person_id") == 1629566).then(0).otherwise("assists"))
+    with pytest.raises(ValueError, match="official value"):
+        box_capture.capture(tmp_path, WNBA, frames, source)
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("rules", ["unknown", box_report.credit_rules(WNBA)])
+def test_old_assist_discrepancy_cannot_be_relabelled_as_current(tmp_path, rules):
+    frames, source = _case(WNBA)
+    source["credit_rules"] = rules
+    with pytest.raises(ValueError, match="Unknown capture credit rules|Unreproducible"):
+        box_capture.capture(tmp_path, WNBA, frames, source)
+    assert not list(tmp_path.iterdir())

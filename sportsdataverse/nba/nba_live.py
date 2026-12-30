@@ -29,10 +29,10 @@ CDN rewrites through the day: today's scoreboard and the betting lines.
 from __future__ import annotations
 
 import json as _json
-import os
+import math
 import re
 import time
-from typing import Any, Callable, Optional
+from typing import Any
 
 import polars as pl
 
@@ -40,7 +40,7 @@ from sportsdataverse._codegen_runtime import _as_pandas, _check_status
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.nba.nba_officiating import _as_dict, _gid, _l2m_gid, _records
-from sportsdataverse.nba.nba_stats_runtime import _curl_transport
+from sportsdataverse.nba.nba_stats_runtime import Transport, _curl_transport, _env_number
 
 __all__ = [
     "NBA_LIVE_PBP_CORE_SCHEMA",
@@ -60,8 +60,6 @@ __all__ = [
     "nba_live_scoreboard",
     "nba_live_odds",
 ]
-
-Transport = Callable[[str, dict, dict, Optional[str]], tuple]
 
 _CDN_HOSTS = {"nba": "cdn.nba.com", "wnba": "cdn.wnba.com"}
 _LEAGUE_IDS = {"nba": "00", "wnba": "10"}
@@ -375,6 +373,18 @@ def _cdn_missing(status: int, text: str) -> bool:
     return status in (204, 205, 404) or (status == 403 and "<Code>AccessDenied</Code>" in text[:500])
 
 
+def _retry_settings() -> tuple[int, float]:
+    """Reject invalid retry budgets before issuing a CDN request."""
+    retries = _env_number("SDV_PY_NBA_STATS_RETRIES", "0", int)
+    backoff = _env_number("SDV_PY_NBA_STATS_BACKOFF", "1.5", float)
+    if retries < 0:
+        raise ValueError("SDV_PY_NBA_STATS_RETRIES must be nonnegative")
+    if not math.isfinite(backoff) or backoff < 0:
+        raise ValueError("SDV_PY_NBA_STATS_BACKOFF must be finite and nonnegative")
+
+    return retries, backoff
+
+
 def _fetch_cdn(
     path: str,
     what: str,
@@ -416,9 +426,7 @@ def _fetch_cdn(
     # Same env knobs as nba_stats_runtime._get (same curl_cffi transport family) --
     # reused, not reinvented. Default 0 retries keeps this a single shot, byte-
     # identical to the prior behavior, unless a caller opts in.
-    retries = int(os.environ.get("SDV_PY_NBA_STATS_RETRIES", "0"))
-    backoff = float(os.environ.get("SDV_PY_NBA_STATS_BACKOFF", "1.5"))
-
+    retries, backoff = _retry_settings()
     for attempt in range(retries + 1):
         is_last = attempt == retries
         try:

@@ -62,7 +62,8 @@ __all__ = ["helper_mbb_play_by_play", "repair_espn_pbp_order"]
 
 # WBB's Int32 tuple plus the four halves-reshaping (2023+ vintage) columns that
 # have no WBB/WNBA counterpart -- see the module docstring.
-_INT32_COLS: tuple[str, ...] = _WBB_INT32_COLS + (
+_INT32_COLS: tuple[str, ...] = (
+    *_WBB_INT32_COLS,
     "start_period_seconds_remaining",
     "end_period_seconds_remaining",
     "lag_period",
@@ -110,10 +111,11 @@ def _repair_halves_clock(df: pl.DataFrame) -> pl.DataFrame:
     period, clock = pl.col("period_number"), pl.col("start_quarter_seconds_remaining")
     period_base = pl.when(period == 1).then(_HALF_SECONDS).otherwise(0)
     half = period.clip(1, 2)
-    ends_period = (period != period.shift(-1)).over("game_id")
+    next_period = period.shift(-1).over("game_id")
+    ends_period = period != next_period
     clock_next = pl.when(ends_period).then(0).otherwise(clock.shift(-1).over("game_id"))
     # null on the game's last row, where there is no next row to compare with
-    clock_end = pl.when(period.shift(-1).over("game_id").is_not_null()).then(clock_next)
+    clock_end = pl.when(next_period.is_not_null()).then(clock_next)
     rebuilt = {
         "start_half_seconds_remaining": clock,
         "start_game_seconds_remaining": clock + period_base,

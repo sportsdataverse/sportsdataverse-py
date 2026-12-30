@@ -36,7 +36,9 @@ __all__ = ["helper_mbb_player_box"]
 # set as WBB's shared ``_FINAL_ORDER`` -- only ``active``'s position differs --
 # so derive the MBB order from it rather than changing the shared template
 # (which is correct for WBB). Pinned by tests/mbb/test_mbb_player_box_order.py.
-_MBB_FINAL_ORDER: tuple[str, ...] = tuple(c for c in _FINAL_ORDER if c != "active") + ("active",)
+# Move the existing flag, preserving every other column in release order.
+_ACTIVE_INDEX = _FINAL_ORDER.index("active")
+_MBB_FINAL_ORDER: tuple[str, ...] = (*_FINAL_ORDER[:_ACTIVE_INDEX], *_FINAL_ORDER[_ACTIVE_INDEX + 1 :], "active")
 
 
 def helper_mbb_player_box(final: dict, *, allow_partial: bool = False) -> pl.DataFrame:

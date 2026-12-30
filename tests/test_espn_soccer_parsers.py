@@ -736,3 +736,22 @@ def test_key_events_second_player():
     assert df.select("athlete_id", "athlete2_id", "athlete2_name").rows() == [(5, 6, "Cy Di"), (None, None, None)]
     alone = parse_soccer_summary({"keyEvents": [{"id": "2"}]}, section="key_events")
     assert alone.schema["athlete2_id"] == pl.Int64  # not Null when no event has a second player
+
+
+def test_missing_commentary_preserves_stoppage_time_and_play_links():
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    raw = _load("eng.1", "site-v2", "summary")
+    items = raw["commentary"]
+    items[len(items) // 2].pop("text", None)
+    rows = parse_soccer_summary(raw, section="commentary")
+    expected = [
+        (
+            i.get("sequence"),
+            (i.get("time") or {}).get("displayValue"),
+            int(i["play"]["id"]) if (i.get("play") or {}).get("id") is not None else None,
+        )
+        for i in items
+    ]
+    assert any("+" in str(t) for _, t, _ in expected)
+    assert rows.select("sequence", "time_display", "play_id").rows() == expected

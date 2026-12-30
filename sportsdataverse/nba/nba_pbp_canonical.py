@@ -274,8 +274,7 @@ def _home_away(pbp: pl.DataFrame) -> pl.DataFrame:
     for side in ("h", "v"):
         if side not in home_of.columns:
             home_of = home_of.with_columns(pl.lit(None, pl.Int64).alias(side))
-    home_of = home_of.select("game_id", pl.col("h").alias("home_team_id"), pl.col("v").alias("away_team_id"))
-    return home_of
+    return home_of.select("game_id", pl.col("h").alias("home_team_id"), pl.col("v").alias("away_team_id"))
 
 
 def _running_score(at: pl.Expr) -> tuple[pl.Expr, pl.Expr]:

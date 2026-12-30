@@ -73,3 +73,60 @@ def test_ncaa_key_listed_under_the_wrong_espn_id_is_disputed(tmp_path):
     assert set(scope["inconsistent_schools"]) == {"2130", original}
     assert scope["canceled_by_both"] == []
     assert all(s["espn"] != "2130" for s in scope["missing_schools"])
+
+
+def test_school_conflicts_identify_the_incomplete_source(tmp_path):
+    capture = json.loads(CAPTURE.read_bytes())
+    capture["teams"].pop()
+    scope = _review(tmp_path, capture)
+    assert scope["school_sources"] == {"2329": {"teams": "absent", "schedules": "matched"}}
+    assert scope["disputed_cancellations"] == {"401823071": "school_conflict"}
+
+
+def test_shared_ncaa_key_does_not_hide_other_missing_schools(tmp_path):
+    capture = json.loads(CAPTURE.read_bytes())
+    capture["teams"].append({**capture["teams"][0], "espn_team_id": "2130"})
+    scope = _review(tmp_path, capture)
+    assert scope["inconsistent_schools"] == ["2130", "2426"]
+    assert scope["school_sources"]["2426"]["teams"] == "conflict"
+    assert len(scope["missing_schools"]) == 3
+    assert scope["canceled_by_both"] == []
+
+
+@pytest.mark.parametrize(
+    "field,value,reason",
+    [
+        ("opponent_espn_team_id", "2426", "opponent_id"),
+        ("opponent_espn_team_id", None, "opponent_id"),
+        ("opponent", "Navy", "team_labels"),
+        ("home", "Lehigh", "team_labels"),
+        ("detail", None, "status"),
+        ("away_score", 0, "contest_or_score"),
+        ("game_date", None, "invalid_date"),
+        ("opponent_id", None, "missing_side"),
+    ],
+)
+def test_cancellations_require_consistent_opponents_and_results(tmp_path, field, value, reason):
+    capture = json.loads(CAPTURE.read_bytes())
+    capture["schedules"][0][field] = value
+    scope = _review(tmp_path, capture)
+    assert scope["disputed_cancellations"] == {"401823071": reason}
+    assert scope["canceled_by_both"] == []
+    assert scope["affected_games"] == 10
+
+
+def test_repeated_schedule_row_blocks_cancellation(tmp_path):
+    capture = json.loads(CAPTURE.read_bytes())
+    capture["schedules"].append(capture["schedules"][0].copy())
+    scope = _review(tmp_path, capture)
+    assert scope["disputed_cancellations"] == {"401823071": "repeated_side"}
+    assert scope["canceled_by_both"] == []
+
+
+def test_one_ncaa_cancellation_cannot_explain_two_espn_finals(tmp_path):
+    capture = json.loads(CAPTURE.read_bytes())
+    first, other = capture["missing"][:2]
+    other.update(date=first["date"], home_id=first["away_id"], away_id=first["home_id"])
+    scope = _review(tmp_path, capture)
+    assert scope["disputed_cancellations"] == {"401823071": "multiple_finals", "401824238": "multiple_finals"}
+    assert scope["canceled_by_both"] == []

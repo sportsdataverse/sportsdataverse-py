@@ -139,7 +139,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field, replace
-from typing import NamedTuple, Union
+from typing import NamedTuple
 
 from rapidfuzz import fuzz, utils
 
@@ -574,7 +574,7 @@ class StrongSurnameMatch:
 
 #: Union of :func:`box_aware_compare`'s three possible outcomes
 #: (``NameFixer.MatchResult``).
-MatchResult = Union[NoSurnameMatch, WeakSurnameMatch, StrongSurnameMatch]
+MatchResult = NoSurnameMatch | WeakSurnameMatch | StrongSurnameMatch
 
 
 def _weighted_ratio(a: str, b: str) -> int:
@@ -585,7 +585,7 @@ def _weighted_ratio(a: str, b: str) -> int:
     ``processor=utils.default_process`` is required: rapidfuzz's ``WRatio``
     does not preprocess by default, but Java's ``weightedRatio`` always
     does, and comma-joined multi-token names mis-bucket without it."""
-    return int(round(fuzz.WRatio(a, b, processor=utils.default_process)))
+    return round(fuzz.WRatio(a, b, processor=utils.default_process))
 
 
 def _remove_jr(fragment: str) -> bool:

@@ -97,10 +97,7 @@ def _matches(needle: str, *fields: str | None) -> bool:
     needle = (needle or "").strip().lower()
     if not needle:
         return False
-    for f in fields:
-        if f and needle in f.lower():
-            return True
-    return False
+    return any(needle in field.lower() for field in fields if field)
 
 
 # ---------------------------------------------------------------------------

@@ -23,7 +23,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _documented_empty, _pandas_ids
 from sportsdataverse._common_espn_parsers import _ids_int64
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.errors import _SHAPE_ERRORS, _warn_schema_drift
+from sportsdataverse.errors import _SHAPE_ERRORS, _object_rows, _warn_schema_drift
 
 # One malformed section can be empty while the rest of the summary remains
 # usable. Operational failures must reach the caller for retry or diagnosis.
@@ -206,8 +206,8 @@ def _build_cricket_header(payload: dict) -> pl.DataFrame:
 
 def _build_cricket_matchcards_batting(payload: dict) -> pl.DataFrame:
     try:
-        rows = []
-        for mc in payload.get("matchcards") or []:
+        rows: list[dict[str, Any]] = []
+        for mc in _object_rows(payload.get("matchcards")):
             if mc.get("headline") != "Batting":
                 continue
             team_name = mc.get("teamName")
@@ -215,23 +215,23 @@ def _build_cricket_matchcards_batting(payload: dict) -> pl.DataFrame:
             total = mc.get("total")
             runs = mc.get("runs")
             extras = mc.get("extras")
-            for player in mc.get("playerDetails") or []:
-                rows.append(
-                    {
-                        "innings_number": innings_number,
-                        "team_name": team_name,
-                        "total": total,
-                        "runs_total": runs,
-                        "extras": extras,
-                        "player_id": player.get("playerID"),
-                        "player_name": player.get("playerName"),
-                        "dismissal": player.get("dismissal"),
-                        "runs": player.get("runs"),
-                        "balls_faced": player.get("ballsFaced"),
-                        "fours": player.get("fours"),
-                        "sixes": player.get("sixes"),
-                    }
-                )
+            rows.extend(
+                {
+                    "innings_number": innings_number,
+                    "team_name": team_name,
+                    "total": total,
+                    "runs_total": runs,
+                    "extras": extras,
+                    "player_id": player.get("playerID"),
+                    "player_name": player.get("playerName"),
+                    "dismissal": player.get("dismissal"),
+                    "runs": player.get("runs"),
+                    "balls_faced": player.get("ballsFaced"),
+                    "fours": player.get("fours"),
+                    "sixes": player.get("sixes"),
+                }
+                for player in _object_rows(mc.get("playerDetails"))
+            )
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
@@ -242,27 +242,27 @@ def _build_cricket_matchcards_batting(payload: dict) -> pl.DataFrame:
 
 def _build_cricket_matchcards_bowling(payload: dict) -> pl.DataFrame:
     try:
-        rows = []
-        for mc in payload.get("matchcards") or []:
+        rows: list[dict[str, Any]] = []
+        for mc in _object_rows(payload.get("matchcards")):
             if mc.get("headline") != "Bowling":
                 continue
             team_name = mc.get("teamName")
             innings_number = mc.get("inningsNumber")
-            for player in mc.get("playerDetails") or []:
-                rows.append(
-                    {
-                        "innings_number": innings_number,
-                        "team_name": team_name,
-                        "player_id": player.get("playerID"),
-                        "player_name": player.get("playerName"),
-                        "overs": player.get("overs"),
-                        "maidens": player.get("maidens"),
-                        "conceded": player.get("conceded"),
-                        "wickets": player.get("wickets"),
-                        "economy_rate": player.get("economyRate"),
-                        "nbw": player.get("nbw"),
-                    }
-                )
+            rows.extend(
+                {
+                    "innings_number": innings_number,
+                    "team_name": team_name,
+                    "player_id": player.get("playerID"),
+                    "player_name": player.get("playerName"),
+                    "overs": player.get("overs"),
+                    "maidens": player.get("maidens"),
+                    "conceded": player.get("conceded"),
+                    "wickets": player.get("wickets"),
+                    "economy_rate": player.get("economyRate"),
+                    "nbw": player.get("nbw"),
+                }
+                for player in _object_rows(mc.get("playerDetails"))
+            )
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))
@@ -273,27 +273,27 @@ def _build_cricket_matchcards_bowling(payload: dict) -> pl.DataFrame:
 
 def _build_cricket_matchcards_partnerships(payload: dict) -> pl.DataFrame:
     try:
-        rows = []
-        for mc in payload.get("matchcards") or []:
+        rows: list[dict[str, Any]] = []
+        for mc in _object_rows(payload.get("matchcards")):
             if mc.get("headline") not in ("Partnerships", "Fall of Wickets"):
                 continue
             team_name = mc.get("teamName")
             innings_number = mc.get("inningsNumber")
-            for entry in mc.get("playerDetails") or []:
-                rows.append(
-                    {
-                        "innings_number": innings_number,
-                        "team_name": team_name,
-                        "partnership_runs": entry.get("partnershipRuns"),
-                        "partnership_overs": entry.get("partnershipOvers"),
-                        "wicket_name": entry.get("partnershipWicketName"),
-                        "fow_type": entry.get("fowType"),
-                        "player1_name": entry.get("player1Name"),
-                        "player1_runs": entry.get("player1Runs"),
-                        "player2_name": entry.get("player2Name"),
-                        "player2_runs": entry.get("player2Runs"),
-                    }
-                )
+            rows.extend(
+                {
+                    "innings_number": innings_number,
+                    "team_name": team_name,
+                    "partnership_runs": entry.get("partnershipRuns"),
+                    "partnership_overs": entry.get("partnershipOvers"),
+                    "wicket_name": entry.get("partnershipWicketName"),
+                    "fow_type": entry.get("fowType"),
+                    "player1_name": entry.get("player1Name"),
+                    "player1_runs": entry.get("player1Runs"),
+                    "player2_name": entry.get("player2Name"),
+                    "player2_runs": entry.get("player2Runs"),
+                }
+                for entry in _object_rows(mc.get("playerDetails"))
+            )
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))

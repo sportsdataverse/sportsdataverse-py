@@ -315,7 +315,7 @@ def _player_frame(
     out: list[dict[str, Any]] = []
     for name, category in _CATEGORIES.items():
         fit = params["player"][name]
-        for row, team_yards in zip(rows, team[category.team_yards]):
+        for row, team_yards in zip(rows, team[category.team_yards], strict=True):
             players = _player_history(row, name)
             yards = _split_team_yards(players, team_yards, **fit["split"])
             low, high = _range(yards, fit["range_if_plays"])

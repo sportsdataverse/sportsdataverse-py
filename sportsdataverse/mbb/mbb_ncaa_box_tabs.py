@@ -44,7 +44,7 @@ __all__ = [
 # accept Quarter/Inning too for cross-sport reuse.
 _PERIOD_RE = re.compile(
     r"^(?:\d+(?:st|nd|rd|th)\s+(?:Period|Quarter|Half|Inning)|(?:\d+(?:st|nd|rd|th)?)?\s*OT\s*\d*|Extra\s+Innings)$",
-    re.I,
+    re.IGNORECASE,
 )
 
 

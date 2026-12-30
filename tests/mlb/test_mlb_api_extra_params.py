@@ -50,3 +50,28 @@ def test_stats_of_a_level_sorted_by_one_stat(sent):
 def test_a_day_of_several_levels(sent):
     assert mlb_game_pks("2026-07-10", sport_ids=[11, 12]).height == 0
     assert (sent["sportId"], sent["date"], sent["hydrate"]) == ("11,12", "2026-07-10", "team")
+
+
+def test_get_resource_drops_only_unset_params(monkeypatch):
+    import json
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[1] / "fixtures/mlb_game_state/schedule_2024_09_30.json"
+    data = json.loads(source.read_bytes())
+    sent = {}
+
+    class Schedule:
+        status_code = 200
+
+        def json(self):
+            return json.loads(source.read_bytes())
+
+    def download(**kw):
+        sent.update(kw)
+        return Schedule()
+
+    monkeypatch.setattr(mlb_api_extra, "download", download)
+    params = {"date": "2024-09-30", "teamId": None, "offset": 0, "useLatestGames": False}
+    assert mlb_api_extra._get("/api/v1/schedule", params) == data
+    assert sent["params"] == {"date": "2024-09-30", "offset": 0, "useLatestGames": False}
+    assert "teamId" in params

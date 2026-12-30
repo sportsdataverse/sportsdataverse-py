@@ -703,13 +703,15 @@ def _build_commentary(payload: dict) -> pl.DataFrame:
         teams, lineups = _summary_teams(payload, items), _Lineups(payload)
         # Foul pairs depend only on the original sequence, independent of the lineup lookup.
         pairs = [_paired_row(items, n) for n in range(len(items))]
+
         # twice: a spelling the lineup lacks gets its id from any row of the match whose play settles it
-        for _ in range(2):
-            read = [
-                _read_commentary(item.get("text"), _dict(item.get("play")), teams, lineups, pairs[n])
-                for n, item in enumerate(items)
-            ]
-        for item, said in zip(items, read):
+        def decode(n: int, item: dict) -> dict:
+            return _read_commentary(item.get("text"), _dict(item.get("play")), teams, lineups, pairs[n])
+
+        for n, item in enumerate(items):
+            decode(n, item)
+        for n, item in enumerate(items):
+            said = decode(n, item)
             time_block, play = _dict(item.get("time")), _dict(item.get("play"))
             type_block, clock_block = _dict(play.get("type")), _dict(play.get("clock"))
             rows.append(

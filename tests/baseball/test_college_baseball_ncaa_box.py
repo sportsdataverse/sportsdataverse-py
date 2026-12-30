@@ -114,3 +114,23 @@ def test_situational_batting_pitching_fielding() -> None:
 
 def test_situational_empty() -> None:
     assert parse_college_baseball_ncaa_situational_stats("") == {}
+
+
+def test_missing_hit_total_does_not_relabel_errors():
+    from bs4 import BeautifulSoup
+
+    raw = _rd("box_score")
+    expected = parse_college_baseball_ncaa_linescore(raw, contest_id="6357953")
+    page = BeautifulSoup(raw, "html.parser")
+    header = next(
+        row
+        for row in page.find_all("tr")
+        if [c.get_text(strip=True) for c in row.find_all("td")][-3:] == ["R", "H", "E"]
+    )
+    for row in header.find_parent("table").find_all("tr"):
+        cells = row.find_all("td")
+        if len(cells) >= 4:
+            cells[-2].decompose()
+    actual = parse_college_baseball_ncaa_linescore(str(page), contest_id="6357953")
+    assert actual["hits"].null_count() == expected.height
+    assert actual.drop("hits").equals(expected.drop("hits"))

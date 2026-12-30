@@ -439,11 +439,9 @@ def _end_game_clamp(
     straight back -- ``wp`` belongs to the team doing the kneeling, so the same
     situation is a win (``1.0``).
     """
-    lead = pos_diff > 0
-    p4 = period == 4
-    wp = np.where(lead & (adj < 120) & p4 & (def_to == 0), value, wp)
-    wp = np.where(lead & (adj < 80) & p4 & (def_to == 1), value, wp)
-    wp = np.where(lead & (adj < 40) & p4 & (def_to == 2), value, wp)
+    leading_in_fourth = (pos_diff > 0) & (period == 4)
+    for timeouts, seconds in enumerate((120, 80, 40)):
+        wp = np.where(leading_in_fourth & (def_to == timeouts) & (adj < seconds), value, wp)
     return wp
 
 
@@ -853,13 +851,12 @@ def _punt_outcomes(supported: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
     idx = supported["play_idx"].to_numpy()
     wp = np.where(ot[idx], _ot_possession_over_wp(margin[idx], tie[idx], second[idx], forced[idx]), wp)
 
-    agg = (
-        pd.DataFrame({"play_idx": supported["play_idx"].to_numpy(), "wt_wp": pct * wp})
+    return (
+        pd.DataFrame({"play_idx": idx, "wt_wp": pct * wp})
         .groupby("play_idx", as_index=False)["wt_wp"]
         .sum()
         .rename(columns={"wt_wp": "punt_wp"})
     )
-    return agg
 
 
 def get_punt_wp(pbp_df: pl.DataFrame | pd.DataFrame) -> pd.DataFrame:

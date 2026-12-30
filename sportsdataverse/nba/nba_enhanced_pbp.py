@@ -433,7 +433,9 @@ def _next_ball_row(order: list[dict[str, Any]], i: int) -> tuple[dict[str, Any] 
     """The first row after ``order[i]`` in its period that is a ball event (not in ``_NOT_BALL``), and whether the
     read reached a ball row or the period's end (a period row, or the next period). ``(None, False)`` when the frame
     ends first: nothing then says whether the ball was live."""
-    for r in order[i + 1 :]:
+    # Most reads finish on the next play. Avoid copying the rest of the game.
+    for j in range(i + 1, len(order)):
+        r = order[j]
         if r["period"] != order[i]["period"] or r["event_type"] == "period":
             return None, True
         if r["event_type"] not in _NOT_BALL:
@@ -459,11 +461,15 @@ def _attempt_order_fits(order: list[dict[str, Any]], fts: list[dict[str, Any]]) 
     a ball row other than a free throw, and the last attempt fits (``_last_attempt_fits``)."""
     at = {r["payload_position"]: i for i, r in enumerate(order)}
     for ft in fts:
-        if ft["_result"] == "made":
-            nxt, _ = _next_ball_row(order, at[ft["payload_position"]])
-            if nxt is not None and (nxt["period"], nxt["clock"]) == (ft["period"], ft["clock"]):
-                if nxt["event_type"] != "free_throw":
-                    return False
+        if ft["_result"] != "made":
+            continue
+        nxt, _ = _next_ball_row(order, at[ft["payload_position"]])
+        if (
+            nxt is not None
+            and (nxt["period"], nxt["clock"]) == (ft["period"], ft["clock"])
+            and nxt["event_type"] != "free_throw"
+        ):
+            return False
     return _last_attempt_fits(order, fts) is True
 
 

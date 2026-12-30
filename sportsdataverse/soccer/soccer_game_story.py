@@ -247,7 +247,7 @@ def _soccer_edges(gl: pl.DataFrame, gdf: pl.DataFrame, stats: list[pl.DataFrame]
         .select("game_id", pl.lit(True).alias("_complete"))
     )
     full = pl.col("_complete") == True
-    edges = (
+    return (
         teams.join(pl.DataFrame({"edge": list(order)}), how="cross")
         .join(found, on=["game_id", "team_id", "edge"], how="left")
         .join(complete, on="game_id", how="left")
@@ -266,7 +266,6 @@ def _soccer_edges(gl: pl.DataFrame, gdf: pl.DataFrame, stats: list[pl.DataFrame]
         )
         .filter(pl.col("points").is_not_null())
     )
-    return edges
 
 
 def soccer_game_story(
