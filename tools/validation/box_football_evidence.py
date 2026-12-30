@@ -298,27 +298,47 @@ def _receiver_moves(before: pl.DataFrame, after: pl.DataFrame, team: str | int) 
     if missing or before.is_empty() or after.is_empty():
         return dict(status="unavailable", missing=missing)
 
-    def projection(frame: pl.DataFrame) -> dict:
+    def projection(frame: pl.DataFrame) -> tuple[dict, dict, int]:
         lines = frame.select(
             play=_identity(frame, "id"),
             side=_identity(frame, "start.pos_team.id"),
             actor=_identity(frame, "receiver_player_id"),
             yards=src._nfl_whole(frame, "yds_receiving"),
-            live=pl.col("penalty_no_play"),
+            excluded=pl.col("penalty_no_play"),
             complete=pl.col("completion"),
         )
-        return {
-            p: (who, yards)
-            for p, side, who, yards, excluded, complete in lines.filter(~pl.col("play").is_duplicated()).iter_rows()
-            if _key(p) is not None
-            and side == team
-            and excluded is False
-            and complete is True
-            and _key(who) is not None
-            and yards is not None
-        }
+        counts = Counter(lines["play"])
+        usable = {}
+        reasons = {}
+        unkeyed = 0
+        for play, side, who, yards, excluded, complete in lines.iter_rows():
+            if _key(play) is None:
+                unkeyed += 1
+            elif counts[play] > 1:
+                reasons[play] = "duplicate_play"
+            elif side != team:
+                reasons[play] = "unknown_side" if _key(side) is None else "other_side"
+            elif excluded is not False:
+                reasons[play] = "nullified" if excluded is True else "unknown_no_play"
+            elif complete is not True:
+                reasons[play] = "not_completed" if complete is False else "unknown_completion"
+            elif _key(who) is None:
+                reasons[play] = "unknown_receiver"
+            elif yards is None:
+                reasons[play] = "unknown_gain"
+            else:
+                usable[play] = (who, yards)
+        return usable, reasons, unkeyed
 
-    old, new = projection(before), projection(after)
+    old, left_issues, left_missing = projection(before)
+    new, right_issues, right_missing = projection(after)
+
+    def explain(keys: set, issues: dict) -> dict:
+        counts = Counter(issues.get(k, "absent") for k in keys)
+        return dict(
+            counts=dict(counts), examples=[dict(play_id=k, reason=issues.get(k, "absent")) for k in sorted(keys)[:5]]
+        )
+
     shared = old.keys() & new.keys()
     moves = []
     for key in sorted(shared):
@@ -337,6 +357,9 @@ def _receiver_moves(before: pl.DataFrame, after: pl.DataFrame, team: str | int) 
     return dict(
         status="observed" if shared else "no_shared_completion",
         shared=len(shared),
+        unkeyed_rows=dict(before=left_missing, after=right_missing),
+        lost_evidence=explain(old.keys() - shared, right_issues),
+        gained_evidence=explain(new.keys() - shared, left_issues),
         only_before=len(old) - len(shared),
         only_after=len(new) - len(shared),
         moves=moves,

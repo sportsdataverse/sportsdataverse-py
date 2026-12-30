@@ -243,6 +243,14 @@ def _stage(name: str, active: bool = True) -> Iterator[None]:
         raise _JobError(name, error) from error
 
 
+def _digest(path: Path) -> str:
+    result = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            result.update(block)
+    return result.hexdigest()
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -528,7 +536,7 @@ def _job(root: Path, item: dict, out: Path) -> argparse.Namespace:
     return argparse.Namespace(out=out, **options)
 
 
-def _suite(path: Path, out: Path) -> int:
+def _suite(path: Path, out: Path, *, reject_identical: bool = False) -> int:
     """Keep successful jobs and report incomplete validation as exit 2."""
     jobs = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=distinct)
     if not isinstance(jobs, list) or not jobs:
@@ -548,7 +556,7 @@ def _suite(path: Path, out: Path) -> int:
         try:
             with _stage("configuration"):
                 args = _job(root, item, target)
-            receipt = _run(args, suite=True)
+            receipt = _run(args, suite=True, reject_identical=reject_identical)
         except _JobError as error:
             results.append(dict(name=item["name"], status="invalid", stage=error.stage, error=error.reason))
             code = 2
@@ -567,7 +575,7 @@ def _suite(path: Path, out: Path) -> int:
     return code
 
 
-def _run(args: argparse.Namespace, *, suite: bool = False) -> dict:
+def _run(args: argparse.Namespace, *, suite: bool = False, reject_identical: bool = False) -> dict:
     digest = None
     if args.rules is not None:
         if any(getattr(args, name) for name in _OPTIONS):
@@ -577,12 +585,21 @@ def _run(args: argparse.Namespace, *, suite: bool = False) -> dict:
             digest = hashlib.sha256(raw).hexdigest()
             for key, value in _profile(raw).items():
                 setattr(args, key, value)
+    fingerprints: dict[str, str] = {}
     frames = {}
     for role in sorted(_JOB_FILES - {"rules"}):
         path = getattr(args, role)
         if path is not None:
             with _stage(f"read_{role}", suite):
-                frames[role] = pl.read_parquet(path, glob=False)
+                if suite:
+                    raw = path.read_bytes()
+                    fingerprints[role] = hashlib.sha256(raw).hexdigest()
+                    frames[role] = pl.read_parquet(raw)
+                    del raw
+                else:
+                    frames[role] = pl.read_parquet(path, glob=False)
+    if reject_identical and fingerprints["official"] == fingerprints["rebuilt"]:
+        raise _JobError("identical_inputs", ValueError())
     with _stage("compare", suite):
         issues = audit(
             frames["rebuilt"],
@@ -603,7 +620,17 @@ def _run(args: argparse.Namespace, *, suite: bool = False) -> dict:
         )
     with _stage("write", suite):
         counts = save(args.out, issues, exclusive=True)
+        stamps = (
+            dict(
+                inputs_sha256=fingerprints,
+                identical_inputs=fingerprints["official"] == fingerprints["rebuilt"],
+                findings_sha256=_digest(args.out),
+            )
+            if suite
+            else {}
+        )
     return {
+        **stamps,
         "findings": counts,
         "rules_sha256": digest,
         "schedule_checked": args.expected is not None,
@@ -624,9 +651,12 @@ def main(argv: list[str] | None = None) -> int:
     if any(arg == "--suite" or arg.startswith("--suite=") for arg in argv):
         parser.add_argument("--suite", type=Path, required=True)
         parser.add_argument("--out", type=Path, required=True)
+        parser.add_argument(
+            "--reject-identical", action="store_true", help="Reject byte-identical official and rebuilt boxes"
+        )
         options = parser.parse_args(argv)
         try:
-            return _suite(options.suite, options.out)
+            return _suite(options.suite, options.out, reject_identical=options.reject_identical)
         except _ERRORS as error:
             parser.error(str(error))
     parser.epilog = "For repeatable batches use --suite JOBS.json --out NEW_DIRECTORY."

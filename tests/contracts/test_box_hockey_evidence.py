@@ -405,3 +405,28 @@ def test_pwhl_conversions_compare_context_only_after_unique_key_match(field, val
     assert result["pair_context_issues"] == {issue: 1}
     assert result["pair_context_sample"][0]["clock"] == "3:00"
     assert not context(pl.concat([damaged, game.filter(select)]))["pair_context_issues"]
+
+
+@pytest.mark.parametrize(
+    ("key", "bad", "issue"),
+    [
+        ("home_on_2_id", 8467351, "home_invalid_or_repeated"),
+        ("home_on_1_id", 8460496, "both_sides"),
+        ("home_skaters", 4, "home_skater_count"),
+        ("home_goalie_in", 0, "home_goalie_status"),
+        ("home_goalie_id", 8467351, "home_goalie_conflict"),
+        ("event_team_type", "away", "scoring_side"),
+        ("home_on_5_id", None, "scorer_not_listed"),
+    ],
+)
+def test_nhl_lineups_check_only_credited_goals(key, bad, issue):
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    plays = _nhl()
+    assert hockey(plays, team, nhl=True)["nhl_lineups"] == dict(goals=4, issues={}, sample=[])
+    damaged = plays.with_columns(
+        pl.when(pl.col("event_idx") == 274).then(pl.lit(bad)).otherwise(pl.col(key)).alias(key)
+    )
+    report = hockey(damaged, team, nhl=True)
+    assert report["nhl_lineups"]["issues"][issue] == 1
+    assert report["nhl_lineups"]["sample"][0]["event_idx"] == 274
+    assert report["side_goals"] == 2 and CONVENTION not in report["flags"]

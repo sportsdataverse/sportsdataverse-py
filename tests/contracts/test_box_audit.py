@@ -956,3 +956,19 @@ def test_suite_locates_broken_sources_without_echoing_them(tmp_path):
     ]
     assert "secret" not in str(report) and "private.txt" not in str(report)
     assert report["jobs"][0]["status"] == "clean"
+
+
+def test_suite_stamps_exact_inputs_and_can_reject_copied_boxes(tmp_path):
+    job = _team_job(tmp_path)
+    original = (tmp_path / "box.parquet").read_bytes()
+    (tmp_path / "compiled.parquet").write_bytes(original)
+    receipt = _run_suite(tmp_path, [job])["jobs"][0]
+    assert receipt["identical_inputs"] is True
+    for key in ("expected", "rebuilt", "official"):
+        assert receipt["inputs_sha256"][key] == hashlib.sha256((tmp_path / job[key]).read_bytes()).hexdigest()
+    assert receipt["findings_sha256"] == hashlib.sha256((tmp_path / "report/001.parquet").read_bytes()).hexdigest()
+    result = _run_suite(tmp_path, [job], "strict", "--reject-identical")
+    assert result["exit_code"] == 2 and result["jobs"][0]["stage"] == "identical_inputs"
+    pl.read_parquet(tmp_path / "box.parquet").slice(1).write_parquet(tmp_path / "compiled.parquet")
+    result = _run_suite(tmp_path, [job], "changed", "--reject-identical")
+    assert result["exit_code"] == 1 and result["jobs"][0]["identical_inputs"] is False

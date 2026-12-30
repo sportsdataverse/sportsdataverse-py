@@ -1280,3 +1280,16 @@ def test_scoreboard_provenance_separates_rebuilt_markers(tmp_path, league):
         data = frame.with_columns(score_source=pl.when(one).then(pl.lit(value)).otherwise(pl.col("score_source")))
         assert _score_origin(data)[field] == 1
     assert _score_origin(frame.drop("score_source"))["status"] == "unavailable"
+
+
+def test_paired_clocks_trace_score_revisions_without_reordering(tmp_path):
+    from tools.validation.basketball_readback import _consecutive_scores
+
+    plan, schedule, folder = _bundle(tmp_path, "wbb")
+    clocks = audit(plan, schedule, folder)["shot_flags"]["consecutive"]["timing"]
+    assert (clocks["reversed"], clocks["same"], clocks["forward"], clocks["unknown"]) == (6, 1, 1, 0)
+    assert clocks["sample"][0]["elapsed_us"] == 1000000
+    plays = pl.read_parquet(folder / "pbp.parquet")
+    invalid = plays.with_columns(wallclock=pl.lit("not-a-time"))
+    assert _consecutive_scores(invalid)["timing"]["unknown"] == 8
+    assert _consecutive_scores(plays.drop("wallclock"))["timing"]["status"] == "unavailable"

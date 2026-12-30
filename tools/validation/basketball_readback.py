@@ -101,6 +101,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
                     for key in (
                         *_PLAY_FLAGS,
                         *_TRIP_KEYS,
+                        "wallclock",
                         "score_source",
                         "points_attempted",
                         "score_value",
@@ -108,7 +109,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
                         *_CREDITS,
                         *_CLOCK,
                     )
-                    if key in schema
+                    if key in schema and (key != "wallclock" or schema[key] in (pl.Null, pl.String))
                 ),
             ]
             source.seek(0)
@@ -124,7 +125,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     if df.is_empty():
         raise ValueError(f"{path.name} has no rows")
     for key, dtype in df.schema.items():
-        if key == "score_source" and dtype in (pl.String, pl.Null):
+        if key in ("score_source", "wallclock") and dtype in (pl.String, pl.Null):
             continue
         if key == "score_source":
             raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
@@ -161,6 +162,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
             *_CLOCK_FLOATS,
             *_CLOCK_TEXT,
             "score_source",
+            "wallclock",
             "team_uid",
             "team_home_away",
             "home_away",
@@ -604,6 +606,26 @@ def _throw_trips(plays: pl.DataFrame) -> dict:
     )
 
 
+def _paired_clocks(pairs: pl.DataFrame) -> dict:
+    """Wallclock deltas are supporting evidence. Never reorder plays from these values."""
+    if "wallclock" not in pairs or pairs.schema["wallclock"] not in (pl.Null, pl.String):
+        return dict(status="unavailable")
+
+    def instant(name: str) -> pl.Expr:
+        return pl.col(name).cast(pl.String).str.to_datetime("%+", time_zone="UTC", strict=False)
+
+    elapsed = (instant("wallclock") - instant("prior_wallclock")).dt.total_microseconds()
+    rows = pairs.select(*_SIDE, "prior_game_play_number", "game_play_number", elapsed_us=elapsed)
+    known = rows["elapsed_us"].drop_nulls()
+    return dict(
+        reversed=int((known < 0).sum()),
+        same=int((known == 0).sum()),
+        forward=int((known > 0).sum()),
+        unknown=rows.height - known.len(),
+        sample=rows.head(10).to_dicts(),
+    )
+
+
 def _consecutive_scores(plays: pl.DataFrame) -> dict:
     """A review lead only. Keep both provider rows, including both score snapshots."""
     keys = ["game_id", "period_number", "team_id", "shooter_player_id", "score_value"]
@@ -615,6 +637,8 @@ def _consecutive_scores(plays: pl.DataFrame) -> dict:
     same = pl.all_horizontal(pl.col(keys) == pl.col(keys).shift())
     adjacent = pl.col("game_play_number").cast(pl.Int128).diff() == 1
     fields = ["id", "game_play_number", "home_score", "away_score"]
+    if "wallclock" in ordered:
+        fields.append("wallclock")
     if "clock_display_value" in ordered:
         fields.append("clock_display_value")
     pairs = (
@@ -633,7 +657,8 @@ def _consecutive_scores(plays: pl.DataFrame) -> dict:
         .agg(second_points=pl.col("score_value").sum(), pairs=pl.len())
         .head(10)
         .to_dicts(),
-        sample=pairs.head(10).to_dicts(),
+        timing=_paired_clocks(pairs),
+        sample=pairs.drop("wallclock", "prior_wallclock", strict=False).head(10).to_dicts(),
     )
 
 

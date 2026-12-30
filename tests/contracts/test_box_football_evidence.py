@@ -384,3 +384,24 @@ def test_prior_receiver_cli_preserves_measured_and_unmeasured_residuals(plays, t
     with pytest.raises(SystemExit) as err:
         main([str(tmp_path), "--prior-plays", str(prior)])
     assert err.value.code == 2
+
+
+@pytest.mark.parametrize(
+    ("column", "value", "reason"),
+    [
+        ("penalty_no_play", True, "nullified"),
+        ("completion", None, "unknown_completion"),
+        ("receiver_player_id", None, "unknown_receiver"),
+        ("yds_receiving", None, "unknown_gain"),
+        ("start.pos_team.id", None, "unknown_side"),
+    ],
+)
+def test_receiver_eligibility_transitions_distinguish_absence_and_edits(plays, column, value, reason):
+    from tools.validation.box_football_evidence import _receiver_moves
+
+    damaged = plays.with_columns(pl.lit(value).alias(column))
+    result = _receiver_moves(plays, damaged, 26)
+    assert result["lost_evidence"] == dict(counts={reason: 1}, examples=[dict(play_id=40187265686, reason=reason)])
+    assert _receiver_moves(damaged, plays, 26)["gained_evidence"] == result["lost_evidence"]
+    assert _receiver_moves(plays, plays.filter(~pl.col("completion")), 26)["lost_evidence"]["counts"] == {"absent": 1}
+    assert _receiver_moves(plays, pl.concat([plays, plays]), 26)["lost_evidence"]["counts"] == {"duplicate_play": 1}

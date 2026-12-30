@@ -279,6 +279,53 @@ def _pwhl_goal_clocks(goals: pl.DataFrame, flags: list[str]) -> dict:
     }
 
 
+def _nhl_lineups(goals: pl.DataFrame, flags: list[str]) -> dict:
+    """NHL skater slots exclude the goalie. Retain official goals during lineup review."""
+    issues: Counter[str] = Counter()
+    examples: list[dict] = []
+    for row in goals.iter_rows(named=True):
+        errors: set[str] = set()
+        rosters: dict[str, set[int]] = {}
+        for side in ("home", "away"):
+            keys = [f"{side}_on_{n}_id" for n in range(1, 8)]
+            if any(key not in row for key in keys):
+                errors.add("incomplete_slots")
+            slots = [row.get(k) for k in keys if row.get(k) is not None]
+            ids = {p for p in slots if type(p) is int and p > 0}
+            if len(ids) != len(slots):
+                errors.add(f"{side}_invalid_or_repeated")
+            count = row.get(f"{side}_skaters")
+            if type(count) is not int or count != len(ids) or not 3 <= count <= 6:
+                errors.add(f"{side}_skater_count")
+            goalie = row.get(f"{side}_goalie_id")
+            present = row.get(f"{side}_goalie_in")
+            if (
+                type(present) is not int
+                or present not in (0, 1)
+                or (present == 0 and goalie is not None)
+                or (present == 1 and (type(goalie) is not int or goalie <= 0))
+            ):
+                errors.add(f"{side}_goalie_status")
+            if type(goalie) is int and goalie > 0:
+                if goalie in ids or len(ids) >= 6:
+                    errors.add(f"{side}_goalie_conflict")
+                ids.add(goalie)
+            rosters[side] = ids
+        if rosters["home"] & rosters["away"]:
+            errors.add("both_sides")
+        team = row.get("event_team_type")
+        if not isinstance(team, str) or team not in rosters or row.get(f"{team}_abbr") != row.get("event_team_abbr"):
+            errors.add("scoring_side")
+        elif type(row.get("event_player_1_id")) is int and row["event_player_1_id"] not in rosters[team]:
+            errors.add("scorer_not_listed")
+        if errors and len(examples) < 5:
+            examples.append(dict(event_idx=row.get("event_idx"), issues=sorted(errors)))
+        issues.update(sorted(errors))
+    if issues:
+        flags.append("Review NHL goal lineups")
+    return dict(goals=goals.height, issues=issues, sample=examples)
+
+
 def _pwhl_on_ice(goals: pl.DataFrame, flags: list[str]) -> dict:
     """Review recorded goal lineups without imposing five skaters or changing scorer credit."""
     issues: Counter[str] = Counter()
@@ -561,7 +608,9 @@ def hockey(plays: pl.DataFrame, example: dict, *, nhl: bool) -> dict:
     margin = report["side_shootout_conversions"] - report["other_sides_shootout_conversions"]
     if attempts.height and (abs(extra) > 1 or min(ours.height, opponents.height) == 0 or extra * margin == 1):
         flags.append("Incomplete shootout attempt coverage")
-    if not nhl:
+    if nhl:
+        report["nhl_lineups"] = _nhl_lineups(plays.filter(rows["goal"]), flags)
+    else:
         side_goals = plays.filter(rows["goal"] & (rows["side"] == team))
         report.update(_pwhl_on_ice(side_goals, flags))
         report["pwhl_goal_clocks"] = _pwhl_goal_clocks(side_goals, flags)
