@@ -49,9 +49,11 @@ import math
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -166,7 +168,8 @@ class Fit:
 
     def ratings(self) -> pl.DataFrame:
         P = len(self.pids)
-        o, d = 100 * self.coef[:P], -100 * self.coef[P:]
+        o: np.ndarray = 100 * self.coef[:P]
+        d: np.ndarray = -100 * self.coef[P:]
         return pl.DataFrame({"player_id": pl.Series(self.pids, dtype=pl.Int64), "o_rapm": o, "d_rapm": d})
 
 
@@ -216,7 +219,7 @@ def _factors(fit: Fit, poss: pl.DataFrame, v: float, league_id: str) -> pl.DataF
     parts = factor_targets(poss, v).select(FACTORS)
     c = ridge_rapm_coef(fit.X, parts.to_numpy(), rapm_penalty(league_id=league_id))
     P = len(fit.pids)
-    cols = {f"o_{f}": 100 * c[:P, k] for k, f in enumerate(FACTORS)}
+    cols: dict[str, np.ndarray] = {f"o_{f}": 100 * c[:P, k] for k, f in enumerate(FACTORS)}
     cols |= {f"d_{f}": -100 * c[P:, k] for k, f in enumerate(FACTORS)}
     return pl.DataFrame({"player_id": pl.Series(fit.pids, dtype=pl.Int64), **cols})
 
@@ -809,7 +812,7 @@ def summarize(players: pl.DataFrame, n_boot: int = N_BOOT) -> pl.DataFrame:
         floor = min_sample(str(k["league"]), str(k["metric"]))
         kept = g.filter(pl.min_horizontal("poss_0", "poss_1") >= floor).sort("player_id")
         main = k["split"] == "alternate"
-        res = compare(kept.select(cols).to_numpy(), n_boot if main else 2)
+        res: dict[str, Any] = compare(kept.select(cols).to_numpy(), n_boot if main else 2)
         everyone = paired_r(g.select(cols).to_numpy()) if g.height > 2 else (float("nan"),) * 2
         res |= {"r_once_all": float(everyone[0]), "r_refit_all": float(everyone[1]), "players_all": g.height}
         # An estimate of the full season's reliability (Spearman-Brown). It has no meaning for ``once``: the part
@@ -1153,7 +1156,7 @@ def run(
             if shots is not None:
                 for seed in (None, *(seeds if league in LEAGUE_ID else ())):
                     name = f"{league}_shots_{provider.replace(' ', '')}_{season}{_suffix(seed)}.parquet"
-                    _cached(out / name, lambda s=shots, p=provider, x=seed: shot_season(s, league, p, season, x))
+                    _cached(out / name, partial(shot_season, shots, league, provider, season, seed))
         t1 = time.time()
         if league in LEAGUE_ID:
             assert released is not None

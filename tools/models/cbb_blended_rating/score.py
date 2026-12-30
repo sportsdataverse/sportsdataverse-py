@@ -48,7 +48,7 @@ def game_errors(later: Season, rating: Rating) -> pl.DataFrame:
     )
 
 
-def difference(a: pl.DataFrame, b: pl.DataFrame) -> "dict[str, float]":
+def difference(a: pl.DataFrame, b: pl.DataFrame) -> dict[str, float]:
     """Error of ``a`` minus error of ``b`` per possession, with a 95% range from resampling whole games."""
     j = a.join(b, on=["season", "contest_id"], how="inner", suffix="_b", validate="1:1")
     assert j.height == a.height == b.height, "the ratings were scored on different games"
@@ -59,7 +59,7 @@ def difference(a: pl.DataFrame, b: pl.DataFrame) -> "dict[str, float]":
     return {"difference": float(d.sum() / n.sum()), "low": float(lo), "high": float(hi), "games": len(d)}
 
 
-def beats(blend: pl.DataFrame, rival: pl.DataFrame) -> "dict[str, Any]":
+def beats(blend: pl.DataFrame, rival: pl.DataFrame) -> dict[str, Any]:
     """Point 3 against one rival: the 95% range below zero pooled, and in at least three seasons one by one."""
     pooled = difference(blend, rival)
     by_season = {
@@ -88,7 +88,7 @@ def carried(rating: Rating, carry_over: float) -> pl.DataFrame:
     )
 
 
-def next_season(rating: Rating, target: Rating, moved: pl.DataFrame, carry_over: float) -> "dict[str, float | None]":
+def next_season(rating: Rating, target: Rating, moved: pl.DataFrame, carry_over: float) -> dict[str, float | None]:
     """Point 4: how a season-end rating lines up with the next season's on-court rating, transfers apart.
 
     ``target`` must be fitted on the next season alone. The published recipe pools three seasons, so it would
@@ -106,7 +106,7 @@ def next_season(rating: Rating, target: Rating, moved: pl.DataFrame, carry_over:
         .join(t, on="person_id", how="inner")
         .join(moved.select("person_id", "group"), on="person_id", how="left")
     )
-    out: "dict[str, float | None]" = {}
+    out: dict[str, float | None] = {}
     for label, part in (("all", j), ("transfers", j.filter(pl.col("group") == "transfer"))):
         x, y, w = (part[c].to_numpy().astype(float) for c in ("x", "y", "w"))
         out[label] = weighted_corr(x, y, w) if part.height > 2 else None
@@ -114,7 +114,7 @@ def next_season(rating: Rating, target: Rating, moved: pl.DataFrame, carry_over:
     return out
 
 
-def team_sums(rating: Rating, stints: pl.DataFrame) -> "dict[str, float]":
+def team_sums(rating: Rating, stints: pl.DataFrame) -> dict[str, float]:
     """Point 6: share of teams whose possession-weighted player ratings add up to within 1 point of the team rating."""
     sides = []
     for ids, team, col in (("off_ids", "off_team", "orapm"), ("def_ids", "def_team", "drapm")):
@@ -133,7 +133,7 @@ def team_sums(rating: Rating, stints: pl.DataFrame) -> "dict[str, float]":
     return {"teams": gap.len(), "within_1": float((gap <= 1.0).mean()), "median_gap": float(gap.median())}
 
 
-def by_group(later: Season, rating: Rating, features: pl.DataFrame) -> "dict[str, dict[str, float]]":
+def by_group(later: Season, rating: Rating, features: pl.DataFrame) -> dict[str, dict[str, float]]:
     """Point 7: the stint error shared out by who was on the floor.
 
     Each stint's possessions and squared error are split evenly over its ten players and summed by group.

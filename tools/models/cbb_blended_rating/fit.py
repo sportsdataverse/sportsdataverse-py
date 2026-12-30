@@ -56,25 +56,25 @@ class Look:
     features: pl.DataFrame
     intercept: float
     hca: float
-    past: "list[Rating]"
-    whole: "Look | None" = None  #: the same season with every game seen (``later`` is then empty)
+    past: list[Rating]
+    whole: Look | None = None  #: the same season with every game seen (``later`` is then empty)
 
 
-def look_at(seen: Season, later: Season, k: Constants, last_team: "pl.DataFrame | None", past: "list[Rating]") -> Look:
+def look_at(seen: Season, later: Season, k: Constants, last_team: pl.DataFrame | None, past: list[Rating]) -> Look:
     team, mu, hca = team_rating(seen.stints, k, last_team)
     return Look(seen, later, team, player_features(seen, team, past, k), mu, hca, past)
 
 
 def walk(
-    seasons: "dict[int, Season]", k: Constants, name: str, targets: "list[int]"
-) -> "tuple[dict[int, Look], dict[int, Rating]]":
+    seasons: dict[int, Season], k: Constants, name: str, targets: list[int]
+) -> tuple[dict[int, Look], dict[int, Rating]]:
     """Go through ``seasons`` in order. Returns each target's :class:`Look` and every season's final blend.
 
     A season's final rating uses all of its games, and feeds only later seasons.
     """
-    looks: "dict[int, Look]" = {}
-    finals: "dict[int, Rating]" = {}
-    last_team: "pl.DataFrame | None" = None
+    looks: dict[int, Look] = {}
+    finals: dict[int, Rating] = {}
+    last_team: pl.DataFrame | None = None
     for year in sorted(seasons):
         past = [finals[y] for y in (year - 1, year - 2) if y in finals]
         season = seasons[year]
@@ -88,11 +88,11 @@ def walk(
     return looks, finals
 
 
-def grams(looks: "dict[int, Look]", name: str) -> "dict[int, Gram]":
+def grams(looks: dict[int, Look], name: str) -> dict[int, Gram]:
     return {y: gram(v.later, v.features, FEATURES[name], v.intercept, v.hca) for y, v in looks.items()}
 
 
-def fit_coefficients(seasons: "dict[int, Season]", k: Constants, targets: "list[int]") -> Constants:
+def fit_coefficients(seasons: dict[int, Season], k: Constants, targets: list[int]) -> Constants:
     """``k`` with fitted coefficients for all three feature sets."""
     k = replace(k, coef={**k.coef, "box": [0.0] * (2 * len(FEATURES["box"]))})
     looks, _ = walk(seasons, k, "box", targets)
@@ -101,18 +101,18 @@ def fit_coefficients(seasons: "dict[int, Season]", k: Constants, targets: "list[
     return replace(k, coef={n: ridge(list(grams(looks, n).values()), k.alpha).tolist() for n in FEATURES})
 
 
-def error(looks: "dict[int, Look]", rate: "Callable[[Look], Rating]") -> float:
+def error(looks: dict[int, Look], rate: Callable[[Look], Rating]) -> float:
     """Squared error per possession on the later stints of every look."""
     games = pl.concat([game_errors(v.later, rate(v)) for v in looks.values()])
     return float(games["sse"].sum()) / float(games["poss"].sum())
 
 
-def tune(seasons: "dict[int, Season]", k: Constants, targets: "list[int]") -> "tuple[Constants, dict[str, object]]":
+def tune(seasons: dict[int, Season], k: Constants, targets: list[int]) -> tuple[Constants, dict[str, object]]:
     """Pick every setting from its grid, then fit the coefficients. Returns the constants and what each grid scored.
 
     Order: team rating, box shrinkage, coefficient penalty, blend penalty. Each is chosen with the earlier ones fixed.
     """
-    tried: "dict[str, object]" = {}
+    tried: dict[str, object] = {}
     team_scores = {}
     for lam in TEAM_LAMBDAS:
         for carry in TEAM_CARRY:
@@ -145,7 +145,7 @@ def tune(seasons: "dict[int, Season]", k: Constants, targets: "list[int]") -> "t
 
     k = fit_coefficients(seasons, k, targets)
     looks, _ = walk(seasons, k, "P1", targets)
-    scores: "dict[tuple[str, float], float]" = {}
+    scores: dict[tuple[str, float], float] = {}
     for name in ("P1", "P2"):
         for lam in BLEND_LAMBDAS:
             c = replace(k, blend_lambda=lam)

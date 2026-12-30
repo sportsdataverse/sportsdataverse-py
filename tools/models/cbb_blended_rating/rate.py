@@ -39,10 +39,10 @@ SCHEMA = {
 }
 
 
-def ratings(seasons: "dict[int, Season]", k: Constants) -> "dict[int, tuple[Season, pl.DataFrame, Rating]]":
+def ratings(seasons: dict[int, Season], k: Constants) -> dict[int, tuple[Season, pl.DataFrame, Rating]]:
     """Each season's final blended rating with standard errors, and the features it started from, oldest first."""
-    out: "dict[int, tuple[Season, pl.DataFrame, Rating]]" = {}
-    last_team: "pl.DataFrame | None" = None
+    out: dict[int, tuple[Season, pl.DataFrame, Rating]] = {}
+    last_team: pl.DataFrame | None = None
     for year in sorted(seasons):
         past = [out[y][2] for y in (year - 1, year - 2) if y in out]
         season = seasons[year]

@@ -51,8 +51,8 @@ mapped endpoints without a case, and changed parser files that no case runs.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import gzip
+import hashlib
 import importlib
 import importlib.util
 import json
@@ -64,9 +64,10 @@ import tempfile
 import time
 import warnings
 from collections import Counter
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import polars as pl
@@ -114,7 +115,7 @@ _PROVIDER_MODULES = {
 }
 
 
-def _provider_cases(fixtures: Path) -> Iterable[Dict[str, str]]:
+def _provider_cases(fixtures: Path) -> Iterable[dict[str, str]]:
     for provider, module in _PROVIDER_MODULES.items():
         for path in sorted((fixtures / "tests" / "fixtures" / provider).rglob("*.json")):
             for mode in ("polars", "pandas"):
@@ -127,7 +128,7 @@ def _provider_cases(fixtures: Path) -> Iterable[Dict[str, str]]:
                 }
 
 
-def _basketball_cases(fixtures: Path, mapped: Dict[str, str]) -> Iterable[Dict[str, str]]:
+def _basketball_cases(fixtures: Path, mapped: dict[str, str]) -> Iterable[dict[str, str]]:
     from tools.codegen import basketball_captures
 
     for capture in basketball_captures.cases():
@@ -252,7 +253,7 @@ def _validate_producer(case: dict[str, str], version: int) -> None:
         raise ValueError(f"producer {label} cannot use endpoint parser options")
 
 
-def build_plan(fixtures: Path) -> Dict[str, Any]:
+def build_plan(fixtures: Path) -> dict[str, Any]:
     """The case list: ``replay_cases``, ``mapped`` (parser label -> ``module:function``), ``uncovered`` labels, ``version``.
 
     Imports this checkout's ``tools.codegen`` and ``sportsdataverse`` (for ``ENDPOINT_PARSERS``),
@@ -266,8 +267,8 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     from sportsdataverse._common_espn_parsers import ENDPOINT_PARSERS
     from tools.codegen import espn_captures, gen_acb, native_captures
 
-    cases: List[Dict[str, str]] = []
-    mapped: Dict[str, str] = {}  # parser label -> module:function
+    cases: list[dict[str, str]] = []
+    mapped: dict[str, str] = {}  # parser label -> module:function
     covered = set()  # the labels at least one capture reaches
     for stem, short, parser in native_captures.parsed_endpoints():
         mapped[f"{stem}.{short}"] = f"sportsdataverse.{native_captures.api(stem).parser_module}:{parser}"
@@ -532,7 +533,7 @@ def _validate_case(case: object, version: int) -> None:
         raise ValueError("expected nonempty id for replay case")
 
 
-def _read_plan(path: Path) -> Dict[str, Any]:
+def _read_plan(path: Path) -> dict[str, Any]:
     """Validate replay semantics before importing a checkout or writing any frames."""
     plan = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(plan, dict):
@@ -560,7 +561,7 @@ def _read_plan(path: Path) -> Dict[str, Any]:
     }
 
 
-def _plan_in_child(checkout: Path, fixtures: Path) -> Dict[str, Any]:
+def _plan_in_child(checkout: Path, fixtures: Path) -> dict[str, Any]:
     """``checkout``'s :func:`build_plan` in a fresh interpreter (it imports that checkout's ``sportsdataverse``)."""
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "plan.json"
@@ -572,7 +573,7 @@ def _plan_in_child(checkout: Path, fixtures: Path) -> Dict[str, Any]:
         return _read_plan(out)
 
 
-def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
+def _plan_for(src: Path, fixtures: Path) -> dict[str, Any]:
     """This checkout's plan joined with ``src``'s own, whose mapping wins; ``note`` says when ``src`` had none."""
     plan = _plan_in_child(ROOT, fixtures)
     if src == ROOT:
@@ -613,14 +614,14 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
 # -------------------------------------------------------------------------------------- profile
 
 
-def _under(path: Optional[Path], src: Path, name: str = "sportsdataverse") -> str:
+def _under(path: Path | None, src: Path, name: str = "sportsdataverse") -> str:
     """``path`` as text; exits nonzero unless it lies inside ``src`` (an editable install's finder won)."""
     if path is None or not path.resolve().is_relative_to(src):
         raise SystemExit(f"pr_data_diff: --src {src} was not imported; {name} resolved to {path}")
     return str(path.resolve())
 
 
-def import_from(src: Path) -> Tuple[str, Optional[str]]:
+def import_from(src: Path) -> tuple[str, str | None]:
     """Import ``sportsdataverse`` from ``src``: ``(its __init__ path, the import error or None)``.
 
     Exits nonzero when the package resolves outside ``src``; an import that raises inside ``src``
@@ -638,7 +639,7 @@ def import_from(src: Path) -> Tuple[str, Optional[str]]:
     return _under(Path(sportsdataverse.__file__), src), None
 
 
-def _resolve(case: Dict[str, str], src: Path) -> Callable[..., Any]:
+def _resolve(case: dict[str, str], src: Path) -> Callable[..., Any]:
     """The parser a case names; exits nonzero when its module did not come from ``src``."""
     mod = importlib.import_module(case["module"])
     _under(Path(mod.__file__) if mod.__file__ else None, src.resolve(), case["module"])
@@ -650,10 +651,10 @@ def _resolve(case: Dict[str, str], src: Path) -> Callable[..., Any]:
     return parser
 
 
-def _as_frames(out: Any) -> Tuple[Dict[str, pl.DataFrame], List[str]]:
+def _as_frames(out: Any) -> tuple[dict[str, pl.DataFrame], list[str]]:
     """A parser's return value as ``{section: frame}`` (``""`` for a single frame), plus the non-frame sections."""
 
-    def one(v: Any) -> Optional[pl.DataFrame]:
+    def one(v: Any) -> pl.DataFrame | None:
         if isinstance(v, pl.LazyFrame):
             v = v.collect()
         if isinstance(v, pl.DataFrame):
@@ -677,7 +678,7 @@ def _error(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {msg[0][:200]}" if msg else type(exc).__name__
 
 
-def _scb_request(case: Dict[str, str]) -> Dict[str, Any]:
+def _scb_request(case: dict[str, str]) -> dict[str, Any]:
     raw = case.get("metadata")
     if not isinstance(raw, str):
         raise ValueError("SCB capture requires encoded metadata")
@@ -688,7 +689,7 @@ def _scb_request(case: Dict[str, str]) -> Dict[str, Any]:
     return request
 
 
-def _prepare_capture(payload: Any, case: Dict[str, str]) -> Any:
+def _prepare_capture(payload: Any, case: dict[str, str]) -> Any:
     """Apply the shared plan to either checkout, without importing the other revision's runtime."""
     if case.get("transform") == "scb_request":
         request = _scb_request(case)
@@ -810,13 +811,13 @@ def _read_capture(path: Path) -> Any:
     return json.loads(text) if path.suffix == ".json" else text
 
 
-def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dict[str, Dict[str, Any]]:
+def run_cases(cases: Iterable[dict[str, str]], fixtures: Path, src: Path) -> dict[str, dict[str, Any]]:
     """Run each case on ``src``'s code: ``{case id: {"case", "frames", "error", "parser", "skipped"}}``.
 
     ``parser`` is the function that ran (``module:name``), ``skipped`` the sections that are not frames."""
-    results: Dict[str, Dict[str, Any]] = {}
+    results: dict[str, dict[str, Any]] = {}
     for case in cases:
-        res: Dict[str, Any] = {"case": case, "frames": {}, "error": None}
+        res: dict[str, Any] = {"case": case, "frames": {}, "error": None}
         try:
             parser = _resolve(case, src)
             res["parser"] = f"{parser.__module__}:{parser.__qualname__}"
@@ -864,7 +865,7 @@ def _unwritable(dtype: pl.DataType | pl.datatypes.DataTypeClass) -> bool:
     return inner is not None and _unwritable(inner)
 
 
-def _as_text(df: pl.DataFrame) -> Tuple[pl.DataFrame, List[str]]:
+def _as_text(df: pl.DataFrame) -> tuple[pl.DataFrame, list[str]]:
     """``df`` with its unwritable columns as text (``repr`` per value); their values are never compared."""
     cols = [c for c, t in df.schema.items() if _unwritable(t)]
     text = [pl.Series(c, [None if v is None else repr(v) for v in df[c].to_list()], dtype=pl.String) for c in cols]
@@ -925,11 +926,11 @@ def _reader_evidence(manifest: dict) -> dict[str, dict[str, str]]:
     return records
 
 
-def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str, Any]) -> Dict[str, Any]:
+def write_profile(out: Path, results: dict[str, dict[str, Any]], meta: dict[str, Any]) -> dict[str, Any]:
     """Write one parquet per frame plus ``manifest.json`` (schema, height, null counts) into ``out``."""
     out.mkdir(parents=True, exist_ok=True)
-    cases: Dict[str, Any] = {}
-    frames: Dict[str, Any] = {}
+    cases: dict[str, Any] = {}
+    frames: dict[str, Any] = {}
     for cid, res in results.items():
         cases[cid] = {
             "error": res["error"],
@@ -945,7 +946,7 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
         for section, df in res["frames"].items():
             key = _frame_key(cid, section)
             cases[cid]["frames"].append(key)
-            entry: Dict[str, Any] = {
+            entry: dict[str, Any] = {
                 "case": cid,
                 "section": section,
                 "height": df.height,
@@ -971,7 +972,7 @@ def write_profile(out: Path, results: Dict[str, Dict[str, Any]], meta: Dict[str,
     return manifest
 
 
-def _git_sha(src: Path) -> Optional[str]:
+def _git_sha(src: Path) -> str | None:
     try:
         out = subprocess.run(["git", "-C", str(src), "rev-parse", "HEAD"], capture_output=True, text=True, check=True)
     except (OSError, subprocess.CalledProcessError):
@@ -1054,8 +1055,8 @@ def verify_replay_sources(root: Path, manifest: dict[str, Any]) -> None:
 
 
 def profile(
-    src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None, *, require_source_plan: bool = False
-) -> Dict[str, Any]:
+    src: Path, fixtures: Path, out: Path, plan_file: Path | None = None, *, require_source_plan: bool = False
+) -> dict[str, Any]:
     """Profile ``src``'s parsers on the cases of ``plan_file`` (default: :func:`_plan_for`) into ``out``."""
     t0 = time.perf_counter()
     src, fixtures = src.resolve(), fixtures.resolve()
@@ -1111,7 +1112,7 @@ class FrameDiff:
     """What changed in one frame, or in one case (it raised, is on one side only, or runs another parser)."""
 
     key: str
-    rows: List[Tuple[str, str]] = field(default_factory=list)  # (column or "(rows)" etc., change)
+    rows: list[tuple[str, str]] = field(default_factory=list)  # (column or "(rows)" etc., change)
     is_case: bool = False
 
 
@@ -1119,23 +1120,23 @@ class FrameDiff:
 class Report:
     """Everything :func:`render` writes."""
 
-    base_sha: Optional[str]
-    head_sha: Optional[str]
+    base_sha: str | None
+    head_sha: str | None
     n_frames: int  # on either side, of the cases that parse on both
     n_compared: int  # of those, the ones whose values were read on both sides
     n_cases: int
-    changed: List[FrameDiff]
-    both_raise: List[Tuple[str, str]]
-    not_compared: List[Tuple[str, str]]  # (frame or case, why its values were not compared)
-    notes: List[str]  # how a side's case list falls short
-    mapped: Dict[str, str]  # head's parser label -> module:function
-    uncovered: Set[str]  # the labels of those that no case runs
-    remapped: List[Tuple[str, str]]  # base's uncovered labels that head removed or repointed
-    ran: Set[str]  # the modules, and the module:function names, that a case ran on either side
-    base_src: Optional[Path]  # the base checkout, for the text of a file head deleted
-    failure: Optional[str]  # why this diff shows nothing
-    id_conflicts: Dict[str, Dict[str, int]]  # at head: id name -> {dtype: frame count}
-    new_id_conflicts: List[str]
+    changed: list[FrameDiff]
+    both_raise: list[tuple[str, str]]
+    not_compared: list[tuple[str, str]]  # (frame or case, why its values were not compared)
+    notes: list[str]  # how a side's case list falls short
+    mapped: dict[str, str]  # head's parser label -> module:function
+    uncovered: set[str]  # the labels of those that no case runs
+    remapped: list[tuple[str, str]]  # base's uncovered labels that head removed or repointed
+    ran: set[str]  # the modules, and the module:function names, that a case ran on either side
+    base_src: Path | None  # the base checkout, for the text of a file head deleted
+    failure: str | None  # why this diff shows nothing
+    id_conflicts: dict[str, dict[str, int]]  # at head: id name -> {dtype: frame count}
+    new_id_conflicts: list[str]
     panels: dict[str, int] = field(default_factory=dict)
     coverage: dict[str, Any] | None = None
     new_active: list[str] = field(default_factory=list)
@@ -1146,7 +1147,7 @@ class Report:
     trace_findings: dict[str, list[str]] | None = None
 
 
-def _load_manifest(d: Path) -> Dict[str, Any]:
+def _load_manifest(d: Path) -> dict[str, Any]:
     manifest = json.loads((d / MANIFEST).read_text(encoding="utf-8"))
     if (
         not isinstance(manifest, dict)
@@ -1199,7 +1200,7 @@ def _as_key(s: pl.Series) -> pl.Series:
     return s.cast(pl.String, strict=False).sort(nulls_last=True)
 
 
-def _sort_keys(bdf: pl.DataFrame, hdf: pl.DataFrame, ids: List[str], ties: List[str]) -> List[str]:
+def _sort_keys(bdf: pl.DataFrame, hdf: pl.DataFrame, ids: list[str], ties: list[str]) -> list[str]:
     """The id columns, then the other flat columns, whose values match on both sides as a multiset.
 
     Sorting on a column whose values changed would misalign rows and blame unchanged columns, so only
@@ -1216,7 +1217,7 @@ def _sort_keys(bdf: pl.DataFrame, hdf: pl.DataFrame, ids: List[str], ties: List[
     return keys
 
 
-def _sorted(df: pl.DataFrame, keys: List[str]) -> pl.DataFrame:
+def _sorted(df: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
     """A stable sort on ``keys`` as text, so both sides order alike whatever their dtypes."""
     if not keys:
         return df
@@ -1232,8 +1233,8 @@ def _tick(name: str) -> str:
 
 
 def _value_changes(
-    b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path, shared: List[str]
-) -> Tuple[Dict[str, int], bool]:
+    b: dict[str, Any], h: dict[str, Any], bdir: Path, hdir: Path, shared: list[str]
+) -> tuple[dict[str, int], bool]:
     """``{column: rows whose value changed}`` for the columns of two equal-height frames, and whether the rows moved."""
     bs, hs = dict(b["schema"]), dict(h["schema"])
     bdf, hdf = pl.read_parquet(bdir / b["file"]), pl.read_parquet(hdir / h["file"])
@@ -1264,8 +1265,8 @@ def _first_event(b: dict, h: dict, bdir: Path, hdir: Path) -> str | None:
 
 
 def _compare_frames(
-    key: str, b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path
-) -> Tuple[FrameDiff, Optional[str], bool]:
+    key: str, b: dict[str, Any], h: dict[str, Any], bdir: Path, hdir: Path
+) -> tuple[FrameDiff, str | None, bool]:
     """What changed in a frame, why some or all values were not compared (``None``: all were), and if any were."""
     fd = FrameDiff(key)
     bs, hs = dict(b["schema"]), dict(h["schema"])
@@ -1280,7 +1281,7 @@ def _compare_frames(
     shared = [c for c in hs if c in bs]
     if shared != [c for c in bs if c in hs]:
         fd.rows.append(("(column order)", "the shared columns are in another order"))
-    per_col: Dict[str, List[str]] = {}
+    per_col: dict[str, list[str]] = {}
     for c in shared:
         if bs[c] != hs[c]:
             per_col.setdefault(c, []).append(f"dtype {bs[c]} → {hs[c]}")
@@ -1333,9 +1334,9 @@ def _describe_changes(fd: FrameDiff, b: dict, h: dict, bdir: Path, hdir: Path, n
             fd.rows.append(("(ids at head)", " · ".join(ids_at_head)))
 
 
-def _id_dtypes(m: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
+def _id_dtypes(m: dict[str, Any]) -> dict[str, dict[str, int]]:
     """``{id column: {dtype: frames}}`` over every frame (an all-null ``Null`` column carries no dtype)."""
-    out: Dict[str, Dict[str, int]] = {}
+    out: dict[str, dict[str, int]] = {}
     for f in m["frames"].values():
         for c, t in f["schema"]:
             if ID_RE.search(c) and t != "Null":
@@ -1344,7 +1345,7 @@ def _id_dtypes(m: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
     return out
 
 
-def _case_rows(bc: Dict[str, Any], hc: Dict[str, Any]) -> List[Tuple[str, str]]:
+def _case_rows(bc: dict[str, Any], hc: dict[str, Any]) -> list[tuple[str, str]]:
     """The findings on a case itself: another parser ran, or a side raised (not the same error on both)."""
     rows, (be, he) = [], (bc["error"], hc["error"])
     if bc["parser"] and hc["parser"] and bc["parser"] != hc["parser"]:
@@ -1467,9 +1468,9 @@ def diff_profiles(base: Path, head: Path) -> Report:
     # Legacy pairs predate the ledger. Never silently mix a verified input set with an unknown one.
     indexed = "fixture_index" in bm or "fixture_index" in hm
     before, after = _case_inputs(bm), _case_inputs(hm)
-    changed: List[FrameDiff] = []
-    both_raise: List[Tuple[str, str]] = []
-    not_compared: List[Tuple[str, str]] = []
+    changed: list[FrameDiff] = []
+    both_raise: list[tuple[str, str]] = []
+    not_compared: list[tuple[str, str]] = []
     comparable: set[str] = set()
     generated = {}
     panels: Counter[str] = Counter()
@@ -1582,7 +1583,7 @@ def _cell(s: str) -> str:
     return s.replace("|", "\\|").replace("\n", " ")
 
 
-def _clip(s: str, cap: Optional[int]) -> str:
+def _clip(s: str, cap: int | None) -> str:
     """``s`` cut to about ``CELL_CHARS`` at a list boundary, closing a cut code span, in the capped report."""
     if cap is None or len(s) <= CELL_CHARS:
         return s
@@ -1595,15 +1596,15 @@ def _code(s: str) -> str:
     return _tick(_cell(s)) if s else ""
 
 
-def _sha(s: Optional[str]) -> str:
+def _sha(s: str | None) -> str:
     return f"`{s[:7]}`" if s else "?"
 
 
-def _id_line(c: str, t: Dict[str, int]) -> str:
+def _id_line(c: str, t: dict[str, int]) -> str:
     return f"{_tick(c)} (" + ", ".join(f"{k} ×{v}" for k, v in sorted(t.items(), key=lambda kv: -kv[1])) + ")"
 
 
-def _listed(items: List[str], cap: Optional[int], sep: str = "; ") -> str:
+def _listed(items: list[str], cap: int | None, sep: str = "; ") -> str:
     """``items`` joined, cut to ``LIST_CAP`` names in the capped report."""
     more = len(items) - LIST_CAP
     if cap is None or more <= 0:
@@ -1611,7 +1612,7 @@ def _listed(items: List[str], cap: Optional[int], sep: str = "; ") -> str:
     return sep.join(items[:LIST_CAP]) + f" and {more} more (named in the `data-diff` artifact)"
 
 
-def _yaml_labels(path: str, text: str, r: Report) -> Tuple[List[str], List[str]]:
+def _yaml_labels(path: str, text: str, r: Report) -> tuple[list[str], list[str]]:
     """The parser labels an endpoint YAML maps at head, and those no case runs through the parser it names."""
     if "\nparser_module:" in text:
         labels = [k for k in r.mapped if k.startswith(Path(path).stem + ".")]
@@ -1636,11 +1637,11 @@ def _parser_names(module: str, text: str) -> list[str]:
     return names
 
 
-def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int]) -> List[str]:
+def _changed_parser_lines(r: Report, changed_files: list[str], cap: int | None) -> list[str]:
     """The files this PR changes whose output no case, or not every case, checks."""
-    none: List[str] = []
-    partly: List[str] = []
-    other: List[str] = []
+    none: list[str] = []
+    partly: list[str] = []
+    other: list[str] = []
     affected: set[str] = set()
     for f in sorted(set(changed_files)):
         yml = re.fullmatch(r"tools/codegen/endpoints/\w+\.yaml", f)
@@ -1649,7 +1650,7 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
         roots = [root for root in (ROOT, r.base_src) if root and (root / f).is_file()]  # head's copy, else base's
         text = roots[0].joinpath(f).read_text(encoding="utf-8") if roots and (yml or f.endswith(".py")) else ""
         name = _tick(f) + ("" if (ROOT / f).exists() else " (deleted)")
-        unrun: List[str] = []
+        unrun: list[str] = []
         if yml:
             labels, gaps = _yaml_labels(f, text, r)
             affected.update(labels)
@@ -1786,7 +1787,7 @@ def _supplemental_lines(r: Report, paths: list[str] | None, cap: int | None) -> 
     return lines
 
 
-def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[List[str]] = None) -> str:
+def render(r: Report, cap: int | None = DEFAULT_CAP, changed_files: list[str] | None = None) -> str:
     """The markdown report; ``cap`` bounds the table rows (``None``: the full report, for the artifact).
 
     ``changed_files`` are the paths the PR changed (``None``: not known, and the report says so)."""
@@ -1870,7 +1871,7 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[
 # ------------------------------------------------------------------------------------------ cli
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("profile", help="run every mapped parser on every fixture; one parquet per frame")
