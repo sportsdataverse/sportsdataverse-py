@@ -463,3 +463,32 @@ def test_missing_outcome_does_not_count_as_verified_out():
     feed, pitches = _capture()
     del feed["liveData"]["plays"]["allPlays"][0]["result"]["eventType"]
     assert "Missing batting outcome at plate appearance 0" in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    ("field", "key"),
+    [
+        ("battersFaced", "plateAppearances"),
+        ("hits", "hits"),
+        ("strikeOuts", "strikeOuts"),
+        ("baseOnBalls", "baseOnBalls"),
+        ("hitBatsmen", "hitByPitch"),
+    ],
+)
+def test_team_pitching_requires_agreeing_opponent_batters(field, key):
+    feed, pitches = _capture()
+    teams = feed["liveData"]["boxscore"]["teams"]
+    teams["away"]["teamStats"]["batting"][key] += 1
+    assert f"home: {field} disagrees with away {key}" in _invalid_source(feed, pitches)
+
+
+def test_pitching_outs_are_not_decimal_innings():
+    feed, pitches = _capture()
+    team = feed["liveData"]["boxscore"]["teams"]["away"]
+    team["teamStats"]["pitching"]["inningsPitched"] = "7.3"
+    assert "innings do not account for outs" in _invalid_source(feed, pitches)
+    team["teamStats"]["pitching"]["inningsPitched"] = "8.0"
+    pitching = team["players"][f"ID{team['pitchers'][0]}"]["stats"]["pitching"]
+    pitching["outs"] += 3
+    pitching["inningsPitched"] = f"{pitching['outs'] // 3}.{pitching['outs'] % 3}"
+    assert "individual pitching totals" in _invalid_source(feed, pitches)

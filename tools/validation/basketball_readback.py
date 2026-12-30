@@ -1280,6 +1280,38 @@ def _wp_check(baseline: Path, candidate: Path) -> str:
     return digest
 
 
+def _credit_report(games: pl.DataFrame, data: dict[str, pl.DataFrame]) -> dict:
+    return dict(
+        score_transitions=_score_transitions(data["pbp"], games),
+        free_throw_trips=_throw_trips(data["pbp"]),
+        shot_flags=_shot_flags(data["pbp"], data["team_box"], data["player_box"]),
+        assist_credits=_assist_credits(data["pbp"], data["player_box"]),
+        player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
+        credit_identity=_credit_identity(data["pbp"], data["player_box"]),
+        period_credits=_period_credits(games, data["pbp"]),
+        score_credits=_score_credits(games, data["pbp"]),
+    )
+
+
+def _game_review(game_id: int, games: pl.DataFrame, data: dict[str, pl.DataFrame]) -> dict:
+    """Refocus bounded examples without restricting any season checks."""
+    if type(game_id) is not int or not 0 < game_id < 2**63:
+        raise ValueError("invalid review game ID")
+    match = pl.col("game_id") == game_id
+    game = games.filter(match)
+    if game.height != 1:
+        raise ValueError("review game must identify one scheduled final")
+    subset = {name: data[name].filter(match) for name in sorted(_CORE)}
+    counts = {name: df.height for name, df in subset.items()}
+    missing = [name for name, n in counts.items() if not n]
+    return dict(
+        final=game.row(0, named=True),
+        rows=counts,
+        missing=missing,
+        credits=None if missing else _credit_report(game, subset),
+    )
+
+
 def audit(
     manifest: Path,
     schedule: Path,
@@ -1288,6 +1320,7 @@ def audit(
     *,
     require_rosters: bool = False,
     wp_baseline: Path | None = None,
+    review_game: int | None = None,
 ) -> dict:
     """Read one complete season. No network or production state is accessed."""
     plan = json.loads(manifest.read_bytes(), object_pairs_hook=_unique)
@@ -1335,7 +1368,7 @@ def audit(
             raise ValueError("plays changed during probability checks")
     findings.update(_compare(games, data, plan["league"]))
     skipped_clocks = _check_play_clocks(findings, data["pbp"], plan["league"], year)
-    return dict(
+    result = dict(
         status="review" if findings else "clean",
         league=plan["league"],
         season=year,
@@ -1345,17 +1378,13 @@ def audit(
         skipped_clock_checks=skipped_clocks,
         checks=checks,
         findings=findings,
-        score_transitions=_score_transitions(data["pbp"], games),
-        free_throw_trips=_throw_trips(data["pbp"]),
-        shot_flags=_shot_flags(data["pbp"], data["team_box"], data["player_box"]),
-        assist_credits=_assist_credits(data["pbp"], data["player_box"]),
-        player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
-        credit_identity=_credit_identity(data["pbp"], data["player_box"]),
-        period_credits=_period_credits(games, data["pbp"]),
-        score_credits=_score_credits(games, data["pbp"]),
+        **_credit_report(games, data),
         rosters_checked="rosters" in checks,
         mirrors_checked=mirrors is not None,
     )
+    if review_game is not None:
+        result["game_review"] = _game_review(review_game, games, data)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1371,6 +1400,9 @@ def main(argv: list[str] | None = None) -> int:
         "--require-rosters", action="store_true", help="Require both daily roster files in the manifest"
     )
     parser.add_argument("--wp-baseline", type=Path, help="Independent college PBP before a probability-only rescore")
+    parser.add_argument(
+        "--review-game", type=int, help="Show credit evidence for one ESPN final alongside full-season checks"
+    )
     args = parser.parse_args(argv)
     try:
         result = audit(
@@ -1380,6 +1412,7 @@ def main(argv: list[str] | None = None) -> int:
             args.mirrors,
             require_rosters=args.require_rosters,
             wp_baseline=args.wp_baseline,
+            review_game=args.review_game,
         )
         if args.out.suffix != ".json":
             raise ValueError("--out requires a new .json file")

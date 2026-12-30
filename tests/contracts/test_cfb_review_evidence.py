@@ -323,3 +323,31 @@ def test_cfb_credit_role_handoffs_never_cross_play_keys():
         "receiver",
     ]
     assert not _college_plays(panel, panel.reverse(), 2024)["credit_changes"]["role_moves"]
+
+
+def test_missing_cfb_source_keeps_every_contested_key_and_failure_stage(tmp_path):
+    import gzip
+
+    from tools.validation import cfb_passer_trace as trace
+
+    raw, ncaa = tmp_path / "espn", tmp_path / "ncaa"
+    raw.mkdir()
+    ncaa.mkdir()
+    game, contest, _, _, ids = trace._CROSSWALK[0]
+    rows = trace.trace(raw, ncaa)
+    assert len(rows) == sum(len(group[-1]) for group in trace._CROSSWALK)
+    assert all(r["match"] == "invalid_evidence" and r["issue"] == "espn_FileNotFoundError" for r in rows)
+    play, book = _pass()
+    path = raw / f"{game}.json"
+    capture = json.dumps(play)
+    path.write_text(capture)
+    assert trace.trace(raw, ncaa)[0]["issue"] == "ncaa_FileNotFoundError"
+    score = ncaa / f"{contest}.json.gz"
+    score.write_bytes(gzip.compress(json.dumps(book).encode())[:-5])
+    assert trace.trace(raw, ncaa)[0]["issue"].startswith("ncaa_")
+    score.write_bytes(gzip.compress(json.dumps(book).encode()))
+    first, second = trace.trace(raw, ncaa)[:2]
+    assert first["play"] == ids[0] and first["issue"] == "crosswalk_KeyError"
+    assert second["issue"] == "espn_FileNotFoundError"
+    path.write_text('{"id":null,' + capture[1:])
+    assert trace.trace(raw, ncaa)[0]["issue"] == "espn_ValueError"

@@ -181,6 +181,49 @@ def _check_additive(stats: list[str], additive: list[str] | None, team_totals: p
     return additive
 
 
+_FIELDS = {"stats", "nonnegative", "additive"}
+_SWITCHES = {"player", "matchups", "one_team"}
+_SCORE_FIELDS = {"player_score", "final_score"}
+_LISTS = {"at_most", "sums"}
+_OPTIONS = _FIELDS | _SWITCHES | _SCORE_FIELDS | _LISTS
+
+
+def _profile(raw: bytes) -> dict:
+    """Load only validation options. A rules file never controls data or output paths."""
+
+    def distinct(pairs: list[tuple]) -> dict:
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("Duplicate validation option")
+        return obj
+
+    def field(value: object) -> bool:
+        return isinstance(value, str) and bool(value.strip()) and value == value.strip()
+
+    def fields(value: object) -> bool:
+        return isinstance(value, list) and bool(value) and all(field(s) for s in value)
+
+    result = json.loads(raw.decode("utf8"), object_pairs_hook=distinct)
+    if not isinstance(result, dict) or "stats" not in result or set(result) - _OPTIONS:
+        raise ValueError("Expected validation options including stats")
+    for name, value in result.items():
+        valid = (
+            name in _FIELDS
+            and fields(value)
+            or name in _SWITCHES
+            and type(value) is bool
+            or name in _SCORE_FIELDS
+            and field(value)
+            or name in _LISTS
+            and isinstance(value, list)
+            and bool(value)
+            and all(fields(group) for group in value)
+        )
+        if not valid:
+            raise ValueError(f"Invalid validation option {name}")
+    return result
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -447,7 +490,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--matchups", action="store_true", help="Check both home_id and away_id from --expected")
     parser.add_argument("--expected-keys", type=Path, help="Independent game/team or game/team/player keys")
     parser.add_argument("--team-totals", type=Path, help="Team boxes with the same additive player stat names")
-    parser.add_argument("--stats", nargs="+", required=True)
+    config = parser.add_mutually_exclusive_group(required=True)
+    config.add_argument("--stats", nargs="+")
+    config.add_argument("--rules", type=Path, help="JSON validation options in place of individual checks")
     parser.add_argument("--additive", nargs="+", help="Subset of stats to sum against --team-totals")
     parser.add_argument("--player-score", help="Player stat to sum against scheduled scores with --expected-keys")
     parser.add_argument(
@@ -473,7 +518,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.out.exists() or args.out.is_symlink():
         parser.error("choose a new findings path")
+    digest = None
     try:
+        if args.rules is not None:
+            if any(getattr(args, name) for name in _OPTIONS):
+                raise ValueError("Do not mix --rules with individual check options")
+            raw = args.rules.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            for key, value in _profile(raw).items():
+                setattr(args, key, value)
         issues = audit(
             pl.read_parquet(args.rebuilt),
             pl.read_parquet(args.official),
@@ -498,6 +551,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(
             {
                 "findings": counts,
+                "rules_sha256": digest,
                 "schedule_checked": args.expected is not None,
                 "matchups_checked": args.matchups or args.final_score is not None or args.player_score is not None,
                 "player_score": args.player_score,

@@ -1211,3 +1211,33 @@ def test_period_credit_breakdown_and_missing_evidence(tmp_path):
     damaged = plays.with_columns(scoring_play=pl.when(~first).then(pl.col("scoring_play")))
     assert _period_credits(games, damaged)["unverified_periods"] == 1
     assert _period_credits(games, plays.reverse()) == result
+
+
+def test_refocus_credit_samples_preserves_entire_season_verdict(tmp_path):
+    plan, schedule, release = _bundle(tmp_path, "wbb")
+    argv = [
+        "--manifest",
+        str(plan),
+        "--schedule",
+        str(schedule),
+        "--releases",
+        str(release),
+        "--review-game",
+        "401806600",
+    ]
+    out = tmp_path / "good.json"
+    assert main([*argv, "--out", str(out)]) == 0
+    full = json.loads(out.read_bytes())
+    detail = full["game_review"]
+    assert full["finals"] == 2 and detail["final"]["game_id"] == 401806600
+    assert detail["credits"]["period_credits"]["compared"] == 4
+    assert full["period_credits"]["compared"] == 8
+    with pytest.raises(ValueError, match="scheduled final"):
+        audit(plan, schedule, release, review_game=1)
+    path = release / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    plays.filter(pl.col("game_id") == 401806600).write_parquet(path)
+    assert main([*argv, "--out", str(tmp_path / "partial.json")]) == 2
+    plays.filter(pl.col("game_id") != 401806600).write_parquet(path)
+    missing = audit(plan, schedule, release, review_game=401806600)["game_review"]
+    assert missing["credits"] is None and missing["missing"] == ["pbp"]

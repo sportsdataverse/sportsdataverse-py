@@ -228,7 +228,23 @@ def _pitch_counts(stats: dict, label: str) -> Counter:
     count = values["numberOfPitches"]
     if _number(stats["pitchesThrown"]) != count or values["balls"] + values["strikes"] != count:
         raise ValueError(f"{label}: inconsistent pitches, balls or strikes")
+    for field in ("outs", "battersFaced", "hits", "strikeOuts", "baseOnBalls", "hitBatsmen"):
+        values[field] = _number(stats[field])
+    innings, partial = divmod(values["outs"], 3)
+    if stats.get("inningsPitched") != f"{innings}.{partial}":
+        raise ValueError(f"{label}: innings do not account for outs")
     return values
+
+
+def _opposition(teams: dict) -> None:
+    """Pitcher lines and opponent batting must describe the same game."""
+    for side, opponent in (("home", "away"), ("away", "home")):
+        pitching = teams[side]["teamStats"]["pitching"]
+        batting = teams[opponent]["teamStats"]["batting"]
+        for field in ("battersFaced", "hits", "strikeOuts", "baseOnBalls", "hitBatsmen"):
+            key = {"battersFaced": "plateAppearances", "hitBatsmen": "hitByPitch"}.get(field, field)
+            if pitching[field] != _number(batting[key]):
+                raise ValueError(f"{side}: {field} disagrees with {opponent} {key}")
 
 
 def _pitch_splits(plays: list[dict], clubs: dict) -> None:
@@ -499,6 +515,7 @@ def _official(feed: dict, season: int) -> dict:
     _score_progression(live)
     _batting_credits(live["boxscore"]["teams"], _runner_scores(plays))
     _pitch_splits(plays, live["boxscore"]["teams"])
+    _opposition(live["boxscore"]["teams"])
     return pitches
 
 
