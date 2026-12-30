@@ -216,7 +216,7 @@ def _cfb_consensus_quotes(line_odds: pl.DataFrame) -> tuple[pl.DataFrame, pl.Dat
         # |price| < 100 is not a valid American quote (0.0 observed in the
         # archive) — drop garbage rows before the median.
         odds.filter(
-            (pl.col("market_type") == "money_line") & pl.col("odds").is_not_null() & (pl.col("odds").abs() >= 100)
+            (pl.col("market_type") == "money_line") & pl.col("odds").is_finite() & (pl.col("odds").abs() >= 100)
         )
         .with_columns(home_name=home_name)
         .join(a2n, on="abbr", how="left")

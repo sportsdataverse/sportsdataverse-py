@@ -144,7 +144,8 @@ def load_game_locations(
     Args:
         league: ``"nba"``, ``"wnba"``, ``"mbb"``, ``"wbb"``, ``"cfb"``, ``"nfl"``, ``"nhl"``, ``"mlb"`` or ``"pwhl"``.
         seasons: One season or several, numbered as the league's schedule numbers them (2025 is the NBA's 2024-25 and
-            the NFL's 2025-26). The first is 2001 for ``"cfb"`` and ``"mlb"``, 2002 for ``"nba"``, ``"wnba"`` and
+            the NFL's 2025-26). Repeated seasons are read once in request order. The first is 2001
+            for ``"cfb"`` and ``"mlb"``, 2002 for ``"nba"``, ``"wnba"`` and
             ``"mbb"``, 2006 for ``"nfl"``, 2011 for ``"nhl"``, 2012 for ``"wbb"`` and 2024 for ``"pwhl"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
@@ -169,7 +170,7 @@ def load_game_locations(
     """
     if league not in FIRST_SEASONS:
         raise ValueError(f"league must be one of {', '.join(FIRST_SEASONS)}, not {league!r}")
-    wanted = _as_season_list(seasons)
+    wanted = dict.fromkeys(_as_season_list(seasons))
     early = [s for s in wanted if s < FIRST_SEASONS[league]]
     if early:
         raise SeasonNotFoundError(f"{league} game locations start in {FIRST_SEASONS[league]}; asked for {early}")

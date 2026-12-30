@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
@@ -75,12 +76,12 @@ class Finding:
             "domain": self.domain,
             "dataset": self.dataset,
             "message": self.message,
-            "locator": self.locator,
-            "expected": self.expected,
-            "actual": self.actual,
+            "locator": deepcopy(self.locator),
+            "expected": deepcopy(self.expected),
+            "actual": deepcopy(self.actual),
             "metric": self.metric,
             "needs_judgment": self.needs_judgment,
-            "sample": self.sample,
+            "sample": deepcopy(self.sample),
         }
 
 
