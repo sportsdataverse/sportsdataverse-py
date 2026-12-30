@@ -343,7 +343,7 @@ One game's team box score (2001-02 on).
 | `steals` | Int64 | Steals credited. |
 | `assists` | Int64 | Assists credited. |
 | `valuation` | Int64 | The league's valuation (index rating). |
-| `offensive_efficiency` | Float64 | The site's OER: points per possession used. |
+| `offensive_efficiency` | Float64 | The site's OER: points per possession used. Null in four 2001-02 playoff games, where the site counts one player's line twice. |
 
 **`return_parsed=False`** — the raw record (`dict`): `{'rows': <the games, table rows, players or page record>, '_request': {...}}`.
 

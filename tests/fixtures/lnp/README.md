@@ -29,6 +29,7 @@ scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON fi
 | … `x1718_ita2_a_132` | `ita2_a` | 2026-12-27. The period line lost the first quarter and has a blank fourth row |
 | … `x1213_ita2_3564` | `italega2` | Plays without players or clock |
 | `box_x0102_italega2_1.html` | `/wp/match/italega2_1/italega2/x0102` | Oldest season with a box score |
+| `box_x0102_italega2_ply_4`, `…_11`, `…_13`, `…_17` | `/wp/match/<game>/italega2_ply/x0102` | Fetched 2026-12-30. Playoff games whose page prints one player's line twice, the second time without a name above both teams' totals. Cut to the game's header and box score; **the teams and players have made-up names**, the numbers are the site's |
 | `box_not_played.html` | `/wp/match/ita2_570/ita2/x2627` | A game still to be played |
 | `plays_none_x1617.html` | `/wp/match/ita2_a_10000/ita2_a/x1617/play-by-play` | A game without plays |
 | `plays_none_x1415_ita2_ply.html` | a 2014-15 playoff game's `/play-by-play` | No plays, and the final score where the periods should be |

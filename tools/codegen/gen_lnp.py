@@ -141,6 +141,8 @@ _BOX = {
 _TEAM_BOX = {
     **_BOX,
     "points": "Points scored by the team in the game.",
+    "offensive_efficiency": "The site's OER: points per possession used. Null in four 2001-02 playoff games, where the "
+    "site counts one player's line twice.",
     "fouls_drawn": "Opponents' fouls committed on the team's players in the game.",
     "blocks": "Opponents' shots blocked by the team in the game.",
 }
