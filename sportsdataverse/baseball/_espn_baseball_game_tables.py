@@ -110,13 +110,23 @@ def win_probability(payload: Mapping[str, Any]) -> pl.DataFrame:
     if not entries:
         return _empty(WP_SCHEMA)
     names, plays = _flatten_twice(_objects(payload.get("plays")))
-    by_id = {_to_int(play.get("id")): play for play in plays}
-    joined = [by_id.get(_to_int(entry.get("playId")), {}) for entry in entries]
+    # An unkeyed WP entry must never inherit the last unkeyed play's
+    # inning or score. Conflicting play IDs are equally unsafe to join.
+    by_id: dict[int, dict[str, Any]] = {}
+    for play in plays:
+        key = _to_int(play.get("id"))
+        if key is not None:
+            if key in by_id and by_id[key] != play:
+                by_id[key] = {}
+            else:
+                by_id[key] = play
+    play_ids = [_to_int(entry.get("playId")) for entry in entries]
+    joined = [by_id.get(play_id, {}) if play_id is not None else {} for play_id in play_ids]
     home = [_to_float(entry.get("homeWinPercentage")) for entry in entries]
     tie = [_to_float(entry.get("tiePercentage")) for entry in entries]
     columns = [
         pl.Series("game_id", [_game_id(payload)] * len(entries), dtype=pl.Int64),
-        pl.Series("play_id", [_to_int(entry.get("playId")) for entry in entries], dtype=pl.Int64),
+        pl.Series("play_id", play_ids, dtype=pl.Int64),
         pl.Series("home_win_percentage", home, dtype=pl.Float64),
         pl.Series(
             "away_win_percentage",

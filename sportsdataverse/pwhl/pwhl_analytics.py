@@ -73,10 +73,13 @@ def pwhl_player_toi(game_id: int, return_as_pandas: bool = False) -> pl.DataFram
     polars.DataFrame or pandas.DataFrame
         One row per player with ``player_id``, ``first_name``, ``last_name``,
         ``toi_seconds``, ``num_shifts``, ``avg_shift_s``, sorted by
-        ``toi_seconds`` descending.
+        ``toi_seconds`` descending. When no shift for a player has both clock readings,
+        their total and average are unknown.
     """
     shifts = pwhl_game_shifts(game_id)
-    toi = player_toi(shifts)
+    toi = player_toi(shifts).with_columns(
+        pl.when(pl.col("avg_shift_s").is_not_null()).then("toi_seconds").alias("toi_seconds")
+    )
     if return_as_pandas:
         return _pandas_ids(toi)
     return toi

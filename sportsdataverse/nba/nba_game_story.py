@@ -120,7 +120,12 @@ def _team_rows(team_box: pl.DataFrame, league: str) -> pl.DataFrame:
         # one shared count, and only from both sides' estimates: a missing one prices none of the game
         pl.when(est.is_null().any().over("game_id") == False).then(est.mean().over("game_id")).alias("poss"),
         pl.len().over("game_id").alias("_n"),
-    ).filter(pl.col("_n") == 2)
+    ).filter(
+        (pl.col("_n") == 2)
+        & (pl.col("team_id").drop_nulls().n_unique().over("game_id") == 2)
+        & (pl.col("team_home_away").eq("home").sum().over("game_id") == 1)
+        & (pl.col("team_home_away").eq("away").sum().over("game_id") == 1)
+    )
 
 
 def _edges(rows: pl.DataFrame) -> pl.DataFrame:

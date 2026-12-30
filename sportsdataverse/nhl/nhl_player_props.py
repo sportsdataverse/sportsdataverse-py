@@ -181,9 +181,9 @@ def _project_skater_games(
         per_player = box.select("player_id", "team", "position", "date", "game_id", "opp_team", "season", col).sort(
             "player_id", "date"
         )
-        for pid, sub in per_player.group_by("player_id", maintain_order=True):
+        for pid, player_games in per_player.group_by("player_id", maintain_order=True):
             player_id = pid[0] if isinstance(pid, tuple) else pid
-            sub = sub.sort("date")
+            sub = player_games.sort("date")
             values = sub[col].to_numpy().astype(float)
             position = _position_bucket(sub["position"][0])
             prior = const.pos_priors[stat][position]
@@ -230,13 +230,22 @@ def _project_skater_games(
 
 def _with_opponent(box: pl.DataFrame) -> pl.DataFrame:
     # Opponent per game_id: the other team_abbrev present in the same game.
-    teams_per_game = box.select("game_id", "team_abbrev").unique()
+    teams_per_game = box.select("game_id", "team_abbrev").drop_nulls().unique()
+    # With a third team present there is no unique opponent for any player.
+    teams_per_game = teams_per_game.filter(pl.len().over("game_id") == 2)
     opp = (
         teams_per_game.join(teams_per_game, on="game_id", suffix="_opp")
         .filter(pl.col("team_abbrev") != pl.col("team_abbrev_opp"))
         .rename({"team_abbrev": "team", "team_abbrev_opp": "opp_team"})
     )
-    box = box.join(opp, left_on=["game_id", "team_abbrev"], right_on=["game_id", "team"], how="left")
+    box = box.join(
+        opp,
+        left_on=["game_id", "team_abbrev"],
+        right_on=["game_id", "team"],
+        how="left",
+        validate="m:1",
+        maintain_order="left",
+    )
     return box.rename({"team_abbrev": "team"})
 
 

@@ -61,4 +61,13 @@ def wnba_referee_assignments(
 
             .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    return nba_referee_assignments(date, league="wnba", raw=raw, return_as_pandas=return_as_pandas, proxy=proxy)
+    result = nba_referee_assignments(date, league="wnba", raw=raw, return_as_pandas=return_as_pandas, proxy=proxy)
+    if raw:
+        return result
+    # A repeated game block is one assignment per slot. Keep the same
+    # official working another game and leave replay-center rows separate.
+    officials = result["officials"]
+    result["officials"] = (
+        officials.drop_duplicates(ignore_index=True) if return_as_pandas else officials.unique(maintain_order=True)
+    )
+    return result

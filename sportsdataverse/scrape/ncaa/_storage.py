@@ -46,6 +46,10 @@ def staged_file(path: Path) -> Iterator[Path]:
 
 def publish(tmp: Path, path: Path) -> None:
     """Replace with a closed sibling. Windows readers can briefly deny replacement."""
+    # Even a negative page is gzip-encoded. A zero-byte staging file means
+    # the writer returned without producing a capture.
+    if not tmp.stat().st_size:
+        raise ValueError(f"Refusing to publish an empty capture to {path}")
     if sys.platform == "win32":
         for delay in (0.01, 0.02, 0.04, 0.08, 0.16):
             if _try_replace(tmp, path):

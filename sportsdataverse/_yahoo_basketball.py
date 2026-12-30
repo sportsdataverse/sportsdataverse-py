@@ -85,8 +85,10 @@ def _who(value: Any) -> str | None:
 
 def _whole(value: Any) -> int | None:
     try:
+        if isinstance(value, bool) or (isinstance(value, float) and not value.is_integer()):
+            return None
         return int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -94,8 +96,9 @@ def _seconds(clock: str | None) -> float | None:
     """``"3:45"`` -> 225.0, ``":44.1"`` -> 44.1."""
     minutes, _, seconds = str(clock or "").rpartition(":")
     try:
-        return int(minutes or 0) * 60 + float(seconds)
-    except ValueError:
+        mins, secs = int(minutes or 0), float(seconds)
+        return mins * 60 + secs if mins >= 0 and 0 <= secs < (60 if ":" in str(clock) else float("inf")) else None
+    except (ValueError, OverflowError):
         return None
 
 

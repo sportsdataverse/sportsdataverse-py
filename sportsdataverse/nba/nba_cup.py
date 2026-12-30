@@ -262,12 +262,11 @@ def _overtime_rule(played: pl.DataFrame, ot_points: pl.DataFrame | None) -> pl.D
     reg = pl.min_horizontal(
         pl.col("home_pts") - pl.col("home_ot").fill_null(0), pl.col("away_pts") - pl.col("away_ot").fill_null(0)
     )
-    played = played.with_columns(
+    return played.with_columns(
         pl.when(is_ot).then(0).otherwise(pl.col("home_pts") - pl.col("away_pts")).alias("diff"),
         pl.when(is_ot).then(reg).otherwise(pl.col("home_pts")).alias("hp"),
         pl.when(is_ot).then(reg).otherwise(pl.col("away_pts")).alias("ap"),
     )
-    return played
 
 
 def prepare_cup(
@@ -635,10 +634,12 @@ def _replacement_games(
     for c, idx in conferences.items():
         keys = rng.random((out.shape[0], idx.size)) + ~out[:, idx]  # out-of-knockout teams sort first, randomly
         paths[c] = idx[np.argsort(keys, axis=1)[:, :11]]
-    games = []
+    games: list[tuple[np.ndarray, np.ndarray, np.ndarray, str]] = []
     for p in paths.values():
-        for i in range(p.shape[1] - 1):
-            games.append((p[:, i], p[:, i + 1], play(p[:, i], p[:, i + 1], False, False), "replacement"))
+        games.extend(
+            (p[:, i], p[:, i + 1], play(p[:, i], p[:, i + 1], False, False), "replacement")
+            for i in range(p.shape[1] - 1)
+        )
     e, w = paths["East"], paths["West"]
     for h, a in ((w[:, -1], e[:, 0]), (e[:, -1], w[:, 0])):
         games.append((h, a, play(h, a, False, False), "replacement"))

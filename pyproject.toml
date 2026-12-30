@@ -1320,6 +1320,7 @@ files = [
     "tools/validation/college_release.py",
     "tools/validation/football_preflight.py",
     "tools/validation/situational_readback.py",
+    "tools/validation/diamond_review.py",
     "tools/validation/oracles.py",
     "tools/validation/registry.py",
     "tools/validation/cli.py",

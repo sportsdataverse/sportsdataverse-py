@@ -212,6 +212,7 @@ def add_ncaa_text_flags(
             pl.when(timeout.str.to_lowercase() != "other").then(timeout).alias("timeout_team"),
             known(_flag(r"(?i)\bpass incomplete,\s*spike\b").alias("qb_spike")),
             _RULING.str.replace_all(_REVIEW_REASON, "")
+            .str.replace_all(r"(?i)\b(?:no|not|no (?:foul|penalty) for)\s+targeting\b", "")
             .str.contains(r"(?i)targeting\b")
             .cast(pl.Int8)
             .alias("targeting"),

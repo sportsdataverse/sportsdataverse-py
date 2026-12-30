@@ -258,6 +258,8 @@ def test_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert mbb_lineup_seasons((s for s in [2025]), min_poss=20).equals(_built("mbb", level="mbb"))
     assert asked[-1] == [2025]
+    assert mbb_lineup_seasons([2025, 2025], min_poss=20).equals(_built("mbb", level="mbb"))
+    assert asked[-1] == [2025]
     with pytest.raises(ValueError, match="league"):
         mbb_lineup_seasons(2025, league="other")
     assert ncaa_lineup_count_rows(pl.DataFrame()).height == 0

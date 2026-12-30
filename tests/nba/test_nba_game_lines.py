@@ -170,6 +170,7 @@ def test_wp_variants(game_401704638: pl.DataFrame) -> None:
         _read("nba", "lines_checkpoints"), _read("nba", "espn_crosswalk"), _read("nba", "schedule")
     ).filter(pl.col("game_id") == 401704638)["market_home_wp_close"][0]
     wp = gl.wp_variants(pbp, market, league="nba")
+    assert gl.wp_variants(pbp, str(market), league="nba").equals(wp)
     assert wp.height == pbp.height and wp["game_play_number"].equals(pbp["game_play_number"])
     for c in ("home_win_prob_naive", "home_win_prob_market"):
         assert wp[c].is_between(0, 1).all()
@@ -181,7 +182,10 @@ def test_wp_variants(game_401704638: pl.DataFrame) -> None:
     assert pbp["prior_source"][0] == "hfa"
     same = gl.wp_variants(pbp, pbp["pregame_home_prob"][0], league="nba")
     assert (same["home_win_prob_market"] - pbp["home_win_prob"]).abs().max() < 1e-12
-    assert gl.wp_variants(pbp, None, league="nba")["home_win_prob_market"].is_null().all()
+    missing = gl.wp_variants(pbp, None, league="nba")
+    assert missing["home_win_prob_market"].is_null().all()
+    assert gl.wp_variants(pbp, float("nan"), league="nba").equals(missing)
+    assert missing.select("game_id", "game_play_number").equals(pbp.select("game_id", "game_play_number"))
     with pytest.raises(ValueError, match=r"\[0, 1\]"):
         gl.wp_variants(pbp, 1.2, league="nba")
 

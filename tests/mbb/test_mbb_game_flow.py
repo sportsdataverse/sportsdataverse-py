@@ -82,6 +82,15 @@ def _vs_espn(lg: str, flow: pl.DataFrame) -> pl.DataFrame:
     return flow.join(xw, on="game_id").join(box, on=["espn_game_id", "team_id"], how="inner")
 
 
+@pytest.mark.parametrize("lg", list(LEAGUES))
+def test_same_clock_events_keep_release_order(lg: str) -> None:
+    pbp = _read(lg, "pbp")
+    assert pbp.select("contest_id", "game_seconds").is_duplicated().any()
+    rows = ncaa_score_rows(pbp, _read(lg, "sched").reverse(), league=LEAGUES[lg])
+    assert rows["order"].to_list() == list(range(pbp.height))
+    assert rows.select("home_score", "away_score").equals(pbp.select("home_score", "away_score"))
+
+
 def test_points_match_espn_except_the_swapped_contest(league: tuple[str, pl.DataFrame]) -> None:
     lg, flow = league
     j = _vs_espn(lg, flow)

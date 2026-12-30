@@ -108,6 +108,8 @@ def test_empty_input_returns_the_schema() -> None:
 
 
 def test_malformed_games_raise(eff: pl.DataFrame) -> None:
+    with pytest.raises(ValueError, match="duplicate game-team"):
+        adjustment_ledger(pl.concat([eff, eff.head(1)]), loo=False)
     one_sided = eff.filter(~((pl.col("game_id") == eff["game_id"][0]) & (pl.col("team_id") == eff["team_id"][0])))
     with pytest.raises(ValueError, match="not two mirrored rows"):
         adjustment_ledger(one_sided, loo=False)

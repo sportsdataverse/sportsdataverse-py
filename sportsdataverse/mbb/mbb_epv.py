@@ -205,10 +205,11 @@ def _segments(ev: pl.DataFrame) -> pl.DataFrame:
     """
     shooter = pl.when(pl.col("_nba_type").is_in(["made_shot", "missed_shot", "free_throw"])).then(pl.col("team_id"))
     ev = ev.sort("game_id", "order_index").with_columns(
-        shooter.forward_fill().over("game_id", "poss_num").fill_null(pl.col("_poss_side")).alias("_off_side")
+        shooter.forward_fill().over("game_id", "period", "poss_num").fill_null(pl.col("_poss_side")).alias("_off_side")
     )
-    new = (pl.col("_off_side") != pl.col("_off_side").shift(1).over("game_id")) | (
-        pl.col("poss_num") != pl.col("poss_num").shift(1).over("game_id")
+    # A possession number or shooter can repeat on either side of the break.
+    new = pl.any_horizontal(
+        pl.col(name) != pl.col(name).shift(1).over("game_id") for name in ("period", "_off_side", "poss_num")
     )
     return ev.with_columns(new.fill_null(True).cast(pl.Int64).cum_sum().over("game_id").alias("_seg"))
 

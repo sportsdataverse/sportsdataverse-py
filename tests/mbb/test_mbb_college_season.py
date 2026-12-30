@@ -374,6 +374,13 @@ def test_ineligible_team_gets_no_bid(corpus):
     assert usi["eligible"] is False and usi["bid"] is False
 
 
+def test_one_bid_per_team_even_if_a_resume_is_replayed(corpus):
+    sel = corpus["selection"]
+    repeated = pl.concat([sel.resume, sel.resume.filter(pl.col("adj_em").is_not_null()).head(1)])
+    with pytest.raises(ValueError, match="one resume per team"):
+        project_bracket(repeated, set(sel.auto_bids["team_id"]), league=corpus["league"])
+
+
 def test_project_bracket_takes_the_resume_frame_as_it_is(corpus):
     """The public pair, ``*_strength_of_schedule`` then ``project_bracket``, gives the ``bracketology`` field.
 
@@ -664,6 +671,21 @@ def test_selection_sunday_tournament_odds(corpus):
     champ = {"mbb": "41", "wbb": "2579"}[corpus["lg"]]
     # observed 2026-12-12 at 4000 sims: UConn 2nd (Houston 1st), South Carolina 1st
     assert champ in top["team_id"].head(3).to_list(), top.head(5)
+
+
+def test_unfinished_games_with_scores_do_not_enter_records(corpus):
+    from sportsdataverse.mbb.mbb_college_season import season_resume
+
+    schedule = corpus["sched"]
+    played, _ = split_season(schedule)
+    assert schedule.height > played.height > 0
+    teams = corpus["full"].teams
+    columns = ["team_id", "wins", "losses", "conf_wins", "conf_losses", "rpi_games"]
+
+    def records(frame):
+        return season_resume(frame, corpus["box"], teams, league=corpus["league"]).select(columns).sort("team_id")
+
+    assert records(schedule).equals(records(played))
 
 
 def test_split_season_leaves_conference_tournaments_to_the_sim(corpus):
