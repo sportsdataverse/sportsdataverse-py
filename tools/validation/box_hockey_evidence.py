@@ -155,6 +155,7 @@ def _scoring_context(plays: pl.DataFrame, rows: pl.DataFrame, nhl: bool, flags: 
     ):
         goals = plays.with_columns(_idx=keys).filter(rows["goal"])
         result["nhl_score_path"] = _nhl_score_path(goals, flags)
+        result["nhl_goal_clocks"] = _nhl_goal_clocks(goals, flags)
     return result
 
 
@@ -193,15 +194,51 @@ def _assist_slots(goals: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
     }
 
 
+def _regulation_clock(value: object) -> int | None:
+    if not isinstance(value, str) or not re.fullmatch("[0-9]{1,2}:[0-5][0-9]", value):
+        return None
+    minute, second = map(int, value.split(":"))
+    total = 60 * minute + second
+    return total if total <= 1200 else None
+
+
+def _nhl_goal_clocks(goals: pl.DataFrame, flags: list[str]) -> dict:
+    """Validate regulation only. Shootout timestamps are not regulation time."""
+    issues: Counter[str] = Counter()
+    samples: list[int] = []
+    regular = goals.filter(period_type="REGULAR").sort("_idx")
+    previous = None
+    for row in regular.iter_rows(named=True):
+        elapsed = _regulation_clock(row.get("period_time"))
+        remaining = _regulation_clock(row.get("period_time_remaining"))
+        period = row.get("period")
+        problems = []
+        if elapsed is None or remaining is None:
+            problems.append("incomplete_clock")
+        elif elapsed + remaining != 1200:
+            problems.append("complement")
+        expected = {"period_seconds": elapsed, "period_seconds_remaining": remaining}
+        if type(period) is not int or period not in (1, 2, 3):
+            problems.append("period")
+        elif elapsed is not None:
+            seconds = 1200 * (period - 1) + elapsed
+            expected.update(game_seconds=seconds, game_seconds_remaining=3600 - seconds)
+            if previous is not None and seconds < previous:
+                problems.append("clock_reversal")
+            previous = seconds
+        for key, value in expected.items():
+            if value is not None and (type(row.get(key)) is not int or row[key] != value):
+                problems.append(key)
+        if problems and len(samples) < 5:
+            samples.append(row["_idx"])
+        issues.update(problems)
+    if issues:
+        flags.append("Review NHL regulation goal clocks")
+    return dict(checked=regular.height, issues=issues, event_index_sample=samples)
+
+
 def _pwhl_goal_clocks(goals: pl.DataFrame, flags: list[str]) -> dict:
     """Check elapsed and remaining regulation clocks without assuming an overtime format."""
-
-    def parse(value: object) -> int | None:
-        if not isinstance(value, str) or not re.fullmatch("[0-9]{1,2}:[0-5][0-9]", value):
-            return None
-        minute, second = map(int, value.split(":"))
-        total = 60 * minute + second
-        return total if total <= 1200 else None
 
     issues: Counter[str] = Counter()
     samples: list[int] = []
@@ -211,8 +248,8 @@ def _pwhl_goal_clocks(goals: pl.DataFrame, flags: list[str]) -> dict:
         if period not in ("1", "2", "3"):
             continue
         checked += 1
-        elapsed = parse(row.get("time_of_period"))
-        remaining = parse(row.get("clock"))
+        elapsed = _regulation_clock(row.get("time_of_period"))
+        remaining = _regulation_clock(row.get("clock"))
         problems = []
         if remaining is None:
             problems.append("remaining")

@@ -296,3 +296,23 @@ def test_clock_coverage_distinguishes_sources_and_disagreement(overtime):
     assert check(kickoff.with_columns(half_seconds_remaining=pl.lit(None))) == {"overtime": {"partial": 1}}
     assert check(kickoff.with_columns(half_seconds_remaining=pl.lit(599))) == {"overtime": {"conflict": 1}}
     assert check(kickoff.drop("qtr")) == {"unknown_period": {"unverified": 1}}
+
+
+def test_missing_clock_windows_do_not_cross_periods_or_infer_times():
+    keys = ["game_id", "play_id", "qtr", "play_type", "half_seconds_remaining", "game_seconds_remaining"]
+    frame = pl.read_parquet(_ROOT / "nfl_model_pbp_2024.parquet", columns=keys)
+
+    def windows(panel):
+        return {
+            (r["game_id"], r["play_id"]): r["window"]
+            for r in nfl_rebuild._quality(panel, 2024, "after")["missing_clocks"]
+        }
+
+    selected = frame.filter(pl.col("game_id").is_in(["2024_05_DAL_PIT", "2024_08_ARI_MIA", "2024_19_WAS_TB"]))
+    expected = windows(selected.reverse())
+    assert expected == windows(selected)
+    for play in (74, 88):
+        assert expected["2024_05_DAL_PIT", play] == dict(state="same_clock", rows=2, previous=1, following=102)
+    assert expected["2024_08_ARI_MIA", 3341]["state"] == "different_period"
+    assert expected["2024_19_WAS_TB", 3854]["state"] == "open_edge"
+    assert windows(selected.drop("half_seconds_remaining"))["2024_05_DAL_PIT", 88]["state"] == "unverified_edge"

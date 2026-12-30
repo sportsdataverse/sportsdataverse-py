@@ -693,12 +693,74 @@ def _residuals(unique: pl.DataFrame, sums: pl.DataFrame) -> tuple[dict, pl.DataF
     ), gaps
 
 
+def _shot_candidates(attempts: pl.DataFrame, box: pl.DataFrame, sums: pl.DataFrame, gaps: pl.DataFrame) -> dict:
+    """A sole box candidate is a review lead, never evidence to rewrite the shooter."""
+    unknown = attempts.filter(pl.col("valid") & ~_valid_key(["shooter_player_id"]))
+    if unknown.is_empty():
+        return {"traced": 0, "unique": 0, "ambiguous": 0, "blocked": 0, "examples": []}
+    # Withhold the game if either roster or event keys cannot be reconciled.
+    bad = pl.concat(
+        [
+            attempts.filter(~pl.col("valid")).select("game_id"),
+            box.filter(
+                pl.col("did_not_play").is_null()
+                | ~_valid_key(_PERSON)
+                | pl.struct("game_id", "athlete_id").is_duplicated()
+            ).select("game_id"),
+            box.filter(~pl.col("did_not_play")).join(gaps, on=_PERSON, how="anti").select("game_id"),
+            sums.join(gaps, on=_PERSON, how="anti").select("game_id"),
+        ]
+    )
+    affected = set(bad["game_id"])
+    missing: dict[tuple, list[dict]] = {}
+    for row in unknown.sort("game_id", "game_play_number", "id").iter_rows(named=True):
+        missing.setdefault((row["game_id"], row["team_id"]), []).append(row)
+    split: dict[tuple, list[dict]] = {}
+    for row in gaps.join(unknown.select(_SIDE).unique(), on=_SIDE).iter_rows(named=True):
+        split.setdefault((row["game_id"], row["team_id"]), []).append(row)
+    single = multiple = blocked = 0
+    sample: list[dict] = []
+    for key, shots in missing.items():
+        lines = split.get(key, [])
+
+        def category(shot: dict) -> str:
+            return _BINS[{1: 4, 2: 0, 3: 2}[shot["points_attempted"]] + int(not shot["scoring_play"])]
+
+        bins = [category(s) for s in shots]
+        if key[0] in affected or any(
+            any(line[stat] < 0 for line in lines) or sum(line[stat] for line in lines) != bins.count(stat)
+            for stat in _BINS
+        ):
+            blocked += len(shots)
+            continue
+        for shot, stat in zip(shots, bins, strict=True):
+            ids = [line["athlete_id"] for line in lines if line[stat] > 0]
+            if len(ids) > 1:
+                multiple += 1
+            elif shot.get("assist_player_id") == ids[0]:
+                blocked += 1
+            else:
+                single += 1
+                if len(sample) < 10:
+                    sample.append(
+                        dict(
+                            game_id=key[0],
+                            team_id=key[1],
+                            play=shot["game_play_number"],
+                            category=stat,
+                            athlete_id=ids[0],
+                        )
+                    )
+    return dict(traced=unknown.height, unique=single, ambiguous=multiple, blocked=blocked, examples=sample)
+
+
 def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = False) -> dict:
     """Recompute made and attempted splits from observed plays. Never fill an absent line with zeros."""
     stats = [stat for stat in _SHOOTING if stat in box]
     if not stats:
         return dict(status="unavailable", missing=list(_SHOOTING))
     key = _PERSON if player else _SIDE
+    source = attempts
     if player:
         if "shooter_player_id" not in attempts:
             return dict(status="unavailable", missing=["shooter_player_id"])
@@ -723,7 +785,8 @@ def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = Fal
     rows = joined.filter(pl.any_horizontal(*gaps.values()))
     residuals: dict = {}
     if player and len(stats) == len(_SHOOTING):
-        residuals, _ = _residuals(unique, sums)
+        residuals, differences = _residuals(unique, sums)
+        residuals["candidates"] = _shot_candidates(source, box, sums, differences)
     return dict(
         residuals=residuals,
         matched=joined.height,

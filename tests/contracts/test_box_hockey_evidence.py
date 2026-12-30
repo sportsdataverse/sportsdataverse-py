@@ -358,3 +358,25 @@ def test_pwhl_regulation_clock_preserves_other_goals(field, damage, issue):
     clock = report["pwhl_goal_clocks"]
     assert report["side_goals"] == 3
     assert clock["issues"] == {issue: 1} and clock["side_goal_ordinal_sample"] == [2]
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "issue"),
+    [
+        ("period_time", "12:71", "incomplete_clock"),
+        ("period_time_remaining", "11:48", "complement"),
+        ("period_seconds", 490, "period_seconds"),
+        ("game_seconds_remaining", None, "game_seconds_remaining"),
+        ("period", 4, "period"),
+        ("period_time", "07:30", "clock_reversal"),
+    ],
+)
+def test_nhl_regulation_clocks_exclude_shootouts(key, value, issue):
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    plays = _nhl()
+    assert hockey(plays, team, nhl=True)["nhl_goal_clocks"] == {"checked": 4, "issues": {}, "event_index_sample": []}
+    damaged = plays.with_columns(
+        pl.when(pl.col("event_idx") == 281).then(pl.lit(value)).otherwise(pl.col(key)).alias(key)
+    )
+    result = hockey(damaged.reverse(), team, nhl=True)["nhl_goal_clocks"]
+    assert result["issues"][issue] == 1 and result["event_index_sample"] == [281]
