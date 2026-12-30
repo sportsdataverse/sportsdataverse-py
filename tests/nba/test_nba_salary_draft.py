@@ -379,3 +379,20 @@ def test_rotowire_non_json_body_returns_empty_frame(monkeypatch):
         df = nsd.rotowire_injuries()
 
     assert df.height == 0
+
+
+def test_year_keys_preserve_recorded_draft_classes(monkeypatch):
+    from pathlib import Path
+
+    picks = pl.read_parquet(Path(__file__).resolve().parents[1] / "fixtures/nba_draft/pick_corpus.parquet")
+    years = picks["draft_year"].drop_nulls().unique().sort().to_list()
+    assert len(years) > 1
+    assert [nsd._int(str(year)) for year in years] == years
+    requests = []
+    monkeypatch.setattr(nsd, "_fetch", lambda url, **kwargs: requests.append(url))
+    for year in years:
+        nsd.nbadraft_mock_draft(year)
+    assert [url.rstrip("/").split("/")[-1] for url in requests] == list(map(str, years))
+    with pytest.raises(ValueError, match="whole draft year"):
+        nsd.nbadraft_mock_draft((years[-2] + years[-1]) / 2)
+    assert len(requests) == len(years)

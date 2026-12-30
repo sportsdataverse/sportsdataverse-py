@@ -354,3 +354,14 @@ def test_embedded_game_id_preserves_other_wire_parameters():
         _stats_request(url.replace(".0&", ".1&"), "stats.nba.com", {})
     with pytest.raises(ValueError, match="GameID"):
         _stats_request(url, "stats.nba.com", {"GameID": "0022500026"})
+
+
+def test_empty_ticket_links_are_a_valid_response_not_a_failed_fetch():
+    import json
+
+    body = (Path(__file__).parent / "fixtures/cap_scoreboardv2_nba.json").read_text(encoding="utf-8")
+    raw = json.loads(body)
+    assert next(rs for rs in raw["resultSets"] if rs["name"] == "TicketLinks")["rowSet"] == []
+    transport, calls = _answers((200, body))
+    assert _get("scoreboardv2", {}, transport=transport) == raw
+    assert calls["n"] == 1

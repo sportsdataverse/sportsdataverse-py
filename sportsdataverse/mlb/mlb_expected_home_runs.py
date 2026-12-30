@@ -58,10 +58,10 @@ def _add_hr_bins(batted_balls: pl.DataFrame) -> pl.DataFrame:
             from sportsdataverse.mlb.mlb_expected_home_runs import _add_hr_bins
             _add_hr_bins(batted_balls)
     """
-    ev_bin = ((pl.col("launch_speed") - GRID.ev_min) / GRID.ev_width).floor().cast(pl.Int64)
-    la_bin = ((pl.col("launch_angle") - GRID.la_min) / GRID.la_width).floor().cast(pl.Int64)
+    ev_bin = ((pl.col("launch_speed") - GRID.ev_min) / GRID.ev_width).floor().cast(pl.Int64, strict=False)
+    la_bin = ((pl.col("launch_angle") - GRID.la_min) / GRID.la_width).floor().cast(pl.Int64, strict=False)
     spray = spray_angle(pl.col("hc_x"), pl.col("hc_y"), pl.col("stand"))
-    spray_bin = (spray / GRID.spray_width).floor().cast(pl.Int64)
+    spray_bin = (spray / GRID.spray_width).floor().cast(pl.Int64, strict=False)
     is_hr = (pl.col("events") == "home_run").cast(pl.Int8)
     return batted_balls.with_columns(ev_bin=ev_bin, la_bin=la_bin, spray_bin=spray_bin, _is_hr=is_hr)
 
@@ -86,12 +86,7 @@ def build_hr_grid(batted_balls_with_bins: pl.DataFrame) -> pl.DataFrame:
             from sportsdataverse.mlb.mlb_expected_home_runs import _add_hr_bins, build_hr_grid
             grid = build_hr_grid(_add_hr_bins(batted_balls))
     """
-    bb = batted_balls_with_bins.filter(
-        (pl.col("type") == "X")
-        & pl.col("launch_speed").is_not_null()
-        & pl.col("launch_angle").is_not_null()
-        & pl.col("spray_bin").is_not_null()
-    )
+    bb = _eligible_batted_balls(batted_balls_with_bins)
     if bb.height == 0:
         return pl.DataFrame(schema=_HR_GRID_SCHEMA)
     return (
@@ -190,8 +185,10 @@ def _empty_expected_hr(return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
 def _eligible_batted_balls(pitches: pl.DataFrame) -> pl.DataFrame:
     bip_mask = (
         (pl.col("type") == "X")
-        & pl.col("launch_speed").is_not_null()
-        & pl.col("launch_angle").is_not_null()
+        & pl.col("launch_speed").is_finite()
+        & pl.col("launch_angle").is_finite()
+        & pl.col("ev_bin").is_not_null()
+        & pl.col("la_bin").is_not_null()
         & pl.col("spray_bin").is_not_null()
     )
     return pitches.filter(bip_mask)

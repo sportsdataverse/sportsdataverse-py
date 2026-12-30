@@ -35,6 +35,15 @@ DEFAULT_REGRESSION_PA = 1200.0
 DEFAULT_WEIGHTS: tuple[float, float, float] = (5.0, 4.0, 3.0)
 
 
+def _player_samples(history: pl.DataFrame, metric: str) -> pl.DataFrame:
+    """Repeated pulls of the same annual sample must not reweight a batter."""
+    columns = list(dict.fromkeys(["batter", "season", "age", "pa", metric]))
+    samples = history.select(columns).unique(maintain_order=True)
+    if samples.select("batter", "season").is_duplicated().any():
+        raise ValueError("conflicting samples for the same batter and season")
+    return samples
+
+
 def aging_curve(player_seasons: pl.DataFrame, *, metric: str = "xwoba", min_pa: int = 200) -> pl.DataFrame:
     """Delta-method (Tango/Lichtman) aging curve from a player-season panel.
 
@@ -66,6 +75,7 @@ def aging_curve(player_seasons: pl.DataFrame, *, metric: str = "xwoba", min_pa: 
             curve = aging_curve(player_season_history)
             peak_age = curve.sort("curve", descending=True)["age"][0]
     """
+    player_seasons = _player_samples(player_seasons, metric)
     prev = player_seasons.select(
         pl.col("batter"),
         (pl.col("season") + 1).alias("season"),
@@ -149,6 +159,7 @@ def marcel_projection(
     if asof.height == 0:
         return pl.DataFrame(schema=_PROJECTION_SCHEMA)
 
+    asof = _player_samples(asof, "xwoba")
     if league_xwoba is None:
         league_xwoba = float((asof["xwoba"] * asof["pa"]).sum() / asof["pa"].sum())
 

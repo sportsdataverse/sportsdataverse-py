@@ -183,3 +183,74 @@ def test_unreported_errors_and_bad_batting_cells_cannot_become_zero(game: dict[s
     at_bats["displayValue"] = "0.5"
     with pytest.raises(ValueError, match="whole count"):
         box.espn_box_lines(espn)
+
+
+def test_feed_requires_matching_team_ids(game: dict[str, Any]) -> None:
+    payload = copy.deepcopy(game["mlb"])
+    teams = payload["liveData"]["boxscore"]["teams"]
+    teams["home"], teams["away"] = teams["away"], teams["home"]
+    with pytest.raises(ValueError, match="away MLB team ID"):
+        box.feed_box_lines(payload)
+    ids = payload["gameData"]["teams"]
+    ids["home"]["id"] = ids["away"]["id"]
+    for extract in (box.feed_box_lines, box.feed_lines):
+        with pytest.raises(ValueError, match="distinct positive"):
+            extract(payload)
+
+
+def test_missing_or_repeated_batters_are_not_zero_or_double_counted(game: dict[str, Any]) -> None:
+    payload = copy.deepcopy(game["mlb"])
+    players = payload["liveData"]["boxscore"]["teams"]["home"]["players"]
+    players["duplicate"] = next(p for p in players.values() if p["stats"].get("batting"))
+    with pytest.raises(ValueError, match="repeated home batter"):
+        box.feed_box_lines(payload)
+    players.clear()
+    with pytest.raises(ValueError, match="missing home batting"):
+        box.feed_box_lines(payload)
+
+
+@pytest.mark.parametrize("value", [None, False, -1, 0.5, ""])
+def test_invalid_player_counts_do_not_disappear_in_team_totals(game: dict[str, Any], value: Any) -> None:
+    payload = copy.deepcopy(game["mlb"])
+    players = payload["liveData"]["boxscore"]["teams"]["away"]["players"]
+    player = next(p for p in players.values() if p["stats"].get("batting"))
+    player["stats"]["batting"]["hits"] = value
+    with pytest.raises(ValueError, match="invalid away batter .* hits"):
+        box.feed_box_lines(payload)
+
+
+def test_missing_hitter_shows_against_a_reported_team_total(game: dict[str, Any]) -> None:
+    payload = copy.deepcopy(game["mlb"])
+    team = payload["liveData"]["boxscore"]["teams"]["away"]
+    # The trimmed MLB capture omits team batting totals. Use the same game's ESPN box.
+    team["teamStats"]["batting"] = {"hits": box.espn_box_lines(game["espn"])["away"]["h"]}
+    assert box.feed_box_lines(payload) == box.feed_box_lines(game["mlb"])
+    players = team["players"]
+    hitter = next(key for key, player in players.items() if (player["stats"].get("batting") or {}).get("hits"))
+    del players[hitter]
+    with pytest.raises(ValueError, match="away hits differs"):
+        box.feed_box_lines(payload)
+
+
+def test_damaged_play_identity_is_rejected_before_awarding_stats(game: dict[str, Any]) -> None:
+    payload = copy.deepcopy(game["mlb"])
+    plays = payload["liveData"]["plays"]["allPlays"]
+    plays[0]["about"]["isTopInning"] = False
+    with pytest.raises(ValueError, match="half-inning"):
+        box.feed_lines(payload)
+    plays[0]["about"].update(isTopInning=True, atBatIndex=0)
+    plays.append(plays[0].copy())
+    with pytest.raises(ValueError, match="repeated MLB at-bat"):
+        box.feed_lines(payload)
+    plays.clear()
+    with pytest.raises(ValueError, match="missing MLB plays"):
+        box.feed_lines(payload)
+
+
+def test_company_plays_require_two_offenses_and_valid_scores(game: dict[str, Any]) -> None:
+    plays = [(p["period"]["type"] == "Top", p.get("text") or "") for p in game["espn"]["plays"]]
+    score = game["yahoo"]["awayScore"], game["yahoo"]["homeScore"]
+    with pytest.raises(ValueError, match="missing company batting"):
+        box.company_play_lines((p for p in plays if p[0]), score)
+    with pytest.raises(ValueError, match="whole count"):
+        box.company_play_lines(plays, (score[0], False))

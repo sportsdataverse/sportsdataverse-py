@@ -388,7 +388,7 @@ def test_throttle_sleeps_between_consecutive_requests(monkeypatch: pytest.Monkey
     slept: List[float] = []
     monkeypatch.setenv("SDV_PY_BREF_RATE_DELAY", "3")
     monkeypatch.setattr(bref.time, "sleep", lambda s: slept.append(s))
-    monkeypatch.setattr(bref, "_LAST_REQUEST", bref.time.monotonic())
+    monkeypatch.setattr(bref._throttle, "last_request", bref.time.monotonic())
     bref._throttle()
     assert slept and 0 < slept[0] <= 3
 
@@ -419,6 +419,12 @@ def test_real_team_page_roster_matches_the_page(calls: _Transport) -> None:
     assert df["player"].to_list() == page["Player"].tolist()
     assert df["pos"].to_list() == page["Pos"].tolist()
     assert df["college"].to_list()[:2] == page["College"].tolist()[:2]
+
+
+def test_roster_rejects_a_canonical_page_for_another_season(calls: _Transport) -> None:
+    calls.serve("/teams/BOS/1987.html", _BOS_1986)
+    with pytest.raises(ValueError, match="different roster page"):
+        bref.bref_team_roster(team="BOS", season=1987)
 
 
 def test_real_team_page_keeps_jersey_00_as_text(calls: _Transport) -> None:

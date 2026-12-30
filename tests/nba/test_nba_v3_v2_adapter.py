@@ -984,3 +984,12 @@ def test_a_downward_score_correction_is_kept() -> None:
     row = out.filter(pl.col("event_num").cast(pl.Utf8) == str(target["actionNumber"]))
     assert row.height == 1
     assert row["score"][0].endswith(f" - {target['scoreHome']}")
+
+
+def test_fractional_player_key_does_not_become_a_different_recorded_player() -> None:
+    from sportsdataverse.nba.nba_v3_v2_adapter import _pbpstats_int
+
+    frame = _v2_frame("0022200001")
+    player = next(int(x) for x in frame["player1_id"].drop_nulls() if int(x))
+    assert _pbpstats_int(f"{player}.0") == player
+    assert _pbpstats_int(f"{player}.5") == 0

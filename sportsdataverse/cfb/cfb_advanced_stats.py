@@ -68,6 +68,8 @@ _ADJ_SCHEMA: dict[str, pl.DataType] = {
 
 def _team_season_raw(long: pl.DataFrame) -> pl.DataFrame:
     """Aggregate the play long frame to raw per-(season, team_id) stats."""
+    # Missing EPA contributes neither a zero nor a successful play.
+    long = long.with_columns(pl.when(pl.col("epa").is_finite()).then(pl.col("epa")).alias("epa"))
     succ_epa = pl.col("epa").filter(pl.col("success") == True)  # noqa: E712
     off = long.group_by(["season", "team_id"]).agg(
         plays=pl.len().cast(pl.Int64),
@@ -99,7 +101,10 @@ def _adjusted(long: pl.DataFrame, config: AdjustConfig | None) -> pl.DataFrame:
     for (season,), season_long in long.group_by(["season"], maintain_order=True):
         out: pl.DataFrame | None = None
         for value_col, stem in _ADJUSTED_METRICS.items():
-            adj = opponent_adjust(season_long, value_col=value_col, config=config)
+            # Match the raw EPA sample before opponent_adjust fills missing values with zero.
+            # Other metrics still have observations on plays without an EPA estimate.
+            sample = season_long.filter(pl.col("epa").is_finite()) if value_col == "epa" else season_long
+            adj = opponent_adjust(sample, value_col=value_col, config=config)
             if stem == "havoc":
                 renames = {
                     "adj_off": "adj_off_havoc_allowed",
@@ -193,7 +198,7 @@ def cfb_advanced_stats(
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    season_list = [seasons] if isinstance(seasons, int) else list(seasons)
+    season_list = [seasons] if isinstance(seasons, int) else list(dict.fromkeys(seasons))
     pbp = load_cfb_pbp(season_list)
     long = build_play_long(
         pbp if isinstance(pbp, pl.DataFrame) else pl.DataFrame(pbp),

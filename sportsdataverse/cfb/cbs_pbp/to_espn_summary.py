@@ -1099,6 +1099,8 @@ def _adapted_participants(
     built = _cbs_participants(int(espn_id), collected, athlete_ids if isinstance(athlete_ids, Mapping) else None)
     if not isinstance(passed, pl.DataFrame) or passed.is_empty() or "play_id" not in passed.columns:
         return built
+    if "game_id" in passed.columns:
+        passed = passed.filter(pl.col("game_id").cast(pl.String) == str(espn_id))
     ours = passed.filter(pl.col("play_id").cast(pl.Int64, strict=False).is_in(built["play_id"].implode()))
     if ours.is_empty():
         return built
@@ -1164,7 +1166,7 @@ def _verified_scoreboard(
 
     scoreboard_body = payload.get("scoreboard")
     scoreboard = scoreboard_body.get("scoreboard") if isinstance(scoreboard_body, Mapping) else None
-    if not scoreboard:
+    if not isinstance(scoreboard, Mapping) or not scoreboard:
         raise SourceUnavailable(f"cfb {espn_id}: cbs carries no scoreboard block for game {cbs_game_id}")
     served = str(scoreboard.get("_id") or "")
     if cbs_game_id and served and served != str(cbs_game_id):

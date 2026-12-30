@@ -153,6 +153,14 @@ def read_bundle(path: str | Path) -> dict[str, Any]:
         bundle: object = json.loads(f.read().decode("utf-8"))
     if not isinstance(bundle, dict):
         raise ValueError("Expected a JSON object in the NCAA contest bundle")
+    # Standalone exports can be renamed. Within the capture trees the path
+    # defines which contest a base bundle or a tab is allowed to augment.
+    file = Path(path)
+    archive = file.parent.parent.name == RAW_TREE or file.parent.parent.parent.name == "raw_tabs"
+    if archive and file.name.endswith(".json.gz"):
+        for key, expected in (("season", file.parent.name), ("contest_id", file.name.removesuffix(".json.gz"))):
+            if key in bundle and str(bundle[key]) != expected:
+                raise ValueError(f"NCAA bundle {key} conflicts with {file}")
     return bundle
 
 
@@ -167,7 +175,11 @@ def stored_tab(path: str | Path, tab: str) -> str | None:
         The page, or ``None`` when there is no file or it cannot be read, so it is fetched again.
     """
     try:
-        return read_bundle(path)["pages"].get(tab) or ""
+        pages = read_bundle(path).get("pages")
+        page = pages.get(tab) if isinstance(pages, dict) else None
+        if not isinstance(page, str):
+            raise ValueError(f"Expected a stored {tab} page")
+        return page
     except FileNotFoundError:
         return None
     except (OSError, EOFError, ValueError, zlib.error) as exc:

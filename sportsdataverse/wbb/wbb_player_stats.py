@@ -70,7 +70,9 @@ def espn_wbb_player_stats(
     """Pull a women's-college-basketball athlete's ESPN **season** stat line.
 
     Returns **one wide row** combining athlete identity, the season stat
-    line pivoted as ``{category}_{stat}`` columns, and team identity. For
+    line pivoted as ``{category}_{stat}`` columns, and team identity. Per-game
+    values come from ESPN for the selected season type. The denominator is
+    the athlete's appearances, so a team schedule is never substituted. For
     the richer multi-category web-v3 payload use
     :func:`espn_wbb_player_stats_v3` instead.
 

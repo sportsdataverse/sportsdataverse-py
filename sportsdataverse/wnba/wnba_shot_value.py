@@ -119,6 +119,10 @@ def score_shot_xpoints(
     See Also:
         * `wehoop <https://wehoop.sportsdataverse.org>`_ -- women's basketball (R)
     """
+    if league_avgs is not None and "fg_pct" in league_avgs.columns:
+        pct = league_avgs["fg_pct"].cast(float)
+        if (~pct.is_between(0.0, 1.0)).any():
+            raise ValueError("WNBA zone fg_pct must be a probability between 0 and 1")
     return _score_shot_xpoints(shots, league_avgs, league_id="10", return_as_pandas=return_as_pandas)
 
 

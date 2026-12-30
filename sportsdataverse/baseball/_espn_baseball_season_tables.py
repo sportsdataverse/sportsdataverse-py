@@ -49,7 +49,7 @@ def _ref(value: Any) -> str | None:
 
 def _ref_id(ref: str | None, resource: str) -> int | None:
     """The id after ``/<resource>/`` in an ESPN link (``.../teams/10?lang=en`` -> 10)."""
-    match = re.search(rf"/{resource}/(\d+)", ref) if ref else None
+    match = re.search(rf"/{resource}/(\d+)(?:[/?#]|$)", ref) if ref else None
     return int(match.group(1)) if match else None
 
 
@@ -454,17 +454,26 @@ CONTRACT_SCHEMA: dict[str, pl.DataType] = {
 def player_eventlog(payload: Mapping[str, Any], league: str, athlete_id: int | str, season: int | str) -> pl.DataFrame:
     """One row per game of the player's team, with whether the player played."""
     keys = {"league": LEAGUE_SLUGS[league], "athlete_id": _to_int(athlete_id), "season": _to_int(season)}
+    source = _ref(payload)
+    for resource, key in (("seasons", "season"), ("athletes", "athlete_id")):
+        actual = _ref_id(source, resource)
+        if actual is not None and actual != keys[key]:
+            raise ValueError(f"ESPN event log has a conflicting {key}")
     rows = []
     for item in _objects(_obj(payload.get("events")).get("items")):
         event_id, event_ref = _link(item.get("event"), "events")
+        competition_ref = _ref(item.get("competition"))
+        parent = _ref_id(competition_ref, "events")
+        if event_id is not None and parent is not None and parent != event_id:
+            raise ValueError("ESPN competition belongs to a different event")
         rows.append(
             {
                 **keys,
-                "event_id": event_id,
+                "event_id": event_id if event_id is not None else parent,
                 "team_id": _to_int(item.get("teamId")),
                 "played": item.get("played") is True,
                 "event_ref": event_ref,
-                "competition_ref": _ref(item.get("competition")),
+                "competition_ref": competition_ref,
             }
         )
     return _rows(rows, EVENTLOG_SCHEMA)

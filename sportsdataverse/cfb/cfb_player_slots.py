@@ -269,6 +269,16 @@ def _add_cfb_player_slots(play_df: pl.DataFrame, parts: pl.DataFrame | None = No
         names: dict[str, str] = {}
         view = play_df
     else:
+        if "game_id" in parts.columns and "game_id" in play_df.columns:
+            # Reject roles filed against another game before the first-row
+            # choice in _role_lists can replace a matching participant.
+            keys = play_df.select(pl.col("game_id").cast(pl.String).alias("_slot_game"), pl.col("id").alias("play_id"))
+            if parts.schema["play_id"] == play_df.schema["id"]:
+                parts = (
+                    parts.with_columns(pl.col("game_id").cast(pl.String).alias("_slot_game"))
+                    .join(keys, on=["_slot_game", "play_id"], how="semi", maintain_order="left")
+                    .drop("_slot_game")
+                )
         parts = _as_lists(parts)
         lists = _role_lists(parts, "play_id", participants=True)
         if play_df.schema["id"] != lists.schema["_key"]:

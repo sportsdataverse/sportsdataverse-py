@@ -57,6 +57,8 @@ from __future__ import annotations
 
 import os
 import time
+from threading import Lock
+from urllib.parse import urlsplit
 from typing import TYPE_CHECKING, Any
 
 import polars as pl
@@ -90,11 +92,6 @@ _HEADERS = {
 
 _RATE_DELAY_ENV = "SDV_PY_BREF_RATE_DELAY"
 _DEFAULT_RATE_DELAY = 3.0
-
-# Wall-clock of the last Basketball-Reference request, for request spacing.
-# ponytail: module-global, not thread-safe. Concurrent scraping of this host is a
-# ban, not a speedup, so a per-thread budget would be the wrong upgrade anyway.
-_LAST_REQUEST = 0.0
 
 _PLAYER_TABLES = {
     "nba": ("per_game", "totals", "advanced", "per_minute", "per_poss"),
@@ -143,16 +140,25 @@ def _rate_delay() -> float:
     return value if value >= 0 else _DEFAULT_RATE_DELAY
 
 
-def _throttle() -> None:
-    """Sleep just long enough to keep requests ``_rate_delay()`` seconds apart."""
-    global _LAST_REQUEST
-    delay = _rate_delay()
-    if delay <= 0:
-        return
-    wait = delay - (time.monotonic() - _LAST_REQUEST)
-    if wait > 0:
-        time.sleep(wait)
-    _LAST_REQUEST = time.monotonic()
+class _RequestPacer:
+    """Keep a single host-wide request interval, including across callers in different threads."""
+
+    def __init__(self) -> None:
+        self.last_request = 0.0
+        self._lock = Lock()
+
+    def __call__(self) -> None:
+        delay = _rate_delay()
+        if delay <= 0:
+            return
+        with self._lock:
+            wait = delay - (time.monotonic() - self.last_request)
+            if wait > 0:
+                time.sleep(wait)
+            self.last_request = time.monotonic()
+
+
+_throttle = _RequestPacer()
 
 
 def _bref_get(path: str, *, proxy: Any = None, **kwargs: Any) -> str:
@@ -504,7 +510,9 @@ def bref_teams_stats(
     season = int(season) if season is not None else _default_season(league)
 
     path = f"/wnba/years/{season}.html" if league == "wnba" else f"/leagues/NBA_{season}.html"
-    df = _finish(_bref_table(_bref_get(path, proxy=proxy, **kwargs), ids[table]))
+    html = _bref_get(path, proxy=proxy, **kwargs)
+    _check_page(html, path, "team statistics")
+    df = _finish(_bref_table(html, ids[table]))
     df = _rename(df, {"team_name": "team", "games": "g"})
     if league == "wnba" and "team" in df.columns:
         df = df.filter(pl.col("team").is_not_null() & (pl.col("team") != "League Average"))
@@ -512,16 +520,14 @@ def bref_teams_stats(
     return _out(df, return_as_pandas)
 
 
-def _check_standings_page(html: str, path: str) -> None:
+def _check_page(html: str, path: str, kind: str) -> None:
     """Check the page identity before labeling rows. Saved fragments can lack the head."""
-    from urllib.parse import urlsplit
-
     from bs4 import BeautifulSoup, SoupStrainer
 
     soup = BeautifulSoup(html, "lxml", parse_only=SoupStrainer("link"))
     canonical = soup.find("link", rel="canonical", href=True)
     if canonical is not None and urlsplit(str(canonical["href"])).path != path:
-        raise ValueError(f"Basketball Reference returned a different standings page than {path}")
+        raise ValueError(f"Basketball Reference returned a different {kind} page than {path}")
 
 
 def bref_standings(
@@ -585,7 +591,7 @@ def bref_standings(
 
     path = f"/wnba/years/{season}.html" if league == "wnba" else f"/leagues/NBA_{season}_standings.html"
     html = _bref_get(path, proxy=proxy, **kwargs)
-    _check_standings_page(html, path)
+    _check_page(html, path, "standings")
 
     parts: list[pl.DataFrame] = []
     for table_id, conference in _STANDINGS_TABLES[league]:
@@ -797,7 +803,9 @@ def bref_team_roster(
     """
     season = int(season) if season is not None else _default_season("nba")
     path = f"/teams/{str(team).upper()}/{season}.html"
-    df = _finish(_bref_table(_bref_get(path, proxy=proxy, **kwargs), "roster"))
+    html = _bref_get(path, proxy=proxy, **kwargs)
+    _check_page(html, path, "roster")
+    df = _finish(_bref_table(html, "roster"))
     df = _with_literals(df, team=str(team).upper(), season=season)
     return _out(df, return_as_pandas)
 
