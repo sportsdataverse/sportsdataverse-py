@@ -127,6 +127,8 @@ def _source(plays: list[dict]) -> tuple[dict, Counter, Counter]:
             call = event["details"]["call"]["code"]
             if key in pitches or not isinstance(call, str) or not call.strip():
                 raise ValueError(f"Duplicate pitch or missing call at {key}")
+            if event["details"].get("code", call) != call:
+                raise ValueError(f"Conflicting pitch call codes at {key}")
             team, player, decision = _review(event)
             pitches[key] = (call, team, player, decision, _context(play, event))
             counts["home" if half == "top" else "away"] += 1
@@ -213,6 +215,59 @@ def _box_pitches(box: dict, side: str) -> None:
         raise ValueError(f"{side}: individual pitching totals disagree with team")
 
 
+def _final_line(live: dict, last: dict) -> None:
+    """The final inning may have no home at-bats. A played half must report its runs."""
+    line = live["linescore"]
+    current = live["plays"]["currentPlay"]
+    innings = live["plays"]["playsByInning"]
+    if (
+        _number(current["atBatIndex"]) != last["atBatIndex"]
+        or _number(current["about"]["atBatIndex"]) != last["atBatIndex"]
+        or _number(current["about"]["inning"], 1) != len(innings)
+        or current["about"]["halfInning"] != last["about"]["halfInning"]
+        or current["about"]["isComplete"] is not True
+        or _number(line["currentInning"], 1) != len(innings)
+        or line["isTopInning"] is not last["about"]["isTopInning"]
+        or line["inningHalf"].lower() != last["about"]["halfInning"]
+        or len(line["innings"]) != len(innings)
+    ):
+        raise ValueError("Final play and inning ledger disagree")
+    runs: Counter = Counter()
+    for number, (row, partition) in enumerate(zip(line["innings"], innings, strict=True), 1):
+        if _number(row["num"], 1) != number:
+            raise ValueError(f"Invalid linescore inning {number}")
+        for side, half in (("away", "top"), ("home", "bottom")):
+            if not partition[half]:
+                if side != "home" or number != len(innings) or _number(row[side].get("runs", 0)) != 0:
+                    raise ValueError(f"Inconsistent unplayed half in inning {number}")
+                continue
+            runs[side] += _number(row[side]["runs"])
+            end = live["plays"]["allPlays"][partition[half][-1]]
+            for club in ("away", "home"):
+                if _number(end["result"][club + "Score"]) != runs[club]:
+                    raise ValueError(f"{club}: running score disagrees in inning {number}")
+    boxes = live["boxscore"]["teams"]
+    for side, opponent in (("home", "away"), ("away", "home")):
+        totals = (
+            line["teams"][side]["runs"],
+            current["result"][side + "Score"],
+            last["result"][side + "Score"],
+            boxes[side]["teamStats"]["batting"]["runs"],
+            boxes[opponent]["teamStats"]["pitching"]["runs"],
+        )
+        if any(_number(value) != runs[side] for value in totals):
+            raise ValueError(f"{side}: final runs disagree with inning ledger")
+
+
+def _eligible_challenger(member: dict, player: int, fielding: bool, context: dict) -> bool:
+    if not fielding:
+        return player == context["batter_id"]
+    if player == context["pitcher_id"]:
+        return True
+    positions = member.get("allPositions") or [member.get("position") or {}]
+    return any(position.get("code") == "2" for position in positions)
+
+
 def _official(feed: dict, season: int) -> dict:
     game = _number(feed["gamePk"], 1)
     meta, live = feed["gameData"], feed["liveData"]
@@ -241,17 +296,26 @@ def _official(feed: dict, season: int) -> dict:
         if counts[side] != _number(pitching["numberOfPitches"]):
             raise ValueError(f"{game}: {side} pitch total disagrees with box")
         _box_pitches(box, side)
+        by_pitcher: Counter = Counter()
         for key, (_, team, player, _, context) in pitches.items():
             fielding = plays[key[0]]["about"]["isTopInning"] == (side == "home")
             person = context["pitcher_id" if fielding else "batter_id"]
             entry = box["players"].get(f"ID{person}")
             if not entry or _number(entry["person"]["id"], 1) != person or (fielding and person not in box["pitchers"]):
                 raise ValueError(f"{game}: matchup player missing from {side} box at {key}")
+            if fielding:
+                by_pitcher[person] += 1
             if team != box["team"]["id"]:
                 continue
             member = box["players"].get(f"ID{player}")
             if not member or _number(member["person"]["id"], 1) != player:
                 raise ValueError(f"{game}: challenge player missing from {side} box at {key}")
+            if not _eligible_challenger(member, player, fielding, context):
+                raise ValueError(f"{game}: inconsistent challenge player role for {side} at {key}")
+        for pitcher in box["pitchers"]:
+            reported = box["players"][f"ID{pitcher}"]["stats"]["pitching"]["numberOfPitches"]
+            if by_pitcher[pitcher] != reported:
+                raise ValueError(f"{game}: {side} pitcher {pitcher} pitch total disagrees with plays")
         if season >= 2026 or meta.get("absChallenges"):
             totals = meta["absChallenges"][side]
             team = meta["teams"][side]["id"]
@@ -259,6 +323,7 @@ def _official(feed: dict, season: int) -> dict:
             expected[team, False] = _number(totals["usedFailed"])
     if +expected != reviews:
         raise ValueError(f"{game}: challenge counts disagree with team totals")
+    _final_line(live, plays[-1])
     return pitches
 
 

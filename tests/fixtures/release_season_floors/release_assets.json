@@ -1243,6 +1243,10 @@
   "injury_report_2019.parquet",
   "injury_report_2027.parquet"
  ],
+ "nba_stats_l2m": [
+  "l2m_2019.parquet",
+  "l2m_2027.parquet"
+ ],
  "nba_stats_leaguedash": [
   "lineups_advanced_2008.parquet",
   "lineups_advanced_2027.parquet",
@@ -1350,10 +1354,6 @@
  "nba_stats_metric_curves": [
   "metric_curves_1997.parquet",
   "metric_curves_2027.parquet"
- ],
- "nba_stats_l2m": [
-  "l2m_2019.parquet",
-  "l2m_2027.parquet"
  ],
  "nba_stats_officials": [
   "officials_1997.parquet",
@@ -2118,6 +2118,10 @@
   "game_info_2024.parquet",
   "game_info_2027.parquet"
  ],
+ "pwhl_game_predictions": [
+  "pwhl_game_predictions_2024.parquet",
+  "pwhl_game_predictions_2027.parquet"
+ ],
  "pwhl_game_rosters": [
   "game_rosters_2024.parquet",
   "game_rosters_2027.parquet"
@@ -2173,9 +2177,16 @@
   "team_box_2024.parquet",
   "team_box_2027.parquet"
  ],
+ "pwhl_team_ratings": [
+  "pwhl_team_ratings_2024.parquet",
+  "pwhl_team_ratings_2027.parquet"
+ ],
  "pwhl_three_stars": [
   "three_stars_2024.parquet",
   "three_stars_2027.parquet"
+ ],
+ "pwhl_upcoming_predictions": [
+  "pwhl_upcoming_predictions_2027.parquet"
  ],
  "pwhl_xg_pbp": [
   "pwhl_xg_pbp_2024.parquet",

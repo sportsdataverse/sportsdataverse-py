@@ -182,10 +182,13 @@ def helper_wbb_player_box(final: dict, *, allow_partial: bool = False) -> pl.Dat
 
 def _release_columns(team_blocks: list[dict], require_both_teams: bool) -> list[str] | None:
     """Apply the R producer's validity checks before building a final box."""
-    # R validity probes: the first athlete's stats vector is non-trivial and
+    # R validity probes: a stats vector of the first team is non-trivial and
     # its 7th entry (rebounds) parses numeric. Failure -> producer skips the
-    # game. WBB additionally requires BOTH teams' athletes to be real frames
-    # (the valid_athletes probe); WNBA does not -- see the docstring.
+    # game. R reads the first ATHLETE's vector, which drops a whole game when
+    # ESPN lists someone who didn't play first (men's 401721722), so this reads
+    # the first athlete who has one. WBB additionally requires BOTH teams'
+    # athletes to be real frames (the valid_athletes probe); WNBA does not --
+    # see the docstring.
     try:
         stats_block_0 = (team_blocks[0].get("statistics") or [])[0]
         athletes_0 = stats_block_0.get("athletes") or []
@@ -195,7 +198,7 @@ def _release_columns(team_blocks: list[dict], require_both_teams: bool) -> list[
             stats_block_1 = (team_blocks[1].get("statistics") or [])[0]
             if not (stats_block_1.get("athletes") or []):
                 return None
-        first_stats = athletes_0[0].get("stats") or []
+        first_stats: list[Any] = next((a["stats"] for a in athletes_0 if a.get("stats")), [])
         if len(first_stats) <= 1:
             return None
         float(first_stats[6])

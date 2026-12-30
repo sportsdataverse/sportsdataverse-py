@@ -740,6 +740,8 @@ def _settings(html: str) -> Row:
 
 def _archive_page(html: str) -> Row:
     """An archive page (results or standings): menu, chosen season and round, form key, table rows, postseason links."""
+    # Else it could pass for a round without games. The site's cache adds a comment behind the tag.
+    _need("</html>" in html, "the page is cut off")
     root = _dom(html)
     menu, rounds = root.find("select", id="edit-competizione"), root.find("select", id="edit-round")
     _need(menu is not None and rounds is not None, "the archive's form changed")
