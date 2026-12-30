@@ -24,7 +24,8 @@ from pathlib import Path
 
 import polars as pl
 
-from sportsdataverse.mlb import load_mlb_runners, load_mlb_savant_leaderboard, load_mlb_statcast
+from sportsdataverse.mlb.mlb_loaders import load_mlb_runners, load_mlb_statcast
+from sportsdataverse.mlb.mlb_loaders_extra import load_mlb_savant_leaderboard
 from sportsdataverse.mlb.mlb_baserunning import _REQUIRED_COLS, advancement_opportunities, mlb_baserunning_value
 from sportsdataverse.mlb.mlb_run_values import RUN_VALUES
 from sportsdataverse.mlb.mlb_stolen_base import mlb_stolen_base_value
@@ -93,7 +94,13 @@ def agreement(opps: pl.DataFrame, season: int) -> float:
         (pl.col("opp_type") == t) & pl.col("end_base").is_in(reached.get(t, ["score"])) for t in SIX_TYPES
     )
     said = pl.when("is_out").then(pl.lit("out")).when(took).then(pl.lit("advanced")).otherwise(pl.lit("held"))
-    return opps.join(truth, on=key, how="left").select((pl.col("outcome") == said).mean()).item()
+    paired = opps.join(truth, on=key, how="left")
+    # An unmatched movement is not evidence that the runner held the base.
+    confirmed = pl.col("is_out").is_not_null() & (pl.col("outcome") == said)
+    agreement_rate = paired.select(confirmed.mean()).item()
+    if agreement_rate is None:
+        raise ValueError("No baserunning opportunities to compare")
+    return float(agreement_rate)
 
 
 def steal_attempts(season: int, pitches: pl.DataFrame) -> pl.DataFrame:

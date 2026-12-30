@@ -43,7 +43,7 @@ _SHAPE = (len(BASE_STATES) * 3, MAX_RUNS + 1)
 def _read(dataset: str, season: int, data_dir: Path | None) -> pl.DataFrame:
     if data_dir is not None:
         return pl.read_parquet(data_dir / f"{dataset}_{season}.parquet")
-    from sportsdataverse.mlb import load_mlb_pbp, load_mlb_runners, load_mlb_schedule
+    from sportsdataverse.mlb.mlb_loaders import load_mlb_pbp, load_mlb_runners, load_mlb_schedule
 
     loader = {"mlb_pbp": load_mlb_pbp, "mlb_runners": load_mlb_runners, "mlb_schedule": load_mlb_schedule}[dataset]
     return loader([season])
@@ -94,7 +94,8 @@ def build_counts(data_dir: Path | None = None) -> pl.DataFrame:
 
 def _array(counts: pl.DataFrame) -> np.ndarray:
     """``counts`` rows of one season and fold as the 24 x 16 table (the file keeps that order)."""
-    return counts["pa"].to_numpy().astype(float).reshape(_SHAPE)
+    table: np.ndarray = counts["pa"].to_numpy().astype(float).reshape(_SHAPE)
+    return table
 
 
 def fit(counts: pl.DataFrame) -> tuple[np.ndarray, dict[int, float]]:

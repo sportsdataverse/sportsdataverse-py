@@ -25,7 +25,13 @@ import csv
 import polars as pl
 import requests
 
-import sportsdataverse.nhl as nhl
+from sportsdataverse.nhl.nhl_espn_ext import (
+    espn_nhl_game_odds,
+    espn_nhl_game_propbets,
+    espn_nhl_scoreboard,
+    espn_nhl_season_powerindex_leaders,
+)
+from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_schedules
 from sportsdataverse.nhl.nhl_prediction_constants import _settled_scores
 
 FIXTURES_DIR = "tests/fixtures/nhl_prediction"
@@ -100,11 +106,11 @@ def capture_results(pbp: pl.DataFrame | None = None) -> pl.DataFrame:
     2021 reports a constant "5-2", 2022 a constant "6-3" -- confirmed fixed
     from the 2024 release onward). Documented in the fixtures README.
     """
-    sched = nhl.load_nhl_schedules([SEASON])
+    sched = load_nhl_schedules([SEASON])
     completed = sched.filter((pl.col("game_type") == "R") & (pl.col("game_state") != "FUT"))
 
     if pbp is None:
-        pbp = nhl.load_nhl_pbp_full([SEASON])
+        pbp = load_nhl_pbp_full([SEASON])
     settled = _settled_scores(pbp).with_columns(pl.col("game_id").cast(pl.Utf8))
 
     out = completed.select(
@@ -132,8 +138,8 @@ def capture_espn_power_index() -> pl.DataFrame:
     """
     schema = {"team": pl.Utf8, "power_index": pl.Float64, "rank": pl.Int64}
     try:
-        raw = nhl.espn_nhl_season_powerindex_leaders(season=SEASON, return_parsed=False)
-        if raw.get("count", 0) == 0:
+        raw = espn_nhl_season_powerindex_leaders(season=SEASON, return_parsed=False)
+        if isinstance(raw, dict) and raw.get("count", 0) == 0:
             return pl.DataFrame(schema=schema)
     except Exception:
         return pl.DataFrame(schema=schema)
@@ -151,18 +157,19 @@ def capture_espn_predictor_sample() -> pl.DataFrame:
     return pl.DataFrame(schema=schema)
 
 
-def capture_espn_odds_and_propbets(results: pl.DataFrame, sample_dates: list[int]):
+def capture_espn_odds_and_propbets(results: pl.DataFrame, sample_dates: list[int]) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Sample ESPN odds (works for historical games) + propbets (confirmed
     404 for every 2022-23 game tried -- ESPN purges/never stores propbets
     for past games; committed zero-row per README) across a handful of dates.
     """
     odds_rows = []
-    propbet_rows = []
     results_by_key = {
         (row["date"], row["home_team"], row["away_team"]): row["game_id"] for row in results.iter_rows(named=True)
     }
     for date in sample_dates:
-        sb = nhl.espn_nhl_scoreboard(dates=date, return_parsed=False)
+        sb = espn_nhl_scoreboard(dates=date, return_parsed=False)
+        if not isinstance(sb, dict):
+            raise ValueError("Expected the raw ESPN scoreboard")
         for event in sb.get("events", []):
             event_id = event.get("id")
             comps = event.get("competitions", [])
@@ -184,13 +191,13 @@ def capture_espn_odds_and_propbets(results: pl.DataFrame, sample_dates: list[int
             except ValueError:
                 continue
             game_id = results_by_key.get((d, home_abbr, away_abbr))
-            if game_id is None:
+            if game_id is None or event_id is None:
                 continue
             try:
-                odds_df = nhl.espn_nhl_game_odds(event_id=event_id, return_parsed=True)
+                odds_df = espn_nhl_game_odds(event_id=event_id, return_parsed=True)
             except Exception:
                 odds_df = pl.DataFrame()
-            if odds_df.height > 0:
+            if isinstance(odds_df, pl.DataFrame) and odds_df.height > 0:
                 # The nested home_team_odds_close_spread_value / close_over_value
                 # fields are confirmed null for every NHL game/provider tried at
                 # capture time (the close_*/current_* nested odds structure is
@@ -212,7 +219,7 @@ def capture_espn_odds_and_propbets(results: pl.DataFrame, sample_dates: list[int
                         }
                     )
             try:
-                nhl.espn_nhl_game_propbets(event_id=event_id, return_parsed=True)
+                espn_nhl_game_propbets(event_id=event_id, return_parsed=True)
             except Exception:
                 pass  # confirmed unavailable for historical NHL games -- documented gap
     odds_out = (
@@ -229,10 +236,8 @@ def capture_espn_odds_and_propbets(results: pl.DataFrame, sample_dates: list[int
         "stat": pl.Utf8,
         "line": pl.Float64,
     }
-    propbets_out = (
-        pl.DataFrame(propbet_rows, schema=propbets_schema) if propbet_rows else pl.DataFrame(schema=propbets_schema)
-    )
-    return odds_out, propbets_out
+    # Historical propbets have no observations. Retain the documented schema.
+    return odds_out, pl.DataFrame(schema=propbets_schema)
 
 
 def capture_pbp_sample(full: pl.DataFrame, n_games: int = 5) -> pl.DataFrame:
@@ -254,7 +259,7 @@ def main() -> None:
     print(f"  -> {mp.shape}")
 
     print("Downloading full-season pbp (shared by results + pbp_sample)...")
-    full_pbp = nhl.load_nhl_pbp_full([SEASON])
+    full_pbp = load_nhl_pbp_full([SEASON])
 
     print("Capturing results_2023 (settled scores from pbp GOAL events)...")
     results = capture_results(full_pbp)
