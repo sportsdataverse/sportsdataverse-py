@@ -28,7 +28,6 @@ rating.
 
 - **The start:** the player's box score, minutes, rating last season, and whether they are new to college basketball.
 - **The update:** every stretch with the same ten players on the floor. Results from last season count, but less.
-- **The range:** each rating comes with an 80% range (`low_80` and `high_80`).
 
 ## How it did
 
@@ -62,6 +61,8 @@ results.
 - **Only 2026 was fully unseen.** An earlier study had looked at a box-score rating on 2016 to 2025. In 2026 it beat the box
   score alone by 1.9 (men) and 3.2 (women).
 - **Those seasons are used up.** A changed version needs new games to prove itself.
+- **`low_80` and `high_80` are empty** in every published file so far. They are not error bars. They say where a rating should
+  stand at the end of the season in progress, and only a file built between February 1 and the end of March fills them in.
 - **It isn't `load_ncaa_mbb_rapm`,** which reads on-court results only. Don't rank the two together.
 
 ## Where it comes from
