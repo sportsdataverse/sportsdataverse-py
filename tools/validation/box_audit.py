@@ -62,6 +62,54 @@ def _number(name: str, dtype: pl.DataType) -> pl.Expr:
     return x.cast(pl.Int64, strict=False)
 
 
+def _reference(frame: pl.DataFrame, keys: list[str], box: pl.DataFrame, label: str) -> pl.DataFrame:
+    ids = frame.select(keys)
+    if ids.is_empty() or ids.is_duplicated().any() or ids.filter(_bad_key(keys, ids)).height:
+        raise ValueError(f"{label} must contain unique valid keys")
+    if ids.schema != box.select(keys).schema:
+        raise TypeError(f"{label} key types differ from the box")
+    return ids
+
+
+def _rollups(
+    frame: pl.DataFrame,
+    roster: pl.DataFrame,
+    totals: pl.DataFrame,
+    stats: list[str],
+) -> Iterator[tuple[str, pl.DataFrame]]:
+    """Return one row per roster side and stat. Null sums mean insufficient player evidence."""
+    keys = roster.columns
+    side = ["game_id", "team_id"]
+    # Include invalid or unexpected players when checking completeness. A missing
+    # identifier cannot justify assigning their line to a known participant.
+    unexpected = frame.select(keys).join(roster, on=keys, how="anti")
+    ambiguous = frame.filter(pl.struct(keys).is_duplicated()).select(keys)
+    missing = roster.join(frame, on=keys, how="anti")
+    gaps = pl.concat([unexpected, ambiguous, missing])
+    sides = roster.select(side).unique()
+    if not gaps.filter(_bad_key(["game_id"], gaps)).is_empty():
+        covered = sides.clear()
+    else:
+        unknown_team = gaps.filter(_bad_key(["team_id"], gaps)).select("game_id")
+        covered = sides.join(gaps.select(side), on=side, how="anti").join(unknown_team, on="game_id", how="anti")
+    eligible = frame.join(covered, on=side, how="semi")
+    sums = []
+    for i, stat in enumerate(stats):
+        value = _number(stat, frame.schema[stat]).cast(pl.Int128)
+        sums.append(pl.when(value.is_not_null().all()).then(value.sum()).alias(f"_sum{i}"))
+    grouped = eligible.group_by(side).agg(*sums)
+    official = totals.select(*side, *(c(stat).alias(f"_total{i}") for i, stat in enumerate(stats)))
+    joined = official.join(grouped, on=side, how="left", validate="1:1")
+    for i, stat in enumerate(stats):
+        raw = f"_total{i}"
+        yield (
+            stat,
+            joined.select(
+                *side, _pbp=c(f"_sum{i}"), _box=c(raw), _value=_number(raw, joined.schema[raw]).cast(pl.Int128)
+            ),
+        )
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -69,6 +117,8 @@ def audit(
     *,
     player: bool = False,
     expected: pl.DataFrame | None = None,
+    expected_keys: pl.DataFrame | None = None,
+    team_totals: pl.DataFrame | None = None,
     sparse: bool = False,
 ) -> pl.DataFrame:
     """Return every ambiguous key, gap and difference, never treating absence as a measured zero.
@@ -77,9 +127,11 @@ def audit(
     official side is normal and the rebuilt side may have materialized zeros.
     """
     keys = ["game_id", "team_id"] + (["player_id"] if player else [])
-    if not stats or len(set(stats)) != len(stats) or set(stats).intersection(keys):
+    if team_totals is not None and (not player or expected_keys is None or sparse):
+        raise ValueError("Team totals require dense player data and independent expected keys")
+    if not stats or any(not s.strip() for s in stats) or len(set(stats)) != len(stats) or set(stats).intersection(keys):
         raise ValueError("Supply distinct counting stats outside the key")
-    parts = []
+    parts: list[pl.DataFrame] = []
 
     def record(rows: pl.DataFrame, kind: str, field: str | None = None) -> None:
         if not rows.height:
@@ -112,6 +164,10 @@ def audit(
             rebuilt = rebuilt.with_columns(c(key).cast(b))
         elif b == pl.Null and a != pl.Null:
             official = official.with_columns(c(key).cast(a))
+        elif a == b == pl.Null and expected_keys is not None:
+            dtype = expected_keys.get_column(key).dtype
+            rebuilt = rebuilt.with_columns(c(key).cast(dtype))
+            official = official.with_columns(c(key).cast(dtype))
         elif a == b == pl.Null and key == "game_id" and expected is not None:
             game_type = expected.get_column(key).dtype
             rebuilt = rebuilt.with_columns(c(key).cast(game_type))
@@ -133,7 +189,27 @@ def audit(
             finals = expected.select("game_id")
             record(finals.join(games, on="game_id", how="anti"), f"missing_{side}_game")
             record(games.join(finals, on="game_id", how="anti"), f"unexpected_{side}_game")
-    if expected is None and rebuilt.is_empty() and official.is_empty():
+    if expected_keys is not None:
+        roster = _reference(expected_keys, keys, left, "Expected participants")
+        if expected is not None:
+            games = roster.select("game_id").unique()
+            if games.height != expected.height or not games.join(expected, on="game_id", how="anti").is_empty():
+                raise ValueError("Expected participants and finals cover different games")
+        for side, frame in [("rebuilt", rebuilt), ("official", official)]:
+            observed = frame.select(keys).filter(~_bad_key(keys, frame)).unique()
+            record(roster.join(observed, on=keys, how="anti"), f"missing_{side}_participant")
+            record(observed.join(roster, on=keys, how="anti"), f"unexpected_{side}_participant")
+        if team_totals is not None:
+            sides = _reference(team_totals, keys[:2], left, "Team totals")
+            roster_sides = roster.select(keys[:2]).unique()
+            record(roster_sides.join(sides, on=keys[:2], how="anti"), "missing_team_total")
+            record(sides.join(roster_sides, on=keys[:2], how="anti"), "unexpected_team_total")
+            for side, frame in [("rebuilt", rebuilt), ("official", official)]:
+                for stat, totals in _rollups(frame, roster, team_totals, stats):
+                    unknown = c("_pbp").is_null() | c("_value").is_null()
+                    record(totals.filter(unknown), f"unverified_{side}_sum", stat)
+                    record(totals.filter(c("_pbp") != c("_value")), f"{side}_sum_difference", stat)
+    if expected is None and expected_keys is None and rebuilt.is_empty() and official.is_empty():
         raise ValueError("No usable rows on either side")
     # Exclude all occurrences of ambiguous identities before joining. Never
     # compare a duplicate to an arbitrary first/last row or fan out the join.
@@ -192,10 +268,14 @@ def audit(
     return pl.concat(parts, how="vertical_relaxed").sort(*keys, "kind", "stat")
 
 
-def save(path: Path, rows: pl.DataFrame) -> dict[str, int]:
+def save(path: Path, rows: pl.DataFrame, *, exclusive: bool = False) -> dict[str, int]:
     """Save the full drill-down and return counts for the workflow summary."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    rows.write_parquet(path)
+    if exclusive:
+        with path.open("xb") as stream:
+            rows.write_parquet(stream)
+    else:
+        rows.write_parquet(path)
     return dict(rows.group_by("kind").len().sort("kind").iter_rows())
 
 
@@ -205,6 +285,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rebuilt", type=Path, required=True)
     parser.add_argument("--official", type=Path, required=True)
     parser.add_argument("--expected", type=Path)
+    parser.add_argument("--expected-keys", type=Path, help="Independent game/team or game/team/player keys")
+    parser.add_argument("--team-totals", type=Path, help="Team boxes with the same additive player stat names")
     parser.add_argument("--stats", nargs="+", required=True)
     parser.add_argument("--player", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
@@ -218,11 +300,22 @@ def main(argv: list[str] | None = None) -> int:
             args.stats,
             player=args.player,
             expected=pl.read_parquet(args.expected) if args.expected else None,
+            expected_keys=pl.read_parquet(args.expected_keys) if args.expected_keys else None,
+            team_totals=pl.read_parquet(args.team_totals) if args.team_totals else None,
         )
-        counts = save(args.out, issues)
-    except (OSError, TypeError, ValueError, pl.exceptions.PolarsError) as error:
+        counts = save(args.out, issues, exclusive=True)
+    except (OSError, TypeError, ValueError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as error:
         parser.error(str(error))
-    print(json.dumps({"findings": counts, "schedule_checked": args.expected is not None}))
+    print(
+        json.dumps(
+            {
+                "findings": counts,
+                "schedule_checked": args.expected is not None,
+                "participants_checked": args.expected_keys is not None,
+                "team_totals_checked": args.team_totals is not None,
+            }
+        )
+    )
     return int(bool(counts))
 
 
