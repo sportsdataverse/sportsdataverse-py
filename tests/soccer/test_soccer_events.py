@@ -288,3 +288,21 @@ def test_snake_case_collisions_preserve_all_event_columns(raw_events: list) -> N
     result = soccer_events_to_frame(Dataset())
     assert result.columns == ["event_id", "event_id_2", "event_id_3"]
     assert result.rows() == events.rows()
+
+
+def test_event_clocks_restart_with_the_provider_period_in_both_backends(raw_events: list) -> None:
+    dataset = _dataset()
+    cols = ["event_id", "period_id", "timestamp", "team_id"]
+    frame = soccer_events_to_frame(dataset).select(cols)
+    pandas = soccer_events_to_frame(dataset, return_as_pandas=True)
+    assert frame.equals(pl.from_pandas(pandas[cols]).cast(frame.schema))
+    source = {e["id"]: (e["period"], e["timestamp"], str(e["team"]["id"])) for e in raw_events}
+    seen = set()
+    for eid, period, clock, team in frame.iter_rows():
+        if eid in source:
+            source_period, timestamp, source_team = source[eid]
+            assert (period, team) == (source_period, source_team)
+            hh, mm, ss = timestamp.split(":")
+            assert clock.total_seconds() == pytest.approx(int(hh) * 3600 + int(mm) * 60 + float(ss), abs=1e-6)
+            seen.add(eid)
+    assert seen == set(source)
