@@ -199,3 +199,24 @@ def test_credit_classification_requires_compatible_flags(plays, stat, player, co
     assert report["counted"] == baseline["counted"]
     assert report["credit_context"]["issues"] == {issue: 1}
     assert report["credit_context"]["supported_rows"] == 0
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "issue"),
+    [
+        ("end.pos_team.id", 17, "changed_gain_side"),
+        ("end.pos_team.id", None, "unknown_gain_side"),
+        ("start.yardsToEndzone", None, "incomplete_field_position"),
+        ("end.yardsToEndzone", 101, "invalid_field_position"),
+        ("end.yardsToEndzone", 49, "conflicting_field_gain"),
+        ("drive_offense_yards", 0, "conflicting_drive_gain"),
+    ],
+)
+def test_credit_position_corroboration(plays, field, value, issue):
+    changed = plays.with_columns(pl.lit(value).alias(field))
+    report = football(changed, RECEIVER)
+    assert report["counted"]["total"] == 13
+    assert report["credit_context"]["issues"] == {issue: 1}
+    assert report["credit_context"]["supported_rows"] == 0
+    penalty = football(changed.with_columns(isPenalty=pl.lit(True)), RECEIVER)
+    assert penalty["credit_context"]["issues"] == {"gain_not_comparable": 1}
