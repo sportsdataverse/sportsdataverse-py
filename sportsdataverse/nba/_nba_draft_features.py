@@ -120,12 +120,11 @@ def _college_link(picks: pl.DataFrame, core: pl.DataFrame, pv: pl.DataFrame) -> 
     single = cand.group_by("player_id").len().filter(pl.col("len") == 1).select("player_id")
     name_key = cand.join(single, on="player_id").select("player_id", pl.col("espn_id").alias("_name_id"))
 
-    link = id_key.join(name_key, on="player_id", how="full", coalesce=True).select(
+    return id_key.join(name_key, on="player_id", how="full", coalesce=True, validate="1:1").select(
         "player_id",
         pl.coalesce("espn_id", "_name_id").alias("college_espn_id"),
         pl.when(pl.col("espn_id").is_not_null()).then(pl.lit("id")).otherwise(pl.lit("name")).alias("college_match"),
     )
-    return link
 
 
 def _college_rapm(out: pl.DataFrame, picks: pl.DataFrame, loaders: dict, years: list[int]) -> pl.DataFrame:
@@ -159,8 +158,7 @@ def _college_rapm(out: pl.DataFrame, picks: pl.DataFrame, loaders: dict, years: 
         .group_by("player_id")
         .agg(pl.col("rapm_net").last().alias("col_rapm_last"))
     )
-    out = out.join(rap, on="player_id", how="left")
-    return out
+    return out.join(rap, on="player_id", how="left", validate="m:1")
 
 
 def _college(picks: pl.DataFrame, loaders: dict) -> pl.DataFrame:

@@ -658,7 +658,7 @@ def bootstrap_ari(
     """
     X = np.asarray(X, float)
     rng = np.random.default_rng(seed)
-    centers, base_labels = fit_fn(X)
+    _, base_labels = fit_fn(X)
     scores = []
     for _ in range(n_boot):
         idx = rng.integers(0, len(X), len(X))

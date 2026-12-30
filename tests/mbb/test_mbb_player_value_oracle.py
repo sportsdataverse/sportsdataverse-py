@@ -140,6 +140,10 @@ def test_archetype_labeled_fixture_gate(archetypes_2025: pl.DataFrame) -> None:
     labeled = pl.read_parquet(_FIX / "archetype_labeled.parquet")
     j = labeled.join(archetypes_2025, on=["player_id", "season"], how="left")
     assert j.height == labeled.height
+    # Every fitted center is used, and its index always maps to the bundled role.
+    labels = arch_mod.load_artifact("mbb_archetypes")["labels"]
+    observed = archetypes_2025.select("cluster", "archetype").unique().sort("cluster")
+    assert observed.rows() == list(enumerate(labels))
     misses = j.filter((pl.col("archetype").is_null()) | (pl.col("archetype") != pl.col("expected_archetype")))
     assert misses.height == 0, misses.select("player_id", "expected_archetype", "archetype").to_dicts()
 
@@ -200,6 +204,15 @@ def _agg_all() -> pl.DataFrame:
 
 def _ratings_all() -> pl.DataFrame:
     return pl.concat([pl.read_parquet(_FIX / f"team_ratings_{s}.parquet") for s in _SEASONS], how="diagonal_relaxed")
+
+
+def test_as_of_training_preserves_only_pre_holdout_ratings() -> None:
+    from sportsdataverse.mbb.mbb_player_value_constants import as_of_season_split
+
+    for kind, combined in (("team_ratings", _ratings_all()), ("player_seasons", _agg_all())):
+        prior = pl.read_parquet(_FIX / f"{kind}_2025.parquet")
+        assert combined.height > prior.height > 0
+        assert as_of_season_split(combined, 2026).equals(prior)
 
 
 @pytest.fixture(scope="module")
