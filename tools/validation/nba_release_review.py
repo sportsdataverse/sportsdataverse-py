@@ -58,8 +58,15 @@ def count_differences(rows: pl.DataFrame, impact: pl.DataFrame) -> dict:
     # The sparse design sums duplicate entries. Validate its complete rows before that happens.
     complete = rows.select(_LINEUP).drop_nulls()
     _whole(complete, _LINEUP, minimum=1)
-    if complete.select((pl.concat_list(_LINEUP).list.n_unique() != len(_LINEUP)).any()).item():
-        raise ValueError("Repeated player in a complete lineup")
+    repeated = rows.drop_nulls(_LINEUP).filter(pl.concat_list(_LINEUP).list.n_unique() != len(_LINEUP))
+    if repeated.height:
+        example = repeated.select(*[k for k in ("game_id", "possession_number") if k in repeated]).head(1).to_dicts()
+        raise ValueError(f"Repeated player in {repeated.height} complete lineups, first occurrence {example}")
+    return _fit_counts(rows, impact)
+
+
+def _fit_counts(rows: pl.DataFrame, impact: pl.DataFrame) -> dict:
+    """Compare the recorded matrix counts independently of lineup validity."""
     matrix, _, ids = build_rapm_design(rows)
     counts = matrix.sum(axis=0).A1.tolist()
     rebuilt = dict(zip(ids, zip(counts[: len(ids)], counts[len(ids) :])))

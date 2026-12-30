@@ -127,7 +127,14 @@ def wnba_release():
 def test_wnba_player_count_oracle_and_incomplete_fit(wnba_release):
     rows, impact = wnba_release
     assert impact.height == 181
-    assert not any(release.count_differences(rows, impact).values())
+    # The captured fit reproduces the sparse design, including a repeated
+    # player. Matching column sums do not make a ten-slot lineup valid.
+    assert not any(release._fit_counts(rows, impact).values())
+    duplicate = rows.drop_nulls(release._LINEUP).filter(pl.concat_list(release._LINEUP).list.n_unique() < 10)
+    assert duplicate.height > 0
+    with pytest.raises(ValueError, match="Repeated player") as exc:
+        release.count_differences(rows, impact)
+    assert str(duplicate["game_id"][0]) in str(exc.value)
     for bad in (
         impact.with_columns(player_id=pl.col("player_id") + 0.5),
         impact.with_columns(off_poss=pl.lit(None, dtype=pl.Int64)),
