@@ -301,116 +301,68 @@ def _schedule_frame(
     return _pandas_ids(df) if return_as_pandas else df
 
 
-def _scoreboard_event(event: Any, extract_home_away: Callable[[Any, int, str], Any]) -> Any:
+def _scoreboard_event(
+    event: dict[str, Any],
+    extract_home_away: Callable[[dict[str, Any], int, str], dict[str, Any]],
+) -> dict[str, Any]:
     """Flatten one ESPN scoreboard event for the schedule frame, in place (task 6.1: one body for seven leagues).
 
     ``extract_home_away`` is the league's ``(event, index, "home" | "away")`` step that copies one competitor onto
     ``competitions[0]`` -- its defaults (linescore count, record names, a poll rank) differ by sport.
     """
-    event.get("competitions")[0].get("competitors")[0].get("team").pop("links", None)
-    event.get("competitions")[0].get("competitors")[1].get("team").pop("links", None)
-    if event.get("competitions")[0].get("competitors")[0].get("homeAway") == "home":
-        event = extract_home_away(event, 0, "home")
-        event = extract_home_away(event, 1, "away")
+    competitors = event["competitions"][0]["competitors"]
+    for index in (0, 1):
+        competitors[index]["team"].pop("links", None)
+    first_home = competitors[0].get("homeAway") == "home"
+    event = extract_home_away(event, 0, "home" if first_home else "away")
+    event = extract_home_away(event, 1, "away" if first_home else "home")
+
+    competition = event["competitions"][0]
+    for key in ("geoBroadcasts", "headlines", "series", "situation", "tickets", "odds", "leaders"):
+        competition.pop(key, None)
+    notes = competition.pop("notes")
+    broadcasts = competition.pop("broadcasts")
+    competition["notes_type"] = notes[0].get("type") if notes else ""
+    competition["notes_headline"] = notes[0].get("headline").replace('"', "") if notes else ""
+    competition["broadcast_market"] = broadcasts[0].get("market", "") if broadcasts else ""
+    competition["broadcast_name"] = broadcasts[0].get("names", [])[0] if broadcasts else ""
+    competition.pop("competitors", None)
+    return event
+
+
+def _schedule_team(event: dict[str, Any], index: int, side: str, *, college: bool, periods: int) -> dict[str, Any]:
+    """Attach a team and its game stats without guessing scores or winners."""
+    competition = event["competitions"][0]
+    competitor = competition["competitors"][index]
+    team = competitor["team"]
+    competition[side] = team
+    team["score"] = competitor.get("score")
+    # Preserve a missing winner on the team even though the source row defaults to False.
+    team["winner"] = competitor.get("winner")
+    competitor.setdefault("winner", False)
+    if college:
+        team["currentRank"] = competitor.get("curatedRank", {}).get("current", 99)
+    team["linescores"] = competitor.get("linescores", [{"value": 0} for _ in range(periods)])
+    competitor.setdefault("linescores", [{"value": 0} for _ in range(periods)])
+    if "records" in competitor:
+        team["records"] = competitor["records"]
     else:
-        event = extract_home_away(event, 0, "away")
-        event = extract_home_away(event, 1, "home")
-    del_keys = ["geoBroadcasts", "headlines", "series", "situation", "tickets", "odds", "leaders"]
-    for k in del_keys:
-        event.get("competitions")[0].pop(k, None)
-    event.get("competitions")[0]["notes_type"] = (
-        event.get("competitions")[0]["notes"][0].get("type") if len(event.get("competitions")[0]["notes"]) > 0 else ""
-    )
-    event.get("competitions")[0]["notes_headline"] = (
-        event.get("competitions")[0]["notes"][0].get("headline").replace('"', "")
-        if len(event.get("competitions")[0]["notes"]) > 0
-        else ""
-    )
-    event.get("competitions")[0]["broadcast_market"] = (
-        event.get("competitions")[0].get("broadcasts", [])[0].get("market", "")
-        if len(event.get("competitions")[0].get("broadcasts")) > 0
-        else ""
-    )
-    event.get("competitions")[0]["broadcast_name"] = (
-        event.get("competitions")[0].get("broadcasts", [])[0].get("names", [])[0]
-        if len(event.get("competitions")[0].get("broadcasts")) > 0
-        else ""
-    )
-    event.get("competitions")[0].pop("broadcasts", None)
-    event.get("competitions")[0].pop("notes", None)
-    event.get("competitions")[0].pop("competitors", None)
+        records = [
+            {"abbreviation": "Game", "name": "overall", "summary": "0-0", "type": "total"},
+            {"abbreviation": "null", "name": "Home", "summary": "0-0", "type": "home"},
+            {"abbreviation": "null", "name": "Road", "summary": "0-0", "type": "road"},
+        ]
+        if college:
+            records.append({"abbreviation": "null", "name": "vs. Conf.", "summary": "0-0", "type": "vsconf"})
+        team["records"] = records
     return event
 
 
-def _extract_home_away_nba(event: Any, arg1: int, arg2: str) -> Any:
-    """Copy competitor ``arg1`` onto ``competitions[0][arg2]``: four-period linescore default, no poll (nba, wnba)."""
-    event["competitions"][0][arg2] = event.get("competitions")[0].get("competitors")[arg1].get("team")
-    event["competitions"][0][arg2]["score"] = event.get("competitions")[0].get("competitors")[arg1].get("score")
-    event["competitions"][0][arg2]["winner"] = event.get("competitions")[0].get("competitors")[arg1].get("winner")
-    # add winner back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["winner"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("winner", False)
-    )
-    event["competitions"][0][arg2]["linescores"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}])
-    )
-    # add linescores back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["linescores"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}])
-    )
-    event["competitions"][0][arg2]["records"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get(
-            "records",
-            [
-                {"abbreviation": "Game", "name": "overall", "summary": "0-0", "type": "total"},
-                {"abbreviation": "null", "name": "Home", "summary": "0-0", "type": "home"},
-                {"abbreviation": "null", "name": "Road", "summary": "0-0", "type": "road"},
-            ],
-        )
-    )
-    return event
+def _extract_home_away_nba(event: dict[str, Any], arg1: int, arg2: str) -> dict[str, Any]:
+    """NBA and WNBA have four periods and no college poll rank."""
+    return _schedule_team(event, arg1, arg2, college=False, periods=4)
 
 
-def _extract_home_away_college(event: Any, arg1: int, arg2: str) -> Any:
-    """Copy competitor ``arg1`` onto ``competitions[0][arg2]``: poll rank (99 unranked), four periods (cfb, wbb)."""
-    event["competitions"][0][arg2] = event.get("competitions")[0].get("competitors")[arg1].get("team")
-    event["competitions"][0][arg2]["score"] = event.get("competitions")[0].get("competitors")[arg1].get("score")
-    event["competitions"][0][arg2]["winner"] = event.get("competitions")[0].get("competitors")[arg1].get("winner")
-    # add winner back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["winner"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("winner", False)
-    )
-    event["competitions"][0][arg2]["currentRank"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("curatedRank", {}).get("current", 99)
-    )
-    event["competitions"][0][arg2]["linescores"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}])
-    )
-    # add linescores back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["linescores"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}, {"value": 0}])
-    )
-    event["competitions"][0][arg2]["records"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get(
-            "records",
-            [
-                {"abbreviation": "Game", "name": "overall", "summary": "0-0", "type": "total"},
-                {"abbreviation": "null", "name": "Home", "summary": "0-0", "type": "home"},
-                {"abbreviation": "null", "name": "Road", "summary": "0-0", "type": "road"},
-                {"abbreviation": "null", "name": "vs. Conf.", "summary": "0-0", "type": "vsconf"},
-            ],
-        )
-    )
-    return event
+def _extract_home_away_college(event: dict[str, Any], arg1: int, arg2: str) -> dict[str, Any]:
+    """CFB and WBB use four periods and college records."""
+    return _schedule_team(event, arg1, arg2, college=True, periods=4)

@@ -75,7 +75,10 @@ _PROPS_SCHEMA: dict[str, pl.PolarsDataType] = {
 _STAT_COLUMN = {"shots": "shots_on_goal", "points": "points"}
 
 
-def _eb_shrink(n: np.ndarray, rate: np.ndarray, prior: float, kappa: float) -> np.ndarray:
+_RateVector = np.ndarray[tuple[int], np.dtype[np.float64]]
+
+
+def _eb_shrink(n: _RateVector, rate: _RateVector, prior: float, kappa: float) -> _RateVector:
     """Empirical-Bayes shrinkage: ``(n*rate + kappa*prior) / (n + kappa)``.
 
     Args:
@@ -85,7 +88,8 @@ def _eb_shrink(n: np.ndarray, rate: np.ndarray, prior: float, kappa: float) -> n
         kappa: shrinkage strength (games-equivalent prior weight).
 
     Returns:
-        The shrunk rate array.
+        One rate per observation. With no games and a positive prior weight,
+        the estimate uses only the position prior.
 
     Example:
         Quick start::
@@ -94,7 +98,8 @@ def _eb_shrink(n: np.ndarray, rate: np.ndarray, prior: float, kappa: float) -> n
             from sportsdataverse.nhl.nhl_player_props import _eb_shrink
             _eb_shrink(np.array([1.0, 50.0]), np.array([5.0, 2.0]), prior=2.2, kappa=6.0)
     """
-    return (n * rate + kappa * prior) / (n + kappa)
+    estimates: _RateVector = (n * rate + kappa * prior) / (n + kappa)
+    return estimates
 
 
 def _p_over(mean: float, line: float) -> float:

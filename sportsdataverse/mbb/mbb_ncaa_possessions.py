@@ -351,6 +351,50 @@ def count_matching(evs: Iterable[RawGameEvent], side: DirFn, *parsers: Parser) -
     return sum(1 for ev in evs if _matches(ev, side, *parsers))
 
 
+def _free_throw_counts(
+    clump: ConcurrentClump, prev: ConcurrentClump, attacking: DirFn, defending: DirFn
+) -> tuple[int, int]:
+    """A single free throw after a made basket can belong to the prior possession."""
+    ft_event_this_clump = count_matching(clump.evs, attacking, parse_free_throw_event) > 0
+
+    and_one_ft_count = count_matching(clump.evs, attacking, parse_free_throw_made, parse_free_throw_missed)
+    clump_has_made_shot = count_matching(clump.evs, attacking, parse_shot_made) > 0
+    prev_has_made_shot = count_matching(prev.evs, attacking, parse_shot_made) > 0
+    prev_has_defending_offensive_event = count_matching(prev.evs, defending, parse_offensive_event) > 0
+    and_one = and_one_ft_count == 1 and (
+        clump_has_made_shot or (prev_has_made_shot and not prev_has_defending_offensive_event)
+    )
+    return int(ft_event_this_clump and not and_one), int(and_one)
+
+
+def _foul_counts(events: list[RawGameEvent], attacking: DirFn, defending: DirFn) -> tuple[int, int]:
+    """Count a defensive technical or flagrant once unless the same foul type offsets."""
+    offsetting = any(
+        count_matching(events, attacking, foul) > 0 and count_matching(events, defending, foul) > 0
+        for foul in (parse_technical_foul, parse_flagrant_foul)
+    )
+    defensive = count_matching(events, defending, parse_technical_foul, parse_flagrant_foul) > 0
+    return int(defensive and not offsetting), int(offsetting)
+
+
+def _deadball_rebounds(clump: ConcurrentClump, prev: ConcurrentClump, attacking: DirFn, tech_or_flagrant: int) -> int:
+    """Exclude rebounds on dead free throws, technicals and the final buzzer."""
+    # recent_dead_ft_misses: combine prev + current clump's attacking FT
+    # make/miss events, sort by score ascending then reverse (highest
+    # score first), drop the highest, count misses among the rest.
+    combined_evs = list(prev.evs) + list(clump.evs)
+    ft_evs = [ev for ev in combined_evs if _matches(ev, attacking, parse_free_throw_made, parse_free_throw_missed)]
+    ft_evs_desc = list(reversed(sorted(ft_evs, key=lambda ev: score_to_tuple(ev.score_str))))
+    recent_dead_ft_misses = sum(1 for ev in ft_evs_desc[1:] if _matches(ev, attacking, parse_free_throw_missed))
+    if recent_dead_ft_misses or tech_or_flagrant:
+        return 0
+    return sum(
+        1
+        for ev in clump.evs
+        if _matches(ev, attacking, parse_offensive_deadball_rebound) and not ev.info.startswith("00:00")
+    )
+
+
 def calculate_stats(clump: ConcurrentClump, prev: ConcurrentClump, dir: Direction) -> PossCalcFragment:
     """Calculate one direction's possession-fragment for one merged clump
     (``PossessionUtils.calculate_stats``).
@@ -378,68 +422,12 @@ def calculate_stats(clump: ConcurrentClump, prev: ConcurrentClump, dir: Directio
     attacking = poss_event.attacking_team
     defending = poss_event.defending_team
 
-    ft_event_this_clump = count_matching(clump.evs, attacking, parse_free_throw_event) > 0
-
-    and_one_ft_count = count_matching(clump.evs, attacking, parse_free_throw_made, parse_free_throw_missed)
-    clump_has_made_shot = count_matching(clump.evs, attacking, parse_shot_made) > 0
-    prev_has_made_shot = count_matching(prev.evs, attacking, parse_shot_made) > 0
-    prev_has_defending_offensive_event = count_matching(prev.evs, defending, parse_offensive_event) > 0
-    and_one = (
-        1
-        if (
-            and_one_ft_count == 1
-            and (clump_has_made_shot or (prev_has_made_shot and not prev_has_defending_offensive_event))
-        )
-        else 0
-    )
-
+    ft_event, and_one = _free_throw_counts(clump, prev, attacking, defending)
     filtered_clump = [ev for ev in clump.evs if not _matches(ev, attacking, parse_deadball_rebound)]
-
     shots_made_or_missed = count_matching(filtered_clump, attacking, parse_shot_made, parse_shot_missed)
-
-    ft_event = 1 if (ft_event_this_clump and and_one == 0) else 0
-
-    offsetting_tech = (
-        1
-        if (
-            count_matching(filtered_clump, attacking, parse_technical_foul) > 0
-            and count_matching(filtered_clump, defending, parse_technical_foul) > 0
-        )
-        else 0
-    )
-    offsetting_flagrant = (
-        1
-        if (
-            count_matching(filtered_clump, attacking, parse_flagrant_foul) > 0
-            and count_matching(filtered_clump, defending, parse_flagrant_foul) > 0
-        )
-        else 0
-    )
-    offsetting_tech_or_flagrant = 1 if (offsetting_tech + offsetting_flagrant > 0) else 0
-
-    tech_or_flagrant = (
-        1 if count_matching(filtered_clump, defending, parse_technical_foul, parse_flagrant_foul) > 0 else 0
-    ) - offsetting_tech_or_flagrant
-
+    tech_or_flagrant, offsetting_tech_or_flagrant = _foul_counts(filtered_clump, attacking, defending)
     orbs = count_matching(filtered_clump, attacking, parse_offensive_rebound)
-
-    # recent_dead_ft_misses: combine prev + current clump's attacking FT
-    # make/miss events, sort by score ascending then reverse (highest
-    # score first), drop the highest, count misses among the rest.
-    combined_evs = list(prev.evs) + list(clump.evs)
-    ft_evs = [ev for ev in combined_evs if _matches(ev, attacking, parse_free_throw_made, parse_free_throw_missed)]
-    ft_evs_desc = list(reversed(sorted(ft_evs, key=lambda ev: score_to_tuple(ev.score_str))))
-    recent_dead_ft_misses = sum(1 for ev in ft_evs_desc[1:] if _matches(ev, attacking, parse_free_throw_missed))
-
-    if recent_dead_ft_misses == 0 and tech_or_flagrant == 0:
-        real_deadball_orbs = sum(
-            1
-            for ev in clump.evs
-            if _matches(ev, attacking, parse_offensive_deadball_rebound) and not ev.info.startswith("00:00")
-        )
-    else:
-        real_deadball_orbs = 0
-
+    real_deadball_orbs = _deadball_rebounds(clump, prev, attacking, tech_or_flagrant)
     turnovers = count_matching(filtered_clump, attacking, parse_turnover)
 
     return PossCalcFragment(

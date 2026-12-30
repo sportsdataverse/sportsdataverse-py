@@ -411,6 +411,48 @@ def wnba_schedule_crosswalk(
     return out.to_pandas() if return_as_pandas else out
 
 
+def _team_player_matches(
+    teams: pl.DataFrame, season: int, min_confidence: float, strict: bool, kwargs: dict[str, Any]
+) -> list[pl.DataFrame]:
+    """Match within each team, preserving WNBA first-hit ordering for exact ties."""
+    from sportsdataverse._crosswalk_basketball_sources import FetchTally, espn_rosters, fox_rosters, stats_rosters
+
+    frames: list[pl.DataFrame] = []
+    espn_tally = FetchTally("espn_wnba_team_roster", strict=strict)
+    fox_tally = FetchTally("fox_wnba_team_roster", strict=strict)
+    for row in teams.iter_rows(named=True):
+        espn = espn_rosters("wnba", row["espn_team_id"], row["espn_abbreviation"], season, tally=espn_tally, **kwargs)
+        if espn.height == 0:
+            continue
+        stats = stats_rosters("wnba", row["espn_team_id"], row["wnba_team_id"], str(season), **kwargs)
+        fox = fox_rosters("wnba", row["espn_team_id"], row["fox_team_id"], tally=fox_tally, **kwargs)
+        frames.append(assemble_player_espn_stats_fox(espn, stats, fox, season, "wnba", min_confidence))
+    espn_tally.finish()
+    fox_tally.finish()
+    return frames
+
+
+def _empty_player_crosswalk(season: int) -> pl.DataFrame:
+    """Route an empty ESPN roster through the usual assembler for the same output schema."""
+    return assemble_player_espn_stats_fox(
+        pl.DataFrame(
+            schema={
+                "espn_team_id": pl.Int32,
+                "team_abbreviation": pl.Utf8,
+                "espn_athlete_id": pl.Utf8,
+                "espn_full_name": pl.Utf8,
+                "espn_jersey": pl.Utf8,
+                "espn_position": pl.Utf8,
+                "espn_birth_date": pl.Utf8,
+            }
+        ),
+        pl.DataFrame(),
+        pl.DataFrame(),
+        season,
+        "wnba",
+    )
+
+
 def wnba_player_crosswalk(
     season: int | None = None,
     min_confidence: float = 0.92,
@@ -474,44 +516,12 @@ def wnba_player_crosswalk(
 
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    from sportsdataverse._crosswalk_basketball_sources import FetchTally, espn_rosters, fox_rosters, stats_rosters
     from sportsdataverse.wnba.wnba_schedule import most_recent_wnba_season
 
     season = int(season) if season is not None else most_recent_wnba_season()
     team_xwalk = wnba_team_crosswalk(season=season, **kwargs)
-    frames: list[pl.DataFrame] = []
-    espn_tally = FetchTally("espn_wnba_team_roster", strict=strict)
-    fox_tally = FetchTally("fox_wnba_team_roster", strict=strict)
-    for row in team_xwalk.iter_rows(named=True):
-        espn = espn_rosters("wnba", row["espn_team_id"], row["espn_abbreviation"], season, tally=espn_tally, **kwargs)
-        if espn.height == 0:
-            continue
-        stats = stats_rosters("wnba", row["espn_team_id"], row["wnba_team_id"], str(season), **kwargs)
-        fox = fox_rosters("wnba", row["espn_team_id"], row["fox_team_id"], tally=fox_tally, **kwargs)
-        frames.append(assemble_player_espn_stats_fox(espn, stats, fox, season, "wnba", min_confidence))
-    espn_tally.finish()
-    fox_tally.finish()
-    out = (
-        pl.concat(frames, how="diagonal_relaxed")
-        if frames
-        else assemble_player_espn_stats_fox(
-            pl.DataFrame(
-                schema={
-                    "espn_team_id": pl.Int32,
-                    "team_abbreviation": pl.Utf8,
-                    "espn_athlete_id": pl.Utf8,
-                    "espn_full_name": pl.Utf8,
-                    "espn_jersey": pl.Utf8,
-                    "espn_position": pl.Utf8,
-                    "espn_birth_date": pl.Utf8,
-                }
-            ),
-            pl.DataFrame(),
-            pl.DataFrame(),
-            season,
-            "wnba",
-        )
-    )
+    frames = _team_player_matches(team_xwalk, season, min_confidence, strict, kwargs)
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_player_crosswalk(season)
     return out.to_pandas() if return_as_pandas else out
 
 

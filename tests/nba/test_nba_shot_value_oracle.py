@@ -182,3 +182,14 @@ def test_selection_rank_sanity(shot_value_corpus):
         )
     # every selection value is finite
     assert np.isfinite(sel["selection_quality"].to_numpy()).all()
+
+
+def test_missing_coordinates_fall_back_to_the_same_shots_zone_in_order(shot_value_corpus):
+    shots = shot_value_corpus["shots"].head(65)
+    assert shots["shot_type"].n_unique() == 2
+    assert shots["shot_made_flag"].n_unique() == 2
+    avgs = shot_value_corpus["league_avgs"]
+    partial = shots.with_columns(pl.lit(None, dtype=shots.schema["loc_x"]).alias("loc_x"))
+    scored = score_shot_xpoints(partial, avgs, model="location")
+    assert scored.select(partial.columns).equals(partial)
+    assert scored.equals(score_shot_xpoints(partial, avgs, model="zone"))

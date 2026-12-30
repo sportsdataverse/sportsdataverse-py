@@ -316,6 +316,20 @@ def test_rating_engine_guard_on_real_2024_snapshot() -> None:
             cfb_predict_games(games, old.drop("prior_off_pace"), strict=True)
 
 
+def test_missing_provenance_and_engine_conflicts_precede_scale_fallback() -> None:
+    from pathlib import Path
+
+    source = Path(__file__).parents[1] / "fixtures/cfb_prediction/ratings_weekly_2024.parquet"
+    week = pl.read_parquet(source).filter(pl.col("through_week") == 10)
+    incomplete = week.drop("adj_net")
+    with pytest.warns(UserWarning, match="missing ratings_engine") as seen:
+        assert assert_rating_scale(incomplete, strict=True) == 1.0
+    assert Path(seen[0].filename) == Path(__file__)
+    old = incomplete.head(1).with_columns(ratings_engine=pl.lit("spread-aware-pre-2026-11-25"))
+    with pytest.raises(ValueError, match="ratings_engine mismatch"):
+        assert_rating_scale(old, strict=True)
+
+
 def test_rating_engine_guard_handles_small_and_legacy_frames() -> None:
     matching = _ratings_frame().with_columns(ratings_engine=pl.lit(_C.ratings_engine))
     with warnings.catch_warnings():

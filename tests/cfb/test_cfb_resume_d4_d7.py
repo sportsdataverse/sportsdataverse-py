@@ -23,6 +23,7 @@ from sportsdataverse.cfb.cfb_resume import (
     _fit_strengths,
     _normalize_schedule,
     _reference_ratings,
+    _row_mean,
     _resume_core,
     _team_games,
     dominance_ratings,
@@ -78,6 +79,21 @@ def _team_probs(ratings, schedule, team, r_ref) -> tuple[np.ndarray, np.ndarray]
             else norm.cdf((_CFG.net_points_scale * (r_ref - r_opp) + h * _CFG.hfa_points) / _CFG.margin_sd)
         )
     return np.array(p), np.array(won)
+
+
+def test_row_mean_keeps_empty_team_and_bootstrap_rows_missing(plays) -> None:
+    first_week = plays.filter(pl.col("week") == 1)["EPA"].drop_nulls().head(8).to_numpy().astype(float)
+    empty = first_week[:0]
+    assert _row_mean(empty).shape == ()
+    assert np.isnan(_row_mean(empty))
+    missing = np.full_like(first_week, np.nan)
+    partial = first_week.copy()
+    partial[::2] = np.nan
+    samples = np.stack([missing, partial, first_week])
+    with np.errstate(divide="raise", invalid="raise"):
+        means = _row_mean(samples)
+    assert means.shape == (3,) and means.dtype == np.float64
+    np.testing.assert_allclose(means, [np.nan, first_week[1::2].mean(), first_week.mean()], rtol=0, atol=1e-15)
 
 
 def test_win_and_loss_quality_are_the_written_out_sums(ratings, schedule, resume) -> None:

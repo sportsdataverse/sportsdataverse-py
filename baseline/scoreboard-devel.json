@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 84,
+      "value": 72,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -48,7 +48,7 @@
       "label": "Loops and calls that should be comprehensions (ruff C4)"
     },
     "lint_simplifiable_code": {
-      "value": 73,
+      "value": 72,
       "better": "lower",
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
@@ -58,7 +58,7 @@
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 85,
+      "value": 84,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },

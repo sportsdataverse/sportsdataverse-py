@@ -575,10 +575,16 @@ def _team_games(clean: pl.DataFrame, offense: pl.DataFrame, defense: pl.DataFram
     return off.join(dfn, on=["game_id", "team_id"], how="full", coalesce=True)
 
 
-def _row_mean(a: np.ndarray) -> np.ndarray:
-    """Mean over the last axis ignoring NaN; NaN where there is no value."""
+def _row_mean(a: np.ndarray) -> np.ndarray[tuple[int, ...], np.dtype[np.float64]]:
+    """Average the last axis for either a team's games or one row per bootstrap draw.
+
+    Keep NaN where all opponent strengths are missing. A single game vector
+    yields a zero-dimensional array, while sampled games yield a vector.
+    """
     n = (~np.isnan(a)).sum(axis=-1)
-    return np.divide(np.nansum(a, axis=-1), n, out=np.full(n.shape, np.nan), where=n > 0)
+    means: np.ndarray[tuple[int, ...], np.dtype[np.float64]] = np.full(n.shape, np.nan, dtype=np.float64)
+    np.divide(np.nansum(a, axis=-1), n, out=means, where=n > 0)
+    return means
 
 
 def _net_intervals(games: pl.DataFrame, n_boot: int, level: float, seed: int) -> pl.DataFrame:

@@ -172,3 +172,13 @@ def test_game_in_neither_logs_nor_schedule_warns(monkeypatch, corpus):
     ghost = dict(game, game_id="999999999")
     with pytest.warns(AsOfCutWarning, match="game 999999999 .*no as-of cut"):
         _project(monkeypatch, logs, ratings, ghost, player["player_id"])
+
+
+def test_first_week_eligibility_ignores_later_roster_changes(corpus):
+    logs, *_ = corpus
+    cutoff = logs["game_date"].unique().sort()[5]
+    earlier = logs.filter(pl.col("game_date") < cutoff)
+    sample = mod._eligible_player_logs(logs, cutoff)
+    assert sample.height > 0
+    assert sample["game_date"].max() < cutoff
+    assert sample.equals(mod._eligible_player_logs(earlier, None))

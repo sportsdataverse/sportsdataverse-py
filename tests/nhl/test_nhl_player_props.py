@@ -19,6 +19,27 @@ from sportsdataverse.nhl.nhl_player_props import _eb_shrink, _p_over, nhl_player
 _props_mod = importlib.import_module("sportsdataverse.nhl.nhl_player_props")
 
 
+def test_shrinkage_from_debut_to_full_seasons():
+    from pathlib import Path
+
+    seasons = Path(__file__).parents[1] / "fixtures/nhl_player_projection/skater_seasons_2010_2027.parquet"
+    box = pl.read_parquet(seasons)
+    const = _props_mod.get_constants("nhl")
+    for position in ("F", "D"):
+        group = box.filter(pl.col("position_group") == position)
+        games = group["gp"].to_numpy().astype(float)
+        assert games.min() == 1 and games.max() >= 82
+        for stat, totals in [("shots", group["shots_on_goal"]), ("points", group["goals"] + group["assists"])]:
+            prior = const.pos_priors[stat][position]
+            kappa = const.prop_kappa[stat]
+            rates = totals.to_numpy() / games
+            expected = (totals.to_numpy() + kappa * prior) / (games + kappa)
+            result = _eb_shrink(games, rates, prior, kappa)
+            assert result.dtype == np.float64
+            np.testing.assert_allclose(result, expected, atol=1e-14, rtol=0)
+            np.testing.assert_allclose(_eb_shrink(np.zeros_like(games), rates, prior, kappa), prior, atol=1e-14, rtol=0)
+
+
 def test_eb_shrink_matches_formula():
     n = np.array([1.0, 10.0, 100.0])
     rate = np.array([5.0, 2.0, 2.5])

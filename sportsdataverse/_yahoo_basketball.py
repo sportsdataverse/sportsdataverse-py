@@ -222,10 +222,15 @@ def _read_short_steals(rows: list[dict[str, Any]], clubs: Mapping[str, str], oth
 
 
 def _near(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
-    """Two rows close enough on the clock to be versions of one play."""
-    if a["clock_seconds"] is None or b["clock_seconds"] is None:
+    """Check clock evidence within one stoppage, including the four-second boundary.
+
+    Missing times do not rule out a correction. The caller starts a fresh
+    group at each period boundary, even when clocks are missing.
+    """
+    left, right = a["clock_seconds"], b["clock_seconds"]
+    if left is None or right is None:
         return True
-    return abs(a["clock_seconds"] - b["clock_seconds"]) <= _VERSION_SECONDS
+    return bool(abs(left - right) <= _VERSION_SECONDS)
 
 
 def _same_whistle(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:

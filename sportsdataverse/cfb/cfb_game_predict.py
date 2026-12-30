@@ -66,6 +66,45 @@ _FITTED_ADJ_NET_SD = 0.2259
 _SCALE_DRIFT_TOL = 1.6
 
 
+def _check_rating_engine(ratings: pl.DataFrame, era: str, strict: bool) -> None:
+    """Check provenance first, including small frames that cannot support a scale check."""
+    expected = get_constants(era).ratings_engine
+    if "ratings_engine" not in ratings.columns:
+        warnings.warn(
+            f"cfb_game_predict: missing ratings_engine; constants for era {era!r} "
+            f"were fit on {expected!r}. Rating provenance cannot be verified.",
+            UserWarning,
+            stacklevel=3,
+        )
+        return
+
+    engines = ratings["ratings_engine"]
+    known = sorted({str(value) for value in engines.drop_nulls() if value != ""})
+    if expected is not None and any(value != expected for value in known):
+        message = (
+            f"cfb_game_predict: ratings_engine mismatch: observed {known!r}, "
+            f"constants for era {era!r} fitted on {expected!r}."
+        )
+        if strict:
+            raise ValueError(message)
+        warnings.warn(message, UserWarning, stacklevel=3)
+    if engines.null_count() or any(value == "" for value in engines) or expected is None:
+        warnings.warn(
+            f"cfb_game_predict: missing ratings_engine provenance; observed {known!r}, "
+            f"constants for era {era!r} fitted on {expected!r}.",
+            UserWarning,
+            stacklevel=3,
+        )
+
+
+def _rating_spread(ratings: pl.DataFrame) -> float | None:
+    """Return the observed net spread when enough ratings exist to interpret it."""
+    if "adj_net" not in ratings.columns or ratings.height < 30:
+        return None
+    sd = ratings["adj_net"].drop_nulls().std()
+    return float(sd) if sd else None
+
+
 def assert_rating_scale(
     ratings: pl.DataFrame,
     *,
@@ -123,42 +162,14 @@ def assert_rating_scale(
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    expected = get_constants(era).ratings_engine
-    if "ratings_engine" not in ratings.columns:
-        warnings.warn(
-            f"cfb_game_predict: missing ratings_engine; constants for era {era!r} "
-            f"were fit on {expected!r}. Rating provenance cannot be verified.",
-            UserWarning,
-            stacklevel=2,
-        )
-    else:
-        engines = ratings["ratings_engine"]
-        known = sorted({str(value) for value in engines.drop_nulls() if value != ""})
-        if expected is not None and any(value != expected for value in known):
-            message = (
-                f"cfb_game_predict: ratings_engine mismatch: observed {known!r}, "
-                f"constants for era {era!r} fitted on {expected!r}."
-            )
-            if strict:
-                raise ValueError(message)
-            warnings.warn(message, UserWarning, stacklevel=2)
-        if engines.null_count() or any(value == "" for value in engines) or expected is None:
-            warnings.warn(
-                f"cfb_game_predict: missing ratings_engine provenance; observed {known!r}, "
-                f"constants for era {era!r} fitted on {expected!r}.",
-                UserWarning,
-                stacklevel=2,
-            )
-
-    if "adj_net" not in ratings.columns or ratings.height < 30:
+    _check_rating_engine(ratings, era, strict)
+    sd = _rating_spread(ratings)
+    if sd is None:
         return 1.0
-    sd = ratings["adj_net"].drop_nulls().std()
-    if not sd:
-        return 1.0
-    ratio = float(sd) / _FITTED_ADJ_NET_SD
+    ratio = sd / _FITTED_ADJ_NET_SD
     if ratio > tol or ratio < 1.0 / tol:
         warnings.warn(
-            f"cfb_game_predict: adj_net sd is {float(sd):.4f}, "
+            f"cfb_game_predict: adj_net sd is {sd:.4f}, "
             f"{ratio:.2f}x the {_FITTED_ADJ_NET_SD:.4f} the constants for era "
             f"'{era}' were fit against. net_points_scale and the games-played "
             "curve are calibrated to the fitted scale, so predictions will be "

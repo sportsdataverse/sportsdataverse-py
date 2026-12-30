@@ -157,10 +157,12 @@ def test_a_failed_crosswalk_read_is_a_miss_and_is_not_cached(monkeypatch) -> Non
 def test_scoreboard_event_parsing_is_one_body_with_the_league_home_away_step(monkeypatch) -> None:
     """B-M29: the seven ``scoreboard_event_parsing`` bodies were AST-identical; each now calls the one
     ``_scoreboard_event`` with its own league's ``__extract_home_away`` (the step's defaults differ by sport, so it
-    is a parameter). The pin is the current body, deliberately changed in #1001: the deleted copies called the
-    module global ``__extract_home_away`` (key b7c64f4afbde572e), the shared body takes it as a parameter."""
+    is a parameter). The original extraction in #1001 replaced calls to the
+    module global ``__extract_home_away`` (key b7c64f4afbde572e)."""
     sched = importlib.import_module(_SCHEDULE)
-    assert body_key(sched._scoreboard_event) == "ce665ba26eff3b3d"
+    # Current bodies after the typed schedule extraction. Pin the defaults as well as the adapters.
+    assert body_key(sched._schedule_team) == "4574eaf638dd8821"
+    assert body_key(sched._scoreboard_event) == "ccdddf11f7a04825"
     for lg in _SEVEN:
         mod = importlib.import_module(f"{_LG}.{lg}.{lg}_schedule")
         calls: list = []
@@ -205,13 +207,13 @@ SHARED_BODY_ONLY = [
         _SCHEDULE,
         "_extract_home_away_nba",
         [(f"{_LG}.{lg}.{lg}_schedule", "__extract_home_away") for lg in ("nba", "wnba")],
-        "1c6c7383a3e24838",
+        "58681fe9aa2551a6",
     ),
     (
         _SCHEDULE,
         "_extract_home_away_college",
         [(f"{_LG}.{lg}.{lg}_schedule", "__extract_home_away") for lg in ("cfb", "wbb")],
-        "a6802be4d276c070",
+        "3e2a445265fe8f3a",
     ),
 ]
 

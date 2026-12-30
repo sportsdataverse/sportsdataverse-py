@@ -1367,3 +1367,24 @@ def test_epv_and_the_possession_engine_agree_on_the_home_team() -> None:
     homes = dict(_scored_events(pbp).select("game_id", "home_team_id").unique().iter_rows())
     for game_id in ("0029600879", "0029600880"):
         assert homes[game_id] == _resolve_teams(pbp.filter(pl.col("game_id") == game_id))[0]
+
+
+def test_luck_adjustment_keeps_possessions_aligned_after_dropping_an_incomplete_lineup():
+    from sportsdataverse.nba.nba_rapm_variants import luck_adjusted_response, nba_la_rapm
+
+    game_id = "0022200001"
+    oncourt, events = _oncourt(game_id)
+    home, _ = boxscore_home_away(_box(game_id))
+    possessions = attach_possession_lineups(build_possessions(events), oncourt, events, home_team_id=home)
+    shooting = build_possession_shooting(events)
+    adjusted = luck_adjusted_response(possessions, shooting)
+    assert adjusted.select(possessions.columns).equals(possessions)
+    assert (adjusted["la_points"] != adjusted["points"]).any()
+
+    # Withhold the first lineup slot. The fit should discard precisely this possession.
+    incomplete = possessions.with_columns(
+        pl.when(pl.col("possession_number") != possessions["possession_number"][0])
+        .then(pl.col("off_player_1"))
+        .alias("off_player_1")
+    )
+    assert nba_la_rapm(incomplete, shooting).equals(nba_la_rapm(possessions.slice(1), shooting))

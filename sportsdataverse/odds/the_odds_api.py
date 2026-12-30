@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Union
 
 from sportsdataverse._codegen_runtime import _check_status, _json_body, _transport_errors
 from sportsdataverse.dl_utils import download
+from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 from sportsdataverse.odds.the_odds_api_parsers import (
     parse_toa_event_markets,
     parse_toa_event_odds,
@@ -88,15 +89,40 @@ def _bool_str(value: bool | None) -> str | None:
     return str(value)
 
 
+def _checked_payload(payload: object, *, snapshot: bool, single_event: bool) -> dict | list:
+    """Validate the v4 envelope before either parsing or returning the raw response.
+
+    Empty collections are valid. Individual record fields stay with the parsers,
+    which can retain usable siblings when a bookmaker or market is malformed.
+    """
+    if not isinstance(payload, (dict, list)):
+        raise _AssetFetchError("The Odds API expected an object or array")
+    if snapshot:
+        if not isinstance(payload, dict) or "data" not in payload:
+            raise _AssetFetchError("The Odds API expected a historical snapshot with data")
+        data = payload["data"]
+    else:
+        data = payload
+    if single_event:
+        if not isinstance(data, dict) or not data.get("id"):
+            raise _AssetFetchError("The Odds API expected an event object with an id")
+    elif not isinstance(data, list):
+        raise _AssetFetchError("The Odds API expected an array of records")
+    return payload
+
+
 def _toa_get(
     path: str,
     params: dict | None = None,
     api_key: str | None = None,
+    *,
+    single_event: bool = False,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
 ) -> dict | list:
     """GET a JSON payload from ``api.the-odds-api.com``, injecting the API key.
 
     Args:
+        single_event: Expect a single event object instead of a collection.
         path: Path under ``/v4`` (e.g. ``"sports/americanfootball_nfl/odds"``).
         params: Query params; ``None`` values are stripped before the request.
         api_key: Explicit key (else ``ODDS_API_KEY`` env).
@@ -112,7 +138,7 @@ def _toa_get(
         AssetFetchError: Any other non-2xx answer -- a rejected key (401), spent
             quota (429), or a 5xx that outlived the retries -- a connection failure
             after retries, or a 2xx whose body is empty, not JSON, or a JSON scalar.
-            Its error body is not data, so it never reaches a parser.
+            This includes the wrong event, collection or historical snapshot shape.
     """
     merged = {"apiKey": _toa_key(api_key)}
     merged.update({k: v for k, v in (params or {}).items() if v is not None})
@@ -133,8 +159,18 @@ def _toa_get(
     except (TypeError, ValueError):
         pass
     # 422 is how this API rejects bad params: ValueError; any other non-2xx: AssetFetchError.
-    _check_status(f"{TOA_BASE}/{path}", resp.status_code, resp.text or "", label=f"The Odds API /v4/{path}")
-    return _json_body(resp, f"{TOA_BASE}/{path}")
+    try:
+        _check_status(f"{TOA_BASE}/{path}", resp.status_code, resp.text or "", label=f"The Odds API /v4/{path}")
+        payload = _json_body(resp, f"{TOA_BASE}/{path}")
+    except (_AssetFetchError, ValueError) as exc:
+        # A provider can echo the rejected key without an apiKey label, even in a malformed 200.
+        # Raise outside the handler so the unredacted error does not become __context__.
+        if merged["apiKey"] not in str(exc):
+            raise
+        redacted = type(exc)(str(exc).replace(merged["apiKey"], "[redacted]"))
+    else:
+        return _checked_payload(payload, snapshot=path.startswith("historical/"), single_event=single_event)
+    raise redacted
 
 
 def toa_usage(return_as_pandas: bool = False) -> DataFrameT:
@@ -420,7 +456,9 @@ def toa_event_odds(
         "includeMultipliers": _bool_str(include_multipliers),
         "includeRotationNumbers": _bool_str(include_rotation_numbers),
     }
-    raw = _toa_get(f"sports/{sport}/events/{event_id}/odds", params=params, api_key=api_key, **kwargs)
+    raw = _toa_get(
+        f"sports/{sport}/events/{event_id}/odds", single_event=True, params=params, api_key=api_key, **kwargs
+    )
     return parse_toa_event_odds(raw, return_as_pandas=return_as_pandas) if return_parsed else raw
 
 
@@ -462,7 +500,9 @@ def toa_event_markets(
             toa_event_markets(sport="americanfootball_nfl", event_id=eid).head()
     """
     params = {"regions": regions, "bookmakers": bookmakers, "dateFormat": date_format}
-    raw = _toa_get(f"sports/{sport}/events/{event_id}/markets", params=params, api_key=api_key, **kwargs)
+    raw = _toa_get(
+        f"sports/{sport}/events/{event_id}/markets", single_event=True, params=params, api_key=api_key, **kwargs
+    )
     return parse_toa_event_markets(raw, return_as_pandas=return_as_pandas) if return_parsed else raw
 
 
@@ -665,5 +705,7 @@ def toa_event_odds_history(
         "includeRotationNumbers": _bool_str(include_rotation_numbers),
         "includeMultipliers": _bool_str(include_multipliers),
     }
-    raw = _toa_get(f"historical/sports/{sport}/events/{event_id}/odds", params=params, api_key=api_key, **kwargs)
+    raw = _toa_get(
+        f"historical/sports/{sport}/events/{event_id}/odds", single_event=True, params=params, api_key=api_key, **kwargs
+    )
     return parse_toa_event_odds_history(raw, return_as_pandas=return_as_pandas) if return_parsed else raw

@@ -390,3 +390,23 @@ def _after_finals(contests, games, tiers, method="exact"):
     )
     out = xwalk._match_finals(side(contests, "contest_id"), side(games, "espn_game_id"), result)
     return dict(out.select("contest_id", "espn_game_id").iter_rows())
+
+
+def test_same_day_games_need_the_opponent_to_resolve_the_team(monkeypatch):
+    # The released slate puts team 339 on both sides of two games on December 16.
+    season = Path(__file__).parents[2] / "fixtures/basketball_percentiles/wbb_2007_schedule.parquet"
+    slate = pl.read_parquet(season).filter(pl.col("game_id").is_in([263500339, 263490062]))
+    from sportsdataverse import wbb
+
+    monkeypatch.setattr(wbb, "load_wbb_schedule", lambda seasons: slate)
+    schedule = xwalk.espn_schedule_side("wbb", 2007)
+    # Retain the ESPN id as a row label, then withhold the opponent.
+    pairs = schedule.rename({"espn_game_id": "contest_id"})
+    matched = xwalk._match_by_schedule(pairs, schedule).sort("contest_id")
+    assert matched["espn_game_id"].to_list() == ["263490062", "263500339"]
+    team_only = pairs.with_columns(
+        pl.when(pl.col(k) == "339").then(pl.col(k)).alias(k) for k in ("home_espn_team_id", "away_espn_team_id")
+    )
+    unresolved = xwalk._match_by_schedule(team_only, schedule)
+    assert unresolved["espn_game_id"].null_count() == 2
+    assert unresolved["match_method"].null_count() == 2

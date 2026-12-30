@@ -565,3 +565,31 @@ def test_lineup_as_raw_clumps_yields_singletons_then_boundary() -> None:
     assert clumps[0] == ConcurrentClump([Events.made_team])
     assert clumps[1] == ConcurrentClump([Events.missed_team])
     assert clumps[2] == ConcurrentClump([], [lineup])
+
+
+def test_wisconsin_overtime_possessions_with_and_without_the_unresolved_lineup() -> None:
+    from pathlib import Path
+
+    from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
+    from sportsdataverse.mbb.mbb_ncaa_pbp_parser import create_lineup_data
+
+    folder = Path(__file__).parents[1] / "fixtures/ncaa/bigballr/html"
+    stats = folder / "individual_stats_6479592.html"
+    pbp = folder / "pbp_6479592.html"
+    box = get_box_lineup(stats.name, stats.read_text(encoding="utf-8"), TeamId("Wisconsin"), format_version=1)
+    good, bad = create_lineup_data(pbp.name, pbp.read_text(encoding="utf-8"), box, format_version=1)
+    assert len(bad) == 1
+    # The parser already scored each stint. Replay with those counters reset.
+    for stints, seconds, total in ((good + bad, 2700, 72), (good, 2643, 70)):
+        reset = [
+            replace(
+                st,
+                team_stats=replace(st.team_stats, num_possessions=0),
+                opponent_stats=replace(st.opponent_stats, num_possessions=0),
+            )
+            for st in sorted(stints, key=lambda st: st.start_min)
+        ]
+        scored = calculate_possessions(reset)
+        assert round(sum(st.duration_mins for st in scored) * 60) == seconds
+        assert sum(st.team_stats.num_possessions for st in scored) == total
+        assert sum(st.opponent_stats.num_possessions for st in scored) == total
