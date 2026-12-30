@@ -36,6 +36,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                 ctx.domain,
                 dataset,
                 "no rows to validate required columns",
+                locator={"rule": "empty_required_frame"},
                 metric=0.0,
             )
         )
@@ -74,7 +75,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                     ctx.domain,
                     dataset,
                     f"invalid partial coverage for {col!r}: {lacking}/{files}",
-                    locator={"column": col},
+                    locator={"column": col, "rule": f"invalid_partial/{col}"},
                 )
             )
             continue
@@ -128,7 +129,12 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                     ctx.domain,
                     dataset,
                     f"{count} {reason} value(s) in required column {col!r}",
-                    locator={"column": col, "first_row": invalid.arg_true()[0], "is_join_key": col in ctx.join_keys},
+                    locator={
+                        "rule": f"{reason}/{col}",
+                        "column": col,
+                        "first_row": invalid.arg_true()[0],
+                        "is_join_key": col in ctx.join_keys,
+                    },
                     metric=float(count),
                 )
             )
