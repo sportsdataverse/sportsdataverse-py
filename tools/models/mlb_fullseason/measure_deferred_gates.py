@@ -28,6 +28,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 
 from sportsdataverse.mlb.mlb_baserunning import mlb_baserunning_value
@@ -56,7 +57,7 @@ def _load_or_pull() -> pl.DataFrame:
     return pitches
 
 
-def _report(label: str, mine_vals, sav_vals) -> None:
+def _report(label: str, mine_vals: np.ndarray, sav_vals: np.ndarray) -> None:
     r = pearson_corr(mine_vals, sav_vals)
     print(f"{label} full-season Pearson={r:.4f} n={len(mine_vals)}", flush=True)
 

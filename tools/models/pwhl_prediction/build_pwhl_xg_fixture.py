@@ -44,6 +44,8 @@ from sportsdataverse.nhl.nhl_prediction_constants import (
 from sportsdataverse.nhl.nhl_team_ratings import adjust_rate_opponent
 from sportsdataverse.pwhl.pwhl_loaders import load_pwhl_game_info, load_pwhl_pbp, load_pwhl_schedules
 from sportsdataverse.pwhl.pwhl_xg_proxy import (
+    PwhlCoordXGModel,
+    ShotQualityXGModel,
     fit_pwhl_coord_xg,
     fit_shot_quality_xg,
     pwhl_team_game_xg_rates,
@@ -96,7 +98,9 @@ def _season_results(sched: pl.DataFrame, info: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _walk(season: int, loaded: dict, model, xg_method: str) -> tuple[pl.DataFrame, list[dict]]:
+def _walk(
+    season: int, loaded: dict, model: PwhlCoordXGModel | ShotQualityXGModel, xg_method: str
+) -> tuple[pl.DataFrame, list[dict]]:
     """As-of walk over `season` with a FIXED (leak-free) xG model.
 
     Returns (season game_rates, per-game records with exp_margin + outcome).

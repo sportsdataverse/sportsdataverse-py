@@ -22,7 +22,6 @@ Wrapper functions used (confirmed present in sportsdataverse/mlb/):
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import polars as pl
@@ -116,4 +115,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

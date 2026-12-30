@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import TypedDict
 
 import numpy as np
 import polars as pl
@@ -56,7 +57,19 @@ def season_rows(season: int) -> tuple[np.ndarray, np.ndarray]:
     return _play_inputs(d), d.select(pl.col("actual_min").is_not_null()).to_series().to_numpy()
 
 
-def trees(model: HistGradientBoostingClassifier) -> dict[str, np.ndarray]:
+class _TreeArrays(TypedDict):
+    baseline: np.ndarray
+    offset: np.ndarray
+    feature: np.ndarray
+    threshold: np.ndarray
+    left: np.ndarray
+    right: np.ndarray
+    leaf: np.ndarray
+    missing_left: np.ndarray
+    value: np.ndarray
+
+
+def trees(model: HistGradientBoostingClassifier) -> _TreeArrays:
     """The fitted trees as flat arrays: ``offset`` is where each tree starts, children count from there."""
     nodes = [stage[0].nodes for stage in model._predictors]
     flat = np.concatenate(nodes)
@@ -68,6 +81,7 @@ def trees(model: HistGradientBoostingClassifier) -> dict[str, np.ndarray]:
         "left": flat["left"].astype(np.int16),
         "right": flat["right"].astype(np.int16),
         "leaf": flat["is_leaf"].astype(bool),
+        "missing_left": flat["missing_go_to_left"].astype(bool),
         "value": flat["value"].astype(float),
     }
 

@@ -30,13 +30,18 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import polars as pl
-from release_season import release_season
 
 from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two_for_one_flags
+
+if TYPE_CHECKING or __package__:
+    from .release_season import release_season
+else:  # Standalone script
+    from release_season import release_season
 
 SEASONS = range(2016, 2027)
 FLOORS = (24.0, 25.0, 26.0, 27.0, 28.0)
@@ -113,7 +118,7 @@ def pick_floor(
         lo = b < f
         fit = np.where(lo, np.average(y[lo], weights=n[lo]), np.average(y[~lo], weights=n[~lo]))
         sse[f] = float(np.sum(n * (y - fit) ** 2))
-    return min(sse, key=sse.get)
+    return min(sse, key=sse.__getitem__)
 
 
 def pick_window(go: pl.DataFrame) -> tuple[float, float]:

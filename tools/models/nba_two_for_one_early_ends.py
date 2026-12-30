@@ -334,7 +334,8 @@ def corr_boot(t: pl.DataFrame, x: str, y: str) -> tuple[float, float, float, int
 
 def measures(d: pl.DataFrame, w: pl.DataFrame) -> list[tuple]:
     """``(measure, n, value, lo, hi)`` for one season, or the pooled span."""
-    g, rows = pl.col("group"), []
+    g = pl.col("group")
+    rows: list[tuple[str, int, float, float | None, float | None]] = []
     early = g.is_in(EARLY)
     one = pl.col("game_id").is_not_null()
     w13 = w.filter(pl.col("period") < 4)

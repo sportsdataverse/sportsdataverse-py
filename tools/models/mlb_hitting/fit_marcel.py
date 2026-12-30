@@ -17,6 +17,7 @@ the chosen ``regression_pa`` + observed ``league_xwoba``.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import polars as pl
@@ -63,6 +64,8 @@ def main() -> None:
         .agg(pl.col("xwoba").last().alias("last_season_xwoba"))
         .join(realized, on="batter", how="inner")
     )
+    if naive.is_empty():
+        raise ValueError("no overlap between Marcel history and the 2024 holdout")
     naive_corr = spearman_corr(naive["last_season_xwoba"].to_numpy(), naive["realized_xwoba"].to_numpy())
     naive_mae = mae(naive["last_season_xwoba"].to_numpy(), naive["realized_xwoba"].to_numpy())
     print(f"naive (last season = projection) baseline: spearman={naive_corr:.4f} mae={naive_mae:.4f}")
@@ -75,9 +78,13 @@ def main() -> None:
         sp = spearman_corr(joined["proj_xwoba"].to_numpy(), joined["realized_xwoba"].to_numpy())
         m = mae(joined["proj_xwoba"].to_numpy(), joined["realized_xwoba"].to_numpy())
         print(f"{reg_pa:>14.0f} {sp:>10.4f} {m:>8.4f}")
+        if not math.isfinite(m):
+            raise ValueError(f"non-finite holdout MAE for regression_pa={reg_pa}")
         if best is None or m < best[1]:
             best = (reg_pa, m, sp)
 
+    if best is None:
+        raise ValueError("empty Marcel regression grid")
     league_xwoba = float((asof["xwoba"] * asof["pa"]).sum() / asof["pa"].sum())
     print()
     print(f"Chosen regression_pa (min OOS MAE): {best[0]:.0f} (mae={best[1]:.4f}, spearman={best[2]:.4f})")

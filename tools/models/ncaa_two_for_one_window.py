@@ -48,15 +48,21 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import polars as pl
-from nba_two_for_one_window import EXCESS_MIN, MID, pick_floor
-from release_season import release_season
 
 from sportsdataverse.nba import load_nba_stats_possessions, load_nba_stats_schedules
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_GO_FLOOR, _after_opponent
 from sportsdataverse.wnba import load_wnba_stats_possessions, load_wnba_stats_schedules
+
+if TYPE_CHECKING or __package__:
+    from .nba_two_for_one_window import EXCESS_MIN, MID, pick_floor
+    from .release_season import release_season
+else:  # Standalone script
+    from nba_two_for_one_window import EXCESS_MIN, MID, pick_floor
+    from release_season import release_season
 
 #: (league, regime) -> (ending years, shot clock, last regulation period)
 REGIMES: dict[tuple[str, str], tuple[range, int, int]] = {
@@ -226,7 +232,9 @@ def team_hurry(p: pl.DataFrame, floor: float) -> pl.DataFrame:
     )
 
 
-def summary_row(league: str, regime: str, season: int | None, p: pl.DataFrame, floor: float, **more: float) -> dict:
+def summary_row(
+    league: str, regime: str, season: int | None, p: pl.DataFrame, floor: float, **more: float | None
+) -> dict:
     near = hurry(p, floor, NEAR)
     return {
         "league": league, "regime": regime, "season": season, "floor": floor, **hurry(p, floor),
