@@ -618,6 +618,11 @@ def deserved_wins(games: pl.DataFrame) -> pl.DataFrame:
     """
     _check_columns(games, ("season", "team_id", "won", "paper_share"))
     p = pl.col("paper_share")
+    # Polars sums skip nulls, silently counting an unscored game as zero
+    # expected wins and an unknown result as a loss.
+    valid = p.is_between(0.0, 1.0) & pl.col("won").is_not_null()
+    if not games.select(valid.fill_null(False).all()).item():
+        raise ValueError("deserved_wins requires a result and a paper_share between 0 and 1 for each game")
     out = (
         games.group_by("season", "team_id")
         .agg(

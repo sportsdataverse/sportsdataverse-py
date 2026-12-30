@@ -28,6 +28,8 @@ Example:
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 import polars as pl
 
 from sportsdataverse._common.shot_rim import shot_distance_ft
@@ -58,7 +60,7 @@ BUCKET_EDGES: dict[str, tuple[float, ...]] = {
     "epa_by_air_yards": (-10, 0, 5, 10, 15, 20, 30, 40, 70),
     "fourth_conv_by_ytg": (1, 2, 3, 4, 6, 11, 100),
     "success_by_down_distance": (1, 2, 4, 7, 11, 100),
-    "fg_pct_by_shot_distance": tuple(range(36)) + (50, 95),
+    "fg_pct_by_shot_distance": (*range(36), 50, 95),
 }
 
 #: what the player ids in a league's attempts are; the NFL producer re-keys players to ESPN. The college
@@ -289,7 +291,7 @@ def football_attempts(pbp: pl.DataFrame) -> pl.DataFrame:
     plays = pbp.select([c for c in FOOTBALL_ATTEMPT_COLUMNS if c in pbp.columns])
     if "seasonType" in plays.columns:
         plays = plays.filter(pl.col("seasonType").cast(pl.Int64, strict=False).is_in(_ESPN_SEASON_TYPES))
-    team = dict(team_id=_as_id(plays, "pos_team_id"), team_name=pl.col("pos_team"), id_source="espn")
+    team = {"team_id": _as_id(plays, "pos_team_id"), "team_name": pl.col("pos_team"), "id_source": "espn"}
     frames = []
     fg = plays.filter((pl.col("fg_attempt") == True) & pl.col("yds_fg").is_not_null())  # noqa: E712
     frames.append(
@@ -612,7 +614,7 @@ def college_shot_attempts(shots: pl.DataFrame, league: str) -> pl.DataFrame:
 
 
 def _edges() -> pl.DataFrame:
-    rows = [(m, float(lo), float(hi)) for m, e in BUCKET_EDGES.items() for lo, hi in zip(e[:-1], e[1:], strict=True)]
+    rows = [(m, float(lo), float(hi)) for m, e in BUCKET_EDGES.items() for lo, hi in pairwise(e)]
     return pl.DataFrame(rows, schema={"metric": pl.Utf8, "x_lo": pl.Float64, "x_hi": pl.Float64}, orient="row")
 
 
@@ -714,7 +716,7 @@ def metric_curves(attempts: pl.DataFrame, league: str) -> pl.DataFrame:
         _as_id(attempts, "player_id").alias("player_id"),
         _as_id(attempts, "team_id").alias("team_id"),
     ).cast(cols)
-    unknown = sorted(set(att["metric"].unique()) - set(BUCKET_EDGES))
+    unknown = sorted(set(att["metric"].unique()) - set(BUCKET_EDGES), key=str)
     if unknown:
         raise ValueError(f"metric(s) without bucket edges: {unknown}")
     edges = _edges()

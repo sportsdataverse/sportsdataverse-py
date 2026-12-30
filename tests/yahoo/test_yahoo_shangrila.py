@@ -334,3 +334,17 @@ def test_queries_yahoo_dropped_warn(mod, monkeypatch, name):
     monkeypatch.setattr(mod, "_get", lambda *a, **kw: {})
     with pytest.warns(DeprecationWarning, match=name):
         getattr(mod, name)()
+
+
+def test_shangrila_keeps_real_numbered_columns_on_collision():
+    from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import parse_yahoo_shangrila
+
+    path = FIXTURES.parent / "yahoo_shangrila" / "tennis" / "matches_by_date_20260701.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    tournament = payload["data"]["tennisTournaments"][0]
+    tournament["display.name"] = tournament["tournamentStatus"]
+    tournament["display_name_2"] = tournament["startTime"]
+    result = parse_yahoo_shangrila(payload)
+    assert result["display_name"][0] == tournament["displayName"]
+    assert result["display_name_2"][0] == tournament["startTime"]
+    assert result["display_name_3"][0] == tournament["tournamentStatus"]

@@ -577,3 +577,14 @@ def test_partial_finals_never_mix_with_running_scores(missing):
     )
     with pytest.warns(UserWarning, match="usable score pair"):
         assert paper_index_games(different_rows, "cfb").is_empty()
+
+
+def test_cfb_deserved_wins_rejects_incomplete_results():
+    games = paper_index_games(_pbp("cfb"), "cfb")
+    assert games.height == 24
+    for column, invalid in (("paper_share", None), ("paper_share", float("nan")), ("paper_share", 1.1), ("won", None)):
+        damaged = games.with_columns(
+            pl.when(pl.int_range(pl.len()) == 0).then(pl.lit(invalid)).otherwise(pl.col(column)).alias(column)
+        )
+        with pytest.raises(ValueError, match="deserved_wins"):
+            deserved_wins(damaged)
