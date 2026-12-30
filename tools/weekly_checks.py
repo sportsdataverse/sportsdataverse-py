@@ -397,7 +397,9 @@ def queue(
         start = timestamp(run["created_at"])
         attempt = attempt_jobs(run, fetch_jobs(run))
         required = [job for job in attempt if job["name"] in REQUIRED]
-        started = [timestamp(j["started_at"]) for j in required if j.get("started_at") and j["conclusion"] != "skipped"]
+        # Since 2026-12-30 the offline tests run in shards; the required job only confirms they are complete.
+        timed = required + [job for job in attempt if job["name"].startswith("pytest (offline, shard ")]
+        started = [timestamp(j["started_at"]) for j in timed if j.get("started_at") and j["conclusion"] != "skipped"]
         exact = (
             sha in positions
             and run["conclusion"] == "success"
@@ -414,7 +416,7 @@ def queue(
                 "previous_push_run": ordered[index + 1]["id"] if index + 1 < len(ordered) else None,
                 "next_push_run": ordered[index - 1]["id"] if index else None,
                 "exact_verified": exact,
-                "job_seconds": _job_durations(required),
+                "job_seconds": _job_durations(timed),
                 "pending_seconds": max(0.0, (observed_at - start).total_seconds())
                 if first and not started and run.get("status") in ("queued", "pending", "waiting", "requested")
                 else None,
