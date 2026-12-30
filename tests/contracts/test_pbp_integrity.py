@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import polars as pl
 import pytest
@@ -167,3 +168,57 @@ def test_ceiling_scales_with_a_growing_season(tmp_path, monkeypatch):
     # 40 games, 40 unparsed: twice the measured rate
     worse = pl.concat([g.with_columns(rush=pl.lit(False)) for g in clean] + bad)
     assert [f for f in pi.run("toy", worse, _ctx()) if f.severity is Severity.WARN]
+
+
+@pytest.fixture(scope="module")
+def cfb_release():
+    path = Path(__file__).parents[1] / "fixtures/game_story/espn_cfb_pbp_games.parquet"
+    return pl.read_parquet(path)
+
+
+def _feed_rows(frame, name):
+    return pi.feed_issues(frame).filter(name)["game_id"].to_list()
+
+
+def test_actual_release_final_dispute_is_visible_without_enrichment(cfb_release):
+    game = cfb_release.filter(game_id=401628337)
+    # The play ledger ends 20-21, while ESPN reports 14-21. Compare in ordinal order.
+    assert _feed_rows(game.reverse(), "final_score") == [401628337]
+    found = pi.run("cfb_pbp", game, _ctx())
+    assert any(f.locator["indicator"] == "final_score" and f.sample == [{"game_id": 401628337}] for f in found)
+
+
+@pytest.mark.parametrize("field", ["id", "season"])
+def test_missing_play_id_or_conflicting_season_is_not_merged(cfb_release, field):
+    game = cfb_release.filter(game_id=401628319)
+    replacement = None if field == "id" else 2023
+    broken = game.with_columns(pl.when(pl.int_range(pl.len()) == 0).then(replacement).otherwise(field).alias(field))
+    assert _feed_rows(broken, "invalid_identity") == [401628319]
+
+
+def test_missing_ordinal_and_tied_ending_have_distinct_evidence(cfb_release):
+    game = cfb_release.filter(game_id=401628337)
+    removed = game.sort("game_play_number").slice(1)
+    assert _feed_rows(removed, "invalid_sequence") == [401628337]
+    tied = pl.concat([game, game.sort("game_play_number").tail(1)])
+    assert _feed_rows(tied, "invalid_sequence") == [401628337]
+    assert _feed_rows(tied, "final_score") == []
+
+
+def test_overtime_does_not_prove_q4_was_captured(cfb_release):
+    game = cfb_release.filter(game_id=401628333)
+    assert game["period.number"].max() > 4
+    assert _feed_rows(game, "missing_period") == []
+    assert _feed_rows(game.filter(pl.col("period.number") != 4), "missing_period") == [401628333]
+
+
+@pytest.mark.parametrize("clock", [None, "15:01", "0:65", "bad"])
+def test_invalid_regulation_clocks_are_not_valid_times(cfb_release, clock):
+    game = cfb_release.filter(game_id=401628333)
+    damaged = game.with_columns(
+        pl.when(pl.col("period.number") == 4)
+        .then(pl.lit(clock))
+        .otherwise("clock.displayValue")
+        .alias("clock.displayValue")
+    )
+    assert _feed_rows(damaged, "invalid_clock") == [401628333]
