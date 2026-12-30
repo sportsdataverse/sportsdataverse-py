@@ -14,9 +14,9 @@ from pathlib import Path
 
 import polars as pl
 
+from sportsdataverse._common.rate_gates import ON_OFF_MIN_N
 from sportsdataverse.nba.nba_adj_rapm import nba_adj_rapm
 from sportsdataverse.nba.nba_bpm import nba_bpm
-from sportsdataverse.nba.nba_player_impact import _gates
 from tools import check_refit_reliability as refit
 from tools.impact_minimums import candidate
 
@@ -27,6 +27,7 @@ SIDES = {
     "bpm": ("obpm", "dbpm"),
     "adj_rapm": ("o_adj_rapm", "d_adj_rapm"),
 }
+ON_COURT = {"off": "off_rtg_on", "def": "def_rtg_on", "total": "net_rtg_on"}
 
 
 def season(
@@ -127,7 +128,7 @@ def evaluate(curves: pl.DataFrame) -> pl.DataFrame:
                     {
                         "league": league,
                         "metric": column,
-                        "published": _gates(league)[column],
+                        "published": ON_OFF_MIN_N[league][ON_COURT[side]],
                         "candidate": n,
                         "holdout_r": r,
                         "decision": "unsupported" if r is None else "review" if r >= 0.5 else "below half signal",
