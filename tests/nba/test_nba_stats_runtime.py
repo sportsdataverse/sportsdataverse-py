@@ -321,3 +321,36 @@ def test_proxy_comes_from_the_env_unless_the_call_passes_one(get, monkeypatch):
     get("leaguedashplayerstats", {"Season": "2020-21"}, transport=transport)
     # "" reaches the transport as "", which _curl_transport treats as no proxy.
     assert seen == ["http://u:p@10.0.0.1:8080", "http://u:p@10.0.0.2:8080", "", None]
+
+
+@pytest.mark.parametrize("value", [22400001.5, "22400001.5", float("nan"), True, -1, "12345678901", ".0", "   "])
+def test_game_id_cannot_round_into_a_different_game(value):
+    with pytest.raises(ValueError, match="GameID"):
+        _get("playbyplayv3", {"GameID": value}, transport=lambda *args: pytest.fail("invalid ID was sent"))
+
+
+def test_box_summary_id_round_trip():
+    import json
+
+    f = FIX.parent / "crosswalk_basketball_archive/nba_stats/json/boxscoresummaryv2/2026/0022500026.json"
+    captured = json.loads(f.read_bytes())
+    endpoint = "https://stats.nba.com/stats/boxscoresummaryv2"
+
+    def transport(url, params, headers, proxy_url):
+        assert url == endpoint
+        assert params == captured["parameters"]
+        return 200, f.read_text()
+
+    for game_id in (f.stem, int(f.stem), f"{int(f.stem)}.00"):
+        assert _get(endpoint, {"GameID": game_id}, transport=transport) == captured
+
+
+def test_embedded_game_id_preserves_other_wire_parameters():
+    from sportsdataverse.nba.nba_stats_runtime import _stats_request
+
+    url = "https://stats.nba.com/stats/boxscoresummaryv2?A=%2f&GameID=22500026.0&Z="
+    assert _stats_request(url, "stats.nba.com", {})[0] == url.replace("22500026.0", "0022500026")
+    with pytest.raises(ValueError, match="GameID"):
+        _stats_request(url.replace(".0&", ".1&"), "stats.nba.com", {})
+    with pytest.raises(ValueError, match="GameID"):
+        _stats_request(url, "stats.nba.com", {"GameID": "0022500026"})

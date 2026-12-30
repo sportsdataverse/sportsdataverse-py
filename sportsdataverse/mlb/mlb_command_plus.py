@@ -129,10 +129,7 @@ def _encode_categoricals(df: pl.DataFrame) -> pl.DataFrame:
     ``_CATEGORICAL_CODE_MAPS`` so a given raw value always encodes to the same
     number, train time or score time, regardless of what else is in the frame.
     """
-    exprs = []
-    for col in _CATEGORICAL_RAW:
-        if col in df.columns:
-            exprs.append(_fixed_ordinal_expr(col, _CATEGORICAL_CODE_MAPS[col]))
+    exprs = [_fixed_ordinal_expr(col, _CATEGORICAL_CODE_MAPS[col]) for col in _CATEGORICAL_RAW if col in df.columns]
     return df.with_columns(exprs) if exprs else df
 
 

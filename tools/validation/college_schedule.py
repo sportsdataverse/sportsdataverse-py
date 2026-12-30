@@ -29,17 +29,58 @@ def _pairs(frame: pl.DataFrame, column: str) -> dict[str, str]:
     return result
 
 
-def _cancellations(schedule: pl.DataFrame) -> set[tuple[str, str, dt.date]]:
-    """A cancellation needs both team rows, no contest ID or scores, and no contradictory game."""
-    rows: dict[tuple[str, str, dt.date], list[bool]] = defaultdict(list)
+def _claims(frame: pl.DataFrame, column: str, expected: dict[str, str]) -> dict[str, str]:
+    """A misassigned NCAA key disputes both schools, without hiding unrelated gaps."""
+    reverse = {ncaa: espn for espn, ncaa in expected.items()}
+    status: dict[str, str] = {}
+    for espn, ncaa in frame.select("espn_team_id", column).iter_rows():
+        team, school = id_text(espn), id_text(ncaa)
+        if team and school and expected.get(team) == school:
+            status.setdefault(team, "matched")
+        else:
+            if team is not None and team in expected:
+                status[team] = "conflict"
+            if school is not None and school in reverse:
+                status[reverse[school]] = "conflict"
+    return status
+
+
+def _calendar(schedule: pl.DataFrame) -> dict[tuple[str, str, dt.date | None], list[dict]]:
+    rows: dict[tuple[str, str, dt.date | None], list[dict]] = defaultdict(list)
     fields = ["team_id", "opponent_id", "game_date", "detail", "contest_id", "home_score", "away_score"]
-    for team, opponent, date, detail, contest, home, away in schedule.select(fields).iter_rows():
-        if opponent is None:
+    extra = ("team", "opponent", "home", "away", "opponent_espn_team_id")
+    fields.extend(name for name in extra if name in schedule.columns)
+    for row in schedule.select(fields).iter_rows(named=True):
+        team, opponent = id_text(row["team_id"]), id_text(row["opponent_id"])
+        if not team or not opponent:
             continue
-        day = dt.datetime.strptime(str(date).split(" ", 1)[0], "%m/%d/%Y").date()
-        canceled = detail in ("Canceled", "Cancelled") and contest is None and home is None and away is None
-        rows[(_id(team), _id(opponent), day)].append(canceled)
-    return {(a, b, day) for (a, b, day), flags in rows.items() if flags == [True] and rows.get((b, a, day)) == [True]}
+        try:
+            day = dt.datetime.strptime(str(row["game_date"]).split(" ", 1)[0], "%m/%d/%Y").date()
+        except ValueError:
+            day = None
+        rows[team, opponent, day].append(row)
+    return rows
+
+
+def _dispute(home: list[dict], away: list[dict], a: str, b: str) -> str | None:
+    """An ESPN final can only be annotated with two consistent NCAA cancellation rows."""
+    if not home or not away:
+        return "missing_side"
+    if len(home) != 1 or len(away) != 1:
+        return "repeated_side"
+    names = (home[0].get("team"), away[0].get("team"))
+    if not all(isinstance(name, str) and name.strip() for name in names) or names[0] == names[1]:
+        return "team_labels"
+    for row, opponent, label in ((home[0], b, names[1]), (away[0], a, names[0])):
+        if id_text(row.get("opponent_espn_team_id")) != opponent:
+            return "opponent_id"
+        if row.get("opponent") != label or (row.get("home"), row.get("away")) != names:
+            return "team_labels"
+        if row["detail"] not in ("Canceled", "Cancelled"):
+            return "status"
+        if any(row[key] is not None for key in ("contest_id", "home_score", "away_score")):
+            return "contest_or_score"
+    return None
 
 
 def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame, schedule: pl.DataFrame) -> dict:
@@ -51,12 +92,14 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
     expected = _pairs(schools, "ncaa_team_id")
     if schools.is_empty():
         raise ValueError("no bundled season crosswalk")
-    listed = _pairs(teams, "ncaa_team_id")
-    scheduled = _pairs(schedule, "team_id")
-    present = set(listed.values()) | set(scheduled.values())
-    canceled = _cancellations(schedule)
+    listed = _claims(teams, "ncaa_team_id", expected)
+    scheduled = _claims(schedule, "team_id", expected)
+    calendar = _calendar(schedule)
     missing: dict[str, list[str]] = defaultdict(list)
     conflicts, unknown, cancellations, bad_games = set(), set(), [], []
+    sources = {}
+    disputed = {}
+    candidates: dict[tuple[str, str, dt.date], list[str]] = defaultdict(list)
     for game, date, home, away in lost.select("espn_game_id", "date", "home_id", "away_id").iter_rows():
         try:
             a, b = _id(home), _id(away)
@@ -69,17 +112,35 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
         for team in (a, b):
             if team not in expected:
                 unknown.add(team)
-            elif team not in listed and team not in scheduled and expected[team] not in present:
+                continue
+            pair = (listed.get(team, "absent"), scheduled.get(team, "absent"))
+            if pair == ("absent", "absent"):
                 missing[team].append(game)
-            elif listed.get(team) != expected[team] or scheduled.get(team) != expected[team]:
+            elif pair != ("matched", "matched"):
                 conflicts.add(team)
-        if (expected.get(a), expected.get(b), date) in canceled and not {a, b} & conflicts:
-            cancellations.append(game)
+                sources[team] = {"teams": pair[0], "schedules": pair[1]}
+        if a not in expected or b not in expected:
+            continue
+        home_rows = calendar.get((expected[a], expected[b], date), [])
+        away_rows = calendar.get((expected[b], expected[a], date), [])
+        if any(row["detail"] in ("Canceled", "Cancelled") for row in home_rows + away_rows):
+            candidates[(min(a, b), max(a, b), date)].append(game)
+            undated = (expected[a], expected[b], None) in calendar or (expected[b], expected[a], None) in calendar
+            reason = "invalid_date" if undated else _dispute(home_rows, away_rows, a, b)
+            if reason or {a, b} & conflicts:
+                disputed[game] = reason or "school_conflict"
+    for games in candidates.values():
+        if len(games) > 1:
+            disputed.update(dict.fromkeys(games, "multiple_finals"))
+        elif games[0] not in disputed:
+            cancellations.append(games[0])
     return {
         "missing_schools": [
             {"espn": team, "ncaa": expected[team], "games": sorted(games)} for team, games in sorted(missing.items())
         ],
         "affected_games": len({game for games in missing.values() for game in games}),
+        "school_sources": dict(sorted(sources.items())),
+        "disputed_cancellations": dict(sorted(disputed.items())),
         "inconsistent_schools": sorted(conflicts),
         "outside_crosswalk": sorted(unknown),
         "invalid_matchups": sorted(bad_games),

@@ -84,7 +84,13 @@ def extract_penalties(pbp: pl.DataFrame) -> pl.DataFrame:
     if pen.height == 0:
         return pl.DataFrame(schema=PENALTY_SCHEMA)
 
-    out = pen.select(
+    # Bench or unopposed infractions need not name both participants.
+    pen = pen.with_columns(
+        pl.lit(None, dtype=pl.Utf8).alias(key)
+        for key in ("committed_player_id", "drawn_player_id")
+        if key not in pen.columns
+    )
+    return pen.select(
         pl.col("game_id").cast(pl.Utf8),
         pl.col("season").cast(pl.Int64),
         pl.col("committed_player_id").cast(pl.Utf8),
@@ -94,7 +100,6 @@ def extract_penalties(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.col("penalty_type_code").is_in(list(_MAJOR_CODES)).alias("is_major"),
         pl.col("zone_code").cast(pl.Utf8),
     )
-    return out
 
 
 @overload

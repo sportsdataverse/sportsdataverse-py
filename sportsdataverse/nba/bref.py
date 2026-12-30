@@ -512,6 +512,18 @@ def bref_teams_stats(
     return _out(df, return_as_pandas)
 
 
+def _check_standings_page(html: str, path: str) -> None:
+    """Check the page identity before labeling rows. Saved fragments can lack the head."""
+    from urllib.parse import urlsplit
+
+    from bs4 import BeautifulSoup, SoupStrainer
+
+    soup = BeautifulSoup(html, "lxml", parse_only=SoupStrainer("link"))
+    canonical = soup.find("link", rel="canonical", href=True)
+    if canonical is not None and urlsplit(str(canonical["href"])).path != path:
+        raise ValueError(f"Basketball Reference returned a different standings page than {path}")
+
+
 def bref_standings(
     season: int | None = None,
     league: str = "nba",
@@ -571,11 +583,9 @@ def bref_standings(
     league = _check_league(league)
     season = int(season) if season is not None else _default_season(league)
 
-    if league == "wnba":
-        path = f"/wnba/years/{season}.html"
-    else:
-        path = f"/leagues/NBA_{season}_standings.html"
+    path = f"/wnba/years/{season}.html" if league == "wnba" else f"/leagues/NBA_{season}_standings.html"
     html = _bref_get(path, proxy=proxy, **kwargs)
+    _check_standings_page(html, path)
 
     parts: list[pl.DataFrame] = []
     for table_id, conference in _STANDINGS_TABLES[league]:

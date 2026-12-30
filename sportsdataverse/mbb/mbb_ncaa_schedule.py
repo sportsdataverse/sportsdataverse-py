@@ -91,7 +91,7 @@ _ROSTER_HEADER_SNAKE = {
     "High School": "high_school",
 }
 _ROSTER_SCHEMA: dict[str, type] = {
-    **{c: pl.Utf8 for c in _ROSTER_HEADER_SNAKE.values()},
+    **dict.fromkeys(_ROSTER_HEADER_SNAKE.values(), pl.Utf8),
     "player": pl.Utf8,
     "clean_name": pl.Utf8,
     "ht_inches": pl.Int64,
@@ -337,10 +337,11 @@ def _ht_inches(height: str | None) -> int | None:
     half-inch ever ships.
     """
     parts = (height or "").split("-")
-    if len(parts) < 2:
+    if len(parts) != 2:
         return None
     try:
-        return 12 * int(parts[0]) + int(parts[1])
+        feet, inches = map(int, parts)
+        return 12 * feet + inches if 0 <= inches < 12 else None
     except ValueError:
         return None
 
@@ -408,7 +409,7 @@ def parse_ncaa_bb_team_roster(html: str, team_id: int) -> pl.DataFrame:
     data["player"] = [_normalize_v2_name(n) if n is not None else None for n in names]
     data["clean_name"] = list(names)
     data["player_id"] = player_ids
-    df = pl.DataFrame(data, schema={c: pl.Utf8 for c in [*snake, "player", "clean_name", "player_id"]})
+    df = pl.DataFrame(data, schema=dict.fromkeys([*snake, "player", "clean_name", "player_id"], pl.Utf8))
     return df.with_columns(pl.Series("ht_inches", [_ht_inches(h) for h in heights], dtype=pl.Int64)).select(
         [c for c in _ROSTER_SCHEMA if c in [*snake, "player", "clean_name", "ht_inches", "player_id"]]
     )

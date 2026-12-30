@@ -269,3 +269,12 @@ def test_predict_sb_success_warns_when_the_history_crosses_the_2023_steal_rules(
     predict_sb_success(upcoming, history(dt.date(2023, 3, 30), dt.date(2023, 4, 1)), cutoff_date=dt.date(2023, 5, 1))
     predict_sb_success(upcoming, history(dt.date(2022, 8, 1), dt.date(2022, 9, 1)), cutoff_date=dt.date(2022, 9, 5))
     assert not recwarn.list
+
+
+def test_case_insensitive_steal_descriptions_keep_runner_and_base():
+    pitches = pl.read_parquet("tests/fixtures/mlb_pitching/pitches_2024-06-15.parquet")
+    expected = sb_attempts_from_pitches(pitches)
+    assert sorted(expected["runner_id"]) == ["663728", "670770"]
+    assert sb_attempts_from_pitches(pitches.with_columns(pl.col("des").str.to_uppercase())).equals(expected)
+    blank = pitches.with_columns(pl.lit(None).alias("des"))
+    assert sb_attempts_from_pitches(blank).is_empty()

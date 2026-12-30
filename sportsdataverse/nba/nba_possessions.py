@@ -15,8 +15,8 @@ import json
 import logging
 import os
 import re
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Callable, Mapping, Optional, Union
 
 import pandas as pd
 import polars as pl
@@ -1170,7 +1170,7 @@ def attach_possession_lineups(
 
 #: A store root spec: one root for every endpoint, or a per-endpoint mapping
 #: (``"*"`` is the default key). ``None`` -> env vars; ``""`` -> disabled.
-RawStoreDir = Optional[Union[str, Path, Mapping[str, Union[str, Path]]]]
+RawStoreDir = str | Path | Mapping[str, str | Path] | None
 
 
 def _resolve_store_root(endpoint: str, root: RawStoreDir) -> str | None:

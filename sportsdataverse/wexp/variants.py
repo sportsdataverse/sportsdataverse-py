@@ -62,6 +62,10 @@ AXES: dict[str, tuple[str, ...]] = {
 _EPA_CORES = frozenset({"ridge_epa", "five_factor", "fei_possession"})
 
 
+class _IncompatibleVariant(ValueError):
+    """A known but deliberately excluded combination of supported axes."""
+
+
 @dataclass(frozen=True)
 class VariantConfig:
     """One point in the variation matrix (validated on construction).
@@ -105,15 +109,19 @@ class VariantConfig:
                 raise ValueError(f"unknown {axis} value {value!r}; one of {AXES[axis]}")
         if self.core not in _EPA_CORES:
             if self.response != "raw":
-                raise ValueError(f"response={self.response!r} only applies to EPA-family cores, not {self.core!r}")
+                raise _IncompatibleVariant(
+                    f"response={self.response!r} only applies to EPA-family cores, not {self.core!r}"
+                )
             if self.opponent_adjust != "none":
-                raise ValueError(
+                raise _IncompatibleVariant(
                     f"opponent_adjust={self.opponent_adjust!r} only applies to EPA-family cores, not {self.core!r}"
                 )
         if self.core == "market_only" and self.prior != "flat":
-            raise ValueError("market_only takes no prior (prior must be 'flat')")
+            raise _IncompatibleVariant("market_only takes no prior (prior must be 'flat')")
         if self.prior == "carryover_conference" and self.core != "elo_margin":
-            raise ValueError("prior='carryover_conference' is an Elo season-start rule (core must be 'elo_margin')")
+            raise _IncompatibleVariant(
+                "prior='carryover_conference' is an Elo season-start rule (core must be 'elo_margin')"
+            )
 
 
 def variant_hash(config: VariantConfig) -> str:
@@ -160,6 +168,9 @@ def enumerate_variants() -> list[VariantConfig]:
             variants = enumerate_variants()
             len(variants)
     """
+    import logging
+
+    excluded = 0
     out: list[VariantConfig] = []
     for core, response, adjust, prior, wp_map, hfa in product(*AXES.values()):
         try:
@@ -173,6 +184,7 @@ def enumerate_variants() -> list[VariantConfig]:
                     hfa=hfa,
                 )
             )
-        except ValueError:
-            continue
+        except _IncompatibleVariant:
+            excluded += 1
+    logging.getLogger(__name__).debug("Rating variants: %d accepted, %d incompatible", len(out), excluded)
     return out

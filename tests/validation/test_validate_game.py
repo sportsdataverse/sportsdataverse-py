@@ -464,3 +464,13 @@ def test_ncaa_kick_flags_are_read_not_aliased():
     emitted = {"kickoff_fair_catch", "kickoff_oob", "kickoff_downed", "punt_fair_catch", "punt_oob", "punt_downed"}
     assert emitted <= set(CFBFASTR_SCHEMA)
     assert emitted.isdisjoint(SOURCE_COLUMNS["ncaa"])
+
+
+def test_report_retains_composite_keys_when_play_id_is_missing():
+    from sportsdataverse.validation.report import RuleResult, _sample_ids
+
+    records = [{"id": None, "season": 2024, "team_id": 333}, {"id": ""}, {"id": 0}, {"id": "00"}]
+    result = RuleResult("type.null_id", 1, "missing", 8, 8, samples=records * 2)
+    ids = _sample_ids(result)
+    assert ids == [records[0], records[1], 0, "00", records[0]]
+    assert json.loads(json.dumps(ids)) == ids

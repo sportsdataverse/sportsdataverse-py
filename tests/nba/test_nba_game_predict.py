@@ -104,3 +104,19 @@ def test_nba_predict_games_missing_neutral_site_defaults_false() -> None:
     out = nba_predict_games(games, _ratings(), league_id="00")
     assert out.height == 1
     assert out["exp_margin"][0] is not None
+
+
+def test_clock_formula_rejects_unusable_artifact_before_caching():
+    import json
+    from importlib.resources import files
+
+    from sportsdataverse.nba.nba_game_predict import _ClockFormula
+
+    path = files("sportsdataverse.nba") / "models" / "nba_in_game_wp.json"
+    block = json.loads(path.read_text(encoding="utf-8"))
+    assert _ClockFormula.from_json(block).coef == tuple(block["coef"])
+    with pytest.raises(ValueError, match="positive finite clock"):
+        _ClockFormula.from_json({**block, "regulation_seconds": 0})
+    block["coef"][0] = float("nan")
+    with pytest.raises(ValueError, match="finite coefficients"):
+        _ClockFormula.from_json(block)

@@ -75,3 +75,12 @@ def test_empty_pbp_returns_schema() -> None:
     empty = nhl_penalty_value(pl.DataFrame(schema={"type_desc_key": pl.Utf8}))
     assert empty.height == 0
     assert "net_penalty_value" in empty.columns
+
+
+def test_uncredited_player_columns_may_be_absent_for_entire_slice():
+    pbp = pl.read_parquet("tests/fixtures/nhl_microstat/pbp_2024_slice.parquet")
+    for column in ("committed_player_id", "drawn_player_id"):
+        rows = pbp.filter(pl.col(column).is_null())
+        expected = extract_penalties(rows)
+        assert expected.height > 0
+        assert extract_penalties(rows.drop(column)).equals(expected)

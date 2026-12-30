@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections.abc import Iterable as _Iterable
 import pandas as _pd
 
-from typing import List  # noqa: F401
 
 import polars as pl
 
@@ -143,6 +142,8 @@ def load_nhl_games(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFra
     if df is None:
         cli_warn("load_nhl_games: manifest parquet not found at primary or fallback URL")
         df = pl.DataFrame()
+    elif "game_id" in df.columns and (df["game_id"].null_count() or df["game_id"].n_unique() != df.height):
+        raise ValueError("Expected one row per game_id in the NHL games manifest")
 
     return df.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else df
 
@@ -180,4 +181,5 @@ def nhl_teams(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
         .. _fastRhockey: https://fastRhockey.sportsdataverse.org
         .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
-    return pl.read_csv(NHL_TEAM_LOGO_URL).to_pandas() if return_as_pandas else pl.read_csv(NHL_TEAM_LOGO_URL)
+    teams = pl.read_csv(NHL_TEAM_LOGO_URL)
+    return teams.to_pandas() if return_as_pandas else teams

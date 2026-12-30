@@ -513,6 +513,7 @@ def test_wisconsin_overtime_shot_credits() -> None:
     from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
     from sportsdataverse.mbb.mbb_ncaa_pbp_parser import create_lineup_data, get_sorted_pbp_events
     from sportsdataverse.mbb.mbb_ncaa_shot_parser import create_shot_event_data
+    from sportsdataverse.mbb.mbb_ncaa_stints import LineupBuildingState
 
     captures = Path(__file__).parents[1] / "fixtures" / "ncaa" / "bigballr" / "html"
     stats = captures / "individual_stats_6479592.html"
@@ -522,6 +523,11 @@ def test_wisconsin_overtime_shot_credits() -> None:
     assert not isinstance(box, list)
     plays = pbp.read_text(encoding="utf-8")
     events = get_sorted_pbp_events(pbp.name, plays, box, format_version=1)
+    # The break markers separate plays even when the clock is tied.
+    assert [(i, e.min) for i, e in enumerate(events) if isinstance(e, GameBreakEvent)] == [(212, 20), (431, 40)]
+    assert events[430].event_string.endswith("Ben Humrichous, rebound defensive")
+    assert events[432].event_string.endswith("Zvonimir Ivisic, jumpball won")
+    assert (events[-1].min, events[-1].score) == (45, Score(92, 90))
     starters = inject_starting_lineup_into_box(events, box, ([], []), 1)
     assert [p.code for p in starters.players[:5]] == ["AlBieliauska", "JoBlackwell", "NiBoyd", "AnRohde", "NoWinter"]
     good, bad = create_lineup_data(pbp.name, plays, box, format_version=1)
@@ -529,7 +535,20 @@ def test_wisconsin_overtime_shot_credits() -> None:
     assert len(shots) == 136
     assert shots[0].player.code == "NoWinter"
     assert math.isclose(shots[0].min, 20 / 60)
+    # A made shot and assist at the same tick stay together; the next shot remains available.
+    opening, following = find_pbp_clump(shots[0].min, PeekableIterator(events), [], None)
+    assert [event.event_string.split(",")[2] for event in opening] == ["Nolan Winter", "Nick Boyd"]
+    assert following is not None and following.event_string.startswith("19:14:00,2-2,Keaton Wagler,")
     assert all(shot.geo is not None for shot in shots)
+    # The men switch ends once. Pin a shot from each half and from overtime.
+    for index, latitude, longitude in (
+        (0, 40.75032497964818, -73.99329408439448),
+        (72, 40.750378938944536, -73.99305974527012),
+        (-1, 40.75036994572847, -73.99303742729934),
+    ):
+        geo = shots[index].geo
+        assert math.isclose(geo.lat, latitude, rel_tol=0, abs_tol=1e-9)
+        assert math.isclose(geo.lon, longitude, rel_tol=0, abs_tol=1e-9)
     enriched = enrich_shot_events_with_pbp(shots, events, good, bad, box)
     assert (len(events), len(good), len(bad), len(enriched)) == (502, 23, 1, 136)
     # Two simultaneous substitutions at 16:21 in the first half produce one 118-second stint.
@@ -538,6 +557,14 @@ def test_wisconsin_overtime_shot_credits() -> None:
     assert [p.code for p in stint.players_out] == ["AnRohde", "AlBieliauska"]
     assert {p.code for p in stint.players} == {"AuRapp", "BrCarrington", "JoBlackwell", "NiBoyd", "WiGarlock"}
     assert round(stint.duration_mins * 60) == 118
+    # Building from a reverse prefix must not mutate that prefix or its current stint.
+    ordered = sorted(good + bad, key=lambda lineup: lineup.start_min)
+    state = LineupBuildingState(ordered[-1], build_tidy_player_context(box), list(reversed(ordered[:-1])))
+    assert state.build() == ordered
+    assert state.prev == list(reversed(ordered[:-1]))
+    subs = [raw for lineup in ordered for raw in lineup.raw_game_events if state.is_sub(raw)]
+    assert subs and all(raw.opponent is not None for raw in subs)
+    assert any(raw.info.endswith("Ben Humrichous, substitution out") for raw in subs)
     assert math.isclose(sum(ev.duration_mins for ev in good + bad), 45.0)
     assert sum(shot.lineup_id is None for shot in enriched) == 1
     credits = [
