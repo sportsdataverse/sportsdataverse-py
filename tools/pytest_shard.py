@@ -70,7 +70,8 @@ class Shard:
 
     def __init__(self, config: pytest.Config) -> None:
         self.root = config.rootpath
-        self.index, self.count = config.getoption("shard") or (1, 1)
+        shard: tuple[int, int] = config.getoption("shard") or (1, 1)
+        self.index, self.count = shard
         self.report = config.getoption("shard_report")
         ignore = [Path(p).resolve().relative_to(self.root).as_posix() for p in config.getoption("ignore") or ()]
         self.known = set(test_files(ignore, self.root))
