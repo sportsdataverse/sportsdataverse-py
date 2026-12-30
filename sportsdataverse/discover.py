@@ -387,4 +387,4 @@ def load_field_descriptions(
     return df.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else df
 
 
-__all__ = ["list_functions", "function_count", "load_field_descriptions"]
+__all__ = ["function_count", "list_functions", "load_field_descriptions"]
