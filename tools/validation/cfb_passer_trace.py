@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -80,7 +81,23 @@ def _signature(play: dict) -> tuple[str | None, tuple]:
     return side, (down, distance, line, complete, yards)
 
 
-def candidates(play: dict, team: str, scorebook: dict) -> list[dict]:
+def _credit_gap(row: dict) -> str | None:
+    """Only apply text vetoes to the same pass state. Never derive a player from free text."""
+    passer = row.get("passer")
+    if not isinstance(passer, str) or passer.strip().casefold() in {"", "team", "unknown", "n/a", "null", "none"}:
+        return "missing_named_passer"
+    text = row.get("play_text")
+    if not isinstance(text, str) or not text.strip():
+        return "missing_play_text"
+    if re.search(r"\bno[ -]+play\b", text, re.I):
+        return "annulled_in_text"
+    opposite = "incomplete" if row["pass_complete"] else "complete"
+    if re.search(rf"\bpass\s+{opposite}\b", text, re.I):
+        return "conflicting_pass_result"
+    return None
+
+
+def candidates(play: dict, team: str, scorebook: dict, *, gaps: list[str] | None = None) -> list[dict]:
     """Return named, counted passes on single-period drives with the same state and result."""
     side, signature = _signature(play)
     period = play["period"]["number"]
@@ -100,7 +117,7 @@ def candidates(play: dict, team: str, scorebook: dict) -> list[dict]:
     for p in scorebook["pbp"]:
         if p.get("drive_number") not in drives or p.get("offense") != team or p.get("play_type") != "pass":
             continue
-        if p.get("no_play") is not False or not isinstance(p.get("passer"), str) or not p["passer"].strip():
+        if p.get("no_play") is True:
             continue
         if type(p.get("pass_complete")) is not bool or not all(_whole(p.get(k)) for k in numeric):
             continue
@@ -110,6 +127,11 @@ def candidates(play: dict, team: str, scorebook: dict) -> list[dict]:
             continue
         observed = (p["down"], p["distance"], p["yard_line_number"], p["pass_complete"], p["yards_gained"])
         if observed == signature:
+            gap = "unconfirmed_live_play" if p.get("no_play") is not False else _credit_gap(p)
+            if gap:
+                if gaps is not None:
+                    gaps.append(f"{p['drive_number']}/{p['play_number']} {gap}")
+                continue
             results.append({key: p[key] for key in ("drive_number", "play_number", "passer", "play_text")})
     return results
 
@@ -132,7 +154,11 @@ def _tag_claims(rows: list[dict]) -> None:
 
 def _pass_evidence(play: dict, team: str, scorebook: dict) -> dict:
     try:
-        return {"candidates": candidates(play, team, scorebook)}
+        gaps: list[str] = []
+        matches = candidates(play, team, scorebook, gaps=gaps)
+        if gaps:
+            return {"candidates": matches, "issue": ", ".join(gaps)}
+        return {"candidates": matches}
     except (KeyError, ValueError, TypeError, AttributeError) as exc:
         return {"candidates": [], "issue": f"{type(exc).__name__}: {exc}"}
 

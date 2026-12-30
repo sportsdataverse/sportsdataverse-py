@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.validation.basketball_endings import _event_issues, _period_issues, review
+from tools.validation.basketball_endings import _event_issues, _period_issues, _rotation_issues, review
 
 
 def _game(game: int) -> dict:
@@ -126,6 +126,7 @@ def test_wbb_period_evidence_includes_all_four_quarters():
     plays = raw["plays"]
     assert _event_issues(plays, 401906979) == []
     assert _period_issues(plays, (home, away), 4) == []
+    assert _rotation_issues(raw["boxscore"]["players"], (home, away), 4) == []
     home["linescores"].pop()
     assert "period_totals" in _period_issues(plays, (home, away), 4)
 
@@ -192,3 +193,46 @@ def test_buzzer_order_is_not_an_ascending_sequence_requirement():
     result = review(raw, 400833423)
     assert "foreign_play_id" in result["findings"]
     assert not result["corroborated_stale_marker"]
+
+
+@pytest.mark.parametrize(
+    ("defect", "finding"),
+    [
+        ("missing", "starter_unknown"),
+        ("extra", "starter_count"),
+        ("inactive", "starter_inactive"),
+        ("unknown", "rotation_incomplete"),
+        ("duration", "player_duration"),
+        ("short", "rotation_minutes"),
+    ],
+)
+def test_rotation_must_support_terminal_marker_even_when_points_match(defect, finding):
+    raw = _game(400926737)
+    players = raw["boxscore"]["players"][0]["statistics"][0]["athletes"]
+    # Double overtime. The original active rows account for 250 player minutes.
+    if defect == "missing":
+        del players[5]["starter"]
+    elif defect == "inactive":
+        players[-1]["starter"] = True
+    elif defect == "extra":
+        players[5]["starter"] = True
+    elif defect == "duration":
+        players[0]["stats"][0] = "51"
+        players[1]["stats"][0] = "29"
+    else:
+        players[0]["stats"][0] = None if defect == "unknown" else "20"
+    result = review(raw, 400926737)
+    assert result["header"] == result["player_totals"]
+    assert finding in result["findings"]
+    assert not result["corroborated_stale_marker"]
+
+
+def test_player_minute_rounding_bound_respects_only_active_rows():
+    raw = _game(400833423)
+    sides = tuple(raw["header"]["competitions"][0]["competitors"])
+    boxes = raw["boxscore"]["players"]
+    row = boxes[0]["statistics"][0]["athletes"][0]
+    row["stats"][0] = "37"  # +5 minutes across 11 active players
+    assert _rotation_issues(boxes, sides, 2) == []
+    row["stats"][0] = "38"
+    assert _rotation_issues(boxes, sides, 2) == ["rotation_minutes"]

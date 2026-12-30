@@ -161,3 +161,33 @@ def test_bad_turnover_keys_and_lost_subtypes(tmp_path, league):
         rows.with_columns(pl.when(~pl.col("is_turnover")).then(field).alias(field)).write_parquet(path)
         with pytest.raises(ValueError, match=message):
             audit(path, league, 2004)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("person_id", 1628384, "person_id"),
+        ("team_id", 1610612752, "team_id"),
+        ("clock", None, "clock"),
+        ("period", 2, "period"),
+        ("action_number", 29, "action_mismatch"),
+    ],
+)
+def test_steal_link_needs_independent_evidence(tmp_path, field, value, reason):
+    rows = _full_game()
+    path = tmp_path / "game.parquet"
+    rows.with_columns(
+        pl.when(pl.col("order_index") == 20).then(pl.lit(value, dtype=rows.schema[field])).otherwise(field).alias(field)
+    ).reverse().write_parquet(path)
+    report = audit(path, "nba", 2026)
+    assert report["turnovers"] == 29 and not report["events"]
+    links = report["steal_links"]
+    assert links["checked"] == 16 and links["suspect"] == 1
+    assert links["sample"][0]["order_index"] == 20 and links["by_reason"][reason] == 1
+
+
+def test_steal_without_preceding_turnover_is_not_confirmed(tmp_path):
+    rows = _full_game()
+    path = tmp_path / "game.parquet"
+    rows.filter(pl.col("order_index") != 19).write_parquet(path)
+    assert audit(path, "nba", 2026)["steal_links"]["by_reason"]["missing_turnover"] == 1

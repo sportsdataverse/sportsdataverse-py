@@ -146,7 +146,7 @@ MIN_PLAYS_PER_TEAM = 20
 # is a feed problem, not noise
 _KEEP_FLOOR = 0.98
 #: ESPN NFL franchise ids (31/32 are the Pro Bowl AFC/NFC squads, which the fit dropped)
-_NFL_FRANCHISE_IDS = tuple(range(1, 31)) + (33, 34)
+_NFL_FRANCHISE_IDS = (*range(1, 31), 33, 34)
 
 #: the eight margins, in WEIGHTS order; each is a ``{name}_margin`` column (team minus opponent)
 MARGINS: tuple[str, ...] = tuple(WEIGHTS["cfb"])

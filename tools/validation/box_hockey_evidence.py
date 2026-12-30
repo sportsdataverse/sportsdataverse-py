@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 import polars as pl
 
 from tools.validation.checks import boxscore_parity_sources as src
@@ -155,6 +157,84 @@ def _assist_slots(goals: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
     }
 
 
+def _pwhl_on_ice(goals: pl.DataFrame, flags: list[str]) -> dict:
+    """Review recorded goal lineups without imposing five skaters or changing scorer credit."""
+    issues: Counter[str] = Counter()
+    covered = 0
+    for row in goals.iter_rows(named=True):
+        sides: list[set[int]] = []
+        problems: set[str] = set()
+        for prefix in ("plus", "minus"):
+            players: set[int] = set()
+            for slot in ("one", "two", "three", "four", "five"):
+                key = f"{prefix}_player_{slot}_id"
+                if key not in row:
+                    problems.add("missing_columns")
+                    continue
+                value = row[key]
+                if value is None:
+                    continue
+                if type(value) is not int or value <= 0:
+                    problems.add("invalid_skater")
+                elif value in players:
+                    problems.add(f"repeated_{prefix}")
+                else:
+                    players.add(value)
+            if not players:
+                problems.add(f"unidentified_{prefix}")
+            sides.append(players)
+        plus, minus = sides
+        if plus & minus:
+            problems.add("both_sides")
+        if not problems:
+            covered += 1
+            # A line change can explain this discrepancy. Never remove the official credit.
+            scorer = row.get("player_id")
+            if type(scorer) is int and scorer > 0 and scorer not in plus:
+                problems.add("scorer_not_listed")
+        issues.update(sorted(problems))
+    if issues:
+        flags.append("Review PWHL on-ice goal lineups")
+    return {"goals_with_identified_lineups": covered, "on_ice_issues": issues}
+
+
+def _pwhl_pairs(side: pl.DataFrame, flags: list[str]) -> dict:
+    """Use a side-specific join. A repeated clock and scorer cannot identify a unique pair."""
+    goals: Counter = Counter()
+    shots: Counter = Counter()
+    missing = 0
+    for row in side.iter_rows(named=True):
+        if row["event"] == "goal":
+            table = goals
+        elif row["event"] in ("shot", "penaltyshot") and row.get("goal") is True:
+            table = shots
+        else:
+            continue
+        period, clock, actor = row.get("period_of_game"), row.get("time_of_period"), row.get("player_id")
+        if (
+            period is None
+            or not str(period).strip()
+            or not isinstance(clock, str)
+            or not clock.strip()
+            or type(actor) is not int
+            or actor <= 0
+        ):
+            missing += 1
+            continue
+        table[str(period), clock, actor] += 1
+    keys = goals.keys() | shots.keys()
+    repeated = sum(max(goals[key], shots[key]) > 1 for key in keys)
+    if missing or repeated or goals != shots:
+        flags.append("Unresolved PWHL shot and goal pairs")
+    return {
+        "paired_conversions": sum(goals[k] == shots[k] == 1 for k in keys),
+        "repeated_conversion_keys": repeated,
+        "unidentified_scoring_rows": missing,
+        "unmatched_conversions": sum((shots - goals).values()),
+        "unmatched_goals": sum((goals - shots).values()),
+    }
+
+
 def _shot_rows(side: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
     if nhl:
         shot = side.filter(c("event_type") == "SHOT")
@@ -174,6 +254,7 @@ def _shot_rows(side: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
     if unknown:
         flags.append("Unknown shot outcomes")
     return {
+        **_pwhl_pairs(side, flags),
         "shot_rows": shots.height,
         "converted_shot_rows": None if outcomes is None or unknown else outcomes.sum(),
         "unknown_shot_outcomes": unknown,
@@ -318,6 +399,7 @@ def hockey(plays: pl.DataFrame, example: dict, *, nhl: bool) -> dict:
     if attempts.height and (abs(extra) > 1 or min(ours.height, opponents.height) == 0 or extra * margin == 1):
         flags.append("Incomplete shootout attempt coverage")
     if not nhl:
+        report.update(_pwhl_on_ice(plays.filter(rows["goal"] & (rows["side"] == team)), flags))
         invalid_matchup = rows.filter((c("goal") | c("attempt")) & ~c("matchup")).height
         report["game_scoring_rows_invalid_matchup"] = invalid_matchup
         if invalid_matchup:

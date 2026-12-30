@@ -347,3 +347,60 @@ def test_tracking_durations_must_cover_the_same_game(league):
     for player in side["players"]:
         player["statistics"] = {"minutes": player["statistics"]["minutes"]}
     assert _result(doc, endpoint) == "partial"
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+@pytest.mark.parametrize("defect", ["block", "help", "assist", "missing_points", "missing_fg", "missing_threes"])
+def test_partial_shot_context_does_not_hide_conflicts(league, defect):
+    endpoint = "boxscorematchupsv3"
+    doc = _captured(league, endpoint)
+    stats = doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]["matchups"][0]["statistics"]
+    if defect == "block":
+        stats["matchupBlocks"] = stats["matchupFieldGoalsAttempted"] + 1
+    elif defect == "help":
+        stats["helpBlocks"] = stats["helpFieldGoalsAttempted"] + 1
+    elif defect == "assist":
+        stats["matchupAssists"] = stats["teamPoints"] // 2
+    elif defect == "missing_points":
+        del stats["playerPoints"]
+        stats["teamPoints"] = 0
+    else:
+        prefix = "matchupFieldGoals" if defect == "missing_fg" else "matchupThreePointers"
+        for k in list(stats):
+            if k.startswith(prefix):
+                del stats[k]
+        stats["playerPoints"] = 0
+        stats["matchupFreeThrowsMade"] = stats["matchupFreeThrowsAttempted"] = 1
+    assert _result(doc, endpoint) == ("invalid_blocks" if defect in ("block", "help") else "scoring_conflict")
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+@pytest.mark.parametrize(
+    ("endpoint", "prefix"),
+    [
+        ("boxscorematchupsv3", "helpFieldGoals"),
+        ("boxscorematchupsv3", "percentageOffensiveTotalTime"),
+        ("boxscorematchupsv3", "matchupMinutesSort"),
+        ("boxscorematchupsv3", "matchupFreeThrows"),
+        ("boxscoredefensivev2", "partialPossessions"),
+        ("boxscoredefensivev2", "defensiveRebounds"),
+        ("boxscoredefensivev2", "matchupFieldGoalPercentage"),
+    ],
+)
+def test_unbalanced_coverage_in_either_roster_is_partial(league, endpoint, prefix):
+    doc = _captured(league, endpoint)
+    player = doc[ENDPOINTS[endpoint]]["awayTeam"]["players"][-1]
+    detail = player.get("matchups", [player])[-1]["statistics"]
+    for field in list(detail):
+        if field.startswith(prefix):
+            del detail[field]
+    assert _result(doc, endpoint) == "partial"
+
+
+def test_rate_alias_and_provider_extension_do_not_change_coverage():
+    endpoint = "boxscoredefensivev2"
+    doc = _captured("nba", endpoint)
+    detail = doc[ENDPOINTS[endpoint]]["awayTeam"]["players"][-1]["statistics"]
+    detail["matchupFieldGoalsPercentage"] = detail.pop("matchupFieldGoalPercentage")
+    detail["unrelatedNewField"] = 1
+    assert _result(doc, endpoint) == "present"
