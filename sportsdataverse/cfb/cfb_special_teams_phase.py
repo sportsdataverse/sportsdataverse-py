@@ -291,10 +291,9 @@ def _special_teams_table(df: pl.DataFrame, k_phase: dict[str, float], fg_kappa: 
         fg_moe_raw=pl.col("dsum").sum() / pl.col("n").sum(),
         fg_moe_shrunk=(pl.col("shrunk") * pl.col("n")).sum() / pl.col("n").sum(),
     )
-    out = (
+    return (
         out.with_columns(st_epa_per_game=total)
         .with_columns(st_rank=_rank("st_epa_per_game", descending=True))
         .join(team_fg, on="team_id", how="left")
         .with_columns(fg_att=pl.col("fg_att").cast(pl.UInt32), fg_rank=_rank("fg_moe_shrunk", descending=True))
     )
-    return out
