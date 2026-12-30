@@ -90,7 +90,7 @@ from sportsdataverse.scrape.ncaa._rules import (
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["parse_bundle", "write_parsed", "parse_and_write", "wbb_period_model"]
+__all__ = ["parse_and_write", "parse_bundle", "wbb_period_model", "write_parsed"]
 
 _SEASON_RE = re.compile(r"^(\d{4})-(\d{2})$")
 

@@ -371,6 +371,25 @@ def _weekly_values(rows: pl.DataFrame, stem: str) -> None:
             raise ValueError(f"invalid difference for {stem}")
 
 
+def _weekly_consistency(rows: pl.DataFrame, keys: list[str], stem: str) -> None:
+    """Validate combinations emitted by audit. Invalid identities cannot be deduplicated."""
+    valid = rows.filter(~c("kind").is_in(["invalid_official_key", "invalid_rebuilt_key"]))
+    if valid.select(*keys, "stat", "kind").is_duplicated().any():
+        raise ValueError(f"repeated finding for {stem}")
+    structural = valid.filter(c("stat").is_null())
+    missing = structural.filter(c("kind").is_in(["missing_official_row", "missing_rebuilt_row"]))
+    if missing.join(structural, on=keys, how="inner").height != missing.height:
+        raise ValueError(f"contradictory structural findings for {stem}")
+    measured = valid.filter(c("stat").is_not_null() & (c("kind") != "invalid_count"))
+    if measured.select(*keys, "stat").is_duplicated().any():
+        raise ValueError(f"conflicting measurements for {stem}")
+    if measured.join(structural, on=keys, how="semi").height:
+        raise ValueError(f"measurement on excluded identity for {stem}")
+    invalid = valid.filter(c("kind") == "invalid_count")
+    if invalid.join(measured.filter(c("kind") == "difference"), on=[*keys, "stat"], how="semi").height:
+        raise ValueError(f"conflicting invalid measurement for {stem}")
+
+
 def verified_detail(
     summary: dict, data: bytes, level: str, stem: str, *, legacy: bool = False
 ) -> tuple[pl.DataFrame, dict[str, int]]:
@@ -395,6 +414,7 @@ def verified_detail(
         raise ValueError(f"missing finding kind for {stem}")
     _weekly_identity(rows, keys, stem)
     _weekly_values(rows, stem)
+    _weekly_consistency(rows, keys, stem)
     observed = dict(rows.group_by("kind").len().iter_rows())
     if observed != summary["counts"] or any(type(v) is not int for v in summary["counts"].values()):
         raise ValueError(f"row counts differ for {stem}")

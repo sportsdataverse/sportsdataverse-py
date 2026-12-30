@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+import re
 
 import polars as pl
 
@@ -201,6 +202,120 @@ def _outcome_evidence(side: pl.DataFrame, flags: list[str]) -> dict:
     return {"valid_pitch_counts": observed, "issues": issues, "play_number_sample": samples}
 
 
+def _runner_links(side: pl.DataFrame, panels: tuple[_Panel, _Panel], flags: list[str]) -> dict:
+    """Use identifiable secondary mentions as a lower bound. Do not publish names or transfer credits."""
+    names = side.select(
+        key=src._surname(pl.col("batter")), name=pl.col("batter").str.replace_all(r",\s+", ",")
+    ).unique()
+    known: dict[str, set[str]] = {}
+    for key, name in names.iter_rows():
+        if key and name:
+            known.setdefault(key, set()).add(name)
+    candidates: list[tuple[str | None, str, int | None]] = []
+    for row in side.iter_rows(named=True):
+        # Capture only an explicit Last,First subject. More complex wording stays unresolved.
+        for clause in row["description"].split("; ")[1:]:
+            marker = re.search(r"(?i)\b(stole\s+(?:second|third|home)|caught\s+stealing)\b", clause)
+            if not marker:
+                continue
+            stat = "sb" if marker[1].lower().startswith("stole") else "cs"
+            prefix = r"^([^\W\d_][\w'-]*,[^\W\d_][\w'-]*)"
+            if stat == "cs":
+                prefix += r"(?:\s+(?:is\s+)?out)?"
+            subject = re.fullmatch(prefix, clause[: marker.start()].rstrip(), re.I)
+            candidates.append(
+                (
+                    subject[1] if subject else None,
+                    stat,
+                    row.get("play_number") if row["_citable"] else None,
+                )
+            )
+    evidence: Counter[str] = Counter()
+    samples: list[int] = []
+    linked: dict[tuple[str, str], set[int]] = {}
+    if candidates:
+        subjects = pl.DataFrame({"name": [r[0] for r in candidates]}, schema={"name": pl.String})
+        keys = subjects.select(src._surname(pl.col("name"))).to_series()
+        for (name, stat, index), key in zip(candidates, keys, strict=True):
+            labels = known.get(key, set())
+            if index is None:
+                reason = "uncitable"
+            elif key is None:
+                reason = "unparsed"
+            elif len(labels) > 1:
+                reason = "ambiguous"
+            elif name not in labels:
+                reason = "unseen"
+            else:
+                linked.setdefault((stat, key), set()).add(index)
+                continue
+            evidence[reason] += 1
+            if index is not None and index not in samples and len(samples) < 5:
+                samples.append(index)
+    shortfalls: dict[str, dict] = {}
+    for label, panel in zip(("rebuilt", "official"), panels, strict=True):
+        unknown = 0
+        deficit: Counter[str] = Counter()
+        for (stat, key), indices in linked.items():
+            count = panel.values[stat].get(key)
+            if count is None:
+                unknown += 1
+            elif count < len(indices):
+                deficit[stat] += len(indices) - count
+        shortfalls[label] = {"unknown_lines": unknown, "minimum_missing": dict(deficit)}
+        if deficit or unknown:
+            flags.append(f"Check {label} secondary runner coverage")
+    if evidence:
+        flags.append("Review unresolved secondary runner links")
+    return {
+        "resolved_play_links": sum(map(len, linked.values())),
+        "unresolved": evidence,
+        "play_number_sample": samples,
+        "coverage": shortfalls,
+    }
+
+
+def _steals(side: pl.DataFrame, credit: dict, flags: list[str]) -> dict:
+    """Locate runner wording independently of the primary event. Never infer a player."""
+    markers = {
+        "sb": re.compile(r"(?i)\bstole\s+(?:second|third|home)\b"),
+        "cs": re.compile(r"(?i)\bcaught\s+stealing\b"),
+    }
+    missing = side.filter(pl.col("description").fill_null("").str.strip_chars() == "").height
+    result = {}
+    for stat, pattern in markers.items():
+        total = secondary = multiple = unlinked = 0
+        sample: list[int] = []
+        for row in side.iter_rows(named=True):
+            clauses = row["description"].split("; ")
+            counts = [len(pattern.findall(text)) for text in clauses]
+            observed = sum(counts)
+            marked = row["play_type"] == ("stolen_base" if stat == "sb" else "caught_stealing")
+            if marked and not observed:
+                unlinked += 1
+            if observed or marked:
+                total += observed
+                secondary += sum(counts[1:])
+                multiple += int(observed > 1)
+                if row["_citable"] and len(sample) < 5:
+                    sample.append(row["play_number"])
+        differences = {}
+        for source in ("rebuilt", "official"):
+            recorded = credit["stats"][stat][source + "_player_sum"]
+            differences[source] = None if missing or unlinked or recorded is None else total - recorded
+        if missing or unlinked or any(delta != 0 for delta in differences.values()):
+            flags.append(f"Review {stat} descriptions against player lines")
+        result[stat] = dict(
+            mentions=total,
+            secondary=secondary,
+            multi_credit_plays=multiple,
+            marked_without_wording=unlinked,
+            play_number_sample=sample,
+            mentions_minus_players=differences,
+        )
+    return {"missing_descriptions": missing, **result}
+
+
 def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     """Compare player credits within one school and contest. Paired diagnostics list rebuilt first."""
     game = plays.filter(pl.col("contest_id") == example["game_id"])
@@ -261,6 +376,8 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         **counts,
         "batting_credit": credit,
         "run_evidence": run_evidence,
+        "runner_evidence": _steals(side, credit, flags),
+        "runner_links": _runner_links(side, (left, right), flags),
         "outcome_evidence": _outcome_evidence(side, flags),
         "bunt_choices_on_differing_lines": relevant.height,
         "bunt_play_number_sample": sample,

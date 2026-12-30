@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import re
 
 import polars as pl
 
@@ -91,6 +92,31 @@ def _blocks(plays: pl.DataFrame, example: dict, nhl: bool, flags: list[str], cre
     }
 
 
+def _nhl_score_path(goals: pl.DataFrame, flags: list[str]) -> dict:
+    """The scoreboard is cumulative. Never treat shootout conversions as skater goals."""
+    tally = {"home": 0, "away": 0}
+    issues: Counter[str] = Counter()
+    samples: list[int] = []
+    for row in goals.sort("_idx").iter_rows(named=True):
+        side = "home" if row["event_team_abbr"] == row["home_abbr"] else "away"
+        tally[side] += 1
+        problems = []
+        if row.get("event_team_type") != side:
+            problems.append("scoring_side")
+        for team, count in tally.items():
+            reported = row.get(team + "_score")
+            if type(reported) is not int or reported < 0:
+                problems.append(team + "_unverified")
+            elif reported != count:
+                problems.append(team + "_mismatch")
+        if problems and len(samples) < 5:
+            samples.append(row["_idx"])
+        issues.update(problems)
+    if issues:
+        flags.append("Check NHL goal scoreboard against scoring order")
+    return {"goals": tally, "issues": issues, "event_idx_sample": samples}
+
+
 def _scoring_context(plays: pl.DataFrame, rows: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
     """A one-goal discrepancy needs a single identified matchup, not just two distinct labels."""
     scoring = rows["goal"] | rows["unknown_period"] | rows["attempt"]
@@ -119,7 +145,17 @@ def _scoring_context(plays: pl.DataFrame, rows: pl.DataFrame, nhl: bool, flags: 
     matchups = games.unique().height
     if conflicts or matchups > 1:
         flags.append("Conflicting or incomplete scoring matchup")
-    return {"game_scoring_matchups": matchups, "game_scoring_matchup_conflicts": conflicts}
+    result: dict = {"game_scoring_matchups": matchups, "game_scoring_matchup_conflicts": conflicts}
+    if (
+        nhl
+        and not conflicts
+        and matchups == 1
+        and not rows["unknown_period"].any()
+        and not duplicates.filter(scoring).any()
+    ):
+        goals = plays.with_columns(_idx=keys).filter(rows["goal"])
+        result["nhl_score_path"] = _nhl_score_path(goals, flags)
+    return result
 
 
 def _assist_slots(goals: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
@@ -155,6 +191,96 @@ def _assist_slots(goals: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
         "self_helpers": own,
         "second_helper_without_first": secondary_only,
     }
+
+
+def _pwhl_goal_clocks(goals: pl.DataFrame, flags: list[str]) -> dict:
+    """Check elapsed and remaining regulation clocks without assuming an overtime format."""
+
+    def parse(value: object) -> int | None:
+        if not isinstance(value, str) or not re.fullmatch("[0-9]{1,2}:[0-5][0-9]", value):
+            return None
+        minute, second = map(int, value.split(":"))
+        total = 60 * minute + second
+        return total if total <= 1200 else None
+
+    issues: Counter[str] = Counter()
+    samples: list[int] = []
+    checked = 0
+    for index, row in enumerate(goals.iter_rows(named=True)):
+        period = str(row.get("period_of_game"))
+        if period not in ("1", "2", "3"):
+            continue
+        checked += 1
+        elapsed = parse(row.get("time_of_period"))
+        remaining = parse(row.get("clock"))
+        problems = []
+        if remaining is None:
+            problems.append("remaining")
+        if elapsed is None:
+            problems.append("elapsed")
+        else:
+            if remaining is not None and elapsed + remaining != 1200:
+                problems.append("complement")
+            expected = {
+                "minute_start": elapsed // 60,
+                "second_start": elapsed % 60,
+                "sec_from_start": 1200 * (int(period) - 1) + elapsed,
+            }
+            for key, value in expected.items():
+                if type(row.get(key)) is not int or row[key] != value:
+                    problems.append(key)
+        if problems and len(samples) < 5:
+            samples.append(index + 1)
+        issues.update(problems)
+    if issues:
+        flags.append("Review PWHL regulation goal clocks")
+    return {
+        "regulation_goals_checked": checked,
+        "other_goals": goals.height - checked,
+        "issues": issues,
+        "side_goal_ordinal_sample": samples,
+    }
+
+
+def _pwhl_on_ice(goals: pl.DataFrame, flags: list[str]) -> dict:
+    """Review recorded goal lineups without imposing five skaters or changing scorer credit."""
+    issues: Counter[str] = Counter()
+    covered = 0
+    for row in goals.iter_rows(named=True):
+        sides: list[set[int]] = []
+        problems: set[str] = set()
+        for prefix in ("plus", "minus"):
+            players: set[int] = set()
+            for slot in ("one", "two", "three", "four", "five"):
+                key = f"{prefix}_player_{slot}_id"
+                if key not in row:
+                    problems.add("missing_columns")
+                    continue
+                value = row[key]
+                if value is None:
+                    continue
+                if type(value) is not int or value <= 0:
+                    problems.add("invalid_skater")
+                elif value in players:
+                    problems.add(f"repeated_{prefix}")
+                else:
+                    players.add(value)
+            if not players:
+                problems.add(f"unidentified_{prefix}")
+            sides.append(players)
+        plus, minus = sides
+        if plus & minus:
+            problems.add("both_sides")
+        if not problems:
+            covered += 1
+            # A line change can explain this discrepancy. Never remove the official credit.
+            scorer = row.get("player_id")
+            if type(scorer) is int and scorer > 0 and scorer not in plus:
+                problems.add("scorer_not_listed")
+        issues.update(sorted(problems))
+    if issues:
+        flags.append("Review PWHL on-ice goal lineups")
+    return {"goals_with_identified_lineups": covered, "on_ice_issues": issues}
 
 
 def _pwhl_pairs(side: pl.DataFrame, flags: list[str]) -> dict:
@@ -358,6 +484,9 @@ def hockey(plays: pl.DataFrame, example: dict, *, nhl: bool) -> dict:
     if attempts.height and (abs(extra) > 1 or min(ours.height, opponents.height) == 0 or extra * margin == 1):
         flags.append("Incomplete shootout attempt coverage")
     if not nhl:
+        side_goals = plays.filter(rows["goal"] & (rows["side"] == team))
+        report.update(_pwhl_on_ice(side_goals, flags))
+        report["pwhl_goal_clocks"] = _pwhl_goal_clocks(side_goals, flags)
         invalid_matchup = rows.filter((c("goal") | c("attempt")) & ~c("matchup")).height
         report["game_scoring_rows_invalid_matchup"] = invalid_matchup
         if invalid_matchup:

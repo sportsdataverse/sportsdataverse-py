@@ -1,5 +1,7 @@
 """G League overtimes, on eight real games: 2:00 ones, ones without a clock, and ones that count down from 99:00.
 
+Also fourth quarters without a clock, made from the timed ones of the same games.
+
 Capture notes: ``tests/fixtures/nbagl_engine/README.md``.
 """
 
@@ -18,6 +20,7 @@ from sportsdataverse.nba.nba_lineups import (
     _on_court_rotation_else_pbp,
     boxscore_home_away,
     parse_rotation_resultsets,
+    players_on_court_from_rotation,
 )
 from sportsdataverse.nba.nba_play_context import add_play_context, build_play_context_shots
 from sportsdataverse.nba.nba_possessions import build_possessions
@@ -114,16 +117,77 @@ def test_overtime_lineups_are_full_and_hold_every_player_who_acts(gid: str) -> N
     _assert_full_and_acting(_with_lineups(gid).filter(OVERTIME))
 
 
-def test_a_good_rotation_is_not_used_when_an_overtime_has_no_clock() -> None:
-    # 2052100022's rotation is accepted; read with every overtime play at 0:00 it seats the wrong players on 10 of 65
-    payload = _raw("2052100022", "playbyplayv3")
+def _rotation_lineups(gid: str, enhanced: pl.DataFrame, rotation: dict[str, list[dict[str, Any]]]) -> pl.DataFrame:
+    home, away = boxscore_home_away(_raw(gid, "boxscoretraditionalv3"))
+    return players_on_court_from_rotation(enhanced, rotation, home_team_id=home, away_team_id=away, league_id="20")
+
+
+def _without_overtime_clock(gid: str, silent: int | None = None) -> pl.DataFrame:
+    """A real game with every overtime play at 0:00, and without the overtime rows of player *silent*, his substitutions apart."""
+    payload = _raw(gid, "playbyplayv3")
     payload["game"]["actions"] = [
-        a | ({"clock": "PT00M00.00S"} if a["period"] > 4 else {}) for a in payload["game"]["actions"]
+        a | ({"clock": "PT00M00.00S"} if a["period"] > 4 else {})
+        for a in payload["game"]["actions"]
+        if a["period"] < 5 or a["personId"] != silent or a["actionType"] == "Substitution"
     ]
-    blind = _with_lineups("2052100022", enhanced_pbp_from_payload(payload, league_id="20")).filter(OVERTIME)
+    return enhanced_pbp_from_payload(payload, league_id="20")
+
+
+def test_a_rotation_seats_an_overtime_without_a_clock_by_order_not_by_time() -> None:
+    # 2052100022's two overtimes are timed; read by time with every play at 0:00 they seat the wrong five on 10 of 65
+    blind = _with_lineups("2052100022", _without_overtime_clock("2052100022")).filter(OVERTIME)
     timed = _with_lineups("2052100022").filter(OVERTIME)
     assert blind["action_id"].to_list() == timed["action_id"].to_list()
     assert [set(five) for five in blind.select(SLOTS).iter_rows()] == [set(f) for f in timed.select(SLOTS).iter_rows()]
+
+
+@pytest.mark.parametrize("gid", NO_CLOCK)
+def test_the_rotation_opens_an_overtime_whose_starter_has_no_play(gid: str) -> None:
+    """Taking a starter's rows out leaves the plays unable to name him; the rotation still can."""
+    rotation = parse_rotation_resultsets(_raw(gid, "gamerotation"))
+    whole = _rotation_lineups(gid, _enhanced(gid), rotation)
+    assert whole.height == _enhanced(gid).height
+    opening = whole.filter(OVERTIME).row(0, named=True)
+    ends = {int(s["PERSON_ID"]) for side in rotation.values() for s in side if s["OUT_TIME_REAL"] == 31800.0}
+    stayed = [opening[s] for s in SLOTS if opening[s] in ends]
+    assert stayed
+    for player in stayed:
+        lineups = _rotation_lineups(gid, _without_overtime_clock(gid, silent=player), rotation)
+        assert set(lineups.filter(OVERTIME).select(SLOTS).row(0)) == {opening[s] for s in SLOTS}
+
+
+def test_rotation_lineups_around_a_clockless_overtime_keep_the_rows_of_the_frame() -> None:
+    gid = "2022500047"
+    enhanced, rotation = _enhanced(gid), parse_rotation_resultsets(_raw(gid, "gamerotation"))
+    lineups = _rotation_lineups(gid, enhanced, rotation)
+    assert lineups["order_index"].to_list() == enhanced["order_index"].to_list()
+    turned = _rotation_lineups(gid, enhanced.reverse(), rotation)
+    assert turned.equals(lineups.reverse())
+    # an order the frame doesn't fully carry is not passed on, in the overtime no more than before it
+    holed = enhanced.with_columns(order_index=pl.when(pl.col("order_index") != 5).then(pl.col("order_index")))
+    assert _rotation_lineups(gid, holed, rotation)["order_index"].null_count() == enhanced.height
+
+
+def test_a_rotation_that_cannot_open_a_period_without_a_clock_is_rejected() -> None:
+    gid = "2052200047"
+    enhanced, rotation = _enhanced(gid), parse_rotation_resultsets(_raw(gid, "gamerotation"))
+    assert not _rotation_lineups(gid, enhanced, rotation).is_empty()
+    home = rotation["HomeTeam"]
+    starter = next(s for s in home if s["IN_TIME_REAL"] == 28800.0)
+    four = rotation | {"HomeTeam": [s for s in home if s is not starter]}
+    assert _rotation_lineups(gid, enhanced, four).is_empty()
+    short = rotation | {"HomeTeam": home[3:]}  # stints missing from the timed quarters
+    assert _rotation_lineups(gid, enhanced, short).is_empty()
+    bench = next(p for p in {int(s["PERSON_ID"]) for s in home} if p not in _overtime_players(rotation))
+    wrong = rotation | {"HomeTeam": [s | {"PERSON_ID": bench} if s is starter else s for s in home]}
+    assert _rotation_lineups(gid, enhanced, wrong).is_empty()  # the player who really started acts
+
+
+def _overtime_players(rotation: dict[str, list[dict[str, Any]]]) -> set[int]:
+    sides = rotation.values()
+    return {
+        int(s["PERSON_ID"]) for side in sides for s in side if s["OUT_TIME_REAL"] > 28800.0 or s["IN_TIME_REAL"] < 0
+    }
 
 
 @pytest.mark.parametrize("lost", ["subType", "actionId"])
@@ -258,6 +322,52 @@ def test_taking_the_clock_out_of_a_timed_game_leaves_its_plays_and_possessions(g
     assert len(late) <= 2
     # 2022100419: a flagrant foul 2:30 before the end, between one free throw and the next
     assert len(differ - late) == (2 if gid == "2022100419" else 0)
+
+
+def _without_fourth_quarter_clock(gid: str) -> pl.DataFrame:
+    """A real game with its fourth quarter as the feed gives those of 2052200241 to 2052200271: all at 0:00."""
+    payload = _raw(gid, "playbyplayv3")
+    payload["game"]["actions"] = [
+        a | ({"clock": "PT00M00.00S"} if a["period"] == 4 else {}) for a in payload["game"]["actions"]
+    ]
+    return enhanced_pbp_from_payload(payload, league_id="20")
+
+
+@pytest.mark.parametrize("gid", GAMES)
+def test_a_fourth_quarter_without_a_clock_keeps_its_plays_possessions_and_lineups(gid: str) -> None:
+    timed, blind = _enhanced(gid), _without_fourth_quarter_clock(gid)
+    fourth = pl.col("period") == 4
+    assert blind.filter(fourth)["seconds_remaining"].null_count() == blind.filter(fourth).height > 100
+    assert blind.filter(~fourth)["seconds_remaining"].to_list() == timed.filter(~fourth)["seconds_remaining"].to_list()
+    assert blind["action_id"].to_list() == timed["action_id"].to_list()
+
+    real, worked = _possession_ends(timed), _possession_ends(blind)
+    differ = {a for a in real.keys() | worked.keys() if real.get(a) != worked.get(a)}
+    # 2022100419: the flagrant foul of test_taking_the_clock_out_of_a_timed_game_leaves_its_plays_and_possessions
+    assert len(differ) == (2 if gid == "2022100419" else 0)
+
+    # the row of a substitution can hold the five before or after it; every other play has the same ten
+    plays = fourth & ~pl.col("is_substitution")
+    seated = [_with_lineups(gid, e).filter(plays).select(SLOTS).iter_rows() for e in (timed, blind)]
+    assert all(set(a) == set(b) for a, b in zip(*seated, strict=True))
+
+
+def test_clutch_time_is_unknown_in_a_fourth_quarter_without_a_clock() -> None:
+    timed, blind = _enhanced("2022500047"), _without_fourth_quarter_clock("2022500047")
+    known, unknown = (v3_possession_context(e, build_possessions(e)) for e in (timed, blind))
+    lead = (pl.col("score_home").cast(pl.Int64, strict=False) - pl.col("score_away").cast(pl.Int64, strict=False)).abs()
+    both = blind.select("period", close=lead.forward_fill().shift(1).fill_null(0) <= 5).with_columns(
+        known=known["is_clutch"], unknown=unknown["is_clutch"]
+    )
+    fourth = both.filter(period=4)
+    assert fourth["known"].any()
+    assert 0 < fourth["close"].sum() < fourth.height
+    assert fourth["unknown"].to_list() == [None if close else False for close in fourth["close"]]
+    rest = both.filter(pl.col("period") != 4)
+    assert rest["known"].to_list() == rest["unknown"].to_list()
+    late = blind.filter(pl.col("period") > 1)  # a frame without the first quarter, which tells quarters from halves
+    context = v3_possession_context(late, build_possessions(late)).filter(period=4)
+    assert context["is_clutch"].null_count() == fourth["unknown"].null_count()
 
 
 def _with_real_clock(payload: dict[str, Any]) -> dict[str, Any]:

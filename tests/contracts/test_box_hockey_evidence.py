@@ -281,3 +281,80 @@ def test_converted_shots_need_the_same_clock_and_scorer():
     assert duplicate["repeated_conversion_keys"] == 1 and duplicate["paired_conversions"] == 2
     partial = pairs(game.with_columns(time_of_period=pl.when(select).then(None).otherwise("time_of_period")))
     assert partial["unidentified_scoring_rows"] == 1
+
+
+@pytest.mark.parametrize(
+    ("slot", "replacement", "issue"),
+    [
+        ("plus_player_one_id", 0, "invalid_skater"),
+        ("plus_player_one_id", 15, "repeated_plus"),
+        ("minus_player_one_id", 67, "repeated_minus"),
+        ("minus_player_one_id", 12, "both_sides"),
+        ("plus_player_five_id", None, "scorer_not_listed"),
+        ("minus_player_five_id", None, "missing_columns"),
+    ],
+)
+def test_goal_lineups_preserve_credit_and_allow_short_handed_units(slot, replacement, issue):
+    game = _pwhl(105)
+    example = dict(game_id=105, team_id=1, stat="goals")
+    baseline = hockey(game, example, nhl=False)
+    assert not baseline["on_ice_issues"]
+    assert baseline["goals_with_identified_lineups"] == baseline["side_goals"] > 0
+    if issue == "missing_columns":
+        changed = game.drop(slot)
+    else:
+        selected = (pl.col("event") == "goal") & (pl.col("player_id") == 13)
+        changed = game.with_columns(pl.when(selected).then(pl.lit(replacement)).otherwise(pl.col(slot)).alias(slot))
+    report = hockey(changed, example, nhl=False)
+    assert report["on_ice_issues"][issue] > 0
+    assert report["side_total"] == baseline["side_total"]
+    assert "Review PWHL on-ice goal lineups" in report["flags"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "issue"),
+    [
+        ("event_team_type", "away", "scoring_side"),
+        ("home_score", 1, "home_mismatch"),
+        ("away_score", 1, "away_mismatch"),
+        ("home_score", None, "home_unverified"),
+        ("away_score", -1, "away_unverified"),
+    ],
+)
+def test_nhl_goal_scoreboard_is_independent_of_shootout_result(key, value, issue):
+    plays = _nhl().reverse()
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    clean = hockey(plays, team, nhl=True)["nhl_score_path"]
+    assert clean["goals"] == {"home": 2, "away": 2} and not clean["issues"]
+    damaged = plays.with_columns(
+        pl.when(pl.col("event_idx") == 281).then(pl.lit(value)).otherwise(pl.col(key)).alias(key)
+    )
+    result = hockey(damaged, team, nhl=True)
+    assert result["nhl_score_path"]["issues"] == {issue: 1}
+    assert result["nhl_score_path"]["event_idx_sample"] == [281]
+    assert CONVENTION not in result["flags"]
+
+
+@pytest.mark.parametrize(
+    ("field", "damage", "issue"),
+    [
+        ("time_of_period", "20:01", "elapsed"),
+        ("time_of_period", "18:60", "elapsed"),
+        ("clock", None, "remaining"),
+        ("clock", "1:39", "complement"),
+        ("minute_start", 17, "minute_start"),
+        ("second_start", 21, "second_start"),
+        ("sec_from_start", 1102, "sec_from_start"),
+    ],
+)
+def test_pwhl_regulation_clock_preserves_other_goals(field, damage, issue):
+    plays = _pwhl(105)
+    example = dict(game_id=105, team_id=6, stat="goals")
+    clean = hockey(plays, example, nhl=False)["pwhl_goal_clocks"]
+    assert clean["regulation_goals_checked"] == 3 and not clean["issues"]
+    target = (pl.col("event") == "goal") & (pl.col("time_of_period") == "18:22")
+    damaged = plays.with_columns(pl.when(target).then(pl.lit(damage)).otherwise(field).alias(field))
+    report = hockey(damaged, example, nhl=False)
+    clock = report["pwhl_goal_clocks"]
+    assert report["side_goals"] == 3
+    assert clock["issues"] == {issue: 1} and clock["side_goal_ordinal_sample"] == [2]

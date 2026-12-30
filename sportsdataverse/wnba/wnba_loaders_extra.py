@@ -38,11 +38,11 @@ from sportsdataverse.nba.nba_loaders_extra import (
 __all__ = [
     "WNBA_STATS_LEAGUEDASH_FAMILIES",
     "load_wnba_stats_leaguedash",
-    "load_wnba_stats_player_season_stats",
     "load_wnba_stats_lineups",
-    "load_wnba_stats_team_season_stats",
-    "load_wnba_stats_standings",
     "load_wnba_stats_matchups",
+    "load_wnba_stats_player_season_stats",
+    "load_wnba_stats_standings",
+    "load_wnba_stats_team_season_stats",
 ]
 
 #: Every asset family published on the ``wnba_stats_leaguedash`` release tag,

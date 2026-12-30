@@ -216,6 +216,31 @@ def _check_entity(row: dict, entity: int, kind: EdgeKind, season: int, game_type
     _shot_locations(row, entity, kind)
 
 
+def _residuals(row: dict, kind: EdgeKind, game_type: int) -> dict[str, int | None]:
+    """Report each independent arithmetic discrepancy. Unknown counts stay distinct from zeros."""
+    residuals: dict[str, int | None] = {}
+
+    def compare(name: str, field: str, parts: tuple[str, ...], *, cap: bool = False) -> None:
+        terms = [row[key] for key in (field, *parts)]
+        if any(type(v) is not int or v < 0 for v in terms):
+            residuals[name] = None
+            return
+        gap = terms[0] - sum(terms[1:])
+        if gap and (gap < 0 or not cap):
+            residuals[name] = gap
+
+    if kind == "skater":
+        compare("points", "points", ("goals", "assists"))
+        compare("sog", "sog", ("goals",), cap=True)
+    else:
+        compare("decisions", "games_played", ("wins", "losses", "ot_losses"), cap=kind == "goalie")
+        if kind == "goalie":
+            compare("shots_against", "shots_against", ("saves", "goals_against"))
+        elif game_type == 2:
+            compare("standings", "points", ("wins", "wins", "ot_losses"))
+    return residuals
+
+
 def _diagnose(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> dict:
     """Account for every row without validating a duplicate by taking its first occurrence."""
     key = "team_id" if kind == "team" else "player_id"
@@ -223,6 +248,8 @@ def _diagnose(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) 
     missing: Counter[str] = Counter()
     errors: Counter[str] = Counter()
     samples: list[dict] = []
+    arithmetic: Counter[str] = Counter()
+    unknown: Counter[str] = Counter()
     for index, row in enumerate(frame.iter_rows(named=True)):
         entity = row[key]
         try:
@@ -236,12 +263,30 @@ def _diagnose(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) 
             errors[problem] += 1
             absent = [k for k in _CLUB_FIELDS.get(kind, {}) if row[k] is None]
             missing.update(absent)
+            residuals = (
+                _residuals(row, kind, game_type) if row["game_type"] == game_type and row["season"] == season else {}
+            )
+            for name, gap in residuals.items():
+                if gap is None:
+                    unknown[name] += 1
+                else:
+                    arithmetic[name] += 1
             if len(samples) < 10:
-                samples.append({"input_row": index, key: entity, "reason": problem, "missing_fields": absent})
+                samples.append(
+                    {
+                        "input_row": index,
+                        key: entity,
+                        "reason": problem,
+                        "missing_fields": absent,
+                        "residuals": residuals,
+                    }
+                )
     return {
         "rows_checked": frame.height,
         "rejected_rows": sum(errors.values()),
         "by_reason": dict(errors),
+        "inconsistent_counts": dict(arithmetic),
+        "unverifiable_counts": dict(unknown),
         "missing_on_rejected_rows": dict(missing),
         "sample": samples,
     }

@@ -34,8 +34,8 @@ team_pace_projection = _bind(_nba.team_pace_projection, "WNBA matchup expected p
 
 __all__ = [
     "player_rates",
-    "project_player_line",
     "prob_over",
+    "project_player_line",
     "prop_distribution",
     "team_pace_projection",
     "wnba_player_props",

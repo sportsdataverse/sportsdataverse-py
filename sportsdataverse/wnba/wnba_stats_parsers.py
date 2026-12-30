@@ -13,4 +13,4 @@ from sportsdataverse.nba.nba_stats_parsers import (
     parse_nba_stats_result_sets as parse_wnba_stats_result_sets,
 )
 
-__all__ = ["parse_wnba_stats_result_sets", "parse_wnba_stats_leaguedashplayerstats"]
+__all__ = ["parse_wnba_stats_leaguedashplayerstats", "parse_wnba_stats_result_sets"]

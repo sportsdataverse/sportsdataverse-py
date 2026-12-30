@@ -60,12 +60,12 @@ except ImportError:  # pragma: no cover - py3.9 always has zoneinfo
     ZoneInfo = None  # type: ignore[assignment,misc]
 
 __all__ = [
+    "fuzzy_match",
+    "jaro_winkler",
+    "normalize_college_team",
     "normalize_name",
     "normalize_team",
-    "normalize_college_team",
     "to_eastern",
-    "jaro_winkler",
-    "fuzzy_match",
 ]
 
 _ESPN_PLAYER_COLUMNS = [

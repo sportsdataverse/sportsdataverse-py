@@ -815,3 +815,270 @@ def test_womens_clock_bounds_are_season_aware(league, year, first_quarters):
     assert not findings
     _check_play_clocks(findings, plays, league, first_quarters)
     assert findings["pbp.clock_bounds"]["rows"] > 0
+
+
+def test_individual_markers_with_scoreboard_evidence(tmp_path):
+    plan, schedule, root = _bundle(tmp_path, "wbb")
+    audit_steps = audit(plan, schedule, root)["score_transitions"]["markers"]
+    assert audit_steps["rows"] == 62
+    assert audit_steps["reasons"] == dict(no_change=1, unmarked_score=34, wrong_side=2, wrong_value=4, correction=22)
+    first = audit_steps["sample"][0]
+    assert first["game_id"] == 401806600 and first["game_play_number"] == 38 and first["unmarked_score"]
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    plays.filter((pl.col("game_play_number") != 37) | (pl.col("game_id") != 401806600)).write_parquet(path)
+    fewer = audit(plan, schedule, root)["score_transitions"]["markers"]
+    assert fewer["reasons"]["unmarked_score"] == 33
+    plays.drop("scoring_play").write_parquet(path)
+    assert audit(plan, schedule, root)["score_transitions"]["markers"] == {
+        "status": "unavailable",
+        "missing": ["scoring_play"],
+    }
+
+
+@pytest.mark.parametrize("league,unknown", [("nba", 0), ("wnba", 0), ("wbb", 0), ("mbb", 26)])
+def test_marked_shooter_identity(tmp_path, league, unknown):
+    plan, schedule, root = _bundle(tmp_path, league)
+    result = audit(plan, schedule, root)["credit_identity"]
+    assert result["reasons"]["unidentified"] == unknown
+    assert result["rows"] == unknown and len(result["sample"]) <= 10
+    if league == "nba":
+        from tools.validation.basketball_readback import _credit_identity
+
+        plays = pl.read_parquet(root / "pbp.parquet").filter("scoring_play").head(1)
+        players = pl.read_parquet(root / "player_box.parquet")
+        shooter = plays["shooter_player_id"][0]
+        match = (pl.col("game_id") == plays["game_id"][0]) & (pl.col("athlete_id") == shooter)
+        changed = plays.with_columns(assist_player_id=pl.lit(shooter), athlete_id_1=pl.lit(shooter + 1))
+        reasons = _credit_identity(changed, players)["reasons"]
+        assert reasons["primary_disagrees"] == reasons["self_assist"] == 1
+        for box, reason in [
+            (pl.concat([players, players.filter(match)]), "no_unique_box"),
+            (players.with_columns(did_not_play=pl.lit(True)), "inactive_or_unknown"),
+            (players.with_columns(team_id=pl.col("team_id") + 1), "opposite_box"),
+        ]:
+            assert _credit_identity(plays, box)["reasons"][reason] == 1
+        assert _credit_identity(plays.drop("shooter_player_id"), players)["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba", "mbb", "wbb"])
+def test_scorer_totals_preserve_partial_gaps(tmp_path, league):
+    plan, schedule, root = _bundle(tmp_path, league)
+    result = audit(plan, schedule, root)["player_credit_totals"]
+    if league == "wbb":
+        assert result["over"] + result["under"] == 13 and result["partial"] == 0
+        assert all(i["first_play"] <= i["last_play"] for i in result["sample"])
+    elif league == "mbb":
+        assert result["missing"] == 6 and result["partial"] == 9
+        assert all(i["delta"] is None for i in result["sample"] if i["observed"] is None)
+    else:
+        assert not result["sample"]
+        path = root / "pbp.parquet"
+        plays = pl.read_parquet(path)
+        event = plays.filter("scoring_play").head(1)
+        pl.concat([plays, event]).write_parquet(path)
+        repeated = audit(plan, schedule, root)["player_credit_totals"]
+        assert repeated["partial"] == 1 and not repeated["over"]
+        assert repeated["under"] + repeated["missing"] == 1
+        box = root / "player_box.parquet"
+        data = pl.read_parquet(box)
+        plays.write_parquet(path)
+        scorer = data.filter(
+            (pl.col("game_id") == event["game_id"][0]) & (pl.col("athlete_id") == event["shooter_player_id"][0])
+        )
+        pl.concat([data, scorer]).write_parquet(box)
+        assert audit(plan, schedule, root)["player_credit_totals"]["unmatched"] == 1
+
+
+@pytest.mark.parametrize("league,count,gaps", [("nba", 104, 0), ("wnba", 90, 1), ("mbb", 54, 8), ("wbb", 67, 6)])
+def test_assist_evidence_matches_captures(tmp_path, league, count, gaps):
+    plan, schedule, root = _bundle(tmp_path, league)
+    result = audit(plan, schedule, root)["assist_credits"]
+    assert result["credited"] == count
+    assert len(result["gaps"]["sample"]) == gaps
+    if league == "mbb":
+        assert result["reasons"]["invalid_pair"] == 1
+        (event,) = result["review"]
+        assert event["game_id"] == 401823340 and event["game_play_number"] == 408 and event["shooter_player_id"] is None
+    else:
+        assert not any(result["reasons"].values())
+    if league == "wnba":
+        (sample,) = result["gaps"]["sample"]
+        assert (sample["game_id"], sample["athlete_id"], sample["assists"], sample["observed"]) == (
+            401856954,
+            4433791,
+            10,
+            9,
+        )
+
+
+@pytest.mark.parametrize(
+    "field,reason",
+    [
+        ("is_assisted", "marker"),
+        ("score_value", "not_field_goal"),
+        ("athlete_id_2", "passer_conflict"),
+        ("shooter_player_id", "invalid_pair"),
+    ],
+)
+def test_untrusted_assist_is_excluded(tmp_path, field, reason):
+    from tools.validation.basketball_readback import _assist_credits
+
+    _, _, root = _bundle(tmp_path, "nba")
+    data = pl.read_parquet(root / "pbp.parquet")
+    players = pl.read_parquet(root / "player_box.parquet")
+    event = data.filter("is_assisted").head(1)
+    value = {
+        "is_assisted": False,
+        "score_value": 1,
+        "athlete_id_2": -1,
+        "shooter_player_id": event["assist_player_id"][0],
+    }[field]
+    damaged = data.with_columns(
+        pl.when(pl.col("id") == event["id"][0])
+        .then(pl.lit(value, dtype=data.schema[field]))
+        .otherwise(field)
+        .alias(field)
+    )
+    result = _assist_credits(damaged, players)
+    assert result["reasons"][reason] == 1 and result["credited"] == 103
+    assert result["gaps"]["partial"] == 1
+    assert _assist_credits(data, players.drop("assists"))["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_attempt_fields_allow_college_missed_values(tmp_path, league):
+    plan, schedule, root = _bundle(tmp_path, league)
+    assert not audit(plan, schedule, root)["shot_flags"]["rows"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("is_field_goal", None, "unknown"),
+        ("is_free_throw", True, "shot_family"),
+        ("is_missed_shot", True, "outcome"),
+        ("points_attempted", 1, "attempt"),
+        ("scoring_play", False, "marker"),
+        ("score_value", 0, "credit"),
+    ],
+)
+def test_shot_disagreements_preserve_event_keys(field, value, reason):
+    from tools.validation.basketball_readback import _shot_flags
+
+    play = pl.read_parquet(CAPTURE / "wbb_pbp.parquet").filter("is_made_shot").head(1)
+    bad = play.with_columns(pl.lit(value, dtype=play.schema[field]).alias(field))
+    result = _shot_flags(bad)
+    assert result["rows"] == result["reasons"][reason] == 1
+    assert result["sample"][0]["id"] == play["id"][0]
+    assert _shot_flags(bad.drop("points_attempted"))["status"] == "unavailable"
+
+
+@pytest.mark.parametrize(
+    "league,observed,unknown,incomplete", [("wbb", 41, 0, 3), ("mbb", 48, 28, 0), ("nba", 70, 5, 1), ("wnba", 36, 1, 0)]
+)
+def test_throw_trip_coverage(tmp_path, league, observed, unknown, incomplete):
+    plan, schedule, root = _bundle(tmp_path, league)
+    trips = audit(plan, schedule, root)["free_throw_trips"]
+    assert trips["trips"] == observed and trips["unassigned"] == 0
+    assert trips["reasons"]["unnumbered"] == unknown and trips["reasons"]["incomplete"] == incomplete
+    if league == "wbb":
+        assert trips["reasons"]["sequence"] == 1
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    plays.reverse().write_parquet(path)
+    assert audit(plan, schedule, root)["free_throw_trips"] == trips
+
+
+@pytest.mark.parametrize(
+    "field,value,reason",
+    [
+        ("ft_number", 0, "invalid"),
+        ("ft_number", 1, "sequence"),
+        ("ft_attempts", 3, "changed_size"),
+        ("team_id", 1, "mixed"),
+        ("period_number", 2, "mixed"),
+        ("shooter_player_id", None, "missing_context"),
+    ],
+)
+def test_throw_trip_integrity(field, value, reason):
+    from tools.validation.basketball_readback import _throw_trips
+
+    plays = pl.read_parquet(CAPTURE / "wbb_pbp.parquet").filter("is_free_throw").head(2)
+    damaged = plays.with_columns(
+        pl.when(pl.col("ft_number") == 2).then(pl.lit(value, dtype=plays.schema[field])).otherwise(field).alias(field)
+    )
+    assert _throw_trips(damaged)["reasons"][reason] == 1
+    assert _throw_trips(plays.drop("ft_trip_id"))["status"] == "unavailable"
+    assert _throw_trips(pl.concat([plays, plays.head(1)]))["unassigned"] == 2
+
+
+@pytest.mark.parametrize(
+    "league,differences",
+    [
+        ("nba", (0, 3, 0, 2, 0, 0)),
+        ("wnba", (0, 1, 0, 1, 0, 0)),
+        ("wbb", (2, 2, 1, 2, 2, 2)),
+        ("mbb", (0, 0, 0, 0, 0, 0)),
+    ],
+)
+def test_team_shooting_from_plays(tmp_path, league, differences):
+    result = audit(*_bundle(tmp_path, league))["shot_flags"]["teams"]
+    assert result["matched"] == 4 and not result["excluded"]
+    assert all(v == 4 for v in result["measured"].values())
+    assert tuple(result["differences"].values()) == differences
+
+
+def test_partial_team_shot_evidence(tmp_path):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, root = _bundle(tmp_path, "mbb")
+    plays = pl.read_parquet(root / "pbp.parquet")
+    teams = pl.read_parquet(root / "team_box.parquet")
+    damaged = teams.with_columns(field_goals_made=pl.lit(None, dtype=pl.Int64)).drop("free_throws_made")
+    report = _shot_flags(plays, damaged)["teams"]
+    assert report["missing"] == ["free_throws_made"] and report["measured"]["field_goals_made"] == 0
+    repeated = pl.concat([teams, teams.head(1)])
+    assert _shot_flags(plays, repeated)["teams"]["ambiguous_or_missing_box"] == 1
+    duplicated = pl.concat([plays, plays.filter("is_field_goal").head(1)])
+    assert _shot_flags(duplicated, teams)["teams"]["excluded"] == 2
+    assert _shot_flags(plays.head(1), teams)["teams"]["without_attempts"] >= 3
+
+
+@pytest.mark.parametrize(
+    "league,matched,gaps,unexplained", [("nba", 37, 4, 0), ("wnba", 41, 1, 0), ("wbb", 39, 14, 0), ("mbb", 32, 3, 7)]
+)
+def test_player_shot_mix_from_plays(tmp_path, league, matched, gaps, unexplained):
+    result = audit(*_bundle(tmp_path, league))["shot_flags"]
+    panel = result["players"]
+    assert (panel["matched"], panel["rows"], panel["unexplained_lines"]) == (matched, gaps, unexplained)
+    assert panel["partial_disagreements"] == (3 if league == "mbb" else 0)
+    if league == "mbb":
+        assert panel["excluded"] == 66 and not result["teams"]["excluded"]
+        assert all("athlete_id" in row for row in panel["unexplained_sample"])
+
+
+def test_shooter_and_team_scopes_stay_independent(tmp_path):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, root = _bundle(tmp_path, "wnba")
+    plays = pl.read_parquet(root / "pbp.parquet")
+    teams = pl.read_parquet(root / "team_box.parquet")
+    players = pl.read_parquet(root / "player_box.parquet")
+    first = plays.filter("is_field_goal").head(1)
+    shooter = players.filter(
+        (pl.col("game_id") == first["game_id"][0]) & (pl.col("athlete_id") == first["shooter_player_id"][0])
+    )
+    truth = _shot_flags(plays, teams, players)
+    for damaged in (
+        pl.concat([players, shooter]),
+        players.with_columns(
+            did_not_play=pl.col("did_not_play")
+            | ((pl.col("game_id") == first["game_id"][0]) & (pl.col("athlete_id") == first["shooter_player_id"][0]))
+        ),
+    ):
+        result = _shot_flags(plays, teams, damaged)
+        assert result["teams"] == truth["teams"]
+        assert result["players"]["ambiguous_or_missing_box"] == 1
+    absent = _shot_flags(plays.drop("shooter_player_id"), teams, players)
+    assert absent["players"]["status"] == "unavailable" and absent["teams"] == truth["teams"]

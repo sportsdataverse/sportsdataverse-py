@@ -166,3 +166,101 @@ def test_incomplete_reversal_and_unrelated_state_gap():
     assert "issue" not in _pass_evidence(play, "Ball St.", book)
     book["pbp"][0]["play_text"] = book["pbp"][1]["play_text"]
     assert not candidates(play, "Ball St.", book)
+
+
+@pytest.mark.parametrize(
+    ("key", "bad", "why"),
+    [
+        ("down", None, "unverified_down"),
+        ("distance", True, "unverified_distance"),
+        ("yard_line_number", 50.0, "unverified_yard_line_number"),
+        ("pass_complete", 1, "unverified_pass_complete"),
+        ("yards_gained", None, "unverified_yards_gained"),
+        ("play_number", None, "invalid_play_key"),
+    ],
+)
+def test_unknown_competing_pass_does_not_make_good_match_unique(key, bad, why):
+    play, book = _pass()
+    rival = {**book["pbp"][-1], "play_number": 7, key: bad}
+    book["pbp"].append(rival)
+    row = {"contest": 200562, **_pass_evidence(play, "Ball St.", book)}
+    _tag_claims([row])
+    assert row["match"] == "incomplete_panel" and why in row["issue"]
+    assert row["candidates"][0]["play_number"] == 6
+    rival["distance"] = 5
+    assert "issue" not in _pass_evidence(play, "Ball St.", book)
+
+
+def test_repeated_competitor_or_unconfirmed_side_stays_unresolved():
+    play, book = _pass()
+    rival = {**book["pbp"][-1], "play_number": 7}
+    book["pbp"].extend([rival, rival.copy()])
+    assert "repeated_play_key" in _pass_evidence(play, "Ball St.", book)["issue"]
+    book["pbp"].pop()
+    play["start"]["possessionText"] = "BALLST 49"
+    rival["yard_line_number"] = 49
+    del rival["yard_line_side"]
+    assert "unverified_yard_line_side" in _pass_evidence(play, "Ball St.", book)["issue"]
+
+
+def test_contested_espn_play_keys_are_lossless_and_partial_results_survive():
+    from tools.validation.cfb_passer_trace import _selected_passes, _source_id
+
+    play, _ = _pass()
+    key = int(play["id"])
+    real_panel = [400869336101849907, 400950579103944921]
+    assert _source_id(key) == _source_id(play["id"]) == key
+    for value in [float(key), False, True, None, " " + play["id"], "0" + play["id"], str(2**63)]:
+        assert _source_id(value) is None
+        selected = _selected_passes([play, dict(play, id=value)], real_panel)
+        assert selected[key] == {"play": play, "unkeyed_plays": 1}
+        assert selected[real_panel[1]]["issue"] == "missing_espn_play"
+    assert _selected_passes([play, dict(play, id=key)], real_panel)[key] == {"issue": "repeated_espn_play"}
+
+
+def test_new_failure_evidence_preserves_missing_input_and_addition_provenance():
+    frame = _snapshot().sort("id").head(4)
+    first, second, third, fourth = frame["id"].to_list()
+    before = frame.head(3).with_columns(
+        passer_player_name=pl.when(pl.col("id") == first).then(pl.lit("Esayah Obad0")),
+        text=pl.when(pl.col("id") != second).then("text"),
+    )
+    changes = _college_plays(before, frame.reverse(), 2015)
+    records = changes["failure_evidence"][RULE]
+    assert [(r["id"], r["state"]) for r in records] == [
+        (first, "new_failure"),
+        (second, "new_failure"),
+        (third, "persistent"),
+        (fourth, "play_added"),
+    ]
+    assert records[0]["lost_inputs"] == ["passer_player_name"]
+    assert records[1]["filled_inputs"] == ["text"]
+    assert not records[2]["changed_inputs"] and not records[3]["filled_inputs"]
+
+
+def test_credit_changes_keep_name_edits_separate_from_reassigned_players():
+    fields = ["season", "game_id", "id", "text", "pos_team_id", "receiver_player_name", "receiver_player_id"]
+    plays = pl.read_parquet(TESTS / "fixtures/game_story/espn_cfb_pbp_games.parquet").select(fields).drop_nulls()
+    same = plays.filter(pl.col("game_id") == plays["game_id"][0])
+    first = same.head(1)
+    other = same.filter(pl.col("receiver_player_id") != first["receiver_player_id"][0]).head(1)
+    assert other.height == 1
+
+    def classify(before, after):
+        report = _college_plays(before, after, 2024)["credit_changes"]
+        assert report["skipped_roles"] == ["passer", "rusher"]
+        (case,) = report["changes"]
+        assert case["role"] == "receiver" and case["same_text"] and case["same_team"]
+        assert report["counts"] == {case["state"]: 1}
+        return case
+
+    key = "receiver_player_id"
+    without = first.with_columns(pl.lit(None, dtype=pl.Int64).alias(key))
+    assert classify(first, without)["state"] == "id_lost"
+    assert classify(without, first)["state"] == "id_supplied"
+    changed = first.with_columns(other[key])
+    case = classify(first, changed)
+    assert case["state"] == "id_reassigned" and case["same_name"]
+    assert classify(first, first.with_columns(other["receiver_player_name"]))["state"] == "name_only"
+    assert classify(first, first.with_columns(pl.lit(0, dtype=pl.Int64).alias(key)))["state"] == "unverified_id"
+    assert not _college_plays(plays, plays.reverse(), 2024)["credit_changes"]["changes"]
