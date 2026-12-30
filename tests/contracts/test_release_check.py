@@ -163,3 +163,57 @@ def test_release_bundle_checks_player_reference_columns(bundle, tmp_path):
         receipt["inputs"][role]["schema"].pop()
         path.write_text(json.dumps(receipt))
         assert release_bundle.main(command) == 2
+
+
+@pytest.mark.parametrize("damage", ["lost-keys", "team-counts", "controls", "status", "inventory"])
+def test_replay_checks_coverage_files(bundle, tmp_path, damage):
+    import shutil
+    from tools.validation.release_bundle import main as verify
+
+    data, args = bundle
+    data.slice(1).write_parquet(tmp_path / "candidate")
+    assert main(args) == 1
+    out = tmp_path / "out"
+    path = out / "manifest.json"
+    meta = json.loads(path.read_bytes())
+    saved = out / "inputs"
+    saved.mkdir()
+    for role in meta["inputs"]:
+        shutil.copyfile(tmp_path / role, saved / (role + ".parquet"))
+    command = ["--expect", meta["dataset"], "--reports", str(out), "--verify-inputs"]
+    assert verify(command) == 1
+    if damage == "status":
+        meta["status"] = "clean"
+    elif damage == "controls":
+        meta["controls"] = []
+    elif damage == "inventory":
+        (out / "lost-keys.parquet").unlink()
+        del meta["outputs"]["lost-keys.parquet"]
+    else:
+        file = out / (damage + ".parquet")
+        pl.read_parquet(file).clear().write_parquet(file)
+        meta["outputs"][file.name] = hashlib.sha256(file.read_bytes()).hexdigest()
+    path.write_text(json.dumps(meta))
+    assert verify(command) == 2
+
+
+def test_bundle_locates_discrepancies_without_counting_unidentified_games(bundle, tmp_path, capsys):
+    from tools.validation.release_bundle import main as verify
+
+    data, args = bundle
+    first = data.head(1)
+    bad = first.with_columns(game_id=pl.lit(None, dtype=data.schema["game_id"]))
+    changed = first.with_columns(team_score=pl.col("team_score") + 1)
+    pl.concat([changed, data.slice(1), bad, bad]).write_parquet(tmp_path / "candidate")
+    assert main(args) == 1
+    assert verify(["--expect", "mbb-2026", "--reports", str(tmp_path / "out")]) == 1
+    impact = json.loads(capsys.readouterr().out.splitlines()[-1])["impact"]["mbb-2026"]
+    assert impact["baseline"]["finding_rows"] == 0
+    assert impact["readback"]["missing_game_id"] == 2
+    current = impact["candidate"]
+    assert current["finding_rows"] == 3 and current["missing_game_id"] == 2
+    assert current["affected_games"] == 1 and current["game_sample"] == [str(first["game_id"][0])]
+    assert current["by_kind_and_stat"] == [
+        {"kind": "difference", "stat": "team_score", "len": 1},
+        {"kind": "invalid_rebuilt_key", "stat": None, "len": 2},
+    ]

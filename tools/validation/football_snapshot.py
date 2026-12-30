@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import polars as pl
@@ -176,6 +177,28 @@ def _removed_evidence(frame: pl.DataFrame, removed: list[dict], columns: tuple[s
     return records
 
 
+def _game_coverage(before: pl.DataFrame, after: pl.DataFrame, shared: pl.DataFrame) -> list[dict]:
+    """Show only games with play turnover, including equal-size swaps."""
+    prior, current, retained = (Counter(frame["game_id"].to_list()) for frame in (before, after, shared))
+    changes = []
+    for game in sorted(prior.keys() | current.keys()):
+        removed, added = prior[game] - retained[game], current[game] - retained[game]
+        if not (removed or added):
+            continue
+        if game not in current:
+            status = "game_missing"
+        elif game not in prior:
+            status = "game_added"
+        elif not retained[game]:
+            status = "all_keys_replaced"
+        elif removed == added:
+            status = "equal_count_swap"
+        else:
+            status = "changed_count"
+        changes.append(dict(game_id=game, status=status, added=added, removed=removed, shared=retained[game]))
+    return changes
+
+
 def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> dict:
     """Report every changed CFB play and rule key, including rows beyond the sample."""
     from tools.validation.checks.definitional import RULES
@@ -194,6 +217,7 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
 
     old, new = shared(before, after), shared(after, before)
     changes = {}
+    transitions = {}
     dates = 0
     for column in old.columns:
         changed = old[column].ne_missing(new[column])
@@ -201,6 +225,9 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
             dates = int(changed.sum())
         elif changed.any():
             changes[column] = old.select(keys).filter(changed).to_dicts()
+            lost = int((changed & new[column].is_null()).sum())
+            filled = int((changed & old[column].is_null()).sum())
+            transitions[column] = {"lost": lost, "filled": filled, "edited": len(changes[column]) - lost - filled}
 
     rules = {}
     removed_evidence = {}
@@ -227,6 +254,8 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
         "added": differences(after, before),
         "removed": differences(before, after),
         "shared": old.height,
+        "game_coverage": _game_coverage(before, after, old),
+        "field_transitions": transitions,
         "scored_date_changes": dates,
         "changed_fields": changes,
         "rules": rules,

@@ -115,6 +115,30 @@ def _movement(row: dict, entity: int, kind: EdgeKind) -> None:
             raise ValueError(f"{entity}: zone time{suffix} does not sum to one")
 
 
+def _goalie_strength(row: dict, entity: int) -> None:
+    """A rounded 5v5 rate must admit an integer save count within the overall box."""
+    games = row["games_above_900"]
+    if games is not None and games > row["games_played"]:
+        raise ValueError(f"{entity}: games above .900 exceed appearances")
+    shots, rate = row["shots_against_5v5"], row["save_pct_5v5"]
+    if shots is None and rate is None and row["shots_against_5v5_per_60"] is None:
+        return  # Missing page. Do not substitute zeros.
+    if shots is None or (shots and rate is None):
+        raise ValueError(f"{entity}: incomplete 5v5 shots or rate")
+    if shots > row["shots_against"]:
+        raise ValueError(f"{entity}: 5v5 shots exceed total")
+    if shots == 0:
+        if rate not in (None, 0) or row["shots_against_5v5_per_60"] not in (None, 0):
+            raise ValueError(f"{entity}: nonzero 5v5 rate without shots")
+        return
+    # Preserve both possible counts at a half-step rounding boundary.
+    tolerance = 0.5e-4 + 1e-12
+    lower = max(shots - row["goals_against"], math.ceil((rate - tolerance) * shots))
+    upper = min(row["saves"], math.floor((rate + tolerance) * shots))
+    if lower > upper:
+        raise ValueError(f"{entity}: 5v5 save percentage inconsistent with counts")
+
+
 def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> dict[int, dict]:
     schema = nhl_edge_season_rows({}, season, kind, game_type=game_type).schema
     if frame.is_empty() or dict(frame.schema) != dict(schema):
@@ -162,6 +186,7 @@ def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> 
             counts = row["shots_against"], row["saves"], row["goals_against"]
             if None in counts or row["shots_against"] != row["saves"] + row["goals_against"]:
                 raise ValueError(f"{entity}: incomplete or inconsistent shots against")
+            _goalie_strength(row, entity)
         if kind == "team":
             record = row["wins"], row["losses"], row["ot_losses"]
             if None in record or sum(record) != row["games_played"]:
@@ -231,6 +256,8 @@ def _measurements(bundle: dict, entity: int, kind: EdgeKind) -> None:
                 raise ValueError(f"{entity}: malformed {field}")
             node = node.get(key)
         valid = isinstance(node, str) if cell.dtype == pl.String else type(node) in (int, float)
+        if cell.dtype == pl.Int64 and isinstance(node, float) and not node.is_integer():
+            valid = False
         if block == "shotLocationTotals" and cell.dtype == pl.Int64:
             valid = type(node) is int
         if isinstance(node, float) and not math.isfinite(node):
