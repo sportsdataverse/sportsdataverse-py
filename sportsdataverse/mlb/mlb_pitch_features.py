@@ -215,7 +215,9 @@ def add_sequence_features(feats: pl.DataFrame, *, return_as_pandas: bool = False
     appearance (``game_pk``, ``pitcher``, ``at_bat_number``, sorted by
     ``pitch_number``), adds ``prev_pitch_type``/``prev_release_pos_x``/
     ``prev_release_pos_z``/``prev_plate_x``/``prev_plate_z`` via
-    ``shift(1)``. Within each game (``game_pk``, ``pitcher``, sorted by
+    ``shift(1)``. A gap, a repeated pitch number on either side of a
+    transition, or a batter change leaves these lags null. Workload
+    features still count the input observations. Within each game (``game_pk``, ``pitcher``, sorted by
     ``at_bat_number`` then ``pitch_number``), adds ``cum_pitches_game``
     (running pitch count), ``batter_faced_index`` (distinct-``at_bat_number``
     rank), and ``times_through_order`` (``min(3, (batter_faced_index-1)//9+1)``).
@@ -248,12 +250,16 @@ def add_sequence_features(feats: pl.DataFrame, *, return_as_pandas: bool = False
     df = feats.sort(["game_pk", "pitcher", "at_bat_number", "pitch_number"])
 
     pa_keys: list[str] = ["game_pk", "pitcher", "at_bat_number"]
+    # Sorted neighbors are not necessarily consecutive pitches. Neither
+    # endpoint may be ambiguous, even if the duplicate sorts after this row.
+    number = pl.col("pitch_number")
+    adjacent = (number.diff() == 1) & number.is_unique() & number.is_unique().shift(1)
+    if "batter" in df.columns:
+        adjacent &= pl.col("batter") == pl.col("batter").shift(1)
+    valid = df.select(pl.all_horizontal(pl.col(pa_keys).is_not_null()) & adjacent.over(pa_keys)).to_series()
     df = df.with_columns(
-        pl.col("pitch_type").shift(1).over(pa_keys).alias("prev_pitch_type"),
-        pl.col("release_pos_x").shift(1).over(pa_keys).alias("prev_release_pos_x"),
-        pl.col("release_pos_z").shift(1).over(pa_keys).alias("prev_release_pos_z"),
-        pl.col("plate_x").shift(1).over(pa_keys).alias("prev_plate_x"),
-        pl.col("plate_z").shift(1).over(pa_keys).alias("prev_plate_z"),
+        pl.when(valid).then(pl.col(name).shift(1).over(pa_keys)).alias(f"prev_{name}")
+        for name in ("pitch_type", "release_pos_x", "release_pos_z", "plate_x", "plate_z")
     )
 
     game_keys: list[str] = ["game_pk", "pitcher"]

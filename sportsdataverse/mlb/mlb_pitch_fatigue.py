@@ -82,7 +82,7 @@ def tto_penalty_table(feats: pl.DataFrame, *, return_as_pandas: bool = False) ->
 
 
 def add_velo_drop_from_start(feats: pl.DataFrame) -> pl.DataFrame:
-    """Add ``velo_drop_from_start`` = this-game first-pitch fastball velo minus current velo.
+    """Add ``velo_drop_from_start`` = this-game first-pitch velo minus current velo.
 
     Positive values mean velocity has dropped since the pitcher's first pitch
     of the game (a fatigue signal). Computed within ``(game_pk, pitcher)``,

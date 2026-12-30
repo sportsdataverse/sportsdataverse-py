@@ -258,3 +258,39 @@ def test_run_values_align_through_every_inning_boundary(league):
     for broken in (pl.concat([state, state.head(1)]), state.with_columns(pl.lit(None).alias("play_seq"))):
         with pytest.raises(ValueError, match="present and unique"):
             _run_values(broken, matrix)
+
+
+def test_separate_and_combined_games_have_identical_run_values():
+    baseball, matrix, _ = _fitted("college_baseball")
+    softball, _, _ = _fitted("college_softball")
+    # Hold the lookup fixed to test boundaries, not the effect of refitting.
+    games = [baseball, softball]
+    expected = pl.concat([_run_values(game, matrix) for game in games]).sort("game_id", "play_seq")
+    actual = _run_values(pl.concat(games).reverse(), matrix)
+    assert actual.equals(expected)
+    assert actual.group_by("game_id").last()["re_after"].to_list() == [0.0, 0.0]
+
+
+@pytest.mark.parametrize("league,innings", [("college_baseball", 9), ("college_softball", 7)])
+def test_public_wpa_follows_home_expectancy_across_side_changes(league, innings):
+    from sportsdataverse.baseball.college_baseball.college_baseball_re import college_baseball_wpa as baseball
+    from sportsdataverse.baseball.college_softball.college_softball_re import college_softball_wpa as softball
+    from sportsdataverse.mlb._win_expectancy_model import add_home_win_exp
+
+    state, _, spec = _fitted(league)
+    public = baseball if league == "college_baseball" else softball
+    results = pl.DataFrame([spec["results"]])
+    # Compute remaining runs directly from the end-of-half scoreboard,
+    # then difference pre-play home probabilities through the recorded home win.
+    oracle = state.sort("play_seq").with_columns(
+        pl.col("play_seq").alias("at_bat_index"),
+        pl.col("outs").alias("outs_start"),
+        (pl.col("runs_after").last().over("inning", "half") - pl.col("runs_before")).alias("runs_rest_of_inning"),
+    )
+    we = add_home_win_exp(oracle, default_innings=innings, prior_weight=100.0)["home_win_exp"].to_list()
+    expected = [after - before for before, after in zip(we, [*we[1:], 1.0])]
+    out = public(state=state.reverse(), results=results).sort("play_seq")
+    assert out["play_seq"].to_list() == oracle["play_seq"].to_list()
+    assert out["wpa"].to_list() == pytest.approx(expected)
+    pandas_out = public(state=state, results=results, return_as_pandas=True)
+    assert pl.from_pandas(pandas_out).sort("play_seq").equals(out)
