@@ -19,8 +19,9 @@ import csv
 import json
 import re
 import sys
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Tuple
+from typing import Any
 
 import yaml
 
@@ -74,7 +75,7 @@ def trim(node: Any, key: str = "") -> Any:
     return out
 
 
-def _shape(parsed: Any) -> Dict[str, List[Tuple[str, str]]]:
+def _shape(parsed: Any) -> dict[str, list[tuple[str, str]]]:
     frames = parsed if isinstance(parsed, dict) else {"": parsed}
     return {name: [(c, str(t)) for c, t in df.schema.items()] for name, df in frames.items()}
 

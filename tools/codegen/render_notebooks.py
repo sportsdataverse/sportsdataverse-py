@@ -37,7 +37,7 @@ import sys
 import tempfile
 import unicodedata
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from nbformat import NotebookNode
@@ -183,7 +183,7 @@ def _clean_outputs(nb: NotebookNode) -> None:
         cell["outputs"] = kept
 
 
-def _fix_links(body: str, anchor_map: Optional[dict] = None) -> str:
+def _fix_links(body: str, anchor_map: dict | None = None) -> str:
     """Rewrite notebook cross-reference links so they resolve from the rendered page.
 
     The source notebooks live in ``examples/notebooks/`` and link siblings as
@@ -268,7 +268,7 @@ def _plain(md: str) -> str:
     return " ".join(text.split())
 
 
-def _description(stem: str, limit: int = 200) -> Optional[str]:
+def _description(stem: str, limit: int = 200) -> str | None:
     """The page's meta description: the first paragraph of the notebook's first markdown cell, as plain text.
 
     Without it Docusaurus took the notebook-links line, whose underscores it read as emphasis ("04nbaintro.ipynb")."""
@@ -317,7 +317,7 @@ def _with_links(stem: str, body: str) -> str:
     return f"{head}\n\n{line}\n{rest}" if head.startswith("# ") else f"{line}\n\n{body}"
 
 
-def _relink(text: str, stem: str, label: str, position: int, anchor_map: Optional[dict] = None) -> str:
+def _relink(text: str, stem: str, label: str, position: int, anchor_map: dict | None = None) -> str:
     """A committed page with its head (frontmatter, notebook links) rebuilt, without executing anything.
 
     ``generate.py`` calls this on every committed tutorial page with the anchor map of the pages it is

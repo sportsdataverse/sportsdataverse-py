@@ -23,9 +23,9 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 from collections.abc import Mapping
-from typing import Any, Dict, List, Tuple
+from pathlib import Path
+from typing import Any
 
 import yaml
 from gen_soccer_common import refs_root, write_yaml
@@ -66,7 +66,7 @@ _PYTYPE = {"integer": "int", "string": "str", "boolean": "bool"}
 # Representative example values (docs only), keyed by snake-cased path-param name.
 # Sourced from the committed capture manifest (person 89617, org 1867, recruitment
 # 270036, football-2025).
-_EXAMPLE: Dict[str, Any] = {
+_EXAMPLE: dict[str, Any] = {
     "person_key": 89617,
     "player_key": 89617,
     "ps_key": 89617,
@@ -165,11 +165,11 @@ def _row_schema(op: dict, spec: dict) -> dict:
     return schema
 
 
-def _spec_types(spec: dict, schema: dict, prefix: str = "", seen: frozenset = frozenset()) -> Dict[str, str]:
+def _spec_types(spec: dict, schema: dict, prefix: str = "", seen: frozenset = frozenset()) -> dict[str, str]:
     """``{column: json type}`` for a row schema's leaves, named the way ``parse_on3_rdb``
     flattens them (``json_normalize(sep="_")`` then ``underscore``). Used only to type a
     captured column that is all-null in its capture."""
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for name, pv in schema.get("properties", {}).items():
         pv = pv or {}
         if len(pv.get("allOf") or []) == 1:
@@ -183,7 +183,7 @@ def _spec_types(spec: dict, schema: dict, prefix: str = "", seen: frozenset = fr
     return out
 
 
-def _captured_columns(short: str, spec_types: Dict[str, str]) -> List[Dict[str, str]]:
+def _captured_columns(short: str, spec_types: dict[str, str]) -> list[dict[str, str]]:
     """Columns ``parse_on3_rdb`` emits on the committed capture (``[]`` when there is
     none, or it parses to no columns). An all-null column carries no type signal, so
     it takes the response type's declared type."""
@@ -240,17 +240,17 @@ def _unverified_reason(short: str, op: dict, spec: dict) -> str:
     return f"{why}; {_MEASURED}"
 
 
-def _schema(short: str, op: dict, spec: dict) -> Dict[str, Any]:
+def _schema(short: str, op: dict, spec: dict) -> dict[str, Any]:
     """Returns-schema from the committed capture; else no columns, marked ``unverified``."""
-    doc: Dict[str, Any] = {"schema": short, "kind": "dataframe"}
+    doc: dict[str, Any] = {"schema": short, "kind": "dataframe"}
     doc["columns"] = _captured_columns(short, _spec_types(spec, _row_schema(op, spec)))
     if not doc["columns"]:
         doc["unverified"] = _unverified_reason(short, op, spec)
     return doc
 
 
-def _path_params(path: str) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
+def _path_params(path: str) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     for tok in _TOKEN.findall(path):
         name = _snake_token(tok)
         out.append({"name": name, "type": "str" if name == "sport_slug" else "int", "required": True})
@@ -299,12 +299,12 @@ def _extend_query(short: str, qps: list[dict]) -> None:
             qps.append({"name": name, "query_key": wire, "type": kind})
 
 
-def _endpoint_entry(path: str, op: dict, spec: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict, spec: dict) -> dict[str, Any]:
     is_v2 = path.startswith("/rdb/v2")
     short = _short_from_path(path)
     pps = _path_params(path)
     path_names = {p["name"] for p in pps}
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": op.get("summary") or f"GET {path}",
         "path": _emit_path(path, is_v2),
@@ -328,7 +328,7 @@ def _endpoint_entry(path: str, op: dict, spec: dict) -> Dict[str, Any]:
     return entry
 
 
-def _usable_ops(spec: dict) -> List[Tuple[str, dict]]:
+def _usable_ops(spec: dict) -> list[tuple[str, dict]]:
     return sorted(
         ((path, ops["get"]) for path, ops in spec["paths"].items() if "get" in ops and _usable(ops["get"])),
         key=lambda pv: _short_from_path(pv[0]),

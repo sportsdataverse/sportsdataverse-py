@@ -48,7 +48,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import polars as pl
 import yaml
@@ -148,7 +148,7 @@ _PARAM_DOCS = {("league_game_ids_by_date", "dates"): "Date (YYYY-MM-DD)."}
 
 #: A call that answered on 2026-12-26, for the queries whose committed response is that call's.
 _COLLEGE_2025 = {"season": 2025, "league": "ncaaf", "league_structure": "ncaaf.struct.div.1", "count": 25}
-_EXAMPLE_ARGS: Dict[str, Dict[str, Any]] = {
+_EXAMPLE_ARGS: dict[str, dict[str, Any]] = {
     "league_game_ids": {"league": "nfl", "count": "20"},
     "league_game_ids_by_date": {"leagues": "nfl", "dates": "2026-12-24"},
     "league_injuries": {"league_id": "nfl"},
@@ -181,7 +181,7 @@ def _short(tail: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _descend(key: str, node: dict) -> Tuple[str, dict, List[str]]:
+def _descend(key: str, node: dict) -> tuple[str, dict, list[str]]:
     """Walk down single-key wrapper levels to the schema of one output ROW.
 
     Yahoo wraps its rows in one or more single-key envelopes:
@@ -214,14 +214,14 @@ def _descend(key: str, node: dict) -> Tuple[str, dict, List[str]]:
     return key, node if isinstance(node, dict) else {}, path
 
 
-def _flat_cols(obj: dict, prefix: str = "") -> List[Dict[str, str]]:
+def _flat_cols(obj: dict, prefix: str = "") -> list[dict[str, str]]:
     """Flatten a row schema's properties the way ``json_normalize(sep="_")`` does.
 
     Nested OBJECTS with declared properties are flattened into ``parent_child``
     columns (matching the parser); arrays and untyped nodes stay one stringified
     ``character`` column.
     """
-    cols: List[Dict[str, str]] = []
+    cols: list[dict[str, str]] = []
     seen: set = set()
     for name, pv in (obj or {}).get("properties", {}).items():
         pv = pv if isinstance(pv, dict) else {}
@@ -235,7 +235,7 @@ def _flat_cols(obj: dict, prefix: str = "") -> List[Dict[str, str]]:
         seen.add(col)
         cols.append({"name": col, "type": _DTYPE.get(pv.get("type") or "unknown", "character"), "description": ""})
     # de-duplicate across recursion levels, first occurrence wins
-    out: List[Dict[str, str]] = []
+    out: list[dict[str, str]] = []
     taken: set = set()
     for c in cols:
         if c["name"] in taken:
@@ -245,7 +245,7 @@ def _flat_cols(obj: dict, prefix: str = "") -> List[Dict[str, str]]:
     return out
 
 
-def _data_props(op: dict, spec: dict) -> Optional[Dict[str, Any]]:
+def _data_props(op: dict, spec: dict) -> dict[str, Any] | None:
     """The ``data`` object's properties for an op's 200 response, or ``None``.
 
     ``None`` means the spec declares a bare ``{"type": "object"}`` (five queries
@@ -260,13 +260,13 @@ def _data_props(op: dict, spec: dict) -> Optional[Dict[str, Any]]:
     return data.get("properties") or None
 
 
-def _capture(short: str) -> Optional[dict]:
+def _capture(short: str) -> dict | None:
     """The committed real response of a query, ``None`` when there is none."""
     path = CAPTURES / f"{short}.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def _is_multi(short: str, props: Optional[Dict[str, Any]]) -> bool:
+def _is_multi(short: str, props: dict[str, Any] | None) -> bool:
     """Whether a query's ``data`` holds more than one collection, by the spec or by its response.
 
     Either is enough: a response can lack a collection another sport's has, and the spec knows
@@ -275,7 +275,7 @@ def _is_multi(short: str, props: Optional[Dict[str, Any]]) -> bool:
     return len(props or {}) > 1 or len((_capture(short) or {}).get("data") or {}) > 1
 
 
-def _observed_cols(df: pl.DataFrame, spec_cols: List[Dict[str, str]]) -> List[Dict[str, str]]:
+def _observed_cols(df: pl.DataFrame, spec_cols: list[dict[str, str]]) -> list[dict[str, str]]:
     """One parsed frame's columns, in order; a column with no value in the response keeps the spec's type."""
     spec_type = {c["name"]: c["type"] for c in spec_cols}
     cols = []
@@ -297,7 +297,7 @@ def _observed_cols(df: pl.DataFrame, spec_cols: List[Dict[str, str]]) -> List[Di
     return cols
 
 
-def _captured_doc(short: str, props: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def _captured_doc(short: str, props: dict[str, Any] | None) -> dict[str, Any] | None:
     """The returns-schema of a query as its parser reads the committed response; ``None`` without one."""
     raw = _capture(short)
     if raw is None:
@@ -313,7 +313,7 @@ def _captured_doc(short: str, props: Optional[Dict[str, Any]]) -> Optional[Dict[
     return {"schema": short, "kind": "frames", "frames": frames}
 
 
-def _schema_doc(short: str, props: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _schema_doc(short: str, props: dict[str, Any] | None) -> dict[str, Any]:
     """Build the returns-schema document for one shangrila endpoint."""
     captured = _captured_doc(short, props)
     if captured is not None:
@@ -340,7 +340,7 @@ _TENNIS_ID = "Yahoo tournament id (e.g. ``65`` for Wimbledon), the ``tournament_
 
 #: What the spec cannot say about the five tennis queries: the parser that reaches the matches, a call that answers,
 #: and what each argument does. Every statement was checked on live calls, 2026-12-23.
-_TENNIS: Dict[str, Dict[str, Any]] = {
+_TENNIS: dict[str, dict[str, Any]] = {
     "tennis_tournament": {
         "summary": "One tennis tournament's draws, men's, women's and mixed -> one row per match",
         "parser": "parse_yahoo_tennis_matches",
@@ -396,14 +396,14 @@ def _is_match_rows(short: str) -> bool:
     return _TENNIS.get(short, {}).get("parser") == "parse_yahoo_tennis_matches"
 
 
-def _tennis_matches_doc() -> Dict[str, Any]:
+def _tennis_matches_doc() -> dict[str, Any]:
     """The match rows' returns-schema, read off the parser's own so the two cannot differ."""
     types = {pl.String: "character", pl.Int64: "integer"}
     columns = [{"name": n, "type": types[t], "description": ""} for n, t in YAHOO_TENNIS_MATCHES_SCHEMA.items()]
     return {"schema": _TENNIS_MATCHES, "kind": "dataframe", "columns": columns}
 
 
-def _apply_tennis(entry: Dict[str, Any]) -> None:
+def _apply_tennis(entry: dict[str, Any]) -> None:
     """Write :data:`_TENNIS` over a generated endpoint entry; an argument it does not describe is an error."""
     extra = _TENNIS.get(entry["short"])
     if extra is None:
@@ -425,12 +425,12 @@ def _apply_tennis(entry: Dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _tables(short: str, props: Optional[Dict[str, Any]]) -> List[str]:
+def _tables(short: str, props: dict[str, Any] | None) -> list[str]:
     """The tables a multi-collection query can return: its response's, then those only the spec has."""
     return list(dict.fromkeys(underscore(k) for k in [*((_capture(short) or {}).get("data") or {}), *(props or {})]))
 
 
-def _row_path(data: Dict[str, Any]) -> str:
+def _row_path(data: dict[str, Any]) -> str:
     """The dotted key path to the rows of a single-collection response (the parser's descent, naming the keys)."""
     path: list[str] = []
     node: object = data
@@ -445,7 +445,7 @@ def _row_path(data: Dict[str, Any]) -> str:
         node = inner
 
 
-def _summary(op: dict, qname: str, props: Optional[Dict[str, Any]]) -> str:
+def _summary(op: dict, qname: str, props: dict[str, Any] | None) -> str:
     """Prefer the spec summary; replace the bare ``shangrila: X`` stub with the
     query name plus the collection(s) the parser will surface."""
     short = _short(qname)
@@ -466,15 +466,15 @@ def _summary(op: dict, qname: str, props: Optional[Dict[str, Any]]) -> str:
     return f"Yahoo shangrila persisted query `{qname}` -> one row per `{'.'.join(path)}` entry"
 
 
-def _shangrila_entries(spec: dict) -> List[Dict[str, Any]]:
-    entries: List[Dict[str, Any]] = []
+def _shangrila_entries(spec: dict) -> list[dict[str, Any]]:
+    entries: list[dict[str, Any]] = []
     for path in sorted(spec["paths"]):
         op = spec["paths"][path]["get"]
         qname = path[len(_SHANGRILA_PREFIX) :]
         short = _short(qname)
         props = _data_props(op, spec)
         multi = _is_multi(short, props)
-        entry: Dict[str, Any] = {
+        entry: dict[str, Any] = {
             "short": short,
             "summary": _summary(op, qname, props),
             "path": f"/{qname}",

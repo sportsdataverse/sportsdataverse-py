@@ -86,3 +86,26 @@ def test_the_nba_cup_filter_is_nba_only():
     assert "playerdashptshotdefend" not in nba  # HTTP 500 with the filter
     for stem in ("wnba_stats", "nbagl_stats"):
         assert not [name for name, e in _endpoints(stem).items() if "ISTRound" in _query_keys(e)]
+
+
+@pytest.mark.parametrize(("stem", "count"), [("nba_stats", 13), ("wnba_stats", 4)])
+def test_generated_season_parameters_keep_the_published_wire_defaults(stem, count):
+    """Descriptions should never overwrite the default sent to the server."""
+    from tools.codegen import gen_nba_stats as gen
+
+    cfg = gen.STEMS[stem]
+    committed = _endpoints(stem)
+    checked = 0
+    for ep in gen._stats_eps(cfg["league_id"]):
+        slug = ep["slug"]
+        if slug not in gen._ITG_DOCS[stem]:
+            continue
+        published = committed[slug]
+        actual = gen._endpoint_entry(ep, stem, cfg["default_league"], published["parser"], gen.parsed_sets(stem, slug))
+        expected = {p["query_key"]: p for p in published["extra_params"]}
+        for param in actual["extra_params"]:
+            name = param["query_key"]
+            if name in ("Season", "SeasonType"):
+                assert param == expected[name], (stem, slug, name)
+                checked += 1
+    assert checked == count

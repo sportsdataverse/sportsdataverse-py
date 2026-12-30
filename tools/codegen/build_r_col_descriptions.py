@@ -39,7 +39,6 @@ import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Optional
 
 import yaml
 
@@ -85,7 +84,7 @@ OUTPUT = ROOT / "tools" / "codegen" / "r_column_descriptions.yaml"
 _ROXYGEN_RE = re.compile(r"^[^#]*#'(.*)$")
 
 
-def _strip_roxygen(line: str) -> Optional[str]:
+def _strip_roxygen(line: str) -> str | None:
     """Return the payload of an active roxygen line, or None if not roxygen."""
     m = _ROXYGEN_RE.match(line)
     if m is None:

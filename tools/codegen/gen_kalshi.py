@@ -22,7 +22,7 @@ Run: ``python tools/codegen/gen_kalshi.py``
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -47,7 +47,7 @@ STEM = "kalshi"
 
 # Wrapper short per spec path. Every spec path must be listed (asserted below) so
 # a route added upstream fails loudly instead of inventing a name.
-_SHORTS: Dict[str, str] = {
+_SHORTS: dict[str, str] = {
     "/exchange/status": "exchange_status",
     "/series": "series_list",
     "/series/{series_ticker}": "series",
@@ -60,11 +60,11 @@ _SHORTS: Dict[str, str] = {
 }
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short = _SHORTS[path]
-    path_params: List[Dict[str, Any]] = []
-    extra_params: List[Dict[str, Any]] = []
-    example_args: Dict[str, Any] = {}
+    path_params: list[dict[str, Any]] = []
+    extra_params: list[dict[str, Any]] = []
+    example_args: dict[str, Any] = {}
     for prm in op.get("parameters", []):
         name = prm["name"]
         desc = str(prm.get("description") or "").strip()
@@ -93,7 +93,7 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
             example_args[underscore(name)] = str(prm["example"])
     # Review Focus 1: the module renderer substitutes {league}/{sport} as ESPN slugs.
     assert not {"league", "sport"} & {p["name"] for p in path_params}, path
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": (op.get("summary") or f"Fetch {path}").rstrip(".") + ".",
         "path": path,
@@ -155,7 +155,7 @@ def main() -> None:
     for path, _op in ops:
         short = _SHORTS[path]
         capture = capture_for(refs, path)
-        schema: Dict[str, Any] = {"schema": short, "kind": "dataframe"}
+        schema: dict[str, Any] = {"schema": short, "kind": "dataframe"}
         if capture is None:
             unverified += 1
             schema["unverified"] = f"no committed capture in the reference checkout's {STEM}/captures"
