@@ -311,6 +311,19 @@ def test_turnover_type(text: str, kind: str | None) -> None:
     assert parse_yahoo_basketball_pbp(_game([play]))[0]["turnover_type"] == kind
 
 
+def test_correction_clock_cutoff_and_missing_clock() -> None:
+    from sportsdataverse._yahoo_basketball import _near
+
+    plays = {row["play_id"]: row for row in parse_yahoo_basketball_pbp(_load("nba.g.2026022601"))}
+    earlier, final = plays[112839001], plays[112901000]
+    assert earlier["clock_seconds"] - final["clock_seconds"] == 4
+    assert _near(earlier, final) is True
+    assert earlier["is_repeat"] and not final["is_repeat"]
+    assert _near(plays[91679001], plays[91764000]) is False  # five seconds
+    assert _near(dict(earlier, clock_seconds=None), final) is True
+    assert _near(final, dict(earlier, clock_seconds=None)) is True
+
+
 def test_clock_seconds() -> None:
     rows = parse_yahoo_basketball_pbp(_game([_foul(1, "3:45"), _foul(2, ":44.1", 8), _foul(3, "", 2)]))
     assert [r["clock_seconds"] for r in rows] == [225.0, 44.1, None]

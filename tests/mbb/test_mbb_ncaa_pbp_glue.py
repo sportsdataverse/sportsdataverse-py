@@ -526,6 +526,10 @@ def test_wisconsin_overtime_shot_credits() -> None:
     assert [p.code for p in starters.players[:5]] == ["AlBieliauska", "JoBlackwell", "NiBoyd", "AnRohde", "NoWinter"]
     good, bad = create_lineup_data(pbp.name, plays, box, format_version=1)
     shots = create_shot_event_data(chart.name, chart.read_text(encoding="utf-8"), box)
+    assert len(shots) == 136
+    assert shots[0].player.code == "NoWinter"
+    assert math.isclose(shots[0].min, 20 / 60)
+    assert all(shot.geo is not None for shot in shots)
     enriched = enrich_shot_events_with_pbp(shots, events, good, bad, box)
     assert (len(events), len(good), len(bad), len(enriched)) == (502, 23, 1, 136)
     # Two simultaneous substitutions at 16:21 in the first half produce one 118-second stint.

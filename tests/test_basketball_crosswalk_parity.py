@@ -203,6 +203,20 @@ def test_wbb_team_crosswalk_parity() -> None:
     same(got, want, ["espn_team_id"])
 
 
+def test_wbb_explicit_empty_directories_keep_the_espn_anchor(monkeypatch) -> None:
+    want = golden("wbb_team")
+    monkeypatch.setattr(wbb_crosswalk, "espn_team_directory", lambda *a, **kw: espn_from(want))
+
+    def unexpected_fetch(*args, **kwargs):
+        pytest.fail("explicit empty directories must skip the provider")
+
+    monkeypatch.setattr(wbb_crosswalk, "fox_season_teams", unexpected_fetch)
+    monkeypatch.setattr(wbb_crosswalk, "torvik_teams", unexpected_fetch)
+    teams = wbb_crosswalk.wbb_team_crosswalk(SEASON, fox=pl.DataFrame(), bart=pl.DataFrame())
+    assert teams["espn_team_id"].to_list() == want["espn_team_id"].to_list()
+    assert (teams["match_method"] == "espn_only").all()
+
+
 def test_mbb_team_crosswalk_parity() -> None:
     want = golden("mbb_team")
     got = mbb_crosswalk._assemble_team_crosswalk(
@@ -592,13 +606,19 @@ def test_wnba_player_crosswalk_parity() -> None:
     assert lost == UNRECOVERABLE["wnba"], f"unreconstructable rejected-best rows moved: {lost}"
 
 
-def test_nba_rosters_keep_espn_players_when_stats_does_not_match(monkeypatch) -> None:
+@pytest.mark.parametrize(
+    "prefix,module,build",
+    [
+        ("nba", nba_crosswalk, nba_crosswalk.nba_player_crosswalk),
+        ("wnba", wnba_crosswalk, wnba_crosswalk.wnba_player_crosswalk),
+    ],
+)
+def test_pro_rosters_keep_espn_players_when_stats_does_not_match(monkeypatch, prefix, module, build) -> None:
     from sportsdataverse import _crosswalk_basketball_sources as sources
-    from sportsdataverse.nba import nba_crosswalk
 
-    roster = golden("nba_player")
-    teams = golden("nba_team")
-    monkeypatch.setattr(nba_crosswalk, "nba_team_crosswalk", lambda **_: teams)
+    roster = golden(f"{prefix}_player")
+    teams = golden(f"{prefix}_team")
+    monkeypatch.setattr(module, f"{prefix}_team_crosswalk", lambda **_: teams)
 
     def espn_roster(league, team_id, *args, **kwargs):
         team = roster.filter(pl.col("espn_team_id") == team_id)
@@ -613,14 +633,14 @@ def test_nba_rosters_keep_espn_players_when_stats_does_not_match(monkeypatch) ->
     monkeypatch.setattr(sources, "espn_rosters", espn_roster)
     monkeypatch.setattr(sources, "stats_rosters", lambda *_args, **_kwargs: pl.DataFrame())
     monkeypatch.setattr(sources, "fox_rosters", fox_roster)
-    unmatched = nba_crosswalk.nba_player_crosswalk(SEASON)
+    unmatched = build(SEASON)
     assert unmatched.height == roster.height
-    assert unmatched["nba_player_id"].null_count() == roster.height
+    assert unmatched[f"{prefix}_player_id"].null_count() == roster.height
     assert (unmatched["match_method"] == "unmatched").all()
     assert unmatched["fox_athlete_id"].is_not_null().any()
 
     monkeypatch.setattr(sources, "espn_rosters", lambda *_args, **_kwargs: pl.DataFrame())
-    empty = nba_crosswalk.nba_player_crosswalk(SEASON)
+    empty = build(SEASON)
     assert empty.is_empty()
     assert empty.columns == unmatched.columns
 

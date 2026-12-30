@@ -217,8 +217,8 @@ def _v1_team_finder(doc: BeautifulSoup) -> list[str]:
 
 
 def _v1_shot_event_finder(doc: BeautifulSoup) -> list[Tag]:
-    """``circle.shot``."""
-    return doc.select("circle.shot")
+    """Collect shot circles in document order for both SVG and converted script data."""
+    return list(doc.select("circle.shot"))
 
 
 #: Raw ``<script>...</script>`` blocks, wrapper included (mirrors JSoup
@@ -858,6 +858,27 @@ def transform_shot_location(
     )
 
 
+def _locate_shot(
+    shot: ShotEvent, ascending_time: float, effective_switch: bool, shooting_left: bool
+) -> tuple[ShotEvent, float]:
+    """Return the selected shot location and the original distance used to detect a flipped period."""
+    x, y, alt_x, alt_y = transform_shot_location(shot.loc.x, shot.loc.y, effective_switch, shooting_left, shot.is_off)
+    dist = math.sqrt(x * x + y * y)
+    alt_dist = math.sqrt(alt_x * alt_x + alt_y * alt_y)
+
+    if (dist < 1.2 * alt_dist) or (shot.min < 0.1):
+        # (the 1.2x means if the 2 are close we trust the original more)
+        trans_shot = replace(shot, loc=ShotLocation(x, y), dist=dist, min=ascending_time)
+    else:
+        trans_shot = replace(shot, loc=ShotLocation(alt_x, alt_y), dist=alt_dist, min=ascending_time)
+
+    # Fake geo for the shot (feet -> a synthetic lat/lon offset).
+    shot_lat = _BASE_LAT + (trans_shot.loc.y / _EARTH_RADIUS_M) * _180_OVER_PI
+    eff_radius = _EARTH_RADIUS_M * math.cos(shot_lat * _PI_OVER_180)
+    shot_lon = _BASE_LON + (trans_shot.loc.x / eff_radius) * _180_OVER_PI
+    return replace(trans_shot, geo=ShotGeo(lat=shot_lat, lon=shot_lon)), dist
+
+
 def phase1_shot_event_enrichment(
     sorted_very_raw_events: list[tuple[int, ShotEvent]],
     second_half_override: set[int] | None = None,
@@ -916,29 +937,13 @@ def phase1_shot_event_enrichment(
         flip_this_period = second_half_override is not None and period in second_half_override
         effective_switch = (not second_half_switch) if flip_this_period else second_half_switch
 
-        x, y, alt_x, alt_y = transform_shot_location(
-            shot.loc.x, shot.loc.y, effective_switch, team_shooting_left_in_first_period, shot.is_off
-        )
-        dist = math.sqrt(x * x + y * y)
-        alt_dist = math.sqrt(alt_x * alt_x + alt_y * alt_y)
-
-        if (dist < 1.2 * alt_dist) or (shot.min < 0.1):
-            # (the 1.2x means if the 2 are close we trust the original more)
-            trans_shot = replace(shot, loc=ShotLocation(x, y), dist=dist, min=ascending_time)
-        else:
-            trans_shot = replace(shot, loc=ShotLocation(alt_x, alt_y), dist=alt_dist, min=ascending_time)
-
-        # Fake geo for the shot (feet -> a synthetic lat/lon offset).
-        shot_lat = _BASE_LAT + (trans_shot.loc.y / _EARTH_RADIUS_M) * _180_OVER_PI
-        eff_radius = _EARTH_RADIUS_M * math.cos(shot_lat * _PI_OVER_180)
-        shot_lon = _BASE_LON + (trans_shot.loc.x / eff_radius) * _180_OVER_PI
-        trans_shot_with_geo = replace(trans_shot, geo=ShotGeo(lat=shot_lat, lon=shot_lon))
+        enriched, dist = _locate_shot(shot, ascending_time, effective_switch, team_shooting_left_in_first_period)
 
         total_shots[period] = total_shots.get(period, 0) + 1
         if dist > _LONG_DISTANCE:
             long_shots[period] = long_shots.get(period, 0) + 1
 
-        shots.append(trans_shot_with_geo)
+        shots.append(enriched)
 
     # (use "dist" to look for long shots -- systematically bad periods
     # where the court is flipped show up as mostly-implausible distances)

@@ -810,6 +810,18 @@ def _player_rows(pbp: pl.DataFrame, box: pl.DataFrame | None, teams: pl.Series) 
     return counted.join(sc, on=key, how="full", coalesce=True)
 
 
+def _with_participation(counted: pl.DataFrame, box: pl.DataFrame | None) -> pl.DataFrame:
+    """Keep the box roster and minutes, or just the players in the events without a box."""
+    key = ["athlete_id", "team_id"]
+    if box is None:
+        return counted.sort(key).with_columns(pl.lit(None, dtype=pl.Float64).alias("minutes"))
+    minutes = pl.col("minutes").cast(pl.Float64) if "minutes" in box.columns else pl.lit(None, dtype=pl.Float64)
+    players = box.select(
+        pl.col("athlete_id").cast(pl.Int32), pl.col("team_id").cast(pl.Int32), minutes.alias("minutes")
+    )
+    return players.join(counted, on=key, how="left", maintain_order="left")
+
+
 def player_game_splits(
     pbp: pl.DataFrame,
     player_box: pl.DataFrame | None = None,
@@ -877,7 +889,6 @@ def player_game_splits(
         return pl.DataFrame(schema=_PLAYER_SPLITS_SCHEMA)
     if pbp.height and pbp["game_id"].n_unique() > 1:
         raise ValueError(f"player_game_splits reads one game; got {pbp['game_id'].n_unique()} game_id values")
-    key = ["athlete_id", "team_id"]
     team = pl.DataFrame(schema={"team_id": pl.Int32, "possessions": pl.Int64})
     counted = pl.DataFrame(schema={"athlete_id": pl.Int32, "team_id": pl.Int32})
     src = pbp if pbp.height else box
@@ -886,14 +897,7 @@ def player_game_splits(
     if pbp.height:
         team = team_game_splits(pbp, league=lg, regulation_periods=regulation_periods).select("team_id", "possessions")
         counted = _player_rows(pbp, box, team["team_id"])
-    if box is not None:
-        minutes = pl.col("minutes").cast(pl.Float64) if "minutes" in box.columns else pl.lit(None, dtype=pl.Float64)
-        players = box.select(
-            pl.col("athlete_id").cast(pl.Int32), pl.col("team_id").cast(pl.Int32), minutes.alias("minutes")
-        )
-        counted = players.join(counted, on=key, how="left", maintain_order="left")  # the box's players only
-    else:
-        counted = counted.sort(key).with_columns(pl.lit(None, dtype=pl.Float64).alias("minutes"))
+    counted = _with_participation(counted, box)
     out = counted.join(
         team.with_columns(pl.col("team_id").cast(pl.Int32)), on="team_id", how="left", maintain_order="left"
     )

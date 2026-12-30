@@ -8,7 +8,7 @@ import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas, _download_json
-from sportsdataverse._espn_schedule import _schedule_frame, _scoreboard_event
+from sportsdataverse._espn_schedule import _schedule_frame, _schedule_team, _scoreboard_event
 from sportsdataverse.dl_utils import _DownloadOptionsWithHeaders, download
 from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 from sportsdataverse.errors import SeasonNotFoundError
@@ -136,33 +136,15 @@ def scoreboard_event_parsing(event: dict[str, _Any]) -> dict[str, _Any]:
             dicts (with ``score``, ``winner``, ``currentRank``, ``linescores``, ``records``),
             ``notes_type`` / ``notes_headline`` and ``broadcast_market`` / ``broadcast_name``,
             and loses ``competitors``, ``broadcasts``, ``notes``, ``odds``, ``leaders`` and the
-            other nested blocks the schedule frame does not use.
+            other nested blocks the schedule frame does not use. An absent poll
+            rank defaults to 99. Missing venue and tournament seed details are
+            not inferred from rank or team order.
     """
     return _scoreboard_event(event, __extract_home_away)
 
 
 def __extract_home_away(event: dict[str, _Any], arg1: int, arg2: str) -> dict[str, _Any]:
-    competition = event["competitions"][0]
-    competitor = competition.get("competitors")[arg1]
-    team = competitor.get("team")
-    competition[arg2] = team
-    team["score"] = competitor.get("score")
-    team["winner"] = competitor.get("winner")
-    competitor.setdefault("winner", False)
-    team["currentRank"] = competitor.get("curatedRank", {}).get("current", 99)
-    # The men's schedule uses two halves, unlike the four quarters in WBB.
-    team["linescores"] = competitor.get("linescores", [{"value": 0}, {"value": 0}])
-    competitor.setdefault("linescores", [{"value": 0}, {"value": 0}])
-    team["records"] = competitor.get(
-        "records",
-        [
-            {"abbreviation": "Game", "name": "overall", "summary": "0-0", "type": "total"},
-            {"abbreviation": "null", "name": "Home", "summary": "0-0", "type": "home"},
-            {"abbreviation": "null", "name": "Road", "summary": "0-0", "type": "road"},
-            {"abbreviation": "null", "name": "vs. Conf.", "summary": "0-0", "type": "vsconf"},
-        ],
-    )
-    return event
+    return _schedule_team(event, arg1, arg2, college=True, periods=2)
 
 
 def espn_mbb_calendar(

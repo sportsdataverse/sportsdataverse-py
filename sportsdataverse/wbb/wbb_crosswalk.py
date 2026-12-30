@@ -179,6 +179,38 @@ def _bart_keys(values: list[str | None]) -> list[str]:
     return [normalize_college_team(v) for v in _apply_bart_alias(values)]
 
 
+def _fox_team_candidates(fox: pl.DataFrame | None) -> pl.DataFrame:
+    """Resolve aliases before retaining the first provider row for each school."""
+    if fox is None or fox.is_empty():
+        return pl.DataFrame(
+            schema={"fox_team_id": pl.Utf8, "fox_team_name": pl.Utf8, "fox_section": pl.Utf8, "fox_key": pl.Utf8}
+        )
+    keys = _apply_fox_alias([normalize_team(v) for v in fox["fox_team_name"].to_list()])
+    return (
+        fox.select(
+            str_id(fox, "fox_team_id"),
+            pl.col("fox_team_name").cast(pl.Utf8),
+            pl.col("fox_section").cast(pl.Utf8),
+        )
+        .with_columns(pl.Series("fox_key", keys, dtype=pl.Utf8))
+        .unique(subset=["fox_key"], keep="first", maintain_order=True)
+    )
+
+
+def _bart_team_candidates(bart: pl.DataFrame | None) -> pl.DataFrame:
+    """Keep the first Torvik spelling and conference for each normalized school."""
+    if bart is None or bart.is_empty():
+        return pl.DataFrame(schema={"bart_team": pl.Utf8, "bart_conf": pl.Utf8, "bart_key": pl.Utf8})
+    return (
+        bart.select(
+            pl.col("team").cast(pl.Utf8).alias("bart_team"),
+            pl.col("conf").cast(pl.Utf8).alias("bart_conf"),
+        )
+        .with_columns(pl.Series("bart_key", _bart_keys(bart["team"].to_list()), dtype=pl.Utf8))
+        .unique(subset=["bart_key"], keep="first", maintain_order=True)
+    )
+
+
 def _assemble_team_crosswalk(
     espn: pl.DataFrame,
     fox: pl.DataFrame | None,
@@ -219,31 +251,9 @@ def _assemble_team_crosswalk(
         pl.Series("bart_key", [normalize_college_team(v) for v in espn["team"].to_list()], dtype=pl.Utf8),
     )
 
-    if fox is None or fox.height == 0:
-        fox2 = pl.DataFrame(
-            schema={"fox_team_id": pl.Utf8, "fox_team_name": pl.Utf8, "fox_section": pl.Utf8, "fox_key": pl.Utf8}
-        )
-    else:
-        keys = _apply_fox_alias([normalize_team(v) for v in fox["fox_team_name"].to_list()])
-        fox2 = fox.select(
-            str_id(fox, "fox_team_id"),
-            pl.col("fox_team_name").cast(pl.Utf8),
-            pl.col("fox_section").cast(pl.Utf8),
-        ).with_columns(pl.Series("fox_key", keys, dtype=pl.Utf8))
-        fox2 = fox2.unique(subset=["fox_key"], keep="first", maintain_order=True)
-
-    if bart is None or bart.height == 0:
-        bart2 = pl.DataFrame(schema={"bart_team": pl.Utf8, "bart_conf": pl.Utf8, "bart_key": pl.Utf8})
-    else:
-        bart2 = bart.select(
-            pl.col("team").cast(pl.Utf8).alias("bart_team"),
-            pl.col("conf").cast(pl.Utf8).alias("bart_conf"),
-        ).with_columns(pl.Series("bart_key", _bart_keys(bart["team"].to_list()), dtype=pl.Utf8))
-        bart2 = bart2.unique(subset=["bart_key"], keep="first", maintain_order=True)
-
     return (
-        espn2.join(fox2, on="fox_key", how="left", maintain_order="left")
-        .join(bart2, on="bart_key", how="left", maintain_order="left")
+        espn2.join(_fox_team_candidates(fox), on="fox_key", how="left", maintain_order="left")
+        .join(_bart_team_candidates(bart), on="bart_key", how="left", maintain_order="left")
         .with_columns(
             pl.lit(season, dtype=pl.Int32).alias("season"),
             pl.lit(None, dtype=pl.Utf8).alias("yahoo_team_id"),
@@ -327,7 +337,13 @@ def _assemble_schedule_crosswalk(
     bart2 = bart2.unique(subset=["bart_muid"], keep="first", maintain_order=True)
 
     return (
-        espn2.join(bart2, on=["game_date", "pair_key"], how="full", coalesce=True, maintain_order="left_right")
+        espn2.join(
+            bart2,
+            on=["game_date", "pair_key"],
+            how="full",
+            coalesce=True,
+            maintain_order="left_right",
+        )
         .with_columns(
             pl.lit(season, dtype=pl.Int32).alias("season"),
             pl.lit(None, dtype=pl.Utf8).alias("fox_game_id"),
@@ -347,6 +363,24 @@ def _assemble_schedule_crosswalk(
         )
         .select(SCHEDULE_COLUMNS)
     )
+
+
+def _season_team_matches(
+    season: int, fox: pl.DataFrame | None, bart: pl.DataFrame | None, kwargs: dict[str, Any]
+) -> pl.DataFrame:
+    """Fetch missing directories only. Explicit empty frames disable their respective source."""
+    espn = espn_team_directory("wbb", season=season, **kwargs)
+    if fox is None:
+        fox = require_source(f"fox_season_teams('wbb', {season})", lambda: fox_season_teams("wbb", season, **kwargs))
+    if bart is None:
+        # torvik_teams imports the provider itself, so a missing/broken
+        # bart_wbb module surfaces as CrosswalkSourceError, and a caller who
+        # supplied `bart` never pays for (or trips over) the import at all.
+        bart = require_source(f"bart_wbb_ratings(year={season})", lambda: torvik_teams("wbb", season, **kwargs))
+    out = _assemble_team_crosswalk(espn, fox, bart, season)
+    if out["fox_section"].is_not_null().any():
+        out = drop_unconfirmed_fox_sections(out, next_season_movers("wbb", season))
+    return out
 
 
 def wbb_team_crosswalk(
@@ -442,17 +476,7 @@ def wbb_team_crosswalk(
     from sportsdataverse.wbb.wbb_schedule import most_recent_wbb_season
 
     season = int(season) if season is not None else most_recent_wbb_season()
-    espn = espn_team_directory("wbb", season=season, **kwargs)
-    if fox is None:
-        fox = require_source(f"fox_season_teams('wbb', {season})", lambda: fox_season_teams("wbb", season, **kwargs))
-    if bart is None:
-        # torvik_teams imports the provider itself, so a missing/broken
-        # bart_wbb module surfaces as CrosswalkSourceError, and a caller who
-        # supplied `bart` never pays for (or trips over) the import at all.
-        bart = require_source(f"bart_wbb_ratings(year={season})", lambda: torvik_teams("wbb", season, **kwargs))
-    out = _assemble_team_crosswalk(espn, fox, bart, season)
-    if out["fox_section"].is_not_null().any():
-        out = drop_unconfirmed_fox_sections(out, next_season_movers("wbb", season))
+    out = _season_team_matches(season, fox, bart, kwargs)
     if yahoo:
         out = with_yahoo_teams("wbb", out, **kwargs)
     return out.to_pandas() if return_as_pandas else out

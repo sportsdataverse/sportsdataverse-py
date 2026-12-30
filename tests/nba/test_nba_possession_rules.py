@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import pathlib
 
@@ -470,3 +471,12 @@ def test_jump_ball_mid_game_never_ends_possession_even_when_old_walk_said_true()
     ]
     ctx = build_event_context(rows)
     assert jump_ball_ends_possession(ctx, 1) is False
+
+
+def test_loose_ball_foul_between_final_free_throw_and_rebound():
+    payload = json.loads(gzip.decompress((FIX / "0011700010/playbyplayv3.json.gz").read_bytes()))
+    rows = enhanced_pbp_from_payload(payload).to_dicts()
+    i = next(i for i, row in enumerate(rows) if row["action_id"] == 328)
+    assert [row["event_type"] for row in rows[i - 2 : i + 1]] == ["free_throw", "foul", "rebound"]
+    assert rows[i - 2]["sub_type"] == "Free Throw 2 of 2"
+    assert is_real_rebound(build_event_context(rows), i) is True

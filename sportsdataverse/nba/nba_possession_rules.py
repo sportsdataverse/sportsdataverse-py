@@ -314,6 +314,28 @@ def _is_period_end_rebound(ctx: EventContext, i: int, missed_shot: int) -> bool:
     return False
 
 
+def _dead_ball_free_throw(shot: dict) -> bool:
+    """A non-final or flagrant free throw cannot put a missed ball in play."""
+    if shot.get("event_type") != "free_throw":
+        return False
+    # Local import avoids a cycle with nba_possessions.
+    from sportsdataverse.nba.nba_possessions import _is_last_ft
+
+    subtype = shot.get("sub_type") or ""
+    return not _is_last_ft(subtype) or "flagrant" in _norm(subtype)
+
+
+def _coincident_turnover(ctx: EventContext, i: int) -> bool:
+    """A shot-clock or kicked-ball turnover sharing the rebound's timestamp."""
+    for k in ctx.co_clock(i):
+        other = ctx.rows[k]
+        if k == i or other.get("event_type") != "turnover" or is_no_turnover(other):
+            continue
+        if _norm(other.get("sub_type")) in _TURNOVER_COINCIDENT_SUBTYPES:
+            return True
+    return False
+
+
 def is_real_rebound(ctx: EventContext, i: int) -> bool:
     """The 4 placeholder exclusions of pbpstats ``is_real_rebound``, v3-reconstructed.
 
@@ -390,32 +412,16 @@ def is_real_rebound(ctx: EventContext, i: int) -> bool:
     # Oracle agreement after this fix (pbpstats-live vs this predicate, all
     # Rebound rows, 3 committed fixtures): 118/118, 86/86, 94/94 (0 disagree).
     """
-    rows = ctx.rows
-    row = rows[i]
+    row = ctx.rows[i]
     if (row.get("event_type") or "") != "rebound":
         return False
-    is_team_rebound = int(row.get("team_id") or 0) == 0
-    # 1. rebound after a missed NON-final (or flagrant) FT -> placeholder
-    #    (play continues to the next FT / possession does not go live).
     j = _rebound_missed_shot_index(ctx, i)
-    if j >= 0 and (rows[j].get("event_type") or "") == "free_throw":
-        # local import: avoids cycle with nba_possessions
-        from sportsdataverse.nba.nba_possessions import _is_last_ft
-
-        ft_sub_type = rows[j].get("sub_type") or ""
-        is_flagrant_ft = "flagrant" in _norm(ft_sub_type)
-        if not _is_last_ft(ft_sub_type) or is_flagrant_ft:
-            return False
-    # 2. team rebound coincident with a shot-clock / kicked-ball turnover at
-    #    the same clock (pbpstats requires both the turnover coincidence AND
-    #    player1_id == 0 -- a personal rebound at the same instant is real).
-    if is_team_rebound:
-        for k in ctx.co_clock(i):
-            if k == i:
-                continue
-            if (rows[k].get("event_type") or "") == "turnover" and not is_no_turnover(rows[k]):
-                if _norm(rows[k].get("sub_type")) in _TURNOVER_COINCIDENT_SUBTYPES:
-                    return False
+    if j >= 0 and _dead_ball_free_throw(ctx.rows[j]):
+        return False
+    # Personal rebounds stay live even if a turnover shares the clock.
+    is_team_rebound = int(row.get("team_id") or 0) == 0
+    if is_team_rebound and _coincident_turnover(ctx, i):
+        return False
     # 3+4. buzzer-beater placeholders (team rebounds only -- see docstring):
     #    rebound at 0.0s, or at the same clock as a <=3s missed shot, when
     #    the next non-rebound row is a period boundary.

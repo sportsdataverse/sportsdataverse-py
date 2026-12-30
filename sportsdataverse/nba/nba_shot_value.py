@@ -269,6 +269,29 @@ def xpoints_baseline(league_avgs: pl.DataFrame) -> pl.DataFrame:
     ).unique(subset=_ZONE_KEYS, keep="first")
 
 
+def _with_location_baseline(scored: pl.DataFrame, league_id: str) -> pl.DataFrame:
+    """Use row-aligned location probabilities on twos and keep the zone fallback for missing locations."""
+    missing = [c for c in ("loc_x", "loc_y", "action_type") if c not in scored.columns]
+    if missing:
+        raise ValueError(f"model='location' needs the shot chart's {missing}")
+    located = add_shot_make_prob(
+        scored.select(
+            pl.col("loc_x").alias("x_legacy"),
+            pl.col("loc_y").alias("y_legacy"),
+            "shot_value",
+            pl.col("action_type").alias("sub_type"),
+            *[c for c in ("game_id",) if c in scored.columns],  # the season of a (0, 0) shot
+        ),
+        league_id=league_id,
+    )
+    return scored.with_columns(
+        pl.when(pl.col("shot_value") == 3)
+        .then(pl.col("base_fg_pct"))
+        .otherwise(located.get_column("xfg").fill_null(scored.get_column("base_fg_pct")))
+        .alias("base_fg_pct")
+    )
+
+
 def score_shot_xpoints(
     shots: pl.DataFrame,
     league_avgs: pl.DataFrame,
@@ -346,25 +369,7 @@ def score_shot_xpoints(
         pl.col("base_fg_pct").fill_null(pl.col("base_fg_pct").mean().over("shot_zone_range")).alias("base_fg_pct")
     )
     if model == "location":
-        missing = [c for c in ("loc_x", "loc_y", "action_type") if c not in scored.columns]
-        if missing:
-            raise ValueError(f"model='location' needs the shot chart's {missing}")
-        located = add_shot_make_prob(
-            scored.select(
-                pl.col("loc_x").alias("x_legacy"),
-                pl.col("loc_y").alias("y_legacy"),
-                "shot_value",
-                pl.col("action_type").alias("sub_type"),
-                *[c for c in ("game_id",) if c in scored.columns],  # the season of a (0, 0) shot
-            ),
-            league_id=league_id,
-        )
-        scored = scored.with_columns(
-            pl.when(pl.col("shot_value") == 3)
-            .then(pl.col("base_fg_pct"))
-            .otherwise(located.get_column("xfg").fill_null(scored.get_column("base_fg_pct")))
-            .alias("base_fg_pct")
-        )
+        scored = _with_location_baseline(scored, league_id)
     scored = scored.with_columns(
         (pl.col("base_fg_pct") * pl.col("shot_value")).alias("xpoints"),
         (pl.col("shot_made_flag").cast(pl.Float64) * pl.col("shot_value")).alias("actual_points"),

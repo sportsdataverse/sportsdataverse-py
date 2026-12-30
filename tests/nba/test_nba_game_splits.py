@@ -454,3 +454,16 @@ def test_a_shot_placed_at_the_far_basket_is_not_a_three() -> None:
     for dtype in (pl.Int32, pl.Float64, pl.String):
         frame = pbp.with_columns(pl.col("points_attempted").cast(dtype))
         assert frame.select(gs._three(frame)).to_series().to_list() == [False, True]
+
+
+def test_overtime_box_without_minutes_keeps_counts_but_not_per_possession_rates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    game = _frames(monkeypatch, "wnba", "summary_wnba.json")
+    assert game["pbp"]["period"].max() == 5
+    full = game["player_game_splits"]
+    partial = gs.player_game_splits(game["pbp"], game["player_box"].drop("minutes"), league="wnba")
+    missing = ["minutes", "est_possessions", *[c for c in full.columns if c.endswith("_per100")]]
+    assert full["est_possessions"].drop_nulls().len() > 0
+    assert partial.drop(missing).equals(full.drop(missing))
+    assert all(partial[c].null_count() == full.height for c in missing)

@@ -161,6 +161,15 @@ def test_historical_snapshot_unwrapped_and_stamped(monkeypatch):
     df = toa.toa_sports_odds_history(sport="americanfootball_nfl", date="2023-11-29T22:45:00Z", regions="us")
     assert df.height == 2
     assert df["snapshot_timestamp"].unique().to_list() == ["2023-11-29T22:45:00Z"]
+    event_id = _ODDS_EVENT["id"]
+    sport = _ODDS_EVENT["sport_key"]
+    with pytest.raises(AssetFetchError, match="event object"):
+        toa.toa_event_odds_history(sport, event_id, return_parsed=False)
+    event_snapshot = dict(snapshot, data=_ODDS_EVENT)
+    _patch_download(monkeypatch, event_snapshot)
+    assert toa.toa_event_odds_history(sport, event_id, return_parsed=False) is event_snapshot
+    with pytest.raises(AssetFetchError, match="array of records"):
+        toa.toa_sports_odds_history(sport)
 
 
 def test_parse_empty_payloads():
@@ -234,6 +243,37 @@ def test_422_bad_params_is_a_value_error(monkeypatch):
         toa.toa_sports_odds(markets="notamarket", api_key=key, return_parsed=False)
     assert not isinstance(ei.value, AssetFetchError)
     assert key not in str(ei.value) and len(str(ei.value)) < 400
+
+
+def test_quoted_event_shape_checked_before_raw_or_parsed_output(monkeypatch):
+    import json
+    from pathlib import Path
+
+    fixture = Path(__file__).parents[1] / "fixtures/the_odds_api/event_odds_alternate_spreads_spec_example.json"
+    event = json.loads(fixture.read_text(encoding="utf-8"))
+    sport, event_id = event["sport_key"], event["id"]
+    _serve(monkeypatch, 200, json.dumps(event))
+    assert toa.toa_event_odds(sport, event_id, return_parsed=False) == event
+    assert toa.toa_event_odds(sport, event_id).height == 6
+    assert toa.toa_event_markets(sport, event_id).height == 1
+    for parse in (True, False):
+        with pytest.raises(AssetFetchError, match="array of records"):
+            toa.toa_sports_odds(sport, return_parsed=parse)
+        with pytest.raises(AssetFetchError, match="historical snapshot"):
+            toa.toa_sports_events_history(sport, return_parsed=parse)
+    _serve(monkeypatch, 200, json.dumps([event]))
+    assert toa.toa_sports_odds(sport).height == 6
+    with pytest.raises(AssetFetchError, match="event object"):
+        toa.toa_event_odds(sport, event_id)
+    _serve(monkeypatch, 200, "[]")
+    assert toa.toa_sports_odds(sport).is_empty()
+    # Exercise an unlabelled credential echo using the provider's own example identifier.
+    for status in (401, 200):
+        _serve(monkeypatch, status, event_id)
+        with pytest.raises(AssetFetchError, match=f"HTTP {status}") as exc:
+            toa.toa_sports(api_key=event_id)
+        assert event_id not in str(exc.value)
+        assert exc.value.__context__ is None
 
 
 def test_outcome_point_dtype_is_float64_on_every_market():

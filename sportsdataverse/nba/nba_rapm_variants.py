@@ -553,6 +553,25 @@ def _shrunk_shooter_rates(
     )
 
 
+def _offense_expected_points(possessions: pl.DataFrame, shooting: pl.DataFrame, rates: pl.DataFrame) -> pl.DataFrame:
+    """Expected points from threes and free throws by the offense on each possession."""
+    assert possessions.schema["game_id"] == pl.Utf8
+    if shooting.is_empty():
+        return pl.DataFrame(schema={"game_id": pl.Utf8, "possession_number": pl.Int64, "exp_extra": pl.Float64})
+    assert shooting.schema["player_id"] == rates.schema["player_id"]
+    # A defensive technical free throw can share the possession ID. Check the team before summing.
+    offense_side = possessions.select("game_id", "possession_number", "offense_team_id")
+    joined = (
+        shooting.join(offense_side, on=["game_id", "possession_number"], how="left")
+        .filter(pl.col("team_id") == pl.col("offense_team_id"))
+        .join(rates, on="player_id", how="left")
+        .with_columns(pl.col("p3").fill_null(0.0), pl.col("pft").fill_null(0.0))
+    )
+    return joined.group_by(["game_id", "possession_number"]).agg(
+        (3.0 * (pl.col("fg3a") * pl.col("p3")).sum() + (pl.col("fta") * pl.col("pft")).sum()).alias("exp_extra")
+    )
+
+
 def luck_adjusted_response(
     possessions: pl.DataFrame,
     shooting: pl.DataFrame,
@@ -632,29 +651,7 @@ def luck_adjusted_response(
     else:
         rates = _shrunk_shooter_rates(shooting, fg3_k=fg3_k, ft_k=ft_k)
 
-    assert possessions.schema["game_id"] == pl.Utf8
-    if not shooting.is_empty():
-        assert shooting.schema["player_id"] == rates.schema["player_id"]  # Int64 both sides
-
-    # per-(game, possession) expected 3pt + ft contributions, OFFENSE SHOOTERS ONLY:
-    # shooting (build_possession_shooting) intentionally retains defense-team shooters
-    # (e.g. a defensive technical FT) alongside their own team_id -- join the offense
-    # team id onto each shooting row and filter to team_id == offense_team_id BEFORE
-    # aggregating, so a defense tech-FT never leaks into this offense-only response.
-    if shooting.is_empty():
-        contrib = pl.DataFrame(schema={"game_id": pl.Utf8, "possession_number": pl.Int64, "exp_extra": pl.Float64})
-    else:
-        offense_side = possessions.select("game_id", "possession_number", "offense_team_id")
-        joined = (
-            shooting.join(offense_side, on=["game_id", "possession_number"], how="left")
-            .filter(pl.col("team_id") == pl.col("offense_team_id"))
-            .join(rates, on="player_id", how="left")
-            .with_columns(pl.col("p3").fill_null(0.0), pl.col("pft").fill_null(0.0))
-        )
-        contrib = joined.group_by(["game_id", "possession_number"]).agg(
-            (3.0 * (pl.col("fg3a") * pl.col("p3")).sum() + (pl.col("fta") * pl.col("pft")).sum()).alias("exp_extra")
-        )
-
+    contrib = _offense_expected_points(possessions, shooting, rates)
     out = possessions.join(contrib, on=["game_id", "possession_number"], how="left").with_columns(
         pl.col("exp_extra").fill_null(0.0)
     )
@@ -672,6 +669,25 @@ LA_RAPM_SCHEMA: dict[str, pl.DataType] = {
     "off_poss": pl.Int64,
     "def_poss": pl.Int64,
 }
+
+
+def _fit_la_rapm(enriched: pl.DataFrame, alphas: np.ndarray | None) -> pl.DataFrame:
+    """Fit the adjusted response using only possessions retained by the lineup design."""
+    X, y, _w, pids = _prepare(enriched, "la_points", weight_col=None)
+    if not pids:
+        return _empty(LA_RAPM_SCHEMA)
+    fit_alphas = alphas if alphas is not None else oracle_rapm_alphas(X.shape[0])
+    o, d, off_poss, def_poss = _fit_weighted(X, y, alphas=fit_alphas, cv=ORACLE_RAPM_CV)
+    return pl.DataFrame(
+        {
+            "player_id": pl.Series(pids, dtype=pl.Int64),
+            "o_la_rapm": pl.Series(o, dtype=pl.Float64),
+            "d_la_rapm": pl.Series(d, dtype=pl.Float64),
+            "la_rapm": pl.Series(o + d, dtype=pl.Float64),
+            "off_poss": pl.Series(off_poss, dtype=pl.Int64),
+            "def_poss": pl.Series(def_poss, dtype=pl.Int64),
+        }
+    ).sort("player_id")
 
 
 def nba_la_rapm(
@@ -761,22 +777,7 @@ def nba_la_rapm(
         return out.to_pandas() if return_as_pandas else out
 
     enriched = luck_adjusted_response(possessions, shooting, player_rates, fg3_k=fg3_k, ft_k=ft_k)
-    X, y, _w, pids = _prepare(enriched, "la_points", weight_col=None)
-    if not pids:
-        out = _empty(LA_RAPM_SCHEMA)
-        return out.to_pandas() if return_as_pandas else out
-    fit_alphas = alphas if alphas is not None else oracle_rapm_alphas(X.shape[0])
-    o, d, off_poss, def_poss = _fit_weighted(X, y, alphas=fit_alphas, cv=ORACLE_RAPM_CV)
-    out = pl.DataFrame(
-        {
-            "player_id": pl.Series(pids, dtype=pl.Int64),
-            "o_la_rapm": pl.Series(o, dtype=pl.Float64),
-            "d_la_rapm": pl.Series(d, dtype=pl.Float64),
-            "la_rapm": pl.Series(o + d, dtype=pl.Float64),
-            "off_poss": pl.Series(off_poss, dtype=pl.Int64),
-            "def_poss": pl.Series(def_poss, dtype=pl.Int64),
-        }
-    ).sort("player_id")
+    out = _fit_la_rapm(enriched, alphas)
     return out.to_pandas() if return_as_pandas else out
 
 

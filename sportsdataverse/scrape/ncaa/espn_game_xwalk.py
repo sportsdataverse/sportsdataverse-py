@@ -386,37 +386,17 @@ def _match_finals(ncaa: pl.DataFrame, espn: pl.DataFrame, result: pl.DataFrame) 
     )
 
 
-def build_season_xwalk(root: str | Path, league: str, season: int) -> pl.DataFrame:
-    """``contest_id -> espn_game_id`` for one season, with the tier that matched it.
+def _unmatched(contests: pl.DataFrame) -> pl.DataFrame:
+    """Retain every contest even when no ESPN listing resolves to it."""
+    return contests.select(
+        "contest_id",
+        pl.lit(None, dtype=pl.Utf8).alias("espn_game_id"),
+        pl.lit(None, dtype=pl.Utf8).alias("match_method"),
+    )
 
-    Returns:
-        ``contest_id`` (Utf8), ``espn_game_id`` (Utf8, nullable),
-        ``match_method`` (Utf8, one of :data:`MATCH_METHODS`, null when
-        unmatched) -- one row per NCAA contest, none ever dropped.
-    """
-    ncaa = _ncaa_side(root, league, season)
-    out_schema = {
-        "contest_id": pl.Utf8,
-        "espn_game_id": pl.Utf8,
-        "match_method": pl.Utf8,
-    }
-    if ncaa.height == 0:
-        logger.info(
-            "ncaa_espn_game_xwalk: %s %s -- no NCAA contests (schedules or parsed); empty crosswalk",
-            league,
-            season,
-        )
-        return pl.DataFrame(schema=out_schema)
 
-    espn = _scores(espn_schedule_side(league, season))
-    if espn.height == 0:
-        logger.warning("ncaa_espn_game_xwalk: %s %s -- ESPN loader returned 0 rows", league, season)
-        return ncaa.select(
-            "contest_id",
-            pl.lit(None, dtype=pl.Utf8).alias("espn_game_id"),
-            pl.lit(None, dtype=pl.Utf8).alias("match_method"),
-        )
-
+def _match_by_schedule(ncaa: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
+    """Apply the ordered date and team tiers. Ambiguous keys stay eligible for later tiers."""
     lo, hi = _pair_bounds()
     espn_long = pl.concat(
         [
@@ -459,15 +439,11 @@ def build_season_xwalk(root: str | Path, league: str, season: int) -> pl.DataFra
             matched.append(hit.select("contest_id", "espn_game_id", "match_method"))
         pending = pending.select(ncaa.columns)
 
-    unmatched = pending.select(
-        "contest_id",
-        pl.lit(None, dtype=pl.Utf8).alias("espn_game_id"),
-        pl.lit(None, dtype=pl.Utf8).alias("match_method"),
-    )
-    result = _match_finals(ncaa, espn, pl.concat([*matched, unmatched]) if matched else unmatched)
+    return pl.concat([*matched, _unmatched(pending)])
 
-    # One ESPN game belongs to one contest. A collision means at least one of
-    # the two is wrong and we cannot tell which -- void both rather than assign.
+
+def _void_conflicting_claims(result: pl.DataFrame, league: str, season: int) -> pl.DataFrame:
+    """After final-score reconciliation, drop both assignments if two contests claim a game."""
     contested = (
         result.drop_nulls("espn_game_id")
         .group_by("espn_game_id")
@@ -488,7 +464,39 @@ def build_season_xwalk(root: str | Path, league: str, season: int) -> pl.DataFra
             pl.when(clash).then(None).otherwise(pl.col("espn_game_id")).alias("espn_game_id"),
             pl.when(clash).then(None).otherwise(pl.col("match_method")).alias("match_method"),
         )
-    return result.sort("contest_id")
+    return result
+
+
+def build_season_xwalk(root: str | Path, league: str, season: int) -> pl.DataFrame:
+    """``contest_id -> espn_game_id`` for one season, with the tier that matched it.
+
+    Returns:
+        ``contest_id`` (Utf8), ``espn_game_id`` (Utf8, nullable),
+        ``match_method`` (Utf8, one of :data:`MATCH_METHODS`, null when
+        unmatched) -- one row per NCAA contest, none ever dropped.
+    """
+    ncaa = _ncaa_side(root, league, season)
+    out_schema = {
+        "contest_id": pl.Utf8,
+        "espn_game_id": pl.Utf8,
+        "match_method": pl.Utf8,
+    }
+    if ncaa.height == 0:
+        logger.info(
+            "ncaa_espn_game_xwalk: %s %s -- no NCAA contests (schedules or parsed); empty crosswalk",
+            league,
+            season,
+        )
+        return pl.DataFrame(schema=out_schema)
+
+    espn = _scores(espn_schedule_side(league, season))
+    if espn.height == 0:
+        logger.warning("ncaa_espn_game_xwalk: %s %s -- ESPN loader returned 0 rows", league, season)
+        return _unmatched(ncaa)
+
+    candidates = _match_by_schedule(ncaa, espn)
+    resolved = _match_finals(ncaa, espn, candidates)
+    return _void_conflicting_claims(resolved, league, season).sort("contest_id")
 
 
 def write_season_xwalk(root: str | Path, league: str, season: int, frame: pl.DataFrame) -> Path:
