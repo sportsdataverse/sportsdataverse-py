@@ -412,7 +412,15 @@ def _yahoo_season(league: str, season: int) -> int:
 
 
 def _yahoo_games(raw: Any) -> list[dict[str, Any]]:
-    return [g for lg in ((raw or {}).get("data") or {}).get("leagues") or [] for g in lg.get("games") or []]
+    data = raw.get("data") if isinstance(raw, dict) else None
+    leagues = data.get("leagues") if isinstance(data, dict) else None
+    return [
+        game
+        for league in leagues or []
+        if isinstance(league, dict)
+        for game in league.get("games") or []
+        if isinstance(game, dict)
+    ]
 
 
 def _yahoo_answers_date(raw: Any, day: date) -> bool:

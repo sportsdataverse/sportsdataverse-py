@@ -14,6 +14,7 @@ import polars as pl
 import pytest
 import requests
 
+from sportsdataverse._common_espn_player_stats import _coerce_int
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import AssetFetchError
 from tests.codegen.test_runtime_errors import _route
@@ -146,3 +147,9 @@ def test_team_logo_uses_first_available_link():
     assert expected["team_logo_href"] == team["logos"][0]["href"]
     team["logos"][:0] = [None, {}]
     assert _extract_team_meta(team) == expected
+
+
+def test_integral_stat_parser_preserves_precision_and_bounds() -> None:
+    assert _coerce_int("9007199254740993.0") == 9007199254740993
+    for invalid in ("1.01", 1.5, float("inf"), "NaN", True, 2**63):
+        assert _coerce_int(invalid) is None
