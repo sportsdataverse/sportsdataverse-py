@@ -30,6 +30,14 @@ def test_the_next_spot_is_where_the_other_team_snapped_it(punts):
     assert ends[OKLAHOMA_TEXAS] == [43, 11, 36, 11, 59, 28, 21, 14, 100, 13, 20, 9, 53, None, 23, 27, 24]
 
 
+def test_a_punt_the_kicking_team_recovers_and_scores_on_is_not_a_return_touchdown():
+    # 401110867 in 2019: Georgia punts from the 51, the returner fumbles and Georgia runs it in
+    spots = next_spots(pl.read_parquet(FIXTURE.with_name("punts_2019_kicking_team_touchdown.parquet")))
+    assert spots.height == 17
+    assert spots.filter(pl.col("yards_to_goal") == 51)["yards_to_goal_end"].to_list() == [None]
+    assert 100 not in spots["yards_to_goal_end"].to_list()
+
+
 def test_a_fit_keeps_the_touchback_pile_and_covers_every_yard_line(punts):
     table = fit(punts)
     assert table["yards_to_goal"].unique().sort().to_list() == list(YARDS_TO_GOAL)

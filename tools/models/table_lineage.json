@@ -12,7 +12,7 @@
     "trainer": "tools/models/cfb_yards_projection/fit.py"
   },
   "cfb/models/punt_distribution.parquet": {
-    "sha256": "ee9eed9d9e0270dff410f7f8f3f89804349764ac8a88b3a32994622d61b6920d",
+    "sha256": "beb26279e283fa75a7dcc4da7a8856f12b5dff48804b1f75ff7f2099d28148af",
     "trainer": "tools/fit_cfb_punt_distribution.py"
   },
   "cricket/models/cricket_resource_surface.parquet": {

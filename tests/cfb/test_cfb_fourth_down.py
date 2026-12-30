@@ -391,7 +391,7 @@ def test_go_fail_clamp_pins_the_turnover_that_loses_the_lead():
 def test_return_touchdown_keeps_the_punting_teams_own_lead():
     # cfb4th: -(flipped) - 7 == orig - 7. The double negation reduced to
     # -orig - 7, turning a 10-point lead into a 17-point deficit. Return-TD rows
-    # carry <0.2% of the mass, so this is asserted on the arithmetic directly
+    # carry <1% of the mass on average, so this is asserted on the arithmetic directly
     # rather than through an aggregate that would hide it.
     orig = np.array([10.0, -4.0, 0.0])
     flipped = -orig
@@ -440,7 +440,7 @@ def test_return_touchdown_rows_clamp_toward_a_win_not_a_loss():
     # the score to a certain loss. Those rows must clamp to 1 instead.
     #
     # Asserted through the clamp helper directly: return-TD rows carry under
-    # 0.2% of the punt distribution's mass, so an aggregate would hide the sign.
+    # 1% of the punt distribution's mass, so an aggregate would hide the sign.
     from sportsdataverse.cfb.cfb_fourth_down import _end_game_clamp
 
     wp = np.array([0.5])
@@ -462,7 +462,7 @@ def test_punt_path_itself_routes_return_touchdowns_to_the_winning_clamp(monkeypa
     # `return_td` selector inside get_punt_wp, so a regression to value=0.0
     # there would not fail it. Swap the empirical distribution for a certain
     # return touchdown: punt_wp is then decided entirely by that branch, and the
-    # 0.2%-of-the-mass problem that forced the helper-level test disappears.
+    # small-share problem that forced the helper-level test disappears.
     from sportsdataverse.cfb import cfb_fourth_down as m
 
     monkeypatch.setattr(

@@ -449,3 +449,6 @@ shows a touchdown's score on the 23 plays before it.
   and 401856717 (Oklahoma and Texas) with the ten columns
   `tools/fit_cfb_punt_distribution.py` reads, from the `espn_cfb_pbp` release's
   `play_by_play_2026.parquet` as downloaded on 2026-12-30.
+- `punts_2019_kicking_team_touchdown.parquet` has every play of 401110867 (2019) with the
+  same ten columns, from `play_by_play_2019.parquet` as downloaded on 2026-12-30: a
+  fumbled punt that the kicking team recovered and scored on.

@@ -6,19 +6,24 @@ team starts ``100 - yards_to_goal_end`` from its goal; 100 is a return touchdown
 
 * The spot is read from the play-by-play, not worked out from the punt's yards: the first snap of the receiving team
   after the punt, in the same half, at most two rows later and on first down. So touchbacks, fair catches, returns,
-  blocks and penalties are all in it. A punt whose next spot can't be read (the half ends, or the kicking team keeps a
-  muff) is left out.
+  blocks and penalties are all in it. About 4% of punts have no readable next spot and are left out: the half ends, the
+  kicking team keeps a muff or scores, or ESPN's rows are out of order, repeated or name the wrong team. Reading 1,584
+  of those from the play text instead moves a yard line's average spot by 0.03 yards.
 * The counts are smoothed over the kick's yard line only (a normal kernel, :data:`BANDWIDTH` yards). Smoothing the
   landing spot too, as nfl4th's density does, spreads the touchbacks at the 20 over the yards around it.
 * Seasons :data:`FIRST_SEASON` on: punting has improved, and a table with every season since 2004 puts today's punts
-  1.4 yards too close to the kicker.
+  too close to the kicker (1.4 yards on 2024 and 2025).
 
 Chosen on 2024 and 2025 (built on earlier seasons); the rule for replacing the older table was written before 2026
 was scored, once: a lower CRPS on 2026's punts with the paired difference plus 2 standard errors, by game, below 0.
-Measured 2026-12-30 on 7,678 punts: 6.128 yards against 6.175, difference -0.047 (se 0.005).
+Measured 2026-12-30 on 7,678 punts: 6.128 yards against 6.175, difference -0.047 (se 0.005). The gain is in the shape
+(the touchbacks), not the average: the new table's mean spot is off by 0.45 yards on 2026, the older one's by 0.39.
 
     uv run python tools/fit_cfb_punt_distribution.py                  # fit 2019 to 2025, score 2026, write nothing
     uv run python tools/fit_cfb_punt_distribution.py --write          # also write the bundled table
+
+The score is against the bundled table unless ``--against`` names another. For the comparison above, take the older
+table from git first: ``git show 3d796cff:sportsdataverse/cfb/models/punt_distribution.parquet > old.parquet``.
 
 Input: the ``espn_cfb_pbp`` release (``play_by_play_{season}.parquet``), or a folder of the same files (``--pbp-dir``).
 """
@@ -77,7 +82,8 @@ def next_spots(pbp: pl.DataFrame) -> pl.DataFrame:
             _row=following("game_play_number"),
         )
     )
-    touchdown = pl.col("type.text").str.contains("(?i)punt.*touchdown") & (pl.col("scoringPlay") == True)
+    scored = pl.col("type.text").str.contains("(?i)punt.*touchdown") & (pl.col("scoringPlay") == True)
+    by_kicking_team = pl.col("type.text").str.contains("(?i)punt team")  # recovers a fumble and scores: no next spot
     readable = (
         (pl.col("_team") != pl.col("start.pos_team.id"))
         & (pl.col("_down") == 1)
@@ -92,7 +98,14 @@ def next_spots(pbp: pl.DataFrame) -> pl.DataFrame:
             "season",
             "game_id",
             pl.col("start.yardsToEndzone").cast(pl.Int64).alias("yards_to_goal"),
-            pl.when(touchdown).then(100).when(readable).then(100 - pl.col("_spot")).cast(pl.Int64).alias("end"),
+            pl.when(scored & by_kicking_team)
+            .then(None)
+            .when(scored)
+            .then(100)
+            .when(readable)
+            .then(100 - pl.col("_spot"))
+            .cast(pl.Int64)
+            .alias("end"),
         )
         .with_columns(pl.when(pl.col("end").is_between(1, 100)).then(pl.col("end")).alias("yards_to_goal_end"))
         .drop("end")
@@ -156,15 +169,16 @@ def load(seasons: range, pbp_dir: Path | None) -> pl.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pbp-dir", type=Path, help="folder of play_by_play_{season}.parquet, else the release")
+    parser.add_argument("--against", type=Path, default=BUNDLED, help="table to compare with, else the bundled one")
     parser.add_argument("--write", action="store_true", help=f"write {BUNDLED.name} into the package")
     args = parser.parse_args()
 
     table = fit(load(range(FIRST_SEASON, LAST_SEASON + 1), args.pbp_dir))
     test = load(range(HOLDOUT, HOLDOUT + 1), args.pbp_dir).drop_nulls("yards_to_goal_end")
-    old_score, old_bias = crps(pl.read_parquet(BUNDLED), test)
+    old_score, old_bias = crps(pl.read_parquet(args.against), test)
     new_score, new_bias = crps(table, test)
     gap = new_score - old_score
-    print(f"bundled: CRPS {old_score.mean():.4f}, mean spot off by {old_bias.mean():+.2f} yards")
+    print(f"{args.against.name}: CRPS {old_score.mean():.4f}, mean spot off by {old_bias.mean():+.2f} yards")
     print(f"this fit: CRPS {new_score.mean():.4f}, mean spot off by {new_bias.mean():+.2f} yards")
     print(f"difference {gap.mean():+.4f}, se {by_game_se(gap, test['game_id'].to_numpy()):.4f}, {test.height:,} punts")
     if args.write:

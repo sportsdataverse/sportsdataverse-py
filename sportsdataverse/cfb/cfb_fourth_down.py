@@ -58,8 +58,6 @@ recommendation is taken over whichever options are available. Check
 
 from __future__ import annotations
 
-from sportsdataverse._xgb import xgb_threads as _xgb_threads
-
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -69,10 +67,42 @@ import pandas as pd
 import polars as pl
 from xgboost import Booster, DMatrix
 
+from sportsdataverse._xgb import xgb_threads as _xgb_threads
 from sportsdataverse.cfb.cfb_pbp import (
     _cfb_resource_filename,
+)
+from sportsdataverse.cfb.cfb_pbp import (
     ep_model as _ep_model,
+)
+from sportsdataverse.cfb.cfb_pbp import (
     wp_model as _wp_model,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    adjust_wp as _adjust_wp,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    infer_second_possession as _infer_second,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    ot_forced_two_point as _ot_forced_two_point,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    ot_live_wp as _ot_live_wp,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    ot_possession_over_wp as _ot_possession_over_wp,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    ot_state_impossible as _ot_state_impossible,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    ot_touchdown_wp as _ot_touchdown_wp,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    regulation_final_wp as _regulation_final_wp,
+)
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    tie_value as _tie_value,
 )
 
 #: Read from each model's published card rather than restated here. A retrain
@@ -84,24 +114,13 @@ from sportsdataverse.cfb.model_vars import (
     _cfb_touchback_yardline_np,
     ep_class_to_score_mapping,
 )
-from sportsdataverse.cfb.cfb_wp_overtime import (
-    adjust_wp as _adjust_wp,
-    infer_second_possession as _infer_second,
-    ot_forced_two_point as _ot_forced_two_point,
-    ot_live_wp as _ot_live_wp,
-    ot_possession_over_wp as _ot_possession_over_wp,
-    ot_state_impossible as _ot_state_impossible,
-    ot_touchdown_wp as _ot_touchdown_wp,
-    regulation_final_wp as _regulation_final_wp,
-    tie_value as _tie_value,
-)
 
 __all__ = [
+    "FG_MODEL_AVAILABLE",
     "get_4th_down_probs",
+    "get_fg_wp",
     "get_go_wp",
     "get_punt_wp",
-    "get_fg_wp",
-    "FG_MODEL_AVAILABLE",
 ]
 
 # --- inference contracts (mirror cfbfastR-cfb-data fourth_down constants) ---
@@ -787,7 +806,7 @@ def _punt_outcomes(supported: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
     # and pos_score_diff_start = -pos_diff - 7 on the punting team.
     new_ytg = np.where(return_td, _cfb_touchback_yardline_np(flipped_state["season"]), new_ytg)
     flipped_state["yards_to_goal"] = new_ytg
-    # punt distance distribution already excludes muffs; on a return TD undo the
+    # the punt distribution has the muffs the receiving team recovered, not those it lost; on a return TD undo the
     # one flip so the punting team is the possessing team again (receives kickoff)
     pos_diff_flipped = flipped_state["pos_score_diff_start"].to_numpy().astype(float)
     # cfb4th negates the ALREADY-FLIPPED differential and then subtracts seven,
@@ -832,7 +851,7 @@ def _punt_outcomes(supported: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
     # on those rows `wp` already belongs to the kneeling team and the same
     # situation is a WIN. cfb4th clamps both to zero, which pins a punting team
     # still leading after conceding the score to a certain loss; return-TD rows
-    # carry under 0.2% of the mass, so this is a small deliberate divergence
+    # carry under 1% of the mass on average, so this is a small deliberate divergence
     # rather than a faithful port.
     clamp_args = (
         flipped_state["pos_score_diff_start"].to_numpy().astype(float),
