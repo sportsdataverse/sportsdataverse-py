@@ -5511,7 +5511,7 @@ _DISCOVER_MARKERS = ("# BEGIN generated: league homes", "# END generated: league
 def render_discover_leagues() -> str:
     """The ``_LEAGUES`` literal for ``discover.py``: ``{prefix: module path under sportsdataverse}`` for
     every documented league, in ``leagues.json`` order (``"del": "hockey.del_"``, ``"epl": "soccer.epl"``)."""
-    lines = ["_LEAGUES: Dict[str, str] = {"]
+    lines = ["_LEAGUES: dict[str, str] = {"]
     for sport in json.loads(render_leagues_json())["sports"]:
         lines += [f'    "{lg["prefix"]}": "{_league_module(lg["prefix"])}",' for lg in sport["leagues"]]
     return "\n".join([*lines, "}"])
