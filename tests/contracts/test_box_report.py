@@ -238,6 +238,12 @@ def test_real_weekly_difference_and_comparability_controls(tmp_path: Path) -> No
         paths.append(path)
     observed = box_report.trend(paths[::-1])
     assert observed[name]["review_eligible"]
+    revised = dict(source, credit_rules="partial-credits-v1")
+    paths[-1].write_text(json.dumps({**report, "sources": {name: revised}}))
+    window = box_report.trend(paths)[name]
+    assert window["comparable_weeks"] == 1
+    assert window["reports"][-1]["credit_rules"] == "partial-credits-v1"
+    paths[-1].write_text(json.dumps(report))
     assert observed[name]["frequent_misses"] == {"player.rush_yards": 4}
     assert observed["PWHL"]["comparable_weeks"] == 0
     assert box_report.trend([paths[0], *paths[2:]])[name]["comparable_weeks"] == 2

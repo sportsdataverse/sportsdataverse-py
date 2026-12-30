@@ -30,8 +30,8 @@ it applies:
     abbreviations.
   * :func:`pwhl_box` -- ``pwhl_pbp`` (HockeyTech), one row per event with a type and up to three players. A
     goal is also a ``shot`` row, so shots are the ``shot`` rows alone. ``player_id`` of a penalty is who
-    served it; the box charges ``player_two_id``, who took it. Blocks are not summed. A
-    penalty shot counts as a shot in the official box and is a ``penaltyshot`` row here, so its shooter is one short.
+    served it; the box charges ``player_two_id``, who took it. A ``penaltyshot`` also counts as a shot.
+    Compare blocks only at skater level. The official team box omits them.
   * :func:`mlb_box` -- one Stats API ``feed/live`` payload: ``liveData.plays.allPlays`` only.
     :func:`mlb_official_box` reads the same payload's ``liveData.boxscore``.
   * :func:`ncaa_baseball_box` -- ``ncaa_baseball_pbp`` (stats.ncaa.org text). Batters are names in whatever
@@ -188,6 +188,12 @@ STATS_V3 = {
 }
 
 
+def _v3_name(value: pl.Expr) -> pl.Expr:
+    """Normalize typography without shortening a player's name or accepting blank aliases."""
+    name = _fold(value).str.replace_all("’", "'").str.replace_all(r"\s+", " ")
+    return pl.when(name != "").then(name)
+
+
 def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Team and player box from a ``nba_stats_pbp`` / ``wnba_stats_pbp`` release frame.
 
@@ -197,15 +203,26 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     Returns:
         ``(team, player)`` with the :data:`STATS_V3` stats.
     """
-    # A play charged to the team carries the team's id as its person and 0 as its team.
+    # A team event can repeat the team ID in both fields. Neither spelling is a player.
+    team_event = (c("team_id") == 0) | (c("person_id") == c("team_id"))
+    assister = c("assist_player_name") if "assist_player_name" in pbp else pl.lit(None, dtype=pl.String)
+    # The published flag can survive when the name is unavailable. Do not reconstruct
+    # missing flags from description text or invent a player to balance the team line.
+    flagged = c("is_assisted") if pbp.schema.get("is_assisted") == pl.Boolean else pl.lit(None, dtype=pl.Boolean)
     p = pbp.with_columns(
-        team_play=(c("team_id") == 0) & (c("person_id") > 1_000_000_000),
+        team_play=(team_event & (c("person_id") > 1_000_000_000)).fill_null(False),
+        assist_name=_v3_name(assister),
+        description=c("description").cast(pl.String).str.strip_chars(),
     ).with_columns(team=pl.when(c("team_play")).then(c("person_id")).otherwise(c("team_id")))
     p = p.filter(c("team") > 0).with_columns(
         made=c("is_made_shot").fill_null(False),
         shot=(c("is_made_shot") | c("is_missed_shot")).fill_null(False),
         ft=c("is_free_throw").fill_null(False),
-        hit=~c("description").fill_null("").str.starts_with("MISS"),
+        # The scorer's running points confirm a make. A truncated attempt can still
+        # name a free throw, and the absence of a MISS prefix alone proves nothing.
+        hit=c("description").str.contains(r"(?i)\bfree throw\b.*\([0-9]+ PTS?\)")
+        & ~c("description").str.contains(r"(?i)\bMISS\b"),
+        assisted=flagged.fill_null(c("assist_name").is_not_null()),
         three=c("shot_value") == 3,
     )
     personal = c("is_foul").fill_null(False) & ~c("is_technical").fill_null(False)
@@ -226,18 +243,18 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     }
     reb = {
         "oreb": _n(c("is_rebound") & c("is_offensive_rebound") & ~c("team_play")),
-        "dreb": _n(c("is_rebound") & ~c("is_offensive_rebound").fill_null(False) & ~c("team_play")),
+        "dreb": _n(c("is_rebound") & ~c("is_offensive_rebound").cast(pl.Boolean) & ~c("team_play")),
         "reb": _n(c("is_rebound") & ~c("team_play")),
     }
     who = {"game_id": c("game_id"), "team_id": c("team")}
-    team = p.group_by(**who).agg(**count, **reb, ast=_n(c("made") & c("assist_player_name").is_not_null()))
-    player = p.filter(~c("team_play")).group_by(**who, player_id=c("person_id")).agg(**count, **reb)
+    team = p.group_by(**who).agg(**count, **reb, ast=_n(c("made") & c("assisted")))
     people = p.filter(~c("team_play") & (c("person_id") > 0))
+    player = people.group_by(**who, player_id=c("person_id")).agg(**count, **reb)
     # The play text opens with the player's name, prefixed when the last name is not enough: "Jal. Williams 3PT ...".
     prefixed = c("description").str.extract(r"^\s*(?:MISS )?([A-Z][a-z]+\. [\w'-]+(?: (?:Jr\.|Sr\.|II|III|IV))?)")
     names = (
         pl.concat(
-            people.select(**who, name=_fold(name), player_id=c("person_id"))
+            people.select(**who, name=_v3_name(name), player_id=c("person_id"))
             for name in (c("player_name"), c("player_name_i"), prefixed)
         )
         .drop_nulls()
@@ -245,9 +262,10 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         .filter(pl.len().over("game_id", "team_id", "name") == 1)
     )
     assists = (
-        p.filter(c("made") & c("assist_player_name").is_not_null())
-        .select(**who, name=_fold(c("assist_player_name")))
+        p.filter(c("made") & c("assisted") & c("assist_name").is_not_null())
+        .select(**who, name=c("assist_name"), shooter=c("person_id"))
         .join(names, on=["game_id", "team_id", "name"], how="inner")
+        .filter(c("player_id").ne_missing(c("shooter")))
         .group_by(_PLAYER)
         .agg(ast=pl.len().cast(pl.Int64))
     )
@@ -255,7 +273,7 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     # "Foul : Double Personal - Claxton (2 PF), Poeltl (2 PF)" carries Claxton's id only.
     second = (
         p.filter(personal & c("description").str.contains("(?i)double personal"))
-        .select(**who, name=_fold(c("description").str.extract(r"\),\s*(.+?)\s*\(")))
+        .select(**who, name=_v3_name(c("description").str.extract(r"\),\s*(.+?)\s*\(")))
         .rename({"team_id": "first"})
         .join(people.select(**who).unique(), on="game_id")
         .filter(c("team_id") != c("first"))
@@ -286,6 +304,17 @@ _NFL_CREDITS: dict[str, tuple[str, str | None, str]] = {
 ESPN_NFL = list(_NFL_CREDITS)
 
 
+def _nfl_whole(frame: pl.DataFrame, column: str) -> pl.Expr:
+    """Keep signed whole values. A fractional gain must not be truncated or cancel another bad play."""
+    dtype = frame.schema.get(column)
+    if dtype is None or not (dtype.is_numeric() or dtype == pl.String):
+        return pl.lit(None, dtype=pl.Int64)
+    value = c(column).cast(pl.Int64, strict=False)
+    if dtype.is_float() or dtype.is_decimal():
+        return pl.when(c(column) == value).then(value)
+    return value
+
+
 def espn_nfl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Team and player passing, rushing and receiving lines from an ``espn_nfl_pbp`` release frame.
 
@@ -296,7 +325,9 @@ def espn_nfl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         ``(team, player)`` with the :data:`ESPN_NFL` stats; the team is the play's ``start.pos_team.id``.
     """
     p = pbp.filter(~c("penalty_no_play").fill_null(False)).rename({"start.pos_team.id": "team"})
-    yards = {stat: c(col).fill_null(0) for stat, (_, col, _) in _NFL_CREDITS.items() if col}
+    # A completion without measured yardage still counts for both the passer and receiver.
+    # Only affected yard totals become unknown. The same rule applies to carries.
+    yards = {stat: _nfl_whole(p, col) for stat, (_, col, _) in _NFL_CREDITS.items() if col}
     return _credits(p, {s: [(c(flag), "team", who)] for s, (flag, _, who) in _NFL_CREDITS.items()}, yards)
 
 
@@ -319,12 +350,41 @@ def _credits(
         for flag, team, who in rows
     )
 
+    def total(stat: str) -> pl.Expr:
+        # No events means zero. An event with an unknown amount makes only this sum unknown.
+        values = c("value").filter(c("stat") == stat)
+        return pl.when(values.is_not_null().all()).then(values.sum()).alias(stat)
+
     def box(d: pl.DataFrame, key: list[str]) -> pl.DataFrame:
-        return d.group_by(key).agg(
-            c("value").filter(c("stat") == stat).sum().fill_null(0).alias(stat) for stat in credits
-        )
+        return d.group_by(key).agg(total(stat) for stat in credits)
 
     return box(long, _TEAM), box(long.filter(c("player_id").is_not_null()), _PLAYER)
+
+
+def _hockey_number(frame: pl.DataFrame, field: str, minimum: int = 1) -> pl.Expr:
+    """A fractional ID must not alias a real player, nor may fractional minutes be truncated."""
+    dtype = frame.schema[field]
+    if not (dtype.is_numeric() or dtype == pl.String):
+        return pl.lit(None, dtype=pl.Int64)
+    value = c(field)
+    if dtype == pl.String:
+        value = value.str.strip_chars().str.replace(r"\.0+$", "")
+    whole = value.cast(pl.Int64, strict=False)
+    valid = whole >= minimum
+    if dtype.is_float() or dtype.is_decimal():
+        valid &= whole == value
+    return pl.when(valid).then(whole)
+
+
+def _assists(scorer: str, first: str, second: str, goal: pl.Expr, *, nhl: bool) -> list[tuple[pl.Expr, str, str]]:
+    """No scorer can assist their own goal, and a repeated helper earns only one assist."""
+    primary = c(first).is_not_null() & c(first).ne_missing(c(scorer))
+    secondary = c(second).is_not_null() & c(second).ne_missing(c(scorer))
+    if nhl:
+        primary &= (c("event_player_2_type") == "Assist").fill_null(False)
+        secondary &= (c("event_player_3_type") == "Assist").fill_null(False)
+    secondary &= ~primary | c(second).ne_missing(c(first))
+    return [(goal & primary, "team", first), (goal & secondary, "team", second)]
 
 
 def nhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -337,21 +397,21 @@ def nhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         ``(team, player)`` with the :data:`NHL_SKATER` stats.
     """
     p = pbp.filter(c("period_type") != "SHOOTOUT").rename({"event_team_abbr": "team"})
+    one, two, three = "event_player_1_id", "event_player_2_id", "event_player_3_id"
+    ids = (one, two, three, "home_goalie_id", "away_goalie_id")
+    p = p.with_columns(**{field: _hockey_number(p, field) for field in ids})
     goalies = pl.concat(
         p.select("game_id", event_player_1_id=g).drop_nulls().unique() for g in ("home_goalie_id", "away_goalie_id")
     ).unique()
     p = p.join(goalies.with_columns(goalie=pl.lit(True)), on=["game_id", "event_player_1_id"], how="left")
     kind = c("event_type")
     skater = c("event_player_1_id").is_not_null() & c("goalie").is_null()
-    one, two, three = "event_player_1_id", "event_player_2_id", "event_player_3_id"
+    minutes = _hockey_number(p, "penalty_minutes", minimum=0)
     return _credits(
         p,
         {
             "goals": [(kind == "GOAL", "team", one)],
-            "assists": [
-                ((kind == "GOAL") & (c("event_player_2_type") == "Assist"), "team", two),
-                ((kind == "GOAL") & (c("event_player_3_type") == "Assist"), "team", three),
-            ],
+            "assists": _assists(one, two, three, kind == "GOAL", nhl=True),
             "shots_on_goal": [((kind == "SHOT") | ((kind == "GOAL") & c("secondary_type").is_not_null()), "team", one)],
             "hits": [((kind == "HIT") & skater, "team", one)],
             "blocked_shots": [
@@ -361,7 +421,7 @@ def nhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
             "takeaways": [((kind == "TAKEAWAY") & skater, "team", one)],
             "pim": [((kind == "PENALTY") & skater, "team", one)],
         },
-        {"pim": pl.when(c("secondary_type") == "match-penalty").then(15).otherwise(c("penalty_minutes"))},
+        {"pim": pl.when(c("secondary_type") == "match-penalty").then(15).otherwise(minutes)},
     )
 
 
@@ -376,30 +436,44 @@ def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
 
     Returns:
         ``(team, player)`` with the :data:`PWHL_SKATER` stats; both ids are Int64. The league's team box has no
-        blocked shots. A shot blocked by the shooter's own teammate (25 of 7,436) goes to the wrong team, because
-        the row names only the shooter's. When no opponent can be identified the block retains a null team
-        for the invalid-key audit.
+        blocked shots. For blocks, a known shooter's opponent is the fallback when the blocker has no
+        independent shooting evidence. Contradictory identities stay unassigned for the invalid-key audit.
     """
-    home, away = c("home_team_id").cast(pl.Int64), c("away_team_id").cast(pl.Int64)
-    matchup = (home > 0) & (away > 0) & (home != away)
-    # A missing or third-team shooter is not evidence of a home-team block.
-    opponent = pl.when(matchup & (c("team") == home)).then(away).when(matchup & (c("team") == away)).then(home)
-    p = pbp.with_columns(team=pl.coalesce("team_id", "player_team_id").cast(pl.Int64)).with_columns(other=opponent)
+    home, away = _hockey_number(pbp, "home_team_id"), _hockey_number(pbp, "away_team_id")
+    matchup = home.is_not_null() & away.is_not_null() & (home != away)
+    side = (
+        pl.when(c("team_id").is_null())
+        .then(_hockey_number(pbp, "player_team_id"))
+        .otherwise(_hockey_number(pbp, "team_id"))
+    )
+    ids = ("player_id", "player_two_id", "player_three_id")
+    p = pbp.with_columns(
+        team=pl.when(~matchup | (side == home) | (side == away)).then(side),
+        **{field: _hockey_number(pbp, field) for field in ids},
+    )
     kind = c("event")
+    # A teammate can block a shot. Use the blocker's own goals/shots in this game only.
+    shooters = (
+        p.filter(matchup & kind.is_in(["goal", "shot", "penaltyshot"]) & c("team").is_not_null())
+        .group_by("game_id", player_two_id=c("player_id"))
+        .agg(blocker_team=c("team").first(), sides=c("team").n_unique())
+    )
+    p = p.join(shooters, on=["game_id", "player_two_id"], how="left")
+    opponent = pl.when(c("team") == home).then(away).when(c("team") == away).then(home)
+    blocker = pl.when(c("sides").is_null()).then(opponent).when(c("sides") == 1).then(c("blocker_team"))
+    resolved = matchup & c("team").is_not_null() & ((blocker == home) | (blocker == away))
+    p = p.with_columns(other=pl.when(resolved).then(blocker))
     return _credits(
         p,
         {
             "goals": [(kind == "goal", "team", "player_id")],
-            "assists": [
-                ((kind == "goal") & c("player_two_id").is_not_null(), "team", "player_two_id"),
-                ((kind == "goal") & c("player_three_id").is_not_null(), "team", "player_three_id"),
-            ],
+            "assists": _assists(*ids, kind == "goal", nhl=False),
             "shots": [(kind.is_in(["shot", "penaltyshot"]), "team", "player_id")],
             "hits": [(kind == "hit", "team", "player_id")],
             "blocked_shots": [(kind == "blocked_shot", "other", "player_two_id")],  # the row names the shooter's team
             "penalty_minutes": [(kind == "penalty", "team", "player_two_id")],
         },
-        {"penalty_minutes": c("penalty_length").cast(pl.Float64)},
+        {"penalty_minutes": _hockey_number(p, "penalty_length", minimum=0)},
     )
 
 
@@ -558,6 +632,20 @@ def _surname(name: pl.Expr) -> pl.Expr:
     return last.str.replace(r"\s(jr|sr|ii|iii|iv)\.?$", "").str.replace_all(r"[^a-z]", "").replace("", None)
 
 
+def _runner_text() -> pl.Expr:
+    """Collapse repeated scoring clauses on one play, never across plays or bases."""
+    text = c("description").fill_null("")
+    normalized = (
+        text.str.replace_all(r"(?:;|3a)\s+", "; ")
+        .str.replace_all(r",\s+", ",")
+        .str.split("; ")
+        .list.eval(pl.element().str.strip_chars_end(". "))
+        .list.unique(maintain_order=True)
+        .list.join("; ")
+    )
+    return pl.when(text.str.contains(r"\bstole\b|caught stealing")).then(normalized).otherwise(text)
+
+
 def _secondary_steals(named: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame:
     """Attribute additional NCAA runner clauses without counting the same steal twice."""
     # Some scorers' semicolons arrive as the literal "3a". Keep punctuation in
@@ -573,7 +661,11 @@ def _secondary_steals(named: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame
     )
     if plays.is_empty():
         return player
-    names = named.select(*_PLAYER, runner=c("batter")).unique().filter(pl.len().over(_PLAYER) == 1)
+    names = (
+        named.select(*_PLAYER, runner=c("batter").str.replace_all(r",\s+", ","))
+        .unique()
+        .filter(pl.len().over(_PLAYER) == 1)
+    )
     clauses = (
         plays.with_row_index("_play")
         .explode("clause", empty_as_null=False)
@@ -632,7 +724,8 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         ``(team, player)``: ``team_id`` is the school name, ``player_id`` the folded last name.
     """
     p = pbp.rename({"contest_id": "game_id", "batting": "team_id"}).filter(c("team_id").is_not_null())
-    kind, sac = c("play_type"), c("sac_type").fill_null("")
+    p = p.with_columns(description=_runner_text())
+    kind, sac = c("play_type"), c("sac_type").fill_null("").str.strip_chars()
     text = c("description").fill_null("")
     # the parser leaves this one an "out"; a bare "out at first" stays out too, since it is as often a runner's
     interference = (kind == "out") & text.str.contains(r"\bout on batter's interference\b")
@@ -682,7 +775,7 @@ def align_ncaa_suffixes(
     """
     batting = stats.filter(c("category") == "batting").rename({"contest_id": "game_id"})
     total = c("position").is_null() & c("number").is_null()
-    teams = batting.filter(total).select("game_id", "team_id", school="name")
+    teams = _school_keys(batting.filter(total))
     names = (
         batting.filter(~total)
         .join(teams, on=["game_id", "team_id"])
@@ -746,6 +839,24 @@ def align_ncaa_suffixes(
     )
 
 
+def _school_keys(totals: pl.DataFrame) -> pl.DataFrame:
+    """Never multiply player lines or assign one side to two schools in a partial capture."""
+    keys = totals.select("game_id", "team_id", school="name").unique()
+    return keys.filter(
+        (pl.len().over("game_id", "team_id") == 1)
+        & (pl.len().over("game_id", "school") == 1)
+        & c("school").str.strip_chars().ne("")
+    )
+
+
+def _batting_value(stats: pl.DataFrame, field: str) -> pl.Expr:
+    """Accept complete counts only. A numeric prefix is insufficient evidence."""
+    if field not in stats.columns:
+        return pl.lit(None, pl.Int64)
+    raw = c(field).cast(pl.String).str.strip_chars()
+    return pl.when(raw.str.contains(r"^[0-9]+$")).then(raw.cast(pl.Int64, strict=False))
+
+
 def ncaa_baseball_official_box(stats: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """The individual stats page's batting lines on the keys of :func:`ncaa_baseball_box`.
 
@@ -759,18 +870,15 @@ def ncaa_baseball_official_box(stats: pl.DataFrame) -> tuple[pl.DataFrame, pl.Da
         ``(team, player)``.
     """
     # A season's file carries only the columns its pages had (2014 has no sf/sh/cs): a missing one stays null.
-    num = [
-        (c(k).str.extract(r"^(\d+)").cast(pl.Int64) if k in stats.columns else pl.lit(None, pl.Int64)).alias(s)
-        for s, k in NCAA_BATTING.items()
-    ]
+    num = [_batting_value(stats, k).alias(s) for s, k in NCAA_BATTING.items()]
     b = stats.filter(c("category") == "batting").rename({"contest_id": "game_id"})
     total = c("position").is_null() & c("number").is_null()
-    team = b.filter(total).select("game_id", side=c("team_id"), team_id=c("name"), *num)
+    totals = b.filter(total)
+    team = totals.select("game_id", team_id=c("name"), *num)
     player = (
         b.filter(~total)
-        .rename({"team_id": "side"})
-        .join(team.select("game_id", "side", "team_id"), on=["game_id", "side"])
-        .select(*_TEAM, player_id=_surname(c("name")), *num)
+        .join(_school_keys(totals), on=["game_id", "team_id"], validate="m:1")
+        .select("game_id", c("school").alias("team_id"), _surname(c("name")).alias("player_id"), *num)
         .filter(c("player_id").is_not_null() & (pl.len().over(_PLAYER) == 1))
     )
-    return team.drop("side"), player
+    return team, player
