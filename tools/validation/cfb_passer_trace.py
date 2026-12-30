@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import zlib
 import json
 import re
 from collections import Counter
@@ -220,22 +221,52 @@ def _selected_passes(plays: list, ids: list[int]) -> dict[int, dict]:
     return result
 
 
+def _read_record(pairs: list[tuple[str, object]]) -> dict:
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError("conflicting source fields")
+    return record
+
+
 def trace(raw: Path, ncaa: Path) -> list[dict]:
     rows = []
     for game, contest, team_id, team, ids in _CROSSWALK:
-        summary = json.loads((raw / f"{game}.json").read_bytes())
-        with gzip.open(ncaa / f"{contest}.json.gz", "rt", encoding="utf-8") as source:
-            scorebook = json.load(source)
-        if (
-            _source_id(summary["header"]["id"]) != game
-            or _source_id(scorebook["espn_game_id"]) != game
-            or _source_id(scorebook["contest_id"]) != contest
-            or not scorebook["drives"]
-            or not scorebook["pbp"]
-            or [_source_id(t["espn_team_id"]) for t in scorebook["teams"] if t["team"] == team] != [team_id]
-        ):
-            raise ValueError(f"Missing scorebook or changed crosswalk for {game}")
-        plays = [play for drive in summary["drives"]["previous"] for play in drive.get("plays", [])]
+        stage = "espn"
+        try:
+            summary = json.loads((raw / f"{game}.json").read_bytes(), object_pairs_hook=_read_record)
+            stage = "ncaa"
+            with gzip.open(ncaa / f"{contest}.json.gz", "rt", encoding="utf-8") as source:
+                scorebook = json.load(source, object_pairs_hook=_read_record)
+            stage = "crosswalk"
+            if (
+                _source_id(summary["header"]["id"]) != game
+                or _source_id(scorebook["espn_game_id"]) != game
+                or _source_id(scorebook["contest_id"]) != contest
+                or not scorebook["drives"]
+                or not scorebook["pbp"]
+                or [_source_id(t["espn_team_id"]) for t in scorebook["teams"] if t["team"] == team] != [team_id]
+            ):
+                raise ValueError(f"Missing scorebook or changed crosswalk for {game}")
+            stage = "espn_drives"
+            drives = summary["drives"]["previous"]
+            if not isinstance(drives, list) or any(not isinstance(d.get("plays"), list) for d in drives):
+                raise ValueError("unverified drive")
+            plays = [play for drive in summary["drives"]["previous"] for play in drive.get("plays", [])]
+        except (OSError, EOFError, ValueError, TypeError, KeyError, AttributeError, zlib.error, RecursionError) as exc:
+            # Retain one failure per target so neighboring contests can still be
+            # reviewed. Keep the CLI nonzero, and never echo raw provider fields.
+            for key in ids:
+                rows.append(
+                    dict(
+                        game=game,
+                        contest=contest,
+                        team=team,
+                        play=key,
+                        candidates=[],
+                        issue=f"{stage}_{type(exc).__name__}",
+                    )
+                )
+            continue
         for play_id, selection in _selected_passes(plays, ids).items():
             row: dict = {"game": game, "contest": contest, "play": play_id, "team": team, "candidates": []}
             rows.append(row)

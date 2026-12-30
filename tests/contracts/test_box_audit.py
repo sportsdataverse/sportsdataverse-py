@@ -844,3 +844,27 @@ def test_schedule_and_team_rollups_share_only_intended_fields(league):
     for invalid in ([], ["points", "points"], ["unknown"]):
         with pytest.raises(ValueError, match="Additive"):
             check(box, invalid)
+
+
+def test_reusable_box_rules_are_strict_and_reproducible(tmp_path, capsys):
+    frame = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    data = tmp_path / "sample.parquet"
+    frame.slice(1).write_parquet(data)
+    ref = tmp_path / "finals.parquet"
+    _finals("wbb", frame).write_parquet(ref)
+    rules = tmp_path / "rules.json"
+    rules.write_text(json.dumps(dict(stats=["team_score"], final_score="team_score", nonnegative=["team_score"])))
+    base = ["--rules", str(rules), "--official", str(data), "--rebuilt", str(data), "--expected", str(ref)]
+    out = tmp_path / "findings.parquet"
+    with pytest.raises(SystemExit):
+        qa.main([*base, "--player", "--out", str(out)])
+    assert not out.exists()
+    assert qa.main([*base, "--out", str(out)]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["rules_sha256"] == hashlib.sha256(rules.read_bytes()).hexdigest()
+    assert result["findings"] == {"missing_official_team": 1, "missing_rebuilt_team": 1}
+    for bad in ({"out": "x"}, {"one_team": 1}, {"sums": ["x"]}, {"stats": []}, {"at_most": [["fg", False]]}):
+        with pytest.raises(ValueError):
+            qa._profile(json.dumps({"stats": ["x"], **bad}).encode())
+    with pytest.raises(ValueError, match="Duplicate"):
+        qa._profile(b'{"stats":["x"],"stats":["y"]}')
