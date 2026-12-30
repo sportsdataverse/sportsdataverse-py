@@ -1852,3 +1852,69 @@ def test_moved_public_names_still_import_from_espn_snapshots_and_the_top_level()
         assert getattr(sportsdataverse, name) is getattr(mod, name), name
     with pytest.raises(AttributeError, match="no attribute 'not_a_name'"):
         mod.not_a_name  # noqa: B018
+
+
+@pytest.mark.parametrize(("league", "name"), [("mlb", "depthcharts_mlb"), ("nhl", "team_depthcharts_nhl")])
+def test_depthchart_keeps_athletes_in_every_published_position(league, name):
+    raw = load_fixture("espn", name)
+    expected = [
+        (int(group["id"]), slot, int(position["position"]["id"]), rank, int(athlete["id"]))
+        for group in raw["depthchart"]
+        for slot, position in group["positions"].items()
+        for rank, athlete in enumerate(position["athletes"], 1)
+    ]
+    assert len({row[-1] for row in expected}) < len(expected)
+    result = parse_depthchart_snapshot(raw, league=league, as_of_date=STAMP)
+    assert result.select("group_id", "position_slot", "position_id", "depth_rank", "athlete_id").rows() == expected
+
+
+def test_core_odds_ids_only_come_from_the_requested_path_segment():
+    markets = load_fixture("espn", "event_odds_nba")["items"]
+    assert len(markets) == 13
+    for quote in markets:
+        assert daily._ref_id(quote, "events") == 401584793
+        assert daily._ref_id(quote, "odds") == int(quote["provider"]["id"])
+        home = quote["homeTeamOdds"]["team"]
+        away = quote["awayTeamOdds"]["team"]
+        assert daily._ref_id(home, "teams") == 15
+        assert daily._ref_id(away, "teams") == 8
+        # Another resource embedded in a query or fragment cannot identify this object.
+        path = quote["$ref"].split("?")[0]
+        for separator in ("?team=", "#"):
+            assert daily._ref_id(path + separator + home["$ref"], "teams") is None
+        assert daily._ref_id(path + "#results", "odds") == int(quote["provider"]["id"])
+
+
+def test_yahoo_nba_option_prices_keep_their_market_and_side():
+    raw = load_fixture("yahoo", "shangrila_playbook_league_odds_nba")
+    result = parse_yahoo_odds_snapshot(raw, league="nba", as_of_date=DAILY_STAMP)
+    expected = [
+        (
+            game["gameId"],
+            game["homeTeamId"],
+            game["awayTeamId"],
+            bet["provider"],
+            bet["id"],
+            option["id"],
+            next(iter(option["teamIds"]), None),
+            option["americanOdds"],
+            float(option["decimalOdds"]),
+        )
+        for game in raw["data"]["leagues"][0]["nbaGames"]
+        for bet in game["bets"]
+        for option in bet["options"]
+    ]
+    assert (
+        result.select(
+            "yahoo_game_id",
+            "yahoo_home_team_id",
+            "yahoo_away_team_id",
+            "provider",
+            "bet_id",
+            "option_id",
+            "yahoo_option_team_id",
+            "odds_american",
+            "odds_decimal",
+        ).rows()
+        == expected
+    )

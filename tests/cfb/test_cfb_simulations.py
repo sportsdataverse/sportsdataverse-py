@@ -292,7 +292,7 @@ class TestFixedBracket:
             pl.col("away_team").str.slice(1).cast(pl.Int64).alias("lo"),
         )
 
-    @pytest.mark.parametrize(("n", "byes"), [(12, 4), (8, 0), (6, 2), (4, 0), (1, 0)])
+    @pytest.mark.parametrize(("n", "byes"), [(24, 8), (12, 4), (8, 0), (6, 2), (4, 0), (1, 0)])
     def test_bye_count_follows_field_size(self, n: int, byes: int) -> None:
         assert _n_byes(n) == byes
 
@@ -323,6 +323,16 @@ class TestFixedBracket:
         games = self._run()
         neutral = dict(games.group_by("week").agg(pl.col("neutral").unique()).sort("week").iter_rows())
         assert neutral == {20: [0], 21: [1], 22: [1], 23: [1]}
+
+    def test_24_team_bracket_pairs_and_plays_two_rounds_on_campus(self) -> None:
+        # the CFP's 24-team format (2027): 9 v 24 to 16 v 17, then 1 v 16/17 to 8 v 9/24, both at the better seed's
+        games = self._run(24)
+        pairs = {w[0]: sorted(zip(d["hi"], d["lo"])) for w, d in games.group_by("week")}
+        assert pairs[20] == [(9, 24), (10, 23), (11, 22), (12, 21), (13, 20), (14, 19), (15, 18), (16, 17)]
+        assert pairs[21] == [(1, 17), (2, 18), (3, 19), (4, 20), (5, 21), (6, 22), (7, 23), (8, 24)]
+        assert [len(pairs[w]) for w in (22, 23, 24)] == [4, 2, 1]
+        neutral = dict(games.group_by("week").agg(pl.col("neutral").unique()).sort("week").iter_rows())
+        assert neutral == {20: [0], 21: [0], 22: [1], 23: [1], 24: [1]}
 
     def test_power_of_two_field_has_no_byes(self) -> None:
         games = self._run(4)

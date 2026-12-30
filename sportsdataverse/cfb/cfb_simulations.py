@@ -29,12 +29,16 @@ the SAME semantics so outputs cross-validate):
   input are simulated as given (their matchups may not be each sim's true
   rank-1/rank-2 pair — realistic projection input); conferences without a
   CONF_CHAMP row get a generated rank-1 vs rank-2 game (rank 1 home,
-  neutral flag set).
+  neutral flag set). From 2027 the ACC, Big Ten, Big 12 and SEC play none:
+  their champion is the standings' rank 1. The other six conferences had not
+  decided by December 2026, so they keep theirs.
 * **Fixed CFP bracket, no reseeding.** Standard bracket order with the top
   seeds on byes (byes = next power of two minus field size). For the
   12-team CFP: 12@5, 11@6, 10@7 and 9@8 on campus; quarterfinals 1 v 8/9,
   2 v 7/10, 3 v 6/11, 4 v 5/12; semifinals the 1/4 side v the 2/3 side.
-  First round at the better seed's home, later rounds neutral.
+  First round at the better seed's home, later rounds neutral. The 24-team
+  CFP (from 2027) has eight byes and a second round, 1 v 16/17 to 8 v 9/24,
+  also at the better seed's home.
 * **Season rules.** A ``season``-keyed input season picks the tiebreaker
   registry epochs and CFP selection rule (see
   :func:`sportsdataverse.cfb.cfb_playoff_seeds`); ``sim``-keyed input uses
@@ -55,6 +59,7 @@ from sportsdataverse.cfb.cfb_standings import (
     _P4_CONFS,
     FrameLike,
     _has_no_champion,
+    _playoff_field_size,
     _is_independent,
     _validate_games,
     _team_id,
@@ -63,7 +68,7 @@ from sportsdataverse.cfb.cfb_standings import (
     cfb_playoff_seeds,
     cfb_standings,
 )
-from sportsdataverse.cfb.model_vars import CFB_PAC12_POWER_CONFERENCE_THROUGH
+from sportsdataverse.cfb.model_vars import CFB_CFP_24_TEAMS_FROM, CFB_PAC12_POWER_CONFERENCE_THROUGH
 
 __all__ = ["cfb_simulations", "cfb_committee_rankings", "cfb_compute_results", "cfb_ratings_compute_results"]
 
@@ -736,6 +741,8 @@ def _generate_conf_champ_games(
 ) -> pl.DataFrame:
     """Rank-1 vs rank-2 CONF_CHAMP games for conferences lacking one in the input."""
     standings = standings.filter(~_has_no_champion(lambda _sim: season, standings["sim"].unique().to_list()))
+    if season is not None and season >= CFB_CFP_24_TEAMS_FROM:
+        standings = standings.filter(~pl.col("conference").is_in(_P4_CONFS).fill_null(False))
     have = (
         games.filter(pl.col("game_type") == "CONF_CHAMP")
         .join(
@@ -799,7 +806,8 @@ def _simulate_bracket(
     """Fixed single-elimination CFP bracket (no reseeding), see :func:`_bracket_slots`.
 
     First round at the better seed's home, later rounds neutral (better seed
-    listed home). Returns (champions frame [sim, team], teams, games).
+    listed home); a field over 16 (the 24-team CFP) plays its second round at
+    the better seed's home too. Returns (champions frame [sim, team], teams, games).
     """
     if field.height == 0:
         return pl.DataFrame(schema={"sim": pl.Int64, "team": pl.Utf8}), teams, games
@@ -809,6 +817,7 @@ def _simulate_bracket(
         {"seed": list(slots), "_slot": list(slots.values())}, schema={"seed": pl.Int64, "_slot": pl.Int64}
     )
     alive = field.select("sim", "team", pl.col("seed").cast(pl.Int64)).join(slot_df, on="seed")
+    campus_rounds = 2 if n > 16 else 1
     week = week_start
     for r in range(1, (n - 1).bit_length() + 1):
         # teams sharing slot // 2**r meet this round; a lone team has a bye
@@ -826,7 +835,7 @@ def _simulate_bracket(
             pl.col("team").alias("home_team"),
             pl.col("team_low").alias("away_team"),
             pl.lit(None, dtype=pl.Float64).alias("result"),
-            pl.lit(0 if r == 1 else 1, dtype=pl.Int64).alias("neutral"),
+            pl.lit(0 if r <= campus_rounds else 1, dtype=pl.Int64).alias("neutral"),
         )
         games = pl.concat([games, rnd], how="diagonal")  # optional input columns (points, conf_game) -> null
         teams, games = _apply_compute_results(compute_results, teams, games, week, rng)
@@ -907,7 +916,7 @@ class _SeasonRules(NamedTuple):
     """Postseason format, ranking source and tiebreakers shared by all draws."""
 
     sim_include: str
-    playoff_seeds: int
+    playoff_seeds: int | None
     rankings: FrameLike | RankingsFn | None
     tiebreaker_depth: str
     tiebreaker_data: dict[str, FrameLike] | None
@@ -922,18 +931,19 @@ def _season_standings(
 ) -> pl.DataFrame:
     """Freeze the standings before CFP games so playoff results cannot affect team records."""
     sim_include, rankings = rules.sim_include, rules.rankings
+    size = _playoff_field_size(st_kwargs["season"]) if rules.playoff_seeds is None else rules.playoff_seeds
     if callable(rankings) and sim_include == "POST":
         # seed the very standings the function saw: a second pass could break a random tie the other way
         final = cfb_standings(games_all, teams, **st_kwargs)
         order = rankings(final, games_all, teams_all)
-        standings = cfb_playoff_seeds(final, order, rules.playoff_seeds, season=st_kwargs["season"]).sort(
+        standings = cfb_playoff_seeds(final, order, size, season=st_kwargs["season"]).sort(
             ["sim", "conference", "conf_rank", "team"], nulls_last=True
         )
     else:
         standings = cfb_standings(
             games_all,
             teams,
-            playoff_seeds=rules.playoff_seeds if sim_include == "POST" else None,
+            playoff_seeds=size if sim_include == "POST" else None,
             rankings=None if callable(rankings) else rankings,
             **st_kwargs,
         )
@@ -1021,7 +1031,7 @@ def cfb_simulations(
     compute_results: ComputeResultsFn | None = None,
     *,
     simulations: int = 10000,
-    playoff_seeds: int = 12,
+    playoff_seeds: int | None = None,
     tiebreaker_depth: str = "SOS",
     sim_include: str = "POST",
     rankings: FrameLike | RankingsFn | None = None,
@@ -1053,7 +1063,8 @@ def cfb_simulations(
             filling ``result`` for that week's unplayed games only. Defaults
             to :func:`cfb_compute_results` (dynamic ELO).
         simulations: Number of simulated seasons (sequential, no chunking).
-        playoff_seeds: CFP field size passed to :func:`cfb_playoff_seeds`.
+        playoff_seeds: CFP field size passed to :func:`cfb_playoff_seeds`. The default (``None``) follows a
+            ``season``-keyed input's season: 24 from 2027, else 12.
         tiebreaker_depth: nflseedR depth ladder (``RANDOM`` < ``PRE-SOV`` <
             ``SOS`` < ``POINTS``) used by every standings computation.
         sim_include: How deep to simulate: ``"REG"`` (regular season only),

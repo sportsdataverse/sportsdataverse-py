@@ -68,8 +68,13 @@ def _part(column: str, number: int) -> Callable[[dict[str, Any]], str | None]:
 
 def _outs(row: dict[str, Any]) -> int | None:
     """Innings such as ``"11.1"``, eleven and a third, as outs."""
-    whole, _, thirds = str(row.get("IP") or "").partition(".")
-    return int(whole) * 3 + int(thirds or 0) if whole else None
+    value = row.get("IP")
+    if value is None or str(value).strip().lower() in {"", "-", "--", "n/a"}:
+        return None
+    match = re.fullmatch(r"([0-9]+)(?:\.([012]))?", str(value).strip())
+    if not match:
+        raise ValueError("Expected whole innings and zero to two outs")
+    return int(match[1]) * 3 + int(match[2] or 0)
 
 
 def _day(row: dict[str, Any]) -> dt.date | None:

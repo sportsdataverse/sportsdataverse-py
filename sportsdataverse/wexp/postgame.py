@@ -46,7 +46,7 @@ def postgame_we(
         method: ``"analytic"`` (G3 normal) or ``"resample"`` (G2 drive
             bootstrap).
         n_boot: Bootstrap draws per game (resample method).
-        seed: RNG seed for the bootstrap (fixed default: reproducible).
+        seed: RNG seed for the bootstrap, combined with each game ID for independent reproducible draws.
 
     Returns:
         One row per game with both sides observed: ``game_id`` (Utf8),
@@ -55,7 +55,7 @@ def postgame_we(
         ``n_drives_home`` / ``n_drives_away``. Games missing a side are dropped.
 
     Raises:
-        ValueError: On an unknown ``method``.
+        ValueError: On an unknown ``method`` or duplicate game identifiers.
 
     Example:
         Quick start::
@@ -72,6 +72,8 @@ def postgame_we(
     """
     if method not in ("analytic", "resample"):
         raise ValueError(f"unknown method {method!r}; one of ('analytic', 'resample')")
+    if games["game_id"].is_duplicated().any():
+        raise ValueError("duplicate game_id would multiply observed drives")
     d = drives.select(
         game_id=pl.col("game_id").cast(pl.Int64).cast(pl.Utf8),
         off=pl.col("off").cast(pl.Int64).cast(pl.Utf8),
@@ -102,9 +104,14 @@ def postgame_we(
             }
         ).sort("game_id")
 
-    rng = np.random.default_rng(seed)
+    return _resample_games(d, n_boot, seed)
+
+
+def _resample_games(d: pl.DataFrame, n_boot: int, seed: int | None) -> pl.DataFrame:
+    """Give each game a stable draw stream regardless of batch or drive order."""
     records: list[tuple[str, float, float, int, int]] = []
-    for (game_id,), group in d.group_by(["game_id"], maintain_order=True):
+    for (game_id,), group in d.sort("delta").group_by(["game_id"], maintain_order=True):
+        rng = np.random.default_rng(None if seed is None else [seed, int(game_id)])
         h = group.filter(pl.col("is_home") == True)["delta"].to_numpy()  # noqa: E712
         a = group.filter(pl.col("is_home") == False)["delta"].to_numpy()  # noqa: E712
         if len(h) == 0 or len(a) == 0:

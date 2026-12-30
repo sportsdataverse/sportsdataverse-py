@@ -22,13 +22,11 @@ attribution called lost until EX-3.4-d, moves only under the possession predicat
 the one closing line ``ODDS``.
 
 Oracle for the ``MOVED`` rows: the ESPN feed's next real snap (id, down, distance, yards to the end zone,
-read from the payload, not from the processor). Their EPA is held within ``EPA_ABS_TOL`` (0.1 until the 2026-12-01
-retrain, 0.1427 since) of the processor's own EP at that snap minus ``EP_start``, and that snap's ``EP_between``
-within it of 0 (the ball did not change
-hands between the two rows; on 401864518 and 401752886 a Timeout row filed under the defense sits in
-between, the EX-3.4-b case). Observed residuals: 0.084 at most (401864518671, whose ESPN end clock is
-EARLIER than its start clock); 0.1426 at most on the 2026-12-01 EP retrain, where the tolerance was re-baselined
-on the owner's approval (see EPA_ABS_TOL). Otherwise never raise the tolerance to pass a new row.
+read from the payload, not from the processor). Their EPA is the processor's own EP at that snap, scored with
+the clock this play ended on, minus ``EP_start``; the snap's ``EP_between`` is the clock run-off alone (the ball
+did not change hands between the two rows; on 401864518 and 401752886 a Timeout row filed under the defense sits
+in between, the EX-3.4-b case). Both hold to 1e-4 on every row. Until 2026-12-30 the run-off stayed in the
+residual, and the tolerance had to grow with the model's clock gradient (0.1, then 0.1427 at the 2026-12-01 retrain).
 
 ``BASE`` is NOT an oracle: it is each candidate's (end.down, end.distance, end.yardsToEndzone, EPA) on
 origin/devel-cfb ``87568090f1`` before the fix, a byte-stability pin so that only the rule rows move.
@@ -48,15 +46,10 @@ import pytest
 
 from sportsdataverse.cfb import cfb_pbp
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from tests.cfb._next_snap_ep import EXACT, ep_at_clock
 
 FIX = Path(__file__).parent / "fixtures"
 ODDS = {"gameSpread": 1.5, "overUnder": 50.5, "homeFavorite": True, "gameSpreadAvailable": True}
-#: the fixed EPA within EPA_ABS_TOL of the next-snap value (addendum W-M6), and that snap's EP_between within it of 0
-# Old bound 0.1 (residual 0.084 at most); new measured 0.14263 on 401752886602 (EPA vs next snap and that snap's
-# EP_between, both 0.14263; 401864518671 0.1168), 2026-12-01: re-baselined on the owner's approval for the full
-# CFB retrain; follow-up investigation pending.
-# Bound = the measured max rounded to the safe side at 1e-4; it bounds the EPA residual as well as EP_between.
-EPA_ABS_TOL = 0.1427
 #: an unmoved row's EPA: the pins are xgboost float32 outputs; allow a last-bit difference across builds
 PIN_ABS_TOL = 1e-5
 
@@ -104,7 +97,9 @@ BASE = {
     401862781639: (401862781, 0, 7, 99, -6.141966342926025, "MOVED"),
     401864432249: (401864432, 0, 11, 99, -1.1393542289733887, "MOVED"),
     401864443634: (401864443, 0, 24, 99, -0.25454163551330566, "MOVED"),
-    401778310647: (401778310, 0, 9, 99, 5.0904388427734375, "degenerate end, next snap is the other team's"),
+    # the takeover rule (cfb_pbp._restore_takeover_states) gives it the other team's next snap, 1st & 10 at 67; the
+    # EPA still carries EP_between from this play's second filing, which production drops (was 0, 9, 99, 5.09)
+    401778310647: (401778310, 1, 10, 67, 1.5525331497192383, "degenerate end, next snap is the other team's"),
     401856674165: (401856674, 0, 1, 99, -3.1948139667510986, "MOVED"),
     # kept fumbles whose end ESPN states (the text's spot) while the next snap is a 1st & 10: pinned on
     # origin/devel-cfb dd424de3e2 so the degenerate-end test has a killer once EX-3.4-a fixed 401856797637
@@ -193,9 +188,9 @@ def test_moved_rows_take_the_next_snap_and_the_rest_are_byte_stable(game_id):
         assert (row["end.down"], row["end.distance"], row["end.yardsToEndzone"]) == (down, dist, ytez), pid
         assert row["change_of_pos_team"] is False, pid
         nxt = _row(game_id, nid)
-        oracle = nxt["EP_start"] - row["EP_start"]
-        assert abs(row["EPA"] - oracle) <= EPA_ABS_TOL, f"{pid}: EPA {row['EPA']} vs next-snap {oracle}"
-        assert abs(nxt["EP_between"]) <= EPA_ABS_TOL, f"{nid}: EP_between {nxt['EP_between']}"
+        at_end = ep_at_clock(_frame(game_id), nid, row["end.TimeSecsRem"])
+        assert row["EPA"] == pytest.approx(at_end - row["EP_start"], abs=EXACT), pid
+        assert nxt["EP_between"] == pytest.approx(nxt["EP_start"] - at_end, abs=EXACT), nid
 
 
 @pytest.mark.xdist_group("cfb-supp002")
