@@ -258,3 +258,29 @@ def test_a_failed_cleanup_unmarks_the_leftover(tmp_path, fake_browser, monkeypat
     monkeypatch.setattr(canary.shutil, "rmtree", lambda *a, **k: None)  # nothing can be removed
     t.close()
     assert not (profile / F._OWNER_FILE).exists()  # so the sweep ages it out as unmarked
+
+
+@pytest.mark.parametrize("transport", ["fetch", "canary"])
+def test_noise_hosts_leave_the_metered_proxy_only_when_asked(fake_browser, monkeypatch, transport):
+    launches, _ = fake_browser
+
+    def launch(proxies: dict) -> dict:
+        t = F._PlaywrightTransport() if transport == "fetch" else canary._PatchrightTransport()
+        (t._ensure_page if transport == "fetch" else t._ensure)(proxies)
+        t.close()
+        return launches[-1]
+
+    proxied = {"http": "http://u:p@host:10001"}
+    plain = launch(proxied)
+    assert "bypass" not in plain["proxy"] and not any("resolver" in a for a in plain.get("args", ()))
+
+    monkeypatch.setenv("SDV_PY_NCAA_BLOCK_NOISE", "1")
+    quiet = launch(proxied)
+    # off the proxy AND unresolvable: never fetched from this machine's own address instead
+    rules = next(a for a in quiet["args"] if a.startswith("--host-resolver-rules="))
+    for host in P._NOISE_HOSTS:
+        assert {host, f".{host}"} <= set(quiet["proxy"]["bypass"].split(","))
+        assert f"MAP {host} ~NOTFOUND" in rules and f"MAP *.{host} ~NOTFOUND" in rules
+    assert "ncaa" not in quiet["proxy"]["bypass"]
+    assert [a for a in quiet["args"] if a != rules] == list(plain.get("args", ()))
+    assert "resolver" not in str(launch({}).get("args"))  # no proxy: nothing to save
