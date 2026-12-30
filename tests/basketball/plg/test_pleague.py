@@ -541,11 +541,11 @@ def _yaml() -> Dict[str, Any]:
 
 def test_yaml_lists_every_spec_route():
     spec_paths = set(json.loads((FIXTURES / "spec_paths.json").read_text(encoding="utf-8")))
-    assert len(spec_paths) == 10 and spec_paths == {p for e in gen_pleague.SITE.values() for p in e[0]}
+    assert len(spec_paths) == 11 and spec_paths == {p for e in gen_pleague.SITE.values() for p in e[0]}
     doc = _yaml()
     got = {(e["short"], e["path"]) for e in doc["endpoints"]}
     assert got == {(s, e[1]) for s, e in gen_pleague.SITE.items()}
-    assert len(doc["endpoints"]) == 11 and set(P.SPECS) == {e["short"] for e in doc["endpoints"]}
+    assert len(doc["endpoints"]) == 12 and set(P.SPECS) == {e["short"] for e in doc["endpoints"]}
     stage = next(e for e in doc["endpoints"] if e["short"] == "schedule")["extra_params"][0]
     assert stage["name"] == "stage" and stage["choices"] == ["pre-season", "regular-season", "playoffs", "finals"]
 
@@ -989,3 +989,38 @@ def test_the_runtime_does_not_need_the_refs_checkout(monkeypatch, tmp_path):
     monkeypatch.setenv("SDV_REFS_REPO", str(tmp_path))
     assert not any((tmp_path / "pleague").exists() for _ in range(1))
     assert gen_pleague.SITE and P.parse_pleague_game(_game()).height == 1  # tests read only committed fixtures
+
+
+# --------------------------------------------------------------- the player list (made-up players)
+def test_player_list():
+    df = P.parse_pleague_players(P.record_for("players", _html("all_players.html")))
+    assert dict(df.schema) == P.SPECS["players"]
+    assert df.rows() == [
+        ("Demo0001", "範例一", "FAN-LI YI", "範例一隊", "7", "F", 199.5, 95.0, "現役", 6, 2021, None),
+        ("Demo0002", "範例二", "EXAMPLE TWO", "範例二隊", "00", None, 188.0, 82.5, "非現役", 1, 2023, "退役"),
+        ("Demo0003", "範例三", None, None, "11", "PG", 180.0, 75.0, "非現役", None, None, None),
+    ]
+    for bad in (None, {}, [], {"players": "x"}, {"players": [1]}):
+        assert P.parse_pleague_players(bad).height == 0
+
+
+def test_player_list_wrapper_and_changed_pages(site):
+    page = _html("all_players.html")
+    seen = site(_pages({"/all-players": page}))
+    assert plg_pkg.pleague_players().height == 3
+    assert len(seen) == 1 and "/all-players" in str(seen[0])
+    for old, new in (
+        ("<th>身高</th>", "<th>身長</th>"),
+        ('href="/player/Demo0002"', 'href="/x"'),
+        ("main-table", "other"),
+        ("<td>199.5</td>", "<td>199.5 cm</td>"),
+        ("<td>95.0</td>", "<td>95 kg</td>"),
+        ('title="首季 2020-21">6<', 'title="首季 2020-21">6 季<'),
+    ):
+        assert page.count(old) == 1
+        site(_pages({"/all-players": page.replace(old, new)}))
+        with pytest.raises(AssetFetchError, match="not the page asked for"):
+            plg_pkg.pleague_players()
+    site(_pages({"/all-players": page[: page.index("<tbody>")] + "</table>"}))
+    with pytest.raises(NoDataError, match="no players"):
+        plg_pkg.pleague_players()

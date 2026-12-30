@@ -3,10 +3,10 @@
 Idempotent: same spec + same fixtures -> byte-identical output. Reads the frozen spec from the
 maintainers' private reference checkout (``$SDV_REFS_REPO``) and emits:
 
-* ``tools/codegen/endpoints/bleague.yaml`` -- 14 wrappers. One game context feeds nine frames (``game_info``,
+* ``tools/codegen/endpoints/bleague.yaml`` -- 15 wrappers. One game context feeds nine frames (``game_info``,
   ``period_scores``, ``player_box``, ``team_box``, ``team_summary``, ``pbp``, ``shots``, ``leaders``,
   ``score_track``), one schedule page feeds four (``schedule``, ``schedule_clubs``, ``schedule_events``,
-  ``schedule_days``) and the standings page one. :data:`ENDPOINTS` is the source of truth.
+  ``schedule_days``), the standings page one and the player page one. :data:`ENDPOINTS` is the source of truth.
 * ``tools/codegen/schemas/native/bleague/<short>.yaml`` -- one returns-schema per wrapper: the columns of its parser
   run over its committed fixture (the FULL v2 / v1 contexts in ``tests/fixtures/bleague/full``, stamped the way
   ``bleague_runtime`` stamps a live body). Dtypes are pinned by name in ``bleague_parsers.SPECS``. The schemas carry
@@ -271,6 +271,28 @@ ENDPOINTS: Dict[str, Entry] = {
                 {"name": "tab", "query_key": "tab", "type": "int", "required": True, "description": TAB_ARG},
             ],
             "example_args": {"season": 2026, "tab": 1},
+        },
+    ),
+    "player": (
+        "/roster_detail/",
+        "/roster_detail/",
+        P.parse_bleague_player,
+        lambda: _capture("roster_detail"),
+        "Profile of one player as the site shows it today: names, position, birth date, height, weight, nationality, "
+        "birthplace, school and clubs.",
+        {
+            "host": SITE,
+            "extra_params": [
+                {
+                    "name": "player_id",
+                    "query_key": "player_id",
+                    "type": "str",
+                    "required": True,
+                    "description": "Required. B.LEAGUE player id, digits as text, e.g. 10260; ``player_id`` in "
+                    "bleague_player_box. One id is one person, across seasons and divisions.",
+                },
+            ],
+            "example_args": {"player_id": "10260"},
         },
     ),
 }
@@ -613,6 +635,22 @@ STAND: Dict[str, str] = {
     "division_title": "Division-title mark (地区優勝) as printed; null when none ('--').",
 }
 
+PLAYER: Dict[str, str] = {
+    "player_id": "B.LEAGUE player id, text; the player_id of bleague_player_box. The page has to name the same id.",
+    "player_name_j": "Player name in Japanese (a foreign player's in katakana), the heading of the profile.",
+    "first_name": "First name in Latin letters, as the page prints it.",
+    "last_name": "Last name in Latin letters, as the page prints it.",
+    "player_no": "Jersey number today, text; null for a player who is not registered now.",
+    "position": "Position or positions today ('PG', 'SF/PF'); null for a player who is not registered now.",
+    "birth_date": "Date of birth (生年月日).",
+    "height_cm": "Height in centimeters as the page says today (身長), not a season's value; null when not given.",
+    "weight_kg": "Weight in kilograms as the page says today (体重), not a season's value; null when not given.",
+    "nationality": "Nationality registered with the league, in Japanese (リーグ登録国籍). It may differ from the "
+    "player's own, the page says.",
+    "birthplace": "Birthplace in Japanese (出身地): a prefecture or a country; null when empty.",
+    "school": "Last school or college in Japanese (出身校); null when empty.",
+    "club_history": "Seasons and clubs (クラブ所属履歴), each 'YYYY-YY club', in the page's order, joined with '; '.",
+}
 SHORT_DESC: Dict[str, Dict[str, str]] = {
     "game_info": _game_info(),
     "period_scores": PERIOD,
@@ -628,6 +666,7 @@ SHORT_DESC: Dict[str, Dict[str, str]] = {
     "schedule_events": SCHED,
     "schedule_days": {**SCHED, "date": "Local date of a game day in the requested month (a date strip entry)."},
     "standings": STAND,
+    "player": PLAYER,
 }
 
 
@@ -679,10 +718,10 @@ def main() -> None:
             "example_import": True,
             "raw_doc": "the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, "
             "``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` "
-            "(``schedule_key``, ``feed``), or the schedule / standings page record",
+            "(``schedule_key``, ``feed``), or the schedule, standings or player page record",
             "raises": [
                 "sportsdataverse.errors.NoDataError: B.LEAGUE has nothing for the request (a ScheduleKey no source "
-                "holds, a schedule day without games, HTTP 404).",
+                "holds, a schedule day without games, an unknown player, HTTP 404).",
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not the one asked for "
                 "(an unfinished game, a context or page for another game, season, tab or day, an error or changed "
                 "body, a truncated schedule list).",

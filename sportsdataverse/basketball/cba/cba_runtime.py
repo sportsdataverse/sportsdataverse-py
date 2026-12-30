@@ -31,7 +31,7 @@ ids match, advanced rows are box players). Play-by-play is requested one period 
 fetches every period (from the period scores) and refuses a partial set, an unordered clock or a final score the
 plays do not reach; a game without play-by-play (the site has none for 2009-10) is ``NoDataError``.
 
-**Error vocabulary.** ``NoDataError``: HTTP 404, a game without play-by-play. ``ValueError``: a non-integer id or
+**Error vocabulary.** ``NoDataError``: HTTP 404, a game without play-by-play, a squad without players. ``ValueError``: a non-integer id or
 season, HTTP 400 / 422. ``AssetFetchError``: any other non-200 (429 / 502 / 503 / 504 retried three times, spaced and
 honoring ``Retry-After``; HTTP 500 is NOT retried: this API answers it for a body it dislikes), a dead connection, an
 empty or undecryptable body, an unfinished game, and every wrong-scope body.
@@ -105,6 +105,8 @@ _SEASON_ROUTES = frozenset(
     }
 )
 _PLAYER_LISTS = frozenset({"player-base-list", "player-offensive-list", "player-defensive-list", "player-shoot-list"})
+#: The squad route: team id and START year are path segments.
+_ROSTER = re.compile(r"teams/(\d+)/seasons/(\d{4})/players")
 _MOBILE = re.compile(r"^1[3-9]\d{9}$")
 _REDACT_KEYS = frozenset({"createdBy", "lastModifiedBy"})
 
@@ -451,7 +453,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
         play-by-play is merged over every period into ``{"records": [...], "total": n}``.
 
     Raises:
-        NoDataError: see the module docstring (HTTP 404, no play-by-play).
+        NoDataError: see the module docstring (HTTP 404, no play-by-play, no players).
         ValueError: a non-integer id or season, or HTTP 400 / 422.
         AssetFetchError: any other failed or wrong answer, including an unfinished game.
         TypeError: an unsupported keyword argument.
@@ -474,6 +476,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     elif sid is not None:
         out = _checked(route, sid, q, path_id)
     else:
+        if route.startswith("teams/") and route.endswith("/players") and not _ROSTER.fullmatch(route):
+            raise ValueError("a CBA squad needs an integer team id and season")
         out = _fetch(route, q)
         _scope_list(route, out, q)
     if sid is not None and isinstance(out, dict):
@@ -500,6 +504,14 @@ def _scope_list(route: str, body: Any, q: dict[str, Any]) -> None:
     elif route in ("team-match-datas/team-entirety-list", "team-match-datas/team-shoot-list"):
         if _ids(rows, "teamId") - {q.get("teamId")}:
             raise AssetFetchError(f"{where}: out of scope: a row is another team than {q.get('teamId')}")
+    elif squad := _ROSTER.fullmatch(route):
+        if not isinstance(body, list) or not all(isinstance(r, dict) for r in body):  # the parser reads a bare list
+            raise AssetFetchError(f"{where}: no player list")
+        if not rows:
+            raise NoDataError(f"{where}: no players listed for this team and season")
+        got = {(r.get("teamId"), r.get("season")) for r in rows}  # seasonId is an older season on two saved rows
+        if got - {(int(squad[1]), int(squad[2]))}:
+            raise AssetFetchError(f"{where}: out of scope: a player of another team or season")
     elif route in ("teams/basic-data", "teams/four-elements"):
         if not isinstance(rows, list) or _ids(rows, "teamId") - {q.get("targetId")}:
             raise AssetFetchError(f"{where}: out of scope: a row is another team than {q.get('targetId')}")

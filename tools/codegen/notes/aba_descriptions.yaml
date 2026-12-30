@@ -432,3 +432,24 @@ aba_standings:
     the calendar has club names only.'
   team_name: Club name as the site prints it now (see the match page's game.home_team).
   wins: Games won in this table (the W column).
+aba_team_roster:
+  birth_date: Date of birth; null when the page has none.
+  club: Club name and city, the heading of the club page ('Club, City').
+  height_cm: Height in centimeters as the page prints it; null when empty or 0. A
+    few are typing errors of the site.
+  jersey: Jersey number as text; mostly filled in the season under way, nearly always
+    empty before it.
+  league: 'League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the
+    wrapper''s league argument.'
+  league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
+  name: Player name, 'First Last' (the box score prints 'Last F.'). Join on player_id,
+    never on the name.
+  nationality: Nationality, a three-letter code ('SRB') or a pair of them ('USA/SRB');
+    null when empty.
+  player_id: ABA player id (global), from the player link; the player_id of aba_box_players.
+  position: Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach'
+    for the few coaches in the list; null when empty.
+  season: 'Season END year (2026 = 2025-26): the site''s START-year key sez (25) plus
+    2001.'
+  team_id: 'ABA club id (global: one club keeps one id across seasons and both leagues),
+    as in aba_standings.'

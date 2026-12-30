@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # ABA League — ABA League sites (aba-liga.com, Adriatic: ABA League and ABA League 2)
 
-`sportsdataverse.basketball.aba` — 12 endpoints.
+`sportsdataverse.basketball.aba` — 13 endpoints.
 
 > **Note:** Unofficial use of a public source: these wrappers read the leagues' own PHP sites (www.aba-liga.com, druga.aba-liga.com), keyless, with no bot wall; payloads are not redistributed as release assets. No terms page was found. Both hosts' robots.txt ask for 2 s between requests (Crawl-delay: 2), and the runtime waits that long before every request to a host. They also disallow /live-match/rezultati-1718/, the folder aba_shots, aba_score_flow and aba_score_difference read (robots.txt read 2026-12-25).
 
@@ -71,13 +71,13 @@ Header of one finished game: round, date, venue, attendance, both clubs with the
 | `commissioner` | String | Game commissioner's name ('Commissioner:' line); 2008-09 adds an IOC-style country code in parentheses ('(SRB)'). Null when not printed. |
 | `referees` | String | Referees' names in page order (crew chief first), joined with '; ' (2008-09 adds an IOC-style country code in parentheses). Names only. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_game-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -116,13 +116,13 @@ Points each team scored in each quarter and overtime of one finished game.
 | `home_points` | Int64 | Home points scored IN the period (not cumulative). |
 | `away_points` | Int64 | Away points scored IN the period (not cumulative). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_periods-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -192,13 +192,13 @@ Player box score of one finished game (2001-02 on): minutes, points, shooting sp
 | `plus_minus` | Int64 | Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Null on did-not-play rows (played = false). |
 | `valuation` | Int64 | Valuation (Val, 'rank Value'): the efficiency rating (PIR-style index) the site ranks players by. Null on did-not-play rows (played = false). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_box_players-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -263,13 +263,13 @@ Team totals of one finished game: the Team Compare table, home then away.
 | `plus_minus` | Float64 | The players' plus/minus summed and divided by 5, as the site prints it (a tiny value in scientific notation is read as 0.0): the final margin, or a decimal off it (-17.4 in a 20-point loss) where the site's player values do not add up. 0 on the 2008-09 sample (not tracked then). |
 | `valuation` | Int64 | Valuation (Val, 'rank Value'): the efficiency rating (PIR-style index) the site ranks players by. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_box_teams-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -318,13 +318,13 @@ Play-by-play of one finished game (2017-18 on), in game order: shots, rebounds, 
 | `action` | String | text without its parenthesized qualifier; see the action table below the route. Null on team rows (they print only '(qualifier)') and bare-clock rows. |
 | `qualifier` | String | The parenthesized part of text (shot type, rebound side, free-throw 'n of m', foul or turnover type); see the qualifier table. Null when the text has none. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_pbp-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -365,13 +365,13 @@ Shot chart of one finished game (2017-18 on): every field-goal attempt with its 
 | `player_id` | Int64 | Shooter's ABA player id (global), cast from the site's string; null when the shooter was not recorded (id 0). Join to the box score on it, never on the name. |
 | `player_name` | String | Shooter's full name, 'First Last' (the box prints 'Last F.'); null when not recorded. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_shots-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -409,13 +409,13 @@ Score after every whole minute of one finished game (the Result Graph; 2017-18 o
 | `home_score` | Int64 | Home cumulative score at the end of that minute (the site sends a numeric string). The last row equals the final score. |
 | `away_score` | Int64 | Away cumulative score at the end of that minute (the site sends a numeric string). The last row equals the final score. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_score_flow-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -453,13 +453,13 @@ Score after every whole minute of one finished game, from the Score difference c
 | `home_score` | Int64 | Home cumulative score at the end of that minute (the site sends a numeric string). The last row equals the final score. |
 | `away_score` | Int64 | Away cumulative score at the end of that minute (the site sends a numeric string). The last row equals the final score. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_score_difference-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -509,13 +509,13 @@ Full schedule and results of one season of one league: every round and game.
 | `local_time` | String | Arena-local tip-off 'hh:mm' when the arena is outside Central Europe ('(19:00 Dubai local time)'); null otherwise. |
 | `local_place` | String | City of local_time ('Dubai', 'Cluj-Napoca'); null when the arena is in Central Europe. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_calendar-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -561,13 +561,13 @@ Standings tables of one season of one league: regular season groups, Top 8 and P
 | `point_diff` | Int64 | Point difference (Diff), points_for - points_against. |
 | `standing_points` | Int64 | Standings points (Points): 2 per win, 1 per loss and 0 per forfeit (FIBA), e.g. 21-3 = 45. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_standings-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -611,13 +611,13 @@ One player's bio for one season and league: club, position, height, birth date a
 | `nationality` | String | Sporting nationality, a three-letter code as printed ('SSD' = South Sudan; IOC/FIBA-style codes). |
 | `career` | String | The Clubs box, one free-text line per stint, oldest first, joined with '; ' ('2021/22 - Texas Legends; 2024-27 - Partizan Mozzart Bet'). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_player-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -682,13 +682,13 @@ One player's game log for one season and league: one row per game with the box-s
 | `plus_minus` | Int64 | Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). |
 | `valuation` | Int64 | Valuation (Val, 'rank Value'): the efficiency rating (PIR-style index) the site ranks players by. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
 
 ### Raises {#aba_player_games-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -696,4 +696,53 @@ One player's game log for one season and league: one row per game with the box-s
 
 ```python
 aba_player_games(player_id=4807, season=2026)
+```
+
+## aba_team_roster
+
+The squad of one club for one season and league: position, height, birth date and nationality of every player.
+
+**Endpoint URL:** `GET https://www.aba-liga.com/team/{team_id}/{season}/`
+
+**Valid URL:** [https://www.aba-liga.com/team/22/2026/?league=aba](https://www.aba-liga.com/team/22/2026/?league=aba)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `team_id` | `team_id` |  | `Y` |  | Required. ABA club id (global: one club keeps one id across seasons and both leagues), e.g. 22 (Partizan); ``team_id`` in aba_standings. |
+| `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``). |
+| `league` | `league` |  |  | `Y` | League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host. |
+
+### Returns {#aba_team_roster-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | Int64 | ABA club id (global: one club keeps one id across seasons and both leagues), as in aba_standings. |
+| `season` | Int64 | Season END year (2026 = 2025-26): the site's START-year key sez (25) plus 2001. |
+| `league_id` | Int64 | League code, the site's lea: 1 = ABA League, 2 = ABA League 2. |
+| `league` | String | League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the wrapper's league argument. |
+| `club` | String | Club name and city, the heading of the club page ('Club, City'). |
+| `player_id` | Int64 | ABA player id (global), from the player link; the player_id of aba_box_players. |
+| `jersey` | String | Jersey number as text; mostly filled in the season under way, nearly always empty before it. |
+| `name` | String | Player name, 'First Last' (the box score prints 'Last F.'). Join on player_id, never on the name. |
+| `position` | String | Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach' for the few coaches in the list; null when empty. |
+| `height_cm` | Int64 | Height in centimeters as the page prints it; null when empty or 0. A few are typing errors of the site. |
+| `birth_date` | Date | Date of birth; null when the page has none. |
+| `nationality` | String | Nationality, a three-letter code ('SRB') or a pair of them ('USA/SRB'); null when empty. |
+
+**`return_parsed=False`** — the raw record (`dict`): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game, player or club asked for).
+
+### Raises {#aba_team_roster-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift). |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+
+### Example {#aba_team_roster-example}
+
+```python
+aba_team_roster(season=2026, team_id=22)
 ```

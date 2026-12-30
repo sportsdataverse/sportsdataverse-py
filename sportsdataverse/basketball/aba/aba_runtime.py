@@ -2,7 +2,7 @@
 
 The ABA League (``lea=1``) and ABA League 2 (``lea=2``) run on one PHP site over one database; either host
 serves either league, and this runtime asks the league's own (www for ABA League, druga for ABA League 2).
-Seven routes: four server-rendered pages (match, calendar, standings, player) and three JSON helpers served as
+Eight routes: five server-rendered pages (match, calendar, standings, player, team) and three JSON helpers served as
 ``text/html`` (shot chart and two minute-by-minute score charts). Measured against the live sites
 (2026-10-12):
 
@@ -23,6 +23,9 @@ Seven routes: four server-rendered pages (match, calendar, standings, player) an
     the final score; the shot chart is tallied per shooter against the box score. The 40-row zero placeholder the
     score chart answers for an unplayed or unknown game is refused.
 
+* **Club pages.** A club page's address ends in the club's name (``/team/{teamId}/{sez}/{lea}/0/{slug}/``). The
+  wrapper takes only ``team_id``: the runtime reads the name from the club links of the season's standings page (one
+  more request) and refuses a page whose player links carry another ``sez`` / ``lea``.
 * **Error vocabulary.** ``NoDataError``: HTTP 404, an unknown game (the site redirects to ``/match-not-defined/``
   with HTTP 200), a season the site does not hold (no selected season option and no games), a helper that answers
   ``[]`` or blank (2016-17 and earlier have no shot chart or minute chart), a season before 2001-02.
@@ -74,6 +77,7 @@ _ROUTES = (
     ("calendar", re.compile(r"^/calendar/(?P<season>\d+)/?$")),
     ("standings", re.compile(r"^/standings/(?P<season>\d+)/?$")),
     ("player", re.compile(r"^/player/(?P<player_id>\d+)/(?P<season>\d+)/?$")),
+    ("team", re.compile(r"^/team/(?P<team_id>\d+)/(?P<season>\d+)/?$")),
 )
 
 #: The pooled session every ABA request goes through.
@@ -208,6 +212,26 @@ def _int_arg(value: Any, what: str) -> int:
     return int(value)
 
 
+def _team_url(host: str, want: Dict[str, int]) -> str:
+    """The club page's address: its last part, the club's name, is read from the season's standings page."""
+    sez, lea = want["sez"], want["lea"]
+    url = f"{host}/standings/{sez}/{lea}/"
+    with _rt._no_content_unknown(f"{_rt._where(url)} (the club page's address lookup)"):
+        path, text = _body(url)
+    if not re.match(rf"^/standings/{sez}/{lea}/?$", path):
+        raise _fail(f"{_rt._where(url)}: final path {path!r} is not the page asked for")
+    slug = P.team_slug(text, want)
+    if slug is None:
+        try:  # an unknown season has no clubs, and neither has a broken page: the parser tells them apart
+            P.record_for("standings", text, {"sez": sez, "lea": lea})
+        except P._NotParsed as exc:
+            if exc.empty:
+                raise NoDataError(f"{_rt._where(url)}: {exc}") from None
+            raise _fail(f"{_rt._where(url)}: {exc}") from None
+        raise NoDataError(f"{_rt._where(url)}: no club {want['team_id']} in this season and league")
+    return f"{host}/team/{want['team_id']}/{sez}/{lea}/0/{slug}/"
+
+
 # ------------------------------------------------------------------------------ the getter
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, Any]:
@@ -215,7 +239,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
 
     Args:
         url: the URL a generated wrapper built: ``/match/{game_no}/{season}/Overview``, ``/calendar/{season}/``,
-            ``/standings/{season}/``, ``/player/{player_id}/{season}/`` or a ``/live-match/rezultati-1718/create_*.php``
+            ``/standings/{season}/``, ``/player/{player_id}/{season}/``, ``/team/{team_id}/{season}/`` or a ``/live-match/rezultati-1718/create_*.php``
             helper, on ``www.aba-liga.com``. The season segment is the END year; the helpers take ``game_no`` (sent
             as ``id``) and ``season`` as query parameters.
         params: query parameters; ``league`` (``aba`` / ``aba2``, default ``aba``) picks the league and the host.
@@ -224,7 +248,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
 
     Returns:
         The page record (the capture record shape) for a page route, or ``{"rows": [...]}`` for a helper, with
-        ``_request`` = ``{"kind", "season", "sez", "league", "league_id", "game_no" | "player_id"}``.
+        ``_request`` = ``{"kind", "season", "sez", "league", "league_id", "game_no" | "player_id" | "team_id"}``.
 
     Raises:
         NoDataError: see the module docstring (HTTP 404, an unknown game or season, a helper with no data).
@@ -286,6 +310,12 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str, An
                 want,
                 re.compile(rf"^/player/{pid}/{sez}/{lea}/(?:[\w-]+/)?$"),
             )
+        elif kind == "team":
+            tid = _int_arg(g["team_id"], "team_id")
+            stamp["team_id"] = tid
+            want["team_id"] = tid
+            turl = _team_url(host, want)
+            rec = _page(kind, turl, want, re.compile(rf"^{re.escape(urlsplit(turl).path)}?$"))
         else:
             rec = _page(kind, f"{host}/{kind}/{sez}/{lea}/", want, re.compile(rf"^/{kind}/{sez}/{lea}/?$"))
         rec[REQUEST_KEY] = stamp

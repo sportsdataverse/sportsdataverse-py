@@ -1,7 +1,7 @@
 """Runtime for the generated ``pleague`` wrappers (P. LEAGUE+, Taiwan: ``pleagueofficial.com``).
 
-Eleven frames over ten routes: five server-rendered pages (schedule per stage, game, standings, the player season
-table, the player page) and the two PHP routes the game page calls (the box score, served as ``text/html`` JSON, and
+Twelve frames over eleven routes: six server-rendered pages (schedule per stage, game, standings, the player season
+table, the player page, the list of all players) and the two PHP routes the game page calls (the box score, served as ``text/html`` JSON, and
 the play-by-play, JSON whose ``data`` is an HTML table). Measured against the live site (2026-10-12 and
 2026-10-13):
 
@@ -288,8 +288,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, An
 
     Args:
         url: the URL a generated wrapper built: ``/schedule/{season}``, ``/game/{gid}``, ``/standings/{season}``,
-            ``/stat-player/{season}/{stage_sn}``, ``/player/{player_page_id}``, ``/api/boxscore.preciser.php`` or
-            ``/api/playbyplay.php`` on ``pleagueofficial.com``. ``season`` segments are END years.
+            ``/stat-player/{season}/{stage_sn}``, ``/player/{player_page_id}``, ``/all-players``,
+            ``/api/boxscore.preciser.php`` or ``/api/playbyplay.php`` on ``pleagueofficial.com``. ``season`` segments are END years.
         params: query parameters. ``stage`` (schedule: ``pre-season`` / ``regular-season`` / ``playoffs`` /
             ``finals``) and ``gid`` (box and play-by-play: the game to read; the play-by-play's uuid is read from the
             game page). ``None`` values are dropped.
@@ -334,6 +334,10 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, An
             raise ValueError(f"player_page_id must be the 8-character page id of /player/{{id}}; got {pid!r}")
         rec = _page(f"{HOST}/player/{pid}", "player", pid=pid)
         rec[REQUEST_KEY] = {"kind": "player", "player_page_id": pid}
+        return rec
+    if seg == ("all-players",):
+        rec = _page(f"{HOST}/all-players", "players")
+        rec[REQUEST_KEY] = {"kind": "players"}
         return rec
     if seg == ("api", "boxscore.preciser.php"):
         gid = _int_arg(q.get("gid", q.get("id")), "gid")

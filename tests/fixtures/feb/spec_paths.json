@@ -5,6 +5,7 @@
  "/ShotChart/{gameId}",
  "/TeamStats/{gameId}",
  "/calendario.aspx",
+ "/equipo/{teamId}",
  "/overview",
  "/resultados.aspx"
 ]

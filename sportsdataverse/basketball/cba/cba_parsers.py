@@ -58,6 +58,7 @@ ROUTES: dict[str, tuple[str, tuple[str, ...]]] = {
     "seasons": ("list", ()),
     "match_types": ("list", ()),
     "team_options": ("list", ()),
+    "team_roster": ("list", ()),
     "teams": ("list", ()),
     "schedule_month": ("list", ()),
     "schedule_day": ("list", ()),
@@ -251,6 +252,34 @@ def parse_cba_team_options(raw: Any, *, return_as_pandas: bool = False, columns:
             df = parse_cba_team_options(raw)
     """
     return _frame("team_options", raw, return_as_pandas, columns)
+
+
+@_data_only
+def parse_cba_team_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
+    """Parse the squad of one team of one season (``cba_team_roster``).
+
+    Args:
+        raw: the body ``cba_team_roster(..., return_parsed=False)`` returns (decrypted JSON).
+        return_as_pandas: return a pandas frame instead of polars.
+        columns: documented columns to guarantee (added as null strings when missing).
+
+    Returns:
+        One row per registration: names, birth date, height, weight, nationality, position and jersey number. A
+        player registered for two stages is there twice. An empty or unrecognized body gives a zero-row frame with the documented columns.
+        Bad input is a typed zero-row frame.
+
+    Raises:
+        This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.cba import cba_team_roster, parse_cba_team_roster
+
+            raw = cba_team_roster(team_id=29128, season=2026, return_parsed=False)
+            df = parse_cba_team_roster(raw)
+    """
+    return _frame("team_roster", raw, return_as_pandas, columns)
 
 
 @_data_only
@@ -829,6 +858,7 @@ __all__ = [
     "parse_cba_seasons",
     "parse_cba_match_types",
     "parse_cba_team_options",
+    "parse_cba_team_roster",
     "parse_cba_teams",
     "parse_cba_schedule_month",
     "parse_cba_schedule_day",

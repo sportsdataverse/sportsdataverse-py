@@ -9,13 +9,13 @@ description: "sdv-py B.LEAGUE: endpoint references, dataset loaders and parsers 
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [B.LEAGUE (Japan)](#b-league-japan) | `b-league.s3.amazonaws.com`, `www.bleague.jp` | 14 | none |
+| [B.LEAGUE (Japan)](#b-league-japan) | `b-league.s3.amazonaws.com`, `www.bleague.jp` | 15 | none |
 
 ## B.LEAGUE (Japan) {#b-league-japan}
 
 | Reference | Functions |
 |---|---:|
-| [B.LEAGUE game contexts (S3) and pages (www.bleague.jp, Japan)](reference/bleague) | 14 |
+| [B.LEAGUE game contexts (S3) and pages (www.bleague.jp, Japan)](reference/bleague) | 15 |
 
 ## Examples
 
@@ -33,7 +33,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`bleague_leaders`](reference/bleague/other#bleague_leaders) | [`bleague_leaders`](https://hoopR.sportsdataverse.org/reference/bleague_leaders.html) |
 | [`bleague_pbp`](reference/bleague/other#bleague_pbp) | [`bleague_pbp`](https://hoopR.sportsdataverse.org/reference/bleague_pbp.html) |
 | [`bleague_period_scores`](reference/bleague/other#bleague_period_scores) | [`bleague_period_scores`](https://hoopR.sportsdataverse.org/reference/bleague_period_scores.html) |
-| [`bleague_player_box`](reference/bleague/other#bleague_player_box) | [`bleague_player_box`](https://hoopR.sportsdataverse.org/reference/bleague_player_box.html) |
+| [`bleague_player_box`](reference/bleague/player#bleague_player_box) | [`bleague_player_box`](https://hoopR.sportsdataverse.org/reference/bleague_player_box.html) |
 | [`bleague_schedule`](reference/bleague/schedule#bleague_schedule) | [`bleague_schedule`](https://hoopR.sportsdataverse.org/reference/bleague_schedule.html) |
 | [`bleague_schedule_clubs`](reference/bleague/schedule#bleague_schedule_clubs) | [`bleague_schedule_clubs`](https://hoopR.sportsdataverse.org/reference/bleague_schedule_clubs.html) |
 | [`bleague_schedule_days`](reference/bleague/schedule#bleague_schedule_days) | [`bleague_schedule_days`](https://hoopR.sportsdataverse.org/reference/bleague_schedule_days.html) |

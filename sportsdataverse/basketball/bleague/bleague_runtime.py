@@ -38,6 +38,7 @@ from sportsdataverse.basketball.bleague.bleague_parsers import (
     FEED_NAMES,
     _embed_context,
     _NotParsed,
+    _player_record,
     _same,
     _schedule_record,
     _standings_record,
@@ -270,6 +271,15 @@ def _standings(q: dict[str, Any]) -> dict[str, Any]:
         raise AssetFetchError(f"{SITE}/standings/: not the page asked for: {exc}") from None
 
 
+def _player(q: dict[str, Any]) -> dict[str, Any]:
+    pid = str(_int_arg(q.get("player_id"), "player_id"))
+    html = _text(f"{SITE}/roster_detail/", {"PlayerID": pid}, kind="html")
+    try:
+        return _page_record(_player_record(html, pid), "roster_detail")
+    except _NotParsed as exc:
+        raise AssetFetchError(f"{SITE}/roster_detail/: not the page asked for: {exc}") from None
+
+
 # ------------------------------------------------------------------------------ the getter
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
@@ -278,14 +288,15 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, An
     Args:
         url: the URL a generated wrapper built: ``.../web_json/contexts/{schedule_key}`` (game wrappers; optional
             ``params["season"]`` guard), ``www.bleague.jp/schedule/`` (``season``, ``tab``, ``month``, ``day``,
-            optional ``event``) or ``www.bleague.jp/standings/`` (``season``, ``tab``).
+            optional ``event``), ``www.bleague.jp/standings/`` (``season``, ``tab``) or
+            ``www.bleague.jp/roster_detail/`` (``player_id``).
         params: query parameters; ``None`` values are dropped.
         **kwargs: accepted from the generated wrappers; none is supported, so any raises.
 
     Returns:
         The game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on the
-        v1 feed ``Leaders``, ``Points``) stamped ``_request = {"schedule_key", "feed"}``, or the schedule /
-        standings page record.
+        v1 feed ``Leaders``, ``Points``) stamped ``_request = {"schedule_key", "feed"}``, or the schedule,
+        standings or player page record.
 
     Raises:
         NoDataError: no source holds the game; a schedule day without games; HTTP 404.
@@ -305,4 +316,6 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, An
         return _schedule(q)
     if parts.netloc == urlsplit(SITE).netloc and segs == ("standings",):
         return _standings(q)
+    if parts.netloc == urlsplit(SITE).netloc and segs == ("roster_detail",):
+        return _player(q)
     raise ValueError(f"not a B.LEAGUE route: {_rt._where(url)}")

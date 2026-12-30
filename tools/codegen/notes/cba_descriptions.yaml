@@ -58,8 +58,7 @@ cba_game_info:
   guest_team_logo: Absolute URL of the visiting team logo.
   guest_team_name: Visiting team name (Chinese) at the time of the game. Names change
     with the sponsor, the id does not; teamId -> English glossary in cba_glossary.yaml.
-  host_color: Home team color as a '#RRGGBB' hex string (the game report's theme
-    color).
+  host_color: Home team color as a '#RRGGBB' hex string (the game report's theme color).
   host_score: Home team final points.
   host_team_id: 'teamId (key space: CBA clubs; 5 digits 29115-29140 for the long-standing
     clubs, 9 digits for newer ones (100074683 = Ningbo); stable across seasons and
@@ -444,13 +443,13 @@ cba_player_advanced:
     the player assisted while on the court (site definition: 球员在场时队友受其助攻命中数占所有命中数的比例).
     A FRACTION 0-1 (the API sends a percent string such as ''39.4%''; the _sort column
     holds the same fraction).'
-  assists_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to color
-    the cell (inferred from the sample values; the base population is not documented).
-    Metric: 助攻率 assist rate: the share of teammates'' made field goals the player
-    assisted while on the court (site definition: 球员在场时队友受其助攻命中数占所有命中数的比例). Null on
-    every row of some eras: the 2017-18 and 2009-10 samples have no Rank values, and
-    the at-rim / mid-range strings are null in 2009-10 and ''0/0'' strings in 2025-26.'
+  assists_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
+    (inferred from the sample values; the base population is not documented). Metric:
+    助攻率 assist rate: the share of teammates'' made field goals the player assisted
+    while on the court (site definition: 球员在场时队友受其助攻命中数占所有命中数的比例). Null on every row
+    of some eras: the 2017-18 and 2009-10 samples have no Rank values, and the at-rim
+    / mid-range strings are null in 2009-10 and ''0/0'' strings in 2025-26.'
   assists_percentage_sort: 'Unformatted numeric value behind the formatted string
     of the same metric (a fraction 0-1 for percentages), used by the site to sort
     the table. Metric: 助攻率 assist rate: the share of teammates'' made field goals
@@ -459,12 +458,12 @@ cba_player_advanced:
     attempts while the player is on the court (site definition). A FRACTION 0-1 (the
     API sends a percent string such as ''39.4%''; the _sort column holds the same
     fraction).'
-  blocked_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to color
-    the cell (inferred from the sample values; the base population is not documented).
-    Metric: 盖帽率 block rate: blocks as a share of the opponent''s two-point attempts
-    while the player is on the court (site definition). Null on every row of some
-    eras: the 2017-18 and 2009-10 samples have no Rank values, and the at-rim / mid-range
+  blocked_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
+    (inferred from the sample values; the base population is not documented). Metric:
+    盖帽率 block rate: blocks as a share of the opponent''s two-point attempts while
+    the player is on the court (site definition). Null on every row of some eras:
+    the 2017-18 and 2009-10 samples have no Rank values, and the at-rim / mid-range
     strings are null in 2009-10 and ''0/0'' strings in 2025-26.'
   blocked_percentage_sort: 'Unformatted numeric value behind the formatted string
     of the same metric (a fraction 0-1 for percentages), used by the site to sort
@@ -520,8 +519,8 @@ cba_player_advanced:
     rebounds as a share of the defensive rebounds available while he is on the court
     (site definition). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
     the _sort column holds the same fraction).'
-  rebounds_defensive_percentage_rank: 'Color rank for the metric, a fraction 0-1
-    (1 = best, inverted for ''bad'' statistics such as turnovers) that the site uses
+  rebounds_defensive_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1
+    = best, inverted for ''bad'' statistics such as turnovers) that the site uses
     to color the cell (inferred from the sample values; the base population is not
     documented). Metric: 防守篮板率 defensive-rebound rate: the player''s defensive rebounds
     as a share of the defensive rebounds available while he is on the court (site
@@ -537,8 +536,8 @@ cba_player_advanced:
     rebounds as a share of the offensive rebounds available while he is on the court
     (site definition). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
     the _sort column holds the same fraction).'
-  rebounds_offensive_percentage_rank: 'Color rank for the metric, a fraction 0-1
-    (1 = best, inverted for ''bad'' statistics such as turnovers) that the site uses
+  rebounds_offensive_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1
+    = best, inverted for ''bad'' statistics such as turnovers) that the site uses
     to color the cell (inferred from the sample values; the base population is not
     documented). Metric: 进攻篮板率 offensive-rebound rate: the player''s offensive rebounds
     as a share of the offensive rebounds available while he is on the court (site
@@ -578,9 +577,9 @@ cba_player_advanced:
     field goals and free throws, all attempts converted to two-point attempts (site
     definition: 球员运动战出手和罚球出手都折算为两分出手时的命中率). A FRACTION 0-1 (the API sends a percent
     string such as ''39.4%''; the _sort column holds the same fraction).'
-  true_shooting_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 =
-    best, inverted for ''bad'' statistics such as turnovers) that the site uses to
-    color the cell (inferred from the sample values; the base population is not documented).
+  true_shooting_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
+    inverted for ''bad'' statistics such as turnovers) that the site uses to color
+    the cell (inferred from the sample values; the base population is not documented).
     Metric: 真实命中率 true-shooting percentage: scoring efficiency counting field goals
     and free throws, all attempts converted to two-point attempts (site definition:
     球员运动战出手和罚球出手都折算为两分出手时的命中率). Null on every row of some eras: the 2017-18 and 2009-10
@@ -907,10 +906,10 @@ cba_player_offensive:
   assists_round_rate: '助攻率/回合占有率 assist rate divided by possession share (site definition:
     球员助攻率和回合占有率的比值). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
     the _sort column holds the same fraction).'
-  assists_round_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to color
-    the cell (inferred from the sample values; the base population is not documented).
-    Metric: 助攻率/回合占有率 assist rate divided by possession share (site definition: 球员助攻率和回合占有率的比值).'
+  assists_round_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
+    (inferred from the sample values; the base population is not documented). Metric:
+    助攻率/回合占有率 assist rate divided by possession share (site definition: 球员助攻率和回合占有率的比值).'
   assists_round_rate_sort: 'Unformatted numeric value behind the formatted string
     of the same metric (a fraction 0-1 for percentages), used by the site to sort
     the table. Metric: 助攻率/回合占有率 assist rate divided by possession share (site definition:
@@ -957,10 +956,10 @@ cba_player_offensive:
   real_rate: 真实命中率 true-shooting percentage (site definition, as trueShootingPercentage).
     A FRACTION 0-1 (the API sends a percent string such as '39.4%'; the _sort column
     holds the same fraction).
-  real_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to color the cell
-    (inferred from the sample values; the base population is not documented). Metric:
-    真实命中率 true-shooting percentage (site definition, as trueShootingPercentage).'
+  real_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted for
+    ''bad'' statistics such as turnovers) that the site uses to color the cell (inferred
+    from the sample values; the base population is not documented). Metric: 真实命中率
+    true-shooting percentage (site definition, as trueShootingPercentage).'
   real_rate_sort: 'Unformatted numeric value behind the formatted string of the same
     metric (a fraction 0-1 for percentages), used by the site to sort the table. Metric:
     真实命中率 true-shooting percentage (site definition, as trueShootingPercentage).'
@@ -1024,10 +1023,10 @@ cba_player_shots:
     = 控球后卫/得分后卫.'
   free_rate: '罚球频率 free-throw frequency: free-throw attempts per 100 possessions (site
     definition). A number (the API sends it as display text).'
-  free_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to color the cell
-    (inferred from the sample values; the base population is not documented). Metric:
-    罚球频率 free-throw frequency: free-throw attempts per 100 possessions (site definition).'
+  free_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted for
+    ''bad'' statistics such as turnovers) that the site uses to color the cell (inferred
+    from the sample values; the base population is not documented). Metric: 罚球频率 free-throw
+    frequency: free-throw attempts per 100 possessions (site definition).'
   free_rate_sort: 'Unformatted numeric value behind the formatted string of the same
     metric (a fraction 0-1 for percentages), used by the site to sort the table. Metric:
     罚球频率 free-throw frequency: free-throw attempts per 100 possessions (site definition).'
@@ -1566,6 +1565,68 @@ cba_team_overview:
   win_num: Wins in that season (match type of the request), a number typed as float
     (33.0).
   win_rate: Win rate. A FRACTION 0-1 (the API sends a percent string such as '39.4%').
+cba_team_roster:
+  age: Age in years as the site gives it; 0 in a few rows. Not checked against birth_date.
+  birth_date: Date of birth 'YYYY-MM-DD'. A public player bio field of the roster
+    (kept; officials' and coaches' dates would be redacted by the capture).
+  body_data: JSON string of physical-testing results as the league stores it (wingspan,
+    standing reach, vertical reach, hand size); null when there is no record. Many
+    records hold only the player's name and ids.
+  cn_alias: Player short name (Chinese).
+  cn_alias_show: Display name (Chinese); '---' for a placeholder row.
+  cn_name: Player full name (Chinese; may include a first-name form for foreigners).
+  first_name: 'Name in Latin letters as registered: the full name on nearly every
+    row, where last_name is empty.'
+  has_jpg: Always null in every saved squad; meaning unverified.
+  height: Height in cm (integer); 0 in a few rows means unknown.
+  id: 'Internal row id of the (player, team, season) registration, a 19-digit integer
+    beyond 2^53: read it as a string/int64, never as a JS number. Not the playerId.'
+  is_captain: Team captain flag; true in few rows, so most squads have none marked.
+  is_injury: Injury flag; false in every saved row but one, so it is not maintained.
+  is_three: Flag, 2 in nearly every row and 1 in the others; meaning unverified.
+  last_name: Family name in Latin letters; empty on nearly every row, see first_name.
+  match_type_id: Match type id (1 = regular season) of the registration.
+  nationality: 'Nationality (Chinese country name; see the nationality code table
+    for every value seen and its English name). Chinese country names seen: 中国 = China;
+    美国 = United States; 加拿大 = Canada; 法国 = France; 中国台湾 = Chinese Taipei; 伊朗 = Iran;
+    尼日利亚 = Nigeria; 约旦 = Jordan.'
+  number: Jersey number as a string.
+  player_cba_id: A registration id from the league's own system (e.g. 502672); 0 when
+    unset (27 of 101 sampled rows). Not the playerId (unverified beyond that).
+  player_id: 'playerId (key space: CBA persons, stable across seasons and clubs; 3-9
+    digits, older players have short ids (393433) and newer ones 100xxxxxx). Joins
+    the player box routes, the season player lists and getPlayersByScheduleId. Not
+    a team id.'
+  player_pic: Absolute URL of the player's photo; null when there is none.
+  position: Playing position, nearly always the Chinese label (控球后卫 = point guard,
+    得分后卫 = shooting guard, 小前锋 = small forward, 大前锋 = power forward, 中锋 = center,
+    前锋 = forward, 后卫 = guard; pairs joined with '/').
+  position_description: 'Playing position a second time: the Chinese label in two
+    rows of three, a Latin code (PG, SG, SF, PF, C or a pair such as PG/SG) in the
+    others.'
+  position_string: Position number, 0 to 5; 0 is rare. Meaning unverified beyond that.
+  season: Season START year (2025 = the 2025-26 season). The sdv season key is the
+    END year = season + 1; map at the boundary.
+  season_id: Season start year of the registration; an older season than the season
+    column in two saved rows.
+  season_name: 'Unobserved: null in every sample.'
+  season_year: 'Unobserved: null in every sample.'
+  team_cba_id: 'The team''s id in the league''s own register, as text: mostly the
+    number of team_id, else a code (Te or NTe with digits) or another number.'
+  team_cn_alias: Team short name (Chinese) in that season.
+  team_cn_name: Team full legal name (Chinese), e.g. 浙江广厦雄狮俱乐部浙商证券篮球队 'Zhejiang Guangsha
+    Lions Club Zheshang Securities basketball team'.
+  team_en_alias: 'Team code or English city name as registered: a three-letter code
+    on recent rows (''ZGL'', ''SBW''), an English city name on older ones (''Guangdong'',
+    ''Sichuan''), '''' when none.'
+  team_en_name: Team English name as the league registers it (the sample reads 'GUANG
+    SHA').
+  team_id: 'teamId (key space: CBA clubs; 5 digits 29115-29140 for the long-standing
+    clubs, 9 digits for newer ones (100074683 = Ningbo); stable across seasons and
+    club renames, but the display name changes with the sponsor: 29128 = 浙江广厦 ''Zhejiang
+    Guangsha'' under many sponsor names, 浙江浙商证券 in 2025-26). Joins getTeam / teamList
+    and the team and player routes. Not a player or schedule id.'
+  weight: Weight in kg (integer); 0 in a few rows means unknown.
 cba_team_shots:
   bout_no_points_sort: 'Unobserved: null in every sample (numeric value behind 百回合失分
     points allowed per 100 possessions). Typed Float64 like the family''s other routes.'

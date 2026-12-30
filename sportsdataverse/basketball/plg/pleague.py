@@ -21,6 +21,7 @@ from sportsdataverse.basketball.plg.pleague_parsers import (
     parse_pleague_periods,
     parse_pleague_player,
     parse_pleague_player_seasons,
+    parse_pleague_players,
     parse_pleague_schedule,
     parse_pleague_standings,
     parse_pleague_stat_player,
@@ -37,6 +38,7 @@ __all__ = [
     "pleague_standings",
     "pleague_stat_player",
     "pleague_player",
+    "pleague_players",
     "pleague_player_seasons",
 ]
 
@@ -287,6 +289,20 @@ _PARSER_COLUMNS = {
         "birthplace_zh",
         "status_zh",
         "education",
+    ],
+    "players": [
+        "player_page_id",
+        "name_zh",
+        "name_en",
+        "team_zh",
+        "jersey",
+        "position",
+        "height_cm",
+        "weight_kg",
+        "status_zh",
+        "seasons_played",
+        "first_season",
+        "remark_zh",
     ],
     "player_seasons": [
         "player_page_id",
@@ -917,6 +933,63 @@ def pleague_player(
     )
     if return_parsed:
         return parse_pleague_player(raw, return_as_pandas=return_as_pandas, columns=_PARSER_COLUMNS["player"])
+    return raw
+
+
+def pleague_players(
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Every player registered since 2020-21: names, last club, jersey, position, height, weight and first season.
+
+    Endpoint: ``GET https://pleagueofficial.com/all-players``
+    Example URL: https://pleagueofficial.com/all-players
+
+    Args:
+        return_parsed: parse the payload through parse_pleague_players -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page or body for another game, an unfinished game, a body that does not match its game page, layout drift, a play-by-play phrase outside the observed vocabulary).
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.plg import pleague_players
+            pleague_players()
+
+        See Also:
+            * `P. LEAGUE+`_ - the league site whose pages and PHP routes these wrappers read
+            * `hoopR`_ - SportsDataverse men's basketball (R)
+            * `wehoop`_ - SportsDataverse women's basketball (R)
+
+        .. _P. LEAGUE+: https://pleagueofficial.com
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
+
+    Notes:
+        * Unofficial use of a public source: these wrappers read pleagueofficial.com (P. LEAGUE+, Taiwan's men's league), keyless, behind Cloudflare (the runtime needs curl_cffi: pip install curl_cffi). Release flag: the data release needs owner sign-off. The site's /user-policy (members' terms, section 11) reserves all content on the site to the service and its rights holders and forbids use, copying, adaptation or distribution without authorization (it says nothing about automated access); robots.txt holds only Cloudflare content-signal comment lines with no Allow, Disallow or Crawl-delay rule. Use for reference only; payloads are not redistributed as release assets. The runtime waits at least 1 s before every request, retries included.
+        * Coverage: schedules, standings and player tables from 2020-21 (season=2021); box scores for every finished game from 2020-21; play-by-play (with shot x / y) from 2022-23 (gid 191 on). 2020-21 and 2021-22 pages embed an empty game uuid, so they have no play-by-play and no Preciser data. A game is keyed by gid: ONE global integer sequence over every stage and season. Only finished games are served (status 已完賽): an unplayed game, or a box or play-by-play that does not match its game page (the routes echo no id, so the runtime checks scores, quarters and points), raises AssetFetchError.
+        * Seasons are END years (2025 = the slug '2024-25'). Translation: 客隊 / 主隊 = away / home, 已完賽 = finished, 熱身賽 / 例行賽 / 季後賽 / 總冠軍賽 = pre-season / regular season / playoffs / finals, 主裁判 = referee, 第一檢查員 / 第二檢查員 = first / second umpire, 洋將 = import, 本土 = local, 勝 / 敗 = win / loss. Names stay as printed. Ids: team_id (1-8) is stable across renames; box player_id is the player-team membership; the box random_id is unreliable before 2022-23 (join on player_id, and box to Preciser shots on person_id). The date of birth is dropped from the player frame; officials appear by name only.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        "https://pleagueofficial.com/all-players",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_pleague_players(raw, return_as_pandas=return_as_pandas, columns=_PARSER_COLUMNS["players"])
     return raw
 
 

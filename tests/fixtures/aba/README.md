@@ -27,6 +27,8 @@ the maintainers' capture tool, plus one full page fetched
 | `create_shooting_chart_6_25_1.json`, `create_json_6_25_1.json` | `/live-match/rezultati-1718/create_shooting_chart.php?id=6&sez=25&lea=1`, `create_json.php?id=6&sez=25&lea=1` | Whole bodies (the scope checks need every row) |
 | `create_scoredifference_unknown.json` | `create_scoredifference.php?id=9999&sez=25&lea=1` | The 40-row zero placeholder an unknown id gets (refused) |
 | `captures/*.json` | the maintainers' capture records | The parsed capture records, every array cut to 3 rows: the per-route fixtures (`calendar@8_1` is 2008-09, `*@25_2*` ABA League 2, `*@17_1_1` 2017-18). HTML pages are banked as the parsed record, never as HTML |
-| `spec_paths.json` | `aba-liga.openapi.yaml` | The spec's seven routes, written by `tools/codegen/gen_aba.py` |
+| `spec_paths.json` | `aba-liga.openapi.yaml` | The spec's eight routes, written by `tools/codegen/gen_aba.py` |
 
 Nothing is masked: no official's personal data appears on these pages (names only); the player bio is the public profile.
+
+`team_900_25_1.html` and `captures/team__teamId.json` (a squad page, `aba_team_roster`) are **made up**: no real person or club, only the layout of the real page.

@@ -1,5 +1,6 @@
 [
  "/game_detail/",
+ "/roster_detail/",
  "/schedule/",
  "/standings/",
  "/v1_contexts/{ScheduleKey}/latestid",

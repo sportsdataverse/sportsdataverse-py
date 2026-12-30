@@ -68,6 +68,7 @@ __all__ = [
     "parse_feb_schedule",
     "parse_feb_shots",
     "parse_feb_standings",
+    "parse_feb_team_roster",
     "parse_feb_team_stats",
 ]
 
@@ -420,6 +421,76 @@ def _shown_games(kind: str, html: str, g: int, t: int) -> set[int]:
             return set()
         raise
     return {x["game_id"] for x in rec["games" if kind == "calendar" else "results"] if x["game_id"] is not None}
+
+
+_ROSTER_HEADER = [
+    "", "Nombre", "Puesto", "Dorsal", "Nacimiento", "Nacionalidad", "Formación", "Altura", "Peso",
+]  # fmt: skip
+
+
+def _roster_row(cells: list[_Node], team_id: int) -> dict[str, Any]:
+    link = next(iter(cells[1].findall("a")), None)
+    href = link.attrs.get("href") if link is not None else None
+    if link is None or _qint(href, "c") is None or not _same(_qint(href, "i"), team_id):
+        raise _NotParsed("squad: a player link is missing or names another team")
+    # an empty cell is a dash; the birth cell is a date and, on some rows, a place after it
+    text = [None if c.text() in ("", "-") else c.text() for c in cells]
+    born, _, place = (text[4] or "").partition(" ")
+    if born and _iso(born) is None:
+        raise _NotParsed("squad: a birth date is not a date")
+    if text[6] not in (None, "SI", "NO") or any(t and not re.fullmatch(r"\d+", t) for t in text[7:9]):
+        raise _NotParsed("squad: a training, height or weight cell in another format")
+    return {
+        "player_id": _qint(href, "c"),
+        "player": link.text(),
+        "position": text[2],
+        "jersey": text[3],
+        "birth_date": _iso(born),
+        "birth_place": place.strip() or None,
+        "nationality": text[5],
+        "trained_in_spain": text[6],
+        "height_cm": _int_text(text[7]),
+        "weight_kg": _int_text(text[8]),
+    }
+
+
+def _team_record(html: str, team_id: int) -> dict[str, Any]:
+    """Parse the squad of a team page (``/equipo/{team_id}``). The page's club office (phone, mail, address, president)
+    and coach are left out on purpose: they are contact and personal data.
+
+    Raises:
+        _NotParsed: not the page of ``team_id`` or not its layout; ``empty`` when it lists no player.
+    """
+    try:
+        root = _dom(html)
+        actions = [(f.attrs.get("action") or "").rstrip("/") for f in root.findall("form")]
+        if f"/equipo/{team_id}" not in actions:
+            raise _NotParsed(f"out of scope: the page is not team {team_id}")
+        box = root.find("div", "wrapper-text")
+        name, title = box.find("span", "titulo") if box else None, root.find("div", "tituloSeccion")
+        if name is None or title is None:
+            raise _NotParsed("team page: no title")
+        # "<club> <competition> 2025/2026"
+        scope = re.fullmatch(re.escape(name.text()) + r" (.+) (\d{4})/(\d{4})", title.text())
+        if not scope or int(scope.group(3)) != int(scope.group(2)) + 1:
+            raise _NotParsed(f"team page: the title {title.text()!r} names no season")
+        table = next((t for t in root.findall("table") if "Nacimiento" in _header_texts(t)), None)
+        if table is None:
+            raise _NotParsed("team page: no squad table")
+        rows = [_roster_row(cells, team_id) for cells in _rows(table, _ROSTER_HEADER, "squad")]
+    except _NotParsed:
+        raise
+    except Exception as exc:  # an odd page is a refusal, never a crash (RecursionError is a RuntimeError)
+        raise _NotParsed(f"parser error: {type(exc).__name__}") from None
+    if not rows:
+        raise _NotParsed(f"team {team_id} lists no player", empty=True)
+    return {
+        "team_id": team_id,
+        "team": name.text(),
+        "competition": scope.group(1),
+        "season": int(scope.group(3)),
+        "players": rows,
+    }
 
 
 # ------------------------------------------------------------------------------------- casts
@@ -1418,6 +1489,64 @@ def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Se
     return _frame(rows, _STANDINGS_SPEC, columns, return_as_pandas)
 
 
+_ROSTER_SPEC: Spec = {
+    "season": INT,
+    "competition": S,
+    "team_id": INT,
+    "team": S,
+    "player_id": INT,
+    "player": S,
+    "position": S,
+    "jersey": S,
+    "birth_date": D,
+    "birth_place": S,
+    "nationality": S,
+    "trained_in_spain": B,
+    "height_cm": INT,
+    "weight_kg": INT,
+}
+
+
+def parse_feb_team_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
+    """The squad of one team of one season: every player's birth date, birthplace, nationality, position and height.
+
+    Args:
+        raw: the record a ``feb_team_roster`` wrapper returns with ``return_parsed=False``.
+        return_as_pandas: return a pandas frame instead of polars.
+        columns: documented columns to guarantee (added as nulls when missing).
+
+    Returns:
+        One row per listed player. ``player_id`` is the site's person id, not the box score's ``player_id``. The page
+        lists the squad it has today, about 10 to 12 players, not everyone who played. The club's office and the coach
+        on the page are left out on purpose (contact and personal data). Zero rows for an empty or malformed input.
+
+    Raises:
+        This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.feb import feb_team_roster, parse_feb_team_roster
+
+            raw = feb_team_roster(team_id=981228, return_parsed=False)
+            squad = parse_feb_team_roster(raw)
+    """
+    rec = raw if isinstance(raw, dict) else {}
+    head = {c: rec.get(c) for c in ("season", "competition", "team_id", "team")}
+    players = rec.get("players")
+    rows = [
+        {
+            **head,
+            **p,
+            "birth_date": _date(p.get("birth_date")),
+            "trained_in_spain": {"SI": True, "NO": False}.get(str(p.get("trained_in_spain"))),
+        }
+        for p in (players if isinstance(players, list) else [])
+        if isinstance(p, dict)
+    ]
+    return _frame(rows, _ROSTER_SPEC, columns, return_as_pandas)
+
+
 #: Each parser's column dtypes, for the generator and the tests.
 SPECS: dict[str, Spec] = {
     "game_info": _INFO_SPEC,
@@ -1431,4 +1560,5 @@ SPECS: dict[str, Spec] = {
     "schedule": _SCHEDULE_SPEC,
     "results": _RESULTS_SPEC,
     "standings": _STANDINGS_SPEC,
+    "team_roster": _ROSTER_SPEC,
 }

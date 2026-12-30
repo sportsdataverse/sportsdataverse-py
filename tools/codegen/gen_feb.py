@@ -4,7 +4,7 @@ Idempotent: same spec + same fixtures -> byte-identical output. Modeled on ``gen
 ``gen_asa.py`` with the shared plumbing in ``gen_soccer_common.py``). Reads the frozen spec and the returns md
 from the maintainers' private reference checkout (``$SDV_REFS_REPO``) and emits:
 
-* ``tools/codegen/endpoints/feb.yaml`` -- 11 wrappers over the spec's 8 routes (6 JSON, 2 HTML). One route feeds
+* ``tools/codegen/endpoints/feb.yaml`` -- 12 wrappers over the spec's 9 routes (6 JSON, 3 HTML). One route feeds
   several frames (``/TeamStats`` feeds ``game_info``, ``period_scores`` and ``team_stats``; ``/resultados.aspx``
   feeds ``results`` and ``standings``), each with its own parser; :data:`ENDPOINTS` is the source of truth. The
   game routes take ``game_id``; the schedule pages take ``group`` + ``season`` (END year) and ``feb_runtime`` maps
@@ -217,6 +217,27 @@ ENDPOINTS: Dict[str, Entry] = {
         "Full schedule of one group (phase) of a competition season: every round, game, result and team-season id.",
         _page_fields("phase_id"),
     ),
+    "team_roster": (
+        "/equipo/{teamId}",
+        "/equipo/{team_id}",
+        P.parse_feb_team_roster,
+        lambda: P._team_record((FIXTURES / "equipo_900001.html").read_text(encoding="utf-8"), 900001),
+        (),
+        "Squad of one team of one season: birth date, birthplace, nationality, position, height and jersey number.",
+        {
+            "host": SITE,
+            "path_params": [
+                {
+                    "name": "team_id",
+                    "type": "int",
+                    "required": True,
+                    "description": "Required. FEB team id (integer): one club in one season, e.g. 981228; ``team_id`` in "
+                    "feb_game_info, feb_player_box and feb_schedule.",
+                }
+            ],
+            "example_args": {"team_id": 981228},
+        },
+    ),
     "results": (
         "/resultados.aspx",
         "/resultados.aspx",
@@ -275,6 +296,23 @@ LOCAL: Dict[str, str] = {
 
 #: Per-wrapper descriptions where a column means something different.
 LOCAL_BY: Dict[str, Dict[str, str]] = {
+    "team_roster": {
+        "season": "Season END year read from the page title (2026 = 2025-26).",
+        "competition": "Competition as the page title names it, e.g. 'SEGUNDA FEB'; a cup when that was the team's last one.",
+        "team_id": "FEB team id: one club in one season, the same id as in the box score and the schedule.",
+        "team": "Club name in Spanish, as the page prints it for that season.",
+        "player_id": "FEB person id (c= of the player link). Not the box score's player_id, which is another number.",
+        "player": "Player's full name as registered, in capitals.",
+        "position": "Position in Spanish as typed by the club, spelling not uniform: Base, Escolta, Alero, Ala-Pívot / "
+        "A-Pívot, Pívot; null when not given.",
+        "jersey": "Jersey number as text ('00' and '0' differ); null when not given.",
+        "birth_date": "Player's date of birth as registered with the federation.",
+        "birth_place": "Birthplace as printed after the birth date, e.g. 'Ciudad (País)'; null on about two thirds of rows.",
+        "nationality": "Country of nationality in Spanish capitals, e.g. 'ESPAÑA', 'ESTADOS UNIDOS'.",
+        "trained_in_spain": "The page's Formación flag: true (SI) when the player counts as trained in the country, else false.",
+        "height_cm": "Height in centimeters as printed; null when the page has a dash.",
+        "weight_kg": "Weight in kilograms; the page almost always has a dash, so it is nearly always null.",
+    },
     "game_info": {
         "group_label": "The game's group (grupo) label, trimmed: 'Único' = the single group, '\"A\"' = group A. It is "
         "the page's group label, not the site's menu group number.",
@@ -541,10 +579,11 @@ def main() -> None:
         "docstring": {
             "example_import": True,
             "raw_doc": "the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) "
-            "or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for)",
+            "or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for)",
             "raises": [
                 "sportsdataverse.errors.NoDataError: the FEB has nothing for the request (a game the API does not "
-                "serve, an unknown group, a schedule page with no games, an empty overview window).",
+                "serve, an unknown group, a schedule page with no games, an empty overview window, "
+                "an unknown team, a team that lists no player).",
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not the one asked for "
                 "(a rejected bearer token, an error or changed envelope, a page for another season or group).",
             ],

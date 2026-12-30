@@ -222,6 +222,13 @@ endpoints:
   short: player
   summary: 'One player''s profile: names, club, jersey, position, height, weight and
     birthplace.'
+- example_args: {}
+  parser: parse_pleague_players
+  path: /all-players
+  returns_schema: native/pleague/players
+  short: players
+  summary: 'Every player registered since 2020-21: names, last club, jersey, position,
+    height, weight and first season.'
 - example_args:
     player_page_id: 1JbPozLB
   parser: parse_pleague_player_seasons

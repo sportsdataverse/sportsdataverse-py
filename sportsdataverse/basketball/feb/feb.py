@@ -23,6 +23,7 @@ from sportsdataverse.basketball.feb.feb_parsers import (
     parse_feb_schedule,
     parse_feb_shots,
     parse_feb_standings,
+    parse_feb_team_roster,
     parse_feb_team_stats,
 )
 
@@ -36,6 +37,7 @@ __all__ = [
     "feb_leaders",
     "feb_overview",
     "feb_schedule",
+    "feb_team_roster",
     "feb_results",
     "feb_standings",
 ]
@@ -259,6 +261,22 @@ _PARSER_COLUMNS = {
         "date",
         "time",
     ],
+    "team_roster": [
+        "season",
+        "competition",
+        "team_id",
+        "team",
+        "player_id",
+        "player",
+        "position",
+        "jersey",
+        "birth_date",
+        "birth_place",
+        "nationality",
+        "trained_in_spain",
+        "height_cm",
+        "weight_kg",
+    ],
     "results": [
         "group",
         "season",
@@ -315,15 +333,15 @@ def feb_game_info(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_game_info -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_game_info -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -375,15 +393,15 @@ def feb_period_scores(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_period_scores -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_period_scores -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -435,15 +453,15 @@ def feb_team_stats(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_team_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_team_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -495,15 +513,15 @@ def feb_player_box(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_player_box -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_player_box -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -555,15 +573,15 @@ def feb_pbp(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -615,15 +633,15 @@ def feb_shots(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_shots -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_shots -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -675,15 +693,15 @@ def feb_leaders(
 
     Args:
         game_id: Required. FEB game id (integer), e.g. 2535725; ``game_id`` in feb_schedule / feb_results / feb_overview.
-        return_parsed: parse the payload through parse_feb_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -733,15 +751,15 @@ def feb_overview(
     Example URL: https://intrafeb.feb.es/LiveStats.API/api/v1/overview
 
     Args:
-        return_parsed: parse the payload through parse_feb_overview -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_overview -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -797,15 +815,15 @@ def feb_schedule(
         group: Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError.
         season: Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``.
         phase_id: One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase.
-        return_parsed: parse the payload through parse_feb_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -847,6 +865,66 @@ def feb_schedule(
     return raw
 
 
+def feb_team_roster(
+    team_id: int,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Squad of one team of one season: birth date, birthplace, nationality, position, height and jersey number.
+
+    Endpoint: ``GET https://baloncestoenvivo.feb.es/equipo/{team_id}``
+    Example URL: https://baloncestoenvivo.feb.es/equipo/981228
+
+    Args:
+        team_id: Required. FEB team id (integer): one club in one season, e.g. 981228; ``team_id`` in feb_game_info, feb_player_box and feb_schedule.
+        return_parsed: parse the payload through parse_feb_team_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.feb import feb_team_roster
+            feb_team_roster(team_id=981228)
+
+        See Also:
+            * `Baloncesto en vivo`_ - the FEB site whose pages and widget API these wrappers read
+            * `wehoop`_ - SportsDataverse women's basketball (R)
+            * `hoopR`_ - SportsDataverse men's basketball (R)
+
+        .. _Baloncesto en vivo: https://baloncestoenvivo.feb.es
+        .. _wehoop: https://wehoop.sportsdataverse.org
+        .. _hoopR: https://hoopR.sportsdataverse.org
+
+    Notes:
+        * Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
+        * Unofficial and unsupported: the LiveStats API is the federation's own widget backend, not a documented public API. It needs a bearer JWT, which is public: ``feb_runtime`` reads it from the site's home page at run time, keeps it in memory for the process (24 h validity) and never prints, logs or writes it.
+        * Coverage: the game routes answer from 2020-21 (Liga Femenina Endesa from its first game; Primera FEB from 2021-03-12, so its earlier 2020-21 games answer 404, as do all earlier seasons). Play-by-play is text only up to 2023-24 (27 games sampled): clock, side, score and Spanish text, but no player, team id, action code or location. The schedule pages go back to 1996-97 (``season=1997``). Segunda FEB and the youth and Tercera FEB groups share the same routes; ``group`` is the site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa).
+        * Seasons are END years everywhere in this package (``season=2027`` is 2026-27); the site's own ``t`` is the START year, so the runtime sends ``t = season - 1`` (``t=2026`` is 2026-27).
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://baloncestoenvivo.feb.es/equipo/{team_id}",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_feb_team_roster(raw, return_as_pandas=return_as_pandas, columns=_PARSER_COLUMNS["team_roster"])
+    return raw
+
+
 def feb_results(
     group: int,
     season: int,
@@ -867,15 +945,15 @@ def feb_results(
         season: Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``.
         phase_id: One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase.
         round_id: One round of that phase (integer): a ``round_id`` of ``rounds`` in the raw record. Omitted, the round the site shows. A round the menu lacks raises NoDataError.
-        return_parsed: parse the payload through parse_feb_results -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_results -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -936,15 +1014,15 @@ def feb_standings(
         group: Required. The site's menu group (integer): 1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa, 9 and 10 LF-2, 67 LF Challenge, 73 Copa de España, 74 Liga U. A group is not a competition id (see ``comp_id``); an unknown group raises NoDataError.
         season: Season END year (2027 = 2026-27). ``feb_runtime`` sends the site's START-year key ``t = season - 1``.
         phase_id: One phase of the season (integer): a ``phase_id`` of the page's phase menu, which the raw record lists under ``phases`` (``return_parsed=False``). Omitted, the phase the site shows first. A phase the menu lacks raises NoDataError. No column names the phase: add it before you stack several. Take the id from the same function's record: the calendar (``feb_schedule``) lists the groups of the regular season only, playoffs and cups are in ``feb_results``. The ``final`` table of ``feb_standings`` is the same in every phase.
-        return_parsed: parse the payload through parse_feb_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for).
+        return_parsed: parse the payload through parse_feb_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus ``_request`` (the game id, or the group, season, phase and round asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 

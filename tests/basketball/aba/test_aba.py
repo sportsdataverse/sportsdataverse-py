@@ -406,6 +406,53 @@ def test_player_bio_and_game_log():
     assert log["game_no"].to_list() == [1, 9] and log["round_no"].to_list() == [1, 2]
 
 
+TEAM = {"team_id": 900, "sez": 25, "lea": 1}
+
+
+def test_team_roster_of_a_made_up_club():
+    page = _html("team_900_25_1.html")
+    rec = P.record_for("team", page, TEAM)
+    assert rec == _json("captures/team__teamId.json")
+    assert "Made-up President" not in json.dumps(rec)  # the office is on the page and never read
+    df = P.parse_aba_team_roster(rec)
+    assert df["player_id"].to_list() == [900001, 900002, 900003, 900004]
+    assert df.select("season", "league", "team_id", "club").unique().rows() == [
+        (2026, "aba", 900, "Example Club, Example City")
+    ]
+    assert df["jersey"].to_list() == [None, "7", None, None] and df["height_cm"].to_list() == [185, 206, None, None]
+    assert [str(b) for b in df["birth_date"]] == ["1999-03-05", "2001-12-31", "None", "1970-08-17"]
+    assert df["position"].to_list() == ["Guard", "Power Forward", None, "Coach"]
+    assert df["nationality"].to_list() == ["SLO", "SRB", None, "CRO"]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "why"),
+    [
+        ("/player/900002/25/1/", "/player/900002/24/1/", "outside sez/lea"),
+        ("/player/900002/25/1/", "/coach/900002/25/1/", "outside sez/lea"),
+        ("<th>Height</th>", "<th>Weight</th>", "roster header"),
+        ("<td>185</td>\n", "", "row width"),
+        ('id="team_roster_table"', 'id="other"', "no team roster table"),
+        ('class="main_title"', 'class="other"', "no club name"),
+        ("<td>185</td>", "<td>185 cm</td>", "height in another format"),
+        ("05.03.1999", "1999-03-05", "birth date in another format"),
+        ("/team/900/25/1/0/example-club/", "/team/901/25/1/0/example-club/", "not the page of /team/900/25/1/"),
+        ('rel="canonical"', 'rel="other"', "not the page of"),
+    ],
+)
+def test_team_page_drift_is_refused(old, new, why):
+    page = _html("team_900_25_1.html")
+    assert old in page
+    with pytest.raises(P._NotParsed, match=why):
+        P.record_for("team", page.replace(old, new), TEAM)
+
+
+def test_team_page_without_players_is_refused():
+    page = re.sub(r"<tbody>\n<tr>\n<td class.*</tbody>", "<tbody></tbody>", _html("team_900_25_1.html"), flags=re.S)
+    with pytest.raises(P._NotParsed, match="no players"):
+        P.record_for("team", page, TEAM)
+
+
 def test_html_records_equal_the_refs_captures():
     cal = P.record_for("calendar", _html("calendar_25_1.html"), {"sez": 25, "lea": 1})
     assert cal["season"] == _json("captures/calendar.json")["season"] and len(cal["games"]) == 5
@@ -479,11 +526,11 @@ def _yaml() -> Dict[str, Any]:
 
 def test_yaml_lists_every_spec_route():
     spec_paths = set(json.loads((FIXTURES / "spec_paths.json").read_text(encoding="utf-8")))
-    assert len(spec_paths) == 7 and spec_paths == {e[0] for e in gen_aba.ENDPOINTS.values()}
+    assert len(spec_paths) == 8 and spec_paths == {e[0] for e in gen_aba.ENDPOINTS.values()}
     doc = _yaml()
     got = {(e["short"], e["path"]) for e in doc["endpoints"]}
     assert got == {(s, e[1]) for s, e in gen_aba.ENDPOINTS.items()}
-    assert len(doc["endpoints"]) == 12 and set(P.SPECS) == {e["short"] for e in doc["endpoints"]}
+    assert len(doc["endpoints"]) == 13 and set(P.SPECS) == {e["short"] for e in doc["endpoints"]}
     assert [e["name"] for e in doc["endpoints"][0]["extra_params"]] == ["league"]
 
 
@@ -859,6 +906,8 @@ def test_calendar_and_standings_scope_and_unknown_season(site):
         aba_pkg.aba_calendar(season=2100)
     with pytest.raises(NoDataError, match="no season"):
         aba_pkg.aba_standings(season=2100)
+    with pytest.raises(NoDataError, match="no season"):
+        aba_pkg.aba_team_roster(team_id=22, season=2100)
     with pytest.raises(NoDataError, match="first season"):
         aba_pkg.aba_calendar(season=2001)
 
@@ -1022,3 +1071,59 @@ def test_a_points_gap_no_forfeit_explains_is_still_refused(site):
     site(_pages({"/standings/17/2/": html.replace("1630:1715", "1640:1715").replace("-85", "-75")}))
     with pytest.raises(AssetFetchError, match="balance"):
         aba_pkg.aba_standings(season=2018, league="aba2")
+
+
+def _team_site(**more):
+    links = '<a href="/team/900/25/1/0/example-club/">x</a> <a href="/team/90/25/1/0/other/">y</a></body>'
+    standings = _html("standings_25_1.html").replace("</body>", links)
+    assert links in standings
+    page = {"/standings/25/1/": standings, "/team/900/25/1/0/example-club/": _html("team_900_25_1.html")}
+    return _pages({**page, **more})
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "",
+        "<html><body>Maintenance</body></html>",
+        '<html><body><a href="/team/90/25/1/0/other/">only a link</a></body></html>',
+        (204, HTML, ""),
+        (200, {**HTML, "x-final-url": "https://www.aba-liga.com/"}, _html("standings_25_1.html")),
+    ],
+)
+def test_a_broken_standings_page_is_not_an_unknown_club(site, answer):
+    site(_pages({"/standings/25/1/": answer}))
+    with pytest.raises(AssetFetchError) as err:
+        aba_pkg.aba_team_roster(team_id=900, season=2026)
+    assert not isinstance(err.value, NoDataError)
+
+
+def test_team_roster_finds_the_clubs_address_on_the_standings_page(site, waits):
+    a = site(_team_site())
+    df = aba_pkg.aba_team_roster(team_id=900, season=2026)
+    assert df.height == 4 and set(df["season"]) == {2026}
+    assert [u.split("aba-liga.com")[1] for u in a.urls()] == ["/standings/25/1/", "/team/900/25/1/0/example-club/"]
+    assert len(waits.urls) == 2
+    raw = aba_pkg.aba_team_roster(team_id=900, season=2026, return_parsed=False)
+    assert raw["_request"] == {
+        "league": "aba",
+        "league_id": 1,
+        "kind": "team",
+        "season": 2026,
+        "sez": 25,
+        "team_id": 900,
+    }
+
+
+def test_team_roster_of_a_club_that_is_not_in_the_season_is_no_data(site):
+    a = site(_team_site())
+    with pytest.raises(NoDataError, match="no club 9 in this season"):  # 90 and 900 are other clubs
+        aba_pkg.aba_team_roster(team_id=9, season=2026)
+    assert len(a.calls) == 1
+
+
+def test_team_roster_of_another_season_is_refused(site):
+    other = _html("team_900_25_1.html").replace("/25/1/", "/24/1/")
+    site(_team_site(**{"/team/900/25/1/0/example-club/": other}))
+    with pytest.raises(AssetFetchError, match="not the page of /team/900/25/1/"):
+        aba_pkg.aba_team_roster(team_id=900, season=2026)

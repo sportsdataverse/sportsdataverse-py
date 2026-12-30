@@ -17,6 +17,7 @@ from sportsdataverse.basketball.bleague.bleague_parsers import (
     parse_bleague_leaders,
     parse_bleague_pbp,
     parse_bleague_period_scores,
+    parse_bleague_player,
     parse_bleague_player_box,
     parse_bleague_schedule,
     parse_bleague_schedule_clubs,
@@ -44,6 +45,7 @@ __all__ = [
     "bleague_schedule_events",
     "bleague_schedule_days",
     "bleague_standings",
+    "bleague_player",
 ]
 
 # Documented columns per endpoint (its returns-schema): an empty payload parses to a
@@ -464,6 +466,21 @@ _PARSER_COLUMNS = {
         "streak",
         "division_title",
     ],
+    "player": [
+        "player_id",
+        "player_name_j",
+        "first_name",
+        "last_name",
+        "player_no",
+        "position",
+        "birth_date",
+        "height_cm",
+        "weight_kg",
+        "nationality",
+        "birthplace",
+        "school",
+        "club_history",
+    ],
 }
 
 
@@ -483,15 +500,15 @@ def bleague_game_info(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_game_info -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_game_info -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -546,15 +563,15 @@ def bleague_period_scores(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_period_scores -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_period_scores -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -611,15 +628,15 @@ def bleague_player_box(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_player_box -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_player_box -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -674,15 +691,15 @@ def bleague_team_box(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_team_box -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_team_box -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -737,15 +754,15 @@ def bleague_team_summary(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_team_summary -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_team_summary -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -802,15 +819,15 @@ def bleague_pbp(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -865,15 +882,15 @@ def bleague_shots(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_shots -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_shots -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -928,15 +945,15 @@ def bleague_leaders(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -991,15 +1008,15 @@ def bleague_score_track(
     Args:
         schedule_key: Required. B.LEAGUE ScheduleKey (integer, one global sequence across B1, B2, B3 and every season), e.g. 504734 = B1 2025-26 sec 1, Alvark Tokyo v Utsunomiya Brex; list a day's keys with bleague_schedule.
         season: Optional guard: the season END year the game must belong to. A context whose Year differs raises AssetFetchError. Omitted = no check (the key alone selects the game).
-        return_parsed: parse the payload through parse_bleague_score_track -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_score_track -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -1060,15 +1077,15 @@ def bleague_schedule(
         month: Required. Calendar month 1-12 of the game day (seasons run September to June).
         day: Required. Day of month of the game day.
         event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
-        return_parsed: parse the payload through parse_bleague_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -1133,15 +1150,15 @@ def bleague_schedule_clubs(
         month: Required. Calendar month 1-12 of the game day (seasons run September to June).
         day: Required. Day of month of the game day.
         event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
-        return_parsed: parse the payload through parse_bleague_schedule_clubs -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_schedule_clubs -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -1208,15 +1225,15 @@ def bleague_schedule_events(
         month: Required. Calendar month 1-12 of the game day (seasons run September to June).
         day: Required. Day of month of the game day.
         event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
-        return_parsed: parse the payload through parse_bleague_schedule_events -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_schedule_events -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -1283,15 +1300,15 @@ def bleague_schedule_days(
         month: Required. Calendar month 1-12 of the game day (seasons run September to June).
         day: Required. Day of month of the game day.
         event: Competition type: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 9 B2 relegation playoffs, 11 B1-B2 promotion/relegation, 17 B2-B3 promotion/relegation, 15 B3 league, 32 B3 playoffs. Omitted = the league competition of the tab (2 / 7 / 15).
-        return_parsed: parse the payload through parse_bleague_schedule_days -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_schedule_days -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -1352,15 +1369,15 @@ def bleague_standings(
     Args:
         season: Required. Season END year (2026 = the 2025-26 season). The site's own year is the START year; ``bleague_runtime`` sends ``season - 1``.
         tab: Required. Division tab: 1 = B1, 2 = B2, 3 = B3.
-        return_parsed: parse the payload through parse_bleague_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record.
+        return_parsed: parse the payload through parse_bleague_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings page record when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, HTTP 404).
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
 
@@ -1397,4 +1414,65 @@ def bleague_standings(
     )
     if return_parsed:
         return parse_bleague_standings(raw, return_as_pandas=return_as_pandas, columns=_PARSER_COLUMNS["standings"])
+    return raw
+
+
+def bleague_player(
+    player_id: str,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Profile of one player as the site shows it today: names, position, birth date, height, weight, nationality, birthplace, school and clubs.
+
+    Endpoint: ``GET https://www.bleague.jp/roster_detail/``
+    Example URL: https://www.bleague.jp/roster_detail/?player_id=10260
+
+    Args:
+        player_id: Required. B.LEAGUE player id, digits as text, e.g. 10260; ``player_id`` in bleague_player_box. One id is one person, across seasons and divisions.
+        return_parsed: parse the payload through parse_bleague_player -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw body (``dict``): the game context (``Game``, ``PlayByPlays``, ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``) stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings or player page record when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. B.LEAGUE has nothing for the request (a ScheduleKey no source holds, a schedule day without games, an unknown player, HTTP 404).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a context or page for another game, season, tab or day, an error or changed body, a truncated schedule list).
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. A non-integer or out-of-range argument, or HTTP 400 / 422.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.bleague import bleague_player
+            bleague_player(player_id='10260')
+
+        See Also:
+            * `B.LEAGUE`_ - the Japan Professional Basketball League site whose pages and game store these wrappers read
+            * `wehoop`_ - SportsDataverse women's basketball (R)
+            * `hoopR`_ - SportsDataverse men's basketball (R)
+
+        .. _B.LEAGUE: https://www.bleague.jp
+        .. _wehoop: https://wehoop.sportsdataverse.org
+        .. _hoopR: https://hoopR.sportsdataverse.org
+
+    Notes:
+        * Unofficial and unsupported: the game contexts are JSON objects in B.LEAGUE's own public S3 bucket (b-league.s3.amazonaws.com, the store its game pages read), and schedule / standings / game_detail are pages of www.bleague.jp parsed here. Neither host publishes terms for this use (the site's /terms/ answers 404; robots.txt sets a Crawl-delay only for msnbot and bingbot), and ``bleague_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
+        * Seasons: the site's ``Year`` is the season START year; every wrapper takes ``season``, the END year (2026 = 2025-26), and ``bleague_runtime`` sends ``season - 1``. Game wrappers take the global ``schedule_key`` (one integer sequence across B1, B2, B3 and every season: 1 = the 2016-17 opener, 5856 in 2020-21, 500017 in 2022-23, 504734 / 505508 B1 / B2 and 10693 B3 in 2025-26); list a day's keys with ``bleague_schedule``. The runtime reads the feed at run time: v2 (B1/B2 from 2020-21), then v1 (B3 and B1/B2 2018-2020), then the game page's embedded copy (the only source of 2016-17 and 2017-18).
+        * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError; 2019-20 game 4153 is an unfinished feed). The two feeds differ: v2 ids are strings, v1 ids integers (both become text here); v1 adds leaders and the score track; the team-rebound codes 18 / 19 are swapped between them and a v1 substitution is one row where v2 has two (see ``bleague_pbp``). Shot x / y exist from 2022-23 on v2 only, ``side`` from 2025-26; before that ``bleague_shots`` is empty. ``bleague_schedule`` lists B3 from 2019-20: for 2016-17 to 2018-19 the site's schedule page has no such month and the wrapper raises AssetFetchError. Player and team names are Japanese (English names only on the box score and header); the code tables are in ``bleague_codes``.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "player_id": player_id,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://www.bleague.jp/roster_detail/",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_bleague_player(raw, return_as_pandas=return_as_pandas, columns=_PARSER_COLUMNS["player"])
     return raw

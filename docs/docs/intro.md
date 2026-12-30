@@ -94,7 +94,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball (International leagues) | [Genius Sports LiveStats](genius/) | `sportsdataverse.basketball.genius` | Genius Sports LiveStats (89): (fibalivestats.dcd.shared.geniussports.com, 20+ competitions) 11, Hand-written wrappers 78 |
 | Basketball (International leagues) | [Sportradar Atrium](atrium/) | `sportsdataverse.basketball.atrium` | Sportradar Atrium embed API (63): (embed-api.eui.connect.sportradar.com) 22, Hand-written wrappers 41 |
 | Basketball (International leagues) | [NBL Australia (Rosetta)](nbl_au/) | `sportsdataverse.basketball.nbl_au` | NBL Rosetta proxy (NBL, WNBL, NBL1) (22) |
-| Basketball (International leagues) | [Spanish FEB](feb/) | `sportsdataverse.basketball.feb` | Spanish FEB LiveStats + baloncestoenvivo (11) |
+| Basketball (International leagues) | [Spanish FEB](feb/) | `sportsdataverse.basketball.feb` | Spanish FEB LiveStats + baloncestoenvivo (12) |
 | Basketball (International leagues) | [BBL / DBBL (SCB)](scb/) | `sportsdataverse.basketball.scb` | SCB basketball API (BBL, DBBL) (23) |
 | Basketball (International leagues) | [Lega Basket Serie A](lba/) | `sportsdataverse.basketball.lba` | Lega Basket Serie A (19) |
 | Basketball (International leagues) | [ACB](acb/) | `sportsdataverse.basketball.acb` | ACB (Liga Endesa) (45) |
@@ -102,13 +102,13 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball (International leagues) | [W League (Japan)](wjbl/) | `sportsdataverse.basketball.wjbl` | W League (Japan) (19) |
 | Basketball (International leagues) | [VTB](vtb/) | `sportsdataverse.basketball.vtb` | VTB United League (38): Infobasket (Russia) 35, API (api.vtb-league.com) 3 |
 | Basketball (International leagues) | [KBL](kbl/) | `sportsdataverse.basketball.kbl` | KBL (Korea) (22) |
-| Basketball (International leagues) | [B.LEAGUE](bleague/) | `sportsdataverse.basketball.bleague` | B.LEAGUE (Japan) (14) |
+| Basketball (International leagues) | [B.LEAGUE](bleague/) | `sportsdataverse.basketball.bleague` | B.LEAGUE (Japan) (15) |
 | Basketball (International leagues) | [KLS (Serbia)](kls/) | `sportsdataverse.basketball.kls` | Košarkaška liga Srbije (Serbia) (10) |
 | Basketball (International leagues) | [KZS](kzs/) | `sportsdataverse.basketball.kzs` | KZS (Basketball Federation of Slovenia) (23) |
 | Basketball (International leagues) | [LKL](lkl/) | `sportsdataverse.basketball.lkl` | LKL (Lithuania) (14) |
 | Basketball (International leagues) | [TBF](tbf/) | `sportsdataverse.basketball.tbf` | TBF app API (BSL, TBL, KBSL) (32) |
 | Basketball (International leagues) | [CEBL](cebl/) | `sportsdataverse.basketball.cebl` | CEBL stats API (12) |
-| Basketball (International leagues) | [ABA League](aba/) | `sportsdataverse.basketball.aba` | ABA League (12) |
+| Basketball (International leagues) | [ABA League](aba/) | `sportsdataverse.basketball.aba` | ABA League (13) |
 | Basketball (International leagues) | [CIBACOPA](cibacopa/) | `sportsdataverse.basketball.cibacopa` | CIBACOPA (Mexico, Pacific coast) (4) |
 | Basketball (International leagues) | [Polish Basketball League](plk/) | `sportsdataverse.basketball.plk` | PLK (Polish Basketball League) (8) |
 | Basketball (International leagues) | [Hungarian NB I/A](hunbasket/) | `sportsdataverse.basketball.hunbasket` | Hunbasket (12) |
@@ -118,8 +118,8 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball (International leagues) | [EASL](easl/) | `sportsdataverse.basketball.easl` | EASL (third-party sync server over Sportradar DataCore) (18) |
 | Basketball (International leagues) | [BNXT League](bnxt/) | `sportsdataverse.basketball.bnxt` | BNXT League (Sportpress) (28) |
 | Basketball (International leagues) | [TPBL](tpbl/) | `sportsdataverse.basketball.tpbl` | TPBL (Taiwan) (17) |
-| Basketball (International leagues) | [P. LEAGUE+](plg/) | `sportsdataverse.basketball.plg` | P. LEAGUE+ (Taiwan) and Preciser (19): P. LEAGUE+ site (pleagueofficial.com, Taiwan) 11, P. LEAGUE+ vendor API (api.preciser.io, Taiwan) 7, Hand-written wrappers 1 |
-| Basketball (International leagues) | [CBA](cba/) | `sportsdataverse.basketball.cba` | CBA data API (China) (27) |
+| Basketball (International leagues) | [P. LEAGUE+](plg/) | `sportsdataverse.basketball.plg` | P. LEAGUE+ (Taiwan) and Preciser (20): P. LEAGUE+ site (pleagueofficial.com, Taiwan) 12, P. LEAGUE+ vendor API (api.preciser.io, Taiwan) 7, Hand-written wrappers 1 |
+| Basketball (International leagues) | [CBA](cba/) | `sportsdataverse.basketball.cba` | CBA data API (China) (28) |
 | Basketball (International leagues) | [Basketligaen](dbl/) | `sportsdataverse.basketball.dbl` | Basketligaen (Denmark, Sportality) (27): Basketligaen site API (www.basketligaen.dk/api, Denmark; Sportality) 25, Hand-written wrappers 2 |
 | Hockey | [NHL](nhl/) | `sportsdataverse.nhl` | ESPN (121), sportsdataverse-data releases (63), NHL Web API (39), NHL EDGE (38), NHL Stats REST (21), NHL Records (50), Fox Sports API (25) |
 | Hockey | [PWHL](pwhl/) | `sportsdataverse.pwhl` | ESPN (4), sportsdataverse-data releases (30), HockeyTech / LeagueStat (34) |

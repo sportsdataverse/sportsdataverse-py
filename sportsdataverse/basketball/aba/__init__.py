@@ -1,7 +1,7 @@
 """ABA League and ABA League 2 (Adriatic) wrappers (codegen flat-API family ``aba``).
 
 The data comes from the leagues' own PHP sites (``www.aba-liga.com`` for the ABA League, ``druga.aba-liga.com``
-for ABA League 2): keyless, no bot wall. Twelve wrappers over seven routes. Seasons are END years
+for ABA League 2): keyless, no bot wall. Thirteen wrappers over eight routes. Seasons are END years
 (2026 = 2025-26) and ``league`` picks the league (``"aba"`` by default, ``"aba2"``). A game is keyed by
 (``game_no``, ``season``, ``league_id``): the game number restarts at 1 for every season and league. Team and
 player ids are global across seasons and both leagues; join on them, never on names (club names are the club's

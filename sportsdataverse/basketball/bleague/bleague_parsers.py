@@ -58,6 +58,7 @@ __all__ = [
     "parse_bleague_leaders",
     "parse_bleague_pbp",
     "parse_bleague_period_scores",
+    "parse_bleague_player",
     "parse_bleague_player_box",
     "parse_bleague_schedule",
     "parse_bleague_schedule_clubs",
@@ -1408,6 +1409,54 @@ def _standings_record(html: str, year: int, tab: int) -> dict[str, Any]:
     }
 
 
+#: The profile list of a player page: every label but ``ポジション`` (active players only) is on every page.
+_PROFILE = {
+    "ポジション": "position",
+    "生年月日": "birth",
+    "身長／体重": "size",
+    "リーグ登録国籍": "nationality",
+    "出身地": "birthplace",
+    "出身校": "school",
+}
+
+
+def _player_record(html: str, player_id: str) -> dict[str, Any]:
+    """The profile of one player page. The page names its own player in ``var playerId``; another id is refused.
+
+    The page's blood type is personal data and is never read.
+
+    Raises:
+        _NotParsed: another player than asked, or a page whose layout or formats changed.
+    """
+    m = re.search(r"var playerId = '([^']*)'", html)
+    _check("player id", m.group(1) if m else None, player_id)
+    root = _dom(html)
+    name = root.find("p", cls="rosterDetail-kv-playerProfile-name")
+    if name is None or not name.text():
+        raise _NotParsed("player page without a name")
+    out: dict[str, Any] = {"player_id": player_id, "player_name_j": name.text()}
+    for li in root.findall("li", cls="rosterDetail-kv-playerProfile-list-item"):
+        spans = [c for c in li.children if isinstance(c, _Node) and c.tag == "span"]
+        if len(spans) == 2 and spans[0].text() in _PROFILE:
+            out[_PROFILE[spans[0].text()]] = None if spans[1].text() in ("", "-") else spans[1].text()
+    missing = [k for k in _PROFILE.values() if k != "position" and k not in out]
+    if missing:
+        raise _NotParsed(f"player profile without {missing}")
+    if out["birth"] and not _BIRTH_JA.match(out["birth"]):
+        raise _NotParsed("player profile: a birth date in another format")
+    if out["size"] and not re.fullmatch(r"\d*cm／\d*kg", out["size"]):
+        raise _NotParsed("player profile: height and weight in another format")
+    first, last = (root.find("span", cls=f"js-player-{part}-name") for part in ("first", "last"))
+    number = root.find("p", cls="rosterDetail-kv-playerInfo-num")
+    history = root.find("span", cls="c-history-pc")
+    if first is None or last is None or number is None or history is None:
+        raise _NotParsed("player page without its name parts, number or club history")
+    out["first_name"], out["last_name"] = first.text(), last.text()
+    out["player_no"] = number.text().removeprefix("#").strip() or None  # "#12"; a bare "#" has no number
+    out["club_history"] = [p.text() for p in history.findall("p")]
+    return out
+
+
 # ---- the page records as frames
 def _rec(raw: Any) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else {}
@@ -1653,6 +1702,78 @@ def parse_bleague_standings(raw: Any, *, return_as_pandas: bool = False, columns
     return _frame(rows, _STANDINGS_SPEC, columns, return_as_pandas)
 
 
+_PLAYER_SPEC: Spec = {
+    "player_id": S,
+    "player_name_j": S,
+    "first_name": S,
+    "last_name": S,
+    "player_no": S,
+    "position": S,
+    "birth_date": D,
+    "height_cm": INT,
+    "weight_kg": INT,
+    "nationality": S,
+    "birthplace": S,
+    "school": S,
+    "club_history": S,
+}
+_BIRTH_JA = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日")
+
+
+def _birth_ja(v: Any) -> date | None:
+    """``'1999年1月31日｜27歳'`` -> the date; ``None`` for text without a real date."""
+    m = _BIRTH_JA.match(v) if isinstance(v, str) else None
+    try:
+        return date(*map(int, m.groups())) if m else None
+    except ValueError:
+        return None
+
+
+def _size(v: Any, unit: str) -> int | None:
+    m = re.search(rf"(\d+){unit}", v) if isinstance(v, str) else None
+    return int(m.group(1)) or None if m else None
+
+
+def parse_bleague_player(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
+    """The profile of one player, as the player page shows it today, one row.
+
+    Args:
+        raw: the record ``bleague_player(..., return_parsed=False)`` returns.
+        return_as_pandas: return a pandas frame instead of polars.
+        columns: documented columns to guarantee (added as nulls when missing).
+
+    Returns:
+        One row keyed by ``player_id``. The page has one profile per person, not one per season: height, weight,
+        position and number are today's values. ``position`` and ``player_no`` are null for a player no longer
+        registered. ``club_history`` is the page's list of seasons and clubs, joined with ``"; "``.
+        Bad input is a typed zero-row frame.
+
+    Raises:
+        This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.bleague import bleague_player
+
+            player = bleague_player(player_id="10260")
+    """
+    rec = _rec(raw)
+    if not _idstr(rec.get("player_id")):
+        return _frame([], _PLAYER_SPEC, columns, return_as_pandas)
+    history = rec.get("club_history")
+    row = {
+        **{k: _cast(k, dt, rec.get(k)) for k, dt in _PLAYER_SPEC.items() if dt == S and k != "club_history"},
+        "birth_date": _birth_ja(rec.get("birth")),
+        "height_cm": _size(rec.get("size"), "cm"),
+        "weight_kg": _size(rec.get("size"), "kg"),
+        "club_history": _s("; ".join(t for t in history if isinstance(t, str) and t))
+        if isinstance(history, list)
+        else None,
+    }
+    return _frame([row], _PLAYER_SPEC, columns, return_as_pandas)
+
+
 #: Each parser's column dtypes, for the generator and the tests.
 SPECS: dict[str, Spec] = {
     "game_info": _GAME_SPEC,
@@ -1669,5 +1790,6 @@ SPECS: dict[str, Spec] = {
     "schedule_events": _EVENT_SPEC,
     "schedule_days": _DAY_SPEC,
     "standings": _STANDINGS_SPEC,
+    "player": _PLAYER_SPEC,
 }
 _ = timedelta  # kept for symmetry with the runtime's date arithmetic

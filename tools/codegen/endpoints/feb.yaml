@@ -24,13 +24,13 @@ docstring:
   raises:
   - 'sportsdataverse.errors.NoDataError: the FEB has nothing for the request (a game
     the API does not serve, an unknown group, a schedule page with no games, an empty
-    overview window).'
+    overview window, an unknown team, a team that lists no player).'
   - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
     the one asked for (a rejected bearer token, an error or changed envelope, a page
     for another season or group).'
   raw_doc: 'the raw body (``dict``): the LiveStats envelope (all ten blocks, only
-    the route''s filled) or the schedule page record, plus ``_request`` (the game
-    id, or the group, season, phase and round asked for)'
+    the route''s filled) or the schedule or club page record, plus ``_request`` (the
+    game id, the team id, or the group, season, phase and round asked for)'
   see_also:
   - name: Baloncesto en vivo
     note: the FEB site whose pages and widget API these wrappers read
@@ -181,6 +181,21 @@ endpoints:
   short: schedule
   summary: 'Full schedule of one group (phase) of a competition season: every round,
     game, result and team-season id.'
+- example_args:
+    team_id: 981228
+  host: https://baloncestoenvivo.feb.es
+  parser: parse_feb_team_roster
+  path: /equipo/{team_id}
+  path_params:
+  - description: 'Required. FEB team id (integer): one club in one season, e.g. 981228;
+      ``team_id`` in feb_game_info, feb_player_box and feb_schedule.'
+    name: team_id
+    required: true
+    type: int
+  returns_schema: native/feb/team_roster
+  short: team_roster
+  summary: 'Squad of one team of one season: birth date, birthplace, nationality,
+    position, height and jersey number.'
 - example_args:
     group: 1
     season: 2027

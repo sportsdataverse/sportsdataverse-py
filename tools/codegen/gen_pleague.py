@@ -4,7 +4,7 @@ Idempotent: same specs + same fixtures -> byte-identical output. Modeled on ``ge
 stems (the site and the Preciser vendor share the clubs table, the descriptions and the fixtures layout). Reads the two
 frozen specs from the maintainers' private reference checkout (``$SDV_REFS_REPO``) and emits:
 
-* ``tools/codegen/endpoints/pleague.yaml`` -- 11 wrappers over the site's 10 routes (the four schedule routes are one
+* ``tools/codegen/endpoints/pleague.yaml`` -- 12 wrappers over the site's 11 routes (the four schedule routes are one
   wrapper with a ``stage`` argument; the game page feeds ``game``, ``periods`` and ``officials``; the box feeds
   ``box_players`` and ``box_teams``; the player page feeds ``player`` and ``player_seasons``).
 * ``tools/codegen/endpoints/pleague_preciser.yaml`` -- 7 wrappers over the vendor's 4 routes (the summary feeds four).
@@ -241,6 +241,14 @@ SITE: Dict[str, Entry] = {
         "One player's profile: names, club, jersey, position, height, weight and birthplace.",
         _fields([_PID_P], [], {"player_page_id": "1JbPozLB"}),
     ),
+    "players": (
+        ("/all-players",),
+        "/all-players",
+        P.parse_pleague_players,
+        _record("players", "all_players.html"),
+        "Every player registered since 2020-21: names, last club, jersey, position, height, weight and first season.",
+        _fields([], [], {}),
+    ),
     "player_seasons": (
         _PLAYER_SPEC,
         "/player/{player_page_id}",
@@ -439,6 +447,21 @@ LOCAL: Dict[str, str] = {
 }
 _BOX_NOTE = " Null on did-not-play rows."
 SITE_BY: Dict[str, Dict[str, str]] = {
+    "players": {
+        "player_page_id": "The 8-character page id of /player/{id}, as pleague_player takes it. The box random_id is the "
+        "same id on 2022-23 and later rows only.",
+        "name_zh": "Player's name in Traditional Chinese.",
+        "name_en": "Name in Latin letters as in the passport; null when the list has none.",
+        "team_zh": "Club of the player's last registration, short name in Traditional Chinese; null when none is given.",
+        "jersey": "Jersey number of the last registration, as text ('00' and '0' differ).",
+        "position": "Position of the last registration: PG, SG, SF, PF, C, G or F, or two joined by '/'; null when not given.",
+        "height_cm": "Height in centimeters as the list shows it now, not that of a season.",
+        "weight_kg": "Weight in kilograms as the list shows it now, not that of a season.",
+        "status_zh": "Whether the player is registered now: 現役 (active) or 非現役 (not active).",
+        "seasons_played": "Number of seasons in the league as the list counts them; null when not given.",
+        "first_season": "Season END year of the first season in the league (2021 = 2020-21); null when not given.",
+        "remark_zh": "The list's remark, e.g. 退役 (retired); null on almost every row.",
+    },
     "schedule": {
         "weekday_zh": "Weekday as one Chinese character: 日 Sun, 一 Mon, 二 Tue, 三 Wed, 四 Thu, 五 Fri, 六 Sat.",
         "starred": "True when the date cell carries the site's star icon (a highlighted game).",

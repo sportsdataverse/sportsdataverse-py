@@ -38,6 +38,7 @@ from sportsdataverse.basketball.cba.cba_parsers import (
     parse_cba_team_four,
     parse_cba_team_options,
     parse_cba_team_overview,
+    parse_cba_team_roster,
     parse_cba_team_shots,
     parse_cba_teams,
 )
@@ -58,6 +59,7 @@ __all__ = [
     "cba_game_team_four",
     "cba_best_player",
     "cba_best_stats",
+    "cba_team_roster",
     "cba_rosters",
     "cba_report_status",
     "cba_pbp",
@@ -363,6 +365,42 @@ _PARSER_COLUMNS = {
         "seconds",
         "team_id",
         "type",
+    ],
+    "team_roster": [
+        "age",
+        "birth_date",
+        "body_data",
+        "cn_alias",
+        "cn_alias_show",
+        "cn_name",
+        "first_name",
+        "has_jpg",
+        "height",
+        "id",
+        "is_captain",
+        "is_injury",
+        "is_three",
+        "last_name",
+        "match_type_id",
+        "nationality",
+        "number",
+        "player_cba_id",
+        "player_id",
+        "player_pic",
+        "position",
+        "position_description",
+        "position_string",
+        "season",
+        "season_id",
+        "season_name",
+        "season_year",
+        "team_cba_id",
+        "team_cn_alias",
+        "team_cn_name",
+        "team_en_alias",
+        "team_en_name",
+        "team_id",
+        "weight",
     ],
     "rosters": [
         "schedule_id",
@@ -797,7 +835,7 @@ def cba_seasons(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -857,7 +895,7 @@ def cba_match_types(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -919,7 +957,7 @@ def cba_team_options(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -982,7 +1020,7 @@ def cba_teams(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1046,7 +1084,7 @@ def cba_schedule_month(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1113,7 +1151,7 @@ def cba_schedule_day(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1178,7 +1216,7 @@ def cba_game_info(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1240,7 +1278,7 @@ def cba_player_box(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1304,7 +1342,7 @@ def cba_period_scores(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1368,7 +1406,7 @@ def cba_game_team_shots(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1434,7 +1472,7 @@ def cba_player_advanced(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1500,7 +1538,7 @@ def cba_player_extras(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1564,7 +1602,7 @@ def cba_game_team_four(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1630,7 +1668,7 @@ def cba_best_player(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1692,7 +1730,7 @@ def cba_best_stats(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1732,6 +1770,72 @@ def cba_best_stats(
     return raw
 
 
+def cba_team_roster(
+    team_id: int,
+    season: int,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Squad of one team for one season: names, birth date, height, weight, nationality, position, jersey number.
+
+    Endpoint: ``GET https://data-server.cbaleague.com/api/teams/{team_id}/seasons/{season}/players``
+    Example URL: https://data-server.cbaleague.com/api/teams/29128/seasons/2025/players
+
+    Args:
+        team_id: Team id (int), e.g. 29128; the key of cba_team_options.
+        season: Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1.
+        return_parsed: parse the payload through parse_cba_team_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}``.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.cba import cba_team_roster
+            cba_team_roster(season=2026, team_id=29128)
+
+        See Also:
+            * `CBA data`_ - the Chinese Basketball Association data site whose API these wrappers read
+            * `hoopR`_ - SportsDataverse men's basketball (R)
+
+        .. _CBA data: https://www.cbaleague.com/data/
+        .. _hoopR: https://hoopR.sportsdataverse.org
+
+    Notes:
+        * Unofficial and unsupported: the routes cbaleague.com's own data site (a Vue SPA) calls. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets. Requests are spaced at least 1 s apart; keep use small.
+        * Access: every response body is AES-128-ECB encrypted with a public key shipped in the site's bundle; ``cba_runtime`` decrypts it (stdlib implementation, no dependency) and refuses anything that does not decrypt. The host blocks datacenter IPs at TCP: set the environment variable CBA_PROXY to a residential proxy URL (it is never logged). Without it the request goes direct and, from a datacenter, fails within seconds (a 5 s connect timeout, no retry of a dropped connection). Where direct access works (a residential IP), set CBA_DIRECT=1 for the full 60 s timeout and retries.
+        * Seasons: the API's season is the START year; every ``season`` argument here is the END year (2026 = 2025-26) and the runtime sends season - 1. Columns named ``season`` keep the wire value (the START year, so sdv END = season + 1). The season list reaches 1995-96; box data before 2009-10 is unverified.
+        * Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Play-by-play exists from 2017-18 on (every season since answers; 2009-10 to 2016-17 raise NoDataError). There are NO shot x/y coordinates in this API: shot location exists only as team and player zone splits. Play-by-play has no player or team ids (Chinese sentence text plus surnames). Box data has 12-minute quarters in 2009-10 and 2017-18 and 10-minute quarters in 2025-26; the women's CBA is not covered (no official source).
+        * Not game data: cba_game_team_shots and cba_game_team_four answer the two teams' SEASON tables (the shot zones are the teams' current profile; the four factors are the previous season), whichever game is asked for; rows cannot be scoped to the game. The reference lists (cba_team_options, cba_team_counts) and cba_report_status are not echoed by the API, so their scope is unchecked.
+        * Duplicate rows: in some games (2025-26 game 100105799) the advanced-box and extras routes repeat player rows (26 rows for 12 players); the repeats are not always copies. cba_player_advanced and cba_player_extras keep the FIRST row per player_id.
+        * Text fields are Chinese (names, sentences, position and nationality labels); the column descriptions carry the English glosses, and tools/codegen/notes/cba_glossary.yaml holds the full nationality, position, team-name and play-by-play phrase glossaries.
+        * Personal data: the operator ids (createdBy / lastModifiedBy, one holds a mobile number) are removed from every body. Players' public bio fields (birth date, height, weight) are kept.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    season = None if season is None else int(season) - 1
+    __url = f"https://data-server.cbaleague.com/api/teams/{team_id}/seasons/{season}/players"
+    raw = _get(
+        __url,
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_cba_team_roster(raw, return_as_pandas=return_as_pandas, columns=_PARSER_COLUMNS["team_roster"])
+    return raw
+
+
 def cba_rosters(
     schedule_id: int,
     *,
@@ -1754,7 +1858,7 @@ def cba_rosters(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1816,7 +1920,7 @@ def cba_report_status(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1880,7 +1984,7 @@ def cba_pbp(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1946,7 +2050,7 @@ def cba_team_counts(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -2016,7 +2120,7 @@ def cba_team_basic(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -2085,7 +2189,7 @@ def cba_team_four(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -2156,7 +2260,7 @@ def cba_team_overview(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -2229,7 +2333,7 @@ def cba_team_shots(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -2308,7 +2412,7 @@ def cba_player_base(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -2394,7 +2498,7 @@ def cba_player_offensive(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -2484,7 +2588,7 @@ def cba_player_defensive(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -2574,7 +2678,7 @@ def cba_player_shots(
         A polars/pandas DataFrame by default; the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries ``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}`` when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 

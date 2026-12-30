@@ -37,3 +37,6 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 | `game_info.json` | `bleague_game_info(schedule_key=504734)` |
 | `pbp.json` | `bleague_pbp(schedule_key=504734)` |
 | `schedule_days.json` | `bleague_schedule_days(day=4, month=10, season=2026, tab=1)` |
+
+`roster_detail_900001.html`, `roster_detail_900002.html` and `captures/roster_detail.json` (player pages, `bleague_player`)
+are **made up**: no real person or club, only the layout of the real page.
