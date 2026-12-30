@@ -802,19 +802,22 @@ def fox_cfb_team_stats(
     raw = _fox_get(f"cfb/team/{team_id}/stats", **kwargs)
     if not return_parsed:
         return raw
-    rows: list[dict] = []
-    for sec in raw.get("leadersSections", []) or []:
-        for ld in sec.get("leaders", []) or []:
-            rows.append(
-                {
-                    "team_id": str(team_id),
-                    "category": sec.get("title"),
-                    "stat": ld.get("title"),
-                    "stat_abbreviation": ld.get("statAbbreviation"),
-                    "player": ld.get("name"),
-                    "value": ld.get("statValue"),
-                }
-            )
+    # A player can lead several categories and multiple players can tie.
+    # Keep the section and abbreviation on each row, without indexing by name.
+    rows = [
+        {
+            "team_id": str(team_id),
+            "category": section.get("title"),
+            "stat": leader.get("title"),
+            "stat_abbreviation": leader.get("statAbbreviation"),
+            "player": leader.get("name"),
+            "value": leader.get("statValue"),
+        }
+        for section in raw.get("leadersSections") or []
+        if isinstance(section, dict)
+        for leader in section.get("leaders") or []
+        if isinstance(leader, dict)
+    ]
     return _frame(rows, return_as_pandas, _TEAM_STATS_COLUMNS)
 
 
