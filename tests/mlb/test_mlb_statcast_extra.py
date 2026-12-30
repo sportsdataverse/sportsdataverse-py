@@ -185,3 +185,25 @@ def test_a_window_of_whole_speeds_does_not_make_the_column_whole() -> None:
 
     speeds = parse_mlb_statcast_search((_FIX / "search_wbc_2023-03-11_head.csv").read_text(encoding="utf-8"))
     assert speeds["launch_speed"].drop_nulls().len() and speeds.schema["launch_speed"] == pl.Float64
+
+
+def test_filtered_team_and_batter_keep_their_launch_measurements(monkeypatch):
+    from sportsdataverse.mlb.mlb_statcast_extra import _search_core
+
+    frame = ex._csv_to_frame(_SEARCH)
+    sample = frame.drop_nulls(["launch_speed", "batter"]).row(0, named=True)
+    team, batter = sample["home_team"], sample["batter"]
+    selected = frame.filter((pl.col("home_team") == team) & (pl.col("batter") == batter))
+
+    def serve(url, params):
+        assert params["team"] == team
+        assert params["batters_lookup[]"] == [str(batter)]
+        return _Resp(selected.write_csv())
+
+    monkeypatch.setattr(ex, "download", serve)
+    date = "2024-06-15"
+    with pytest.raises(ValueError, match="chunk_days"):
+        _search_core(date, date, ex._SEARCH_URL, "Savant", chunk_days=0)
+    actual = ex.mlb_statcast_search(date, date, team=team, batters_lookup=[None, batter])
+    cols = ["game_pk", "home_team", "away_team", "batter", "launch_speed"]
+    assert actual.select(cols).rows() == selected.select(cols).rows()

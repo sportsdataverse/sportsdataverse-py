@@ -220,11 +220,11 @@ def parse_mlb_api_schedule(payload: dict, return_as_pandas: bool = False) -> pl.
         return _empty_frame(return_as_pandas)
     rows = []
     for date_entry in dates:
-        date_str = (date_entry or {}).get("date")
-        for game in date_entry.get("games") or []:
-            row = {"schedule_date": date_str}
-            row.update((game or {}).items())
-            rows.append(row)
+        if not isinstance(date_entry, dict) or not isinstance(date_entry.get("games"), list):
+            continue
+        for game in date_entry["games"]:
+            if isinstance(game, dict) and game:
+                rows.append({"schedule_date": date_entry.get("date"), **game})
     return _flatten_rows(rows, return_as_pandas, where="parse_mlb_api_schedule: rows")
 
 

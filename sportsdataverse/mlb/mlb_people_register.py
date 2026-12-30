@@ -444,10 +444,12 @@ def mlb_playerid_lookup(
     rows: list[int] = []
     for want_last, want_first in wanted:
         by_last, by_first = _folded(want_last, ignore_accents), _folded(want_first, ignore_accents)
+        if not by_last or (want_first is not None and not by_first):
+            continue
         found = [i for i, name in enumerate(lasts) if name == by_last and (want_first is None or firsts[i] == by_first)]
         if not found and fuzzy:
             full = [f"{f} {n}".strip() for f, n in zip(firsts, lasts, strict=True)]
-            closest = get_close_matches(f"{by_first} {by_last}".strip(), sorted(set(full)), n=5, cutoff=0)
+            closest = get_close_matches(f"{by_first} {by_last}".strip(), sorted(set(full) - {""}), n=5, cutoff=0)
             found = [i for name in closest for i, candidate in enumerate(full) if candidate == name]
         rows.extend(found)
     out = people[rows] if rows else people.clear()
@@ -521,6 +523,7 @@ def mlb_playerid_reverse_lookup(
     ids = [
         str(int(i)) if isinstance(i, float) and i.is_integer() else str(i)
         for i in (cast("Iterable[int | str]", player_ids) if several else [player_ids])
+        if i is not None and str(i).strip()
     ]
     people = _people(register, mlb_only=False)
     keys = [f"key_{k}" for k in (_KEY_TYPES if key_type == "any" else (key_type,))]
