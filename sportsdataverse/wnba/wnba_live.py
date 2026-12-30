@@ -22,7 +22,7 @@ from sportsdataverse.nba.nba_live import (
     parse_nba_live_scoreboard,
 )
 
-__all__ = ["wnba_live_pbp", "wnba_live_boxscore", "wnba_live_scoreboard"]
+__all__ = ["wnba_live_boxscore", "wnba_live_pbp", "wnba_live_scoreboard"]
 
 
 def _wnba_live(kind: str, game_id: str | int, *, proxy: dict[str, str] | None = None) -> dict[str, Any]:

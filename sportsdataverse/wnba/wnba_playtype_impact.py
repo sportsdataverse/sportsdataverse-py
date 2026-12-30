@@ -28,10 +28,10 @@ if TYPE_CHECKING:
     import polars as pl
 
 __all__ = [
-    "wnba_playtype_ratings",
-    "wnba_matchup_drapm",
-    "wnba_foul_drawing",
     "wnba_expected_turnovers",
+    "wnba_foul_drawing",
+    "wnba_matchup_drapm",
+    "wnba_playtype_ratings",
 ]
 
 
