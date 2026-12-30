@@ -108,7 +108,7 @@ CONTEXT_SCHEMA: dict[str, pl.DataType] = {
 CANONICAL = ("_ord", "_period", "_sec", "_team", "_poss", "_offense", "_home_score", "_away_score")
 #: ... optional: ``_made_ft`` (default: never), ``_dist`` (shot distance in feet; default: unknown) and ``_pro``
 #: (a pro game; default: 12-minute quarters are pro, halves college, 10-minute quarters unknown) and ``_untimed``
-#: (an overtime play whose time is unknown, ``_sec`` telling only which plays share a moment; default: none)
+#: (a play whose time is unknown, ``_sec`` telling only which plays share a moment; default: none)
 _DESCRIPTORS = (
     "is_field_goal",
     "is_made_shot",
@@ -400,13 +400,19 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
         (pl.col("_period") >= pl.col("_reg_periods"))
         & ((pl.col("_sec") <= CLUTCH_SECONDS) | pl.col("_untimed"))
         & (margin.abs() <= CLUTCH_MARGIN)
+    ).fill_null(False)
+    # a whole overtime is clutch time, but only the last minutes of a quarter are: unknown where it has no clock
+    clutch = (
+        pl.when(clutch & pl.col("_untimed") & (pl.col("_period") == pl.col("_reg_periods")))
+        .then(None)
+        .otherwise(clutch)
     )
     return ev.with_columns(
         putback.alias("is_putback"),
         and_one.alias("is_and_one"),
         and_one_ft.alias("_and_one_ft"),
         heave.alias("is_end_period_heave"),
-        clutch.fill_null(False).alias("is_clutch"),
+        clutch.alias("is_clutch"),
     ).drop("_ft_after_make")
 
 
@@ -741,9 +747,9 @@ def v3_possession_context(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.Da
     Returns:
         ``pbp`` in its row order with the columns appended; a row no possession covers (the period rows, the
         opening jump ball) gets null possession columns. An empty ``pbp`` gets them typed and empty. In a G League
-        overtime without a clock (null ``seconds_remaining``) what needs a time is null:
-        ``seconds_into_possession``, ``is_foul_to_give``, ``is_intentional_foul``, and ``is_putback`` on an
-        unassisted shot after an offensive rebound.
+        period without a clock (null ``seconds_remaining``) what needs a time is null:
+        ``seconds_into_possession``, ``is_foul_to_give``, ``is_intentional_foul``, ``is_putback`` on an
+        unassisted shot after an offensive rebound, and ``is_clutch`` in a fourth quarter within the margin.
 
     Raises:
         ValueError: When a column the rules read is missing from either frame, the ``game_id`` dtypes differ, or

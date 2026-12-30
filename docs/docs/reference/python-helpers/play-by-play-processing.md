@@ -28,7 +28,7 @@ payloads — returns a zero-row frame instead.
 
 **Returns**
 
-Polars (or pandas) DataFrame with schema `sportsdataverse.nba.nba_enhanced_pbp.ENHANCED_PBP_SCHEMA`. Key columns include `game_id` (Utf8), `action_number` (Int64), `period` (Int64), `seconds_remaining` (Float64), `team_id` (Int64), `person_id` (Int64), `is_substitution` (Boolean), and one Boolean flag per event type. `seconds_remaining` is null in an overtime the league publishes without a clock (nearly all since 2022-23, when overtime became a race to a target score): its plays keep their order, and `clock` stays the feed's `PT00M00.00S`. The few such overtimes that count down from 99:00 give the seconds left until the winning score once they are over, and null while they are being played.
+Polars (or pandas) DataFrame with schema `sportsdataverse.nba.nba_enhanced_pbp.ENHANCED_PBP_SCHEMA`. Key columns include `game_id` (Utf8), `action_number` (Int64), `period` (Int64), `seconds_remaining` (Float64), `team_id` (Int64), `person_id` (Int64), `is_substitution` (Boolean), and one Boolean flag per event type. `seconds_remaining` is null in a period the league publishes without a clock because it is a race to a target score (nearly all overtimes since 2022-23, and the fourth quarter of 31 cup games that season): its plays keep their order, and `clock` stays the feed's `PT00M00.00S`. The few such overtimes that count down from 99:00 give the seconds left until the winning score once they are over, and null while they are being played.
 
 No returns table is published for this function: no capture: it reads stats.nba.com, which answers HTTP 403 to the datacenter IP the docs are built on; the function works from a residential IP.
 
@@ -60,7 +60,7 @@ Makes three network calls (play-by-play v3, game rotation,
 box-score traditional v3), infers on-court rosters from the rotation
 stints via
 `~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
-(or, when the rotation is missing or malformed or the game has an overtime
+(or, when the rotation is missing or malformed or the game has a period
 without a clock, from the whole game's play-by-play substitutions via `~sportsdataverse.nba.nba_lineups.players_on_court_from_pbp`),
 and returns one row per PBP action with ten Int64 player-ID columns
 (`home_player_1..5` / `away_player_1..5`).  All transformation is
@@ -111,10 +111,10 @@ Builds possessions from the enhanced PBP via
 on-court rosters via
 `~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
 (play-by-play substitutions for the whole game when the rotation is missing or
-malformed, or an overtime has no clock),
+malformed, or a period has no clock),
 then attaches the 5v5 lineups via
 `~sportsdataverse.nba.nba_possessions.attach_possession_lineups`.
-All transformation is performed by the shared `nba/` cores.  In an overtime
+All transformation is performed by the shared `nba/` cores.  In a period
 published without a clock (see `nbagl_enhanced_pbp`), possessions and lineups
 come from the order of the plays, and `start_seconds_remaining` /
 `end_seconds_remaining` are null.  Never raises on malformed payloads.

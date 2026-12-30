@@ -1,14 +1,15 @@
-"""The clock of a G League overtime, which since 2022-23 is a race to a target score and is not timed.
+"""The clock of a G League period played to a target score, which is not timed.
 
-stats.nba.com publishes such an overtime in one of two ways:
+That is every overtime since 2022-23, and the fourth quarter of 31 cup games of 2022-23 (2052200241 to
+2052200271). stats.nba.com publishes such a period in one of two ways:
 
 * every play at ``PT00M00.00S`` (nearly all of them): when a play happened is unknown, only its order is;
 * a clock that starts at ``PT99M00.00S`` and runs down until the winning score: the time between plays is right,
-  and once the overtime is over so is the time that was left at each.
+  and once the period is over so is the time that was left at each.
 
 The possession engine reads "the same clock" as "the same moment" (a foul and its free throws, a shot and its
 and-1), so it merges the possessions of the first kind and moves its substitutions across them. This module
-numbers the moments of an untimed overtime from the order of its plays, for the engine's own use: the published
+numbers the moments of an untimed period from the order of its plays, for the engine's own use: the published
 ``seconds_remaining`` is null there, never one of these numbers.
 
 The 2:00 overtimes of 2020-21 and 2021-22 are timed and need none of this.
@@ -23,8 +24,9 @@ from typing import Any
 
 import polars as pl
 
-#: The longest overtime clock a timed overtime starts from (5:00).
-_LONGEST_OVERTIME = 300.0
+#: The first period that can be played to a target score, and the highest clock of a timed quarter and overtime.
+_LAST_QUARTER = 4
+_LONGEST_QUARTER, _LONGEST_OVERTIME = 720.0, 300.0
 
 #: The working clock starts here and drops a minute at each moment. That keeps it clear of every rule that reads
 #: seconds: "the last 2 (or 3) seconds of a period", which a period without an end time does not have, and "within
@@ -48,7 +50,7 @@ def is_g_league_game(game_id: object) -> bool:
 
 
 def working_clock(rows: Sequence[dict[str, Any]]) -> list[float]:
-    """A decreasing clock for the plays of one untimed overtime, equal for the plays of one moment.
+    """A decreasing clock for the plays of one untimed period, equal for the plays of one moment.
 
     A play shares the moment of the play before it when a timed game would give both the same clock: a dead-ball
     row, a row paired with the last (a steal and its turnover share an ``action_number``), the turnover of the
@@ -56,7 +58,7 @@ def working_clock(rows: Sequence[dict[str, Any]]) -> list[float]:
     throws, and every row from a made shot to its and-1 free throw.
 
     Args:
-        rows: The overtime's plays in game order, each with ``event_type``, ``sub_type``, ``action_number``,
+        rows: The period's plays in game order, each with ``event_type``, ``sub_type``, ``action_number``,
             ``person_id`` and ``team_id``.
 
     Returns:
@@ -108,13 +110,14 @@ def _and_one_rows(rows: Sequence[dict[str, Any]]) -> set[int]:
     return inside
 
 
-def set_overtime_clock(df: pl.DataFrame) -> pl.DataFrame:
-    """Give a G League game's untimed overtimes a clock the event-order repairs can group plays by.
+def set_untimed_clock(df: pl.DataFrame) -> pl.DataFrame:
+    """Give a G League game's untimed periods a clock the event-order repairs can group plays by.
 
-    An overtime whose plays all carry one clock value gets :func:`working_clock`, in ``seconds_remaining`` and,
-    as text, in ``clock``; the feed's own ``clock`` waits in ``_feed_clock`` for :func:`restore_overtime_clock`.
-    One that counts down from above 5:00 has its last clock taken off once its end row is in, so its
-    ``seconds_remaining`` is the time that was left to play; until then that is unknown, as with no clock. Every other period, and every other league, is returned as it came.
+    A fourth quarter or overtime whose plays are all at 0:00 gets :func:`working_clock`, in ``seconds_remaining`` and,
+    as text, in ``clock``; the feed's own ``clock`` waits in ``_feed_clock`` for :func:`restore_feed_clock`.
+    One that counts down from above its longest timed clock (12:00, 5:00) has its last clock taken off once its end row is in, so its
+    ``seconds_remaining`` is the time that was left to play; until then that is unknown, as with no clock.
+    Every other period, and every other league, is returned as it came.
     """
     if not is_g_league_game(df["game_id"][0]):
         return df
@@ -129,17 +132,18 @@ def set_overtime_clock(df: pl.DataFrame) -> pl.DataFrame:
     )
     seconds: dict[int, float] = {}
     untimed: set[int] = set()
-    for period in sorted({r["period"] for r in rows if (r["period"] or 0) > 4}):
+    for period in sorted({r["period"] for r in rows if (r["period"] or 0) >= _LAST_QUARTER}):
         plays = [r for r in rows if r["period"] == period]
         clocks = [r["seconds_remaining"] for r in plays if r["seconds_remaining"] is not None]
         if not clocks:
             continue
         low, high = min(clocks), max(clocks)
+        longest = _LONGEST_QUARTER if period == _LAST_QUARTER else _LONGEST_OVERTIME
         over = any(r["event_type"] == "period" and r["sub_type"] == "end" for r in plays)
-        if (low == high == 0.0) or (high > _LONGEST_OVERTIME and (low == high or not over)):
+        if (low == high == 0.0) or (high > longest and (low == high or not over)):
             untimed |= {r["payload_position"] for r in plays}
             seconds |= {r["payload_position"]: s for r, s in zip(plays, working_clock(plays), strict=True)}
-        elif high > _LONGEST_OVERTIME:
+        elif high > longest:
             seconds |= {
                 r["payload_position"]: r["seconds_remaining"] - low for r in plays if r["seconds_remaining"] is not None
             }
@@ -157,7 +161,7 @@ def set_overtime_clock(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(pl.when(pl.col("_untimed")).then(moment).otherwise(pl.col("clock")).alias("clock"))
 
 
-def restore_overtime_clock(df: pl.DataFrame) -> pl.DataFrame:
+def restore_feed_clock(df: pl.DataFrame) -> pl.DataFrame:
     """Put the feed's ``clock`` back and leave ``seconds_remaining`` null where the time is unknown."""
     if "_feed_clock" not in df.columns:
         return df
@@ -167,22 +171,22 @@ def restore_overtime_clock(df: pl.DataFrame) -> pl.DataFrame:
     ).drop("_feed_clock", "_untimed")
 
 
-def has_untimed_overtime(enhanced_pbp: pl.DataFrame) -> bool:
-    """Whether an enhanced play-by-play holds an overtime whose plays have an order and no time."""
+def has_untimed_period(enhanced_pbp: pl.DataFrame) -> bool:
+    """Whether an enhanced play-by-play holds a period whose plays have an order and no time."""
     if enhanced_pbp.is_empty() or not {"game_id", "period", "seconds_remaining"} <= set(enhanced_pbp.columns):
         return False
     if not is_g_league_game(enhanced_pbp["game_id"][0]):
         return False
-    return bool(_untimed_overtimes(enhanced_pbp.select("game_id", "period", "seconds_remaining").to_dicts()))
+    return bool(_untimed_periods(enhanced_pbp.select("game_id", "period", "seconds_remaining").to_dicts()))
 
 
 def with_working_clock(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """An enhanced play-by-play's rows with :func:`working_clock` in place of each untimed overtime's null clock.
+    """An enhanced play-by-play's rows with :func:`working_clock` in place of each untimed period's null clock.
 
     The rows given are not changed. Those that get a working clock carry ``_untimed = True``, so a caller that
     writes their time out can write null.
     """
-    periods = _untimed_overtimes(rows)
+    periods = _untimed_periods(rows)
     if not periods:
         return rows
     out = list(rows)
@@ -192,19 +196,19 @@ def with_working_clock(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def _untimed_overtimes(rows: Sequence[dict[str, Any]]) -> dict[int, list[int]]:
-    """``{period: row positions}`` of the untimed overtimes among an enhanced play-by-play's rows."""
+def _untimed_periods(rows: Sequence[dict[str, Any]]) -> dict[int, list[int]]:
+    """``{period: row positions}`` of the untimed periods among an enhanced play-by-play's rows."""
     if not rows or not is_g_league_game(rows[0].get("game_id")):
         return {}
     periods: dict[int, list[int]] = {}
     for i, row in enumerate(rows):
-        if (row.get("period") or 0) > 4:
+        if (row.get("period") or 0) >= _LAST_QUARTER:
             periods.setdefault(int(row["period"]), []).append(i)
     return {p: at for p, at in periods.items() if all(rows[i].get("seconds_remaining") is None for i in at)}
 
 
 def working_seconds(enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
-    """The rows of one or more games that lie in untimed overtimes, with their working clock.
+    """The rows of one or more games that lie in untimed periods, with their working clock.
 
     Args:
         enhanced_pbp: ``enhanced_pbp_from_payload`` output, any row order.
@@ -213,7 +217,9 @@ def working_seconds(enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
         ``game_id``, ``order_index`` and ``_working`` (Float64), one row per such play.
     """
     late = enhanced_pbp.filter(
-        pl.col("game_id").cast(pl.Utf8).str.starts_with("20"), pl.col("period") > 4, pl.col("order_index").is_not_null()
+        pl.col("game_id").cast(pl.Utf8).str.starts_with("20"),
+        pl.col("period") >= _LAST_QUARTER,
+        pl.col("order_index").is_not_null(),
     )
     if late.is_empty():
         return enhanced_pbp.clear().select("game_id", "order_index", _working=pl.lit(None, dtype=pl.Float64))

@@ -126,7 +126,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse._basketball_untimed_overtime import has_untimed_overtime
+from sportsdataverse._basketball_untimed_overtime import has_untimed_period
 from sportsdataverse.nba.nba_pbp_constants import LINEUPS_SCHEMA
 
 logger = logging.getLogger(__name__)
@@ -1140,7 +1140,8 @@ def players_on_court_from_rotation(
         Never raises — an empty or malformed rotation (stints that do not sum
         to five players' game time, or carry negative / inverted clocks) logs
         a warning and returns a zero-row frame, so callers fall back to another
-        lineup source.
+        lineup source. So does a G League game with a period that has no clock:
+        a rotation places players by time, and those plays have only an order.
 
     Example:
         Quick start::
@@ -1171,6 +1172,12 @@ def players_on_court_from_rotation(
         .. _nba_api: https://github.com/swar/nba_api
     """
     if enhanced_pbp.is_empty():
+        return pl.DataFrame(schema=LINEUPS_SCHEMA)
+    if has_untimed_period(enhanced_pbp):
+        logger.warning(
+            "players_on_court_from_rotation: a period of game %s has no clock to place stints by — returning empty frame",
+            enhanced_pbp["game_id"][0],
+        )
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
     stints = _validated_rotation_stints(rotation)
@@ -1275,21 +1282,16 @@ def _on_court_rotation_else_pbp(
     """Rotation-derived lineups, or pbp-derived ones when the rotation is empty or malformed.
 
     The shared fallback for the per-game engines (``nba_on_court``, the WNBA and
-    G League engines): a rejected rotation returns a zero-row frame, and a
-    zero-row lineup frame would attach null players to every possession.
+    G League engines): a rejected rotation, or a period without a clock, returns a
+    zero-row frame, and a zero-row lineup frame would attach null players to every possession.
 
     *period_boxscores* is called only then. When it returns any period's box score,
     the periods are seeded from those (:func:`players_on_court_from_quarter_boxscores`);
     without it, or when it returns none, from the play-by-play alone.
-
-    A G League game with an untimed overtime always takes the second way: a rotation
-    places players by time, and those plays have only an order.
     """
-    oc = pl.DataFrame(schema=LINEUPS_SCHEMA)
-    if not has_untimed_overtime(enhanced_pbp):
-        oc = players_on_court_from_rotation(
-            enhanced_pbp, rotation, home_team_id=home_team_id, away_team_id=away_team_id, league_id=league_id
-        )
+    oc = players_on_court_from_rotation(
+        enhanced_pbp, rotation, home_team_id=home_team_id, away_team_id=away_team_id, league_id=league_id
+    )
     if oc.is_empty() and not enhanced_pbp.is_empty():
         boxes = period_boxscores() if period_boxscores is not None else {}
         if boxes:

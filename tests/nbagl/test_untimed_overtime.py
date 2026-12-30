@@ -1,11 +1,14 @@
 """G League overtimes, on eight real games: 2:00 ones, ones without a clock, and ones that count down from 99:00.
 
+Also fourth quarters without a clock, made from the timed ones of the same games.
+
 Capture notes: ``tests/fixtures/nbagl_engine/README.md``.
 """
 
 import gzip
 import json
 import pathlib
+from functools import partial
 from typing import Any
 
 import polars as pl
@@ -18,6 +21,7 @@ from sportsdataverse.nba.nba_lineups import (
     _on_court_rotation_else_pbp,
     boxscore_home_away,
     parse_rotation_resultsets,
+    players_on_court_from_rotation,
 )
 from sportsdataverse.nba.nba_play_context import add_play_context, build_play_context_shots
 from sportsdataverse.nba.nba_possessions import build_possessions
@@ -120,7 +124,13 @@ def test_a_good_rotation_is_not_used_when_an_overtime_has_no_clock() -> None:
     payload["game"]["actions"] = [
         a | ({"clock": "PT00M00.00S"} if a["period"] > 4 else {}) for a in payload["game"]["actions"]
     ]
-    blind = _with_lineups("2052100022", enhanced_pbp_from_payload(payload, league_id="20")).filter(OVERTIME)
+    enhanced = enhanced_pbp_from_payload(payload, league_id="20")
+    home, away = boxscore_home_away(_raw("2052100022", "boxscoretraditionalv3"))
+    rotation = parse_rotation_resultsets(_raw("2052100022", "gamerotation"))
+    seat = partial(players_on_court_from_rotation, home_team_id=home, away_team_id=away, league_id="20")
+    assert seat(_enhanced("2052100022"), rotation).height == enhanced.height
+    assert seat(enhanced, rotation).is_empty()  # whoever calls it falls back to another source
+    blind = _with_lineups("2052100022", enhanced).filter(OVERTIME)
     timed = _with_lineups("2052100022").filter(OVERTIME)
     assert blind["action_id"].to_list() == timed["action_id"].to_list()
     assert [set(five) for five in blind.select(SLOTS).iter_rows()] == [set(f) for f in timed.select(SLOTS).iter_rows()]
@@ -258,6 +268,45 @@ def test_taking_the_clock_out_of_a_timed_game_leaves_its_plays_and_possessions(g
     assert len(late) <= 2
     # 2022100419: a flagrant foul 2:30 before the end, between one free throw and the next
     assert len(differ - late) == (2 if gid == "2022100419" else 0)
+
+
+def _without_fourth_quarter_clock(gid: str) -> pl.DataFrame:
+    """A real game with its fourth quarter as the feed gives those of 2052200241 to 2052200271: all at 0:00."""
+    payload = _raw(gid, "playbyplayv3")
+    payload["game"]["actions"] = [
+        a | ({"clock": "PT00M00.00S"} if a["period"] == 4 else {}) for a in payload["game"]["actions"]
+    ]
+    return enhanced_pbp_from_payload(payload, league_id="20")
+
+
+@pytest.mark.parametrize("gid", GAMES)
+def test_a_fourth_quarter_without_a_clock_keeps_its_plays_possessions_and_lineups(gid: str) -> None:
+    timed, blind = _enhanced(gid), _without_fourth_quarter_clock(gid)
+    fourth = pl.col("period") == 4
+    assert blind.filter(fourth)["seconds_remaining"].null_count() == blind.filter(fourth).height > 100
+    assert blind.filter(~fourth)["seconds_remaining"].to_list() == timed.filter(~fourth)["seconds_remaining"].to_list()
+    assert blind["action_id"].to_list() == timed["action_id"].to_list()
+
+    real, worked = _possession_ends(timed), _possession_ends(blind)
+    differ = {a for a in real.keys() | worked.keys() if real.get(a) != worked.get(a)}
+    # 2022100419: the flagrant foul of test_taking_the_clock_out_of_a_timed_game_leaves_its_plays_and_possessions
+    assert len(differ) == (2 if gid == "2022100419" else 0)
+
+    # the row of a substitution can hold the five before or after it; every other play has the same ten
+    plays = fourth & ~pl.col("is_substitution")
+    seated = [_with_lineups(gid, e).filter(plays).select(SLOTS).iter_rows() for e in (timed, blind)]
+    assert all(set(a) == set(b) for a, b in zip(*seated, strict=True))
+
+
+def test_clutch_time_is_unknown_in_a_fourth_quarter_without_a_clock() -> None:
+    timed, blind = _enhanced("2022500047"), _without_fourth_quarter_clock("2022500047")
+    known, unknown = (v3_possession_context(e, build_possessions(e)) for e in (timed, blind))
+    both = pl.DataFrame({"period": known["period"], "known": known["is_clutch"], "unknown": unknown["is_clutch"]})
+    fourth = both.filter(period=4)
+    assert fourth["unknown"].null_count() > fourth["known"].sum() > 0
+    assert fourth.filter(pl.col("unknown").is_not_null())["known"].sum() == 0  # False: the score was not close
+    rest = both.filter(pl.col("period") != 4)
+    assert rest["known"].to_list() == rest["unknown"].to_list()
 
 
 def _with_real_clock(payload: dict[str, Any]) -> dict[str, Any]:
