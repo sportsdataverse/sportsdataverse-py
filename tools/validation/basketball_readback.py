@@ -1312,6 +1312,48 @@ def _game_review(game_id: int, games: pl.DataFrame, data: dict[str, pl.DataFrame
     )
 
 
+def _credit_review(report: dict) -> dict:
+    """Expose unresolved evidence separately from the existing release checks."""
+    unavailable: set[str] = set()
+    review: set[str] = set()
+
+    def check(name: str, panel: dict, fields: tuple[str, ...]) -> None:
+        if panel.get("status") == "unavailable" or any(k not in panel for k in fields):
+            unavailable.add(name)
+        elif any(panel[k] for k in fields):
+            review.add(name)
+
+    check("period_credits", report["period_credits"], ("excluded_games", "unverified_periods", "differences"))
+    check("score_credits", report["score_credits"], ("unverified_sides", "excluded_games", "discrepancies"))
+    changes = report["score_transitions"]
+    check("score_transitions", changes, ("rows", "uncompared"))
+    check("scoring_markers", changes["markers"], ("rows",))
+    check("credit_identity", report["credit_identity"], ("rows",))
+    if report["credit_identity"].get("missing"):
+        unavailable.add("credit_identity")
+    check("free_throw_trips", report["free_throw_trips"], ("review", "unassigned"))
+    shots = report["shot_flags"]
+    check("shot_flags", shots, ("rows",))
+    check("consecutive", shots.get("consecutive", {}), ("pairs",))
+    for key in ("teams", "players"):
+        lines = shots.get(key, {})
+        section = "shot_flags." + key
+        check(section, lines, ("rows", "unexplained_lines", "excluded", "ambiguous_or_missing_box"))
+        if (
+            lines.get("missing")
+            or not lines.get("matched")
+            or any(v != lines["matched"] for v in lines["measured"].values())
+        ):
+            unavailable.add(section)
+    gaps = ("over", "under", "missing", "unmatched")
+    check("player_credit_totals", report["player_credit_totals"], gaps)
+    assists = report["assist_credits"]
+    check("assist_credits", assists.get("gaps", {}), gaps)
+    if any(assists.get("reasons", {}).values()):
+        review.add("assist_credits")
+    return dict(required=bool(review or unavailable), review=sorted(review), unavailable=sorted(unavailable))
+
+
 def audit(
     manifest: Path,
     schedule: Path,
@@ -1382,6 +1424,7 @@ def audit(
         rosters_checked="rosters" in checks,
         mirrors_checked=mirrors is not None,
     )
+    result["credit_review"] = _credit_review(result)
     if review_game is not None:
         result["game_review"] = _game_review(review_game, games, data)
     return result
@@ -1403,6 +1446,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--review-game", type=int, help="Show credit evidence for one ESPN final alongside full-season checks"
     )
+    parser.add_argument(
+        "--fail-on-credit-review",
+        action="store_true",
+        help="Return 1 for unresolved scoring evidence after the season checks pass",
+    )
     args = parser.parse_args(argv)
     try:
         result = audit(
@@ -1422,8 +1470,14 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         print(f"Invalid basketball readback: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps({"status": result["status"], "findings": list(result["findings"])}))
-    return 0 if result["status"] == "clean" else 2
+    print(
+        json.dumps(
+            {"status": result["status"], "findings": list(result["findings"]), "credit_review": result["credit_review"]}
+        )
+    )
+    if result["status"] != "clean":
+        return 2
+    return int(args.fail_on_credit_review and result["credit_review"]["required"])
 
 
 if __name__ == "__main__":

@@ -86,7 +86,24 @@ unverified even when five participants remain and the sums match.
 The points report separates sides with unverifiable
 totals from sides whose measured points disagree with the final.
 
-Exit 0 means clean for the supplied inputs. Exit 2 means review the JSON or
+The default exit code covers the season release checks. For individual
+credit review, add `--fail-on-credit-review`. With that flag, unresolved
+or unavailable scoring evidence returns 1 after the release checks pass.
+Inspect `credit_review.review` and `credit_review.unavailable` even when
+the structural `status` is clean. A review signal may reflect a legitimate
+exception, including an unnumbered free throw.
+
+Add `--review-game 401806600` to focus the bounded examples on one
+scheduled final. The example ID belongs to the WBB test capture. Supply
+a game from the chosen season and league. The report retains season-wide
+checks and adds `game_review` with the independent final, observed table
+counts and scoring evidence. Missing game tables leave credits unverified.
+Compare `period_credits` against `score_transitions` to distinguish temporary
+scoreboard corrections from excess marked points. In
+`shot_flags.players.residuals.candidates`, a sole eligible player is a lead
+for source review. No assignment or correction is performed.
+
+Exit 0 means the selected checks passed. Exit 2 means review the JSON or
 resolve the input error on stderr and rerun with a new output path. Reconcile
 the schedule's freshness and the release timestamp separately. Keep the
 producer's cell-level correction audit and the box-stat reconciliation

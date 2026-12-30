@@ -1241,3 +1241,23 @@ def test_refocus_credit_samples_preserves_entire_season_verdict(tmp_path):
     plays.filter(pl.col("game_id") != 401806600).write_parquet(path)
     missing = audit(plan, schedule, release, review_game=401806600)["game_review"]
     assert missing["credits"] is None and missing["missing"] == ["pbp"]
+
+
+def test_optional_credit_gate_preserves_release_exit_precedence(tmp_path):
+    plan, schedule, release = _bundle(tmp_path, "wbb")
+    argv = ["--manifest", str(plan), "--schedule", str(schedule), "--releases", str(release), "--fail-on-credit-review"]
+    out = tmp_path / "credit.json"
+    assert main([*argv, "--out", str(out)]) == 1
+    result = json.loads(out.read_bytes())
+    assert result["status"] == "clean" and result["credit_review"]["required"]
+    assert "period_credits" in result["credit_review"]["review"]
+    assert "player_credit_totals" in result["credit_review"]["review"]
+    path = release / "pbp.parquet"
+    pl.read_parquet(path).drop("scoring_play").write_parquet(path)
+    changed = tmp_path / "changed.json"
+    assert main([*argv, "--out", str(changed)]) == 2
+    assert "score_credits" in json.loads(changed.read_bytes())["credit_review"]["unavailable"]
+    expected = json.loads(plan.read_bytes())
+    expected["files"]["pbp"]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    plan.write_text(json.dumps(expected))
+    assert main([*argv, "--out", str(tmp_path / "missing.json")]) == 1
