@@ -33,7 +33,7 @@ def _read(path: Path) -> tuple[pl.DataFrame, str]:
 def _validate(frame: pl.DataFrame, league: str, season: int) -> None:
     if league not in ("nba", "wnba") or type(season) is not int or not 1997 <= season <= 2096:
         raise ValueError("invalid league or season")
-    required = {*_KEY, _LABEL, "action_number", "action_type", "sub_type", "is_turnover"}
+    required = {*_KEY, _LABEL, "action_number", "action_type", "sub_type", "is_turnover", "team_id", "person_id"}
     if frame.is_empty() or required - set(frame.columns):
         raise ValueError(f"empty or missing turnover evidence: {sorted(required - set(frame.columns))}")
     prefix, year = ("00", season - 1) if league == "nba" else ("10", season)
@@ -51,7 +51,7 @@ def _validate(frame: pl.DataFrame, league: str, season: int) -> None:
     if frame.select(_KEY).is_duplicated().any():
         raise ValueError("missing or ambiguous game and order key")
     actions = frame["action_type"]
-    if actions.dtype != pl.String or actions.null_count() or (actions.str.strip_chars() == "").any():
+    if actions.dtype != pl.String or actions.null_count():
         raise ValueError("missing action type")
     flag = frame["is_turnover"]
     if flag.dtype != pl.Boolean or flag.null_count() or not flag.any():
@@ -61,10 +61,37 @@ def _validate(frame: pl.DataFrame, league: str, season: int) -> None:
     numbers = frame["action_number"].filter(flag)
     if not numbers.dtype.is_integer() or numbers.null_count() or numbers.min() < 0:
         raise ValueError("invalid turnover action number")
+    if frame.select("game_id", "action_number").filter(flag).is_duplicated().any():
+        raise ValueError("duplicate turnover action in game")
+    for key in ("person_id", "team_id"):
+        ids = frame[key].filter(flag)
+        # A team turnover may put the franchise in person_id and zero in team_id.
+        if not ids.dtype.is_integer() or ids.null_count() or ids.min() < (1 if key == "person_id" else 0):
+            raise ValueError(f"invalid turnover {key}")
     if frame.schema[_LABEL] != pl.String or frame.schema["sub_type"] != pl.String:
         raise ValueError("expected string labels and raw subtypes")
     if frame[_LABEL].filter(~flag).is_not_null().any():
         raise ValueError("invalid labels or a turnover label on another action")
+    # Archived "No Turnover" plays intentionally have an empty subtype and an unspecified label.
+    missing = frame["sub_type"].fill_null("").str.strip_chars() == ""
+    if (missing & flag).any():
+        if (
+            "description" not in frame
+            or not frame["description"].filter(missing & flag).str.contains(r"\bNo Turnover\b").fill_null(False).all()
+        ):
+            raise ValueError("missing turnover subtype without No Turnover evidence")
+
+
+def _expected_labels(frame: pl.DataFrame) -> pl.Series:
+    # Recompute on the full event stream. Filtering to turnovers first loses the following steal.
+    derived = add_v3_descriptors(frame)
+    blank = frame["action_type"].str.strip_chars() == ""
+    if (blank & ~(derived["is_steal"] | derived["is_block"])).any():
+        raise ValueError("missing action type outside a v3 steal or block")
+    for key in ("is_steal", "is_block", "is_live_ball_turnover", "is_team_turnover"):
+        if key in frame and (frame[key].dtype != pl.Boolean or not frame[key].equals(derived[key])):
+            raise ValueError(f"{key} contradicts raw v3 events")
+    return derived[_LABEL].filter(frame["is_turnover"])
 
 
 def _check_candidate(source: pl.DataFrame, staged: pl.DataFrame) -> None:
@@ -79,6 +106,7 @@ def audit(source: Path, league: str, season: int, candidate: Path | None = None)
     """List exact differences for one captured partition, keeping unrelated label drift separate."""
     frame, digest = _read(source)
     _validate(frame, league, season)
+    expected = _expected_labels(frame)
     staged_digest = None
     flag = frame["is_turnover"]
     turns = frame.filter(flag)
@@ -89,8 +117,6 @@ def audit(source: Path, league: str, season: int, candidate: Path | None = None)
         if staged[_LABEL].filter(~flag).is_not_null().any():
             raise ValueError("candidate added a turnover label to another action")
         observed = staged[_LABEL].filter(flag)
-    # Only the subtype label is row-local. Never use other flags computed on this subset.
-    expected = add_v3_descriptors(turns)[_LABEL]
     panel = turns.select(*_KEY, "action_number", "sub_type", before=_LABEL).with_columns(
         expected=expected, observed=observed
     )

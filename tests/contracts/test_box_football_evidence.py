@@ -33,6 +33,8 @@ def test_credited_amount_matches_the_same_player_in_the_weekly_box(plays, stat, 
     assert evidence["counted"]["total"] == box.filter(player_id=player)[stat].item() == amount
     assert evidence["counted"]["sample"] == [{"play_id": play_id, "amount": amount}]
     assert evidence["flags"] == []
+    assert evidence["credit_context"]["supported_subtotal"] == amount
+    assert evidence["credit_context"]["unverified_rows"] == 0
 
 
 def test_nullified_and_unknown_penalty_status_remain_distinct(plays):
@@ -42,6 +44,7 @@ def test_nullified_and_unknown_penalty_status_remain_distinct(plays):
     unknown = football(plays.drop("penalty_no_play"), RECEIVER)
     assert unknown["counted"]["total"] == 13
     assert unknown["unknown_penalty_rows"] == 1
+    assert unknown["credit_context"]["supported_subtotal"] is None
     assert unknown["nullified"]["rows"] == 0
 
 
@@ -72,6 +75,8 @@ def test_missing_yards_never_become_a_verified_zero_or_partial_sum(plays):
 def test_play_identity_warnings_and_sample_bound(plays):
     evidence = football(pl.concat([plays] * 7), RECEIVER)
     assert evidence["repeated_play_id_rows"] == 7
+    assert evidence["credit_context"]["unverified_rows"] == 7
+    assert evidence["credit_context"]["supported_subtotal"] is None
     assert len(evidence["counted"]["sample"]) == 5
     unknown = football(plays.drop("id"), RECEIVER)
     assert unknown["missing_play_id_rows"] == 1 and unknown["counted"]["total"] == 13
@@ -107,3 +112,69 @@ def test_shared_play_id_is_checked_across_the_game(plays):
     assert evidence["flags"] == ["Player credit shares a play ID with another row"]
     distinct = unrelated.with_columns(id=pl.lit("040187265686"))
     assert football(pl.concat([credit, distinct]), RECEIVER)["repeated_play_id_rows"] == 0
+
+
+@pytest.mark.parametrize(
+    ("column", "value", "issue"),
+    [
+        ("start.def_pos_team.id", 26, "conflicting_matchup"),
+        ("awayTeamId", 11, "conflicting_matchup"),
+        ("homeTeamId", None, "unknown_matchup"),
+        ("pass_attempt", False, "conflicting_pass_attempt"),
+        ("target", 1, "unknown_target"),
+        ("int", True, "conflicting_int"),
+        ("passer_player_id", 0, "missing_passer_or_receiver"),
+        ("air_yards", 10, "conflicting_air_plus_yac"),
+        ("yards_after_catch", 2.5, "unknown_air_or_yac"),
+        ("statYardage", -4, "conflicting_play_gain"),
+        ("isPenalty", True, "gain_not_comparable"),
+        ("isTurnover", True, "gain_not_comparable"),
+        ("yds_lateral", 3, "gain_not_comparable"),
+    ],
+)
+def test_context_issues_explain_selected_credit_without_rewriting_it(plays, column, value, issue):
+    damaged = plays.with_columns(pl.lit(value).alias(column))
+    report = football(damaged, RECEIVER)
+    assert report["counted"]["total"] == 13
+    assert report["credit_context"] == {
+        "issues": {issue: 1},
+        "sample": [{"play_id": 40187265686, "issues": [issue]}],
+        "supported_rows": 0,
+        "supported_subtotal": None,
+        "unverified_rows": 1,
+    }
+
+
+@pytest.mark.parametrize(
+    ("stat", "flag", "player"), [("pass_tds", "pass_td", 3912547), ("rush_tds", "rush_td", 4685512)]
+)
+def test_td_credit_on_non_scoring_play(plays, stat, flag, player):
+    damaged = plays.with_columns(pl.lit(True).alias(flag))
+    report = football(damaged, dict(RECEIVER, stat=stat, player_id=player))
+    assert report["counted"]["total"] == 1
+    assert report["credit_context"]["issues"] == {
+        "conflicting_touchdown": 1,
+        "conflicting_scoringPlay": 1,
+        "conflicting_offense_score_play": 1,
+    }
+
+
+def test_context_support_is_partial_and_issue_details_are_bounded(plays):
+    completion = plays.filter(pl.col("completion"))
+    damaged = completion.with_columns(id=pl.col("id") + 1, statYardage=pl.col("statYardage") - 1)
+    report = football(pl.concat([completion] + [damaged] * 7), RECEIVER)
+    assert report["counted"]["total"] == 104
+    context = report["credit_context"]
+    assert context["supported_rows"] == 1 and context["supported_subtotal"] == 13
+    assert context["unverified_rows"] == 7
+    assert context["issues"] == {"conflicting_play_gain": 7}
+    assert len(context["sample"]) == 5
+
+
+def test_missing_context_columns_preserve_the_recorded_gain(plays):
+    partial = plays.select("game_id", "id", "start.pos_team.id", "completion", "receiver_player_id", "yds_receiving")
+    report = football(partial, RECEIVER)
+    assert report["counted"]["total"] == 13
+    assert report["credit_context"]["supported_subtotal"] is None
+    issues = report["credit_context"]["issues"]
+    assert issues["gain_not_comparable"] == issues["unknown_matchup"] == issues["missing_passer_or_receiver"] == 1

@@ -5,6 +5,9 @@
 qualifier, glossary slug and per-basis variants. :func:`resolve` maps any
 published column (``EPAplay_off_pass_rank``, ``adj_def_epa``, ``havoc_margin``)
 onto its entry plus the column's side, phase, suffix and effective polarity.
+A few columns mean different things in different tables (``comp`` is completions
+in a passing table, catches in a receiving one): name the table and
+:func:`resolve` answers for it.
 :func:`render_ts` renders the registry as a TypeScript module for Game on Paper
 and the web platform (``python -m sportsdataverse.registry --ts --target gop``).
 
@@ -20,6 +23,7 @@ Example:
 
         resolve("third_down_distance_def")["polarity"]  # 'higher' (flipped)
         resolve("EPAplay_off_pass")["short"]  # 'EPA/DB'
+        resolve("comp", "cfb.passing")["label"]  # 'Completions'
 
 See Also:
     * ``docs/docs/architecture/metric-registry.md`` -- the resolver grammar
@@ -111,15 +115,20 @@ export type ResolvedMetric = MetricEntry & { side?: MetricSide; phase?: MetricPh
 
 export const METRICS: Record<string, MetricEntry> = __METRICS__;
 
+/** Columns that mean something else in one table, keyed `passing.comp` or `cfb.passing.att`; `resolveMetric(column, table)` reads them. */
+export const TABLE_METRICS: Record<string, MetricEntry> = __TABLE_METRICS__;
+
 const SUFFIXES = ["_pos_pct", "_conf_pct", "_rank", "_pct", "_n"];
 const PHASES: MetricPhase[] = ["pass", "rush"];
 const SIDES: MetricSide[] = ["off", "def", "margin"];
 type PhaseWords = Record<MetricPhase, [string, Record<string, string>]>;
 const LABEL_WORDS: PhaseWords = { pass: ["Pass", { Play: "Dropback", Plays: "Dropbacks" }], rush: ["Rush", { Play: "Rush", Plays: "Rushes" }] };
 const SHORT_WORDS: PhaseWords = { pass: ["Pass", { Play: "DB", Plays: "Dropbacks" }], rush: LABEL_WORDS.rush };
-const has = (key: string): boolean => Object.prototype.hasOwnProperty.call(METRICS, key);
+const own = (entries: Record<string, MetricEntry>, key: string): boolean => Object.prototype.hasOwnProperty.call(entries, key);
+const has = (key: string): boolean => own(METRICS, key) || own(TABLE_METRICS, key);
+const entryOf = (key: string): MetricEntry => (own(METRICS, key) ? METRICS[key] : TABLE_METRICS[key]);
 // only the adjusted columns spell their side as a prefix / infix (adj_off_epa, off_strength_faced, net_adj_epa)
-const adjusted = (key: string): boolean => has(key) && METRICS[key].family === "adjusted";
+const adjusted = (key: string): boolean => has(key) && entryOf(key).family === "adjusted";
 
 function phased(text: string, phase: MetricPhase | undefined, words: PhaseWords): string {
 \tif (!phase) return text;
@@ -128,7 +137,14 @@ function phased(text: string, phase: MetricPhase | undefined, words: PhaseWords)
 \treturn text.startsWith(prefix) ? text : `${prefix} ${text}`;
 }
 
-function split(column: string): [string, MetricSide | undefined, MetricPhase | undefined, string | undefined] | null {
+// most specific first: cfb.passing.comp, passing.comp, comp. A release's name is read as its table (espn_cfb_passing, nfl_passing).
+function scopes(table: string | undefined): string[] {
+\tif (!table) return [""];
+\tconst name = table.replace(/^(?:espn_)?(cfb|nfl)_/, "$1.");
+\treturn [`${name}.`, `${name.slice(name.lastIndexOf(".") + 1)}.`, ""];
+}
+
+function split(column: string, table?: string): [string, MetricSide | undefined, MetricPhase | undefined, string | undefined] | null {
 \t// the exact column first, so a registered X_pct is never read as X + _pct
 \tfor (const suffix of [undefined, ...SUFFIXES]) {
 \t\tif (suffix !== undefined && !column.endsWith(suffix)) continue;
@@ -137,7 +153,8 @@ function split(column: string): [string, MetricSide | undefined, MetricPhase | u
 \t\tif (phase) stem = stem.slice(0, -phase.length - 1);
 \t\tconst side = SIDES.find((s) => stem.endsWith(`_${s}`));
 \t\tif (side) stem = stem.slice(0, -side.length - 1);
-\t\tif (has(stem)) return [stem, side, phase, suffix];
+\t\tconst scope = scopes(table).find((s) => has(s + stem));
+\t\tif (scope !== undefined) return [scope + stem, side, phase, suffix];
 \t\tif (!side && !phase) {
 \t\t\tconst net = /^net_(.+)$/.exec(stem);
 \t\t\tif (net && adjusted(net[1])) return [net[1], "margin", undefined, suffix];
@@ -151,17 +168,22 @@ function split(column: string): [string, MetricSide | undefined, MetricPhase | u
 \treturn null;
 }
 
-/** The entry behind a published column, or null. `_def` flips the polarity; a `_margin` is always higher-is-better. */
-export function resolveMetric(column: string): ResolvedMetric | null {
-\tconst found = split(column);
+/**
+ * The entry behind a published column, or null. `_def` flips the polarity; a `_margin` is always higher-is-better.
+ * `table` (`cfb.passing`, or its release's name `espn_cfb_passing`) picks that table's meaning of a column such as `comp`;
+ * `key` stays the column's own name. A bare `passing` gives only what holds in every league, so not college's `att`.
+ */
+export function resolveMetric(column: string, table?: string): ResolvedMetric | null {
+\tconst found = split(column, table);
 \tif (!found) return null;
 \tconst [key, side, phase, suffix] = found;
-\tconst entry = METRICS[key];
+\tconst entry = entryOf(key);
 \tlet polarity: Polarity = entry.polarity;
 \tif (side === "def") polarity = polarity === "higher" ? "lower" : "higher";
 \telse if (side === "margin") polarity = "higher";
 \tconst out: ResolvedMetric = {
 \t\t...entry,
+\t\tkey: entry.key.slice(entry.key.lastIndexOf(".") + 1),
 \t\tvariants: { ...entry.variants },
 \t\tlabel: phased(entry.label, phase, LABEL_WORDS),
 \t\tshort: phased(entry.short, phase, SHORT_WORDS),
@@ -284,21 +306,25 @@ def _validate(entries: list[dict[str, Any]]) -> None:
         unknown = set(e["variants"].values()) - seen
         if unknown:
             raise ValueError(f"metrics.yaml entry {e['key']!r}: variants name unknown metrics {sorted(unknown)}")
+        table, dot, column = e["key"].rpartition(".")
+        if dot and not (table and column in seen):
+            raise ValueError(f"metrics.yaml entry {e['key']!r}: a table's entry needs a general one, {column!r}")
 
 
 def load_metric_registry() -> list[dict[str, Any]]:
     """The validated entries of the packaged ``metrics.yaml``, in file order.
 
     Returns:
-        list[dict]: one dict per base metric carrying exactly :data:`KEYS` --
+        list[dict]: one dict per base metric, and one per table that gives a
+        column its own meaning (``passing.comp``), carrying exactly :data:`KEYS` --
         ``key``, ``label``, ``short``, ``axis``, ``format``, ``polarity``,
         ``family``, ``qualifier``, ``glossary_slug`` and ``variants``.
 
     Raises:
         ValueError: If the file fails :func:`parse` or validation -- a missing
             or unexpected key, an unknown ``format`` / ``polarity`` / ``family``
-            / ``qualifier``, a duplicate key, or a ``variants`` value naming an
-            unknown metric.
+            / ``qualifier``, a duplicate key, a ``variants`` value naming an
+            unknown metric, or a table's entry with no general one.
 
     Example:
         Index the registry by base metric::
@@ -340,9 +366,25 @@ def _adjusted_stem(stem: str, index: dict[str, dict[str, Any]]) -> tuple[str, st
     return None
 
 
-def _split(column: str) -> tuple[str, str | None, str | None, str | None] | None:
+_RELEASE_TABLE = re.compile(r"^(?:espn_)?(cfb|nfl)_")
+
+
+def _scopes(table: str | None) -> tuple[str, ...]:
+    """Key prefixes to try, most specific first: ``cfb.passing.``, ``passing.``, none.
+
+    A release's name is read as its table: ``espn_cfb_passing`` and ``nfl_passing`` are ``cfb.passing`` and
+    ``nfl.passing``.
+    """
+    if not table:
+        return ("",)
+    table = _RELEASE_TABLE.sub(r"\1.", table)
+    return (f"{table}.", f"{table.rpartition('.')[2]}.", "")
+
+
+def _split(column: str, table: str | None = None) -> tuple[str, str | None, str | None, str | None] | None:
     """``(key, side, phase, suffix)`` for a published column, or None."""
     index = _index()
+    scopes = _scopes(table)
 
     # the exact column first, so a registered ``X_pct`` is never read as ``X`` + ``_pct``
     for suffix in (None, *_SUFFIXES):
@@ -355,8 +397,9 @@ def _split(column: str) -> tuple[str, str | None, str | None, str | None] | None
         side = next((s for s in _SIDES if stem.endswith(f"_{s}")), None)
         if side:
             stem = stem[: -len(side) - 1]
-        if stem in index:
-            return stem, side, phase, suffix
+        key = next((s + stem for s in scopes if s + stem in index), None)
+        if key is not None:
+            return key, side, phase, suffix
         if side is None and phase is None:
             alternate = _adjusted_stem(stem, index)
             if alternate is not None:
@@ -373,7 +416,7 @@ def _phased(text: str, phase: str | None, words: dict[str, tuple[str, dict[str, 
     return text if text.startswith(prefix) else f"{prefix} {text}"
 
 
-def resolve(column: str) -> dict[str, Any] | None:
+def resolve(column: str, table: str | None = None) -> dict[str, Any] | None:
     """The registry entry behind a published column, with the column's parts.
 
     The grammar is ``base [_off|_def|_margin] [_pass|_rush]
@@ -383,11 +426,22 @@ def resolve(column: str) -> dict[str, Any] | None:
     use (``adj_off_epa``, ``adj_def_epa``, ``net_adj_epa``,
     ``off_strength_faced``).
 
+    A few columns mean different things in different tables. ``comp`` is
+    completions in a passing table and catches in a receiving one, so name the
+    table to get its meaning. Without one the general entry answers (catches).
+
     Args:
         column: a published column name, e.g. ``"EPAplay_off_pass_rank"``.
+        table: the table the column is in, as ``league.table``
+            (``"cfb.passing"``) or its release's name (``"espn_cfb_passing"``,
+            ``"nfl_passing"``). The table alone (``"passing"``) gives only what
+            holds in every league: ``att`` leaves interceptions out in
+            ``cfb.passing``, and a bare ``"passing"`` cannot say so. A table
+            with no entries of its own changes nothing.
 
     Returns:
-        dict | None: the entry's ten keys plus ``side``, ``phase``, ``suffix``
+        dict | None: the entry's ten keys (``key`` is the column's base name,
+        whichever table answered) plus ``side``, ``phase``, ``suffix``
         (each ``None`` when absent) and the EFFECTIVE ``polarity`` -- ``_def``
         flips the base's, a ``_margin`` is always ``higher`` (every producer
         margin is good-minus-bad), anything else keeps it. ``label`` and
@@ -410,12 +464,17 @@ def resolve(column: str) -> dict[str, Any] | None:
             # ('EPAplay', 'off', 'pass', '_rank', 'EPA/DB')
             resolve("havoc_def")["polarity"]  # 'higher' (lower, flipped by _def)
 
+        The same column in two tables::
+
+            resolve("comp", "cfb.passing")["label"]  # 'Completions'
+            resolve("comp", "cfb.receiving")["label"]  # 'Catches'
+
     See Also:
         * :func:`load_metric_registry` -- every entry, for building a picker.
         * ``resolveMetric`` in the module :func:`render_ts` emits -- the same
           rules in TypeScript.
     """
-    found = _split(column)
+    found = _split(column, table)
     if found is None:
         return None
     key, side, phase, suffix = found
@@ -427,6 +486,7 @@ def resolve(column: str) -> dict[str, Any] | None:
         polarity = "higher"
     return {
         **entry,
+        "key": entry["key"].rpartition(".")[2],
         "variants": dict(entry["variants"]),
         "label": _phased(entry["label"], phase, _LABEL_WORDS),
         "short": _phased(entry["short"], phase, _SHORT_WORDS),
@@ -451,8 +511,9 @@ def render_ts(entries: list[dict[str, Any]], *, target: Literal["gop", "web"]) -
         entries: what :func:`load_metric_registry` returned.
         target: ``"gop"`` (4-space indent, Game on Paper's astro style) or
             ``"web"`` (2-space, the platform's prettier style). The exported
-            shape is identical: ``METRICS: Record<string, MetricEntry>`` and
-            ``resolveMetric(column)``, mirroring :func:`resolve`.
+            shape is identical: ``METRICS`` (one entry per base metric),
+            ``TABLE_METRICS`` (a table's own meaning of a column) and
+            ``resolveMetric(column, table?)``, mirroring :func:`resolve`.
 
     Returns:
         str: the module, headed by three comment lines -- ``// generated by
@@ -480,7 +541,11 @@ def render_ts(entries: list[dict[str, Any]], *, target: Literal["gop", "web"]) -
     if target not in _TARGETS:
         raise ValueError(f"target must be one of {_TARGETS}, not {target!r}")
     pad = {"gop": "    ", "web": "  "}[target]
-    data = json.dumps({e["key"]: e for e in entries}, indent=len(pad), ensure_ascii=False)
-    body = _TS_TEMPLATE.replace("\t", pad).replace("__METRICS__", data)
+
+    def data(own_table: bool) -> str:
+        chosen = {e["key"]: e for e in entries if ("." in e["key"]) == own_table}
+        return json.dumps(chosen, indent=len(pad), ensure_ascii=False)
+
+    body = _TS_TEMPLATE.replace("\t", pad).replace("__TABLE_METRICS__", data(True)).replace("__METRICS__", data(False))
     digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
     return f"{_TS_HEADER}\n// sportsdataverse {_version()} -- target {target}. {_TS_VERIFY_NOTE}\n// sha256: {digest}\n{body}"

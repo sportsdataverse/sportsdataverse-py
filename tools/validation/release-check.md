@@ -83,3 +83,15 @@ python -m tools.validation.nhl_edge_release skater 2024 skaters.parquet --game-t
   pages for the same cohort and the club totals for player files. A 404 is represented
   by null. A missing page key means the capture is incomplete. A check without a
   capture covers only the supplied file.
+
+Use `--expected-keys` with an independent list of participants and optionally
+`--team-totals` for aligned additive player statistics as in [the box audit](box-history.md).
+A supplied readback is also compared with the candidate at key and statistic
+level. In readback findings, rebuilt denotes the served file and official
+denotes the candidate. Byte differences still require review even if all
+compared counts agree.
+
+`finding-changes.parquet` preserves the multiplicity of each full finding
+across baseline and candidate. A changed value appears as one disappearance
+and one introduction. A disappearance alone does not establish a repair.
+The manifest includes aggregate counts and SHA-256 digests of output tables.

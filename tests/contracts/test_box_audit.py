@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -11,7 +12,7 @@ import pytest
 from polars.testing import assert_frame_equal
 
 from tools.validation import box_audit as qa
-from tools.validation import box_report
+from tools.validation import box_audit_summary, box_report
 from tools.validation.box_audit_summary import summarize
 from tools.validation.checks import boxscore_parity_bball as bb
 
@@ -283,3 +284,32 @@ def test_runner_only_collision_blocks_suffix_link():
     ours, _, _ = box_report._college_baseball(collision, stats)["player"]
     names = ours.filter((pl.col("team_id") == "UCF") & pl.col("player_id").str.starts_with("smith"))
     assert names.select("player_id", "r").rows() == [("smithiii", 1)]
+
+
+def test_weekly_coverage_separates_discrepancies(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    data = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    qa.review(tmp_path, "ESPN wbb", "team", data.slice(1), data, ["team_score"])
+    args = [str(tmp_path), "--fail-on-findings"]
+    assert box_audit_summary.main(args) == 1
+    out = capsys.readouterr().out
+    assert "Validated 1/" in out and "Levels with discrepancies: 1. Findings: 1." in out
+    assert box_audit_summary.main([*args, "--require-complete"]) == 2
+    assert box_audit_summary.main(args[:1]) == 0
+    path = tmp_path / "ESPN wbb-team.json"
+    raw = path.read_text()
+    path.write_text('{"counts": {},' + raw.lstrip()[1:])
+    assert "Validated 0/" in "\n".join(summarize(tmp_path))
+
+
+def test_finding_labels_cannot_add_summary_rows(tmp_path):
+    data = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    qa.review(tmp_path, "ESPN wbb", "team", data.slice(1), data, ["team_score"])
+    path = tmp_path / "ESPN wbb-team.parquet"
+    bad = pl.read_parquet(path).with_columns(kind=pl.lit("bad|label"))
+    info = json.loads(path.with_suffix(".json").read_bytes())
+    info["counts"] = qa.save(path, bad)
+    info["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    path.with_suffix(".json").write_text(json.dumps(info))
+    table = "\n".join(summarize(tmp_path))
+    assert "bad|label" not in table and "Validated 0/" in table

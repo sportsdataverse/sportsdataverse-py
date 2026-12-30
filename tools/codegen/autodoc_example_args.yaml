@@ -895,6 +895,7 @@ pwhl:
   # pwhl_streaks is deprecated and always returns a columnless frame.
   pwhl_transactions: {}
   pwhl_playoff_bracket: {season_id: 9}
+  pwhl_upcoming_predictions: {season: 2026, as_of_date: 2026-03-01, include_played: true}
   # pwhl_game_summary: returns dict of frames, not a single DataFrame -- excluded
   calibration_table: {y_true: [1, 0, 1, 0], p_pred: [0.9, 0.1, 0.8, 0.2]}  # 4 rows x 4 cols
   as_of_ratings_split: {df: {$call: pwhl.pwhl_xg_proxy.pwhl_team_game_xg_rates, args: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, schedule: {$call: pwhl.load_pwhl_schedules, args: {seasons: 2025}}, game_info: {$call: pwhl.load_pwhl_game_info, args: {seasons: 2025}}}}, cutoff_date: 2025-03-01}  # 118 rows x 11 cols

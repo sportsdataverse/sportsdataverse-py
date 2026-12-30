@@ -37,7 +37,7 @@ from sportsdataverse.pwhl.pwhl_prediction_constants import (
 # Keep the zero-argument PWHL getter scoped to pwhl_prediction_constants.
 # Several leagues define get_constants with incompatible signatures.
 from sportsdataverse.pwhl.pwhl_team_ratings import pwhl_team_ratings
-from sportsdataverse.pwhl.pwhl_market import pwhl_in_game_win_prob, pwhl_predict_games
+from sportsdataverse.pwhl.pwhl_market import pwhl_in_game_win_prob, pwhl_predict_games, pwhl_upcoming_predictions
 from sportsdataverse.pwhl.pwhl_player_props import pwhl_game_total, pwhl_player_props
 from sportsdataverse.pwhl.pwhl_game_story import pwhl_game_story
 
@@ -97,6 +97,7 @@ __all__ = [
     "pwhl_market",
     "pwhl_in_game_win_prob",
     "pwhl_predict_games",
+    "pwhl_upcoming_predictions",
     "pwhl_player_props",
     "pwhl_game_total",
     "pwhl_game_story",

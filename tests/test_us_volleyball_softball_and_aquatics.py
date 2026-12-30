@@ -442,3 +442,26 @@ def test_world_aquatics_untimed_results_have_no_duration():
     rows = aquatics.parse_world_aquatics_results(_load("world_aquatics", "cases/results_duet"))
     assert rows.height == 15
     assert rows["seconds"].null_count() == rows["time"].null_count() == rows.height
+
+
+@pytest.mark.parametrize("broken", ["$1:props:gone", "$1:props:rows:999", "$1:props:rows:-1", "$2:props:rows"])
+def test_flight_bad_path_does_not_erase_unrelated_teams(broken, caplog):
+    teams = _load("unrivaled", "team_stats")["rows"]
+
+    def block(n, rows):
+        return f"{n}:" + json.dumps(["$", "div", None, {"rows": rows}]) + "\n"
+
+    page = _stream(block(1, teams), block(2, broken), block(3, ["$1:props:rows:0"]))
+    found = sp.flights("rows")(page)
+    assert [r["id"] for b in found["blocks"] for r in b["rows"]] == [r["id"] for r in [*teams, teams[0]]]
+    assert "block 2" in caplog.text
+    assert sp.flight("rows")(_stream(block(2, broken), block(1, teams))) == {"rows": teams}
+
+
+def test_flight_reference_depth_is_bounded():
+    teams = _load("unrivaled", "team_stats")["rows"]
+    rows = {str(i): f"${i + 1}" for i in range(1, 7)}
+    rows["7"] = teams
+    assert sp._follow("$2", rows) == teams
+    with pytest.raises(ValueError, match="excessive nesting"):
+        sp._follow("$1", rows)

@@ -95,6 +95,21 @@ def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None, *, lega
                 graded = max((metric["n"] for metric in grade.get("stats", {}).values()), default=0)
                 official = max(games, graded) + grade.get("games_without_plays", 0) + grade.get("repeated_rows", 0)
                 rebuilt = games + grade.get("games_without_box", 0)
+                if "official_only_rows" in grade:
+                    # Within shared games, removing each side's unmatched keys leaves
+                    # the same paired rows. Unpaired games can only raise the totals.
+                    box_only, plays_only = grade["official_only_rows"], grade["rebuilt_only_rows"]
+                    paired = max(
+                        games - box_only,
+                        games - plays_only,
+                        graded - box_only,
+                        int(bool(grade["missing_rebuilt_values"])),
+                    )
+                    official = max(
+                        official,
+                        box_only + paired + grade.get("games_without_plays", 0) + grade.get("repeated_rows", 0),
+                    )
+                    rebuilt = max(rebuilt, plays_only + paired + grade.get("games_without_box", 0))
                 if summary["official"] < official or summary["rebuilt"] < rebuilt:
                     raise ValueError(f"detail rows cannot cover reported games for {stem}")
                 # Samples and failed grades have no comparison schema. A usable
@@ -202,6 +217,12 @@ def _check_example(label: str, grade: dict) -> None:
     expected = min(misses, key=lambda stat: (-misses[stat], stat))
     if not isinstance(example, dict) or example.get("stat") != expected:
         raise ValueError(f"missing or unrelated example for {label}")
+    player = label.rsplit("-", 1)[-1] == "player"
+    keys = ["game_id", "team_id"] + (["player_id"] if player else [])
+    if (not player and "player_id" in example) or any(
+        type(example.get(key)) not in (int, str) or not str(example[key]).strip() for key in keys
+    ):
+        raise ValueError(f"invalid example identity for {label}")
     official, rebuilt = example.get("official"), example.get("rebuilt")
     if (
         type(official) is not int
@@ -222,22 +243,43 @@ def _check_coverage(label: str, grade: dict, total: int, nonzero: int) -> None:
         "missing_rebuilt_values",
         "unobserved_zero_matches",
     }
-    if counts.isdisjoint(grade) and "games_only_at_level" not in grade:
-        return
+    if counts.isdisjoint(grade):
+        if "games_only_at_level" not in grade:
+            return
+        if "error" in grade:
+            # No shared games or a repeated rebuilt key stops grading before coverage.
+            _check_games(label, grade)
+            return
     if any(type(grade.get(key)) is not int or grade[key] < 0 for key in counts):
         raise ValueError(f"invalid coverage counts for {label}")
     if (
-        grade["conflicting_keys"] > grade["repeated_rows"]
+        grade["conflicting_keys"] > grade.get("repeated_rows", -1)
         or grade["missing_rebuilt_values"] > total
         or grade["unobserved_zero_matches"] > total - nonzero
     ):
         raise ValueError(f"impossible coverage for {label}")
+    if "stats" in grade:
+        # A null on a paired row is either a missed nonzero or an unobserved zero.
+        # Other unobserved zeros must fit in the official-only rows.
+        missing = grade["missing_rebuilt_values"]
+        zeros = grade["unobserved_zero_matches"]
+        absent = grade["official_only_rows"]
+        if (
+            missing > zeros + sum(grade["misses"].values())
+            or zeros > missing + absent * len(grade["stats"])
+            or (grade.get("example_kind") == "missing rebuilt row" and not absent)
+        ):
+            raise ValueError(f"inconsistent sparse coverage for {label}")
+    _check_games(label, grade)
+
+
+def _check_games(label: str, grade: dict) -> None:
     games = grade.get("games_only_at_level", [])
     if (
         not isinstance(games, list)
         or any(type(game) not in (int, str) or not str(game).strip() for game in games)
         or len(games) != len(set(games))
-        or len(games) > grade["games"]
+        or len(games) > grade.get("games", 0)
     ):
         raise ValueError(f"invalid game coverage for {label}")
 
@@ -279,6 +321,25 @@ def _check_grade(label: str, grade: dict) -> None:
     _check_coverage(label, grade, total, nonzero)
 
 
+def _check_cohorts(name: str, levels: dict) -> None:
+    """The two exclusive game lists describe opposite sides of one set difference."""
+    field = "games_only_at_level"
+    if "team" not in levels:
+        if levels["player"].get(field):
+            raise ValueError(f"unexpected exclusive games for {name}")
+        return
+    team, player = levels["team"], levels["player"]
+    if "error" in team or "error" in player:
+        return
+    if not any(field in row or "conflicting_keys" in row for row in (team, player)):
+        return  # Legacy archives predate game cohort evidence.
+    if field not in team or field not in player:
+        raise ValueError(f"missing game cohort for {name}")
+    teams, players = set(team[field]), set(player[field])
+    if teams & players or team["games"] - len(teams) != player["games"] - len(players):
+        raise ValueError(f"inconsistent game cohorts for {name}")
+
+
 def _check_sources(sources: dict) -> None:
     for name, source in sources.items():
         if "error" in source:
@@ -294,11 +355,24 @@ def _check_sources(sources: dict) -> None:
             if not isinstance(grade, dict):
                 raise ValueError(f"invalid grade for {label}")
             if "error" in grade:
-                results = {"stats", "misses", "exact_pct", "nonzero_exact_pct", "example"}
+                results = {
+                    "stats",
+                    "misses",
+                    "exact_pct",
+                    "nonzero_exact_pct",
+                    "example",
+                    "example_kind",
+                    "stats_without_numbers",
+                }
                 if not isinstance(grade["error"], str) or not grade["error"].strip() or results.intersection(grade):
                     raise ValueError(f"ambiguous grade for {label}")
+                for field in ("games", "games_without_box", "games_without_plays", "repeated_rows", "ours_only"):
+                    if field in grade and (type(grade[field]) is not int or grade[field] < 0):
+                        raise ValueError(f"invalid failed grade count for {label}")
+                _check_coverage(label, grade, 0, 0)
                 continue
             _check_grade(label, grade)
+        _check_cohorts(name, levels)
 
 
 def _detail_sources(report: dict) -> dict:

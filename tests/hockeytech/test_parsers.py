@@ -620,3 +620,25 @@ def test_id_warning_names_the_parser_and_points_at_its_caller(monkeypatch, parse
     with pytest.warns(SchemaDriftWarning, match=rf"HockeyTech {parser}: id columns \['bogus_id'\]") as rec:
         getattr(P, parser)(_load(stem), **kw)
     assert {w.filename for w in rec} == {__file__}
+
+
+def test_teams_distinguish_directory_aliases_from_season_membership():
+    from sportsdataverse.hockeytech._parsers import parse_teams
+
+    directory = _load("pwhl_teams_5")
+    for selector in ("current", "0"):
+        unscoped = {**directory["SiteKit"], "Parameters": {"season": selector}}
+        assert parse_teams({"SiteKit": unscoped}).equals(parse_teams(directory))
+    games = _load("pwhl_schedule_2025")["SiteKit"]["Scorebar"]
+    aliases = {r["SeasonID"]: r["HomeLongName"] for r in games if r["HomeID"] == "1"}
+    assert aliases["1"] == "PWHL Boston" and aliases["5"] == "Boston Fleet"
+    teams = directory["SiteKit"]["Teamsbyseason"]
+    # Reuse the older alias, with and without an explicit season. One lacks an ID.
+    teams.extend(
+        [{**teams[0], "name": aliases["1"], "season_id": "1"}, {**teams[0], "name": aliases["1"], "id": None}, []]
+    )
+    result = parse_teams(directory)
+    assert result.filter(team_id=1)["team_name"].to_list() == [aliases["5"]]
+    assert result.filter(result["team_id"].is_null())["team_name"].to_list() == [aliases["1"]]
+    active = {int(r["home_team"]) for r in _load("pwhl_schedule_8")["SiteKit"]["Schedule"]}
+    assert active < set(result["team_id"].drop_nulls())

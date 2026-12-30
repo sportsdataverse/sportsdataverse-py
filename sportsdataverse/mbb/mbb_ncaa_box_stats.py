@@ -234,7 +234,7 @@ def _side_frame(table: Tag, team: str) -> pl.DataFrame:
     padded = padded[:end]
     cols: dict[str, list[str | None]] = {h: [row[i] for row in padded] for i, h in enumerate(header) if h != "Avg"}
     cols["Team"] = [team] * len(padded)
-    return pl.DataFrame(cols, schema_overrides={c: pl.Utf8 for c in cols})
+    return pl.DataFrame(cols, schema_overrides=dict.fromkeys(cols, pl.Utf8))
 
 
 def _empty_frame() -> pl.DataFrame:
@@ -287,7 +287,7 @@ def parse_ncaa_bb_box(html: str, game_id: str) -> pl.DataFrame:
 
     background = _table_rows(tables[0])
     # Another page type (lineups, a football box score) has >= 5 tables but not this layout: zero rows, not a raise.
-    if len(background) < 4 or not all(rows and "Name" in rows[0] for rows in map(_table_rows, tables[3:5])):
+    if len(background) < 4 or not all(rows and rows[0].count("Name") == 1 for rows in map(_table_rows, tables[3:5])):
         # bigballR's get_box_scores tryCatch reports this game as "Error with game id ... removed"; say so too.
         warnings.warn(
             f"parse_ncaa_bb_box: game id {game_id} is not an individual_stats page; returning zero rows",

@@ -140,6 +140,15 @@ class TestRosterParity:
         assert ids.len() == roster_df.height  # every fixture row carries a link
         assert ids.str.contains(r"^\d+$").all()
 
+    @pytest.mark.parametrize("height", ["6-7-1", "6-12"])
+    def test_malformed_height_keeps_the_player(self, roster_df: pl.DataFrame, height: str) -> None:
+        html = (HTML_DIR / f"roster_{TEAM_ID}.html").read_text(encoding="utf-8")
+        changed = parse_ncaa_bb_team_roster(html.replace("<td>6-7</td>", f"<td>{height}</td>", 1), TEAM_ID)
+        assert roster_df["ht_inches"][0] == 79
+        assert changed["ht_inches"][0] is None
+        assert_frame_equal(changed.select("player_id", "name"), roster_df.select("player_id", "name"))
+        assert_frame_equal(changed.slice(1), roster_df.slice(1))
+
 
 class TestTeamIds:
     def test_table_shape(self) -> None:

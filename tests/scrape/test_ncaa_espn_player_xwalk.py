@@ -88,3 +88,32 @@ def test_collapse_espn_modal_jersey_and_float_free_ids():
     )
     out = _collapse_espn(rows)
     assert out.to_dicts() == [{"espn_team_id": "10", "id": "100", "name": "A B", "jersey": "3"}]
+
+
+def test_2024_mens_tournament_links_reconcile(caplog):
+    import logging
+    from collections import Counter
+    from pathlib import Path
+
+    import pytest
+
+    from sportsdataverse.scrape.ncaa.espn_player_xwalk import MATCH_METHODS, UNMATCHED_REASONS, _report_unmatched
+
+    fixtures = Path(__file__).parents[1] / "fixtures"
+    frame = pl.read_parquet(fixtures / "ncaa_espn_player_crosswalk/mbb_2024_tournament_links.parquet")
+    teams = pl.read_parquet(fixtures / "mbb_prediction/ncaa_tourney_2024.parquet")["team_id"]
+    assert set(frame["espn_team_id"]) == set(teams.cast(pl.String))
+    assert frame.unique(["ncaa_team_id", "ncaa_player_id"]).height == frame.height == 1083
+    counts = summarize(frame)
+    expected = Counter(m or r for m, r in frame.select("match_method", "unmatched_reason").iter_rows())
+    assert all(counts[k] == expected[k] for k in (*MATCH_METHODS, *UNMATCHED_REASONS))
+    assert counts["matched"] == frame["espn_athlete_id"].drop_nulls().len() == 1083
+    first = frame.head(1)
+    conflict = first.with_columns(unmatched_reason=pl.lit("ambiguous"))
+    with pytest.raises(ValueError, match="exactly one"):
+        summarize(conflict)
+    unmatched = conflict.with_columns(match_method=pl.lit(None), espn_athlete_id=pl.lit(None))
+    with caplog.at_level(logging.INFO):
+        _report_unmatched(unmatched, "mbb", 2024)
+    assert f"mbb 2024 team={first['ncaa_team_id'][0]} ambiguous" in caplog.text
+    assert first["ncaa_player_id"][0] in caplog.text

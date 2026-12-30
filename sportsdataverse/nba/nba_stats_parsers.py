@@ -480,10 +480,19 @@ def _to_frame(rs: dict) -> pl.DataFrame:
     rows = rs.get("rowSet", []) or []
     if not headers:
         return pl.DataFrame()
-    # Stringify any list-valued cells so polars accepts a uniform schema
-    norm = [[("|".join(map(str, c)) if isinstance(c, list) else c) for c in row] for row in rows]
-    # Drop ragged rows (width mismatch → ShapeError otherwise)
-    norm = [r for r in norm if len(r) == len(headers)]
+    # Never interpret a string as a sequence of cells or a mapping as a row of its keys.
+    where = f"parse_nba_stats_result_sets: {rs.get('name', 'resultSet')}.rowSet"
+    if not isinstance(rows, (list, tuple)):
+        _warn_schema_drift(where, TypeError("expected a list of rows"))
+        rows = []
+    norm = []
+    for i, row in enumerate(rows):
+        if not isinstance(row, (list, tuple)):
+            _warn_schema_drift(f"{where}[{i}]", TypeError("expected a list of cells"))
+            continue
+        if len(row) == len(headers):
+            # Stringify any list-valued cells so polars accepts a uniform schema.
+            norm.append(["|".join(map(str, c)) if isinstance(c, list) else c for c in row])
     if norm:
         try:
             # infer_schema_length=None scans EVERY row before choosing dtypes.
@@ -495,7 +504,7 @@ def _to_frame(rs: dict) -> pl.DataFrame:
             return pl.DataFrame(norm, schema=headers, orient="row", infer_schema_length=None)
         except (TypeError, ValueError, pl.exceptions.PolarsError) as exc:  # e.g. duplicate headers
             _warn_schema_drift(f"parse_nba_stats_result_sets: {rs.get('name', 'resultSet')}.rowSet", exc)
-    return pl.DataFrame(schema={h: pl.Utf8 for h in headers})
+    return pl.DataFrame(schema=dict.fromkeys(headers, pl.Utf8))
 
 
 def parse_nba_stats_result_sets(

@@ -211,6 +211,8 @@ def test_detail_archive_must_match_the_observed_rows(tmp_path: Path) -> None:
     assert _check_rows(archive(), sources, ledger)["ESPN nba-team"] == counts["counts"]
     for grade in (
         {"games": 1, "games_without_plays": data.height},
+        {"games": 1, "official_only_rows": data.height, "rebuilt_only_rows": 0, "missing_rebuilt_values": 0},
+        {"games": 1, "official_only_rows": 0, "rebuilt_only_rows": data.height - 1, "missing_rebuilt_values": 0},
         {"games": 1, "games_without_box": data.height},
         {"games": 1, "repeated_rows": data.height},
         {"games": 1, "stats": {"team_score": {"n": data.height + 1}}},
@@ -406,3 +408,84 @@ def test_weekly_receipts_must_cover_games_on_the_correct_side():
     assert _input_problem(name, source) is None
     team["games_without_box"] += 1
     assert _input_problem(name, source) == "too few play rows for team games"
+
+
+def test_examples_preserve_complete_keys_at_the_correct_level():
+    from tools.validation.box_history import _check_grade, _evidence_json
+
+    path = Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json"
+    levels = _evidence_json(path.read_bytes())["sources"]["NBA.com"]["levels"]
+    for level, row in levels.items():
+        example = row["example"]
+        assert example["game_id"].startswith("00")
+        for damage in ({"game_id": False}, {"team_id": "  "}, {"player_id": None}, {"game_id": 1.5}):
+            with pytest.raises(ValueError, match="example identity"):
+                _check_grade("NBA.com-" + level, dict(row, example=example | damage))
+
+
+@pytest.fixture
+def weekly_boxes():
+    import json
+    import polars as pl
+
+    path = Path(__file__).parent / "fixtures/nfl_box_audit.json"
+    player = pl.DataFrame(json.loads(path.read_bytes())["rebuilt"])
+    # Each captured player belongs to a distinct team and game. Exercise cohort
+    # bookkeeping only, without treating a player's credits as official team totals.
+    return player.drop("player_id"), player
+
+
+def test_sparse_coverage_needs_missing_or_unmatched_credits(weekly_boxes):
+    import polars as pl
+    from tools.validation.box_report import grade
+    from tools.validation.box_history import _check_grade
+
+    _, player = weekly_boxes
+    row = grade({"player": (player, player, ["rush_tds"])})["player"]
+    _check_grade("player", row)
+    for damage in ({"unobserved_zero_matches": 1}, {"missing_rebuilt_values": 1}):
+        with pytest.raises(ValueError, match="sparse coverage"):
+            _check_grade("player", row | damage)
+
+    shifted = player.with_columns(player_id=pl.col("player_id").reverse())
+    missing = grade({"player": (shifted, player, ["rush_yards"])})["player"]
+    _check_grade("player", missing)
+    with pytest.raises(ValueError, match="sparse coverage"):
+        _check_grade("player", dict(missing, official_only_rows=0))
+
+
+def test_weekly_opposite_game_lists_must_describe_one_intersection(weekly_boxes):
+    from tools.validation.box_history import _check_cohorts
+    from tools.validation.box_report import grade
+
+    team, player = weekly_boxes
+    levels = grade({"team": (team.head(1), team, ["rush_yards"]), "player": (player.tail(1), player, ["rush_yards"])})
+    _check_cohorts("capture", levels)
+    team_only = levels["team"]["games_only_at_level"]
+    missing = dict(levels["player"])
+    del missing["games_only_at_level"]
+    for bad in (
+        missing,
+        dict(levels["player"], games_only_at_level=team_only),
+        dict(levels["player"], games_only_at_level=[]),
+    ):
+        with pytest.raises(ValueError, match="game cohort"):
+            _check_cohorts("capture", dict(levels, player=bad))
+
+
+def test_failed_grades_cannot_claim_partial_results_or_invalid_counts(weekly_boxes):
+    from tools.validation.box_history import _check_sources
+    from tools.validation.box_report import grade
+
+    _, player = weekly_boxes
+    levels = grade({"player": (player.head(1), player.tail(1), ["rush_yards"])})
+    assert "error" in levels["player"]
+    _check_sources({"ESPN NFL players": {"levels": levels}})
+    for damage in (
+        {"games": False},
+        {"ours_only": -1},
+        {"stats_without_numbers": []},
+        {"example_kind": "different value"},
+    ):
+        with pytest.raises(ValueError, match="grade"):
+            _check_sources({"ESPN NFL players": {"levels": {"player": levels["player"] | damage}}})

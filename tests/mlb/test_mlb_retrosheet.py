@@ -535,3 +535,22 @@ def test_regular_logs_fail_on_transfer_or_wrong_year(served, monkeypatch):
     monkeypatch.setattr(rs, "_fetch", lambda url: (FIX / "gl2024.txt").read_bytes())
     with pytest.raises(AssetFetchError, match="invalid game log dates for season 1871"):
         mlb.load_mlb_retrosheet_game_logs(1871)
+
+
+def test_wrong_season_release_uses_archive(served, monkeypatch):
+    load = mlb.load_mlb_retrosheet_batting
+    source = load(2019)
+    monkeypatch.setattr(rs._rt, "_fetch_release_parquet", lambda url: source.with_columns(pl.lit(2018).alias("season")))
+    with pytest.warns(UserWarning, match="unexpected season metadata"):
+        assert load(2019).equals(source)
+
+
+def test_regular_log_uppercase_missing_then_lowercase_transport_failure(served, monkeypatch):
+    def interrupted(url):
+        if url.endswith("GL2024.TXT"):
+            raise NoDataError(url)
+        raise AssetFetchError("interrupted transfer")
+
+    monkeypatch.setattr(rs, "_fetch", interrupted)
+    with pytest.raises(AssetFetchError, match="interrupted transfer"):
+        mlb.load_mlb_retrosheet_game_logs(2024)

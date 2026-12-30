@@ -93,3 +93,14 @@ def test_aging_curve_matches_published() -> None:
     # unimodal: differences change sign exactly once
     d = np.diff(cur.sort("age")["rel_value"].to_numpy())
     assert (np.diff(np.sign(d)) != 0).sum() <= 1
+
+
+def test_zero_minute_season_cannot_bridge_two_age_pairs():
+    values = (
+        pl.read_parquet("tests/fixtures/nba_draft/season_stats_raw.parquet")
+        .filter(pl.col("player_id") == "202345")
+        .select("player_id", age=pl.col("player_age").cast(pl.Int64), minutes="min", season_value="pts")
+    )
+    assert values.sort("age")["minutes"].to_list() == [403, 170, 0, 50]
+    curve = build_aging_deltas(values, min_minutes=0)
+    assert curve.rows() == [(23, 1.0, 1), (24, 0.4, 1)]

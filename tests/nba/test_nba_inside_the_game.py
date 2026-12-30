@@ -330,3 +330,14 @@ def test_uncastable_value_is_null_not_an_error():
 def test_pregame_reports_need_game_ids():
     with pytest.raises(ValueError, match="game_ids"):
         nba_game_reports(2027, pregame=True)
+
+
+def test_script_order_and_quoting_do_not_change_report(monkeypatch):
+    decoy = _html(PRE).replace(" id=", " data-id=")
+    post = f"<script type='application/json'\n id = '__NEXT_DATA__'>\n{json.dumps(POST)}\n</script>"
+    transport, calls = _transport((200, decoy + post))
+    monkeypatch.setattr(mod, "_curl_transport", transport)
+    actual = nba_game_report("0022601211")
+    for key, frame in parse_nba_game_report(POST).items():
+        assert actual[key].equals(frame)
+    assert len(calls) == 1

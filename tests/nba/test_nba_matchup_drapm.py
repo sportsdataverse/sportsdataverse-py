@@ -65,3 +65,16 @@ def test_matchup_drapm_sparse_league_fetch_path_degrades(monkeypatch):
     empty = nba_matchup_drapm("2023-24", matchups=pl.DataFrame())
     assert empty.height == 0
     assert set(empty.columns) == {"player_id", "matchup_drapm", "matchup_poss"}
+
+
+def test_zero_floor_excludes_recorded_matchups_without_exposure():
+    import numpy as np
+
+    matches = pl.read_parquet("tests/fixtures/nba_playtype/matchups_2024.parquet")
+    no_possessions = matches.filter(pl.col("partial_poss") == 0)
+    assert no_possessions.height == 55
+    valid = matches.head(30).filter(pl.col("partial_poss") > 0)
+    X, y, w, _, _ = build_matchup_drapm_design(no_possessions.vstack(valid), min_poss=0)
+    assert X.shape[0] == valid.height > 0
+    assert np.isfinite(y).all()
+    assert w.tolist() == valid["partial_poss"].to_list()
