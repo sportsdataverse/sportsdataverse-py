@@ -1400,11 +1400,12 @@ def load_nfl_player_box(
 
     One row per (game, team, athlete, ESPN stat category): sportsdataverse/nfl-data turns each boxscore.players
     category's keys into columns, so only that category's columns are filled and every stat is ESPN's display string
-    (cast before arithmetic). A passing row ESPN served without a QBR value (all 249 2026 preseason passing rows,
-    plus 4 regular-season ones) fills the named passing columns except adjQBR (QBRating is also null on most 2013
-    passing rows) and repeats ESPN's seven values in stat_1-stat_7. In 2002-2005 every passing row is like this. The
-    2020 and 2022-2025 assets have no stat_* columns, so a multi-season read null-fills them. Published 2002-2026
-    (season = START year; 2026 includes preseason games). A season with no asset raises NoDataError.
+    (cast before arithmetic). A passing row ESPN served without a QBR value fills the named passing columns
+    except adjQBR (QBRating is also null on most 2013 passing rows) and repeats ESPN's seven values in stat_1-stat_7. In 2002-2005 every passing
+    row is like this, in 2006-2019 and 2021 only 6 to 23 a season, and in 2026 all 249 preseason passing rows plus 4
+    regular-season ones so far. The 2020 and 2022-2025 assets have no stat_* columns, so a multi-season read
+    null-fills them. Published 2002-2026 (season = START year; 2026 includes preseason games). A season with no asset
+    raises NoDataError.
 
     Args:
         seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2024 = the
