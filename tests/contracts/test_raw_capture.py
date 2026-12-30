@@ -531,7 +531,10 @@ def test_freshness_runs_for_every_family(root, tmp_path):
     real = rc.load_config()["sources"]["nfl_raw"]["families"]
     config = _config(tmp_path, families={"espn": real["espn"], "shield": real["shield"]})
     baselines = tmp_path / "baselines"
-    assert _refresh(root, config, baselines) == 0
+    # The only captured Shield games are pregame shells. Refuse the
+    # entire baseline but still measure freshness for both families.
+    assert _refresh(root, config, baselines) == 3
+    assert not rc.baseline_path("nfl_fx", baselines).exists()
     fresh = _by(_run(root, config, baselines), "raw_freshness")
     assert sorted(f.locator["family"] for f in fresh) == ["espn", "shield"]
 
