@@ -895,10 +895,11 @@ ece(np.array([1, 0, 1, 0]), np.array([0.9, 0.1, 0.8, 0.2]))
 
 ### elo_predictor {#elo_predictor}
 
-`elo_predictor(config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None), season_priors: 'pl.DataFrame | None' = None, hfa_by_season: 'dict[int, float] | None' = None) -> 'WeekPredictor'`
+`elo_predictor(config: 'EloConfig | None' = None, season_priors: 'pl.DataFrame | None' = None, hfa_by_season: 'dict[int, float] | None' = None) -> 'WeekPredictor'`
 
 Wrap the margin-Elo engine (Axis A1) as a week predictor.
 
+The predictor snapshots season priors and home-field overrides when built.
 Each week the engine replays Elo over the completed history plus the
 outcome-less slate; `~sportsdataverse.wexp.elo.elo_ratings`
 rates unplayed games without updating on them, so the per-week refit
@@ -908,7 +909,7 @@ reconstructs the exact chronological walk.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None)` | Elo tunables. With `config.season_start_group` (and `fallback_group`) set, the history and slate frames must carry `home_<stem>` / `away_<stem>` for each: `cfb_market_oracle_from_lines(..., group_columns=True)` adds the conference and division pair; for another oracle, join them on. |
+| `config` | `EloConfig \| None` | `None` | Elo tunables. With `config.season_start_group` (and `fallback_group`) set, the history and slate frames must carry `home_<stem>` / `away_<stem>` for each: `cfb_market_oracle_from_lines(..., group_columns=True)` adds the conference and division pair; for another oracle, join them on. |
 | `season_priors` | `DataFrame \| None` | `None` | Optional `(season, team, prior_shift)` continuity table forwarded to `~sportsdataverse.wexp.elo.elo_ratings` (Axis D3/D4). |
 | `hfa_by_season` | `dict[int, float] \| None` | `None` | Optional season -> HFA override map forwarded to the engine (Axis F `per_era`). |
 
@@ -1074,10 +1075,11 @@ favorite_bucket_table(np.array([1, 0]), np.array([0.75, 0.4]))
 
 ### glickman_stern_predictor {#glickman_stern_predictor}
 
-`glickman_stern_predictor(config: 'GSConfig' = GSConfig(sigma_w=0.9, sigma_s=2.35, season_shrink=0.82, sigma_y=13.45, hfa=2.3, init_sd=5.0), season_priors: 'pl.DataFrame | None' = None, variance_events: 'pl.DataFrame | None' = None) -> 'WeekPredictor'`
+`glickman_stern_predictor(config: 'GSConfig | None' = None, season_priors: 'pl.DataFrame | None' = None, variance_events: 'pl.DataFrame | None' = None) -> 'WeekPredictor'`
 
 Wrap the Glickman-Stern (1998) Kalman filter as a week predictor.
 
+Each predictor snapshots its adjustments and starts a fresh filter on every call.
 Team strengths follow a weekly random walk (`sigma_w` innovation)
 with an AR(1) season transition (`season_shrink` + `sigma_s`);
 each week the filter batch-updates on that week's observed margins.
@@ -1091,7 +1093,7 @@ margin_normal map with a per-game predictive SD.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `config` | `GSConfig` | `GSConfig(sigma_w=0.9, sigma_s=2.35, season_shrink=0.82, sigma_y=13.45, hfa=2.3, init_sd=5.0)` | Tunable parameters. |
+| `config` | `GSConfig \| None` | `None` | Tunable parameters. |
 | `season_priors` | `DataFrame \| None` | `None` | Optional continuity table `(season, team, prior_shift)` in MARGIN points (Axis D3 composed into A6): each team's shift is added to its state mean at season entry — the start season at filter init, then every boundary after the AR shrink. Preseason knowledge only; never derive shifts from the season they apply to. |
 | `variance_events` | `DataFrame \| None` | `None` | Optional `(season, week, team, extra_var)` table of state-uncertainty events in squared margin points — e.g. a starting-QB change known at kickoff. The team's state VARIANCE is inflated by `extra_var` when the filter arrives at that week, widening the update gate without moving the mean. Events must be pre-game knowledge for their week. |
 

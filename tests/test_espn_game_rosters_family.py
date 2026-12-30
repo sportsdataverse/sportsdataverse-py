@@ -416,3 +416,55 @@ def test_mlb_game_rosters_raw_ids_are_ints_whichever_field_they_came_from(monkey
     assert out["rows"][0]["athlete_id"] == want and type(out["rows"][0]["athlete_id"]) is int
     assert {type(r["athlete_id"]) for r in out["rows"]} == {int}
     assert {type(r["game_position_id"]) for r in out["rows"]} == {int}
+
+
+@pytest.mark.parametrize(("absent", "side", "team", "count"), [(10, "home", 19, 10), (19, "away", 10, 11)])
+def test_mlb_game_rosters_retain_only_identified_side_on_404(monkeypatch, absent, side, team, count):
+    body = _payload("event_competitors", "mlb")
+    competitor = next(c for c in body["items"] if int(c["id"]) != absent)
+    game = 401701038
+    url = re.sub(r"/competitors/.*", "/competitors", competitor["$ref"])
+    _serve(
+        monkeypatch,
+        {
+            _key(url): body,
+            _key(competitor["roster"]["$ref"]): _payload("event_competitor_roster", f"mlb_{team}"),
+        },
+    )
+    rows = _mod("mlb").espn_mlb_game_rosters(game, raw=True)["rows"]
+    assert len(rows) == count
+    assert {(int(r["game_id"]), int(r["team_id"]), r["home_away"]) for r in rows} == {(game, team, side)}
+
+
+@pytest.mark.parametrize("conflict", ["link", "team", "competition", "resource"])
+def test_mlb_game_rosters_reject_wrong_roster_response(monkeypatch, conflict):
+    game_id, rosters = _serve_mlb_rosters(monkeypatch)
+    home, away = rosters.values()
+    if conflict == "team":
+        home["team"] = away["team"]
+    elif conflict == "competition":
+        home["competition"]["$ref"] = home["competition"]["$ref"].replace(str(game_id), str(game_id + 1))
+    elif conflict == "resource":
+        home["$ref"] = home["$ref"].replace("/roster", "")
+    else:
+        home["$ref"] = away["$ref"]
+    with pytest.raises(ValueError, match="mismatched competitor reference"):
+        _mod("mlb").espn_mlb_game_rosters(game_id, raw=True)
+
+
+@pytest.mark.parametrize("conflict", ["team", "side", "game", "link"])
+def test_mlb_game_rosters_reject_conflicting_links(monkeypatch, conflict):
+    body = _payload("event_competitors", "mlb")
+    home, away = body["items"]
+    url = re.sub(r"/competitors/.*", "/competitors", home["$ref"])
+    if conflict == "game":
+        home["$ref"] = home["$ref"].replace("401701038", "401569461")
+    elif conflict == "side":
+        away["homeAway"] = home["homeAway"]
+    elif conflict == "team":
+        away["team"] = home["team"]
+    else:
+        away["roster"] = home["roster"]
+    _serve(monkeypatch, {_key(url): body})
+    with pytest.raises(ValueError, match="ESPN MLB game 401701038"):
+        _mod("mlb").espn_mlb_game_rosters(401701038, raw=True)

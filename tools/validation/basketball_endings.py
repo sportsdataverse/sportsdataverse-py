@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
+from itertools import accumulate
 from pathlib import Path
 
 import polars as pl
@@ -25,12 +27,40 @@ def _points(value: object) -> int:
     return int(str(value))
 
 
+def _shots(line: list, labels: list) -> tuple[int, ...]:
+    """Validate one player or team line before comparing its totals."""
+    if not isinstance(line, list) or len(line) != len(labels) or len(set(labels)) != len(labels):
+        raise ValueError("incomplete shooting line")
+    result: list[int] = []
+    for key in ("FG", "3PT", "FT"):
+        made, attempts = map(_points, line[labels.index(key)].split("-"))
+        if made > attempts:
+            raise ValueError("more makes than attempts")
+        result.extend((made, attempts))
+    fg, fga, threes, three_attempts, ft, _ = result
+    if not 0 <= fg - threes <= fga - three_attempts or 2 * fg + threes + ft != _points(line[labels.index("PTS")]):
+        raise ValueError("invalid shot split or score")
+    return tuple(result)
+
+
+def _check_shots(stats: dict, findings: list[str]) -> None:
+    try:
+        labels = stats["labels"]
+        players = [_shots(row["stats"], labels) for row in stats["athletes"] if row["didNotPlay"] is False]
+        team = _shots(stats["totals"], labels)
+        if tuple(sum(column) for column in zip(*players, strict=True)) != team:
+            findings.append("shot_totals")
+    except (AttributeError, ValueError, TypeError, KeyError, IndexError):
+        findings.append("shooting_line")
+
+
 def _box_points(players: list[dict], team: str, seen: set[str], findings: list[str]) -> int | None:
     """Require all active players, a unique points column and a consistent totals row."""
     try:
         (box,) = [r for r in players if r["team"]["id"] == team]
         (stats,) = box["statistics"]
         (index,) = [i for i, label in enumerate(stats["labels"]) if label == "PTS"]
+        _check_shots(stats, findings)
         active = []
         for row in stats["athletes"]:
             if row["didNotPlay"] is True and not row["stats"]:
@@ -48,7 +78,7 @@ def _box_points(players: list[dict], team: str, seen: set[str], findings: list[s
                 seen.add(key.strip())
             active.append(_points(row["stats"][index]))
         total = _points(stats["totals"][index])
-        return total if active and sum(active) == total else None
+        return total if len(active) >= 5 and sum(active) == total else None
     except (ValueError, KeyError, TypeError, IndexError):
         return None
 
@@ -72,17 +102,65 @@ def _replay(summary: dict, league: str, game_id: int) -> pl.DataFrame:
     return frame
 
 
+def _period_issues(plays: list[dict], sides: tuple[dict, dict], regulation: int) -> list[str]:
+    """Use scoring credits, since a stale marker can repeat an earlier scoreboard."""
+    findings: set[str] = set()
+    points: dict[int, dict[str, int]] = {}
+    last_period, last_clock = 0, 0
+    for play in plays:
+        period = (play.get("period") or {}).get("number")
+        if type(period) is not int or period < 1:
+            findings.add("period_order")
+            continue
+        if period not in (last_period, last_period + 1):
+            findings.add("period_order")
+        clock = (play.get("clock") or {}).get("displayValue")
+        if not isinstance(clock, str) or not re.fullmatch(r"[0-9]{1,2}:[0-5][0-9]", clock):
+            findings.add("period_clock")
+        else:
+            seconds = int(clock[:-3]) * 60 + int(clock[-2:])
+            limit = 2400 // regulation if period <= regulation else 300
+            if seconds > limit or (period == last_period and seconds > last_clock):
+                findings.add("period_clock")
+            last_clock = seconds
+        last_period = period
+        bucket = points.setdefault(period, {})
+        if play.get("scoringPlay") is True:
+            credit = play.get("scoreValue")
+            team = (play.get("team") or {}).get("id")
+            if type(credit) is not int or credit not in (1, 2, 3):
+                findings.add("scoring_credit")
+            elif isinstance(team, str):
+                bucket[team] = bucket.get(team, 0) + credit
+    try:
+        lines = [[_points(line["displayValue"]) for line in side["linescores"]] for side in sides]
+    except (ValueError, KeyError, TypeError):
+        return sorted(findings | {"period_totals"})
+    for side, values in zip(sides, lines, strict=True):
+        if len(values) < regulation or len(values) != len(points) or sum(values) != _points(side["score"]):
+            findings.add("period_totals")
+        if any(points.get(i, {}).get(side["id"], 0) != value for i, value in enumerate(values, 1)):
+            findings.add("period_scoring")
+    home, away = lines
+    # Compare every cumulative score from the end of regulation up to, but excluding, the final.
+    if len(home) != len(away):
+        findings.add("period_totals")
+    elif list(accumulate(home))[regulation - 1 : -1] != list(accumulate(away))[regulation - 1 : -1]:
+        findings.add("overtime_boundary")
+    return sorted(findings)
+
+
 def _play_issues(plays: list[dict], home: dict, away: dict, expected: list[int]) -> list[str]:
     findings = []
     last = plays[-1]
     if any(p.get("scoringPlay") and (p.get("team") or {}).get("id") not in {home["id"], away["id"]} for p in plays):
         findings.append("foreign_scorer")
-    if last["clock"]["displayValue"] != "0:00":
+    if (last.get("clock") or {}).get("displayValue") != "0:00":
         findings.append("unfinished_clock")
     if expected[0] == expected[1]:
         findings.append("tied_final")
     ids = [p.get("id") for p in plays]
-    if not all(ids) or len(set(ids)) != len(ids):
+    if not all(isinstance(key, str) and key.isascii() and key.isdigit() for key in ids) or len(set(ids)) != len(ids):
         findings.append("play_identity")
     if any(type(p.get("scoringPlay")) is not bool for p in plays):
         findings.append("unknown_scoring_flag")
@@ -109,6 +187,10 @@ def review(summary: dict, game_id: int) -> dict:
     expected = [_points(c["score"]) for c in sides]
     boxes = summary["boxscore"].get("players") or []
     findings: list[str] = []
+    for side in sides:
+        if side["team"].get("id") != side["id"] or side.get("winner") is not (_points(side["score"]) == max(expected)):
+            findings.append("team_identity")
+            break
     seen: set[str] = set()
     totals = [_box_points(boxes, c["id"], seen, findings) for c in sides]
     plays = summary["plays"]
@@ -122,6 +204,12 @@ def review(summary: dict, game_id: int) -> dict:
     if frame.height == 0 or parsed != expected or frame.height != len(plays) or frame["score_source"][-1] != "rebuilt":
         findings.append("scoring_sequence")
     findings.extend(_play_issues(plays, home, away, expected))
+    regulation = (summary.get("format") or {}).get("regulation") or {}
+    periods = regulation.get("periods")
+    if type(periods) is not int or periods not in (2, 4):
+        findings.append("regulation_format")
+    else:
+        findings.extend(_period_issues(plays, sides, periods))
     marker = (
         raw != expected
         and prior == expected
@@ -143,7 +231,7 @@ def review(summary: dict, game_id: int) -> dict:
         raw=raw,
         parsed=parsed,
         corroborated_stale_marker=marker and all(f == "player_identity" for f in findings),
-        findings=findings,
+        findings=list(dict.fromkeys(findings)),
     )
 
 

@@ -804,3 +804,26 @@ def test_real_box_findings_keep_team_statistic_and_order(osu_tex_pair):
         ("situational[251].downs.down_3", "by_distance att does not sum to conversions att"),
     ]
     assert check_box_invariants(situational=stats) == [f"{v.path}: {v.detail}" for v in findings]
+
+
+def test_kick_returns_keep_their_own_yardage(osu_tex_cbs):
+    from copy import deepcopy
+
+    from sportsdataverse.cfb.cbs_pbp.to_espn_summary import _stat_yardage, _subplay_body, _subplays
+
+    plays = _napi_list(osu_tex_cbs["plays"], "plays")
+    rows = [_subplays(p) for p in plays]
+    kick = next(ss for ss, types in rows if types == ["Kickoff", "KickReturn"])
+    punt = next(ss for ss, types in rows if types == ["Punt", "PuntReturn", "FumbleReturn"])
+    assert _stat_yardage(kick) == 16  # 59-yard kick to the Texas 6
+    assert _stat_yardage(punt) == -2  # 50-yard punt, followed by a fumble
+    assert _stat_yardage([punt[0], punt[2]]) == 0
+    for subs, expected in ((kick, 16), (punt, -2)):
+        # Lose each field in turn without mutating the shared capture.
+        partial = deepcopy(subs)
+        del _subplay_body(partial[0])["yards_on_play"]
+        assert _stat_yardage(partial) == expected
+        partial = deepcopy(subs)
+        del _subplay_body(partial[1])["yards_on_play"]
+        assert _stat_yardage(partial) == 0
+    assert _stat_yardage([kick[0], punt[1]]) == 0
