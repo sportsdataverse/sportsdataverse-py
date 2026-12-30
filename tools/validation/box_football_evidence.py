@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import argparse
 from collections import Counter
+import json
+from pathlib import Path
 from decimal import Decimal
 
-from tools.validation.box_audit import verified_detail
-
 import polars as pl
+
+from tools.validation.box_audit import verified_detail
 
 from tools.validation.checks import boxscore_parity_sources as src
 
@@ -258,23 +261,40 @@ def receiving_review(summary: dict, detail: bytes) -> dict:
     among measured rows does not establish team parity or suggest a repair.
     """
     rows, _ = verified_detail(summary, detail, "player", "ESPN NFL players-player")
-    differences = rows.filter((pl.col("stat") == "rec_yards") & (pl.col("kind") == "difference"))
-    by_side: dict[tuple, dict] = {}
-    for game, team, player, official, rebuilt in differences.select(
-        "game_id", "team_id", "player_id", "official", "rebuilt"
+    related: dict[tuple, dict[str, dict]] = {}
+    unknown: dict[tuple, Counter] = {}
+    for game, team, player, kind, stat, official, rebuilt in rows.select(
+        "game_id", "team_id", "player_id", "kind", "stat", "official", "rebuilt"
     ).iter_rows():
-        values = by_side.setdefault((game, team), {})
+        side = (game, team)
+        if kind != "difference":
+            unknown.setdefault(side, Counter())[kind] += 1
+            continue
+        if stat not in ("rec_yards", "pass_yards", "completions", "receptions", "targets"):
+            continue
+        if any(_key(key) is None for key in (game, team, player)):
+            raise ValueError("invalid football identity in discrepancy")
+        values = related.setdefault(side, {}).setdefault(stat, {})
         if player in values:
-            raise ValueError("repeated NFL receiving discrepancy")
+            raise ValueError("repeated NFL player discrepancy")
         values[player] = int(Decimal(rebuilt)) - int(Decimal(official))
     cases = []
-    for (game, team), values in by_side.items():
+    for (game, team), stats in related.items():
+        if "rec_yards" not in stats:
+            continue
+        values = stats["rec_yards"]
         net = sum(values.values())
         absolute = sum(map(abs, values.values()))
         cases.append(
             dict(
                 game_id=game,
                 team_id=team,
+                related={
+                    stat: [dict(player_id=k, delta=d) for k, d in sorted(changes.items())]
+                    for stat, changes in sorted(stats.items())
+                    if stat != "rec_yards"
+                },
+                unmeasured=dict(unknown.get((game, team), {})),
                 net=net,
                 absolute=absolute,
                 offset_yards=(absolute - abs(net)) // 2,
@@ -286,5 +306,27 @@ def receiving_review(summary: dict, detail: bytes) -> dict:
         cases=cases,
         absolute=sum(c["absolute"] for c in cases),
         net=sum(c["net"] for c in cases),
-        measured_differences=differences.height,
+        measured_differences=sum(len(c["players"]) for c in cases),
     )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Read an unpacked weekly table. Absent related differences are not proof of agreement."""
+    from tools.validation.box_history import _evidence_json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args(argv)
+    root = args.directory / "ESPN NFL players-player"
+    try:
+        data = receiving_review(
+            _evidence_json(root.with_suffix(".json").read_bytes()), root.with_suffix(".parquet").read_bytes()
+        )
+    except (OSError, ValueError, TypeError, KeyError, pl.exceptions.PolarsError, pl.exceptions.PanicException):
+        parser.error("Missing or invalid weekly NFL player table")
+    print(json.dumps(data, sort_keys=True, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

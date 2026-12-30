@@ -540,6 +540,60 @@ def _check_play_clocks(findings: dict, plays: pl.DataFrame, league: str, year: i
     return [key for key in fields if key not in plays]
 
 
+def _unique_credits() -> pl.Expr:
+    """Never combine a repeated event with its other versions."""
+    return _valid_key(["game_id", "id", "game_play_number"]) & ~pl.any_horizontal(
+        pl.struct("game_id", k).is_duplicated() for k in ("id", "game_play_number")
+    )
+
+
+def _player_credit_totals(plays: pl.DataFrame, players: pl.DataFrame) -> dict:
+    """Compare observed credits, keeping missing and ambiguous evidence separate."""
+    missing = {"scoring_play", "score_value", "shooter_player_id"} - set(plays.columns)
+    if missing:
+        return {"status": "unavailable", "missing": sorted(missing)}
+    good = (
+        _unique_credits()
+        & pl.col("scoring_play").is_not_null()
+        & (
+            ~pl.col("scoring_play")
+            | (_valid_key(["team_id", "shooter_player_id"]) & pl.col("score_value").is_between(1, 3).fill_null(False))
+        )
+    )
+    panel = plays.with_columns(valid=good)
+    incomplete = panel.filter(~pl.col("valid")).select("game_id").unique()
+    marked = panel.filter(pl.col("valid") & pl.col("scoring_play")).rename({"shooter_player_id": "athlete_id"})
+    totals = marked.group_by(_PERSON).agg(
+        observed=pl.col("score_value").cast(pl.Int128).sum(),
+        first_play=pl.col("game_play_number").min(),
+        last_play=pl.col("game_play_number").max(),
+    )
+    active = players.filter(
+        ~pl.struct("game_id", "athlete_id").is_duplicated()
+        & _valid_key(_PERSON)
+        & ~pl.col("did_not_play")
+        & (pl.col("points") >= 0)
+    ).select(*_PERSON, "points")
+    covered = active.join(totals, on=_PERSON, how="left").join(
+        incomplete.with_columns(partial=pl.lit(True)), on="game_id", how="left"
+    )
+    covered = covered.with_columns(
+        partial=pl.col("partial").fill_null(False) | ~pl.col("game_id").is_in(plays["game_id"].unique().implode())
+    )
+    delta = pl.col("observed") - pl.col("points")
+    cases = covered.filter((delta != 0) | (pl.col("observed").is_null() & (pl.col("points") > 0))).with_columns(
+        delta=delta
+    )
+    return dict(
+        over=cases.filter(delta > 0).height,
+        under=cases.filter(delta < 0).height,
+        missing=cases["observed"].null_count(),
+        unmatched=totals.join(active, on=_PERSON, how="anti").height,
+        partial=cases.filter("partial").height,
+        sample=cases.sort(_PERSON).head(10).to_dicts(),
+    )
+
+
 def _credit_identity(plays: pl.DataFrame, players: pl.DataFrame) -> dict:
     """Keep scoring-side and credited athlete evidence independent of the score totals."""
     missing = sorted({"scoring_play", *_CREDITS} - set(plays.columns))
@@ -850,6 +904,7 @@ def audit(
         checks=checks,
         findings=findings,
         score_transitions=_score_transitions(data["pbp"], games),
+        player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
         credit_identity=_credit_identity(data["pbp"], data["player_box"]),
         score_credits=_score_credits(games, data["pbp"]),
         rosters_checked="rosters" in checks,

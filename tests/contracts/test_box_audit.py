@@ -525,3 +525,19 @@ def test_missing_lines_preserve_direction_and_grain():
     assert partial["balanced"] == 0 and partial["examples"][0]["official_only"] == 3
     with pytest.raises(ValueError, match="repeated missing identity"):
         box_audit_summary._coverage(pl.concat([rows, rows]))
+
+
+def test_attribution_uses_smaller_magnitude_and_reports_residual():
+    box = pl.read_parquet(FIX / "nba_player_box.parquet").with_columns(player_id=pl.col("athlete_id"))
+    side = box.filter(
+        (pl.col("game_id") == box["game_id"][0]) & (pl.col("team_id") == box["team_id"][0]) & (pl.col("points") > 2)
+    ).head(3)
+    rebuilt = side.with_columns(points=pl.col("points") + pl.Series([3, -2, 1]))
+    rows = qa.audit(rebuilt, side, ["points"], player=True)
+    result = box_audit_summary._attribution(rows)["points"]
+    assert result["larger_groups"] == 1 and result["pairs"] == 0 and result["offset"] == 2
+    example = result["examples"][0]
+    assert example["net"] == 2 and example["player_count"] == 3
+    assert [v["gap"] for v in example["players"]] == [3, -2, 1]
+    assert result == box_audit_summary._attribution(rows.reverse())["points"]
+    assert not box_audit_summary._attribution(rows.head(1))
