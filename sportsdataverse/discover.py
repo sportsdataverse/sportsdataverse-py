@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 # ``sportsdataverse``. Written by tools/codegen/generate.py from the league registry the docs site reads
 # (docs/src/data/leagues.json); edit the registry, never this table.
 # BEGIN generated: league homes
-_LEAGUES: Dict[str, str] = {
+_LEAGUES: dict[str, str] = {
     "cfb": "cfb",
     "nfl": "nfl",
     "ufl": "football.ufl",
