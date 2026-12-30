@@ -216,12 +216,18 @@ def _cbs_participants(
     """
     from sportsdataverse.football.play_participants import _EMPTY_SCHEMA, _pivot_wide
 
-    id_map = {str(k): str(v) for k, v in (athlete_ids or {}).items() if k is not None and v is not None}
+    # A caller can supply integer and text keys for one CBS athlete. Never
+    # resolve conflicting ESPN ids by insertion order.
+    candidates: dict[str, set[str]] = {}
+    for key, value in (athlete_ids or {}).items():
+        if key is not None and value is not None:
+            candidates.setdefault(str(key), set()).add(str(value))
+    id_map = {key: next(iter(ids)) for key, ids in candidates.items() if len(ids) == 1}
     rows: list[dict[str, Any]] = []
     for row, play, kind, touchdown in collected:
         rows.extend(_play_rows(game_id, str(row["id"]), play, kind, touchdown, id_map))
     long = pl.DataFrame(rows, schema=_LONG_SCHEMA).unique(
-        subset=["play_id", "participant_type", "player_name"], keep="first", maintain_order=True
+        subset=["play_id", "participant_type", "player_name", "athlete_id"], keep="first", maintain_order=True
     )
     if long.is_empty():
         return pl.DataFrame(schema=_EMPTY_SCHEMA)
