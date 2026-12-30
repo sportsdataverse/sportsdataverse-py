@@ -1,7 +1,7 @@
 ---
 title: "Soccer (all) — additional Python functions — Analytics"
 sidebar_label: "Analytics"
-sidebar_position: 5
+sidebar_position: 7
 description: "Soccer (all) — additional Python functions — Analytics — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Soccer (all) — additional Python functions — Analytics

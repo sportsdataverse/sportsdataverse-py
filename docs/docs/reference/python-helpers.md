@@ -211,6 +211,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pff_ufl_teams](python-helpers/pff-premium-stats-legacy-7.md#pff_ufl_teams) | LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers). Teams / franchise groups + games for a league-season |
 | [pff_ufl_teams_overview](python-helpers/pff-premium-stats-legacy-7.md#pff_ufl_teams_overview) | LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers). Team overview table (By Team landing) |
 
+## sportsdataverse-data releases
+
+| Function | Summary |
+|---|---|
+| [load_source_pbp](python-helpers/sportsdataverse-data-releases.md#load_source_pbp) | Load play-by-play as one source supplies it, with nothing repaired, reordered or modeled. |
+
 ## stats.ncaa.org
 
 | Function | Summary |

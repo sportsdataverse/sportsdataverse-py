@@ -1,5 +1,5 @@
 {
-  "total": 128,
+  "total": 130,
   "sports": [
     {
       "label": "Football",
@@ -565,6 +565,16 @@
           "key": "transfermarkt_datasets",
           "label": "Transfermarkt dataset (CC0)",
           "href": "https://github.com/dcaribou/transfermarkt-datasets"
+        },
+        {
+          "key": "international_results",
+          "label": "International soccer results (CC0)",
+          "href": "https://github.com/martj42/international_results"
+        },
+        {
+          "key": "football_charts",
+          "label": "Football Charts open dataset (CC BY 4.0)",
+          "href": "https://football-charts.com"
         },
         {
           "key": "mls",

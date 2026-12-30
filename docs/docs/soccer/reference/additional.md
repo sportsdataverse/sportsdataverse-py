@@ -51,6 +51,21 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [soccer_espn_transfermarkt_player_crosswalk](additional/transfermarkt-dataset-cc0.md#soccer_espn_transfermarkt_player_crosswalk) | ESPN soccer athlete id -> Transfermarkt `player_id`, for the first-tier leagues' current ESPN rosters. |
 | [soccer_espn_transfermarkt_team_crosswalk](additional/transfermarkt-dataset-cc0.md#soccer_espn_transfermarkt_team_crosswalk) | ESPN soccer team id -> Transfermarkt `club_id`, for the leagues of the ESPN <-> reep crosswalk. |
 
+## International soccer results (CC0)
+
+| Function | Summary |
+|---|---|
+| [load_soccer_international_former_names](additional/international-soccer-results-cc0.md#load_soccer_international_former_names) | Load the earlier names of national teams that the other files list under their current name. |
+| [load_soccer_international_goalscorers](additional/international-soccer-results-cc0.md#load_soccer_international_goalscorers) | Load goals scored in men's internationals since 1916, one row per goal. |
+| [load_soccer_international_results](additional/international-soccer-results-cc0.md#load_soccer_international_results) | Load every men's full international since 1872, one row per match. |
+| [load_soccer_international_shootouts](additional/international-soccer-results-cc0.md#load_soccer_international_shootouts) | Load the penalty shootouts of men's internationals since 1967, one row per shootout. |
+
+## Football Charts open dataset (CC BY 4.0)
+
+| Function | Summary |
+|---|---|
+| [load_soccer_football_charts_matches](additional/football-charts-open-dataset-cc-by-4-0.md#load_soccer_football_charts_matches) | Load full-time and half-time scores and goal minutes for 92 leagues, one row per match. |
+
 ## Analytics
 
 | Function | Summary |
