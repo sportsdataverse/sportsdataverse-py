@@ -972,3 +972,42 @@ def test_shot_disagreements_preserve_event_keys(field, value, reason):
     assert result["rows"] == result["reasons"][reason] == 1
     assert result["sample"][0]["id"] == play["id"][0]
     assert _shot_flags(bad.drop("points_attempted"))["status"] == "unavailable"
+
+
+@pytest.mark.parametrize(
+    "league,observed,unknown,incomplete", [("wbb", 41, 0, 3), ("mbb", 48, 28, 0), ("nba", 70, 5, 1), ("wnba", 36, 1, 0)]
+)
+def test_throw_trip_coverage(tmp_path, league, observed, unknown, incomplete):
+    plan, schedule, root = _bundle(tmp_path, league)
+    trips = audit(plan, schedule, root)["free_throw_trips"]
+    assert trips["trips"] == observed and trips["unassigned"] == 0
+    assert trips["reasons"]["unnumbered"] == unknown and trips["reasons"]["incomplete"] == incomplete
+    if league == "wbb":
+        assert trips["reasons"]["sequence"] == 1
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    plays.reverse().write_parquet(path)
+    assert audit(plan, schedule, root)["free_throw_trips"] == trips
+
+
+@pytest.mark.parametrize(
+    "field,value,reason",
+    [
+        ("ft_number", 0, "invalid"),
+        ("ft_number", 1, "sequence"),
+        ("ft_attempts", 3, "changed_size"),
+        ("team_id", 1, "mixed"),
+        ("period_number", 2, "mixed"),
+        ("shooter_player_id", None, "missing_context"),
+    ],
+)
+def test_throw_trip_integrity(field, value, reason):
+    from tools.validation.basketball_readback import _throw_trips
+
+    plays = pl.read_parquet(CAPTURE / "wbb_pbp.parquet").filter("is_free_throw").head(2)
+    damaged = plays.with_columns(
+        pl.when(pl.col("ft_number") == 2).then(pl.lit(value, dtype=plays.schema[field])).otherwise(field).alias(field)
+    )
+    assert _throw_trips(damaged)["reasons"][reason] == 1
+    assert _throw_trips(plays.drop("ft_trip_id"))["status"] == "unavailable"
+    assert _throw_trips(pl.concat([plays, plays.head(1)]))["unassigned"] == 2

@@ -216,3 +216,23 @@ def test_contested_espn_play_keys_are_lossless_and_partial_results_survive():
         assert selected[key] == {"play": play, "unkeyed_plays": 1}
         assert selected[real_panel[1]]["issue"] == "missing_espn_play"
     assert _selected_passes([play, dict(play, id=key)], real_panel)[key] == {"issue": "repeated_espn_play"}
+
+
+def test_new_failure_evidence_preserves_missing_input_and_addition_provenance():
+    frame = _snapshot().sort("id").head(4)
+    first, second, third, fourth = frame["id"].to_list()
+    before = frame.head(3).with_columns(
+        passer_player_name=pl.when(pl.col("id") == first).then(pl.lit("Esayah Obad0")),
+        text=pl.when(pl.col("id") != second).then("text"),
+    )
+    changes = _college_plays(before, frame.reverse(), 2015)
+    records = changes["failure_evidence"][RULE]
+    assert [(r["id"], r["state"]) for r in records] == [
+        (first, "new_failure"),
+        (second, "new_failure"),
+        (third, "persistent"),
+        (fourth, "play_added"),
+    ]
+    assert records[0]["lost_inputs"] == ["passer_player_name"]
+    assert records[1]["filled_inputs"] == ["text"]
+    assert not records[2]["changed_inputs"] and not records[3]["filled_inputs"]

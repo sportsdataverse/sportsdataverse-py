@@ -33,6 +33,7 @@ _BOX_CONTEXT = ("team_uid", "team_winner", "team_home_away", "home_away", "oppon
 _CLOCK_FLOATS = ("clock_seconds", "start_period_seconds_remaining", "start_quarter_seconds_remaining")
 _CLOCK_TEXT = ("clock_display_value", "time")
 _CLOCK = ("period_number", "clock_minutes", *_CLOCK_TEXT, *_CLOCK_FLOATS)
+_TRIP_KEYS = ("ft_number", "ft_attempts", "ft_trip_id")
 _SHOT_FLAGS = ("is_field_goal", "is_free_throw", "is_made_shot", "is_missed_shot")
 _PLAY_FLAGS = ("scoring_play", "is_assisted", *_SHOT_FLAGS)
 _CREDITS = ("shooter_player_id", "athlete_id_1", "assist_player_id")
@@ -97,7 +98,15 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
                 *cols,
                 *(
                     key
-                    for key in (*_PLAY_FLAGS, "points_attempted", "score_value", "athlete_id_2", *_CREDITS, *_CLOCK)
+                    for key in (
+                        *_PLAY_FLAGS,
+                        *_TRIP_KEYS,
+                        "points_attempted",
+                        "score_value",
+                        "athlete_id_2",
+                        *_CREDITS,
+                        *_CLOCK,
+                    )
                     if key in schema
                 ),
             ]
@@ -126,7 +135,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
             if dtype != pl.Boolean:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
-        if key in (*_COUNTS, "points_attempted", "athlete_id_2", *_CREDITS) and dtype == pl.Null:
+        if key in (*_COUNTS, *_TRIP_KEYS, "points_attempted", "athlete_id_2", *_CREDITS) and dtype == pl.Null:
             continue
         if key == "status_type_completed" or dtype.is_integer():
             continue
@@ -547,6 +556,46 @@ def _check_play_clocks(findings: dict, plays: pl.DataFrame, league: str, year: i
             observed = pl.col(key)
         _flag(findings, "pbp.clock_" + key.removeprefix("clock_"), plays.filter(valid & observed.ne_missing(expected)))
     return [key for key in fields if key not in plays]
+
+
+def _throw_trips(plays: pl.DataFrame) -> dict:
+    """A partial trip may be a legitimate exception. Keep the declared order as evidence only."""
+    missing = {*_TRIP_KEYS, "is_free_throw", "shooter_player_id", "period_number"} - set(plays.columns)
+    if missing:
+        return dict(status="unavailable", missing=sorted(missing))
+    events = plays.with_columns(identified=_unique_credits()).filter("is_free_throw")
+    usable = pl.col("identified") & _valid_key(["ft_trip_id"])
+    number = pl.col("ft_number").cast(pl.Int128)
+    size = pl.col("ft_attempts")
+    trips = (
+        events.filter(usable)
+        .sort("game_id", "game_play_number")
+        .group_by("game_id", "ft_trip_id")
+        .agg(
+            first_play=pl.col("game_play_number").first(),
+            last_play=pl.col("game_play_number").last(),
+            attempts=pl.len(),
+            expected=size.first(),
+            unnumbered=(number.is_null() | size.is_null()).any(),
+            invalid=((number <= 0) | (size <= 0) | (number > size)).any(),
+            changed_size=size.drop_nulls().n_unique() > 1,
+            sequence=(number.diff() != 1).any(),
+            mixed=pl.any_horizontal(
+                pl.col(k).drop_nulls().n_unique() > 1 for k in ("team_id", "shooter_player_id", "period_number")
+            ),
+            missing_context=(~_valid_key(["team_id", "shooter_player_id", "period_number"])).any(),
+        )
+        .with_columns(incomplete=~pl.col("unnumbered") & (pl.col("attempts") != pl.col("expected")))
+    )
+    flags = ("unnumbered", "invalid", "changed_size", "sequence", "mixed", "missing_context", "incomplete")
+    review = trips.filter(pl.any_horizontal(*flags))
+    return dict(
+        trips=trips.height,
+        unassigned=events.filter(~usable).height,
+        review=review.height,
+        reasons={key: int(review[key].sum()) for key in flags},
+        sample=review.sort("game_id", "first_play").head(10).to_dicts(),
+    )
 
 
 def _shot_flags(plays: pl.DataFrame) -> dict:
@@ -982,6 +1031,7 @@ def audit(
         checks=checks,
         findings=findings,
         score_transitions=_score_transitions(data["pbp"], games),
+        free_throw_trips=_throw_trips(data["pbp"]),
         shot_flags=_shot_flags(data["pbp"]),
         assist_credits=_assist_credits(data["pbp"], data["player_box"]),
         player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
