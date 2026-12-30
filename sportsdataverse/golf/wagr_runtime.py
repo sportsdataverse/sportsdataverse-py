@@ -72,21 +72,38 @@ def _route_query(url: str, params: dict[str, Any]) -> dict[str, Any]:
     return query
 
 
+def _page_events(body: dict[str, Any], key: str, url: str, page: int) -> list[dict[str, Any]]:
+    """Read event objects without treating an error message or its keys as results."""
+    rows = body.get(key)
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise AssetFetchError(f"{url} gave no valid {key} list on page {page}")
+    return rows
+
+
 def _every_page(url: str, query: dict[str, Any], key: str, total: str, **kwargs: Any) -> dict[str, Any]:
     """The answer with the rows of every page joined under ``key``."""
     body = FEED.get(url, query, **kwargs)
-    count = at(body, total) or 0
+    rows = list(_page_events(body, key, url, 1))
+    count = at(body, total)
+    if count is None and not rows:
+        return body
+    if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+        raise AssetFetchError(f"{url} gave no valid event count")
     pages = -(-count // PAGE_SIZE)
     if pages > MAX_PAGES:
         raise ValueError(f"{url} has {pages} pages of {PAGE_SIZE} for these arguments: narrow them, or pass page=")
     for page in range(2, pages + 1):
         with later_page(url, page):
             more = FEED.get(url, {**query, "pageNumber": page}, **kwargs)
-        body[key] = [*(body.get(key) or []), *(more.get(key) or [])]
-    found = len(body.get(key) or [])
-    if found < count:
-        raise AssetFetchError(f"{url} gave {found} of the {count} rows it says it has")
-    return body
+        if at(more, total) != count:
+            raise AssetFetchError(f"{url} changed the event count on page {page}")
+        rows.extend(_page_events(more, key, url, page))
+    if len(rows) != count:
+        raise AssetFetchError(f"{url} gave {len(rows)} of the {count} rows it says it has")
+    ids = {str(row.get("eventId")) for row in rows}
+    if len(ids) != count or not all(i.isdecimal() for i in ids):
+        raise AssetFetchError(f"{url} gave missing or repeated event identifiers in {key}")
+    return {**body, key: rows}
 
 
 @_rt._no_content_is_empty
@@ -104,7 +121,8 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     Raises:
         NoDataError: no such event or player.
         ValueError: an unknown ``gender``, over :data:`MAX_PAGES` pages, or HTTP 400 or 422.
-        AssetFetchError: any other failed request, fewer rows than the API says it has, or an event page without its data.
+        AssetFetchError: any other failed request, inconsistent event counts, malformed or repeated
+            event rows in a paginated list, or an event page without its data.
     """
     kwargs.setdefault("session", SESSION)
     if url.startswith(SITE):
