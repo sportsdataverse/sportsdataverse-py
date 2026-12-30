@@ -75,7 +75,22 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
                 raise ValueError(f"changed evidence: {name}")
             if name == "finding-changes.parquet":
                 changes = pl.read_parquet(io.BytesIO(raw), columns=["introduced", "retained", "disappeared"])
-                totals = {k: changes[k].sum() for k in changes.columns}
+                totals = {}
+                for k in changes.columns:
+                    series = changes[k]
+                    if not series.dtype.is_integer() or series.null_count() or (series < 0).any():
+                        raise ValueError(f"invalid {k} change counts")
+                    totals[k] = sum(series.to_list())
+                for side, field in [("candidate", "introduced"), ("baseline", "disappeared")]:
+                    counts_by_kind = data["findings"].get(side)
+                    if not isinstance(counts_by_kind, dict) or totals[field] + totals["retained"] != sum(
+                        counts_by_kind.values()
+                    ):
+                        raise ValueError(f"unreconciled {side} changes")
+                if not isinstance(data.get("finding_changes"), dict) or any(
+                    type(v) is not int for v in data["finding_changes"].values()
+                ):
+                    raise ValueError("invalid change totals")
                 if totals != data.get("finding_changes"):
                     raise ValueError("incorrect change totals")
                 if totals["introduced"] or totals["retained"]:

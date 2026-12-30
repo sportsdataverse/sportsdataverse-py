@@ -81,3 +81,18 @@ def test_invalid_counts_and_source_metadata(receipt):
     meta["inputs"]["candidate"]["rows"] = False
     path.write_text(json.dumps(meta))
     assert release_bundle.main(args) == 2
+
+
+@pytest.mark.parametrize("value", [None, -1, 0.5, 1])
+def test_rehashed_inconsistent_change_counts(receipt, value):
+    args, path, meta = receipt
+    detail = path.parent / "finding-changes.parquet"
+    # Damage the receipt with an unsubstantiated change to one row.
+    rows = pl.read_parquet(path.parent / "candidate.parquet")
+    changed = pl.DataFrame({"introduced": [0], "retained": [0], "disappeared": [value]})
+    assert not rows.height
+    changed.write_parquet(detail)
+    meta["outputs"][detail.name] = hashlib.sha256(detail.read_bytes()).hexdigest()
+    meta["finding_changes"]["disappeared"] = value or 0
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
