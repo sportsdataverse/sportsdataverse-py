@@ -3859,19 +3859,13 @@ def _place_timeouts_before_their_snap(plays: pl.DataFrame) -> pl.DataFrame:
     clocks = [_clock_seconds(c) for c in plays["clock.displayValue"].to_list()]
     order: list[int] = []
     for i, kind in enumerate(kinds):
-        at = len(order)
-        if kind == "Timeout" and None not in (seq[i], clocks[i], period[i]) and period[i] <= 4:
+        at, number, called, quarter = len(order), seq[i], clocks[i], period[i]
+        if kind == "Timeout" and number is not None and called is not None and quarter is not None and quarter <= 4:
             while at:
                 j = order[at - 1]
-                stated = _SNAP_CLOCK_RE.match(texts[j] or "")
+                later, stated = seq[j], _SNAP_CLOCK_RE.match(texts[j] or "")
                 snapped = _clock_seconds(stated[1]) if stated else clocks[j]
-                if (
-                    period[j] != period[i]
-                    or seq[j] is None
-                    or seq[j] <= seq[i]
-                    or snapped is None
-                    or snapped > clocks[i]
-                ):
+                if period[j] != quarter or later is None or later <= number or snapped is None or snapped > called:
                     break
                 at -= 1
         order.insert(at, i)
