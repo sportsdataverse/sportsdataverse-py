@@ -207,14 +207,15 @@ def _efficiency(row: dict, team: bool) -> list[str]:
 def _zone_volume(row: dict, team: bool) -> list[str]:
     """Red-zone plays occur inside the scoring opportunity. A missing team join means no plays."""
     issues = []
-    prior: dict[str, int] = {}
+    fields = ("rushes", "targets", "touches", "touchdowns")
+    prior = {field: row[field] for field in fields}
     for zone in ("so", "rz"):
         if team and _absent_zone(row, zone):
-            prior = {field: 0 for field in ("rushes", "targets", "touches", "touchdowns")}
+            prior = dict.fromkeys(fields, 0)
             continue
-        volume = {field: row[zone + "_" + field] for field in ("rushes", "targets", "touches", "touchdowns")}
+        volume = {field: row[zone + "_" + field] for field in fields}
         for field, value in volume.items():
-            bound = prior.get(field, row[field])
+            bound = prior[field]
             if not _whole(value) or (_whole(bound) and value > bound):
                 issues.append(zone + "_" + field)
         rushes, touches, targets = (volume[field] for field in ("rushes", "touches", "targets"))
@@ -223,7 +224,7 @@ def _zone_volume(row: dict, team: bool) -> list[str]:
             rushes <= touches <= rushes + min(targets, caught)
         ):
             issues.append(zone + "_touch_balance")
-        if all(_whole(n) for n in (rushes, touches, targets)) and prior:
+        if all(_whole(n) for n in (rushes, touches, targets)):
             outer = (prior["rushes"], prior["touches"], prior["targets"])
             if all(_whole(n) for n in outer):
                 receptions = touches - rushes

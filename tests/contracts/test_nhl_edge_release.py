@@ -236,3 +236,18 @@ def test_game_links_missing_or_belong_to_another_team(tmp_path: Path) -> None:
                 data.pop(key, None)
     with pytest.raises(ValueError, match="no game links"):
         review(path, "team", 2024, 2, _sidecar(tmp_path, source))
+
+
+def test_explicitly_unavailable_team_shot_page_preserves_nulls(tmp_path: Path) -> None:
+    source, _ = _season("team")
+    pages = source["pages"]["team"]
+    pages["22"]["team-shot-location-detail"] = None
+    rows = nhl_edge_season_rows({int(k): v for k, v in pages.items()}, 2024, "team")
+    path = tmp_path / "team.parquet"
+    assert rows.filter(team_id=22).select("sog", "goals").row(0) == (None, None)
+    rows.write_parquet(path)
+    assert review(path, "team", 2024, 2, _sidecar(tmp_path, source))["scope"] == "pages"
+    total = next(line for line in pages["22"]["team-detail"]["sogSummary"] if line["locationCode"] == "all")
+    total["shots"] = None
+    with pytest.raises(ValueError, match="detail summary"):
+        review(path, "team", 2024, 2, _sidecar(tmp_path, source))

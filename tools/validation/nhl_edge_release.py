@@ -169,8 +169,9 @@ def _measurements(bundle: dict, entity: int, kind: EdgeKind) -> None:
             raise ValueError(f"{entity}: invalid capture type for {field}")
 
 
-def _summary(detail: dict, row: dict, entity: int, kind: EdgeKind) -> None:
+def _summary(bundle: dict, row: dict, entity: int, kind: EdgeKind) -> None:
     """The detail summary is owned by the entity. A shot-location page has no such identifier."""
+    detail = bundle[f"{kind}-detail"]
     if kind == "goalie":
         key, fields = "shotLocationSummary", {"goalsAgainst": "goals_against", "saves": "saves"}
     else:
@@ -180,7 +181,11 @@ def _summary(detail: dict, row: dict, entity: int, kind: EdgeKind) -> None:
         raise ValueError(f"{entity}: missing or duplicate {key} total")
     for source, field in fields.items():
         value = totals[0].get(source)
-        if type(value) is not int or value != row[field]:
+        if (
+            type(value) is not int
+            or value < 0
+            or (bundle[_COLUMNS[kind][field].page] is not None and value != row[field])
+        ):
             raise ValueError(f"{entity}: {field} differs from detail summary")
     if kind == "skater":
         goals = detail["player"].get("goals")
@@ -278,7 +283,7 @@ def review(path: Path, kind: EdgeKind, season: int, game_type: int, capture: Pat
         extra = sorted(actual.keys() - expected.keys())
         raise ValueError(f"{kind} coverage: missing {missing}, extra {extra}")
     for entity, row in expected.items():
-        _summary(source["pages"][kind][str(entity)][f"{kind}-detail"], row, entity, kind)
+        _summary(source["pages"][kind][str(entity)], row, entity, kind)
         for column, value in row.items():
             if actual[entity][column] != value:
                 raise ValueError(f"{kind} {entity}: {column} differs from EDGE capture")

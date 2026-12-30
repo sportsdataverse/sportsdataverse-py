@@ -231,3 +231,11 @@ def test_present_zone_rates_and_nested_catches(frames):
     player = frames["player"].row(0, named=True)
     for key in ("epa_per_rush", "epa_per_target"):
         assert key in usage._efficiency({**player, key: float("nan")}, False)
+
+
+def test_scoring_opportunity_misses_cannot_exceed_game_misses(frames) -> None:
+    team = frames["team"].filter(pos_team_id=108).row(0, named=True)
+    team.update(targets=10, completions=9, touches=team["rushes"] + 9, so_targets=2, so_touches=team["so_rushes"])
+    assert "so_reception_balance" in usage._zone_volume(team, True)
+    team["so_touches"] += 1
+    assert "so_reception_balance" not in usage._zone_volume(team, True)
