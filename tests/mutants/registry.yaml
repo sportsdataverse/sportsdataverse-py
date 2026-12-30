@@ -5184,8 +5184,8 @@
   group: provider-casts
   finding: ACC-2026-0336
   file: sportsdataverse/mbb/kenpom_runtime.py
-  snippet: 'tidied = {k: _wp_typed(v) for k, v in tidied.items()}'
-  mutant: 'tidied = {k: _cast_numerics(v) for k, v in tidied.items()}'
+  snippet: 'return {k: _wp_typed(v) for k, v in tidied.items()}'
+  mutant: 'return {k: _cast_numerics(v) for k, v in tidied.items()}'
   test: tests/mbb/test_kenpom.py -k "dtypes_do_not_depend"
   expected: kill
   note: typed by each game's values, an empty runs was all text and a '0.0000' min_wp an integer

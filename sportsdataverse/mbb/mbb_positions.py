@@ -817,8 +817,8 @@ _MARYLAND_2018_2020: list[dict[str, list[Any]]] = [
 ]
 
 RELATIVE_POSITION_FIXES: dict[str, list[dict[str, list[Any]]]] = {
-    "Men_Maryland_2019/20": _MARYLAND_2018_2020
-    + [
+    "Men_Maryland_2019/20": [
+        *_MARYLAND_2018_2020,
         {
             # 7/10/2020: Lindo plays the 4 alongside Jalen Smith (:249-260).
             "key": [None, None, None, "JaSmith", "RiLindo"],
@@ -895,7 +895,8 @@ def apply_relative_positional_overrides(
                 elif isinstance(change_rule, int):
                     new_results.append(results[change_rule - 1])
                 else:
-                    new_results.append(change_rule)
+                    # Keep caller edits from mutating the shared team-season rule table.
+                    new_results.append(change_rule.copy())
             return apply_relative_positional_overrides(new_results, team_season, recurse_count + 1)
         return results
     return results

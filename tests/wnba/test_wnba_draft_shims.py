@@ -115,3 +115,13 @@ def test_wnba_rookie_projection_composes(synthetic_wnba_pipeline: None) -> None:
     p1 = out.filter(pl.col("player_id") == "1").row(0, named=True)
     p2 = out.filter(pl.col("player_id") == "2").row(0, named=True)
     assert p1["proj_rookie_value"] > p2["proj_rookie_value"]
+
+
+def test_rounded_ages_use_the_released_curve_with_ties_to_even():
+    from sportsdataverse.wnba.wnba_aging_curve import wnba_aging_curve
+    from sportsdataverse.wnba.wnba_rookie_projection import _rel
+
+    curve = wnba_aging_curve()
+    for age, expected in [(22.5, 22), (23.0, 23), (23.5, 24)]:
+        assert _rel(curve, age) == curve.filter(pl.col("age") == expected)["rel_value"].item()
+    assert _rel(curve, curve["age"].max() + 1) == 1.0

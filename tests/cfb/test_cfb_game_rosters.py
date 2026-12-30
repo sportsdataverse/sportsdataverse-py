@@ -227,3 +227,27 @@ def test_game_roster_entries_fetches_names_only_for_unnamed_entries(monkeypatch)
     out = cgr._game_roster_entries(9)
     assert calls == [comp, f"{comp}/52/roster", "http://core/athletes/102"]
     assert dict(zip(out["athlete_id"], out["full_name"])) == {101: "B. Glenn", 102: "Sam Old"}
+
+
+def test_competitor_paths_use_one_whole_game_id(monkeypatch):
+    import json
+    from pathlib import Path
+
+    from sportsdataverse.cfb import cfb_game_rosters as cgr
+
+    path = Path(__file__).parents[1] / "fixtures" / "espn_game_rosters" / "event_competitors_cfb.json"
+    body = json.loads(path.read_text(encoding="utf-8"))
+    expected = body["items"][0]["$ref"].rsplit("/", 1)[0].replace("http://", "https://")
+    calls = []
+
+    def download(_client, url, **kwargs):
+        calls.append(url)
+        return body
+
+    monkeypatch.setattr(cgr, "_download_json", download)
+    assert cgr.espn_cfb_game_rosters(401636892.0, raw=True) == body
+    assert calls == [expected]
+    for read in (cgr.espn_cfb_game_rosters, cgr._game_roster_entries):
+        with pytest.raises(ValueError, match="game_id"):
+            read(401636892.5)
+    assert calls == [expected]

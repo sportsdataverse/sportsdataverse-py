@@ -274,7 +274,8 @@ def _iter_rows(payload: dict[str, Any], season: int) -> Any:
     children = payload.get("children")
     # Some payloads put the standings at the top level (no children wrapper).
     if not isinstance(children, list) or not children:
-        entries = (payload.get("standings") or {}).get("entries")
+        standings = payload.get("standings")
+        entries = standings.get("entries") if isinstance(standings, dict) else None
         if isinstance(entries, list):
             for entry in entries:
                 row = _entry_to_row(entry, conf_meta={}, season=season)
@@ -290,7 +291,8 @@ def _iter_rows(payload: dict[str, Any], season: int) -> Any:
             "conference_name": _stringify(child.get("name")),
             "conference_abbreviation": _stringify(child.get("abbreviation")),
         }
-        entries = (child.get("standings") or {}).get("entries")
+        standings = child.get("standings")
+        entries = standings.get("entries") if isinstance(standings, dict) else None
         if not isinstance(entries, list):
             continue
         for entry in entries:
@@ -299,15 +301,38 @@ def _iter_rows(payload: dict[str, Any], season: int) -> Any:
                 yield row
 
 
+def _standings_stats(stats: Any, row: dict[str, Any]) -> dict[str, str | None]:
+    """Fill numeric values and collect summary records by either name or type."""
+    summaries: dict[str, str | None] = {}
+    if not isinstance(stats, list):
+        return summaries
+    for stat in stats:
+        if not isinstance(stat, dict):
+            continue
+        keys = (stat.get("name"), stat.get("type"))
+        for k in keys:
+            if not isinstance(k, str) or not k:
+                continue
+            if k in _STAT_VALUE_MAP:
+                row[_STAT_VALUE_MAP[k]] = _coerce_float(stat.get("value"))
+                break
+            if k in _STAT_SUMMARY_MAP:
+                summaries[_STAT_SUMMARY_MAP[k]] = _stringify(stat.get("summary") or stat.get("displayValue"))
+                break
+    return summaries
+
+
 def _entry_to_row(entry: Any, conf_meta: dict[str, Any], season: int) -> dict[str, Any] | None:
     """Flatten one ``children[].standings.entries[i]`` dict to an output row."""
     if not isinstance(entry, dict):
         return None
 
     team = entry.get("team") or {}
+    if not isinstance(team, dict):
+        return None
     stats = entry.get("stats") or []
 
-    row: dict[str, Any] = {col: None for col in _OUTPUT_COLUMNS}
+    row: dict[str, Any] = dict.fromkeys(_OUTPUT_COLUMNS)
     row["team_id"] = _coerce_int(team.get("id"))
     row["team_uid"] = _stringify(team.get("uid"))
     row["team_slug"] = _stringify(team.get("slug"))
@@ -322,25 +347,7 @@ def _entry_to_row(entry: Any, conf_meta: dict[str, Any], season: int) -> dict[st
     row["conference_abbreviation"] = conf_meta.get("conference_abbreviation")
     row["season"] = int(season)
 
-    # Walk the stats[] array twice: once for numeric stats (mapped via
-    # ``_STAT_VALUE_MAP``), once for string-summary stats (mapped via
-    # ``_STAT_SUMMARY_MAP``). Both maps tolerate either ``name`` or
-    # ``type`` as the key — ESPN ships both keys on every stat.
-    summaries: dict[str, str | None] = {}
-    for stat in stats:
-        if not isinstance(stat, dict):
-            continue
-        keys = (stat.get("name"), stat.get("type"))
-        for k in keys:
-            if not k:
-                continue
-            if k in _STAT_VALUE_MAP:
-                row[_STAT_VALUE_MAP[k]] = _coerce_float(stat.get("value"))
-                break
-            if k in _STAT_SUMMARY_MAP:
-                summaries[_STAT_SUMMARY_MAP[k]] = _stringify(stat.get("summary") or stat.get("displayValue"))
-                break
-
+    summaries = _standings_stats(stats, row)
     home_w, home_l = _split_record(summaries.get("home_summary"))
     road_w, road_l = _split_record(summaries.get("road_summary"))
     div_w, div_l = _split_record(summaries.get("division_summary"))

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -211,3 +214,11 @@ def test_get_text_default_path_goes_through_download_over_the_polite_session(mon
     monkeypatch.setattr(rt._rt, "download", lambda *a, **k: (_ for _ in ()).throw(OSError("boom")))
     with pytest.raises(AssetFetchError, match="fetch failed after retries"):
         rt.get_text(URL)
+
+
+def test_decode_honors_the_declared_charset_parameter_only():
+    path = Path(__file__).parents[1] / "fixtures" / "khl_rest" / "players__profile.json"
+    name = json.loads(path.read_text(encoding="utf-8"))["data"]["DATA"]["firstname"]
+    assert not name.isascii()
+    header = 'text/html; x-charset=utf-8; Charset = "windows-1251"'
+    assert rt._decode("https://www.khl.ru/", name.encode("cp1251"), header) == name

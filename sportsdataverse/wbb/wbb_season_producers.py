@@ -372,7 +372,6 @@ def _parallel_stat_rows(meta: dict[str, Any], cat: dict, season_vals: list[Any])
     """Align parallel label arrays to the values present in this category."""
     if not season_vals:
         return []
-    rows: list[dict[str, Any]] = []
     vals = [_rel_chr(v) for v in season_vals]
     n = len(vals)
     cat_name = _coalesce_chr(cat.get("name"), cat.get("displayName"))
@@ -380,20 +379,19 @@ def _parallel_stat_rows(meta: dict[str, Any], cat: dict, season_vals: list[Any])
     names = _pad(cat.get("names"), n)
     display_names = _pad(cat.get("displayNames"), n)
     descriptions = _pad(cat.get("descriptions"), n)
-    for i in range(n):
-        rows.append(
-            {
-                **meta,
-                "category": cat_name,
-                "stat_label": labels[i],
-                "stat_name": names[i],
-                "stat_display_name": display_names[i],
-                "stat_description": descriptions[i],
-                "display_value": vals[i],
-                "value": _to_num(vals[i]),
-            }
-        )
-    return rows
+    return [
+        {
+            **meta,
+            "category": cat_name,
+            "stat_label": labels[i],
+            "stat_name": names[i],
+            "stat_display_name": display_names[i],
+            "stat_description": descriptions[i],
+            "display_value": vals[i],
+            "value": _to_num(vals[i]),
+        }
+        for i in range(n)
+    ]
 
 
 def helper_wbb_player_season_stats(
@@ -724,42 +722,51 @@ def helper_wbb_standings(payload: dict, *, season: int) -> pl.DataFrame:
             "group_abbreviation": _rel_chr(node.get("abbreviation")),
             "group_short_name": _rel_chr(node.get("shortName")),
         }
-        entries = (node.get("standings") or {}).get("entries") or node.get("entries") or []
-        for entry in entries:
-            team = entry.get("team") or {}
-            stats = entry.get("stats") or []
-            if not stats:
+        standings = node.get("standings")
+        entries = standings.get("entries") if isinstance(standings, dict) else None
+        for entry in entries or node.get("entries") or []:
+            if not isinstance(entry, dict):
                 continue
-            logos = team.get("logos") or []
-            team_logo = team.get("logo") or ((logos[0] or {}).get("href") if logos else None)
-            for s in stats:
-                rows.append(
-                    {
-                        "season": int(season),
-                        **group_meta,
-                        "team_id": _rel_int(team.get("id")),
-                        "team_uid": _rel_chr(team.get("uid")),
-                        "team_slug": _rel_chr(team.get("slug")),
-                        "team_location": _rel_chr(team.get("location")),
-                        "team_name": _rel_chr(team.get("name")),
-                        "team_abbreviation": _rel_chr(team.get("abbreviation")),
-                        "team_display_name": _rel_chr(team.get("displayName")),
-                        "team_short_display_name": _rel_chr(team.get("shortDisplayName")),
-                        "team_color": _rel_chr(team.get("color")),
-                        "team_alternate_color": _rel_chr(team.get("alternateColor")),
-                        "team_logo": _rel_chr(team_logo),
-                        "stat_name": _rel_chr(s.get("name")),
-                        "stat_display_name": _rel_chr(s.get("displayName")),
-                        "stat_short_display_name": _rel_chr(s.get("shortDisplayName")),
-                        "stat_description": _rel_chr(s.get("description")),
-                        "stat_abbreviation": _rel_chr(s.get("abbreviation")),
-                        "stat_type": _rel_chr(s.get("type")),
-                        "display_value": _rel_chr(s.get("displayValue")),
-                        "value": _to_num(_rel_chr(s.get("value"))),
-                    }
-                )
+            team = entry.get("team") or {}
+            stats = entry.get("stats")
+            if not isinstance(team, dict) or not isinstance(stats, list):
+                continue
+            logos = team.get("logos")
+            if not isinstance(logos, list):
+                logos = []
+            team_logo = team.get("logo") or next(
+                (logo.get("href") for logo in logos if isinstance(logo, dict) and logo.get("href")), None
+            )
+            rows.extend(
+                {
+                    "season": int(season),
+                    **group_meta,
+                    "team_id": _rel_int(team.get("id")),
+                    "team_uid": _rel_chr(team.get("uid")),
+                    "team_slug": _rel_chr(team.get("slug")),
+                    "team_location": _rel_chr(team.get("location")),
+                    "team_name": _rel_chr(team.get("name")),
+                    "team_abbreviation": _rel_chr(team.get("abbreviation")),
+                    "team_display_name": _rel_chr(team.get("displayName")),
+                    "team_short_display_name": _rel_chr(team.get("shortDisplayName")),
+                    "team_color": _rel_chr(team.get("color")),
+                    "team_alternate_color": _rel_chr(team.get("alternateColor")),
+                    "team_logo": _rel_chr(team_logo),
+                    "stat_name": _rel_chr(s.get("name")),
+                    "stat_display_name": _rel_chr(s.get("displayName")),
+                    "stat_short_display_name": _rel_chr(s.get("shortDisplayName")),
+                    "stat_description": _rel_chr(s.get("description")),
+                    "stat_abbreviation": _rel_chr(s.get("abbreviation")),
+                    "stat_type": _rel_chr(s.get("type")),
+                    "display_value": _rel_chr(s.get("displayValue")),
+                    "value": _to_num(_rel_chr(s.get("value"))),
+                }
+                for s in stats
+                if isinstance(s, dict)
+            )
         for child in node.get("children") or node.get("groups") or []:
-            _walk(child)
+            if isinstance(child, dict):
+                _walk(child)
 
     _walk(payload)
     df = _frame(rows, _STANDINGS_COLS, int32=("season", "team_id"), float64=("value",))

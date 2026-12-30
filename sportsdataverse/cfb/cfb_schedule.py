@@ -6,7 +6,12 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas, _download_json
-from sportsdataverse._espn_schedule import _extract_home_away_college, _schedule_frame, _scoreboard_event
+from sportsdataverse._espn_schedule import (
+    _calendar_frame,
+    _extract_home_away_college,
+    _schedule_frame,
+    _scoreboard_event,
+)
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download
 
@@ -207,18 +212,12 @@ def espn_cfb_calendar(
 def __ondays_cfb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/types/2/calendar/ondays"
 
-    txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
-
-    result = pl.DataFrame(txt, schema=["dates"])
-
-    result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
-
-    result = result.with_columns(
-        url="https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates="
-        + pl.col("dateURL"),
+    return _calendar_frame(
+        _download_json(download, url, **kwargs),
+        season,
+        "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=",
+        ondays=True,
     )
-
-    return result
 
 
 def most_recent_cfb_season() -> int:
@@ -245,11 +244,4 @@ def most_recent_cfb_season() -> int:
     """
     date = datetime.datetime.now()
 
-    if date.month >= 8 and date.day >= 15:
-        return date.year
-
-    elif date.month >= 9:
-        return date.year
-
-    else:
-        return date.year - 1
+    return date.year if (date.month, date.day) >= (8, 15) else date.year - 1

@@ -86,3 +86,18 @@ def test_season_crosswalk_without_a_schedule_raises(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(khl_rest, "khl_schedule", lambda *a, **k: empty)
     with pytest.raises(NoDataError, match="no schedule rows"):
         khl_club_crosswalk(season=2026)
+
+
+def test_schedule_needs_rows_for_the_requested_tournament(monkeypatch: pytest.MonkeyPatch) -> None:
+    schedule = P.parse_khl_schedule(_load("calendar__list.json"))
+    monkeypatch.setattr(khl_rest, "khl_schedule", lambda *a, **k: schedule)
+    monkeypatch.setattr(khl_rest, "khl_game_header", lambda *a, **k: pytest.fail("unexpected header fetch"))
+    missing = schedule["tournament_id"].max() + 1
+    with pytest.raises(NoDataError, match="no schedule rows"):
+        khl_club_crosswalk(season=2026, tournament_id=missing)
+    schedule = schedule.with_columns(pl.lit(None, dtype=pl.Int64).alias("tournament_id"))
+    with pytest.raises(NoDataError, match="no schedule rows"):
+        khl_club_crosswalk(season=2026)
+    schedule = schedule.select([])
+    with pytest.raises(NoDataError, match="no schedule rows"):
+        khl_club_crosswalk(season=2026)

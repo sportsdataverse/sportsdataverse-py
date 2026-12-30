@@ -79,7 +79,7 @@ _DRIVES_REQUIRED = frozenset(
 
 def _drives_from_pbp(pbp: pl.DataFrame, *, exclude_garbage: bool = True) -> pl.DataFrame:
     """One row per drive: offense/defense ids, start yardline (own goal), points."""
-    if pbp.height == 0 or not _DRIVES_REQUIRED <= set(pbp.columns):
+    if pbp.is_empty() or not _DRIVES_REQUIRED.issubset(pbp.columns):
         return pl.DataFrame(
             schema={
                 "season": pl.Int64(),

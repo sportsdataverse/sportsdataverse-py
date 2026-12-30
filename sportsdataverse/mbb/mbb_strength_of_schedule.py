@@ -90,7 +90,7 @@ def strength_of_schedule(
             away_team_id, home_score, away_score, neutral_site``. Games without a result
             (null or equal scores, which is how ESPN ships one not played) are ignored, and so are
             games ``status_type_completed`` marks unfinished, when that column is there.
-        ratings: One row per team with ``season, team_id, adj_em, rank``
+        ratings: One row per team and season with ``season, team_id, adj_em, rank``
             (the :func:`mbb_team_ratings` output). ``results``' team ids (or ESPN's
             ``home_id`` / ``away_id``) are cast to the dtype of ``ratings['team_id']``.
         league: ``"mens"`` or ``"womens"`` (quad thresholds, HFA, bubble EM).
@@ -119,16 +119,16 @@ def strength_of_schedule(
 
     c = get_constants(league)
     thr = c.quad_thresholds
-    long = _team_game_long(results).join(
-        ratings.select(
-            pl.col("team_id").alias("opp_team_id"),
-            pl.col("adj_em").alias("opp_adj_em"),
-            pl.col("rank").alias("opp_rank"),
-        ),
-        on="opp_team_id",
-        how="inner",
+    # Seasonless ratings describe a single snapshot. When ratings carry
+    # seasons, joining on team alone counts each opponent once per year.
+    opponents = ratings.select(
+        pl.col("team_id").alias("opp_team_id"),
+        pl.col("adj_em").alias("opp_adj_em"),
+        pl.col("rank").alias("opp_rank"),
+        *([pl.col("season").cast(pl.Int64)] if "season" in ratings.columns else []),
     )
-
+    keys = ["season", "opp_team_id"] if "season" in opponents.columns else ["opp_team_id"]
+    long = _team_game_long(results).join(opponents, on=keys, how="inner", validate="m:1")
     bound = {
         q: pl.col("venue").replace_strict({v: thr[v][q] for v in thr}, return_dtype=pl.Int64)
         for q in ("q1", "q2", "q3")
@@ -159,7 +159,7 @@ def strength_of_schedule(
         agg.append(((pl.col("quad") == q) & (pl.col("won") == True)).cast(pl.Int64).sum().alias(f"quad{q}_w"))  # noqa: E712
         agg.append(((pl.col("quad") == q) & (pl.col("won") == False)).cast(pl.Int64).sum().alias(f"quad{q}_l"))  # noqa: E712
 
-    out = (
+    return (
         long.group_by("season", "team_id")
         .agg(agg)
         .with_columns(
@@ -169,7 +169,6 @@ def strength_of_schedule(
         .select(*_SOS_SCHEMA)
         .sort("season", "sos_rank", "team_id")
     )
-    return out
 
 
 def _norm_cdf(s: pl.Series) -> pl.Series:

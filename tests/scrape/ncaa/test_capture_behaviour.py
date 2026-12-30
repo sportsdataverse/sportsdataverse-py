@@ -1127,3 +1127,52 @@ def test_saved_roster_rejects_conflicting_identity_and_accepts_legacy_payload(tm
     legacy = {"players": data["players"], "team_id": str(ILLINOIS)}
     dest.write_text(json.dumps(legacy), encoding="utf-8")
     assert rosters._saved_roster(dest, None, "mbb", 2026, ILLINOIS) == (legacy, True)
+
+
+def test_canary_requires_both_captured_game_pages():
+    from sportsdataverse.scrape.ncaa import canary
+
+    vendor = {"name": "replay", "type": "offline"}
+    rows = [
+        {"cid": "385627", "page": page, "cat": canary.classify(CLEAN[page]), "bytes": len(CLEAN[page]), "game_idx": 1}
+        for page in canary.PAGES
+    ]
+    assert "**PASS**" in canary.scorecard(vendor, rows, 1)
+    assert "**FAIL**" in canary.scorecard(vendor, [], 0)
+    assert "**FAIL**" in canary.scorecard(vendor, rows[:1], 1)
+    assert "**FAIL**" in canary.scorecard(vendor, rows[:1] * 2, 1)
+    assert canary.classify("") != canary.CLEAN
+    rows[1].update(cat=canary.classify(""), bytes=0)
+    assert "**FAIL**" in canary.scorecard(vendor, rows, 1)
+
+
+def test_discovery_does_not_checkpoint_a_blank_team_page(tmp_path, caplog):
+    from unittest.mock import Mock
+
+    html = (FIX / "bigballr/html/team_609554.html").read_text(encoding="utf-8")
+    fetch = Mock(return_value="")
+    options = dict(league="mbb", team_ids=[ILLINOIS], fetch_fn=fetch, root=tmp_path)
+    assert discover.discover_season(2026, **options).is_empty()
+    assert "1/1 teams skipped" in caplog.text
+    assert fetch.call_count == 3
+    fetch.return_value = html
+    expected = discover._contest_ids_from_html(html, ILLINOIS, "mbb", 2026, None)
+    assert discover.discover_season(2026, **options)["contest_id"].to_list() == sorted(set(expected))
+    assert fetch.call_count == 4
+
+
+def test_roster_keeps_zero_when_a_neighboring_jersey_is_blank(tmp_path):
+    from unittest.mock import Mock
+
+    # Remove only Boswell's number from the July Illinois capture.
+    marker = '<td>4</td>\n        <td data-order="Boswell Kylan">'
+    assert ROSTER_JUL.count(marker) == 1
+    page = ROSTER_JUL.replace(marker, marker.replace(">4<", "><"))
+    fetch = Mock(side_effect=["", page])
+    assert rosters.capture_rosters(2026, league="mbb", root=tmp_path, team_ids=[ILLINOIS], fetch_fn=fetch) == (1, 0, 0)
+    assert fetch.call_count == 2
+    payload = json.loads((tmp_path / f"mbb/team_rosters/2026/{ILLINOIS}.json").read_text(encoding="utf-8"))
+    numbers = {row["clean_name"]: row["jersey"] for row in payload["players"]}
+    assert len(numbers) == 14
+    assert numbers["Kylan Boswell"] == ""
+    assert numbers["David Mirkovic"] == "0"

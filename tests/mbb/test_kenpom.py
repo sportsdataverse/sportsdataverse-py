@@ -278,3 +278,13 @@ def test_lapsed_notice_raises_and_names_the_renewal(monkeypatch, logins) -> None
 def test_member_page_is_not_mistaken_for_lapsed() -> None:
     assert not re.search(kenpom_runtime.KENPOM.lapsed_marker, _MEMBER_PAGE)
     assert not re.search(kenpom_runtime.KENPOM.lapsed_marker, _WINPROB)
+
+
+def test_win_probability_accepts_an_explicit_statement_terminator():
+    import re
+
+    terminated = re.sub(r"}\s*makeWP", "};\nmakeWP", _WINPROB)
+    assert terminated != _WINPROB
+    parsed = kenpom_runtime.parse_kenpom_win_probability(terminated)
+    for key, frame in kenpom_runtime.parse_kenpom_win_probability(_WINPROB).items():
+        assert parsed[key].equals(frame)

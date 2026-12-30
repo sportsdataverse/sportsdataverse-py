@@ -753,11 +753,25 @@ def _find_bundles(raw_dir: Path, seasons: list[str] | None) -> list[Path]:
     return bundle_paths
 
 
+def _parse_one(path: str, root: Path, league: str, *, order_repairs: bool, compress: bool) -> bool | None:
+    """Return whether the saved record has family errors, or None if the bundle failed."""
+    from .bundle import read_bundle_with_tabs
+    from .capture import OPTIONAL_PAGE_KEYS
+
+    try:
+        bundle = read_bundle_with_tabs(path, OPTIONAL_PAGE_KEYS)
+        parsed = parse_bundle(bundle, league=league, root=root, order_repairs=order_repairs)
+        write_parsed(root, league, parsed["contest_id"], parsed, compress=compress)
+    except Exception:  # noqa: BLE001 -- one bad bundle must not abort the run
+        logger.warning("ncaa_parse CLI: failed to parse %s", path, exc_info=True)
+        return None
+    return bool(parsed.get("parse_errors"))
+
+
 def _main(default_league: str, default_root: str) -> None:
     import argparse
 
-    from .bundle import read_bundle_with_tabs
-    from .capture import OPTIONAL_PAGE_KEYS, shard
+    from .capture import shard
 
     parser = argparse.ArgumentParser(description="Parse raw captured bundles into combined per-contest JSON.")
     parser.add_argument(
@@ -822,16 +836,13 @@ def _main(default_league: str, default_root: str) -> None:
 
     counts = {"parsed": 0, "failed": 0, "with_parse_errors": 0}
     for path_str in pending:
-        try:
-            bundle = read_bundle_with_tabs(path_str, OPTIONAL_PAGE_KEYS)
-            parsed = parse_bundle(bundle, league=args.league, root=root, order_repairs=args.order_repairs)
-            write_parsed(root, args.league, parsed["contest_id"], parsed, compress=args.compress)
-            counts["parsed"] += 1
-            if parsed.get("parse_errors"):
-                counts["with_parse_errors"] += 1
-        except Exception:  # noqa: BLE001 -- one bad bundle must not abort the run
-            logger.warning("ncaa_parse CLI: failed to parse %s", path_str, exc_info=True)
+        has_errors = _parse_one(path_str, root, args.league, order_repairs=args.order_repairs, compress=args.compress)
+        if has_errors is None:
             counts["failed"] += 1
+        else:
+            counts["parsed"] += 1
+            if has_errors:
+                counts["with_parse_errors"] += 1
 
     # Self-heal the contests the skip above never revisits (see _reenrich); --force re-parsed them all.
     counts["reenriched"] = _reenrich_stale(root, args.league, stale)

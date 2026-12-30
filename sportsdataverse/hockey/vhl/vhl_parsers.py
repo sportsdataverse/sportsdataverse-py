@@ -62,7 +62,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterator, Sequence
 from html.parser import HTMLParser
-from typing import Any, Optional, Union
+from typing import Any, TypeAlias
 
 import pandas as pd
 import polars as pl
@@ -85,7 +85,7 @@ __all__ = [
     "parse_vhl_standings",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 
 #: Where the runtime stamps the request (``vhl_runtime.REQUEST_KEY``).
 _REQUEST = "_request"
@@ -243,7 +243,8 @@ def _same(a: Any, b: Any) -> bool:
 
 def _id(href: str, kind: str) -> int | None:
     """The numeric id of a ``/players/<id>/`` or ``/teams/<id>/`` link (any host), else None."""
-    m = re.search(rf"/{kind}/(\d+)/", href or "")
+    path = (href or "").partition("?")[0].partition("#")[0]
+    m = re.search(rf"/{kind}/(\d+)(?:/|$)", path)
     return int(m.group(1)) if m else None
 
 
@@ -252,7 +253,7 @@ def _need(cond: Any, msg: str, *, empty: bool = False) -> None:
         raise _NotParsed(msg, empty=empty)
 
 
-Cell = Optional[_Node]
+Cell = _Node | None
 Conv = Callable[[Cell, str], dict[str, Any]]
 
 

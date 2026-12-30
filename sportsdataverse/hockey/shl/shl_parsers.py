@@ -61,7 +61,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Union
+from typing import Any, TypeAlias
 from collections.abc import Iterable, Mapping, Sequence
 
 import pandas as pd
@@ -88,7 +88,7 @@ __all__ = [
     "parse_shl_team_stats",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 
 # isa player ids, StatNet game / event ids: Int64 everywhere (see the module docstring).
 _INT_ID = re.compile(r"(^|_)(player_id|game_id|event_id|ext_id)$")
@@ -214,8 +214,17 @@ def _frame(rows: Iterable[Mapping[str, Any]], stat_keys: Iterable[str] = ()) -> 
 
 def _cast_ids(df: pl.DataFrame) -> pl.DataFrame:
     """Every isa / StatNet id column -> ``Int64`` (a non-numeric value becomes null)."""
-    ids = [c for c in df.columns if _INT_ID.search(c) and df.schema[c] != pl.Int64]
-    return df.with_columns(pl.col(c).cast(pl.Int64, strict=False) for c in ids) if ids else df
+    casts = []
+    for name, dtype in df.schema.items():
+        if not _INT_ID.search(name) or dtype == pl.Int64:
+            continue
+        value = pl.col(name)
+        if dtype.is_float():
+            value = pl.when(value == value.floor()).then(value)
+        elif dtype == pl.Boolean:
+            value = pl.lit(None)
+        casts.append(value.cast(pl.Int64, strict=False).alias(name))
+    return df.with_columns(casts) if casts else df
 
 
 def _dtype(column: str) -> pl.DataType:

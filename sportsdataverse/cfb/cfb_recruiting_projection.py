@@ -162,20 +162,20 @@ def _load_results(seasons: list[int]) -> pl.DataFrame:
 def _build_projection_matrix(seasons: list[int], *, division: str = "fbs") -> pl.DataFrame:
     """Feature + target matrix per (season, team_id); target columns null when unplayed."""
     talent = _load_talent(seasons, division)
-    returning = _load_returning(seasons, division)
-    # min(seasons)-1 backs the earliest season's prior_wins lag — without it the
-    # earliest training season silently drops out of the fit (null prior_wins)
-    results = _load_results(sorted({*seasons, min(seasons) - 1}))
     if talent.height == 0:
         return pl.DataFrame(
             schema={
                 "season": pl.Int64,
                 "team_id": pl.Utf8,
-                **{f: pl.Float64 for f in FEATURES},
+                **dict.fromkeys(FEATURES, pl.Float64),
                 "wins": pl.Float64,
                 "points_margin": pl.Float64,
             }
         )
+    returning = _load_returning(seasons, division)
+    # min(seasons)-1 backs the earliest season's prior_wins lag — without it the
+    # earliest training season silently drops out of the fit (null prior_wins)
+    results = _load_results(sorted({*seasons, min(seasons) - 1}))
     assert talent.schema["team_id"] == returning.schema["team_id"] == pl.Utf8
     m = talent.select("season", "team_id", "talent_composite", "blue_chip_ratio").join(
         returning.select("season", "team_id", "off_returning", "def_returning"),

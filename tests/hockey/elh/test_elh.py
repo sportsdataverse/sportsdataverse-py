@@ -383,3 +383,12 @@ def test_minute_union_keeps_a_zero_separate_from_an_absent_value():
         (2, 4, None),
         (3, 5, on_goal[3]),
     ]
+
+
+def test_seconds_out_of_range_cannot_advance_an_elapsed_clock() -> None:
+    from sportsdataverse.hockey.elh.elh_parsers import _clock_seconds
+
+    df = parse_elh_pbp(_best("match__season__full__match_id"))
+    clock = df.filter(pl.col("event_type") == "goal")["clock"][0]
+    assert _clock_seconds(clock) == 306
+    assert _clock_seconds(clock.replace(":06", ":60")) is None

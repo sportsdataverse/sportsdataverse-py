@@ -294,7 +294,7 @@ def drive_rows(play_df: pl.DataFrame) -> pl.DataFrame:
         .then(pl.col("awayTeamId"))
         == pl.col("pos_team")
     ).fill_null(False)
-    per_drive = (
+    return (
         play_df.filter(pl.col("scrimmage_play") == True)
         .filter(owned | ~owned.any().over("drive.id"))
         .group_by(["pos_team", "def_pos_team", "drive.id"])
@@ -309,7 +309,6 @@ def drive_rows(play_df: pl.DataFrame) -> pl.DataFrame:
             ),
         )
     )
-    return per_drive
 
 
 def defensive_table(play_df: pl.DataFrame, per_drive: pl.DataFrame) -> pl.DataFrame:

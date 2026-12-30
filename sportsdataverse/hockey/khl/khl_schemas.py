@@ -5,9 +5,7 @@ The parsers type zero-row frames and backfilled columns from these, so an empty 
 with a populated one.
 """
 
-from typing import Dict
-
-SCHEMAS: Dict[str, str] = {
+SCHEMAS: dict[str, str] = {
     "khl_game_header": (
         "game_id:i tournament_id:i home_club_id:i home_team_season_id:i away_club_id:i "
         "away_team_season_id:i arena_id:i home_score:i away_score:i round:i roundname:s roundname_en:s "

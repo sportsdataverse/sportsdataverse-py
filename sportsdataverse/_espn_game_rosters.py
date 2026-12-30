@@ -23,7 +23,7 @@ from typing import Any
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _cast_ids_int64, _download_json
+from sportsdataverse._codegen_runtime import _cast_ids_int64, _download_json, _wire_text
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, normalize_team_roster_columns, underscore
 from sportsdataverse.errors import NoDataError
@@ -92,6 +92,14 @@ def _logo_columns(teams_df: pl.DataFrame) -> pl.DataFrame:
             stacklevel=3,
         )
         return teams_df.with_columns(logo_href=pl.lit(""), logo_dark_href=pl.lit("")).drop("logos")
+
+
+def _event_id(game_id: object) -> str:
+    """Resolve a whole ESPN game identifier before interpolating a URL path."""
+    event: str = _wire_text(game_id)
+    if not event.isascii() or not event.isdecimal():
+        raise ValueError("game_id must be a whole numeric ESPN event ID")
+    return event
 
 
 def roster_ids(rosters: pl.DataFrame) -> pl.DataFrame:
@@ -174,7 +182,7 @@ def roster_items(items: pl.DataFrame, summary_url: str, **kwargs: Any) -> pl.Dat
     team_ids = list(items["team_id"])
     game_rosters = pl.DataFrame()
     for tm in team_ids:
-        team_roster_url = "{x}/{t}/roster".format(x=summary_url, t=tm)
+        team_roster_url = f"{summary_url}/{tm}/roster"
         try:
             entries = _download_json(download, team_roster_url, **kwargs).get("entries", [])
         except NoDataError:

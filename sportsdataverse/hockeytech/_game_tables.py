@@ -83,9 +83,24 @@ def _with_ends(plays: pl.DataFrame, over: pl.DataFrame) -> pl.DataFrame:
 #: Columns of the NHL tables these feeds have nothing for. A miss, a block, a stoppage, a takeaway or a giveaway is
 #: never recorded, and the goalie's freeze and the puck's next zone are not either.
 _UNSEEN = frozenset(
-    ("shot_attempts", "unblocked_attempts", "unblocked_share", "is_unblocked", "is_on_goal", "outcome")
-    + ("shots_frozen", "shots_play_stopped", "shots_continued_in_zone", "shots_continued_out_of_zone")
-    + ("takeaways", "giveaways", "defensive_zone_giveaways", "blocks", "attempt_weight", "unblocked_weight")
+    (
+        "shot_attempts",
+        "unblocked_attempts",
+        "unblocked_share",
+        "is_unblocked",
+        "is_on_goal",
+        "outcome",
+        "shots_frozen",
+        "shots_play_stopped",
+        "shots_continued_in_zone",
+        "shots_continued_out_of_zone",
+        "takeaways",
+        "giveaways",
+        "defensive_zone_giveaways",
+        "blocks",
+        "attempt_weight",
+        "unblocked_weight",
+    )
 )
 #: Events only some of the feeds have.
 _ONLY_IN = {"hits": ("qmjhl",), "faceoffs_won": ("ohl", "qmjhl")}
@@ -148,14 +163,13 @@ def _inputs(pbp: pl.DataFrame, league: str) -> tuple[pl.DataFrame, pl.DataFrame,
 
 def _seen(columns: list[str], league: str) -> list[str]:
     """The columns this league's feed has something to say about, a shot attempt being a shot on goal in all four."""
-    only = {event for event, leagues in _ONLY_IN.items() if league not in leagues}
+    unseen = _UNSEEN.union(event for event, leagues in _ONLY_IN.items() if league not in leagues)
 
-    def about(column: str) -> str:
-        return column.removeprefix("for_").removeprefix("against_")
+    def visible(column: str) -> bool:
+        event = column.removeprefix("for_").removeprefix("against_")
+        return event not in unseen and not event.startswith("x_") and not _MADE.search(column)
 
-    return [
-        c for c in columns if about(c) not in _UNSEEN | only and not about(c).startswith("x_") and not _MADE.search(c)
-    ]
+    return [c for c in columns if visible(c)]
 
 
 def league_shot_value(pbp: pl.DataFrame, league: str, return_as_pandas: bool = False) -> Any:
