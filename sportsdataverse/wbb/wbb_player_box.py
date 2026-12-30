@@ -198,7 +198,7 @@ def _release_columns(team_blocks: list[dict], require_both_teams: bool) -> list[
             stats_block_1 = (team_blocks[1].get("statistics") or [])[0]
             if not (stats_block_1.get("athletes") or []):
                 return None
-        first_stats = next((a["stats"] for a in athletes_0 if a.get("stats")), [])
+        first_stats: list[Any] = next((a["stats"] for a in athletes_0 if a.get("stats")), [])
         if len(first_stats) <= 1:
             return None
         float(first_stats[6])

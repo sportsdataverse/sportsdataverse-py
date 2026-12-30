@@ -174,13 +174,8 @@ unions them into one frame, one row per player per play type per split.
 `season_type` and `per_mode` are stamped from the file name when a file's
 rows do not carry them, so every row says which file it came from.
 
-**Traded players, 2024-25 on.** A player has one row per team, and `gp` and the
-counts cover the games with that team. Since 2024-25 stats.nba.com leaves out the
-later team in most play types: on offense `cut`, `misc`, `offrebound`,
-`spotup` and `transition`, on defense `isolation`, `prballhandler` and
-`spotup`, and some rows of the others. The request is the same for every play
-type, so the gap is in the league's answer. Don't add a traded player's play types
-into a season total for those seasons.
+Since 2024-25 stats.nba.com leaves a traded player's later team out of most play types (offensive `cut`, `misc`,
+`offrebound`, `spotup`, `transition`; defensive `isolation`, `prballhandler`, `spotup`): never sum them.
 
 **Parameters**
 
