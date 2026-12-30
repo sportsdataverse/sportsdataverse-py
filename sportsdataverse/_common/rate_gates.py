@@ -34,6 +34,11 @@ in sportsdataverse-py #1126.
 * :data:`ON_OFF_MIN_N` gates ``{lg}_player_on_off``. The on-court ratings clear it for most
   rotation players; an on/off difference rarely does, and in college no difference is ever ranked
   (its curve never comes near half signal), so most difference ranks are null.
+* :data:`IMPACT_MIN_N` holds the same r = 0.5 point for the ``{lg}_player_impact`` ratings, fitted by
+  ``tools/evaluate_impact_gates.py`` on the regular seasons through 2023. It lists only the ratings that were
+  also half signal at their gate in 2025 and 2026: the SPM and BPM families, and NBA offensive and
+  total adjusted RAPM. Plain RAPM and defensive adjusted RAPM are absent: a season holds too few
+  possessions to see them reach half signal.
 
 **Internal** -- not re-exported at the top-level ``sportsdataverse`` package.
 """
@@ -44,6 +49,7 @@ import math
 from collections.abc import Iterable, Mapping
 
 __all__ = [
+    "IMPACT_MIN_N",
     "LEVELS",
     "NBA_LEVEL",
     "NCAA_LEVEL",
@@ -141,6 +147,25 @@ ON_OFF_MIN_N: dict[str, dict[str, float]] = {
             "off_rtg_diff": math.inf, "def_rtg_diff": math.inf, "net_rtg_diff": math.inf},
     "wbb": {"off_rtg_on": 240, "def_rtg_on": 590, "net_rtg_on": 600,
             "off_rtg_diff": math.inf, "def_rtg_diff": math.inf, "net_rtg_diff": math.inf},
+}  # fmt: skip
+
+#: Level -> ``{lg}_player_impact`` rating -> the possessions (``<m>_n``: that side's, or both for a net rating) at
+#: which it is half signal.
+#: Fit: ``tools/evaluate_impact_gates.py``, which refits every rating on each half of a season's alternating
+#: regular-season games. Train: the current-era seasons through 2023 (NBA from 2016, WNBA from 2006; adjusted RAPM a
+#: season later). 2024 only supplies the priors of 2025. Held out: 2025 and 2026, scored once at the fixed gate.
+#: Rule (``tools/impact_minimums.md``): the train curve must cross r = 0.5 within the samples seen, the gate is that
+#: M rounded up to two significant figures, and it is kept only if the held-out r at the gate is at least 0.5.
+#: Held-out r: NBA ospm 0.594, dspm 0.708, spm 0.583, obpm 0.510, dbpm 0.556, bpm 0.545, o_adj_rapm 0.566,
+#: adj_rapm 0.581; WNBA ospm 0.577, dspm 0.656, spm 0.526, dbpm 0.604, bpm 0.527. An earlier look had used the
+#: same two seasons, so this is a check, not an untouched test; 2027 is the next one.
+#: Left out, WNBA: obpm (490, held-out 0.433), o_adj_rapm (620, 0.376) and adj_rapm (1,400, 0.460) fall short.
+#: Left out, both leagues: o_rapm, d_rapm, rapm and d_adj_rapm, whose M lies past the largest sample seen.
+#: Evidence: ``tests/fixtures/bb_refit_reliability/impact_gate_review.csv``.
+IMPACT_MIN_N: dict[str, dict[str, float]] = {
+    "nba": {"ospm": 480, "dspm": 500, "spm": 1100, "obpm": 740, "dbpm": 370, "bpm": 1400,
+            "o_adj_rapm": 1600, "adj_rapm": 3400},
+    "wnba": {"ospm": 490, "dspm": 700, "spm": 1000, "dbpm": 430, "bpm": 1100},
 }  # fmt: skip
 
 #: Level -> per-game box rate -> the fewest games (``<m>_n``) it is ranked on.

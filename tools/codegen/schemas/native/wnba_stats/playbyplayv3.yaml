@@ -71,5 +71,23 @@ columns:
 - description: ''
   name: action_id
   type: integer
+- description: ''
+  name: assist_person_id
+  type: integer
+- description: ''
+  name: assist_player_name
+  type: character
+- description: ''
+  name: block_person_id
+  type: integer
+- description: ''
+  name: block_player_name
+  type: character
+- description: ''
+  name: steal_person_id
+  type: integer
+- description: ''
+  name: steal_player_name
+  type: character
 kind: dataframe
 schema: playbyplayv3

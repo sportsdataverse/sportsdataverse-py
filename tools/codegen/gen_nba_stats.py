@@ -271,8 +271,9 @@ def parsed_sets(stem: str, slug: str) -> dict[str, pl.DataFrame]:
 
 def observed_type(df: pl.DataFrame, col: str) -> str | None:
     """R-style type of ``col`` as parsed; ``None`` when the capture carries no signal
-    (zero rows -- the parser types an empty set all-Utf8 -- or an all-null column)."""
-    if df.height == 0 or df[col].null_count() == df.height:
+    (zero rows -- the parser types an empty set all-Utf8 -- or an all-null column the parser
+    does not type itself, as it does the play roles)."""
+    if df.height == 0 or df.schema[col] == pl.Null:
         return None
     return _POLARS_TO_R.get(str(df.schema[col]), "character")
 

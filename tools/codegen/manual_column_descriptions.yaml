@@ -72288,6 +72288,13 @@ playbyplayv3:
   action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
   action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.
   action_type: Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period).
+  assist_person_id: Stats API person id of the player who assisted a made shot; null on an unassisted shot, on other actions
+    and where two teammates share the name the description gives.
+  assist_player_name: Name of the player who assisted a made shot, as the description writes it (e.g. "Collins" in "(Collins
+    1 AST)"); null when there is none.
+  block_person_id: Stats API person id of the player who blocked a missed shot, from the block's own action; null when there
+    is none.
+  block_player_name: Name of the player who blocked a missed shot; null when there is none.
   clock: Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S).
   description: Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)").
   game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
@@ -72303,6 +72310,9 @@ playbyplayv3:
   shot_distance: Shot distance in feet; 0 on non-shot actions.
   shot_result: Made or Missed on a shot; empty otherwise.
   shot_value: Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions.
+  steal_person_id: Stats API person id of the player whose steal made a turnover, from the steal's own action; null when
+    there is none.
+  steal_player_name: Name of the player whose steal made a turnover; null when there is none.
   sub_type: Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end).
   team_id: Stats API team id of the action's team; 0 for neutral actions.
   team_tricode: Three-letter code of the action's team (e.g. GSW); empty for neutral actions.

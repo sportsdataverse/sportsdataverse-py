@@ -1,0 +1,126 @@
+"""The assister, blocker and stealer columns of ``playbyplayv3``, against each game's box score and the live feed.
+
+The games are every committed capture that holds both the whole ``playbyplayv3`` and its ``boxscoretraditionalv3``:
+the NBA, the WNBA and the G League, from 1996-97 to 2026-27.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import polars as pl
+import pytest
+
+from sportsdataverse.nba.nba_enhanced_pbp import _PLAY_ID_FIXES
+from sportsdataverse.nba.nba_pbp_roles import ROLE_COLUMNS, play_roles
+from sportsdataverse.nba.nba_stats_parsers import parse_nba_stats_result_sets
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+PLAYS = {path.parent.name: path for path in FIXTURES.glob("**/playbyplayv3.json*") if (path.parent.name != "endpoints")}
+ROLES = {"assist": "assists", "block": "blocks", "steal": "steals"}
+COLUMNS = [f"{role}_{what}" for role in ROLES for what in ("person_id", "player_name")]
+
+
+def _read(path: Path) -> dict[str, Any]:
+    text = gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
+    payload: dict[str, Any] = json.loads(text)
+    return payload.get("payload", payload)
+
+
+def _box(path: Path) -> Path | None:
+    return next(iter(path.parent.glob("boxscoretraditionalv3.json*")), None)
+
+
+WITH_BOX = sorted(game for game, path in PLAYS.items() if _box(path))
+#: Assists whose id stays null: two teammates write their names the same way (three Robinsons and two Smiths).
+UNSETTLED = {"0021401102": 3, "2052100022": 4}
+
+
+@pytest.mark.parametrize("game", WITH_BOX)
+def test_every_assist_block_and_steal_is_its_box_score_player(game: str) -> None:
+    plays = parse_nba_stats_result_sets(_read(PLAYS[game]))
+    box = parse_nba_stats_result_sets(_read(_box(PLAYS[game])))["PlayerStats"]
+    for role, stat in ROLES.items():
+        ids, names = plays[f"{role}_person_id"], plays[f"{role}_player_name"]
+        want = Counter({r["person_id"]: r[stat] for r in box.iter_rows(named=True) if r[stat]})
+        # the feed files a few players' plays under a second id of theirs: known since the enhanced play-by-play
+        got = Counter(_PLAY_ID_FIXES.get(i, i) for i in ids.drop_nulls())
+        assert names.count() == want.total(), role
+        missing = UNSETTLED.get(game, 0) if role == "assist" else 0
+        assert not got - want, role
+        assert (want - got).total() == missing, role
+
+
+def test_the_games_measured() -> None:
+    """The totals the docs quote: 38 games, 1,753 assists (1,746 with an id), 420 blocks, 674 steals."""
+    frames = [parse_nba_stats_result_sets(_read(PLAYS[game])).select(COLUMNS) for game in WITH_BOX]
+    counts = pl.concat(frames).count().row(0)
+    assert (len(frames), *counts) == (38, 1746, 1753, 420, 420, 674, 674)
+
+
+@pytest.mark.parametrize("game", ["0022100001", "0022200001", "0022300001"])
+def test_the_roles_are_the_live_feeds(game: str) -> None:
+    """Every action where the live feed names an assister, blocker or stealer has the same person, and no other has one."""
+    plays = parse_nba_stats_result_sets(_read(PLAYS[game]))
+    live = json.loads((PLAYS[game].parent / "cdn_playbyplay.json").read_text(encoding="utf-8"))["game"]["actions"]
+    for role in ROLES:
+        want = {a["actionNumber"]: a[f"{role}PersonId"] for a in live if a.get(f"{role}PersonId")}
+        got = plays.filter(pl.col(f"{role}_person_id").is_not_null()).select("action_number", f"{role}_person_id")
+        assert len(want) > 5
+        assert dict(got.rows()) == want
+
+
+def test_the_columns_are_added_after_the_feeds_and_change_none() -> None:
+    payload = _read(PLAYS["0022200001"])
+    plays = parse_nba_stats_result_sets(payload)
+    assert plays.columns[-6:] == COLUMNS
+    assert plays.height == len(payload["game"]["actions"])
+    assert plays["person_id"].to_list() == [a["personId"] for a in payload["game"]["actions"]]
+    assert plays.schema["assist_person_id"] == pl.Int64 and plays.schema["assist_player_name"] == pl.String
+    pandas = parse_nba_stats_result_sets(payload, return_as_pandas=True)
+    assert str(pandas["block_person_id"].dtype) == "Int64"
+
+
+def test_a_game_without_a_role_keeps_the_columns_types() -> None:
+    payload = _read(PLAYS["0022200001"])
+    opening = {"game": {**payload["game"], "actions": payload["game"]["actions"][:2]}}
+    plays = parse_nba_stats_result_sets(opening)
+    assert plays.select(COLUMNS).null_count().row(0) == (2,) * 6
+    assert [plays.schema[c] for c in COLUMNS] == [pl.Int64, pl.String] * 3
+
+
+def test_a_name_of_the_day_finds_the_player() -> None:
+    """0021800143: the feed calls 202683 "Freedom" today, and his 2018 rows and assists "Kanter"."""
+    plays = parse_nba_stats_result_sets(_read(PLAYS["0021800143"]))
+    kanter = plays.filter(pl.col("assist_player_name") == "Kanter")
+    assert kanter["assist_person_id"].to_list() == [202683] * 7
+    assert plays.filter(pl.col("person_id") == 202683)["player_name"].unique().to_list() == ["Freedom"]
+
+
+def test_a_block_of_a_heave_is_the_one_player_of_that_name() -> None:
+    """0022500032 (2025-26): the heave is the team's and the block row has no person; the box score has it as Castle's."""
+    rows = [
+        (770, "Free Throw", 1610612759, 1642264, "Castle", "Castle Free Throw 1 of 1 (8 PTS)"),
+        (772, "Heave", 0, 0, "", "ROCKETS Heave"),
+        (772, "", 0, 0, "", "Castle BLOCK (1 BLK)"),
+    ]
+    keys = ("actionNumber", "actionType", "teamId", "personId", "playerName", "description")
+    actions = [dict(zip(keys, row, strict=True)) for row in rows]
+    assert play_roles(actions)["blockPersonId"].to_list() == [None, 1642264, None]
+    # a second Castle in the game: the name stays, the id does not
+    twin = {**actions[0], "actionNumber": 769, "teamId": 1610612745, "personId": 1}
+    roles = play_roles([twin, *actions])
+    assert roles.row(2, named=True)["blockPersonId"] is None
+    assert roles.row(2, named=True)["blockPlayerName"] == "Castle"
+
+
+def test_a_malformed_action_gives_no_role() -> None:
+    actions: list[dict[str, Any]] = [{}, {"actionNumber": {}, "actionType": 3, "description": ["x"], "personId": "?"}]
+    roles = play_roles(actions)
+    assert roles.columns == list(ROLE_COLUMNS)
+    assert roles.null_count().row(0) == (2,) * 6
+    assert play_roles([]).schema == pl.Schema(ROLE_COLUMNS)
