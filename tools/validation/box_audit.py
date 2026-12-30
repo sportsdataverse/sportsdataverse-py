@@ -130,6 +130,19 @@ def _matchups(schedule: pl.DataFrame, box: pl.DataFrame) -> pl.DataFrame:
     return pairs
 
 
+def _final_scores(schedule: pl.DataFrame) -> pl.DataFrame:
+    result = []
+    for role in ("home", "away"):
+        field = f"{role}_score"
+        if field not in schedule:
+            raise ValueError("Expected home_score and away_score from the schedule")
+        value = _number(field, schedule.schema[field])
+        if schedule.filter(value.is_null() | (value < 0)).height:
+            raise ValueError("Schedule scores must be nonnegative whole numbers")
+        result.append(schedule.select("game_id", team_id=c(f"{role}_id"), _box=value))
+    return pl.concat(result)
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -141,6 +154,7 @@ def audit(
     team_totals: pl.DataFrame | None = None,
     sparse: bool = False,
     matchups: bool = False,
+    final_score: str | None = None,
 ) -> pl.DataFrame:
     """Return every ambiguous key, gap and difference, never treating absence as a measured zero.
 
@@ -189,7 +203,13 @@ def audit(
             dtype = expected_keys.get_column(key).dtype
             rebuilt = rebuilt.with_columns(c(key).cast(dtype))
             official = official.with_columns(c(key).cast(dtype))
-        elif a == b == pl.Null and key == "team_id" and matchups and expected is not None and "home_id" in expected:
+        elif (
+            a == b == pl.Null
+            and key == "team_id"
+            and (matchups or final_score is not None)
+            and expected is not None
+            and "home_id" in expected
+        ):
             team_type = expected.schema["home_id"]
             rebuilt = rebuilt.with_columns(c(key).cast(team_type))
             official = official.with_columns(c(key).cast(team_type))
@@ -200,6 +220,10 @@ def audit(
         if rebuilt.schema[key] != official.schema[key]:
             raise TypeError(f"{key} types differ: {rebuilt.schema[key]} vs {official.schema[key]}")
     left, right = clean(rebuilt, "rebuilt"), clean(official, "official")
+    if final_score is not None:
+        if player or final_score not in stats:
+            raise ValueError("Final score must name one of the team stats")
+        matchups = True
     if matchups and expected is None:
         raise ValueError("Matchups require expected finals")
     if expected is not None:
@@ -223,6 +247,14 @@ def audit(
                 observed = frame.filter(~_bad_key(side_keys, frame)).select(side_keys).unique()
                 record(scheduled.join(observed, on=side_keys, how="anti"), f"missing_{label}_team")
                 record(observed.join(scheduled, on=side_keys, how="anti"), f"unexpected_{label}_team")
+            if final_score is not None:
+                scores = _final_scores(expected)
+                for label, frame in [("rebuilt", left), ("official", right)]:
+                    observed_scores = frame.select(*side_keys, _pbp=c(final_score))
+                    compared = scores.join(observed_scores, on=side_keys, validate="1:1")
+                    value = _number("_pbp", compared.schema["_pbp"])
+                    record(compared.filter(value.is_null()), f"{label}_final_unverified", final_score)
+                    record(compared.filter(value != c("_box")), f"{label}_final_difference", final_score)
     if expected_keys is not None:
         roster = _reference(expected_keys, keys, left, "Expected participants")
         if expected is not None:
@@ -319,6 +351,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rebuilt", type=Path, required=True)
     parser.add_argument("--official", type=Path, required=True)
     parser.add_argument("--expected", type=Path)
+    parser.add_argument("--final-score", help="Team stat to compare against scheduled home_score and away_score")
     parser.add_argument("--matchups", action="store_true", help="Check both home_id and away_id from --expected")
     parser.add_argument("--expected-keys", type=Path, help="Independent game/team or game/team/player keys")
     parser.add_argument("--team-totals", type=Path, help="Team boxes with the same additive player stat names")
@@ -335,6 +368,7 @@ def main(argv: list[str] | None = None) -> int:
             args.stats,
             player=args.player,
             matchups=args.matchups,
+            final_score=args.final_score,
             expected=pl.read_parquet(args.expected) if args.expected else None,
             expected_keys=pl.read_parquet(args.expected_keys) if args.expected_keys else None,
             team_totals=pl.read_parquet(args.team_totals) if args.team_totals else None,
@@ -347,6 +381,8 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "findings": counts,
                 "schedule_checked": args.expected is not None,
+                "matchups_checked": args.matchups or args.final_score is not None,
+                "final_score": args.final_score,
                 "participants_checked": args.expected_keys is not None,
                 "team_totals_checked": args.team_totals is not None,
             }

@@ -264,3 +264,38 @@ def test_credit_changes_keep_name_edits_separate_from_reassigned_players():
     assert classify(first, first.with_columns(other["receiver_player_name"]))["state"] == "name_only"
     assert classify(first, first.with_columns(pl.lit(0, dtype=pl.Int64).alias(key)))["state"] == "unverified_id"
     assert not _college_plays(plays, plays.reverse(), 2024)["credit_changes"]["changes"]
+
+
+@pytest.mark.parametrize(
+    ("fault", "reason"),
+    [
+        ("absent", "missing_drive"),
+        ("duplicate", "repeated_drive"),
+        ("period", "unconfirmed_drive_period"),
+        ("spans", "unconfirmed_drive_period"),
+        ("offense", "unconfirmed_offense"),
+        ("type", "unconfirmed_pass"),
+    ],
+)
+def test_competing_pass_on_incomplete_drive_stays_visible(fault, reason):
+    play, book = _pass()
+    rival = dict(book["pbp"][-1], drive_number=2)
+    drive = dict(book["drives"][0], drive_number=2)
+    book["pbp"].append(rival)
+    if fault != "absent":
+        book["drives"].append(drive)
+    if fault == "duplicate":
+        book["drives"].append(drive.copy())
+    if fault == "period":
+        drive.pop("start_period")
+    if fault == "spans":
+        drive["end_period"] = 2
+    if fault == "offense":
+        rival.pop("offense")
+    if fault == "type":
+        rival.pop("play_type")
+    evidence = _pass_evidence(play, "Ball St.", book)
+    assert reason in evidence["issue"] and evidence["candidates"][0]["drive_number"] == 1
+    assert len(evidence["candidates"]) == 1
+    rival["distance"] += 1
+    assert "issue" not in _pass_evidence(play, "Ball St.", book)

@@ -1104,3 +1104,22 @@ def test_anonymous_attempts_separate_passer_and_missing_primary(tmp_path):
     assert capped["group_count"] == 24 and len(capped["groups"]) == 20
     assert sum(x["attempts"] for x in result["groups"]) == 66
     assert {x["team_id"] for x in result["groups"]} == {3155}
+
+
+def test_shot_residuals_split_long_attempts_and_preserve_nulls(tmp_path):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, folder = _bundle(tmp_path)
+    plays = pl.read_parquet(folder / "pbp.parquet")
+    box = pl.read_parquet(folder / "player_box.parquet")
+    result = _shot_flags(plays, players=box)["players"]["residuals"]
+    assert result["shortfall"] == dict(
+        two_made=14, two_missed=19, three_made=1, three_missed=19, free_made=12, free_missed=2
+    )
+    assert sum(result["excess"].values()) == result["excess"]["two_made"] == 1
+    assert not result["invalid_or_incomplete"]
+    damaged = box.with_columns(
+        free_throws_made=pl.when(pl.col("athlete_id") != 5324870).then(pl.col("free_throws_made"))
+    )
+    bad = _shot_flags(plays, players=damaged)["players"]["residuals"]
+    assert bad["invalid_or_incomplete"] == 1 and bad["shortfall"]["three_made"] == 0
