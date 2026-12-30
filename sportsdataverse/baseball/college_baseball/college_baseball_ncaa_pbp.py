@@ -881,27 +881,23 @@ def parse_college_baseball_ncaa_pbp(
             if len(cells) < 3:
                 continue
             away_txt, score, home_txt = cells[0], cells[1], cells[2]
-            if away_txt.startswith("R:") or home_txt.startswith("R:"):
-                continue  # inning run-summary row
-            if away_txt:
-                desc, batting, fielding, half = away_txt, away, home, "top"
-            elif home_txt:
-                desc, batting, fielding, half = home_txt, home, away, "bot"
-            else:
-                continue
-            play_number += 1
-            rows.append(
-                {
-                    "contest_id": cid,
-                    "inning": inning_idx,
-                    "inning_top_bot": half,
-                    "batting": batting,
-                    "fielding": fielding,
-                    "play_number": play_number,
-                    "score": score,
-                    "description": desc,
-                }
-            )
+            # A summary in one cell need not suppress a play in the other.
+            for desc, batting, fielding, half in ((away_txt, away, home, "top"), (home_txt, home, away, "bot")):
+                if not desc or desc.startswith("R:"):
+                    continue
+                play_number += 1
+                rows.append(
+                    {
+                        "contest_id": cid,
+                        "inning": inning_idx,
+                        "inning_top_bot": half,
+                        "batting": batting,
+                        "fielding": fielding,
+                        "play_number": play_number,
+                        "score": score,
+                        "description": desc,
+                    }
+                )
 
     # extraction above, decomposition below -- one engine for HTML captures and
     # pre-extracted rows (the legacy R-era trees) alike

@@ -462,8 +462,8 @@ def _spotlight_rows(report: dict[str, Any], game_id: Any) -> list[dict[str, Any]
 def _top_set_rows(report: dict[str, Any], game_id: Any) -> list[dict[str, Any]]:
     rows = []
     tricodes = _header_team(report, "teamTricode")
-    for side, team, fill in _sides(report.get("team_top_sets")):
-        fill = {**fill, "team_abbreviation": tricodes[side]}  # this module carries only the team's full name
+    for side, team, metadata in _sides(report.get("team_top_sets")):
+        fill = {**metadata, "team_abbreviation": tricodes[side]}  # this module carries only the team's full name
         for cluster in _records(team.get("clusters")):
             plays = _records(cluster.get("plays"))
             rows.append(
@@ -779,7 +779,9 @@ def nba_game_reports(
         if season is None:
             raise ValueError("pass a season (END year, 2027 on) or game_ids")
         game_ids = list(nba_game_report_game_ids(season))
-    per_game = [nba_game_report(gid, pregame=pregame, proxy=proxy) for gid in game_ids]
+    # An integer and its zero-padded spelling denote the same game and player rows.
+    distinct = dict.fromkeys(_gid(gid) for gid in game_ids)
+    per_game = [nba_game_report(gid, pregame=pregame, proxy=proxy) for gid in distinct]
     specs = _PREGAME_FRAMES if pregame else _POSTGAME_FRAMES
     frames = {name: pl.concat([f[name] for f in per_game] or [_frame([], spec)]) for name, spec in specs.items()}
     return {k: _pandas_ids(v) for k, v in frames.items()} if return_as_pandas else frames

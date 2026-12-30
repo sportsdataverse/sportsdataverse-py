@@ -100,7 +100,7 @@ def ncaa_score_rows(pbp: pl.DataFrame, schedule: pl.DataFrame, *, league: str = 
             "event_result",
         )
         .with_row_index("order")
-        .join(neutral, on="espn_game_id", how="left", validate="m:1")
+        .join(neutral, on="espn_game_id", how="left", validate="m:1", maintain_order="left")
         .select(
             "season",
             pl.col("contest_id").cast(pl.Utf8).alias("game_id"),

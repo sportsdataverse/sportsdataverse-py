@@ -112,7 +112,8 @@ def ncaa_impact_rows(pbp: pl.DataFrame, possessions: pl.DataFrame, *, league: st
     if pbp.height == 0:
         return pl.DataFrame(schema=_ROWS)
     events = credit_free_throws_to_foul_lineup(
-        _events(pbp, league),
+        _events(pbp, league).with_columns(pl.struct("season", "game_id").alias("_game")),
+        game="_game",
         is_free_throw=pl.col("event_type") == "Free Throw",
         is_foul=pl.col("foul_class").is_not_null(),
         period="period",
@@ -121,7 +122,7 @@ def ncaa_impact_rows(pbp: pl.DataFrame, possessions: pl.DataFrame, *, league: st
     ).drop("period", "clock", "order", "_reading", "_clock_ran")
     parts = [events.select(list(_ROWS))]
     if possessions.height:
-        parts.append(_possession_rows(possessions, events["game_id"].unique()))
+        parts.append(_possession_rows(possessions, events.select("season", "game_id").unique()))
     return pl.concat([p.cast(_ROWS) for p in parts])
 
 
@@ -132,8 +133,8 @@ def _events(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     period's tail), ``clock`` the period clock left after the event (0 on the period's last event),
     ``order`` the event's position in the release.
     """
-    game = pl.col("contest_id")
-    in_period = ["contest_id", "period"]
+    game = ["season", "contest_id"]
+    in_period = [*game, "period"]
     elapsed = pl.col("game_seconds").cast(pl.Float64)
     start, end = _period_bounds(league)
     is_last = pl.int_range(pl.len()).over(in_period) == pl.len().over(in_period) - 1
@@ -150,9 +151,9 @@ def _events(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
             "home_espn_team_id",
             "away_espn_team_id",
             *[f"{c}_player_id" for c in _SLOT_NAMES],
-        )  # fmt: skip
+        )
         .with_row_index("_order")
-        .sort([game, "_order"])  # ponytail: the release is in game order; sort only groups games
+        .sort([*game, "_order"])
         .with_columns(
             (
                 elapsed
@@ -189,15 +190,20 @@ def _events(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     )
 
 
-def _possession_rows(possessions: pl.DataFrame, played: pl.Series) -> pl.DataFrame:
+def _possession_rows(possessions: pl.DataFrame, played: pl.DataFrame) -> pl.DataFrame:
     """One impact row per possession of a contest with events, its side from ``poss_team``.
 
     A contest with no events would publish poss with no points, and a ``poss_team`` that is
     neither side has no team to credit: both are dropped.
     """
     home_has = pl.col("poss_team") == pl.col("home")
-    has_events = pl.col("contest_id").cast(pl.Utf8).is_in(played.implode())
-    kept = possessions.filter(has_events & (home_has | (pl.col("poss_team") == pl.col("away"))))
+    kept = possessions.filter(home_has | (pl.col("poss_team") == pl.col("away"))).join(
+        played,
+        left_on=[pl.col("season").cast(pl.Int64), pl.col("contest_id").cast(pl.Utf8)],
+        right_on=["season", "game_id"],
+        how="semi",
+        maintain_order="left",
+    )
     return kept.select(
         *_teams(),
         *_slots(),

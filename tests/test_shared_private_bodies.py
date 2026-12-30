@@ -201,7 +201,8 @@ SHARED_BODY_ONLY = [
         _ROSTERS,
         "roster_items",
         [(f"{_LG}.{lg}.{lg}_game_rosters", f"helper_{lg}_roster_items") for lg in _SEVEN if lg != "nhl"],
-        "cda7c997de20c708",
+        # #2268 switched the roster URL from str.format to the equivalent f-string.
+        "42ac502d75941b66",
     ),
     (
         _SCHEDULE,

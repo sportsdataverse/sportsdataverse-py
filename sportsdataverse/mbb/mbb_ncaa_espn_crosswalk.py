@@ -550,13 +550,18 @@ def _build_player_crosswalk(league: str, season: int) -> pl.DataFrame:
     roster = _ncaa_rosters(league, season)
     if roster.height == 0:
         return pl.DataFrame(schema=_PLAYER_SCHEMA)
+    if "season" in roster.columns and (roster["season"].cast(pl.Int64) != season).any():
+        raise ValueError(f"NCAA roster contains rows outside the requested {season} season")
     label = f"{season - 1}-{season % 100:02d}"
     teams = (
         ncaa_espn_team_crosswalk(league)
         .filter(pl.col("season") == label)
         .select("ncaa_team_id", "espn_team_id")
-        .unique("ncaa_team_id", keep="first")
+        .drop_nulls()
+        .unique()
     )
+    if teams["ncaa_team_id"].is_duplicated().any():
+        raise ValueError(f"Conflicting ESPN teams for an NCAA team in {label}")
     ncaa = (
         roster.select(
             pl.col("team_id").cast(pl.Int64).alias("ncaa_team_id"),

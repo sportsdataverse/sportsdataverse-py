@@ -421,7 +421,7 @@ def _put_on_ice(game: _Game, rows: list[Row]) -> None:
                     (f"{which}_goalie", in_net),
                 ]:
                     slots |= {name: game.names.get(player or 0), f"{name}_id": player}
-        row |= slots
+        row.update(slots)
 
 
 def _until_charted(rows: list[Row]) -> list[Row]:
@@ -508,9 +508,12 @@ def _merge_changes(game: _Game, rows: list[Row], shifts: Iterable[_Shift]) -> li
     """Order a game's feed and shift events together, breaking ties by event type."""
     changes = _change_rows(game, shifts, {row["period"]: row["period_type"] for row in rows})
     # A play without a clock stays where the feed has it: after the play before it.
-    last = 0
+    last: dict[int, int] = {}
     for row in rows:
-        last = row["_at"] = last if row["game_seconds"] is None else row["game_seconds"]
+        period = row["period"]
+        if row["game_seconds"] is not None:
+            last[period] = row["game_seconds"]
+        row["_at"] = last.get(period, 0)
     for row in changes:
         row["_at"] = row["game_seconds"]
     return sorted([*rows, *changes], key=lambda r: (r["period"], r["_at"], _PRIORITY.get(r["event_type"], 9)))
@@ -527,7 +530,7 @@ def _convert_one(payload: Mapping[str, Any], shifts: Iterable[_Shift], source_id
     for i, row in enumerate(rows):
         home = home if row.get("home_score") is None else row["home_score"]
         away = away if row.get("away_score") is None else row["away_score"]
-        row |= {**game.constants, "event_idx": i, "event_id": i, "home_score": home, "away_score": away}
+        row.update(game.constants, event_idx=i, event_id=i, home_score=home, away_score=away)
     schema = _schema(source_ids)
     return pl.DataFrame({c: [row.get(c) for row in rows] for c in schema}, schema=schema)
 

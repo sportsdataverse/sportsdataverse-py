@@ -373,6 +373,14 @@ def _espn_team_keys(espn: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _unique_directory(frame: pl.DataFrame, key: str, identity: str) -> pl.DataFrame:
+    """Keep the first provider row as in hoopR and report conflicting identities."""
+    ambiguous = frame.group_by(key).agg(pl.col(identity).drop_nulls().n_unique().alias("ids")).filter(pl.col("ids") > 1)
+    if ambiguous.height:
+        logger.warning("Keeping the first match for %d ambiguous %s keys", ambiguous.height, key)
+    return frame.unique(subset=[key], keep="first", maintain_order=True)
+
+
 def _rating_directory(frame: pl.DataFrame | None, source: Literal["bart", "kp"]) -> pl.DataFrame:
     """Keep the first team per normalized school name after provider-specific aliases."""
     key = f"ct_key_{source}"
@@ -382,14 +390,11 @@ def _rating_directory(frame: pl.DataFrame | None, source: Literal["bart", "kp"])
     team_col = "Team" if source == "kp" and "Team" in frame.columns else "team"
     conf_col = "Conf" if source == "kp" and "Conf" in frame.columns else "conf"
     keys = _kp_keys if source == "kp" else _bart_keys
-    return (
-        frame.select(
-            pl.col(team_col).cast(pl.Utf8).alias(f"{source}_team"),
-            pl.col(conf_col).cast(pl.Utf8).alias(f"{source}_conf"),
-        )
-        .with_columns(pl.Series(key, keys(frame[team_col].to_list()), dtype=pl.Utf8))
-        .unique(subset=[key], keep="first", maintain_order=True)
-    )
+    directory = frame.select(
+        pl.col(team_col).cast(pl.Utf8).alias(f"{source}_team"),
+        pl.col(conf_col).cast(pl.Utf8).alias(f"{source}_conf"),
+    ).with_columns(pl.Series(key, keys(frame[team_col].to_list()), dtype=pl.Utf8))
+    return _unique_directory(directory, key, f"{source}_team")
 
 
 def _assemble_team_crosswalk(
@@ -422,15 +427,12 @@ def _assemble_team_crosswalk(
         )
     else:
         keys = [FOX_DISPLAY_ALIAS.get(k, k) for k in (normalize_team(v) for v in fox["fox_team_name"].to_list())]
-        fox2 = (
-            fox.select(
-                str_id(fox, "fox_team_id"),
-                pl.col("fox_team_name").cast(pl.Utf8),
-                pl.col("fox_section").cast(pl.Utf8),
-            )
-            .with_columns(pl.Series("fox_key", keys, dtype=pl.Utf8))
-            .unique(subset=["fox_key"], keep="first", maintain_order=True)
-        )
+        fox2 = fox.select(
+            str_id(fox, "fox_team_id"),
+            pl.col("fox_team_name").cast(pl.Utf8),
+            pl.col("fox_section").cast(pl.Utf8),
+        ).with_columns(pl.Series("fox_key", keys, dtype=pl.Utf8))
+        fox2 = _unique_directory(fox2, "fox_key", "fox_team_id")
 
     bart2 = _rating_directory(bart, "bart")
     kp2 = _rating_directory(kp, "kp")

@@ -231,8 +231,11 @@ def _returning_from_frames(
     w = get_constants(division).returning_prod_weights
     assert prod_prev.schema["player_id"] == roster_curr.schema["player_id"] == pl.Utf8
     prev = prod_prev.with_columns((pl.col("season") + 1).alias("season"))  # describe next season
-    curr_keys = roster_curr.select("season", "team_id", "player_id").with_columns(pl.lit(True).alias("returning"))
-    j = prev.join(curr_keys, on=["season", "team_id", "player_id"], how="left").with_columns(
+    # The roster is a membership set. Multiple listings must not reweight last year's production.
+    curr_keys = (
+        roster_curr.select("season", "team_id", "player_id").unique().with_columns(pl.lit(True).alias("returning"))
+    )
+    j = prev.join(curr_keys, on=["season", "team_id", "player_id"], how="left", validate="m:1").with_columns(
         pl.col("returning").fill_null(False)
     )
     # unit weights deliberately do NOT scale prod_weight here: a constant factor
@@ -246,7 +249,7 @@ def _returning_from_frames(
             pl.col("wp").sum().alias("tot"),
             (pl.col("returning").cast(pl.Int64)).sum().alias("n_returning"),
         )
-        .with_columns((pl.col("ret") / pl.col("tot")).alias("frac"))
+        .with_columns(pl.when(pl.col("tot") > 0).then(pl.col("ret") / pl.col("tot")).alias("frac"))
     )
     wide = agg.pivot(values="frac", index=["season", "team_id"], on="unit")
     for unit, out_col in (("offense", "off_returning"), ("defense", "def_returning")):

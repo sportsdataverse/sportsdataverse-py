@@ -13,10 +13,8 @@ implementation, nothing ported.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-
 # Keep the legacy typing names exported through nba.__init__.
-from typing import TYPE_CHECKING, Optional as Optional, Union as Union
+from typing import TYPE_CHECKING, Callable as Callable, Optional as Optional, Union as Union
 
 import polars as pl
 

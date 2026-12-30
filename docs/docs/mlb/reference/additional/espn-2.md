@@ -32,7 +32,7 @@ parameters. For the richer multi-category web-v3 payload use
 
 **Returns**
 
-A single-row wide DataFrame (polars by default). When `raw=True` returns the raw statistics JSON `dict`.
+A single-row wide DataFrame (polars by default). Counts such as `batting_hits` and rates such as `batting_avg` retain their own Float64 columns with ESPN's numeric values. When `raw=True` returns the raw statistics JSON `dict`.
 
 | col_name | type | description |
 |---|---|---|

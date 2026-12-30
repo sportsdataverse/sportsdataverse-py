@@ -153,7 +153,7 @@ def game_ids_from_gamelog(payload: Any) -> list[str]:
     Lets the per-game sweep enumerate from the persisted capture instead of making
     its own call for the same thing.
     """
-    return [g.zfill(10) for g in _ids_from(payload, "GAME_ID")]
+    return sorted({g.zfill(10) for g in _ids_from(payload, "GAME_ID")})
 
 
 def plan_season(
@@ -309,9 +309,23 @@ class _SeasonCapture:
             self.log(f"season {self.season} {label}: {exc}")
             self.failed += 1
             return None
-        if existed and not is_contentless(payload) and _row_count(payload) == 0 < _row_count(_read_payload(path)):
+        empty = existed and not is_contentless(payload) and _row_count(payload) == 0
+        compare_games = existed and endpoint == "leaguegamelog" and not is_contentless(payload)
+        previous = _read_payload(path) if empty or compare_games else None
+        if empty and _row_count(previous) > 0:
             payload = self._retry_empty(endpoint, kwargs, label)
             if payload is None:
+                self.skipped += 1
+                return None
+        if previous and compare_games:
+            missing = set(game_ids_from_gamelog(previous)).difference(game_ids_from_gamelog(payload))
+            if missing:
+                # The raw archive must contain one actual response. Never
+                # splice rows from different snapshots into a made-up one.
+                sample = ", ".join(sorted(missing)[:10])
+                self.log(
+                    f"season {self.season} {label}: missing {len(missing)} games ({sample}), kept previous capture"
+                )
                 self.skipped += 1
                 return None
         if not write_payload(path, payload):
@@ -380,7 +394,8 @@ def capture_season(
     on first write -- a daily run then indexes the same games forever and still
     exits 0. A refresh that fails, or that still answers with no rows where the
     previous capture had some after ``_EMPTY_REFRESH_RETRIES`` more attempts, keeps
-    the previous capture.
+    the previous capture. A nonempty game log that drops previously captured game IDs
+    is also skipped and reports the missing count and up to ten example IDs.
 
     A refreshed ``commonteamroster`` names today's staff only, so ``refresh`` also keeps
     ``coachingstafflog/{store year}/{team}.json``: every coach the season's captures have

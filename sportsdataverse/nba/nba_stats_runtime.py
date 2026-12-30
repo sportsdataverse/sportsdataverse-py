@@ -260,14 +260,12 @@ def _stats_request(path: str, host: str, params: dict | None) -> tuple[str, str,
     clean: dict = {k: v for k, v in (params or {}).items() if v is not None}
     if "GameID" in clean:
         _normalize_game_id(clean)
-    if path.startswith(("http://", "https://")):
-        url = path
-    else:
-        url = f"https://{host}/stats/{path}"
+    url = path if path.startswith(("http://", "https://")) else f"https://{host}/stats/{path}"
     if "?" in url:
         url = _query_game_id(url, clean)
-    host = urlparse(url).netloc or host
-    endpoint = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
+    parsed = urlparse(url)
+    host = parsed.netloc or host
+    endpoint = parsed.path.rstrip("/").rsplit("/", 1)[-1]
     league = str(clean.get("LeagueID") or ("10" if "wnba" in host else "00"))
     for key in ("Season", "SeasonYear"):
         if isinstance(clean.get(key), _DefaultSeason):  # a wrapper's default: date it for this request

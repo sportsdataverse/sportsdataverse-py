@@ -288,15 +288,15 @@ def _parse_fox_segment(raw: dict[str, Any], segment_id: str) -> list[dict[str, A
 def _merge_fox_segments(raws: dict[str, Any]) -> list[dict[str, Any]]:
     """The rows of every segment, one per game. A game listed twice takes the cfp segment's label."""
     rows: list[dict[str, Any]] = []
-    seen_games: dict[Any, dict[str, Any]] = {}
+    seen_games: dict[str, dict[str, Any]] = {}
     for sid, raw in raws.items():
         for row in _parse_fox_segment(raw, sid):
-            gid = row.get("game_id")
-            if gid is not None and gid in seen_games:
+            gid = str(row.get("game_id") or "").strip()
+            if gid and gid in seen_games:
                 if "-cfp-" in sid:
                     seen_games[gid]["week_label"] = row["week_label"]
                 continue
-            if gid is not None:
+            if gid:
                 seen_games[gid] = row
             rows.append(row)
     return rows

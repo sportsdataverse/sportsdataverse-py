@@ -115,6 +115,13 @@ def test_report_datetime_is_the_title_time(slot: str, expected: dt.datetime) -> 
     assert set(ir.parse_nba_injury_report(_pdf(slot))["report_datetime"]) == {expected}
 
 
+def test_snapshot_time_does_not_overwrite_next_days_game_dates() -> None:
+    report = ir.parse_nba_injury_report(_pdf("2026-01-15_05_30PM"))
+    assert set(report["report_datetime"]) == {dt.datetime(2026, 1, 15, 17, 30)}
+    assert set(report["game_date"]) == {dt.date(2026, 1, 15), dt.date(2026, 1, 16)}
+    assert report["matchup"].null_count() == report["team"].null_count() == 0
+
+
 def test_nine_column_era_keeps_category_and_previous_status() -> None:
     df = ir.parse_nba_injury_report(_pdf("2019-01-15_05PM"))
     assert df["category"].is_not_null().sum() > 50 and df["previous_status"].is_not_null().sum() > 50

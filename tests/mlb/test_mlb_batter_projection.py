@@ -196,3 +196,12 @@ def test_projection_auto_history_all_empty_and_repeated_batter(monkeypatch):
     monkeypatch.setattr(mod, "mlb_expected_stats", lambda *a, **kw: pl.concat([stats, stats.head(1)]))
     with pytest.raises(ValueError, match="repeated batter.*2022"):
         mlb_batter_projection(2025)
+
+
+def test_repeated_player_season_keeps_annual_samples_distinct():
+    history = _observed_history()
+    repeated = pl.concat([history, history.head(1)])
+    assert mlb_batter_projection(2025, history=repeated).equals(mlb_batter_projection(2025, history=history))
+    conflicting = history.head(1).with_columns(history["pa"][1:2])
+    with pytest.raises(ValueError, match="same batter and season"):
+        mlb_batter_projection(2025, history=pl.concat([history, conflicting]))

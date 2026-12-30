@@ -102,9 +102,21 @@ def test_team_page_without_a_roster_is_a_zero_row_roster(monkeypatch) -> None:
     assert dict(frame.schema) == hhs._ROSTER_SCHEMA
 
 
+def test_team_links_follow_the_research_table_when_a_roster_precedes_it():
+    from bs4 import BeautifulSoup
+
+    page = BeautifulSoup(_TEASER, "lxml")
+    links = [row["href"] for row in page.select('tbody a[href*="/team/"]')]
+    assert len(links) == len(set(links)) == 5
+    page.table.insert_before(BeautifulSoup(_ROSTER_PAGE, "lxml").table)
+    assert hhs._team_links(str(page), len(links)) == links
+    assert hhs._team_links(_TEASER, len(links) - 1) is None
+
+
 def test_roster_schema_is_what_a_real_roster_page_parses_to(monkeypatch) -> None:
     monkeypatch.setattr(hhs, "_page", lambda *a, **k: _ROSTER_PAGE)
     frame = hhs.herhoopstats_team_roster("/stats/ncaa/team/x/")
     assert frame.height == 3
+    assert frame["player"].to_list() == ["Raven Johnson", "Te-Hina Paopao", "Bree Hall"]
     assert dict(frame.schema) == hhs._ROSTER_SCHEMA
     assert isinstance(frame, pl.DataFrame)

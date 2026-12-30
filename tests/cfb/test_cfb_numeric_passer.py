@@ -39,7 +39,12 @@ def test_summers_matches_the_roster_and_the_entire_passing_line():
     original = frame.with_columns(
         pl.when(target).then(None).otherwise(pl.col(c)).alias(c) for c in ("passer_player_name", "passer_player_id")
     )
-    for partial, players in [(original, []), (original.filter(pl.col("id") != 292480221022), roster)]:
+    absent_id = original.with_columns(pl.when(pl.col("id") != 292480221022).then(pl.col("id")))
+    for partial, players in [
+        (original, []),
+        (original.filter(pl.col("id") != 292480221022), roster),
+        (absent_id, roster),
+    ]:
         assert _fill_sole_passer(partial, box, players).filter(target)["passer_player_name"].null_count() == 2
 
 
