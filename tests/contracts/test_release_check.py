@@ -163,3 +163,35 @@ def test_release_bundle_checks_player_reference_columns(bundle, tmp_path):
         receipt["inputs"][role]["schema"].pop()
         path.write_text(json.dumps(receipt))
         assert release_bundle.main(command) == 2
+
+
+@pytest.mark.parametrize("damage", ["lost-keys", "team-counts", "controls", "status", "inventory"])
+def test_replay_checks_coverage_files(bundle, tmp_path, damage):
+    import shutil
+    from tools.validation.release_bundle import main as verify
+
+    data, args = bundle
+    data.slice(1).write_parquet(tmp_path / "candidate")
+    assert main(args) == 1
+    out = tmp_path / "out"
+    path = out / "manifest.json"
+    meta = json.loads(path.read_bytes())
+    saved = out / "inputs"
+    saved.mkdir()
+    for role in meta["inputs"]:
+        shutil.copyfile(tmp_path / role, saved / (role + ".parquet"))
+    command = ["--expect", meta["dataset"], "--reports", str(out), "--verify-inputs"]
+    assert verify(command) == 1
+    if damage == "status":
+        meta["status"] = "clean"
+    elif damage == "controls":
+        meta["controls"] = []
+    elif damage == "inventory":
+        (out / "lost-keys.parquet").unlink()
+        del meta["outputs"]["lost-keys.parquet"]
+    else:
+        file = out / (damage + ".parquet")
+        pl.read_parquet(file).clear().write_parquet(file)
+        meta["outputs"][file.name] = hashlib.sha256(file.read_bytes()).hexdigest()
+    path.write_text(json.dumps(meta))
+    assert verify(command) == 2

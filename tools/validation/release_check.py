@@ -123,29 +123,49 @@ def reconcile_inputs(frames: dict[str, pl.DataFrame], stats: list[str], player: 
     return issues
 
 
-def _compare(args: argparse.Namespace) -> _Comparison:
-    frames, inputs = _load(args)
-    controls = []
-    if inputs["candidate"]["schema"] != inputs["baseline"]["schema"]:
-        controls.append("schema_changed")
-    if args.readback and inputs["candidate"]["sha256"] != inputs["readback"]["sha256"]:
-        controls.append("readback_mismatch")
-    issues = reconcile_inputs(frames, args.stats, args.player)
-    changes = finding_changes(issues)
-    args.out.mkdir(parents=True, exist_ok=False)
-    changes.write_parquet(args.out / "finding-changes.parquet")
-    keys = ["game_id", "team_id"] + (["player_id"] if args.player else [])
+def coverage_tables(frames: dict[str, pl.DataFrame], player: bool) -> dict[str, pl.DataFrame]:
+    """Preserve each missing key and incomplete matchup for independent replay."""
+    tables = {}
+    keys = ["game_id", "team_id"] + (["player_id"] if player else [])
     # Dropping the same player from both sources is invisible to a plain
     # candidate/official join. Preserve every disappearing baseline key.
     lost = frames["baseline"].select(keys).unique().join(frames["candidate"].select(keys), on=keys, how="anti")
     if lost.height:
-        controls.append("lost_baseline_keys")
-        lost.sort(keys).write_parquet(args.out / "lost-keys.parquet")
+        tables["lost-keys.parquet"] = lost.sort(keys)
     sides = frames["candidate"].group_by("game_id").agg(pl.col("team_id").drop_nulls().n_unique().alias("teams"))
     incomplete = sides.filter(pl.col("teams") != 2)
     if incomplete.height:
+        tables["team-counts.parquet"] = incomplete.sort("game_id")
+    return tables
+
+
+def coverage_controls(changed_schema: bool, different_bytes: bool, tables: dict[str, pl.DataFrame]) -> list[str]:
+    controls = []
+    if changed_schema:
+        controls.append("schema_changed")
+    if different_bytes:
+        controls.append("readback_mismatch")
+    if "lost-keys.parquet" in tables:
+        controls.append("lost_baseline_keys")
+    if "team-counts.parquet" in tables:
         controls.append("unexpected_team_count")
-        incomplete.sort("game_id").write_parquet(args.out / "team-counts.parquet")
+    return controls
+
+
+def _compare(args: argparse.Namespace) -> _Comparison:
+    frames, inputs = _load(args)
+    controls_by_file = coverage_tables(frames, args.player)
+    controls = coverage_controls(
+        inputs["candidate"]["schema"] != inputs["baseline"]["schema"],
+        "readback" in inputs and inputs["candidate"]["sha256"] != inputs["readback"]["sha256"],
+        controls_by_file,
+    )
+    issues = reconcile_inputs(frames, args.stats, args.player)
+    changes = finding_changes(issues)
+    args.out.mkdir(parents=True, exist_ok=False)
+    changes.write_parquet(args.out / "finding-changes.parquet")
+    for name, frame in controls_by_file.items():
+        frame.write_parquet(args.out / name)
     counts = {name: save(args.out / f"{name}.parquet", rows) for name, rows in issues.items()}
     return {
         "version": 1,

@@ -309,7 +309,7 @@ def _check_grade(label: str, grade: dict) -> None:
             raise ValueError(f"invalid statistic for {label}")
         n, nz, diff = metric.get("n"), metric.get("nonzero_n"), misses.get(stat, 0)
         # Any difference implies at least one side was nonzero.
-        if any(type(v) is not int for v in (n, nz, diff)) or not 0 <= diff <= nz <= n or not n:
+        if type(n) is not int or type(nz) is not int or type(diff) is not int or not 0 <= diff <= nz <= n or not n:
             raise ValueError(f"invalid counts for {label}.{stat}")
         _check_rate(metric.get("exact_pct"), n, diff, f"{label}.{stat}")
         _check_rate(metric.get("nonzero_exact_pct"), nz, diff, f"{label}.{stat}")
@@ -382,7 +382,7 @@ def _detail_sources(report: dict) -> dict:
         return report["sources"]
     if report["detail_format"] != "sha256":
         raise ValueError("unknown detail format")
-    samples = {name: {"levels": {"team": {}, "player": {}}} for name in ESPN_BASKETBALL}
+    samples: dict[str, dict] = {name: {"levels": {"team": {}, "player": {}}} for name in ESPN_BASKETBALL}
     return {**report["sources"], **samples}
 
 
@@ -451,7 +451,7 @@ def _game_evidence(run: dict, audit: Audit, files: list[dict], directory: Path, 
             pending.append(name)
         results[name] = {"status": status}
 
-    evidence = {"sources": results}
+    evidence: dict = {"sources": results}
     if not pending:
         return evidence
     rid = run["id"]
@@ -557,7 +557,7 @@ def _run_issues(run: dict) -> list[str]:
 
 def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
     directory.mkdir(parents=True, exist_ok=True)
-    entries = []
+    entries: list[dict] = []
     paths = []
     seen = set()
     seen_runs: set[int] = set()
@@ -569,7 +569,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
             "schedule",
         ):
             raise ValueError("expected scheduled validation on main")
-        entry = {"run": run.get("id"), "revision": run.get("head_sha"), "created": run.get("created_at")}
+        entry: dict = {"run": run.get("id"), "revision": run.get("head_sha"), "created": run.get("created_at")}
         entries.append(entry)
         if not has_attempt(run) or not isinstance(run.get("created_at"), str):
             entry["unverified"] = "invalid run identity, attempt or creation time"

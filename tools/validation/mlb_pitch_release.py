@@ -34,7 +34,7 @@ def _validate(frame: pl.DataFrame, season: int) -> dict:
     for key in KEYS:
         values = frame[key]
         minimum = 0 if key == "at_bat_index" else 1
-        if not values.dtype.is_integer() or values.null_count() or values.min() < minimum:
+        if not values.dtype.is_integer() or values.null_count() or (values < minimum).any():
             raise ValueError(f"Invalid {key}")
     if frame.select(KEYS).is_duplicated().any():
         raise ValueError("Duplicate game, plate appearance and pitch key")
@@ -51,9 +51,9 @@ def _validate(frame: pl.DataFrame, season: int) -> dict:
         if not values.dtype.is_integer() or values.null_count():
             raise ValueError(f"Missing or non-integer {key}")
         if key in MATCHUP:
-            if values.min() < 1:
+            if (values < 1).any():
                 raise ValueError(f"Invalid {key}")
-        elif values.min() < 0 or values.max() > LIMITS[key]:
+        elif (values < 0).any() or (values > LIMITS[key]).any():
             raise ValueError(f"Invalid {key}")
     if set(MATCHUP) <= set(frame.columns) and (frame["batter_id"] == frame["pitcher_id"]).any():
         raise ValueError("Pitcher and batter must differ")

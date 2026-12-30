@@ -99,6 +99,12 @@ def test_unidentified_dnps_do_not_create_roster_gaps_or_conflicting_identities(t
                         "free_throws_made",
                         "free_throws_attempted",
                         "assists",
+                        "steals",
+                        "blocks",
+                        "offensive_rebounds",
+                        "defensive_rebounds",
+                        "rebounds",
+                        "turnovers",
                     )
                 ],
             )
@@ -654,3 +660,23 @@ def test_partial_player_totals_reveal_impossible_known_subtotals(tmp_path, field
     for label in labels:
         row = findings[f"player_box.known_{label}_above_team"]["examples"][0]
         assert row["observed"] > row["expected"]
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_defensive_counts_and_unassigned_team_credits(tmp_path, league):
+    args = _bundle(tmp_path, league)
+    path = args[2] / "player_box.parquet"
+    frame = pl.read_parquet(path)
+    first = frame.filter(~pl.col("did_not_play")).row(0, named=True)
+    mask = (pl.col("game_id") == first["game_id"]) & (pl.col("athlete_id") == first["athlete_id"])
+    frame.with_columns(
+        (pl.col(k) + pl.when(mask).then(100).otherwise(0)).alias(k)
+        for k in ("steals", "blocks", "turnovers", "offensive_rebounds", "defensive_rebounds")
+    ).write_parquet(path)
+    findings = audit(*args)["findings"]
+    for k in ("steals", "blocks"):
+        assert findings["player_box." + k]["mismatched_sides"] == 1
+    for k in ("turnovers", "offensive_rebounds", "defensive_rebounds"):
+        assert findings[f"player_box.known_{k}_above_team"]["rows"] == 1
+    assert findings["player_box.rebound_identity"]["rows"] == 1
+    assert "team_box.rebound_identity" not in findings

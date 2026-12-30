@@ -321,3 +321,34 @@ def test_movement_requires_consistent_related_readings(tmp_path, field, value, r
     ).write_parquet(path)
     with pytest.raises(ValueError, match=reason):
         review(path, "skater", 2024, 2)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("games_above_900", 2, "exceed appearances"),
+        ("shots_against_5v5", 36, "shots exceed total"),
+        ("save_pct_5v5", 0.92, "inconsistent with counts"),  # nonintegral number of saves
+        ("save_pct_5v5", 0.5, "inconsistent with counts"),  # 14 goals exceed all-strength goals
+        ("save_pct_5v5", None, "incomplete 5v5"),
+        ("shots_against_5v5", 0, "without shots"),
+    ],
+)
+def test_goalie_strength_and_appearance_limits(tmp_path, field, value, reason):
+    _, rows = _season("goalie")
+    path = tmp_path / "goalie.parquet"
+    rows.with_columns(
+        pl.when(pl.col("player_id") == 8476876).then(value).otherwise(pl.col(field)).alias(field)
+    ).write_parquet(path)
+    with pytest.raises(ValueError, match=reason):
+        review(path, "goalie", 2024, 2)
+
+
+def test_fractional_five_on_five_shots_cannot_match_by_cast(tmp_path):
+    source, rows = _season("goalie")
+    path = tmp_path / "goalie.parquet"
+    rows.write_parquet(path)
+    page = source["pages"]["goalie"]["8476876"]["goalie-5v5-detail"]
+    page["savePctg5v5Details"]["shots"]["value"] += 0.25
+    with pytest.raises(ValueError, match="capture type for shots_against_5v5"):
+        review(path, "goalie", 2024, 2, _sidecar(tmp_path, source))
