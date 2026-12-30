@@ -512,22 +512,19 @@ def get_team_raw_from_per_game(team: TeamDetail, field: str) -> SideValues:
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    sum_off_w = sum_off_wx = sum_def_w = sum_def_wx = 0.0
+    return {side: _raw_side(team, field, side) or 0.0 for side in ("off", "def")}
+
+
+def _raw_side(team: TeamDetail, field: str, side: str) -> float | None:
+    """Keep an unavailable side distinct from a measured zero until aggregation."""
+    total_weight = weighted = 0.0
     for opp in _opponents(team):
-        raw_off = get_per_game_raw(opp, field, "off")
-        raw_def = get_per_game_raw(opp, field, "def")
-        w_off = get_game_weight(opp, field, "off")
-        w_def = get_game_weight(opp, field, "def")
-        if raw_off is not None and w_off > 0:
-            sum_off_w += w_off
-            sum_off_wx += w_off * raw_off
-        if raw_def is not None and w_def > 0:
-            sum_def_w += w_def
-            sum_def_wx += w_def * raw_def
-    return {
-        "off": sum_off_wx / sum_off_w if sum_off_w > 0 else 0.0,
-        "def": sum_def_wx / sum_def_w if sum_def_w > 0 else 0.0,
-    }
+        raw = get_per_game_raw(opp, field, side)
+        weight = get_game_weight(opp, field, side)
+        if raw is not None and weight > 0:
+            total_weight += weight
+            weighted += weight * raw
+    return weighted / total_weight if total_weight > 0 else None
 
 
 def compute_opponent_strengths(
@@ -544,7 +541,8 @@ def compute_opponent_strengths(
     opponent value is its current adjusted value, falling back to its raw
     per-game value when no adjustment exists yet. Games whose opponent is not
     in ``team_by_name`` (or whose off+def weights are both ``<= 0``) are
-    skipped.
+    skipped. An opponent side with neither an adjustment nor any measured
+    attempts contributes no weight to that side's average.
 
     Args:
         team: The team whose schedule is being summarized.
@@ -590,16 +588,14 @@ def compute_opponent_strengths(
             opp_adj = adj_values.get(opp_name)
             opp_def_x = _adj_side(opp_adj, field, "def")
             if opp_def_x is None:
-                opp_def_x = get_team_raw_from_per_game(opp_team, field)["def"]
+                opp_def_x = _raw_side(opp_team, field, "def")
             opp_off_x = _adj_side(opp_adj, field, "off")
             if opp_off_x is None:
-                opp_off_x = get_team_raw_from_per_game(opp_team, field)["off"]
-            # (TS ``typeof oppDefX === "number"`` guard is always true here --
-            # the raw fallback guarantees a float -- so it is elided.)
-            if w_off > 0:
+                opp_off_x = _raw_side(opp_team, field, "off")
+            if w_off > 0 and opp_def_x is not None:
                 weighted_opp_def += w_off * opp_def_x
                 sum_off_weight += w_off
-            if w_def > 0:
+            if w_def > 0 and opp_off_x is not None:
                 weighted_opp_off += w_def * opp_off_x
                 sum_def_weight += w_def
         result[field] = {

@@ -105,6 +105,7 @@ See Also:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, replace
 from collections.abc import Callable
 
@@ -173,7 +174,8 @@ def _v0_ncaa_id_finder(row: Tag) -> str | None:
     href = a.get("href")
     if href is None:
         return None
-    return str(href).split("stats_player_seq=")[-1]
+    match = re.search(r"[?&]stats_player_seq=(\d+)(?:[&#]|$)", str(href))
+    return match.group(1) if match else None
 
 
 def _v0_number_finder(row: Tag) -> str | None:
@@ -250,7 +252,8 @@ def _v1_ncaa_id_finder(row: Tag) -> str | None:
     href = a.get("href")
     if href is None:
         return None
-    return str(href).split("/")[-1]
+    match = re.search(r"/players/(\d+)/?(?:[?#]|$)", str(href))
+    return match.group(1) if match else None
 
 
 def _v1_number_finder(row: Tag) -> str | None:

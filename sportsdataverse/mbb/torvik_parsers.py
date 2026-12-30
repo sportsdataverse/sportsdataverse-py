@@ -186,16 +186,18 @@ def _reject_html(text: str, what: str) -> None:
 
 
 def _positional_frame(rows: list[list], cols: list[str], strs: set, ints: set) -> pl.DataFrame:
-    """Build a typed frame from positional rows; extra cells keep ``field_<n>`` names."""
+    """Keep each scalar in its source column, padding short rows and malformed cells with nulls."""
     schema: dict[str, Any] = {c: pl.Utf8 if c in strs else pl.Int64 if c in ints else pl.Float64 for c in cols}
-    width = max([len(r) for r in rows], default=0)
+    width = max(map(len, rows), default=0)
     for i in range(len(cols), width):
         schema[f"field_{i}"] = pl.Utf8
     data = {}
     for i, (name, dt) in enumerate(schema.items()):
         vals = [r[i] if i < len(r) else None for r in rows]
         if dt == pl.Utf8:
-            vals = [None if v is None else str(v) for v in vals]
+            vals = [str(v) if isinstance(v, (int, float, str)) else None for v in vals]
+        else:
+            vals = [v.strip() if isinstance(v, str) else v if isinstance(v, (int, float)) else None for v in vals]
         # strict=False: Torvik mixes int and float cells in numeric columns
         data[name] = pl.Series(name, vals, dtype=dt, strict=False)
     return pl.DataFrame(data, schema=schema)
