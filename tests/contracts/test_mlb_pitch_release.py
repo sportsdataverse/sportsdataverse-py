@@ -304,3 +304,35 @@ def test_plate_appearance_score_evidence_cannot_borrow_the_inning_total(problem,
     else:
         live["boxscore"]["teams"]["away"]["teamStats"]["batting"]["rbi"] += 1
     assert reason in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    "damage,problem",
+    [
+        ("duplicate", "playId"),
+        ("missing", "playId"),
+        ("mislabeled", "outcome flags"),
+        ("unknown", "Ambiguous"),
+        ("conflict", "Ambiguous"),
+        ("swap", "balls disagree"),
+    ],
+)
+def test_pitch_identity_and_split_cannot_hide_behind_pitch_totals(damage, problem):
+    feed, pitches = _capture()
+    first, second = [
+        ev for play in feed["liveData"]["plays"]["allPlays"] for ev in play["playEvents"] if ev["isPitch"]
+    ][:2]
+    if damage == "duplicate":
+        second["playId"] = first["playId"]
+    elif damage == "missing":
+        del first["playId"]
+    elif damage == "mislabeled":
+        first["details"].update(isInPlay=True, isStrike=False)
+    elif damage == "unknown":
+        first["details"]["isInPlay"] = 0
+    elif damage == "conflict":
+        first["details"]["isBall"] = True
+    else:
+        first["details"].update(isBall=True, isStrike=False, code="B")
+        first["details"]["call"]["code"] = "B"
+    assert problem in _invalid_source(feed, pitches)
