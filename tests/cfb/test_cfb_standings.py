@@ -1219,3 +1219,12 @@ class TestPac12_2026:
         assert order(2025, tiebreaker_data=cfp)[0][0] == "A"
         # Without the CFP ranking the rung is skipped (noted) and the coin decides.
         assert any("Pac-12: cfp_ranking skipped" in n for n in order(2026)[1])
+
+
+def test_real_schedule_keeps_standings_inputs_across_dataframe_types():
+    source = Path(__file__).parents[1] / "fixtures/cfb_package_schedule/schedule_2024_slice.parquet"
+    games = pl.read_parquet(source)
+    expected = cfb_games_from_schedule(games)
+    assert expected.height == 55
+    assert expected.select("home_team", "away_team", "result").row(0) == ("Arkansas", "Ole Miss", -32.0)
+    assert cfb_games_from_schedule(games.to_pandas()).equals(expected)

@@ -144,3 +144,16 @@ def test_training_targets_keep_the_team_feature_order(frames):
     rows[1].game.totals["passing_yards"] = float("nan")
     with pytest.raises(ValueError, match="finite passing_yards"):
         _actual(rows, "passing_yards")
+
+
+@pytest.mark.parametrize("shift", [-1, 1])
+def test_player_frame_rejects_misaligned_team_predictions(frames, shift):
+    rows = [row for row in yards._projection_rows(yards._team_games(**frames)) if row.game.week == WEEK]
+    assert len(rows) > 1
+    params = yards._load_params()
+    predictions = yards._project_teams(rows, params)
+    mismatched = {
+        stat: values[:-1] if shift < 0 else np.append(values, values[-1]) for stat, values in predictions.items()
+    }
+    with pytest.raises(ValueError, match="zip"):
+        yards._player_frame(rows, mismatched, params, {})

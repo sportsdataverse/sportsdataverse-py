@@ -407,3 +407,20 @@ def test_archived_coverage_checks_allow_legacy_but_reject_partial_counts(rush_ro
     del level["rebuilt_only_rows"]
     with pytest.raises(ValueError, match="coverage"):
         _check_grade("player", level)
+
+
+def test_bad_statistics_are_isolated_per_level(rush_rows):
+    team = rush_rows.drop("player_id")
+    for bad, stats, why in [
+        (rush_rows, [], "missing statistic"),
+        (rush_rows, ["rush_yards"] * 2, "overlapping"),
+        (rush_rows, ["game_id"], "overlapping"),
+        (rush_rows.drop("rush_yards"), ["rush_yards"], "missing"),
+        (rush_rows.with_columns(rush_yards=pl.lit(False)), ["rush_yards"], "type"),
+        (rush_rows.with_columns(rush_yards=pl.col("rush_yards") + 0.5), ["rush_yards"], "whole number"),
+        (rush_rows.with_columns(rush_yards=pl.lit(float("inf"))), ["rush_yards"], "whole number"),
+    ]:
+        for pair in [(bad, rush_rows), (rush_rows, bad)]:
+            result = box_report.grade({"player": (*pair, stats), "team": (team, team, ["rush_yards"])})
+            assert why in result["player"]["error"]
+            assert result["team"]["games"] == 2

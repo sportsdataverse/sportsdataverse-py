@@ -182,6 +182,34 @@ def _invalid_count(stat: str, *, player: bool) -> pl.Expr:
     return dnp.is_null() | (~dnp & invalid) | (dnp & (value.fill_null(0) != 0))
 
 
+def _partial_scores(findings: dict, name: str, frame: pl.DataFrame, counts: dict[str, pl.Expr]) -> None:
+    """Bound a partial scoring line using only known, nonnegative counts."""
+    score = pl.col("points" if name == "player_box" else "team_score").cast(pl.Int128)
+    unknown = pl.lit(None, dtype=pl.Int128)
+    made, threes, free = (counts.get(key, unknown) for key in (_FGM, _THREES, _FTM))
+    partial = made.is_null() | threes.is_null() | free.is_null()
+    shooting = [value.fill_null(0) >= 0 for key, value in counts.items() if key != "assists"]
+    if not shooting:
+        return
+    valid = pl.all_horizontal(shooting)
+    lines = frame.filter(partial & valid & (score >= 0))
+    if lines.is_empty():
+        return
+    # A three is also a field goal. When threes are unknown, at most every basket was a three.
+    minimum = 2 * pl.coalesce(made, threes, 0) + threes.fill_null(0) + free.fill_null(0)
+    baskets = pl.coalesce(made, counts.get(_FGA, unknown))
+    max_threes = pl.min_horizontal(baskets, pl.coalesce(threes, counts.get(_THREE_ATT, unknown)))
+    maximum = 2 * baskets + max_threes + pl.coalesce(free, counts.get(_FTA, unknown))
+    outside = lines.filter((score < minimum) | (score > maximum)).with_columns(
+        observed=score, expected=pl.when(score < minimum).then(minimum).otherwise(maximum)
+    )
+    _flag(findings, f"{name}.outside_scoring_bounds", outside)
+    # With only FGM absent, the score minus free throws and the three-point bonus must be even.
+    residual = score - free - threes
+    odd = lines.filter(made.is_null() & (residual % 2 != 0)).with_columns(observed=residual)
+    _flag(findings, f"{name}.odd_field_goal_points", odd)
+
+
 def _check_shots(findings: dict, name: str, frame: pl.DataFrame) -> None:
     """Check each line independently, even if errors cancel in the game totals."""
     player = name == "player_box"
@@ -192,6 +220,7 @@ def _check_shots(findings: dict, name: str, frame: pl.DataFrame) -> None:
 
     # Widen before arithmetic so a corrupt integer cannot wrap to a plausible score.
     counts = {key: pl.col(key).cast(pl.Int128) for key in _COUNTS if key in frame}
+    _partial_scores(findings, name, frame, counts)
     for made, attempts in ((_FGM, _FGA), (_THREES, _THREE_ATT), (_FTM, _FTA), (_THREES, _FGM), (_THREE_ATT, _FGA)):
         if made in counts and attempts in counts:
             bad = frame.filter(counts[made] > counts[attempts]).with_columns(
@@ -249,6 +278,25 @@ def _player_totals(
             findings[label].update(unverified_sides=count, mismatched_sides=bad.height - count)
 
 
+def _check_assists(findings: dict, players: pl.DataFrame, teams: pl.DataFrame) -> None:
+    """One player cannot assist their own baskets, even if the team total is plausible."""
+    if not all(_FGM in frame and "assists" in frame for frame in (teams, players)):
+        return
+    verified = teams.filter(~pl.struct(_SIDE).is_duplicated() & pl.col("assists").is_between(0, pl.col(_FGM))).select(
+        *_SIDE, team_makes=_FGM
+    )
+    eligible = players.filter(~pl.col("did_not_play") & pl.col("identified"))
+    other_makes = pl.col("team_makes").cast(pl.Int128) - pl.col(_FGM).cast(pl.Int128)
+    impossible = eligible.join(verified, on=_SIDE).filter(
+        pl.col(_FGM).is_between(0, pl.col("team_makes")) & (pl.col("assists") > other_makes)
+    )
+    _flag(
+        findings,
+        "player_box.assists_above_teammate_makes",
+        impossible.with_columns(observed=pl.col("assists"), expected=other_makes),
+    )
+
+
 def _player_scores(
     findings: dict, players: pl.DataFrame, sides: pl.DataFrame, teams: pl.DataFrame, missing: pl.DataFrame | None
 ) -> None:
@@ -264,6 +312,7 @@ def _player_scores(
     valid = _valid_key(_PERSON)
     unique = valid & (valid.sum().over("game_id", "athlete_id") == 1)
     identified = players.with_columns(unique.alias("identified"))
+    _check_assists(findings, identified, teams)
     participant = ~dnp & pl.col("identified")
     covered = (participant.sum() >= 5) & ~(~dnp & ~pl.col("identified")).any()
     if missing is not None and not missing.is_empty():
@@ -273,12 +322,15 @@ def _player_scores(
     _player_totals(findings, identified, teams, sides, participant, covered)
     totals = identified.group_by(_SIDE).agg(
         participant.sum().alias("players"),
+        points.cast(pl.Int128).filter(participant & ~invalid).sum().alias("observed"),
         pl.when(covered & ~invalid.any()).then(points.cast(pl.Int128).filter(participant).sum()).alias("points"),
     )
     _flag(findings, "player_box.incomplete", totals.filter(pl.col("players") < 5))
     bad = sides.join(totals, on=_SIDE, how="left").filter(points.ne_missing(pl.col("expected")))
     if not bad.is_empty():
-        _flag(findings, "player_box.points", bad)
+        excess = bad.filter(points.is_null() & (pl.col("observed") > pl.col("expected")))
+        _flag(findings, "player_box.known_points_above_final", excess)
+        _flag(findings, "player_box.points", bad.drop("observed"))
         unknown = bad["points"].null_count()
         findings["player_box.points"].update(unverified_sides=unknown, mismatched_sides=bad.height - unknown)
 
@@ -320,7 +372,9 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
     missing = None
     if "game_rosters" in data:
         missing = _missing_people(findings, "player_box", people["game_rosters"], people["player_box"])
-        _missing_people(findings, "game_rosters", people["player_box"], people["game_rosters"])
+        absent = _missing_people(findings, "game_rosters", people["player_box"], people["game_rosters"])
+        # An active player missing from the game roster leaves that side's totals unverified.
+        missing = pl.concat([missing.select(_SIDE), absent.filter(~pl.col("did_not_play")).select(_SIDE)])
         _missing_people(findings, "rosters", people["game_rosters"], people["rosters"])
     _player_scores(findings, data["player_box"], sides, data["team_box"], missing)
     _play_scores(findings, games, sides, data["pbp"])

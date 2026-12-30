@@ -482,3 +482,12 @@ def test_game_fields_cannot_replace_bracket_identity():
     assert row["series_home_team_id"] == int(series["homeTeamId"])
     assert row["game_series_home_team_id"] == int(series["awayTeamId"])
     assert row["away_team_result"] is None
+
+
+def test_oversized_game_id_does_not_drop_neighboring_games():
+    raw = _load("games.json")
+    expected = P.parse_nationalleague_games(raw)
+    raw[0]["gameId"] = str(raw[0]["gameId"]) * 2
+    actual = P.parse_nationalleague_games(raw)
+    assert actual["game_id"][0] is None
+    assert actual.slice(1).equals(expected.slice(1))

@@ -119,3 +119,15 @@ def test_cfb_field_position_empty(monkeypatch):
     monkeypatch.setattr(m, "load_cfb_pbp", lambda s, **k: pl.DataFrame())
     out = m.cfb_field_position([1999])
     assert out.height == 0 and "fp_margin" in out.columns
+
+
+def test_missing_drive_inputs_return_the_same_schema_as_no_plays():
+    from pathlib import Path
+
+    path = Path(__file__).parents[1] / "fixtures" / "cfb_advanced" / "pbp_slice_2021.parquet"
+    plays = pl.read_parquet(path, n_rows=100)
+    assert not m._drives_from_pbp(plays, exclude_garbage=False).is_empty()
+    expected = m._drives_from_pbp(plays.clear())
+    assert expected.is_empty()
+    for column in m._DRIVES_REQUIRED:
+        assert m._drives_from_pbp(plays.drop(column)).schema == expected.schema

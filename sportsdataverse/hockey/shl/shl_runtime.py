@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import functools
 import re
-from typing import Any, Union
+from typing import Any, TypeAlias
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -189,9 +189,12 @@ def _resolve(season: Any, game_type: Any) -> dict[str, str]:
     """The uuids of (END-year ``season``, ``game_type``); ``NoDataError`` when layout-info has none."""
     gtype = str(game_type or "regular")
     try:
+        if isinstance(season, bool) or (isinstance(season, float) and not season.is_integer()):
+            raise ValueError
         key = (int(season), gtype)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise ValueError(f"season must be an END year such as 2026; got {season!r}") from None
+    directory: dict[tuple[int, str], dict[str, str]]
     directory, _ = _directory()
     if key not in directory:
         seasons = sorted({s for s, _ in directory})
@@ -351,7 +354,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> Any:
     return raw
 
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 
 
 def shl_player_crosswalk(season: int, game_type: str = "regular", *, return_as_pandas: bool = False) -> Frame:

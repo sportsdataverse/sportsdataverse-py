@@ -1092,3 +1092,9 @@ def test_adapter_error_on_twin_propagates_without_replaying_primary(monkeypatch)
     with pytest.raises(AttributeError, match="adapter error"):
         download(_SITE, num_retries=3)
     assert (calls, sleeps) == ([_SITE, _WEB], [])
+
+
+def test_empty_keys_have_an_empty_camel_case_form() -> None:
+    from sportsdataverse.dl_utils import camelize
+
+    assert camelize("") == camelize("", uppercase_first_letter=False) == ""

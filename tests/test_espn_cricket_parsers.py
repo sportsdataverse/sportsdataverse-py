@@ -197,3 +197,17 @@ def test_scoreboard_uses_only_the_first_explicit_match_for_each_side():
     assert result["home_score"] is None
     assert str(result["away_team_id"]) == away["team"]["id"]
     assert result["away_score"] == away["score"]
+
+
+def test_matchcards_drop_null_placeholders_without_losing_other_players():
+    from sportsdataverse.cricket.cricket_espn_parsers import parse_cricket_summary
+
+    raw = _load("8048", "site-v2", "summary")
+    expected = parse_cricket_summary(raw)
+    for card in raw["matchcards"]:
+        card["playerDetails"].insert(1, None)
+    raw["matchcards"].insert(0, None)
+    actual = parse_cricket_summary(raw)
+    for section in ("matchcards_batting", "matchcards_bowling", "matchcards_partnerships"):
+        assert expected[section].height > 0
+        assert actual[section].equals(expected[section])

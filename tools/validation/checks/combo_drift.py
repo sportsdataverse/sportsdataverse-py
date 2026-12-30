@@ -73,9 +73,7 @@ def _signature_expr(type_col: str, flags: tuple[str, ...]) -> pl.Expr:
     """
     parts: list[pl.Expr] = [pl.col(type_col).fill_null("<null>")]
     for flag in flags:
-        parts.append(
-            pl.when(pl.col(flag) == True).then(pl.lit("1")).otherwise(pl.lit("0"))  # noqa: E712
-        )
+        parts.append(pl.col(flag).cast(pl.UInt8).fill_null(0).cast(pl.String))
     return pl.concat_str(parts, separator=_SEP).alias("_combo")
 
 
@@ -87,26 +85,93 @@ def load_snapshot(dataset: str) -> dict | None:
     path = snapshot_path(dataset)
     if not path.exists():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    snapshot = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+    _check_snapshot(dataset, snapshot)
+    return snapshot
+
+
+def _unique(pairs: list[tuple[str, object]]) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate snapshot key")
+    return result
+
+
+def _check_snapshot(dataset: str, snap: dict) -> None:
+    type_col, flags = SIGNATURES[dataset]
+    if not isinstance(snap, dict) or not isinstance(snap.get("combos"), dict) or not snap["combos"]:
+        raise ValueError("snapshot contains no combinations")
+    if snap.get("dataset") != dataset or snap.get("type_column") != type_col or snap.get("flags") != list(flags):
+        raise ValueError("snapshot does not match the registered signature")
+    total = 0
+    for key, row in snap["combos"].items():
+        label, *bits = key.split(_SEP)
+        if not label.strip() or len(bits) != len(flags) or set(bits) - {"0", "1"}:
+            raise ValueError("invalid combination signature")
+        if not isinstance(row, dict) or type(row.get("n")) is not int or row["n"] <= 0:
+            raise ValueError("invalid combination count")
+        if dataset == "cfb_pbp" or "first" in row or "last" in row:
+            if type(row.get("first")) is not int or type(row.get("last")) is not int or row["first"] > row["last"]:
+                raise ValueError("invalid combination season span")
+        total += row["n"]
+    if type(snap.get("n_rows")) is not int or total != snap["n_rows"]:
+        raise ValueError("combination counts do not reconcile with snapshot rows")
+
+
+def _valid_rows(dataset: str, frame: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
+    """Preserve valid rows when an integer flag carries a nonbinary code."""
+    type_col, flags = SIGNATURES[dataset]
+    if frame.is_empty():
+        raise ValueError("empty play frame")
+    schema = frame.schema
+    if schema.get(type_col) != pl.String:
+        raise ValueError(f"missing or invalid play type column {type_col}")
+    label = pl.col(type_col)
+    invalid = {
+        type_col: label.is_null()
+        | (label.str.strip_chars() == "")
+        | label.str.contains(_SEP, literal=True)
+        | (label == "<null>")
+    }
+    for flag in flags:
+        dtype = schema.get(flag)
+        if dtype in (pl.Boolean, pl.Null):
+            continue
+        if dtype is None or not dtype.is_integer():
+            raise ValueError(f"missing or invalid flag column {flag}")
+        invalid[flag] = ~pl.col(flag).is_in([0, 1]).fill_null(True)
+    if "season" in schema:
+        if not schema["season"].is_integer():
+            raise ValueError("invalid season column")
+        invalid["season"] = pl.col("season").is_null()
+    mask = frame.select(pl.any_horizontal(list(invalid.values()))).to_series()
+    if not mask.any():
+        return frame, {}
+    return frame.filter(~mask), {
+        "invalid_rows": int(mask.sum()),
+        "invalid_columns": [column for column, expr in invalid.items() if frame.select(expr.any()).item()],
+    }
+
+
+def _counts(frame: pl.DataFrame) -> list[pl.Expr]:
+    agg = [pl.len().alias("n")]
+    if "season" in frame.columns:
+        agg += [pl.col("season").min().alias("first"), pl.col("season").max().alias("last")]
+    return agg
 
 
 def build_snapshot(dataset: str, frame: pl.DataFrame) -> dict:
     """Compute the full combination inventory for a frame."""
     type_col, flags = SIGNATURES[dataset]
-    usable = [f for f in flags if f in frame.columns]
-    agg = [pl.len().alias("n")]
-    if "season" in frame.columns:
-        agg += [pl.col("season").min().alias("first"), pl.col("season").max().alias("last")]
-    counts = (
-        frame.with_columns(_signature_expr(type_col, tuple(usable)))
-        .group_by("_combo")
-        .agg(agg)
-        .sort("n", descending=True)
-    )
+    frame, damage = _valid_rows(dataset, frame)
+    if damage:
+        raise ValueError(f"cannot refresh from malformed signatures: {damage}")
+    agg = _counts(frame)
+    counts = frame.with_columns(_signature_expr(type_col, flags)).group_by("_combo").agg(agg).sort("n", descending=True)
     return {
         "dataset": dataset,
         "type_column": type_col,
-        "flags": list(usable),
+        "flags": list(flags),
         "n_rows": frame.height,
         "combos": {r.pop("_combo"): r for r in counts.to_dicts()},
     }
@@ -115,11 +180,9 @@ def build_snapshot(dataset: str, frame: pl.DataFrame) -> dict:
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Flag play-type/flag combinations absent from the committed snapshot.
 
-    Skips silently when the dataset has no signature registered, no snapshot
-    committed, or the frame lacks the type column. A snapshot whose flag list
-    does not match the frame's available flags is itself reported (WARN) rather
-    than silently compared against a different alphabet -- comparing two
-    different signatures would produce meaningless "new" combinations.
+    A dataset with no registered signature or no committed snapshot is skipped.
+    An incomplete signature or a damaged snapshot produces a warning. Rows
+    with malformed flags are reported separately from new combinations.
 
     Args:
         dataset: Registered dataset name.
@@ -131,55 +194,49 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """
     if dataset not in SIGNATURES:
         return []
-    snap = load_snapshot(dataset)
-    if snap is None:
-        return []
-    type_col, _ = SIGNATURES[dataset]
-    if type_col not in frame.columns:
-        return []
 
-    snap_flags = tuple(snap.get("flags", ()))
-    missing = [f for f in snap_flags if f not in frame.columns]
-    if missing:
-        return [
-            Finding(
-                "combo_drift",
-                Severity.WARN,
-                ctx.domain,
-                dataset,
-                f"snapshot signature needs {len(missing)} column(s) absent from the frame "
-                f"({', '.join(missing[:5])}) -- combination comparison skipped",
-                locator={"missing_columns": missing},
-                needs_judgment=True,
-            )
-        ]
+    def warning(message: str, locator: dict) -> Finding:
+        return Finding("combo_drift", Severity.WARN, ctx.domain, dataset, message, locator=locator, needs_judgment=True)
 
-    observed = frame.with_columns(_signature_expr(type_col, snap_flags)).group_by("_combo").agg(pl.len().alias("n"))
-    known = set(snap.get("combos", {}))
-    if not known:
-        # An empty snapshot is corrupt, not "nothing is known": comparing
-        # against it would mark every row in the frame as drift.
-        return [
-            Finding(
-                "combo_drift",
-                Severity.WARN,
-                ctx.domain,
-                dataset,
-                f"snapshot {snapshot_path(dataset).name} contains no combinations -- "
-                "regenerate it with --refresh; comparison skipped",
-                locator={"snapshot": str(snapshot_path(dataset))},
-                needs_judgment=True,
-            )
-        ]
-    new = observed.filter(~pl.col("_combo").is_in(list(known))).sort("n", descending=True)
+    type_col, snap_flags = SIGNATURES[dataset]
+    try:
+        snap = load_snapshot(dataset)
+        if snap is None:
+            return []
+        missing = [column for column in (type_col, *snap_flags) if column not in frame.columns]
+        if missing:
+            return [warning("missing signature columns; comparison skipped", {"missing_columns": missing})]
+        frame, damage = _valid_rows(dataset, frame)
+    except (OSError, ValueError) as exc:
+        return [warning(f"{exc}; combination comparison skipped", {"snapshot": str(snapshot_path(dataset))})]
+    findings = []
+    if damage:
+        findings.append(warning("excluded malformed play signatures from comparison", damage))
+    if frame.is_empty():
+        return findings
+
+    known = set(snap["combos"])
+    labels = {combo.split(_SEP, 1)[0] for combo in known}
+    agg = _counts(frame)
+    if "game_id" in frame and frame.schema["game_id"].is_integer():
+        agg.append(pl.col("game_id").min().alias("example_game_id"))
+    observed = frame.with_columns(_signature_expr(type_col, snap_flags)).group_by("_combo").agg(agg)
+    new = observed.filter(~pl.col("_combo").is_in(list(known))).sort(["n", "_combo"], descending=[True, False])
     if new.height == 0:
-        return []
+        return findings
 
-    sample = [
-        {"combo": r["_combo"], "n": r["n"], "decoded": _decode(r["_combo"], snap_flags)}
-        for r in new.head(_SAMPLE_N).to_dicts()
-    ]
-    return [
+    sample = []
+    for row in new.head(_SAMPLE_N).to_dicts():
+        combo = row.pop("_combo")
+        sample.append(
+            {
+                "combo": combo,
+                **row,
+                "decoded": _decode(combo, snap_flags),
+                "new_type": combo.split(_SEP, 1)[0] not in labels,
+            }
+        )
+    return findings + [
         Finding(
             "combo_drift",
             Severity.WARN,
@@ -204,15 +261,24 @@ def _decode(combo: str, flags: tuple[str, ...]) -> str:
 
 
 def _refresh(dataset: str) -> int:
+    from tools.validation.checks._refresh_guard import write_guarded
     from tools.validation.registry import resolve
 
     frame, _ = resolve(dataset)
-    snap = build_snapshot(dataset, frame)
-    _SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        load_snapshot(dataset)  # Do not overwrite a broken or incompatible inventory.
+        snap = build_snapshot(dataset, frame)
+        _check_snapshot(dataset, snap)
+    except ValueError as exc:
+        print(f"refusing to refresh {dataset}: {exc}")
+        return 3
+
+    def lost_history(path: tuple[str, ...], old: float, new: float) -> bool:
+        return new > old if path[-1] == "first" else new < old
+
     path = snapshot_path(dataset)
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
-        json.dump(snap, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    if rc := write_guarded(path, snap, lost_history, accept_worse=False):
+        return rc
     print(f"wrote {path}: {len(snap['combos'])} combos from {snap['n_rows']:,} rows")
     return 0
 

@@ -314,6 +314,28 @@ def _key_problem(ours: pl.DataFrame, box: pl.DataFrame, key: list[str]) -> str |
     return None
 
 
+def _stat_problem(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: list[str]) -> str | None:
+    """Reject lossy count conversions before zero filling or dropping repeated rows."""
+    if not stats or any(not isinstance(s, str) or not s.strip() for s in stats):
+        return "missing statistic names"
+    if len(stats) != len(set(stats)) or set(stats) & set(key):
+        return "repeated or overlapping statistic names"
+    for side, frame in (("rebuilt", ours), ("official", official)):
+        invalid = []
+        for stat in stats:
+            if stat not in frame:
+                return f"missing {side} statistic {stat}"
+            try:
+                number = box_audit._number(stat, frame.schema[stat])
+            except TypeError:
+                return f"invalid {side} statistic type for {stat}"
+            invalid.append((c(stat).is_not_null() & number.is_null()).sum().alias(stat))
+        for stat, count in frame.select(invalid).row(0, named=True).items():
+            if count:
+                return f"{count} invalid whole number(s) in {side} statistic {stat}"
+    return None
+
+
 def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
     """Rate each level over the games both sides have: a game not published yet on one side is not a miss.
 
@@ -332,7 +354,7 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
     cohorts = {}
     for level, (ours, official, stats) in pairs.items():
         key = _TEAM if level == "team" else _PLAYER
-        if problem := _key_problem(ours, official, key):
+        if problem := _key_problem(ours, official, key) or _stat_problem(ours, official, key, stats):
             out[level] = {"error": problem, "games": 0}
             continue
         held, wanted = set(ours["game_id"].unique()), set(official["game_id"].unique())
