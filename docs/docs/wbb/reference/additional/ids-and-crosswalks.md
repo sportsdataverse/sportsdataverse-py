@@ -673,7 +673,7 @@ case-insensitive fallback.
 
 **Returns**
 
-The team id as `int`, or `None` when no row matches.
+The team id as `int`, or `None` when no unique ID matches.
 
 **Example**
 

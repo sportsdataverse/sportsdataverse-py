@@ -113,6 +113,8 @@ def test_the_score_is_summed_from_the_baskets() -> None:
 def test_no_possession_holds_the_other_sides_shots(name: str) -> None:
     """Every shot and free throw is the possession's offense's (the release stamps a few on the other side's)."""
     poss, pbp, _, _ = _inputs(name)
+    periods = pbp.group_by(KEY).agg(pl.col("period").n_unique().alias("periods"))
+    assert periods["periods"].max() == 1
     shots = pbp.filter(pl.col("event_type").is_in(SHOTS)).join(poss.select(*KEY, "offense_team_id"), on=KEY, how="left")
     assert shots.height > 0
     assert (shots["team_id"] == shots["offense_team_id"]).all()

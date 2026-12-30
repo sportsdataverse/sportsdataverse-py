@@ -20,7 +20,7 @@ from typing import Any
 
 import polars as pl
 
-from tools.validation.checks.boxscore_parity_sources import MLB_BATTING, mlb_box, mlb_official_box
+from tools.validation.checks.boxscore_parity_sources import MLB_BATTING, mlb_box
 
 Lines = dict[str, dict[str, int]]
 _SIDES = ("away", "home")
@@ -141,11 +141,34 @@ def _count(value: Any) -> int:
     return int(text.split(".")[0])
 
 
-def _team_sum(frame: pl.DataFrame, payload: dict[str, Any], stats: Iterable[str]) -> Lines:
-    ids = {side: payload["gameData"]["teams"][side]["id"] for side in _SIDES}
-    return {
-        side: {s: int(frame.filter(pl.col("team_id") == ids[side])[s].sum() or 0) for s in stats} for side in _SIDES
-    }
+def _valid_id(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _team_ids(payload: dict[str, Any]) -> dict[str, int]:
+    teams = payload["gameData"]["teams"]
+    ids = {side: (teams.get(side) or {}).get("id") for side in _SIDES}
+    if not all(_valid_id(team) for team in ids.values()) or ids["away"] == ids["home"]:
+        raise ValueError("expected distinct positive MLB team IDs")
+    return ids
+
+
+def _check_plays(plays: list[dict[str, Any]]) -> None:
+    if not plays:
+        raise ValueError("missing MLB plays")
+    seen: set[int] = set()
+    for play in plays:
+        about = play.get("about") or {}
+        half = about.get("halfInning")
+        top = half == "top"
+        if half not in ("top", "bottom") or about.get("isTopInning", top) is not top:
+            raise ValueError("invalid MLB half-inning")
+        # Trimmed captures may omit the at-bat index entirely.
+        if "atBatIndex" in about:
+            index = about["atBatIndex"]
+            if not isinstance(index, int) or isinstance(index, bool) or index < 0 or index in seen:
+                raise ValueError("invalid or repeated MLB at-bat index")
+            seen.add(index)
 
 
 def feed_lines(payload: dict[str, Any]) -> Lines:
@@ -157,9 +180,16 @@ def feed_lines(payload: dict[str, Any]) -> Lines:
     Returns:
         Both teams' :data:`MLB_BATTING` stats plus ``e``.
     """
-    lines = _team_sum(mlb_box(payload)[0], payload, MLB_BATTING)
+    ids = _team_ids(payload)
+    plays = (payload["liveData"].get("plays") or {}).get("allPlays") or []
+    _check_plays(plays)
+    batters = mlb_box(payload)[0]
+    lines: Lines = {}
+    for side, team in ids.items():
+        rows = batters.filter(pl.col("team_id") == team)
+        lines[side] = {key: int(rows[key].sum() or 0) for key in MLB_BATTING}
     errors: Counter[str] = Counter()
-    for play in payload["liveData"]["plays"]["allPlays"]:
+    for play in plays:
         fielding = "home" if play["about"]["halfInning"] == "top" else "away"
         # one error is repeated on the row of every runner it moved
         charged = {
@@ -183,13 +213,43 @@ def feed_box_lines(payload: dict[str, Any]) -> Lines:
     Returns:
         Both teams' :data:`MLB_BATTING` stats plus ``e``.
     """
-    lines = _team_sum(mlb_official_box(payload)[0], payload, MLB_BATTING)
+    ids = _team_ids(payload)
     box = payload["liveData"]["boxscore"]["teams"]
+    lines: Lines = {}
     for side in _SIDES:
-        errors = (box[side]["teamStats"].get("fielding") or {}).get("errors")
+        team = box.get(side) or {}
+        team_id = (team.get("team") or {}).get("id")
+        if not _valid_id(team_id) or team_id != ids[side]:
+            raise ValueError(f"mismatched {side} MLB team ID")
+        totals = dict.fromkeys(MLB_BATTING, 0)
+        seen: set[int] = set()
+        # Validate before a numeric dataframe can truncate fractions or sum nulls as zero.
+        for player in (team.get("players") or {}).values():
+            batting = (player.get("stats") or {}).get("batting")
+            if batting is None or batting == {}:  # An unused reserve or pitcher may have no batting line.
+                continue
+            if not isinstance(batting, dict):
+                raise ValueError(f"invalid {side} batting line")
+            player_id = (player.get("person") or {}).get("id")
+            if not _valid_id(player_id) or player_id in seen:
+                raise ValueError(f"invalid or repeated {side} batter ID")
+            seen.add(player_id)
+            for key, name in MLB_BATTING.items():
+                try:
+                    totals[key] += _count(batting.get(name))
+                except ValueError as exc:
+                    raise ValueError(f"invalid {side} batter {player_id} {name}") from exc
+        if not seen or not totals["pa"]:
+            raise ValueError(f"missing {side} batting lines")
+        stats = team.get("teamStats") or {}
+        official = stats.get("batting") or {}
+        for key, name in MLB_BATTING.items():
+            if name in official and _count(official[name]) != totals[key]:
+                raise ValueError(f"{side} {name} differs from MLB team total")
+        errors = (stats.get("fielding") or {}).get("errors")
         if errors is None:
             raise ValueError(f"missing {side} fielding errors")
-        lines[side]["e"] = _count(errors)
+        lines[side] = {**totals, "e": _count(errors)}
     return lines
 
 
@@ -259,13 +319,17 @@ def company_play_lines(plays: Iterable[tuple[bool, str]], score: tuple[int, int]
     """
     lines: dict[str, Counter[str]] = {side: Counter() for side in _SIDES}
     for top, text in plays:
+        if not isinstance(top, bool) or not isinstance(text, str):
+            raise ValueError("invalid company play side or text")
         line = lines["away" if top else "home"]
         kind = batter_result(text)
         if kind:
             _add(line, kind)
         line["sb"] += len(re.findall(r"\bstole\b", text))
         line["cs"] += len(re.findall(r"\bcaught stealing\b", text))
-    lines["away"]["r"], lines["home"]["r"] = score
+    if any("ab" not in line for line in lines.values()):
+        raise ValueError("missing company batting results")
+    lines["away"]["r"], lines["home"]["r"] = map(_count, score)
     return _sides(lines, ("ab", "r", "h", "2b", "3b", "hr", "bb", "so", "hbp", "sb", "cs"))
 
 

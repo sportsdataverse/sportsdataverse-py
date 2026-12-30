@@ -1535,7 +1535,8 @@ is weighted by *defensive* weights and reads the opponent's `off`. Each
 opponent value is its current adjusted value, falling back to its raw
 per-game value when no adjustment exists yet. Games whose opponent is not
 in `team_by_name` (or whose off+def weights are both `<= 0`) are
-skipped.
+skipped. An opponent side with neither an adjustment nor any measured
+attempts contributes no weight to that side's average.
 
 **Parameters**
 

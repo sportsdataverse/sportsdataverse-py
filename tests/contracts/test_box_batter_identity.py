@@ -107,3 +107,61 @@ def test_unassigned_batting_peer_vetoes_expansion(frames: Frames) -> None:
         team_id=pl.lit(None, dtype=stats.schema["team_id"]), name=pl.lit("Juan Pimentel-Guerra")
     )
     assert_frame_equal(align(tokens, stats.vstack(peer), rebuilt, official), rebuilt)
+
+
+def test_incompatible_identity_columns_leave_the_box_untouched(frames: Frames) -> None:
+    tokens, stats, rebuilt, official = frames
+    target_school = stats.filter(name=NAME, category="batting")["team_id"].item()
+    blank_key = stats.with_columns(team_id=pl.col("team_id").cast(pl.String).replace(str(target_school), " "))
+    for raw, roster, left, right in (
+        (tokens, blank_key, rebuilt, official),
+        (tokens.with_columns(batting=pl.lit(4)), stats, rebuilt, official),
+        (tokens, stats.with_columns(category=pl.lit(1)), rebuilt, official),
+        (tokens, stats.with_columns(team_id=pl.lit(True)), rebuilt, official),
+        (tokens, stats, rebuilt.with_columns(game_id=pl.lit(6437824)), official),
+        (tokens, stats, rebuilt, official.with_columns(team_id=pl.lit(26))),
+    ):
+        assert_frame_equal(align(raw, roster, left, right), left)
+
+
+@pytest.mark.parametrize("bad", [None, "", "PIMENTELGUE", "pimentel-gue"])
+def test_damaged_peer_in_either_box_cannot_be_ignored(frames: Frames, bad: str | None) -> None:
+    tokens, stats, rebuilt, official = frames
+    peer = pl.lit(bad, dtype=pl.String)
+    left = rebuilt.vstack(rebuilt.filter(player_id=SHORT).with_columns(player_id=peer))
+    right = official.vstack(official.filter(player_id=FULL).with_columns(player_id=peer))
+    assert_frame_equal(align(tokens, stats, left, official), left)
+    assert_frame_equal(align(tokens, stats, rebuilt, right), rebuilt)
+
+
+@pytest.mark.parametrize("bad", [None, "  ", "-,-", "123"])
+def test_unreadable_runner_is_not_an_empty_runner_list(frames: Frames, bad: str | None) -> None:
+    tokens, stats, rebuilt, official = frames
+    damaged = (
+        tokens.filter(batter="Pimentel-Gue")
+        .head(1)
+        .with_columns(scoring_runners=pl.lit(["Pimentel-Gue", bad], dtype=pl.List(pl.String)))
+    )
+    assert_frame_equal(align(tokens.vstack(damaged), stats, rebuilt, official), rebuilt)
+
+
+@pytest.mark.parametrize("side", [None, "   "])
+def test_unassigned_peer_only_blocks_the_same_game_and_prefix(frames: Frames, side: str | None) -> None:
+    tokens, stats, rebuilt, official = frames
+    damaged = tokens.filter(batter="Pimentel-Gue").head(1).with_columns(batting=pl.lit(side, dtype=pl.String))
+    runner = damaged.with_columns(batter=pl.lit(None, dtype=pl.String), scoring_runners=pl.lit(["Pimentel-Guerrero"]))
+    batter = damaged.with_columns(
+        batter=pl.lit("Pimentel-Guerra"), scoring_runners=pl.lit(None, dtype=pl.List(pl.String))
+    )
+    for peer in (batter, runner):
+        assert_frame_equal(align(tokens.vstack(peer), stats, rebuilt, official), rebuilt)
+        other = peer.with_columns(contest_id=pl.lit("6483552"))
+        assert_frame_equal(align(tokens.vstack(other), stats, rebuilt, official), align(*frames))
+
+
+def test_extra_source_columns_cannot_supply_or_overwrite_a_name(frames: Frames) -> None:
+    tokens, stats, rebuilt, official = frames
+    annotated = tokens.with_columns(game_id=pl.lit("other"), team_id=pl.lit("other"))
+    left = rebuilt.with_columns(target=pl.lit("unrelated"), target_right=pl.lit(12)).reverse()
+    fixed = align(annotated, stats, left, official)
+    assert_frame_equal(fixed, left.with_columns(pl.col("player_id").replace(SHORT, FULL)))

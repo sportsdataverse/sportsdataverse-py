@@ -806,22 +806,23 @@ def _expected_team_threes(
                 **build_adjusted_3p(base_player_stats if base_player_stats is not None else {}, base_shot_info),
             }
 
-        var_total_3pa += player_info["shot_info_total_3p"]
+        attempts = player_info["shot_info_total_3p"]
+        if attempts <= 0:
+            continue  # No attempt means no player expectation or contribution to the baseline.
+        var_total_3pa += attempts
 
         manual_3p_over = manual_3p_pct.get(player["key"])
         if manual_3p_over is None:
             total_times_3p = build_exp_3p(player_info)
-            player_info["expected3P"] = total_times_3p / (player_info["shot_info_total_3p"] or 1.0)
+            player_info["expected3P"] = total_times_3p / attempts
             var_total_3p += total_times_3p
         else:
             # (use the manual override, e.g. player's career stats as their
             # expected shooting %):
             player_info["expected3P"] = manual_3p_over
-            var_total_3p += player_info["shot_info_total_3p"] * manual_3p_over
+            var_total_3p += attempts * manual_3p_over
 
-        if player_info["shot_info_total_3p"] > 0:
-            # (don't bother with players who didn't take a 3P shot)
-            player_entries.append((player["key"], player_info))
+        player_entries.append((player["key"], player_info))
 
     # lodash `.sortBy` is a stable ascending sort; `-1 * (x || 0)` ascending
     # == descending by shot_info_total_3p:

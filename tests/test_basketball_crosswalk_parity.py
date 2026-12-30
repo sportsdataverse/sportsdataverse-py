@@ -265,6 +265,18 @@ def test_mbb_team_crosswalk_matches_the_hoopr_assembler() -> None:
     assert got.filter(pl.col("ncaa_team").is_null())["espn_location"].to_list() == ["West Florida"]
 
 
+def test_ambiguous_team_keys_are_reported_without_changing_provider_order(caplog):
+    # Both Belmont and UCLA are Bruins in the 2026 ESPN capture.
+    teams = golden("mbb_team").filter(pl.col("espn_mascot") == "Bruins")
+    assert set(teams["espn_team_id"]) == {2057, 26}
+    kept = mbb_crosswalk._unique_directory(teams, "espn_mascot", "espn_team_id")
+    assert kept.equals(teams.head(1))
+    assert "1 ambiguous espn_mascot keys" in caplog.text
+    caplog.clear()
+    mbb_crosswalk._unique_directory(pl.concat([teams, teams]), "espn_location", "espn_team_id")
+    assert "ambiguous" not in caplog.text
+
+
 def test_mbb_team_directory_preserves_order_with_duplicate_provider_rows(monkeypatch) -> None:
     """Repeated provider rows cannot fan out the public team table or drop unmatched IDs."""
     espn = espn_from(golden("mbb_team"))
@@ -768,6 +780,27 @@ def test_jaro_winkler_matches_r_stringdist(left: str, right: str, expected: floa
     from sportsdataverse._common_crosswalk_basketball import jaro_winkler
 
     assert jaro_winkler(left, right) == pytest.approx(expected, abs=1e-15)
+
+
+def test_nba_schedule_conflicts_preserve_unmatched_source_rows() -> None:
+    release = FIXTURES.parent / "basketball_release_ids"
+    teams = pl.read_parquet(release / "nba_team_crosswalk_2026.parquet")
+    source = pl.read_parquet(release / "nba_schedule_crosswalk_2026.parquet")
+    game = source.select("espn_game_id", "game_date", "home_espn_team_id", "away_espn_team_id")
+    other = source.select(
+        "nba_game_id", "game_date", "nba_home_team_id", "nba_away_team_id", "season_type", "nba_game_code"
+    )
+    assemble = nba_crosswalk._assemble_schedule_crosswalk
+    match = assemble(game, other, teams, SEASON).row(0, named=True)
+    assert (match["espn_game_id"], match["nba_game_id"], match["match_method"]) == ("401809234", "0022500003", "both")
+    repeated = assemble(pl.concat([game, game]), other, teams, SEASON)
+    assert sorted(repeated["match_method"]) == ["espn_only", "espn_only", "stats_only"]
+    conflict = teams.filter(pl.col("espn_team_id") == match["home_espn_team_id"]).with_columns(
+        pl.lit(match["away_espn_team_id"], dtype=teams.schema["espn_team_id"]).alias("espn_team_id")
+    )
+    for mapping in (pl.concat([teams, conflict]), pl.concat([conflict, teams])):
+        split = assemble(game, other, mapping, SEASON)
+        assert sorted(split["match_method"]) == ["espn_only", "stats_only"]
 
 
 def test_alias_tables_only_merge_spellings() -> None:

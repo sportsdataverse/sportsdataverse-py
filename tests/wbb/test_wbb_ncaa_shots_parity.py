@@ -128,3 +128,30 @@ def test_wbb_made_flags_consistent_with_score_deltas(joined: pl.DataFrame) -> No
     ok = made.filter(pl.col("__delta") == pl.col("shot_value")).height
     # observed 234/235 on the committed fixtures (one scorekeeping stutter)
     assert ok / made.height >= 0.99
+
+
+def test_blank_result_does_not_shift_same_second_misses() -> None:
+    game_id = "5733807"
+    pbp = _parse_pbp(game_id)
+    html = (HTML_DIR / f"box_{game_id}.html").read_text(encoding="utf-8")
+    # Q2 00:54, Olivia Miles then Hannah Hidalgo. Remove only Miles's flag.
+    assert html.count("513, false, 2720716173") == 1
+    partial = parse_ncaa_bb_shots(
+        html.replace("513, false, 2720716173", "513, , 2720716173"), game_id, period_model=WBB_PERIOD_MODEL
+    )
+    at_clock = pl.col("game_seconds") == 1146
+    pair = partial.filter(at_clock)
+    assert pair.select("player", "shot_result").rows() == [("Olivia Miles", None), ("Hannah Hidalgo", "missed")]
+    got = ncaa_mbb_join_pbp_shots(pbp, partial)
+    assert got.select(pbp.columns).equals(pbp)
+    assert got["x"].count() == EXPECTED_SHOT_COUNTS[game_id] - 1
+    attempts = at_clock & pl.col("shot_value").is_in([2, 3])
+    fields = ["team", "player", "x", "y", "shot_dist"]
+    same_second = got.filter(attempts)
+    assert same_second["player_1"].to_list() == ["OLIVIA.MILES", "HANNAH.HIDALGO"]
+    assert same_second.select(fields).rows() == [(None,) * len(fields), pair.select(fields).row(1)]
+
+    # With no independent player key, neither ordinal can be trusted.
+    ambiguous = ncaa_mbb_join_pbp_shots(pbp.drop("player_1"), partial)
+    assert ambiguous.filter(attempts).select(fields).rows() == [(None,) * len(fields)] * 2
+    assert ambiguous["x"].count() == EXPECTED_SHOT_COUNTS[game_id] - 2

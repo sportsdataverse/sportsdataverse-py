@@ -525,3 +525,16 @@ def test_play_context_requires_the_raw_payload(monkeypatch, frames):
     monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", lambda **kwargs: frames[game])
     with pytest.raises(TypeError, match="return_parsed=False"):
         _fetch_pbp(game)
+
+
+def test_missing_period_opener_does_not_reuse_the_prior_quarter(frames):
+    enh = frames["0022200001"]
+    poss = build_possessions(enh)
+    # If the first possession loses its ordinal it still cannot inherit a made shot from period one.
+    damaged = poss.with_columns(
+        pl.when(pl.col("number_in_period") != 1).then(pl.col("number_in_period")).alias("number_in_period")
+    )
+    result = add_start_type_detail(damaged, enh)
+    starts = result.filter(pl.col("number_in_period").is_null() & (pl.col("period") > 1))
+    assert starts.height >= 3
+    assert starts["possession_start_type_detail"].unique().to_list() == [C.START_TYPE_DEADBALL]
