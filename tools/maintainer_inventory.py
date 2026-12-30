@@ -24,9 +24,17 @@ def _area(path: str) -> str:
     return parts[1] if len(parts) > 2 else "package root"
 
 
+def _targets(root: Path) -> list[str]:
+    """Guide-only runs must reject duplicate paths just like the protected projection."""
+    paths = mypy_targets(root)
+    if len(paths) != len(set(paths)):
+        raise ValueError("duplicate mypy target")
+    return paths
+
+
 def render(root: Path) -> str:
     files = set(handwritten_files(root))
-    targets = set(mypy_targets(root))
+    targets = set(_targets(root))
     return _render(files, targets)
 
 
@@ -65,7 +73,7 @@ def update(text: str, content: str) -> str:
 def projection(root: Path, *, check: bool) -> dict[Path, tuple[str, str]]:
     """Build both files from the same inventory before writing either one."""
     files = set(handwritten_files(root))
-    configured = mypy_targets(root)
+    configured = _targets(root)
     guide = root / GUIDE.relative_to(ROOT)
     original = guide.read_text(encoding="utf-8")
     updated = update(original, _render(files, set(configured)))

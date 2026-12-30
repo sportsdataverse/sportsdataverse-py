@@ -53,7 +53,7 @@ Example:
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from importlib.resources import files
 from typing import Any
 
@@ -89,7 +89,7 @@ _TYPES: dict[str, type | tuple[type, ...]] = {
 }
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_raw_schema(name: str) -> dict[str, Any]:
     """Load a raw-payload schema by name.
 

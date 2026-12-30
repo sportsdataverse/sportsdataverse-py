@@ -173,7 +173,7 @@ def _plays(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
         # nflfastR: pass = dropback (sacks and scrambles in), rush = designed run
         dropback, carry, sack = _flag("pass"), _flag("rush"), _flag("sack")
         target = dropback & (sack == False) & pl.col("receiver_player_id").is_not_null()  # noqa: E712
-        cols = dict(team="defteam", play="play_id", epa="epa")
+        cols = {"team": "defteam", "play": "play_id", "epa": "epa"}
         rush_yds = pl.col("rushing_yards").fill_null(pl.col("yards_gained"))
         # nflfastR leaves receiving_yards null on an incompletion or interception
         complete_yds = pl.col("receiving_yards").fill_null(pl.col("yards_gained"))

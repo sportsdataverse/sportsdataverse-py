@@ -386,3 +386,32 @@ def test_frozen_non_scoring_panel_rejects_offsetting_year_changes(tmp_path, key,
     path.write_text("\n".join(rows))
     with pytest.raises(ValueError, match=f"{key} changed in 2014"):
         audit._non_scoring(path)
+
+
+@pytest.mark.parametrize(
+    ("ordinal", "offense", "defense", "kind", "issue"),
+    [
+        (20, 5, 0, None, "unexplained_score_step"),
+        (20, 7, 2, None, "both_teams_scored"),
+        (20, 7, 0, "Field Goal Good", "field_goal_score"),
+        (40, 3, 14, None, "administrative_score_change"),
+        (39, 3, 14, None, "incomplete_pass_score"),
+    ],
+)
+def test_scoring_reviews_keep_exact_consecutive_rows(ordinal, offense, defense, kind, issue):
+    summary = next(r for r in audit._rows(DATA / "finals.csv", "game_id") if r["game_id"] == "401643737")
+    at = pl.col("game_row_number") == ordinal
+    plays = pl.read_csv(DATA / "plays.csv").with_columns(
+        pos_team_score=pl.when(at).then(offense).otherwise("pos_team_score"),
+        def_pos_team_score=pl.when(at).then(defense).otherwise("def_pos_team_score"),
+    )
+    if kind:
+        plays = plays.with_columns(play_type=pl.when(at).then(pl.lit(kind)).otherwise("play_type"))
+    samples = {}
+    assert issue in audit._sequence(summary, plays, samples=samples)
+    assert samples[issue][0] == ordinal
+    missing = {}
+    audit._sequence(summary, plays.filter(pl.col("game_row_number") != ordinal - 1), samples=missing)
+    assert ordinal not in missing.get(issue, [])
+    assert not audit._score_step("Rushing Touchdown", 6, 2)
+    assert not audit._score_step("Field Goal Good", 3, 0)

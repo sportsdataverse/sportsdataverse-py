@@ -520,8 +520,8 @@ def clear_team_cache(league: str | None = None) -> None:
 
 
 __all__ = [
-    "find_team",
+    "clear_team_cache",
     "find_athlete",
     "find_event",
-    "clear_team_cache",
+    "find_team",
 ]

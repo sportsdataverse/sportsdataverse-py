@@ -154,3 +154,34 @@ def test_cancellation_context_requires_independent_school_and_venue_agreement(tm
     assert scope["disputed_cancellations"] == {"401823071": reason}
     assert scope["affected_games"] == 10
     assert scope["canceled_by_both"] == []
+
+
+def test_pair_dependencies_are_order_independent_and_partition_affected_finals(tmp_path):
+    capture = json.loads(CAPTURE.read_bytes())
+    result = _review(tmp_path, capture)
+    dependencies = result["school_dependencies"]
+    assert dependencies["one_school"] == {}
+    assert dependencies["school_pairs"] == {
+        "2130,2441": ["401824238", "401824243"],
+        "2130,2385": ["401824240", "401824241"],
+        "2385,2441": ["401825818", "401825819"],
+    }
+    other = dependencies["other_blockers"]
+    assert len(other) == 4 and other["401825813"] == {"missing": ["2441"], "unresolved": ["131731"]}
+    assert sum(map(len, dependencies["school_pairs"].values())) + len(other) == result["affected_games"]
+
+
+def test_partial_school_recovery_keeps_the_opponent_blocked_until_both_sources_match(tmp_path):
+    capture = json.loads(CAPTURE.read_bytes())
+    school = next(s for s in _review(tmp_path, capture)["missing_schools"] if s["espn"] == "2130")
+    row = {"espn_team_id": school["espn"], "ncaa_team_id": school["ncaa"]}
+    capture["teams"].append({**capture["teams"][0], **row})
+    result = _review(tmp_path, capture)["school_dependencies"]
+    assert result["other_blockers"]["401824238"] == {"missing": ["2441"], "unresolved": ["2130"]}
+    assert result["one_school"] == {}
+    capture["schedules"].append(
+        {**capture["schedules"][0], "team_id": school["ncaa"], "espn_team_id": "2130", "detail": None}
+    )
+    result = _review(tmp_path, capture)["school_dependencies"]
+    assert result["one_school"] == {"2441": ["401824238", "401824243"], "2385": ["401824240", "401824241"]}
+    assert result["school_pairs"] == {"2385,2441": ["401825818", "401825819"]}

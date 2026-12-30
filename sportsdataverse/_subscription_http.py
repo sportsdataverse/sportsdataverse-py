@@ -52,13 +52,13 @@ from sportsdataverse.errors import AssetFetchError
 
 __all__ = [
     "SubscriptionSite",
-    "resolve_proxy",
-    "resolve_credentials",
-    "has_credentials",
-    "login",
-    "get_html",
-    "html_tables",  # re-exported from _html_tables for the auth'd scrapers
     "clear_session_cache",
+    "get_html",
+    "has_credentials",
+    "html_tables",  # re-exported from _html_tables for the auth'd scrapers
+    "login",
+    "resolve_credentials",
+    "resolve_proxy",
 ]
 
 # Browser-ish UA. Both sites serve their member tables to a plain client -- unlike

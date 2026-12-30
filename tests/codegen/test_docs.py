@@ -568,7 +568,25 @@ def test_preview_since_notices_removed_and_rebound_cross_league_exports(tmp_path
     monkeypatch.setattr(generate, "ROOT", tmp_path)
     target.write_bytes(original + b"\n# documentation only\n")
     assert not preview._lost_binding(base, path)
+    assert not preview._lost_binding(base, path.replace("/", "\\"))
     monkeypatch.setattr(generate, "_docs_stale", lambda: ["wnba/reference.md"])
     for replacement in (b"", alias.replace(b"joint as", b"by_context as")):
         target.write_bytes(original.replace(alias, replacement))
         assert preview.check([path], base=base) == ["wnba/reference.md"]
+    # Model the same archive as HEAD without creating a commit in the test repository.
+    lost = preview._lost_binding
+    monkeypatch.setattr(preview, "_lost_binding", lambda ref, file: ref == "HEAD" and lost(base, file))
+    assert preview.main([path]) == 1
+
+
+@pytest.mark.xdist_group("codegen_render")
+def test_changed_shot_adapter_matches_both_full_league_renders(first_render):
+    """The NBA implementation also supplies public WNBA shot-value methods."""
+    from tools.hooks import check_changed_docs as preview
+
+    leagues = generate._doc_leagues()
+    scopes = preview.changed_leagues([r"sportsdataverse\nba\nba_shot_value.py"], leagues)
+    assert scopes == {"nba", "wnba"}
+    selected = preview.render_scopes(scopes, leagues)
+    full = first_render(generate._render_docs_all)
+    assert selected == {name: page for name, page in full.items() if name.startswith(("nba/", "wnba/"))}

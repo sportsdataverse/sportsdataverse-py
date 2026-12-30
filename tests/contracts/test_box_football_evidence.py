@@ -199,3 +199,108 @@ def test_credit_classification_requires_compatible_flags(plays, stat, player, co
     assert report["counted"] == baseline["counted"]
     assert report["credit_context"]["issues"] == {issue: 1}
     assert report["credit_context"]["supported_rows"] == 0
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "issue"),
+    [
+        ("end.pos_team.id", 17, "changed_gain_side"),
+        ("end.pos_team.id", None, "unknown_gain_side"),
+        ("start.yardsToEndzone", None, "incomplete_field_position"),
+        ("end.yardsToEndzone", 101, "invalid_field_position"),
+        ("end.yardsToEndzone", 49, "conflicting_field_gain"),
+        ("drive_offense_yards", 0, "conflicting_drive_gain"),
+    ],
+)
+def test_credit_position_corroboration(plays, field, value, issue):
+    changed = plays.with_columns(pl.lit(value).alias(field))
+    report = football(changed, RECEIVER)
+    assert report["counted"]["total"] == 13
+    assert report["credit_context"]["issues"] == {issue: 1}
+    assert report["credit_context"]["supported_rows"] == 0
+    penalty = football(changed.with_columns(isPenalty=pl.lit(True)), RECEIVER)
+    assert penalty["credit_context"]["issues"] == {"gain_not_comparable": 1}
+
+
+def test_rank_receiving_credits_without_cancelling_opposing_gains(plays, tmp_path):
+    from tools.validation.box_audit import review
+    from tools.validation.box_football_evidence import receiving_review
+
+    _, box = espn_nfl_box(plays)
+    actor = pl.col("player_id")
+    damaged = box.with_columns(
+        rec_yards=pl.col("rec_yards") + pl.when(actor == 4430878).then(-13).when(actor == 3912547).then(13).otherwise(0)
+    )
+    review(tmp_path, "ESPN NFL players", "player", damaged, box, ["rec_yards"])
+    table = tmp_path / "ESPN NFL players-player.parquet"
+    summary = json.loads(table.with_suffix(".json").read_bytes())
+    result = receiving_review(summary, table.read_bytes())
+    assert result["absolute"] == 26 and result["net"] == 0
+    assert result["measured_differences"] == 2
+    (case,) = result["cases"]
+    assert case["game_id"] == 401872656 and case["team_id"] == 26
+    assert case["offset_yards"] == 13
+    assert case["players"] == [dict(player_id=3912547, delta=13), dict(player_id=4430878, delta=-13)]
+    with pytest.raises(ValueError, match="digest"):
+        receiving_review(dict(summary, sha256=""), table.read_bytes())
+
+
+def test_related_pass_evidence_retains_credit_scope_and_missing_rows(plays, tmp_path, capsys):
+    from tools.validation.box_audit import review
+    from tools.validation.box_football_evidence import main
+
+    _, box = espn_nfl_box(plays)
+    damaged = box.filter(pl.col("player_id") != 4685512).with_columns(
+        rec_yards=pl.col("rec_yards") * 2,
+        pass_yards=pl.col("pass_yards") * 2,
+        receptions=pl.col("receptions") * 2,
+        completions=pl.col("completions") * 2,
+    )
+    review(
+        tmp_path,
+        "ESPN NFL players",
+        "player",
+        damaged,
+        box,
+        ["pass_yards", "rec_yards", "completions", "receptions", "targets"],
+    )
+    assert main([str(tmp_path)]) == 0
+    (case,) = json.loads(capsys.readouterr().out)["cases"]
+    assert case["related"] == {
+        "pass_yards": [{"player_id": 3912547, "delta": 13}],
+        "completions": [{"player_id": 3912547, "delta": 1}],
+        "receptions": [{"player_id": 4430878, "delta": 1}],
+    }
+    assert case["unmeasured"] == {"missing_rebuilt_row": 1}
+    (tmp_path / "ESPN NFL players-player.json").write_text('{"x":1,"x":2}')
+    with pytest.raises(SystemExit) as exit_error:
+        main([str(tmp_path)])
+    assert exit_error.value.code == 2
+
+
+def test_receiving_trace_reproduces_only_known_credit_total(plays, tmp_path, capsys):
+    from tools.validation.box_audit import review
+    from tools.validation.box_football_evidence import main
+
+    _, box = espn_nfl_box(plays)
+    official = box.with_columns(rec_yards=pl.col("rec_yards") * 2)
+    review(tmp_path, "ESPN NFL players", "player", box, official, ["rec_yards"])
+    path = tmp_path / "plays.parquet"
+    for frame, state in [
+        (plays, "reproduced"),
+        (plays.reverse(), "reproduced"),
+        (plays.with_columns(yds_receiving=pl.lit(2)), "changed_input"),
+        (plays.with_columns(yds_receiving=pl.lit(None)), "incomplete"),
+        (plays.drop("game_id"), "unavailable"),
+        (plays.with_columns(completion=pl.lit(False)), "unavailable"),
+        (plays.drop("penalty_no_play"), "reproduced_with_warnings"),
+    ]:
+        frame.write_parquet(path)
+        assert main([str(tmp_path), "--plays", str(path)]) == 0
+        (case,) = json.loads(capsys.readouterr().out)["cases"]
+        (trace,) = case["play_traces"]
+        assert trace["state"] == state
+        assert trace["expected_rebuild"] == 13 and trace["player_id"] == 4430878
+        assert case["net"] == -13
+        if state == "reproduced":
+            assert trace["evidence"]["counted"]["sample"][0]["play_id"] == 40187265686

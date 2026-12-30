@@ -122,10 +122,10 @@ __all__ = [
     "aggregate_stints",
     "possession_deciles",
     "season_slice",
-    "stint_exposure",
     "solve_rapm_league",
     "split_half_se_check",
     "stack_seasons",
+    "stint_exposure",
     "team_aggregate",
 ]
 

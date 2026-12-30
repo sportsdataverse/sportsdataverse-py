@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from functools import partial
 from importlib import import_module, metadata
 from pathlib import Path
 
@@ -94,6 +95,78 @@ def verify_import_order(site: Path, sdv) -> None:
     print(f"Verified {len(root_first)} basketball exports in both import orders")
 
 
+def check_imports(site: Path) -> None:
+    """Reject imported code and nested package search paths outside the target."""
+    for name, module in sys.modules.copy().items():
+        package = name.partition(".")[0]
+        if package not in {"sportsdataverse", "sdv_cli"} or module is None:
+            continue
+        root = site / package
+        origin = getattr(module, "__file__", None)
+        paths = list(getattr(module, "__path__", ()))
+        if origin:
+            paths.append(origin)
+        # Compatibility aliases have no source file. Check their actual implementation instead.
+        if not paths and "_sdv_moved" in vars(module):
+            old, new = vars(module)["_sdv_moved"]
+            if name == f"sportsdataverse.{old}":
+                target = import_module(f"sportsdataverse.{new}")
+                if target.__file__:
+                    paths.append(target.__file__)
+        if not paths:
+            raise RuntimeError(f"{name} has no verifiable import origin")
+        for path in paths:
+            if not Path(path).resolve().is_relative_to(root):
+                raise RuntimeError(f"{name} escaped the wheel installation: {path}")
+
+
+def check_origins(site: Path, dist: metadata.Distribution) -> None:
+    """Catch editable metadata or submodules leaking into a wheel smoke test."""
+    if Path(dist.locate_file("")).resolve() != site:
+        raise RuntimeError("Distribution metadata escaped the wheel installation")
+    check_imports(site)
+
+
+def _identity(obj) -> str:
+    if isinstance(obj, partial):
+        return f"partial({_identity(obj.func)})"
+    return f"{getattr(obj, '__module__', '')}.{getattr(obj, '__qualname__', type(obj).__qualname__)}"
+
+
+def league_exports(sdv) -> dict[str, str]:
+    """Record public league bindings separately from discovery-only stats endpoints."""
+    from sportsdataverse.discover import _league_callables
+
+    bindings = {}
+    for league in ("wnba", "pwhl"):
+        package = import_module(f"sportsdataverse.{league}")
+        discovered = _league_callables(league)
+        for name in sdv.list_functions(league):
+            obj = discovered[name]
+            bindings[f"{league}.discovery.{name}"] = _identity(obj)
+            if hasattr(package, name):
+                bindings[f"{league}.{name}"] = _identity(getattr(package, name))
+                if getattr(sdv, name, None) is obj:
+                    bindings[f"root.{league}.{name}"] = _identity(obj)
+        if hasattr(package, "__all__"):
+            bindings[f"{league}.__all__"] = json.dumps(package.__all__)
+    return bindings
+
+
+def compare_exports(source: dict[str, str], installed: dict[str, str]) -> None:
+    """Identify omitted, extra and rebound names, including missing root aliases."""
+    changes = sorted(name for name in source.keys() | installed.keys() if source.get(name) != installed.get(name))
+    if changes:
+        raise RuntimeError(f"Wheel exports differ from source ({len(changes)}): {', '.join(changes[:10])}")
+
+
+def verify_league_exports(sdv) -> None:
+    source = subprocess.check_output([sys.executable, "-I", str(Path(__file__).resolve()), "--source-exports"])
+    installed = league_exports(sdv)
+    compare_exports(json.loads(source), installed)
+    print(f"Verified {len(installed)} WNBA and PWHL export and discovery entries against source")
+
+
 def verify(site: Path, *, minimal: bool = False, check_order: bool = False) -> None:
     sys.path.insert(0, str(site))
     if minimal:
@@ -122,6 +195,7 @@ def verify(site: Path, *, minimal: bool = False, check_order: bool = False) -> N
     check_files(package)
     if check_order:
         verify_import_order(site, sdv)
+        verify_league_exports(sdv)
     verify_loader(sdv)
     if "load_mbb_pbp" not in sdv.list_functions()["mbb"]:
         raise RuntimeError("Installed loader missing from discovery")
@@ -141,9 +215,11 @@ def verify(site: Path, *, minimal: bool = False, check_order: bool = False) -> N
         else:
             raise RuntimeError("Missing PDF support must explain how to install the extra")
     dist = metadata.distribution("sportsdataverse")
+    check_origins(site, dist)
     (entry,) = dist.entry_points.select(group="console_scripts", name="sdv")
     if entry.load()(["--help"]) not in (None, 0):
         raise RuntimeError("Installed sdv CLI did not start")
+    check_origins(site, dist)
 
 
 def build(source: Path, target: Path) -> None:
@@ -161,6 +237,7 @@ def build(source: Path, target: Path) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path)
+    parser.add_argument("--source-exports", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--league-first", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--check-order", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--minimal", action="store_true", help="Require a base install without the PDF extra")
@@ -168,6 +245,15 @@ def main():
     parser.add_argument("--types", action="store_true", help="Check typed consumers against the installed wheel")
     parser.add_argument("--runs", type=int, default=1)
     args = parser.parse_args()
+    if args.source_exports:
+        root = Path(__file__).resolve().parents[1]
+        sys.path.insert(0, str(root))
+        import sportsdataverse as sdv
+
+        bindings = league_exports(sdv)
+        check_imports(root)
+        print(json.dumps(bindings))
+        return
     if args.league_first:
         site = args.league_first.resolve()
         sys.path.insert(0, str(site))
@@ -177,7 +263,9 @@ def main():
 
         if Path(sdv.__file__).resolve() != site / "sportsdataverse/__init__.py":
             raise RuntimeError("League-first imports escaped the wheel installation")
-        print(json.dumps(basketball_exports(sdv)))
+        bindings = basketball_exports(sdv)
+        check_origins(site, metadata.distribution("sportsdataverse"))
+        print(json.dumps(bindings))
         return
     if args.verify:
         verify(args.verify.resolve(), minimal=args.minimal, check_order=args.check_order)

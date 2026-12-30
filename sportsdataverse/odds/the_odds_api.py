@@ -50,16 +50,16 @@ if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports (PEP 563 defers
 DataFrameT = Union["pl.DataFrame", "pd.DataFrame"]
 
 __all__ = [
-    "toa_sports",
-    "toa_sports_odds",
-    "toa_sports_scores",
-    "toa_sports_events",
-    "toa_event_odds",
     "toa_event_markets",
-    "toa_sports_participants",
-    "toa_sports_odds_history",
-    "toa_sports_events_history",
+    "toa_event_odds",
     "toa_event_odds_history",
+    "toa_sports",
+    "toa_sports_events",
+    "toa_sports_events_history",
+    "toa_sports_odds",
+    "toa_sports_odds_history",
+    "toa_sports_participants",
+    "toa_sports_scores",
     "toa_usage",
 ]
 

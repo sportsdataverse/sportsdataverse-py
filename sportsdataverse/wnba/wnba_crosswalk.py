@@ -34,10 +34,10 @@ from sportsdataverse._crosswalk_basketball_sources import (
 )
 
 __all__ = [
-    "wnba_team_crosswalk",
-    "wnba_schedule_crosswalk",
-    "wnba_player_crosswalk",
     "wnba_crosswalks_from_archive",
+    "wnba_player_crosswalk",
+    "wnba_schedule_crosswalk",
+    "wnba_team_crosswalk",
 ]
 
 TEAM_COLUMNS = [

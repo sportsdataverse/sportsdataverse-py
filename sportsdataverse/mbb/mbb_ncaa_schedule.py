@@ -558,8 +558,8 @@ def ncaa_mbb_team_roster(
 
 
 __all__ = [
-    "parse_ncaa_bb_team_schedule",
-    "parse_ncaa_bb_team_roster",
-    "ncaa_mbb_team_schedule",
     "ncaa_mbb_team_roster",
+    "ncaa_mbb_team_schedule",
+    "parse_ncaa_bb_team_roster",
+    "parse_ncaa_bb_team_schedule",
 ]

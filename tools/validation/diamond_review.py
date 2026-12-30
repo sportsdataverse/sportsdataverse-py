@@ -119,6 +119,7 @@ def _minor_plays(feed: dict) -> None:
     if players["home"] & players["away"]:
         raise ValueError("ambiguous_batter")
     previous = -1
+    outs = 0
     for i, play in enumerate(live["plays"]["allPlays"]):
         about = play["about"]
         index, inning, top = about["atBatIndex"], about["inning"], about["isTopInning"]
@@ -129,6 +130,10 @@ def _minor_plays(feed: dict) -> None:
         half = 2 * (inning - 1) + int(not top)
         if half not in (previous, previous + 1):
             raise ValueError(f"half_sequence_{i}")
+        if half != previous:
+            if previous >= 0 and outs != 3:
+                raise ValueError(f"unfinished_half_before_{i}")
+            outs = 0
         previous = half
         batter = play["matchup"]["batter"]["id"]
         pitcher = play["matchup"]["pitcher"]["id"]
@@ -141,6 +146,76 @@ def _minor_plays(feed: dict) -> None:
         rbi = play["result"]["rbi"]
         if type(rbi) is not int or not 0 <= rbi <= 4:
             raise ValueError(f"rbi_{i}")
+        if about["halfInning"] != ("top" if top else "bottom"):
+            raise ValueError(f"half_label_{i}")
+        runs = 0
+        for runner in play["runners"]:
+            move = runner["movement"]
+            out, end = move["isOut"], move["end"]
+            if (
+                type(out) is not bool
+                or (out and end is not None)
+                or (not out and end not in ("1B", "2B", "3B", "score"))
+            ):
+                raise ValueError(f"runner_destination_{i}")
+            earned = runner["details"].get("earned")
+            if earned is not None and (type(earned) is not bool or (earned and end != "score")):
+                raise ValueError(f"earned_run_{i}")
+            outs += int(out)
+            runs += int(end == "score")
+        # Allow an unfinished final half for walk-offs and shortened games.
+        if outs > 3:
+            raise ValueError(f"excess_outs_{i}")
+        if rbi > runs:
+            raise ValueError(f"rbi_above_runs_{i}")
+    _minor_events(live["plays"]["allPlays"])
+
+
+def _minor_events(plays: list[dict]) -> None:
+    """A projected feed retains original play indices, even when event bodies are absent."""
+    for i, play in enumerate(plays):
+        kind = play["result"].get("eventType")
+        if not isinstance(kind, str) or not kind.strip():
+            raise ValueError(f"missing_result_{i}")
+        batter = play["matchup"]["batter"]["id"]
+        linked = False
+        seen: set[tuple] = set()
+        terminal: set[int] = set()
+        for row in play["runners"]:
+            detail, move = row["details"], row["movement"]
+            runner = detail["runner"]["id"]
+            event = detail.get("eventType")
+            if not isinstance(event, str) or not event.strip():
+                raise ValueError(f"missing_runner_event_{i}")
+            index = detail.get("playIndex")
+            if type(index) is not int or index < 0:
+                raise ValueError(f"invalid_runner_index_{i}")
+            key = (runner, index, event, move["end"])
+            if key in seen:
+                raise ValueError(f"repeated_runner_movement_{i}")
+            seen.add(key)
+            if move["isOut"] or move["end"] == "score":
+                if runner in terminal:
+                    raise ValueError(f"repeated_terminal_runner_{i}")
+                terminal.add(runner)
+            linked |= runner == batter and event == kind
+        # Pickoffs and other runner-only results do not always charge the batter.
+        if not linked and kind in {
+            "single",
+            "double",
+            "triple",
+            "home_run",
+            "walk",
+            "intent_walk",
+            "hit_by_pitch",
+            "field_out",
+            "force_out",
+            "strikeout",
+            "grounded_into_double_play",
+            "sac_bunt",
+            "sac_fly",
+        }:
+            raise ValueError(f"unlinked_batter_event_{i}")
 
 
 def _minor_batters(feed: dict) -> dict[str, Any]:

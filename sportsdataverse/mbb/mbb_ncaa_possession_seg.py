@@ -51,8 +51,8 @@ import polars as pl
 
 __all__ = [
     "POSSESSIONS_RENAME",
-    "POSSESSION_SEG_SCHEMA",
     "POSSESSIONS_SIMPLE_SCHEMA",
+    "POSSESSION_SEG_SCHEMA",
     "SHOT_TYPES",
     "ncaa_mbb_possessions",
 ]

@@ -90,12 +90,12 @@ if TYPE_CHECKING:
     from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 
 __all__ = [
+    "NCAA_BB_CONFERENCE_IDS",
     "NCAA_MBB_SEASON_DIVISIONS",
     "NCAA_WBB_SEASON_DIVISIONS",
-    "NCAA_BB_CONFERENCE_IDS",
     "SCOREBOARD_SCHEMA",
-    "parse_ncaa_bb_scoreboard",
     "ncaa_mbb_date_games",
+    "parse_ncaa_bb_scoreboard",
 ]
 
 #: MBB D-I ``season_divisions`` ids by season label (``"2026-27"``), read from the table every

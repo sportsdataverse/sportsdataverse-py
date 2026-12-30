@@ -26,9 +26,9 @@ if TYPE_CHECKING:  # pragma: no cover
 
 __all__ = [
     "ncaa_wbb_lineups",
-    "ncaa_wbb_player_lineups",
-    "ncaa_wbb_player_combos",
     "ncaa_wbb_on_off",
+    "ncaa_wbb_player_combos",
+    "ncaa_wbb_player_lineups",
 ]
 
 
