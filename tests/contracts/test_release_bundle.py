@@ -218,3 +218,31 @@ def test_reference_contract(receipt, role, change, code):
         inputs[role] = inputs["candidate"]
     path.write_text(json.dumps(meta))
     assert release_bundle.main(args) == code
+
+
+@pytest.mark.parametrize(
+    ("field", "other"),
+    [
+        ("producer", "c" * 40),
+        ("library", "d" * 40),
+        ("model", "new"),
+        ("level", "player"),
+        ("stats", ["team_score", "assists"]),
+    ],
+)
+def test_expected_release_plan(receipt, tmp_path, capsys, field, other):
+    args, _, meta = receipt
+    plan = tmp_path / "plan.json"
+    args.extend(["--plan", str(plan)])
+    entry = {k: meta[k] for k in ("producer", "library", "model", "level", "stats")}
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 0
+    entry[field] = other
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 1
+    assert json.loads(capsys.readouterr().out.splitlines()[-1])["reports"]["mbb"] == ["plan mismatch: " + field]
+    entry.pop(field)
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 2
+    plan.write_text('{"mbb":{}, "mbb":{}}')
+    assert release_bundle.main(args) == 2
