@@ -315,3 +315,35 @@ def test_sampled_minutes_cannot_exceed_the_game_duration(league, duration):
     assert _result(doc, endpoint) == ("present" if league == "nba" else "zero_tracking")
     stats["minutes"] = duration[:-1] + "1"
     assert _result(doc, endpoint) == "clock_conflict"
+
+
+@pytest.mark.parametrize("field", ["distance", "speed"])
+def test_tracking_measurements_cannot_disappear_for_one_player(field):
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured("nba", endpoint)
+    del doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]["statistics"][field]
+    assert _result(doc, endpoint) == "partial"
+
+
+def test_distance_lower_bound_respects_rounding_and_partial_rosters():
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured("nba", endpoint)
+    side = doc[ENDPOINTS[endpoint]]["homeTeam"]
+    assert sum(p["statistics"]["distance"] for p in side["players"]) == pytest.approx(4.60)
+    side["statistics"]["distance"] = 4.59
+    assert _result(doc, endpoint) == "present"
+    side["statistics"]["distance"] = 4.58
+    assert _result(doc, endpoint) == "above_team_total"
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+def test_tracking_durations_must_cover_the_same_game(league):
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured(league, endpoint)
+    side = doc[ENDPOINTS[endpoint]]["awayTeam"]
+    side["statistics"]["minutes"] = "265:00"
+    assert _result(doc, endpoint) == "clock_conflict"
+    del side["statistics"]
+    for player in side["players"]:
+        player["statistics"] = {"minutes": player["statistics"]["minutes"]}
+    assert _result(doc, endpoint) == "partial"

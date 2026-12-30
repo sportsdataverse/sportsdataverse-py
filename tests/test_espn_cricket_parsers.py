@@ -211,3 +211,16 @@ def test_matchcards_drop_null_placeholders_without_losing_other_players():
     for section in ("matchcards_batting", "matchcards_bowling", "matchcards_partnerships"):
         assert expected[section].height > 0
         assert actual[section].equals(expected[section])
+
+
+def test_summary_second_innings_only_preserves_each_side_and_total():
+    from sportsdataverse.cricket.cricket_espn_parsers import parse_cricket_summary
+
+    raw = _load("8048", "site-v2", "summary")
+    tables = parse_cricket_summary(raw)
+    for card in raw["matchcards"]:
+        rows = tables["matchcards_" + card["headline"].lower()]
+        assert rows.select("innings_number", "team_name").unique().rows() == [(card["inningsNumber"], card["teamName"])]
+    batting = tables["matchcards_batting"]
+    assert batting["extras"].unique().to_list() == ["(lb 1, w 1)"]
+    assert sum(int(r or 0) for r in batting["runs"]) + 2 == int(batting["runs_total"][0]) == 161

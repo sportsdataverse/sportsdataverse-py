@@ -221,7 +221,24 @@ def test_effects_require_a_complete_identified_qb_panel(tmp_path: Path) -> None:
         row["published_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         return audit._effects(tmp_path, row)
 
-    assert 0 < read(frame)["qbs_with_attempts"] < 73
+    measured = read(frame)
+    assert measured["active_qbs_with_nonzero_effect"] == measured["qbs_with_attempts"] == 72
+    assert measured["unpaired_players"] == 0
+    with pytest.raises(ValueError, match="fewer players"):
+        read(frame.filter(qb))
+    for key in ("position", "player_id"):
+        with pytest.raises(ValueError, match="player-season"):
+            read(frame.with_columns((pl.col(key) + " ").alias(key)))
+    with pytest.raises(ValueError, match="player-season"):
+        read(frame.with_columns(season=pl.col("season").cast(pl.Float64)))
+    with pytest.raises(ValueError, match="non-numeric"):
+        read(frame.with_columns(air_war=pl.lit(False)))
+    for value in (None, float("nan")):
+        broken = (
+            pl.when(pl.col("player_id") == frame.filter(~qb)["player_id"][0]).then(pl.lit(value)).otherwise("air_war")
+        )
+        with pytest.raises(ValueError, match="incomplete non-QB"):
+            read(frame.with_columns(air_war=broken))
     with pytest.raises(ValueError, match="player-season"):
         read(frame.with_columns(season=pl.lit(2014)))
     with pytest.raises(ValueError, match="player-season"):
@@ -334,3 +351,38 @@ def test_cfb_score_path_follows_schools_through_kickoff() -> None:
     assert "touchdown_unverified" in gap and "touchdown_score" not in gap
     both = audit._sequence(summary, plays.filter((at < 20) | (at >= 34)))
     assert "touchdown_unverified" in both and "score_jump" not in both
+
+
+@pytest.mark.parametrize(
+    ("key", "counterpart"),
+    [
+        ("matched", "same"),
+        ("unpaired", None),
+        ("early", "same"),
+        ("late", "same"),
+        ("ordered_out", "within_30"),
+        ("over_30", "within_30"),
+    ],
+)
+def test_frozen_non_scoring_panel_rejects_offsetting_year_changes(tmp_path, key, counterpart):
+    capture = DATA / "non-scoring-clocks.csv"
+    baseline = audit._non_scoring(capture)
+    assert baseline["by_season"]["2026"]["late"] == 81
+    assert baseline["by_season"]["2014"]["ordered_out"] == 106
+    rows = capture.read_text().splitlines()
+    fields = rows[0].split(",")
+    category = "unpaired" if key == "unpaired" else "pass"
+    for year, delta in ((2014, 1), (2015, -1)):
+        i = next(i for i, r in enumerate(rows) if r.startswith(f"{year},{category},"))
+        values = dict(zip(fields, rows[i].split(","), strict=True))
+        changed = "rows" if key in {"matched", "unpaired"} else key
+        values[changed] = str(int(values[changed]) + delta)
+        if counterpart:
+            values[counterpart] = str(int(values[counterpart]) + (delta if key == "matched" else -delta))
+        if key == "late":
+            values["within_30"] = str(int(values["within_30"]) + delta)
+        rows[i] = ",".join(values.values())
+    path = tmp_path / capture.name
+    path.write_text("\n".join(rows))
+    with pytest.raises(ValueError, match=f"{key} changed in 2014"):
+        audit._non_scoring(path)

@@ -160,3 +160,23 @@ def test_player_point_subtotals_distinguish_observed_zero_from_absence(game, sho
     assert recorded["player_attempts"] == 1 and recorded["player_point_subtotal"] == 0
     absent = basketball(missed, dict(_key(missed), player_id=-1))["shot_context"]
     assert absent["player_attempts"] == 0 and absent["player_point_subtotal"] is None
+
+
+def test_shot_text_and_structured_value_must_agree(game, shot):
+    key = _key(shot)
+    for damaged, issue in [
+        (shot.drop("description"), "missing_shot_description"),
+        (shot.with_columns(description=pl.concat_str(pl.lit("MISS "), "description")), "shot_text_outcome"),
+        (shot.with_columns(shot_value=5 - pl.col("shot_value")), "shot_text_value"),
+    ]:
+        context = basketball(damaged, key)["shot_context"]
+        assert context["issues"] == {issue: 1}
+        assert context["point_subtotal"] is None
+    throws = game.filter(pl.col("is_free_throw") & pl.col("description").str.contains("PTS")).head(1)
+    for field, value, issue in [
+        ("shot_value", 2, "free_throw_value"),
+        ("shot_result", "Made", "free_throw_field_result"),
+    ]:
+        damaged = throws.with_columns(pl.lit(value).alias(field))
+        context = basketball(damaged, _key(throws))["shot_context"]
+        assert context["issues"] == {issue: 1} and context["point_subtotal"] is None

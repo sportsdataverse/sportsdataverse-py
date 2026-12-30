@@ -393,3 +393,10 @@ def test_curry_windows_match_a_hand_count(nba_events, unit, metric, n, cur, prev
     assert (r["cur"], r["prev"], r["season_start"]) == pytest.approx((cur, prev, start), abs=1e-6)
     assert r["career_baseline"] == pytest.approx(career, abs=1e-6)
     assert r["last_event_date"] == date(2025, 5, 6)
+
+
+def test_reversed_delivery_and_later_games_cannot_change_prior_windows(cfb_events):
+    history = cfb_events.filter(pl.col("season") <= 2023)
+    expected = rolling_windows(history, 2023)
+    assert expected.height > 0 and expected["as_of_date"].max() == history["event_date"].max()
+    assert_frame_equal(rolling_windows(cfb_events.reverse(), 2023), expected)

@@ -83,3 +83,11 @@ def test_the_weights_are_the_fit_on_the_saved_matches(tool: ModuleType):
     # what the two rejected ways gave, as the page reports them
     assert weights["same match"].round(4).tolist() == [0.2901, 0.0003, PENALTY]
     assert weights["other matches"].round(4).tolist() == [0.2452, 0.0235, PENALTY]
+
+
+def test_a_measured_zero_is_distinct_from_an_absent_box() -> None:
+    stats = pl.read_parquet(FIXTURES / "fit_matches.parquet").filter(pl.col("game_id").is_in([638002, 638202]))
+    out = soccer_team_xg(stats.rename({"shots": "total_shots", "pens": "penalty_kick_shots"}))
+    assert out.filter(pl.col("game_id") == 638202)["team_xg"].to_list() == [None, None]
+    played = out.filter(pl.col("game_id") == 638002).sort("team_id")
+    assert played["team_xg"].to_list() == pytest.approx([0.0, 12 * SHOT])

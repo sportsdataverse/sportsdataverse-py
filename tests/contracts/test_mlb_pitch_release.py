@@ -272,3 +272,35 @@ def test_run_mismatches_block_a_matching_pitch_count(damage):
     else:
         live["plays"]["currentPlay"]["result"]["awayScore"] += 1
     assert _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    ("problem", "reason"),
+    [
+        ("opponent", "Fielding side score"),
+        ("rollback", "Invalid runs"),
+        ("rbis", "Invalid runs or RBI"),
+        ("flag", "scoring flag"),
+        ("index", "Scoring index"),
+        ("box", "batting RBI"),
+    ],
+)
+def test_plate_appearance_score_evidence_cannot_borrow_the_inning_total(problem, reason):
+    feed, pitches = _capture()
+    live = feed["liveData"]
+    plays = live["plays"]["allPlays"]
+    assert plays[52]["result"]["rbi"] == 0 and plays[52]["about"]["isScoringPlay"]
+    if problem == "opponent":
+        plays[0]["result"]["homeScore"] += 1
+    elif problem == "rollback":
+        plays[0]["result"]["awayScore"] = 1
+        plays[0]["about"]["isScoringPlay"] = True
+    elif problem == "rbis":
+        plays[23]["result"]["rbi"] += 1
+    elif problem == "flag":
+        plays[52]["about"]["isScoringPlay"] = 1
+    elif problem == "index":
+        live["plays"]["scoringPlays"].append(52)
+    else:
+        live["boxscore"]["teams"]["away"]["teamStats"]["batting"]["rbi"] += 1
+    assert reason in _invalid_source(feed, pitches)

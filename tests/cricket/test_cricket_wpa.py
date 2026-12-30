@@ -15,6 +15,9 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
+import pytest
+
+from sportsdataverse.cricket.cricket_model_constants import auc_score
 
 from sportsdataverse.cricket.cricket_win_prob import cricket_win_probability
 from sportsdataverse.cricket.cricket_wpa import cricket_expected_runs, cricket_wpa
@@ -172,3 +175,31 @@ def test_expected_runs_first_innings_calibration() -> None:
         bias = float((proj - actual).mean())
         assert mae <= mae_floor, f"{fmt} E[runs] MAE {mae:.1f} > {mae_floor}"
         assert abs(bias) <= bias_floor, f"{fmt} E[runs] bias {bias:+.1f} exceeds {bias_floor}"
+
+
+def test_auc_matches_pairwise_ranking_of_recorded_chases() -> None:
+    holdout = pl.read_parquet(WPA_HOLDOUT)
+    first = holdout.filter(pl.col("innings_number") == 2).group_by("event_id").first()
+    outcome, scores = first["chasing_won"].to_numpy(), first["runs"].to_numpy()
+    wins, losses = scores[outcome == 1], scores[outcome == 0]
+    differences = wins[:, None].astype(float) - losses
+    assert (differences == 0).any()
+    assert auc_score(outcome, scores) == pytest.approx((differences > 0).mean() + 0.5 * (differences == 0).mean())
+    assert auc_score(outcome[outcome == 1], wins) == 0.5
+    with pytest.raises(ValueError, match="equal-length"):
+        auc_score(outcome, scores[1:])
+    with pytest.raises(ValueError, match="binary"):
+        auc_score(scores, outcome)
+    with pytest.raises(ValueError, match="finite"):
+        auc_score(holdout["chasing_won"].to_numpy(), holdout["target"].to_numpy())
+
+
+def test_concatenating_recorded_matches_preserves_each_innings_wpa() -> None:
+    scored = _scored_wpa()
+    ids = scored["event_id"].unique().sort().head(2)
+    matches = [scored.filter(pl.col("event_id") == key) for key in ids]
+    innings = [part for game in matches for part in game.partition_by("innings_number", maintain_order=True)]
+    assert len(innings) == 4
+    separate = pl.concat([cricket_wpa(part) for part in innings])
+    combined = cricket_wpa(pl.concat(matches))
+    assert combined.equals(separate)

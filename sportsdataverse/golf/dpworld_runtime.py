@@ -42,7 +42,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         NoDataError: HTTP 404.
         AssetFetchError: any other failed request, or a page without its data.
     """
-    tour = url.removeprefix(HOST).strip("/").split("/")[0]
-    if tour not in TOURS:
+    if not url.startswith(f"{HOST}/") or not FEED.path_args(url):
+        tour = url.removeprefix(HOST).strip("/").split("/")[0]
         raise ValueError(f"tour must be one of {', '.join(TOURS)}, not {tour!r}")
     return FEED.get(url, params, **kwargs)

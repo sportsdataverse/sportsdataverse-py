@@ -208,3 +208,17 @@ def test_eastern_dates_through_both_clock_changes():
     assert sum(s.date() != t.date() for s, t in zip(starts, local, strict=True)) == 997
     assert _eastern_dates([*starts, None]) == [*(s.date() for s in local), None]
     assert _utc(starts[0].replace(tzinfo=None)) == starts[0]
+
+
+def test_kalshi_exact_date_claims_the_only_ticker_for_two_lakers_jazz_games():
+    espn = parse_scoreboard(_load("nba", "espn_scoreboard"))
+    kalshi = parse_kalshi(_load("nba", "kalshi_markets"))
+    games = espn.filter(pl.col("game_id").is_in([401910017, 401910044])).sort("date", descending=True)
+    ticker = "KXNBAGAME-26NOV18UTALAL"
+    # Both games are within the requested tolerance and the later one is first.
+    out = join_espn_kalshi(games, kalshi, "nba", max_date_gap_days=5)
+    assert out.filter(game_id=401910017)["kalshi_event_ticker"].item() == ticker
+    assert out.filter(game_id=401910044)["kalshi_event_ticker"].item() is None
+    fallback = join_espn_kalshi(games.head(1), kalshi, "nba", max_date_gap_days=5)
+    assert fallback["kalshi_event_ticker"].item() == ticker
+    assert "nearest_date" in fallback["matched_by"].item()

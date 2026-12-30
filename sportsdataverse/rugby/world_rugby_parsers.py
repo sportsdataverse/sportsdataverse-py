@@ -123,7 +123,7 @@ TIMELINE = {
     "type_label": ("typeLabel", STR),
     "group": STR,
     "points": INT,
-    "home_away": (lambda play: _side(play.get("teamIndex")), STR),
+    "home_away": STR,
     "team_id": STR,
     "team_name": STR,
     "player_id": ("playerId", STR),
@@ -324,16 +324,24 @@ def parse_world_rugby_match_timeline(raw: Any, return_as_pandas: bool = False) -
             print(df.shape)
     """
     match = at(raw, "match") or {}
-    rows = [
-        {
-            **play,
-            "match_id": at(match, "matchId"),
-            "event_number": i,
-            "team_id": _team(play["teamIndex"], "id")(match) if play.get("teamIndex") in (0, 1) else None,
-            "team_name": _team(play["teamIndex"], "name")(match) if play.get("teamIndex") in (0, 1) else None,
-        }
-        for i, play in enumerate(nodes(raw, "timeline"), 1)
-    ]
+    teams = dict(_pair(match, "teams"))
+    rows = []
+    for i, play in enumerate(nodes(raw, "timeline"), 1):
+        # A boolean is not a team index, even though False and True compare equal to 0 and 1.
+        index = play.get("teamIndex")
+        if isinstance(index, bool) or not isinstance(index, int):
+            index = None
+        team = teams.get(index, {}) if index is not None else {}
+        rows.append(
+            {
+                **play,
+                "match_id": at(match, "matchId"),
+                "event_number": i,
+                "home_away": _side(index),
+                "team_id": team.get("id"),
+                "team_name": team.get("name"),
+            }
+        )
     return table(rows, TIMELINE, return_as_pandas)
 
 

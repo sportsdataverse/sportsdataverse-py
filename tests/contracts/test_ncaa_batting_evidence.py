@@ -175,3 +175,36 @@ def test_conflicting_bunt_credit_is_not_citable(troy):
     result = _evidence(damaged, rebuilt, official)
     assert result["unverified_sacrifices"] == 1
     assert result["bunt_play_number_sample"] == [95]
+
+
+def test_run_evidence_preserves_non_rbi_runs_and_identifies_discrepancies(troy):
+    plays, rebuilt, official = troy
+    evidence = _evidence(*troy)["run_evidence"]
+    assert evidence["play_totals"]["r"] > evidence["play_totals"]["rbi"]
+    assert not evidence["issues"]
+    at = pl.col("play_number") == 28
+    bad = plays.with_columns(
+        rbi=pl.when(at).then(2).otherwise("rbi"),
+        scoring_runners=pl.when(at).then(pl.lit([" "])).otherwise("scoring_runners"),
+        is_scoring_play=pl.when(at).then(False).otherwise("is_scoring_play"),
+    )
+    result = _evidence(bad, rebuilt, official)["run_evidence"]
+    assert result["play_number_sample"] == [28]
+    assert set(result["issues"]) == {
+        "rbi_exceed_runs",
+        "scoring_flag",
+        "unnamed_runner",
+        "rebuilt_rbi_sum",
+        "official_rbi_sum",
+    }
+
+
+def test_partial_rbi_cannot_hide_a_missing_runner(troy):
+    plays, rebuilt, official = troy
+    bad = plays.with_columns(
+        rbi=pl.when(pl.col("play_number") != 28).then("rbi"),
+        scoring_runners=pl.when(pl.col("play_number") != 29).then("scoring_runners"),
+    )
+    result = _evidence(bad, rebuilt, official)["run_evidence"]
+    assert result["play_totals"]["rbi"] is None and result["play_totals"]["r"] > 0
+    assert result["issues"] == {"invalid_rbi": 1, "runner_count": 1}
