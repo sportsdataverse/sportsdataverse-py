@@ -111,6 +111,68 @@ def _rollups(
         )
 
 
+def _matchups(schedule: pl.DataFrame, box: pl.DataFrame) -> pl.DataFrame:
+    """Require one distinct pair per scheduled game, with the same key types as the inputs."""
+    if "status_type_completed" in schedule:
+        status = schedule["status_type_completed"]
+        if status.dtype != pl.Boolean or not status.fill_null(False).all():
+            raise ValueError("Expected completed games only")
+    sides = []
+    for role in ("home_id", "away_id"):
+        if role not in schedule:
+            raise ValueError("Expected home_id and away_id in matchup schedule")
+        sides.append(
+            _reference(schedule.select("game_id", team_id=c(role)), ["game_id", "team_id"], box, "Scheduled sides")
+        )
+    pairs = pl.concat(sides)
+    if pairs.is_duplicated().any():
+        raise ValueError("Scheduled opponents must be distinct")
+    return pairs
+
+
+def _final_scores(schedule: pl.DataFrame) -> pl.DataFrame:
+    result = []
+    for role in ("home", "away"):
+        field = f"{role}_score"
+        if field not in schedule:
+            raise ValueError("Expected home_score and away_score from the schedule")
+        value = _number(field, schedule.schema[field])
+        if schedule.filter(value.is_null() | (value < 0)).height:
+            raise ValueError("Schedule scores must be nonnegative whole numbers")
+        result.append(schedule.select("game_id", team_id=c(f"{role}_id"), _box=value))
+    return pl.concat(result)
+
+
+def _opposing_teams(frame: pl.DataFrame) -> pl.DataFrame:
+    keys = ["game_id", "team_id", "player_id"]
+    distinct = frame.select(keys).filter(~_bad_key(keys, frame)).unique()
+    return distinct.filter(pl.len().over("game_id", "player_id") > 1)
+
+
+def _bounds(stats: list[str], nonnegative: list[str], at_most: list[tuple[str, str]]) -> list[tuple[str, str | None]]:
+    bounds: list[tuple[str, str | None]] = [(field, None) for field in nonnegative]
+    for pair in at_most:
+        if len(pair) != 2 or pair[0] == pair[1]:
+            raise ValueError("Provide two different count fields per bound")
+        bounds.append((pair[0], pair[1]))
+    if len(set(bounds)) != len(bounds) or any(a not in stats or (b is not None and b not in stats) for a, b in bounds):
+        raise ValueError("Bounds must be distinct and use requested stats")
+    return bounds
+
+
+def _equations(stats: list[str], rules: list[list[str]]) -> Iterator[tuple[str, list[str]]]:
+    """Each left side has a single definition. Repeated terms express integer weights."""
+    defined: set[str] = set()
+    for rule in rules:
+        if len(rule) < 3 or not set(rule) <= set(stats):
+            raise ValueError("A sum requires a requested total and at least two requested terms")
+        total, *terms = rule
+        if total in defined or total in terms:
+            raise ValueError("Duplicate or self-referencing sum")
+        defined.add(total)
+        yield total, terms
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -121,6 +183,12 @@ def audit(
     expected_keys: pl.DataFrame | None = None,
     team_totals: pl.DataFrame | None = None,
     sparse: bool = False,
+    matchups: bool = False,
+    final_score: str | None = None,
+    one_team: bool = False,
+    nonnegative: list[str] | None = None,
+    at_most: list[tuple[str, str]] | None = None,
+    sums: list[list[str]] | None = None,
 ) -> pl.DataFrame:
     """Return every ambiguous key, gap and difference, never treating absence as a measured zero.
 
@@ -169,6 +237,16 @@ def audit(
             dtype = expected_keys.get_column(key).dtype
             rebuilt = rebuilt.with_columns(c(key).cast(dtype))
             official = official.with_columns(c(key).cast(dtype))
+        elif (
+            a == b == pl.Null
+            and key == "team_id"
+            and (matchups or final_score is not None)
+            and expected is not None
+            and "home_id" in expected
+        ):
+            team_type = expected.schema["home_id"]
+            rebuilt = rebuilt.with_columns(c(key).cast(team_type))
+            official = official.with_columns(c(key).cast(team_type))
         elif a == b == pl.Null and key == "game_id" and expected is not None:
             game_type = expected.get_column(key).dtype
             rebuilt = rebuilt.with_columns(c(key).cast(game_type))
@@ -176,6 +254,40 @@ def audit(
         if rebuilt.schema[key] != official.schema[key]:
             raise TypeError(f"{key} types differ: {rebuilt.schema[key]} vs {official.schema[key]}")
     left, right = clean(rebuilt, "rebuilt"), clean(official, "official")
+    for total, terms in _equations(stats, sums or []):
+        equation = total + " = " + " + ".join(terms)
+        for label, frame in [("rebuilt", left), ("official", right)]:
+            measured_total = _number(total, frame.schema[total]).cast(pl.Int128)
+            derived = pl.sum_horizontal(
+                *(_number(t, frame.schema[t]).cast(pl.Int128) for t in terms), ignore_nulls=False
+            )
+            values = frame.select(*keys, _pbp=c(total), _box=derived, _failed=measured_total != derived)
+            record(values.filter(c("_failed").is_null()), f"{label}_equation_unverified", equation)
+            record(values.filter(c("_failed")), f"{label}_equation", equation)
+    for field, limit in _bounds(stats, nonnegative or [], at_most or []):
+        name = f"{field} <= {limit}" if limit is not None else f"{field} >= 0"
+        for label, frame in [("rebuilt", left), ("official", right)]:
+            measured = _number(field, frame.schema[field])
+            bound = _number(limit, frame.schema[limit]) if limit is not None else pl.lit(0)
+            rows = frame.select(
+                *keys,
+                _pbp=c(field),
+                _box=c(limit) if limit is not None else pl.lit(0),
+                _failed=measured > bound if limit is not None else measured < bound,
+            )
+            record(rows.filter(c("_failed").is_null()), f"{label}_bound_unverified", name)
+            record(rows.filter(c("_failed")), f"{label}_bound", name)
+    if one_team:
+        if not player:
+            raise ValueError("One-team checks require player data")
+        for label, frame in [("rebuilt", rebuilt), ("official", official)]:
+            record(_opposing_teams(frame), f"{label}_opposing_teams")
+    if final_score is not None:
+        if player or final_score not in stats:
+            raise ValueError("Final score must name one of the team stats")
+        matchups = True
+    if matchups and expected is None:
+        raise ValueError("Matchups require expected finals")
     if expected is not None:
         if (
             expected.is_empty()
@@ -190,8 +302,32 @@ def audit(
             finals = expected.select("game_id")
             record(finals.join(games, on="game_id", how="anti"), f"missing_{side}_game")
             record(games.join(finals, on="game_id", how="anti"), f"unexpected_{side}_game")
+        if matchups:
+            scheduled = _matchups(expected, left)
+            side_keys = ["game_id", "team_id"]
+            for label, frame in [("rebuilt", rebuilt), ("official", official)]:
+                observed = frame.filter(~_bad_key(side_keys, frame)).select(side_keys).unique()
+                record(scheduled.join(observed, on=side_keys, how="anti"), f"missing_{label}_team")
+                record(observed.join(scheduled, on=side_keys, how="anti"), f"unexpected_{label}_team")
+            if final_score is not None:
+                scores = _final_scores(expected)
+                for label, frame in [("rebuilt", left), ("official", right)]:
+                    observed_scores = frame.select(*side_keys, _pbp=c(final_score))
+                    compared = scores.join(observed_scores, on=side_keys, validate="1:1")
+                    value = _number("_pbp", compared.schema["_pbp"])
+                    record(compared.filter(value.is_null()), f"{label}_final_unverified", final_score)
+                    record(compared.filter(value != c("_box")), f"{label}_final_difference", final_score)
     if expected_keys is not None:
         roster = _reference(expected_keys, keys, left, "Expected participants")
+        if one_team and _opposing_teams(roster).height:
+            raise ValueError("Roster player belongs to opposing teams")
+        if matchups:
+            roster_teams = roster.select("game_id", "team_id").unique()
+            if (
+                roster_teams.height != scheduled.height
+                or roster_teams.join(scheduled, on=["game_id", "team_id"], how="anti").height
+            ):
+                raise ValueError("Roster and scheduled sides disagree")
         if expected is not None:
             games = roster.select("game_id").unique()
             if games.height != expected.height or not games.join(expected, on="game_id", how="anti").is_empty():
@@ -286,10 +422,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rebuilt", type=Path, required=True)
     parser.add_argument("--official", type=Path, required=True)
     parser.add_argument("--expected", type=Path)
+    parser.add_argument("--final-score", help="Team stat to compare against scheduled home_score and away_score")
+    parser.add_argument("--matchups", action="store_true", help="Check both home_id and away_id from --expected")
     parser.add_argument("--expected-keys", type=Path, help="Independent game/team or game/team/player keys")
     parser.add_argument("--team-totals", type=Path, help="Team boxes with the same additive player stat names")
     parser.add_argument("--stats", nargs="+", required=True)
+    parser.add_argument(
+        "--sum",
+        dest="sums",
+        action="append",
+        nargs="+",
+        help="TOTAL TERM TERM [...]. Repeat a term to weight it. Repeatable",
+    )
+    parser.add_argument(
+        "--nonnegative", action="append", metavar="STAT", help="Require a nonnegative count. Repeatable"
+    )
+    parser.add_argument(
+        "--at-most",
+        action="append",
+        nargs=2,
+        metavar=("STAT", "LIMIT_STAT"),
+        help="Check a count against another stat. Repeatable",
+    )
     parser.add_argument("--player", action="store_true")
+    parser.add_argument("--one-team", action="store_true", help="Require a single team per game and player ID")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.out.exists() or args.out.is_symlink():
@@ -300,6 +456,12 @@ def main(argv: list[str] | None = None) -> int:
             pl.read_parquet(args.official),
             args.stats,
             player=args.player,
+            one_team=args.one_team,
+            nonnegative=args.nonnegative,
+            at_most=args.at_most,
+            sums=args.sums,
+            matchups=args.matchups,
+            final_score=args.final_score,
             expected=pl.read_parquet(args.expected) if args.expected else None,
             expected_keys=pl.read_parquet(args.expected_keys) if args.expected_keys else None,
             team_totals=pl.read_parquet(args.team_totals) if args.team_totals else None,
@@ -312,6 +474,9 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "findings": counts,
                 "schedule_checked": args.expected is not None,
+                "matchups_checked": args.matchups or args.final_score is not None,
+                "final_score": args.final_score,
+                "one_team_checked": args.one_team,
                 "participants_checked": args.expected_keys is not None,
                 "team_totals_checked": args.team_totals is not None,
             }

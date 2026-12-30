@@ -252,3 +252,35 @@ def test_fox_registered_names_extend_the_literal_list(monkeypatch):
     monkeypatch.setattr(mbb_fox_ext, "__all__", [name for name in names if name != literal[0]])
     with pytest.raises(ValueError, match="literal and runtime exports differ"):
         compare_exports._names(mbb_fox_ext, source)
+
+
+@pytest.mark.parametrize("method", ["append", "extend"])
+def test_fox_registration_methods_preserve_the_literal_floor(tmp_path, monkeypatch, method):
+    from sportsdataverse.mbb import mbb_fox_ext
+
+    source = Path(mbb_fox_ext.__file__)
+    literal, _ = compare_exports._literal_exports(source, mbb_fox_ext.__name__)
+    registration = 'register_league_endpoints(_SPORT, "mbb", globals())'
+    replacement = (
+        f"for _name in {registration}:\n    __all__.append(_name)"
+        if method == "append"
+        else f"__all__.extend({registration})"
+    )
+    rewritten = tmp_path / source.name
+    rewritten.write_text(
+        source.read_text(encoding="utf-8").replace(f"__all__ += {registration}", replacement), encoding="utf-8"
+    )
+    assert compare_exports._names(mbb_fox_ext, rewritten) == mbb_fox_ext.__all__
+    monkeypatch.setattr(mbb_fox_ext, "__all__", [n for n in mbb_fox_ext.__all__ if n != literal[0]])
+    with pytest.raises(ValueError, match=literal[0]):
+        compare_exports._names(mbb_fox_ext, rewritten)
+
+
+def test_wnba_stats_declaration_order_does_not_set_discovery_order(monkeypatch):
+    import sportsdataverse as sdv
+    from sportsdataverse.wnba import wnba_stats
+
+    original = sdv.list_functions("wnba")
+    assert set(wnba_stats.__all__).issubset(original)
+    monkeypatch.setattr(wnba_stats, "__all__", list(reversed(wnba_stats.__all__)))
+    assert sdv.list_functions("wnba") == sorted(original) == original

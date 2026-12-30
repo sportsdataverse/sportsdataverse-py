@@ -158,26 +158,31 @@ def noqa_bucket(message: str) -> str:
     return "NOQA_NOT_RUN" if reasons == {"non-enabled"} else "NOQA_STALE"
 
 
-def measure_lint(root: Path, files: dict[str, Path]) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
-    # The families run clears the config's ignore list (it hides F841), so it must not judge noqa
-    # comments: with the ignore list cleared, every E712 suppression looks unused. The CLI --ignore
-    # (not a --config override, which the CLI --select would outrank) keeps RUF100 out of it, and
-    # The noqa comments are judged in a second run under the project's real rule set.
+def lint_diagnostics(root: Path) -> list[tuple[str, str, int]]:
+    """Return the exact rule and line behind each finding in the lint totals."""
+    # The family run clears the configured ignore list (it hides F841). Evaluate
+    # suppressions separately under the real project rules to avoid false positives.
     families = [c for c in LINT_FAMILIES if c not in NOQA_BUCKETS]
-    findings = [
-        (rel, lint_family(code))
-        for rel, code, _ in ruff_findings(
+    rows = [
+        (rel, code, line)
+        for rel, code, _, line in ruff_diagnostics(
             root, "--config", "lint.ignore = []", "--select", ",".join(families), "--ignore", "RUF100"
         )
+        if lint_family(code)
     ]
-    findings += [
-        (rel, noqa_bucket(msg))
-        for rel, code, msg in ruff_findings(root, "--extend-select", "RUF100")
+    rows.extend(
+        (rel, noqa_bucket(msg), line)
+        for rel, code, msg, line in ruff_diagnostics(root, "--extend-select", "RUF100")
         if code == "RUF100"
-    ]
+    )
+    return rows
+
+
+def measure_lint(root: Path, files: dict[str, Path]) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
     totals = dict.fromkeys(LINT_FAMILIES, 0)
     by_file: dict[str, dict[str, int]] = {}
-    for rel, family in findings:
+    for rel, code, _ in lint_diagnostics(root):
+        family = code if code in NOQA_BUCKETS else lint_family(code)
         if rel not in files or family is None:
             continue
         totals[family] += 1

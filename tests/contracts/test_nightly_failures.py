@@ -12,3 +12,5 @@ def test_nightly_node_summary(tmp_path):
     docs = "tests/test_docstring_sections.py::test_audited_modules_have_every_section"
     cache.write_text(json.dumps({hockey: True, docs: True, docs + "[arg]": True, "tests/unsafe|node": True}))
     assert failed_nodes(cache) == f"{hockey}|{docs}"
+    cache.write_text(json.dumps({hockey: True, docs: False}))
+    assert failed_nodes(cache) == hockey

@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1429,
+      "value": 1430,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1330,
+      "value": 1329,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1248,7 +1248,6 @@
       "sportsdataverse/nbagl/nbagl_stats_runtime.py",
       "sportsdataverse/nfl/__init__.py",
       "sportsdataverse/nfl/_box_tables.py",
-      "sportsdataverse/nfl/_espn_ot_wp.py",
       "sportsdataverse/nfl/_nfl_fourth_down_ot.py",
       "sportsdataverse/nfl/_ot_wp.py",
       "sportsdataverse/nfl/cache.py",
@@ -1750,6 +1749,7 @@
       "tools/build_lahman.py",
       "tools/build_retrosheet.py",
       "tools/build_soccer_world_cup.py",
+      "tools/changed_quality.py",
       "tools/codegen/autodoc.py",
       "tools/codegen/build_docs_index.py",
       "tools/codegen/call_timeout.py",
@@ -1813,6 +1813,7 @@
       "tools/validation/cfb_ratings_conformal.py",
       "tools/validation/cfb_tackle_recovery.py",
       "tools/validation/checks/boundary_leakage.py",
+      "tools/validation/checks/boxscore_parity_mlb_milb.py",
       "tools/validation/checks/constant_column.py",
       "tools/validation/checks/e2e.py",
       "tools/validation/checks/extraction.py",
@@ -1834,7 +1835,7 @@
       "tools/validation/release_check.py",
       "tools/validation/situational_readback.py"
     ],
-    "mypy_provenance": "Protect all 1,429 explicit mypy targets, including 1,330 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,430 explicit mypy targets, including 1,329 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

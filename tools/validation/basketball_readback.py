@@ -598,6 +598,39 @@ def _throw_trips(plays: pl.DataFrame) -> dict:
     )
 
 
+def _consecutive_scores(plays: pl.DataFrame) -> dict:
+    """A review lead only. Keep both provider rows, including both score snapshots."""
+    keys = ["game_id", "period_number", "team_id", "shooter_player_id", "score_value"]
+    missing = sorted((set(keys) | {"home_score", "away_score"}) - set(plays.columns))
+    if missing:
+        return dict(status="unavailable", missing=missing)
+    hit = pl.col("is_field_goal") & pl.col("scoring_play") & pl.col("score_value").is_in([2, 3])
+    ordered = plays.with_columns(trusted=hit & _unique_credits() & _valid_key(keys)).sort("game_id", "game_play_number")
+    same = pl.all_horizontal(pl.col(keys) == pl.col(keys).shift())
+    adjacent = pl.col("game_play_number").cast(pl.Int128).diff() == 1
+    fields = ["id", "game_play_number", "home_score", "away_score"]
+    if "clock_display_value" in ordered:
+        fields.append("clock_display_value")
+    pairs = (
+        ordered.select(
+            *keys,
+            *fields,
+            **{"prior_" + k: pl.col(k).shift() for k in fields},
+            candidate=pl.col("trusted") & pl.col("trusted").shift() & same & adjacent,
+        )
+        .filter("candidate")
+        .drop("candidate")
+    )
+    return dict(
+        pairs=pairs.height,
+        second_by_side=pairs.group_by(*_SIDE, maintain_order=True)
+        .agg(second_points=pl.col("score_value").sum(), pairs=pl.len())
+        .head(10)
+        .to_dicts(),
+        sample=pairs.head(10).to_dicts(),
+    )
+
+
 def _shot_flags(plays: pl.DataFrame, teams: pl.DataFrame | None = None, players: pl.DataFrame | None = None) -> dict:
     """College feeds can carry a shot value on missed attempts. Use markers for credit."""
     missing = {*_SHOT_FLAGS, "scoring_play", "score_value", "points_attempted"} - set(plays.columns)
@@ -620,14 +653,139 @@ def _shot_flags(plays: pl.DataFrame, teams: pl.DataFrame | None = None, players:
         reasons={key: int(bad[key].sum()) for key in diagnostics},
         sample=bad.sort("game_id", "game_play_number", "id").head(10).to_dicts(),
     )
+    result["consecutive"] = _consecutive_scores(plays)
     if teams is not None or players is not None:
         valid = ~inconsistent & _unique_credits() & _valid_key(_SIDE)
         attempts = plays.with_columns(valid=valid).filter(field | free | inconsistent)
         if teams is not None:
             result["teams"] = _shot_lines(attempts, teams)
+        result["anonymous"] = _anonymous(attempts)
         if players is not None:
             result["players"] = _shot_lines(attempts, players, player=True)
     return result
+
+
+def _anonymous(attempts: pl.DataFrame) -> dict:
+    """Trace missing shooters without mistaking a participant (often the passer) for the scorer."""
+    if "shooter_player_id" not in attempts:
+        return {"status": "unavailable"}
+    unknown = attempts.filter(pl.col("valid") & ~_valid_key(["shooter_player_id"]))
+    participant = pl.col("athlete_id_1") if "athlete_id_1" in unknown else pl.lit(None, dtype=pl.Int64)
+    passer = pl.col("assist_player_id") if "assist_player_id" in unknown else pl.lit(None, dtype=pl.Int64)
+    rows = unknown.with_columns(
+        primary=participant,
+        passer=passer,
+        passer_only=(participant.is_not_null() & (participant == passer)).fill_null(False),
+        credit=pl.when(pl.col("scoring_play")).then(pl.col("points_attempted")).otherwise(0),
+    ).sort("game_id", "game_play_number", "id")
+    grouped = rows.group_by(*_SIDE, "points_attempted", "scoring_play", maintain_order=True).agg(
+        attempts=pl.len(),
+        first_play=pl.col("game_play_number").first(),
+        last_play=pl.col("game_play_number").last(),
+    )
+    return dict(
+        attempts=rows.height,
+        points=int(rows["credit"].sum()),
+        no_primary=rows["primary"].null_count(),
+        passer_only=int(rows["passer_only"].sum()),
+        group_count=grouped.height,
+        groups=grouped.head(20).to_dicts(),
+        conflicts=rows.filter("passer_only").select(*_SIDE, "game_play_number", "id", "passer").head(10).to_dicts(),
+    )
+
+
+_BINS = ("two_made", "two_missed", "three_made", "three_missed", "free_made", "free_missed")
+
+
+def _shot_bins(frame: pl.DataFrame) -> pl.DataFrame:
+    """Disjoint shot categories keep a missed three out of two-point misses."""
+    made, shots, threes, long_shots, ft, trips = (pl.col(k).cast(pl.Int64) for k in _SHOOTING)
+    two = made - threes
+    return frame.select(
+        *_PERSON,
+        **dict(zip(_BINS, (two, shots - long_shots - two, threes, long_shots - threes, ft, trips - ft), strict=True)),
+    )
+
+
+def _residuals(unique: pl.DataFrame, sums: pl.DataFrame) -> tuple[dict, pl.DataFrame]:
+    """Observed credits are lower bounds. Never fill an absent official count."""
+    official = _shot_bins(unique)
+    valid = pl.all_horizontal(pl.col(_BINS).is_not_null() & (pl.col(_BINS) >= 0))
+    observed = _shot_bins(sums)
+    comparable = official.filter(valid)
+    gaps = comparable.join(observed, on=_PERSON, how="left", suffix="_seen").select(
+        *_PERSON, **{stat: pl.col(stat) - pl.col(stat + "_seen").fill_null(0) for stat in _BINS}
+    )
+    changed = gaps.filter(pl.any_horizontal(pl.col(_BINS) != 0)).sort(_PERSON)
+    return dict(
+        invalid_or_incomplete=official.height - comparable.height,
+        unlinked=observed.join(comparable, on=_PERSON, how="anti").height,
+        differing=changed.height,
+        shortfall={k: int(changed[k].clip(lower_bound=0).sum()) for k in _BINS},
+        excess={k: int(-changed[k].clip(upper_bound=0).sum()) for k in _BINS},
+        examples=changed.head(10).to_dicts(),
+    ), gaps
+
+
+def _shot_candidates(attempts: pl.DataFrame, box: pl.DataFrame, sums: pl.DataFrame, gaps: pl.DataFrame) -> dict:
+    """A sole box candidate is a review lead, never evidence to rewrite the shooter."""
+    unknown = attempts.filter(pl.col("valid") & ~_valid_key(["shooter_player_id"]))
+    if unknown.is_empty():
+        return {"traced": 0, "unique": 0, "ambiguous": 0, "blocked": 0, "examples": []}
+    # Withhold the game if either roster or event keys cannot be reconciled.
+    bad = pl.concat(
+        [
+            attempts.filter(~pl.col("valid")).select("game_id"),
+            box.filter(
+                pl.col("did_not_play").is_null()
+                | ~_valid_key(_PERSON)
+                | pl.struct("game_id", "athlete_id").is_duplicated()
+            ).select("game_id"),
+            box.filter(~pl.col("did_not_play")).join(gaps, on=_PERSON, how="anti").select("game_id"),
+            sums.join(gaps, on=_PERSON, how="anti").select("game_id"),
+        ]
+    )
+    affected = set(bad["game_id"])
+    missing: dict[tuple, list[dict]] = {}
+    for row in unknown.sort("game_id", "game_play_number", "id").iter_rows(named=True):
+        missing.setdefault((row["game_id"], row["team_id"]), []).append(row)
+    split: dict[tuple, list[dict]] = {}
+    for row in gaps.join(unknown.select(_SIDE).unique(), on=_SIDE).iter_rows(named=True):
+        split.setdefault((row["game_id"], row["team_id"]), []).append(row)
+    single = multiple = blocked = 0
+    sample: list[dict] = []
+    for key, shots in missing.items():
+        lines = split.get(key, [])
+
+        def category(shot: dict) -> str:
+            return _BINS[{1: 4, 2: 0, 3: 2}[shot["points_attempted"]] + int(not shot["scoring_play"])]
+
+        bins = [category(s) for s in shots]
+        if key[0] in affected or any(
+            any(line[stat] < 0 for line in lines) or sum(line[stat] for line in lines) != bins.count(stat)
+            for stat in _BINS
+        ):
+            blocked += len(shots)
+            continue
+        for shot, stat in zip(shots, bins, strict=True):
+            ids = [line["athlete_id"] for line in lines if line[stat] > 0]
+            if len(ids) > 1:
+                multiple += 1
+            elif shot.get("assist_player_id") == ids[0]:
+                blocked += 1
+            else:
+                single += 1
+                if len(sample) < 10:
+                    sample.append(
+                        dict(
+                            game_id=key[0],
+                            team_id=key[1],
+                            play=shot["game_play_number"],
+                            category=stat,
+                            athlete_id=ids[0],
+                        )
+                    )
+    return dict(traced=unknown.height, unique=single, ambiguous=multiple, blocked=blocked, examples=sample)
 
 
 def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = False) -> dict:
@@ -636,6 +794,7 @@ def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = Fal
     if not stats:
         return dict(status="unavailable", missing=list(_SHOOTING))
     key = _PERSON if player else _SIDE
+    source = attempts
     if player:
         if "shooter_player_id" not in attempts:
             return dict(status="unavailable", missing=["shooter_player_id"])
@@ -658,7 +817,12 @@ def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = Fal
     comparable = {stat: (pl.col(stat + "_box") >= 0).fill_null(False) for stat in stats}
     gaps = {stat: comparable[stat] & (pl.col(stat) != pl.col(stat + "_box")) for stat in stats}
     rows = joined.filter(pl.any_horizontal(*gaps.values()))
+    residuals: dict = {}
+    if player and len(stats) == len(_SHOOTING):
+        residuals, differences = _residuals(unique, sums)
+        residuals["candidates"] = _shot_candidates(source, box, sums, differences)
     return dict(
+        residuals=residuals,
         matched=joined.height,
         ambiguous_or_missing_box=sums.height - joined.height,
         without_attempts=unique.height - joined.height,
@@ -888,6 +1052,60 @@ def _marked_steps(changes: pl.DataFrame, games: pl.DataFrame) -> dict:
     }
 
 
+def _score_dips(plays: pl.DataFrame) -> dict:
+    """Find a temporarily lower scoreboard restored with no intervening scoring tag."""
+    missing = sorted({"period_number", "scoring_play"} - set(plays.columns))
+    if missing:
+        return dict(status="unavailable", missing=missing)
+    scores = ["home_score", "away_score"]
+    period = ["game_id", "period_number"]
+    ordered = plays.sort("game_id", "game_play_number")
+    continuous = (_unique_credits() & _valid_key(period) & pl.all_horizontal(pl.col(scores) >= 0)).fill_null(False)
+    boundary = (
+        ~continuous
+        | ~continuous.shift()
+        | pl.any_horizontal(pl.col([*period, *scores]) != pl.col([*period, *scores]).shift())
+        | (pl.col("game_play_number").cast(pl.Int128).diff() != 1)
+    ).fill_null(True)
+    runs = (
+        ordered.with_columns(run=boundary.cast(pl.UInt64).cum_sum(), usable=continuous)
+        .group_by("run", maintain_order=True)
+        .agg(
+            pl.col([*period, *scores]).first(),
+            start=pl.col("game_play_number").first(),
+            end=pl.col("game_play_number").last(),
+            trusted=pl.col("usable").all(),
+            unmarked=(~pl.col("scoring_play").fill_null(True)).all(),
+            first_unmarked=~pl.col("scoring_play").first().fill_null(True),
+        )
+    )
+    adjacent = pl.col("start").cast(pl.Int128) - pl.col("end").shift().cast(pl.Int128) == 1
+    joined = (
+        adjacent
+        & pl.col("trusted")
+        & pl.col("trusted").shift()
+        & pl.all_horizontal(pl.col(period) == pl.col(period).shift())
+    )
+    restored = pl.all_horizontal(pl.col(scores).shift() == pl.col(scores).shift(-1))
+    lower = pl.all_horizontal(pl.col(scores) <= pl.col(scores).shift()) & pl.any_horizontal(
+        pl.col(scores) < pl.col(scores).shift()
+    )
+    evidence = (
+        runs.select(
+            *period,
+            "start",
+            "end",
+            restore=pl.col("start").shift(-1),
+            home_loss=pl.col("home_score").shift().cast(pl.Int128) - pl.col("home_score"),
+            away_loss=pl.col("away_score").shift().cast(pl.Int128) - pl.col("away_score"),
+            dip=joined & joined.shift(-1) & lower & restored & pl.col("unmarked") & pl.col("first_unmarked").shift(-1),
+        )
+        .filter("dip")
+        .drop("dip")
+    )
+    return dict(windows=evidence.height, sample=evidence.head(10).to_dicts())
+
+
 def _score_transitions(plays: pl.DataFrame, games: pl.DataFrame) -> dict:
     """Locate feed corrections separately from terminal score agreement.
 
@@ -923,6 +1141,7 @@ def _score_transitions(plays: pl.DataFrame, games: pl.DataFrame) -> dict:
         "reasons": {key: int(review[key].sum()) for key in reasons},
         "sample": review.select(*fields, "home_change", "away_change", *reasons).head(10).to_dicts(),
         "markers": _marked_steps(changes, games),
+        "temporary_dips": _score_dips(plays),
     }
 
 

@@ -101,22 +101,17 @@ def candidates(play: dict, team: str, scorebook: dict, *, gaps: list[str] | None
     """Return named, counted passes on single-period drives with the same state and result."""
     side, signature = _signature(play)
     period = play["period"]["number"]
-    drive_counts = Counter(d["drive_number"] for d in scorebook["drives"])
+    drives: dict[int, list[dict]] = {}
+    for d in scorebook["drives"]:
+        index = d.get("drive_number")
+        if _whole(index) and index > 0:
+            drives.setdefault(index, []).append(d)
     play_counts = Counter((p.get("drive_number"), p.get("play_number")) for p in scorebook["pbp"])
-    drives = {
-        d["drive_number"]
-        for d in scorebook["drives"]
-        if d["team"] == team
-        and all(map(_whole, (d["drive_number"], d["start_period"], d["end_period"])))
-        and d["drive_number"] > 0
-        and drive_counts[d["drive_number"]] == 1
-        and d["start_period"] == d["end_period"] == period
-    }
     results = []
     fields = ("down", "distance", "yard_line_number", "pass_complete", "yards_gained")
     for p in scorebook["pbp"]:
         drive, number = p.get("drive_number"), p.get("play_number")
-        if drive not in drives or p.get("offense") != team or p.get("play_type") != "pass":
+        if (p.get("offense") and p.get("offense") != team) or (p.get("play_type") and p.get("play_type") != "pass"):
             continue
         if p.get("no_play") is True:
             continue
@@ -128,8 +123,23 @@ def candidates(play: dict, team: str, scorebook: dict, *, gaps: list[str] | None
         if side is not None and p.get("yard_line_side") and side != p.get("yard_line_side"):
             continue
         gap: str | None
-        if not _whole(drive) or not _whole(number) or number < 1:
+        # Retain uncertain drive evidence until after all other known fields
+        # have ruled out unrelated plays. A drive spanning periods may match.
+        entries = drives.get(drive, []) if _whole(drive) else []
+        info = entries[0] if len(entries) == 1 else {}
+        start, end = info.get("start_period"), info.get("end_period")
+        if type(start) is int and type(end) is int and 0 < start <= end and not start <= period <= end:
+            continue
+        if not _whole(drive) or drive < 1 or not _whole(number) or number < 1:
             gap = "invalid_play_key"
+        elif len(entries) != 1:
+            gap = "missing_drive" if not entries else "repeated_drive"
+        elif info.get("team") != team or p.get("offense") != team:
+            gap = "unconfirmed_offense"
+        elif not p.get("play_type"):
+            gap = "unconfirmed_pass"
+        elif not _whole(start) or not _whole(end) or start != period or end != period:
+            gap = "unconfirmed_drive_period"
         elif play_counts[drive, number] != 1:
             gap = "repeated_play_key"
         elif len(known) < len(fields):

@@ -32,6 +32,16 @@ def _targets(root: Path) -> list[str]:
     return paths
 
 
+def check_wheel_modules(site: Path, files: set[str]) -> None:
+    """Require the exact paths counted by the guide, including package initializers."""
+    package = (site / "sportsdataverse").resolve()
+    missing = sorted(
+        name for name in files if not (site / name).is_file() or not (site / name).resolve().is_relative_to(package)
+    )
+    if missing:
+        raise RuntimeError(f"Handwritten modules missing from {site}: {', '.join(missing)}")
+
+
 def render(root: Path) -> str:
     files = set(handwritten_files(root))
     targets = set(_targets(root))
@@ -92,7 +102,13 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="show the proposed inventory diff without writing")
     mode.add_argument("--sync", action="store_true", help="refresh the guide and protect additive mypy changes")
+    mode.add_argument("--wheel", type=Path, help="verify the source inventory against a wheel installation")
     args = parser.parse_args()
+    if args.wheel:
+        files = set(handwritten_files(ROOT))
+        check_wheel_modules(args.wheel, files)
+        print(f"Verified {len(files)} handwritten paths in the installed package")
+        return 0
     if args.sync or args.check:
         try:
             changes = projection(ROOT, check=args.check)

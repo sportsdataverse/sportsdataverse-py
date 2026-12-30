@@ -1,16 +1,23 @@
-"""Report new complexity on edited files alongside the global quality gate."""
+"""Compare Python findings in two revisions without importing either one.
+
+Run from the repository root with BASE and optional --lint HEAD to see counts
+by rule and function, or --functions HEAD to classify changes. Moves and copies
+mean identical parsed definitions, ignoring their names. Matches are paired in
+path order when multiple sources have the same body, not historical provenance.
+"""
 
 from __future__ import annotations
 
 import argparse
 import ast
 import collections
+import hashlib
 import io
 import re
 import subprocess
 import tokenize
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
@@ -129,20 +136,85 @@ def _commit(ref: str) -> str:
     ).strip()
 
 
-def _snapshot(commit: str) -> Inventory:
+def lint_inventory(root: Path) -> Inventory:
+    """Attribute the scoreboard rules to their innermost owning definition."""
+    files = scoreboard.handwritten_files(root)
+    rows: dict[str, list[tuple[str, int]]] = collections.defaultdict(list)
+    for rel, code, line in scoreboard.lint_diagnostics(root):
+        if rel in files:
+            rows[rel].append((code, line))
+    result: Inventory = collections.Counter()
+    for rel, diagnostics in rows.items():
+        tree = ast.parse(files[rel].read_text(encoding="utf-8", errors="replace"), filename=rel)
+        scopes: dict[int, str] = {}
+        for node, owner in _owned(tree):
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                line = node.decorator_list[0].lineno if node.decorator_list else node.lineno
+                for n in range(line, (node.end_lineno or node.lineno) + 1):
+                    scopes[n] = owner
+        for code, line in diagnostics:
+            result[rel, scopes.get(line, "<module>"), code] += 1
+    return result
+
+
+def function_inventory(root: Path) -> Inventory:
+    """Compare parsed definitions including signatures, decorators and docstrings."""
+    result: Inventory = collections.Counter()
+    for rel, path in scoreboard.handwritten_files(root).items():
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"), filename=rel)
+        for node, owner in _owned(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                # Renaming the function itself doesn't change its contents.
+                node.name = ""
+                digest = hashlib.sha256(ast.dump(node).encode()).hexdigest()
+                result[rel, owner, digest] += 1
+    return result
+
+
+def function_changes(before: Inventory, after: Inventory) -> Iterator[str]:
+    """Distinguish exact copies and moves from edits without guessing at partial matches."""
+    removed, added = before - after, after - before
+    remains = {body for _, _, body in before & after}
+    sources: dict[str, list[tuple[str, str, str]]] = collections.defaultdict(list)
+    for old in sorted(removed, reverse=True):
+        sources[old[2]].extend([old] * removed[old])
+    for key in sorted(added.elements()):
+        rel, owner, body = key
+        if sources[body]:
+            old = sources[body].pop()
+            removed[old] -= 1
+            remains.add(body)
+            added[key] -= 1
+            yield f"move | {rel} | {owner} | from {old[0]} | {old[1]}"
+        elif body in remains:
+            added[key] -= 1
+            yield f"copy | {rel} | {owner}"
+    old_names = collections.Counter((rel, owner) for rel, owner, _ in removed.elements())
+    for rel, owner, _ in sorted(added.elements()):
+        if old_names[rel, owner]:
+            old_names[rel, owner] -= 1
+            yield f"edit | {rel} | {owner}"
+        else:
+            yield f"add | {rel} | {owner}"
+    for rel, owner in sorted(old_names.elements()):
+        yield f"remove | {rel} | {owner}"
+
+
+def _snapshot(commit: str, measure: Callable[[Path], Inventory] = inventory) -> Inventory:
     # Export only Python and lint inputs. Never import or execute the measured revision.
     data = subprocess.check_output(
         ["git", "archive", "--format=zip", "-0", commit, "--", "sportsdataverse/*.py", "pyproject.toml", ".gitignore"]
     )
     with TemporaryDirectory() as directory, zipfile.ZipFile(io.BytesIO(data)) as archive:
         archive.extractall(directory)
-        return inventory(Path(directory))
+        return measure(Path(directory))
 
 
-def report(base: str, head: str) -> Iterator[str]:
+def report(base: str, head: str, *, lint: bool = False) -> Iterator[str]:
     """List additions in descending order of file touches on the first-parent history."""
     start, end = _commit(base), _commit(head)
-    before, after = _snapshot(start), _snapshot(end)
+    measure = lint_inventory if lint else inventory
+    before, after = _snapshot(start, measure), _snapshot(end, measure)
     paths = (
         subprocess.check_output(
             ["git", "log", "--first-parent", "-50", "--format=", "--no-renames", "--name-only", "-z", end, "--"]
@@ -152,11 +224,14 @@ def report(base: str, head: str) -> Iterator[str]:
     )
     touches = collections.Counter(paths)
     yield f"{start[:12]} -> {end[:12]} | module edits in up to 50 first-parent commits ending at head"
-    yield from _compare(before, after, touches)
+    rules = tuple(sorted({key[2] for key in before.keys() | after.keys()})) if lint else RULES
+    yield from _compare(before, after, touches, rules)
 
 
-def _compare(before: Inventory, after: Inventory, touches: collections.Counter[str]) -> Iterator[str]:
-    for rule in RULES:
+def _compare(
+    before: Inventory, after: Inventory, touches: collections.Counter[str], rules: tuple[str, ...] = RULES
+) -> Iterator[str]:
+    for rule in rules:
         old, new = (sum(count for (_, _, r), count in counts.items() if r == rule) for counts in (before, after))
         yield f"{rule}: {old} -> {new}"
     for sign, delta in (("+", after - before), ("-", before - after)):
@@ -167,11 +242,19 @@ def _compare(before: Inventory, after: Inventory, touches: collections.Counter[s
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base")
-    parser.add_argument(
-        "--scoreboard", metavar="HEAD_REF", help="compare full function inventories at base and HEAD_REF"
-    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--scoreboard", metavar="HEAD_REF", help="compare complexity inventories")
+    mode.add_argument("--lint", metavar="HEAD_REF", help="compare all scoreboard lint rules by owner")
+    mode.add_argument("--functions", metavar="HEAD_REF", help="identify exact function copies, moves and edits")
     args = parser.parse_args()
-    label = "Function" if args.scoreboard else "Changed-file"
-    print(f"{label} quality findings (+ new, - removed)")
-    for entry in report(args.base, args.scoreboard) if args.scoreboard else changes(args.base):
+    if args.functions:
+        start, end = _commit(args.base), _commit(args.functions)
+        entries = function_changes(_snapshot(start, function_inventory), _snapshot(end, function_inventory))
+    elif args.lint or args.scoreboard:
+        print("Function quality findings (+ new, - removed)")
+        entries = report(args.base, args.lint or args.scoreboard, lint=bool(args.lint))
+    else:
+        print("Changed-file quality findings (+ new, - removed)")
+        entries = changes(args.base)
+    for entry in entries:
         print(entry)

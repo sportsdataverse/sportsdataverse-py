@@ -590,3 +590,12 @@ def test_changed_shot_adapter_matches_both_full_league_renders(first_render):
     selected = preview.render_scopes(scopes, leagues)
     full = first_render(generate._render_docs_all)
     assert selected == {name: page for name, page in full.items() if name.startswith(("nba/", "wnba/"))}
+
+
+def test_plain_import_removal_changes_the_doc_binding_inventory():
+    from tools.hooks.check_changed_docs import _export_bindings
+
+    source = (generate.ROOT / "sportsdataverse/wnba/wnba_current_impact.py").read_bytes()
+    before = _export_bindings(source)
+    after = _export_bindings(source.replace(b"import pandas as pd", b""))
+    assert before - after == {("pd", "pandas")}

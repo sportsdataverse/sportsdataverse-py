@@ -303,7 +303,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     def rel(p: Path) -> str:
         return p.resolve().relative_to(ROOT).as_posix()
 
-    reached: dict[tuple[str, str, str], str] = {}  # exact (capture, function) to endpoint label
+    reached: dict[tuple[str, int], str] = {}  # capture and live callable identity
     aliases: dict[str, str] = {}
     for short in sorted(ENDPOINT_PARSERS):
         fn = ENDPOINT_PARSERS[short]
@@ -313,7 +313,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
             fx = rel(espn_captures.capture_path(short, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
-                reached[(fx, fn.__module__, fn.__qualname__)] = label
+                _record_alias(reached, (fx, id(fn)), label)
                 cases.append(
                     {
                         "parser": label,
@@ -332,8 +332,8 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
             fx = rel(espn_captures.capture_path(name, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
-                if (fx, fn.__module__, fn.__qualname__) in reached:
-                    aliases[label] = reached[(fx, fn.__module__, fn.__qualname__)]
+                if (fx, id(fn)) in reached:
+                    _record_alias(aliases, label, reached[(fx, id(fn))])
                 else:
                     cases.append({"parser": label, "module": fn.__module__, "attr": fn.__name__, "fixture": fx})
     for sport, _prefix, sport_leagues, endpoints, modpath in espn_captures.SPORT_SCHEMAS:
@@ -385,6 +385,13 @@ def _supplemental_cases(fixtures: Path, cases: list[dict[str, str]], mapped: dic
         if all((fixtures / f).is_file() for f in [case["fixture"], *feeds.secondary(case)]):
             covered.add(case["parser"])
             cases.append(case)
+
+
+def _record_alias(mapping: dict, key: str | tuple[str, int], target: str) -> None:
+    """Require one unambiguous endpoint across all leagues and schema names."""
+    previous = mapping.setdefault(key, target)
+    if previous != target:
+        raise ValueError(f"ambiguous replay alias: {previous} and {target}")
 
 
 def _coverage(plan: dict[str, Any], aliases: dict[str, str]) -> dict[str, Any]:
@@ -1694,6 +1701,25 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
     return lines
 
 
+def _active_gap_groups(gaps: dict[str, Any], evidence: dict[str, dict[str, str]]) -> dict[str, list[str]]:
+    """Partition active gaps by available evidence without crediting shared parsers."""
+    groups: dict[str, list[str]] = {}
+    for name, gap in sorted(gaps.items()):
+        if gap["status"] != "active":
+            continue
+        states = set(evidence.get(name, {}).values())
+        if "refused" in states:
+            reason = "Access refused in archive"
+        elif states.intersection({"empty", "no data"}):
+            reason = "No rows in archive"
+        elif "registered capture" in gap["missing"]:
+            reason = "Capture needed"
+        else:
+            reason = "Check registered input and schema"
+        groups.setdefault(reason, []).append(name)
+    return groups
+
+
 def _coverage_lines(r: Report, cap: int | None) -> list[str]:
     if not r.coverage:
         return []
@@ -1716,6 +1742,8 @@ def _coverage_lines(r: Report, cap: int | None) -> list[str]:
             if labels and (state != "nonempty" or cap is None):
                 suffix = " " + _listed([_tick(k) for k in labels], cap)
             lines.append(f"  - {state} ({len(labels)}){suffix}")
+    for reason, readers in _active_gap_groups(reasons, r.reader_evidence).items():
+        lines.append(f"- {reason} ({len(readers)}) {_listed(list(map(_tick, readers)), cap)}")
     for title, values in r.reader_changes.items():
         lines.append(f"- **{title} ({len(values)})** {_listed(list(map(_tick, values)), cap)}")
     ordered = sorted(reasons, key=lambda k: (reasons[k]["status"] != "active", bool(reasons[k]["shared_target"]), k))

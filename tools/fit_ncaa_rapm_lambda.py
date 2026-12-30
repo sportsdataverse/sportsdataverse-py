@@ -31,6 +31,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -115,10 +116,17 @@ def main(argv: "list[str] | None" = None) -> int:
 
     best = None
     for lam in GRID:
-        mse = scores[lam][0] / scores[lam][1]
+        numerator, weight = scores[lam]
+        if weight <= 0 or not math.isfinite(weight):
+            raise ValueError(f"no usable held-out weight for lambda={lam}")
+        mse = numerator / weight
+        if not math.isfinite(mse):
+            raise ValueError(f"non-finite held-out MSE for lambda={lam}")
         print(f"  lambda={lam:>7.0f}  weighted OOS MSE = {mse:.4f}", flush=True)
         if best is None or mse < best[1]:
             best = (lam, mse)
+    if best is None:
+        raise ValueError("empty RAPM lambda grid")
     print(f"BEST lambda={best[0]:.0f} (MSE {best[1]:.4f})", flush=True)
     return 0
 

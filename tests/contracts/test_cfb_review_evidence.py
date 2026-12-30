@@ -264,3 +264,62 @@ def test_credit_changes_keep_name_edits_separate_from_reassigned_players():
     assert classify(first, first.with_columns(other["receiver_player_name"]))["state"] == "name_only"
     assert classify(first, first.with_columns(pl.lit(0, dtype=pl.Int64).alias(key)))["state"] == "unverified_id"
     assert not _college_plays(plays, plays.reverse(), 2024)["credit_changes"]["changes"]
+
+
+@pytest.mark.parametrize(
+    ("fault", "reason"),
+    [
+        ("absent", "missing_drive"),
+        ("duplicate", "repeated_drive"),
+        ("period", "unconfirmed_drive_period"),
+        ("spans", "unconfirmed_drive_period"),
+        ("offense", "unconfirmed_offense"),
+        ("type", "unconfirmed_pass"),
+    ],
+)
+def test_competing_pass_on_incomplete_drive_stays_visible(fault, reason):
+    play, book = _pass()
+    rival = dict(book["pbp"][-1], drive_number=2)
+    drive = dict(book["drives"][0], drive_number=2)
+    book["pbp"].append(rival)
+    if fault != "absent":
+        book["drives"].append(drive)
+    if fault == "duplicate":
+        book["drives"].append(drive.copy())
+    if fault == "period":
+        drive.pop("start_period")
+    if fault == "spans":
+        drive["end_period"] = 2
+    if fault == "offense":
+        rival.pop("offense")
+    if fault == "type":
+        rival.pop("play_type")
+    evidence = _pass_evidence(play, "Ball St.", book)
+    assert reason in evidence["issue"] and evidence["candidates"][0]["drive_number"] == 1
+    assert len(evidence["candidates"]) == 1
+    rival["distance"] += 1
+    assert "issue" not in _pass_evidence(play, "Ball St.", book)
+
+
+def test_cfb_credit_role_handoffs_never_cross_play_keys():
+    keys = ["season", "game_id", "id", "passer_player_id", "receiver_player_id"]
+    panel = pl.read_parquet(TESTS / "fixtures/game_story/espn_cfb_pbp_games.parquet", columns=keys).drop_nulls().head(2)
+    first = panel.head(1)
+    passed = "passer_player_id"
+    caught = "receiver_player_id"
+    swapped = first.with_columns(pl.col(passed).alias(caught), pl.col(caught).alias(passed))
+    report = _college_plays(panel, pl.concat([panel.tail(1), swapped]), 2024)["credit_changes"]
+    assert report["changes"][0]["previous_id"] == 4431948
+    assert report["changes"][0]["current_id"] == 4693881
+    (move,) = report["role_moves"]
+    assert move["id"] == 401628319101849903
+    assert move["players"] == [
+        dict(player_id=4431948, before=["passer"], after=["receiver"]),
+        dict(player_id=4693881, before=["receiver"], after=["passer"]),
+    ]
+    both = first.with_columns(pl.col(passed).alias(caught))
+    assert _college_plays(first, both, 2024)["credit_changes"]["role_moves"][0]["players"][0]["after"] == [
+        "passer",
+        "receiver",
+    ]
+    assert not _college_plays(panel, panel.reverse(), 2024)["credit_changes"]["role_moves"]

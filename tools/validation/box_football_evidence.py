@@ -152,7 +152,7 @@ def _check_credit(row: dict, team: str | int, flag: str, yards: str | None, amou
     return issues
 
 
-def football(plays: pl.DataFrame, example: dict) -> dict:
+def football(plays: pl.DataFrame, example: dict, *, supported_plays: list[_Credit] | None = None) -> dict:
     """Inspect the requested NFL stat. Other players' credits never enter the player's totals.
 
     The grader includes credits with an unknown penalty flag. Keep that convention
@@ -232,6 +232,8 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
     ):
         if condition:
             flags.append(label)
+    if supported_plays is not None:
+        supported_plays.extend(supported)
     return {
         "scope": "game_team_player_stat",
         "unit": "yards" if yards else "events",
@@ -254,9 +256,14 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
     }
 
 
-def _receiving_trace(plays: pl.DataFrame, game: str | int, team: str | int, player: str | int, expected: int) -> dict:
+def _receiving_trace(
+    plays: pl.DataFrame, game: str | int, team: str | int, player: str | int, expected: int, changes: dict
+) -> dict:
     """Compare the release's credited plays to the measured rebuild, not the official sum."""
-    evidence = football(plays, dict(game_id=game, team_id=team, player_id=player, stat="rec_yards"))
+    supported: list[_Credit] = []
+    evidence = football(
+        plays, dict(game_id=game, team_id=team, player_id=player, stat="rec_yards"), supported_plays=supported
+    )
     counted = evidence.get("counted", {})
     observed = counted.get("total")
     if observed is None:
@@ -267,15 +274,85 @@ def _receiving_trace(plays: pl.DataFrame, game: str | int, team: str | int, play
         state = "reproduced_with_warnings"
     else:
         state = "reproduced"
-    return dict(player_id=player, expected_rebuild=expected, state=state, evidence=evidence)
+    # An opposing delta alone never nominates a player. A supported single play
+    # can explain the exact signed gap only when the local replay matches.
+    delta = changes[player]
+    opposing = sorted(k for k, v in changes.items() if v == -delta)
+    matches = (
+        sorted(key for key, amount in supported if key is not None and amount == delta) if state == "reproduced" else []
+    )
+    witnesses = dict(
+        play_count=len(matches),
+        play_sample=matches[:5],
+        opposite_player_count=len(opposing),
+        opposite_player_sample=opposing[:5],
+        single_play_pair=len(matches) == len(opposing) == 1,
+    )
+    return dict(player_id=player, expected_rebuild=expected, state=state, evidence=evidence, exact_gap=witnesses)
 
 
-def receiving_review(summary: dict, detail: bytes, *, plays: pl.DataFrame | None = None) -> dict:
+def _receiver_moves(before: pl.DataFrame, after: pl.DataFrame, team: str | int) -> dict:
+    """Compare retained, uniquely identified completions within a single game."""
+    fields = {"id", "start.pos_team.id", "completion", "penalty_no_play", "receiver_player_id", "yds_receiving"}
+    missing = sorted(fields - set(before.columns) | (fields - set(after.columns)))
+    if missing or before.is_empty() or after.is_empty():
+        return dict(status="unavailable", missing=missing)
+
+    def projection(frame: pl.DataFrame) -> dict:
+        lines = frame.select(
+            play=_identity(frame, "id"),
+            side=_identity(frame, "start.pos_team.id"),
+            actor=_identity(frame, "receiver_player_id"),
+            yards=src._nfl_whole(frame, "yds_receiving"),
+            live=pl.col("penalty_no_play"),
+            complete=pl.col("completion"),
+        )
+        return {
+            p: (who, yards)
+            for p, side, who, yards, excluded, complete in lines.filter(~pl.col("play").is_duplicated()).iter_rows()
+            if _key(p) is not None
+            and side == team
+            and excluded is False
+            and complete is True
+            and _key(who) is not None
+            and yards is not None
+        }
+
+    old, new = projection(before), projection(after)
+    shared = old.keys() & new.keys()
+    moves = []
+    for key in sorted(shared):
+        (previous, left), (current, right) = old[key], new[key]
+        if previous != current:
+            moves.append(
+                dict(
+                    play_id=key,
+                    previous=previous,
+                    current=current,
+                    before_yards=left,
+                    after_yards=right,
+                    same_gain=left == right,
+                )
+            )
+    return dict(
+        status="observed" if shared else "no_shared_completion",
+        shared=len(shared),
+        only_before=len(old) - len(shared),
+        only_after=len(new) - len(shared),
+        moves=moves,
+    )
+
+
+def receiving_review(
+    summary: dict, detail: bytes, *, plays: pl.DataFrame | None = None, prior_plays: pl.DataFrame | None = None
+) -> dict:
     """Rank observed player discrepancies by game and side in a verified weekly table.
 
     Opposing changes may point to lateral or scorer attribution. A zero net
     among measured rows does not establish team parity or suggest a repair.
     """
+    if prior_plays is not None and plays is None:
+        raise ValueError("Prior plays need a current release")
     rows, _ = verified_detail(summary, detail, "player", "ESPN NFL players-player")
     expected: dict[tuple, int] = {}
     related: dict[tuple, dict[str, dict]] = {}
@@ -326,8 +403,15 @@ def receiving_review(summary: dict, detail: bytes, *, plays: pl.DataFrame | None
                 if "game_id" in plays
                 else plays.clear()
             )
+            if prior_plays is not None:
+                prior = (
+                    prior_plays.filter(_identity(prior_plays, "game_id").cast(pl.String) == str(game))
+                    if "game_id" in prior_plays
+                    else prior_plays.clear()
+                )
+                cases[-1]["receiver_changes"] = _receiver_moves(prior, scope, team)
             cases[-1]["play_traces"] = [
-                _receiving_trace(scope, game, team, who, expected[game, team, who]) for who in sorted(values)
+                _receiving_trace(scope, game, team, who, expected[game, team, who], values) for who in sorted(values)
             ]
     cases.sort(key=lambda c: (-c["absolute"], c["game_id"], c["team_id"]))
     return dict(
@@ -345,12 +429,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--plays", type=Path, help="Optional local ESPN NFL play release Parquet for credit replay")
+    parser.add_argument(
+        "--prior-plays", type=Path, help="Earlier local Parquet to locate receiver changes on shared completions"
+    )
     args = parser.parse_args(argv)
     root = args.directory / "ESPN NFL players-player"
     try:
         data = receiving_review(
             _evidence_json(root.with_suffix(".json").read_bytes()),
             root.with_suffix(".parquet").read_bytes(),
+            prior_plays=pl.read_parquet(args.prior_plays) if args.prior_plays is not None else None,
             plays=pl.read_parquet(args.plays) if args.plays is not None else None,
         )
     except (OSError, ValueError, TypeError, KeyError, pl.exceptions.PolarsError, pl.exceptions.PanicException):

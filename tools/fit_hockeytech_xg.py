@@ -134,7 +134,7 @@ def season_inputs(league: str, season: int, args: argparse.Namespace) -> tuple[p
 def train(x: np.ndarray, goal: np.ndarray, game: np.ndarray) -> xgb.Booster:
     """Fit with the number of rounds that five folds of whole games choose."""
     data = xgb.DMatrix(x, goal, feature_names=list(FEATURE_NAMES))
-    fold = game % FOLDS
+    fold: np.ndarray = game % FOLDS
     parts = [(np.where(fold != k)[0], np.where(fold == k)[0]) for k in range(FOLDS)]
     history = xgb.cv(PARAMS, data, 1500, folds=parts, early_stopping_rounds=30, metrics="logloss")
     return xgb.train(PARAMS, data, len(history))

@@ -10,8 +10,6 @@ import hashlib
 import math
 import re
 from collections.abc import Iterable
-import io
-import zipfile
 import json
 import subprocess
 import tempfile
@@ -22,7 +20,16 @@ import yaml
 
 from tools.main_checks import api, attempt_jobs, has_attempt
 from tools.run_mutants import load_registry
-from tools.weekly_checks import WBB_EXPORT_REPAIR, Audit, artifact, evidence, included, pages, scheduled_exports
+from tools.weekly_checks import (
+    WBB_EXPORT_REPAIR,
+    Audit,
+    coverage_receipt,
+    coverage_step_passed,
+    evidence,
+    included,
+    pages,
+    scheduled_exports,
+)
 
 REPAIR = "77495af7d3b6"
 UAB = "cfb-fumble-teams-kicker"
@@ -206,13 +213,7 @@ def audit_nightly(
     counts = Counter(job["name"] for job in valid_jobs)
     ok = Counter(job["name"] for job in valid_jobs if job["conclusion"] == "success")
     coverage = [j for j in valid_jobs if j["name"] == "coverage delta (offline suite)"]
-    coverage_steps = [s for job in coverage for s in job["steps"] if s["name"].startswith("coverage delta (")]
-    coverage_passed = (
-        len(coverage) == 1
-        and coverage[0]["conclusion"] == "success"
-        and len(coverage_steps) == 1
-        and coverage_steps[0]["conclusion"] == "success"
-    )
+    coverage_passed = coverage_step_passed(coverage)
     failures = {k: status for k, status in outcomes.items() if status != "killed"}
     # A selector can change after the scheduled run. Keep its historical
     # outcome, but do not assign that result to a different local test.
@@ -301,36 +302,6 @@ def compare_current(result: dict, scheduled: list[dict]) -> dict:
     ) as error:
         # The registry loader uses SystemExit for schema errors.
         return {"changed_since_run": None, "comparison_unavailable": str(error)}
-
-
-def _coverage_counts(summary: dict) -> tuple[int, ...]:
-    values = tuple(summary[key] for key in ("covered_lines", "missing_lines", "num_statements"))
-    if any(type(n) is not int or n < 0 for n in values) or values[0] + values[1] != values[2]:
-        raise ValueError("invalid coverage counts")
-    return values
-
-
-def coverage_receipt(run: dict, audit: Audit, files: list[dict]) -> dict:
-    """Reconcile the raw file denominators separately from the hand-written metric."""
-    try:
-        blob, proof = artifact(run, audit, files, f"coverage-scoreboard-{run['run_attempt']}")
-        with zipfile.ZipFile(io.BytesIO(blob)) as archive:
-            if sorted(archive.namelist()) != ["coverage.json", "scoreboard-ci.json"] or any(
-                info.file_size > 64_000_000 for info in archive.infolist()
-            ):
-                raise ValueError("unexpected coverage archive")
-            coverage = json.loads(archive.read("coverage.json"))
-            board = json.loads(archive.read("scoreboard-ci.json"))
-        percent = board["metrics"]["coverage_handwritten_percent"]["value"]
-        if type(percent) not in (float, int) or not 0 <= percent <= 100:
-            raise ValueError("invalid hand-written coverage")
-        totals = _coverage_counts(coverage["totals"])
-        rows = [_coverage_counts(row["summary"]) for row in coverage["files"].values()]
-        if not totals[2] or tuple(map(sum, zip(*rows))) != totals:
-            raise ValueError("coverage totals disagree with file counts")
-        return dict(proof, files=len(rows), covered=totals[0], statements=totals[2], handwritten_percent=percent)
-    except (AttributeError, KeyError, OSError, TypeError, ValueError, RuntimeError, zipfile.BadZipFile) as exc:
-        return {"unverified": str(exc)}
 
 
 def main() -> int:

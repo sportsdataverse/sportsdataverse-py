@@ -23,6 +23,11 @@ def test_empty_stages_cannot_supply_positive_evidence(tmp_path):
     assert all("refused" in evidence[f"cbs_napi.game_{key}"].values() for key in ("lineup", "outcomes"))
     assert evidence["on3.team_ranking"] == {"on3_examples": "no data"}
     assert "on3.team_ranking" in plan["uncovered"]
+    groups = dd._active_gap_groups(plan["coverage"]["gaps"], evidence)
+    assert "nhl_api_web.smartlinks" in groups["No rows in archive"]
+    assert "cbs_napi.game_boxscore" in groups["Access refused in archive"]
+    active = [k for k, row in plan["coverage"]["gaps"].items() if row["status"] == "active"]
+    assert sorted(sum(groups.values(), [])) == sorted(active)
     assert len(manifest["cases"]) == 4
     # One failed backend must remain visible alongside the successful one.
     key = next(iter(evidence["nwsl_api.standings"]))

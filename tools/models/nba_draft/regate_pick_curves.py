@@ -131,7 +131,8 @@ def train_endpoint_se(train: pl.DataFrame, label: str, design: str) -> tuple[lis
     rng = np.random.default_rng(SEED)
     classes = train["draft_year"].to_numpy()
     recent = (TRAIN[1] - RECENT_CLASSES + 1, TRAIN[1])
-    draws, redrawn = [], 0
+    draws: list[list[list[float]]] = []
+    redrawn = 0
     while len(draws) < B_TRAIN:
         # a resampled class keeps its draft year, so the recent window still means the last five classes
         boot = train[_cluster_index(classes, rng, two_stage=False)]

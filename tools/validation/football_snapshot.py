@@ -251,11 +251,32 @@ def _failure_evidence(
     return records
 
 
+def _role_moves(before: pl.DataFrame, after: pl.DataFrame, index: int) -> list[dict]:
+    """Link role changes on one retained play, without guessing through a missing ID."""
+
+    def roles(frame: pl.DataFrame) -> dict[int, list[str]]:
+        out: dict[int, list[str]] = {}
+        for role in ("passer", "receiver", "rusher"):
+            key = role + "_player_id"
+            value = frame[key][index] if key in frame else None
+            if type(value) is int and value > 0:
+                out.setdefault(value, []).append(role)
+        return out
+
+    left, right = roles(before), roles(after)
+    return [
+        dict(player_id=k, before=left[k], after=right[k])
+        for k in sorted(left.keys() & right.keys())
+        if left[k] != right[k]
+    ]
+
+
 def _credit_changes(old: pl.DataFrame, new: pl.DataFrame) -> dict:
     """Compare aligned plays by exact IDs. Names and descriptions are context, never join keys."""
     skipped = []
     rows = []
     counts: Counter[str] = Counter()
+    changed_plays: set[int] = set()
     for role in ("passer", "receiver", "rusher"):
         actor, name = f"{role}_player_id", f"{role}_player_name"
         if actor not in old:
@@ -286,18 +307,26 @@ def _credit_changes(old: pl.DataFrame, new: pl.DataFrame) -> dict:
             else:
                 state = "id_reassigned"
             counts[state] += 1
+            changed_plays.add(i)
             rows.append(
                 dict(
                     game_id=old["game_id"][i],
                     id=old["id"][i],
                     role=role,
                     state=state,
+                    previous_id=before if type(before) is int and before > 0 else None,
+                    current_id=after if type(after) is int and after > 0 else None,
                     same_name=same(name),
                     same_text=same("text"),
                     same_team=same("pos_team_id"),
                 )
             )
-    return dict(skipped_roles=skipped, counts=dict(counts), changes=rows)
+    moves = []
+    for i in sorted(changed_plays):
+        links = _role_moves(old, new, i)
+        if links:
+            moves.append(dict(game_id=old["game_id"][i], id=old["id"][i], players=links))
+    return dict(skipped_roles=skipped, counts=dict(counts), changes=rows, role_moves=moves)
 
 
 def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> dict:

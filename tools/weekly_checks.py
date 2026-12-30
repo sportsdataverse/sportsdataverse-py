@@ -21,7 +21,9 @@ import zipfile
 from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 
-if __package__:
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING or __package__:
     from .main_checks import REQUIRED, attempt_jobs, has_attempt, history, jobs, latest_attempts, timestamp
 else:
     from main_checks import REQUIRED, attempt_jobs, has_attempt, history, jobs, latest_attempts, timestamp
@@ -552,6 +554,82 @@ def latest_validation(audit: Audit) -> dict:
     return report
 
 
+def coverage_step_passed(coverage: list[dict]) -> bool:
+    coverage_steps = [s for job in coverage for s in job["steps"] if s["name"].startswith("coverage delta (")]
+    return (
+        len(coverage) == 1
+        and coverage[0]["conclusion"] == "success"
+        and len(coverage_steps) == 1
+        and coverage_steps[0]["conclusion"] == "success"
+    )
+
+
+def _coverage_counts(summary: dict) -> tuple[int, ...]:
+    values = tuple(summary[key] for key in ("covered_lines", "missing_lines", "num_statements"))
+    if any(type(n) is not int or n < 0 for n in values) or values[0] + values[1] != values[2]:
+        raise ValueError("invalid coverage counts")
+    return values
+
+
+def coverage_receipt(run: dict, audit: Audit, files: list[dict]) -> dict:
+    """Reconcile the raw file denominators separately from the hand-written metric."""
+    try:
+        blob, proof = artifact(run, audit, files, f"coverage-scoreboard-{run['run_attempt']}")
+        with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+            if sorted(archive.namelist()) != ["coverage.json", "scoreboard-ci.json"] or any(
+                info.file_size > 64_000_000 for info in archive.infolist()
+            ):
+                raise ValueError("unexpected coverage archive")
+            coverage = json.loads(archive.read("coverage.json"))
+            board = json.loads(archive.read("scoreboard-ci.json"))
+        percent = board["metrics"]["coverage_handwritten_percent"]["value"]
+        if type(percent) not in (float, int) or not 0 <= percent <= 100:
+            raise ValueError("invalid hand-written coverage")
+        totals = _coverage_counts(coverage["totals"])
+        rows = [_coverage_counts(row["summary"]) for row in coverage["files"].values()]
+        if not totals[2] or tuple(map(sum, zip(*rows))) != totals:
+            raise ValueError("coverage totals disagree with file counts")
+        return dict(proof, files=len(rows), covered=totals[0], statements=totals[2], handwritten_percent=percent)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError, RuntimeError, zipfile.BadZipFile) as exc:
+        return {"unverified": str(exc)}
+
+
+def scheduled_coverage(runs: Iterable[dict], audit: Audit) -> list[dict]:
+    """Only compare verified scheduled jobs. Keep raw counts separate from handwritten coverage."""
+    series = []
+    prior = None
+    scheduled = [
+        run
+        for run in runs
+        if run["event"] == "schedule"
+        and run["head_branch"] == "main"
+        and run["path"] == ".github/workflows/quality.yml"
+    ]
+    for run in sorted(latest_attempts(scheduled), key=lambda row: row["created_at"]):
+        entry = dict(
+            run=run["id"], attempt=run["run_attempt"], revision=run["head_sha"], scheduled_at=run["created_at"]
+        )
+        series.append(entry)
+        jobs = [job for job in attempt_jobs(run, audit.jobs(run)) if job["name"] == "coverage delta (offline suite)"]
+        if not coverage_step_passed(jobs):
+            entry["unverified"] = "coverage job or delta step unsuccessful or incomplete"
+            continue
+        files = list(pages(f"runs/{run['id']}/artifacts", "artifacts", audit))
+        entry.update(coverage_receipt(run, audit, files))
+        if "unverified" in entry:
+            continue
+        if prior is not None:
+            entry["change"] = {
+                "from_run": prior["run"],
+                "from_revision": prior["revision"],
+                "files": entry["files"] - prior["files"],
+                "statements": entry["statements"] - prior["statements"],
+                "handwritten_points": round(entry["handwritten_percent"] - prior["handwritten_percent"], 4),
+            }
+        prior = entry
+    return series
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -559,6 +637,7 @@ def main() -> int:
         action="store_true",
         help="include the latest scheduled validation findings alongside mutation evidence",
     )
+    parser.add_argument("--with-coverage", action="store_true", help="compare verified scheduled coverage archives")
     parser.add_argument("--cache", type=Path, help="Reuse completed push job pages by run, attempt and revision")
     args = parser.parse_args()
     audit = Audit(args.cache)
@@ -578,7 +657,9 @@ def main() -> int:
     lag = next((n for n, sha in enumerate(commits) if sha in green), None)
     reported = {run["id"] for run, _ in reports}
     inventory = list(coverage(runs, reports, audit.jobs))
-    extra = {"validation": latest_validation(audit)} if args.with_validation else {}
+    extra: dict[str, dict | list[dict]] = {"validation": latest_validation(audit)} if args.with_validation else {}
+    if args.with_coverage:
+        extra["scheduled_coverage"] = scheduled_coverage(runs.values(), audit)
     print(
         json.dumps(
             {

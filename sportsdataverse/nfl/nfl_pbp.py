@@ -128,7 +128,7 @@ from sportsdataverse.nfl.ep_wp import (
     calculate_wpa,
     calculate_xpass,
 )
-from sportsdataverse.nfl._espn_ot_wp import _EspnOvertime
+from sportsdataverse.nfl._ot_wp import _EspnOvertime
 from sportsdataverse.nfl.model_vars import (
     ESPN_FULL_KICK_TEXT_FROM,
     ESPN_UNTOLD_NO_PLAY_FROM,

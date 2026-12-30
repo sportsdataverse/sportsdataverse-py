@@ -80,6 +80,17 @@ def _export_bindings(source: bytes) -> set[tuple[str, str]]:
     for node in ast.parse(source).body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             bindings.add((node.name, type(node).__name__))
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                bindings.add((alias.asname or alias.name.partition(".")[0], alias.name))
+        elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            target = node.value.func
+            if (
+                isinstance(target, ast.Attribute)
+                and isinstance(target.value, ast.Name)
+                and target.value.id == "__all__"
+            ):
+                bindings.add(("__all__", ast.dump(node.value)))
         elif isinstance(node, ast.ImportFrom):
             owner = "." * node.level + (node.module or "")
             for alias in node.names:

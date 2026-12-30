@@ -10,6 +10,7 @@ import sys
 import tempfile
 from functools import partial
 from importlib import import_module, metadata
+from inspect import Parameter, signature
 from pathlib import Path
 
 BASKETBALL = ("cibacopa", "plk", "hunbasket", "proa", "lnp", "laliganacional", "kls")
@@ -25,8 +26,6 @@ def check_files(package: Path) -> None:
 
 def verify_loader(sdv) -> None:
     """Exercise discovery and both return backends on the same captured game."""
-    from inspect import signature
-
     import polars as pl
     from sportsdataverse import _codegen_runtime
     from sportsdataverse.mbb import load_mbb_pbp
@@ -128,9 +127,26 @@ def check_origins(site: Path, dist: metadata.Distribution) -> None:
 
 
 def _identity(obj) -> str:
+    """Compare call shape and public league routing without serializing arbitrary defaults."""
+    target = obj.func if isinstance(obj, partial) else obj
+    origin = f"{getattr(target, '__module__', '')}.{getattr(target, '__qualname__', type(target).__qualname__)}"
+    routing = None
     if isinstance(obj, partial):
-        return f"partial({_identity(obj.func)})"
-    return f"{getattr(obj, '__module__', '')}.{getattr(obj, '__qualname__', type(obj).__qualname__)}"
+        # These are the public routing keys of WNBA and PWHL aliases. Never dump all kwargs.
+        routing = {key: obj.keywords[key] for key in ("league", "league_id") if key in obj.keywords}
+    parameters = []
+    if callable(obj):
+        try:
+            params = signature(obj).parameters.values()
+        except (ValueError, TypeError):
+            raise RuntimeError(f"Cannot inspect public signature for {origin}") from None
+        for param in params:
+            required = param.default is Parameter.empty and param.kind not in (
+                Parameter.VAR_POSITIONAL,
+                Parameter.VAR_KEYWORD,
+            )
+            parameters.append((param.name, param.kind.name, required))
+    return json.dumps({"origin": origin, "routing": routing, "parameters": parameters})
 
 
 def league_exports(sdv) -> dict[str, str]:
@@ -143,11 +159,13 @@ def league_exports(sdv) -> dict[str, str]:
         discovered = _league_callables(league)
         for name in sdv.list_functions(league):
             obj = discovered[name]
-            bindings[f"{league}.discovery.{name}"] = _identity(obj)
+            identity = _identity(obj)
+            bindings[f"{league}.discovery.{name}"] = identity
             if hasattr(package, name):
-                bindings[f"{league}.{name}"] = _identity(getattr(package, name))
+                public = getattr(package, name)
+                bindings[f"{league}.{name}"] = identity if public is obj else _identity(public)
                 if getattr(sdv, name, None) is obj:
-                    bindings[f"root.{league}.{name}"] = _identity(obj)
+                    bindings[f"root.{league}.{name}"] = identity
         if hasattr(package, "__all__"):
             bindings[f"{league}.__all__"] = json.dumps(package.__all__)
     return bindings
@@ -282,6 +300,9 @@ def main():
                 verify_cmd.append("--minimal")
             if label == "candidate":  # Older comparison wheels can predate the seven leagues.
                 verify_cmd.append("--check-order")
+                subprocess.run(
+                    [sys.executable, "-m", "tools.maintainer_inventory", "--wheel", str(site)], cwd=source, check=True
+                )
             subprocess.run(verify_cmd, cwd=tmp, check=True)
             if args.types and label == "candidate":
                 consumer = source / "tests" / "typing"

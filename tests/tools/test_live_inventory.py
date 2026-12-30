@@ -41,7 +41,9 @@ def test_inventory_ids_are_disjoint_and_attempt_scoped(
     passed = [dict(report, exit_code=0, tests=dict.fromkeys(report["tests"], "passed")) for report in reports]
     assert compare(*passed, reference)["both_partitions_succeeded"]
     classified = [dict(part, live_ids=[]) for part in passed]
-    result = compare(*classified, reference)
+    with pytest.raises(ValueError, match="Incomplete reference"):
+        compare(*classified, reference)
+    result = compare(*classified, dict(reference, live_ids=[]))
     assert result["mlb_live_marked"] == result["other_live_marked"] == {}
     assert not result["both_partitions_succeeded"]
     with pytest.raises(ValueError, match="live markers"):
@@ -81,3 +83,43 @@ def test_capture_only_item_cannot_count_as_live(request: pytest.FixtureRequest, 
     inventory.pytest_collection_finish(request.session)
     assert inventory.selected == [inventory.identity(request.node.nodeid)]
     assert inventory.live_ids == []
+
+
+def test_collection_finish_respects_late_opt_in(request, monkeypatch, tmp_path):
+    from tests.conftest import skip_if_no_live
+    from tools.live_inventory import is_live
+
+    monkeypatch.chdir(tmp_path)
+    item = pytest.Function.from_parent(request.node.parent, name=request.node.name, callobj=request.node.obj)
+    monkeypatch.setattr(request.session, "items", [item])
+    item.add_marker(pytest.mark.skipif(False, reason=skip_if_no_live.kwargs["reason"]))
+    inventory = Inventory("other")
+    inventory.pytest_collection_finish(request.session)
+    assert not is_live(item) and inventory.live_ids == []
+    item.add_marker(skip_if_no_live)
+    assert is_live(item)
+    inventory.pytest_sessionfinish(request.session, 0)
+    report = json.loads(Path("inventory-other.json").read_bytes())
+    assert not is_live(request.node)
+    assert report["live_ids"] == inventory.selected
+
+
+def test_same_live_selection_can_pass_with_or_without_observed_response():
+    from tools.live_status import pending_responses
+
+    # Repeated this selection in one process with set_cache_mode("memory").
+    # The first request reached ESPN. The second returned the same 30 teams from cache.
+    digest = Inventory.identity("tests/test_espn_live.py::test_espn_mlb_teams_site_returns_30_teams")
+    assert digest == "1d5060d44fed659f7f09539cbbbbf88262800e9f083fe3545c73b612f3be53df"
+    series = json.loads((Path(__file__).parents[1] / "fixtures/ci/split-delivery.json").read_bytes())
+    mlb = dict(series["mlb"], live_ids=[], response_ids=[])
+    other = dict(series["other"], tests={digest: "passed"}, live_ids=[digest], response_ids=[digest])
+    reference = dict(series["reference"], tests=dict.fromkeys([*mlb["tests"], digest], "not_run"), live_ids=[digest])
+    result = compare(mlb, other, reference)
+    assert result["markers_checked"] and pending_responses(result) == ["mlb"]
+    cached = compare(mlb, dict(other, response_ids=[]), reference)
+    assert pending_responses(cached) == ["mlb", "other"]
+    with pytest.raises(ValueError, match="markers disagree"):
+        compare(mlb, other, dict(reference, live_ids=[]))
+    with pytest.raises(ValueError, match="responses"):
+        compare(mlb, dict(other, response_ids=[*mlb["tests"]]), reference)

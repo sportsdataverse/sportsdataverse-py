@@ -10,10 +10,9 @@ which ``tests/mlb/test_mlb_hitting_oracle.py`` scores the committed three weeks 
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-from sportsdataverse.mlb import load_mlb_statcast
+from sportsdataverse.mlb.mlb_loaders import load_mlb_statcast
 from sportsdataverse.mlb.mlb_expected_stats import _add_value_columns, build_outcome_grid
 from sportsdataverse.mlb.mlb_hitting_constants import filter_season_type
 
@@ -33,4 +32,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -1082,3 +1082,113 @@ def test_shooter_and_team_scopes_stay_independent(tmp_path):
         assert result["players"]["ambiguous_or_missing_box"] == 1
     absent = _shot_flags(plays.drop("shooter_player_id"), teams, players)
     assert absent["players"]["status"] == "unavailable" and absent["teams"] == truth["teams"]
+
+
+def test_anonymous_attempts_separate_passer_and_missing_primary(tmp_path):
+    result = audit(*_bundle(tmp_path))["shot_flags"]["anonymous"]
+    assert result["attempts"] == 66 and result["points"] == 41
+    assert result["no_primary"] == 65 and result["passer_only"] == 1
+    assert result["conflicts"][0]["game_play_number"] == 408
+    from tools.validation.basketball_readback import _anonymous
+
+    assert result["group_count"] == len(result["groups"])
+    attempts = (
+        pl.read_parquet(CAPTURE / "mbb_pbp.parquet")
+        .filter(pl.col("points_attempted") > 0)
+        .head(24)
+        .with_columns(
+            valid=pl.lit(True), shooter_player_id=pl.lit(None, dtype=pl.Int64), game_id=pl.int_range(1, pl.len() + 1)
+        )
+    )
+    capped = _anonymous(attempts)
+    assert capped["group_count"] == 24 and len(capped["groups"]) == 20
+    assert sum(x["attempts"] for x in result["groups"]) == 66
+    assert {x["team_id"] for x in result["groups"]} == {3155}
+
+
+def test_shot_residuals_split_long_attempts_and_preserve_nulls(tmp_path):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, folder = _bundle(tmp_path)
+    plays = pl.read_parquet(folder / "pbp.parquet")
+    box = pl.read_parquet(folder / "player_box.parquet")
+    result = _shot_flags(plays, players=box)["players"]["residuals"]
+    assert result["shortfall"] == dict(
+        two_made=14, two_missed=19, three_made=1, three_missed=19, free_made=12, free_missed=2
+    )
+    assert sum(result["excess"].values()) == result["excess"]["two_made"] == 1
+    assert not result["invalid_or_incomplete"]
+    damaged = box.with_columns(
+        free_throws_made=pl.when(pl.col("athlete_id") != 5324870).then(pl.col("free_throws_made"))
+    )
+    bad = _shot_flags(plays, players=damaged)["players"]["residuals"]
+    assert bad["invalid_or_incomplete"] == 1 and bad["shortfall"]["three_made"] == 0
+
+
+def test_anonymous_candidates_block_missing_coverage_and_assist_conflicts(tmp_path):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, folder = _bundle(tmp_path)
+    plays = pl.read_parquet(folder / "pbp.parquet")
+    box = pl.read_parquet(folder / "player_box.parquet")
+
+    def report(events, players):
+        return _shot_flags(events, players=players)["players"]["residuals"]["candidates"]
+
+    result = report(plays, box)
+    assert (result["traced"], result["unique"], result["ambiguous"], result["blocked"]) == (66, 1, 65, 0)
+    assert result["examples"][0]["play"] == 408 and result["examples"][0]["athlete_id"] == 5324870
+    assert report(plays.reverse(), box.reverse()) == result
+    player = box.filter(pl.col("athlete_id") == 5324870)
+    assert report(plays, pl.concat([box, player]))["blocked"] == 66
+    assert report(plays, box.filter(pl.col("athlete_id") != 5324870))["blocked"] == 66
+    conflict = plays.with_columns(
+        assist_player_id=pl.when(pl.col("game_play_number") == 408).then(5324870).otherwise(pl.col("assist_player_id"))
+    )
+    assert report(conflict, box)["blocked"] == 1
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_consecutive_scoring_evidence(tmp_path, league):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, folder = _bundle(tmp_path, league)
+    plays = pl.read_parquet(folder / "pbp.parquet")
+
+    def pairs(rows):
+        return _shot_flags(rows)["consecutive"]
+
+    refs = pairs(plays)
+    assert refs["pairs"] == (8 if league == "wbb" else 0)
+    if league != "wbb":
+        return
+    assert refs == pairs(plays.reverse())
+    assert sum(x["second_points"] for x in refs["second_by_side"]) == 18
+    first = refs["sample"][0]
+    assert (first["prior_game_play_number"], first["game_play_number"]) == (257, 258)
+    assert first["away_score"] == first["prior_away_score"] == 37
+    event = pl.col("id") == first["prior_id"]
+    assert pairs(plays.filter(~event))["pairs"] == 7
+    assert pairs(pl.concat([plays, plays.filter(event)]))["pairs"] == 7
+    assert pairs(plays.drop("period_number"))["status"] == "unavailable"
+
+
+def test_score_dips_do_not_bridge_missing_or_scoring_plays(tmp_path):
+    from tools.validation.basketball_readback import _score_dips
+
+    _, _, folder = _bundle(tmp_path, "wbb")
+    full = pl.read_parquet(folder / "pbp.parquet")
+    # Three additional reversals swap scores across sides and are not simple dips.
+    assert _score_dips(full)["windows"] == 23
+    plays = full.filter((pl.col("game_id") == 401806600) & pl.col("game_play_number").is_between(35, 38))
+    row = _score_dips(plays.reverse())["sample"][0]
+    assert (row["start"], row["restore"], row["home_loss"], row["away_loss"]) == (36, 38, 2, 0)
+    event = pl.col("game_play_number") == 37
+    for bad in (
+        plays.filter(~event),
+        pl.concat([plays, plays.filter(event)]),
+        plays.with_columns(scoring_play=event),
+        plays.with_columns(period_number=pl.when(event).then(2).otherwise(1)),
+        plays.with_columns(home_score=pl.when(~event).then(pl.col("home_score"))),
+    ):
+        assert not _score_dips(bad)["windows"]

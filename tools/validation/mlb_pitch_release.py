@@ -385,6 +385,16 @@ def _runner_scores(plays: list[dict]) -> Counter:
         if driven != result["rbi"]:
             raise ValueError(f"Runner credits disagree with RBI {label}")
         side = "away" if play["about"]["isTopInning"] else "home"
+        kind = result.get("eventType")
+        if not isinstance(kind, str) or not kind.strip():
+            raise ValueError(f"Missing batting outcome {label}")
+        bases = {"single": 1, "double": 2, "triple": 3, "home_run": 4}.get(kind)
+        if bases is not None:
+            batter = _number(play["matchup"]["batter"]["id"], 1)
+            credits[side, batter, "hits"] += 1
+            credits[side, batter, "totalBases"] += bases
+            if bases > 1:
+                credits[side, batter, {2: "doubles", 3: "triples", 4: "homeRuns"}[bases]] += 1
         for scorer in scorers:
             credits[side, scorer, "runs"] += 1
         if driven:
@@ -411,7 +421,7 @@ def _batting_credits(teams: dict, credits: Counter) -> None:
             if player not in batters or key != f"ID{player}":
                 raise ValueError(f"{side}: unlinked batting line for {player}")
             seen.add(player)
-            for stat in ("runs", "rbi"):
+            for stat in ("runs", "rbi", "hits", "doubles", "triples", "homeRuns", "totalBases"):
                 count = line.get(stat)
                 if type(count) is not int or count < 0:
                     raise ValueError(f"{side}: missing or invalid {stat} for batter {player}")

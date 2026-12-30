@@ -2,7 +2,7 @@
 
 ``NFLPlayProcess`` scored overtime with the regulation models, which know nothing of its rules: a team in field goal
 range of a tied sudden death read as a coin flip. The rows now come from nflfastR's overtime model
-(:mod:`sportsdataverse.nfl._espn_ot_wp`), the one behind nflverse's values.
+(:mod:`sportsdataverse.nfl._ot_wp`), the one behind nflverse's values.
 
 ``espn_overtime_wp.csv`` holds our NFL-feed play-by-play's spread-free ``wp`` (equal to nflverse's in overtime) for
 the overtimes of ten committed ESPN games: sudden death (2006, 2007), modified sudden death (2012 to 2024, 15- and
@@ -106,7 +106,7 @@ def test_every_overtime_play_hands_over_to_the_next(finals, game_id):
 
 def test_regulation_keeps_the_regulation_models(finals, monkeypatch):
     from sportsdataverse.nfl import nfl_pbp
-    from sportsdataverse.nfl._espn_ot_wp import _EspnOvertime
+    from sportsdataverse.nfl._ot_wp import _EspnOvertime
 
     monkeypatch.setattr(nfl_pbp, "_espn_overtime", lambda plays, game_id: _EspnOvertime(plays, None))
     without = _plays(401772921, _summary(401772921))
@@ -121,7 +121,7 @@ def test_regulation_keeps_the_regulation_models(finals, monkeypatch):
 def test_a_feed_without_drive_ids_keeps_the_regulation_value(finals):
     import numpy as np
 
-    from sportsdataverse.nfl._espn_ot_wp import _EspnOvertime
+    from sportsdataverse.nfl._ot_wp import _EspnOvertime
 
     plays = finals[401772921]
     overtime = _EspnOvertime(plays, np.full(plays.height, np.nan))

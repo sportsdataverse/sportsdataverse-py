@@ -488,7 +488,13 @@ def component_columns(spec: dict, component: str, descriptions: Sequence[Dict[st
         jtype = (prop or {}).get("type")
         if isinstance(jtype, list):
             jtype = next((t for t in jtype if t != "null"), None)
-        cols.append({"name": key, "type": _JSON_TYPE.get(jtype, "character"), "description": desc})
+        cols.append(
+            {
+                "name": key,
+                "type": _JSON_TYPE.get(jtype, "character") if isinstance(jtype, str) else "character",
+                "description": desc,
+            }
+        )
     return cols
 
 

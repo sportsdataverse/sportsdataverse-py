@@ -1117,6 +1117,10 @@ def _check_replay_coverage(tmp_path, plan, ran, gaps):
     assert coverage["direct"] == len(ran)
     assert len(ran) + len(gaps) + len(coverage["aliases"]) == len(plan["mapped"])
     assert coverage["aliases"]["espn.parse_summary"] == "espn.summary"
+    aliases = coverage["aliases"].copy()
+    with pytest.raises(ValueError, match="ambiguous replay alias"):
+        dd._record_alias(aliases, "espn.parse_summary", "espn.scoreboard")
+    assert aliases == coverage["aliases"]
     assert reasons["espn.calendar"]["status"] == "deprecated"
     assert reasons["espn.calendar_offseason"]["status"] == "retired"
     assert reasons["espn.team_news"]["shared_target"]

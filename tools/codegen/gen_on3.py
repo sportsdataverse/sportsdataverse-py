@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any, Dict, List, Tuple
 
 import yaml
@@ -264,7 +265,7 @@ def _emit_path(path: str, is_v2: bool) -> str:
 # The public gateway accepts these calls even where the frozen spec lacks
 # parameters. See reader_replay/on3_examples.json for the actual requests.
 _FOOTBALL_CLASS = {"sport_key": 1, "year": 2025}
-_EXAMPLES = {
+_EXAMPLES: dict[str, Mapping[str, str | int]] = {
     "collective_groups_key": {"key": 221},
     "draft_organization_rank": _FOOTBALL_CLASS,
     "draft_pick_organization_rank": _FOOTBALL_CLASS,

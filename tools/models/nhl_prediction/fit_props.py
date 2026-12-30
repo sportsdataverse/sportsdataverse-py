@@ -57,7 +57,7 @@ def main() -> None:
     )
     print(f"  -> {box.height} skater-game rows")
 
-    results = {}
+    results: dict[str, dict[str, dict[str, float]]] = {}
     for stat, col in STAT_COLUMN.items():
         results[stat] = {}
         for pos in ("F", "D"):

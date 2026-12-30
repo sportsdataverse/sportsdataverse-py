@@ -274,6 +274,47 @@ def _clock_coverage(row: dict[str, Any], issues: list[str]) -> tuple[str, str]:
     return period, "single_source" if usable == 1 else "corroborated"
 
 
+def _clock_windows(frame: pl.DataFrame, gaps: list[dict[str, Any]], season: int) -> None:
+    """Play IDs order source records, not necessarily game time. Never backfill a clock."""
+    if not gaps:
+        return
+    missing = {(r["game_id"], r["play_id"]): r for r in gaps}
+    games = {g for g, _ in missing}
+    clocks = [k for k in _CLOCKS if k in frame]
+    panel = frame.filter(pl.col("game_id").is_in(list(games))).select(*_KEYS, "qtr", *clocks).sort(*_KEYS)
+    for group in panel.partition_by("game_id"):
+        rows = group.to_dicts()
+        game = rows[0]["game_id"]
+        week = int(game.split("_")[1])
+        i = 0
+        while i < len(rows):
+            if (game, rows[i]["play_id"]) not in missing:
+                i += 1
+                continue
+            start = i
+            while i < len(rows) and (game, rows[i]["play_id"]) in missing:
+                i += 1
+            edges = [rows[start - 1] if start else None, rows[i] if i < len(rows) else None]
+            observed = [e for e in edges if e is not None]
+            periods = {r["qtr"] for r in rows[start:i]}
+            if any(_clock_coverage(r, _clock_issues(r, season, week))[1] != "corroborated" for r in observed):
+                state = "unverified_edge"
+            elif len(periods) != 1 or any(e["qtr"] not in periods for e in observed):
+                state = "different_period"
+            elif len(observed) != 2:
+                state = "open_edge"
+            else:
+                change = observed[1][clocks[0]] - observed[0][clocks[0]]
+                state = "increasing" if change > 0 else "decreasing" if change < 0 else "same_clock"
+            for r in rows[start:i]:
+                missing[game, r["play_id"]]["window"] = dict(
+                    state=state,
+                    rows=i - start,
+                    previous=edges[0] and edges[0]["play_id"],
+                    following=edges[1] and edges[1]["play_id"],
+                )
+
+
 def _quality(frame: pl.DataFrame, season: int, source: str, *, findings: _Findings | None = None) -> dict[str, Any]:
     """Inspect each file on its own so two identical bad values cannot establish parity."""
     columns = (*_IDENTITY, "qtr", "play_type", *_SNAP_FIELDS, *_SNAP_FLAGS, *_CLOCKS, *_MODEL_LIMITS)
@@ -354,6 +395,7 @@ def _quality(frame: pl.DataFrame, season: int, source: str, *, findings: _Findin
             sample = examples.setdefault(issue, [])
             if len(sample) < 3:
                 sample.append({k: row[k] for k in _KEYS})
+    _clock_windows(frame, missing_clocks, season)
     return {
         "absent_columns": [key for key in columns if key not in frame],
         "valid_model_values": {key: observed[key] for key in models},
