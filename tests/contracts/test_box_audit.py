@@ -673,3 +673,36 @@ def test_select_game_retains_global_verdict(tmp_path, monkeypatch):
     )
     absent = json.loads(other.read_bytes())
     assert not absent["game"]["matched"] and absent["findings"] == result["findings"]
+
+
+def _finals(league, box):
+    return (
+        pl.read_csv(FIX / "readback_finals.csv")
+        .filter(pl.col("league") == league)
+        .with_columns(
+            pl.col("game_id").cast(box.schema["game_id"]), pl.col("home_id", "away_id").cast(box.schema["team_id"])
+        )
+    )
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba", "mbb", "wbb"])
+def test_matchups_reveal_shared_omissions(league):
+    data = pl.read_parquet(FIX / f"{league}_team_box.parquet")
+    schedule = _finals(league, data)
+
+    def compare(frame, ref=schedule):
+        return qa.audit(frame, frame, ["team_score"], expected=ref, matchups=True)
+
+    assert compare(data).is_empty()
+    assert set(compare(data.slice(1))["kind"]) == {"missing_official_team", "missing_rebuilt_team"}
+    damaged = data.with_columns(team_id=pl.col("team_id") + 100000)
+    assert "unexpected_official_team" in compare(damaged)["kind"]
+    for invalid in (
+        schedule.with_columns(away_id=pl.col("home_id")),
+        schedule.drop("home_id"),
+        schedule.with_columns(status_type_completed=pl.lit(None, dtype=pl.Boolean)),
+    ):
+        with pytest.raises(ValueError):
+            compare(data, invalid)
+    with pytest.raises(TypeError):
+        compare(data, schedule.with_columns(home_id=pl.col("home_id").cast(pl.String)))

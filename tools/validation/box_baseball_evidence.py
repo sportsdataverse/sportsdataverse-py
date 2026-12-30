@@ -62,6 +62,14 @@ def _deltas(left: dict[str, int | None], right: dict[str, int | None]) -> dict[s
     return deltas
 
 
+def _unpaired(values: dict[str, int | None], other: dict[str, int | None], bad_keys: int) -> int | None:
+    """Only credit exclusive lines when every key and exclusive value is known."""
+    exclusive = [values[k] for k in values.keys() - other.keys()]
+    if bad_keys or None in exclusive or not values or not other:
+        return None
+    return sum(v for v in exclusive if v is not None)
+
+
 def _credits(left: _Panel, right: _Panel, flags: list[str]) -> dict:
     """Report unmatched and unknown counts separately from offsetting credit errors."""
     stats = {}
@@ -70,7 +78,19 @@ def _credits(left: _Panel, right: _Panel, flags: list[str]) -> dict:
         deltas = _deltas(ours, official)
         surplus = sum(v for v in deltas.values() if v > 0)
         deficit = -sum(v for v in deltas.values() if v < 0)
+        bad_keys = left.bad_keys + right.bad_keys
+        extra = _unpaired(ours, official, bad_keys)
+        absent = _unpaired(official, ours, bad_keys)
+        residual = None if extra is None or absent is None else extra - absent
+        shared_net = surplus - deficit
         stats[stat] = {
+            "shared_net": shared_net,
+            "rebuilt_only_sum": extra,
+            "official_only_sum": absent,
+            "unpaired_net": residual,
+            "unpaired_opposes_shared": None
+            if residual is None or len(deltas) != len(ours.keys() & official.keys())
+            else residual * shared_net < 0,
             "rebuilt_player_sum": left.total(stat),
             "official_player_sum": right.total(stat),
             "compared": len(deltas),
@@ -79,6 +99,8 @@ def _credits(left: _Panel, right: _Panel, flags: list[str]) -> dict:
             "surplus": surplus,
             "deficit": deficit,
         }
+    if any(row["unpaired_opposes_shared"] for row in stats.values()):
+        flags.append("Exclusive batting lines offset a shared-player discrepancy")
     if any(row["surplus"] and row["deficit"] for row in stats.values()):
         flags.append("Opposing player credit differences can cancel")
     if any(row["different"] for key, row in stats.items() if key != "ab"):

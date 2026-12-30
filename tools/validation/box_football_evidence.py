@@ -152,7 +152,7 @@ def _check_credit(row: dict, team: str | int, flag: str, yards: str | None, amou
     return issues
 
 
-def football(plays: pl.DataFrame, example: dict) -> dict:
+def football(plays: pl.DataFrame, example: dict, *, supported_plays: list[_Credit] | None = None) -> dict:
     """Inspect the requested NFL stat. Other players' credits never enter the player's totals.
 
     The grader includes credits with an unknown penalty flag. Keep that convention
@@ -232,6 +232,8 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
     ):
         if condition:
             flags.append(label)
+    if supported_plays is not None:
+        supported_plays.extend(supported)
     return {
         "scope": "game_team_player_stat",
         "unit": "yards" if yards else "events",
@@ -254,9 +256,14 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
     }
 
 
-def _receiving_trace(plays: pl.DataFrame, game: str | int, team: str | int, player: str | int, expected: int) -> dict:
+def _receiving_trace(
+    plays: pl.DataFrame, game: str | int, team: str | int, player: str | int, expected: int, changes: dict
+) -> dict:
     """Compare the release's credited plays to the measured rebuild, not the official sum."""
-    evidence = football(plays, dict(game_id=game, team_id=team, player_id=player, stat="rec_yards"))
+    supported: list[_Credit] = []
+    evidence = football(
+        plays, dict(game_id=game, team_id=team, player_id=player, stat="rec_yards"), supported_plays=supported
+    )
     counted = evidence.get("counted", {})
     observed = counted.get("total")
     if observed is None:
@@ -267,7 +274,21 @@ def _receiving_trace(plays: pl.DataFrame, game: str | int, team: str | int, play
         state = "reproduced_with_warnings"
     else:
         state = "reproduced"
-    return dict(player_id=player, expected_rebuild=expected, state=state, evidence=evidence)
+    # An opposing delta alone never nominates a player. A supported single play
+    # can explain the exact signed gap only when the local replay matches.
+    delta = changes[player]
+    opposing = sorted(k for k, v in changes.items() if v == -delta)
+    matches = (
+        sorted(key for key, amount in supported if key is not None and amount == delta) if state == "reproduced" else []
+    )
+    witnesses = dict(
+        play_count=len(matches),
+        play_sample=matches[:5],
+        opposite_player_count=len(opposing),
+        opposite_player_sample=opposing[:5],
+        single_play_pair=len(matches) == len(opposing) == 1,
+    )
+    return dict(player_id=player, expected_rebuild=expected, state=state, evidence=evidence, exact_gap=witnesses)
 
 
 def receiving_review(summary: dict, detail: bytes, *, plays: pl.DataFrame | None = None) -> dict:
@@ -327,7 +348,7 @@ def receiving_review(summary: dict, detail: bytes, *, plays: pl.DataFrame | None
                 else plays.clear()
             )
             cases[-1]["play_traces"] = [
-                _receiving_trace(scope, game, team, who, expected[game, team, who]) for who in sorted(values)
+                _receiving_trace(scope, game, team, who, expected[game, team, who], values) for who in sorted(values)
             ]
     cases.sort(key=lambda c: (-c["absolute"], c["game_id"], c["team_id"]))
     return dict(

@@ -291,3 +291,24 @@ def test_secondary_runner_evidence_uses_conservative_identity_bounds():
         assert unresolved["unresolved"] == {reason: 1}
         assert len(unresolved["play_number_sample"]) == 1
     assert links(plays.drop("play_number"), "6486554")["unresolved"] == {"uncitable": 1}
+
+
+def test_exclusive_batting_lines_explain_part_of_a_team_gap(troy):
+    plays, rebuilt, official = troy
+    assert _evidence(*troy)["batting_credit"]["stats"]["ab"]["official_only_sum"] == 0
+    common = rebuilt.join(official, on="player_id", suffix="_box").filter(
+        (pl.col("ab") > 0) & (pl.col("ab") == pl.col("ab_box"))
+    )
+    player = common["player_id"][0]
+    partial = rebuilt.filter(pl.col("player_id") != player)
+
+    def ab(box):
+        return _evidence(plays, partial, box)["batting_credit"]["stats"]["ab"]
+
+    stats = ab(official)
+    assert stats["rebuilt_only_sum"] == 0 and stats["official_only_sum"] == common["ab"][0]
+    assert stats["shared_net"] == 1 and stats["unpaired_opposes_shared"]
+    assert stats["shared_net"] + stats["unpaired_net"] == stats["rebuilt_player_sum"] - stats["official_player_sum"]
+    unknown = official.with_columns(ab=pl.when(pl.col("player_id") != player).then("ab"))
+    assert ab(unknown)["unpaired_net"] is None
+    assert ab(pl.concat([official, official.head(1)]))["unpaired_net"] is None

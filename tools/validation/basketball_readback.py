@@ -625,9 +625,40 @@ def _shot_flags(plays: pl.DataFrame, teams: pl.DataFrame | None = None, players:
         attempts = plays.with_columns(valid=valid).filter(field | free | inconsistent)
         if teams is not None:
             result["teams"] = _shot_lines(attempts, teams)
+        result["anonymous"] = _anonymous(attempts)
         if players is not None:
             result["players"] = _shot_lines(attempts, players, player=True)
     return result
+
+
+def _anonymous(attempts: pl.DataFrame) -> dict:
+    """Trace missing shooters without mistaking a participant (often the passer) for the scorer."""
+    if "shooter_player_id" not in attempts:
+        return {"status": "unavailable"}
+    unknown = attempts.filter(pl.col("valid") & ~_valid_key(["shooter_player_id"]))
+    participant = pl.col("athlete_id_1") if "athlete_id_1" in unknown else pl.lit(None, dtype=pl.Int64)
+    passer = pl.col("assist_player_id") if "assist_player_id" in unknown else pl.lit(None, dtype=pl.Int64)
+    rows = unknown.with_columns(
+        primary=participant,
+        passer=passer,
+        passer_only=(participant.is_not_null() & (participant == passer)).fill_null(False),
+        credit=pl.when(pl.col("scoring_play")).then(pl.col("points_attempted")).otherwise(0),
+    ).sort("game_id", "game_play_number", "id")
+    return dict(
+        attempts=rows.height,
+        points=int(rows["credit"].sum()),
+        no_primary=rows["primary"].null_count(),
+        passer_only=int(rows["passer_only"].sum()),
+        groups=rows.group_by(*_SIDE, "points_attempted", "scoring_play", maintain_order=True)
+        .agg(
+            attempts=pl.len(),
+            first_play=pl.col("game_play_number").first(),
+            last_play=pl.col("game_play_number").last(),
+        )
+        .head(20)
+        .to_dicts(),
+        conflicts=rows.filter("passer_only").select(*_SIDE, "game_play_number", "id", "passer").head(10).to_dicts(),
+    )
 
 
 def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = False) -> dict:
