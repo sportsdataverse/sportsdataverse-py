@@ -4106,7 +4106,7 @@ def _restore_takeover_states(df: pl.DataFrame) -> pl.DataFrame:
         & ~c("type.text").str.contains(_ADMIN_ROW_RE)
         & ~nxt("type.text").str.contains(_NOT_A_SNAP_RE)
         & ~nxt("type.text").str.contains(_ADMIN_ROW_RE)
-        & ((nxt("period.number") - 1) // 2 == (c("period.number") - 1) // 2)
+        & _in_same_half(nxt)
         & (nxt("start.pos_team.id") == c("end.pos_team.id"))
         & (nxt("start.down") == 1)
         & (nxt("start.distance") >= 1)
@@ -8199,18 +8199,33 @@ _FUMBLED_OUT_ON_DOWNS_RE = r"(?i)fumbled.*out of bounds.*turnover on downs"
 #: The 2004-13 feed's enforced foul: "Nevada penalty 15 yard personal foul accepted." It says "for a 1ST
 #: down" on some, mostly where a play gained yards first.
 _ACCEPTED_FOUL_RE = r"(?i)\bpenalty \d+ yards? .*\baccepted\b"
+#: Fouls by a defense that can give a first down short of the line to gain, in that feed's words ("DH", "DPI").
+_AUTOMATIC_FOUL_RE = (
+    r"(?i)personal foul|rough(?:ing|ness)|holding|face ?mask|unsportsmanlike|horse collar|use of hands|\bD(?:PI|H)\b"
+)
 
 
-def _foul_reached_the_line() -> pl.Expr:
-    """A defensive foul in the 2004-13 wording that moved the offense past the line to gain.
+def _foul_gave_a_first_down() -> pl.Expr:
+    """A defensive foul in the 2005-13 wording that gave the offense a first down.
 
     Most of these texts name the yards and "accepted" but no first down, so ``penalty_1st_conv`` is
-    false: 5,140 released rows from 2006 to 2013 went uncounted. ESPN's box counts them; the 4,005 team
-    games that hold one matched its total 6.7% of the time, and 62.7% with them counted. The
-    offense's next snap has to be a first down, so a foul that only shortened the distance is out.
+    false, and ESPN's box counts them. Scored on every 2006-13 game with ESPN's total:
+
+    * A foul that reaches the line to gain: 5,140 rows typed Penalty went uncounted, and the 4,005 team
+      games that hold one matched ESPN 6.7% of the time. With them counted, 62.7%.
+    * A personal foul or another automatic first down that stops short of it ("penalty 4 yard Roughing
+      Passer" on 3rd & 6, 323360061092): 502 rows, and their 489 team games go from 12.5% to 63.0%.
+
+    The offense's next snap has to be a first down, so a foul that only shortened the distance is out. On
+    1st down that says nothing about a short foul, so the second kind is read from 2nd down on.
     """
     c = pl.col
     gain = pl.when(c("penalty_no_play") == True).then(0).otherwise(c("statYardage").fill_null(0))  # noqa: E712
+    automatic = (
+        c("text").str.contains(_AUTOMATIC_FOUL_RE)
+        & (c("start.down") > 1)
+        & (_next_real_play("drive.id") == c("drive.id"))
+    )
     return (
         c("text").str.contains(_ACCEPTED_FOUL_RE)
         & (c("penalized_team") == c("def_pos_team"))
@@ -8221,7 +8236,7 @@ def _foul_reached_the_line() -> pl.Expr:
         & c("start.down").is_between(1, 4)
         & (c("start.distance") > 0)
         & (c("yds_penalty").abs() > 0)
-        & (gain + c("yds_penalty").abs() >= c("start.distance"))
+        & ((gain + c("yds_penalty").abs() >= c("start.distance")) | automatic)
         & (_next_real_play("start.pos_team.id") == c("start.pos_team.id"))
         & (_next_real_play("start.down") == 1)
     ).fill_null(False)
@@ -8253,7 +8268,7 @@ def _ball_lost_on_downs() -> pl.Expr:
     taken_there = (
         (nxt("start.pos_team.id") == c("end.pos_team.id"))
         & (nxt("start.down") == 1)
-        & ((nxt("period.number") - 1) // 2 == (c("period.number") - 1) // 2)
+        & _in_same_half(nxt)
         & (nxt("start.yardsToEndzone") == c("end.yardsToEndzone"))
         & (((c("end.yardsToEndzone") - snapped).abs() - c("statYardage").abs()).abs() <= 2)
         # a gain, then a fumble the other team has, is a lost fumble; "1ST DOWN" is a conversion
@@ -10736,18 +10751,19 @@ class CFBPlayProcess:
     def __refine_play_types_post_attribution(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Correct two play-type labels that need the post-attribution turnover signal."""
         # read again here: ``statYardage`` has its final value only now (252530142159 was 0, then 16)
-        whole = {"scoringPlay", "penalty_no_play", "period.number", "start.yardsToEndzone"} <= set(play_df.columns)
+        on_downs = _ball_lost_on_downs()
+        whole = set(on_downs.meta.root_names()) <= set(play_df.columns)
         return _refine_play_types_post_attribution(
             play_df,
             normalplay=normalplay,
             end_change_vec=end_change_vec,
-            lost_on_downs=_ball_lost_on_downs() if whole else None,
+            lost_on_downs=on_downs if whole else None,
         )
 
     def __add_series_data(self, play_df: pl.DataFrame, series_start: str | None = None) -> pl.DataFrame:
         """cfbfastR's series / first-down decomposition (shared football series module)."""
         # like the fourth-down rule above, read only on a whole play frame, not a caller's slice of its columns
-        awards = _foul_reached_the_line()
+        awards = _foul_gave_a_first_down()
         whole = set(awards.meta.root_names()) <= set(play_df.columns)
         return _add_series_data(
             play_df,

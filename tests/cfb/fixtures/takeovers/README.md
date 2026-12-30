@@ -6,6 +6,7 @@ Kept: `drives`, `gameInfo`, `header`, `pickcenter`, `scoringPlays` and `boxscore
 | game | season | what it holds |
 |---|---|---|
 | 302610127 | 2010 | tied in the 4th quarter, a run on 4th & 1 fumbled and lost, still typed "Rush" |
+| 323010012 | 2012 | a 4-yard personal foul on 2nd & 8 and a 12-yard face mask on 2nd & 15, both automatic first downs; three short offsides that are not |
 | 332430158 | 2013 | four fouls "penalty N yard ... accepted" that reach the line to gain with no "1ST down" in the text; a run on 4th & 1, fumbled and lost |
 | 401415620 | 2022 | 4th & 1 from the 45, down at the 46: stored and worded as a gain ("run for 1 yd") |
 | 401520307 | 2023 | "run for loss of 3 yds" on 4th & 2, stored as a gain of 3 |

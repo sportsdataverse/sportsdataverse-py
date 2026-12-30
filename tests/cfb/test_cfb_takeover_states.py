@@ -81,9 +81,10 @@ def test_the_ball_is_lost_once(game, play, on_downs, fumble_lost):
     row = _row(game, play)
     assert (row["downs_turnover"], row["fumble_lost"]) == (on_downs, fumble_lost)
     assert row["is_turnover"] is fumble_lost
+    assert row["success_yards"] in (0, None) or not fumble_lost
 
 
-@pytest.mark.parametrize("game", [332430158, 401858303])
+@pytest.mark.parametrize("game", [323010012, 332430158, 401858303])
 def test_first_downs_equal_espns_box(game):
     _, _, espn, box = _process(game)
     assert {int(t["pos_team"]): t["first_downs"] for t in box["team"]} == espn
@@ -103,6 +104,20 @@ def test_an_accepted_foul_past_the_line_is_a_first_down_by_penalty():
         after = raw[order[order.index(play) + 1]]["start"]
         assert after["down"] == 1
         assert int(after["team"]["id"]) == _row(332430158, play)["start.pos_team.id"]
+
+
+def test_a_short_automatic_first_down_counts_and_a_short_offside_does_not():
+    """2nd & 8, "USC penalty 4 yard Personal Foul ... accepted": the next snap is 1st down."""
+    accepted = _process(323010012)[0].filter(
+        pl.col("text").str.contains(r"penalty \d+ yard .*accepted")
+        & (pl.col("yds_penalty").abs() < pl.col("start.distance"))
+        & (pl.col("penalized_team") == pl.col("def_pos_team"))
+    )
+    offside = accepted.filter(pl.col("text").str.contains("Offside"))
+    assert offside.height == 3 and not offside["first_down_penalty"].any()
+    automatic = accepted.filter(pl.col("text").str.contains("Personal Foul|Face Mask"))
+    assert automatic.select("start.down", "start.distance").rows() == [(2, 8), (2, 15)]
+    assert automatic["first_down_penalty"].all()
 
 
 def test_a_first_down_a_review_took_back_does_not_count():

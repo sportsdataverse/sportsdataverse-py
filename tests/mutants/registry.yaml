@@ -19740,7 +19740,7 @@
   expected: kill
   note: "A return to the receiver's own 14 would read as 14 yards from scoring (401864505203)."
 
-- id: cfb-takeover-rounded-fourth
+- id: cfb-takeover-unsigned-fourth
   group: cfb-takeover
   finding: ACC-2026-0221
   file: sportsdataverse/cfb/cfb_pbp.py
@@ -19789,6 +19789,36 @@
   test: tests/cfb/test_cfb_takeover_states.py -k "accepted_foul or espns_box"
   expected: kill
   note: "Penalty first downs of the 2004-13 wording would drop out of the box again."
+
+- id: cfb-first-down-automatic-foul
+  group: cfb-takeover
+  finding: ACC-2026-0400
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "        & ((gain + c(\"yds_penalty\").abs() >= c(\"start.distance\")) | automatic)\n"
+  mutant: "        & (gain + c(\"yds_penalty\").abs() >= c(\"start.distance\"))\n"
+  test: tests/cfb/test_cfb_takeover_states.py -k "short_automatic"
+  expected: kill
+  note: "A 4-yard personal foul on 2nd & 8 gives a first down ESPN counts."
+
+- id: cfb-takeover-lost-fumble-margin
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/_epa.py
+  snippet: "        .then(-1 * pl.col(\"pos_score_diff_start\"))\n        .otherwise(pl.col(\"pos_score_diff_end\"))"
+  mutant: "        .then(pl.col(\"pos_score_diff_start\"))\n        .otherwise(pl.col(\"pos_score_diff_end\"))"
+  test: tests/cfb/test_cfb_takeover_states.py -k "typed-rush"
+  expected: kill
+  note: "The end state would score the new offense with the old offense's margin."
+
+- id: cfb-takeover-lost-fumble-success
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/football/play_flags.py
+  snippet: " & ~flag(\"pos_fumble_lost\")"
+  mutant: " & ~flag(\"turnover_vec\")"
+  test: tests/cfb/test_cfb_takeover_states.py -k "lost_once"
+  expected: kill
+  note: "A run that gains the yard and loses the ball on fourth down would be a success."
 
 - id: cfb-first-down-overturned-call
   group: cfb-takeover

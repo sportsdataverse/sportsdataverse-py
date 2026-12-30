@@ -4,6 +4,8 @@
 - **College football:** `downs_turnover` is true when a carry is fumbled out of bounds on fourth down (no longer
   `fumble_lost`), or the feed stores a fourth-down loss as a gain and the other team takes over there. A fumble
   lost on a fourth-down run or pass counts for the team that recovered it.
-- **College football:** `first_down_penalty` counts a defensive foul that reaches the line to gain in the 2004 to
-  2013 wording ("penalty 15 yard personal foul accepted"), and `first_down_yards` no longer counts a call that a
-  review reversed.
+- **College football:** `first_down_penalty` counts accepted defensive fouls in the 2005 to 2013 wording ("penalty 15
+  yard personal foul accepted"), those that reach the line to gain and automatic first downs short of it.
+  `first_down_yards` no longer counts a call that a review reversed.
+- **College football and NFL:** a run or pass fumbled away is no longer a `success_yards` or `explosive_yards` play
+  when it keeps the type "Rush" or "Pass" (102 released college plays).

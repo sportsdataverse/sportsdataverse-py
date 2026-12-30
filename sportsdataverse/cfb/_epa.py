@@ -341,7 +341,8 @@ def lost_scrimmage_fumble() -> pl.Expr:
 
     ESPN's own type hands the ball over ("Fumble Recovery (Opponent)") except on fourth down: "Taylor
     Martinez rush for 1 yard, fumbled, recovered by Wyom" on 4th & 1 stays a Rush (332430158262), and
-    its end was valued as if the offense had kept the ball. About 90 released rows, 2004 to 2026.
+    its end was valued as if the offense had kept the ball. 472 released rows, 2004 to 2026, 111 of them
+    not already a turnover on downs.
     """
     return (
         (pl.col("fumble_lost") == True)
@@ -357,7 +358,8 @@ def turn_lost_fumble_margin(play_df: pl.DataFrame) -> pl.DataFrame:
     """Sign the end margin for the team that has the ball, as the play types that hand it over already are."""
     return play_df.with_columns(
         pl.when(lost_scrimmage_fumble() & ~pl.col("downs_turnover"))
-        .then(-1 * pl.col("pos_score_diff_end"))
+        # no score on the play, so the margin is the one it started with (a running score that jumps is turned already)
+        .then(-1 * pl.col("pos_score_diff_start"))
         .otherwise(pl.col("pos_score_diff_end"))
         .alias("pos_score_diff_end"),
     )
