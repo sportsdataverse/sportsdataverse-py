@@ -2277,7 +2277,11 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
         else pl.lit(True)
     )
     if "_next_in_order" in df.columns:
-        possession_changed = possession_changed | (pl.col("_next_in_order") == False).fill_null(True)  # noqa: E712
+        # the newest play of a live game has no next one to doubt: its end team is the evidence there is
+        out_of_order = (pl.col("_next_in_order") == False).fill_null(True)  # noqa: E712
+        if "status_type_completed" in df.columns:
+            out_of_order = out_of_order & ~_newest_live_play(df)
+        possession_changed = possession_changed | out_of_order
     # The scoring overlays below key on ESPN's type.text. Two kinds of row are typed wrong for that:
     # a kicking-team recovery returned for a touchdown is typed "Kickoff Return Touchdown" (an
     # offense_score_vec type) but scores for the kicker, so it takes the defense-TD values (R831-6,
@@ -2588,6 +2592,24 @@ def _wp_placeholder(df: pl.DataFrame) -> pl.Expr:
     return (kind.fill_null("Unknown") == "Unknown") & label.fill_null(False)
 
 
+def _newest_live_play(df: pl.DataFrame) -> pl.Expr:
+    """The newest play of a game in progress: no later play says where it ended. A completed game has none."""
+    stop = _wp_placeholder(df) | pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+    if "_run_again_ep" in df.columns:  # a try or kickoff a penalty wiped out is no later play
+        stop = stop | pl.col("_run_again_ep").is_not_null()
+    later = _next_play(pl.lit(True), stop)
+    return ~pl.col("status_type_completed").eq(True).fill_null(False) & ~stop & later.is_null()
+
+
+def _live_try_to_come(df: pl.DataFrame, stoppage: pl.Expr, last_type: pl.Expr) -> pl.Expr:
+    """The try a penalty just wiped out in a live game: it is still to be kicked, so it stands on the touchdown's board."""
+    if "_run_again_ep" not in df.columns:
+        return pl.lit(False)
+    live = ~pl.col("status_type_completed").eq(True).fill_null(False)
+    newest = pl.col("_run_again_ep").is_not_null() & _next_play(pl.lit(True), stoppage).is_null()
+    return live & newest & last_type.str.contains("(?i)touchdown").fill_null(False)
+
+
 def _newest_play_flipped(df: pl.DataFrame) -> pl.Expr:
     """The newest live play of a game in progress, when its end state is the other team's view.
 
@@ -2597,11 +2619,7 @@ def _newest_play_flipped(df: pl.DataFrame) -> pl.Expr:
     read from ``is_home``, which the end features are built on: a touchback can carry the receiver's
     features under the kicking team's ``end.pos_team.id`` (4013263832990).
     """
-    stop = _wp_placeholder(df) | pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
-    if "_run_again_ep" in df.columns:  # a try or kickoff a penalty wiped out is no later play
-        stop = stop | pl.col("_run_again_ep").is_not_null()
-    later = _next_play(pl.lit(True), stop)
-    newest = ~pl.col("status_type_completed").eq(True).fill_null(False) & ~stop & later.is_null()
+    newest = _newest_live_play(df)
     view = "is_home" if {"start.is_home", "end.is_home"} <= set(df.columns) else "pos_team.id"
     return newest & (pl.col(f"start.{view}") != pl.col(f"end.{view}"))
 
@@ -2819,9 +2837,12 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # pick-six sits in the scorer's frame, not the frame of the touchdown row, which started
     # with the other team), so the value is restated for this row's own team.
     is_try = pl.col("type.text").is_in(_TRY_TYPES)
-    before_try = _stoppage & _next_play(is_try, _stoppage)
+    to_come = _live_try_to_come(df, _stoppage, _last_play("type.text"))
+    before_try = (_stoppage & _next_play(is_try, _stoppage)).fill_null(False) | to_come
     try_team = (
-        pl.when(is_try).then(pl.col("start.pos_team.id")).otherwise(_next_play(pl.col("start.pos_team.id"), _stoppage))
+        pl.when(is_try | to_come)
+        .then(pl.col("start.pos_team.id"))
+        .otherwise(_next_play(pl.col("start.pos_team.id"), _stoppage))
     )
     td_wp_after = _last_play("wp_after")
 

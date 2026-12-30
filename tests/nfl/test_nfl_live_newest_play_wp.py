@@ -22,7 +22,8 @@ CHANGED = pl.col("start.pos_team.id") != pl.col("end.pos_team.id")
 
 
 def _summary(game_id: int) -> dict:
-    with gzip.open(FIX / f"summary_{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+    (path,) = [p for p in FIX.rglob(f"summary_{game_id}_trimmed.json.gz")]
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -89,3 +90,134 @@ def test_the_newest_play_that_kept_possession_is_untouched():
     row = final.filter(~CHANGED, pl.col("type.text") == "Rush").row(5, named=True)
     live = _plays(331208021, _live_after(summary, row["id"])).filter(pl.col("id") == row["id"]).row(0, named=True)
     assert live["home_wp_after"] == pytest.approx(row["home_wp_after"], abs=0.05)
+
+
+def _row(plays: pl.DataFrame, play_id: int) -> dict:
+    return plays.filter(pl.col("id") == play_id).row(0, named=True)
+
+
+@pytest.mark.parametrize(
+    ("game_id", "play_id"),
+    [
+        (401671696, 4016716962840),  # a landing-zone kickoff: "Touchback to the SF 20", not the 30
+        (401671886, 4016718863741),  # an onside kick the receiving team falls on: ESPN keeps both ends with it
+        (401772776, 4017727762481),  # a punt fumbled back to the kicking team
+        (401326410, 4013264101633),  # first and goal at the 2, which ESPN ends "1st & 10"
+        (401671696, 4016716961315),  # offensive holding replays the down; ESPN counts it
+        (401326443, 4013264432017),  # a field goal as the first half ends: the second-half kickoff is next
+    ],
+)
+def test_the_newest_play_ends_where_the_next_one_will_start(game_id, play_id):
+    summary = _summary(game_id)
+    final = _row(_plays(game_id, copy.deepcopy(summary)), play_id)
+    live = _row(_plays(game_id, _live_after(summary, play_id)), play_id)
+    assert live["home_wp_after"] == pytest.approx(final["home_wp_after"], abs=0.015)
+    # the clock the play ran is not known yet, which moves its expected points a little
+    assert live["EPA"] == pytest.approx(final["EPA"], abs=0.15)
+    state = ["end.pos_team.id", "end.down", "end.distance", "end.yardsToEndzone"]
+    assert [live[c] for c in state] == [final[c] for c in state]
+
+
+@pytest.mark.parametrize(
+    ("text", "down", "distance"),
+    [
+        # 4018731463619 (TB at ATL, 2026): ESPN ends it 3rd and 10 at the 34, the next snap is 1st and 10
+        (
+            "(Shotgun) B.Mayfield sacked at ATL 49 for -10 yards (C.Thomas). PENALTY on ATL-M.Smith, Taunting, 15 yards, "
+            "enforced at ATL 49.",
+            1,
+            10,
+        ),
+        # the same play had the flag been declined, or five yards for offside
+        ("(Shotgun) B.Mayfield sacked at ATL 49 for -10 yards (C.Thomas).", 3, 10),
+        (
+            "(Shotgun) B.Mayfield sacked at ATL 49 for -10 yards (C.Thomas). PENALTY on ATL-M.Smith, Defensive Offside, "
+            "5 yards, enforced at ATL 49.",
+            3,
+            10,
+        ),
+    ],
+)
+def test_a_personal_foul_on_the_defense_gives_a_first_down(text, down, distance):
+    from sportsdataverse.nfl.nfl_pbp import _end_state_of_newest_play
+
+    play = {
+        "type.text": "Sack", "text": text, "status_type_completed": False, "scoringPlay": False,
+        "penalty_no_play": False, "homeTeamId": 1, "homeTeamAbbrev": "ATL", "awayTeamAbbrev": "TB",
+        "start.pos_team.id": 27, "end.pos_team.id": 27, "start.down": 2, "start.distance": 15,
+        "start.yardsToEndzone": 39, "end.down": 3, "end.distance": 10, "end.yardsToEndzone": 34,
+    }  # fmt: skip
+    ended = _end_state_of_newest_play(pl.DataFrame([play])).row(0, named=True)
+    assert (ended["end.down"], ended["end.distance"]) == (down, distance)
+    # a finished game is left alone: the next snap has settled it
+    done = pl.DataFrame([{**play, "status_type_completed": True}])
+    assert _end_state_of_newest_play(done).equals(done)
+
+
+def test_offsetting_fouls_replay_the_down():
+    from sportsdataverse.nfl.nfl_pbp import _end_state_of_newest_play
+
+    # 4018731532635 (SF at KC, 2026): ESPN ends it 2nd and 10, the next snap is 1st and 10 again
+    text = (
+        "B.Purdy pass short left to C.McCaffrey to KC 21 for 8 yards (N.Bolton; C.Roland-Wallace). Penalty on "
+        "KC-C.Roland-Wallace, Tripping, offsetting, enforced at KC 29 - No Play. Penalty on SF-K.Juszczyk, Offensive "
+        "Pass Interference, offsetting."
+    )
+    play = {
+        "type.text": "Penalty", "text": text, "status_type_completed": False, "scoringPlay": False,
+        "penalty_no_play": True, "homeTeamId": 12, "homeTeamAbbrev": "KC", "awayTeamAbbrev": "SF",
+        "start.pos_team.id": 25, "end.pos_team.id": 25, "start.down": 1, "start.distance": 10,
+        "start.yardsToEndzone": 29, "end.down": 2, "end.distance": 10, "end.yardsToEndzone": 29,
+    }  # fmt: skip
+    ended = _end_state_of_newest_play(pl.DataFrame([play])).row(0, named=True)
+    assert (ended["end.down"], ended["end.distance"], ended["end.yardsToEndzone"]) == (1, 10, 29)
+
+
+@pytest.fixture(scope="module")
+def scores() -> tuple[dict, pl.DataFrame]:
+    summary = _summary(401772776)
+    final = _plays(401772776, copy.deepcopy(summary))
+    return summary, final.filter(pl.col("scoringPlay") == True, pl.col("period") <= 4)  # noqa: E712
+
+
+def test_a_score_is_worth_the_kickoff_that_follows_it(scores):
+    summary, final = scores
+    assert {"Field Goal Good", "Rushing Touchdown", "Passing Touchdown"} & set(final["type.text"])
+    assert final.height >= 6
+    for row in final.iter_rows(named=True):
+        live = _row(_plays(401772776, _live_after(summary, row["id"])), row["id"])
+        assert live["home_wp_after"] == pytest.approx(row["home_wp_after"], abs=0.02), row["text"]
+
+
+def _before_its_try(summary: dict, play_id: int) -> dict:
+    """The live summary before the touchdown's extra point: ESPN posts the six points first."""
+    cut = _live_after(summary, play_id)
+    play = cut["drives"]["previous"][-1]["plays"][-1]
+    before = cut["drives"]["previous"][-2]["plays"][-1]
+    side = "homeScore" if play["homeScore"] > before["homeScore"] else "awayScore"
+    play["text"] = play["text"].split("TOUCHDOWN")[0] + "TOUCHDOWN."
+    play[side] -= 1
+    return cut
+
+
+def test_a_touchdown_waits_for_its_try(scores):
+    summary, final = scores
+    made = final.filter(
+        pl.col("type.text").str.contains("Touchdown"), pl.col("text").str.contains("extra point is GOOD")
+    )
+    row = made.row(0, named=True)
+    waiting = _before_its_try(summary, row["id"])
+    live = _row(_plays(401772776, copy.deepcopy(waiting)), row["id"])
+    sign = 1 if row["home_wp_after"] > row["home_wp_before"] else -1
+    # the point is likely, not sure: a little below the made kick
+    assert 0 < sign * (row["home_wp_after"] - live["home_wp_after"]) < 0.02
+    # a penalty wipes the kick out: it is still to come, and the board stands
+    drive = waiting["drives"]["previous"][-1]["plays"]
+    again = copy.deepcopy(drive[-1])
+    again.update(id=str(row["id"] + 3), sequenceNumber=str(int(again["sequenceNumber"]) + 300), scoringPlay=False)
+    again["type"] = {"id": "8", "text": "Penalty"}
+    again["text"] = "Extra point is GOOD. PENALTY on BUF-J.Allen, False Start, 5 yards, enforced at BLT 15 - No Play."
+    again["start"].update(down=0, distance=15, yardsToEndzone=15)
+    drive.append(again)
+    plays = _plays(401772776, waiting)
+    assert _row(plays, row["id"] + 3)["home_wp_after"] == pytest.approx(live["home_wp_after"], abs=1e-6)
