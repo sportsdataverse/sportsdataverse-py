@@ -20,6 +20,8 @@ a league of 2025-26 (``tools/live_stints_coverage.py``); the walk was also check
 
 from __future__ import annotations
 
+from typing import Any
+
 import polars as pl
 
 from sportsdataverse._common.game_impact import AWAY_SLOTS, HOME_SLOTS
@@ -75,86 +77,124 @@ _BOX_COLS: dict[str, pl.DataType] = {
 }
 
 
-def _game_rows(plays: pl.DataFrame, starters: dict[int, set[int]], regulation: int) -> list[dict[str, object]]:
-    """One game's stint rows: who was on for each stretch of clock and each play, in ESPN's order.
+class _Side:
+    """One team's five as the substitutions leave them."""
+
+    def __init__(self, starters: set[int]) -> None:
+        self.known = set(starters)
+        self.nameless = 0  # how many of the five ESPN gives no id for
+        self.lost = False  # a nameless player left without having come on: which of the five it was is unknown
+
+    def substitute(self, text: str, player: int | None) -> None:
+        """Apply one "X subbing in / out for TEAM" row; ``player`` is null for a player without an id."""
+        if "subbing in" in text:
+            if player is None:
+                self.nameless += 1
+            else:
+                self.known.add(player)
+        elif "subbing out" in text:
+            if player is not None:
+                self.known.discard(player)
+            elif self.nameless:
+                self.nameless -= 1
+            else:
+                self.lost = True
+
+    def five(self) -> list[int | None]:
+        """The players in id order, null for a nameless one, or five nulls when the side is not known to have five."""
+        known = sorted(self.known) if not self.lost and len(self.known) + self.nameless == 5 else []
+        return [*known, *[None] * (5 - len(known))]
+
+
+class _Walk:
+    """One game's stretches of clock and plays, each with the ten on the floor.
 
     The clock a row ran belongs to the five from before it, so a substitution's row closes the stretch it ended and the
     rows of a batch at one stoppage run no clock.
     """
+
+    def __init__(self, first: dict[str, Any], sides: dict[int, _Side], regulation: int) -> None:
+        self.first, self.sides, self.regulation = first, sides, regulation
+        self.rows: list[dict[str, object]] = []
+        self.period, self.clock = 0, 0.0
+
+    def _add(self, ran: float, play: dict[str, Any] | None = None) -> None:
+        """A row for ``ran`` seconds, with the points of ``play`` when it is one."""
+        home, away = self.first["home_team_id"], self.first["away_team_id"]
+        kind = (play and play["type_text"]) or ""
+        points = (play["score_value"] or 0) if play and play["scoring_play"] else 0
+        team = play["team_id"] if play else None
+        self.rows.append(
+            {
+                "season": self.first["season"],
+                "game_id": str(self.first["game_id"]),
+                "home_team_id": home,
+                "away_team_id": away,
+                **dict(zip(HOME_SLOTS, self.sides[home].five(), strict=True)),
+                **dict(zip(AWAY_SLOTS, self.sides[away].five(), strict=True)),
+                "period": self.period,
+                "clock": self.clock,
+                "order": len(self.rows),
+                "seconds": ran,
+                "home_pts": points if team == home else 0,
+                "away_pts": points if team == away else 0,
+                "_free_throw": "FreeThrow" in kind,
+                "_foul": "Foul" in kind,
+            }
+        )
+
+    def _turn_period(self, period: int) -> None:
+        if self.period and self.clock > 0:  # the period ended after its last play
+            ran, self.clock = self.clock, 0.0
+            self._add(ran)
+        self.period = period
+        self.clock = 2400.0 / self.regulation if period <= self.regulation else _OT_SECONDS
+
+    def _run_to(self, play: dict[str, Any]) -> float:
+        """Move the clock to a play and return the seconds that ran. A row typed in late carries an earlier clock: the
+        game's clock never runs back up."""
+        at = self.clock
+        if play["period_number"] == self.period and None not in (play["clock_minutes"], play["clock_seconds"]):
+            at = min(self.clock, play["clock_minutes"] * 60.0 + play["clock_seconds"])
+        ran, self.clock = self.clock - at, at
+        return ran
+
+    def play(self, play: dict[str, Any]) -> None:
+        """Take the next row of ESPN's list."""
+        if play["period_number"] is None:
+            return
+        if play["period_number"] > self.period:
+            self._turn_period(play["period_number"])
+        ran = self._run_to(play)
+        if play["type_text"] != "Substitution":
+            self._add(ran, play)
+            return
+        if ran > 0:
+            self._add(ran)
+        if play["team_id"] in self.sides:
+            self.sides[play["team_id"]].substitute(play["text"] or "", play["athlete_id_1"])
+
+    def finish(self) -> list[dict[str, object]]:
+        """The rows, closed by one for the ten the last substitutions leave on the floor."""
+        if self.period:
+            self._add(0.0)
+        return self.rows
+
+
+def _game_rows(plays: pl.DataFrame, starters: dict[int, set[int]], regulation: int) -> list[dict[str, object]]:
+    """One game's stint rows in ESPN's order, or none when its starters or its substitutions are not there."""
     first = plays.row(0, named=True)
-    home, away = first["home_team_id"], first["away_team_id"]
-    on = {home: set(starters.get(home, ())), away: set(starters.get(away, ()))}
-    if home == away or any(len(five) != 5 for five in on.values()):
+    sides = {first[side]: _Side(starters.get(first[side], set())) for side in ("home_team_id", "away_team_id")}
+    if len(sides) != 2 or any(len(side.known) != 5 for side in sides.values()):
         return []
-    nameless = {home: 0, away: 0}  # how many of a side's five ESPN gives no id for
-    lost: set[int] = set()  # sides a nameless player left without having come on: which of the five it was is unknown
     # into the second half without one substitution: ESPN didn't list them, and the starters would show all game
     late = plays.filter(pl.col("period_number") > regulation // 2).height > 0
     if late and plays.filter(pl.col("type_text") == "Substitution").height == 0:
         return []
-    period_seconds = (40 // regulation) * 60.0
-    rows: list[dict[str, object]] = []
-    period, clock = 0, 0.0
-
-    def add(ran: float, home_pts: int, away_pts: int, free_throw: bool, foul: bool) -> None:
-        floor: dict[str, int | None] = {}
-        for slots, team in ((HOME_SLOTS, home), (AWAY_SLOTS, away)):
-            known = sorted(on[team]) if team not in lost and len(on[team]) + nameless[team] == 5 else []
-            floor |= dict(zip(slots, [*known, *[None] * (5 - len(known))], strict=True))
-        rows.append(
-            {
-                "season": first["season"],
-                "game_id": str(first["game_id"]),
-                "home_team_id": home,
-                "away_team_id": away,
-                **floor,
-                "period": period,
-                "clock": clock,
-                "order": len(rows),
-                "seconds": ran,
-                "home_pts": home_pts,
-                "away_pts": away_pts,
-                "_free_throw": free_throw,
-                "_foul": foul,
-            }
-        )
-
-    for p in plays.iter_rows(named=True):
-        if p["period_number"] is None:
-            continue
-        if p["period_number"] > period:
-            if period and clock > 0:  # the period ended after its last play
-                ran, clock = clock, 0.0
-                add(ran, 0, 0, False, False)
-            period = p["period_number"]
-            clock = period_seconds if period <= regulation else _OT_SECONDS
-        # a row typed in late carries an earlier clock: the game's clock never runs back up
-        at = clock
-        if p["period_number"] == period and p["clock_minutes"] is not None and p["clock_seconds"] is not None:
-            at = min(clock, p["clock_minutes"] * 60.0 + p["clock_seconds"])
-        ran, clock = clock - at, at
-        kind, text, team, who = p["type_text"] or "", p["text"] or "", p["team_id"], p["athlete_id_1"]
-        if kind == "Substitution":
-            if ran > 0:
-                add(ran, 0, 0, False, False)
-            if team in on and "subbing in" in text:
-                if who is None:
-                    nameless[team] += 1
-                else:
-                    on[team].add(who)
-            elif team in on and "subbing out" in text:
-                if who is not None:
-                    on[team].discard(who)
-                elif nameless[team]:
-                    nameless[team] -= 1
-                else:
-                    lost.add(team)
-            continue
-        points = (p["score_value"] or 0) if p["scoring_play"] else 0
-        add(ran, points if team == home else 0, points if team == away else 0, "FreeThrow" in kind, "Foul" in kind)
-    if period:  # substitutions can be the last rows: the five they leave are the ones on the floor
-        add(0.0, 0, 0, False, False)
-    return rows
+    walk = _Walk(first, sides, regulation)
+    for play in plays.iter_rows(named=True):
+        walk.play(play)
+    return walk.finish()
 
 
 def live_stints(plays: pl.DataFrame, player_box: pl.DataFrame, *, regulation_periods: int) -> pl.DataFrame:
