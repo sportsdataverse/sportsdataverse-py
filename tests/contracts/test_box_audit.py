@@ -638,3 +638,38 @@ def test_same_total_can_hide_identity_turnover(weekly_difference):
     assert diff["examples"]["changed"][0]["after"]["rebuilt"] == "999"
     assert not box_audit_summary._records(weekly_difference.with_columns(kind=pl.lit("invalid_official_key")))
     assert box_audit_summary._turnover(before, before)["unchanged"] == 3
+
+
+def test_select_game_retains_global_verdict(tmp_path, monkeypatch):
+    archive, digest = _weekly_zip(tmp_path, monkeypatch, "game", True)
+    box = pl.read_parquet(FIX / "nba_team_box.parquet")
+    game = str(box["game_id"][0])
+    output = tmp_path / "review.json"
+    args = [archive, "--archive-sha256", digest, "--fail-on-findings", "--json-out", str(output), "--game-id", game]
+    assert box_audit_summary.main(args) == 2 and not output.exists()
+    assert box_audit_summary.main([*args, "--source", "ESPN nba"]) == 1
+    result = json.loads(output.read_bytes())
+    assert result["game"]["game_id"] == game
+    assert result["game"]["levels"]["team"][0]["kind"] == "missing_rebuilt_row"
+    assert result["game"]["levels"]["team"][0]["official"] is None
+    assert result["game"]["matched"] >= 1
+    other = tmp_path / "other.json"
+    assert (
+        box_audit_summary.main(
+            [
+                archive,
+                "--archive-sha256",
+                digest,
+                "--fail-on-findings",
+                "--json-out",
+                str(other),
+                "--source",
+                "ESPN nba",
+                "--game-id",
+                "0" + game,
+            ]
+        )
+        == 1
+    )
+    absent = json.loads(other.read_bytes())
+    assert not absent["game"]["matched"] and absent["findings"] == result["findings"]

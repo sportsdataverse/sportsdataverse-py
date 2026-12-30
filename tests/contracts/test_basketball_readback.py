@@ -1043,3 +1043,42 @@ def test_partial_team_shot_evidence(tmp_path):
     duplicated = pl.concat([plays, plays.filter("is_field_goal").head(1)])
     assert _shot_flags(duplicated, teams)["teams"]["excluded"] == 2
     assert _shot_flags(plays.head(1), teams)["teams"]["without_attempts"] >= 3
+
+
+@pytest.mark.parametrize(
+    "league,matched,gaps,unexplained", [("nba", 37, 4, 0), ("wnba", 41, 1, 0), ("wbb", 39, 14, 0), ("mbb", 32, 3, 7)]
+)
+def test_player_shot_mix_from_plays(tmp_path, league, matched, gaps, unexplained):
+    result = audit(*_bundle(tmp_path, league))["shot_flags"]
+    panel = result["players"]
+    assert (panel["matched"], panel["rows"], panel["unexplained_lines"]) == (matched, gaps, unexplained)
+    assert panel["partial_disagreements"] == (3 if league == "mbb" else 0)
+    if league == "mbb":
+        assert panel["excluded"] == 66 and not result["teams"]["excluded"]
+        assert all("athlete_id" in row for row in panel["unexplained_sample"])
+
+
+def test_shooter_and_team_scopes_stay_independent(tmp_path):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, root = _bundle(tmp_path, "wnba")
+    plays = pl.read_parquet(root / "pbp.parquet")
+    teams = pl.read_parquet(root / "team_box.parquet")
+    players = pl.read_parquet(root / "player_box.parquet")
+    first = plays.filter("is_field_goal").head(1)
+    shooter = players.filter(
+        (pl.col("game_id") == first["game_id"][0]) & (pl.col("athlete_id") == first["shooter_player_id"][0])
+    )
+    truth = _shot_flags(plays, teams, players)
+    for damaged in (
+        pl.concat([players, shooter]),
+        players.with_columns(
+            did_not_play=pl.col("did_not_play")
+            | ((pl.col("game_id") == first["game_id"][0]) & (pl.col("athlete_id") == first["shooter_player_id"][0]))
+        ),
+    ):
+        result = _shot_flags(plays, teams, damaged)
+        assert result["teams"] == truth["teams"]
+        assert result["players"]["ambiguous_or_missing_box"] == 1
+    absent = _shot_flags(plays.drop("shooter_player_id"), teams, players)
+    assert absent["players"]["status"] == "unavailable" and absent["teams"] == truth["teams"]

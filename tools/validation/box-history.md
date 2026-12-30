@@ -161,3 +161,30 @@ statistic with a difference. In `opposing`, a fully offset group means player
 differences sum to zero for that game, team and statistic. Unreported player
 values and missing rows are excluded. Check the original plays before
 changing attribution. This replay alone does not prove multiweek coverage.
+
+**Trace a particular game**
+
+Append `--source "ESPN NFL players" --game-id 401872958` to the verified ZIP
+command above. Use the exact source name from `--help` and preserve leading
+zeros. The JSON `game.levels` lists findings with usable identities. A zero
+match does not show that the game was sampled. The exit status and overall
+totals still cover every source.
+
+Start with `coverage` for missing lines. Each statistic in `cases` has at most
+one example per direction. In `attribution`, the offset is the smaller of the
+two opposing magnitudes. An 80-yard overcount paired with an 80-yard
+undercount has an offset of 80 and an absolute difference of 160. A player
+table's `linked` section compares measured player and team gaps for the
+same game, team and named statistic. Check the actual roster and official
+credits before attributing any residual.
+
+**Compare two weekly ZIPs**
+
+Append `--baseline-zip earlier.zip --baseline-sha256 "$earlier_digest"` to
+the verified ZIP command. Both archives must verify. Inspect the official
+and rebuilt row counts before interpreting change. The JSON comparison
+separates new, changed, unchanged and absent findings by source, level,
+game, team, player, kind and statistic. Invalid keys are counted separately.
+A value change refers to the stored evidence, including formatting. Missing
+findings may reflect different coverage. Neither a self-comparison nor two
+different receipts satisfy the four-week history gate.

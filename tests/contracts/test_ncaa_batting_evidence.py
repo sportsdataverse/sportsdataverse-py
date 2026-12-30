@@ -259,3 +259,35 @@ def test_double_steal_and_secondary_caught_stealing():
     for row in rows:
         if "caught stealing" in row["description"]:
             assert evidence(row)["cs"]["secondary"] >= 1
+
+
+def test_secondary_runner_evidence_uses_conservative_identity_bounds():
+    rows = json.loads((FIX / "ncaa_secondary_runners.json").read_bytes())
+    plays = pl.DataFrame(rows, schema_overrides={"sac_type": pl.String, "scoring_runners": pl.List(pl.String)})
+    _, players = src.ncaa_baseball_box(plays)
+
+    def links(frame, game, official=players):
+        sample = frame.filter(contest_id=game)
+        report = baseball(sample, dict(game_id=game, team_id=sample["batting"][0]), (players, official))["runner_links"]
+        assert "newman" not in json.dumps(report).lower()
+        return report
+
+    assert links(plays, "6491932")["unresolved"] == {"ambiguous": 1}
+    assert links(plays, "6515617")["resolved_play_links"] == 2
+    assert links(plays, "6515624")["resolved_play_links"] == 1
+    changed = players.with_columns(sb=pl.lit(0))
+    gap = links(plays, "6486554", changed)["coverage"]
+    assert gap["official"]["minimum_missing"] == {"sb": 1} and not gap["rebuilt"]["minimum_missing"]
+    assert links(plays, "6486554", players.head(0))["coverage"]["official"]["unknown_lines"] == 1
+    for replacement, reason in [
+        ("Newman,Kr", "unseen"),
+        ("", "unparsed"),
+        ("Newman,Kruise advanced as Biddick,Dylan", "unparsed"),
+    ]:
+        damaged = plays.with_columns(
+            description=pl.col("description").str.replace("Newman,Kruise stole", replacement + " stole")
+        )
+        unresolved = links(damaged, "6486554")
+        assert unresolved["unresolved"] == {reason: 1}
+        assert len(unresolved["play_number_sample"]) == 1
+    assert links(plays.drop("play_number"), "6486554")["unresolved"] == {"uncitable": 1}

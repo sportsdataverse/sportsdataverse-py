@@ -236,3 +236,31 @@ def test_new_failure_evidence_preserves_missing_input_and_addition_provenance():
     assert records[0]["lost_inputs"] == ["passer_player_name"]
     assert records[1]["filled_inputs"] == ["text"]
     assert not records[2]["changed_inputs"] and not records[3]["filled_inputs"]
+
+
+def test_credit_changes_keep_name_edits_separate_from_reassigned_players():
+    fields = ["season", "game_id", "id", "text", "pos_team_id", "receiver_player_name", "receiver_player_id"]
+    plays = pl.read_parquet(TESTS / "fixtures/game_story/espn_cfb_pbp_games.parquet").select(fields).drop_nulls()
+    same = plays.filter(pl.col("game_id") == plays["game_id"][0])
+    first = same.head(1)
+    other = same.filter(pl.col("receiver_player_id") != first["receiver_player_id"][0]).head(1)
+    assert other.height == 1
+
+    def classify(before, after):
+        report = _college_plays(before, after, 2024)["credit_changes"]
+        assert report["skipped_roles"] == ["passer", "rusher"]
+        (case,) = report["changes"]
+        assert case["role"] == "receiver" and case["same_text"] and case["same_team"]
+        assert report["counts"] == {case["state"]: 1}
+        return case
+
+    key = "receiver_player_id"
+    without = first.with_columns(pl.lit(None, dtype=pl.Int64).alias(key))
+    assert classify(first, without)["state"] == "id_lost"
+    assert classify(without, first)["state"] == "id_supplied"
+    changed = first.with_columns(other[key])
+    case = classify(first, changed)
+    assert case["state"] == "id_reassigned" and case["same_name"]
+    assert classify(first, first.with_columns(other["receiver_player_name"]))["state"] == "name_only"
+    assert classify(first, first.with_columns(pl.lit(0, dtype=pl.Int64).alias(key)))["state"] == "unverified_id"
+    assert not _college_plays(plays, plays.reverse(), 2024)["credit_changes"]["changes"]
