@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.validation.basketball_endings import _period_issues, review
+from tools.validation.basketball_endings import _event_issues, _period_issues, review
 
 
 def _game(game: int) -> dict:
@@ -124,6 +124,7 @@ def test_wbb_period_evidence_includes_all_four_quarters():
     raw = json.loads(gzip.decompress((root / "espn_wbb_401906979.json.gz").read_bytes()))
     home, away = raw["header"]["competitions"][0]["competitors"]
     plays = raw["plays"]
+    assert _event_issues(plays, 401906979) == []
     assert _period_issues(plays, (home, away), 4) == []
     home["linescores"].pop()
     assert "period_totals" in _period_issues(plays, (home, away), 4)
@@ -162,3 +163,32 @@ def test_unknown_clock_is_not_a_zero_clock():
     home, away = raw["header"]["competitions"][0]["competitors"]
     del raw["plays"][-1]["clock"]
     assert "period_clock" in _period_issues(raw["plays"], (home, away), 2)
+
+
+@pytest.mark.parametrize(
+    "defect", ["foreign_play_id", "invalid_sequence", "sequence_mismatch", "duplicate_sequence", "end_marker"]
+)
+def test_event_provenance_can_disprove_a_stale_marker_even_if_scores_match(defect):
+    raw = _game(400833423)
+    first, second = raw["plays"][:2]
+    if defect == "foreign_play_id":
+        first["id"] = first["id"].replace("400833423", "400916384", 1)
+    elif defect == "invalid_sequence":
+        first["sequenceNumber"] = None
+    elif defect == "sequence_mismatch":
+        first["sequenceNumber"] += "12345"
+    elif defect == "duplicate_sequence":
+        first["sequenceNumber"] = "0" + second["sequenceNumber"]
+    else:
+        first["type"] = raw["plays"][-1]["type"].copy()
+    assert defect in _event_issues(raw["plays"], 400833423)
+
+
+def test_buzzer_order_is_not_an_ascending_sequence_requirement():
+    raw = _game(400833423)
+    assert int(raw["plays"][-1]["sequenceNumber"]) < int(raw["plays"][-2]["sequenceNumber"])
+    assert not _event_issues(raw["plays"], 400833423)
+    raw["plays"][0]["id"] = raw["plays"][0]["id"].replace("400833423", "400916384", 1)
+    result = review(raw, 400833423)
+    assert "foreign_play_id" in result["findings"]
+    assert not result["corroborated_stale_marker"]

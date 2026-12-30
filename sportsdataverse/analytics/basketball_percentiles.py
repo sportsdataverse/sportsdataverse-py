@@ -310,6 +310,8 @@ def basketball_percentiles(games: pl.DataFrame) -> pl.DataFrame:
         covered = {m: pl.col(m).is_not_null().mean() >= _MIN_COVERAGE for m in TEAM_GAME_METRICS}
         return [pl.when(ok).then(pl.col(m).quantile(p, interpolation="linear")).alias(m) for m, ok in covered.items()]
 
+    # A NumPy round trip may encode a missing measurement as NaN, not null.
+    games = games.with_columns(pl.col(TEAM_GAME_METRICS).fill_nan(None))
     by_season = games.group_by("season")
     parts = [by_season.agg(pl.lit(p).alias("pctile"), pl.len().alias("team_games"), *rung(p)) for p in PERCENTILES]
     return pl.concat(parts).sort("season", "pctile").select(list(PERCENTILES_SCHEMA)).cast(PERCENTILES_SCHEMA)

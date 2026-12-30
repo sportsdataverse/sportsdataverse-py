@@ -18,7 +18,13 @@ from typing import Any
 
 import polars as pl
 
-from tools.validation.release_check import finding_changes, read_input
+from tools.validation.release_check import (
+    coverage_controls,
+    coverage_tables,
+    finding_changes,
+    read_input,
+    reconcile_inputs,
+)
 
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -75,14 +81,27 @@ def _verify_sources(folder: Path, inputs: dict) -> dict[str, pl.DataFrame]:
         seen.append(path)
         frames[name], meta = read_input(path)
         for field in ("sha256", "rows", "schema"):
-            if meta[field] != inputs[name][field]:
+            if meta.get(field) != inputs[name][field]:
                 raise ValueError(f"{name} {field} differs from source")
     return frames
 
 
+def _impact(rows: pl.DataFrame) -> dict[str, Any]:
+    """Separate affected games, attribution gaps and statistic-specific discrepancies."""
+    identified = rows.filter(pl.col("game_id").is_not_null())
+    groups = rows.group_by("kind", "stat").len().sort("kind", "stat")
+    return {
+        "finding_rows": rows.height,
+        "affected_games": identified["game_id"].n_unique(),
+        "missing_game_id": rows.height - identified.height,
+        "by_kind_and_stat": groups.to_dicts(),
+        "game_sample": sorted(str(g) for g in identified["game_id"].unique())[:10],
+    }
+
+
 def _receipt(
     folder: Path, plan: dict[str, dict[str, Any]] | None = None, verify_inputs: bool = False
-) -> tuple[str, list[str]]:
+) -> tuple[str, list[str], dict[str, Any]]:
     data = json.loads((folder / "manifest.json").read_bytes(), object_pairs_hook=_unique)
     if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
         raise ValueError("unsupported receipt")
@@ -142,8 +161,7 @@ def _receipt(
             required_names.update(["team_id", *stats])
         if len(names) != len(schema) or not required_names <= names:
             raise ValueError(f"missing or duplicate columns for {name}")
-    if verify_inputs:
-        _verify_sources(folder, inputs)
+    sources = _verify_sources(folder, inputs) if verify_inputs else None
     candidate = inputs["candidate"]
     for role, fields in (
         ("finals", ["game_id"]),
@@ -172,6 +190,7 @@ def _receipt(
     outputs = data.get("outputs")
     if not isinstance(data.get("findings"), dict):
         raise ValueError("missing finding counts")
+    impact: dict[str, Any] = {}
     if outputs is None:
         issues.append("legacy receipt without digests")
     else:
@@ -181,6 +200,9 @@ def _receipt(
             required.add("readback.parquet")
         if not isinstance(outputs, dict) or set(outputs) != actual or not required <= actual:
             raise ValueError("incomplete evidence inventory")
+        control_tables = coverage_tables(sources, data["level"] == "player") if sources is not None else {}
+        if sources is not None and actual - required != control_tables.keys():
+            raise ValueError("incorrect coverage evidence inventory")
         if actual - required:
             issues.append("additional control evidence")
         sides = {"candidate", "baseline"} | ({"readback"} if "readback" in inputs else set())
@@ -195,6 +217,11 @@ def _receipt(
             raw = path.read_bytes()
             if hashlib.sha256(raw).hexdigest() != outputs[name]:
                 raise ValueError(f"changed evidence: {name}")
+            if name in control_tables:
+                supplied = pl.read_parquet(io.BytesIO(raw))
+                original = control_tables[name]
+                if supplied.schema != original.schema or not supplied.equals(original):
+                    raise ValueError(f"changed coverage evidence: {name}")
             if name == "finding-changes.parquet":
                 details["changes"] = pl.read_parquet(io.BytesIO(raw))
             if path.stem in sides:
@@ -212,6 +239,29 @@ def _receipt(
                     raise ValueError(f"incorrect finding counts: {name}")
                 if counts and path.stem != "baseline":
                     issues.append(f"{path.stem} discrepancies")
+        if sources is not None:
+            replay = reconcile_inputs(sources, stats, data["level"] == "player")
+            for role, actual_rows in replay.items():
+                reported = details[role]
+                columns = actual_rows.columns
+                if reported.schema != actual_rows.schema or not reported.sort(columns).equals(
+                    actual_rows.sort(columns)
+                ):
+                    raise ValueError(f"stale findings for {role}")
+            controls = coverage_controls(
+                inputs["candidate"]["schema"] != inputs["baseline"]["schema"],
+                "readback" in inputs and inputs["candidate"]["sha256"] != inputs["readback"]["sha256"],
+                control_tables,
+            )
+            if data["controls"] != controls:
+                raise ValueError("receipt controls disagree with replay")
+            status = (
+                "review"
+                if controls or replay["candidate"].height or ("readback" in replay and replay["readback"].height)
+                else "clean"
+            )
+            if data["status"] != status:
+                raise ValueError("receipt status disagrees with replay")
         # Counts can agree after a finding moves to another team or player.
         # Rebuild the full multiset, including null keys and repeated findings.
         expected = finding_changes(details)
@@ -224,7 +274,8 @@ def _receipt(
             raise ValueError("incorrect change totals")
         if totals["introduced"] or totals["retained"]:
             issues.append("unresolved findings")
-    return label, issues
+        impact = {role: _impact(details[role]) for role in sides}
+    return label, issues, impact
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -243,6 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     if len(expected) != len(args.expect) or any(not s.strip() for s in expected):
         parser.error("expected dataset names must be distinct and nonempty")
     reports: dict[str, list[str]] = {}
+    impact: dict[str, dict[str, Any]] = {}
     failures = []
     plan = None
     if args.plan is not None:
@@ -252,10 +304,11 @@ def main(argv: list[str] | None = None) -> int:
             failures.append({"plan": args.plan.name, "error": str(exc)})
     for folder in args.reports:
         try:
-            label, issues = _receipt(folder, plan, args.verify_inputs)
+            label, issues, detail = _receipt(folder, plan, args.verify_inputs)
             if label in reports:
                 raise ValueError(f"duplicate dataset: {label}")
             reports[label] = issues
+            impact[label] = detail
         except (
             OSError,
             TypeError,
@@ -268,7 +321,10 @@ def main(argv: list[str] | None = None) -> int:
     missing = sorted(expected - reports.keys())
     extra = sorted(reports.keys() - expected)
     print(
-        json.dumps({"reports": reports, "missing": missing, "unexpected": extra, "invalid": failures}, sort_keys=True)
+        json.dumps(
+            {"reports": reports, "impact": impact, "missing": missing, "unexpected": extra, "invalid": failures},
+            sort_keys=True,
+        )
     )
     return 2 if missing or extra or failures else int(any(reports.values()))
 

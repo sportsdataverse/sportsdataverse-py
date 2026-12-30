@@ -275,3 +275,39 @@ def test_the_slope_and_the_clustered_error_are_known_ones(tool: ModuleType) -> N
     mean, se = tool.clustered(d, np.arange(500))
     assert (mean, se) == (pytest.approx(d.mean()), pytest.approx(d.std() / np.sqrt(500)))
     assert tool.clustered(np.repeat(d, 2), np.repeat(np.arange(500), 2)) == (pytest.approx(mean), pytest.approx(se))
+
+
+def test_first_half_actions_stop_before_all_five_second_half_changes(actions: pl.DataFrame) -> None:
+    matches = json.loads((FIXTURES / f"matches_{GAME}.json").read_text())
+    half = actions.filter(pl.col("period_id") == 1)
+    played = soccer_wyscout_minutes(matches, half)
+    assert played.height == 22 and played["is_starter"].all()
+    assert played["minutes_played"].to_list() == [48] * 22
+
+
+def test_player_minutes_and_values_reconcile_with_the_socceraction_tables(
+    oracle: dict[str, pl.DataFrame], actions: pl.DataFrame
+) -> None:
+    parts = ["offensive_value", "defensive_value", "vaep_value"]
+    values = oracle["spadl"].select(
+        pl.col("act_game_id", "act_player_id").name.strip_prefix("act_"),
+        pl.col([f"v_{p}" for p in parts]).name.strip_prefix("v_"),
+    )
+    minutes = oracle["minutes"].with_columns(pl.lit(GAME).alias("game_id"), pl.col("player_id").cast(pl.String))
+    got = soccer_player_rating(values, minutes)
+    assert got.height == minutes.height == 27
+    for pid, duration in minutes.select("player_id", "minutes_played").iter_rows():
+        player = values.filter(pl.col("player_id") == pid)
+        row = got.filter(pl.col("player_id") == pid).row(0, named=True)
+        assert (row["minutes"], row["actions"]) == (duration, player.height)
+        for part in parts:
+            assert row[part + "_per_90"] == pytest.approx(sum(player[part]) * 90 / duration)
+
+    # At the first substitution (55th minute plus first-half stoppage time),
+    # player 8200 is on the team sheet but has no exposure yet.
+    matches = json.loads((FIXTURES / f"matches_{GAME}.json").read_text())
+    until_swap = (pl.col("period_id") == 1) | (pl.col("time_seconds") <= 600)
+    partial = soccer_wyscout_minutes(matches, actions.filter(until_swap))
+    assert partial.filter(pl.col("minutes_played") == 0)["player_id"].to_list() == ["8200"]
+    so_far = soccer_player_rating(values.filter(actions.select(until_swap).to_series()), partial)
+    assert so_far.height == 22 and "8200" not in so_far["player_id"]

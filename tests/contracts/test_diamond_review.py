@@ -90,3 +90,82 @@ def test_savant_rejects_coerced_keys_mixed_games_and_divergent_totals():
     assert result["failures"] == {"statcast_box": "conflict"}
     assert result["conflicts"] == 0
     assert len(result["statcast"]) == 18
+
+
+def test_minor_league_schedule_and_box_are_a_separate_evidence_scope(capsys):
+    # Stats API feed/live and separately captured sport-season schedule game rows.
+    # The gzip projections retain the original source hashes, batting fields, runner
+    # movements, error credits and IDs. No ESPN or Yahoo coverage is implied.
+    for game, sport in [(26193, 11), (785566, 14), (815177, 11)]:
+        path = _GAME.with_name(f"milb_{game}.json.gz")
+        assert main([str(path), "--minor-sport", str(sport)]) == 0
+        report = json.loads(capsys.readouterr().out)
+        assert report["scope"] == "minor_schedule_and_feed"
+        assert report["game_pk"] == game
+        assert len(report["rows"]) == 28
+        assert all(set(r["values"]) == {"official", "plays"} for r in report["rows"])
+
+
+def test_wrong_minor_league_schedule_cannot_confirm_agreeing_boxes():
+    game = json.loads(gzip.decompress(_GAME.with_name("milb_815177.json.gz").read_bytes()))
+    assert review(game)["status"] == "review"
+    assert review(game, minor_sport=14)["failures"]["schedule"] == "away_club"
+    schedule = game["schedule"]
+    schedule["teams"]["home"]["score"] += 1
+    report = review(game, minor_sport=11)
+    assert report["conflicts"] == 0 and report["failures"] == {"schedule": "home_runs"}
+    schedule["teams"]["away"]["team"]["id"] = schedule["teams"]["home"]["team"]["id"]
+    assert review(game, minor_sport=11)["failures"]["schedule"] == "away_club"
+    schedule["status"]["codedGameState"] = "I"
+    assert review(game, minor_sport=11)["failures"]["schedule"] == "not_final"
+    schedule["gamePk"] += 1
+    assert review(game, minor_sport=11)["failures"]["schedule"] == "game_identity"
+    del game["schedule"]
+    assert review(game, minor_sport=11)["failures"]["schedule"] == "incomplete"
+
+
+def test_minor_batter_reconciliation_includes_extra_innings_and_unplayed_final_half():
+    for pk, sport, paired in [(26193, 11, 20), (785566, 14, 18), (815177, 11, 18)]:
+        game = json.loads(gzip.decompress(_GAME.with_name(f"milb_{pk}.json.gz").read_bytes()))
+        result = review(game, minor_sport=sport)
+        assert result["minor_batters"] == {"paired": paired, "differences": []}
+        plays = game["mlb"]["liveData"]["plays"]["allPlays"]
+        plays[1]["about"]["atBatIndex"] = len(plays)
+        assert review(game, minor_sport=sport)["failures"]["minor_plays"] == "incomplete_play_1"
+        plays[1]["about"]["atBatIndex"] = 1
+        plays[1]["about"]["inning"] = 2
+        assert review(game, minor_sport=sport)["failures"]["minor_plays"] == "half_sequence_1"
+
+
+def test_minor_bad_participant_ids_and_missing_rbi_are_not_credit():
+    game = json.loads(gzip.decompress(_GAME.with_name("milb_815177.json.gz").read_bytes()))
+    plays = game["mlb"]["liveData"]["plays"]["allPlays"]
+    plays[0]["result"]["rbi"] = None
+    assert review(game, minor_sport=11)["failures"]["minor_plays"] == "rbi_0"
+    plays[0]["matchup"]["pitcher"]["id"] = plays[0]["matchup"]["batter"]["id"]
+    assert review(game, minor_sport=11)["failures"]["minor_plays"] == "matchup_0"
+    plays[0]["matchup"]["batter"]["id"] = plays[5]["matchup"]["batter"]["id"]
+    assert review(game, minor_sport=11)["failures"]["minor_plays"] == "batting_side_0"
+
+
+def test_minor_batter_swaps_surface_despite_identical_team_totals():
+    game = json.loads(gzip.decompress(_GAME.with_name("milb_815177.json.gz").read_bytes()))
+    players = game["mlb"]["liveData"]["boxscore"]["teams"]["home"]["players"]
+    stats = [row["stats"]["batting"] for row in players.values()]
+    credited = next(row for row in stats if row["runs"] > 0)
+    other = next(row for row in stats if not row["runs"])
+    credited["runs"] -= 1
+    other["runs"] += 1
+    result = review(game, minor_sport=11)
+    assert result["conflicts"] == 0 and result["failures"] == {"batters": "different_credits"}
+    assert len(result["minor_batters"]["differences"]) == 2
+
+
+def test_minor_cross_side_batter_needs_review_even_when_team_totals_match():
+    game = json.loads(gzip.decompress(_GAME.with_name("milb_815177.json.gz").read_bytes()))
+    clubs = game["mlb"]["liveData"]["boxscore"]["teams"]
+    first, second = [next(p for p in team["players"].values() if p["stats"].get("batting")) for team in clubs.values()]
+    second["person"]["id"] = first["person"]["id"]
+    result = review(game, minor_sport=11)
+    assert result["status"] == "review"
+    assert result["failures"]["minor_plays"] == "ambiguous_batter"

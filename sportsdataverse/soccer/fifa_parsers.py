@@ -65,7 +65,8 @@ def _as_rows(raw: dict[str, Any] | list[Any] | None) -> list[Any]:
         return []
     results = raw.get("Results")
     if isinstance(results, list):
-        return results
+        # A non-record sibling must not add a phantom result.
+        return [result for result in results if isinstance(result, dict) and result]
     if len(raw) >= 2 and all(isinstance(v, dict) for v in raw.values()):
         return [{ID_KEY: k, **v} for k, v in raw.items()]
     lists = [v for v in raw.values() if isinstance(v, list)]
@@ -114,9 +115,5 @@ def parse_fifa(
     .. _FIFA: https://www.fifa.com/
     """
     df = rows_to_frame(_as_rows(raw))
-    # ponytail: ``json_normalize`` gap-fills a nested object missing from some rows
-    # (live ``BallPossession``) with NaN and the shared ``_frames._encode`` writes it
-    # as the string "nan"; null it here. Upgrade path: one NaN guard in ``_encode``.
-    df = df.with_columns(pl.col(pl.String).replace("nan", None))
     df = to_utf8_ids(df, [c for c in df.columns if _is_fifa_id(c)])
     return as_output(df, return_as_pandas=return_as_pandas)

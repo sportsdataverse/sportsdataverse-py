@@ -90,16 +90,16 @@ def _flat_indexes(x: np.ndarray, y: np.ndarray, l: int, w: int) -> _IndexArray: 
 
 
 def _finite(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Filter out NaN coordinates.
+    """Filter out non-finite coordinates.
 
     Args:
         x: x-coordinates.
         y: y-coordinates.
 
     Returns:
-        ``(x, y)`` with every position where either is NaN removed.
+        ``(x, y)`` with every position where either coordinate is non-finite removed.
     """
-    keep = ~(np.isnan(x) | np.isnan(y))
+    keep = np.isfinite(x) & np.isfinite(y)
     return x[keep], y[keep]
 
 
@@ -207,7 +207,9 @@ def _move_transition_matrix(actions: pl.DataFrame, l: int, w: int) -> np.ndarray
     Returns:
         Shape (w*l, w*l) transition matrix. Rows sum to at most 1 (failed moves stay in denominator).
     """
-    m = _moves(actions).drop_nulls(["start_x", "start_y", "end_x", "end_y"])
+    # A missing location can arrive as null or IEEE NaN after a backend conversion.
+    coordinates = pl.col("start_x", "start_y", "end_x", "end_y").cast(pl.Float64)
+    m = _moves(actions).filter(pl.all_horizontal(coordinates.is_finite()))
     start = _flat_indexes(*_xy(m, "start"), l, w)
     end = _flat_indexes(*_xy(m, "end"), l, w)
     ok = (m["result_name"] == "success").fill_null(False).to_numpy()
@@ -325,9 +327,10 @@ class XThreat:
             .to_numpy()
         )
         if ok.any():
-            sx, sy = _xy(actions.filter(pl.Series(ok)), "start")
-            ex, ey = _xy(actions.filter(pl.Series(ok)), "end")
-            good = ~(np.isnan(sx) | np.isnan(sy) | np.isnan(ex) | np.isnan(ey))
+            moves = actions.filter(pl.Series(ok))
+            sx, sy = _xy(moves, "start")
+            ex, ey = _xy(moves, "end")
+            good = np.isfinite(sx) & np.isfinite(sy) & np.isfinite(ex) & np.isfinite(ey)
             sxi, syj = _cell_indexes(sx[good], sy[good], self.l, self.w)
             exi, eyj = _cell_indexes(ex[good], ey[good], self.l, self.w)
             out = np.full(ok.sum(), np.nan)

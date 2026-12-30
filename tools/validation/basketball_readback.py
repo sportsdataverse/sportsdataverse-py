@@ -24,7 +24,11 @@ _PERSON = [*_SIDE, "athlete_id"]
 _FGM, _FGA = "field_goals_made", "field_goals_attempted"
 _THREES, _THREE_ATT = "three_point_field_goals_made", "three_point_field_goals_attempted"
 _FTM, _FTA = "free_throws_made", "free_throws_attempted"
-_COUNTS = (_FGM, _FGA, _THREES, _THREE_ATT, _FTM, _FTA, "assists")
+_SHOOTING = (_FGM, _FGA, _THREES, _THREE_ATT, _FTM, _FTA)
+_REBOUNDS = ("offensive_rebounds", "defensive_rebounds", "rebounds")
+# Team rebounds and turnovers may include unassigned credits.
+_LOWER_BOUND = (*_REBOUNDS, "turnovers")
+_COUNTS = (*_SHOOTING, "assists", "steals", "blocks", *_LOWER_BOUND)
 _BOX_CONTEXT = ("team_uid", "team_winner", "team_home_away", "home_away", "opponent_team_id", "opponent_team_score")
 _COLUMNS = {
     "pbp": [*_SIDE, "game_play_number", "id", "home_team_id", "away_team_id", "home_score", "away_score"],
@@ -84,8 +88,12 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
         if box:
             schema = pl.read_parquet_schema(source)
             cols = [*cols, *(key for key in (*_COUNTS, *_BOX_CONTEXT) if key in schema and key not in cols)]
+            if "team_uid" in cols and "athlete_id" not in cols and "total_rebounds" in schema:
+                cols = [key for key in cols if key != "rebounds"] + ["total_rebounds"]
             source.seek(0)
         df = pl.read_parquet(source, columns=cols)
+    if "total_rebounds" in df:
+        df = df.rename({"total_rebounds": "rebounds"})
     if df.is_empty():
         raise ValueError(f"{path.name} has no rows")
     for key, dtype in df.schema.items():
@@ -205,7 +213,7 @@ def _partial_scores(findings: dict, name: str, frame: pl.DataFrame, counts: dict
     unknown = pl.lit(None, dtype=pl.Int128)
     made, threes, free = (counts.get(key, unknown) for key in (_FGM, _THREES, _FTM))
     partial = made.is_null() | threes.is_null() | free.is_null()
-    shooting = [value.fill_null(0) >= 0 for key, value in counts.items() if key != "assists"]
+    shooting = [value.fill_null(0) >= 0 for key, value in counts.items() if key in _SHOOTING]
     if not shooting:
         return
     valid = pl.all_horizontal(shooting)
@@ -237,6 +245,14 @@ def _check_shots(findings: dict, name: str, frame: pl.DataFrame) -> None:
 
     # Widen before arithmetic so a corrupt integer cannot wrap to a plausible score.
     counts = {key: pl.col(key).cast(pl.Int128) for key in _COUNTS if key in frame}
+    if all(key in counts for key in _REBOUNDS):
+        offensive, defensive, rebounds = (counts[key] for key in _REBOUNDS)
+        total = offensive + defensive
+        _flag(
+            findings,
+            f"{name}.rebound_identity",
+            frame.filter(rebounds != total).with_columns(observed=rebounds, expected=total),
+        )
     _partial_scores(findings, name, frame, counts)
     for made, attempts in ((_FGM, _FGA), (_THREES, _THREE_ATT), (_FTM, _FTA), (_THREES, _FGM), (_THREE_ATT, _FGA)):
         if made in counts and attempts in counts:
@@ -261,6 +277,34 @@ def _check_shots(findings: dict, name: str, frame: pl.DataFrame) -> None:
         _flag(findings, f"{name}.scoring_identity", bad)
 
 
+def _known_counts(findings: dict, players: pl.DataFrame, teams: pl.DataFrame, shared: list[str]) -> None:
+    """Bound partial boxes by known counts. Exclude ambiguous players and incoherent shot splits."""
+    fields: dict[str, pl.Expr] = {key: pl.col(key).cast(pl.Int128) for key in shared}
+    for made, attempts, label in (
+        (_FGM, _FGA, "field_goal"),
+        (_THREES, _THREE_ATT, "three_point"),
+        (_FTM, _FTA, "free_throw"),
+    ):
+        if made in fields and attempts in fields:
+            fields[label + "_misses"] = pl.when(fields[made] >= 0).then(fields[attempts] - fields[made])
+    if "field_goal_misses" in fields and "three_point_misses" in fields:
+        for whole, part, label in (
+            (_FGM, _THREES, "two_point_makes"),
+            ("field_goal_misses", "three_point_misses", "two_point_misses"),
+        ):
+            fields[label] = pl.when(fields[part] >= 0).then(fields[whole] - fields[part])
+    contributors = players.filter(pl.col("identified") & ~pl.col("did_not_play"))
+    known = contributors.group_by(_SIDE).agg(**{name: value.filter(value >= 0).sum() for name, value in fields.items()})
+    official = teams.filter(~pl.struct(_SIDE).is_duplicated()).select(*_SIDE, **fields)
+    compared = known.join(official, on=_SIDE, suffix="_official")
+    for name in fields:
+        observed, expected = pl.col(name), pl.col(name + "_official")
+        bad = compared.filter((expected >= 0) & (observed > expected)).select(
+            *_SIDE, observed=observed, expected=expected
+        )
+        _flag(findings, f"player_box.known_{name}_above_team", bad)
+
+
 def _player_totals(
     findings: dict,
     identified: pl.DataFrame,
@@ -271,6 +315,10 @@ def _player_totals(
 ) -> None:
     """Compare only common columns. A partial line invalidates that stat, not unrelated totals."""
     shared = [key for key in _COUNTS if key in teams and key in identified]
+    if not shared:
+        return
+    _known_counts(findings, identified, teams, shared)
+    shared = [key for key in shared if key not in _LOWER_BOUND]
     if not shared:
         return
     totals = identified.group_by(_SIDE).agg(
