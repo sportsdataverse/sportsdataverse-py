@@ -34,6 +34,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_pwhl_skater_boxscores` | [pwhl_skater_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_skater_boxscores) | — |
 | `load_pwhl_team_boxscores` | [pwhl_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_team_boxscores) | — |
 | `load_pwhl_three_stars` | [pwhl_three_stars](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_three_stars) | — |
+| `load_pwhl_team_ratings` | [pwhl_team_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_team_ratings) | — |
+| `load_pwhl_game_predictions` | [pwhl_game_predictions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_game_predictions) | — |
+| `load_pwhl_upcoming_predictions` | [pwhl_upcoming_predictions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_upcoming_predictions) | — |
 
 ## load_phf_pbp
 
@@ -892,4 +895,100 @@ Release: [pwhl_three_stars](https://github.com/sportsdataverse/sportsdataverse-d
 
 ```python
 load_pwhl_three_stars(seasons=2024)
+```
+
+## load_pwhl_team_ratings
+
+Release: [pwhl_team_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_team_ratings) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_team_ratings/pwhl_team_ratings_{season}.parquet`
+
+:::caution[Coverage]
+One row per team and game date: opponent-adjusted expected goals and goals for and against, from the games played before that day, with ranks. Filter to one as_of_date for a table of the league. A season's first game date has no rows. Built by fastRhockey-pwhl-data from the league's play-by-play. season is the END year, 2024 on.
+:::
+
+### Returns {#load_pwhl_team_ratings-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2027 for 2026-27). |
+| `as_of_date` | Date | Date the rating is for (Date): it uses only games played before that day. |
+| `team` | String | Team's city, as the published PWHL files name it (e.g. 'Boston'). |
+| `adj_xgf` | Float64 | Opponent-adjusted, shrunk even-strength expected-goals-for rate of the team. It is the primary offensive rating, where higher is better. |
+| `adj_xga` | Float64 | Opponent-adjusted, shrunk even-strength expected-goals-against rate of the team. It is the primary defensive rating, where lower is better. |
+| `adj_xg_net` | Float64 | Net opponent-adjusted, shrunk even-strength expected-goals rating of the team, combining the for and against xG rates. Higher is better. |
+| `adj_gf` | Float64 | Opponent-adjusted, shrunk even-strength rate of actual goals scored. It is computed alongside the xG rating as a realized-goal sanity check. |
+| `adj_ga` | Float64 | Opponent-adjusted, shrunk even-strength rate of actual goals allowed. It is computed alongside the xG rating as a realized-goal sanity check, where lower is better. |
+| `games` | Int64 | Regular-season games of the team behind the rating. |
+| `off_rank` | Int64 | Ordinal rank of the team's adj_xgf among the rated teams, where 1 is the highest adjusted xG-for rate. Ties get distinct ranks. |
+| `def_rank` | Int64 | Ordinal rank of the team's adj_xga among the rated teams, where 1 is the lowest adjusted xG-against rate. Ties get distinct ranks. |
+| `net_rank` | Int64 | Ordinal rank of the team's adj_xg_net among the rated teams, where 1 is the best net xG rating. Ties get distinct ranks. |
+| `net_z` | Float64 | Z-score of the team's adj_xg_net relative to the mean and standard deviation across the rated teams. It is 0.0 when that spread is zero or undefined. |
+
+```python
+load_pwhl_team_ratings(seasons=2026)
+```
+
+## load_pwhl_game_predictions
+
+Release: [pwhl_game_predictions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_game_predictions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_game_predictions/pwhl_game_predictions_{season}.parquet`
+
+:::caution[Coverage]
+One row per game already played: its pregame expected goals, win and regulation-tie probabilities from the two teams' ratings on that day. The first game date of a season has no rows, and a team's first game is null. load_pwhl_upcoming_predictions has the games still to come. Built by fastRhockey-pwhl-data from the league's play-by-play. season is the END year, 2024 on.
+:::
+
+### Returns {#load_pwhl_game_predictions-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2027 for 2026-27). |
+| `game_id` | Int64 | PWHL game id (Int64), the one pwhl_schedule and the published PWHL files use. |
+| `game_date` | Date | Date of the game (Date). |
+| `as_of_date` | Date | Date the prediction is made for (Date): it uses only games played before that day. |
+| `home_team` | String | Home team's city, as the ratings name it (e.g. 'Boston'). |
+| `away_team` | String | Away team's city, as the ratings name it (e.g. 'Montreal'). |
+| `neutral_site` | Boolean | Whether the game is forecast without a home edge. The league does not mark neutral-site games, so it is False on every row. |
+| `exp_margin` | Float64 | Expected home margin in goals from the two teams' ratings. Null, like every forecast column, when a team had no game yet that season. |
+| `home_win_prob` | Float64 | Probability the home team wins, overtime and shootout included. |
+| `exp_total` | Float64 | Expected total goals in the final score. |
+| `market_edge` | Float64 | exp_margin less the closing puck line. Always null: no PWHL line is attached. |
+| `home_reg_win_prob` | Float64 | Probability the home team leads after 60 minutes. |
+| `reg_tie_prob` | Float64 | Probability the game is tied after 60 minutes. |
+| `away_reg_win_prob` | Float64 | Probability the away team leads after 60 minutes. |
+| `exp_home_reg_goals` | Float64 | Expected home goals in the first 60 minutes. |
+| `exp_away_reg_goals` | Float64 | Expected away goals in the first 60 minutes. |
+
+```python
+load_pwhl_game_predictions(seasons=2026)
+```
+
+## load_pwhl_upcoming_predictions
+
+Release: [pwhl_upcoming_predictions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_upcoming_predictions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_upcoming_predictions/pwhl_upcoming_predictions_{season}.parquet`
+
+:::caution[Coverage]
+One row per game of the season still to be played: expected goals, win and regulation-tie probabilities from the two teams' ratings on as_of_date, the day the file was built. Rebuilt after each daily PWHL build; a game leaves the table once it is played and is then in load_pwhl_game_predictions. When the season is over the file has no rows. The forecasts are not kept, so yesterday's are gone. season is the END year, 2027 on. Built by fastRhockey-pwhl-data with pwhl_upcoming_predictions.
+:::
+
+### Returns {#load_pwhl_upcoming_predictions-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2027 for 2026-27). |
+| `game_id` | Int64 | PWHL game id (Int64), the one pwhl_schedule and the published PWHL files use. |
+| `game_date` | Date | Date of the game (Date). |
+| `as_of_date` | Date | Day the forecast is made (Date): it uses only games played before that day. |
+| `home_team` | String | Home team's city, as the ratings name it (e.g. 'Boston'). |
+| `away_team` | String | Away team's city, as the ratings name it (e.g. 'Montreal'). |
+| `neutral_site` | Boolean | Whether the game is forecast without a home edge. The league does not mark neutral-site games, so it is False on every row. |
+| `exp_margin` | Float64 | Expected home margin in goals from the two teams' ratings. Null, like every forecast column, when a team has no game yet this season. |
+| `home_win_prob` | Float64 | Probability the home team wins, overtime and shootout included. |
+| `exp_total` | Float64 | Expected total goals in the final score. |
+| `market_edge` | Float64 | exp_margin less the closing puck line. Always null: no PWHL line is attached. |
+| `home_reg_win_prob` | Float64 | Probability the home team leads after 60 minutes. |
+| `reg_tie_prob` | Float64 | Probability the game is tied after 60 minutes. |
+| `away_reg_win_prob` | Float64 | Probability the away team leads after 60 minutes. |
+| `exp_home_reg_goals` | Float64 | Expected home goals in the first 60 minutes. |
+| `exp_away_reg_goals` | Float64 | Expected away goals in the first 60 minutes. |
+
+```python
+load_pwhl_upcoming_predictions(seasons=2027)
 ```
