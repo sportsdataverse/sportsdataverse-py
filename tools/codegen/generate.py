@@ -3102,7 +3102,7 @@ def _flat_modules_for_prefix(prefix: str) -> list[str]:
 # names reach ``sportsdataverse.<group>`` and the top-level package.
 _CONTAINER_HANDWRITTEN: dict[str, list[str]] = {
     # kloppy event data (the optional ``soccer`` extra) and the measures built on it, the bundled ESPN <-> reep team crosswalk, the
-    # Transfermarkt dataset loaders and the game story
+    # Transfermarkt dataset loaders, the open international results and Football Charts files, and the game story
     "soccer": [
         "soccer_events",
         "spadl",
@@ -3113,6 +3113,8 @@ _CONTAINER_HANDWRITTEN: dict[str, list[str]] = {
         "team_xg",
         "soccer_reep_crosswalk",
         "soccer_transfermarkt",
+        "soccer_international_results",
+        "soccer_football_charts",
         "soccer_game_story",
     ],
 }

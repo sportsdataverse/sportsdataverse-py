@@ -1103,6 +1103,20 @@ providers:
     modules:
       - sportsdataverse.soccer.soccer_transfermarkt
 
+  international_results:
+    label: International soccer results (CC0)
+    home: https://github.com/martj42/international_results
+    auth: none (public CSV files, CC0 1.0)
+    modules:
+      - sportsdataverse.soccer.soccer_international_results
+
+  football_charts:
+    label: Football Charts open dataset (CC BY 4.0)
+    home: https://football-charts.com
+    auth: none (one public CSV on Zenodo, CC BY 4.0, credit required)
+    modules:
+      - sportsdataverse.soccer.soccer_football_charts
+
   mls:
     label: MLS official web API
     home: https://sportapi.mlssoccer.com

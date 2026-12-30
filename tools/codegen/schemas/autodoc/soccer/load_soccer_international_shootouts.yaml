@@ -1,0 +1,18 @@
+schema: load_soccer_international_shootouts
+kind: dataframe
+columns:
+- name: date
+  type: date
+  description: ''
+- name: home_team
+  type: character
+  description: ''
+- name: away_team
+  type: character
+  description: ''
+- name: winner
+  type: character
+  description: ''
+- name: first_shooter
+  type: character
+  description: ''
