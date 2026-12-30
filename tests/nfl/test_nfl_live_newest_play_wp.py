@@ -191,6 +191,37 @@ def test_offsetting_fouls_replay_the_down():
     assert (ended["end.down"], ended["end.distance"], ended["end.yardsToEndzone"]) == (1, 10, 29)
 
 
+@pytest.mark.parametrize(
+    ("ruling", "down", "distance"),
+    [
+        # 400791590641 (NYG at DAL, 2015): the foul is told again after the review, so it stands, once
+        (
+            "R.Jennings left tackle to DAL 49 for 7 yards (A.Hitchens). PENALTY on DAL-B.Carr, Unnecessary Roughness, "
+            "15 yards, enforced at DAL 49.",
+            1,
+            10,
+        ),
+        # the review took it back
+        ("R.Jennings left tackle to DAL 49 for 7 yards (A.Hitchens).", 2, 3),
+    ],
+)
+def test_a_review_leaves_only_the_fouls_told_after_it(ruling, down, distance):
+    from sportsdataverse.nfl.nfl_pbp import _end_state_of_newest_play
+
+    text = (
+        "R.Jennings left tackle to DAL 47 for 9 yards (A.Hitchens). PENALTY on DAL-B.Carr, Personal Foul, 15 yards, "
+        "enforced at DAL 47. New York Giants challenged the fumble ruling, and the play was REVERSED. "
+    )
+    play = {
+        "type.text": "Rush", "text": text + ruling, "status_type_completed": False, "scoringPlay": False,
+        "penalty_no_play": False, "homeTeamId": 6, "homeTeamAbbrev": "DAL", "awayTeamAbbrev": "NYG",
+        "start.pos_team.id": 19, "end.pos_team.id": 19, "start.down": 1, "start.distance": 10,
+        "start.yardsToEndzone": 56, "end.down": 2, "end.distance": 3, "end.yardsToEndzone": 49,
+    }  # fmt: skip
+    ended = _end_state_of_newest_play(pl.DataFrame([play])).row(0, named=True)
+    assert (ended["end.down"], ended["end.distance"]) == (down, distance)
+
+
 @pytest.fixture(scope="module")
 def scores() -> tuple[dict, pl.DataFrame]:
     summary = _summary(401772776)
