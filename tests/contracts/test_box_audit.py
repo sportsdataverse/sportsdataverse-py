@@ -313,3 +313,31 @@ def test_finding_labels_cannot_add_summary_rows(tmp_path):
     path.with_suffix(".json").write_text(json.dumps(info))
     table = "\n".join(summarize(tmp_path))
     assert "bad|label" not in table and "Validated 0/" in table
+
+
+@pytest.mark.parametrize("fault", ["grain", "id_type", "missing_id", "unexpected_kind", "false_invalid", "field_type"])
+def test_rehashed_weekly_detail_needs_the_correct_grain(tmp_path, fault):
+    import hashlib
+
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    qa.review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    detail = tmp_path / "ESPN nba-team.parquet"
+    summary = json.loads(detail.with_suffix(".json").read_bytes())
+    rows = pl.read_parquet(detail)
+    if fault == "grain":
+        rows = rows.with_columns(player_id=pl.lit(None, dtype=pl.Int64))
+    elif fault == "id_type":
+        rows = rows.with_columns(pl.col("game_id").cast(pl.Float64))
+    elif fault == "missing_id":
+        rows = rows.with_columns(team_id=pl.lit(None, dtype=rows.schema["team_id"]))
+    elif fault == "field_type":
+        rows = rows.with_columns(pl.col("official").cast(pl.Int32))
+    else:
+        kind = "invalid_rebuilt_key" if fault == "false_invalid" else "unrecognized"
+        rows = rows.with_columns(kind=pl.lit(kind))
+        summary["counts"] = {kind: 1}
+    rows.write_parquet(detail)
+    raw = detail.read_bytes()
+    summary["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises((ValueError, TypeError)):
+        qa.verified_detail(summary, raw, "team", "ESPN nba-team")

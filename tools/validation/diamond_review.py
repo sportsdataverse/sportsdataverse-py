@@ -119,6 +119,7 @@ def _minor_plays(feed: dict) -> None:
     if players["home"] & players["away"]:
         raise ValueError("ambiguous_batter")
     previous = -1
+    outs = 0
     for i, play in enumerate(live["plays"]["allPlays"]):
         about = play["about"]
         index, inning, top = about["atBatIndex"], about["inning"], about["isTopInning"]
@@ -129,6 +130,10 @@ def _minor_plays(feed: dict) -> None:
         half = 2 * (inning - 1) + int(not top)
         if half not in (previous, previous + 1):
             raise ValueError(f"half_sequence_{i}")
+        if half != previous:
+            if previous >= 0 and outs != 3:
+                raise ValueError(f"unfinished_half_before_{i}")
+            outs = 0
         previous = half
         batter = play["matchup"]["batter"]["id"]
         pitcher = play["matchup"]["pitcher"]["id"]
@@ -141,6 +146,28 @@ def _minor_plays(feed: dict) -> None:
         rbi = play["result"]["rbi"]
         if type(rbi) is not int or not 0 <= rbi <= 4:
             raise ValueError(f"rbi_{i}")
+        if about["halfInning"] != ("top" if top else "bottom"):
+            raise ValueError(f"half_label_{i}")
+        runs = 0
+        for runner in play["runners"]:
+            move = runner["movement"]
+            out, end = move["isOut"], move["end"]
+            if (
+                type(out) is not bool
+                or (out and end is not None)
+                or (not out and end not in ("1B", "2B", "3B", "score"))
+            ):
+                raise ValueError(f"runner_destination_{i}")
+            earned = runner["details"].get("earned")
+            if earned is not None and (type(earned) is not bool or (earned and end != "score")):
+                raise ValueError(f"earned_run_{i}")
+            outs += int(out)
+            runs += int(end == "score")
+        # Allow an unfinished final half for walk-offs and shortened games.
+        if outs > 3:
+            raise ValueError(f"excess_outs_{i}")
+        if rbi > runs:
+            raise ValueError(f"rbi_above_runs_{i}")
 
 
 def _minor_batters(feed: dict) -> dict[str, Any]:
