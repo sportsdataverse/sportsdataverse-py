@@ -88,60 +88,153 @@ def _shot_locations(row: dict, entity: int, kind: EdgeKind) -> None:
         raise ValueError(f"{entity}: impossible unclassified shots or goals")
 
 
-def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> dict[int, dict]:
+def _movement(row: dict, entity: int, kind: EdgeKind) -> None:
+    """Test only related measurements. Unclassified ice time can leave a positive distance residual."""
+    for lower, upper in (
+        ("avg_shot_speed", "top_shot_speed"),
+        ("distance_km_max_period", "distance_km_max_game"),
+        ("distance_km_max_game", "distance_km"),
+    ):
+        if row[lower] is not None and row[upper] is not None and row[lower] > row[upper]:
+            raise ValueError(f"{entity}: {lower} exceeds {upper}")
+    # Four distances each round to the nearest 0.0001 km. Missing strengths give a lower bound only.
+    distances = [row["distance_km" + suffix] for suffix in ("_es", "_pp", "_pk")]
+    if row["distance_km"] is not None and sum(d for d in distances if d is not None) > row["distance_km"] + 0.00020001:
+        raise ValueError(f"{entity}: strength distances exceed total")
+    for suffix in ("", "_es", "_pp", "_pk"):
+        parts = [row[zone + "_time_pct" + suffix] for zone in ("oz", "nz", "dz")]
+        if all(part is None for part in parts):
+            continue
+        if any(part is None for part in parts):
+            raise ValueError(f"{entity}: incomplete zone time{suffix}")
+        # A player can log zero tracked time on a special team (2023, 8481441).
+        if not any(parts) and suffix and row["distance_km" + suffix] == 0:
+            continue
+        precision = 7 if kind == "team" else 8
+        if not math.isclose(sum(parts), 1, abs_tol=1.5 * 10 ** (-precision)):
+            raise ValueError(f"{entity}: zone time{suffix} does not sum to one")
+
+
+def _goalie_strength(row: dict, entity: int) -> None:
+    """A rounded 5v5 rate must admit an integer save count within the overall box."""
+    games = row["games_above_900"]
+    if games is not None and games > row["games_played"]:
+        raise ValueError(f"{entity}: games above .900 exceed appearances")
+    shots, rate = row["shots_against_5v5"], row["save_pct_5v5"]
+    if shots is None and rate is None and row["shots_against_5v5_per_60"] is None:
+        return  # Missing page. Do not substitute zeros.
+    if shots is None or (shots and rate is None):
+        raise ValueError(f"{entity}: incomplete 5v5 shots or rate")
+    if shots > row["shots_against"]:
+        raise ValueError(f"{entity}: 5v5 shots exceed total")
+    if shots == 0:
+        if rate not in (None, 0) or row["shots_against_5v5_per_60"] not in (None, 0):
+            raise ValueError(f"{entity}: nonzero 5v5 rate without shots")
+        return
+    # Preserve both possible counts at a half-step rounding boundary.
+    tolerance = 0.5e-4 + 1e-12
+    lower = max(shots - row["goals_against"], math.ceil((rate - tolerance) * shots))
+    upper = min(row["saves"], math.floor((rate + tolerance) * shots))
+    if lower > upper:
+        raise ValueError(f"{entity}: 5v5 save percentage inconsistent with counts")
+
+
+def _check_entity(row: dict, entity: int, kind: EdgeKind, season: int, game_type: int) -> None:
+    if row["season"] != season or row["game_type"] != game_type:
+        raise ValueError(f"{entity}: wrong season or game type")
+    for column, value in row.items():
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError(f"{entity}: nonfinite {column}")
+        if column.endswith("_rank") and value == 0:
+            raise ValueError(f"{entity}: invalid {column}")
+        rate = "_pct" in column or column.endswith("_percentile")
+        if isinstance(value, float) and rate and not 0 <= value <= 1:
+            raise ValueError(f"{entity}: out-of-range {column}")
+        measurement = (
+            "speed" in column
+            or column.startswith("distance_km")
+            or column
+            in {
+                "goals_against_avg",
+                "goal_support_avg",
+                "shots_against_5v5_per_60",
+            }
+        )
+        if (isinstance(value, int) or (measurement and isinstance(value, float))) and value < 0:
+            raise ValueError(f"{entity}: negative {column}")
+    if not row["games_played"]:
+        raise ValueError(f"{entity}: no games played")
+    if kind == "skater":
+        counts = row["goals"], row["assists"], row["points"]
+        if None in counts or row["goals"] + row["assists"] != row["points"]:
+            raise ValueError(f"{entity}: incomplete or inconsistent skater points")
+        if row["sog"] is None or row["sog"] < row["goals"]:
+            raise ValueError(f"{entity}: missing or inconsistent skater sog")
+    if kind == "goalie":
+        decisions = row["wins"], row["losses"], row["ot_losses"]
+        if None in decisions or sum(decisions) > row["games_played"]:
+            raise ValueError(f"{entity}: inconsistent goalie decisions")
+        counts = row["shots_against"], row["saves"], row["goals_against"]
+        if None in counts or row["shots_against"] != row["saves"] + row["goals_against"]:
+            raise ValueError(f"{entity}: incomplete or inconsistent shots against")
+        _goalie_strength(row, entity)
+    if kind == "team":
+        record = row["wins"], row["losses"], row["ot_losses"]
+        if None in record or sum(record) != row["games_played"]:
+            raise ValueError(f"{entity}: incomplete or inconsistent team record")
+        if game_type == 2 and row["points"] != 2 * row["wins"] + row["ot_losses"]:
+            raise ValueError(f"{entity}: inconsistent team points")
+    if kind != "goalie":
+        _movement(row, entity, kind)
+    _shot_locations(row, entity, kind)
+
+
+def _diagnose(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> dict:
+    """Account for every row without validating a duplicate by taking its first occurrence."""
+    key = "team_id" if kind == "team" else "player_id"
+    frequency = Counter(frame[key].to_list())
+    missing: Counter[str] = Counter()
+    errors: Counter[str] = Counter()
+    samples: list[dict] = []
+    for index, row in enumerate(frame.iter_rows(named=True)):
+        entity = row[key]
+        try:
+            if entity is None or entity <= 0:
+                raise ValueError("invalid identity")
+            if frequency[entity] > 1:
+                raise ValueError("duplicate identity")
+            _check_entity(row, entity, kind, season, game_type)
+        except ValueError as exc:
+            problem = str(exc).removeprefix(f"{entity}: ")
+            errors[problem] += 1
+            absent = [k for k in _CLUB_FIELDS.get(kind, {}) if row[k] is None]
+            missing.update(absent)
+            if len(samples) < 10:
+                samples.append({"input_row": index, key: entity, "reason": problem, "missing_fields": absent})
+    return {
+        "rows_checked": frame.height,
+        "rejected_rows": sum(errors.values()),
+        "by_reason": dict(errors),
+        "missing_on_rejected_rows": dict(missing),
+        "sample": samples,
+    }
+
+
+def _check_schema(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> None:
     schema = nhl_edge_season_rows({}, season, kind, game_type=game_type).schema
     if frame.is_empty() or dict(frame.schema) != dict(schema):
         raise ValueError(f"empty or unexpected {kind} schema")
+
+
+def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> dict[int, dict]:
+    _check_schema(frame, kind, season, game_type)
     key = "team_id" if kind == "team" else "player_id"
     by_id = {}
     for row in frame.iter_rows(named=True):
         entity = row[key]
         if not entity or entity < 0 or entity in by_id:
             raise ValueError(f"invalid or duplicate {key} {entity}")
-        if row["season"] != season or row["game_type"] != game_type:
-            raise ValueError(f"{entity}: wrong season or game type")
-        for column, value in row.items():
-            if isinstance(value, float) and not math.isfinite(value):
-                raise ValueError(f"{entity}: nonfinite {column}")
-            if column.endswith("_rank") and value == 0:
-                raise ValueError(f"{entity}: invalid {column}")
-            rate = "_pct" in column or column.endswith("_percentile")
-            if isinstance(value, float) and rate and not 0 <= value <= 1:
-                raise ValueError(f"{entity}: out-of-range {column}")
-            measurement = (
-                "speed" in column
-                or column.startswith("distance_km")
-                or column
-                in {
-                    "goals_against_avg",
-                    "goal_support_avg",
-                    "shots_against_5v5_per_60",
-                }
-            )
-            if (isinstance(value, int) or (measurement and isinstance(value, float))) and value < 0:
-                raise ValueError(f"{entity}: negative {column}")
-        if not row["games_played"]:
-            raise ValueError(f"{entity}: no games played")
-        if kind == "skater":
-            counts = row["goals"], row["assists"], row["points"]
-            if None in counts or row["goals"] + row["assists"] != row["points"]:
-                raise ValueError(f"{entity}: incomplete or inconsistent skater points")
-            if row["sog"] is None or row["sog"] < row["goals"]:
-                raise ValueError(f"{entity}: missing or inconsistent skater sog")
-        if kind == "goalie":
-            decisions = row["wins"], row["losses"], row["ot_losses"]
-            if None in decisions or sum(decisions) > row["games_played"]:
-                raise ValueError(f"{entity}: inconsistent goalie decisions")
-            counts = row["shots_against"], row["saves"], row["goals_against"]
-            if None in counts or row["shots_against"] != row["saves"] + row["goals_against"]:
-                raise ValueError(f"{entity}: incomplete or inconsistent shots against")
-        if kind == "team":
-            record = row["wins"], row["losses"], row["ot_losses"]
-            if None in record or sum(record) != row["games_played"]:
-                raise ValueError(f"{entity}: incomplete or inconsistent team record")
-            if game_type == 2 and row["points"] != 2 * row["wins"] + row["ot_losses"]:
-                raise ValueError(f"{entity}: inconsistent team points")
-        _shot_locations(row, entity, kind)
+        _check_entity(row, entity, kind, season, game_type)
         by_id[entity] = row
     return by_id
 
@@ -202,6 +295,8 @@ def _measurements(bundle: dict, entity: int, kind: EdgeKind) -> None:
                 raise ValueError(f"{entity}: malformed {field}")
             node = node.get(key)
         valid = isinstance(node, str) if cell.dtype == pl.String else type(node) in (int, float)
+        if cell.dtype == pl.Int64 and isinstance(node, float) and not node.is_integer():
+            valid = False
         if block == "shotLocationTotals" and cell.dtype == pl.Int64:
             valid = type(node) is int
         if isinstance(node, float) and not math.isfinite(node):
@@ -342,9 +437,29 @@ def main() -> int:
     parser.add_argument("asset", type=Path)
     parser.add_argument("--game-type", type=int, choices=[2, 3], default=2)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument(
+        "--diagnose",
+        action="store_true",
+        help="Identify malformed asset rows and return 1 for any rejected rows. Cannot certify capture parity.",
+    )
     args = parser.parse_args()
+    if args.diagnose and args.capture:
+        parser.error("run capture parity separately from row diagnostics")
     try:
-        result = review(args.asset, args.kind, args.season, args.game_type, args.capture)
+        if args.diagnose:
+            raw = args.asset.read_bytes()
+            frame = pl.read_parquet(raw)
+            _check_schema(frame, args.kind, args.season, args.game_type)
+            result = _diagnose(frame, args.kind, args.season, args.game_type)
+            result.update(
+                scope="diagnostic_only",
+                kind=args.kind,
+                season=args.season,
+                game_type=args.game_type,
+                sha256=hashlib.sha256(raw).hexdigest(),
+            )
+        else:
+            result = review(args.asset, args.kind, args.season, args.game_type, args.capture)
     except (
         OSError,
         ValueError,
@@ -358,7 +473,7 @@ def main() -> int:
     ) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))
-    return 0
+    return int(bool(result.get("rejected_rows")))
 
 
 if __name__ == "__main__":

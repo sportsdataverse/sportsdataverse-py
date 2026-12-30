@@ -53,3 +53,36 @@ def test_drive_start_after_touchback(game, expected):
     if game == 321007028:
         timeout = plays.filter(pl.col("id") == 3210070280099).row(0, named=True)
         assert timeout["start.yardsToEndzone"] == timeout["end.yardsToEndzone"] == 68
+
+
+@pytest.mark.parametrize(
+    ("game", "play", "spot", "to_go", "epa"),
+    [
+        (311106023, 3111060230003, 76, 10, -0.20),  # 2011_09_BAL_PIT 97, "1st & Goal at PIT 0" from its own 24
+        (400554207, 4005542074237, 3, 3, 1.03),  # 2014_04_GB_CHI 3318, "1st & 3 at CHI 0"
+    ],
+)
+def test_no_snap_starts_on_a_goal_line(game, play, spot, to_go, epa):
+    row = _plays(game).row(by_predicate=pl.col("id") == play, named=True)
+    assert (row["start.yardsToEndzone"], row["start.yard"], row["start.distance"]) == (spot, spot, to_go)
+    assert row["EPA"] == pytest.approx(epa, abs=0.12)
+
+
+@pytest.mark.parametrize(
+    ("game", "play", "before", "after", "wpa"),
+    [
+        (400554207, 4005542074237, (17, 31), (17, 38), 0.045),  # 2014_04_GB_CHI 3318, fourth quarter
+        (401671730, 4016717304283, (7, 17), (14, 17), 0.118),  # 2024_07_SEA_ATL 2485, third quarter
+    ],
+)
+def test_a_second_half_score_filed_after_the_game_returns_to_its_drive(game, play, before, after, wpa):
+    plays = _plays(game)
+    i = plays["id"].to_list().index(play)
+    score = plays.row(i, named=True)
+    assert (score["start.homeScore"], score["start.awayScore"]) == before
+    assert (score["homeScore"], score["awayScore"]) == after
+    assert score["start.pos_team.id"] == score["end.pos_team.id"] == plays["start.pos_team.id"][i - 1]
+    # the scorer's own win probability: read after the final whistle it fell, by 0.10 for the Falcons
+    assert score["wpa"] == pytest.approx(wpa, abs=0.05)
+    assert plays["start.adj_TimeSecsRem"][i - 1] >= score["start.adj_TimeSecsRem"]
+    assert plays["start.adj_TimeSecsRem"][-1] < 60

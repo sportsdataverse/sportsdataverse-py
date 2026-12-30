@@ -127,6 +127,46 @@ def _candidate(ours: dict, official: dict, player: str | None) -> bool:
     )
 
 
+def _run_evidence(side: pl.DataFrame, credit: dict, flags: list[str]) -> dict:
+    """Count discrepancies on individual plays before they can cancel at team level."""
+    issues: Counter[str] = Counter()
+    samples: list[int] = []
+    totals = Counter({"r": 0, "rbi": 0})
+    for row in side.iter_rows(named=True):
+        runs, rbi, runners = row.get("runs_scored"), row.get("rbi"), row.get("scoring_runners")
+        problems = []
+        for key, value in (("r", runs), ("rbi", rbi)):
+            if type(value) is not int or not 0 <= value <= 4:
+                problems.append(f"invalid_{key}")
+            else:
+                totals[key] += value
+        if type(runs) is int and 0 <= runs <= 4:
+            if type(rbi) is int and 0 <= rbi <= 4 and rbi > runs:
+                problems.append("rbi_exceed_runs")
+            if row.get("is_scoring_play") is not (runs > 0):
+                problems.append("scoring_flag")
+            if not isinstance(runners, list) or len(runners) != runs:
+                problems.append("runner_count")
+            elif any(not isinstance(name, str) or not name.strip() for name in runners):
+                problems.append("unnamed_runner")
+            elif len(set(runners)) != runs:
+                problems.append("repeated_runner_label")
+        if problems and row["_citable"] and len(samples) < 5:
+            samples.append(row["play_number"])
+        issues.update(problems)
+    observed = {k: None if issues[f"invalid_{k}"] else v for k, v in totals.items()}
+    for stat, total in observed.items():
+        if total is None:
+            continue
+        for source in ("rebuilt", "official"):
+            value = credit["stats"][stat][f"{source}_player_sum"]
+            if value is not None and value != total:
+                issues[f"{source}_{stat}_sum"] += 1
+    if issues:
+        flags.append("Review run and RBI attribution")
+    return {"play_totals": observed, "issues": issues, "play_number_sample": samples}
+
+
 def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     """Compare player credits within one school and contest. Paired diagnostics list rebuilt first."""
     game = plays.filter(pl.col("contest_id") == example["game_id"])
@@ -140,6 +180,7 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     differences = sorted(deltas[k] for k in different)
     flags: list[str] = []
     credit = _credits(left, right, flags)
+    run_evidence = _run_evidence(side, credit, flags)
     if differences:
         flags.append("Shared batter lines disagree on at bats")
     if ours.keys() != official.keys():
@@ -185,6 +226,7 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         "scope": "school_game_ab",
         **counts,
         "batting_credit": credit,
+        "run_evidence": run_evidence,
         "bunt_choices_on_differing_lines": relevant.height,
         "bunt_play_number_sample": sample,
         "rebuilt_player_ab": left.total("ab"),

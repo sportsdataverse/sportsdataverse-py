@@ -18,7 +18,7 @@ from sportsdataverse.nfl.nfl_projection_constants import _season_rosters, as_of_
 if TYPE_CHECKING:  # pragma: no cover
     import pandas as pd
 
-# Fitted by dev/nfl_projection/fit_availability.py (2026-07-08, fold-only
+# Fitted by tools/models/nfl_projection/fit_constants.py (`availability`; first 2026-07-08, fold-only
 # revision after the oracle-gate review): EB_PRIOR_SEASONS selected by
 # leave-one-fold-out games MAE on as-of folds (targets 2022 + 2023, snap-count
 # history only, "recent regulars" population = players with >= 8 available

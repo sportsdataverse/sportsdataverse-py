@@ -617,6 +617,16 @@ def _severity(rule: Rule, league: str, source: str, season: int | None) -> Sever
     return Severity.WARN if severity is Severity.ERROR and rule.id in _WARN_ONLY.get(source, {}) else severity
 
 
+def _validation_scope(league: str, source: str) -> tuple[str, str]:
+    league = str(league).lower()
+    if league not in ("nfl", "cfb"):
+        raise ValueError(f"league must be 'nfl' or 'cfb'; got {league!r}")
+    source = str(source).strip().lower()
+    if source not in SOURCES:
+        raise ValueError(f"source must be one of {', '.join(SOURCES)}; got {source!r}")
+    return league, source
+
+
 def validate_game(
     frame: pl.DataFrame,
     league: str,
@@ -646,7 +656,7 @@ def validate_game(
             ``game_id`` / ``season`` when the frame carries neither.
         source: the source the game came from (``"espn"``, ``"shield"``, ``"cbs"``,
             ``"yahoo"``, ``"fox"``, ``"ncaa"``). Rules that only judge ESPN's own
-            feed are skipped for an adapted source.
+            feed are skipped for an adapted source. Source names are case-insensitive.
         summary: the full ESPN-shaped summary, when available. Enables the
             header-score, final-WP, dropped-play, drive-count and ESPN box rules.
         box: the processor's ``advBoxScore`` dict. Enables the team box and team
@@ -656,7 +666,7 @@ def validate_game(
         GameReport: ``ok`` is True when no rule fired at ``error`` severity.
 
     Raises:
-        ValueError: If ``league`` is neither ``"nfl"`` nor ``"cfb"``.
+        ValueError: If the league or source is unsupported.
 
     Example:
         Validate a processed NFL game::
@@ -674,9 +684,7 @@ def validate_game(
         * :meth:`sportsdataverse.nfl.NFLPlayProcess.run_processing_pipeline` --
           pass ``validate=True`` to attach this report to the returned game.
     """
-    league = str(league).lower()
-    if league not in ("nfl", "cfb"):
-        raise ValueError(f"league must be 'nfl' or 'cfb'; got {league!r}")
+    league, source = _validation_scope(league, source)
     game_id, season = _game_facts(frame, header)
     errors: list[Finding] = []
     warnings: list[Finding] = []

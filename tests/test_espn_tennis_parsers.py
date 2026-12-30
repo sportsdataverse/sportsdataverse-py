@@ -260,3 +260,18 @@ def test_tennis_examples_carry_no_shared_placeholder_ids():
             assert kwargs["event_id"] == "189-2026", name
         if "cid" in inspect.signature(fn).parameters:
             assert kwargs.get("cid") in {"182677", "182906"}, name  # the default, event_id, is no tennis match
+
+
+def test_doubles_final_records_both_rosters_and_one_winning_side():
+    raw = _load("atp", "site-v2/scoreboard")
+    final = next(c for group in raw["events"][0]["groupings"] for c in group["competitions"] if c["id"] == "182906")
+    match = tp.parse_tennis_scoreboard(raw).filter(pl.col("match_id") == int(final["id"]))
+    assert match.height == 1
+    row = match.row(0, named=True)
+    for side in final["competitors"]:
+        prefix = f"player_{side['order']}"
+        assert [row[prefix + "_id"], row[prefix + "_partner_id"]] == [int(i) for i in side["id"].split("-")]
+        assert [row[prefix + "_name"], row[prefix + "_partner_name"]] == [
+            player["displayName"] for player in side["roster"]["athletes"]
+        ]
+        assert (row["winner"] == side["order"]) == side.get("winner", False)

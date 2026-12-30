@@ -46,7 +46,7 @@ def _route_query(_url: str, params: dict[str, Any]) -> dict[str, Any]:
 
 def _has_rows(kind: str, body: dict[str, Any]) -> bool:
     if kind == "schedule":
-        return any("matches" in week for week in nodes(body))
+        return any(match.get("id") is not None for week in nodes(body) for match in nodes(week, "matches"))
     return bool(at(body, _ROWS[kind]))
 
 

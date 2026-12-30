@@ -25,7 +25,7 @@ VINTAGE_KEYS = ("season", "as_of_week")
 
 
 class VintageStore:
-    """In-memory registry of vintage-keyed feature frames.
+    """In-memory registry of vintage-keyed feature snapshots.
 
     Example:
         Quick start::
@@ -82,10 +82,12 @@ class VintageStore:
                 f"every feature table needs {VINTAGE_KEYS} + entity"
             )
         key_cols = [*VINTAGE_KEYS, entity_key]
+        if any(frame.select(key_cols).null_count().row(0)):
+            raise ValueError(f"table {name!r} has null vintage keys on {key_cols}")
         n_dup = frame.height - frame.unique(subset=key_cols).height
         if n_dup:
             raise ValueError(f"table {name!r} has {n_dup} duplicate row(s) on {key_cols}")
-        self._tables[name] = (frame, entity_key)
+        self._tables[name] = (frame.clone(), entity_key)
 
     def table(self, name: str) -> pl.DataFrame:
         """Return a registered frame.
@@ -94,9 +96,9 @@ class VintageStore:
             name: Table name passed to :meth:`register`.
 
         Returns:
-            The registered ``polars.DataFrame``.
+            A copy-on-write clone of the registered ``polars.DataFrame``.
         """
-        return self._tables[name][0]
+        return self._tables[name][0].clone()
 
     def join_asof(
         self,

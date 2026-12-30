@@ -146,3 +146,16 @@ def test_the_bundled_frame_is_not_shared_with_callers() -> None:
     a = soccer_espn_reep_team_crosswalk()
     a.insert_column(0, pl.lit("x").alias("scratch"))
     assert "scratch" not in soccer_espn_reep_team_crosswalk().columns
+
+
+def test_mutating_league_views_leaves_the_bundled_keys_intact() -> None:
+    source = FIX.parents[1] / "sportsdataverse/soccer/data/espn_reep_team_crosswalk.csv"
+    english = pl.read_csv(source, infer_schema=False).filter(pl.col("espn_league") == "eng.1")
+    for pandas in (True, False):
+        view = soccer_espn_reep_team_crosswalk("eng.1", return_as_pandas=pandas)
+        if pandas:
+            view.drop(columns=["reep_id"], inplace=True)
+        else:
+            view.drop_in_place("reep_id")
+        fresh = soccer_espn_reep_team_crosswalk("eng.1")
+        assert fresh.select("espn_team_id", "reep_id").cast(pl.String).equals(english.select("espn_team_id", "reep_id"))

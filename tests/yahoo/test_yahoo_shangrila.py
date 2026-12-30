@@ -348,3 +348,18 @@ def test_shangrila_keeps_real_numbered_columns_on_collision():
     assert result["display_name"][0] == tournament["displayName"]
     assert result["display_name_2"][0] == tournament["startTime"]
     assert result["display_name_3"][0] == tournament["tournamentStatus"]
+
+
+def test_driver_error_cannot_turn_missing_results_into_empty_standings(rt, monkeypatch):
+    from sportsdataverse.errors import AssetFetchError
+    from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import parse_yahoo_shangrila
+
+    raw = json.loads((FIXTURES.parent / "yahoo_shangrila" / "driver_results.json").read_text(encoding="utf8"))
+    # Replay the recorded race rows beside a GraphQL error, then remove the failed root field.
+    partial = {**raw, **GRAPHQL_ERROR}
+    monkeypatch.setattr(rt, "download", lambda **kw: _Resp(partial))
+    url = "https://graphite-secure.sports.yahoo.com/v1/query/shangrila/driverResults"
+    assert parse_yahoo_shangrila(rt._get(url)).height == 4
+    partial["data"] = dict.fromkeys(raw["data"])
+    with pytest.raises(AssetFetchError, match="GraphQL errors"):
+        rt._get(url)

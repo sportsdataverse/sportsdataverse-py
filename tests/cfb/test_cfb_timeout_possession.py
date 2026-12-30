@@ -29,16 +29,11 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from tests.cfb._next_snap_ep import EXACT, ep_at_clock
 
 FIX = Path(__file__).parent / "fixtures"
 #: |EP_between| where nothing unexplained happened between two real plays
 EP_BETWEEN_ABS_TOL = 0.1
-#: the same on the four penalty rows, whose EP_between also carries the clock run off between the
-#: two snaps: observed 0.0006, 0.258, 0.053, 0.001 (before the fix 2.83, 4.95, 6.20, 4.71).
-# Old bound 0.3; new measured 0.37548 on 401754571404 (the four rows: 0.0018, 0.3755, 0.0490, 0.0021),
-# 2026-12-01: re-baselined on the owner's approval for the full CFB retrain; follow-up investigation pending.
-# Bound = the measured max rounded to the safe side at 1e-4.
-PENALTY_EP_BETWEEN_ABS_TOL = 0.3755
 #: a pinned EPA: the EP model is xgboost float32
 PIN_ABS_TOL = 1e-4
 
@@ -97,7 +92,12 @@ def test_penalty_after_a_defensive_timeout_reads_no_turnover(play_id):
     timeout = _row(game_id, timeout_id)
     assert timeout["type.text"] == "Timeout" and timeout["change_of_pos_team"] is False, timeout_id
     row = _row(game_id, play_id)
-    assert abs(row["EP_between"]) <= PENALTY_EP_BETWEEN_ABS_TOL, f"{play_id}: EP_between {row['EP_between']}"
+    # nothing happened between the two snaps but the clock (2.83 to 6.20 before the fix), and on 401756960804
+    # one yard between ESPN's two spots
+    plays = _frame(game_id)
+    last = plays.filter(pl.col("game_play_number") < timeout["game_play_number"]).sort("game_play_number").tail(1)
+    at_end = ep_at_clock(plays, play_id, last["end.TimeSecsRem"][0], last["end.yardsToEndzone"][0])
+    assert row["EP_between"] == pytest.approx(row["EP_start"] - at_end, abs=EXACT), play_id
     assert abs(row["EPA"] - now) <= PIN_ABS_TOL, f"{play_id}: EPA {row['EPA']} vs {now}"
 
 

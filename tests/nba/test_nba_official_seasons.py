@@ -62,6 +62,16 @@ def test_games_match_officials_table(lg: str) -> None:
     assert out["games"].sum() >= out.height  # every official worked a game
 
 
+def test_overlapping_official_pages_leave_season_samples_unchanged() -> None:
+    raw = _load("wnba", "officials")
+    overlap = raw.filter(pl.col("official_full_name") == "Catherine Chang")
+    assert overlap.height > 0
+    rows = core.officials_rows(pl.concat([overlap, raw]), one_id_per_name=True)
+    games = core.official_game_rows(_load("wnba", "team_box"), _load("wnba", "schedule"), league="wnba")
+    got = core.official_seasons(rows, games, regulation_minutes=40)
+    assert got.equals(_build("wnba"))
+
+
 def test_wnba_official_with_two_ids_is_one_row() -> None:
     """ESPN's 2025 WNBA officials list Catherine Chang, Gerda Gatling and Sarah Williams under two ids each."""
     raw = _load("wnba", "officials")

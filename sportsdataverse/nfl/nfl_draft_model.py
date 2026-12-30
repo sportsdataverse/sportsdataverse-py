@@ -199,7 +199,7 @@ HIT_SEASONS_STARTED: float = 3.0
 MATURITY_YEARS: int = 5
 
 # Ridge strength selected on inner (pre-holdout) validation classes 2008-2014 by
-# dev/nfl_projection/fit_draft_lambda.py (2026-07-08): pooled inner Spearman is
+# tools/models/nfl_projection/fit_constants.py (`draft`; first 2026-07-08): pooled inner Spearman is
 # monotone improving with a plateau from ~100 (0.5490 at 100 vs 0.5522 at 1000)
 # while logistic-calibration risk grows with lam; 100.0 is the plateau knee.
 DEFAULT_LAM: float = 100.0

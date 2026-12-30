@@ -18,7 +18,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 | [nflverse data releases](#nflverse-data-releases) | `github.com` | 50 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 76 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 190 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 191 | — |
 
 ## ESPN {#espn}
 
@@ -193,6 +193,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 ### IDs and crosswalks {#ids-and-crosswalks}
 
 - [`build_nfl_players`](reference/additional/ids-and-crosswalks#build_nfl_players)
+- [`nfl_player_moves`](reference/additional/ids-and-crosswalks#nfl_player_moves)
 - [`nfl_players_crosswalk`](reference/additional/ids-and-crosswalks#nfl_players_crosswalk)
 
 

@@ -17657,8 +17657,8 @@
   group: first-down-created
   finding: FD-CREATED
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'series_start=series_start, wiped_can_convert=False'
-  mutant: 'series_start=series_start, wiped_can_convert=True'
+  snippet: "            wiped_can_convert=False,"
+  mutant: "            wiped_can_convert=True,"
   test: tests/football/test_first_down_created.py
   expected: kill
   note: >-
@@ -17768,12 +17768,30 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'and "PAT blocked" in (prev.get("text") or "")'
-  mutant: 'and False'
-  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  snippet: 'not in (1, 2, 3, 4):'
+  mutant: 'not in (1, 2):'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py tests/nfl/test_nfl_legacy_spots.py
   expected: kill
   note: >-
-    The fourth-quarter defensive return must precede the kickoff.
+    A second-half score or defensive return must precede the kickoff.
+- id: nfl-goal-line-snap-spot
+  group: nfl-wpa-scores
+  finding: ACC-2026-0641
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'plays = _fill_goal_line_spot(_fill_midfield_spot(plays))'
+  mutant: 'plays = _fill_midfield_spot(plays)'
+  test: tests/nfl/test_nfl_legacy_spots.py -k goal_line
+  expected: kill
+  note: A snap "at PIT 0" starts where its own yardage says.
+- id: nfl-goal-line-snap-distance
+  group: nfl-wpa-scores
+  finding: ACC-2026-0641
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'to_go.alias("start.distance"),'
+  mutant: 'c("start.distance"),'
+  test: tests/nfl/test_nfl_legacy_spots.py -k goal_line
+  expected: kill
+  note: ESPN's "1st & Goal at PIT 0" was 1st and 10.
 - id: nfl-wpa-defensive-pat
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
@@ -19725,3 +19743,114 @@
   test: tests/basketball/test_genius.py -k "comments_cannot_identify"
   expected: kill
   note: A hidden field inside a comment could reject the correct LKL schedule or certify an unidentified one.
+
+# --- Changes of possession and first downs (ACC-2026-0221, ACC-2026-0400) ---
+- id: cfb-takeover-first-down
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "    took_over = ~kickoff & hands_over"
+  mutant: "    took_over = pl.lit(False) & ~kickoff & hands_over"
+  test: tests/cfb/test_cfb_takeover_states.py -k "filed-as-fourth-down"
+  expected: kill
+  note: "A lost fumble would end at the old offense's next down again (401864505437, EPA -0.14)."
+
+- id: cfb-takeover-kickoff-half
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "        kickoff & (c(\"end.yardsToEndzone\") < 45)"
+  mutant: "        kickoff & (c(\"end.yardsToEndzone\") < 0)"
+  test: tests/cfb/test_cfb_takeover_states.py -k "kickoff-filed"
+  expected: kill
+  note: "A return to the receiver's own 14 would read as 14 yards from scoring (401864505203)."
+
+- id: cfb-takeover-unsigned-fourth
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "(ruling.str.contains(_ON_DOWNS_RE) | taken_there)"
+  mutant: "ruling.str.contains(_ON_DOWNS_RE)"
+  test: tests/cfb/test_cfb_takeover_states.py -k "without-its-sign"
+  expected: kill
+  note: "A loss the feed stores without its sign would be valued as a conversion."
+
+- id: cfb-takeover-unsigned-loss
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "(((c(\"end.yardsToEndzone\") - snapped).abs() - c(\"statYardage\").abs()).abs() <= 2)"
+  mutant: "((c(\"end.yardsToEndzone\") - snapped - c(\"statYardage\")).abs() <= 2)"
+  test: tests/cfb/test_cfb_takeover_states.py -k "loss-of-3"
+  expected: kill
+  note: "A loss of 3 stored as 3 is 6 yards from where a gain of 3 ends, so the failed fourth down would be missed."
+
+- id: cfb-takeover-live-win-probability
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "                .or_(_epa.lost_scrimmage_fumble())\n"
+  mutant: "                .or_(pl.lit(False))\n"
+  test: tests/cfb/test_cfb_takeover_states.py -k "game_is_live"
+  expected: kill
+  note: "The last play of a live game would add the other team's expected points to the offense's margin."
+
+- id: cfb-takeover-lost-fumble-sign
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/_epa.py
+  snippet: "(pl.col(\"downs_turnover\") == True) | lost_scrimmage_fumble()"
+  mutant: "(pl.col(\"downs_turnover\") == True)"
+  test: tests/cfb/test_cfb_takeover_states.py -k "typed-rush"
+  expected: kill
+  note: "A fumble lost on fourth down would be worth the other team's points to the offense."
+
+- id: cfb-first-down-accepted-foul
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "            penalty_awards=awards if whole else None,\n"
+  mutant: "            penalty_awards=None,\n"
+  test: tests/cfb/test_cfb_takeover_states.py -k "accepted_foul or espns_box"
+  expected: kill
+  note: "Penalty first downs of the 2004-13 wording would drop out of the box again."
+
+- id: cfb-first-down-automatic-foul
+  group: cfb-takeover
+  finding: ACC-2026-0400
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "        & ((gain + c(\"yds_penalty\").abs() >= c(\"start.distance\")) | automatic)\n"
+  mutant: "        & (gain + c(\"yds_penalty\").abs() >= c(\"start.distance\"))\n"
+  test: tests/cfb/test_cfb_takeover_states.py -k "short_automatic"
+  expected: kill
+  note: "A 4-yard personal foul on 2nd & 8 gives a first down ESPN counts."
+
+- id: cfb-takeover-lost-fumble-margin
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/_epa.py
+  snippet: "        .then(-1 * pl.col(\"pos_score_diff_start\"))\n        .otherwise(pl.col(\"pos_score_diff_end\"))"
+  mutant: "        .then(pl.col(\"pos_score_diff_start\"))\n        .otherwise(pl.col(\"pos_score_diff_end\"))"
+  test: tests/cfb/test_cfb_takeover_states.py -k "typed-rush"
+  expected: kill
+  note: "The end state would score the new offense with the old offense's margin."
+
+- id: cfb-takeover-lost-fumble-success
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/football/play_flags.py
+  snippet: " & ~flag(\"pos_fumble_lost\")"
+  mutant: " & ~flag(\"turnover_vec\")"
+  test: tests/cfb/test_cfb_takeover_states.py -k "lost_once"
+  expected: kill
+  note: "A run that gains the yard and loses the ball on fourth down would be a success."
+
+- id: cfb-first-down-overturned-call
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/football/series.py
+  snippet: "            (ruling.str.contains(r\"(?i)\\b1st down\\b\").fill_null(False))"
+  mutant: "            (pl.col(\"text\").str.contains(r\"(?i)\\b1st down\\b\").fill_null(False))"
+  test: tests/cfb/test_cfb_takeover_states.py -k "review_took_back"
+  expected: kill
+  note: "A first down a review took back would count."

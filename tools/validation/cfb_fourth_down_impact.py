@@ -55,7 +55,7 @@ from tools.fit_cfb_wp_overtime import brier_delta_ci, load_states
 SEASONS = range(2014, 2026)
 HOLDOUT = (2022, 2025)  # the correction is fitted on 2004-2021 (card)
 OUT = ["go_wp", "fg_wp", "punt_wp", "go_boost", "go_wp_diff", "fourth_down_recommendation"]
-STATE = [c for c in _PBP_COLS.values() if c != _PBP_COLS["ot_second"]]
+STATE = [c for k, c in _PBP_COLS.items() if not k.startswith("ot_")]  # `score` works the overtime order out itself
 KEYS = ["game_id", "game_play_number"]
 #: every input of tendencies' fourth-down rule (_FOURTH_CHOICE), text included (it marks a wiped-out field goal a kick)
 FLAGS = [

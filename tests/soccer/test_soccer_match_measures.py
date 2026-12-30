@@ -209,3 +209,26 @@ def test_pandas_output() -> None:
     for measure in (soccer_match_measures, soccer_xthreat_timeline, soccer_progressive_actions):
         assert isinstance(measure(_actions(), return_as_pandas=True), pd.DataFrame)
     assert all(isinstance(t, pd.DataFrame) for t in soccer_pass_network(_actions(), return_as_pandas=True).values())
+
+
+def test_sparse_action_ids_do_not_admit_the_first_substitute() -> None:
+    # Croatia's pass to player 5460 is followed by his dribble then his first pass.
+    # Removing the dribbles leaves a gap in the action ids, not a different starting XI.
+    passes = _actions().filter(pl.col("type_name") == "pass")
+    network = soccer_pass_network(passes)
+    assert "5460" in soccer_pass_network(passes, starters_only=False)["links"]["receiver_id"]
+    assert "5460" not in network["players"]["player_id"]
+    assert "5460" not in network["links"]["receiver_id"]
+
+
+def test_a_completed_pass_cannot_link_the_two_halves() -> None:
+    france = _actions().filter(
+        (pl.col("team_id") == "771") & (pl.col("type_name") == "pass") & (pl.col("result_name") == "success")
+    )
+    boundary = pl.concat(
+        [france.filter(pl.col("period_id") == 1).tail(1), france.filter(pl.col("period_id") == 2).head(1)]
+    )
+    assert boundary["player_id"].to_list() == ["3604", "5487"]
+    network = soccer_pass_network(boundary, starters_only=False)
+    assert network["links"].is_empty()
+    assert network["players"]["passes"].sum() == 2

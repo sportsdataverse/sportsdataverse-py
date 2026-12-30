@@ -434,7 +434,7 @@ def _field_progression(df: pl.DataFrame) -> list[RuleResult | None]:
                 "a rushing/receiving TD gains exactly the start yards-to-endzone",
                 scope,
                 c("__gained") != c("start.yardsToEndzone"),
-                td_scope_cols + ("__gained", "statYardage", "type.text", "rush", "pass"),
+                (*td_scope_cols, "__gained", "statYardage", "type.text", "rush", "pass"),
             )
         )
         if "statYardage" in df.columns:
@@ -446,7 +446,7 @@ def _field_progression(df: pl.DataFrame) -> list[RuleResult | None]:
                     "ESPN statYardage on a rushing/receiving TD equals the start yards-to-endzone",
                     scope,
                     c("statYardage") != c("start.yardsToEndzone"),
-                    td_scope_cols + ("statYardage", "type.text", "rush", "pass"),
+                    (*td_scope_cols, "statYardage", "type.text", "rush", "pass"),
                     severity=Severity.WARN,
                 )
             )
@@ -525,7 +525,7 @@ def _score(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
             "a team's score never decreases from one play to the next",
             not_first,
             (c("end.homeScore") < c("__prev_end_home")) | (c("end.awayScore") < c("__prev_end_away")),
-            _SCORE + ("__prev_end_home", "__prev_end_away", "homeScore", "awayScore", "scoringPlay"),
+            (*_SCORE, "__prev_end_home", "__prev_end_away", "homeScore", "awayScore", "scoringPlay"),
         ),
         _row_rule(
             f,
@@ -534,7 +534,7 @@ def _score(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
             "the score changes only on a scoring play",
             ~scoring,
             c("__delta") != 0,
-            _SCORE + ("scoringPlay", "homeScore", "awayScore"),
+            (*_SCORE, "scoringPlay", "homeScore", "awayScore"),
             severity=Severity.WARN,
         ),
         _row_rule(
@@ -544,7 +544,7 @@ def _score(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
             "an ESPN scoring play changes the score",
             _t("scoringPlay") if "scoringPlay" in df.columns else pl.lit(False),
             c("__delta") == 0,
-            _SCORE + ("scoringPlay", "homeScore", "awayScore"),
+            (*_SCORE, "scoringPlay", "homeScore", "awayScore"),
             severity=Severity.WARN,
         ),
         _row_rule(
@@ -558,7 +558,7 @@ def _score(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
             ~c("__dh").cast(pl.Float64).is_in(_SCORE_DELTAS)
             | ~c("__da").cast(pl.Float64).is_in(_SCORE_DELTAS)
             | ((c("__dh") != 0) & (c("__da") != 0)),
-            _SCORE + ("__dh", "__da", "scoringPlay"),
+            (*_SCORE, "__dh", "__da", "scoringPlay"),
         ),
     ]
     home, away = header_final_score(summary)
@@ -605,7 +605,7 @@ def _possession(df: pl.DataFrame) -> list[RuleResult | None]:
                 "a scrimmage play's offense is the team ESPN credits with the drive",
                 _scrimmage() & c("__drive_team").is_not_null(),
                 c("start.pos_team.id").cast(pl.Int64) != c("__drive_team"),
-                need + ("drive.id", "drive.team.abbreviation", "__drive_team"),
+                (*need, "drive.id", "drive.team.abbreviation", "__drive_team"),
             )
         )
     if "drive.id" in df.columns:
@@ -621,7 +621,7 @@ def _possession(df: pl.DataFrame) -> list[RuleResult | None]:
                 "consecutive scrimmage plays of one ESPN drive share an offense",
                 c("__prev_pos").is_not_null(),
                 c("start.pos_team.id") != c("__prev_pos"),
-                need + ("drive.id", "__prev_id", "__prev_pos"),
+                (*need, "drive.id", "__prev_id", "__prev_pos"),
             )
         )
     if _has(df, "end.pos_team.id", "period.number"):
@@ -648,7 +648,7 @@ def _possession(df: pl.DataFrame) -> list[RuleResult | None]:
                 "a scrimmage play whose offense also runs the next scrimmage play keeps end.pos_team == start.pos_team",
                 kept_ball,
                 c("end.pos_team.id") != c("start.pos_team.id"),
-                need + ("end.pos_team.id", "__next_id", "__next_pos", "wpa"),
+                (*need, "end.pos_team.id", "__next_id", "__next_pos", "wpa"),
             )
         )
     return out + _possession_after_kicks(df, need)
@@ -683,7 +683,7 @@ def _possession_after_kicks(df: pl.DataFrame, need: tuple[str, ...]) -> list[Rul
                 "the first scrimmage play after a clean punt belongs to the receiving team",
                 _t("punt") & ~_t("punt_blocked") & clean if "punt_blocked" in df.columns else _t("punt") & clean,
                 c("__next_pos") == c("start.pos_team.id"),
-                need + ("__next_id", "__next_pos"),
+                (*need, "__next_id", "__next_pos"),
             )
         )
         out.append(
@@ -694,7 +694,7 @@ def _possession_after_kicks(df: pl.DataFrame, need: tuple[str, ...]) -> list[Rul
                 "the first scrimmage play after a clean kickoff belongs to the kickoff row's pos_team (receiver)",
                 _t("kickoff_play") & clean,
                 c("__next_pos") != c("start.pos_team.id"),
-                need + ("__next_id", "__next_pos"),
+                (*need, "__next_id", "__next_pos"),
             )
         )
     return out
@@ -720,7 +720,7 @@ def _down_distance(df: pl.DataFrame) -> list[RuleResult | None]:
             "a scrimmage play starts on down 1-4",
             _scrimmage(),
             ~c("start.down").is_between(1, 4) | c("start.down").is_null(),
-            need + ("start.down", "start.distance"),
+            (*need, "start.down", "start.distance"),
         ),
         _row_rule(
             df,
@@ -729,7 +729,7 @@ def _down_distance(df: pl.DataFrame) -> list[RuleResult | None]:
             "a scrimmage play needs at least 1 yard for a first down",
             _scrimmage(),
             (c("start.distance") < 1) | c("start.distance").is_null(),
-            need + ("start.down", "start.distance", "start.yardsToEndzone"),
+            (*need, "start.down", "start.distance", "start.yardsToEndzone"),
         ),
         _row_rule(
             df,
@@ -738,7 +738,7 @@ def _down_distance(df: pl.DataFrame) -> list[RuleResult | None]:
             "distance to the first-down line cannot exceed distance to the endzone",
             _scrimmage(),
             c("start.distance") > c("start.yardsToEndzone"),
-            need + ("start.down", "start.distance", "start.yardsToEndzone", "start.downDistanceText"),
+            (*need, "start.down", "start.distance", "start.yardsToEndzone", "start.downDistanceText"),
         ),
         _row_rule(
             df,
@@ -747,7 +747,7 @@ def _down_distance(df: pl.DataFrame) -> list[RuleResult | None]:
             "on goal-to-go the distance equals the yards to the endzone",
             _scrimmage() & goal,
             c("start.distance") != c("start.yardsToEndzone"),
-            need + ("start.down", "start.distance", "start.yardsToEndzone", "start.downDistanceText"),
+            (*need, "start.down", "start.distance", "start.yardsToEndzone", "start.downDistanceText"),
         ),
     ]
 
@@ -1963,7 +1963,7 @@ def _attribution(df: pl.DataFrame) -> list[RuleResult | None]:
                 f"{col} is populated",
                 scope,
                 _blank(col),
-                cols + (col, "penalty_no_play"),
+                (*cols, col, "penalty_no_play"),
                 severity=Severity.INFO,
             )
         )

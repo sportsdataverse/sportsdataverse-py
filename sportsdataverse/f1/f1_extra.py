@@ -34,6 +34,14 @@ PAGE_LIMIT = 100
 _PAGE_PAUSE_S = 0.25
 
 
+def _page_size(meta: dict[str, Any], what: str, offset: int) -> int:
+    """Accept the provider's clamped page size, but never repeat or rewind a page."""
+    limit = str(meta.get("limit", PAGE_LIMIT))
+    if not limit.isascii() or not limit.isdecimal() or len(limit) > 10 or int(limit) < 1:
+        raise AssetFetchError(f"{what}: invalid page limit at offset {offset}")
+    return int(limit)
+
+
 def _all_pages(fetch: Callable[[dict[str, str]], Any], *, columns: Any, what: str, rows: str) -> pl.DataFrame:
     """Every page of a paged route: ``fetch({"limit", "offset"})`` until ``MRData.total`` rows are read."""
     offset = 0
@@ -47,7 +55,9 @@ def _all_pages(fetch: Callable[[dict[str, str]], Any], *, columns: Any, what: st
             # a 200 with an empty table midway is a failed fetch, not an empty one
             raise AssetFetchError(f"{what}: empty page at offset {offset} of {total} {rows}")
         frames.append(page)
-        offset += int(meta.get("limit") or PAGE_LIMIT)  # the echoed (clamped) page size
+        if total == 0:
+            break
+        offset += _page_size(meta, what, offset)
         if offset >= total:
             break
         time.sleep(_PAGE_PAUSE_S)

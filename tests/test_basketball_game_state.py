@@ -236,6 +236,37 @@ def test_v3_running_score_never_returns_to_zero(path: Path) -> None:
     assert (scored.slice(int((scored > 0).arg_max())) > 0).all()
 
 
+def test_tied_free_throws_and_unstamped_scores_keep_the_close_game() -> None:
+    # Hornets–Heat. James ties at 89. The timeout and foul carry the old feed's 0-0
+    # placeholder before Belinelli ties at 90. Neither unstamped row erases the lead.
+    pbp, poss, full = _v3(FX / "nba_engine" / "0021000075" / "playbyplayv3.json.gz")
+    _, ev = _v3_events(pbp, poss)
+    span = pl.col("order_index").is_between(423, 428)
+    scores = ev.filter(span).select(pl.col("_home_score", "_away_score").forward_fill())
+    assert scores.rows() == [(89, 89), (89, 90), (89, 90), (89, 90), (90, 90), (91, 90)]
+    close = full.filter(span)
+    assert close["ctx_is_clutch"].to_list() == [True] * 6
+    assert close["ctx_is_garbage_time"].to_list() == [False] * 6
+    assert close["ctx_is_intentional_foul"].to_list() == [False] * 6
+
+
+def test_v3_period_clocks_restart_inside_each_reversed_game() -> None:
+    games = [_v3(FX / "nba_engine" / gid / "playbyplayv3.json.gz") for gid in ("0021000075", "0022400718")]
+    plays = pl.concat([game[0] for game in games]).reverse()
+    possessions = pl.concat([game[1] for game in games]).reverse()
+    ctx = v3_possession_context(plays, possessions)
+    assert ctx.select("game_id", "order_index").equals(plays.select("game_id", "order_index"))
+    openings = (
+        ctx.filter(pl.col("possession_start_type").is_not_null())
+        .sort("order_index")
+        .group_by("game_id", "period")
+        .first()
+    )
+    assert openings.height == 8
+    assert openings["possession_start_type"].to_list() == ["period_start"] * 8
+    assert openings["seconds_into_possession"].to_list() == [0.0] * 8
+
+
 def test_v3_adapter_columns_and_errors() -> None:
     pbp, poss, _ = _v3(FX / "nba_engine" / "0022400718" / "playbyplayv3.json.gz")
     out = v3_possession_context(pbp, poss)

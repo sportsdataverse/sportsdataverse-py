@@ -48,7 +48,7 @@ def _claims(frame: pl.DataFrame, column: str, expected: dict[str, str]) -> dict[
 def _calendar(schedule: pl.DataFrame) -> dict[tuple[str, str, dt.date | None], list[dict]]:
     rows: dict[tuple[str, str, dt.date | None], list[dict]] = defaultdict(list)
     fields = ["team_id", "opponent_id", "game_date", "detail", "contest_id", "home_score", "away_score"]
-    extra = ("team", "opponent", "home", "away", "opponent_espn_team_id")
+    extra = ("team", "opponent", "home", "away", "opponent_espn_team_id", "is_neutral", "attendance")
     fields.extend(name for name in extra if name in schedule.columns)
     for row in schedule.select(fields).iter_rows(named=True):
         team, opponent = id_text(row["team_id"]), id_text(row["opponent_id"])
@@ -83,6 +83,43 @@ def _dispute(home: list[dict], away: list[dict], a: str, b: str) -> str | None:
     return None
 
 
+def _corroborate(home: dict, away: dict, listings: dict[str, list[dict]], season: int) -> str | None:
+    """Only add cancellation context when both calendar entries agree with school records."""
+    for row in (home, away):
+        records = listings.get(_id(row["team_id"]), [])
+        if len(records) != 1:
+            return "school_listing_count"
+        listing = records[0]
+        if listing.get("team") != row["team"]:
+            return "school_listing_name"
+        if "season_ncaa" in listing and listing["season_ncaa"] != f"{season - 1}-{season % 100:02}":
+            return "school_listing_season"
+        if "is_neutral" in row and type(row["is_neutral"]) is not bool:
+            return "venue_conflict"
+        if row.get("attendance") not in (None, 0, "0") or isinstance(row.get("attendance"), bool):
+            return "attendance_recorded"
+    return "venue_conflict" if home.get("is_neutral") != away.get("is_neutral") else None
+
+
+def _dependencies(missing: dict[str, list[str]], blocked: dict[str, set[str]]) -> dict:
+    """Report prerequisites for investigation, without assuming any restored game link."""
+    by_game: dict[str, list[str]] = defaultdict(list)
+    for team, games in missing.items():
+        for game in set(games):
+            by_game[game].append(team)
+    single: dict[str, list[str]] = defaultdict(list)
+    paired: dict[str, list[str]] = defaultdict(list)
+    other = {}
+    for game, teams in sorted(by_game.items()):
+        if game in blocked:
+            other[game] = {"missing": sorted(teams), "unresolved": sorted(blocked[game])}
+        elif len(teams) == 1:
+            single[teams[0]].append(game)
+        else:
+            paired[",".join(sorted(teams))].append(game)
+    return {"one_school": dict(single), "school_pairs": dict(paired), "other_blockers": other}
+
+
 def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame, schedule: pl.DataFrame) -> dict:
     for frame in (teams, schedule):
         if set(frame["season"].cast(pl.String)) != {str(season)} or set(frame["league"]) != {league}:
@@ -95,8 +132,13 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
     listed = _claims(teams, "ncaa_team_id", expected)
     scheduled = _claims(schedule, "team_id", expected)
     calendar = _calendar(schedule)
+    listings: dict[str, list[dict]] = defaultdict(list)
+    for row in teams.iter_rows(named=True):
+        if school := id_text(row["ncaa_team_id"]):
+            listings[school].append(row)
     missing: dict[str, list[str]] = defaultdict(list)
     conflicts, unknown, cancellations, bad_games = set(), set(), [], []
+    blocked: dict[str, set[str]] = defaultdict(set)
     sources = {}
     disputed = {}
     candidates: dict[tuple[str, str, dt.date], list[str]] = defaultdict(list)
@@ -112,12 +154,14 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
         for team in (a, b):
             if team not in expected:
                 unknown.add(team)
+                blocked[game].add(team)
                 continue
             pair = (listed.get(team, "absent"), scheduled.get(team, "absent"))
             if pair == ("absent", "absent"):
                 missing[team].append(game)
             elif pair != ("matched", "matched"):
                 conflicts.add(team)
+                blocked[game].add(team)
                 sources[team] = {"teams": pair[0], "schedules": pair[1]}
         if a not in expected or b not in expected:
             continue
@@ -127,6 +171,8 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
             candidates[(min(a, b), max(a, b), date)].append(game)
             undated = (expected[a], expected[b], None) in calendar or (expected[b], expected[a], None) in calendar
             reason = "invalid_date" if undated else _dispute(home_rows, away_rows, a, b)
+            if not reason and not {a, b} & conflicts:
+                reason = _corroborate(home_rows[0], away_rows[0], listings, season)
             if reason or {a, b} & conflicts:
                 disputed[game] = reason or "school_conflict"
     for games in candidates.values():
@@ -138,6 +184,7 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
         "missing_schools": [
             {"espn": team, "ncaa": expected[team], "games": sorted(games)} for team, games in sorted(missing.items())
         ],
+        "school_dependencies": _dependencies(missing, blocked),
         "affected_games": len({game for games in missing.values() for game in games}),
         "school_sources": dict(sorted(sources.items())),
         "disputed_cancellations": dict(sorted(disputed.items())),

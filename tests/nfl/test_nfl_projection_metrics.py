@@ -66,7 +66,7 @@ def test_position_constants_availability_fitted_range():
     tried; the crosswalk was investigated and verified clean. QB is a
     winner-take-all position, so snap-derived availability folds benching /
     depth churn into QB unavailability. See the POSITION_CONSTANTS comment and
-    dev/nfl_projection/fit_availability.py.
+    tools/models/nfl_projection/fit_constants.py.
     """
     for pos in ["QB", "RB", "WR", "TE"]:
         base = get_position_constants(pos).base_availability

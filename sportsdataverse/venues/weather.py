@@ -878,8 +878,8 @@ def weather_forecast_as_issued(
     Raises:
         ValueError: An unknown model, a naive or pytz cutoff, an empty station or a lookback out
             of range.
-        AssetFetchError: IEM could not be reached, refused the request, or answered something that
-            is not its CSV.
+        AssetFetchError: IEM could not be reached, refused the request, or returned malformed CSV
+            or rows outside the requested station or model.
         RuntimeError: A returned row breaks the issued-before rule or came from another model (a
             bug or an upstream change; never expected).
 
@@ -948,7 +948,9 @@ def _mos_frame(station: str, model: str, cutoff: dt.datetime, lookback: dt.timed
         ],
         IEM_MOS_URL,
     )
-    foreign = typed.filter(pl.col("model") != model)["model"].unique().to_list()
+    if typed.filter(pl.col("station").ne_missing(station)).height:
+        raise AssetFetchError(f"{_where(IEM_MOS_URL)} answered rows outside station={station}")
+    foreign = typed.filter(pl.col("model").ne_missing(model))["model"].unique().to_list()
     if foreign:
         raise AssetFetchError(f"{_where(IEM_MOS_URL)} answered {foreign} rows to a model={model} request")
     return typed.filter(pl.col("runtime") >= cutoff - lookback).with_columns(

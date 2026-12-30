@@ -107,3 +107,28 @@ def test_partial_passer_state_preserves_other_evidence_without_claiming_uniquene
     assert bad["match"] == "invalid_evidence" and "Incomplete ESPN pass state" in bad["issue"]
     assert good["match"] == "incomplete_panel"
     assert good["candidates"][0]["passer"] == "NEAL, Riley"
+
+
+def test_game_coverage_exposes_whole_games_and_equal_count_swaps():
+    panel = pl.read_parquet(TESTS / "fixtures/game_story/espn_cfb_pbp_games.parquet").select("season", "game_id", "id")
+    first, second, third = panel.sort("game_id", "id").partition_by("game_id")
+    before = pl.concat([first, second.head(3)])
+    after = pl.concat([second.slice(1, 3), third])
+    changes = _college_plays(before, after.reverse(), 2024)["game_coverage"]
+    assert changes == [
+        dict(game_id=401628319, status="game_missing", added=0, removed=168, shared=0),
+        dict(game_id=401628333, status="equal_count_swap", added=1, removed=1, shared=2),
+        dict(game_id=401628337, status="game_added", added=175, removed=0, shared=0),
+    ]
+    replaced = _college_plays(second.head(4), second.tail(4), 2024)
+    assert replaced["game_coverage"][0]["status"] == "all_keys_replaced"
+    assert _college_plays(first, first.reverse(), 2024)["game_coverage"] == []
+
+
+def test_null_swaps_do_not_net_out_on_shared_plays():
+    rows = _snapshot()
+    before = rows.with_columns(text=pl.when(pl.col("id") != rows["id"][0]).then("text"))
+    after = rows.with_columns(text=pl.when(pl.col("id") != rows["id"][1]).then("text"))
+    report = _college_plays(before, after.reverse().slice(1), 2015)
+    assert report["field_transitions"] == {"text": {"lost": 1, "filled": 1, "edited": 0}}
+    assert report["game_coverage"][0]["status"] == "changed_count"
