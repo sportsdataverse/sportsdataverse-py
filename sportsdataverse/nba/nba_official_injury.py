@@ -290,7 +290,10 @@ def _finish(rows: list[dict[str, Any]], report_time: dt.datetime | None) -> pl.D
     for r in rows:
         c = r["cells"]
         if c.get("game_date") and c["game_date"] != last.get("game_date"):
-            last.clear()  # no team, matchup or tip time carries into a different slate
+            # A new date names its own matchup and team. The time still carries: the report leaves it blank when it
+            # repeats the one above, across dates too (TOR@PHX of 2026-05-19, printed under a 10:00 game of the 18th).
+            last.pop("matchup", None)
+            last.pop("team", None)
         if "matchup" in c and "team" not in c:
             last.pop("team", None)  # a new game restarts the team
         for k in _CARRY:
