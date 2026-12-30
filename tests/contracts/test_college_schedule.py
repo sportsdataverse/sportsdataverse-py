@@ -130,3 +130,27 @@ def test_one_ncaa_cancellation_cannot_explain_two_espn_finals(tmp_path):
     scope = _review(tmp_path, capture)
     assert scope["disputed_cancellations"] == {"401823071": "multiple_finals", "401824238": "multiple_finals"}
     assert scope["canceled_by_both"] == []
+
+
+@pytest.mark.parametrize(
+    "table,field,value,reason",
+    [
+        ("teams", "team", "Lehigh", "school_listing_name"),
+        ("teams", "season_ncaa", "2024-25", "school_listing_season"),
+        ("schedules", "is_neutral", True, "venue_conflict"),
+        ("schedules", "is_neutral", None, "venue_conflict"),
+        ("schedules", "attendance", 1, "attendance_recorded"),
+        ("teams", None, None, "school_listing_count"),
+    ],
+)
+def test_cancellation_context_requires_independent_school_and_venue_agreement(tmp_path, table, field, value, reason):
+    capture = json.loads(CAPTURE.read_bytes())
+    rows = capture[table]
+    if field:
+        rows[0][field] = value
+    else:
+        rows.append(rows[0].copy())
+    scope = _review(tmp_path, capture)
+    assert scope["disputed_cancellations"] == {"401823071": reason}
+    assert scope["affected_games"] == 10
+    assert scope["canceled_by_both"] == []

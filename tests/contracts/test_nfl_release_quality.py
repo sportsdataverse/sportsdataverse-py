@@ -116,3 +116,36 @@ def test_game_without_win_probabilities_needs_review_even_when_unchanged(tmp_pat
     assert report["review_required"]
     assert report["quality"]["after"]["no_valid_wp"] == ["2024_01_ARI_BUF"]
     assert _check_same(frame.drop("wp"), tmp_path)["review_required"]
+
+
+@pytest.fixture
+def overtime() -> pl.DataFrame:
+    return pl.read_parquet(_ROOT / "nfl_model_pbp_2024.parquet").filter(
+        (pl.col("game_id") == "2024_01_LA_DET") & (pl.col("play_id") >= 4265)
+    )
+
+
+def test_overtime_wp_keeps_unscored_end_markers_separate(overtime, tmp_path):
+    report = _check_same(overtime, tmp_path)
+    assert not report["review_required"]
+    assert report["quality"]["after"]["overtime_wp"] == {"2024_01_LA_DET": {"scored": 9, "unclassified": 1}}
+
+
+@pytest.mark.parametrize("value", [None, float("nan"), -1.0])
+def test_regulation_cannot_hide_a_failed_overtime_model(overtime, tmp_path, value):
+    failed = overtime.with_columns(wp=pl.when(pl.col("qtr") == 5).then(pl.lit(value)).otherwise("wp"))
+    report = _check_same(failed, tmp_path)
+    quality = report["quality"]["after"]
+    assert report["review_required"] and not quality["no_valid_wp"]
+    assert quality["no_valid_overtime_wp"] == ["2024_01_LA_DET"]
+    assert quality["overtime_wp"]["2024_01_LA_DET"]["missing" if value is None else "invalid"] == 9
+
+
+def test_partial_overtime_gap_and_missing_play_type_are_visible(overtime, tmp_path):
+    damaged = overtime.with_columns(wp=pl.when(pl.col("play_id") != 4368).then("wp"))
+    report = _check_same(damaged, tmp_path)
+    assert report["review_required"]
+    quality = report["quality"]["after"]
+    assert not quality["no_valid_overtime_wp"]
+    assert quality["examples"]["missing_overtime_wp"] == [{"game_id": "2024_01_LA_DET", "play_id": 4368}]
+    assert _check_same(overtime.drop("play_type"), tmp_path)["quality"]["after"]["issues"]["overtime_play_type"] == 10

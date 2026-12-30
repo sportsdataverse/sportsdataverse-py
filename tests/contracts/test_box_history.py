@@ -40,6 +40,8 @@ def test_missing_week_cannot_reuse_local_reports(tmp_path: Path):
     result = collect([run], audit, tmp_path)
     entry = result["runs"][0]
     assert entry["unverified"] == "missing box-report-50892489224"
+    assert entry["run_issues"] == ["run_not_successful", "invalid_updated_at"]
+    assert result["ineligible_runs"] == [run["id"]]
     assert entry["attempt"] == 1 and entry["workflow"] == run["path"]
     assert entry["expected_report"] == "box-report-50892489224"
     assert entry["expected_details"] == "box-audit-50892489224-1"
@@ -489,3 +491,26 @@ def test_failed_grades_cannot_claim_partial_results_or_invalid_counts(weekly_box
     ):
         with pytest.raises(ValueError, match="grade"):
             _check_sources({"ESPN NFL players": {"levels": {"player": levels["player"] | damage}}})
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        ({"head_sha": "f1e43b2"}, "invalid_revision"),
+        ({"conclusion": "failure"}, "run_not_successful"),
+        ({"created_at": "2026-12-21"}, "invalid_created_at"),
+        ({"updated_at": "2026-12-21T20:31:33"}, "invalid_updated_at"),
+        ({"updated_at": "2026-12-21T20:31:32Z"}, "reversed_run_times"),
+    ],
+)
+def test_history_identifies_unusable_attempt_metadata(change, problem):
+    from tools.validation.box_history import _run_issues
+
+    run = dict(
+        head_sha="f1e43b2fce927b68f0dbc5130d78bf8d5abe3533",
+        created_at="2026-12-21T20:31:33Z",
+        updated_at="2026-12-21T20:31:33+00:00",
+        conclusion="success",
+    )
+    assert not _run_issues(run)
+    assert _run_issues({**run, **change}) == [problem]
