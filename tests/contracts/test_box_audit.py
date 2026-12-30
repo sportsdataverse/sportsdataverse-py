@@ -784,3 +784,26 @@ def test_bounds_find_shared_errors_without_inventing_counts(league):
         qa.audit(box, box, [made], at_most=[(made, attempt)])
     with pytest.raises(ValueError, match="Bounds"):
         qa.audit(box, box, [made], nonnegative=[made, made])
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba", "mbb", "wbb"])
+def test_totals_require_every_term_and_use_exact_arithmetic(league):
+    frame = pl.read_parquet(FIX / f"{league}_team_box.parquet")
+    fields = ["team_score", "field_goals_made", "three_point_field_goals_made", "free_throws_made"]
+    total, fg, three, ft = fields
+    rule = [total, fg, fg, three, ft]
+
+    def run(data):
+        return qa.audit(data, data, fields, sums=[rule])
+
+    assert run(frame).is_empty()
+    bad = run(frame.with_columns(team_score=pl.col(total) + 1))
+    assert set(bad["kind"]) == {"rebuilt_equation", "official_equation"}
+    assert all(int(a) == int(b) + 1 for a, b in bad.select("rebuilt", "official").iter_rows())
+    partial = run(frame.with_columns(free_throws_made=pl.lit(None)))
+    assert "official_equation_unverified" in partial["kind"]
+    huge = run(frame.with_columns(field_goals_made=pl.lit(2**62)))
+    assert all(int(v) >= 2**63 for v in huge["official"])
+    for rules in ([rule, rule], [[total, fg, total]], [[total, fg]]):
+        with pytest.raises(ValueError):
+            qa.audit(frame, frame, fields, sums=rules)

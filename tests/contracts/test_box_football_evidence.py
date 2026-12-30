@@ -339,3 +339,23 @@ def test_receiver_gap_requires_a_replayed_signed_credit(plays, tmp_path):
         pl.concat([plays, plays]),
     ):
         assert not witnesses(frame)[4430878]["play_count"]
+
+
+def test_receiver_change_requires_retained_live_completion(plays):
+    from tools.validation.box_football_evidence import _receiver_moves
+
+    changed = plays.with_columns(receiver_player_id=pl.lit(3912547))
+    (move,) = _receiver_moves(plays, changed.reverse(), 26)["moves"]
+    assert move == dict(
+        play_id=40187265686, previous=4430878, current=3912547, before_yards=13, after_yards=13, same_gain=True
+    )
+    damaged = changed.with_columns(yds_receiving=pl.lit(11))
+    assert not _receiver_moves(plays, damaged, 26)["moves"][0]["same_gain"]
+    for rows in (
+        changed.with_columns(penalty_no_play=pl.lit(True)),
+        pl.concat([changed, changed]),
+        changed.with_columns(completion=pl.lit(None)),
+    ):
+        assert _receiver_moves(plays, rows, 26)["only_before"] == 1
+    assert _receiver_moves(plays, changed.drop("completion"), 26)["status"] == "unavailable"
+    assert not _receiver_moves(plays, changed, 1)["moves"]

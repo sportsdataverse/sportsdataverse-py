@@ -1052,6 +1052,60 @@ def _marked_steps(changes: pl.DataFrame, games: pl.DataFrame) -> dict:
     }
 
 
+def _score_dips(plays: pl.DataFrame) -> dict:
+    """Find a temporarily lower scoreboard restored with no intervening scoring tag."""
+    missing = sorted({"period_number", "scoring_play"} - set(plays.columns))
+    if missing:
+        return dict(status="unavailable", missing=missing)
+    scores = ["home_score", "away_score"]
+    period = ["game_id", "period_number"]
+    ordered = plays.sort("game_id", "game_play_number")
+    continuous = (_unique_credits() & _valid_key(period) & pl.all_horizontal(pl.col(scores) >= 0)).fill_null(False)
+    boundary = (
+        ~continuous
+        | ~continuous.shift()
+        | pl.any_horizontal(pl.col([*period, *scores]) != pl.col([*period, *scores]).shift())
+        | (pl.col("game_play_number").cast(pl.Int128).diff() != 1)
+    ).fill_null(True)
+    runs = (
+        ordered.with_columns(run=boundary.cast(pl.UInt64).cum_sum(), usable=continuous)
+        .group_by("run", maintain_order=True)
+        .agg(
+            pl.col([*period, *scores]).first(),
+            start=pl.col("game_play_number").first(),
+            end=pl.col("game_play_number").last(),
+            trusted=pl.col("usable").all(),
+            unmarked=(~pl.col("scoring_play").fill_null(True)).all(),
+            first_unmarked=~pl.col("scoring_play").first().fill_null(True),
+        )
+    )
+    adjacent = pl.col("start").cast(pl.Int128) - pl.col("end").shift().cast(pl.Int128) == 1
+    joined = (
+        adjacent
+        & pl.col("trusted")
+        & pl.col("trusted").shift()
+        & pl.all_horizontal(pl.col(period) == pl.col(period).shift())
+    )
+    restored = pl.all_horizontal(pl.col(scores).shift() == pl.col(scores).shift(-1))
+    lower = pl.all_horizontal(pl.col(scores) <= pl.col(scores).shift()) & pl.any_horizontal(
+        pl.col(scores) < pl.col(scores).shift()
+    )
+    evidence = (
+        runs.select(
+            *period,
+            "start",
+            "end",
+            restore=pl.col("start").shift(-1),
+            home_loss=pl.col("home_score").shift().cast(pl.Int128) - pl.col("home_score"),
+            away_loss=pl.col("away_score").shift().cast(pl.Int128) - pl.col("away_score"),
+            dip=joined & joined.shift(-1) & lower & restored & pl.col("unmarked") & pl.col("first_unmarked").shift(-1),
+        )
+        .filter("dip")
+        .drop("dip")
+    )
+    return dict(windows=evidence.height, sample=evidence.head(10).to_dicts())
+
+
 def _score_transitions(plays: pl.DataFrame, games: pl.DataFrame) -> dict:
     """Locate feed corrections separately from terminal score agreement.
 
@@ -1087,6 +1141,7 @@ def _score_transitions(plays: pl.DataFrame, games: pl.DataFrame) -> dict:
         "reasons": {key: int(review[key].sum()) for key in reasons},
         "sample": review.select(*fields, "home_change", "away_change", *reasons).head(10).to_dicts(),
         "markers": _marked_steps(changes, games),
+        "temporary_dips": _score_dips(plays),
     }
 
 
