@@ -209,22 +209,33 @@ def _play_by_play_v3_result_set(game: dict) -> dict:
     """Synthesize a ``PlayByPlay`` result set from a ``playbyplayv3`` ``game`` block.
 
     Each action becomes a row, led by the game's scalar fields (``gameId``); an action's own
-    field of the same name (``videoAvailable``) wins. Nested values are JSON-stringified.
+    field of the same name (``videoAvailable``) wins. Nested values are JSON-stringified. The assister, blocker and
+    stealer of :func:`~sportsdataverse.nba.nba_pbp_roles.play_roles` follow the feed's own fields; a field the
+    feed sends under one of those names is kept as sent.
 
     Args:
         game: The dict under the payload's ``game`` key.
 
     Returns:
-        A result-set dict (``name``/``headers``/``rowSet``).
+        A result-set dict (``name``/``headers``/``rowSet``, and the role columns' ``dtypes``).
     """
+    from sportsdataverse.nba.nba_pbp_roles import ROLE_COLUMNS, play_roles
+
     meta = {k: v for k, v in game.items() if not isinstance(v, (dict, list))}
+    actions = [a for a in game["actions"] if isinstance(a, dict)]
     rows = [
-        {**meta, **{k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in a.items()}}
-        for a in game["actions"]
-        if isinstance(a, dict)
+        {**meta, **{k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in a.items()}} for a in actions
     ]
     headers = list(dict.fromkeys([*meta, *(k for r in rows for k in r)]))
-    return {"name": "PlayByPlay", "headers": headers, "rowSet": [[r.get(h) for h in headers] for r in rows]}
+    roles = [c for c in ROLE_COLUMNS if c not in headers] if rows else []
+    cells = play_roles(actions).select(roles).rows() if roles else [()] * len(rows)
+    return {
+        "name": "PlayByPlay",
+        "headers": [*headers, *roles],
+        "rowSet": [[*(r.get(h) for h in headers), *role] for r, role in zip(rows, cells, strict=True)],
+        # a game without a block still has the columns' types
+        "dtypes": {underscore(c): ROLE_COLUMNS[c] for c in roles},
+    }
 
 
 def _boxscore_v3_result_sets(box: dict) -> list:
@@ -458,7 +469,8 @@ def _to_frame(rs: dict) -> pl.DataFrame:
     """Convert a single result-set dict to a polars DataFrame.
 
     Args:
-        rs: A dict with ``headers`` (list of str) and ``rowSet`` (list of lists).
+        rs: A dict with ``headers`` (list of str) and ``rowSet`` (list of lists), and optionally ``dtypes``
+            (snake_cased column name to dtype) for the columns this module adds.
 
     Returns:
         A polars DataFrame with snake_cased column names (alternate spellings in
@@ -500,7 +512,9 @@ def _to_frame(rs: dict) -> pl.DataFrame:
             # rowSet — and the except below would silently turn a 3k-row
             # payload into an empty frame (observed: WNBA 1998 leaguegamelog,
             # PLUS_MINUS null until late in the season).
-            return pl.DataFrame(norm, schema=headers, orient="row", infer_schema_length=None)
+            return pl.DataFrame(
+                norm, schema=headers, schema_overrides=rs.get("dtypes"), orient="row", infer_schema_length=None
+            )
         except (TypeError, ValueError, pl.exceptions.PolarsError) as exc:  # e.g. duplicate headers
             _warn_schema_drift(f"parse_nba_stats_result_sets: {rs.get('name', 'resultSet')}.rowSet", exc)
     return pl.DataFrame(schema=dict.fromkeys(headers, pl.Utf8))

@@ -1359,6 +1359,7 @@ files = [
     "sportsdataverse/nba/nba_box_prior.py",
     "sportsdataverse/nba/nba_reml_rapm.py",
     "sportsdataverse/nba/nba_pbp_canonical.py",
+    "sportsdataverse/nba/nba_pbp_roles.py",
     "sportsdataverse/nba/nba_current_impact.py",
     "sportsdataverse/nba/nba_stat_memory.py",
     "sportsdataverse/wnba/wnba_current_impact.py",
