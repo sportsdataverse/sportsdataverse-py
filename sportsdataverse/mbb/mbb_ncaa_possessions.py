@@ -166,15 +166,15 @@ from sportsdataverse.mbb.mbb_ncaa_models import (
 __all__ = [
     "ConcurrentClump",
     "PossState",
-    "lineup_as_raw_clumps",
+    "assign_to_right_lineup",
+    "calculate_possessions",
+    "calculate_possessions_by_event",
+    "calculate_stats",
     "concurrent_event_handler",
     "count_matching",
-    "calculate_stats",
-    "calculate_possessions_by_event",
-    "calculate_possessions",
+    "lineup_as_raw_clumps",
     "lineup_balancer",
     "lineup_fixer",
-    "assign_to_right_lineup",
 ]
 
 DirFn = Callable[[RawGameEvent], str | None]
