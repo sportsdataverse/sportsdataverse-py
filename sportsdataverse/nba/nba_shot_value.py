@@ -792,7 +792,7 @@ def nba_shot_value(
         * `nba_api <https://github.com/swar/nba_api>`_ -- NBA/WNBA (Python)
         * `hoopR <https://hoopR.sportsdataverse.org>`_ -- men's basketball (R)
     """
-    scored, league_avgs = _fetch_scored(player_ids, season, league_id)
+    scored, _ = _fetch_scored(player_ids, season, league_id)
     out: dict[str, pl.DataFrame] = {
         "shots": scored,
         "talent": shooter_talent(scored, league_id=league_id),

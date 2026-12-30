@@ -297,8 +297,8 @@ this module was already importing it (the ``calc_player_weights``/
 from __future__ import annotations
 
 import math
-from collections.abc import Iterator
-from typing import Any, Callable, Literal, NamedTuple, TypedDict, cast
+from collections.abc import Callable, Iterator
+from typing import Any, Literal, NamedTuple, TypedDict, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -450,7 +450,7 @@ def _get_val_for_key(field: Any, value_key: ValueKey) -> float:
     candidate = field.get(value_key)
     if candidate is None:
         candidate = field.get("value")
-    return candidate if candidate else 0.0
+    return candidate or 0.0
 
 
 def _baseline_by_column(
@@ -660,7 +660,7 @@ def _removed_players(
     )
     # NOTE (landmine 3): falsy-coalesce on the *product*, not a per-factor guard.
     removal_product = removal_pct * total_lineups
-    removal_threshold = removal_product if removal_product else 1.0
+    removal_threshold = removal_product or 1.0
 
     removed_players: dict[str, list[Any]] = {}
     for p in players:
@@ -836,7 +836,7 @@ def _get_strong_weight(prior: RapmPriorInfo, maybe_adaptive_fallback: float | No
     """
     if prior["strong_weight"] >= 0:
         return prior["strong_weight"]
-    return maybe_adaptive_fallback if maybe_adaptive_fallback else 0.0
+    return maybe_adaptive_fallback or 0.0
 
 
 def calc_player_weights(ctx: RapmPlayerContext) -> list[NDArray[np.float64]]:
@@ -2073,7 +2073,7 @@ def _rating_offset(
     key = f"{prefix}_{partial_field}"
     avg = stats_averages.get(key)
     value = avg.get("value") if isinstance(avg, dict) else None
-    return value if value else _get_val_for_key(ctx["team_info"].get(key), read_key)
+    return value or _get_val_for_key(ctx["team_info"].get(key), read_key)
 
 
 def _rapm_field_values(
@@ -2304,8 +2304,8 @@ def _calc_player_correlations(weight_matrix: NDArray[np.float64], ctx: RapmPlaye
             vecj = weight_matrix_t[j]
             meani = weight_means[i]
             meanj = weight_means[j]
-            sqi = squares[i] if squares[i] else 1.0
-            sqj = squares[j] if squares[j] else 1.0
+            sqi = squares[i] or 1.0
+            sqj = squares[j] or 1.0
             numerator = float(np.sum((veci - meani) * (vecj - meanj)))
             correl_matrix[j, i] = numerator / (sqi * sqj)
             correl_matrix[i, j] = correl_matrix[j, i]
@@ -2321,14 +2321,10 @@ def _variance_decomposition(
     # A short window has one singular value per lineup, not per player.
     sorted_q_with_index = sorted((value, index) for index, value in enumerate(q.tolist()))
 
-    # NOTE (landmine 13): `zip[0] || 0` / `zip[0] || 1` falsy-coalesce --
-    # not reachable via either oracle fixture (finite, well-conditioned
-    # singular values in both cases).
-    largest_eig = sorted_q_with_index[len(sorted_q_with_index) - 1][0] or 0.0
+    # Only positive singular values contribute a condition index (landmine 13).
+    largest_eig = sorted_q_with_index[-1][0] or 0.0
 
-    cond_indices_with_index = [
-        [largest_eig / (zi[0] if zi[0] else 1.0), zi[1] or 0] for zi in sorted_q_with_index if (zi[0] or 0) > 0
-    ]
+    cond_indices_with_index = [[largest_eig / value, index] for value, index in sorted_q_with_index if value > 0]
 
     lambda_inv_array = [(1.0 / (eig * eig)) if eig > 0 else 0.0 for eig in q]
 

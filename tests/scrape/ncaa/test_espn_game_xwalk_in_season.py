@@ -140,6 +140,10 @@ def test_real_2027_contests_match_without_schedule_pages(tmp_path, monkeypatch):
     frame = xwalk.build_season_xwalk(root, "mbb", 2027)
     got = {r["contest_id"]: (r["espn_game_id"], r["match_method"]) for r in frame.iter_rows(named=True)}
     assert got == _REAL_EXPECTED
+    counts = xwalk.summarize(frame)
+    assert counts["exact"] == counts["single_team"] == counts["unmatched"] == 1
+    assert counts["contests"] == 3
+    assert xwalk.parsed_schedule_side(root, "mbb", 2026).is_empty()
 
 
 def test_real_2027_stamp_backfills_and_clears_stale_ids(tmp_path, monkeypatch):

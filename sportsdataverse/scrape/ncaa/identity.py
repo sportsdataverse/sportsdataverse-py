@@ -165,8 +165,8 @@ PLAYER_COLUMNS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "pbp": (
         ("player_1", "player_1_id", "player_1_clean_name"),
         ("player_2", "player_2_id", "player_2_clean_name"),
-    )
-    + _ONCOURT_SPECS,
+        *_ONCOURT_SPECS,
+    ),
     "player_box": (("player", "player_id", "clean_name"),),
     "possessions": _ONCOURT_SPECS,
 }
