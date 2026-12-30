@@ -9,8 +9,10 @@ import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _box_sides, _misfiled_snaps, _prepare_plays, _refiled_snap
 
-# the injected line is a placeholder; test_default_odds_warn asserts the warning
-pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+# the injected line is a placeholder; test_default_odds_warn asserts the warning (x3a: its colon)
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:CFB game \d+\x3a no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+)
 
 FIX = Path(__file__).parent / "fixtures" / "snap_side"
 ODDS = {"gameSpread": 2.5, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": False}
