@@ -13,6 +13,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.nba import nba_pbp_constants as C
+from sportsdataverse.nba._untimed_overtime import restore_overtime_clock, set_overtime_clock
 from sportsdataverse.nba.nba_lineups import _fold_name, _parse_sub_in_name
 from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
 
@@ -804,6 +805,10 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     outgoing player's own shots, free throws, rebounds and turnovers at its clock, unless he comes back
     on at that clock).
 
+    A G League overtime with no clock (every play at ``PT00M00.00S``, as in nearly all since 2022-23) keeps the
+    provider's order and gets a null ``seconds_remaining``; one that counts down from 99:00 gets the seconds left
+    until its last play.
+
     Args:
         payload: Raw ``playbyplayv3`` dict from stats.nba.com.
         league_id: League identifier (default ``"00"`` for NBA). Currently unused;
@@ -863,7 +868,8 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         C.iso_clock_to_seconds(pl.col("clock")).alias("seconds_remaining"),
     )
 
-    return add_v3_descriptors(_event_order(_classify_events(_name_heave_blockers(df))))
+    df = set_overtime_clock(_classify_events(_name_heave_blockers(df)))
+    return add_v3_descriptors(restore_overtime_clock(_event_order(df)))
 
 
 def _name_heave_blockers(df: pl.DataFrame) -> pl.DataFrame:

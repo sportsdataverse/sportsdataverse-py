@@ -106,7 +106,8 @@ CONTEXT_SCHEMA: dict[str, pl.DataType] = {
 #: the canonical columns an adapter adds beside the descriptors (read here, dropped after)
 CANONICAL = ("_ord", "_period", "_sec", "_team", "_poss", "_offense", "_home_score", "_away_score")
 #: ... optional: ``_made_ft`` (default: never), ``_dist`` (shot distance in feet; default: unknown) and ``_pro``
-#: (a pro game; default: 12-minute quarters are pro, halves college, 10-minute quarters unknown)
+#: (a pro game; default: 12-minute quarters are pro, halves college, 10-minute quarters unknown) and ``_untimed``
+#: (an overtime play whose time is unknown, ``_sec`` telling only which plays share a moment; default: none)
 _DESCRIPTORS = (
     "is_field_goal",
     "is_made_shot",
@@ -340,13 +341,11 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
         for c in ("_sec", "_poss")
     }
     prior_kind = kind.forward_fill().shift(1).over(**_over())
-    putback = (
-        fga
-        & ~_true("is_assisted")
-        & (prior_kind == "oreb")
-        & (prior["_poss"] == pl.col("_poss"))
-        & ((prior["_sec"] - pl.col("_sec")) <= PUTBACK_SECONDS)
+    second_try = (fga & ~_true("is_assisted") & (prior_kind == "oreb") & (prior["_poss"] == pl.col("_poss"))).fill_null(
+        False
     )
+    soon = ((prior["_sec"] - pl.col("_sec")) <= PUTBACK_SECONDS).fill_null(False)
+    putback = pl.when(second_try & pl.col("_untimed")).then(None).otherwise(second_try & soon)
     clock = ("_period", "_sec")
     fouls_at_clock = _true("is_foul").cast(pl.Int32).sum().over(_G, *clock)
     own_fouls = _true("is_foul").cast(pl.Int32).sum().over(_G, *clock, "_team")
@@ -398,11 +397,11 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     margin = (pl.col("_home_score") - pl.col("_away_score")).forward_fill().shift(1).over(**_over()).fill_null(0)
     clutch = (
         (pl.col("_period") >= pl.col("_reg_periods"))
-        & (pl.col("_sec") <= CLUTCH_SECONDS)
+        & ((pl.col("_sec") <= CLUTCH_SECONDS) | pl.col("_untimed"))
         & (margin.abs() <= CLUTCH_MARGIN)
     )
     return ev.with_columns(
-        putback.fill_null(False).alias("is_putback"),
+        putback.alias("is_putback"),
         and_one.alias("is_and_one"),
         and_one_ft.alias("_and_one_ft"),
         heave.alias("is_end_period_heave"),
@@ -501,6 +500,7 @@ def possession_context(ev: pl.DataFrame) -> pl.DataFrame:
         possession columns are null on a row with no possession. ``is_and_one`` is null where the next free
         throw names no "n of m" (stats.ncaa.org's V1 text, and older ESPN college finals: "missed Free
         Throw."), and ``is_end_period_heave`` where a late shot has neither a type nor a distance, or no clock;
+        ``is_putback`` is null where ``_untimed`` hides how soon after its rebound a shot came;
         the other context Booleans are never null. The game-state columns' nulls are in
         :mod:`~sportsdataverse._basketball_game_state`.
 
@@ -518,6 +518,7 @@ def possession_context(ev: pl.DataFrame) -> pl.DataFrame:
         .with_columns(
             pl.lit(None, dtype=pl.Boolean).alias("_made_ft") if "_made_ft" not in ev.columns else pl.col("_made_ft"),
             pl.lit(None, dtype=pl.Float64).alias("_dist") if "_dist" not in ev.columns else pl.col("_dist"),
+            pl.lit(False).alias("_untimed") if "_untimed" not in ev.columns else pl.col("_untimed"),
             pl.col("_sec").cast(pl.Float64),
         )
         .sort(_G, "_ord")
@@ -738,7 +739,10 @@ def v3_possession_context(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.Da
 
     Returns:
         ``pbp`` in its row order with the columns appended; a row no possession covers (the period rows, the
-        opening jump ball) gets null possession columns. An empty ``pbp`` gets them typed and empty.
+        opening jump ball) gets null possession columns. An empty ``pbp`` gets them typed and empty. In a G League
+        overtime without a clock (null ``seconds_remaining``) what needs a time is null:
+        ``seconds_into_possession``, ``is_foul_to_give``, ``is_intentional_foul``, and ``is_putback`` on an
+        unassisted shot after an offensive rebound.
 
     Raises:
         ValueError: When a column the rules read is missing from either frame, the ``game_id`` dtypes differ, or
@@ -747,7 +751,10 @@ def v3_possession_context(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.Da
     pbp = pbp.drop(list(V3_CONTEXT_SCHEMA), strict=False)
     if pbp.is_empty():
         return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in V3_CONTEXT_SCHEMA.items())
-    return _attach(*_v3_events(pbp, possessions), V3_CONTEXT_SCHEMA)
+    indexed, ev = _v3_events(pbp, possessions)
+    out = _attach(indexed, ev, V3_CONTEXT_SCHEMA)
+    measured = ("seconds_into_possession", "is_foul_to_give", "is_intentional_foul")
+    return out.with_columns(pl.when(~ev["_untimed"]).then(pl.col(c)).alias(c) for c in measured)
 
 
 def _v3_score(col: str) -> pl.Expr:
@@ -759,6 +766,8 @@ def _v3_score(col: str) -> pl.Expr:
 
 def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """``pbp`` with its ``_ord`` and the canonical v3 rows for :func:`possession_context`."""
+    from sportsdataverse.nba._untimed_overtime import working_seconds  # not at import: it loads the NBA package
+
     span = ("start_order_index", "end_order_index")
     missing = [c for c in (_G, *span, "possession_number", "offense_team_id") if c not in possessions.columns]
     if missing:
@@ -787,9 +796,11 @@ def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFra
         right_on=[_G, "_oi"],
         how="left",
         maintain_order="left",
-    ).with_columns(
+    )
+    ev = ev.join(working_seconds(pbp), on=[_G, "order_index"], how="left", maintain_order="left").with_columns(
         pl.col("period").alias("_period"),
-        pl.col("seconds_remaining").alias("_sec"),
+        pl.coalesce("_working", "seconds_remaining").alias("_sec"),
+        pl.col("_working").is_not_null().alias("_untimed"),
         pl.col("team_id").cast(pl.Int64).alias("_team"),
         # v3 stamps the running score only on a scoring row: "" elsewhere, or "0" on both sides in pre-2017-18
         # payloads, which is never a real score (a make leaves one side at 1 or more). A free throw's shot_result

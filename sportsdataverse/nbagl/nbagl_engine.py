@@ -107,6 +107,11 @@ def nbagl_enhanced_pbp(
         ``team_id`` (Int64), ``person_id`` (Int64), ``is_substitution``
         (Boolean), and one Boolean flag per event type.
 
+        ``seconds_remaining`` is null in an overtime the league publishes without a clock (nearly
+        all since 2022-23, when overtime became a race to a target score): its plays keep their
+        order, and ``clock`` stays the feed's ``PT00M00.00S``. The few such overtimes that count
+        down from 99:00 give the seconds left until the winning score.
+
     Example:
         Quick start::
 
@@ -223,8 +228,10 @@ def nbagl_possessions(
     (play-by-play substitutions when the rotation is missing or malformed),
     then attaches the 5v5 lineups via
     :func:`~sportsdataverse.nba.nba_possessions.attach_possession_lineups`.
-    All transformation is performed by the shared ``nba/`` cores — no
-    G-League-specific logic.  Never raises on malformed payloads.
+    All transformation is performed by the shared ``nba/`` cores.  In an overtime
+    published without a clock (see :func:`nbagl_enhanced_pbp`), possessions and lineups
+    come from the order of the plays, and ``start_seconds_remaining`` /
+    ``end_seconds_remaining`` are null.  Never raises on malformed payloads.
 
     Args:
         game_id: G-League game identifier string (e.g. ``"2022400003"``).

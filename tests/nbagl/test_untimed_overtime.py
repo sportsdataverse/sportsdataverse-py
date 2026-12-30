@@ -1,0 +1,236 @@
+"""G League overtimes, on eight real games: 2:00 ones, ones without a clock, and ones that count down from 99:00.
+
+Capture notes: ``tests/fixtures/nbagl_engine/README.md``.
+"""
+
+import gzip
+import json
+import pathlib
+from typing import Any
+
+import polars as pl
+import pytest
+
+import sportsdataverse.nbagl.nbagl_engine as G
+from sportsdataverse._basketball_possession_context import v3_possession_context
+from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+from sportsdataverse.nba.nba_lineups import (
+    _on_court_rotation_else_pbp,
+    boxscore_home_away,
+    parse_rotation_resultsets,
+)
+from sportsdataverse.nba.nba_play_context import add_play_context, build_play_context_shots
+from sportsdataverse.nba.nba_possessions import build_possessions
+
+FIXTURES = pathlib.Path("tests/fixtures/nbagl_engine/overtime")
+TWO_MINUTES = ("2022100419", "2052100022")
+FROM_99 = {"2022200007": 167.0, "2022500001": 153.0}  # seconds played, the first clock less the last
+#: Overtime possessions, counted by reading each game's plays.
+NO_CLOCK = {"2052200047": 11, "2022400023": 15, "2052400011": 15, "2022500047": 14}
+GAMES = (*TWO_MINUTES, *FROM_99, *NO_CLOCK)
+SLOTS = [f"{side}_player_{i}" for side in ("home", "away") for i in range(1, 6)]
+OVERTIME = pl.col("period") > 4
+
+
+def _raw(gid: str, endpoint: str) -> dict[str, Any]:
+    return json.loads(gzip.decompress((FIXTURES / gid / f"{endpoint}.json.gz").read_bytes()))
+
+
+def _enhanced(gid: str) -> pl.DataFrame:
+    return enhanced_pbp_from_payload(_raw(gid, "playbyplayv3"), league_id="20")
+
+
+def _with_lineups(gid: str) -> pl.DataFrame:
+    enhanced, box = _enhanced(gid), _raw(gid, "boxscoretraditionalv3")
+    home, away = boxscore_home_away(box)
+    rotation = parse_rotation_resultsets(_raw(gid, "gamerotation"))
+    lineups = _on_court_rotation_else_pbp(enhanced, rotation, box, home_team_id=home, away_team_id=away, league_id="20")
+    return enhanced.join(lineups.select("order_index", *SLOTS), on="order_index", validate="1:1").sort("order_index")
+
+
+def _box_seconds(gid: str) -> dict[int, int]:
+    box = _raw(gid, "boxscoretraditionalv3")["boxScoreTraditional"]
+    players = [p for side in ("homeTeam", "awayTeam") for p in box[side]["players"] if p["statistics"]["minutes"]]
+    return {p["personId"]: _seconds(p["statistics"]["minutes"]) for p in players}
+
+
+def _seconds(clock: str) -> int:
+    minutes, seconds = clock.split(":")
+    return 60 * int(minutes) + int(seconds)
+
+
+def _floor_seconds(rows: pl.DataFrame) -> dict[int, float]:
+    """Seconds each player was on the floor, from the time between one play and the next."""
+    seconds: dict[int, float] = {}
+    plays = rows.to_dicts()
+    for play, following in zip(plays, plays[1:], strict=False):
+        if play["period"] == following["period"]:
+            for slot in SLOTS:
+                player = following[slot]
+                gone = play["seconds_remaining"] - following["seconds_remaining"]
+                seconds[player] = seconds.get(player, 0.0) + gone
+    return seconds
+
+
+@pytest.mark.parametrize("gid", GAMES)
+def test_possession_points_are_the_final_score_and_overtime_offense_alternates(gid: str) -> None:
+    possessions = build_possessions(_enhanced(gid))
+    box = _raw(gid, "boxscoretraditionalv3")["boxScoreTraditional"]
+    final = {box[side]["teamId"]: box[side]["statistics"]["points"] for side in ("homeTeam", "awayTeam")}
+    assert dict(possessions.group_by("offense_team_id").agg(pl.col("points").sum()).iter_rows()) == final
+    for _, overtime in possessions.filter(OVERTIME).group_by("period"):
+        offense = overtime.sort("possession_number")["offense_team_id"].to_list()
+        assert all(a != b for a, b in zip(offense, offense[1:], strict=False))
+
+
+@pytest.mark.parametrize(("gid", "count"), NO_CLOCK.items())
+def test_an_overtime_without_a_clock_has_its_possessions_and_no_time(gid: str, count: int) -> None:
+    enhanced = _enhanced(gid)
+    plays, possessions = enhanced.filter(OVERTIME), build_possessions(enhanced).filter(OVERTIME)
+    # the feed's order, but for the one free-throw repair 2052400011 needs in any period
+    moved = {"2052400011": ["sub_before_last_ft"]}.get(gid, [])
+    assert plays["order_repair"].drop_nulls().to_list() == moved
+    if not moved:
+        assert plays["action_id"].is_sorted()
+    assert plays["clock"].unique().to_list() == ["PT00M00.00S"]  # as the feed sent it
+    assert plays["seconds_remaining"].null_count() == plays.height
+    assert possessions.height == count
+    assert possessions["count_as_possession"].all()
+    for column in ("start_seconds_remaining", "end_seconds_remaining"):
+        assert possessions[column].null_count() == count
+    # regulation keeps its clock
+    assert enhanced.filter(~OVERTIME)["seconds_remaining"].null_count() == 0
+
+
+@pytest.mark.parametrize(("gid", "played"), FROM_99.items())
+def test_an_overtime_that_counts_down_from_99_minutes_ends_at_zero(gid: str, played: float) -> None:
+    plays = _enhanced(gid).filter(OVERTIME)
+    assert (plays["seconds_remaining"][0], plays["seconds_remaining"][-1]) == (played, 0.0)
+    assert plays["clock"][0] == "PT99M00.00S"
+
+
+@pytest.mark.parametrize("gid", GAMES)
+def test_overtime_lineups_are_full_and_hold_every_player_who_acts(gid: str) -> None:
+    rows = _with_lineups(gid).filter(OVERTIME)
+    assert rows.select(SLOTS).null_count().sum_horizontal().item() == 0
+    acts = rows.filter(
+        pl.col("event_type").is_in(["made_shot", "missed_shot", "free_throw", "rebound", "turnover", "foul"]),
+        pl.col("person_id").is_between(1, 1_600_000_000),  # not a team's own row
+    )
+    assert acts.height > 10
+    off = [r["description"] for r in acts.to_dicts() if r["person_id"] not in {r[s] for s in SLOTS}]
+    assert off == []
+
+
+@pytest.mark.parametrize("gid", ["2052100022", *FROM_99])
+def test_floor_time_is_the_box_score_to_the_second_where_overtime_has_a_clock(gid: str) -> None:
+    # 2022100419's rotation contradicts its substitutions in one of four overtimes, so it is not here
+    floor, box = _floor_seconds(_with_lineups(gid)), _box_seconds(gid)
+    assert floor.keys() == box.keys()
+    assert max(abs(floor[p] - box[p]) for p in box) < 1.0  # the box score has whole seconds
+
+
+def test_play_context_reads_an_overtime_without_a_clock() -> None:
+    enhanced = _enhanced("2022500047")
+    possessions = add_play_context(enhanced)
+    overtime = possessions.filter(OVERTIME)
+    assert overtime["seconds_to_first_play"].null_count() == overtime.height
+    for flag in ("is_transition_ctg", "is_heave_possession"):  # neither can be told without a time
+        assert not overtime[flag].any() and overtime[flag].null_count() == 0
+    shots = build_play_context_shots(possessions, enhanced).filter(OVERTIME)
+    assert shots["shot_context"].unique().to_list() == ["misc"]
+    assert shots["is_putback"].to_list() == [False] * shots.height  # no one shoots off his own rebound here
+    assert shots["is_second_chance_shot"].sum() == 1  # Edwards' layup after Goodwin's rebound
+
+
+@pytest.mark.parametrize(
+    ("gid", "trips"),
+    [
+        ("2052200047", ["shooting", "shooting", "shooting", "shooting"]),
+        ("2022400023", ["shooting"]),
+        ("2052400011", ["shooting", "bonus"]),
+        ("2022500047", ["shooting", "shooting"]),
+    ],
+)
+def test_free_throw_trips_of_an_overtime_without_a_clock(gid: str, trips: list[str]) -> None:
+    enhanced = _enhanced(gid)
+    rows = v3_possession_context(enhanced, build_possessions(enhanced)).filter(OVERTIME).sort("order_index")
+    shot = rows.filter(pl.col("is_free_throw")).group_by("ft_trip_id", maintain_order=True)
+    assert shot.agg(pl.col("ft_trip_kind").first())["ft_trip_kind"].to_list() == trips
+    for column in ("seconds_into_possession", "is_foul_to_give", "is_intentional_foul"):
+        assert rows[column].null_count() == rows.height
+
+
+def test_a_live_countdown_overtime_has_no_time_until_it_ends() -> None:
+    payload = _raw("2022500001", "playbyplayv3")
+    whole = enhanced_pbp_from_payload(payload, league_id="20").filter(OVERTIME)
+    actions = payload["game"]["actions"]
+    first = next(i for i, a in enumerate(actions) if a["period"] == 5)
+    for plays in (1, 5, 20):
+        payload["game"]["actions"] = actions[: first + plays]
+        live = enhanced_pbp_from_payload(payload, league_id="20").filter(OVERTIME)
+        assert live["seconds_remaining"].null_count() == live.height == plays
+        assert live["action_id"].to_list() == whole["action_id"].to_list()[:plays]
+
+
+def test_nbagl_possessions_attaches_lineups_to_an_overtime_without_a_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name, endpoint in (
+        ("_fetch_pbp", "playbyplayv3"),
+        ("_fetch_rotation", "gamerotation"),
+        ("_fetch_box", "boxscoretraditionalv3"),
+    ):
+        monkeypatch.setattr(G, name, lambda gid, endpoint=endpoint: _raw(gid, endpoint))
+    overtime = G.nbagl_possessions("2022500047").filter(OVERTIME)
+    players = [c for c in overtime.columns if c.startswith(("off_player_", "def_player_"))]
+    assert overtime.height == 14 and len(players) == 10
+    assert overtime.select(players).null_count().sum_horizontal().item() == 0
+
+
+def _regulation(gid: str) -> dict[str, Any]:
+    """The four timed quarters of a real game, numbered 5 to 8 so that they are read as overtimes."""
+    if gid in GAMES:
+        payload = _raw(gid, "playbyplayv3")
+    else:
+        payload = json.loads((FIXTURES.parent / gid / "playbyplayv3.json").read_text())
+    payload["game"]["actions"] = [
+        a | {"period": a["period"] + 4} for a in payload["game"]["actions"] if a["period"] < 5
+    ]
+    return payload
+
+
+def _possession_ends(enhanced: pl.DataFrame) -> dict[int, tuple[int, int]]:
+    """``{action_id of the last play: (offense, points)}`` of the possessions."""
+    ends = build_possessions(enhanced).join(
+        enhanced.select("order_index", "action_id"), left_on="end_order_index", right_on="order_index", validate="1:1"
+    )
+    return {r["action_id"]: (r["offense_team_id"], r["points"]) for r in ends.to_dicts()}
+
+
+@pytest.mark.parametrize("gid", ["2022400003", "2022400009", *GAMES])
+def test_taking_the_clock_out_of_a_timed_game_leaves_its_plays_and_possessions(gid: str) -> None:
+    """The working clock against the real one: about 200 possessions a game, whose times are known."""
+    timed = enhanced_pbp_from_payload(_with_real_clock(_regulation(gid)), league_id="20")
+    payload = _regulation(gid)
+    payload["game"]["actions"] = [a | {"clock": "PT00M00.00S"} for a in payload["game"]["actions"]]
+    untimed = enhanced_pbp_from_payload(payload, league_id="20")
+    assert untimed["seconds_remaining"].null_count() == untimed.height
+    assert untimed["action_id"].to_list() == timed["action_id"].to_list()
+
+    known, blind = (v3_possession_context(e, build_possessions(e)) for e in (timed, untimed))
+    for column in ("is_and_one", "ft_trip_kind"):
+        assert known[column].to_list() == blind[column].to_list()
+
+    real, worked = _possession_ends(timed), _possession_ends(untimed)
+    assert len(real) > 180
+    differ = {a for a in real.keys() | worked.keys() if real.get(a) != worked.get(a)}
+    # a heave's rebound at the buzzer ends nothing: a rule for a period that has a last second
+    seconds = dict(timed.select("action_id", "seconds_remaining").iter_rows())
+    late = {a for a in differ if seconds[a] <= 3.0}
+    assert len(late) <= 2
+    # 2022100419: a flagrant foul 2:30 before the end, between one free throw and the next
+    assert len(differ - late) == (2 if gid == "2022100419" else 0)
+
+
+def _with_real_clock(payload: dict[str, Any]) -> dict[str, Any]:
+    """The same game under an NBA id, whose periods are read by the clock the feed gives them."""
+    return payload | {"game": payload["game"] | {"gameId": "00" + payload["game"]["gameId"][2:]}}
