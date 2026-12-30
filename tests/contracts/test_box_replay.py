@@ -312,7 +312,7 @@ def test_four_week_gate_requires_every_game_replay(archive, tmp_path, monkeypatc
 
     monkeypatch.setattr(box_history, "SOURCES", box_report.SOURCES)
     # Use the captured full-week denominators, since one game may have all-zero stats.
-    data = json.loads((ROOT.parent / "ci/box-2026-12-24.json").read_bytes())
+    data = json.loads((Path(__file__).parents[1] / "fixtures/ci/box-2026-12-24.json").read_bytes())
     data["sources"] = {NAME: data["sources"][NAME]}
     run, audit = _delivery(archive)
     days = [date.fromisoformat(data["date"]) - timedelta(weeks=i) for i in range(4)]
