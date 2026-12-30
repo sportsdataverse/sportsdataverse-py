@@ -664,3 +664,12 @@ def test_side_assignment_requires_two_teams(kind, fixture, marker, reason):
     assert marker in page
     with pytest.raises(P._NotParsed, match=reason):
         P._page_record(kind, page.replace(marker, "missing-" + marker, 1))
+
+
+def test_player_links_use_path_not_query_or_fragment():
+    match = re.search(r"/players/(\d+)/", _html(REPORT))
+    assert match
+    path = match.group().rstrip("/")
+    assert P._id(f"{path}?view=stats", "players") == int(match[1])
+    assert P._id(f"/?redirect={path}/", "players") is None
+    assert P._id(f"/#{path}/", "players") is None

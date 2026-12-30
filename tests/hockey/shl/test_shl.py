@@ -330,3 +330,12 @@ def test_h2h_face_off_percentage_is_float():
     body = _load(FIXTURES / "statistics-v2__player-h2h-v2__ssgt_uuid__home_team_uuid__away_team_uuid.json")
     assert P.parse_shl_h2h(body).schema["match_stats_fo_perc"] == pl.Float64
     assert P.parse_shl_h2h(body, columns=cols).schema["match_stats_fo_perc"] == pl.Float64
+
+
+def test_fractional_event_id_cannot_alias_a_valid_event():
+    raw = _load(FIXTURES / "gameday__play-by-play__game_uuid.json")
+    expected = P.parse_shl_pbp(raw)
+    raw[0]["eventId"] += 0.5
+    actual = P.parse_shl_pbp(raw)
+    assert actual["event_id"].null_count() == expected["event_id"].null_count() + 1
+    assert actual.drop("event_id").equals(expected.drop("event_id"))

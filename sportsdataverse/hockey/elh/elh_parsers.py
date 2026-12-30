@@ -47,7 +47,7 @@ from __future__ import annotations
 from xml.etree.ElementTree import ParseError
 
 import re
-from typing import Any, Union
+from typing import Any, TypeAlias as _TypeAlias
 from collections.abc import Iterable
 
 import pandas as pd
@@ -66,7 +66,7 @@ __all__ = [
     "parse_elh_shots",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: _TypeAlias = pl.DataFrame | pd.DataFrame
 
 #: Scoreboard league key of the Tipsport extraliga.
 ELH_LEAGUE_ID = 101
@@ -210,7 +210,7 @@ ELH_SCHEMAS: dict[str, dict[str, Any]] = {
 }
 
 _INT = re.compile(r"-?\d+")
-_CLOCK = re.compile(r"(\d+):(\d{2})")
+_CLOCK = re.compile(r"(\d+):([0-5]\d)")
 _DMY = re.compile(r"(\d{2})-(\d{2})-(\d{4})")
 _GAME_KEY = re.compile(r"^match/\d+/full/(\d+)\.json$")
 _SIDES = (("home", "home"), ("visitor", "away"))

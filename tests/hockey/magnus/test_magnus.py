@@ -478,3 +478,15 @@ def test_the_documented_example_url_is_the_request_the_wrapper_sends(monkeypatch
         line.split("Example URL:", 1)[1].strip() for line in (fn.__doc__ or "").splitlines() if "Example URL:" in line
     )
     assert sent == [documented]
+
+
+def test_malformed_signed_scorer_does_not_drop_other_events():
+    raw = _load("rencontre__id@865.json")
+    expected = parse_magnus_pbp(raw)
+    scorer = raw["evenements"][0]["buteur"]
+    scorer["id"] = f"--{scorer['id']}"
+    assert parse_magnus_pbp(raw).equals(expected)  # Nested person still has the recorded id.
+    scorer["personne"]["id"] = scorer["id"]
+    actual = parse_magnus_pbp(raw)
+    assert actual.height == expected.height
+    assert actual["player_id"].null_count() == expected["player_id"].null_count() + 1
