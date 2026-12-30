@@ -174,6 +174,9 @@ unions them into one frame, one row per player per play type per split.
 `season_type` and `per_mode` are stamped from the file name when a file's
 rows do not carry them, so every row says which file it came from.
 
+Since 2024-25 stats.nba.com leaves a traded player's later team out of most play types (offensive `cut`, `misc`,
+`offrebound`, `spotup`, `transition`; defensive `isolation`, `prballhandler`, `spotup`): never sum them.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |

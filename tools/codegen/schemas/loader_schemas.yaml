@@ -21000,6 +21000,10 @@ load_ncaa_baseball_player_stats:
   type: String
 - name: season
   type: Int64
+- name: team
+  type: String
+- name: player_id
+  type: String
 load_ncaa_baseball_rosters:
 - name: team_id
   type: String
