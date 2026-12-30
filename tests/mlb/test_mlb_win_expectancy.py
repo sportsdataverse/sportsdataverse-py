@@ -1,5 +1,6 @@
 """Tests for the empirical win-expectancy table, per-play WE, WPA, and leverage."""
 
+import pandas as pd
 import polars as pl
 import pytest
 
@@ -178,3 +179,13 @@ def test_leverage_refuses_a_table_it_would_misread():
         leverage_index(states, table)
     with pytest.raises(ValueError, match="scheduled_innings"):
         leverage_index(states, table.drop("scheduled_innings"), results=results)
+
+
+def test_leverage_of_no_plays_is_an_empty_frame_of_the_type_asked_for():
+    states = pbp_base_out_states(_blowout_pbp())
+    table = build_we_table(states, _results_blowout())
+
+    assert leverage_index(states.clear(), table).schema == leverage_index(states, table).schema
+    as_pandas = leverage_index(states.clear(), table, return_as_pandas=True)
+    assert isinstance(as_pandas, pd.DataFrame)
+    assert list(as_pandas.columns) == leverage_index(states, table).columns
