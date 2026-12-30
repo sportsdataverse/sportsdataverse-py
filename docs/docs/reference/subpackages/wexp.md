@@ -15,7 +15,7 @@ The pregame win-expectancy harness for the NFL and college football: market orac
 | [EloConfig](wexp/models-and-calculators.md#EloConfig) | Tunable Elo parameters (all seeds, none sacred). |
 | [GSConfig](wexp/models-and-calculators.md#GSConfig) | Glickman-Stern state-space tunables (Axis A6; all seeds, none sacred). |
 | [VariantConfig](wexp/models-and-calculators.md#VariantConfig) | One point in the variation matrix (validated on construction). |
-| [VintageStore](wexp/models-and-calculators.md#VintageStore) | In-memory registry of vintage-keyed feature frames. |
+| [VintageStore](wexp/models-and-calculators.md#VintageStore) | In-memory registry of vintage-keyed feature snapshots. |
 | [append_results](wexp/models-and-calculators.md#append_results) | Append result rows to the append-only leaderboard parquet. |
 | [baseline_probs](wexp/models-and-calculators.md#baseline_probs) | Append baseline probability columns to a market-oracle frame. |
 | [brier_score](wexp/models-and-calculators.md#brier_score) | Mean squared error between predicted probabilities and binary outcomes. |

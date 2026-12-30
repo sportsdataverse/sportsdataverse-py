@@ -17,7 +17,7 @@ from collections import Counter
 from importlib import metadata
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 import polars as pl
 
@@ -161,7 +161,7 @@ def _game_key(game: str, season: int, source: str) -> tuple[int, str, str]:
     return int(match[1]), match[2], match[3]
 
 
-def _whole(value: Any) -> bool:
+def _whole(value: Any) -> TypeGuard[int | float]:
     return type(value) is int or (type(value) is float and value.is_integer())
 
 
@@ -214,9 +214,37 @@ def _valid_model(key: str, value: Any) -> bool:
     return type(value) in (int, float) and math.isfinite(value) and (limits is None or limits[0] <= value <= limits[1])
 
 
+_SNAP_FIELDS = ("down", "ydstogo", "yardline_100", "fixed_drive")
+
+
+def _snap_issues(row: dict[str, Any]) -> list[str]:
+    """Check supplied scrimmage context without requiring all columns on historical projections."""
+    if row.get("play_type") not in ("pass", "run", "qb_kneel", "qb_spike"):
+        return []
+    issues = []
+    down, distance, spot = row.get("down"), row.get("ydstogo"), row.get("yardline_100")
+    if "fixed_drive" in row and (not _whole(row["fixed_drive"]) or row["fixed_drive"] < 1):
+        issues.append("fixed_drive")
+    if "down" in row:
+        # Two-point plays have a null down and zero distance in the model file.
+        if down is None:
+            if _whole(distance) and distance > 0:
+                issues.append("missing_snap_down")
+        elif not _whole(down) or not 1 <= down <= 4:
+            issues.append("down")
+    if "ydstogo" in row and (not _whole(distance) or distance < 0 or (down is not None and distance == 0)):
+        issues.append("ydstogo")
+    if "yardline_100" in row:
+        if not _whole(spot) or not 1 <= spot <= 99:
+            issues.append("yardline_100")
+        elif _whole(distance) and distance > spot:
+            issues.append("distance_beyond_goal")
+    return issues
+
+
 def _quality(frame: pl.DataFrame, season: int, source: str) -> dict[str, Any]:
     """Inspect each file on its own so two identical bad values cannot establish parity."""
-    columns = (*_IDENTITY, "qtr", "play_type", *_CLOCKS, *_MODEL_LIMITS)
+    columns = (*_IDENTITY, "qtr", "play_type", *_SNAP_FIELDS, *_CLOCKS, *_MODEL_LIMITS)
     selected = [key for key in columns if key in frame]
     keys = {game: _game_key(game or "", season, source) for game in frame["game_id"].unique()}
     counts: Counter[str] = Counter()
@@ -230,7 +258,7 @@ def _quality(frame: pl.DataFrame, season: int, source: str) -> dict[str, Any]:
     for row in frame.select(*_KEYS, *selected).iter_rows(named=True):
         game = row["game_id"]
         week, away, home = keys[game]
-        issues = []
+        issues = _snap_issues(row)
         for key, expected in (("home_team", home), ("away_team", away)):
             if key in row and row[key] != expected:
                 issues.append(key)

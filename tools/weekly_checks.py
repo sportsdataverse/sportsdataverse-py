@@ -269,7 +269,24 @@ def coverage(
     """Infer the expected matrix from each scheduled attempt, never today's workflow."""
     observed: dict[int, dict] = {}
     checkouts: dict[int, dict] = {}
+    seen: set[tuple[int, str]] = set()
     for run, rows in reports:
+        if not has_attempt(run):
+            continue
+        current = runs.get(run["id"])
+        if (
+            current is None
+            or not has_attempt(current)
+            or any(current.get(k) != run.get(k) for k in ("id", "head_sha", "run_attempt", "event"))
+        ):
+            continue
+        key = run["id"], run["artifact"]
+        if key in seen:
+            # Two receipts for one shard are ambiguous, even if one is complete.
+            checkouts[run["id"]].pop(run["artifact"], None)
+            observed[run["id"]].pop(run["artifact"], None)
+            continue
+        seen.add(key)
         checkouts.setdefault(run["id"], {})[run["artifact"]] = run.get("checkout")
         observed.setdefault(run["id"], {})[run["artifact"]] = dict(Counter(row["status"] for row in rows))
     for run in runs.values():

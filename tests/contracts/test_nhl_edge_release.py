@@ -352,3 +352,26 @@ def test_fractional_five_on_five_shots_cannot_match_by_cast(tmp_path):
     page["savePctg5v5Details"]["shots"]["value"] += 0.25
     with pytest.raises(ValueError, match="capture type for shots_against_5v5"):
         review(path, "goalie", 2024, 2, _sidecar(tmp_path, source))
+
+
+def test_partial_goalie_rows_retain_a_diagnostic_without_relaxing_review(tmp_path, monkeypatch, capsys):
+    import sys
+    from tools.validation.nhl_edge_release import main
+
+    file = tmp_path / "goalies.parquet"
+    _, rows = _season("goalie")
+    rows.write_parquet(file)
+    monkeypatch.setattr(sys, "argv", ["nhl", "goalie", "2024", str(file), "--diagnose"])
+    assert main() == 0
+    assert json.loads(capsys.readouterr().out)["scope"] == "diagnostic_only"
+    first = rows.head(1).with_columns(pl.lit(None, dtype=pl.Int64).alias("shots_against"))
+    dup = rows.slice(1, 1)
+    pl.concat([first] + [dup] * 12).write_parquet(file)
+    assert main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["rows_checked"] == result["rejected_rows"] == 13
+    assert result["by_reason"]["duplicate identity"] == 12
+    assert result["missing_on_rejected_rows"]["shots_against"] == 1
+    assert len(result["sample"]) == 10 and result["sample"][0]["input_row"] == 0
+    with pytest.raises(ValueError):
+        review(file, "goalie", 2024, 2)

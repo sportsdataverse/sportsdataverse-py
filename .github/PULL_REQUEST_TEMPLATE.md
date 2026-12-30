@@ -35,7 +35,7 @@ tests should pass without it.
 - [ ] `SDV_PY_LIVE_TESTS=1 uv run pytest tests/<scope>/` passes (if data-touching)
 - [ ] `SDV_PY_NBA_STATS_LIVE=1 uv run pytest tests/<scope>/` passes from a residential IP (if it touches `nba_stats` / `wnba_stats` / `nbagl_stats`)
 - [ ] `uv run mypy` passes (new typed modules appended to the `[tool.mypy] files` ratchet; run it bare, since a path bypasses that list)
-- [ ] `uv run ruff check sportsdataverse/<modules>` passes
+- [ ] `uv run --frozen ruff check --no-fix sportsdataverse/ tests/ tools/` passes
 
 ## Breaking changes
 
