@@ -542,6 +542,7 @@ from sportsdataverse.cfb import load_ncaa_mfb_linescore as load_ncaa_mfb_linesco
 from sportsdataverse.cfb import load_ncaa_mfb_officials as load_ncaa_mfb_officials  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_pbp as load_ncaa_mfb_pbp  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_pbp_cfbfastr as load_ncaa_mfb_pbp_cfbfastr  # noqa: F401
+from sportsdataverse.cfb import load_ncaa_mfb_player_crosswalk as load_ncaa_mfb_player_crosswalk  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_player_defense as load_ncaa_mfb_player_defense  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_player_stats as load_ncaa_mfb_player_stats  # noqa: F401
 from sportsdataverse.cfb import load_ncaa_mfb_rosters as load_ncaa_mfb_rosters  # noqa: F401
@@ -921,6 +922,7 @@ __all__ = [
     "load_ncaa_mfb_officials",
     "load_ncaa_mfb_pbp",
     "load_ncaa_mfb_pbp_cfbfastr",
+    "load_ncaa_mfb_player_crosswalk",
     "load_ncaa_mfb_player_defense",
     "load_ncaa_mfb_player_stats",
     "load_ncaa_mfb_rosters",

@@ -258,9 +258,8 @@ class PropConfig:
     ``shrink_*`` are the EB kappas per stat family; ``pos_priors`` maps
     position -> stat -> league prior; ``proj_sds`` maps projected stat ->
     residual standard deviation (used for ``p_over``). Seeds are league
-    per-game averages; the fitted values were produced by
-    ``dev/nfl_prediction/fit_props.py``, a script that is lost (never
-    committed), so they are recorded but not reproducible.
+    per-game averages; ``tools/models/nfl_prediction/fit_props.py`` fits the
+    values, and shows that the shipped ones come out again.
     """
 
     shrink_pass: float
@@ -326,9 +325,8 @@ NFL_SUMMARY_PREDICTION: dict = {
 }
 
 PROP_CONSTANTS: Dict[str, PropConfig] = {
-    # LOST SCRIPT: dev/nfl_prediction/fit_props.py was never committed to any branch and is not on disk,
-    # so this value cannot be re-derived from the repository (docs/docs/architecture/model-lineage.md).
-    # Fitted by dev/nfl_prediction/fit_props.py on player_stats_2023.parquet:
+    # Fitted by tools/models/nfl_prediction/fit_props.py on player_stats_2023.parquet (rewritten 2026-12-30: the
+    # first script was never committed; every prior and kappa comes out again, the SDs to 0.5%):
     # priors = 2023 league per-game / per-opportunity means by position;
     # kappas = argmin of as-of next-week MAE over the plan grid {2,3,4,5,6,8,10}
     # (all three families argmin at 2; a sub-grid probe to 0.25 is shallowly

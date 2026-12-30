@@ -153,6 +153,7 @@ from sportsdataverse.nfl.nfl_play_text_cpoe import nfl_play_text_cpoe  # noqa: F
 from sportsdataverse.nfl.nfl_gamescript import nfl_game_script, team_game_pace
 from sportsdataverse.nfl.nfl_kicker_rating import env_adjusted_make_prob, nfl_kicker_rating
 from sportsdataverse.nfl.nfl_player_war import nfl_player_war
+from sportsdataverse.nfl.nfl_player_moves import nfl_player_moves
 from sportsdataverse.nfl.nfl_line_grades import (
     adjust_pressure_pairs,
     nfl_line_grades,

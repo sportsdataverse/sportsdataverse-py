@@ -84,6 +84,78 @@ import polars as pl
 build_nfl_players().filter(pl.col("position") == "QB").head()
 ```
 
+### nfl_player_moves {#nfl_player_moves}
+
+`nfl_player_moves(seasons: 'int | list[int] | bool | None' = None, *, espn: 'pl.DataFrame | None' = None, yahoo: 'pl.DataFrame | None' = None, players: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
+
+List NFL roster moves as one row per player and move, from ESPN's and Yahoo's feeds together.
+
+Reads the saved feeds (`load_nfl_espn_transactions` and `load_nfl_transactions`), splits ESPN's day entries into
+players and moves, drops Yahoo's second copy of a trade or claim, and joins the two where they report the same
+player, club and kind of move within three days (two weeks for a trade). A move only one feed has is kept. Coaches and
+staff, and rows with no date, are left out.
+
+`move` is one of `signed`, `re_signed`, `extended`, `tendered`, `reserve_future`,
+`signed_practice_squad`, `signed_from_practice_squad`, `elevated`, `activated`, `return_window`,
+`claimed`, `traded`, `waived`, `waived_injured`, `released`, `injured_reserve`,
+`injured_reserve_return`, `returned_to_practice_squad`, `physically_unable`,
+`non_football_injury`, `reserve_list`, `reverted`, `suspended`, `reinstated`, `retired`,
+`free_agent`, `contract_expired` or `other`.
+
+Neither feed is complete. ESPN's lists about three in four traded players, so use `load_nfl_trades` for trades.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int] \| bool \| None` | `None` | Seasons to read, as the starting year (2026 = 2026-27). `None` is the current one, `True` all. Not used for a feed passed in. |
+| `espn` | `DataFrame \| None` | `None` | A frame shaped like `load_nfl_espn_transactions()`, in place of reading it. |
+| `yahoo` | `DataFrame \| None` | `None` | A frame shaped like `load_nfl_transactions()`, in place of reading it. |
+| `players` | `DataFrame \| None` | `None` | A frame shaped like `load_nfl_players()`, in place of reading it. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+
+**Returns**
+
+pl.DataFrame or pandas.DataFrame: One row per player and move, by date. The date is ESPN's where both have the move. `team_id` and `from_team_id` are ESPN's club ids.
+
+| col_name | type | description |
+|---|---|---|
+| `transaction_date` | Date | Day of the move; ESPN's where both feeds have it. |
+| `move` | String | Kind of move, from the list above. |
+| `team_id` | Int64 | ESPN id of the club that made the move; of a trade or claim, the new club. Null if unclear. |
+| `from_team_id` | Int64 | ESPN id of the club a traded or claimed player left, where a feed names it. |
+| `player_name` | String | Name as Yahoo gives it, else as ESPN's entry does. |
+| `position` | String | Position as the feed gives it. |
+| `gsis_id` | String | nflverse player id; null when the name fits no player or several. |
+| `yahoo_player_id` | String | Yahoo player id (Yahoo only). |
+| `in_espn` | Boolean | True when ESPN's feed has the move. |
+| `in_yahoo` | Boolean | True when Yahoo's feed has the move. |
+| `espn_text` | String | ESPN's sentence. |
+| `yahoo_text` | String | Yahoo's sentence. |
+| `espn_transaction_key` | String | Key of the row in `load_nfl_espn_transactions`. |
+| `yahoo_transaction_key` | String | Key of the row in `load_nfl_transactions`. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `SeasonNotFoundError` | If a requested season is before 2026. |
+| `NoDataError` | If a requested season has no published file. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl import nfl_player_moves
+moves = nfl_player_moves(2026)
+print(moves.group_by("move").len().sort("len", descending=True))
+
+# Players one club brought in
+
+import polars as pl
+joined = ["signed", "signed_from_practice_squad", "claimed", "traded"]
+print(moves.filter(pl.col("team_id") == 9, pl.col("move").is_in(joined)))
+```
+
 ### nfl_players_crosswalk {#nfl_players_crosswalk}
 
 `nfl_players_crosswalk(*, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
