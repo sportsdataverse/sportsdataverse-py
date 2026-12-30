@@ -136,3 +136,28 @@ available for inspection and prevents the window from qualifying.
 Current archives include 11 graded tables from six sources and eight ESPN
 basketball samples (team and player for NBA, WNBA, MBB and WBB). All 19
 must verify. The samples do not contribute extra weeks or season totals.
+
+**Review a weekly ZIP offline**
+
+Get the SHA-256 digest from the matching workflow artifact receipt. Provide the
+original ZIP and the digest for the same run and attempt. For example, with
+the expected digest in `$digest`, run
+
+```sh
+python -m tools.validation.box_audit_summary box-audit.zip --archive-sha256 "$digest" --json-out review.json --require-complete --fail-on-findings
+```
+
+This reads in memory and writes a new report. Use a fresh output name each
+time. With both flags, exit 2 means incomplete evidence or a delivery error,
+1 means verified discrepancies, and 0 means all levels were checked without
+findings. An invalid ZIP or digest stops the review before report creation.
+For local tables, pass the directory and omit `--archive-sha256`.
+
+Review missing rows first. In `levels`, compare `impact` within each table,
+since a game can appear in multiple tables and categories. For each measured
+statistic, `net` is rebuilt minus official, while `absolute` sums magnitudes.
+The Markdown view shows the top five by magnitude. JSON retains every
+statistic with a difference. In `opposing`, a fully offset group means player
+differences sum to zero for that game, team and statistic. Unreported player
+values and missing rows are excluded. Check the original plays before
+changing attribution. This replay alone does not prove multiweek coverage.
