@@ -134,6 +134,10 @@ exactly.
 | `espn_nflverse_view/espn_pbp_kickoffs_2024.parquet` | every free kick of 2024_01_TEN_CHI, 2024_02_CLE_JAX, 2024_02_NYG_WAS, 2024_12_PHI_LA (`record_kickoff_rows.py`, the `espn_nfl_pbp` release, read 2026-12-15) | | 45 rows |
 | `nflverse/espn_nflverse_view_kickoffs_2024.parquet` | nflverse's kickoff rows of the same games (`game_id`, `play_id`, `play_type`, `kickoff_attempt`, `posteam`, `penalty`, `desc`) | | 45 x 7 |
 
+`2023_04_LA_IND.parquet`: the overtime rows' `wp`, `vegas_wp` and `home_wp` were read again on 2026-12-30 from nflverse-data
+`play_by_play_2023.parquet`, which nflfastR's overtime model (#644) has rescored since the slice was cut. Every other
+value is the first cut's.
+
 `espn_nflverse_view.parquet` is the oracle for `espn_nfl_pbp_nflverse` (`test_nfl_espn_nflverse_view.py`): every
 nflverse column the view also emits, for the games of the ESPN captures 401671740 (2024), 400554340 (2014),
 271209010 (2007), 401128067 (2019) and 401671696 (2024), cut on 2026-11-24 from the nflverse-data `pbp` release assets
@@ -205,6 +209,9 @@ uv run python -c "import sys, polars as pl; src, gid, out = sys.argv[1:]; pl.rea
   `pbp_2018.parquet` (`c9477ef3065e906f5de0e8489f82f4673fd317c8cf84ab3064388027c78f95be`) and
   `pbp_2021.parquet` (`aa8dec05bb188140f08ad56345395a1708e9012c102f90988c76e149e9b9d074`), trimmed
   2026-10-11 with the command above plus a 42nd column, `first_down`, appended to the select list.
+- **`espn_overtime_wp.csv`** (read by `test_nfl_espn_overtime_wp.py`): every valued overtime play of ten games whose
+  ESPN summaries are committed here, from the `nfl_model_pbp` release read 2026-12-30: ESPN and nflverse game ids,
+  `play_id`, `play_type` and the home team's spread-free win probability (`wp`), equal to nflverse's in overtime. 187 rows.
 - **`nflverse/end_down_minus_one_epa.csv`** (task 2.3, read by `test_end_down_minus_one_epa_agrees_with_nflverse`):
   nflverse's `epa` on 45 plays of the committed captures, columns `espn_game_id, play_id,
   nflverse_game_id, play_type, epa`: the 21 kickoff returns ESPN ends at down -1 (2015-2024) and every

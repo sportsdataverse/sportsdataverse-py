@@ -763,18 +763,19 @@ def test_play_column_equals_nflverse(game_id, ours, theirs, domain):
 # (corr floor, MAE ceiling, rows) per game and column: measured on HEAD, see the module docstring.
 # 2.2 (C-H2) dropped the half-ending exclusion and re-measured on every joined row (raise only):
 # EP_start on both games and EPA on 401547449 hold or raise their floors with the half-ending rows in.
-# Three (game, column) pairs would loosen a floor with a row, for a reason that is not C-H2, so that
+# One (game, column) pair would loosen a floor with a row, for a reason that is not C-H2, so that
 # row stays out of that pair only (_HELD_OUT) and gets its own bound in
 # test_held_out_row_sits_in_the_band (the #810 ruling: an excluded row is bounded, never dropped);
 # test_half_ending_epa_gap_is_the_ep_gap also holds the half-ending EPA to nflverse directly. 2.5 (C-M1/C-NF-6) dropped the negated-score exclusion (+2 rows per
 # game); 2.3 (C-H5) dropped the kickoff exclusion and checks the two returns it fixed separately
 # (_H5_RETURNS below).
 _MODEL = {
-    # measured on the 2.2 head, on the rows asserted: 401547449 171 (170 for wp), 401671740 157 (156 EPA)
+    # measured on the 2.2 head, on the rows asserted: 401547449 171, 401671740 157 (156 EPA)
     (401547449, "EP_start", "ep"): (0.996, 0.117, 171),  # 0.99614, 0.11698
     (401547449, "EPA", "epa"): (0.990, 0.111, 171),  # 0.99049, 0.11083 (2.2; was 0.99018, 0.11118 on 169)
-    (401547449, "wp", "wp"): (0.993, 0.024, 170),  # 0.99338, 0.02335 (2.2 R832-1: +the regulation kneel)
-    (401547449, "vegas_wp", "vegas_wp"): (0.987, 0.063, 170),  # 0.98766, 0.06204 (the same)
+    # overtime scored by nflfastR's overtime model, on every row (was 0.99338, 0.02335 and 0.98766, 0.06204 on 170)
+    (401547449, "wp", "wp"): (0.998, 0.016, 171),  # 0.99879, 0.01577
+    (401547449, "vegas_wp", "vegas_wp"): (0.991, 0.056, 171),  # 0.99122, 0.05530
     (401671740, "EP_start", "ep"): (0.996, 0.119, 157),  # 0.99617, 0.11820 (EX-1.5-d; was 0.99278, 0.12545)
     (401671740, "EPA", "epa"): (0.972, 0.132, 156),  # 0.97255, 0.13188 (EX-1.5-d; was 0.92781, 0.32713)
     (401671740, "wp", "wp"): (0.999, 0.007, 157),  # 0.99980, 0.00643
@@ -783,29 +784,16 @@ _MODEL = {
 # ESPN play ids the floors above leave out, per (game, column), with the value the pair reads with them:
 # * 401671740 EPA: the final kneel (EPA -3.998 == -EP_start, nflverse -4.205 == -ep): its 0.207 gap is
 #   the EP model's (EP_start 3.998 vs ep 4.205); 0.97429, 0.13236.
-# * 401547449 wp / vegas_wp: the overtime touchdown. Start-of-play wp does not read end_of_half;
-#   sdv-py's wp sits below nflverse's on every overtime row of that game (0.48-0.63 vs 0.56-0.89, the
-#   other rows already counted in the floors; EX-2.2-a). With it: 0.99159, 0.02490 and 0.98691, 0.06300.
 _HELD_OUT = {
     (401671740, "EPA"): (4016717404375,),
-    (401547449, "wp"): (4015474494565,),
-    (401547449, "vegas_wp"): (4015474494565,),
 }
 # Each held-out row's bound: (band pair's ours, theirs, the asserted rows its error belongs with). The
 # kneel's EPA gap is its EP_start gap, so the EP_start pair's asserted rows bound it (max 0.960; the
-# kneel 0.207). The overtime touchdown is bounded by its pair's asserted overtime rows (wp max 0.2611,
-# vegas_wp 0.2301; the touchdown 0.2880 and 0.2262).
+# kneel 0.207).
 _HELD_OUT_BAND = {
     (401671740, "EPA", "epa", 4016717404375): ("EP_start", "ep", pl.lit(True)),
-    (401547449, "wp", "wp", 4015474494565): ("wp", "wp", pl.col("period") >= 5),
-    (401547449, "vegas_wp", "vegas_wp", 4015474494565): ("vegas_wp", "vegas_wp", pl.col("period") >= 5),
 }
-_HELD_OUT_BAND_KNOWN = {
-    (401547449, "wp", "wp", 4015474494565): (
-        "EX-2.2-a: sdv-py's overtime wp drifts below nflverse's down 401547449's overtime drive; the "
-        "touchdown misses by 0.288 against the overtime rows' 0.261"
-    ),
-}
+_HELD_OUT_BAND_KNOWN: dict[tuple[int, str, str, int], str] = {}
 # The two kickoff returns 2.3 (C-H5) fixed in 401671740 (GSIS play_id). The floors above stay on the
 # population they were measured on (the returns left out); test_end_down_minus_one_returns_sit_in_the_
 # kickoff_band covers these two against the game's other kickoffs instead (with them, 158 rows, the

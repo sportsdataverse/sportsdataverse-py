@@ -451,6 +451,7 @@ files = [
     "sportsdataverse/nba/_nba_draft_features.py",
     "sportsdataverse/nba/nba_pbp.py",
     "sportsdataverse/nba/nba_schedule.py",
+    "sportsdataverse/nfl/_espn_ot_wp.py",
     "sportsdataverse/nfl/_ot_wp.py",
     "sportsdataverse/nfl/cache.py",
     "sportsdataverse/nfl/espn_nflverse_view.py",

@@ -128,6 +128,7 @@ from sportsdataverse.nfl.ep_wp import (
     calculate_wpa,
     calculate_xpass,
 )
+from sportsdataverse.nfl._espn_ot_wp import EspnOvertime
 from sportsdataverse.nfl.model_vars import (
     ESPN_FULL_KICK_TEXT_FROM,
     ESPN_UNTOLD_NO_PLAY_FROM,
@@ -2537,8 +2538,20 @@ def _espn_ot_possession_frame(play_df: pl.DataFrame, game_id: int | str) -> pl.D
 
     One row per play, in play order: ``game_id``, ``qtr`` (the period), ``posteam`` (the offense's id),
     ``drive`` (the play's drive numbered in the order the drives first appear; null without a drive id) and
-    ``kickoff_attempt`` (kickoffs don't change the possession).
+    ``kickoff_attempt`` (kickoffs don't change the possession). ESPN files some kickoffs as a drive of their own
+    (most of 2012 and 2013, a few games since), which counted the receiver's possession twice: a kickoff belongs to
+    the drive it starts.
     """
+    stoppage = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+    kickoff = pl.col("type.text").is_in(kickoff_vec).fill_null(False)
+    team = pl.col("start.pos_team.id")
+    starts_next = kickoff & ~_next_play(kickoff, stoppage) & (_next_play(team, stoppage) == team)
+    play_df = play_df.with_columns(
+        pl.when(starts_next.fill_null(False))
+        .then(_next_play(pl.col("drive.id"), stoppage))
+        .otherwise(pl.col("drive.id"))
+        .alias("drive.id")
+    )
     return play_df.with_columns(pl.int_range(pl.len()).alias("_row")).select(
         pl.lit(str(game_id)).alias("game_id"),
         pl.col("period").cast(pl.Float64).alias("qtr"),
@@ -2589,6 +2602,28 @@ def _espn_ot_context(play_df: pl.DataFrame, game_id: int | str) -> tuple[pl.Data
         ).alias("season_type")
     )
     return src, exprs
+
+
+def _espn_overtime(play_df: pl.DataFrame, game_id: int | str) -> EspnOvertime:
+    """The game's overtime plays, ready for nflfastR's overtime model (no rows in a game that had none)."""
+    frame, _ = _espn_ot_context(play_df, game_id)
+    possession = frame["_ot_possession"].to_numpy() if "_ot_possession" in frame.columns else None
+    return EspnOvertime(play_df, possession)
+
+
+def _end_team_margin(play_df: pl.DataFrame) -> pl.Expr:
+    """The end team's margin after each play.
+
+    ``end.pos_score_diff`` is the START team's margin, so it is negated on a score, or a live game's newest play,
+    that ESPN's end state hands to the other team.
+    """
+    scored = (pl.col("scoringPlay") == True) | (pl.col("td_play") == True)  # noqa: E712
+    flipped = pl.col("start.pos_team.id") != pl.col("end.pos_team.id")
+    return (
+        pl.when((scored & flipped) | _newest_play_flipped(play_df))
+        .then(-pl.col("end.pos_score_diff"))
+        .otherwise(pl.col("end.pos_score_diff"))
+    )
 
 
 def _espn_try_view(tds: pl.DataFrame, game_id: int | str, ot_exprs: list[pl.Expr]) -> pl.DataFrame:
@@ -8399,6 +8434,13 @@ class NFLPlayProcess:
         )
         wp_spread = _wp_spread_model.predict(DMatrix(X_wp_spread, feature_names=WP_SPREAD_FEATURES))
 
+        # Overtime has its own rules and its own model (nflfastR's helper_add_ot_wp.R).
+        overtime = _espn_overtime(play_df, self.gameId)
+        if overtime.rows.size:
+            margin = play_df.select(_end_team_margin(play_df).cast(pl.Float64)).to_series().to_numpy()
+            overtime.put(wp_naive, overtime.start(margin, use_spread=False))
+            overtime.put(wp_spread, overtime.start(margin))
+
         play_df = play_df.with_columns(
             pl.Series("wp", wp_naive, dtype=pl.Float64),
             pl.Series("vegas_wp", wp_spread, dtype=pl.Float64),
@@ -8721,18 +8763,9 @@ class NFLPlayProcess:
         # to try. calculate_wpa hands this value to the try row. The newest play of a game in
         # progress needs it too: no later play is there to hand it a board (see _newest_play_flipped).
         play_df = play_df.with_columns(_run_again_ep=_nfl_run_again_ep())
+        end_view = play_df.with_columns(_end_team_score_diff=_end_team_margin(play_df))
         X_wp_end = _espn_wp_features(
-            play_df.with_columns(
-                pl.when(
-                    ((pl.col("scoringPlay") == True) | (pl.col("td_play") == True)).and_(  # noqa: E712
-                        pl.col("start.pos_team.id") != pl.col("end.pos_team.id")
-                    )
-                    | _newest_play_flipped(play_df),
-                )
-                .then(-pl.col("end.pos_score_diff"))
-                .otherwise(pl.col("end.pos_score_diff"))
-                .alias("_end_team_score_diff"),
-            ),
+            end_view,
             receive_ko_col="end.pos_team_receives_2H_kickoff",
             spread_time_col="end.spread_time",
             home_col="end.is_home",
@@ -8746,6 +8779,12 @@ class NFLPlayProcess:
             def_timeouts_col="end.defPosTeamTimeouts",
         )
         WP_end = _wp_model.predict(DMatrix(X_wp_end, feature_names=WP_SPREAD_FEATURES))
+        overtime = _espn_overtime(play_df, self.gameId)
+        if overtime.rows.size:
+            end_margin = end_view["_end_team_score_diff"].cast(pl.Float64).to_numpy()
+            overtime.put(WP_end, overtime.end(end_margin))
+            for scored in (WP_start, WP_start_touchback):
+                overtime.put(scored, overtime.start(end_margin))
 
         # Before a standalone try, the touchdown ends on the board the kickoff will start
         # from: the receiver's touchback view (the kickoff row's own start state, as
@@ -8825,7 +8864,8 @@ class NFLPlayProcess:
 
             def _board_at(k: float) -> np.ndarray:
                 # the receiver's touchback view with the scorer's lead plus k on the board, for the scorer
-                view = _kick.with_columns(pl.Series("_o_sd", np.where(_receives, 1.0, -1.0) * (_lead_arr + k)))
+                margin = np.where(_receives, 1.0, -1.0) * (_lead_arr + k)
+                view = _kick.with_columns(pl.Series("_o_sd", margin))
                 X = _espn_wp_features(
                     view,
                     receive_ko_col="start.pos_team_receives_2H_kickoff",
@@ -8841,6 +8881,8 @@ class NFLPlayProcess:
                     def_timeouts_col="start.defPosTeamTimeouts",
                 )
                 receiver = _wp_model.predict(DMatrix(X, feature_names=WP_SPREAD_FEATURES))
+                in_overtime = overtime.kickoff(_rows["_n2"].to_numpy(), margin)
+                receiver = np.where(np.isnan(in_overtime), receiver, in_overtime)
                 return np.where(_receives, receiver, 1 - receiver)
 
             w0, w1, w2 = _board_at(0.0), _board_at(1.0), _board_at(2.0)
