@@ -265,7 +265,7 @@ def nflpro_headers_gen(
 
     Example::
 
-        from sportsdataverse.nfl import nfl_pro_players_offense_passing_season
+        from sportsdataverse.nfl.nflpro import nfl_pro_players_offense_passing_season
         from sportsdataverse.nfl.nflpro_runtime import nflpro_headers_gen
 
         headers = nflpro_headers_gen()

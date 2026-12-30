@@ -427,6 +427,7 @@ def build() -> tuple[dict, Dict[str, dict]]:
                 {"name": "nflverse", "url": "https://nflverse.nflverse.com", "note": "NFL data ecosystem"},
             ],
             "example_import": True,
+            "example_import_from": "sportsdataverse.nfl.pff_api",
         },
         "endpoints": endpoints,
     }

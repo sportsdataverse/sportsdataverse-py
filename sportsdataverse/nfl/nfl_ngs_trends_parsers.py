@@ -372,69 +372,284 @@ def _timeline(raw: Any) -> Iterator[dict[str, Any]]:
 
 
 def parse_nfl_ngs_trends_league_tendencies(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tendency and season: how often the league did it."""
+    """One row per tendency and season: how often the league did it.
+
+    Args:
+        raw: What ``nfl_ngs_trends_league_tendencies()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_league_tendencies
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_league_tendencies
+
+            raw = nfl_ngs_trends_league_tendencies(season=2025, return_parsed=False)
+            df = parse_nfl_ngs_trends_league_tendencies(raw)
+            print(df.shape)
+    """
     return table(nodes(raw, "tendencies"), LEAGUE_TENDENCIES, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_league_changes(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tendency: how far the league has moved over one, three and five years, and since 2018."""
+    """One row per tendency: how far the league has moved over one, three and five years, and since 2018.
+
+    Args:
+        raw: What ``nfl_ngs_trends_league_changes()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_league_changes
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_league_changes
+
+            df = parse_nfl_ngs_trends_league_changes(nfl_ngs_trends_league_changes(season=2025, return_parsed=False))
+            print(df.shape)
+    """
     return table(_rows(raw, "summary"), LEAGUE_CHANGES, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_metric_teams(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team for one tendency and season, beside the league's averages."""
+    """One row per team for one tendency and season, beside the league's averages.
+
+    Args:
+        raw: What ``nfl_ngs_trends_metric_teams()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_metric_teams
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_metric_teams
+
+            raw = nfl_ngs_trends_metric_teams(metric="motion", season=2025, return_parsed=False)
+            df = parse_nfl_ngs_trends_metric_teams(raw)
+            print(df.shape)
+    """
     return table(_rows(raw, "teams"), METRIC_TEAMS, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_team_metric_history(
     raw: Any, *, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
-    """One row per season, oldest first, for one team and tendency."""
+    """One row per season, oldest first, for one team and tendency.
+
+    Args:
+        raw: What ``nfl_ngs_trends_team_metric_history()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_team_metric_history
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_team_metric_history
+
+            raw = nfl_ngs_trends_team_metric_history(metric="motion", team_id="0610", return_parsed=False)
+            df = parse_nfl_ngs_trends_team_metric_history(raw)
+            print(df.shape)
+    """
     rows = sorted(_rows(raw, "seasons"), key=lambda r: str(r.get("season")))
     return table(rows, TEAM_METRIC_HISTORY, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_weekly_epa(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team and week, byes included: the game, its expected points and the season's ranks after it."""
+    """One row per team and week, byes included: the game, its expected points and the season's ranks after it.
+
+    Args:
+        raw: What ``nfl_ngs_trends_weekly_epa()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_weekly_epa
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_weekly_epa
+
+            df = parse_nfl_ngs_trends_weekly_epa(nfl_ngs_trends_weekly_epa(season=2025, return_parsed=False))
+            print(df.shape)
+    """
     return table(_team_weeks(raw), WEEKLY_EPA, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_playoff_odds(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team: seeds, playoff odds, the game they turn on and the season's averages."""
+    """One row per team: seeds, playoff odds, the game they turn on and the season's averages.
+
+    Args:
+        raw: What ``nfl_ngs_trends_playoff_odds()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_playoff_odds
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_playoff_odds
+
+            df = parse_nfl_ngs_trends_playoff_odds(nfl_ngs_trends_playoff_odds(season=2025, return_parsed=False))
+            print(df.shape)
+    """
     return table(_rows(raw, "teams"), PLAYOFF_ODDS, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_team_season(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row: a team's season totals, averages and ranks."""
+    """One row: a team's season totals, averages and ranks.
+
+    Args:
+        raw: What ``nfl_ngs_trends_team_season()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_team_season
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_team_season
+
+            raw = nfl_ngs_trends_team_season(season=2025, team_id="0610", return_parsed=False)
+            df = parse_nfl_ngs_trends_team_season(raw)
+            print(df.shape)
+    """
     rows = [raw] if isinstance(raw, dict) and isinstance(raw.get("stats"), dict) else []
     return table(rows, TEAM_SEASON, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_team_tendencies(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tendency of a team's season, offense then defense."""
+    """One row per tendency of a team's season, offense then defense.
+
+    Args:
+        raw: What ``nfl_ngs_trends_team_tendencies()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_team_tendencies
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_team_tendencies
+
+            raw = nfl_ngs_trends_team_tendencies(season=2025, team_id="0610", return_parsed=False)
+            df = parse_nfl_ngs_trends_team_tendencies(raw)
+            print(df.shape)
+    """
     return table(_tendencies(raw), TEAM_TENDENCIES, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_similar_teams(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team whose tendencies are closest, for the offense and the defense."""
+    """One row per team whose tendencies are closest, for the offense and the defense.
+
+    Args:
+        raw: What ``nfl_ngs_trends_similar_teams()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_similar_teams
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_similar_teams
+
+            raw = nfl_ngs_trends_similar_teams(season=2025, team_id="0610", return_parsed=False)
+            df = parse_nfl_ngs_trends_similar_teams(raw)
+            print(df.shape)
+    """
     return table(_similar(raw), SIMILAR_TEAMS, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_team_games(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per week of a team's season, the bye included: the game, its expected points and success rates."""
+    """One row per week of a team's season, the bye included: the game, its expected points and success rates.
+
+    Args:
+        raw: What ``nfl_ngs_trends_team_games()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_team_games
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_team_games
+
+            raw = nfl_ngs_trends_team_games(season=2025, team_id="0610", return_parsed=False)
+            df = parse_nfl_ngs_trends_team_games(raw)
+            print(df.shape)
+    """
     return table(_rows(raw, "weeks"), TEAM_GAMES, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_team_timeline(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per dated note on a team: signings, trades, coaching and scheme changes."""
+    """One row per dated note on a team: signings, trades, coaching and scheme changes.
+
+    Args:
+        raw: What ``nfl_ngs_trends_team_timeline()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_team_timeline
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_team_timeline
+
+            df = parse_nfl_ngs_trends_team_timeline(nfl_ngs_trends_team_timeline(team_id="0610", return_parsed=False))
+            print(df.shape)
+    """
     return table(_timeline(raw), TEAM_TIMELINE, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_coaches(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per head coach, coordinator or play caller."""
+    """One row per head coach, coordinator or play caller.
+
+    Args:
+        raw: What ``nfl_ngs_trends_coaches()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_coaches
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_coaches
+
+            df = parse_nfl_ngs_trends_coaches(nfl_ngs_trends_coaches(team_id="1400", return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "coaches"), COACHES, return_as_pandas)
 
 
 def parse_nfl_ngs_trends_insights(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per written insight: its player or teams, title and notes."""
+    """One row per written insight: its player or teams, title and notes.
+
+    Args:
+        raw: What ``nfl_ngs_trends_insights()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import nfl_ngs_trends_insights
+            from sportsdataverse.nfl.nfl_ngs_trends_parsers import parse_nfl_ngs_trends_insights
+
+            df = parse_nfl_ngs_trends_insights(nfl_ngs_trends_insights(season=2023, return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "blurbs"), INSIGHTS, return_as_pandas)

@@ -267,6 +267,15 @@ def parse_mlv_seasons(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`SEASONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_seasons
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_seasons
+
+            df = parse_mlv_seasons(mlv_seasons(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data"), SEASONS, return_as_pandas)
 
@@ -280,6 +289,15 @@ def parse_mlv_teams(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
 
     Returns:
         A frame with :data:`TEAMS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_teams
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_teams
+
+            df = parse_mlv_teams(mlv_teams(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data"), TEAMS, return_as_pandas)
 
@@ -293,6 +311,15 @@ def parse_mlv_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_schedule
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_schedule
+
+            df = parse_mlv_schedule(mlv_schedule(season_id=36, return_parsed=False))
+            print(df.shape)
     """
     rows = nodes(raw, "data")
     clubs = _clubs(rows)
@@ -308,6 +335,15 @@ def parse_mlv_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_standings
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_standings
+
+            df = parse_mlv_standings(mlv_standings(schedule_id=74, return_parsed=False))
+            print(df.shape)
     """
     rows = [{**row, "place": place} for place, row in enumerate(nodes(raw, "data"), start=1)]
     return table(rows, STANDINGS, return_as_pandas)
@@ -322,6 +358,15 @@ def parse_mlv_rosters(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`ROSTERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_rosters
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_rosters
+
+            df = parse_mlv_rosters(mlv_rosters(season_id=36, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data"), ROSTERS, return_as_pandas)
 
@@ -335,6 +380,15 @@ def parse_mlv_roster(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`ROSTER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_roster
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_roster
+
+            df = parse_mlv_roster(mlv_roster(roster_id=278, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data"), ROSTER, return_as_pandas)
 
@@ -348,6 +402,15 @@ def parse_mlv_player_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`PLAYER_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_player_stats
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_player_stats
+
+            df = parse_mlv_player_stats(mlv_player_stats(season_id=36, team_id=5, return_parsed=False))
+            print(df.shape)
     """
     return table([{**row, **_season(raw)} for row in nodes(raw, "data")], PLAYER_STATS, return_as_pandas)
 
@@ -361,6 +424,15 @@ def parse_mlv_team_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`TEAM_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_team_stats
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_team_stats
+
+            df = parse_mlv_team_stats(mlv_team_stats(season_id=36, return_parsed=False))
+            print(df.shape)
     """
     return table([{**row, **_season(raw)} for row in nodes(raw, "data")], TEAM_STATS, return_as_pandas)
 
@@ -374,6 +446,15 @@ def parse_mlv_team_match_stats(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`TEAM_MATCH_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_team_match_stats
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_team_match_stats
+
+            df = parse_mlv_team_match_stats(mlv_team_match_stats(season_id=36, team_id=5, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data"), TEAM_MATCH_STATS, return_as_pandas)
 
@@ -387,5 +468,14 @@ def parse_mlv_player_match_stats(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`PLAYER_MATCH_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import mlv_player_match_stats
+            from sportsdataverse.volleyball.mlv_parsers import parse_mlv_player_match_stats
+
+            df = parse_mlv_player_match_stats(mlv_player_match_stats(match_id=514, return_parsed=False))
+            print(df.shape)
     """
     return table([row for row in nodes(raw, "data") if at(row, "played_sets")], PLAYER_MATCH_STATS, return_as_pandas)

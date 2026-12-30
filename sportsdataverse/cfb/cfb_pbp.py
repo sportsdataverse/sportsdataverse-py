@@ -5592,6 +5592,126 @@ def _timeout_flags(init: _Mapping[str, object]) -> tuple[pl.Expr, pl.Expr]:
     )
 
 
+#: The player a rush, pass or sack sentence opens with, after the clock some feeds put first.
+_SNAP_PLAYER_RE = re.compile(r"(?i)^(?:\(\d+:\d+\)\s*)?(\S.*?) (?:pass|run|rush|sacked|scrambles)\b")
+
+
+def _box_sides(boxscore: object) -> tuple[dict[str, int], dict[str, int]]:
+    """``({player's name: team id}, {team's name: team id})`` from the summary's player box.
+
+    A name on both rosters says nothing about the side, and neither does a single word ("TEAM").
+    """
+    teams: dict[str, int] = {}
+    sides: dict[str, set[int]] = {}
+    for block in (boxscore.get("players") if isinstance(boxscore, dict) else None) or []:
+        team = block.get("team") or {}
+        if not str(team.get("id") or "").isdigit():
+            continue
+        teams[str(team.get("displayName"))] = int(team["id"])
+        for category in block.get("statistics") or []:
+            for row in category.get("athletes") or []:
+                name = str((row.get("athlete") or {}).get("displayName") or "").casefold().strip()
+                sides.setdefault(name, set()).add(int(team["id"]))
+    return {name: min(ids) for name, ids in sides.items() if len(ids) == 1 and " " in name}, teams
+
+
+def _misfiled_snaps(plays: pl.DataFrame, boxscore: object) -> dict[int, int]:
+    """``{row: offense}`` for the snaps ESPN starts with the team that did not have the ball (NM-1041).
+
+    Its box score says whose passer or rusher the sentence opens with. That alone is not enough: in
+    252530099 the sentences name the wrong players. So the drive's team, or the snap on either side,
+    has to say the same. Overtime rows are left out, because ESPN runs several plays into one of them.
+    """
+    sides, teams = _box_sides(boxscore)
+    if not sides or "drive.team.displayName" not in plays.columns:
+        return {}
+    start = plays["start.team.id"].cast(pl.Int64, strict=False).to_list()
+    found: dict[int, int] = {}
+    rows = zip(plays["text"], plays["period.number"], plays["drive.team.displayName"])
+    for i, (text, period, drive) in enumerate(rows):
+        player = _SNAP_PLAYER_RE.match(text or "")
+        side = sides.get(player[1].casefold()) if player and (period or 5) < 5 else None
+        if side is None or start[i] is None or start[i] == side:
+            continue
+        around = {start[i - 1] if i else None, start[i + 1] if i + 1 < len(start) else None}
+        if teams.get(str(drive)) == side or around == {side}:
+            found[i] = side
+    return found
+
+
+def _is_snap(row: dict) -> bool:
+    """A play from scrimmage: ESPN gives a timeout a down as well."""
+    return row["start.down"] in (1, 2, 3, 4) and not re.search(r"(?i)\btime-?out\b", row["text"] or "")
+
+
+def _refiled_snap(rows: list[dict], i: int, side: int, found: dict[int, int]) -> dict[str, int | None]:
+    """The start and end of a snap that *side* took, from a row ESPN read from the other goal line.
+
+    ``yardsToEndzone`` counts from the wrong goal, so it is turned round. Not so where ESPN had the
+    wrong half of the field as well: just after the teams change ends, where turning it round makes
+    the play a loss of over 20 yards ("Logan Thomas rush for a loss of 28 yards to the VTech 45"
+    gained two), or where a play for no gain is over 20 yards from the ball. There the snap started
+    where the one before left it. A distance of 0 is "goal to go" at the wrong goal. The first snap of a
+    possession can keep the other team's down as well: it is 1st & 10 where the offense's next is a 1st or 2nd.
+    """
+    row = rows[i]
+    period, down, distance = (row[c] for c in ("period.number", "start.down", "start.distance"))
+    half = (period + 1) // 2
+    before: dict = next(
+        (r for r in reversed(rows[:i]) if _is_snap(r) and ((r["period.number"] or 0) + 1) // 2 == half),
+        {},
+    )
+    # the next snap by the offense that took it, which may be misfiled as well
+    j, after = next(((j, r) for j, r in enumerate(rows[i + 1 :], i + 1) if _is_snap(r)), (i, {}))
+    taker = found.get(j, after["start.team.id"]) if after else None
+    text = row["text"] or ""
+    failed = down == 4 and not re.search(r"(?i)1st down|touchdown| td\b", text)
+    lost = re.search(r"(?i)intercept", text) or (taker != side and (failed or re.search(r"(?i)fumbl", text)))
+    spot, end = row["start.yardsToEndzone"], row["end.yardsToEndzone"]
+    spot = None if spot is None else 100 - spot
+    end = end if end is None or end < 0 else 100 - end  # -1 is a spot ESPN does not have
+    out = {"end.team.id": row["end.team.id"], "end.yardsToEndzone": row["end.yardsToEndzone"]}
+    if row["end.team.id"] == row["start.team.id"] and not lost:
+        out = {"end.team.id": side, "end.yardsToEndzone": end}
+    left = before.get("end.yardsToEndzone") if before.get("end.team.id") == side else None
+    if spot is not None and left is not None and 0 < left < 100:
+        stop = out["end.yardsToEndzone"] if out["end.team.id"] == side else None
+        opening = period in (2, 4) and before["period.number"] < period
+        strayed = stop is not None and (stop - spot > 20 or (stop == spot and abs(spot - left) > 20))
+        if opening or strayed:
+            if stop == spot:
+                out["end.yardsToEndzone"] = left  # an incompletion ends where it started
+            spot = left
+    took_over = bool(before) and before["start.team.id"] != side
+    if took_over and taker == side and after["start.down"] < 3 and down != 1:
+        down, distance = 1, 0
+    if distance == 0 and down is not None and spot is not None:
+        needed, start = before.get("start.distance"), before.get("start.yardsToEndzone")
+        rest = 10
+        same = before.get("start.team.id") == side and before["start.down"] == down - 1
+        if same and needed is not None and start is not None and left is not None:
+            rest = needed - (start - left)
+        distance = min(rest if rest > 0 else 10, spot)
+    return out | {"start.team.id": side, "start.yardsToEndzone": spot, "start.down": down, "start.distance": distance}
+
+
+def _restore_snap_side(plays: pl.DataFrame, boxscore: object) -> pl.DataFrame:
+    """Give a misfiled snap back to its offense, with its spots read from that team's side."""
+    found = _misfiled_snaps(plays, boxscore)
+    if not found:
+        return plays
+    fields = ["start.team.id", "start.yardsToEndzone", "start.down", "start.distance"]
+    fields += ["end.team.id", "end.yardsToEndzone"]
+    rows = plays.select("text", "period.number", *(pl.col(c).cast(pl.Int64, strict=False) for c in fields)).to_dicts()
+    for i, side in found.items():  # in order: a run of misfiled snaps reads the ones already put right
+        rows[i] |= _refiled_snap(rows, i, side, found)
+    fixed = pl.from_dicts([{c: r[c] for c in fields} for r in rows], schema=dict.fromkeys(fields, pl.Int64))
+    hit = pl.int_range(pl.len()).is_in(list(found))
+    return plays.with_columns(
+        pl.when(hit).then(fixed[c].cast(plays.schema[c])).otherwise(pl.col(c)).alias(c) for c in fields
+    )
+
+
 def _repair_play_teams(plays: pl.DataFrame, try_team: pl.Expr) -> pl.DataFrame:
     """Record absent end states before filling team IDs and correcting the scoring snap."""
     return (
@@ -9395,6 +9515,7 @@ class CFBPlayProcess:
         pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], pbp_txt["plays"])
         # before the possession step, which flips a kickoff to the receiving team by its type
         pbp_txt["plays"] = _resolve_vendor_snap_types(pbp_txt["plays"])
+        pbp_txt["plays"] = _restore_snap_side(pbp_txt["plays"], pbp_txt.get("boxscore"))
         pbp_txt["plays"] = _resolve_play_teams(pbp_txt["plays"], init, pbp_txt.get("scoringPlays"))
 
         # All stages operate on one game in the order established above. They neither join nor

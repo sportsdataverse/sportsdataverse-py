@@ -175,6 +175,15 @@ def parse_motogp_seasons(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`SEASONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_seasons
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_seasons
+
+            df = parse_motogp_seasons(motogp_seasons(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), SEASONS, return_as_pandas)
 
@@ -188,6 +197,16 @@ def parse_motogp_categories(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`CATEGORIES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_categories
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_categories
+
+            raw = motogp_categories(season_id="e88b4e43-2209-47aa-8e83-0e0b1cedde6e", return_parsed=False)
+            df = parse_motogp_categories(raw)
+            print(df.shape)
     """
     rows = [{**category, **request_of(raw)} for category in nodes(raw)]
     return table(rows, CATEGORIES, return_as_pandas)
@@ -202,6 +221,16 @@ def parse_motogp_events(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`EVENTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_events
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_events
+
+            raw = motogp_events(season_id="e88b4e43-2209-47aa-8e83-0e0b1cedde6e", return_parsed=False)
+            df = parse_motogp_events(raw)
+            print(df.shape)
     """
     return table(nodes(raw), EVENTS, return_as_pandas)
 
@@ -215,6 +244,16 @@ def parse_motogp_sessions(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`SESSIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_sessions
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_sessions
+
+            raw = motogp_sessions(category_id="e8c110ad-64aa-4e8e-8a86-f2f152f6a942", event_id="f3fd8ba7-2966-46bd-8687-b92047f5e733", return_parsed=False)
+            df = parse_motogp_sessions(raw)
+            print(df.shape)
     """
     return table(nodes(raw), SESSIONS, return_as_pandas)
 
@@ -230,6 +269,16 @@ def parse_motogp_session_results(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`SESSION_RESULTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_session_results
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_session_results
+
+            raw = motogp_session_results(session_id="656efa33-5c39-4d93-b8ef-8b669fdbec05", return_parsed=False)
+            df = parse_motogp_session_results(raw)
+            print(df.shape)
     """
     rows = [{**result, **request_of(raw)} for result in nodes(raw, "classification")]
     return table(rows, SESSION_RESULTS, return_as_pandas)
@@ -244,6 +293,16 @@ def parse_motogp_grid(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`GRID` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_grid
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_grid
+
+            raw = motogp_grid(category_id="e8c110ad-64aa-4e8e-8a86-f2f152f6a942", event_id="f3fd8ba7-2966-46bd-8687-b92047f5e733", return_parsed=False)
+            df = parse_motogp_grid(raw)
+            print(df.shape)
     """
     return table(nodes(raw), GRID, return_as_pandas)
 
@@ -259,6 +318,16 @@ def parse_motogp_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_standings
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_standings
+
+            raw = motogp_standings(category_id="e8c110ad-64aa-4e8e-8a86-f2f152f6a942", season_id="e88b4e43-2209-47aa-8e83-0e0b1cedde6e", return_parsed=False)
+            df = parse_motogp_standings(raw)
+            print(df.shape)
     """
     request = {"type": "rider", **request_of(raw)}
     rows = [{**row, **request} for row in nodes(raw, f"classification.{request['type']}")]
@@ -276,6 +345,15 @@ def parse_motogp_riders(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`RIDERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_riders
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_riders
+
+            df = parse_motogp_riders(motogp_riders(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), RIDERS, return_as_pandas)
 
@@ -289,6 +367,15 @@ def parse_motogp_live_timing(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`LIVE_TIMING` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import motogp_live_timing
+            from sportsdataverse.racing.motogp_parsers import parse_motogp_live_timing
+
+            df = parse_motogp_live_timing(motogp_live_timing(return_parsed=False))
+            print(df.shape)
     """
     head = raw.get("head") if isinstance(raw, dict) else None
     head = head if isinstance(head, dict) else {}

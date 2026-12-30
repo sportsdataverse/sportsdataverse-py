@@ -47,5 +47,5 @@ polars.DataFrame | pandas.DataFrame: one row per distinct player id: `player_sta
 
 ```python
 from sportsdataverse.hockey.ha import ha_leaders, ha_player_crosswalk
-ha_player_crosswalk(ha_leaders(), season=2026)
+ha_player_crosswalk(ha_leaders(metric="TP"), season=2026)
 ```

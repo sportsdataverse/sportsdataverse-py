@@ -106,6 +106,15 @@ def parse_fivb_volleyball_tournaments(raw: Any, return_as_pandas: bool = False) 
 
     Returns:
         A frame with :data:`VOLLEYBALL_TOURNAMENTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import fivb_volleyball_tournaments
+            from sportsdataverse.volleyball.fivb_parsers import parse_fivb_volleyball_tournaments
+
+            df = parse_fivb_volleyball_tournaments(fivb_volleyball_tournaments(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), VOLLEYBALL_TOURNAMENTS, return_as_pandas)
 
@@ -121,6 +130,15 @@ def parse_fivb_volleyball_matches(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`VOLLEYBALL_MATCHES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import fivb_volleyball_matches
+            from sportsdataverse.volleyball.fivb_parsers import parse_fivb_volleyball_matches
+
+            df = parse_fivb_volleyball_matches(fivb_volleyball_matches(tournament_id=1670, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), VOLLEYBALL_MATCHES, return_as_pandas)
 
@@ -136,6 +154,15 @@ def parse_fivb_beach_tournaments(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`BEACH_TOURNAMENTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import fivb_beach_tournaments
+            from sportsdataverse.volleyball.fivb_parsers import parse_fivb_beach_tournaments
+
+            df = parse_fivb_beach_tournaments(fivb_beach_tournaments(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), BEACH_TOURNAMENTS, return_as_pandas)
 
@@ -151,5 +178,14 @@ def parse_fivb_beach_matches(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`BEACH_MATCHES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import fivb_beach_matches
+            from sportsdataverse.volleyball.fivb_parsers import parse_fivb_beach_matches
+
+            df = parse_fivb_beach_matches(fivb_beach_matches(tournament_id=8938, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), BEACH_MATCHES, return_as_pandas)

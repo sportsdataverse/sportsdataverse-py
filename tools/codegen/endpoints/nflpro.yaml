@@ -17,6 +17,7 @@ docstring:
   headers_doc: >-
     optional pre-minted auth headers dict from ``nflpro_headers_gen()`` to reuse across calls (obtaining a token costs a browser login). A token is resolved when omitted; note an anonymous/client-credentials token is NOT usable here -- every ``/api/secured/*`` route 401s without an active NFL+ plan.
   example_import: true
+  example_import_from: sportsdataverse.nfl.nflpro
   raises:
   - 'NFLProAuthError: No user-bound NFL Pro token could be resolved (pass ``token=``
     or ``email=``/``password=``, or set ``NFLPRO_TOKEN``, or ``NFLPRO_EMAIL``/``NFLPRO_PW``),

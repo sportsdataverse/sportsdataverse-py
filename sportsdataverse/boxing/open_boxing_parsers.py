@@ -90,6 +90,15 @@ def parse_open_boxing_bouts(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`BOUTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.boxing import open_boxing_bouts
+            from sportsdataverse.boxing.open_boxing_parsers import parse_open_boxing_bouts
+
+            df = parse_open_boxing_bouts(open_boxing_bouts(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), BOUTS, return_as_pandas)
 
@@ -103,6 +112,15 @@ def parse_open_boxing_reigns(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`REIGNS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.boxing import open_boxing_reigns
+            from sportsdataverse.boxing.open_boxing_parsers import parse_open_boxing_reigns
+
+            df = parse_open_boxing_reigns(open_boxing_reigns(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), REIGNS, return_as_pandas)
 
@@ -116,5 +134,14 @@ def parse_open_boxing_champions(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`CHAMPIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.boxing import open_boxing_champions
+            from sportsdataverse.boxing.open_boxing_parsers import parse_open_boxing_champions
+
+            df = parse_open_boxing_champions(open_boxing_champions(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), CHAMPIONS, return_as_pandas)

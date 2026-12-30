@@ -62,6 +62,15 @@ def parse_nhl_stats_rest(payload: dict, return_as_pandas: bool = False) -> pl.Da
         ``pl.DataFrame`` (or pandas) with one row per record. Zero rows
         for meta payloads (``config``, ``componentSeason``, ``ping``)
         that don't carry a ``data`` array.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_stats_rest_game
+            from sportsdataverse.nhl.nhl_stats_rest_parsers import parse_nhl_stats_rest
+
+            df = parse_nhl_stats_rest(nhl_stats_rest_game(return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)

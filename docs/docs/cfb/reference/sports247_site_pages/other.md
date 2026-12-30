@@ -52,7 +52,7 @@ Coach identity detail.
 ### Example {#sports247_site_pages_coach-example}
 
 ```python
-sports247_site_pages_coach()
+sports247_site_pages_coach(key=...)
 ```
 
 ## sports247_site_pages_event
@@ -94,7 +94,7 @@ Recruiting event detail (camp/combine/regional).
 ### Example {#sports247_site_pages_event-example}
 
 ```python
-sports247_site_pages_event()
+sports247_site_pages_event(slug=...)
 ```
 
 ## sports247_site_pages_institution
@@ -149,7 +149,7 @@ Institution (school/team) detail.
 ### Example {#sports247_site_pages_institution-example}
 
 ```python
-sports247_site_pages_institution()
+sports247_site_pages_institution(key=...)
 ```
 
 ## sports247_site_pages_institution_list
@@ -698,5 +698,5 @@ Single recruit-interest (school<->recruit link) detail.
 ### Example {#sports247_site_pages_recruit_interest-example}
 
 ```python
-sports247_site_pages_recruit_interest()
+sports247_site_pages_recruit_interest(key=...)
 ```

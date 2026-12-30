@@ -243,6 +243,16 @@ def parse_ncaa_gql_schedule_dates(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`SCHEDULE_DATES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.ncaa_gql import ncaa_gql_schedule_dates
+            from sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers import parse_ncaa_gql_schedule_dates
+
+            raw = ncaa_gql_schedule_dates(division=1, season=2026, sport_code="WVB", return_parsed=False)
+            df = parse_ncaa_gql_schedule_dates(raw)
+            print(df.shape)
     """
     return table(nodes(raw, "data.schedules.games"), SCHEDULE_DATES, return_as_pandas)
 
@@ -256,6 +266,16 @@ def parse_ncaa_gql_scoreboard(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`SCOREBOARD` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.ncaa_gql import ncaa_gql_scoreboard
+            from sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers import parse_ncaa_gql_scoreboard
+
+            raw = ncaa_gql_scoreboard(contest_date="12/17/2026", division=1, season=2026, sport_code="WVB", return_parsed=False)
+            df = parse_ncaa_gql_scoreboard(raw)
+            print(df.shape)
     """
     return table(nodes(raw, "data.contests"), SCOREBOARD, return_as_pandas)
 
@@ -269,6 +289,15 @@ def parse_ncaa_gql_game(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`GAME` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.ncaa_gql import ncaa_gql_game
+            from sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers import parse_ncaa_gql_game
+
+            df = parse_ncaa_gql_game(ncaa_gql_game(contest_id=6645228, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data.contests"), GAME, return_as_pandas)
 
@@ -284,6 +313,15 @@ def parse_ncaa_gql_boxscore(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`BOXSCORE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.ncaa_gql import ncaa_gql_boxscore
+            from sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers import parse_ncaa_gql_boxscore
+
+            df = parse_ncaa_gql_boxscore(ncaa_gql_boxscore(contest_id=6645228, sport_code="WVB", return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**{k: v for k, v in player.items() if not isinstance(v, dict)}, **head, **stat}
@@ -305,6 +343,16 @@ def parse_ncaa_gql_team_stats(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`TEAM_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.ncaa_gql import ncaa_gql_team_stats
+            from sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers import parse_ncaa_gql_team_stats
+
+            raw = ncaa_gql_team_stats(contest_id=6645228, sport_code="WVB", return_parsed=False)
+            df = parse_ncaa_gql_team_stats(raw)
+            print(df.shape)
     """
     rows = [{**head, **stat} for head, team in _team_boxes(raw) for stat in _stats(team.get("teamStats"))]
     return table(rows, TEAM_STATS, return_as_pandas)
@@ -321,6 +369,15 @@ def parse_ncaa_gql_pbp(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`PBP` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.ncaa_gql import ncaa_gql_pbp
+            from sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers import parse_ncaa_gql_pbp
+
+            df = parse_ncaa_gql_pbp(ncaa_gql_pbp(contest_id=6645228, sport_code="WVB", return_parsed=False))
+            print(df.shape)
     """
     game = at(raw, "data.playbyplay")
     teams = _teams(game)
@@ -351,6 +408,15 @@ def parse_ncaa_gql_scoring_summary(raw: Any, return_as_pandas: bool = False) -> 
 
     Returns:
         A frame with :data:`SCORING_SUMMARY` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.ncaa_gql import ncaa_gql_scoring_summary
+            from sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers import parse_ncaa_gql_scoring_summary
+
+            df = parse_ncaa_gql_scoring_summary(ncaa_gql_scoring_summary(contest_id=6640609, return_parsed=False))
+            print(df.shape)
     """
     summary = at(raw, "data.scoringSummary")
     teams = _teams(summary)
@@ -376,6 +442,16 @@ def parse_ncaa_gql_championship(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`CHAMPIONSHIP` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.ncaa_gql import ncaa_gql_championship
+            from sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers import parse_ncaa_gql_championship
+
+            raw = ncaa_gql_championship(division=1, sport_url="volleyball-women", year=2026, return_parsed=False)
+            df = parse_ncaa_gql_championship(raw)
+            print(df.shape)
     """
     rows = [
         {

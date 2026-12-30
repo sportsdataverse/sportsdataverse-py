@@ -298,7 +298,24 @@ def _night(card: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_unrivaled_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per game of a season (``unrivaled_schedule``)."""
+    """One row per game of a season (``unrivaled_schedule``).
+
+    Args:
+        raw: What ``unrivaled_schedule()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_schedule
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_schedule
+
+            df = parse_unrivaled_schedule(unrivaled_schedule(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     season = request_of(raw).get("season")
     rows = []
     for card in nodes(raw, "articles"):
@@ -311,24 +328,92 @@ def parse_unrivaled_schedule(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
 
 def parse_unrivaled_player_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player with the season's averages (``unrivaled_player_stats``)."""
+    """One row per player with the season's averages (``unrivaled_player_stats``).
+
+    Args:
+        raw: What ``unrivaled_player_stats()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_player_stats
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_player_stats
+
+            df = parse_unrivaled_player_stats(unrivaled_player_stats(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     season = request_of(raw).get("season")
     return table([{**p, "_season": season} for p in nodes(raw, "playerStats")], PLAYER_STATS, return_as_pandas)
 
 
 def parse_unrivaled_team_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per club with the season's averages (``unrivaled_team_stats``)."""
+    """One row per club with the season's averages (``unrivaled_team_stats``).
+
+    Args:
+        raw: What ``unrivaled_team_stats()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_team_stats
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_team_stats
+
+            df = parse_unrivaled_team_stats(unrivaled_team_stats(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     season = request_of(raw).get("season")
     return table([{**t, "_season": season} for t in nodes(raw, "rows")], TEAM_STATS, return_as_pandas)
 
 
 def parse_unrivaled_players(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player of the current season (``unrivaled_players``)."""
+    """One row per player of the current season (``unrivaled_players``).
+
+    Args:
+        raw: What ``unrivaled_players()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_players
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_players
+
+            df = parse_unrivaled_players(unrivaled_players(return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "players"), PLAYERS, return_as_pandas)
 
 
 def parse_unrivaled_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per club (``unrivaled_standings``). The site shows one season whatever it is asked for: another is refused."""
+    """One row per club (``unrivaled_standings``). The site shows one season whatever it is asked for: another is refused.
+
+    Args:
+        raw: What ``unrivaled_standings()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_standings
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_standings
+
+            df = parse_unrivaled_standings(unrivaled_standings(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     rows, asked = [], request_of(raw).get("season")
     for row in _rows(raw, "Standings"):
         if asked and not row["_season"]:
@@ -354,7 +439,24 @@ def parse_unrivaled_standings(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
 
 def parse_unrivaled_box_score(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player of a game, both clubs (``unrivaled_box_score``)."""
+    """One row per player of a game, both clubs (``unrivaled_box_score``).
+
+    Args:
+        raw: What ``unrivaled_box_score()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_box_score
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_box_score
+
+            df = parse_unrivaled_box_score(unrivaled_box_score(game_id="0ovi1o3gceaf", return_parsed=False))
+            print(df.shape)
+    """
     rows = []
     for row in _rows(raw):
         link = row["_row"].get("href")
@@ -378,7 +480,24 @@ def parse_unrivaled_box_score(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
 
 def parse_unrivaled_play_by_play(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per play of a game, in order (``unrivaled_play_by_play``)."""
+    """One row per play of a game, in order (``unrivaled_play_by_play``).
+
+    Args:
+        raw: What ``unrivaled_play_by_play()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_play_by_play
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_play_by_play
+
+            df = parse_unrivaled_play_by_play(unrivaled_play_by_play(game_id="0ovi1o3gceaf", return_parsed=False))
+            print(df.shape)
+    """
     rows = []
     for number, row in enumerate(_rows(raw), start=1):
         quarter = re.fullmatch(r"Q(\d) (.*)", str(row.get("PLAY")))
@@ -397,7 +516,24 @@ def parse_unrivaled_play_by_play(raw: Any, return_as_pandas: bool = False) -> pl
 
 
 def parse_unrivaled_game_summary(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per club of a game (``unrivaled_game_summary``)."""
+    """One row per club of a game (``unrivaled_game_summary``).
+
+    Args:
+        raw: What ``unrivaled_game_summary()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_game_summary
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_game_summary
+
+            df = parse_unrivaled_game_summary(unrivaled_game_summary(game_id="0ovi1o3gceaf", return_parsed=False))
+            print(df.shape)
+    """
     clubs = list(_rows(raw, "Score by Period"))
     statistics = [
         r.get("cells") or [] for t in nodes(raw, "tables") if t.get("title") == "Team Stats" for r in nodes(t, "rows")
@@ -419,7 +555,25 @@ def _printed_date(text: Any) -> str | None:
 
 
 def parse_unrivaled_player_games(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per game a player appeared in (``unrivaled_player_games``)."""
+    """One row per game a player appeared in (``unrivaled_player_games``).
+
+    Args:
+        raw: What ``unrivaled_player_games()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.unrivaled import unrivaled_player_games
+            from sportsdataverse.basketball.unrivaled.unrivaled_parsers import parse_unrivaled_player_games
+
+            raw = unrivaled_player_games(player="monique-billings-3i2p8x364hv1", season=2026, return_parsed=False)
+            df = parse_unrivaled_player_games(raw)
+            print(df.shape)
+    """
     rows = []
     for row in _rows(raw, "Box Scores"):
         away, home = [*_names(row["_row"]), None, None][:2]

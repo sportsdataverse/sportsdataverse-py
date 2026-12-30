@@ -24,7 +24,7 @@ Example:
 
         from sportsdataverse.wbb.wbb_ncaa_team_parsers import get_neutral_games
 
-        neutral_by_team = get_neutral_games("attendance.html", html_text)
+        neutral_by_team = get_neutral_games("attendance.html", html_text, format_version=0)
 
 See Also:
     * `wehoop`_ -- R-side women's college basketball data + on/off analysis.

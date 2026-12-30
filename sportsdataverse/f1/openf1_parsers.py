@@ -274,6 +274,15 @@ def parse_openf1_meetings(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`MEETINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_meetings
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_meetings
+
+            df = parse_openf1_meetings(openf1_meetings(season=2025, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), MEETINGS, return_as_pandas)
 
@@ -287,6 +296,15 @@ def parse_openf1_sessions(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`SESSIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_sessions
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_sessions
+
+            df = parse_openf1_sessions(openf1_sessions(season=2025, session_name="Race", return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), SESSIONS, return_as_pandas)
 
@@ -300,6 +318,15 @@ def parse_openf1_drivers(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`DRIVERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_drivers
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_drivers
+
+            df = parse_openf1_drivers(openf1_drivers(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), DRIVERS, return_as_pandas)
 
@@ -313,6 +340,15 @@ def parse_openf1_session_result(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`SESSION_RESULT` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_session_result
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_session_result
+
+            df = parse_openf1_session_result(openf1_session_result(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), SESSION_RESULT, return_as_pandas)
 
@@ -326,6 +362,15 @@ def parse_openf1_starting_grid(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`STARTING_GRID` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_starting_grid
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_starting_grid
+
+            df = parse_openf1_starting_grid(openf1_starting_grid(session_key=9835, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), STARTING_GRID, return_as_pandas)
 
@@ -339,6 +384,15 @@ def parse_openf1_laps(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`LAPS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_laps
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_laps
+
+            df = parse_openf1_laps(openf1_laps(driver_number=4, session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), LAPS, return_as_pandas)
 
@@ -352,6 +406,15 @@ def parse_openf1_stints(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`STINTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_stints
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_stints
+
+            df = parse_openf1_stints(openf1_stints(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), STINTS, return_as_pandas)
 
@@ -365,6 +428,15 @@ def parse_openf1_pit_stops(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`PIT_STOPS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_pit_stops
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_pit_stops
+
+            df = parse_openf1_pit_stops(openf1_pit_stops(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), PIT_STOPS, return_as_pandas)
 
@@ -378,6 +450,15 @@ def parse_openf1_positions(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`POSITIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_positions
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_positions
+
+            df = parse_openf1_positions(openf1_positions(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), POSITIONS, return_as_pandas)
 
@@ -391,6 +472,15 @@ def parse_openf1_intervals(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`INTERVALS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_intervals
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_intervals
+
+            df = parse_openf1_intervals(openf1_intervals(driver_number=4, session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), INTERVALS, return_as_pandas)
 
@@ -404,6 +494,15 @@ def parse_openf1_overtakes(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`OVERTAKES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_overtakes
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_overtakes
+
+            df = parse_openf1_overtakes(openf1_overtakes(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), OVERTAKES, return_as_pandas)
 
@@ -417,6 +516,15 @@ def parse_openf1_race_control(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`RACE_CONTROL` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_race_control
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_race_control
+
+            df = parse_openf1_race_control(openf1_race_control(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), RACE_CONTROL, return_as_pandas)
 
@@ -430,6 +538,15 @@ def parse_openf1_weather(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`WEATHER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_weather
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_weather
+
+            df = parse_openf1_weather(openf1_weather(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), WEATHER, return_as_pandas)
 
@@ -443,6 +560,15 @@ def parse_openf1_team_radio(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`TEAM_RADIO` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_team_radio
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_team_radio
+
+            df = parse_openf1_team_radio(openf1_team_radio(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), TEAM_RADIO, return_as_pandas)
 
@@ -456,6 +582,15 @@ def parse_openf1_championship_drivers(raw: Any, return_as_pandas: bool = False) 
 
     Returns:
         A frame with :data:`CHAMPIONSHIP_DRIVERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_championship_drivers
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_championship_drivers
+
+            df = parse_openf1_championship_drivers(openf1_championship_drivers(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), CHAMPIONSHIP_DRIVERS, return_as_pandas)
 
@@ -469,6 +604,15 @@ def parse_openf1_championship_teams(raw: Any, return_as_pandas: bool = False) ->
 
     Returns:
         A frame with :data:`CHAMPIONSHIP_TEAMS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_championship_teams
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_championship_teams
+
+            df = parse_openf1_championship_teams(openf1_championship_teams(session_key=9839, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), CHAMPIONSHIP_TEAMS, return_as_pandas)
 
@@ -482,6 +626,16 @@ def parse_openf1_car_data(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`CAR_DATA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_car_data
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_car_data
+
+            raw = openf1_car_data(driver_number=4, end="2025-12-07T13:05:05", session_key=9839, start="2025-12-07T13:05:00", return_parsed=False)
+            df = parse_openf1_car_data(raw)
+            print(df.shape)
     """
     return table(nodes(raw), CAR_DATA, return_as_pandas)
 
@@ -495,5 +649,15 @@ def parse_openf1_location(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`LOCATION` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.f1 import openf1_location
+            from sportsdataverse.f1.openf1_parsers import parse_openf1_location
+
+            raw = openf1_location(driver_number=4, end="2025-12-07T13:05:05", session_key=9839, start="2025-12-07T13:05:00", return_parsed=False)
+            df = parse_openf1_location(raw)
+            print(df.shape)
     """
     return table(nodes(raw), LOCATION, return_as_pandas)

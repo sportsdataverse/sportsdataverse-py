@@ -136,6 +136,15 @@ def parse_edge_top10(payload: dict, return_as_pandas: bool = False) -> pl.DataFr
         ``pl.DataFrame`` (or pandas) with one row per ranked entity. Returns
         a zero-row frame when ``payload`` is empty or no candidate key
         resolves to a non-empty list.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_edge_goalie_5v5_top_10
+            from sportsdataverse.nhl.nhl_edge_parsers import parse_edge_top10
+
+            df = parse_edge_top10(nhl_edge_goalie_5v5_top_10(sort_by="save-pctg", season=20242025, return_parsed=False))
+            print(df.shape)
     """
     if isinstance(payload, list):  # the live boards answer with a bare list of ranked rows
         payload = {"items": payload}
@@ -191,6 +200,15 @@ def parse_edge_detail(payload: dict, return_as_pandas: bool = False) -> pl.DataF
         ``pl.DataFrame`` (or pandas) with one row summarizing the detail
         payload, columns auto-flattened. Returns a zero-row frame when
         ``payload`` is empty.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_edge_team_detail
+            from sportsdataverse.nhl.nhl_edge_parsers import parse_edge_detail
+
+            df = parse_edge_detail(nhl_edge_team_detail(team_id=10, return_parsed=False))
+            print(df.shape)
     """
     if not payload or not isinstance(payload, dict) or _error_envelope_code(payload) is not None:
         return _empty_frame(return_as_pandas)
@@ -281,6 +299,15 @@ def parse_edge_shot_location(payload: dict, return_as_pandas: bool = False) -> p
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per zone cell. Returns
         a zero-row frame when no recognized zone list is found.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_edge_team_shot_location_detail
+            from sportsdataverse.nhl.nhl_edge_parsers import parse_edge_shot_location
+
+            df = parse_edge_shot_location(nhl_edge_team_shot_location_detail(team_id=10, return_parsed=False))
+            print(df.shape)
     """
     if not payload or not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -348,6 +375,15 @@ def parse_edge_zone_time(payload: dict, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         ``pl.DataFrame`` (or pandas), zero-row if the payload is empty.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_edge_skater_zone_time
+            from sportsdataverse.nhl.nhl_edge_parsers import parse_edge_zone_time
+
+            df = parse_edge_zone_time(nhl_edge_skater_zone_time(player_id=8480801, return_parsed=False))
+            print(df.shape)
     """
     if not payload or not isinstance(payload, dict) or _error_envelope_code(payload) is not None:
         return _empty_frame(return_as_pandas)

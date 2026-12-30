@@ -80,7 +80,7 @@ def sports247_site_pages_coach(
     Example:
         Quick start::
 
-            sports247_site_pages_coach()
+            sports247_site_pages_coach(key=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -211,7 +211,7 @@ def sports247_site_pages_coach_ranking(
     Example:
         Quick start::
 
-            sports247_site_pages_coach_ranking()
+            sports247_site_pages_coach_ranking(key=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -298,7 +298,7 @@ def sports247_site_pages_event(
     Example:
         Quick start::
 
-            sports247_site_pages_event()
+            sports247_site_pages_event(slug=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -341,7 +341,7 @@ def sports247_site_pages_institution(
     Example:
         Quick start::
 
-            sports247_site_pages_institution()
+            sports247_site_pages_institution(key=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -660,7 +660,7 @@ def sports247_site_pages_player(
     Example:
         Quick start::
 
-            sports247_site_pages_player()
+            sports247_site_pages_player(key=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -791,7 +791,7 @@ def sports247_site_pages_player_institution(
     Example:
         Quick start::
 
-            sports247_site_pages_player_institution()
+            sports247_site_pages_player_institution(key=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -834,7 +834,7 @@ def sports247_site_pages_player_institution_evaluation(
     Example:
         Quick start::
 
-            sports247_site_pages_player_institution_evaluation()
+            sports247_site_pages_player_institution_evaluation(key=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -969,7 +969,7 @@ def sports247_site_pages_playersport(
     Example:
         Quick start::
 
-            sports247_site_pages_playersport()
+            sports247_site_pages_playersport(key=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1144,7 +1144,7 @@ def sports247_site_pages_recruit_interest(
     Example:
         Quick start::
 
-            sports247_site_pages_recruit_interest()
+            sports247_site_pages_recruit_interest(key=...)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

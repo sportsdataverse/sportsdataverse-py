@@ -160,6 +160,15 @@ def parse_afl_competitions(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`COMPETITIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import afl_competitions
+            from sportsdataverse.australian_football.afl_parsers import parse_afl_competitions
+
+            df = parse_afl_competitions(afl_competitions(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "competitions"), COMPETITIONS, return_as_pandas)
 
@@ -173,6 +182,15 @@ def parse_afl_seasons(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`SEASONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import afl_seasons
+            from sportsdataverse.australian_football.afl_parsers import parse_afl_seasons
+
+            df = parse_afl_seasons(afl_seasons(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "compSeasons"), SEASONS, return_as_pandas)
 
@@ -186,6 +204,15 @@ def parse_afl_rounds(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`ROUNDS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import afl_rounds
+            from sportsdataverse.australian_football.afl_parsers import parse_afl_rounds
+
+            df = parse_afl_rounds(afl_rounds(comp_season_id=85, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "rounds"), ROUNDS, return_as_pandas)
 
@@ -199,6 +226,15 @@ def parse_afl_ladder(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`LADDER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import afl_ladder
+            from sportsdataverse.australian_football.afl_parsers import parse_afl_ladder
+
+            df = parse_afl_ladder(afl_ladder(comp_season_id=85, return_parsed=False))
+            print(df.shape)
     """
     head = {"season_id": at(raw, "compSeason.id"), "round": at(raw, "round.roundNumber")}
     rows = [
@@ -218,6 +254,15 @@ def parse_afl_matches(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`MATCHES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import afl_matches
+            from sportsdataverse.australian_football.afl_parsers import parse_afl_matches
+
+            df = parse_afl_matches(afl_matches(comp_season_id=85, round=1, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "matches"), MATCHES, return_as_pandas)
 
@@ -231,6 +276,15 @@ def parse_afl_teams(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
 
     Returns:
         A frame with :data:`TEAMS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import afl_teams
+            from sportsdataverse.australian_football.afl_parsers import parse_afl_teams
+
+            df = parse_afl_teams(afl_teams(comp_season_id=85, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "teams"), TEAMS, return_as_pandas)
 
@@ -244,6 +298,15 @@ def parse_afl_squad(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
 
     Returns:
         A frame with :data:`SQUAD` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import afl_squad
+            from sportsdataverse.australian_football.afl_parsers import parse_afl_squad
+
+            df = parse_afl_squad(afl_squad(comp_season_id=85, team_id=1, return_parsed=False))
+            print(df.shape)
     """
     head = {
         "season_id": at(raw, "squad.compSeason.id"),
@@ -262,5 +325,14 @@ def parse_afl_venues(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`VENUES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import afl_venues
+            from sportsdataverse.australian_football.afl_parsers import parse_afl_venues
+
+            df = parse_afl_venues(afl_venues(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "venues"), VENUES, return_as_pandas)
