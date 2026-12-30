@@ -1561,7 +1561,7 @@ def load_ncaa_baseball_pbp(seasons, return_as_pandas: bool = False):
         |season           |Int64        |
 
     Note:
-        All seasons were classified again from the play text on 2026-12-23. That was before a fix to scoring_runners and runs_scored in a few hundred plays. The 1,687 games with no play text (1,641 in 2019, 46 in 2017) have one row each and no plays. In 2023, more than 1,000 games appear twice, under two contest_id values. To parse them again with the installed version, pass one game's rows at a time to decompose_college_baseball_plays: it judges the page's tense from the whole list.
+        All seasons were parsed again from the play text on 2026-12-30. The 1,687 games with no play text (1,641 in 2019, 46 in 2017) have one row each and no plays. A few games may still appear twice, under two contest_id values (for example 2390888 and g5413714 in 2023). To parse the plays again with the installed version, pass one game's rows at a time to decompose_college_baseball_plays: it judges the page's tense from the whole list.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2012.
