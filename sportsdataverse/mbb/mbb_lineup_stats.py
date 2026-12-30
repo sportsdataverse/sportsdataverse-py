@@ -198,7 +198,7 @@ def _field_val(field: Any, attr: str = "value", default: float = 0.0) -> float:
     if not isinstance(field, dict):
         return default
     val = field.get(attr)
-    return val if val else default
+    return val or default
 
 
 def _num(obj: LineupStatSet, key: str, default: float = 0.0) -> float:

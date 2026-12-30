@@ -377,16 +377,23 @@ def _foul_counts(events: list[RawGameEvent], attacking: DirFn, defending: DirFn)
     return int(defensive and not offsetting), int(offsetting)
 
 
+def _missed_dead_ft(clump: ConcurrentClump, prev: ConcurrentClump, attacking: DirFn) -> bool:
+    """Whether a miss preceded the final free throw across these two clumps."""
+    # Exclude the last free throw at the highest score. Sorting descending
+    # instead would discard the first at that score when a miss follows a make.
+    free_throws = [
+        ev
+        for events in (prev.evs, clump.evs)
+        for ev in events
+        if _matches(ev, attacking, parse_free_throw_made, parse_free_throw_missed)
+    ]
+    free_throws.sort(key=lambda ev: score_to_tuple(ev.score_str))
+    return any(_matches(ev, attacking, parse_free_throw_missed) for ev in free_throws[:-1])
+
+
 def _deadball_rebounds(clump: ConcurrentClump, prev: ConcurrentClump, attacking: DirFn, tech_or_flagrant: int) -> int:
     """Exclude rebounds on dead free throws, technicals and the final buzzer."""
-    # recent_dead_ft_misses: combine prev + current clump's attacking FT
-    # make/miss events, sort by score ascending then reverse (highest
-    # score first), drop the highest, count misses among the rest.
-    combined_evs = list(prev.evs) + list(clump.evs)
-    ft_evs = [ev for ev in combined_evs if _matches(ev, attacking, parse_free_throw_made, parse_free_throw_missed)]
-    ft_evs_desc = list(reversed(sorted(ft_evs, key=lambda ev: score_to_tuple(ev.score_str))))
-    recent_dead_ft_misses = sum(1 for ev in ft_evs_desc[1:] if _matches(ev, attacking, parse_free_throw_missed))
-    if recent_dead_ft_misses or tech_or_flagrant:
+    if tech_or_flagrant or _missed_dead_ft(clump, prev, attacking):
         return 0
     return sum(
         1

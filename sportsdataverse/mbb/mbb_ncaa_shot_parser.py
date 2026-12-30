@@ -238,7 +238,7 @@ def _v1_script_extractor(raw_html: str) -> str | None:
     ``"\\n"``. Operates on the raw HTML string -- see
     :data:`_SCRIPT_BLOCK_RE` for why the parsed doc must not be used here."""
     joined = "\n".join(m.group(0) for m in _SCRIPT_BLOCK_RE.finditer(raw_html) if "addShot(" in m.group(0)[:128])
-    return joined if joined else None
+    return joined or None
 
 
 def _v1_title_extractor(event: Tag) -> str | None:
@@ -349,7 +349,7 @@ def _v1_event_player_finder(event: Tag) -> str | None:
     if resolved is None:
         return None
     name = name_in_v0_box_format(resolved[0].strip()).strip()
-    return name if name else None
+    return name or None
 
 
 def _v1_shot_location_finder(event: Tag) -> tuple[float, float] | None:
@@ -393,7 +393,7 @@ def _v1_shot_taking_team_finder(event: Tag) -> str | None:
     if resolved is None:
         return None
     team = resolved[1].strip()
-    return team if team else None
+    return team or None
 
 
 #: The only builders table (v1-only page format, ``ShotEventParser
@@ -927,12 +927,10 @@ def phase1_shot_event_enrichment(
     long_shots: dict[int, int] = {}
     shots: list[ShotEvent] = []
 
+    first_half_end = 2 if women_game else 1
     for period, shot in sorted_very_raw_events:
         ascending_time = get_ascending_time(shot, period, women_game)
-        if women_game:
-            second_half_switch = period > 2 and first_period <= 2
-        else:
-            second_half_switch = period > 1 and first_period <= 1
+        second_half_switch = first_period <= first_half_end < period
 
         flip_this_period = second_half_override is not None and period in second_half_override
         effective_switch = (not second_half_switch) if flip_this_period else second_half_switch
