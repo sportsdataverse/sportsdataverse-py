@@ -35,6 +35,7 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 import unicodedata
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -97,6 +98,11 @@ TUTORIALS: list[tuple[str, str, int]] = [
 ]
 
 
+CELL_TIMEOUT = 180  # seconds; tutorials-refresh.yml keeps the HTTP retries of one call under it
+# No second try starts later than this: the workflow stops at 60 minutes, and pages not uploaded by then are lost.
+SECOND_TRY_WINDOW = 40 * 60
+
+
 class NotebookCellError(RuntimeError):
     """A notebook has cells that raised or that show the reader an empty table."""
 
@@ -107,7 +113,7 @@ def _execute(nb: NotebookNode) -> None:
 
     # The kernel reads our matplotlibrc, not the machine's, so chart size and fonts don't depend on where this runs.
     env = {**os.environ, "MATPLOTLIBRC": str(CHART_STYLE)}
-    NotebookClient(nb, timeout=180, kernel_name="python3", allow_errors=True).execute(env=env)
+    NotebookClient(nb, timeout=CELL_TIMEOUT, kernel_name="python3", allow_errors=True).execute(env=env)
     if problems := _cell_problems(nb):
         raise NotebookCellError("; ".join(problems))
 
@@ -339,6 +345,37 @@ def relinked_pages(anchor_map: dict) -> dict:
     return out
 
 
+def _render(stem: str, label: str, position: int, *, execute: bool) -> bool:
+    """Write one tutorial page; False (the committed page stays as it is) when its notebook is missing or fails."""
+    import nbformat
+
+    src = NB_DIR / f"{stem}.ipynb"
+    if not src.exists():
+        print(f"  WARNING: missing {src}", file=sys.stderr)
+        return False
+    print(f"Rendering {stem} ...", flush=True)
+    nb = nbformat.read(src, as_version=4)
+    if execute:
+        try:
+            _execute(nb)
+        except Exception as e:  # noqa: BLE001 -- surface which notebook broke
+            print(f"  EXECUTION FAILED for {stem}: {type(e).__name__}: {str(e)[:3000]}", file=sys.stderr)
+            return False
+    _clean_outputs(nb)
+    try:
+        body = _fix_links(_to_markdown(nb, stem))
+    except Exception as e:  # noqa: BLE001 -- one bad export must not stop the remaining notebooks
+        print(f"  RENDER FAILED for {stem}: {type(e).__name__}: {str(e)[:600]}", file=sys.stderr)
+        return False
+    (OUT_DIR / f"{stem}.md").write_text(
+        _normalize_md(_tidy_skips(_frontmatter(stem, label, position) + _with_links(stem, body))),
+        encoding="utf-8",
+        newline="\n",
+    )
+    print(f"  wrote {OUT_DIR / f'{stem}.md'}")
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--no-execute", action="store_true", help="render notebooks as-is (no live API calls)")
@@ -362,43 +399,21 @@ def main() -> int:
     # a missing ``jupyter_contrib_nbextensions`` preprocessor that breaks nbconvert). Set here, not at
     # import, so generate.py importing this module for relinked_pages() leaves the environment alone.
     os.environ["JUPYTER_CONFIG_DIR"] = tempfile.mkdtemp(prefix="sdv-nbrender-")
-    import nbformat
-
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    started = time.monotonic()
     tutorials = [t for t in TUTORIALS if not args.only or t[0] in args.only]
-    failures = []
-    for stem, label, position in tutorials:
-        src = NB_DIR / f"{stem}.ipynb"
-        if not src.exists():
-            print(f"  WARNING: missing {src}", file=sys.stderr)
-            failures.append(stem)
-            continue
-        print(f"Rendering {stem} ...", flush=True)
-        nb = nbformat.read(src, as_version=4)
-        if not args.no_execute:
-            try:
-                _execute(nb)
-            except Exception as e:  # noqa: BLE001 -- surface which notebook broke
-                print(f"  EXECUTION FAILED for {stem}: {type(e).__name__}: {str(e)[:3000]}", file=sys.stderr)
-                failures.append(stem)
-                continue
-        _clean_outputs(nb)
-        try:
-            body = _fix_links(_to_markdown(nb, stem))
-        except Exception as e:  # noqa: BLE001 -- one bad export must not stop the remaining notebooks
-            print(f"  RENDER FAILED for {stem}: {type(e).__name__}: {str(e)[:600]}", file=sys.stderr)
-            failures.append(stem)
-            continue
-        (OUT_DIR / f"{stem}.md").write_text(
-            _normalize_md(_tidy_skips(_frontmatter(stem, label, position) + _with_links(stem, body))),
-            encoding="utf-8",
-            newline="\n",
-        )
-        print(f"  wrote {OUT_DIR / f'{stem}.md'}")
+    failures = [t for t in tutorials if not _render(*t, execute=not args.no_execute)]
+    if failures and not args.no_execute:
+        # Most failures are one site not answering for a minute. The other notebooks have run since, so ask once
+        # more. A notebook that is really broken fails again and stays in the list.
+        print(f"\nSecond try: {', '.join(t[0] for t in failures)}", flush=True)
+        failures = [
+            t for t in failures if time.monotonic() - started > SECOND_TRY_WINDOW or not _render(*t, execute=True)
+        ]
 
     if failures:
-        print(f"\nFAILED ({len(failures)}): {', '.join(failures)}", file=sys.stderr)
+        print(f"\nFAILED ({len(failures)}): {', '.join(t[0] for t in failures)}", file=sys.stderr)
         return 1
     print(f"\nrendered {len(TUTORIALS)} tutorial pages -> {OUT_DIR}")
     return 0

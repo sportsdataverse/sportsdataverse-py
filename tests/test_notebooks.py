@@ -100,6 +100,24 @@ def test_notebook_covers_the_missing_families(stem, needles):
     assert not missing, f"{stem}.ipynb does not cover: {missing}"
 
 
+def test_a_stalled_site_is_named_before_the_cell_limit():
+    """The retries must run out inside one cell, or the log says only that the cell timed out."""
+    import yaml
+
+    from sportsdataverse import dl_utils
+    from tools.codegen import render_notebooks as rn
+
+    (render,) = [
+        step
+        for job in yaml.safe_load(CRON.read_bytes())["jobs"].values()
+        for step in job["steps"]
+        if step.get("id") == "render"
+    ]
+    tries = int(render["env"]["SDV_PY_HTTP_RETRIES"]) + 1
+    timeout = int(render["env"].get("SDV_PY_HTTP_TIMEOUT", dl_utils._DEFAULT_TIMEOUT))
+    assert tries * timeout < rn.CELL_TIMEOUT
+
+
 def test_cron_states_no_notebook_count():
     """The render step globs every notebook, so a count in the workflow is prose that goes stale on the next notebook."""
     stated = re.findall(r"\b\d+ live notebooks?\b", CRON.read_text(encoding="utf-8"))

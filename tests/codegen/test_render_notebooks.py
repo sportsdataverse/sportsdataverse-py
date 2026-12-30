@@ -168,6 +168,63 @@ def test_every_failing_cell_is_named_not_only_the_first():
     ]
 
 
+def _stub_render(monkeypatch, tmp_path, execute):
+    """`main()` over two real notebooks, with the kernel replaced and the pages written to a scratch folder."""
+    monkeypatch.setattr(rn, "TUTORIALS", rn.TUTORIALS[:2])
+    monkeypatch.setattr(rn, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(rn, "_execute", execute)
+    monkeypatch.setenv("JUPYTER_CONFIG_DIR", str(tmp_path))  # main() replaces it: put it back afterwards
+    monkeypatch.setattr("sys.argv", ["render_notebooks.py"])
+    return [stem for stem, _label, _position in rn.TUTORIALS]
+
+
+def test_a_notebook_that_failed_gets_one_more_try_after_the_others(tmp_path, monkeypatch, capsys):
+    """2026-12-28: one stalled request timed out a soccer cell and failed the week's whole refresh."""
+    calls = []
+
+    def flaky(nb):
+        calls.append(nb)
+        if len(calls) == 1:
+            raise TimeoutError("A cell timed out while it was being executed, after 180 seconds.")
+
+    first, second = _stub_render(monkeypatch, tmp_path, flaky)
+    assert rn.main() == 0
+    assert len(calls) == 3  # both notebooks, then the first again
+    assert (tmp_path / f"{first}.md").exists() and (tmp_path / f"{second}.md").exists()
+    out = capsys.readouterr()
+    assert f"Second try: {first}\n" in out.out
+    assert f"EXECUTION FAILED for {first}: TimeoutError" in out.err  # the first failure stays in the log
+
+
+def test_a_notebook_that_fails_twice_fails_the_run_and_keeps_its_page(tmp_path, monkeypatch, capsys):
+    calls = []
+
+    def broken(nb):
+        calls.append(nb)
+        raise rn.NotebookCellError("cell 1: KeyError: 'a'")
+
+    stems = _stub_render(monkeypatch, tmp_path, broken)
+    (tmp_path / f"{stems[0]}.md").write_text("published page", encoding="utf-8")
+    assert rn.main() == 1
+    assert len(calls) == 4  # two notebooks, two tries each, no third
+    assert (tmp_path / f"{stems[0]}.md").read_text(encoding="utf-8") == "published page"
+    assert f"FAILED (2): {', '.join(stems)}" in capsys.readouterr().err
+
+
+def test_no_second_try_starts_late_in_the_run(tmp_path, monkeypatch):
+    """A wide outage must not run the job into its time limit, which would lose the pages that did render."""
+    calls = []
+
+    def broken(nb):
+        calls.append(nb)
+        raise TimeoutError("stalled")
+
+    _stub_render(monkeypatch, tmp_path, broken)
+    monkeypatch.setattr(rn, "SECOND_TRY_WINDOW", -1)
+    assert rn.main() == 1
+    assert len(calls) == 2
+
+
 def _tutorial_routes(directory):
     routes = {}
     for page in sorted(directory.glob("*.md")):
