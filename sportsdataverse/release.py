@@ -159,9 +159,13 @@ def _invoke_gh(args: list[str]) -> str:
             f"The GitHub CLI timed out after {_GH_TIMEOUT_SECONDS:.0f}s for 'gh {' '.join(args)}'"
         ) from exc
     if proc.returncode != 0:
-        if args[0] == "release" and "-R" in args and "release not found" in proc.stderr.lower():
-            if _release_exists(args[2], args[args.index("-R") + 1]):
-                raise _GhCliError(f"gh missed release {args[2]}, which exists, for 'gh {' '.join(args)}'", "")
+        if (
+            args[0] == "release"
+            and "-R" in args
+            and "release not found" in proc.stderr.lower()
+            and _release_exists(args[2], args[args.index("-R") + 1])
+        ):
+            raise _GhCliError(f"gh missed release {args[2]}, which exists, for 'gh {' '.join(args)}'", "")
         raise _GhCliError(
             f"The GitHub CLI errored (exit {proc.returncode}) for 'gh {' '.join(args)}': {proc.stderr.strip()}",
             proc.stderr,
@@ -630,7 +634,8 @@ def sportsdataverse_upload(
         finally:
             shutil.rmtree(temp_dir, ignore_errors=True)
 
-    for attempt in range(1, max_times + 1):
+    def _attempt(attempt: int) -> bool | None:
+        """Return None only for a retryable failure. False means there were no files."""
         try:
             return _upload_once()
         except Exception as exc:
@@ -643,6 +648,12 @@ def sportsdataverse_upload(
             # pause_base * 2^k, floored at pause_min, capped at 60s.
             # ponytail: no jitter — deterministic is fine here
             time.sleep(min(60.0, max(pause_min, pause_base * 2**attempt)))
+            return None
+
+    for attempt in range(1, max_times + 1):
+        result = _attempt(attempt)
+        if result is not None:
+            return result
     return False  # pragma: no cover - loop always returns or raises
 
 
