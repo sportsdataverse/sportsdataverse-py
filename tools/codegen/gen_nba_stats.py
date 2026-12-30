@@ -13,15 +13,15 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
 from sportsdataverse.nba.nba_stats_parsers import _ROW_LIST_SETS, _result_sets, _to_frame
 
-try:  # imported as tools.codegen.<gen> (the tests)
+if TYPE_CHECKING or __package__:
     from tools.codegen.gen_soccer_common import rewrite_schema_dir, write_yaml
-except ModuleNotFoundError:  # run as a script: this file's directory is sys.path[0]
+else:  # Direct invocation puts the generator directory on sys.path.
     from gen_soccer_common import rewrite_schema_dir, write_yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -108,7 +108,7 @@ _R_COMPANION = {
 _DOCSTRING_ENDPOINTS = ("drafthistory",)
 # Curated example args for those endpoints, so the Example block is a real,
 # copy-pasteable call rather than the whole draft history.
-_EXAMPLE_ARGS: Dict[str, Dict[str, str]] = {
+_EXAMPLE_ARGS: dict[str, dict[str, str]] = {
     "drafthistory": {"season_year_nullable": "2024"},
 }
 # Parsed-return phrase override for endpoints whose parser returns a dict of
@@ -130,7 +130,7 @@ _NO_HISTORY = (
     "HTTP 500, raised as ``AssetFetchError``."
 )
 _ALL_TYPES = "Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26)."
-_ITG_DOCS: Dict[str, Dict[str, tuple]] = {
+_ITG_DOCS: dict[str, dict[str, tuple]] = {
     "nba_stats": {
         "shotqualityleaders": (
             "Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025-26 onward.",
@@ -263,7 +263,7 @@ def capture_path(stem: str, slug: str) -> Path:
     return ROOT / CAPTURE_OVERRIDES.get((stem, slug), f"tests/fixtures/{stem}/endpoints/{slug}.json")
 
 
-def parsed_sets(stem: str, slug: str) -> Dict[str, pl.DataFrame]:
+def parsed_sets(stem: str, slug: str) -> dict[str, pl.DataFrame]:
     """``{result-set name: frame}`` exactly as ``parse_nba_stats_result_sets`` builds it."""
     raw = json.loads(capture_path(stem, slug).read_text(encoding="utf-8"))
     return {rs.get("name", f"set_{i}"): _to_frame(rs) for i, rs in enumerate(_result_sets(raw))}
@@ -293,7 +293,7 @@ def _column_type(slug: str, section: str, col: str, df: pl.DataFrame, sibling: p
     return t
 
 
-def _schema(stem: str, slug: str, sets: Dict[str, pl.DataFrame], sibling: Dict[str, pl.DataFrame]) -> Dict[str, Any]:
+def _schema(stem: str, slug: str, sets: dict[str, pl.DataFrame], sibling: dict[str, pl.DataFrame]) -> dict[str, Any]:
     blocks = [
         {
             "section": name,
@@ -325,7 +325,7 @@ def _schema(stem: str, slug: str, sets: Dict[str, pl.DataFrame], sibling: Dict[s
     return {"schema": slug, "kind": "frames", "frames": blocks}
 
 
-def _docstring_extras(slug: str, stem: str, sets: Dict[str, pl.DataFrame]) -> Dict[str, Any]:
+def _docstring_extras(slug: str, stem: str, sets: dict[str, pl.DataFrame]) -> dict[str, Any]:
     """Per-endpoint ``docstring:`` extras consumed by ``generate._build_docstring``."""
     if slug in _PARSED_DOC_ENDPOINTS:
         return {"parsed_doc": _PARSED_DOC_ENDPOINTS[slug]}
@@ -358,7 +358,7 @@ def _docstring_extras(slug: str, stem: str, sets: Dict[str, pl.DataFrame]) -> Di
     }
 
 
-def _stats_eps(league_id: str) -> List[dict]:
+def _stats_eps(league_id: str) -> list[dict]:
     return sorted(
         (
             e
@@ -594,9 +594,9 @@ def _clean_default(name: str, query_key: str, default: Any) -> Any:
 
 
 def _endpoint_entry(
-    ep: dict, stem: str, default_league: str, parser_name: str, sets: Dict[str, pl.DataFrame]
-) -> Dict[str, Any]:
-    extra: List[Dict[str, Any]] = []
+    ep: dict, stem: str, default_league: str, parser_name: str, sets: dict[str, pl.DataFrame]
+) -> dict[str, Any]:
+    extra: list[dict[str, Any]] = []
     has_league = False
     itg = ep["slug"] in _ITG_DOCS.get(stem, {})
     params = ep["params"] + _SHIPPED_PARAMS.get(ep["slug"], [])
@@ -620,7 +620,7 @@ def _endpoint_entry(
                     # nba.com's own pages carry no R default, and the API answers HTTP 500 without a season
                     "=" if itg else _SEASON_CALL_NOT_IN_CATALOG.get(ep["slug"]),
                 )
-            param: Dict[str, Any] = {
+            param: dict[str, Any] = {
                 # the catalog spells GameID ``gameid`` on boxscoresummaryv3/boxscorehustlev2;
                 # every per-game wrapper takes ``game_id`` (#640)
                 "name": "game_id" if p["name"] == "gameid" else p["name"],
@@ -647,9 +647,12 @@ def _endpoint_entry(
                 elif p["query_key"] == "Season" and ep["slug"] == "iststandings":
                     param["description"] = _SEASON_DOC[stem]
                 elif p["query_key"] in ("Season", "SeasonType"):
-                    param["description"] = _ITG_SEASON_TYPE_DOCS.get(
-                        (stem, ep["slug"]) if p["query_key"] == "SeasonType" else (),
-                        _ITG_SEASON_DOCS[stem][p["query_key"] == "SeasonType"],
+                    season_type = p["query_key"] == "SeasonType"
+                    description_default = _ITG_SEASON_DOCS[stem][season_type]
+                    param["description"] = (
+                        _ITG_SEASON_TYPE_DOCS.get((stem, ep["slug"]), description_default)
+                        if season_type
+                        else description_default
                     )
             param["default"] = _DEFAULT_OVERRIDES.get(
                 (stem, ep["slug"], p["query_key"]), _clean_default(param["name"], p["query_key"], default)
@@ -660,7 +663,7 @@ def _endpoint_entry(
                 param["required"] = True
                 param["description"] = f"{p['query_key']}: required; there is no G League default for it."
             extra.append(param)
-    example_args: Dict[str, Any] = {"league_id": default_league} if has_league else {}
+    example_args: dict[str, Any] = {"league_id": default_league} if has_league else {}
     example_args.update(
         {
             p["name"]: _SEASON_EXAMPLE_OVERRIDES.get((stem, ep["slug"]), _SEASON_EXAMPLE[stem])
@@ -671,7 +674,7 @@ def _endpoint_entry(
     example_args.update(_EXAMPLE_ARGS.get(ep["slug"], {}))
     if ep["slug"] in _ITG_DOCS.get(stem, {}):
         example_args["season"] = _ITG_SEASON_EXAMPLE[stem]
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": ep["slug"],
         "summary": _ITG_DOCS[stem][ep["slug"]][0]
         if ep["slug"] in _ITG_DOCS.get(stem, {})

@@ -35,7 +35,7 @@ import urllib.request
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import polars as pl
 import yaml
@@ -92,7 +92,7 @@ class Wrapper:
     name: str
     league: str
     kind: str  # "espn" | "flat"
-    schema: Optional[str]
+    schema: str | None
     summary: str
     params: tuple  # spec.Param, path params first
     schema_league: str | None = None  # returns-schema key when it is not ``league`` (soccer/cricket overrides)
@@ -128,7 +128,7 @@ def header_comments(path: Path) -> str:
 
 
 def endpoint_row(
-    api: str, path: str, ep: Any, wrapper: str, notes: str, spec_url: str, family_of: Optional[dict] = None
+    api: str, path: str, ep: Any, wrapper: str, notes: str, spec_url: str, family_of: dict | None = None
 ) -> tuple:
     """One endpoints-table row. ``family_of`` maps an ESPN endpoint short to its API, so a replacement in
     another family is named with it (``use the espn_core_v2 ``season_type_leaders`` endpoint``)."""
@@ -226,7 +226,7 @@ def _add_python(
     rows: Rows,
     name: str,
     obj: Any,
-    leaf: Optional[str],
+    leaf: str | None,
     wrappers: dict[str, Wrapper],
     loaders: dict[str, Any],
     anchors: dict[str, str],
@@ -342,7 +342,7 @@ def python_functions(
     return seen
 
 
-def _clean(desc: str) -> Optional[str]:
+def _clean(desc: str) -> str | None:
     return desc.replace("\\|", "|").strip() or None
 
 
@@ -479,7 +479,7 @@ def _server_url(doc: dict) -> str:
     return ""
 
 
-def _param(doc: dict, p: Any) -> Optional[dict]:
+def _param(doc: dict, p: Any) -> dict | None:
     if isinstance(p, dict) and "$ref" in p:
         node: Any = doc
         for part in str(p["$ref"]).lstrip("#/").split("/"):
@@ -547,9 +547,9 @@ def parse_pkgdown_llms(package: str, text: str, rows: Rows) -> int:
         if line.startswith("# "):
             break
         lines.append(line)
-    category: Optional[str] = None
+    category: str | None = None
     pending: list[tuple[str, str]] = []
-    title: Optional[list[str]] = None  # the current page's title lines, once its ":" is seen
+    title: list[str] | None = None  # the current page's title lines, once its ":" is seen
     seen: set[str] = set()  # pkgdown lists some pages in two sections; the first listing wins
     for line in [*lines, ""]:
         if title is not None:
@@ -657,7 +657,7 @@ def write(rows: Rows, out_dir: Path) -> Path:
     return db
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="build_docs_index.py", description="Build the sdv-docs MCP index.")
     ap.add_argument("--out", type=Path, default=G.ROOT / "build" / "docs-index")
     ap.add_argument("--offline", action="store_true", help="skip sdv-swagger and the R pkgdown llms.txt files")

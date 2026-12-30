@@ -26,19 +26,19 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 import polars as pl
 from gen_soccer_common import load_spec, refs_dir, rewrite_schema_dir, snake_path, write_yaml
 from openapi_params import _query_params
 
+from sportsdataverse.dl_utils import underscore
 from sportsdataverse.providers.cbs.cbs_napi_parsers import (
     parse_cbs_napi,
     parse_cbs_napi_scoring_drives,
     parse_cbs_napi_scoring_plays,
     parse_cbs_napi_standings,
 )
-from sportsdataverse.dl_utils import underscore
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -61,7 +61,7 @@ _PYTYPE = {"integer": "int", "string": "str", "boolean": "bool"}
 # league/season 59 = NFL (captures/_sample/59_*.json), team 404 = Arizona and
 # player 1751796 from those same bodies, sport 1 from the league body's sportId,
 # client "cbs" from the registry's authSettings.allowOnly list.
-_EXAMPLE: Dict[str, Any] = {
+_EXAMPLE: dict[str, Any] = {
     "league_id": 59,
     "season_id": 59,
     "team_id": 404,
@@ -75,7 +75,7 @@ _EXAMPLE: Dict[str, Any] = {
 # spec with no committed body, so its returns-schema stays empty rather than
 # guessed. ``season_teams``/``team_players``/``team_standings``/``league`` have one
 # capture per league; the union across all 17 is used.
-_CAPTURES: Dict[str, Tuple[str, Any]] = {
+_CAPTURES: dict[str, tuple[str, Any]] = {
     "league": ("captures/_sample/*_league_meta.json", parse_cbs_napi),
     "season_teams": ("captures/_sample/*_season_teams.json", parse_cbs_napi),
     "team_players": ("captures/_sample/*_team_players.json", parse_cbs_napi),
@@ -131,13 +131,13 @@ def _param_description(prm: dict) -> str:
     return f"{desc}{_enum_note(prm.get('schema') or {})}".strip()
 
 
-def _path_params(op: dict, path: str) -> List[Dict[str, Any]]:
+def _path_params(op: dict, path: str) -> list[dict[str, Any]]:
     by_name = {p["name"]: p for p in op.get("parameters", []) if p.get("in") == "path"}
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for tok in _TOKEN.findall(path):
         prm = by_name.get(tok, {})
         jtype = (prm.get("schema") or {}).get("type", "string")
-        entry: Dict[str, Any] = {
+        entry: dict[str, Any] = {
             "name": underscore(tok),
             "type": _PYTYPE.get(jtype, "str"),
             "required": True,
@@ -154,10 +154,10 @@ def _emit_path(path: str) -> str:
     return PATH_PREFIX + snake_path(rest)
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short = _short_from_path(path)
     pps = _path_params(op, path)
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": op.get("summary") or f"GET {path}",
         "path": _emit_path(path),
@@ -177,7 +177,7 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     return entry
 
 
-def _capture_columns(refs: Path, pattern: str, parser: Any) -> List[Dict[str, str]]:
+def _capture_columns(refs: Path, pattern: str, parser: Any) -> list[dict[str, str]]:
     """Union of parser-emitted columns across every committed capture body.
 
     Running the real parser (rather than reading the spec's response component)
@@ -191,8 +191,8 @@ def _capture_columns(refs: Path, pattern: str, parser: Any) -> List[Dict[str, st
     base = Path(pattern).parent if Path(pattern).is_absolute() else refs
     name = Path(pattern).name if Path(pattern).is_absolute() else pattern
     files = sorted(base.glob(name)) if "*" in name else [base / name]
-    seen: Dict[str, set] = {}
-    order: List[str] = []
+    seen: dict[str, set] = {}
+    order: list[str] = []
     for src in files:
         if not src.exists():
             continue
@@ -263,7 +263,7 @@ def main() -> None:
     rewrite_schema_dir(schema_dir)
     documented = 0
     for short in shorts:
-        cols: List[Dict[str, str]] = []
+        cols: list[dict[str, str]] = []
         if short in _CAPTURES:
             pattern, parser = _CAPTURES[short]
             cols = _capture_columns(refs, pattern, parser)

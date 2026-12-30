@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import polars as pl
 from gen_soccer_common import (
@@ -65,7 +65,7 @@ RATE = (
 )
 
 # Wrapper short per spec path (f1dataR names where one exists).
-_SHORTS: Dict[str, str] = {
+_SHORTS: dict[str, str] = {
     "/seasons.json": "seasons",
     "/{season}.json": "schedule",
     "/{season}/{round}.json": "race",
@@ -91,7 +91,7 @@ _SPRINT_ROUND = "5"
 _EXTRA_CAPTURES = {"/{season}.json": ["current"]}
 
 # Live-verified example arguments for the docs.
-_EXAMPLE: Dict[str, Any] = {"season": 2024, "round": 1, "driver_id": "max_verstappen"}
+_EXAMPLE: dict[str, Any] = {"season": 2024, "round": 1, "driver_id": "max_verstappen"}
 
 _TOKEN = re.compile(r"\{([^}]+)\}")
 _TABLE_ROW = re.compile(r"^\s*\|(.+)\|\s*$")
@@ -104,7 +104,7 @@ def _short(path: str) -> str:
         raise SystemExit(f"{STEM}: no wrapper short for spec path {path}; add it to _SHORTS") from None
 
 
-def _capture_for(refs: Path, path: str) -> List[Path]:
+def _capture_for(refs: Path, path: str) -> list[Path]:
     """The committed capture(s) for ``path``: ``capture.py``'s slug rule over the pinned values."""
     values = dict(_CAPTURE_VALUES)
     if path.endswith("/sprint.json"):
@@ -114,14 +114,14 @@ def _capture_for(refs: Path, path: str) -> List[Path]:
     return [refs / "captures" / f"{slug}.json" for slug in slugs]
 
 
-def route_descriptions(md: Path) -> Dict[str, Dict[str, str]]:
+def route_descriptions(md: Path) -> dict[str, dict[str, str]]:
     """``{spec_path: {column: description}}`` from the per-route tables in ``f1-returns.md``.
 
     The reference repo scopes one table per route (``## `/{season}/{round}/results.json```),
     so a column reused across routes (``time``, ``url``) keeps its route-specific prose.
     """
-    out: Dict[str, Dict[str, str]] = {}
-    current: Dict[str, str] = {}
+    out: dict[str, dict[str, str]] = {}
+    current: dict[str, str] = {}
     for line in md.read_text(encoding="utf-8").splitlines():
         head = re.match(r"^## `([^`]+)`", line)
         if head:
@@ -137,7 +137,7 @@ def route_descriptions(md: Path) -> Dict[str, Dict[str, str]]:
     return out
 
 
-def _path_params(op: dict) -> List[Dict[str, Any]]:
+def _path_params(op: dict) -> list[dict[str, Any]]:
     return [
         {
             "name": underscore(prm["name"]),
@@ -150,7 +150,7 @@ def _path_params(op: dict) -> List[Dict[str, Any]]:
     ]
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short = _short(path)
     pps = _path_params(op)
     names = {p["name"] for p in pps}
@@ -159,7 +159,7 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     example = {k: v for k, v in _EXAMPLE.items() if k in names}
     if short == "sprint":
         example["round"] = int(_SPRINT_ROUND)
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": (op.get("summary") or f"Fetch {path}").rstrip(".") + ".",
         "path": snake_path(path),
@@ -233,7 +233,7 @@ def main() -> None:
     for path, _op in ops:
         short = _short(path)
         captures = [c for c in _capture_for(refs, path) if c.exists()]
-        schema: Dict[str, Any] = {"schema": short, "kind": "dataframe"}
+        schema: dict[str, Any] = {"schema": short, "kind": "dataframe"}
         if captures:
             frames = [parse_capture(c, parse_f1_mrdata) for c in captures]
             # the widest sample leads so its (sorted) column order is the documented one

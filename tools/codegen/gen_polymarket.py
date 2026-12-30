@@ -21,7 +21,7 @@ Run: ``python tools/codegen/gen_polymarket.py``
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -118,10 +118,10 @@ def _capture_for(refs: Path, prefix: str, path: str) -> Path | None:
     return candidate if candidate.exists() else None
 
 
-def _endpoint_entry(path: str, op: dict, short: str, host: str) -> Dict[str, Any]:
-    path_params: List[Dict[str, Any]] = []
-    extra_params: List[Dict[str, Any]] = []
-    example_args: Dict[str, Any] = {}
+def _endpoint_entry(path: str, op: dict, short: str, host: str) -> dict[str, Any]:
+    path_params: list[dict[str, Any]] = []
+    extra_params: list[dict[str, Any]] = []
+    example_args: dict[str, Any] = {}
     for prm in op.get("parameters", []):
         name = prm["name"]
         desc = str(prm.get("description") or "").strip()
@@ -150,7 +150,7 @@ def _endpoint_entry(path: str, op: dict, short: str, host: str) -> Dict[str, Any
             example_args[underscore(name)] = str(prm["example"])
     # Review Focus 1: the module renderer substitutes {league}/{sport} as ESPN slugs.
     assert not {"league", "sport"} & {p["name"] for p in path_params}, path
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": _SUMMARIES[short],
         "path": path,
@@ -169,9 +169,9 @@ def _endpoint_entry(path: str, op: dict, short: str, host: str) -> Dict[str, Any
 
 def main() -> None:
     refs = refs_dir(STEM, SPEC)
-    entries: List[Dict[str, Any]] = []
-    schema_jobs: List[tuple] = []
-    descriptions: List[Dict[str, str]] = []
+    entries: list[dict[str, Any]] = []
+    schema_jobs: list[tuple] = []
+    descriptions: list[dict[str, str]] = []
     for spec_file, host, prefix, shorts in _SURFACES:
         spec = load_spec(refs, spec_file)
         descriptions.append(spec_descriptions(spec))
@@ -225,7 +225,7 @@ def main() -> None:
     rewrite_schema_dir(schema_dir)
     unverified = 0
     for short, capture in schema_jobs:
-        schema: Dict[str, Any] = {"schema": short, "kind": "dataframe"}
+        schema: dict[str, Any] = {"schema": short, "kind": "dataframe"}
         if capture is None:
             unverified += 1
             schema["unverified"] = f"no committed capture in the reference checkout's {STEM}/captures"
