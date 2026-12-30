@@ -468,3 +468,16 @@ def test_mlb_game_rosters_reject_conflicting_links(monkeypatch, conflict):
     _serve(monkeypatch, {_key(url): body})
     with pytest.raises(ValueError, match="ESPN MLB game 401701038"):
         _mod("mlb").espn_mlb_game_rosters(401701038, raw=True)
+
+
+def test_mbb_game_rosters_uses_whole_event_ids_in_both_path_segments(monkeypatch):
+    body = _payload("event_competitors", "mbb")
+    href = body["items"][0]["$ref"]
+    game_id = int(re.search(r"/events/(\d+)/", href).group(1))
+    url = re.sub(r"/competitors/.*", "/competitors", href)
+    calls = _serve(monkeypatch, {_key(url): body})
+    read = _mod("mbb").espn_mbb_game_rosters
+    assert read(game_id=float(game_id), raw=True) == body
+    with pytest.raises(ValueError, match="game_id"):
+        read(game_id=game_id + 0.5, raw=True)
+    assert len(calls) == 1

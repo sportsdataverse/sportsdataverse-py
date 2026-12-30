@@ -211,3 +211,10 @@ def test_combo_eligibility_uses_only_shared_minutes(oracle_lineups: pl.DataFrame
     assert groups == sorted(g for g, minutes in totals.items() if minutes > cutoff)
     for group, minutes in zip(groups, result["mins"], strict=True):
         assert minutes == pytest.approx(totals[group], abs=0.00501)
+
+
+def test_empty_player_filters_impose_no_conditions(oracle_lineups: pl.DataFrame) -> None:
+    assert ncaa_mbb_player_lineups(oracle_lineups, included=[], excluded=()).equals(oracle_lineups)
+    player = ON_OFF_PLAYERS[0]
+    expected = ncaa_mbb_player_lineups(oracle_lineups, excluded=player)
+    assert ncaa_mbb_player_lineups(oracle_lineups, included=(), excluded=player).equals(expected)
