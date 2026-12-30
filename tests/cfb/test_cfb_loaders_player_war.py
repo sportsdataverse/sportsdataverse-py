@@ -12,22 +12,20 @@ from __future__ import annotations
 from pathlib import Path
 
 import polars as pl
-import yaml
 
 from sportsdataverse.cfb.cfb_player_war import CFB_PLAYER_WAR_SCHEMA
+from tests._codegen_yaml import read_yaml
 
 _ROOT = Path(__file__).resolve().parents[2]
 _CODEGEN = _ROOT / "tools" / "codegen"
 
 
 def _declared_schema() -> list[dict]:
-    return yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))[
-        "load_cfb_player_war"
-    ]
+    return read_yaml(_CODEGEN / "schemas" / "loader_schemas.yaml")["load_cfb_player_war"]
 
 
 def _loader_entry() -> dict:
-    loaders = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(encoding="utf-8"))["loaders"]
+    loaders = read_yaml(_CODEGEN / "endpoints" / "releases.yaml")["loaders"]
     return next(ld for ld in loaders if ld["fn"] == "load_cfb_player_war")
 
 
@@ -41,9 +39,7 @@ def test_declared_schema_matches_cfb_player_war_output() -> None:
 
 
 def test_every_column_has_a_description() -> None:
-    described = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))[
-        "load_cfb_player_war"
-    ]
+    described = read_yaml(_CODEGEN / "manual_column_descriptions.yaml")["load_cfb_player_war"]
 
     assert set(described) == set(CFB_PLAYER_WAR_SCHEMA)
 

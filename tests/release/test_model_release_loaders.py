@@ -16,9 +16,9 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-import yaml
 
 from sportsdataverse.errors import SeasonNotFoundError
+from tests._codegen_yaml import read_yaml
 from tests.conftest import skip_if_no_live
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -50,12 +50,12 @@ _LIVE_SEASONS = {"cfb": (2026,), "nba": (2026, 2027), "wnba": (2026,)}
 
 
 def _entry(fn: str) -> dict:
-    loaders = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(encoding="utf-8"))["loaders"]
+    loaders = read_yaml(_CODEGEN / "endpoints" / "releases.yaml")["loaders"]
     return next(e for e in loaders if e["fn"] == fn)
 
 
 def _declared(fn: str) -> dict[str, pl.DataType]:
-    cols = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))[fn]
+    cols = read_yaml(_CODEGEN / "schemas" / "loader_schemas.yaml")[fn]
     return {c["name"]: getattr(pl, c["type"]) for c in cols}
 
 
@@ -89,7 +89,7 @@ def test_declared_schema_matches_the_published_columns(fn: str) -> None:
 
 @pytest.mark.parametrize("fn", sorted(_LOADERS))
 def test_every_column_has_a_description(fn: str) -> None:
-    described = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
+    described = read_yaml(_CODEGEN / "manual_column_descriptions.yaml")
 
     assert set(described[fn]) == set(_declared(fn))
 

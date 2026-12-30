@@ -1935,6 +1935,7 @@ files = [
     "tools/torvik_status.py",
     "tools/weekly_checks.py",
     "tools/worktree_audit.py",
+    "tools/pytest_shard.py",
 ]
 
 # Keep provider and parser boundary returns checked as new paths are added.

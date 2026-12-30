@@ -10,9 +10,9 @@
 # all of it the SAME doc render repeated four to five times. That is fixed in
 # tests/codegen/conftest.py; the jobs below carry the rest.
 #
-#   offline  ubuntu, parallel, no live network. ~29-48 min (Dec 2026), so main pushes only since
-#            2026-11-03 (PRs get ruff + mypy + the guard tests + the mutation-registry dry-run,
-#            the codegen drift check, the codegen test suite and the 3.10 floor).
+#   offline  ubuntu, parallel, no live network, in 3 shards. ~70 min in one job by 2026-12-30, so main
+#            pushes only since 2026-11-03 (PRs get ruff + mypy + the guard tests + the mutation-registry
+#            dry-run, the codegen drift check, the codegen test suite and the 3.10 floor).
 #   live     moved to live-tests.yml (dispatch) and live-tests-cron.yml (nightly) since 2026-11-30.
 #
 # SCOPE (still narrowed, unchanged by this split): the suite runs on 3.13.2 only and
@@ -41,12 +41,24 @@ permissions:
   contents: read
 
 jobs:
-  offline:
+  offline-shard:
     # Over 5 min on average, so pull requests skip it (owner decision 2026-11-03); it runs on main
     # pushes, and `gh workflow run <file> --ref <branch>` runs it for a branch on demand.
-    name: pytest (offline, parallel)
+    #
+    # Three shards, not more: one job took 70 min (run 52797658376), long enough that most merges to
+    # main never got a full run. The organization's free machines are shared by every repository, and
+    # these jobs hold theirs back to back while main is busy, so take the fewest that finish in about
+    # 20 min. tools/pytest_shard.py gives each test file to one shard; the `offline` job below fails
+    # unless every file ran in exactly one. When one shard is much slower than the others, refresh
+    # tools/pytest_shard_seconds.json from a run's shard reports (its docstring says how).
+    name: pytest (offline, shard ${{ matrix.shard }}/${{ strategy.job-total }})
     if: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - name: Install uv
@@ -62,8 +74,8 @@ jobs:
         run: uv python install 3.13.2
       - name: Install project + extras + dep groups
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2
-      # -n auto: measured 1.79x on a 1,439-test subset. pytest-xdist was already a
-      # declared dependency in three groups and simply never used.
+      # -n logical: one worker for each of the machine's 4 virtual CPUs. `auto` counts physical
+      # cores, so it started only 2 (run 52797658376).
       #
       # --dist loadgroup is load-bearing, not a tuning knob: a session fixture is
       # scoped to a WORKER, so without it the three codegen tests that share one
@@ -96,10 +108,43 @@ jobs:
       # are the offline suite, and every test runs in exactly one of them.
       - name: Run tests (offline)
         run: >
-          uv run --frozen python -m pytest -n auto --dist loadgroup --maxfail=10 -q
+          uv run --frozen python -m pytest -n logical --dist loadgroup --maxfail=10 -q
           -p tools.pytest_worker_timing --durations=25
+          -p tools.pytest_shard --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+          --shard-report=shard-${{ matrix.shard }}.json
           -m "not whole_game"
           --ignore=tests/codegen
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: offline-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+          retention-days: 14
+          overwrite: true
+
+  offline:
+    # The offline suite's one result, under the name tools/main_checks.py and tools/weekly_checks.py read.
+    name: pytest (offline, parallel)
+    needs: offline-shard
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Every shard passed
+        run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.offline-shard.result }}
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: offline-shard-*
+          merge-multiple: true
+          path: shards
+      - name: Every test file ran in exactly one shard
+        shell: bash
+        run: python3 tools/pytest_shard.py --ignore tests/codegen shards/*.json | tee -a "$GITHUB_STEP_SUMMARY"
 
   whole-game:
     # Over 5 min on average, so pull requests skip it (owner decision 2026-11-03); it runs on main
