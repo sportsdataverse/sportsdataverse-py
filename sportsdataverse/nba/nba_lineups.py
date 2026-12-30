@@ -126,7 +126,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse.nba._untimed_overtime import has_untimed_overtime
+from sportsdataverse._basketball_untimed_overtime import has_untimed_overtime
 from sportsdataverse.nba.nba_pbp_constants import LINEUPS_SCHEMA
 
 logger = logging.getLogger(__name__)

@@ -23,8 +23,6 @@ from typing import Any
 
 import polars as pl
 
-from sportsdataverse.nba.nba_possession_rules import is_no_turnover
-
 #: The longest overtime clock a timed overtime starts from (5:00).
 _LONGEST_OVERTIME = 300.0
 
@@ -104,7 +102,8 @@ def _and_one_rows(rows: Sequence[dict[str, Any]]) -> set[int]:
                 if row.get("sub_type") in _ONE_SHOT and row.get("team_id") == shot.get("team_id"):
                     inside |= set(range(i + 1, j + 1))
                 break
-            if kind not in _DEAD_BALL_EVENTS | {"foul", "violation"} and not is_no_turnover(row):
+            placeholder = kind == "turnover" and not (row.get("sub_type") or "").strip()  # the feed's "No Turnover"
+            if kind not in _DEAD_BALL_EVENTS | {"foul", "violation"} and not placeholder:
                 break
     return inside
 

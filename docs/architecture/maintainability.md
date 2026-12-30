@@ -61,12 +61,12 @@ The full gate includes 1,423 paths across the library and tooling.
 | `mbb` | 116 | 116 |
 | `mlb` | 54 | 54 |
 | `mma` | 4 | 4 |
-| `nba` | 119 | 119 |
+| `nba` | 118 | 118 |
 | `nbagl` | 4 | 4 |
 | `nfl` | 106 | 106 |
 | `nhl` | 46 | 46 |
 | `odds` | 8 | 8 |
-| `package root` | 47 | 47 |
+| `package root` | 48 | 48 |
 | `providers` | 30 | 30 |
 | `pwhl` | 12 | 12 |
 | `racing` | 8 | 8 |

@@ -24,7 +24,7 @@ import polars as pl
 from sportsdataverse import raw_source
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import RawStoreMissError
-from sportsdataverse.nba._untimed_overtime import with_working_clock
+from sportsdataverse._basketball_untimed_overtime import with_working_clock
 from sportsdataverse.nba.nba_possession_flags import _with_running_score
 from sportsdataverse.nba.nba_possession_rules import (
     SHOT_KEYS,

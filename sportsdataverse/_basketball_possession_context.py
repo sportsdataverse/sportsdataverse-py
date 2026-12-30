@@ -67,6 +67,7 @@ from sportsdataverse._basketball_game_state import (
     game_state,
     infer_foul_class,
 )
+from sportsdataverse._basketball_untimed_overtime import working_seconds
 
 __all__ = [
     "CONTEXT_SCHEMA",
@@ -766,8 +767,6 @@ def _v3_score(col: str) -> pl.Expr:
 
 def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """``pbp`` with its ``_ord`` and the canonical v3 rows for :func:`possession_context`."""
-    from sportsdataverse.nba._untimed_overtime import working_seconds  # not at import: it loads the NBA package
-
     span = ("start_order_index", "end_order_index")
     missing = [c for c in (_G, *span, "possession_number", "offense_team_id") if c not in possessions.columns]
     if missing:

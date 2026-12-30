@@ -13,7 +13,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.nba import nba_pbp_constants as C
-from sportsdataverse.nba._untimed_overtime import restore_overtime_clock, set_overtime_clock
+from sportsdataverse._basketball_untimed_overtime import restore_overtime_clock, set_overtime_clock
 from sportsdataverse.nba.nba_lineups import _fold_name, _parse_sub_in_name
 from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
 

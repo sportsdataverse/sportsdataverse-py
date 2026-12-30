@@ -46,7 +46,7 @@ import polars as pl
 
 from sportsdataverse._common.shot_rim import is_unlocated, shot_distance_ft
 from sportsdataverse.nba import nba_play_context_constants as C
-from sportsdataverse.nba._untimed_overtime import with_working_clock
+from sportsdataverse._basketball_untimed_overtime import with_working_clock
 from sportsdataverse.nba.nba_possession_flags import _with_running_score
 from sportsdataverse.nba.nba_possession_rules import build_event_context, is_real_rebound, resolve_event_team
 from sportsdataverse.nba.nba_possessions import _resolve_teams, build_possessions
