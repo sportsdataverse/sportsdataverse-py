@@ -233,3 +233,32 @@ def test_unavailable_credit_details_do_not_erase_goal_evidence():
     assert result["side_goals"] == 2
     assert "Skater reconciliation unavailable" in result["flags"]
     assert CONVENTION not in result["flags"]
+
+
+def test_game_wide_indices_and_shootout_identity_precede_the_convention_hint():
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    game = _nhl()
+    collision = game.with_columns(event_idx=pl.col("event_idx").replace(658, 656))
+    assert "Repeated or missing scoring event index" in hockey(collision, team, nhl=True)["flags"]
+    unnamed = game.with_columns(event_player_1_id=pl.when(pl.col("event_idx") != 653).then("event_player_1_id"))
+    report = hockey(unnamed, team, nhl=True)
+    assert report["shootout_missing_shooters"] == 1 and CONVENTION not in report["flags"]
+    wrong = game.with_columns(event_player_1_id=pl.col("event_player_1_id").replace(8474040, 8470794))
+    report = hockey(wrong, team, nhl=True)
+    assert report["shootout_conflicting_shooters"] == 1 and CONVENTION not in report["flags"]
+
+
+def test_shootout_requires_tied_game_and_deciding_attempts():
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    game = _nhl()
+    extra_time = game.with_columns(
+        period_type=pl.when(pl.col("event_idx") == 274).then(pl.lit("OVERTIME")).otherwise("period_type")
+    )
+    report = hockey(extra_time, team, nhl=True)
+    assert "Shootout alongside an overtime goal" in report["flags"] and CONVENTION not in report["flags"]
+    untied = game.filter(pl.col("event_idx") != 307)
+    assert "Unequal goal counts entering shootout" in hockey(untied, team, nhl=True)["flags"]
+    tied = _pwhl(106).with_columns(goal=pl.when(pl.col("event") == "shootout").then(False).otherwise("goal"))
+    report = hockey(tied, dict(game_id=106, team_id=3, stat="goals"), nhl=False)
+    assert "No deciding shootout margin" in report["flags"]
+    assert report["shootout_conflicting_shooters"] == 0

@@ -146,10 +146,7 @@ def parse_soccer_scoreboard(payload: Any, *, return_as_pandas: bool = False) -> 
 
 def _stringify_lists(rows: list[dict]) -> list[dict]:
     """Stringify any list-valued cells so polars accepts the frame."""
-    out = []
-    for row in rows:
-        out.append({k: str(v) if isinstance(v, list) else v for k, v in row.items()})
-    return out
+    return [{k: str(v) if isinstance(v, list) else v for k, v in row.items()} for row in rows]
 
 
 def _build_header(payload: dict) -> pl.DataFrame:
@@ -875,33 +872,33 @@ def _build_last_five(payload: dict) -> pl.DataFrame:
     """Flatten payload["lastFiveGames"] — list of {team, events[]} per team."""
     try:
         l5 = payload.get("lastFiveGames") or []
-        rows = []
-        for team_entry in l5:
+        rows: list[dict[str, Any]] = []
+        for team_entry in _dicts(l5):
             team_block = team_entry.get("team") or {}
             team_id = team_block.get("id")
             team_name = team_block.get("displayName")
             display_order = team_entry.get("displayOrder")
-            for ev in team_entry.get("events") or []:
-                rows.append(
-                    {
-                        "team_id": team_id,
-                        "team_name": team_name,
-                        "display_order": display_order,
-                        "event_id": ev.get("id"),
-                        "game_date": ev.get("gameDate"),
-                        "at_vs": ev.get("atVs"),
-                        "score": ev.get("score"),
-                        "home_team_id": ev.get("homeTeamId"),
-                        "away_team_id": ev.get("awayTeamId"),
-                        "home_team_score": ev.get("homeTeamScore"),
-                        "away_team_score": ev.get("awayTeamScore"),
-                        "game_result": ev.get("gameResult"),
-                        "competition_name": ev.get("competitionName"),
-                        "league_name": ev.get("leagueName"),
-                        "league_abbreviation": ev.get("leagueAbbreviation"),
-                        "opponent": ev.get("opponent"),
-                    }
-                )
+            rows.extend(
+                {
+                    "team_id": team_id,
+                    "team_name": team_name,
+                    "display_order": display_order,
+                    "event_id": ev.get("id"),
+                    "game_date": ev.get("gameDate"),
+                    "at_vs": ev.get("atVs"),
+                    "score": ev.get("score"),
+                    "home_team_id": ev.get("homeTeamId"),
+                    "away_team_id": ev.get("awayTeamId"),
+                    "home_team_score": ev.get("homeTeamScore"),
+                    "away_team_score": ev.get("awayTeamScore"),
+                    "game_result": ev.get("gameResult"),
+                    "competition_name": ev.get("competitionName"),
+                    "league_name": ev.get("leagueName"),
+                    "league_abbreviation": ev.get("leagueAbbreviation"),
+                    "opponent": ev.get("opponent"),
+                }
+                for ev in _dicts(team_entry.get("events"))
+            )
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))

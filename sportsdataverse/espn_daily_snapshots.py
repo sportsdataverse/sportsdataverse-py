@@ -35,6 +35,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from typing import Any, Literal, overload
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -42,7 +43,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _get, _pandas_ids
 from sportsdataverse.errors import AssetFetchError, NoDataError
-from sportsdataverse.espn_snapshots import _INT64_MAX, _as_id, _as_int, _gather, _list, _mapping, _text
+from sportsdataverse.espn_snapshots import _as_id, _as_int, _gather, _list, _mapping, _text
 
 __all__ = [
     "COACH_SNAPSHOT_SCHEMA",
@@ -245,9 +246,15 @@ _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 def _ref_id(value: Any, kind: str) -> int | None:
     """The id after ``/{kind}/`` in a Core v2 ``$ref`` (a ``{"$ref": url}`` object or the url itself)."""
     url = value.get("$ref") if isinstance(value, Mapping) else value
-    match = re.search(rf"/{kind}/(\d+)(?:[/?]|$)", url) if isinstance(url, str) else None
-    number = int(match.group(1)) if match else None
-    return number if number is not None and number <= _INT64_MAX else None
+    if not isinstance(url, str):
+        return None
+    try:
+        path = urlsplit(url).path
+    except ValueError:
+        return None
+    # Query parameters and fragments may themselves contain paths to unrelated objects.
+    match = re.search(rf"/{re.escape(kind)}/([0-9]+)(?:/|$)", path)
+    return _as_int(match.group(1)) if match else None
 
 
 def _american(value: Any) -> int | None:

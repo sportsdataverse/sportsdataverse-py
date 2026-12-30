@@ -335,3 +335,15 @@ def test_single_side_levels_cannot_relabel_the_book(key, side):
         (book["market"], book["asset_id"], book["timestamp"], side, level["price"], level["size"])
         for level in book[key]
     ]
+
+
+def test_gamma_markets_preserve_each_outcome_price_and_token_as_one_ordered_triple():
+    from sportsdataverse.odds.polymarket_parsers import parse_polymarket
+
+    raw = load("gamma-api__markets")
+    parsed = parse_polymarket(raw)
+    assert parsed["id"].to_list() == [m["id"] for m in raw]
+    for market, row in zip(raw, parsed.iter_rows(named=True), strict=True):
+        source = [json.loads(market[k]) for k in ("outcomes", "outcomePrices", "clobTokenIds")]
+        output = [json.loads(row[k]) for k in ("outcomes", "outcome_prices", "clob_token_ids")]
+        assert list(zip(*output, strict=True)) == list(zip(*source, strict=True))

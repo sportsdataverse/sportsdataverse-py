@@ -71,6 +71,25 @@ def test_team_ratings_rank_lower_is_better_first(monkeypatch, league_id, teams, 
     assert by_drtg["adj_def_rtg_pct"].is_sorted(descending=True)
 
 
+def test_overlapping_seasons_rank_each_competition_independently(monkeypatch) -> None:
+    frames = []
+    for league_id in ("00", "10"):
+        rows = _ratings(monkeypatch, league_id).filter(pl.col("adj_def_rtg_rank").is_not_null())
+        frames.append(
+            rows.select("season", "adj_def_rtg", "adj_def_rtg_rank").with_columns(pl.lit(league_id).alias("lg"))
+        )
+    both = pl.concat(frames)
+    assert both["season"].n_unique() == 1 and both.height == 42
+    check = attach_ranks(
+        both.drop("adj_def_rtg_rank"),
+        ["adj_def_rtg"],
+        by=("season", "lg"),
+        min_cohort=MIN_COHORT_TEAMS,
+        lower_is_better=["adj_def_rtg"],
+    )
+    assert check["adj_def_rtg_rank"].equals(both["adj_def_rtg_rank"])
+
+
 def test_team_ratings_sample_sizes(monkeypatch) -> None:
     """``_n`` is the sample of the rate: summed box possessions for ratings, games for pace."""
     out = _ratings(monkeypatch)

@@ -40,12 +40,31 @@ def _throw_outcome(row: dict) -> str:
     return "confirmed" if point else "unknown"
 
 
+def _shot_text(row: dict, expected: str, issues: list[str]) -> None:
+    """Check v3 descriptions against structured fields without inferring a scorer."""
+    text = row.get("description")
+    if expected == "Free Throw":
+        if row.get("shot_value") != 0 or isinstance(row.get("shot_value"), bool):
+            issues.append("free_throw_value")
+        if row.get("shot_result") not in (None, ""):
+            issues.append("free_throw_field_result")
+        return
+    if not isinstance(text, str) or not text.strip():
+        issues.append("missing_shot_description")
+        return
+    if bool(_MISS.search(text)) != (expected == "Missed Shot"):
+        issues.append("shot_text_outcome")
+    if bool(re.search(r"\b3PT\b", text, re.IGNORECASE)) != (row.get("shot_value") == 3):
+        issues.append("shot_text_value")
+
+
 def _shot_credit(row: dict, marked: list[str], issues: list[str]) -> int:
     """Cross-check derived flags against the release's original shot fields."""
     if len(marked) != 1:
         issues.append("unclassified_shot" if not marked else "overlapping_shot_flags")
         return 0
     expected = marked[0]
+    _shot_text(row, expected, issues)
     if row.get("action_type") != expected:
         issues.append("action_mismatch")
     throw = expected == "Free Throw"

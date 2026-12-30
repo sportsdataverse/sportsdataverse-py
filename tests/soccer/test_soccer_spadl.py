@@ -436,3 +436,19 @@ def _dataset_full() -> Any:
     tmp = Path(tempfile.mkdtemp(prefix="sb8658_")) / "events.json"
     tmp.write_bytes(gzip.decompress(FULL_EVENTS.read_bytes()))
     return _with_game_id(statsbomb.load(event_data=str(tmp), lineup_data=str(LINEUPS)))
+
+
+def test_no_dribble_between_frances_last_completed_pass_and_the_restart() -> None:
+    oracle = pl.read_csv(
+        ORACLE,
+        schema_overrides={
+            "game_id": pl.String,
+            "original_event_id": pl.String,
+            "team_id": pl.String,
+            "player_id": pl.String,
+        },
+    )
+    # The locations are close enough to infer a dribble, but the period resets.
+    boundary = oracle.filter(pl.col("action_id").is_in([723, 742]))
+    assert boundary.select("team_id", "period_id").rows() == [("771", 1), ("771", 2)]
+    assert spadl._add_dribbles(boundary)["original_event_id"].equals(boundary["original_event_id"])

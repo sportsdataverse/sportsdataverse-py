@@ -82,7 +82,11 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
         return body
     # The API's page count is 0 on some routes, so a short page is the only reliable end.
     page, last = 0, body.get(key)
-    while isinstance(last, list) and len(last) == PAGE_SIZE:
+    if not isinstance(last, list) or len(last) != PAGE_SIZE:
+        return body
+    # A feed cache can hand out the same page on the next request.
+    body = {**body, key: list(last)}
+    while len(last) == PAGE_SIZE:
         page += 1
         if page >= MAX_PAGES:
             raise ValueError(f"{url} has over {MAX_PAGES} pages for these arguments: narrow them, or pass page=")

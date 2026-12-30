@@ -153,3 +153,19 @@ def test_a_caller_transport_is_honoured_and_still_fails_over():
 
     assert kalshi_exchange_status(return_parsed=False, transport=mine) == STATUS
     assert seen == [f"{PRIMARY_HOST}/exchange/status", f"{FALLBACK_HOST}/exchange/status"]
+
+
+@pytest.mark.parametrize("fail_primary", [False, True])
+def test_sports_series_query_and_metadata_survive_either_host(transport, fail_primary):
+    from sportsdataverse.odds import kalshi_series_list
+
+    capture = pathlib.Path(__file__).parents[1] / "fixtures/kalshi/series-with-metadata.json"
+    raw = json.loads(capture.read_text(encoding="utf-8"))
+    calls, answers = transport
+    answers[PRIMARY_HOST] = _Resp(503) if fail_primary else _Resp(200, raw)
+    answers[FALLBACK_HOST] = _Resp(200, raw)
+    result = kalshi_series_list("Sports", params={"include_product_metadata": "true"}, return_parsed=False)
+    assert result == raw
+    hosts = [PRIMARY_HOST, FALLBACK_HOST] if fail_primary else [PRIMARY_HOST]
+    assert calls == [host + "/series" for host in hosts]
+    assert all(call["params"] == {"category": "Sports", "include_product_metadata": "true"} for call in calls.sent)

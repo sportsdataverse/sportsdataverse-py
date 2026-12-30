@@ -191,6 +191,18 @@ def _sample_issue(team: dict, clock: str) -> str:
         if hits > totals[made] or misses > totals[attempted] - totals[made]:
             return "above_team_total"
 
+    if "distance" in totals or any("distance" in line or "speed" in line for line in lines):
+        if "distance" not in totals or not all("distance" in line and "speed" in line for line in lines):
+            return "partial"
+        # Distances display hundredths of a mile. Sum conservative lower bounds,
+        # allowing for each recorded player's rounding and team rounding separately.
+        measurements = [totals["distance"], *(line["distance"] for line in lines)]
+        if any(d > sys.float_info.max / (200 * len(measurements)) for d in measurements):
+            return "invalid_measurement"
+        distance = sum(max(0, d * 200 - 1) for d in measurements[1:])
+        if distance > measurements[0] * 200 + 1 + 1e-9:
+            return "above_team_total"
+
     # Aggregate minutes count five players at once. Allow for rounding each clock to a second.
     clocks = [clock, *(line["minutes"] for line in lines)]
     if any(len(value) > 9 for value in clocks):
@@ -263,6 +275,19 @@ def _player_details(endpoint: str, player: dict, other: int, opponents: set[int]
             return "partial"
     opponents.update(targets)
     return status
+
+
+def _duration_issue(box: dict) -> str:
+    """The same game has one elapsed duration even when player samples differ."""
+    home, away = (_clock("boxscoreplayertrackv3", box[key]) for key in ("homeTeam", "awayTeam"))
+    if bool(home) != bool(away):
+        return "partial"
+    if home and away:
+        # Clocks already passed the individual format and length checks.
+        seconds = [60 * int(t[:-3]) + int(t[-2:]) for t in (home, away)]
+        if min(seconds) == 0 or abs(seconds[0] - seconds[1]) > 1:
+            return "clock_conflict"
+    return ""
 
 
 def classify(
@@ -341,6 +366,9 @@ def classify(
             return "unlisted_opponent"
     if active == 2 and invalid_clock:
         return "noncanonical_clock"
+    if active == 2 and endpoint == "boxscoreplayertrackv3":
+        if duration := _duration_issue(box):
+            return duration
     if active == 2 and zero_tracking:
         return "zero_tracking"
     return ("empty", "partial", "present")[active]

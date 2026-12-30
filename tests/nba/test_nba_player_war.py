@@ -490,3 +490,18 @@ def test_a_player_with_no_games_in_a_draw_keeps_a_zero_war_column(league: str) -
         absent += int(missed.sum())
         assert (war[missed, player] == 0).all()
     assert absent > 0
+
+
+def test_replacement_pools_use_each_seasons_own_possessions() -> None:
+    from sportsdataverse._common.player_war import REPLACEMENT_SHARE, replacement_level_by_season
+
+    rows = _read("nba_player_seasons.parquet")
+    out = replacement_level_by_season(rows.reverse())
+    assert out.height == rows["season"].n_unique() > 1
+    for season, level, size, share in out.iter_rows():
+        players = rows.filter((pl.col("season") == season) & (pl.col("poss") > 0)).sort("poss", "rating_bpm")
+        total = players["poss"].sum()
+        pool = players.filter(pl.col("poss").cum_sum() <= total * REPLACEMENT_SHARE)
+        assert size == pool.height > 0
+        assert share == pytest.approx(pool["poss"].sum() / total)
+        assert level == pytest.approx(np.average(pool["rating_bpm"], weights=pool["poss"]))

@@ -60,6 +60,18 @@ def _compare(built: pl.DataFrame, corpus: pl.DataFrame, key: list[str], cols: tu
         np.testing.assert_allclose(b[col].to_numpy(), c[col].to_numpy(), atol=1e-6, err_msg=col)
 
 
+def test_misc_actions_count_in_exposure_without_becoming_a_named_play_type() -> None:
+    # Curry has 76 Misc possessions in 2024-25. Excluding this row would change the
+    # recovered total. Renormalizing the remaining categories would inflate their shares.
+    curry = _raw("synergy").filter((pl.col("player_id") == 201939) & (pl.col("type_grouping") == "Offensive"))
+    assert curry.filter(pl.col("play_type") == "Misc")["poss"].to_list() == [76]
+    total = np.median([n / share for n, share in curry.select("poss", "poss_pct").iter_rows()])
+    mix = nps.synergy_mix(curry, by="player_id", grouping="Offensive").row(0, named=True)
+    assert mix["syn_poss"] == pytest.approx(total)
+    named = sum(v for k, v in mix.items() if k.startswith("pt_"))
+    assert named == pytest.approx((curry["poss"].sum() - 76) / total)
+
+
 def test_synergy_mix_is_stats_nba_com_frequency():
     """A one-team player's play-type share is stats.nba.com's own frequency for that play type."""
     syn = _raw("synergy")
