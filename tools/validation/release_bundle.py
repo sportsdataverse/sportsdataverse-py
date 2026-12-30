@@ -33,6 +33,18 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
     label = data["dataset"]
     if not isinstance(label, str) or not label.strip():
         raise ValueError("missing dataset")
+    for revision in ("producer", "library"):
+        if not isinstance(data.get(revision), str) or not re.fullmatch("[0-9a-f]{40}", data[revision]):
+            raise ValueError(f"invalid {revision} commit")
+    stats = data.get("stats")
+    if (
+        data.get("level") not in ("team", "player")
+        or not isinstance(stats, list)
+        or not stats
+        or any(not isinstance(s, str) or not re.fullmatch("[a-zA-Z][a-zA-Z_0-9]*", s) for s in stats)
+        or len(stats) != len(set(stats))
+    ):
+        raise ValueError("invalid level or statistics")
     issues = []
     if data["status"] != "clean" or data["controls"] != []:
         issues.append("review")
@@ -50,6 +62,22 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
             raise ValueError(f"bad input digest for {name}")
         if type(source.get("rows")) is not int or source["rows"] <= 0 or not source.get("schema"):
             raise ValueError(f"bad input metadata for {name}")
+        schema = source["schema"]
+        if not isinstance(schema, list) or any(
+            not isinstance(pair, list) or len(pair) != 2 or any(not isinstance(s, str) or not s.strip() for s in pair)
+            for pair in schema
+        ):
+            raise ValueError(f"invalid schema for {name}")
+        names = {pair[0] for pair in schema}
+        required_names = {"game_id"}
+        if name in ("candidate", "baseline", "official", "readback"):
+            required_names.update(["team_id", *stats])
+            if data["level"] == "player":
+                required_names.add("player_id")
+        if len(names) != len(schema) or not required_names <= names:
+            raise ValueError(f"missing or duplicate columns for {name}")
+    if inputs["baseline"]["schema"] != inputs["candidate"]["schema"]:
+        issues.append("schema changed")
     if data["readback_checked"] is not True or "readback" not in inputs or inputs["candidate"] != inputs["readback"]:
         issues.append("unverified readback")
     outputs = data.get("outputs")

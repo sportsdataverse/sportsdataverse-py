@@ -96,3 +96,14 @@ def test_rehashed_inconsistent_change_counts(receipt, value):
     meta["finding_changes"]["disappeared"] = value or 0
     path.write_text(json.dumps(meta))
     assert release_bundle.main(args) == 2
+
+
+def test_recheck_schema_without_trusting_status(receipt):
+    args, path, meta = receipt
+    base = meta["inputs"]["baseline"]
+    base["schema"].reverse()
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 1
+    base["schema"] = "broken"
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
