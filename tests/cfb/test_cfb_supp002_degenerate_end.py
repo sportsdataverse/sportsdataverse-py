@@ -97,7 +97,9 @@ BASE = {
     401862781639: (401862781, 0, 7, 99, -6.141966342926025, "MOVED"),
     401864432249: (401864432, 0, 11, 99, -1.1393542289733887, "MOVED"),
     401864443634: (401864443, 0, 24, 99, -0.25454163551330566, "MOVED"),
-    401778310647: (401778310, 0, 9, 99, 5.0904388427734375, "degenerate end, next snap is the other team's"),
+    # the takeover rule (cfb_pbp._restore_takeover_states) gives it the other team's next snap, 1st & 10 at 67; the
+    # EPA still carries EP_between from this play's second filing, which production drops (was 0, 9, 99, 5.09)
+    401778310647: (401778310, 1, 10, 67, 1.5525331497192383, "degenerate end, next snap is the other team's"),
     401856674165: (401856674, 0, 1, 99, -3.1948139667510986, "MOVED"),
     # kept fumbles whose end ESPN states (the text's spot) while the next snap is a 1st & 10: pinned on
     # origin/devel-cfb dd424de3e2 so the degenerate-end test has a killer once EX-3.4-a fixed 401856797637
