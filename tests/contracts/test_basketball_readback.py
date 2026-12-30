@@ -719,3 +719,41 @@ def test_ambiguous_transitions_do_not_generate_score_changes(tmp_path, damage, s
     assert report["score_transitions"]["rows"] == 0
     if damage == "missing":
         assert "pbp.missing_score" in report["findings"]
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_scoring_markers_are_independent_of_terminal_agreement(tmp_path, league):
+    result = audit(*_bundle(tmp_path, league))
+    assert not result["findings"]
+    credit = result["score_credits"]
+    assert not credit["unverified_sides"]
+    if league == "wbb":
+        assert credit["status"] == "review"
+        assert {(row["game_id"], row["observed"], row["expected"]) for row in credit["sample"]} == {
+            (401806600, 95, 72),
+            (401806600, 74, 60),
+        }
+    else:
+        assert credit["status"] == "matched"
+
+
+@pytest.mark.parametrize(
+    ("column", "value", "reason"),
+    [
+        ("scoring_play", None, "unknown"),
+        ("team_id", None, "unassigned"),
+        ("score_value", 0, "invalid"),
+        ("id", None, "repeated"),
+    ],
+)
+def test_incomplete_play_credits_withhold_only_the_affected_game(tmp_path, column, value, reason):
+    plan, schedule, root = _bundle(tmp_path)
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    key = plays.filter(pl.col("scoring_play"))["id"][0]
+    plays.with_columns(
+        pl.when(pl.col("id") == key).then(pl.lit(value, dtype=plays.schema[column])).otherwise(column).alias(column)
+    ).write_parquet(path)
+    credit = audit(plan, schedule, root)["score_credits"]
+    assert credit["status"] == "review" and credit["unverified_sides"] == 2
+    assert credit["blocked_rows"][reason] == 1 and not credit["sample"]

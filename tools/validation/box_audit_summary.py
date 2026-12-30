@@ -65,6 +65,29 @@ def _differences(source: str, level: str, movement: dict[str, dict[str, int]]) -
     return lines
 
 
+def _offsets(rows: pl.DataFrame) -> dict[str, int]:
+    """Locate opposing player differences on the same side, never infer a corrected attribution."""
+    if "player_id" not in rows:
+        return {}
+    groups: dict[tuple, list[int]] = {}
+    measured = rows.filter(pl.col("kind") == "difference")
+    if measured.select("game_id", "team_id", "player_id", "stat").is_duplicated().any():
+        raise ValueError("repeated player measurement")
+    for game, team, stat, official, rebuilt in measured.select(
+        "game_id", "team_id", "stat", "official", "rebuilt"
+    ).iter_rows():
+        gap = int(Decimal(rebuilt)) - int(Decimal(official))
+        groups.setdefault((game, team, stat), []).append(gap)
+    opposed = {key: values for key, values in groups.items() if min(values) < 0 < max(values)}
+    return dict(
+        games=len({key[0] for key in opposed}),
+        sides=len({key[:2] for key in opposed}),
+        fully_offset=sum(sum(v) == 0 for v in opposed.values()),
+        partially_offset=sum(sum(v) != 0 for v in opposed.values()),
+        player_differences=sum(map(len, opposed.values())),
+    )
+
+
 def _summary(folder: Path) -> tuple[list[str], bool, int]:
     """Emit workflow warnings from fixed labels and counts only."""
     artifact = "box-audit"
@@ -87,6 +110,7 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
         "| Source | Level | Official rows | Rebuilt rows | Findings |",
         "|---|---|---:|---:|---|",
     ]
+    offsets = []
     impacts = []
     diff_lines = []
     checked = failed = affected = findings = 0
@@ -99,6 +123,9 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
                 if any(not re.fullmatch(r"[a-zA-Z0-9_]+", k) for k in counts):
                     raise ValueError("unexpected finding label")
                 impact = _impact(rows)
+                opposing = _offsets(rows)
+                if opposing.get("games"):
+                    offsets.append(f"| {source} | " + " | ".join(f"{v:,}" for v in opposing.values()) + " |")
                 diff_lines.extend(_differences(source, level, _movement(rows)))
                 if counts:
                     impacts.append(f"| {source} | {level} | " + " | ".join(f"{v:,}" for v in impact.values()) + " |")
@@ -147,6 +174,19 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
                 "| Source | Level | Stat | Above | Below | Net | Absolute | Largest gap |",
                 "|---|---|---|---:|---:|---:|---:|---:|",
                 *diff_lines,
+            ]
+        )
+    if offsets:
+        lines.extend(
+            [
+                "",
+                "#### Opposing player differences",
+                "",
+                "One group is a game, team and statistic. Opposite errors can cancel even if the team total agrees. Only observed differences are included.",
+                "",
+                "| Source | Games | Team games | Groups with zero net | Groups with remaining gap | Player differences |",
+                "|---|---:|---:|---:|---:|---:|",
+                *offsets,
             ]
         )
     return lines, complete, findings

@@ -413,3 +413,29 @@ def test_single_game_summary_keeps_signed_direction(tmp_path):
     shifted = pl.concat([data.head(1).with_columns(team_score=pl.col("team_score") - 3), data.slice(1)])
     qa.review(tmp_path, "ESPN wbb", "team", shifted, data, ["team_score"])
     assert "| ESPN wbb | team | team_score | 0 | 1 | -3 | 3 | 3 |" in summarize(tmp_path)
+
+
+def test_opposing_player_gaps_are_grouped_by_game_side_and_stat(tmp_path):
+    data = (
+        pl.read_parquet(FIX / "nba_player_box.parquet")
+        .filter(~pl.col("did_not_play"))
+        .select("game_id", "team_id", player_id=pl.col("athlete_id"), points=pl.col("points").cast(pl.Int64))
+    )
+    side = data.filter(pl.col("points") > 2)
+    side = side.filter((pl.col("game_id") == side["game_id"][0]) & (pl.col("team_id") == side["team_id"][0])).head(3)
+    assert side.height == 3
+    rebuilt = side.with_columns(points=pl.col("points") + pl.Series([1, -1, 0]))
+    qa.review(tmp_path, "ESPN nba", "player", rebuilt, side, ["points"])
+    rows = pl.read_parquet(tmp_path / "ESPN nba-player.parquet")
+    assert box_audit_summary._offsets(rows) == dict(
+        games=1, sides=1, fully_offset=1, partially_offset=0, player_differences=2
+    )
+    with pytest.raises(ValueError, match="repeated player measurement"):
+        box_audit_summary._offsets(pl.concat([rows, rows]))
+    assert "| ESPN nba | 1 | 1 | 1 | 0 | 2 |" in summarize(tmp_path)
+    for key in ("game_id", "team_id", "stat"):
+        changed = rows.tail(1).with_columns(pl.lit("other").alias(key))
+        assert not box_audit_summary._offsets(pl.concat([rows.head(1), changed], how="vertical_relaxed"))["games"]
+    partial = side.with_columns(points=pl.col("points") + pl.Series([1, -2, 0]))
+    diff = qa.audit(partial, side, ["points"], player=True)
+    assert box_audit_summary._offsets(diff)["partially_offset"] == 1
