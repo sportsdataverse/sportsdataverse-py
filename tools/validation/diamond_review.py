@@ -107,7 +107,7 @@ def _minor_schedule(game: dict, sport: int, pk: int | None, official: box.Lines)
             raise ValueError(f"{side}_runs")
 
 
-def _minor_plays(feed: dict) -> None:
+def _minor_plays(feed: dict) -> dict:
     """Require a complete ordered capture but allow extras and an unplayed final bottom half."""
     live = feed["liveData"]
     clubs = live["boxscore"]["teams"]
@@ -118,6 +118,8 @@ def _minor_plays(feed: dict) -> None:
     }
     if players["home"] & players["away"]:
         raise ValueError("ambiguous_batter")
+    totals = {"home": 0, "away": 0}
+    scoring = []
     previous = -1
     outs = 0
     for i, play in enumerate(live["plays"]["allPlays"]):
@@ -130,6 +132,7 @@ def _minor_plays(feed: dict) -> None:
         half = 2 * (inning - 1) + int(not top)
         if half not in (previous, previous + 1):
             raise ValueError(f"half_sequence_{i}")
+        after_inning = half == previous and outs == 3
         if half != previous:
             if previous >= 0 and outs != 3:
                 raise ValueError(f"unfinished_half_before_{i}")
@@ -166,9 +169,28 @@ def _minor_plays(feed: dict) -> None:
         # Allow an unfinished final half for walk-offs and shortened games.
         if outs > 3:
             raise ValueError(f"excess_outs_{i}")
+        if after_inning:
+            raise ValueError(f"play_after_third_out_{i}")
         if rbi > runs:
             raise ValueError(f"rbi_above_runs_{i}")
-    _minor_events(live["plays"]["allPlays"])
+        if runs:
+            totals["away" if top else "home"] += runs
+            scoring.append(dict(index=i, inning=inning, top=top, runs=runs, rbi=rbi, **totals))
+    plays = live["plays"]["allPlays"]
+    _minor_events(plays)
+    if not plays:
+        raise ValueError("no_plays")
+    last = plays[-1]["about"]
+    away, home = totals["away"], totals["home"]
+    finish = "review_length"
+    if last["isTopInning"]:
+        if outs == 3 and home > away:
+            finish = "unplayed_bottom"
+    elif outs == 3:
+        finish = "complete_bottom"
+    elif scoring and scoring[-1]["index"] == len(plays) - 1 and home > away >= home - scoring[-1]["runs"]:
+        finish = "walkoff_candidate"
+    return dict(finish=finish, outs=outs, inning=last["inning"], scoring=scoring, runs=totals)
 
 
 def _minor_events(plays: list[dict]) -> None:
@@ -269,6 +291,7 @@ def review(game: dict[str, Any], *, minor_sport: int | None = None) -> dict[str,
     if not isinstance(pk, int) or isinstance(pk, bool) or pk <= 0:
         failures["game_pk"] = "invalid"
         pk = None
+    ending = None
     batters = None
     if minor_sport is not None:
         try:
@@ -279,7 +302,11 @@ def review(game: dict[str, Any], *, minor_sport: int | None = None) -> dict[str,
             failures["schedule"] = str(exc)
         if "plays" in lines and "official" in lines:
             try:
-                _minor_plays(game["mlb"])
+                ending = _minor_plays(game["mlb"])
+                if ending["finish"] == "review_length":
+                    failures["minor_finish"] = "verify_shortened_or_incomplete"
+                if any(ending["runs"][club] != lines["official"][club]["r"] for club in ("home", "away")):
+                    failures["minor_score"] = "runner_total_disagreement"
                 batters = _minor_batters(game["mlb"])
                 if batters["differences"]:
                     failures["batters"] = "different_credits"
@@ -304,6 +331,7 @@ def review(game: dict[str, Any], *, minor_sport: int | None = None) -> dict[str,
         "scope": "minor_schedule_and_feed" if minor_sport is not None else "cross_provider",
         "minor_sport": minor_sport,
         "minor_batters": batters,
+        "minor_ending": ending,
         "statcast": statcast,
         "status": "review" if failures or unknown or conflicts else "clean",
         "missing_counts": unknown,

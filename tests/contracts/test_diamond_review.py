@@ -228,3 +228,36 @@ def test_minor_runner_links_allow_split_events_but_not_repeated_credits():
     game = json.loads(raw)
     game["mlb"]["liveData"]["plays"]["allPlays"][0]["result"]["eventType"] = " "
     assert review(game, minor_sport=11)["failures"]["minor_plays"] == "missing_result_0"
+
+
+def test_minor_scorers_distinguish_final_half_dispositions():
+    for pk, sport, finish in [
+        (26193, 11, "walkoff_candidate"),
+        (785566, 14, "complete_bottom"),
+        (815177, 11, "unplayed_bottom"),
+    ]:
+        game = json.loads(gzip.decompress(_GAME.with_name(f"milb_{pk}.json.gz").read_bytes()))
+        ending = review(game, minor_sport=sport)["minor_ending"]
+        assert ending["finish"] == finish
+        assert all(ending["runs"][side] == game["schedule"]["teams"][side]["score"] for side in ("home", "away"))
+        if pk == 26193:
+            assert ending["scoring"][-1] == dict(index=108, inning=13, top=False, runs=3, rbi=3, home=7, away=4)
+    plays = game["mlb"]["liveData"]["plays"]["allPlays"]
+    plays.pop()
+    report = review(game, minor_sport=11)
+    assert report["failures"]["minor_finish"] == "verify_shortened_or_incomplete"
+    assert report["minor_batters"] is not None
+
+
+def test_minor_no_fourth_out_in_same_half():
+    game = json.loads(gzip.decompress(_GAME.with_name("milb_815177.json.gz").read_bytes()))
+    plays = game["mlb"]["liveData"]["plays"]["allPlays"]
+    final = next(
+        play
+        for play in plays
+        if play["about"]["isTopInning"]
+        and play["result"]["eventType"] == "single"
+        and not any(r["movement"]["isOut"] for r in play["runners"])
+    )
+    plays.append(dict(final, about=dict(plays[-1]["about"], atBatIndex=len(plays))))
+    assert review(game, minor_sport=11)["failures"]["minor_plays"] == "play_after_third_out_67"

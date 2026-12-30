@@ -160,6 +160,19 @@ def _bounds(stats: list[str], nonnegative: list[str], at_most: list[tuple[str, s
     return bounds
 
 
+def _equations(stats: list[str], rules: list[list[str]]) -> Iterator[tuple[str, list[str]]]:
+    """Each left side has a single definition. Repeated terms express integer weights."""
+    defined: set[str] = set()
+    for rule in rules:
+        if len(rule) < 3 or not set(rule) <= set(stats):
+            raise ValueError("A sum requires a requested total and at least two requested terms")
+        total, *terms = rule
+        if total in defined or total in terms:
+            raise ValueError("Duplicate or self-referencing sum")
+        defined.add(total)
+        yield total, terms
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -175,6 +188,7 @@ def audit(
     one_team: bool = False,
     nonnegative: list[str] | None = None,
     at_most: list[tuple[str, str]] | None = None,
+    sums: list[list[str]] | None = None,
 ) -> pl.DataFrame:
     """Return every ambiguous key, gap and difference, never treating absence as a measured zero.
 
@@ -240,6 +254,16 @@ def audit(
         if rebuilt.schema[key] != official.schema[key]:
             raise TypeError(f"{key} types differ: {rebuilt.schema[key]} vs {official.schema[key]}")
     left, right = clean(rebuilt, "rebuilt"), clean(official, "official")
+    for total, terms in _equations(stats, sums or []):
+        equation = total + " = " + " + ".join(terms)
+        for label, frame in [("rebuilt", left), ("official", right)]:
+            measured_total = _number(total, frame.schema[total]).cast(pl.Int128)
+            derived = pl.sum_horizontal(
+                *(_number(t, frame.schema[t]).cast(pl.Int128) for t in terms), ignore_nulls=False
+            )
+            values = frame.select(*keys, _pbp=c(total), _box=derived, _failed=measured_total != derived)
+            record(values.filter(c("_failed").is_null()), f"{label}_equation_unverified", equation)
+            record(values.filter(c("_failed")), f"{label}_equation", equation)
     for field, limit in _bounds(stats, nonnegative or [], at_most or []):
         name = f"{field} <= {limit}" if limit is not None else f"{field} >= 0"
         for label, frame in [("rebuilt", left), ("official", right)]:
@@ -404,6 +428,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--team-totals", type=Path, help="Team boxes with the same additive player stat names")
     parser.add_argument("--stats", nargs="+", required=True)
     parser.add_argument(
+        "--sum",
+        dest="sums",
+        action="append",
+        nargs="+",
+        help="TOTAL TERM TERM [...]. Repeat a term to weight it. Repeatable",
+    )
+    parser.add_argument(
         "--nonnegative", action="append", metavar="STAT", help="Require a nonnegative count. Repeatable"
     )
     parser.add_argument(
@@ -428,6 +459,7 @@ def main(argv: list[str] | None = None) -> int:
             one_team=args.one_team,
             nonnegative=args.nonnegative,
             at_most=args.at_most,
+            sums=args.sums,
             matchups=args.matchups,
             final_score=args.final_score,
             expected=pl.read_parquet(args.expected) if args.expected else None,

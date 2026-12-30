@@ -1171,3 +1171,24 @@ def test_consecutive_scoring_evidence(tmp_path, league):
     assert pairs(plays.filter(~event))["pairs"] == 7
     assert pairs(pl.concat([plays, plays.filter(event)]))["pairs"] == 7
     assert pairs(plays.drop("period_number"))["status"] == "unavailable"
+
+
+def test_score_dips_do_not_bridge_missing_or_scoring_plays(tmp_path):
+    from tools.validation.basketball_readback import _score_dips
+
+    _, _, folder = _bundle(tmp_path, "wbb")
+    full = pl.read_parquet(folder / "pbp.parquet")
+    # Three additional reversals swap scores across sides and are not simple dips.
+    assert _score_dips(full)["windows"] == 23
+    plays = full.filter((pl.col("game_id") == 401806600) & pl.col("game_play_number").is_between(35, 38))
+    row = _score_dips(plays.reverse())["sample"][0]
+    assert (row["start"], row["restore"], row["home_loss"], row["away_loss"]) == (36, 38, 2, 0)
+    event = pl.col("game_play_number") == 37
+    for bad in (
+        plays.filter(~event),
+        pl.concat([plays, plays.filter(event)]),
+        plays.with_columns(scoring_play=event),
+        plays.with_columns(period_number=pl.when(event).then(2).otherwise(1)),
+        plays.with_columns(home_score=pl.when(~event).then(pl.col("home_score"))),
+    ):
+        assert not _score_dips(bad)["windows"]
