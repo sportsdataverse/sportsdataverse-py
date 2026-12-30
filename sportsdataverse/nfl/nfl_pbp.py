@@ -8780,11 +8780,13 @@ class NFLPlayProcess:
         )
         WP_end = _wp_model.predict(DMatrix(X_wp_end, feature_names=WP_SPREAD_FEATURES))
         overtime = _espn_overtime(play_df, self.gameId)
+        overtime_start = np.full(play_df.height, np.nan)
         if overtime.rows.size:
             end_margin = end_view["_end_team_score_diff"].cast(pl.Float64).to_numpy()
             overtime.put(WP_end, overtime.end(end_margin))
+            overtime_start[overtime.rows] = overtime.start(end_margin)
             for scored in (WP_start, WP_start_touchback):
-                overtime.put(scored, overtime.start(end_margin))
+                overtime.put(scored, overtime_start[overtime.rows])
 
         # Before a standalone try, the touchdown ends on the board the kickoff will start
         # from: the receiver's touchback view (the kickoff row's own start state, as
@@ -8855,7 +8857,7 @@ class NFLPlayProcess:
                 (pl.col("scoringPlay") == True) | _is_td  # noqa: E712
             )
         ).fill_null(False)
-        _rows = _bt.filter(_before_try).select("_i", "_n1_type", "_n2", "_lead", "_scorer_receives")
+        _rows = _bt.filter(_before_try).select("_i", "_n1", "_n1_type", "_n2", "_lead", "_scorer_receives")
         if _rows.height:
             _kick = play_df[_rows["_n2"].to_list()]
             _two = _rows["_n1_type"].is_in(["Two-Point Conversion Good", "Two-Point Conversion Missed"]).to_numpy()
@@ -8881,12 +8883,13 @@ class NFLPlayProcess:
                     def_timeouts_col="start.defPosTeamTimeouts",
                 )
                 receiver = _wp_model.predict(DMatrix(X, feature_names=WP_SPREAD_FEATURES))
-                in_overtime = overtime.kickoff(_rows["_n2"].to_numpy(), margin)
-                receiver = np.where(np.isnan(in_overtime), receiver, in_overtime)
                 return np.where(_receives, receiver, 1 - receiver)
 
             w0, w1, w2 = _board_at(0.0), _board_at(1.0), _board_at(2.0)
-            board = np.where(_two, 0.46 * w2 + 0.54 * w0, 0.92 * w1 + 0.08 * w0).astype(WP_end.dtype)
+            board = np.where(_two, 0.46 * w2 + 0.54 * w0, 0.92 * w1 + 0.08 * w0)
+            # in overtime a try can also win or lose the game, which its own value knows
+            in_overtime = overtime_start[_rows["_n1"].to_numpy()]
+            board = np.where(np.isnan(in_overtime), board, in_overtime).astype(WP_end.dtype)
             WP_end[_rows["_i"].to_numpy()] = board
 
         # Attach the scored WP point estimates, then delegate the derivation half to

@@ -1062,8 +1062,9 @@ class _EspnOvertime:
     def start(self, end_margin: np.ndarray, *, use_spread: bool = True) -> np.ndarray:
         """The start-of-play value of every overtime row, for the team that starts it with the ball.
 
-        A kickoff is the receiving team's, valued at the usual start after a kickoff. A play that was run had time
-        for it: ESPN stamps a last-second field goal 0:00, where the model sees a period already over.
+        A kickoff is the receiving team's, valued at the usual start after a kickoff. A try filed as its own play
+        is worth what its make and its miss leave, by its odds. A play that was run had time for it: ESPN stamps a
+        last-second field goal 0:00, where the model sees a period already over.
 
         Args:
             end_margin: The end team's margin after each play of the whole frame, as :meth:`end` takes it.
@@ -1073,6 +1074,10 @@ class _EspnOvertime:
         down = _column(self._plays, "start.down")[rows]
         kind = np.where((down >= 1) & (down <= 4), "scrimmage", None).astype(object)
         kind[self._kickoff[rows]] = "kickoff"
+        types = self._plays["type.text"][rows]
+        kind[self._is_try(types)] = "pat"
+        kind[types.str.contains("(?i)two[- ]point").fill_null(False).to_numpy()] = "twopt"
+        is_try = np.isin(kind, ("pat", "twopt"))
         stoppage = self._plays["type.text"].is_in(clock_stoppage_vec).fill_null(False).to_numpy()[rows]
         values = self._value(
             rows,
@@ -1081,36 +1086,28 @@ class _EspnOvertime:
             margin=_column(self._plays, "pos_score_diff_start")[rows],
             secs=np.maximum(_column(self._plays, "start.TimeSecsRem")[rows], 1.0),
             phase=self._phase[rows],
-            yardline=_column(self._plays, "start.yardsToEndzone")[rows],
+            yardline=np.where(is_try, 2.0, _column(self._plays, "start.yardsToEndzone")[rows]),
             down=down,
             distance=_column(self._plays, "start.distance")[rows],
+            p_make=pat_make_prob(self._season[rows], [self._roof[i] for i in rows]),
             use_spread=use_spread,
         )
         values = np.where(stoppage, np.nan, values)
-        # a stoppage with nothing after it stands where the play before it ended (a score, say, not its snap)
-        played = np.flatnonzero(~stoppage)
+        # a stoppage with nothing after it stands where the play before it ended (a score, say, not its snap); a try
+        # or kickoff a penalty wiped out ended nothing
+        wiped = _flag(self._plays, "penalty_no_play")[rows] & (kind != "scrimmage")
+        played = np.flatnonzero(~stoppage & ~wiped)
         last = None
         if played.size and played[-1] < rows.size - 1:
             ended = self.end(end_margin, use_spread=use_spread)[played[-1]]
             last = float(ended if _flag(self._plays, "end.is_home")[rows[played[-1]]] else 1 - ended)
         return _fill_from_neighbor(values, self._start_home[rows], last)
 
-    def kickoff(self, rows: np.ndarray, margin: np.ndarray) -> np.ndarray:
-        """The receiving team's value of the kickoffs ``rows`` at ``margin``; NaN for a row outside overtime."""
-        blank = np.full(rows.size, np.nan)
-        if self.rows.size == 0 or rows.size == 0:
-            return blank
-        return self._value(
-            rows,
-            kind=np.where(np.isin(rows, self.rows), "kickoff", None).astype(object),
-            home=self._start_home[rows],
-            margin=margin,
-            secs=_column(self._plays, "start.TimeSecsRem")[rows],
-            phase=self._phase[rows],
-            yardline=blank,
-            down=blank,
-            distance=blank,
-        )
+    @staticmethod
+    def _is_try(types: pl.Series) -> np.ndarray:
+        from sportsdataverse.nfl.ep_wp import _TRY_TYPES  # ep_wp imports this module
+
+        return types.is_in(_TRY_TYPES).fill_null(False).to_numpy()
 
     def _field_goal(
         self, rows: np.ndarray, lead: np.ndarray, before: np.ndarray, secs: np.ndarray, use_spread: bool
@@ -1151,10 +1148,7 @@ class _EspnOvertime:
         A touchdown worth six still has its try to come, unless its text says the try failed: for two when the text
         says so or when that ties (a team that trailed by eight). NaN for a row that is neither.
         """
-        types = self._plays["type.text"][rows]
-        from sportsdataverse.nfl.ep_wp import _TRY_TYPES  # ep_wp imports this module
-
-        is_try = types.is_in(_TRY_TYPES).fill_null(False).to_numpy()
+        is_try = self._is_try(self._plays["type.text"][rows])
         text = self._plays["text"][rows].cast(pl.Utf8)
         failed = text.str.contains(_FAILED_TRY).fill_null(False).to_numpy()
         for_two = text.str.contains(r"(?i)\btwo-point conversion\b").fill_null(False).to_numpy()

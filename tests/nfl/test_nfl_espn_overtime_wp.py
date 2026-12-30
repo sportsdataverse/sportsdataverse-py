@@ -202,3 +202,83 @@ def test_a_live_timeout_after_a_score_stands_where_the_score_left_it():
     after_kick = _washington(tied, WAS_TOUCHDOWN)
     assert 0.3 < after_kick < 0.5
     assert _washington(tied, DEN_TIMEOUT) == pytest.approx(after_kick, abs=1e-6)
+
+
+DEN_TOUCHDOWN, DEN_TRY = 4017729314687, 4017729314710
+
+
+def _try_play(touchdown: dict, play_id: int, kind: str, text: str, points: int) -> dict:
+    """The try of ``touchdown`` on a row of its own, as ESPN files one in its older games and other feeds always do."""
+    play = {**copy.deepcopy(touchdown), "id": str(play_id), "sequenceNumber": str(play_id)[-4:] + "00", "text": text}
+    play["type"] = {"id": "0", "text": kind}
+    side = "homeScore" if touchdown["start"]["team"]["id"] == "28" else "awayScore"
+    play[side] += points
+    play["scoringPlay"] = points > 0
+    line = 98 if side == "homeScore" else 2
+    play["start"].update(down=-1, distance=-1, yardLine=line, yardsToEndzone=2)
+    play["end"].update(down=-1, distance=-1)
+    return play
+
+
+def _split_try(summary: dict, touchdown_id: int, *tries: tuple[int, str, str, int], on_touchdown: int = 0) -> dict:
+    """The summary with ``touchdown_id``'s try taken off its row and ``tries`` filed after it."""
+    split = copy.deepcopy(summary)
+    for drive in split["drives"]["previous"]:
+        for at, play in enumerate(drive["plays"]):
+            if int(play["id"]) == touchdown_id:
+                play["text"] = play["text"].split("TOUCHDOWN.")[0] + "TOUCHDOWN."
+                play["awayScore"] += on_touchdown
+                drive["plays"][at + 1 : at + 1] = [_try_play(play, *row) for row in tries]
+                return split
+    raise AssertionError(touchdown_id)
+
+
+def _row(plays: pl.DataFrame, play_id: int) -> dict:
+    return plays.filter(pl.col("id") == play_id).row(0, named=True)
+
+
+def test_a_try_on_its_own_row_is_worth_its_odds_not_its_result(finals):
+    kick = "W.Lutz extra point is GOOD, Center-M.Fraboni, Holder-J.Crawshaw."
+    summary = _split_try(_summary(401772931), DEN_TOUCHDOWN, (DEN_TRY, "Extra Point Good", kick, 1), on_touchdown=-1)
+    plays = _plays(401772931, summary)
+    truth = pl.read_csv(FIX / "espn_overtime_wp.csv").filter(pl.col("play_type") == "extra_point")["home_wp"].item()
+    point = _row(plays, DEN_TRY)
+    assert 1 - point["wp"] == pytest.approx(truth, abs=1e-4)
+    # the touchdown ends where its try starts, and the try ends where the kickoff does on the unsplit game
+    assert _row(plays, DEN_TOUCHDOWN)["home_wp_after"] == pytest.approx(point["home_wp_before"], abs=1e-6)
+    kickoff = finals[401772931].filter(pl.col("id") == 4017729314725).row(0, named=True)
+    assert point["home_wp_after"] == pytest.approx(kickoff["home_wp_before"], abs=1e-6)
+    assert point["home_wp_before"] > point["home_wp_after"]
+
+
+def test_an_answer_that_needs_its_two_points_is_worth_the_chance_of_them():
+    # Denver led by eight: Washington's try decides whether there is a third possession at all
+    good = "TWO-POINT CONVERSION ATTEMPT. M.Mariota pass to J.McNichols is complete. ATTEMPT SUCCEEDS."
+    summary = _split_try(
+        _edited(_summary(401772931), den=1), WAS_TOUCHDOWN, (WAS_TOUCHDOWN + 5, "Two-Point Conversion Good", good, 2)
+    )
+    kickoff = next(
+        copy.deepcopy(p) for d in summary["drives"]["previous"] for p in d["plays"] if int(p["id"]) == 4017729314564
+    )
+    kickoff.update(
+        id=str(WAS_TOUCHDOWN + 9), sequenceNumber="507100", awayScore=28, homeScore=28, clock={"displayValue": "2:47"}
+    )
+    for drive in summary["drives"]["previous"]:
+        ids = [int(p["id"]) for p in drive["plays"]]
+        if WAS_TOUCHDOWN + 5 in ids:
+            drive["plays"] = [*drive["plays"][: ids.index(WAS_TOUCHDOWN + 5) + 1], kickoff]
+    plays = _plays(401772931, _live_after(summary, WAS_TOUCHDOWN + 9))
+    touchdown, two = _row(plays, WAS_TOUCHDOWN), _row(plays, WAS_TOUCHDOWN + 5)
+    assert two["home_wp_after"] > 0.3
+    assert touchdown["home_wp_after"] == pytest.approx(0.49 * two["home_wp_after"], abs=0.01)
+    assert two["wp"] == pytest.approx(0.49 * two["home_wp_after"], abs=0.02)
+
+
+def test_a_live_timeout_reads_past_a_try_a_penalty_wiped_out():
+    tied = _edited(_summary(401772931), text_ends="TOUCHDOWN.", was=1)
+    wiped = "J.Moody extra point is GOOD. PENALTY on WAS-T.Way, False Start, 5 yards, enforced at DEN 15 - No Play."
+    summary = _split_try(tied, WAS_TOUCHDOWN, (WAS_TOUCHDOWN + 5, "Penalty", wiped, 0))
+    touchdown = _washington(tied, WAS_TOUCHDOWN)
+    timeout = _row(_plays(401772931, _live_after(summary, DEN_TIMEOUT)), DEN_TIMEOUT)
+    assert timeout["home_wp_after"] == pytest.approx(touchdown, abs=1e-6)
+    assert timeout["home_wp"] == pytest.approx(touchdown, abs=0.02)
