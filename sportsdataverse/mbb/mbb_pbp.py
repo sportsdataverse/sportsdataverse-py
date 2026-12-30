@@ -144,8 +144,7 @@ def _mbb_pbp_from_summary(
     order_repairs: bool = False,
 ) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """``espn_mbb_pbp``'s processing of an already-fetched ``summary`` payload."""
-    pbp_txt: dict[str, _Any] = {"timeouts": {}}
-    incoming_keys_expected = [
+    incoming_keys_expected = (
         "boxscore",
         "format",
         "gameInfo",
@@ -165,8 +164,8 @@ def _mbb_pbp_from_summary(
         "espnWP",
         "season",
         "timeouts",
-    ]
-    dict_keys_expected = [
+    )
+    dict_keys_expected = {
         "plays",
         "videos",
         "broadcasts",
@@ -177,26 +176,14 @@ def _mbb_pbp_from_summary(
         "teamInfo",
         "espnWP",
         "leaders",
-    ]
-    # array_keys_expected = ["boxscore", "format", "gameInfo", "predictor", "article", "header", "season", "standings"]
+    }
+    # Preserve the historical missing-section defaults and key order. The
+    # parsed path places timeouts first, while raw follows ESPN's order.
+    pbp_txt: dict[str, _Any] = {} if raw else {"timeouts": {}}
+    for key in incoming_keys_expected:
+        pbp_txt[key] = summary[key] if key in summary else ({} if key in dict_keys_expected else [])
     if raw:
-        # reorder keys in raw format, appending empty keys which are defined later to the end
-        pbp_json = {}
-        for k in incoming_keys_expected:
-            if k in summary.keys():
-                pbp_json[k] = summary[k]
-            else:
-                pbp_json[k] = {} if k in dict_keys_expected else []
-        return pbp_json
-
-    for k in incoming_keys_expected:
-        if k in summary.keys():
-            pbp_txt[k] = summary[k]
-        else:
-            pbp_txt[k] = {} if k in dict_keys_expected else []
-
-    for k in ["news", "shop"]:
-        pbp_txt.pop(f"{k}", None)
+        return pbp_txt
 
     game = helper_mbb_pbp(game_id, pbp_txt)
     if not return_parsed:

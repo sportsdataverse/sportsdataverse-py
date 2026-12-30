@@ -78,9 +78,10 @@ def espn_nba_game_rosters(
             * `wehoop <https://wehoop.sportsdataverse.org>`_ -- women's basketball parallel
             * `nba_api <https://github.com/swar/nba_api>`_ -- Python alternative to the NBA Stats API
     """
+    event = _espn_game_rosters._event_id(game_id)
     summary_url = (
-        f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{game_id}"
-        f"/competitions/{game_id}/competitors"
+        f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{event}"
+        f"/competitions/{event}/competitors"
     )
     summary = _download_json(download, summary_url, **kwargs)
     if raw:

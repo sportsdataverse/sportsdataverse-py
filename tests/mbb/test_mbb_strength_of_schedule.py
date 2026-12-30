@@ -139,3 +139,24 @@ def test_suspended_game_is_ignored() -> None:
     assert strength_of_schedule(pl.concat([played, suspended]), _ratings()).equals(
         strength_of_schedule(played, _ratings())
     )
+
+
+def test_prior_season_ratings_cannot_multiply_opponents():
+    from pathlib import Path
+
+    from polars.testing import assert_frame_equal
+
+    fixtures = Path(__file__).parents[1] / "fixtures"
+    schedule = pl.read_parquet(fixtures / "bb_team_strength/mbb_schedule_2025.parquet")
+    ratings = pl.read_parquet(fixtures / "bb_team_strength/mbb_ratings_2025.parquet")
+    previous = pl.read_parquet(fixtures / "bb_player_war/mbb_ratings_slice_2014.parquet").with_columns(
+        rank=pl.col("adj_em").rank(descending=True)
+    )
+    columns = ["season", "team_id", "adj_em", "rank"]
+    combined = pl.concat([ratings.select(columns), previous.select(columns)], how="vertical_relaxed")
+    assert combined["team_id"].is_duplicated().any()
+    expected = strength_of_schedule(schedule, ratings)
+    assert expected.height == 183
+    assert_frame_equal(strength_of_schedule(schedule, combined), expected)
+    with pytest.raises(pl.exceptions.ComputeError, match="m:1"):
+        strength_of_schedule(schedule, ratings.vstack(ratings.head(1)))
