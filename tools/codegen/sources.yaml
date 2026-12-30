@@ -162,6 +162,7 @@ providers:
     modules:
       - sportsdataverse.release
       - sportsdataverse._rds
+      - sportsdataverse.source_pbp
       - sportsdataverse.*.*_loaders_extra
 
   hockeytech:

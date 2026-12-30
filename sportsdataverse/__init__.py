@@ -303,6 +303,9 @@ from sportsdataverse.cache import (
 )
 from sportsdataverse.discover import function_count, list_functions, load_field_descriptions
 
+# Play-by-play exactly as each source supplies it (the 16 source_*_pbp releases).
+from sportsdataverse.source_pbp import load_source_pbp
+
 # The per-game data-integrity gate (0.1.5+): one pure function every consumer --
 # a release build stage, the Data API, Game on Paper -- calls on a processed game.
 from sportsdataverse.validation import validate_game
