@@ -379,7 +379,10 @@ def test_four_week_gate_requires_every_game_replay(archive, tmp_path, monkeypatc
     data["sources"] = {NAME: data["sources"][NAME]}
     run, audit = _delivery(archive)
     days = [date.fromisoformat(data["date"]) - timedelta(weeks=i) for i in range(4)]
-    runs = [dict(run, id=run["id"] - i) for i in range(4)]
+    runs = [
+        dict(run, id=run["id"] - i, conclusion="success", created_at=f"{day}T00:00:00Z", updated_at=f"{day}T23:59:59Z")
+        for i, day in enumerate(days)
+    ]
     status = "reproduced"
 
     def observed(current, audit, directory, ledger):
@@ -403,6 +406,15 @@ def test_four_week_gate_requires_every_game_replay(archive, tmp_path, monkeypatc
     result = box_history.collect(runs, audit, tmp_path / "review")
     assert result["sources"][NAME]["review_eligible"]
     assert result["all_artifacts_verified"]
+    for conclusion in (None, "failure", "cancelled"):
+        damaged = [*runs]
+        damaged[1] = dict(runs[1], conclusion=conclusion)
+        if conclusion is None:
+            damaged[1].pop("conclusion")
+        result = box_history.collect(damaged, audit, tmp_path / "review")
+        assert not result["sources"][NAME]["review_eligible"]
+        assert result["ineligible_runs"] == [runs[1]["id"]]
+        assert result["verified_reports"] == 4
     for status in ("unavailable", "unverified", "legacy", "changed", "rules_changed", "incomplete"):
         result = box_history.collect(runs, audit, tmp_path / "review")
         assert not result["sources"][NAME]["review_eligible"]
