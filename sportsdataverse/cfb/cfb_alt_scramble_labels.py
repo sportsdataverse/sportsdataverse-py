@@ -70,7 +70,9 @@ def _alt_kind() -> pl.Expr:
 def _match(espn: pl.DataFrame, alt: pl.DataFrame) -> pl.DataFrame:
     """Each ESPN play's nearest alternate play (same period, surname and kind, within the tolerance), one to one."""
     return (
-        espn.sort("_t")
+        # A shared surname and clock cannot resolve two unclassified descriptions.
+        espn.filter(pl.col("_kind").is_in(["run", "pass"]))
+        .sort("_t")
         # both sides sorted on the clock, so sorted within every (period, surname, kind) group the join reads by
         .join_asof(
             alt.sort("_t"),

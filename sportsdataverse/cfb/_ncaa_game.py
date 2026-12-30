@@ -212,12 +212,17 @@ def _official_final(linescore: pl.DataFrame | None, teams: list[str]) -> dict[st
     # Mercyhurst 5366186 titles say 55, the official book says 48).
     official_final: dict[str, int] = {}
     if linescore is not None and linescore.height and len(teams) == 2:
-        for r in linescore.group_by("team").agg(pl.col("final").max()).to_dicts():
+        # A linescore repeats its final each period. Conflicting copies do not
+        # establish which side won, even if one score is higher.
+        for r in linescore.select("team", "final").unique().to_dicts():
             if r["final"] is None or not r["team"]:
                 continue
-            match = next((t for t in teams if _norm_team(t) == _norm_team(r["team"])), None)
-            if match:
-                official_final[match] = r["final"]
+            matches = [t for t in teams if _norm_team(t) == _norm_team(r["team"])]
+            if len(matches) == 1:
+                team = matches[0]
+                if team in official_final and official_final[team] != r["final"]:
+                    return {}
+                official_final[team] = r["final"]
         if len(official_final) != 2:
             official_final = {}
     return official_final

@@ -1170,7 +1170,7 @@ for the algorithm, column contract, and the `fix_tip_in` vocab fix.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | Play-by-play frame in the sdv-py 35-column snake_case bigballR contract (`ncaa_wbb_game_pbp` output). |
-| `include_transition` | `bool` | `False` | Append the `_trans`/`_half` split surface. |
+| `include_transition` | `bool` | `False` | Append the transition and half-court splits using the supplied possession and substitution timing, without reordering events that share a quarter clock. |
 | `fix_tip_in` | `bool` | `True` | Count the real `"Tip In"` vocabulary (default); False reproduces R's `"Tip-In"` bug for oracle parity. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

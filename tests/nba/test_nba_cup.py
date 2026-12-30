@@ -216,6 +216,9 @@ def test_sim_adds_two_regular_season_games_per_team() -> None:
     assert draws.kind.count("quarterfinal") == 4 and draws.kind.count("semifinal") == 2
     assert draws.kind.count("quarterfinal_loser") == 2 and draws.kind.count("replacement") == 22
     replacement = np.array(draws.kind) == "replacement"
+    assert not np.any(draws.home[:, replacement] == draws.away[:, replacement])
+    cross = cup.conf[draws.home[:, replacement]] != cup.conf[draws.away[:, replacement]]
+    assert (cross.sum(axis=1) == 2).all()
     for teams in (draws.home, draws.away):
         appearances = np.stack([np.bincount(row, minlength=30) for row in teams[:, replacement]])
         np.testing.assert_array_equal(appearances, draws.seed == 0)

@@ -14,7 +14,7 @@ Attach shot-chart coordinates to play-by-play rows (bigballR
 
 `join_pbp_shots`, `get_shot_locations.R:93-135`).
 
-FG attempts (`shot_value` 2/3) are matched to chart shots on
+FG attempts (`shot_value` 2/3, made or missed) are matched to chart shots on
 `(game_id, game_seconds, event_result == shot_result, shot_no)` where
 `shot_no` is the within-second same-result sequence number on BOTH
 sides — free throws and non-shot rows are deliberately excluded from
@@ -22,7 +22,8 @@ matching (the chart plots FGs only) and pass through NA-filled. Row
 count and per-game row order are preserved; the explicit `shot_dist`
 carry-through is fork-skew fix #11 (wbigballR's unexported copy drops
 it). Works identically for the WBB extension — feed it quarter-model
-pbp + shots frames.
+pbp + shots frames. If a chart result is unknown, other shots in that
+second require a unique team and player match as well as a known result.
 
 **Parameters**
 

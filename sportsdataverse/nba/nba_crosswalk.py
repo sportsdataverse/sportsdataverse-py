@@ -232,15 +232,16 @@ def _assemble_schedule_crosswalk(
     Returns:
         ``pl.DataFrame`` with :data:`SCHEDULE_COLUMNS`.
     """
-    # Both columns come from the same rows. Keep the first alias, never a partial mapping.
-    resolve: dict[str, int] = {}
+    # Repeated aliases are safe only when they agree on a single ESPN team.
+    candidates: dict[str, set[int]] = {}
     for stats_id, espn_id in zip(
         team_xwalk.select(str_id(team_xwalk, "nba_team_id")).to_series().to_list(),
         team_xwalk["espn_team_id"].to_list(),
         strict=True,
     ):
-        if stats_id is not None:
-            resolve.setdefault(stats_id, espn_id)
+        if stats_id is not None and espn_id is not None:
+            candidates.setdefault(stats_id, set()).add(espn_id)
+    resolve = {key: next(iter(ids)) for key, ids in candidates.items() if len(ids) == 1}
 
     espn2 = espn_games.select(
         pl.col("game_date"),
@@ -264,8 +265,12 @@ def _assemble_schedule_crosswalk(
     )
 
     keys = ["game_date", "home_espn_team_id", "away_espn_team_id"]
+    # Never multiply games when either feed has two games on the same matchup key.
+    # Null join keys remain unmatched in the full join, preserving both source records.
+    espn2 = espn2.with_columns(pl.when(pl.len().over(keys) == 1).then(True).alias("_unique"))
+    stats2 = stats2.with_columns(pl.when(pl.len().over(keys) == 1).then(True).alias("_unique"))
     return (
-        espn2.join(stats2, on=keys, how="full", coalesce=True, maintain_order="left_right")
+        espn2.join(stats2, on=[*keys, "_unique"], how="full", coalesce=True, maintain_order="left_right")
         .with_columns(
             pl.lit(season, dtype=pl.Int32).alias("season"),
             pl.lit(None, dtype=pl.Utf8).alias("fox_game_id"),

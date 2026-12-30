@@ -83,7 +83,9 @@ def espn_wnba_player_stats(
         **kwargs: Forwarded to :func:`sportsdataverse.dl_utils.download`.
 
     Returns:
-        A single-row wide DataFrame (polars by default). When ``raw=True``
+        A single-row wide DataFrame (polars by default). Missing minutes stay
+        null. Use the recorded games played to distinguish a nonparticipant
+        from a player credited with zero minutes. When ``raw=True``
         returns the raw statistics JSON ``dict``. See
         :func:`sportsdataverse.wbb.espn_wbb_player_stats` for the column
         layout.

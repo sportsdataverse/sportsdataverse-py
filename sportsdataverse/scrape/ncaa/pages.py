@@ -463,8 +463,8 @@ def capture_pages(
             if outcome != "page":
                 missing.append(path)
                 continue
-            _store(page_file(out, path), html)
-            counts["captured"] += 1
+            stored = _store(page_file(out, path), html, retry_empty=retry_empty)
+            counts["captured" if stored else "skipped"] += 1
             _store_missing(out, missing, counts)
             missing.clear()
     _store_missing(out, missing, counts)  # fewer than _OUTAGE, at the end of the list or at max_pages
@@ -487,12 +487,12 @@ def _is_whole(html: str, marker: str) -> bool:
     return found and len(html) > _MIN_BYTES // 2 and html.rstrip().endswith("</html>")
 
 
-def _store(file: Path, html: str) -> bool:
+def _store(file: Path, html: str, *, retry_empty: bool = False) -> bool:
     """Publish a response. A late negative cannot invalidate a concurrent capture."""
     with staged_file(file) as tmp:
         tmp.write_bytes(gzip.compress(html.encode("utf-8"), mtime=0))
         with page_lock(file):
-            if not html and _usable_page(file):
+            if (retry_empty or not html) and _usable_page(file):
                 return False
             publish(tmp, file)
     return True

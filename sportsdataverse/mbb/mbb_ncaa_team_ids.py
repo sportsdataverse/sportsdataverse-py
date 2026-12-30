@@ -126,7 +126,7 @@ def resolve_ncaa_team_id(team: str, season: str, league: str = "mbb") -> int | N
             table.)
 
     Returns:
-        The team id as ``int``, or ``None`` when no row matches.
+        The team id as ``int``, or ``None`` when no unique ID matches.
 
     Example:
         Quick start::
@@ -142,9 +142,8 @@ def resolve_ncaa_team_id(team: str, season: str, league: str = "mbb") -> int | N
     hit = df.filter((pl.col("team") == team) & (pl.col("season") == season))
     if hit.height == 0:
         hit = df.filter((pl.col("team").str.to_lowercase() == team.lower()) & (pl.col("season") == season))
-    if hit.height == 0:
-        return None
-    return int(hit.get_column("id")[0])
+    ids = hit.get_column("id").drop_nulls().unique()
+    return int(ids.item()) if len(ids) == 1 else None
 
 
 def _scoreboard_team_ids(fetcher: NcaaFetcher, season_division_id: int, dates: Sequence[str]) -> pl.DataFrame:

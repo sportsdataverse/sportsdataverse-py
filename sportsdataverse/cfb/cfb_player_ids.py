@@ -335,7 +335,13 @@ def _numeric_box_passer(
     missing = pl.col("passer_player_name").is_null() & pl.col("passer_player_id").is_null()
     throws = plays.filter(attempt & (pl.col("pos_team").cast(pl.String) == team))
     candidates = throws.filter(missing & token.is_not_null())
-    if candidates.is_empty() or throws["game_id"].n_unique() != 1 or throws["id"].n_unique() != throws.height:
+    if (
+        candidates.is_empty()
+        or throws["game_id"].null_count()
+        or throws["game_id"].n_unique() != 1
+        or throws["id"].null_count()
+        or throws["id"].n_unique() != throws.height
+    ):
         return None
     game = str(throws["game_id"][0])
     jerseys = candidates.select(token).to_series().unique().to_list()
@@ -348,19 +354,22 @@ def _numeric_box_passer(
         and str(row.get("team_id")) == team
         and str(row.get("jersey")).strip() == jerseys[0]
     ]
-    if len(matches) != 1 or str(matches[0].get("athlete_id")) != str(box["athlete_id"]):
-        return None
-    if matches[0].get("full_name") != box["athlete"]:
+    if (
+        len(matches) != 1
+        or str(matches[0].get("athlete_id")) != str(box["athlete_id"])
+        or matches[0].get("full_name") != box["athlete"]
+    ):
         return None
     known = (pl.col("passer_player_id") == _athlete_id(box)) & (pl.col("passer_player_name") == box["athlete"])
     if throws.filter(known).height + candidates.height != throws.height or throws["completion"].null_count():
         return None
     yards = throws.filter(pl.col("completion"))["statYardage"]
-    if yards.null_count() or yards.sum() != box.get("passingYards"):
-        return None
-    if f"{len(yards)}/{throws.height}" != box.get("completions/passingAttempts"):
-        return None
-    return attempt & missing & (token == jerseys[0])
+    verified = (
+        not yards.null_count()
+        and yards.sum() == box.get("passingYards")
+        and f"{len(yards)}/{throws.height}" == box.get("completions/passingAttempts")
+    )
+    return attempt & missing & (token == jerseys[0]) if verified else None
 
 
 def _fill_sole_passer(play_df: pl.DataFrame, boxscore: dict | None, roster: Sequence[dict] = ()) -> pl.DataFrame:

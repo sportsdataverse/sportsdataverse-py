@@ -186,15 +186,16 @@ def _assemble_schedule_crosswalk(
     Returns:
         ``pl.DataFrame`` with :data:`SCHEDULE_COLUMNS`.
     """
-    # Both columns come from the same rows. Keep the first alias, never a partial mapping.
-    resolve: dict[str, int] = {}
+    # A stats team with conflicting ESPN links has no reliable game key.
+    links: dict[str, set[int]] = {}
     for stats_id, espn_id in zip(
         team_xwalk.select(str_id(team_xwalk, "wnba_team_id")).to_series().to_list(),
         team_xwalk["espn_team_id"].to_list(),
         strict=True,
     ):
-        if stats_id is not None:
-            resolve.setdefault(stats_id, espn_id)
+        if stats_id is not None and espn_id is not None:
+            links.setdefault(stats_id, set()).add(espn_id)
+    resolve = {key: next(iter(ids)) for key, ids in links.items() if len(ids) == 1}
 
     espn2 = espn_games.select(
         pl.col("game_date"),
@@ -218,8 +219,26 @@ def _assemble_schedule_crosswalk(
     )
 
     keys = ["game_date", "home_espn_team_id", "away_espn_team_id"]
+
+    # Leave ambiguous contests as separate source rows. A full join on a
+    # repeated key otherwise pairs each ESPN game with every stats game.
+    def eligible(frame: pl.DataFrame, source: str) -> pl.DataFrame:
+        frame = frame.unique(maintain_order=True)
+        return frame.with_columns(
+            pl.when(pl.struct(keys).is_unique() & pl.col(source).is_not_null() & pl.col(source).is_unique())
+            .then(pl.lit(True))
+            .alias("_eligible")
+        )
+
     return (
-        espn2.join(stats2, on=keys, how="full", coalesce=True, maintain_order="left_right")
+        eligible(espn2, "espn_game_id")
+        .join(
+            eligible(stats2, "wnba_game_id"),
+            on=[*keys, "_eligible"],
+            how="full",
+            coalesce=True,
+            maintain_order="left_right",
+        )
         .with_columns(
             pl.lit(season, dtype=pl.Int32).alias("season"),
             pl.lit(None, dtype=pl.Utf8).alias("fox_game_id"),

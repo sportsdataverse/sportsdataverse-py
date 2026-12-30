@@ -374,3 +374,11 @@ def test_fox_player_name_ignores_a_team_logo_alt_text():
     headshot = {"title": "TRACY MCGRADY", "imageType": "image-headshot", "imageAltText": "Tracy McGrady"}
     assert _fox_player_name(headshot) == "Tracy McGrady"
     assert _fox_player_name({"title": "JALON DANIELS", "imageAltText": "Default Headshot"}) == "Jalon Daniels"
+
+
+def test_one_team_cannot_supply_both_sides_of_a_game() -> None:
+    games, rosters = _nba_espn(2024, 401584775)
+    yahoo = parse_season("yahoo", "nba", 2024, RAW)
+    yahoo["games"] = yahoo["games"].with_columns(pl.col("home_team_id").alias("away_team_id"))
+    bad = games.with_columns(pl.col("home_espn_team_id").alias("away_espn_team_id"))
+    assert match_season(bad, rosters, yahoo)["games"].is_empty()

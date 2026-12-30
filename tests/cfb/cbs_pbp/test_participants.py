@@ -337,3 +337,14 @@ def test_the_processor_reads_the_frame_offline(games, monkeypatch):
     assert frame["sack_player_name"].drop_nulls().len() > 0
     ids = [c for c in frame.columns if c.endswith("_player_id")]
     assert all(frame[c].null_count() == frame.height for c in ids)
+
+
+def test_foreign_game_participants_cannot_replace_a_matching_play_id(games):
+    doc, built = games[-1]
+    foreign = games[0][1].participants.head(1)
+    assert foreign["game_id"][0] != OSU_TEX
+    collision = foreign.with_columns(pl.lit(built.participants["play_id"][0]).alias("play_id"))
+    adapted = _cbs_adapter(
+        "cfb", OSU_TEX, SourceContext(idmap_row=OSU_TEX_ROW, payload=doc["cbs"], participants=collision)
+    )
+    assert adapted.participants.equals(built.participants)

@@ -49,11 +49,13 @@ def _z(col: str) -> pl.Expr:
 
 def _select_bids(resume: pl.DataFrame, auto_bids: set[str], field_size: int) -> tuple[pl.DataFrame, int]:
     """Reserve automatic bids before assigning the remaining places by résumé score."""
+    if resume.get_column("team_id").is_duplicated().any():
+        raise ValueError("project_bracket requires one resume per team and season")
     score = sum(_RESUME_WEIGHTS[c] * (pl.col(c) if c == "adj_em_z" else _z(c)) for c in _RESUME_WEIGHTS)
     df = resume.with_columns(
         score.cast(pl.Float64).alias("resume_score"),
         pl.col("team_id").is_in(sorted(auto_bids)).alias("auto_bid") if auto_bids else pl.lit(False).alias("auto_bid"),
-    ).sort("resume_score", descending=True)
+    ).sort("resume_score", descending=True, maintain_order=True)
 
     n_auto = df.filter(pl.col("auto_bid") == True).height  # noqa: E712
     at_large_slots = max(0, field_size - n_auto)
@@ -78,7 +80,7 @@ def _seeded_bracket(df: pl.DataFrame) -> pl.DataFrame:
         df.with_columns(pl.Series("projected_seed", seeds, dtype=pl.Int64))
         .with_columns(pl.when(pl.col("bid")).then(pl.col("projected_seed")).alias("projected_seed"))
         .select(*_BRACKET_SCHEMA)
-        .sort("season", "resume_score", descending=[False, True])
+        .sort("season", "resume_score", descending=[False, True], maintain_order=True)
     )
 
 
