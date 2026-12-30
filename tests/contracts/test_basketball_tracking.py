@@ -249,3 +249,69 @@ def test_missing_team_aggregate_cannot_validate_player_totals() -> None:
     doc = _captured("nba", endpoint)
     del doc[ENDPOINTS[endpoint]]["homeTeam"]["statistics"]
     assert _result(doc, endpoint) == "partial"
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+def test_matchup_points_cannot_exceed_the_team_or_lose_the_denominator(league):
+    endpoint = "boxscorematchupsv3"
+    doc = _captured(league, endpoint)
+    stats = doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]["matchups"][0]["statistics"]
+    stats["teamPoints"] = stats["playerPoints"] - 1
+    assert _result(doc, endpoint) == "scoring_conflict"
+    del stats["teamPoints"]
+    assert _result(doc, endpoint) == "partial"
+
+
+def test_rebound_chances_may_overlap_but_cannot_disappear_or_multiply():
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured("nba", endpoint)
+    stats = doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]["statistics"]
+    # Porter has 21 total, not 23. His 15 defensive chances bound the total from below.
+    assert _result(doc, endpoint) == "present"
+    for changed in (14, 24):
+        stats["reboundChancesTotal"] = changed
+        assert _result(doc, endpoint) == "invalid_rebound_chances"
+    del stats["reboundChancesTotal"]
+    assert _result(doc, endpoint) == "partial"
+
+
+@pytest.mark.parametrize("team", [True, False])
+def test_combined_shooting_percentage_uses_attempts_not_an_average(team):
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured("nba", endpoint)
+    side = doc[ENDPOINTS[endpoint]]["homeTeam"]
+    stats = (side if team else side["players"][0])["statistics"]
+    stats["fieldGoalPercentage"] = (
+        stats["contestedFieldGoalPercentage"] + stats["uncontestedFieldGoalsPercentage"]
+    ) / 2
+    assert _result(doc, endpoint) == "invalid_rate"
+    assert _result(_captured("wnba", endpoint), endpoint) == "zero_tracking"
+
+
+def test_sample_misses_cannot_exceed_the_team_even_when_makes_and_attempts_fit():
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured("nba", endpoint)
+    side = doc[ENDPOINTS[endpoint]]["homeTeam"]
+    # The two players took 10 contested shots and missed one. Keep the team's rates internally consistent.
+    side["statistics"].update(
+        contestedFieldGoalsAttempted=23,
+        contestedFieldGoalPercentage=1.0,
+        fieldGoalPercentage=round(48 / 74, 3),
+    )
+    assert _result(doc, endpoint) == "above_team_total"
+    stats = side["players"][0]["statistics"]
+    for key in list(stats):
+        if key.startswith("contestedFieldGoal"):
+            del stats[key]
+    assert _result(doc, endpoint) == "partial"
+
+
+@pytest.mark.parametrize(("league", "duration"), [("nba", "48:00"), ("wnba", "40:00")])
+def test_sampled_minutes_cannot_exceed_the_game_duration(league, duration):
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured(league, endpoint)
+    stats = doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]["statistics"]
+    stats["minutes"] = duration
+    assert _result(doc, endpoint) == ("present" if league == "nba" else "zero_tracking")
+    stats["minutes"] = duration[:-1] + "1"
+    assert _result(doc, endpoint) == "clock_conflict"

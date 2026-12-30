@@ -63,6 +63,7 @@ def _clock(endpoint: str, row: dict) -> str:
     return stats[key] if isinstance(stats.get(key), str) else ""
 
 
+_RATE_TOLERANCE = 0.000500000001  # Three decimal places plus floating point roundoff.
 _SHOTS: dict[str, tuple[str, ...]] = {
     "matchupFieldGoals": ("matchupFieldGoalPercentage", "matchupFieldGoalsPercentage"),
     "matchupThreePointers": ("matchupThreePointerPercentage", "matchupThreePointersPercentage"),
@@ -72,6 +73,8 @@ _SHOTS: dict[str, tuple[str, ...]] = {
     "uncontestedFieldGoals": ("uncontestedFieldGoalsPercentage",),
     "defendedAtRimFieldGoals": ("defendedAtRimFieldGoalPercentage",),
 }
+_SHOOTING_SPLITS = ("contestedFieldGoals", "uncontestedFieldGoals")
+_CHANCES = ("reboundChancesOffensive", "reboundChancesDefensive", "reboundChancesTotal")
 _ADDITIVE = ("assists", "passes", "touches", "secondaryAssists", "freeThrowAssists")
 _COUNTS = (
     *_ADDITIVE,
@@ -87,9 +90,7 @@ _COUNTS = (
     "blocks",
     "steals",
     "defensiveRebounds",
-    "reboundChancesOffensive",
-    "reboundChancesDefensive",
-    "reboundChancesTotal",
+    *_CHANCES,
 )
 
 
@@ -132,9 +133,30 @@ def _stat_issue(stats: dict, clock: str) -> str:
                 if (
                     type(value) not in (int, float)
                     or not 0 <= value <= 1
-                    or abs(value - (hits / shots if shots else 0)) > 0.000500000001
+                    or abs(value - (hits / shots if shots else 0)) > _RATE_TOLERANCE
                 ):
                     return "invalid_rate"
+    if any(key in stats for key in _CHANCES):
+        if not all(key in stats for key in _CHANCES):
+            return "partial"
+        # The feed is not additive. Denver reports 8 offensive, 15 defensive and 21 total.
+        offense, defense, total = (stats[key] for key in _CHANCES)
+        if not max(offense, defense) <= total <= offense + defense:
+            return "invalid_rebound_chances"
+    if any(group + "Made" in stats for group in _SHOOTING_SPLITS):
+        if not all(group + "Made" in stats for group in _SHOOTING_SPLITS):
+            return "partial"
+        makes = sum(stats[group + "Made"] for group in _SHOOTING_SPLITS)
+        attempts = sum(stats[group + "Attempted"] for group in _SHOOTING_SPLITS)
+        # A zero-tracking feed can still carry the ordinary box FG%. No denominator, no rate check.
+        if (
+            attempts
+            and "fieldGoalPercentage" in stats
+            and abs(stats["fieldGoalPercentage"] - makes / attempts) > _RATE_TOLERANCE
+        ):
+            return "invalid_rate"
+    if "teamPoints" in stats and "playerPoints" in stats and stats["playerPoints"] > stats["teamPoints"]:
+        return "scoring_conflict"
     if "matchupFieldGoalsMade" in stats and "matchupThreePointersMade" in stats:
         fg, threes = stats["matchupFieldGoalsMade"], stats["matchupThreePointersMade"]
         twos_attempted = stats["matchupFieldGoalsAttempted"] - stats["matchupThreePointersAttempted"]
@@ -151,11 +173,40 @@ def _stat_issue(stats: dict, clock: str) -> str:
     return ""
 
 
+def _sample_issue(team: dict, clock: str) -> str:
+    """Lower bounds from the listed players, never an assertion that the roster is complete."""
+    lines = [p["statistics"] for p in team["players"]]
+    totals = team["statistics"]
+    for group in _SHOOTING_SPLITS:
+        # Defender credits can overlap, so count only shots taken. Missing a whole
+        # family on one line is different from an explicitly reported 0-for-0.
+        made, attempted = group + "Made", group + "Attempted"
+        present = [line for line in lines if made in line]
+        if made not in totals and not present:
+            continue
+        if made not in totals or len(present) != len(lines):
+            return "partial"
+        hits = sum(line[made] for line in lines)
+        misses = sum(line[attempted] - line[made] for line in lines)
+        if hits > totals[made] or misses > totals[attempted] - totals[made]:
+            return "above_team_total"
+
+    # Aggregate minutes count five players at once. Allow for rounding each clock to a second.
+    clocks = [clock, *(line["minutes"] for line in lines)]
+    if any(len(value) > 9 for value in clocks):
+        return "clock_conflict"
+    total, *played = [60 * int(value[:-3]) + int(value[-2:]) for value in clocks]
+    # Each displayed value may be half a second above or below the underlying time.
+    if any(seconds - 0.5 > (total + 0.5) / 5 for seconds in played) or sum(played) - len(played) / 2 > total + 0.5:
+        return "clock_conflict"
+    return ""
+
+
 def _team_issue(team: dict) -> str:
     """Players may be sampled. Compare lower bounds only on additive measures."""
     if "statistics" not in team:
         # Legacy clock-only captures omit the team aggregate entirely.
-        if any(key in p["statistics"] for p in team["players"] for key in _ADDITIVE):
+        if any(p["statistics"].keys() - {"minutes"} for p in team["players"]):
             return "partial"
         return ""
     totals = team["statistics"]
@@ -172,6 +223,8 @@ def _team_issue(team: dict) -> str:
             return "above_team_total"
         if (observed or key in totals) and (key not in totals or len(observed) != len(team["players"])):
             return "partial"
+    if issue := _sample_issue(team, clock):
+        return issue
     channels = ("distance", "touches", "passes")
     if any(key in totals for key in channels):
         if not all(key in totals for key in channels):
@@ -206,6 +259,8 @@ def _player_details(endpoint: str, player: dict, other: int, opponents: set[int]
             status = "noncanonical_clock"
         elif issue := _stat_issue(value["statistics"], clock):
             return issue
+        elif matchups and ("teamPoints" in value["statistics"]) != ("playerPoints" in value["statistics"]):
+            return "partial"
     opponents.update(targets)
     return status
 
