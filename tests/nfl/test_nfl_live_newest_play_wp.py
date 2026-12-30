@@ -221,3 +221,29 @@ def test_a_touchdown_waits_for_its_try(scores):
     drive.append(again)
     plays = _plays(401772776, waiting)
     assert _row(plays, row["id"] + 3)["home_wp_after"] == pytest.approx(live["home_wp_after"], abs=1e-6)
+
+
+def test_a_try_on_its_own_row_hands_the_ball_over(scores):
+    summary, final = scores
+    made = final.filter(
+        pl.col("type.text").str.contains("Touchdown"), pl.col("text").str.contains("extra point is GOOD")
+    )
+    row = made.row(0, named=True)
+    split = _before_its_try(summary, row["id"])
+    drive = split["drives"]["previous"][-1]["plays"]
+    point = copy.deepcopy(drive[-1])
+    side = "homeScore" if row["start.is_home"] else "awayScore"
+    point.update(id=str(row["id"] + 3), sequenceNumber=str(int(point["sequenceNumber"]) + 300), scoringPlay=True)
+    point["start"].update(down=-1, distance=-1, yardsToEndzone=2)
+    drive.append(point)
+    for kind, text, points in (
+        ("Extra Point Good", "Extra point is GOOD.", 1),
+        ("Two-Point Conversion Good", "TWO-POINT CONVERSION ATTEMPT. ATTEMPT SUCCEEDS.", 2),
+        ("Extra Point Missed", "Extra point is No Good, Wide Left.", 0),
+    ):
+        point["type"] = {"id": "0", "text": kind}
+        point.update({"text": text, "scoringPlay": points > 0, side: drive[-2][side] + points})
+        live = _row(_plays(401772776, copy.deepcopy(split)), row["id"] + 3)
+        # the made kick is the finished game's board; two points are worth a little more, none a little less
+        gap = (1 if row["start.is_home"] else -1) * (live["home_wp_after"] - row["home_wp_after"])
+        assert {1: abs(gap) < 0.005, 2: 0 <= gap < 0.05, 0: -0.05 < gap <= 0}[points], (kind, gap)

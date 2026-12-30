@@ -2644,7 +2644,8 @@ def _value_newest_score(play_df: pl.DataFrame, end_margin: pl.Series, wp_end: np
     lead = row["_margin"] if end_home else -row["_margin"]  # the home team's, before and after the play
     points = lead - (row["pos_score_diff_start"] if row["start.is_home"] else -row["pos_score_diff_start"])
     half_over = row["period"] == 2 and seconds <= 0
-    if not half_over and (points == 0 or not (row["scoringPlay"] or row["td_play"])):
+    is_try = row["type.text"] in _TRY_TYPES  # a try filed on its own row: good or not, its team kicks off
+    if not (half_over or is_try) and (points == 0 or not (row["scoringPlay"] or row["td_play"])):
         return
     scorer_home = points > 0
     # a try to come: (its odds, its points); the odds are those of the board __process_wpa builds for a filed try
@@ -2656,6 +2657,8 @@ def _value_newest_score(play_df: pl.DataFrame, end_margin: pl.Series, wp_end: np
     kicked_first = row["firstHalfKickoffTeamId"]
     if half_over:
         receiver_home = kicked_first == row["homeTeamId"]
+    elif is_try:
+        receiver_home = not row["start.is_home"]
     else:
         receiver_home = scorer_home if abs(points) == 2 else not scorer_home  # a safety is kicked to its scorer
     receiver = row["homeTeamId"] if receiver_home else row["awayTeamId"]
