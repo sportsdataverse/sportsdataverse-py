@@ -4,6 +4,8 @@ python -m tools.validation.mlb_pitch_release 2026 mlb_pitches_2026.parquet 82444
 
 Only the supplied games are cross-checked. Placeholder rows remain in the file total and
 are reported separately. An unflagged historical pitch is not necessarily authentic.
+The matchup IDs and after-pitch counts are compared wherever supplied. A missing
+column is not comparable. Invalid source boxes cannot establish release parity.
 """
 
 from __future__ import annotations
@@ -21,6 +23,9 @@ import polars as pl
 KEYS = ["game_pk", "at_bat_index", "pitch_number"]
 ABS = ["abs_challenge_team_id", "abs_challenge_player_id", "abs_challenge_overturned"]
 BASE = [*KEYS, "call_code", "is_placeholder"]
+MATCHUP = ["batter_id", "pitcher_id"]
+LIMITS = {"balls": 4, "strikes": 3, "outs": 3}
+CONTEXT = [*MATCHUP, *LIMITS]
 
 
 def _validate(frame: pl.DataFrame, season: int) -> dict:
@@ -39,6 +44,19 @@ def _validate(frame: pl.DataFrame, season: int) -> dict:
     flags = frame["is_placeholder"]
     if flags.dtype != pl.Boolean or flags.null_count() or (season >= 2000 and flags.any()):
         raise ValueError("Missing or out-of-era placeholder flag")
+    for key in CONTEXT:
+        if key not in frame:
+            continue
+        values = frame[key]
+        if not values.dtype.is_integer() or values.null_count():
+            raise ValueError(f"Missing or non-integer {key}")
+        if key in MATCHUP:
+            if values.min() < 1:
+                raise ValueError(f"Invalid {key}")
+        elif values.min() < 0 or values.max() > LIMITS[key]:
+            raise ValueError(f"Invalid {key}")
+    if set(MATCHUP) <= set(frame.columns) and (frame["batter_id"] == frame["pitcher_id"]).any():
+        raise ValueError("Pitcher and batter must differ")
     fields = set(ABS).intersection(frame.columns)
     if fields or season >= 2026:
         if len(fields) != len(ABS) or frame.schema[ABS[2]] != pl.Boolean:
@@ -58,6 +76,7 @@ def _validate(frame: pl.DataFrame, season: int) -> dict:
         "unflagged": frame.height - flags.sum(),
         "missing_calls": (calls.str.strip_chars().fill_null("") == "").sum(),
         "challenges": frame[ABS[2]].count() if fields else None,
+        "absent_context_columns": [field for field in CONTEXT if field not in frame],
     }
 
 
@@ -74,6 +93,19 @@ def _review(event: dict) -> tuple:
     if review.get("inProgress") is not False or type(review.get("isOverturned")) is not bool:
         raise ValueError("Unresolved pitch review")
     return _number(review["challengeTeamId"], 1), _number(review["player"]["id"], 1), review["isOverturned"]
+
+
+def _context(play: dict, event: dict) -> dict:
+    matchup = play["matchup"]
+    batter = _number(matchup["batter"]["id"], 1)
+    pitcher = _number(matchup["pitcher"]["id"], 1)
+    if batter == pitcher:
+        raise ValueError("Pitcher and batter must differ")
+    counts = {name: _number(event["count"][name]) for name in LIMITS}
+    for name, value in counts.items():
+        if value > LIMITS[name]:
+            raise ValueError(f"Invalid source {name}")
+    return {"batter_id": batter, "pitcher_id": pitcher, **counts}
 
 
 def _source(plays: list[dict]) -> tuple[dict, Counter, Counter]:
@@ -96,23 +128,102 @@ def _source(plays: list[dict]) -> tuple[dict, Counter, Counter]:
             if key in pitches or not isinstance(call, str) or not call.strip():
                 raise ValueError(f"Duplicate pitch or missing call at {key}")
             team, player, decision = _review(event)
-            pitches[key] = (call, team, player, decision)
+            pitches[key] = (call, team, player, decision, _context(play, event))
             counts["home" if half == "top" else "away"] += 1
             if team is not None:
                 reviews[team, decision] += 1
     return pitches, reviews, counts
 
 
+def _inning_index(plays: list[dict], innings: list[dict]) -> None:
+    """Check both the play partition and the event offsets, including pitchless appearances."""
+    cursor = 0
+    for inning, group in enumerate(innings, 1):
+        if _number(group["startIndex"]) != cursor:
+            raise ValueError(f"Inconsistent start of inning {inning}")
+        start = cursor
+        for half in ("top", "bottom"):
+            if not isinstance(group[half], list):
+                raise ValueError("Invalid half-inning partition")
+            for index in group[half]:
+                if _number(index) != cursor or cursor >= len(plays):
+                    raise ValueError("Invalid plate appearance index")
+                play = plays[cursor]
+                about = play["about"]
+                if (
+                    play["atBatIndex"] != cursor
+                    or _number(about["atBatIndex"]) != cursor
+                    or _number(about["inning"], 1) != inning
+                    or about["halfInning"] != half
+                    or type(about["isTopInning"]) is not bool
+                    or about["isTopInning"] != (half == "top")
+                ):
+                    raise ValueError(f"Conflicting inning for plate appearance {cursor}")
+                _event_index(play, cursor)
+                cursor += 1
+        if cursor == start or _number(group["endIndex"]) != cursor - 1:
+            raise ValueError(f"Inconsistent end of inning {inning}")
+    if cursor != len(plays):
+        raise ValueError("Incomplete inning partition")
+
+
+def _event_index(play: dict, cursor: int) -> None:
+    events = play["playEvents"]
+    if not isinstance(events, list) or not isinstance(play["pitchIndex"], list):
+        raise ValueError(f"Invalid event list at plate appearance {cursor}")
+    offsets = [_number(i) for i in play["pitchIndex"]]
+    # Pickoffs can appear in pitchIndex, so require containment rather than equality.
+    indexed = set(offsets)
+    if offsets != sorted(indexed) or any(i >= len(events) for i in indexed):
+        raise ValueError(f"Invalid pitch index at plate appearance {cursor}")
+    for pos, event in enumerate(events):
+        if _number(event["index"]) != pos or (event["isPitch"] and pos not in indexed):
+            raise ValueError(f"Unindexed event at plate appearance {cursor}")
+
+
+def _pitch_counts(stats: dict, label: str) -> Counter:
+    values = Counter({name: _number(stats[name]) for name in ("numberOfPitches", "balls", "strikes")})
+    count = values["numberOfPitches"]
+    if _number(stats["pitchesThrown"]) != count or values["balls"] + values["strikes"] != count:
+        raise ValueError(f"{label}: inconsistent pitches, balls or strikes")
+    return values
+
+
+def _box_pitches(box: dict, side: str) -> None:
+    expected = _pitch_counts(box["teamStats"]["pitching"], side)
+    actual: Counter = Counter()
+    seen: set[int] = set()
+    if not isinstance(box["pitchers"], list):
+        raise ValueError(f"{side}: invalid pitcher list")
+    for item in box["pitchers"]:
+        player = _number(item, 1)
+        individual = box["players"][f"ID{player}"]
+        if player in seen or _number(individual["person"]["id"], 1) != player:
+            raise ValueError(f"{side}: duplicate or misidentified pitcher {player}")
+        seen.add(player)
+        actual.update(_pitch_counts(individual["stats"]["pitching"], f"{side} pitcher {player}"))
+    for key, entry in box["players"].items():
+        if entry["stats"].get("pitching") and _number(entry["person"]["id"], 1) not in seen:
+            raise ValueError(f"{side}: unlisted pitcher {key}")
+    if not seen or actual != expected:
+        raise ValueError(f"{side}: individual pitching totals disagree with team")
+
+
 def _official(feed: dict, season: int) -> dict:
     game = _number(feed["gamePk"], 1)
     meta, live = feed["gameData"], feed["liveData"]
-    if meta["game"]["pk"] != game or meta["game"]["season"] != str(season) or meta["status"]["codedGameState"] != "F":
+    if (
+        _number(meta["game"]["pk"], 1) != game
+        or meta["game"]["season"] != str(season)
+        or meta["status"]["codedGameState"] != "F"
+    ):
         raise ValueError(f"{game}: expected a final game of {season}")
     plays = live["plays"]["allPlays"]
     indexes = [_number(play["atBatIndex"]) for play in plays]
     complete = all(p["about"]["isComplete"] is True for p in plays)
     if not indexes or sorted(indexes) != list(range(len(plays))) or not complete:
         raise ValueError(f"{game}: partial or duplicate plate appearances")
+    _inning_index(plays, live["plays"]["playsByInning"])
     pitches, reviews, counts = _source(plays)
     expected: Counter = Counter()
     teams = {_number(meta["teams"][side]["id"], 1) for side in ("home", "away")}
@@ -125,6 +236,18 @@ def _official(feed: dict, season: int) -> dict:
         pitching = box["teamStats"]["pitching"]
         if counts[side] != _number(pitching["numberOfPitches"]):
             raise ValueError(f"{game}: {side} pitch total disagrees with box")
+        _box_pitches(box, side)
+        for key, (_, team, player, _, context) in pitches.items():
+            fielding = plays[key[0]]["about"]["isTopInning"] == (side == "home")
+            person = context["pitcher_id" if fielding else "batter_id"]
+            entry = box["players"].get(f"ID{person}")
+            if not entry or _number(entry["person"]["id"], 1) != person or (fielding and person not in box["pitchers"]):
+                raise ValueError(f"{game}: matchup player missing from {side} box at {key}")
+            if team != box["team"]["id"]:
+                continue
+            member = box["players"].get(f"ID{player}")
+            if not member or _number(member["person"]["id"], 1) != player:
+                raise ValueError(f"{game}: challenge player missing from {side} box at {key}")
         if season >= 2026 or meta.get("absChallenges"):
             totals = meta["absChallenges"][side]
             team = meta["teams"][side]["id"]
@@ -139,11 +262,23 @@ def _compare(frame: pl.DataFrame, expected: dict) -> dict:
     actual = {}
     for row in frame.iter_rows(named=True):
         key = row["at_bat_index"], row["pitch_number"]
-        actual[key] = (row["call_code"], *(row.get(field) for field in ABS))
+        actual[key] = row
     missing = sorted(expected.keys() - actual.keys())
     extra = sorted(actual.keys() - expected.keys())
-    changed = sorted(key for key in expected.keys() & actual.keys() if actual[key] != expected[key])
-    return {"missing": missing, "extra": extra, "changed": changed}
+    differences = []
+    available = set(frame.columns)
+    for key in sorted(expected.keys() & actual.keys()):
+        call, team, player, decision, context = expected[key]
+        reference = {"call_code": call, ABS[0]: team, ABS[1]: player, ABS[2]: decision}
+        reference.update({field: value for field, value in context.items() if field in available})
+        row = actual[key]
+        fields = [name for name, value in reference.items() if row.get(name) != value]
+        if fields:
+            differences.append({"key": key, "fields": fields})
+    report: dict = {"missing": missing, "extra": extra, "changed": [diff["key"] for diff in differences]}
+    if differences:
+        report["field_differences"] = differences
+    return report
 
 
 def audit(frame: pl.DataFrame, season: int, feeds: Iterable[dict]) -> dict:
@@ -196,7 +331,7 @@ def main() -> int:
     invalid: list[dict] = []
     try:
         cols = pl.read_parquet_schema(args.pitches)
-        frame = pl.read_parquet(args.pitches, columns=[c for c in BASE + ABS if c in cols])
+        frame = pl.read_parquet(args.pitches, columns=[c for c in BASE + ABS + CONTEXT if c in cols])
         report = audit(frame, args.season, _feeds(args.feeds, invalid))
     except (OSError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         parser.error(str(exc))

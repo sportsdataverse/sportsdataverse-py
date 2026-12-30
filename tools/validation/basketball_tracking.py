@@ -10,7 +10,10 @@ needs review separate from empty responses. Preserve populated endpoints.
 Use --require-opponents for full responses, not for sampled player lists.
 The empty_candidate column identifies listed placeholders for manual review.
 It never authorizes replacement.
-This check cannot establish whether every athlete or statistic was returned.
+A zero_tracking team has playing time but no measured movement, touches
+or passes. Treat this as unavailable tracking evidence, even if the ordinary
+box statistics are populated. A player sum larger than the team total is
+actionable even in a sample. Smaller sums cannot establish completeness.
 """
 
 from __future__ import annotations
@@ -60,6 +63,125 @@ def _clock(endpoint: str, row: dict) -> str:
     return stats[key] if isinstance(stats.get(key), str) else ""
 
 
+_SHOTS: dict[str, tuple[str, ...]] = {
+    "matchupFieldGoals": ("matchupFieldGoalPercentage", "matchupFieldGoalsPercentage"),
+    "matchupThreePointers": ("matchupThreePointerPercentage", "matchupThreePointersPercentage"),
+    "matchupFreeThrows": (),
+    "helpFieldGoals": ("helpFieldGoalsPercentage",),
+    "contestedFieldGoals": ("contestedFieldGoalPercentage",),
+    "uncontestedFieldGoals": ("uncontestedFieldGoalsPercentage",),
+    "defendedAtRimFieldGoals": ("defendedAtRimFieldGoalPercentage",),
+}
+_ADDITIVE = ("assists", "passes", "touches", "secondaryAssists", "freeThrowAssists")
+_COUNTS = (
+    *_ADDITIVE,
+    "playerPoints",
+    "teamPoints",
+    "matchupAssists",
+    "matchupTurnovers",
+    "matchupBlocks",
+    "matchupPotentialAssists",
+    "switchesOn",
+    "helpBlocks",
+    "shootingFouls",
+    "blocks",
+    "steals",
+    "defensiveRebounds",
+    "reboundChancesOffensive",
+    "reboundChancesDefensive",
+    "reboundChancesTotal",
+)
+
+
+def _stat_issue(stats: dict, clock: str) -> str:
+    """Validate only supplied families. The schedule slices include just the clock."""
+    for key in _COUNTS:
+        if key in stats and (type(stats[key]) is not int or stats[key] < 0):
+            return "invalid_count"
+    for key in ("matchupMinutesSort", "partialPossessions", "speed", "distance"):
+        if key in stats and (type(stats[key]) not in (int, float) or stats[key] < 0):
+            return "invalid_measurement"
+    if "matchupMinutesSort" in stats:
+        # Raw time includes fractions, while the displayed clock rounds to seconds.
+        if (
+            len(clock) > 9
+            or stats["matchupMinutesSort"] > 60_000_000
+            or abs(int(clock[:-3]) * 60 + int(clock[-2:]) - stats["matchupMinutesSort"]) > 0.5
+        ):
+            return "clock_conflict"
+    for key in (
+        "percentageDefenderTotalTime",
+        "percentageOffensiveTotalTime",
+        "percentageTotalTimeBothOn",
+        "fieldGoalPercentage",
+    ):
+        if key in stats and (type(stats[key]) not in (int, float) or not 0 <= stats[key] <= 1):
+            return "invalid_rate"
+    for group, rates in _SHOTS.items():
+        made, attempted = group + "Made", group + "Attempted"
+        if not any(key in stats for key in (made, attempted, *rates)):
+            continue
+        if made not in stats or attempted not in stats:
+            return "partial"
+        hits, shots = stats[made], stats[attempted]
+        if type(hits) is not int or type(shots) is not int or not 0 <= hits <= shots:
+            return "invalid_shots"
+        for rate in rates:
+            if rate in stats:
+                value = stats[rate]
+                # Both feeds publish ratios rounded to three decimal places.
+                if (
+                    type(value) not in (int, float)
+                    or not 0 <= value <= 1
+                    or abs(value - (hits / shots if shots else 0)) > 0.000500000001
+                ):
+                    return "invalid_rate"
+    if "matchupFieldGoalsMade" in stats and "matchupThreePointersMade" in stats:
+        fg, threes = stats["matchupFieldGoalsMade"], stats["matchupThreePointersMade"]
+        twos_attempted = stats["matchupFieldGoalsAttempted"] - stats["matchupThreePointersAttempted"]
+        if not 0 <= fg - threes <= twos_attempted:
+            return "invalid_shots"
+        # Defensive summaries omit free throws. Do not assume they were zero.
+        points = stats.get("playerPoints")
+        minimum = 2 * fg + threes
+        if points is not None and (
+            points < minimum
+            or ("matchupFreeThrowsMade" in stats and points != minimum + stats["matchupFreeThrowsMade"])
+        ):
+            return "scoring_conflict"
+    return ""
+
+
+def _team_issue(team: dict) -> str:
+    """Players may be sampled. Compare lower bounds only on additive measures."""
+    if "statistics" not in team:
+        # Legacy clock-only captures omit the team aggregate entirely.
+        if any(key in p["statistics"] for p in team["players"] for key in _ADDITIVE):
+            return "partial"
+        return ""
+    totals = team["statistics"]
+    clock = _clock("boxscoreplayertrackv3", team)
+    if not clock.strip():
+        return "partial"
+    if not re.fullmatch(r"[0-9]+:[0-5][0-9]", clock):
+        return "noncanonical_clock"
+    if issue := _stat_issue(totals, clock):
+        return issue
+    for key in _ADDITIVE:
+        observed = [p["statistics"][key] for p in team["players"] if key in p["statistics"]]
+        if key in totals and sum(observed) > totals[key]:
+            return "above_team_total"
+        if (observed or key in totals) and (key not in totals or len(observed) != len(team["players"])):
+            return "partial"
+    channels = ("distance", "touches", "passes")
+    if any(key in totals for key in channels):
+        if not all(key in totals for key in channels):
+            return "partial"
+        if clock.strip("0:") and all(totals[key] == 0 for key in channels):
+            return "zero_tracking"
+    return ""
+
+
 def _player_details(endpoint: str, player: dict, other: int, opponents: set[int]) -> str:
     """Check nested assignments before comparing them against the opposite roster."""
     matchups = endpoint == "boxscorematchupsv3"
@@ -83,6 +205,8 @@ def _player_details(endpoint: str, player: dict, other: int, opponents: set[int]
             return "partial"
         if not re.fullmatch(r"[0-9]+:[0-5][0-9]", clock):
             status = "noncanonical_clock"
+        elif issue := _stat_issue(value["statistics"], clock):
+            return issue
     opponents.update(targets)
     return status
 
@@ -107,6 +231,7 @@ def classify(
             return "schedule_conflict"
     home, away = actual_home, actual_away
     invalid_clock = False
+    zero_tracking = False
     active = 0
     rosters: dict[int, set[int]] = {home: set(), away: set()}
     opponents: dict[int, set[int]] = {home: set(), away: set()}
@@ -149,6 +274,12 @@ def classify(
                 invalid_clock = True
             elif status != "present":
                 return status
+        if endpoint == "boxscoreplayertrackv3" and not invalid_clock:
+            issue = _team_issue(content)
+            if issue == "zero_tracking":
+                zero_tracking = True
+            elif issue:
+                return issue
     for team, other in ((home, away), (away, home)):
         if opponents[team] & rosters[team]:
             return "wrong_opponent"
@@ -156,6 +287,8 @@ def classify(
             return "unlisted_opponent"
     if active == 2 and invalid_clock:
         return "noncanonical_clock"
+    if active == 2 and zero_tracking:
+        return "zero_tracking"
     return ("empty", "partial", "present")[active]
 
 

@@ -50,6 +50,7 @@ def test_independent_release_and_source_agree_on_40_pitches():
 def test_historical_placeholders_remain_visible_and_separate():
     rows = pl.read_parquet(TESTS / "fixtures/chain_maps/mlb_made_up_pitches.parquet")
     report = audit(rows, 1999, [])
+    assert report["absent_context_columns"] == ["batter_id", "pitcher_id", "balls", "outs"]
     assert (report["rows"], report["placeholders"], report["unflagged"]) == (459, 129, 330)
     with pytest.raises(ValueError, match="placeholder"):
         audit(rows, 2000, [])
@@ -111,3 +112,86 @@ def test_unreadable_capture_does_not_hide_a_verified_game(tmp_path, monkeypatch,
     result = json.loads(capsys.readouterr().out)
     assert result["invalid_files"][0]["file"] == broken.name
     assert result["checked_games"]["824445"] == {"missing": [], "extra": [], "changed": []}
+
+
+@pytest.mark.parametrize("field", ["batter_id", "pitcher_id", "balls", "strikes", "outs"])
+def test_independent_pitch_context_is_compared_by_key(field):
+    feed = json.loads((API / "feed_plays_716390.json").read_bytes())
+    actual = pl.read_parquet(API / "release_pitches_716390.parquet")
+    expected, _, _ = _source(feed["liveData"]["plays"]["allPlays"])
+    # The first released pitch was a first-pitch flyout at 0-0 with no outs.
+    changed = actual.with_columns(
+        pl.when((pl.col("at_bat_index") == 0) & (pl.col("pitch_number") == 1))
+        .then(pl.col(field) + 1)
+        .otherwise(pl.col(field))
+        .alias(field)
+    )
+    result = _compare(changed.reverse(), expected)
+    assert result["changed"] == [(0, 1)]
+    assert result["field_differences"] == [{"key": (0, 1), "fields": [field]}]
+
+
+@pytest.mark.parametrize(
+    "field,value", [("balls", 5), ("strikes", 4), ("outs", 4), ("pitcher_id", -1), ("batter_id", None)]
+)
+def test_invalid_release_context_does_not_need_a_feed(field, value):
+    actual = pl.read_parquet(API / "release_pitches_716390.parquet")
+    with pytest.raises(ValueError, match=field):
+        audit(actual.with_columns(pl.lit(value, dtype=pl.Int64).alias(field)), 2023, [])
+
+
+@pytest.mark.parametrize("defect", ["half", "partition", "offset", "missing_pitch", "duplicate"])
+def test_corrupt_inning_or_pitch_indexes_cannot_certify_matching_release(defect):
+    feed, pitches = _capture()
+    plays = feed["liveData"]["plays"]
+    play = plays["allPlays"][0]
+    if defect == "half":
+        play["about"]["isTopInning"] = False
+    elif defect == "partition":
+        plays["playsByInning"][0]["top"].pop()
+    elif defect == "offset":
+        play["playEvents"][0]["index"] = False
+    elif defect == "missing_pitch":
+        play["pitchIndex"].remove(next(e["index"] for e in play["playEvents"] if e["isPitch"]))
+    else:
+        play["pitchIndex"].append(play["pitchIndex"][-1])
+    report = audit(pitches, 2026, [feed])
+    assert "invalid_source" in report["checked_games"][824445]
+
+
+def test_abs_challenge_cannot_credit_the_opposing_batter():
+    feed, pitches = _capture()
+    play = feed["liveData"]["plays"]["allPlays"][31]
+    review = next(e["reviewDetails"] for e in play["playEvents"] if e.get("reviewDetails"))
+    review["player"]["id"] = play["matchup"]["batter"]["id"]
+    result = audit(pitches, 2026, [feed])
+    assert "challenge player" in result["checked_games"][824445]["invalid_source"]
+
+
+@pytest.mark.parametrize("defect", ["duplicate", "split", "team", "pitcher", "omitted"])
+def test_pitcher_box_conflicts_block_team_totals_even_when_pitch_count_matches(defect):
+    feed, pitches = _capture()
+    box = feed["liveData"]["boxscore"]["teams"]["home"]
+    pitcher = box["pitchers"][0]
+    stats = box["players"][f"ID{pitcher}"]["stats"]["pitching"]
+    if defect == "duplicate":
+        box["pitchers"].append(pitcher)
+    elif defect == "omitted":
+        box["pitchers"].pop()
+    elif defect == "split":
+        stats["balls"] += 1
+        stats["strikes"] -= 1
+    elif defect == "team":
+        box["teamStats"]["pitching"]["pitchesThrown"] -= 1
+    else:
+        stats["strikes"] += 1
+    assert "home" in audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]
+
+
+@pytest.mark.parametrize("role,side", [("pitcher", "away"), ("batter", "home")])
+def test_matchup_must_belong_to_the_correct_club_even_on_a_narrow_release(role, side):
+    feed, pitches = _capture()
+    play = feed["liveData"]["plays"]["allPlays"][0]
+    wrong = feed["liveData"]["boxscore"]["teams"][side]["pitchers"][-1]
+    play["matchup"][role]["id"] = wrong
+    assert "matchup player" in audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]

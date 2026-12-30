@@ -1,0 +1,116 @@
+"""Use the captured 2024 NFL producer and release slices for independent checks of each file."""
+
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from tools.validation import nfl_rebuild
+
+_ROOT = Path(__file__).parents[1] / "fixtures" / "nfl_producer_twins"
+_SLICE = _ROOT / "rebuild_2024_slice.parquet"
+_META = pl.read_parquet_metadata(_SLICE)
+_STAMP = _META["processing_version"]
+
+
+@pytest.fixture
+def opening() -> pl.DataFrame:
+    return pl.read_parquet(_ROOT / "nfl_model_pbp_2024.parquet", n_rows=5)
+
+
+def _check_same(frame: pl.DataFrame, tmp_path: Path) -> dict:
+    path = tmp_path / "panel.parquet"
+    frame.write_parquet(path, metadata=_META)
+    report = nfl_rebuild.compare(path, path, _STAMP)
+    assert report["plays"] == []
+    assert report["quality"]["before"] == report["quality"]["after"]
+    json.dumps(report, allow_nan=False)
+    return report
+
+
+def test_independent_schedule_exposes_a_game_missing_from_both_files(tmp_path: Path) -> None:
+    frame = pl.read_parquet(_SLICE)
+    expected = tmp_path / "finals.txt"
+    expected.write_text("\n".join(frame["game_id"].unique()), encoding="utf-8-sig")
+    partial = tmp_path / "partial.parquet"
+    frame.head(5).write_parquet(partial, metadata=_META)
+    report = nfl_rebuild.compare(partial, partial, _STAMP, expected_games=expected)
+    assert report["plays"] == []
+    assert report["review_required"]
+    assert report["coverage"]["schedule"]["missing"] == ["2024_17_DEN_CIN"]
+    assert report["coverage"]["schedule"]["unexpected"] == []
+    restored = nfl_rebuild.compare(partial, _SLICE, _STAMP, expected_games=expected)
+    assert restored["coverage"]["schedule"]["missing"] == []
+    assert restored["coverage"]["added"] == ["2024_17_DEN_CIN"]
+    assert restored["coverage"]["games"] == [3, 4]
+
+
+@pytest.mark.parametrize("text", ["", "2024_01_ARI_BUF\n2024_01_ARI_BUF", "2023_01_ARI_BUF", "2024_01_ARI_BUF\n\n"])
+def test_invalid_final_lists_cannot_establish_coverage(tmp_path: Path, text: str) -> None:
+    expected = tmp_path / "finals.txt"
+    expected.write_text(text)
+    with pytest.raises(ValueError, match="schedule|expected game"):
+        nfl_rebuild.compare(_SLICE, _SLICE, _STAMP, expected_games=expected)
+
+
+def test_lost_plays_are_distinct_from_an_entire_missing_game(tmp_path: Path) -> None:
+    partial = tmp_path / "partial.parquet"
+    pl.read_parquet(_SLICE).slice(1, 4).write_parquet(partial, metadata=_META)
+    report = nfl_rebuild.compare(_SLICE, partial, _STAMP)
+    assert report["coverage"]["removed"] == ["2024_17_DEN_CIN"]
+    assert report["coverage"]["changed_counts"] == {"2024_01_ARI_BUF": [2, 1]}
+    assert report["coverage"]["schedule"] is None
+
+
+def test_opening_kickoff_and_unscored_fields_are_not_defects(opening: pl.DataFrame, tmp_path: Path) -> None:
+    report = _check_same(opening, tmp_path)
+    assert not report["review_required"]
+    quality = report["quality"]["after"]
+    assert "away_team" in quality["absent_columns"]
+    assert quality["valid_model_values"]["wp"] == 5
+    assert quality["valid_model_values"]["cpoe"] == 2
+
+
+def test_identity_does_not_depend_on_a_change(opening: pl.DataFrame, tmp_path: Path) -> None:
+    bad = opening.with_columns(week=pl.lit(True), home_team=pl.col("posteam"), defteam=pl.col("posteam"))
+    report = _check_same(bad, tmp_path)
+    assert report["review_required"]
+    quality = report["quality"]["after"]
+    assert quality["issues"] == {"week": 5, "home_team": 5, "same_side": 4}
+    assert quality["affected_games"] == {"2024_01_ARI_BUF": 5}
+    assert len(quality["examples"]["week"]) == 3
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "issue"),
+    [
+        ("qtr", 0, "qtr"),
+        ("qtr", 99, "qtr"),
+        ("half_seconds_remaining", 1799, "clock_disagreement"),
+        ("game_seconds_remaining", 3601, "game_seconds_remaining"),
+        ("half_seconds_remaining", 1799.5, "half_seconds_remaining"),
+        ("game_seconds_remaining", None, "game_seconds_remaining"),
+        ("wp", float("nan"), "wp"),
+        ("xpass", 1.01, "xpass"),
+        ("epa", float("inf"), "epa"),
+        ("cpoe", -101.0, "cpoe"),
+        ("posteam", "NO", "posteam"),
+    ],
+)
+def test_clock_and_model_issues_keep_the_play_key(
+    opening: pl.DataFrame, tmp_path: Path, key: str, value: object, issue: str
+) -> None:
+    bad = opening.with_columns(pl.when(pl.col("play_id") == 61).then(pl.lit(value)).otherwise(pl.col(key)).alias(key))
+    report = _check_same(bad, tmp_path)
+    assert report["review_required"]
+    assert report["quality"]["after"]["examples"][issue] == [{"game_id": "2024_01_ARI_BUF", "play_id": 61}]
+
+
+def test_game_without_win_probabilities_needs_review_even_when_unchanged(tmp_path: Path) -> None:
+    frame = pl.read_parquet(_SLICE)
+    missing = frame.with_columns(wp=pl.when(pl.col("game_id") != "2024_01_ARI_BUF").then("wp"))
+    report = _check_same(missing, tmp_path)
+    assert report["review_required"]
+    assert report["quality"]["after"]["no_valid_wp"] == ["2024_01_ARI_BUF"]
+    assert _check_same(frame.drop("wp"), tmp_path)["review_required"]

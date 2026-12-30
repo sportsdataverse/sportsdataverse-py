@@ -64,7 +64,21 @@ values match. The summary separates missing plays and position changes from
 changed cells, including counts of fields lost or filled. Without
 `--after-pins`, the report records that only one capture was checked.
 
-An empty play report exits zero. A difference exits one with the JSON report.
+Use `--expected-games finals.txt` with an independently verified list of final
+game IDs for the season, one per line (for example `2024_01_ARI_BUF`).
+The schedule digest and missing or unexpected candidate games are recorded
+even when the two files agree. Without that list, `coverage.schedule` is
+null. Compare added and removed games separately from changes in play count.
+
+The quality section reports each file's team and week conflicts, inconsistent
+regulation clocks and invalid model values. Overtime rows are counted, with
+no regulation offset applied. Null model outputs can be legitimate. Check
+valid counts and absent columns before claiming coverage. A game without
+any valid win probability requires review even if the omission is shared. Inspect the first
+three play keys for each issue and the total rows affected per game.
+
+Exit zero means no differences or findings in the available evidence.
+Differences or quality findings exit one with the JSON report.
 An invalid input exits two and prints no report. A matching short
 stamp cannot prove the producer or raw revision. Check the full captures and
 season manifest alongside the play report. The command does not publish data.
