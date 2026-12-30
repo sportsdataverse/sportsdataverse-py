@@ -22,7 +22,10 @@ def _identity(frame: pl.DataFrame, column: str) -> pl.Expr:
     return src._nfl_whole(frame, column)
 
 
-def _summary(rows: list[tuple[str | int | None, int | None]]) -> dict:
+_Credit = tuple[str | int | None, int | None]
+
+
+def _summary(rows: list[_Credit]) -> dict:
     """Preserve unknown contributions and show a bounded, deterministic sample."""
     known = [amount for _, amount in rows if amount is not None]
     missing = len(rows) - len(known)
@@ -67,7 +70,9 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
         amount=src._nfl_whole(scope, yards) if yards else pl.lit(1),
     )
     occurrences = Counter(lines["play"])
-    counted, nullified, unassigned = [], [], []
+    counted: list[_Credit] = []
+    nullified: list[_Credit] = []
+    unassigned: list[_Credit] = []
     unknown_penalty = unknown_flag = unidentified = repeated = other_side = 0
     for play, side, who, applies, excluded, amount in lines.iter_rows():
         if side != team:

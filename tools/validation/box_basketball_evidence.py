@@ -90,7 +90,7 @@ def basketball(plays: pl.DataFrame, example: dict) -> dict:
     made = [row for row in rows if row.get("is_made_shot") is True]
     throws = [row for row in rows if row.get("is_free_throw") is True]
     points = [row.get("shot_value") for row in made]
-    known = [int(value) for value in points if value in (2, 3)]
+    known = [int(value) for value in points if value is not None and value in (2, 3)]
     flags = []
     if missing:
         flags.append("missing basketball fields")
@@ -120,7 +120,7 @@ def basketball(plays: pl.DataFrame, example: dict) -> dict:
     unknown = len(throws) - confirmed - missed
     if unknown:
         flags.append("unconfirmed free throws")
-    result = {
+    result: dict = {
         "scope": "team_game",
         "rows": len(rows),
         "missing_fields": missing,

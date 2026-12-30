@@ -42,7 +42,11 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         return {"flags": ["School label absent from raw plays"], "status": "unavailable"}
     ours, official = (_lines(frame, example) for frame in player_pair[:2])
     shared = ours.keys() & official.keys()
-    deltas = {k: ours[k] - official[k] for k in shared if ours[k] is not None and official[k] is not None}
+    deltas = {}
+    for key in shared:
+        rebuilt, recorded = ours[key], official[key]
+        if rebuilt is not None and recorded is not None:
+            deltas[key] = rebuilt - recorded
     different = [k for k, delta in deltas.items() if delta]
     differences = sorted(deltas[k] for k in different)
     flags = []
@@ -62,7 +66,7 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     side = side.with_columns(description=src._runner_text())
     # Only exact surname keys. A suspected abbreviation cannot move a play into this sample.
     relevant = side.filter(choice & src._surname(pl.col("batter")).is_in(different))
-    sample = []
+    sample: list[int] = []
     if "play_number" in relevant and relevant.schema["play_number"].is_integer():
         sample = relevant["play_number"].drop_nulls().sort().head(5).to_list()
     counts = side.select(
