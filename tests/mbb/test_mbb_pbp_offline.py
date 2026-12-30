@@ -69,3 +69,29 @@ def test_team_timeout_ids_follow_the_capture_through_overtime(monkeypatch, end: 
     assert [(p["id"], p["homeScore"], p["awayScore"]) for p in result["plays"]] == [
         (int(p["id"]), p["homeScore"], p["awayScore"]) for p in events
     ]
+
+
+def test_raw_summary_keeps_historical_section_defaults_and_order():
+    summary = json.loads(gzip.decompress(CAPTURE.read_bytes()))
+    summary.pop("videos", None)
+    summary.pop("article", None)
+    kwargs = dict(raw=True, return_parsed=False, return_as_pandas=False)
+    first = mbb_pbp._mbb_pbp_from_summary(401830342, summary, **kwargs)
+    assert list(first)[0] == "boxscore" and list(first)[-1] == "timeouts"
+    assert first["article"] == [] and first["videos"] == {}
+    assert first["plays"] == summary["plays"]
+    first["article"].append(first["header"])
+    assert mbb_pbp._mbb_pbp_from_summary(401830342, summary, **kwargs)["article"] == []
+
+
+def test_halves_repair_respects_overtime_and_terminal_clocks():
+    from sportsdataverse.mbb.mbb_play_by_play import _repair_halves_clock
+
+    summary = json.loads(gzip.decompress(CAPTURE.read_bytes()))
+    released = mbb_pbp._mbb_pbp_from_summary(401830342, summary, raw=False, return_parsed=True, return_as_pandas=False)
+    quarters = released.with_columns(start_quarter_seconds_remaining=pl.col("start_period_seconds_remaining"))
+    fixed = _repair_halves_clock(quarters)
+    assert fixed["period_number"].max() == 4
+    for period in (1, 2, 3, 4):
+        group = fixed.filter(pl.col("period_number") == period)
+        assert group["end_game_seconds_remaining"][-1] == {1: 1200, 2: 0, 3: 0, 4: None}[period]
