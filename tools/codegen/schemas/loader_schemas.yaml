@@ -33790,6 +33790,10 @@ load_pwhl_pbp:
   type: String
 - name: goalie_out_last
   type: String
+- name: home_win_prob
+  type: Float64
+- name: away_win_prob
+  type: Float64
 load_pwhl_penalty_summary:
 - name: game_id
   type: Int64

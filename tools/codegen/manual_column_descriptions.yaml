@@ -59819,6 +59819,9 @@ load_pwhl_pbp:
   y_coord: Vertical rink coordinate in feet, -42.5 to 42.5, center ice at 0.
   y_coord_neutral: Vertical coordinate in the feed's own units, moved so center ice is 0.
   y_coord_original: Vertical coordinate in the feed's own units, 0 to 300, measured from the top.
+  home_win_prob: Home team's win probability (0 to 1) after the play, from the bundled in-game model. Every game starts at the
+    same home-ice number, whoever plays. A shootout row counts as tied overtime, so a shootout game doesn't end at 0 or 1.
+  away_win_prob: Away team's win probability (0 to 1) after the play; 1 minus home_win_prob.
 load_pwhl_schedules:
   game_info: 'CONSTANT true: marks that the source game record carried a game-info block.'
   three_stars: 'CONSTANT true: marks that the source game record carried a three-stars block.'

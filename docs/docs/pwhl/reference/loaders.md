@@ -543,6 +543,8 @@ Release: [pwhl_pbp](https://github.com/sportsdataverse/sportsdataverse-data/rele
 | `goalie_out_id` | Int64 | Identifier of the goalie leaving the ice on a goalie change; the goalie coming in is `goalie_id`. |
 | `goalie_out_first` | String | First name of the goalie leaving the ice on a goalie change. |
 | `goalie_out_last` | String | Last name of the goalie leaving the ice on a goalie change. |
+| `home_win_prob` | Float64 | Home team's win probability (0 to 1) after the play, from the bundled in-game model. Every game starts at the same home-ice number, whoever plays. A shootout row counts as tied overtime, so a shootout game doesn't end at 0 or 1. |
+| `away_win_prob` | Float64 | Away team's win probability (0 to 1) after the play; 1 minus home_win_prob. |
 
 ```python
 load_pwhl_pbp(seasons=2024)
