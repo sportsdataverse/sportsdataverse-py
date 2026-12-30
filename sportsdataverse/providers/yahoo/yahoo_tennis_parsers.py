@@ -79,7 +79,13 @@ def _sets_won(match: dict[str, Any], side: int, scores: list[dict[str, Any]]) ->
     if given is not None or match.get("status") != "FINAL" or not scores:
         return given
     other = 3 - side
-    return sum((_int(s.get(f"side{side}Score")) or 0) > (_int(s.get(f"side{other}Score")) or 0) for s in scores)
+    won = 0
+    for score in scores:
+        mine, theirs = _int(score.get(f"side{side}Score")), _int(score.get(f"side{other}Score"))
+        if mine is None or theirs is None:
+            return None  # A missing score is not a lost set.
+        won += int(mine > theirs)
+    return won
 
 
 def _side(match: dict[str, Any], side: int, scores: list[dict[str, Any]]) -> dict[str, Any]:
