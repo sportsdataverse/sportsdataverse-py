@@ -170,6 +170,9 @@ def _align_baseball(ours: pl.DataFrame, players: pl.DataFrame, box: pl.DataFrame
 
 
 def _college_baseball(plays: pl.DataFrame, stats: pl.DataFrame) -> dict[str, Pair]:
+    if "team" in stats.columns:
+        # An opponent outside the NCAA has a name but no id, and a null never joins.
+        stats = stats.with_columns(team_id=pl.coalesce("team_id", "team"))
     ours_team, ours_player = src.ncaa_baseball_box(plays)
     team, player = src.ncaa_baseball_official_box(stats)
     original = ours_team.select(_TEAM)
