@@ -116,3 +116,12 @@ def test_quality_runs_for_numbered_and_unversioned_stack_bases():
     for branch in ("main", "codex/sdv-stack", "codex/sdv23-142", "refactor/sdv-types"):
         assert any(fnmatchcase(branch, pattern) for pattern in patterns)
     assert not any(fnmatchcase("codex/unrelated", pattern) for pattern in patterns)
+
+
+def test_revision_does_not_accept_prefixes_or_boolean_pr_ids():
+    event = {"merge_group": {"head_sha": MERGED[:12], "base_sha": BASE}}
+    with pytest.raises(ValueError, match="full commit"):
+        check_revision("merge_group", event, MERGED[:12], BASE, [])
+    pr = {"pull_request": {"number": True, "base": {"sha": BASE, "ref": "main"}, "head": {"sha": HEAD}}}
+    with pytest.raises(ValueError, match="positive PR"):
+        check_revision("pull_request", pr, MERGED, BASE, [BASE, HEAD])

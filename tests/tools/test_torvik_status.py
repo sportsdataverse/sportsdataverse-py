@@ -22,3 +22,5 @@ def test_raw_outcome_is_distinct_from_suite_and_dispatch():
         assert scheduled_result(run, [dict(job, head_sha="other")])["torvik"] == "unverified"
     with pytest.raises(ValueError):
         scheduled_result(dict(run, event="workflow_dispatch"), [job])
+    with pytest.raises(ValueError):
+        scheduled_result(dict(run, path=".github/workflows/quality.yml"), [job])

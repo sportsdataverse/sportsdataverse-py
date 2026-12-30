@@ -13,13 +13,22 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from collections.abc import Collection
 
 
-def output(*args):
+def output(*args: str) -> str:
     return subprocess.check_output(args, encoding="utf-8").rstrip("\n")
 
 
-def blockers(pr, local, remote, ancestor, consumers, dirty, ignored):
+def blockers(
+    pr: dict,
+    local: str | None,
+    remote: str | None,
+    ancestor: bool,
+    consumers: Collection[int],
+    dirty: bool,
+    ignored: bool,
+) -> list[str]:
     reasons = []
     if pr["state"] != "MERGED" or pr["isCrossRepository"]:
         reasons.append("not a merged branch of this repository")
@@ -36,7 +45,7 @@ def blockers(pr, local, remote, ancestor, consumers, dirty, ignored):
     return reasons
 
 
-def origin_repo():
+def origin_repo() -> str:
     remote = output("git", "remote", "get-url", "origin")
     match = re.fullmatch(
         r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([\w.-]+/[\w.-]+?)(?:\.git)?/?", remote
@@ -46,7 +55,7 @@ def origin_repo():
     return match.group(1)
 
 
-def report(number, main):
+def report(number: int, main: str) -> dict:
     repo = origin_repo()
     pr = json.loads(
         output(
@@ -60,13 +69,15 @@ def report(number, main):
             "number,headRefName,headRefOid,state,isCrossRepository",
         )
     )
+    if pr["number"] != number:
+        raise ValueError("Unexpected pull request identity")
     name = pr["headRefName"]
     ref = f"refs/heads/{name}"
     local = output("git", "for-each-ref", "--format=%(refname) %(objectname)", ref)
     tip = next((line.split()[1] for line in local.splitlines() if line.split()[0] == ref), None)
     origin = output("git", "ls-remote", "--heads", "origin", ref)
     remote = origin.split()[0] if origin else None
-    active = set()
+    active: set[int] = set()
     for role in ["--base", "--head"]:
         active.update(
             row["number"]
@@ -102,6 +113,8 @@ def report(number, main):
     reasons = blockers(
         pr, tip, remote, ancestor, active, any(p["dirty"] for p in paths), any(p["ignored"] for p in paths)
     )
+    if any(p["head"] != pr["headRefOid"] for p in paths):
+        reasons.append("worktree head changed")
     if any(p["missing"] for p in paths):
         reasons.append("registered path missing")
     if any(p["locked"] for p in paths):

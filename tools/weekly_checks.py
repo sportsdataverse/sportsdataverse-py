@@ -21,7 +21,9 @@ import zipfile
 from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 
-if __package__:
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING or __package__:
     from .main_checks import REQUIRED, attempt_jobs, has_attempt, history, jobs, latest_attempts, timestamp
 else:
     from main_checks import REQUIRED, attempt_jobs, has_attempt, history, jobs, latest_attempts, timestamp
@@ -655,7 +657,7 @@ def main() -> int:
     lag = next((n for n, sha in enumerate(commits) if sha in green), None)
     reported = {run["id"] for run, _ in reports}
     inventory = list(coverage(runs, reports, audit.jobs))
-    extra = {"validation": latest_validation(audit)} if args.with_validation else {}
+    extra: dict[str, dict | list[dict]] = {"validation": latest_validation(audit)} if args.with_validation else {}
     if args.with_coverage:
         extra["scheduled_coverage"] = scheduled_coverage(runs.values(), audit)
     print(

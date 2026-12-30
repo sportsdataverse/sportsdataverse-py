@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from fnmatch import fnmatchcase
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
-if __package__:
+if TYPE_CHECKING or __package__:
     from .hooks.run_provider_regressions import NCAA, selected_tests
 else:  # python tools/merge_inputs.py
     from hooks.run_provider_regressions import NCAA, selected_tests
@@ -63,7 +64,7 @@ def checked_jobs(pr: dict, head: str, paths: list[str]) -> dict[tuple[str, str],
     if commit["oid"] != head:
         raise ValueError("Checks belong to a different commit")
     contexts = (commit.get("statusCheckRollup") or {}).get("contexts")
-    if not contexts or contexts["pageInfo"]["hasNextPage"]:
+    if not contexts or contexts["pageInfo"]["hasNextPage"] is not False:
         raise ValueError("Missing or incomplete check rollup")
 
     required = required_jobs(paths)
@@ -93,4 +94,6 @@ def checked_jobs(pr: dict, head: str, paths: list[str]) -> dict[tuple[str, str],
         raise ValueError(". ".join(errors))
     if any(type(job) is not int or job <= 0 for job in passed.values()):
         raise ValueError("Missing check identity")
+    if len(set(passed.values())) != len(passed):
+        raise ValueError("Duplicate check identity")
     return passed
