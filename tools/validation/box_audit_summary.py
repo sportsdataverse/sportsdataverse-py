@@ -113,6 +113,40 @@ def _cases(rows: pl.DataFrame) -> dict[str, dict[str, dict]]:
     return result
 
 
+def _coverage(rows: pl.DataFrame) -> dict:
+    """Locate key loss within sides. Neither count is evidence for a particular replacement."""
+    missing = rows.filter(pl.col("kind").is_in(["missing_official_row", "missing_rebuilt_row"]))
+    keys = ["game_id", "team_id"]
+    if "player_id" in rows:
+        keys.append("player_id")
+    if missing.select(keys).is_duplicated().any():
+        raise ValueError("repeated missing identity")
+    sides: dict[tuple, dict] = {}
+    measured = set(rows.filter(pl.col("kind") == "difference").select("game_id", "team_id").iter_rows())
+    for game, team, kind in missing.select("game_id", "team_id", "kind").iter_rows():
+        side = sides.setdefault(
+            (game, team),
+            dict(
+                game_id=str(game),
+                team_id=str(team),
+                official_only=0,
+                rebuilt_only=0,
+                also_measured=(game, team) in measured,
+            ),
+        )
+        side["official_only" if kind == "missing_rebuilt_row" else "rebuilt_only"] += 1
+    ordered = sorted(
+        sides.values(), key=lambda v: (-v["official_only"] - v["rebuilt_only"], v["game_id"], v["team_id"])
+    )
+    return dict(
+        affected_sides=len(ordered),
+        both_directions=sum(min(v["official_only"], v["rebuilt_only"]) > 0 for v in ordered),
+        balanced=sum(v["official_only"] == v["rebuilt_only"] for v in ordered),
+        also_measured=sum(v["also_measured"] for v in ordered),
+        examples=ordered[:10],
+    )
+
+
 def _levels(source: str) -> tuple[str, ...]:
     return ("player",) if source == "ESPN NFL players" else ("team", "player")
 
@@ -161,6 +195,7 @@ def _summary(
                 rows, counts = verified_detail(r, read(f"{stem}.parquet"), level, stem)
                 if any(not re.fullmatch(r"[a-zA-Z0-9_]+", k) for k in counts):
                     raise ValueError("unexpected finding label")
+                coverage = _coverage(rows)
                 impact = _impact(rows)
                 opposing = _offsets(rows)
                 if opposing.get("games"):
@@ -177,6 +212,7 @@ def _summary(
                     sha256=r["sha256"],
                     counts=counts,
                     impact=impact,
+                    coverage=coverage,
                     differences=movement,
                     opposing=opposing,
                     cases=_cases(rows) if receipt is not None else {},

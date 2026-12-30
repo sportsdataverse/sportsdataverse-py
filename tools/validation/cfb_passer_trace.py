@@ -113,26 +113,39 @@ def candidates(play: dict, team: str, scorebook: dict, *, gaps: list[str] | None
         and d["start_period"] == d["end_period"] == period
     }
     results = []
-    numeric = ("drive_number", "play_number", "down", "distance", "yard_line_number", "yards_gained")
+    fields = ("down", "distance", "yard_line_number", "pass_complete", "yards_gained")
     for p in scorebook["pbp"]:
-        if p.get("drive_number") not in drives or p.get("offense") != team or p.get("play_type") != "pass":
+        drive, number = p.get("drive_number"), p.get("play_number")
+        if drive not in drives or p.get("offense") != team or p.get("play_type") != "pass":
             continue
         if p.get("no_play") is True:
             continue
-        if type(p.get("pass_complete")) is not bool or not all(_whole(p.get(k)) for k in numeric):
+        # A known mismatch rules out a contender. A missing measurement
+        # on an otherwise compatible pass cannot establish uniqueness.
+        known = {k for k in fields if type(p.get(k)) is (bool if k == "pass_complete" else int)}
+        if any(k in known and p[k] != expected for k, expected in zip(fields, signature)):
             continue
-        if p["play_number"] < 1 or play_counts[p["drive_number"], p["play_number"]] != 1:
+        if side is not None and p.get("yard_line_side") and side != p.get("yard_line_side"):
             continue
-        if side is not None and side != p.get("yard_line_side"):
+        gap: str | None
+        if not _whole(drive) or not _whole(number) or number < 1:
+            gap = "invalid_play_key"
+        elif play_counts[drive, number] != 1:
+            gap = "repeated_play_key"
+        elif len(known) < len(fields):
+            gap = "unverified_" + next(k for k in fields if k not in known)
+        elif side is not None and not p.get("yard_line_side"):
+            gap = "unverified_yard_line_side"
+        elif p.get("no_play") is not False:
+            gap = "unconfirmed_live_play"
+        else:
+            gap = _credit_gap(p)
+        if gap:
+            if gaps is not None:
+                label = number if _whole(number) else "?"
+                gaps.append(f"{drive}/{label} {gap}")
             continue
-        observed = (p["down"], p["distance"], p["yard_line_number"], p["pass_complete"], p["yards_gained"])
-        if observed == signature:
-            gap = "unconfirmed_live_play" if p.get("no_play") is not False else _credit_gap(p)
-            if gap:
-                if gaps is not None:
-                    gaps.append(f"{p['drive_number']}/{p['play_number']} {gap}")
-                continue
-            results.append({key: p[key] for key in ("drive_number", "play_number", "passer", "play_text")})
+        results.append({key: p[key] for key in ("drive_number", "play_number", "passer", "play_text")})
     return results
 
 
