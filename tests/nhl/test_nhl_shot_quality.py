@@ -174,3 +174,10 @@ def test_wrong_input_says_what_is_missing(pbp: pl.DataFrame, players: pl.DataFra
         nhl_shot_features(pbp, players.drop("shoots_catches"))
     nothing = nhl_shot_quality(pbp.clear())
     assert nothing.height == 0 and nothing.schema["x_rebound"] == pl.Float64
+
+
+def test_missing_roster_labels_keep_observed_shooter_features(pbp, players, features):
+    blanks = players.with_columns(position_code=pl.lit(" "), shoots_catches=pl.lit(""))
+    assert nhl_shot_features(pbp, pl.concat([players, blanks])).equals(features)
+    unknown = players.with_columns(position_code=pl.lit(None), shoots_catches=pl.lit(None))
+    assert nhl_shot_features(pbp, unknown).equals(nhl_shot_features(pbp))

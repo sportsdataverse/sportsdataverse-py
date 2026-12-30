@@ -41,17 +41,17 @@ def _passthrough(group: pl.DataFrame) -> pl.DataFrame:
 
 
 def _cluster_one_pitcher(group: pl.DataFrame, *, max_components: int, seed: int) -> pl.DataFrame:
-    # Rows with a null cluster feature can't be fit/scored by GaussianMixture
+    # Rows with a missing or nonfinite feature can't be fit/scored by GaussianMixture
     # (it rejects NaN) -- pass them through unchanged rather than dropping
     # them from the output.
-    has_null = pl.any_horizontal([pl.col(c).is_null() for c in _CLUSTER_FEATURES])
-    null_rows = group.filter(has_null)
-    group = group.filter(~has_null)
+    complete = pl.all_horizontal(pl.col(_CLUSTER_FEATURES).is_finite()).fill_null(False)
+    incomplete = group.filter(~complete)
+    group = group.filter(complete)
 
     if group.height < MIN_PITCHES_FOR_CLUSTERING:
         clustered = _passthrough(group)
         return (
-            pl.concat([clustered, _passthrough(null_rows)], how="diagonal_relaxed") if null_rows.height else clustered
+            pl.concat([clustered, _passthrough(incomplete)], how="diagonal_relaxed") if incomplete.height else clustered
         )
 
     x = group.select(list(_CLUSTER_FEATURES)).to_numpy()
@@ -106,7 +106,7 @@ def _cluster_one_pitcher(group: pl.DataFrame, *, max_components: int, seed: int)
         labels.append(label if seen[label] == 1 else f"{label}_{seen[label]}")
     modal = modal.with_columns(pl.Series("pitch_type_reclass", labels, dtype=pl.Utf8)).drop("_modal_label")
     group = group.join(modal, on="_cluster_id", how="left").drop("_cluster_id")
-    return pl.concat([group, _passthrough(null_rows)], how="diagonal_relaxed") if null_rows.height else group
+    return pl.concat([group, _passthrough(incomplete)], how="diagonal_relaxed") if incomplete.height else group
 
 
 def mlb_pitch_classify(
@@ -144,15 +144,19 @@ def mlb_pitch_classify(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
-    required = _CLUSTER_FEATURES + ("pitcher", "pitch_type")
+    required = (*_CLUSTER_FEATURES, "pitcher", "pitch_type")
     if pitches is None or pitches.height == 0 or not all(c in pitches.columns for c in required):
         out = pl.DataFrame(schema=_EMPTY_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
     groups = []
-    for pitcher_id in pitches["pitcher"].unique(maintain_order=True).to_list():
-        group = pitches.filter(pl.col("pitcher") == pitcher_id)
-        groups.append(_cluster_one_pitcher(group, max_components=max_components, seed=seed))
+    for group in pitches.partition_by("pitcher", maintain_order=True):
+        # Unknown pitchers cannot form a shared arsenal.
+        pitcher = group["pitcher"][0]
+        if pitcher is None or (isinstance(pitcher, float) and not np.isfinite(pitcher)):
+            groups.append(_passthrough(group))
+        else:
+            groups.append(_cluster_one_pitcher(group, max_components=max_components, seed=seed))
 
     out = pl.concat(groups, how="diagonal_relaxed").select(
         "pitcher", "pitch_type", "pitch_type_reclass", "reclass_confidence"

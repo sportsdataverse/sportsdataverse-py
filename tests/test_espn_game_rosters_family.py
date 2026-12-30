@@ -468,3 +468,26 @@ def test_mlb_game_rosters_reject_conflicting_links(monkeypatch, conflict):
     _serve(monkeypatch, {_key(url): body})
     with pytest.raises(ValueError, match="ESPN MLB game 401701038"):
         _mod("mlb").espn_mlb_game_rosters(401701038, raw=True)
+
+
+def test_nhl_roster_rejects_opponent_team_reference(monkeypatch):
+    first, second = _payload("event_competitors", "nhl")["items"]
+    linked = _key(first["roster"]["$ref"])
+    _serve(monkeypatch, {linked: {"team": second["team"], "entries": [second]}})
+    with pytest.raises(ValueError, match="roster team"):
+        _mod("nhl").helper_nhl_roster_items(
+            items=pl.DataFrame({"team_id": [int(first["id"])]}),
+            summary_url=linked.split("/competitors/")[0] + "/competitors",
+        )
+
+
+def test_mlb_roster_rejects_another_athletes_link(monkeypatch):
+    game_id, rosters = _serve_mlb_rosters(monkeypatch)
+    entries = next(iter(rosters.values()))["entries"]
+    assert entries[0]["playerId"] != entries[1]["playerId"]
+    entries[0]["athlete"], entries[1]["athlete"] = entries[1]["athlete"], entries[0]["athlete"]
+    ids = [e["playerId"] for payload in rosters.values() for e in payload["entries"]]
+    read = _mod("mlb").espn_mlb_game_rosters
+    assert [row["athlete_id"] for row in read(game_id, raw=True)["rows"]] == ids
+    with pytest.warns(UserWarning, match="2 ESPN MLB roster entries match no athlete record read"):
+        assert read(game_id)["athlete_id"].to_list() == ids[2:]
