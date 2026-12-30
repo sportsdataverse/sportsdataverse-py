@@ -109,9 +109,9 @@ def count_strike_run_value(pitches: pl.DataFrame) -> pl.DataFrame:
     """
     if pitches.height == 0 or "delta_run_exp" not in pitches.columns:
         return pl.DataFrame(schema=_COUNT_RV_SCHEMA)
-    takes = pitches.filter(pl.col("description").is_in(["called_strike", "ball"])).with_columns(
-        pl.col("balls").cast(pl.Int64), pl.col("strikes").cast(pl.Int64)
-    )
+    takes = pitches.filter(
+        pl.col("description").is_in(["called_strike", "ball"]) & pl.col("delta_run_exp").is_finite()
+    ).with_columns(pl.col("balls").cast(pl.Int64), pl.col("strikes").cast(pl.Int64))
     if takes.height == 0:
         return pl.DataFrame(schema=_COUNT_RV_SCHEMA)
     means = takes.group_by(["balls", "strikes", "description"]).agg(pl.col("delta_run_exp").mean().alias("mean_dre"))
@@ -147,7 +147,7 @@ def event_run_value(pitches: pl.DataFrame, events: list[str]) -> float:
     """
     if pitches.height == 0 or "delta_run_exp" not in pitches.columns or "events" not in pitches.columns:
         return 0.0
-    sub = pitches.filter(pl.col("events").is_in(events))
+    sub = pitches.filter(pl.col("events").is_in(events) & pl.col("delta_run_exp").is_finite())
     if sub.height == 0:
         return 0.0
     val = sub["delta_run_exp"].mean()

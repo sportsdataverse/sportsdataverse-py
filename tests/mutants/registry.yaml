@@ -14058,8 +14058,8 @@
   group: mlb-markov-re24
   finding: mlb-markov-re24
   file: sportsdataverse/mlb/mlb_run_expectancy.py
-  snippet: '.filter((pl.col("outs_end").last().over(half_grp) == 3) & (pl.col("outs_start").max().over(half_grp) < 3))'
-  mutant: '.filter(pl.col("outs_start").max().over(half_grp) < 3)'
+  snippet: '(pl.col("outs_end").last().over(half_grp) == 3)'
+  mutant: 'pl.lit(True)'
   test: tests/mlb/test_mlb_markov_run_expectancy.py::test_truncated_half_drops_out_whole
   expected: kill
   note: A half that never reaches 3 outs would count as a short, cheap inning and bias RE down.

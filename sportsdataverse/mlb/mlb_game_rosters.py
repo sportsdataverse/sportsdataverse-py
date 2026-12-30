@@ -38,8 +38,8 @@ _ATHLETE_COLUMNS = {
 
 # The ids a Core v2 ``$ref`` carries in its path: the athlete (``.../athletes/39832?...``) and the position the
 # entry was listed at in this game (``.../positions/10?...``).
-_ATHLETE_ID_RE = _re.compile(r"/athletes/(\d+)")
-_POSITION_ID_RE = _re.compile(r"/positions/(\d+)")
+_ATHLETE_ID_RE = _re.compile(r"/athletes/(\d+)(?:[/?#]|$)")
+_POSITION_ID_RE = _re.compile(r"/positions/(\d+)(?:[/?#]|$)")
 _TEAM_RE = _re.compile(r"/teams/(\d+)(?:[/?#]|$)")
 
 
@@ -73,6 +73,7 @@ def _roster_side(c: dict, game_id: int) -> tuple[int, str]:
     if len(set(ids)) != 1 or side not in ("home", "away"):
         raise ValueError(f"ESPN MLB game {game_id}: missing or conflicting team identity or homeAway")
     team_id = ids[0]
+    _check_ref(team.get("$ref"), f"/teams/{team_id}", game_id)
     _check_ref(c.get("$ref"), f"/events/{game_id}/competitions/{game_id}/competitors/{team_id}", game_id)
     return team_id, side
 
@@ -217,7 +218,7 @@ def _join_id(row: dict) -> Any:
     # A different entry can supply a valid record for a crossed playerId.
     # Keep raw data intact, but never attach that record through the wrong link.
     linked = _ref_id(row["_href"], _ATHLETE_ID_RE)
-    return row["athlete_id"] if linked is None or linked == row["athlete_id"] else None
+    return linked if linked == row["athlete_id"] else None
 
 
 def _unmatched_entries(refs: list[tuple[int, dict]], athletes: pl.DataFrame, joined: pl.DataFrame) -> int:

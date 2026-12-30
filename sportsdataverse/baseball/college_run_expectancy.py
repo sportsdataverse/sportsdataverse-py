@@ -350,7 +350,11 @@ def college_baseball_re24(
         return out.to_pandas() if return_as_pandas else out
 
     eligible = state.filter(
-        (pl.col("outs") < 3) & ~((pl.col("half") == "bottom") & (pl.col("inning") >= constants.innings))
+        pl.col("outs").is_in([0, 1, 2])
+        & pl.col("base_state").str.contains(r"^[1_][2_][3_]$")
+        & pl.col("half").is_in(["top", "bottom"])
+        & (pl.col("inning") > 0)
+        & ~((pl.col("half") == "bottom") & (pl.col("inning") >= constants.innings))
     )
     half_grp = ["game_id", "inning", "half"]
     eligible = eligible.sort(["game_id", "play_seq"]).with_columns(
