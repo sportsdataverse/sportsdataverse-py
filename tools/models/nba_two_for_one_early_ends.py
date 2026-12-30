@@ -61,13 +61,13 @@ import numpy as np
 import polars as pl
 from release_season import release_season
 
-from sportsdataverse.nba import load_nba_stats_possessions, load_nba_stats_schedules
+from sportsdataverse.nba.nba_loaders import load_nba_stats_possessions, load_nba_stats_schedules
 from sportsdataverse.nba.nba_possession_flags import (
     TWO_FOR_ONE_GO_FLOOR,
     TWO_FOR_ONE_SHOT_CLOCK,
     two_for_one_summary,
 )
-from sportsdataverse.wnba import load_wnba_stats_possessions, load_wnba_stats_schedules
+from sportsdataverse.wnba.wnba_loaders import load_wnba_stats_possessions, load_wnba_stats_schedules
 
 SEASONS = {"nba": range(1997, 2027), "wnba": range(2006, 2027)}
 POOL = range(2016, 2027)
@@ -334,7 +334,8 @@ def corr_boot(t: pl.DataFrame, x: str, y: str) -> tuple[float, float, float, int
 
 def measures(d: pl.DataFrame, w: pl.DataFrame) -> list[tuple]:
     """``(measure, n, value, lo, hi)`` for one season, or the pooled span."""
-    g, rows = pl.col("group"), []
+    g = pl.col("group")
+    rows: list[tuple[str, int, float, float | None, float | None]] = []
     early = g.is_in(EARLY)
     one = pl.col("game_id").is_not_null()
     w13 = w.filter(pl.col("period") < 4)

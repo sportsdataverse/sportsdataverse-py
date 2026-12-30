@@ -23,13 +23,15 @@ import argparse
 import sys
 import time
 
+import polars as pl
+
 from sportsdataverse.nhl._impact_xg import score_shots
 from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_rosters, load_nhl_shifts
 from sportsdataverse.nhl.nhl_rapm import build_stints
 from sportsdataverse.nhl.nhl_special_teams import special_teams_split
 
 
-def pp_rate(stints) -> tuple[float, float]:
+def pp_rate(stints: pl.DataFrame) -> tuple[float, float]:
     """Pooled PP xGF per 60 over the special-teams stints, and their total seconds."""
     xg = secs = 0.0
     for rec in stints.select("strength_state", "duration", "xgf_home", "xgf_away").iter_rows(named=True):

@@ -187,7 +187,7 @@ def capture_gamerotation(game_id: str, fixture_dir: Path) -> dict:
             for team_key in ("HomeTeam", "AwayTeam"):
                 stints = parsed.get(team_key, [])
                 team_ids = {s.get("TEAM_ID") for s in stints}
-                print(f"    {team_key}: {len(stints)} stints, team_id(s)={sorted(team_ids)}")
+                print(f"    {team_key}: {len(stints)} stints, team_id(s)={sorted(team_ids, key=str)}")
             return raw
         except Exception as exc:  # noqa: BLE001 -- live capture: every failure is retried, and the last one re-raised
             last_exc = exc
@@ -574,7 +574,9 @@ def _echo_anchor(rows: list[dict], echo_type: str) -> dict[int, tuple[int, int]]
         tick = order[i:j]
         non_replay = [r for r in tick if r["action_type"] not in _ECHO_TYPES]
 
-        def score_at(cut: int, through: bool, start: tuple[int, int] | None = running, rs: list = non_replay):
+        def score_at(
+            cut: int, through: bool, start: tuple[int, int] | None = running, rs: list = non_replay
+        ) -> tuple[int, int] | None:
             sc = start
             for r in rs:
                 if r["_action_id"] < cut or (through and r["_action_id"] == cut):

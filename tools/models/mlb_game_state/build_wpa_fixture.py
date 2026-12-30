@@ -27,7 +27,10 @@ from pathlib import Path
 import polars as pl
 
 _ROOT = Path(__file__).resolve().parents[3]
-_spec = importlib.util.spec_from_file_location("fit_prior", _ROOT / "tools" / "fit_mlb_run_distribution_prior.py")
+_prior_path = _ROOT / "tools" / "fit_mlb_run_distribution_prior.py"
+_spec = importlib.util.spec_from_file_location("fit_prior", _prior_path)
+if _spec is None or _spec.loader is None:
+    raise ImportError(f"Cannot load the MLB run distribution prior from {_prior_path}")
 fit_prior = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fit_prior)
 
@@ -58,10 +61,16 @@ def savant_by_pa(path: Path) -> pl.DataFrame:
 
 
 def largest(frame: pl.DataFrame, column: str, skip: list[str]) -> list[str]:
+    missing = {"game_id", column}.difference(frame.columns)
+    if missing:
+        raise ValueError(f"missing WPA ranking fields: {sorted(missing)}")
+    ids = frame["game_id"]
+    if ids.dtype != pl.String or ids.null_count() or not ids.str.contains(r"^[1-9][0-9]*$").all():
+        raise ValueError("WPA ranking requires nonmissing MLB game IDs as positive decimal strings")
     ranked = frame.filter(pl.col("game_id").is_in(skip) == False).sort(
         pl.col(column).abs(), "game_id", descending=[True, False], nulls_last=True
     )
-    return ranked["game_id"].unique(maintain_order=True).head(PER_KIND).to_list()
+    return list(ranked["game_id"].unique(maintain_order=True).head(PER_KIND))
 
 
 def main() -> None:

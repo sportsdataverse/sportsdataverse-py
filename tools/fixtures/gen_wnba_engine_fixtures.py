@@ -41,6 +41,7 @@ import argparse
 import json
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Optional
 
@@ -61,7 +62,7 @@ def _throttle() -> None:
     _LAST_CALL_TIME = time.monotonic()
 
 
-def _call_with_backoff(label: str, fn, *, max_retries: int = 3) -> dict:
+def _call_with_backoff(label: str, fn: Callable[[], dict], *, max_retries: int = 3) -> dict:
     """Call *fn* with exponential backoff on failure.
 
     Backoff schedule: 5s → 15s → 45s.

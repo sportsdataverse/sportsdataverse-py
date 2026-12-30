@@ -44,7 +44,7 @@ _STATE = {"i": 0}
 _SESS = curl_cffi.Session(impersonate="chrome")
 
 
-def _proxy_transport(url, params, headers, proxy_url):
+def _proxy_transport(url: str, params: dict, headers: dict, proxy_url: str | None) -> tuple[int, str]:
     """Rotating-proxy transport; advances the pool index each call, retries on error."""
     last = None
     for _ in range(4):
