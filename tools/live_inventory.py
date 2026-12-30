@@ -15,7 +15,15 @@ import sys
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+    from http.client import HTTPResponse
+
     import pytest
+
+
+def is_live(item: pytest.Item) -> bool:
+    """Use the shared skipif metadata, independent of reason text or opt-in value."""
+    return any(mark.kwargs.get("sdv_live") is True for mark in item.iter_markers("skipif"))
 
 
 class Inventory:
@@ -24,6 +32,7 @@ class Inventory:
         self.selected: list[str] = []
         self.outcomes: dict[str, str] = {}
         self.live_ids: list[str] | None = None
+        self.response_ids: set[str] = set()
 
     @staticmethod
     def identity(nodeid: str) -> str:
@@ -42,11 +51,7 @@ class Inventory:
         self.selected = [self.identity(item.nodeid) for item in session.items]
         # Scheduled partitions also execute offline tests. Keep the opt-in marker
         # separate from the lane so a capture replay cannot stand in for a live test.
-        self.live_ids = [
-            digest
-            for item, digest in zip(session.items, self.selected, strict=True)
-            if any("SDV_PY_LIVE_TESTS=1" in str(m.kwargs.get("reason", "")) for m in item.iter_markers("skipif"))
-        ]
+        self.live_ids = [digest for item, digest in zip(session.items, self.selected, strict=True) if is_live(item)]
         if len(self.selected) != len(set(self.selected)):
             raise pytest.UsageError("Duplicate live test IDs")
 
@@ -77,6 +82,9 @@ class Inventory:
     def pytest_sessionfinish(self, session: pytest.Session, exitstatus: int) -> None:
         if session.config.option.collectonly != (self.lane == "reference"):
             return
+        # A later collection hook can add a marker after this plugin saw the items.
+        if self.live_ids is not None:
+            self.live_ids = [self.identity(item.nodeid) for item in session.items if is_live(item)]
         records = {key: self.outcomes.get(key, "not_run") for key in self.selected}
         with open(f"inventory-{self.lane}.json", "w", encoding="utf8") as stream:
             json.dump(
@@ -88,6 +96,7 @@ class Inventory:
                     exit_code=int(exitstatus),
                     tests=records,
                     live_ids=self.live_ids,
+                    response_ids=sorted(self.response_ids),
                 ),
                 stream,
                 sort_keys=True,
@@ -102,7 +111,56 @@ def pytest_configure(config: pytest.Config) -> None:
         raise pytest.UsageError("Use --collect-only for the reference selection")
     if lane not in ("mlb", "other", "reference"):
         raise pytest.UsageError("Expected mlb, other or reference")
-    config.pluginmanager.register(Inventory(lane))
+    inventory = Inventory(lane)
+    config.pluginmanager.register(inventory)
+    if lane != "reference":
+        config.pluginmanager.register(_observer(inventory))
+
+
+def _observer(inventory: Inventory) -> object:
+    """Observe only fresh HTTP headers during live tests, never hosts, URLs or bodies.
+
+    This narrow stdlib probe also sees urllib3/requests. A cache hit above the
+    transport, a different client, or an unlisted provider remains unverified.
+    A 200 does not attest to payload correctness or freshness at the origin.
+    """
+    from http.client import HTTPConnection
+    from threading import get_ident
+    from unittest.mock import patch
+
+    import pytest
+
+    class Observer:
+        @pytest.hookimpl(wrapper=True)
+        def pytest_runtest_protocol(self, item: pytest.Item) -> Generator[None, object, object]:
+            if not is_live(item):
+                return (yield)
+            original = HTTPConnection.getresponse
+            owner = get_ident()
+
+            def getresponse(connection: HTTPConnection) -> HTTPResponse:
+                result = original(connection)
+                if (
+                    get_ident() == owner
+                    and result.status == 200
+                    and result.length != 0
+                    and str(connection.host).lower().endswith((".mlb.com", ".espn.com", ".nhl.com", ".nhle.com"))
+                ):
+                    inventory.response_ids.add(inventory.identity(item.nodeid))
+                return result
+
+            with patch.object(HTTPConnection, "getresponse", getresponse):
+                return (yield)
+
+    return Observer()
+
+
+def _validated_ids(label: str, field: str, values: list, allowed: dict | set) -> set[str]:
+    if not isinstance(values, list) or any(not isinstance(k, str) or k not in allowed for k in values):
+        raise ValueError(f"Invalid {label} {field}")
+    if len(values) != len(set(values)):
+        raise ValueError(f"Duplicate {label} {field}")
+    return set(values)
 
 
 def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
@@ -116,6 +174,8 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
     summary: dict[str, object] = {field: mlb[field] for field in ("run", "revision", "attempt")}
     succeeded = True
     seen: set[str] = set()
+    marked: set[str] = set()
+    responses = {}
     for label, report in (("mlb", mlb), ("other", other)):
         tests = report.get("tests")
         if type(report.get("exit_code")) is not int:
@@ -145,15 +205,18 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
         }
         live_ids = report.get("live_ids")
         if live_ids is not None:
-            if not isinstance(live_ids, list) or any(not isinstance(k, str) or k not in tests for k in live_ids):
-                raise ValueError(f"Invalid {label} live markers")
-            if len(live_ids) != len(set(live_ids)):
-                raise ValueError(f"Duplicate {label} live markers")
+            live = _validated_ids(label, "live markers", live_ids, tests)
+            marked.update(live)
+            if "response_ids" in report:
+                observed = _validated_ids(label, "responses", report["response_ids"], live)
+                responses[label] = sum(tests[k] == "passed" for k in observed)
             live_counts = Counter(tests[k] for k in live_ids)
             summary[label + "_live_marked"] = dict(live_counts)
             if not live_counts["passed"]:
                 succeeded = False
+    summary["passed_with_response"] = responses
     summary["reference_checked"] = reference is not None
+    summary["markers_checked"] = False
     if reference is not None:
         if (
             reference.get("lane") != "reference"
@@ -168,6 +231,13 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
         expected = set(reference["tests"])
         if seen != expected:
             raise ValueError(f"Live partition mismatch: {len(expected - seen)} missing, {len(seen - expected)} extra")
+        if any(report.get("live_ids") is not None for report in (reference, mlb, other)):
+            if any(report.get("live_ids") is None for report in (reference, mlb, other)):
+                raise ValueError("Incomplete reference live markers")
+            expected_live = _validated_ids("reference", "live markers", reference["live_ids"], expected)
+            if marked != expected_live:
+                raise ValueError("Reference live markers disagree with the partitions")
+            summary["markers_checked"] = True
     # This describes execution only. Scheduled recovery needs the job and step evidence too.
     summary["both_partitions_succeeded"] = succeeded
     return summary

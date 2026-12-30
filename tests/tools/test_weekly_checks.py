@@ -159,3 +159,59 @@ def test_only_report_unobserved_revisions_between_observed_heads():
     assert not receipt_gaps(commits, runs[1:])
     assert not receipt_gaps(commits, runs[:1])
     assert not receipt_gaps(commits, [])
+
+
+def test_scheduled_coverage_series_uses_job_and_file_counts_from_each_revision(monkeypatch):
+    from tools import weekly_checks
+
+    # Verified coverage-scoreboard-1 artifacts for the Dec 27 and 28 main schedules.
+    rows = [
+        (52126216455, "19cd0973882fe07ad8503eab2823ccc18687a8b7", "2026-12-27T14:56:10Z", 1510, 220116, 94.52),
+        (52356356824, "27f962545e8ecc9cee0a0d27644937405d6d759e", "2026-12-28T18:17:43Z", 1516, 222626, 94.57),
+        (52559225229, "fe8db25179d06e3cb7ada1a3fbcc27157eade134", "2026-12-29T16:03:42Z", None, None, None),
+    ]
+    runs = [
+        dict(
+            id=rid,
+            head_sha=sha,
+            created_at=stamp,
+            run_attempt=1,
+            path=".github/workflows/quality.yml",
+            head_branch="main",
+            event="schedule",
+        )
+        for rid, sha, stamp, *_ in rows
+    ]
+    reports = {
+        rid: dict(files=files, statements=statements, handwritten_percent=pct)
+        for rid, _, _, files, statements, pct in rows
+        if files
+    }
+
+    def jobs(run):
+        status = "success" if run["id"] in reports else "failure"
+        return [
+            dict(
+                run_id=run["id"],
+                run_attempt=1,
+                head_sha=run["head_sha"],
+                name="coverage delta (offline suite)",
+                conclusion=status,
+                steps=[
+                    dict(
+                        name="coverage delta (no metric may get worse than the base branch's baseline)",
+                        conclusion=status,
+                    )
+                ],
+            )
+        ]
+
+    audit = weekly_checks.Audit()
+    monkeypatch.setattr(audit, "jobs", jobs)
+    monkeypatch.setattr(weekly_checks, "pages", lambda *_: [])
+    monkeypatch.setattr(weekly_checks, "coverage_receipt", lambda run, *_: reports[run["id"]])
+    first, second, failed = weekly_checks.scheduled_coverage(reversed(runs), audit)
+    assert "change" not in first and "unverified" in failed and "change" not in failed
+    assert second["change"] == dict(
+        from_run=rows[0][0], from_revision=rows[0][1], files=6, statements=2510, handwritten_points=0.05
+    )

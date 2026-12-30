@@ -162,6 +162,22 @@ def observed_test_runs(commits, runs):
     return attempts
 
 
+def _job_ids(run, selected):
+    """Bind Actions links to the advertised job IDs, including legacy URL-only captures."""
+    result = {}
+    for job in selected:
+        prefix, sep, suffix = str(job.get("html_url", "")).rpartition("/job/")
+        if not sep or not suffix.isascii() or not suffix.isdecimal() or int(suffix) <= 0:
+            return None
+        job_id = int(suffix)
+        if not prefix or prefix != run.get("html_url"):
+            return None
+        if "id" in job and (type(job["id"]) is not int or job["id"] != job_id):
+            return None
+        result[job["name"]] = job_id
+    return result if len(set(result.values())) == len(REQUIRED) else None
+
+
 def _integrations(commits, runs, fetch_jobs):
     """Inspect oldest first. Keep failures visible even if a later push passed."""
     latest = _main_pushes(runs)
@@ -174,6 +190,9 @@ def _integrations(commits, runs, fetch_jobs):
             continue
         if any(j.get("conclusion") not in {"failure", "success"} for j in selected):
             continue
+        identities = _job_ids(run, selected)
+        if identities is None:
+            continue
         evidence = {}
         for name in WORKFLOWS:
             entry = latest.get((sha, f".github/workflows/{name}.yml"))
@@ -183,7 +202,13 @@ def _integrations(commits, runs, fetch_jobs):
                 evidence[name] = {"status": "not observed"}
         for job in selected:
             evidence[job["name"]] = {"status": job["conclusion"], "url": job["html_url"]}
-        yield {"revision": sha, "run": run["id"], "attempt": run["run_attempt"], "checks": evidence}
+        yield {
+            "revision": sha,
+            "run": run["id"],
+            "attempt": run["run_attempt"],
+            "job_ids": identities,
+            "checks": evidence,
+        }
 
 
 def first_integration(commits, runs, fetch_jobs):

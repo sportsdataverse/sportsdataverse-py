@@ -14,7 +14,10 @@ Statcast inputs for baserunning. The report separates existing root collisions f
 
 For a dotted module path, each parent package is included. Literal leaf
 ``__all__`` lists and tuples must agree with the runtime bindings, ignoring order.
-Lists extended at runtime must retain every initial name.
+Lists extended at runtime via +=, append or extend must retain every initial name.
+Discovery and the docs index sort their own display lists. Ordered package
+contracts (including the installed league registries) are checked separately
+by tools/check_installed.py.
 Each checkout is imported in a separate Python process. Exit 1 indicates drift.
 """
 
@@ -47,6 +50,18 @@ def _export_names(module: str, entries: Iterable[object]) -> list[str]:
     return names
 
 
+def _extends_exports(node: ast.AST) -> bool:
+    """Recognize in-place extensions in module-level control flow, not in local scopes."""
+    if isinstance(node, ast.AugAssign) and isinstance(node.op, ast.Add):
+        return isinstance(node.target, ast.Name) and node.target.id == "__all__"
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        owner = node.func.value
+        return isinstance(owner, ast.Name) and owner.id == "__all__" and node.func.attr in {"append", "extend"}
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+        return False
+    return any(_extends_exports(child) for child in ast.iter_child_nodes(node))
+
+
 def _literal_exports(path: Path, module: str) -> tuple[list[str], bool] | None:
     """Check literal declarations without evaluating computed export lists."""
     body = ast.parse(path.read_bytes(), filename=str(path)).body
@@ -65,13 +80,7 @@ def _literal_exports(path: Path, module: str) -> tuple[list[str], bool] | None:
             except ValueError:  # dynamic expression, e.g. a starred list of imports
                 return None
             # FOX readers append the league registry to the handwritten exports.
-            extended = any(
-                isinstance(stmt, ast.AugAssign)
-                and isinstance(stmt.target, ast.Name)
-                and stmt.target.id == "__all__"
-                and isinstance(stmt.op, ast.Add)
-                for stmt in body[i + 1 :]
-            )
+            extended = any(_extends_exports(stmt) for stmt in body[i + 1 :])
             return _export_names(module, entries), extended
     return None
 

@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 import polars as pl
 
-from sportsdataverse.cfb.cfb_prediction_constants import (  # noqa: F401
+from sportsdataverse.cfb.cfb_prediction_constants import (
     mae,
     spearman_corr,
 )

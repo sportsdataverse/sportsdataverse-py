@@ -1,6 +1,9 @@
 """Check actual resource paths and report the missing path precisely."""
 
 import ast
+import inspect
+import json
+from functools import partial
 from importlib import import_module
 from pathlib import Path
 import shutil
@@ -10,6 +13,7 @@ import pytest
 from tools.check_installed import (
     BASKETBALL,
     RESOURCES,
+    _identity,
     basketball_exports,
     check_files,
     check_imports,
@@ -105,3 +109,36 @@ def test_missing_or_shadowed_league_binding_names_the_export(monkeypatch, league
     monkeypatch.delattr(package, name)
     with pytest.raises(RuntimeError, match=name):
         compare_exports(reference, league_exports(sdv))
+
+
+@pytest.mark.parametrize(
+    "name,key,route,other",
+    [("wnba_coach_careers", "league_id", "10", "00"), ("pwhl_xg", "league", "pwhl", "nhl")],
+)
+def test_same_implementation_with_different_league_is_not_the_same_export(name, key, route, other, monkeypatch):
+    import sportsdataverse as sdv
+
+    reference = league_exports(sdv)
+    alias = getattr(sdv, name)
+    assert json.loads(_identity(alias))["routing"] == {key: route}
+    monkeypatch.setitem(alias.keywords, key, other)
+    with pytest.raises(RuntimeError, match=name):
+        compare_exports(reference, league_exports(sdv))
+
+
+def test_discovery_compares_call_shape_without_recording_default_values(monkeypatch):
+    import sportsdataverse as sdv
+
+    load = sdv.load_wnba_rosters
+    reference = league_exports(sdv)
+    item = json.loads(reference["wnba.discovery.load_wnba_rosters"])
+    assert item["origin"] == f"{load.__module__}.{load.__qualname__}"
+    sig = inspect.signature(load)
+    param = sig.parameters["return_as_pandas"]
+    assert [param.name, param.kind.name, False] in item["parameters"]
+    changed = param.replace(kind=inspect.Parameter.KEYWORD_ONLY, default=inspect.Parameter.empty)
+    new_signature = sig.replace(parameters=[changed if p is param else p for p in sig.parameters.values()])
+    monkeypatch.setattr(load, "__signature__", new_signature, raising=False)
+    with pytest.raises(RuntimeError, match="load_wnba_rosters"):
+        compare_exports(reference, league_exports(sdv))
+    assert "unrelated-value" not in _identity(partial(load, return_as_pandas="unrelated-value"))
