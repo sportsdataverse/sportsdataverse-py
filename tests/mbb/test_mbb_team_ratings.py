@@ -577,3 +577,16 @@ def test_2008_stays_rejected():
     s10, b10 = _turnover_key_slice(2010)
     with pytest.raises(InsufficientInputError, match="2008"):
         raw_game_efficiency(pl.concat([sched, s10]), pl.concat([box, b10]))
+
+
+def test_missing_final_score_excludes_both_team_efficiencies():
+    sched, box = _turnover_key_slice(2010)
+    # Replay the Stanford-UConn final with one side's score unavailable.
+    game = pl.col("game_id").cast(pl.String) == "300960041"
+    team = box.filter(game)["team_id"][0]
+    incomplete = box.with_columns(team_score=pl.when(~game | (pl.col("team_id") != team)).then(pl.col("team_score")))
+    with pytest.warns(UserWarning, match="300960041"):
+        actual = raw_game_efficiency(sched, incomplete)
+    expected = raw_game_efficiency(sched, box).filter(~game)
+    assert actual.height == expected.height > 0
+    assert actual.sort("game_id", "team_id").equals(expected.sort("game_id", "team_id"))

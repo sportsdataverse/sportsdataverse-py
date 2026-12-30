@@ -63,6 +63,22 @@ def league(request: pytest.FixtureRequest) -> tuple[str, pl.DataFrame]:
     return request.param, _flow(request.param)
 
 
+def test_unlisted_opponents_unanswered_points_still_count() -> None:
+    # The stint capture lacks the ESPN crosswalk. N.C. Wesleyan has no ESPN team id.
+    pbp = (
+        pl.read_parquet(FLOW.parent / "bb_game_stints" / "ncaa_mbb_pbp_2025.parquet")
+        .filter(pl.col("contest_id") == "5722009")
+        .with_columns(pl.lit(None, dtype=pl.Int64).alias("espn_game_id"))
+    )
+    rows = ncaa_score_rows(pbp, _read("mbb", "sched").clear())
+    runs, _ = recount_runs(rows)
+    assert runs[("5722009", False)][:2] == (10, 1)
+    # Only East Carolina gets a row, with both the final score and the visitor's run.
+    poss = ncaa_possession_rate_rows(_read("mbb", "poss"), _read("mbb", "sched")).clear()
+    flow = game_flow(attach_home_wp(rows, league="mbb"), poss)
+    assert flow.select("team_id", "pts", "opp_pts", "opp_runs_10").rows() == [(151, 97, 70, 1)]
+
+
 def _vs_espn(lg: str, flow: pl.DataFrame) -> pl.DataFrame:
     xw = (
         _read(lg, "pbp")

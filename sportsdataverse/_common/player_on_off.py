@@ -285,7 +285,7 @@ def _tenure_off(out: pl.DataFrame, rows: pl.DataFrame, game_dates: pl.DataFrame,
     A team-season with an undated game cannot place that game in any span, so it keeps its whole
     season: the on and off sides never count different games.
     """
-    dated = game_dates.select(pl.col("game_id").cast(pl.Utf8)).drop_nulls().unique()
+    dated = game_dates.drop_nulls("game_date").select(pl.col("game_id").cast(pl.Utf8)).drop_nulls().unique()
     team_game = _sides(games_with_possessions(rows)).select(*keys, pl.col("game_id").cast(pl.Utf8)).unique()
     undated = team_game.join(dated, on="game_id", how="anti").select(keys).unique()
     return out.join(undated.with_columns(pl.lit(True).alias("_undated")), on=keys, how="left").with_columns(

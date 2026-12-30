@@ -364,7 +364,8 @@ def test_span_columns_are_null_without_dates() -> None:
     assert player_on_off(_rows(), player_dtype=pl.Int64(), min_poss=400, tenure=True).equals(out)
 
 
-def test_an_undated_game_keeps_its_team_on_the_whole_season() -> None:
+@pytest.mark.parametrize("keep_null_date", [False, True])
+def test_an_undated_game_keeps_its_team_on_the_whole_season(keep_null_date: bool) -> None:
     """With one game undated its team cannot place it in a span, so on and off stay on the same games."""
     dates = adapter._game_dates(_read("schedule"))
     team = NBA_TEAMS[0]
@@ -374,7 +375,11 @@ def test_an_undated_game_keeps_its_team_on_the_whole_season() -> None:
         _rows(),
         player_dtype=pl.Int64(),
         min_poss=400,
-        game_dates=dates.filter(pl.col("game_id") != gone),
+        game_dates=(
+            dates.with_columns(game_date=pl.when(pl.col("game_id") != gone).then(pl.col("game_date")))
+            if keep_null_date
+            else dates.filter(pl.col("game_id") != gone)
+        ),
         tenure=True,
     )
     season, tenure = _on_off(tenure=False), _on_off()
