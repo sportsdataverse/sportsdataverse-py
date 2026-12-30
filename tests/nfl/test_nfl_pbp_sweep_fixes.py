@@ -1284,3 +1284,11 @@ def test_a_fumble_is_forced_when_somebody_is_named_and_the_play_counts(text, by,
     out = _add_forced_fumbles(frame)
     assert out["forced_fumble"].to_list() == [forced] * 3
     assert out["havoc"].to_list() == [forced, False, False]
+
+
+def test_an_old_interception_return_keeps_its_minus_sign(mia_cin_2004):
+    """The 2002-04 text writes a loss as "Returned for -2 yards."; ESPN's statYardage agrees."""
+    want = {2409190041404: -2, 2409190041504: 0, 2409190042101: 50}  # lost 2, no gain, a 50 yard touchdown
+    got = {play_id: _row(mia_cin_2004, play_id) for play_id in want}
+    assert {k: r["yds_int_return"] for k, r in got.items()} == want
+    assert {k: r["statYardage"] for k, r in got.items()} == want
