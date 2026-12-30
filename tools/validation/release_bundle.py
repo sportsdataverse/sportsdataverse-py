@@ -18,7 +18,7 @@ from typing import Any
 
 import polars as pl
 
-from tools.validation.release_check import finding_changes
+from tools.validation.release_check import finding_changes, read_input
 
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -58,7 +58,31 @@ def _plan(path: Path, expected: set[str]) -> dict[str, dict[str, Any]]:
     return plan
 
 
-def _receipt(folder: Path, plan: dict[str, dict[str, Any]] | None = None) -> tuple[str, list[str]]:
+def _verify_sources(folder: Path, inputs: dict) -> dict[str, pl.DataFrame]:
+    """Read only fixed role names beneath this report, never paths from JSON."""
+    root = folder / "inputs"
+    if root.is_symlink() or not root.is_dir() or root.resolve().parent != folder.resolve():
+        raise ValueError("missing or indirect input directory")
+    expected = {name + ".parquet" for name in inputs}
+    if {p.name for p in root.iterdir() if p.suffix.lower() == ".parquet"} != expected:
+        raise ValueError("source inventory differs from receipt")
+    frames = {}
+    seen: list[Path] = []
+    for name in inputs:
+        path = root / (name + ".parquet")
+        if path.is_symlink() or not path.is_file() or any(path.samefile(prev) for prev in seen):
+            raise ValueError(f"expected a distinct local file for {name}")
+        seen.append(path)
+        frames[name], meta = read_input(path)
+        for field in ("sha256", "rows", "schema"):
+            if meta[field] != inputs[name][field]:
+                raise ValueError(f"{name} {field} differs from source")
+    return frames
+
+
+def _receipt(
+    folder: Path, plan: dict[str, dict[str, Any]] | None = None, verify_inputs: bool = False
+) -> tuple[str, list[str]]:
     data = json.loads((folder / "manifest.json").read_bytes(), object_pairs_hook=_unique)
     if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
         raise ValueError("unsupported receipt")
@@ -118,6 +142,8 @@ def _receipt(folder: Path, plan: dict[str, dict[str, Any]] | None = None) -> tup
             required_names.update(["team_id", *stats])
         if len(names) != len(schema) or not required_names <= names:
             raise ValueError(f"missing or duplicate columns for {name}")
+    if verify_inputs:
+        _verify_sources(folder, inputs)
     candidate = inputs["candidate"]
     for role, fields in (
         ("finals", ["game_id"]),
@@ -204,6 +230,9 @@ def _receipt(folder: Path, plan: dict[str, dict[str, Any]] | None = None) -> tup
 def main(argv: list[str] | None = None) -> int:
     """Emit JSON and return 0 for clean, 1 for review or 2 for invalid coverage."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--verify-inputs", action="store_true", help="Recheck each report against its inputs/ directory"
+    )
     parser.add_argument("--expect", nargs="+", required=True)
     parser.add_argument(
         "--plan", type=Path, help="Independent JSON plan of revisions, model, level and statistics by dataset"
@@ -223,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
             failures.append({"plan": args.plan.name, "error": str(exc)})
     for folder in args.reports:
         try:
-            label, issues = _receipt(folder, plan)
+            label, issues = _receipt(folder, plan, args.verify_inputs)
             if label in reports:
                 raise ValueError(f"duplicate dataset: {label}")
             reports[label] = issues

@@ -51,7 +51,7 @@ def _revision(value: str) -> str:
     return value.lower()
 
 
-def _read(path: Path) -> tuple[pl.DataFrame, _Input]:
+def read_input(path: Path) -> tuple[pl.DataFrame, _Input]:
     # Parse precisely the bytes we hash. Aligned tables, not raw play feeds.
     data = path.read_bytes()
     frame = pl.read_parquet(io.BytesIO(data))
@@ -73,7 +73,7 @@ def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, 
         if not path.is_file() or any(path.samefile(other) for other in seen):
             raise ValueError(f"{name} must be a separate local file")
         seen.append(path)
-        frames[name], inputs[name] = _read(path)
+        frames[name], inputs[name] = read_input(path)
     return frames, inputs
 
 

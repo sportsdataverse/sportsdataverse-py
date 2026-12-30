@@ -600,3 +600,24 @@ def test_unrostered_participant_invalidates_only_their_side(tmp_path):
     assert findings["game_rosters.missing_player"]["rows"] == 1
     for key in ("points", "field_goals_made", "assists"):
         assert findings["player_box." + key]["unverified_sides"] == 1
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_optional_box_metadata_is_checked_against_finals(tmp_path, league):
+    args = _bundle(tmp_path, league)
+    for name, place in (("team_box", "team_home_away"), ("player_box", "home_away")):
+        path = args[2] / f"{name}.parquet"
+        frame = pl.read_parquet(path)
+        frame.with_columns(
+            pl.lit(None).alias(place),
+            team_winner=~pl.col("team_winner"),
+            opponent_team_id=pl.col("team_id"),
+            opponent_team_score=pl.col("team_score"),
+            team_uid=pl.lit(""),
+        ).write_parquet(path)
+    findings = audit(*args)["findings"]
+    for name, place in (("team_box", "team_home_away"), ("player_box", "home_away")):
+        rows = pl.read_parquet(args[2] / f"{name}.parquet").height
+        for field in ("identity", place, "opponent_team_id", "opponent_team_score", "team_winner"):
+            assert findings[f"{name}.{field}"]["rows"] == rows
+    json.dumps(findings, allow_nan=False)

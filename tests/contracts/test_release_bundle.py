@@ -246,3 +246,39 @@ def test_expected_release_plan(receipt, tmp_path, capsys, field, other):
     assert release_bundle.main(args) == 2
     plan.write_text('{"mbb":{}, "mbb":{}}')
     assert release_bundle.main(args) == 2
+
+
+@pytest.fixture
+def retained_inputs(receipt, tmp_path):
+    import shutil
+
+    args, path, meta = receipt
+    sources = path.parent / "inputs"
+    sources.mkdir()
+    for role in meta["inputs"]:
+        shutil.copyfile(tmp_path / role, sources / (role + ".parquet"))
+    return [*args, "--verify-inputs"], path, meta, sources
+
+
+@pytest.mark.parametrize("damage", ["missing", "extra", "alias", "sha256", "rows", "schema"])
+def test_retained_input_bytes(retained_inputs, damage):
+    args, path, meta, sources = retained_inputs
+    assert release_bundle.main(args) == 0
+    official = sources / "official.parquet"
+    if damage == "missing":
+        official.unlink()
+    elif damage == "extra":
+        (sources / "other.parquet").write_bytes(official.read_bytes())
+    elif damage == "alias":
+        official.unlink()
+        official.hardlink_to(sources / "candidate.parquet")
+    elif damage == "sha256":
+        pl.read_parquet(official).reverse().write_parquet(official)
+    else:
+        record = meta["inputs"]["official"]
+        if damage == "rows":
+            record["rows"] += 1
+        else:
+            record["schema"].reverse()
+        path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2

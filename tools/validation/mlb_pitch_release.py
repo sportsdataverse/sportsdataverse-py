@@ -259,6 +259,34 @@ def _final_line(live: dict, last: dict) -> None:
             raise ValueError(f"{side}: final runs disagree with inning ledger")
 
 
+def _score_progression(live: dict) -> None:
+    """Catch offsetting plate appearance errors that preserve every half-inning total."""
+    plays = live["plays"]
+    score = {"home": 0, "away": 0}
+    rbis = {"home": 0, "away": 0}
+    scoring: list[int] = []
+    for index, play in enumerate(plays["allPlays"]):
+        result, about = play["result"], play["about"]
+        side, opponent = ("away", "home") if about["isTopInning"] else ("home", "away")
+        if _number(result[opponent + "Score"]) != score[opponent]:
+            raise ValueError(f"Fielding side score changed at plate appearance {index}")
+        runs = _number(result[side + "Score"]) - score[side]
+        # A plate appearance can include steals or wild pitches before the batter finishes.
+        if runs < 0 or runs > 4 or _number(result["rbi"]) > runs:
+            raise ValueError(f"Invalid runs or RBI at plate appearance {index}")
+        if about["isScoringPlay"] is not (runs > 0):
+            raise ValueError(f"Inconsistent scoring flag at plate appearance {index}")
+        if runs:
+            scoring.append(index)
+        score[side] += runs
+        rbis[side] += result["rbi"]
+    if not isinstance(plays["scoringPlays"], list) or [_number(i) for i in plays["scoringPlays"]] != scoring:
+        raise ValueError("Scoring index differs from recorded runs")
+    for side, value in rbis.items():
+        if _number(live["boxscore"]["teams"][side]["teamStats"]["batting"]["rbi"]) != value:
+            raise ValueError(f"{side}: batting RBI disagree with plays")
+
+
 def _eligible_challenger(member: dict, player: int, fielding: bool, context: dict) -> bool:
     if not fielding:
         return player == context["batter_id"]
@@ -324,6 +352,7 @@ def _official(feed: dict, season: int) -> dict:
     if +expected != reviews:
         raise ValueError(f"{game}: challenge counts disagree with team totals")
     _final_line(live, plays[-1])
+    _score_progression(live)
     return pitches
 
 
