@@ -321,3 +321,17 @@ def test_a_game_the_schedule_lacks_is_kept_with_a_warning(monkeypatch: pytest.Mo
     with pytest.warns(UserWarning, match=f"1 nba regular-season game.*{CUP_FINALS['nba', 2024]}"):
         rates = nba_player_season_box_rates(2024)
     assert rates.filter(pl.col("athlete_id") == LEBRON)["games"].to_list() == [72]
+
+
+def test_expectation_requires_other_minutes_and_both_usage_inputs() -> None:
+    rows = _rows("nba").filter(pl.col("in_rate"))
+    game_id = rows["game_id"].min()
+    game = rows.filter(game_id=game_id)
+    only = player_game_expected_box(game, league="nba")
+    assert only.height > 0 and (only["rate_games"] == 0).all()
+    assert only["pts_base"].null_count() == only["pts_exp"].null_count() == only.height
+    # Omit the game's usage estimates, retaining the measured stats and minutes.
+    partial = rows.with_columns(pl.when(pl.col("game_id") != game_id).then(pl.col("usg_pct")).alias("usg_pct"))
+    out = player_game_expected_box(partial, league="nba").filter(game_id=game_id)
+    assert out["pts_base"].count() > 0 and out["pts_exp"].null_count() == game.height
+    assert out["pts"].sum() == game["points"].sum()

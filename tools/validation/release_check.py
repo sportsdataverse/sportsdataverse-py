@@ -51,7 +51,7 @@ def _revision(value: str) -> str:
     return value.lower()
 
 
-def _read(path: Path) -> tuple[pl.DataFrame, _Input]:
+def read_input(path: Path) -> tuple[pl.DataFrame, _Input]:
     # Parse precisely the bytes we hash. Aligned tables, not raw play feeds.
     data = path.read_bytes()
     frame = pl.read_parquet(io.BytesIO(data))
@@ -73,7 +73,7 @@ def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, 
         if not path.is_file() or any(path.samefile(other) for other in seen):
             raise ValueError(f"{name} must be a separate local file")
         seen.append(path)
-        frames[name], inputs[name] = _read(path)
+        frames[name], inputs[name] = read_input(path)
     return frames, inputs
 
 
@@ -96,6 +96,33 @@ def finding_changes(issues: dict[str, pl.DataFrame]) -> pl.DataFrame:
     ).sort(fields)
 
 
+def reconcile_inputs(frames: dict[str, pl.DataFrame], stats: list[str], player: bool) -> dict[str, pl.DataFrame]:
+    """Apply the same participant, final game and team checks during generation and replay."""
+    issues = {
+        name: audit(
+            frames[name],
+            frames["official"],
+            stats,
+            player=player,
+            expected=frames["finals"],
+            expected_keys=frames.get("expected_keys"),
+            team_totals=frames.get("team_totals"),
+        )
+        for name in ("baseline", "candidate")
+    }
+    if "readback" in frames:
+        issues["readback"] = audit(
+            frames["readback"],
+            frames["candidate"],
+            stats,
+            player=player,
+            expected=frames["finals"],
+            expected_keys=frames.get("expected_keys"),
+            team_totals=frames.get("team_totals"),
+        )
+    return issues
+
+
 def _compare(args: argparse.Namespace) -> _Comparison:
     frames, inputs = _load(args)
     controls = []
@@ -103,29 +130,8 @@ def _compare(args: argparse.Namespace) -> _Comparison:
         controls.append("schema_changed")
     if args.readback and inputs["candidate"]["sha256"] != inputs["readback"]["sha256"]:
         controls.append("readback_mismatch")
-    issues = {
-        name: audit(
-            frames[name],
-            frames["official"],
-            args.stats,
-            player=args.player,
-            expected=frames["finals"],
-            expected_keys=frames.get("expected_keys"),
-            team_totals=frames.get("team_totals"),
-        )
-        for name in ("baseline", "candidate")
-    }
+    issues = reconcile_inputs(frames, args.stats, args.player)
     changes = finding_changes(issues)
-    if "readback" in frames:
-        issues["readback"] = audit(
-            frames["readback"],
-            frames["candidate"],
-            args.stats,
-            player=args.player,
-            expected=frames["finals"],
-            expected_keys=frames.get("expected_keys"),
-            team_totals=frames.get("team_totals"),
-        )
     args.out.mkdir(parents=True, exist_ok=False)
     changes.write_parquet(args.out / "finding-changes.parquet")
     keys = ["game_id", "team_id"] + (["player_id"] if args.player else [])

@@ -218,3 +218,86 @@ def test_reference_contract(receipt, role, change, code):
         inputs[role] = inputs["candidate"]
     path.write_text(json.dumps(meta))
     assert release_bundle.main(args) == code
+
+
+@pytest.mark.parametrize(
+    ("field", "other"),
+    [
+        ("producer", "c" * 40),
+        ("library", "d" * 40),
+        ("model", "new"),
+        ("level", "player"),
+        ("stats", ["team_score", "assists"]),
+    ],
+)
+def test_expected_release_plan(receipt, tmp_path, capsys, field, other):
+    args, _, meta = receipt
+    plan = tmp_path / "plan.json"
+    args.extend(["--plan", str(plan)])
+    entry = {k: meta[k] for k in ("producer", "library", "model", "level", "stats")}
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 0
+    entry[field] = other
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 1
+    assert json.loads(capsys.readouterr().out.splitlines()[-1])["reports"]["mbb"] == ["plan mismatch: " + field]
+    entry.pop(field)
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 2
+    plan.write_text('{"mbb":{}, "mbb":{}}')
+    assert release_bundle.main(args) == 2
+
+
+@pytest.fixture
+def retained_inputs(receipt, tmp_path):
+    import shutil
+
+    args, path, meta = receipt
+    sources = path.parent / "inputs"
+    sources.mkdir()
+    for role in meta["inputs"]:
+        shutil.copyfile(tmp_path / role, sources / (role + ".parquet"))
+    return [*args, "--verify-inputs"], path, meta, sources
+
+
+@pytest.mark.parametrize("damage", ["missing", "extra", "alias", "sha256", "rows", "schema"])
+def test_retained_input_bytes(retained_inputs, damage):
+    args, path, meta, sources = retained_inputs
+    assert release_bundle.main(args) == 0
+    official = sources / "official.parquet"
+    if damage == "missing":
+        official.unlink()
+    elif damage == "extra":
+        (sources / "other.parquet").write_bytes(official.read_bytes())
+    elif damage == "alias":
+        official.unlink()
+        official.hardlink_to(sources / "candidate.parquet")
+    elif damage == "sha256":
+        pl.read_parquet(official).reverse().write_parquet(official)
+    else:
+        record = meta["inputs"]["official"]
+        if damage == "rows":
+            record["rows"] += 1
+        else:
+            record["schema"].reverse()
+        path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
+
+
+@pytest.mark.parametrize("role", ["baseline", "candidate", "official", "readback", "finals", "expected_keys"])
+def test_new_inputs_cannot_reuse_old_findings(retained_inputs, role, capsys):
+    args, path, meta, sources = retained_inputs
+    file = sources / (role + ".parquet")
+    if role == "expected_keys":
+        data = pl.read_parquet(sources / "candidate.parquet").select("game_id", "team_id")
+        # Same row count, but one participant belongs to a different team.
+        data = data.with_columns(team_id=pl.col("team_id") + 100000)
+    elif role == "finals":
+        data = pl.read_parquet(file).slice(1)
+    else:
+        data = pl.read_parquet(file).with_columns(team_score=pl.col("team_score") + 1)
+    data.write_parquet(file)
+    _, meta["inputs"][role] = release_check.read_input(file)
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
+    assert "stale findings" in json.loads(capsys.readouterr().out.splitlines()[-1])["invalid"][0]["error"]

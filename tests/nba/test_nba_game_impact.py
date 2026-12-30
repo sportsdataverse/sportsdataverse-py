@@ -239,6 +239,26 @@ def test_lineups_used_add_up_to_the_game(lg: str) -> None:
     assert (5 * clean["poss"] == clean["poss_players"]).all()
 
 
+@pytest.mark.parametrize("lg", list(LEAGUES))
+def test_each_players_exposure_counts_a_lineup_slot_only_once(lg: str) -> None:
+    rows = _rows(lg)
+    # Recount each player independently, including the two games with incomplete lineups.
+    totals = {}
+    for row in rows.iter_rows(named=True):
+        for side, other in (("home", "away"), ("away", "home")):
+            players = {row[f"{side}_{slot}"] for slot in range(1, 6)}
+            for player in players - {None}:
+                key = row["game_id"], row[f"{side}_team_id"], player
+                seconds, offense, defense = totals.get(key, (0.0, 0, 0))
+                totals[key] = seconds + row["seconds"], offense + row[f"{side}_poss"], defense + row[f"{other}_poss"]
+    got = game_player_impact(rows, player_dtype=pl.Int64())
+    assert got.height == len(totals) > 0
+    for row in got.iter_rows(named=True):
+        seconds, offense, defense = totals.pop((row["game_id"], row["team_id"], row["player_id"]))
+        assert row["minutes"] == pytest.approx(seconds / 60)
+        assert (row["poss"], row["opp_poss"]) == (offense, defense)
+
+
 def test_public_builders_read_the_start_year(monkeypatch: pytest.MonkeyPatch) -> None:
     def fixture(name: str):  # type: ignore[no-untyped-def]
         def load(seasons: list[int]) -> pl.DataFrame:

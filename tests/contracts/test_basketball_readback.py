@@ -600,3 +600,57 @@ def test_unrostered_participant_invalidates_only_their_side(tmp_path):
     assert findings["game_rosters.missing_player"]["rows"] == 1
     for key in ("points", "field_goals_made", "assists"):
         assert findings["player_box." + key]["unverified_sides"] == 1
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_optional_box_metadata_is_checked_against_finals(tmp_path, league):
+    args = _bundle(tmp_path, league)
+    for name, place in (("team_box", "team_home_away"), ("player_box", "home_away")):
+        path = args[2] / f"{name}.parquet"
+        frame = pl.read_parquet(path)
+        frame.with_columns(
+            pl.lit(None).alias(place),
+            team_winner=~pl.col("team_winner"),
+            opponent_team_id=pl.col("team_id"),
+            opponent_team_score=pl.col("team_score"),
+            team_uid=pl.lit(""),
+        ).write_parquet(path)
+    findings = audit(*args)["findings"]
+    for name, place in (("team_box", "team_home_away"), ("player_box", "home_away")):
+        rows = pl.read_parquet(args[2] / f"{name}.parquet").height
+        for field in ("identity", place, "opponent_team_id", "opponent_team_score", "team_winner"):
+            assert findings[f"{name}.{field}"]["rows"] == rows
+    json.dumps(findings, allow_nan=False)
+
+
+@pytest.mark.parametrize(
+    "field,labels",
+    [
+        ("assists", ("assists",)),
+        ("field_goals_attempted", ("field_goal_misses", "two_point_misses")),
+        ("three_point_field_goals_attempted", ("three_point_misses",)),
+        ("free_throws_attempted", ("free_throw_misses",)),
+        ("field_goals_made", ("two_point_makes",)),
+    ],
+)
+def test_partial_player_totals_reveal_impossible_known_subtotals(tmp_path, field, labels):
+    args = _bundle(tmp_path)
+    path = args[2] / "player_box.parquet"
+    frame = pl.read_parquet(path)
+    one, two = frame["athlete_id"].head(2).to_list()
+    damaged = frame.with_columns(
+        pl.when(pl.col("athlete_id") == one)
+        .then(None)
+        .when(pl.col("athlete_id") == two)
+        .then(pl.col(field) + 100)
+        .otherwise(field)
+        .alias(field)
+    )
+    if field == "field_goals_made":
+        damaged = damaged.with_columns(field_goals_attempted=pl.col("field_goals_attempted") + 100)
+    damaged.write_parquet(path)
+    findings = audit(*args)["findings"]
+    assert findings["player_box." + field]["unverified_sides"] == 1
+    for label in labels:
+        row = findings[f"player_box.known_{label}_above_team"]["examples"][0]
+        assert row["observed"] > row["expected"]

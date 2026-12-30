@@ -25,6 +25,7 @@ _FGM, _FGA = "field_goals_made", "field_goals_attempted"
 _THREES, _THREE_ATT = "three_point_field_goals_made", "three_point_field_goals_attempted"
 _FTM, _FTA = "free_throws_made", "free_throws_attempted"
 _COUNTS = (_FGM, _FGA, _THREES, _THREE_ATT, _FTM, _FTA, "assists")
+_BOX_CONTEXT = ("team_uid", "team_winner", "team_home_away", "home_away", "opponent_team_id", "opponent_team_score")
 _COLUMNS = {
     "pbp": [*_SIDE, "game_play_number", "id", "home_team_id", "away_team_id", "home_score", "away_score"],
     "team_box": [*_SIDE, "team_score", "team_uid"],
@@ -82,19 +83,25 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     with path.open("rb") as source:
         if box:
             schema = pl.read_parquet_schema(source)
-            cols = [*cols, *(key for key in _COUNTS if key in schema)]
+            cols = [*cols, *(key for key in (*_COUNTS, *_BOX_CONTEXT) if key in schema and key not in cols)]
             source.seek(0)
         df = pl.read_parquet(source, columns=cols)
     if df.is_empty():
         raise ValueError(f"{path.name} has no rows")
     for key, dtype in df.schema.items():
-        if key in ("did_not_play", "play_by_play_available"):
+        if key in _BOX_CONTEXT and dtype == pl.Null:
+            continue
+        if key in ("team_uid", "team_home_away", "home_away"):
+            if dtype != pl.String:
+                raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
+            continue
+        if key in ("did_not_play", "play_by_play_available", "team_winner"):
             if dtype != pl.Boolean:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
         if key in _COUNTS and dtype == pl.Null:
             continue
-        if key in ("status_type_completed", "team_uid") or dtype.is_integer():
+        if key == "status_type_completed" or dtype.is_integer():
             continue
         if key in ("game_id", "athlete_id") and dtype == pl.String and not df[key].str.contains(r"[^0-9]").any():
             continue
@@ -102,7 +109,17 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     if df["season"].null_count() or not (df["season"] == year).all():
         raise ValueError("invalid season")
     return df.drop("season").with_columns(
-        pl.all().exclude("status_type_completed", "team_uid", "did_not_play", "play_by_play_available").cast(pl.Int64)
+        pl.all()
+        .exclude(
+            "status_type_completed",
+            "team_uid",
+            "team_home_away",
+            "home_away",
+            "team_winner",
+            "did_not_play",
+            "play_by_play_available",
+        )
+        .cast(pl.Int64)
     )
 
 
@@ -244,6 +261,34 @@ def _check_shots(findings: dict, name: str, frame: pl.DataFrame) -> None:
         _flag(findings, f"{name}.scoring_identity", bad)
 
 
+def _known_shots(findings: dict, players: pl.DataFrame, teams: pl.DataFrame, shared: list[str]) -> None:
+    """Bound partial boxes by known counts. Exclude ambiguous players and incoherent shot splits."""
+    fields: dict[str, pl.Expr] = {key: pl.col(key).cast(pl.Int128) for key in shared}
+    for made, attempts, label in (
+        (_FGM, _FGA, "field_goal"),
+        (_THREES, _THREE_ATT, "three_point"),
+        (_FTM, _FTA, "free_throw"),
+    ):
+        if made in fields and attempts in fields:
+            fields[label + "_misses"] = pl.when(fields[made] >= 0).then(fields[attempts] - fields[made])
+    if "field_goal_misses" in fields and "three_point_misses" in fields:
+        for whole, part, label in (
+            (_FGM, _THREES, "two_point_makes"),
+            ("field_goal_misses", "three_point_misses", "two_point_misses"),
+        ):
+            fields[label] = pl.when(fields[part] >= 0).then(fields[whole] - fields[part])
+    contributors = players.filter(pl.col("identified") & ~pl.col("did_not_play"))
+    known = contributors.group_by(_SIDE).agg(**{name: value.filter(value >= 0).sum() for name, value in fields.items()})
+    official = teams.filter(~pl.struct(_SIDE).is_duplicated()).select(*_SIDE, **fields)
+    compared = known.join(official, on=_SIDE, suffix="_official")
+    for name in fields:
+        observed, expected = pl.col(name), pl.col(name + "_official")
+        bad = compared.filter((expected >= 0) & (observed > expected)).select(
+            *_SIDE, observed=observed, expected=expected
+        )
+        _flag(findings, f"player_box.known_{name}_above_team", bad)
+
+
 def _player_totals(
     findings: dict,
     identified: pl.DataFrame,
@@ -256,6 +301,7 @@ def _player_totals(
     shared = [key for key in _COUNTS if key in teams and key in identified]
     if not shared:
         return
+    _known_shots(findings, identified, teams, shared)
     totals = identified.group_by(_SIDE).agg(
         pl.when(covered & ~_invalid_count(key, player=True).any())
         .then(pl.col(key).cast(pl.Int128).filter(participant).sum())
@@ -335,11 +381,49 @@ def _player_scores(
         findings["player_box.points"].update(unverified_sides=unknown, mismatched_sides=bad.height - unknown)
 
 
+def _check_context(findings: dict, games: pl.DataFrame, data: dict[str, pl.DataFrame], uid: pl.Expr) -> None:
+    """Compare supplied box metadata to the independent schedule, even for DNP rows."""
+    schedule = pl.concat(
+        [
+            games.select(
+                "game_id",
+                team_id=f"{side}_id",
+                venue=pl.lit(side),
+                winner=pl.col(f"{side}_score") > pl.col(f"{other}_score"),
+                opponent=f"{other}_id",
+                opponent_score=f"{other}_score",
+            )
+            for side, other in (("home", "away"), ("away", "home"))
+        ]
+    )
+    for name in ("team_box", "player_box"):
+        frame = data[name]
+        if name == "player_box" and "team_uid" in frame:
+            _flag(findings, "player_box.identity", frame.filter(pl.col("team_uid").ne_missing(uid)))
+        fields = {
+            "team_winner": "winner",
+            "team_home_away": "venue",
+            "home_away": "venue",
+            "opponent_team_id": "opponent",
+            "opponent_team_score": "opponent_score",
+        }
+        supplied = [key for key in fields if key in frame]
+        if not supplied:
+            continue
+        keys = _PERSON if name == "player_box" else _SIDE
+        paired = frame.select(*keys, *supplied).join(schedule, on=_SIDE)
+        for key in supplied:
+            expected = pl.col(fields[key])
+            bad = paired.filter(pl.col(key).ne_missing(expected)).with_columns(observed=pl.col(key), expected=expected)
+            _flag(findings, f"{name}.{key}", bad)
+
+
 def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) -> dict:
     findings: dict = {}
     sides = pl.concat([games.select("game_id", team_id=f"{s}_id", expected=f"{s}_score") for s in ("home", "away")])
     uid = pl.concat_str([pl.lit(f"s:40~l:{_LEAGUES[league]}~t:"), pl.col("team_id")])
     _flag(findings, "team_box.identity", data["team_box"].filter(pl.col("team_uid").ne_missing(uid)))
+    _check_context(findings, games, data, uid)
     people = {}
     for name, frame in data.items():
         if name == "pbp":
