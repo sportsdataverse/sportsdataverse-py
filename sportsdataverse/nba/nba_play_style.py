@@ -94,6 +94,10 @@ _DEF_TYPES: Final[tuple[str, ...]] = (
     "offscreen",
 )
 
+#: A listed Synergy row holds at least 10 possessions (the least in every season's totals files), so a
+#: play type missing for want of volume hides at most this many.
+_UNDER_FLOOR: Final[float] = 9.0
+
 _DEFENSE_TEAM_SHORT: Final[tuple[str, ...]] = (
     "opp_fg3a_rate",
     "opp_fta_rate",
@@ -273,7 +277,29 @@ def _join(left: pl.DataFrame, right: pl.DataFrame, key: list[str], how: str = "l
     return left.join(right, on=key, how=how)
 
 
-def synergy_mix(synergy: pl.DataFrame, *, by: str, grouping: str) -> pl.DataFrame:
+def _synergy_gaps(rows: pl.DataFrame, totals: pl.DataFrame, n_types: int) -> pl.DataFrame:
+    """The stints of ``totals`` with ``syn_listed`` (possessions on listed rows) and ``syn_gap``.
+
+    ``syn_gap`` marks a stint missing rows that the volume floor cannot explain: its unlisted
+    possessions, less :data:`_UNDER_FLOOR` for each absent play type, are a larger share of its
+    total than any stint of that season with every play type listed leaves unlisted. A season with
+    no such full stint has nothing to measure against, so none of its stints is marked.
+    """
+    stint = ["player_id", "team_id", "season"]
+    listed = rows.group_by(stint).agg(
+        pl.col("poss").sum().alias("syn_listed"), pl.col("play_type").n_unique().alias("_n")
+    )
+    total = pl.col("syn_poss")
+    out = _join(totals, listed, stint).with_columns(
+        _ratio(total - pl.col("syn_listed"), total).alias("_unlisted"),
+        _ratio(_UNDER_FLOOR * (n_types - pl.col("_n").cast(pl.Float64)), total).alias("_floor"),
+    )
+    usual = pl.col("_unlisted").filter(pl.col("_n") == n_types).max().over("season")
+    gap = (pl.col("_unlisted") - pl.col("_floor") > usual).fill_null(False)
+    return out.select(*stint, "syn_poss", "syn_listed", gap.alias("syn_gap"))
+
+
+def synergy_mix(synergy: pl.DataFrame, *, by: str, grouping: str, covered_only: bool = False) -> pl.DataFrame:
     """Each entity's share of its Synergy possessions by play type (``pt_*`` or ``dpt_*``).
 
     stats.nba.com publishes a player's play type only above a volume floor, so the published rows
@@ -282,17 +308,24 @@ def synergy_mix(synergy: pl.DataFrame, *, by: str, grouping: str) -> pl.DataFram
     and a share is ``poss`` over that total, as stats.nba.com computes it; an unpublished play
     type counts 0. A player traded mid-season sums his stints, and a team sums its players'.
     Since 2024-25 stats.nba.com leaves a traded player's later team out of several play types
-    (:func:`load_nba_stats_synergy` lists them), so his shares of those types come out too low.
+    (:func:`load_nba_stats_synergy` lists them), so his shares of those types come out too low
+    unless ``covered_only`` is set. With it, a stint missing rows the volume floor cannot explain
+    (:func:`_synergy_gaps`) counts toward a play type only where that type is listed: each share is
+    ``poss`` over the possessions of the stints that cover the type. Nothing is estimated for the
+    missing rows, and a type no stint covers stays 0. A stint with no row at all is not seen.
 
     Args:
         synergy: ``load_nba_stats_synergy`` totals rows (one season type) with ``season``,
             ``player_id``, ``team_id``, ``type_grouping``, ``play_type``, ``poss`` and ``poss_pct``.
         by: ``"player_id"`` or ``"team_id"``.
         grouping: ``"Offensive"`` or ``"Defensive"``.
+        covered_only: Divide each play type by the possessions of the stints that cover it.
 
     Returns:
         One row per ``(by, season)``: ``syn_poss`` (the stints' total possessions) and one share
-        column per play type.
+        column per play type. With ``covered_only``, also ``syn_coverage``: the share of
+        ``syn_poss`` left once the unlisted possessions of stints with missing rows are taken out,
+        1 when no stint has any.
     """
     types, prefix = (_OFF_TYPES, "pt_") if grouping == "Offensive" else (_DEF_TYPES, "dpt_")
     rows = (
@@ -306,21 +339,47 @@ def synergy_mix(synergy: pl.DataFrame, *, by: str, grouping: str) -> pl.DataFram
         pl.coalesce(implied.filter(pl.col("poss_pct") > 0).median(), pl.col("poss").sum()).alias("syn_poss")
     )
     total = totals.group_by(by, "season").agg(pl.col("syn_poss").sum())
-    wide = (
-        rows.filter(pl.col("play_type").is_in(types))
-        .group_by(by, "season", "play_type")
-        .agg(pl.col("poss").sum())
-        .pivot(on="play_type", index=[by, "season"], values="poss")
+    wide = _by_type(rows.filter(pl.col("play_type").is_in(types)), by, "poss", types)
+    if not covered_only:
+        return _join(total, wide, [by, "season"]).select(
+            by,
+            "season",
+            "syn_poss",
+            *[_ratio(pl.col(t).fill_null(0.0), pl.col("syn_poss")).alias(f"{prefix}{t}") for t in types],
+        )
+    # the offensive files list one type more than the features use: misc, counted in the totals
+    stints = _synergy_gaps(rows, totals, len(types) + (grouping == "Offensive"))
+    missing = pl.col("syn_poss") - pl.col("syn_listed")
+    coverage = stints.group_by(by, "season").agg(
+        (1.0 - _ratio(missing.filter(pl.col("syn_gap") == True).sum(), pl.col("syn_poss").sum())).alias("syn_coverage")
     )
-    for t in types:
-        if t not in wide.columns:
-            wide = wide.with_columns(pl.lit(None, dtype=pl.Float64).alias(t))
-    return _join(total, wide, [by, "season"]).select(
+    # possessions of the stints that do not say how often a type was used, to leave out of its base
+    pairs = stints.filter(pl.col("syn_gap") == True).join(pl.DataFrame({"play_type": types}), how="cross")
+    blind = pairs.join(rows.select(*stint, "play_type"), on=[*stint, "play_type"], how="anti")
+    skipped = _by_type(blind, by, "syn_poss", types).rename({t: f"_skip_{t}" for t in types})
+    out = _join(_join(_join(total, wide, [by, "season"]), skipped, [by, "season"]), coverage, [by, "season"])
+    return out.select(
         by,
         "season",
         "syn_poss",
-        *[_ratio(pl.col(t).fill_null(0.0), pl.col("syn_poss")).alias(f"{prefix}{t}") for t in types],
+        *[
+            _ratio(pl.col(t).fill_null(0.0), pl.col("syn_poss") - pl.col(f"_skip_{t}").fill_null(0.0))
+            .fill_null(0.0)
+            .alias(f"{prefix}{t}")
+            for t in types
+        ],
+        "syn_coverage",
     )
+
+
+def _by_type(rows: pl.DataFrame, by: str, value: str, types: tuple[str, ...]) -> pl.DataFrame:
+    """Sum ``value`` per ``(by, season)`` with one column per play type, null where there is no row."""
+    wide = (
+        rows.group_by(by, "season", "play_type")
+        .agg(pl.col(value).sum())
+        .pivot(on="play_type", index=[by, "season"], values=value)
+    )
+    return wide.with_columns(pl.lit(None, dtype=pl.Float64).alias(t) for t in types if t not in wide.columns)
 
 
 def _qualify(df: pl.DataFrame) -> pl.DataFrame:
@@ -329,7 +388,11 @@ def _qualify(df: pl.DataFrame) -> pl.DataFrame:
 
 
 def offense_player_features(
-    synergy: pl.DataFrame, scoring: pl.DataFrame, tracking: dict[str, pl.DataFrame]
+    synergy: pl.DataFrame,
+    scoring: pl.DataFrame,
+    tracking: dict[str, pl.DataFrame],
+    *,
+    covered_only: bool = False,
 ) -> pl.DataFrame:
     """Offensive play-style features per qualifying player-season.
 
@@ -338,6 +401,7 @@ def offense_player_features(
         scoring: ``leaguedash`` ``player_stats_scoring`` rows.
         tracking: ``leaguedash`` ``player_tracking_*`` rows keyed by family suffix:
             ``drives``, ``possessions``, ``catchshoot``, ``pullupshot``, ``passing``.
+        covered_only: As in :func:`synergy_mix`; adds ``syn_coverage`` after the features.
 
     Returns:
         One row per qualifying ``(player_id, season)``: ``player_id`` (Int64), ``player_name``,
@@ -368,17 +432,24 @@ def offense_player_features(
         *key, (36.0 * _ratio(pl.col("potential_ast"), pl.col("min"))).alias("potential_ast_p36")
     )
     out = base
-    for part in (sc, po, cs, pu, pa, synergy_mix(synergy, by="player_id", grouping="Offensive")):
+    syn = synergy_mix(synergy, by="player_id", grouping="Offensive", covered_only=covered_only)
+    for part in (sc, po, cs, pu, pa, syn):
         out = _join(out, part, key)
     out = out.with_columns(
         _ratio(pl.col("catch_shoot_fga"), pl.col("fga")).alias("catch_shoot_share"),
         _ratio(pl.col("pull_up_fga"), pl.col("fga")).alias("pull_up_share"),
     ).filter(pl.col("syn_poss") > 0)
-    return _qualify(out).select(*key, "player_name", "team_id", "min", *NBA_PLAY_STYLE_FEATURES[("offense", "player")])
+    cols = [*NBA_PLAY_STYLE_FEATURES[("offense", "player")], *(["syn_coverage"] if covered_only else [])]
+    return _qualify(out).select(*key, "player_name", "team_id", "min", *cols)
 
 
 def defense_player_features(
-    synergy: pl.DataFrame, rollup: pl.DataFrame, hustle: pl.DataFrame, tracking_defense: pl.DataFrame
+    synergy: pl.DataFrame,
+    rollup: pl.DataFrame,
+    hustle: pl.DataFrame,
+    tracking_defense: pl.DataFrame,
+    *,
+    covered_only: bool = False,
 ) -> pl.DataFrame:
     """Defensive play-style features per qualifying player-season.
 
@@ -387,6 +458,7 @@ def defense_player_features(
         rollup: ``load_nba_stats_matchups_rollup`` regular-season totals rows.
         hustle: ``load_nba_stats_hustle_player`` regular-season totals rows.
         tracking_defense: ``leaguedash`` ``player_tracking_defense`` rows.
+        covered_only: As in :func:`synergy_mix`; adds ``syn_coverage`` after the features.
 
     Returns:
         One row per qualifying ``(player_id, season)``: ``player_id`` (Int64), ``player_name``,
@@ -426,14 +498,11 @@ def defense_player_features(
         if p not in ru.columns:
             ru = ru.with_columns(pl.lit(None, dtype=pl.Float64).alias(p))
     ru = ru.select(*key, *[pl.col(p).fill_null(0.0).alias(f"match_{p.lower()}_share") for p in ("G", "F", "C")])
-    syn = synergy_mix(synergy, by="player_id", grouping="Defensive")
+    syn = synergy_mix(synergy, by="player_id", grouping="Defensive", covered_only=covered_only)
+    cols = [*NBA_PLAY_STYLE_FEATURES[("defense", "player")], *(["syn_coverage"] if covered_only else [])]
     out = _join(_join(_join(td, hu, key, "inner"), ru, key, "inner"), syn, key)
     # a qualifier with no defensive Synergy rows has no play-type mix: drop him, as offense does
-    return (
-        _qualify(out)
-        .filter(pl.col("syn_poss") > 0)
-        .select(*key, "player_name", "team_id", "min", *NBA_PLAY_STYLE_FEATURES[("defense", "player")])
-    )
+    return _qualify(out).filter(pl.col("syn_poss") > 0).select(*key, "player_name", "team_id", "min", *cols)
 
 
 def defense_team_features(
@@ -497,7 +566,7 @@ class _SeasonOptions(_TypedDict):
     per_mode: str
 
 
-def _load_season(season: int, side: str, entity: str) -> pl.DataFrame:
+def _load_season(season: int, side: str, entity: str, covered_only: bool = False) -> pl.DataFrame:
     """Load one season's releases (``season`` = end year) and build its features."""
     from sportsdataverse.nba import nba_loaders_extra as X
 
@@ -516,16 +585,21 @@ def _load_season(season: int, side: str, entity: str) -> pl.DataFrame:
     if (side, entity) == ("offense", "player"):
         fams = ("drives", "possessions", "catchshoot", "pullupshot", "passing")
         trk = {f: dash(f"player_tracking_{f}") for f in fams}
-        return offense_player_features(syn, dash("player_stats_scoring"), trk)
+        return offense_player_features(syn, dash("player_stats_scoring"), trk, covered_only=covered_only)
     rollup = X.load_nba_stats_matchups_rollup(start, **rs)
     hustle = X.load_nba_stats_hustle_player(start, **rs)
     if rollup.is_empty() or hustle.is_empty():
         return pl.DataFrame()
-    return defense_player_features(syn, rollup, hustle, dash("player_tracking_defense"))
+    return defense_player_features(syn, rollup, hustle, dash("player_tracking_defense"), covered_only=covered_only)
 
 
 def nba_play_style_features(
-    seasons: int | list[int], *, side: str = "offense", entity: str = "player", return_as_pandas: bool = False
+    seasons: int | list[int],
+    *,
+    side: str = "offense",
+    entity: str = "player",
+    covered_only: bool = False,
+    return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The play-style clustering features, one row per qualifying player- or team-season.
 
@@ -534,6 +608,11 @@ def nba_play_style_features(
             Seasons before :data:`NBA_PLAY_STYLE_FIRST_SEASON` are skipped.
         side: ``"offense"`` or ``"defense"``.
         entity: ``"player"`` or ``"team"``.
+        covered_only: Fix the play-type shares of players the Synergy release covers in part, mostly
+            players traded since 2024-25 whose later team it leaves out of several play types: each
+            share is taken over the possessions of the teams that do list the type. Adds
+            ``syn_coverage``, the share of a player's possessions the release accounts for. Off by
+            default, and it changes nothing for ``entity="team"``.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -552,12 +631,12 @@ def nba_play_style_features(
             from sportsdataverse.nba.nba_play_style import nba_play_style_features
             feats = nba_play_style_features(2025, side="defense", entity="team")
     """
-    frames = [f for s in _seasons(seasons, side, entity) if (f := _load_season(s, side, entity)).height]
-    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_features(side, entity)
+    frames = [f for s in _seasons(seasons, side, entity) if (f := _load_season(s, side, entity, covered_only)).height]
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_features(side, entity, covered_only)
     return out.to_pandas() if return_as_pandas else out
 
 
-def _empty_features(side: str, entity: str) -> pl.DataFrame:
+def _empty_features(side: str, entity: str, covered_only: bool = False) -> pl.DataFrame:
     """The zero-row frame of :func:`nba_play_style_features` for ``(side, entity)``."""
     ids: dict[str, pl.DataType] = (
         {
@@ -571,7 +650,8 @@ def _empty_features(side: str, entity: str) -> pl.DataFrame:
         else {"team_id": pl.Int64(), "season": pl.Int64(), "team_name": pl.Utf8()}
     )
     cols = NBA_TEAM_FEATURE_CANDIDATES.get((side, entity), {}).get("long", NBA_PLAY_STYLE_FEATURES[(side, entity)])
-    return pl.DataFrame(schema=ids | dict.fromkeys(cols, pl.Float64()))
+    extra = ("syn_coverage",) if covered_only and entity == "player" else ()
+    return pl.DataFrame(schema=ids | dict.fromkeys((*cols, *extra), pl.Float64()))
 
 
 @cache
@@ -584,20 +664,27 @@ _PREFIX = {"offense": "off_", "defense": "def_"}
 
 
 def _styles(
-    seasons: int | list[int], entity: str, ids: dict[str, pl.DataType], names: dict[str, pl.DataType]
+    seasons: int | list[int],
+    entity: str,
+    ids: dict[str, pl.DataType],
+    names: dict[str, pl.DataType],
+    covered_only: bool = False,
 ) -> pl.DataFrame:
     """Each modeled side's assignments for ``entity``, full-joined on the ``ids``, then the ``names`` columns."""
     key = list(ids)
+    extra: dict[str, pl.DataType] = {"syn_coverage": pl.Float64()} if covered_only else {}
     parts, meta = [], []
     for side, prefix in _PREFIX.items():
         if (side, entity) not in NBA_PLAY_STYLE_FIRST_SEASON:
             continue
-        feats = nba_play_style_features(seasons, side=side, entity=entity)
+        feats = nba_play_style_features(seasons, side=side, entity=entity, covered_only=covered_only)
         if feats.is_empty():
-            parts.append(pl.DataFrame(schema=ids | {f"{prefix}{c}": t for c, t in ASSIGN_SCHEMA.items()}))
+            parts.append(pl.DataFrame(schema=ids | {f"{prefix}{c}": t for c, t in (ASSIGN_SCHEMA | extra).items()}))
             continue
         assigned = assign_play_style(feats, _artifact(side, entity), key)
-        parts.append(assigned.rename({c: f"{prefix}{c}" for c in ASSIGN_SCHEMA}))
+        if covered_only:
+            assigned = _join(assigned, feats.select(*key, *extra), key)
+        parts.append(assigned.rename({c: f"{prefix}{c}" for c in (*ASSIGN_SCHEMA, *extra)}))
         meta.append(feats.select(*key, *names))
     out = parts[0]
     for part in parts[1:]:
@@ -607,7 +694,9 @@ def _styles(
     return out.select(*key, *names, *[c for c in out.columns if c not in key and c not in names]).sort(key)
 
 
-def nba_player_play_styles(seasons: int | list[int], *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+def nba_player_play_styles(
+    seasons: int | list[int], *, covered_only: bool = False, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
     """Offensive and defensive play-style archetypes per player-season (BB-D20).
 
     The method is in :mod:`sportsdataverse._common.play_style` and the features in
@@ -617,6 +706,11 @@ def nba_player_play_styles(seasons: int | list[int], *, return_as_pandas: bool =
     Args:
         seasons: A season or list of seasons, named by the year it ends (``2026`` is 2025-26).
             Offense covers 2016+, defense 2018+; an uncovered side is null.
+        covered_only: Fix the play-type shares of players the Synergy release covers in part, mostly
+            players traded since 2024-25 whose later team it leaves out of several play types: each
+            share is taken over the possessions of the teams that do list the type. Adds
+            ``off_syn_coverage`` and ``def_syn_coverage``, the share of a player's possessions the
+            release accounts for. Off by default. The fitted centers are the same either way.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -633,7 +727,9 @@ def nba_player_play_styles(seasons: int | list[int], *, return_as_pandas: bool =
             styles.group_by("off_archetype").len()
     """
     ids = {"player_id": pl.Int64(), "season": pl.Int64()}
-    out = _styles(seasons, "player", ids, {"player_name": pl.Utf8(), "team_id": pl.Int64(), "min": pl.Float64()})
+    out = _styles(
+        seasons, "player", ids, {"player_name": pl.Utf8(), "team_id": pl.Int64(), "min": pl.Float64()}, covered_only
+    )
     return out.to_pandas() if return_as_pandas else out
 
 
