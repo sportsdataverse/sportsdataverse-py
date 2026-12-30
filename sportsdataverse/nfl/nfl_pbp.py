@@ -6571,7 +6571,7 @@ class NFLPlayProcess:
                 pl.col("text")
                 .str.replace("for a 1st", "")
                 .str.extract(r"(?i)for (.+)")
-                .str.extract(r"(\d+)")
+                .str.extract(r"(-?\d+)")
                 .cast(pl.Int32),
             )
             .otherwise(None),
