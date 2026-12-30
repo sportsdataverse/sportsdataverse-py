@@ -214,6 +214,7 @@ def _valid_model(key: str, value: Any) -> bool:
     return type(value) in (int, float) and math.isfinite(value) and (limits is None or limits[0] <= value <= limits[1])
 
 
+_SNAP_FLAGS = ("shotgun", "no_huddle", "qb_dropback", "success")
 _SNAP_FIELDS = ("down", "ydstogo", "yardline_100", "fixed_drive")
 
 
@@ -222,6 +223,14 @@ def _snap_issues(row: dict[str, Any]) -> list[str]:
     if row.get("play_type") not in ("pass", "run", "qb_kneel", "qb_spike"):
         return []
     issues = []
+    for key in _SNAP_FLAGS:
+        if key in row and (type(row[key]) not in (int, float) or row[key] not in (0, 1)):
+            issues.append(key)
+    if "success" in row and "success" not in issues and "epa" in row:
+        if row["epa"] is None:
+            issues.append("missing_success_epa")
+        elif _valid_model("epa", row["epa"]) and row["success"] != int(row["epa"] > 0):
+            issues.append("success_epa_disagreement")
     down, distance, spot = row.get("down"), row.get("ydstogo"), row.get("yardline_100")
     if "fixed_drive" in row and (not _whole(row["fixed_drive"]) or row["fixed_drive"] < 1):
         issues.append("fixed_drive")
@@ -244,7 +253,7 @@ def _snap_issues(row: dict[str, Any]) -> list[str]:
 
 def _quality(frame: pl.DataFrame, season: int, source: str) -> dict[str, Any]:
     """Inspect each file on its own so two identical bad values cannot establish parity."""
-    columns = (*_IDENTITY, "qtr", "play_type", *_SNAP_FIELDS, *_CLOCKS, *_MODEL_LIMITS)
+    columns = (*_IDENTITY, "qtr", "play_type", *_SNAP_FIELDS, *_SNAP_FLAGS, *_CLOCKS, *_MODEL_LIMITS)
     selected = [key for key in columns if key in frame]
     keys = {game: _game_key(game or "", season, source) for game in frame["game_id"].unique()}
     counts: Counter[str] = Counter()
