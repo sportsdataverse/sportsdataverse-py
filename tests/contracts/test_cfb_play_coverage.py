@@ -4,7 +4,7 @@ Fixtures are cut from the public 2024 releases as downloaded on 2026-12-30 (spor
 cfb_schedules and espn_cfb_pbp). schedule.csv keeps five games: Ohio State-Iowa (401628504) and North
 Carolina-Charlotte (401635537), completed with no plays; Georgia-Georgia Tech (401628439), eight overtimes;
 Villanova-Youngstown State (401628580), an FCS game outside the release; and the canceled App State-Liberty
-(401640992). plays.csv is Georgia-Georgia Tech from overtime on, four columns.
+(401640992). plays.csv is Georgia-Georgia Tech from overtime on, five columns.
 """
 
 from pathlib import Path
@@ -55,6 +55,17 @@ def test_an_overtime_side_with_a_snap_is_no_longer_a_gap(released, gaps):
     tech = georgia.with_columns(team_id=pl.lit(59, pl.Int64))
     assert coverage_errors(2024, *released, pl.concat([gaps, tech])) == [
         "2024 401628439: team 59 has a second-overtime snap now"
+    ]
+
+
+def test_a_timeout_or_a_penalty_alone_does_not_fill_an_overtime_side(released, gaps):
+    schedule, plays = released
+    snap = plays.filter((pl.col("period") == 6) & (pl.col("start.pos_team.id") == 59)).head(1)
+    georgia = snap.with_columns(pl.lit(61, pl.Int64).alias("start.pos_team.id"))
+    rows = [georgia.with_columns(pl.lit(kind).alias("type.text")) for kind in ("Timeout", "Penalty")]
+    assert coverage_errors(2024, schedule, pl.concat([plays, *rows]), gaps) == []
+    assert coverage_errors(2024, schedule, pl.concat([plays, georgia]), gaps) == [
+        "2024 401628439: team 61 has a second-overtime snap now"
     ]
 
 

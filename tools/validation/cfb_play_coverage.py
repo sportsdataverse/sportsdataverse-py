@@ -40,7 +40,9 @@ STATUSES = {
     },
     "no_second_ot_snap": {"outside_drives", "cfbd_only", "core_only", "no_source"},
 }
-PLAY_COLUMNS = ["game_id", "period", "start.pos_team.id", "start.down"]
+PLAY_COLUMNS = ["game_id", "period", "start.pos_team.id", "start.down", "type.text"]
+#: Rows that can carry a down and are no snap: a series holding only these is still a gap.
+NOT_A_SNAP = r"(?i)^(?:timeout|end |coin toss|penalty|official)"
 
 
 def known_gaps(path: Path = KNOWN_GAPS) -> pl.DataFrame:
@@ -67,7 +69,9 @@ def coverage_errors(season: int, schedule: pl.DataFrame, plays: pl.DataFrame, ga
     errors += [f"{season} {game}: listed, but it has plays now" for game in sorted((listed & expected) - empty)]
     unknown = set(gaps["game_id"].to_list()) - expected
     errors += [f"{season} {game}: listed, but not a completed FBS game" for game in sorted(unknown)]
-    snaps = plays.filter((pl.col("period") == 6) & pl.col("start.down").is_between(1, 4))
+    snaps = plays.filter(
+        (pl.col("period") == 6) & pl.col("start.down").is_between(1, 4) & ~pl.col("type.text").str.contains(NOT_A_SNAP)
+    )
     series = set(snaps.select("game_id", "start.pos_team.id").iter_rows())
     sides = gaps.filter(pl.col("gap") == "no_second_ot_snap").select("game_id", "team_id").iter_rows()
     errors += [f"{season} {g}: team {t} has a second-overtime snap now" for g, t in sorted(set(sides) & series)]

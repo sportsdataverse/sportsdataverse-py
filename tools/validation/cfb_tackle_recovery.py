@@ -137,7 +137,9 @@ def verdict(parts: dict[str, Row], box: Row) -> tuple[str, list[str]]:
         reasons.append("box totals do not move closer")
     if reasons:
         return "fail", reasons
-    return ("pass", []) if box["players"] else ("not testable", ["ESPN has no defensive box"])
+    if box["players"]:
+        return "pass", []
+    return "not testable", ["the supplement adds nobody" if box["games"] else "ESPN has no defensive box"]
 
 
 def _box_change(games: list[tuple[Row, dict[int, int]]]) -> Row:

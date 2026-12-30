@@ -64,11 +64,12 @@ def _season(recovered: int, disagree: int, wrong: int) -> dict:
 
 
 def test_the_rule_on_the_measured_seasons():
-    box = {"players": 2098, "gap_before": 7617, "gap_after": 1914, "closer": 2080, "further": 18}
+    box = {"games": 800, "players": 2098, "gap_before": 7617, "gap_after": 1914, "closer": 2080, "further": 18}
     none = dict.fromkeys(box, 0)
     assert verdict({"all": _season(45211, 150, 0)}, box) == ("pass", [])  # 2023
     assert verdict({"all": _season(13747, 45, 1)}, none)[0] == "fail"  # 2014: no box, one wrong-team flag
-    assert verdict({"all": _season(13747, 45, 0)}, none)[0] == "not testable"
+    assert verdict({"all": _season(13747, 45, 0)}, none) == ("not testable", ["ESPN has no defensive box"])
+    assert verdict({"all": _season(13747, 45, 0)}, {**none, "games": 700})[1] == ["the supplement adds nobody"]
     assert verdict({"all": _season(0, 0, 0)}, none)[0] == "not testable"  # 2013
     assert verdict({"all": _season(45211, 679, 0)}, box)[0] == "fail"  # just over 1.5%
     assert verdict({"all": _season(45211, 150, 0)}, {**box, "gap_after": 7617})[0] == "fail"
