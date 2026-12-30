@@ -17,7 +17,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 422 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 423 | — |
 
 ## ESPN {#espn}
 
@@ -249,12 +249,13 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_game_stints`](reference/additional/analytics-2#mbb_game_stints)
 - [`mbb_game_units`](reference/additional/analytics-3#mbb_game_units)
 - [`mbb_lineup_seasons`](reference/additional/analytics-3#mbb_lineup_seasons)
+- [`mbb_live_stints`](reference/additional/analytics-3#mbb_live_stints)
 - [`mbb_matchup_stints`](reference/additional/analytics-3#mbb_matchup_stints)
 - [`mbb_official_seasons`](reference/additional/analytics-3#mbb_official_seasons)
 - [`mbb_play_styles`](reference/additional/analytics-3#mbb_play_styles)
 - [`mbb_player_game_expected_box`](reference/additional/analytics-3#mbb_player_game_expected_box)
 - [`mbb_player_on_off`](reference/additional/analytics-3#mbb_player_on_off)
-- [`mbb_player_season_box_rates`](reference/additional/analytics-3#mbb_player_season_box_rates)
+- [`mbb_player_season_box_rates`](reference/additional/analytics-4#mbb_player_season_box_rates)
 - [`mbb_player_season_ranks`](reference/additional/analytics-4#mbb_player_season_ranks)
 - [`mbb_player_shot_zones`](reference/additional/analytics-4#mbb_player_shot_zones)
 - [`mbb_player_war`](reference/additional/analytics-4#mbb_player_war)

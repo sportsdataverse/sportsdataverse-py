@@ -630,7 +630,7 @@ raw columns are unchanged.
 
 **Returns**
 
-One row per (season, team_id) with columns `season, team_id, adj_o, adj_d, adj_em, adj_tempo, raw_o, raw_d, games, rank, adj_em_z`, then `adj_o_blend, adj_d_blend, adj_em_blend, rank_blend` (dense, on `adj_em_blend`) and `prior_games`. A season whose previous season is not released has no prior: `prior_games` 0 and the blend equals the raw rating. Empty input returns that schema with zero rows.
+One row per (season, team_id) with columns `season, team_id, adj_o, adj_d, adj_em, adj_tempo, raw_o, raw_d, games, rank, adj_em_z`, then `adj_o_blend, adj_d_blend, adj_em_blend, rank_blend` (dense, on `adj_em_blend`) and `prior_games`. A season whose previous season is not released has no prior: `prior_games` 0 and the blend equals the raw rating. `rank` is null for a team no chain of games links to the season's largest group of teams (two small schools that met once), since its rating is not on the others' scale. `rank_blend` is null for it too, unless a prior in its group places it. They sort last. Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
@@ -662,7 +662,7 @@ One row per (season, team_id) with columns `season, team_id, adj_o, adj_d, adj_e
 ```python
 from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
 ratings = mbb_team_ratings(2024)
-ratings.sort("rank").head()
+ratings.head()  # best first; an unranked team is last
 ```
 
 ### mbb_transfer_projection {#mbb_transfer_projection}

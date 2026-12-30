@@ -690,6 +690,7 @@ from sportsdataverse.mbb.mbb_game_stints import (
     ncaa_box_events,
     ncaa_stint_rows,
 )
+from sportsdataverse.mbb.mbb_live_stints import mbb_live_stints
 from sportsdataverse.mbb.mbb_lineup_seasons import mbb_lineup_seasons, ncaa_lineup_count_rows
 from sportsdataverse.mbb.mbb_player_on_off import mbb_player_on_off, mbb_player_wowy
 from sportsdataverse.mbb.mbb_play_style import (
