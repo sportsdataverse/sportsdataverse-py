@@ -347,3 +347,28 @@ def test_tracking_durations_must_cover_the_same_game(league):
     for player in side["players"]:
         player["statistics"] = {"minutes": player["statistics"]["minutes"]}
     assert _result(doc, endpoint) == "partial"
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+@pytest.mark.parametrize("defect", ["block", "help", "assist", "missing_points", "missing_fg", "missing_threes"])
+def test_partial_shot_context_does_not_hide_conflicts(league, defect):
+    endpoint = "boxscorematchupsv3"
+    doc = _captured(league, endpoint)
+    stats = doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]["matchups"][0]["statistics"]
+    if defect == "block":
+        stats["matchupBlocks"] = stats["matchupFieldGoalsAttempted"] + 1
+    elif defect == "help":
+        stats["helpBlocks"] = stats["helpFieldGoalsAttempted"] + 1
+    elif defect == "assist":
+        stats["matchupAssists"] = stats["teamPoints"] // 2
+    elif defect == "missing_points":
+        del stats["playerPoints"]
+        stats["teamPoints"] = 0
+    else:
+        prefix = "matchupFieldGoals" if defect == "missing_fg" else "matchupThreePointers"
+        for k in list(stats):
+            if k.startswith(prefix):
+                del stats[k]
+        stats["playerPoints"] = 0
+        stats["matchupFreeThrowsMade"] = stats["matchupFreeThrowsAttempted"] = 1
+    assert _result(doc, endpoint) == ("invalid_blocks" if defect in ("block", "help") else "scoring_conflict")
