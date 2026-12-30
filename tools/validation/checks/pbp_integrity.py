@@ -16,7 +16,11 @@ or why. This check derives one row per game of feed and processing failures:
   * ``garbled_names`` -- regex-fallback player names that ran into the next
     clause ("Jeff Blanchardtackled b", "Smith to the Colo")
 
-Each indicator is counted per season (games, or names for ``garbled_names``)
+Missing identities, ambiguous sequences, missing regulation quarters,
+invalid regulation clocks and final score conflicts also produce game-level
+warnings independent of season ceilings.
+
+Each historical indicator is counted per season (games, or names for ``garbled_names``)
 and compared with a committed ceiling measured from the current published
 data, scaled by how many games the season has now against when it was
 measured (an in-progress season grows every week); a count above the scaled
@@ -136,8 +140,78 @@ def floor_path(dataset: str) -> Path:
 
 
 def _clock_secs() -> pl.Expr:
-    parts = c("clock.displayValue").cast(pl.String).str.extract_groups(r"^(\d{1,2}):(\d{2})$")
-    return parts.struct.field("1").cast(pl.Int64) * 60 + parts.struct.field("2").cast(pl.Int64)
+    parts = c("clock.displayValue").cast(pl.String).str.extract_groups(r"^([0-9]{1,2}):([0-5][0-9])$")
+    seconds = parts.struct.field("1").cast(pl.Int64) * 60 + parts.struct.field("2").cast(pl.Int64)
+    return pl.when(seconds <= 900).then(seconds)
+
+
+def feed_issues(frame: pl.DataFrame) -> pl.DataFrame:
+    """Game-level structural issues, including on release projections without enrichment flags."""
+    period = c("period") if "period" in frame else c("period.number")
+    regulation = period.is_in([1, 2, 3, 4])
+    order = c("game_play_number")
+    invalid_order = order.has_nulls() | (order.min() != 1) | (order.max() != pl.len()) | (order.n_unique() != pl.len())
+    if frame.schema["game_play_number"].is_float():
+        invalid_order |= ((order != order.floor()) | ~order.is_finite()).any()
+    elif not frame.schema["game_play_number"].is_integer():
+        invalid_order = pl.lit(True)
+    invalid_keys = []
+    for key in ("game_id", "season", "id"):
+        value = c(key)
+        if frame.schema[key].is_integer():
+            invalid_keys.append(value.fill_null(0) <= 0)
+        elif frame.schema[key].is_float():
+            invalid_keys.append((value.fill_null(0) <= 0) | ~value.is_finite() | (value != value.floor()))
+        else:
+            invalid_keys.append(value.cast(pl.String).str.strip_chars().fill_null("") == "")
+    checks = [
+        ((c("season").n_unique() != 1) | pl.any_horizontal(invalid_keys).any()).alias("invalid_identity"),
+        invalid_order.alias("invalid_sequence"),
+        (period.has_nulls() | (period.filter(regulation).n_unique() != 4)).alias("missing_period"),
+        (regulation & _clock_secs().is_null()).any().alias("invalid_clock"),
+    ]
+    scores = [("homeScore", "homeFinalScore"), ("awayScore", "awayFinalScore")]
+    if any(key in frame for pair in scores for key in pair):
+        if all(key in frame for pair in scores for key in pair):
+            # An ambiguous ending is a sequence problem. Never select a winner by file order.
+            end = order == order.max()
+            known_end = ~order.has_nulls() & (end.sum() == 1)
+            conflict = pl.any_horizontal(
+                [
+                    (c(final).drop_nulls().n_unique() != 1)
+                    | c(score).filter(end).first().ne_missing(c(final).drop_nulls().first())
+                    for score, final in scores
+                ]
+            )
+            checks.append((known_end & conflict).alias("final_score"))
+        else:
+            checks.append(pl.lit(True).alias("final_score"))
+    return frame.group_by("game_id").agg(checks).sort("game_id")
+
+
+def _feed_findings(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
+    required = {"game_id", "season", "id", "game_play_number", "clock.displayValue"}
+    if not required.issubset(frame.columns) or not {"period", "period.number"}.intersection(frame.columns):
+        return []
+    issues = feed_issues(frame)
+    findings = []
+    for indicator in issues.columns[1:]:
+        affected = issues.filter(indicator)
+        if affected.height:
+            findings.append(
+                Finding(
+                    "pbp_integrity",
+                    Severity.WARN,
+                    ctx.domain,
+                    dataset,
+                    f"{affected.height} game(s) with {indicator}",
+                    locator={"indicator": indicator},
+                    actual=affected.height,
+                    needs_judgment=True,
+                    sample=affected.select("game_id").head(_EXAMPLES).to_dicts(),
+                )
+            )
+    return findings
 
 
 def game_indicators(frame: pl.DataFrame) -> pl.DataFrame:
@@ -192,7 +266,7 @@ def game_indicators(frame: pl.DataFrame) -> pl.DataFrame:
             plays=pl.len(),
             flagless_share=1.0 - c("__flagged").mean(),
             duplicate_rows=(pl.len() - c("id").n_unique()).cast(pl.Int64),
-            zero_clock_share=(c("__secs") == 0).sum() / c("__secs").count(),
+            zero_clock_share=pl.when(c("__secs").count() > 0).then((c("__secs") == 0).sum() / c("__secs").count()),
             max_period=c("period").max(),
             q4_last_secs=c("__secs").filter(q4).min(),
             down_skips=c("__skip").sum().cast(pl.Int64),
@@ -241,8 +315,8 @@ def season_counts(games: pl.DataFrame) -> pl.DataFrame:
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Report integrity counts above their committed ceilings, plus hard failures as INFO.
 
-    Skips (returning an empty list) when the ceilings file is absent or a
-    required column is missing.
+    Structural warnings use the feed columns alone. Season ceilings require
+    the full enriched frame and a committed ceilings file.
 
     Args:
         dataset: Registered dataset name.
@@ -264,14 +338,16 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             pbp_integrity.run("cfb_pbp", frame, ctx)
     """
     fp = floor_path(dataset)
-    if not fp.exists() or any(col not in frame.columns for col in _REQUIRED):
+    if not fp.exists() and dataset != "cfb_pbp":
         return []
+    findings = _feed_findings(dataset, frame, ctx)
+    if not fp.exists() or any(col not in frame.columns for col in _REQUIRED):
+        return findings
     snapshot = json.loads(fp.read_text(encoding="utf-8"))
     ceilings, measured_games = snapshot.get("ceilings", {}), snapshot.get("games", {})
     frac = ctx.thresholds.get("pbp_integrity_tolerance_frac", 0.1)
     games = game_indicators(frame)
     games_now = dict(games.group_by("season").len().iter_rows())
-    findings: list[Finding] = []
     for row in season_counts(games).to_dicts():
         examples = ", ".join(str(g) for g in row["game_ids"])
         ceiling = ceilings.get(row["indicator"], {}).get(str(row["season"]))
@@ -362,7 +438,9 @@ def _report(dataset: str, out: str) -> int:
 
     frame, _ = resolve(dataset)
     games = game_indicators(frame)
-    flagged = games.filter(pl.any_horizontal(list(INDICATORS.values())))
+    issues = feed_issues(frame)
+    games = games.join(issues, on="game_id", how="left", nulls_equal=True)
+    flagged = games.filter(pl.any_horizontal([*INDICATORS.values(), *issues.columns[1:]]))
     flagged.write_parquet(out)
     print(f"wrote {out}: {flagged.height:,} flagged games of {games.height:,}")
     return 0

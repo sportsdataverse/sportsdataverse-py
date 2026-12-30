@@ -1,0 +1,1 @@
+- **Validation:** Verify football snapshot comparisons and cross-sport release evidence. (#2261)

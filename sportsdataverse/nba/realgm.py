@@ -291,6 +291,10 @@ def _tables(html: str, min_rows: int = 1) -> list[pl.DataFrame]:
     RealGM pages carry a small nav / filter / legend table ahead of the real data table,
     which ``min_rows`` filters out. The counterpart of hoopR's ``.realgm_tables()``.
     """
+    # The HTML parser repairs unclosed tables, so a truncated response can
+    # otherwise look like an ordinary leaderboard with fewer rows.
+    if html and len(re.findall(r"<table\b", html, re.I)) > len(re.findall(r"</table\s*>", html, re.I)):
+        logging.getLogger(__name__).warning("RealGM page has an unclosed table, results may be incomplete")
     frames = html_tables(html, min_rows=min_rows)
     return [frame for frame in frames.values() if isinstance(frame, pl.DataFrame)]
 
@@ -1300,9 +1304,11 @@ def _parse_transactions(html: str) -> pl.DataFrame:
 def _parse_date(text: str) -> date | None:
     """Parse RealGM's ``"Aug 26, 2026"`` heading; ``None`` when it is not a date."""
     cleaned = " ".join((text or "").split()).replace(" ,", ",")
-    for fmt in ("%b %d, %Y", "%B %d, %Y"):
-        try:
-            return datetime.strptime(cleaned, fmt).date()
-        except ValueError:
-            continue
-    return None
+    try:
+        return datetime.strptime(cleaned, "%b %d, %Y").date()
+    except ValueError:
+        pass
+    try:
+        return datetime.strptime(cleaned, "%B %d, %Y").date()
+    except ValueError:
+        return None

@@ -1815,6 +1815,7 @@
       "tools/validation/checks/sweep.py",
       "tools/validation/cli.py",
       "tools/validation/college_release.py",
+      "tools/validation/diamond_review.py",
       "tools/validation/football_preflight.py",
       "tools/validation/lint/leakage_python.py",
       "tools/validation/lint/leakage_r.py",

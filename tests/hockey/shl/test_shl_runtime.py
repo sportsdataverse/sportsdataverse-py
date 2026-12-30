@@ -151,8 +151,9 @@ def test_old_layout_key_still_resolves(served):
 def test_ssgt_helper_and_bad_season(served):
     assert rt.shl_ssgt_uuid(2026) == "iuzqg7dqk9"
     assert rt.shl_ssgt_uuid(2025) == "qeb-73qtP8d19"
-    with pytest.raises(ValueError, match="END year"):
-        rt.shl_ssgt_uuid("twenty")
+    for bad in ("twenty", 2026.5, True, float("inf")):
+        with pytest.raises(ValueError, match="END year"):
+            rt.shl_ssgt_uuid(bad)
 
 
 # --------------------------------------------------------------------------- refusals

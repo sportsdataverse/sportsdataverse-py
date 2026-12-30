@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import polars as pl
@@ -50,7 +51,7 @@ def snapshot(root: Path, *, college_only: bool = False) -> dict:
             assets[key] = {"sha256": pins[key], "rows": record["rows"], "errors": {}}
         elif record["severity"] == "error":
             locator = record["locator"]
-            name = locator.get("rule") or locator["column"]
+            name = locator.get("rule") or locator.get("column") or "dataset"
             label = f"{record['check']}/{name}"
             errors = assets[key]["errors"]
             if label in errors:
@@ -65,10 +66,49 @@ def snapshot(root: Path, *, college_only: bool = False) -> dict:
     return assets
 
 
+def _unique(pairs: list[tuple[str, object]]) -> dict:
+    data = dict(pairs)
+    if len(data) != len(pairs):
+        raise ValueError("duplicate snapshot field")
+    return data
+
+
+def _validate_assets(assets: dict) -> None:
+    if not isinstance(assets, dict) or not assets:
+        raise ValueError("empty or invalid release snapshot")
+    for key, record in assets.items():
+        dataset, _, asset = key.partition("/")
+        if dataset not in RELEASES or not re.fullmatch(rf"{RELEASES[dataset][1]}_[0-9]{{4}}[.]parquet", asset):
+            raise ValueError(f"unexpected release key {key}")
+        if (
+            not isinstance(record, dict)
+            or not isinstance(record.get("sha256"), str)
+            or not re.fullmatch("[a-f0-9]{64}", record["sha256"])
+        ):
+            raise ValueError(f"invalid release digest for {key}")
+        if type(record.get("rows")) is not int or record["rows"] <= 0:
+            raise ValueError(f"invalid row count for {key}")
+        if not isinstance(record.get("errors"), dict) or any(
+            not label.strip()
+            or not isinstance(detail, dict)
+            or (
+                "sample" not in detail
+                or (
+                    not isinstance(detail["sample"], list)
+                    and not (label.startswith("schema_contract/") and detail["sample"] is None)
+                )
+            )
+            or not isinstance(detail.get("message"), str)
+            or "violations" not in detail
+            for label, detail in record["errors"].items()
+        ):
+            raise ValueError(f"invalid errors for {key}")
+
+
 def compare(before: dict, after: dict) -> list[dict]:
     """Never call a missing season or a shorter file a successful repair."""
-    if not before or not after:
-        raise ValueError("empty release snapshot")
+    _validate_assets(before)
+    _validate_assets(after)
     changes = []
     for key in sorted(before.keys() | after.keys()):
         old, new = before.get(key), after.get(key)
@@ -76,7 +116,10 @@ def compare(before: dict, after: dict) -> list[dict]:
             continue
         record = {"asset": key, "before": old and old["sha256"], "after": new and new["sha256"]}
         if not old or not new:
-            changes.append(dict(record, status="added" if new else "missing"))
+            evidence = new if new else old
+            changes.append(
+                dict(record, status="added" if new else "missing", rows=evidence["rows"], errors=evidence["errors"])
+            )
             continue
         delta = new["rows"] - old["rows"]
         if old["sha256"] == new["sha256"]:
@@ -256,7 +299,7 @@ def main() -> None:
     if args.college_error_keys:
         result["college_error_keys"] = _college_error_keys(args.root, current)
     if args.before:
-        prior = json.loads(args.before.read_bytes())
+        prior = json.loads(args.before.read_bytes(), object_pairs_hook=_unique)
         if not args.college_only and prior.get("scope") == "cfb_model_pbp":
             parser.error("Cannot compare a college-only snapshot to all releases")
         assets = prior["assets"]

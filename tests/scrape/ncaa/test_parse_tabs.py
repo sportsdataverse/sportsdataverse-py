@@ -132,3 +132,14 @@ def test_box_only_capture_retains_linescore_and_all_family_keys(tmp_path):
     assert len(record["linescore"]) == 4
     assert all(row["contest_id"] == "385627" for row in record["linescore"])
     assert all(record[family] == [] for family in PER_GAME_FAMILIES if family != "linescore")
+
+
+def test_malformed_period_score_preserves_the_other_linescore_rows(tmp_path):
+    box = BUNDLE["pages"]["box_score"]
+    assert box.count(">22<") == 1
+    good = parse_bundle(dict(BUNDLE, pages={"box_score": box}), league="wbb", root=tmp_path)
+    damaged = dict(BUNDLE, pages={"box_score": box.replace(">22<", ">?<")})
+    rows = parse_bundle(damaged, league="wbb", root=tmp_path)["linescore"]
+    assert len(rows) == 4 and good["linescore"][0]["points"] == 22
+    assert rows[0] == {**good["linescore"][0], "points": None}
+    assert rows[1:] == good["linescore"][1:]

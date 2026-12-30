@@ -55,7 +55,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Union
+from typing import Any, TypeAlias
 from collections.abc import Callable, Iterable, Mapping, Sequence
 
 import pandas as pd
@@ -80,7 +80,7 @@ __all__ = [
     "parse_nationalleague_team_stats",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 
 _CODES: dict[str, pl.DataType] = {"s": pl.String(), "i": pl.Int64(), "f": pl.Float64(), "b": pl.Boolean()}
 
@@ -139,14 +139,16 @@ def _infer(name: str, values: Sequence[Any]) -> pl.DataType:
 
 def _integer_cell(value: Any) -> int | None:
     """Accept integral numbers and signed decimal strings without truncating fractions."""
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value) if value.is_integer() else None
-    if isinstance(value, str):
-        text = value.strip()
-        return int(text) if re.fullmatch(r"-?\d+", text) else None
-    return None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, str) and value.strip().removeprefix("-").isdecimal():
+        try:
+            value = int(value)
+        except ValueError:
+            return None
+    return value if isinstance(value, int) and -(1 << 63) <= value < (1 << 63) else None
 
 
 def _text_cell(value: Any) -> str:

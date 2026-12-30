@@ -516,3 +516,87 @@ def test_roster_gap_invalidates_only_the_affected_side(tmp_path: Path, scored: b
         gap = findings["player_box." + key]
         assert gap["unverified_sides"] == 1
         assert gap["mismatched_sides"] == 0
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_partial_shot_lines_still_bound_the_final(tmp_path, league):
+    args = _bundle(tmp_path, league)
+    path = args[2] / "team_box.parquet"
+    teams = pl.read_parquet(path).drop("three_point_field_goals_made")
+    teams.with_columns(team_score=pl.lit(0)).write_parquet(path)
+    low = audit(*args)["findings"]["team_box.outside_scoring_bounds"]
+    assert low["rows"] == 4 and all(r["observed"] < r["expected"] for r in low["examples"])
+    teams.with_columns(team_score=pl.lit(999)).write_parquet(path)
+    high = audit(*args)["findings"]["team_box.outside_scoring_bounds"]
+    assert high["rows"] == 4 and all(r["observed"] > r["expected"] for r in high["examples"])
+
+
+def test_missing_makes_do_not_allow_half_a_basket(tmp_path):
+    args = _bundle(tmp_path)
+    path = args[2] / "player_box.parquet"
+    players = pl.read_parquet(path)
+    changed = (pl.col("points") > 0) & ~pl.col("did_not_play")
+    players.with_columns(
+        field_goals_made=pl.when(~changed).then("field_goals_made"),
+        points=pl.when(changed).then(pl.col("points") + 1).otherwise("points"),
+    ).write_parquet(path)
+    gap = audit(*args)["findings"]["player_box.odd_field_goal_points"]
+    assert gap["rows"] == players.filter(changed).height > 0
+    assert all(r["observed"] % 2 == 1 for r in gap["examples"])
+
+
+def test_assists_cannot_include_the_players_own_makes(tmp_path):
+    args = _bundle(tmp_path)
+    player_path, team_path = (args[2] / f"{name}_box.parquet" for name in ("player", "team"))
+    players, teams = pl.read_parquet(player_path), pl.read_parquet(team_path)
+    scorer = players.filter(pl.col("field_goals_made") > 0).row(0, named=True)
+    side = (pl.col("game_id") == scorer["game_id"]) & (pl.col("team_id") == scorer["team_id"])
+    made = teams.filter(side)["field_goals_made"].item()
+    players.with_columns(
+        assists=pl.when(~side)
+        .then("assists")
+        .when(pl.col("athlete_id") == scorer["athlete_id"])
+        .then(made)
+        .otherwise(0)
+    ).write_parquet(player_path)
+    teams.with_columns(assists=pl.when(side).then(made).otherwise("assists")).write_parquet(team_path)
+    findings = audit(*args)["findings"]
+    assert "player_box.assists" not in findings and "team_box.assists_above_makes" not in findings
+    gap = findings["player_box.assists_above_teammate_makes"]
+    assert gap["rows"] == 1
+    assert gap["examples"][0]["expected"] == made - scorer["field_goals_made"]
+
+
+def test_known_points_can_already_exceed_the_final_with_a_missing_line(tmp_path):
+    args = _bundle(tmp_path)
+    path = args[2] / "player_box.parquet"
+    players = pl.read_parquet(path)
+    side = (pl.col("team_id") == 338) & ~pl.col("did_not_play")
+    first, second = players.filter(side)["athlete_id"].head(2).to_list()
+    players.with_columns(
+        points=pl.when(side & (pl.col("athlete_id") == first))
+        .then(None)
+        .when(side & (pl.col("athlete_id") == second))
+        .then(999)
+        .otherwise("points")
+    ).write_parquet(path)
+    findings = audit(*args)["findings"]
+    assert findings["player_box.points"]["unverified_sides"] == 1
+    excess = findings["player_box.known_points_above_final"]
+    assert excess["rows"] == 1 and excess["examples"][0]["observed"] >= 999
+
+
+def test_unrostered_participant_invalidates_only_their_side(tmp_path):
+    args = _bundle(tmp_path, rosters=True)
+    players = pl.read_parquet(args[2] / "player_box.parquet")
+    path = args[2] / "game_rosters.parquet"
+    keys = ["game_id", "team_id", "athlete_id"]
+    absent = (
+        players.filter(~pl.col("did_not_play") & (pl.col("points") == 0)).select(pl.col(keys).cast(pl.Int64)).head(1)
+    )
+    roster = pl.read_parquet(path).with_columns(pl.col(keys).cast(pl.Int64))
+    roster.join(absent, on=keys, how="anti").write_parquet(path)
+    findings = audit(*args)["findings"]
+    assert findings["game_rosters.missing_player"]["rows"] == 1
+    for key in ("points", "field_goals_made", "assists"):
+        assert findings["player_box." + key]["unverified_sides"] == 1

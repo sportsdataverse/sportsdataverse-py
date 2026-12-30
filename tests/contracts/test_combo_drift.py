@@ -107,3 +107,87 @@ def test_empty_snapshot_reports_instead_of_flagging_every_row(tmp_path, monkeypa
     assert len(findings) == 1
     assert "no combinations" in findings[0].message
     assert findings[0].metric is None  # not a per-combination count
+
+
+@pytest.fixture
+def history(tmp_path, monkeypatch):
+    """Decode the first observed signatures of the published 22-season inventory."""
+    snapshot = combo_drift.load_snapshot("cfb_pbp")
+    rows = []
+    for signature, counts in list(snapshot["combos"].items())[:3]:
+        label, *bits = signature.split("|")
+        row = {field: bit == "1" for field, bit in zip(snapshot["flags"], bits, strict=True)}
+        rows.append({"type.text": label, "season": counts["first"], **row})
+    monkeypatch.setattr(combo_drift, "_SNAPSHOT_DIR", tmp_path)
+    path = combo_drift.snapshot_path("cfb_pbp")
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    return pl.DataFrame(rows), snapshot, path
+
+
+def test_missing_type_and_empty_captures_warn_instead_of_passing(history):
+    frame, _, _ = history
+    assert combo_drift.run("cfb_pbp", frame, _ctx()) == []
+    (missing,) = combo_drift.run("cfb_pbp", frame.drop("type.text"), _ctx())
+    assert missing.locator["missing_columns"] == ["type.text"]
+    (empty,) = combo_drift.run("cfb_pbp", frame.clear(), _ctx())
+    assert "empty play frame" in empty.message
+
+
+@pytest.mark.parametrize("damage", ["count", "span", "signature", "flags", "source", "duplicate"])
+def test_damaged_inventory_cannot_masquerade_as_drift(history, damage):
+    frame, snapshot, path = history
+    key = next(iter(snapshot["combos"]))
+    row = snapshot["combos"][key]
+    if damage == "count":
+        row["n"] += 1
+    elif damage == "span":
+        row["first"] = row["last"] + 1
+    elif damage == "signature":
+        snapshot["combos"][key[:-1] + "2"] = snapshot["combos"].pop(key)
+    elif damage == "flags":
+        snapshot["flags"].reverse()
+    elif damage == "source":
+        snapshot["dataset"] = "nfl_pbp"
+    raw = json.dumps(snapshot)
+    if damage == "duplicate":
+        raw = '{"n_rows": 1,' + raw[1:]
+    path.write_text(raw, encoding="utf-8")
+    (problem,) = combo_drift.run("cfb_pbp", frame, _ctx())
+    assert problem.metric is None and "comparison skipped" in problem.message
+
+
+def test_damaged_flags_and_valid_new_plays_are_both_visible(history):
+    frame, snapshot, path = history
+    key = next(iter(snapshot["combos"]))
+    snapshot["n_rows"] -= snapshot["combos"].pop(key)["n"]
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    damaged = frame.with_columns(
+        rush=pl.when(pl.int_range(pl.len()) == 1).then(2).otherwise(pl.col("rush").cast(pl.Int64))
+    )
+    invalid, drift = combo_drift.run("cfb_pbp", damaged, _ctx())
+    assert invalid.locator == {"invalid_rows": 1, "invalid_columns": ["rush"]}
+    assert drift.metric == 1 and drift.sample[0]["combo"] == key
+    with pytest.raises(ValueError, match="malformed"):
+        combo_drift.build_snapshot("cfb_pbp", damaged)
+
+
+def test_drift_samples_distinguish_new_play_types_from_new_flag_sets(history):
+    frame, snapshot, path = history
+    for key in list(snapshot["combos"])[:2]:
+        snapshot["n_rows"] -= snapshot["combos"].pop(key)["n"]
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    (result,) = combo_drift.run("cfb_pbp", frame, _ctx())
+    (again,) = combo_drift.run("cfb_pbp", frame.reverse(), _ctx())
+    assert result.sample == again.sample
+    assert [entry["new_type"] for entry in result.sample] == [True, False]
+    assert result.sample[0]["first"] == result.sample[0]["last"] == 2009
+
+
+def test_partial_refresh_preserves_committed_history(history, monkeypatch):
+    from tools.validation import registry
+
+    frame, _, path = history
+    original = path.read_bytes()
+    monkeypatch.setattr(registry, "resolve", lambda dataset: (frame, _ctx()))
+    assert combo_drift._refresh("cfb_pbp") == 3
+    assert path.read_bytes() == original
