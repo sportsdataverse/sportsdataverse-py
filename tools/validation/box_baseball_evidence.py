@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+import re
 
 import polars as pl
 
@@ -201,6 +202,47 @@ def _outcome_evidence(side: pl.DataFrame, flags: list[str]) -> dict:
     return {"valid_pitch_counts": observed, "issues": issues, "play_number_sample": samples}
 
 
+def _steals(side: pl.DataFrame, credit: dict, flags: list[str]) -> dict:
+    """Locate runner wording independently of the primary event. Never infer a player."""
+    markers = {
+        "sb": re.compile(r"(?i)\bstole\s+(?:second|third|home)\b"),
+        "cs": re.compile(r"(?i)\bcaught\s+stealing\b"),
+    }
+    missing = side.filter(pl.col("description").fill_null("").str.strip_chars() == "").height
+    result = {}
+    for stat, pattern in markers.items():
+        total = secondary = multiple = unlinked = 0
+        sample: list[int] = []
+        for row in side.iter_rows(named=True):
+            clauses = row["description"].split("; ")
+            counts = [len(pattern.findall(text)) for text in clauses]
+            observed = sum(counts)
+            marked = row["play_type"] == ("stolen_base" if stat == "sb" else "caught_stealing")
+            if marked and not observed:
+                unlinked += 1
+            if observed or marked:
+                total += observed
+                secondary += sum(counts[1:])
+                multiple += int(observed > 1)
+                if row["_citable"] and len(sample) < 5:
+                    sample.append(row["play_number"])
+        differences = {}
+        for source in ("rebuilt", "official"):
+            recorded = credit["stats"][stat][source + "_player_sum"]
+            differences[source] = None if missing or unlinked or recorded is None else total - recorded
+        if missing or unlinked or any(delta != 0 for delta in differences.values()):
+            flags.append(f"Review {stat} descriptions against player lines")
+        result[stat] = dict(
+            mentions=total,
+            secondary=secondary,
+            multi_credit_plays=multiple,
+            marked_without_wording=unlinked,
+            play_number_sample=sample,
+            mentions_minus_players=differences,
+        )
+    return {"missing_descriptions": missing, **result}
+
+
 def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     """Compare player credits within one school and contest. Paired diagnostics list rebuilt first."""
     game = plays.filter(pl.col("contest_id") == example["game_id"])
@@ -261,6 +303,7 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         **counts,
         "batting_credit": credit,
         "run_evidence": run_evidence,
+        "runner_evidence": _steals(side, credit, flags),
         "outcome_evidence": _outcome_evidence(side, flags),
         "bunt_choices_on_differing_lines": relevant.height,
         "bunt_play_number_sample": sample,

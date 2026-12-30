@@ -93,6 +93,26 @@ def _offsets(rows: pl.DataFrame) -> dict[str, int]:
     )
 
 
+def _cases(rows: pl.DataFrame) -> dict[str, dict[str, dict]]:
+    """One witness per direction and stat. Keep source keys verbatim in JSON only."""
+    result: dict[str, dict[str, dict]] = {}
+    keys = ["game_id", "team_id"]
+    if "player_id" in rows:
+        keys.append("player_id")
+    measured = rows.filter(pl.col("kind") == "difference")
+    if measured.select(*keys, "stat").is_duplicated().any():
+        raise ValueError("duplicate measurement")
+    for row in measured.sort(keys).iter_rows(named=True):
+        left, right = int(Decimal(row["official"])), int(Decimal(row["rebuilt"]))
+        delta = right - left
+        direction = "above" if delta > 0 else "below"
+        case = result.setdefault(row["stat"], {})
+        # Sorting by all identity fields makes ties independent of parquet order.
+        if direction not in case or abs(delta) > abs(case[direction]["gap"]):
+            case[direction] = {**{key: str(row[key]) for key in keys}, "official": left, "rebuilt": right, "gap": delta}
+    return result
+
+
 def _levels(source: str) -> tuple[str, ...]:
     return ("player",) if source == "ESPN NFL players" else ("team", "player")
 
@@ -159,6 +179,7 @@ def _summary(
                     impact=impact,
                     differences=movement,
                     opposing=opposing,
+                    cases=_cases(rows) if receipt is not None else {},
                 )
                 checked += 1
                 affected += int(total > 0)

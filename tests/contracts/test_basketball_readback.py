@@ -815,3 +815,22 @@ def test_womens_clock_bounds_are_season_aware(league, year, first_quarters):
     assert not findings
     _check_play_clocks(findings, plays, league, first_quarters)
     assert findings["pbp.clock_bounds"]["rows"] > 0
+
+
+def test_individual_markers_with_scoreboard_evidence(tmp_path):
+    plan, schedule, root = _bundle(tmp_path, "wbb")
+    audit_steps = audit(plan, schedule, root)["score_transitions"]["markers"]
+    assert audit_steps["rows"] == 62
+    assert audit_steps["reasons"] == dict(no_change=1, unmarked_score=34, wrong_side=2, wrong_value=4, correction=22)
+    first = audit_steps["sample"][0]
+    assert first["game_id"] == 401806600 and first["game_play_number"] == 38 and first["unmarked_score"]
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    plays.filter((pl.col("game_play_number") != 37) | (pl.col("game_id") != 401806600)).write_parquet(path)
+    fewer = audit(plan, schedule, root)["score_transitions"]["markers"]
+    assert fewer["reasons"]["unmarked_score"] == 33
+    plays.drop("scoring_play").write_parquet(path)
+    assert audit(plan, schedule, root)["score_transitions"]["markers"] == {
+        "status": "unavailable",
+        "missing": ["scoring_play"],
+    }

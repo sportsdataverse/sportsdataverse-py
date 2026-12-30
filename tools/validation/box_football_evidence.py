@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from collections import Counter
+from decimal import Decimal
+
+from tools.validation.box_audit import verified_detail
 
 import polars as pl
 
@@ -246,3 +249,42 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
         "repeated_play_id_rows": repeated,
         "flags": flags,
     }
+
+
+def receiving_review(summary: dict, detail: bytes) -> dict:
+    """Rank observed player discrepancies by game and side in a verified weekly table.
+
+    Opposing changes may point to lateral or scorer attribution. A zero net
+    among measured rows does not establish team parity or suggest a repair.
+    """
+    rows, _ = verified_detail(summary, detail, "player", "ESPN NFL players-player")
+    differences = rows.filter((pl.col("stat") == "rec_yards") & (pl.col("kind") == "difference"))
+    by_side: dict[tuple, dict] = {}
+    for game, team, player, official, rebuilt in differences.select(
+        "game_id", "team_id", "player_id", "official", "rebuilt"
+    ).iter_rows():
+        values = by_side.setdefault((game, team), {})
+        if player in values:
+            raise ValueError("repeated NFL receiving discrepancy")
+        values[player] = int(Decimal(rebuilt)) - int(Decimal(official))
+    cases = []
+    for (game, team), values in by_side.items():
+        net = sum(values.values())
+        absolute = sum(map(abs, values.values()))
+        cases.append(
+            dict(
+                game_id=game,
+                team_id=team,
+                net=net,
+                absolute=absolute,
+                offset_yards=(absolute - abs(net)) // 2,
+                players=[dict(player_id=k, delta=values[k]) for k in sorted(values)],
+            )
+        )
+    cases.sort(key=lambda c: (-c["absolute"], c["game_id"], c["team_id"]))
+    return dict(
+        cases=cases,
+        absolute=sum(c["absolute"] for c in cases),
+        net=sum(c["net"] for c in cases),
+        measured_differences=differences.height,
+    )

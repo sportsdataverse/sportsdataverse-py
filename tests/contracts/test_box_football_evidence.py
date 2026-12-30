@@ -220,3 +220,26 @@ def test_credit_position_corroboration(plays, field, value, issue):
     assert report["credit_context"]["supported_rows"] == 0
     penalty = football(changed.with_columns(isPenalty=pl.lit(True)), RECEIVER)
     assert penalty["credit_context"]["issues"] == {"gain_not_comparable": 1}
+
+
+def test_rank_receiving_credits_without_cancelling_opposing_gains(plays, tmp_path):
+    from tools.validation.box_audit import review
+    from tools.validation.box_football_evidence import receiving_review
+
+    _, box = espn_nfl_box(plays)
+    actor = pl.col("player_id")
+    damaged = box.with_columns(
+        rec_yards=pl.col("rec_yards") + pl.when(actor == 4430878).then(-13).when(actor == 3912547).then(13).otherwise(0)
+    )
+    review(tmp_path, "ESPN NFL players", "player", damaged, box, ["rec_yards"])
+    table = tmp_path / "ESPN NFL players-player.parquet"
+    summary = json.loads(table.with_suffix(".json").read_bytes())
+    result = receiving_review(summary, table.read_bytes())
+    assert result["absolute"] == 26 and result["net"] == 0
+    assert result["measured_differences"] == 2
+    (case,) = result["cases"]
+    assert case["game_id"] == 401872656 and case["team_id"] == 26
+    assert case["offset_yards"] == 13
+    assert case["players"] == [dict(player_id=3912547, delta=13), dict(player_id=4430878, delta=-13)]
+    with pytest.raises(ValueError, match="digest"):
+        receiving_review(dict(summary, sha256=""), table.read_bytes())

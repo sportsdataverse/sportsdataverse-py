@@ -583,7 +583,37 @@ def _score_credits(games: pl.DataFrame, plays: pl.DataFrame) -> dict:
     }
 
 
-def _score_transitions(plays: pl.DataFrame) -> dict:
+def _marked_steps(changes: pl.DataFrame, games: pl.DataFrame) -> dict:
+    """Check scoring tags only against adjacent, unambiguous scoreboard observations."""
+    missing = {"scoring_play", "score_value"} - set(changes.columns)
+    if missing:
+        return {"status": "unavailable", "missing": sorted(missing)}
+    panel = changes.join(games.select("game_id", "home_id", "away_id"), on="game_id").sort(
+        "game_id", "game_play_number"
+    )
+    home, away = pl.col("home_change"), pl.col("away_change")
+    normal = (home.is_between(1, 3) & (away == 0)) | (away.is_between(1, 3) & (home == 0))
+    flat = (home == 0) & (away == 0)
+    tagged = pl.col("scoring_play")
+    side = pl.when(home > 0).then("home_id").otherwise("away_id")
+    reasons = {
+        "no_change": tagged & flat,
+        "unmarked_score": ~tagged & normal,
+        "wrong_side": tagged & normal & pl.col("team_id").is_not_null() & (pl.col("team_id") != side),
+        "wrong_value": tagged & normal & pl.col("score_value").is_not_null() & (pl.col("score_value") != home + away),
+        "correction": tagged & ~(flat | normal),
+    }
+    review = panel.filter(pl.any_horizontal(*reasons.values())).with_columns(**reasons)
+    return {
+        "rows": review.height,
+        "reasons": {key: int(review[key].sum()) for key in reasons},
+        "sample": review.select(*_SIDE, "id", "game_play_number", "score_value", "home_change", "away_change", *reasons)
+        .head(10)
+        .to_dicts(),
+    }
+
+
+def _score_transitions(plays: pl.DataFrame, games: pl.DataFrame) -> dict:
     """Locate feed corrections separately from terminal score agreement.
 
     Never bridge a gap, duplicate ordinal, missing score or game boundary.
@@ -591,7 +621,8 @@ def _score_transitions(plays: pl.DataFrame) -> dict:
     order = "game_play_number"
     keys = ["game_id", order]
     scores = ["home_score", "away_score"]
-    frame = plays.select(*keys, "id", *scores).sort(keys)
+    fields = [*keys, "id", *scores]
+    frame = plays.select(*fields, "team_id", *(k for k in ("scoring_play", "score_value") if k in plays)).sort(keys)
     usable = (
         ~pl.struct(keys).is_duplicated() & pl.all_horizontal(pl.col(keys) > 0) & pl.all_horizontal(pl.col(scores) >= 0)
     ).fill_null(False)
@@ -615,7 +646,8 @@ def _score_transitions(plays: pl.DataFrame) -> dict:
         "rows": review.height,
         "games": review["game_id"].n_unique(),
         "reasons": {key: int(review[key].sum()) for key in reasons},
-        "sample": review.head(10).to_dicts(),
+        "sample": review.select(*fields, "home_change", "away_change", *reasons).head(10).to_dicts(),
+        "markers": _marked_steps(changes, games),
     }
 
 
@@ -776,7 +808,7 @@ def audit(
         skipped_clock_checks=skipped_clocks,
         checks=checks,
         findings=findings,
-        score_transitions=_score_transitions(data["pbp"]),
+        score_transitions=_score_transitions(data["pbp"], games),
         score_credits=_score_credits(games, data["pbp"]),
         rosters_checked="rosters" in checks,
         mirrors_checked=mirrors is not None,
