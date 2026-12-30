@@ -22,7 +22,8 @@ matching (the chart plots FGs only) and pass through NA-filled. Row
 count and per-game row order are preserved; the explicit `shot_dist`
 carry-through is fork-skew fix #11 (wbigballR's unexported copy drops
 it). Works identically for the WBB extension — feed it quarter-model
-pbp + shots frames.
+pbp + shots frames. If a chart result is unknown, other shots in that
+second require a unique team and player match as well as a known result.
 
 **Parameters**
 
