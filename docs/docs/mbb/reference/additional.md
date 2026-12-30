@@ -412,12 +412,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_game_stints](additional/analytics-2.md#mbb_game_stints) | College game stints: per player and game, every stretch on the floor with its clock, points and possessions. |
 | [mbb_game_units](additional/analytics-3.md#mbb_game_units) | College in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones. |
 | [mbb_lineup_seasons](additional/analytics-3.md#mbb_lineup_seasons) | College lineup seasons: 2-, 3- and 5-man units with ratings, four factors and shot zones. |
+| [mbb_live_stints](additional/analytics-3.md#mbb_live_stints) | Every player's stretches on the floor so far in a men's college game, from ESPN's plays. |
 | [mbb_matchup_stints](additional/analytics-3.md#mbb_matchup_stints) | College matchup stints: per game, each stretch with the same ten players on the floor. |
 | [mbb_official_seasons](additional/analytics-3.md#mbb_official_seasons) | Men's college official season profiles: games, fouls and FTA per game, pace and home splits. |
 | [mbb_play_styles](additional/analytics-3.md#mbb_play_styles) | College player play-style archetypes: box, shot and lineup-role features (BB-D20). |
 | [mbb_player_game_expected_box](additional/analytics-3.md#mbb_player_game_expected_box) | Men's college points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
 | [mbb_player_on_off](additional/analytics-3.md#mbb_player_on_off) | College player on/off: each player's team with him on the floor and without him, per team-season. |
-| [mbb_player_season_box_rates](additional/analytics-3.md#mbb_player_season_box_rates) | Men's college per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
+| [mbb_player_season_box_rates](additional/analytics-4.md#mbb_player_season_box_rates) | Men's college per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
 | [mbb_player_season_ranks](additional/analytics-4.md#mbb_player_season_ranks) | Men's college basketball player leaderboards: per-game, per-36 and shooting rates ranked over a minutes minimum. |
 | [mbb_player_shot_zones](additional/analytics-4.md#mbb_player_shot_zones) | College season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
 | [mbb_player_war](additional/analytics-4.md#mbb_player_war) | WAR and VORP per player-season, from our box BPM. |

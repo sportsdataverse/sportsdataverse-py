@@ -8,7 +8,9 @@
 # against PyYAML on this file.
 #
 # key            base column name; the resolver strips _off/_def/_margin,
-#                _pass/_rush and _rank/_pct/_n/_pos_pct/_conf_pct
+#                _pass/_rush and _rank/_pct/_n/_pos_pct/_conf_pct. A table that gives a
+#                column its own meaning has its own entry, ``passing.comp`` (every
+#                league) or ``cfb.passing.att`` (one league), beside the general one
 # label          full title (Game on Paper SDV_BASE_METRIC_TITLES, verbatim, where it has the key)
 # short          column header; the resolver rewrites it per phase (EPA/Play -> EPA/DB)
 # axis           chart axis label
@@ -232,6 +234,28 @@
   qualifier: dropbacks
   glossary_slug: null
   variants: {}
+# Detmer: yards / (400 * games) * (TD + INT) / (1 + |TD - INT|), high for many yards and as many
+# touchdowns as interceptions. detmergame puts the TDs and INTs per game too.
+- key: detmer
+  label: Detmer
+  short: Detmer
+  axis: Detmer rating
+  format: num2
+  polarity: higher
+  family: efficiency
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: detmergame
+  label: Detmer/Game
+  short: Detmer/Game
+  axis: Detmer rating per game
+  format: num2
+  polarity: higher
+  family: efficiency
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
 
 # --- explosiveness --------------------------------------------------------
 - key: explosive
@@ -401,6 +425,61 @@
   polarity: lower
   family: volume
   qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: att
+  label: Attempts
+  short: Att
+  axis: Pass attempts
+  format: int
+  polarity: higher
+  family: volume
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: sacked
+  label: Times Sacked
+  short: Sacked
+  axis: Times sacked
+  format: int
+  polarity: lower
+  family: volume
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+
+# --- one table's own meaning of a column ---------------------------------
+# comp and passing_td are named for the play, so a passing and a receiving table
+# count different people's. cfb.passing leaves interceptions out of att (comppct
+# is comp / (att + pass_int)); nfl.passing counts them (comppct is comp / att).
+- key: passing.comp
+  label: Completions
+  short: Comp
+  axis: Completions
+  format: int
+  polarity: higher
+  family: volume
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: cfb.passing.att
+  label: Attempts (no INT)
+  short: Att (no INT)
+  axis: Attempts without interceptions
+  format: int
+  polarity: higher
+  family: volume
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: receiving.passing_td
+  label: Receiving TDs
+  short: Rec TD
+  axis: Receiving touchdowns
+  format: int
+  polarity: higher
+  family: volume
+  qualifier: targets
   glossary_slug: null
   variants: {}
 

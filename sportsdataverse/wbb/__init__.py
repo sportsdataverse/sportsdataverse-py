@@ -526,6 +526,7 @@ from sportsdataverse.wbb.wbb_game_stints import (
     wbb_game_units,
     wbb_matchup_stints,
 )
+from sportsdataverse.wbb.wbb_live_stints import wbb_live_stints
 from sportsdataverse.wbb.wbb_lineup_seasons import wbb_lineup_seasons
 from sportsdataverse.wbb.wbb_player_on_off import wbb_player_on_off, wbb_player_wowy
 from sportsdataverse.wbb.wbb_play_style import wbb_play_styles
@@ -1103,6 +1104,7 @@ __all__ = [
     "wbb_game_units",
     "wbb_in_game_win_prob",
     "wbb_lineup_seasons",
+    "wbb_live_stints",
     "wbb_lineup_stats",
     "wbb_loaders",
     "wbb_luck",

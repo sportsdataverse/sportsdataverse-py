@@ -3520,7 +3520,7 @@ def load_nhl_unit_ratings(seasons, return_as_pandas: bool = False):
         |unit_value     |Float64 |
 
     Note:
-        One row per forward line or defense pair, team and season with at least 20 minutes together at 5v5: ice time, expected goals for and against, and a rating shrunk toward the team's average. Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
+        One row per forward line or defense pair, team and season with at least 20 minutes together at 5v5: ice time, expected goals for and against, and a rating shrunk toward the average of the team's units of the same type (its forward lines or its defense pairs). Built by fastRhockey-nhl-data from the NHL's play-by-play and shift charts. season is the END year, 2010 on.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.

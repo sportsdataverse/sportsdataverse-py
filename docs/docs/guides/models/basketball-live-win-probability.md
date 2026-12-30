@@ -151,6 +151,12 @@ At 478 games a gap over 5 is about as likely as not by chance alone.
 - **NBA home favorites win a little less often than it says.** On the 2025-26 plays where, with the betting line, it gave
   the home team 80% to 90% (85% on average), the home team won 81% of the time. The 95% range of that gap only just leaves
   out zero.
+- **The WNBA model never opens above 80% or below 10%.** It was fitted on a weekly rating that is too sure of itself (its
+  starts of 80% or more said 87.5% and won 81.0%), and its trees see thousands of plays but only one pregame number a
+  game. Give it a good pregame number of 95% and it still opens at 80%. A formula like the NBA's, fitted on the ratings
+  from `nba_rated_priors`, opens within 3 points of any start and did better on four past seasons (log loss 0.421 against
+  0.430), though in three of them its largest calibration gap was a little bigger. We picked it after a first try failed,
+  so it has to pass on the 2027 season before it replaces the model.
 - **The `_in_game_win_prob` functions don't look up a pregame number.** Bring the best one you have.
   `nba_rated_priors(2026)` gives the NBA ratings used here, and `nba_rated_priors(2025, league_id="10")` the WNBA's.
 - **They never read the result either.** After the last play the number is close to 0 or 1, not exactly there.

@@ -40,7 +40,7 @@ PyYAML on the real file):
 
 | key | meaning |
 | --- | --- |
-| `key` | the base column name, as the producer publishes it |
+| `key` | the base column name, as the producer publishes it, or `table.column` where one table gives it its own meaning (below) |
 | `label` | the full title: Game on Paper's `SDV_BASE_METRIC_TITLES`, verbatim, where it has the key; otherwise written here |
 | `short` | the column header; the resolver rewrites it for a phase (`EPA/Play` → `EPA/DB` / `EPA/Rush`, `SR%` → `Pass SR%`) |
 | `axis` | the chart axis label |
@@ -54,11 +54,28 @@ PyYAML on the real file):
 A plain `- key:` list with two-space fields and a four-space `variants:` block is
 the whole grammar; anything else is a loud `ValueError` from
 `load_metric_registry()`, which also checks the ten keys, the enums, key
-uniqueness and that every variant names a registered metric.
+uniqueness, that every variant names a registered metric and that every table's
+own entry has a general one.
+
+### One column, two meanings
+
+A few columns are named for the play, so what they count depends on the table.
+`comp` is a passer's completions and a receiver's catches. Those tables have
+their own entry beside the general one, keyed `table.column` for every league or
+`league.table.column` for one:
+
+| entry | shown as | why |
+| --- | --- | --- |
+| `comp` | Catches | the general entry, and the receiving tables' |
+| `passing.comp` | Completions | the same column in a passing table |
+| `passing_td` | Passing TDs | the general entry, and the passing tables' |
+| `receiving.passing_td` | Receiving TDs | touchdowns the receiver caught |
+| `att` | Attempts | the general entry; `nfl.passing` counts every pass thrown |
+| `cfb.passing.att` | Attempts (no INT) | `cfb.passing` counts interceptions apart, in `pass_int` |
 
 ## The resolver
 
-`resolve(column)` maps any published column onto its entry:
+`resolve(column, table=None)` maps any published column onto its entry:
 
 ```text
 base [_off | _def | _margin] [_pass | _rush] [_rank | _pct | _n | _pos_pct | _conf_pct]
@@ -68,7 +85,21 @@ The exact column is tried before any suffix is peeled, so a registered `X_pct`
 is its own entry rather than `X` + `_pct`. Only the `adjusted` family also
 accepts the prefix and infix spellings its columns use (`adj_off_epa`,
 `adj_def_epa`, `net_adj_epa`, `off_strength_faced`); `def_pass_rate` resolves
-to nothing. The resolver returns the entry's ten keys plus `side`, `phase`,
+to nothing.
+
+Pass the `table` the column is in, as `league.table`, whenever you know it.
+`resolve("comp", "cfb.passing")` tries `cfb.passing.comp`, then `passing.comp`,
+then `comp`; without a table only the general entry answers, so a passing table's
+`comp` reads "Catches". The `key` returned is the column's own name either way.
+A release's name works too: `espn_cfb_passing` and `cfb_passing` are read as
+`cfb.passing`, and `nfl_passing` as `nfl.passing`.
+
+The table alone (`passing`) gives only what holds in every league.
+`resolve("att", "passing")` answers "Attempts", because the college meaning
+("Attempts (no INT)") belongs to `cfb.passing` and a bare `passing` doesn't say
+which league it is.
+
+The resolver returns the entry's ten keys plus `side`, `phase`,
 `suffix` (each `None` when absent) and the **effective** `polarity`:
 
 - `_def` flips the base's polarity: `third_down_distance_def` is `higher`,
@@ -88,8 +119,10 @@ from sportsdataverse.registry import load_metric_registry, resolve
 resolve("EPAplay_off_pass_rank")
 # {'key': 'EPAplay', 'label': 'EPA/Dropback', 'short': 'EPA/DB', ..., 'side': 'off',
 #  'phase': 'pass', 'suffix': '_rank', 'polarity': 'higher'}
+resolve("comp", "cfb.passing")["label"]  # 'Completions'
+resolve("comp", "cfb.receiving")["label"]  # 'Catches'
 resolve("not_a_metric")  # None
-len(load_metric_registry())  # one dict per base metric
+len(load_metric_registry())  # one dict per base metric, plus the tables' own entries
 ```
 
 ## The TypeScript module
@@ -99,9 +132,10 @@ uv run python -m sportsdataverse.registry --ts --target gop   # 4-space indent (
 uv run python -m sportsdataverse.registry --ts --target web   # 2-space indent (prettier)
 ```
 
-Both targets export the same shape — `METRICS: Record<string, MetricEntry>` and
-`resolveMetric(column): ResolvedMetric | null`, a line-for-line port of
-`resolve()` (the optional `side` / `phase` / `suffix` are omitted rather than
+Both targets export the same shape. `METRICS: Record<string, MetricEntry>` holds
+the general entries, so each of its keys is a column name; `TABLE_METRICS` holds
+the tables' own. `resolveMetric(column, table?): ResolvedMetric | null` reads
+both and is a line-for-line port of `resolve()` (the optional `side` / `phase` / `suffix` are omitted rather than
 `undefined`). The output is deterministic and headed by three comment lines:
 
 ```text
@@ -133,7 +167,8 @@ from a sibling sdv-py checkout and checks the body digest in its own tests.
 ## Adding or changing a metric
 
 1. Edit `sportsdataverse/registry/metrics.yaml` (one entry per base metric; a
-   new sibling joins every member's `variants`).
+   new sibling joins every member's `variants`). A column that means something
+   else in one table gets a `table.column` entry too.
 2. `uv run pytest tests/test_metric_registry.py -q` — the reader/PyYAML parity,
    the enum checks and the Game on Paper title oracle all run offline.
 3. Regenerate each consumer's copy with the command above and commit it there.

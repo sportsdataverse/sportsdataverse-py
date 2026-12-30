@@ -5426,7 +5426,7 @@ loaders:
   min_season: 2010
   example_args:
     seasons: 2026
-  notes: 'One row per forward line or defense pair, team and season with at least 20 minutes together at 5v5: ice time, expected goals for and against, and a rating shrunk toward the team''s average. Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
+  notes: 'One row per forward line or defense pair, team and season with at least 20 minutes together at 5v5: ice time, expected goals for and against, and a rating shrunk toward the average of the team''s units of the same type (its forward lines or its defense pairs). Built by fastRhockey-nhl-data from the NHL''s play-by-play and shift charts. season is the END year, 2010 on.'
 - fn: load_nhl_total_goals_distribution
   league: nhl
   base: sdv_releases

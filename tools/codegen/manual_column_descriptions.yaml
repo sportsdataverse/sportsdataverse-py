@@ -73980,6 +73980,23 @@ pwhl_player_toi:
   avg_shift_s: Average duration of a single shift for the player during the game or reporting period, measured in seconds.
   num_shifts: Total number of shifts the player took during the game or reporting period.
   toi_seconds: Total time on ice for the PWHL player during the game or reporting period, recorded in seconds.
+pwhl_upcoming_predictions:
+  season: 'Season (Int64), keyed by its END year (2027 for 2026-27).'
+  game_id: 'PWHL game id (Int64), the one pwhl_schedule and the published PWHL files use.'
+  game_date: 'Date of the game (Date).'
+  as_of_date: 'Day the forecast is made (Date): it uses only games played before that day.'
+  home_team: 'Home team''s city, as the ratings name it (e.g. ''Boston'').'
+  away_team: 'Away team''s city, as the ratings name it (e.g. ''Montreal'').'
+  neutral_site: 'Whether the game is forecast without a home edge. The league does not mark neutral-site games, so it is False unless the schedule passed in says otherwise.'
+  exp_margin: 'Expected home margin in goals from the two teams'' ratings. Null, like every forecast column, when a team has no game yet this season.'
+  home_win_prob: 'Probability the home team wins, overtime and shootout included.'
+  exp_total: 'Expected total goals in the final score.'
+  market_edge: 'exp_margin less the closing puck line. Always null: no PWHL line is attached.'
+  home_reg_win_prob: 'Probability the home team leads after 60 minutes.'
+  reg_tie_prob: 'Probability the game is tied after 60 minutes.'
+  away_reg_win_prob: 'Probability the away team leads after 60 minutes.'
+  exp_home_reg_goals: 'Expected home goals in the first 60 minutes.'
+  exp_away_reg_goals: 'Expected away goals in the first 60 minutes.'
 pwhl_transactions:
   transaction_type: HockeyTech transaction category code, for example '2' for a signing.
   title: Display title of the transaction, for example 'Signed'.
@@ -94231,6 +94248,23 @@ wnba_game_on_off:
     throw to the lineup at the last foul).
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   team_id: stats.nba.com team id.
+mbb_live_stints:
+  athlete_id: ESPN athlete id of the player on the floor.
+  clock_in: Seconds left in the period when the player came on.
+  clock_out: Seconds left in the period when they went off, or at the latest play while they are still on.
+  game_id: ESPN game id, as in the play-by-play.
+  minutes: Game-clock minutes of the stint (seconds / 60).
+  on_floor: True on the stint a player is in at the latest play of a game that has not ended.
+  opp_pts: The opponent's points during the stint, credited as pts is.
+  opp_team_id: The opponent's ESPN team id.
+  period: Period of the stint (a stint never spans a period end).
+  plus_minus: 'The stint''s +/-: pts - opp_pts.'
+  pts: The team's points during the stint, each scoring play credited to the five on the floor at it (a free throw to the
+    five at its foul).
+  season: Season, named by the year it ends (2027 is 2026-27).
+  seconds: Game-clock seconds of the stint.
+  stint_number: The stint's place among the player's stints in the game, from 1 in game order.
+  team_id: ESPN team id of the player's side.
 mbb_game_stints:
   clock_in: 'Period clock (seconds left) when the stint began: the clock at the action before their first.'
   clock_out: 'Period clock (seconds left) when the stint ended: the clock at their last action.'
@@ -94376,6 +94410,23 @@ mbb_game_on_off:
     throw to the lineup at the last foul).
   season: Season, named by the year it ends (2025 is 2024-25).
   team_id: ESPN team id; a non-D1 team has none and gets no rows.
+wbb_live_stints:
+  athlete_id: ESPN athlete id of the player on the floor.
+  clock_in: Seconds left in the period when the player came on.
+  clock_out: Seconds left in the period when they went off, or at the latest play while they are still on.
+  game_id: ESPN game id, as in the play-by-play.
+  minutes: Game-clock minutes of the stint (seconds / 60).
+  on_floor: True on the stint a player is in at the latest play of a game that has not ended.
+  opp_pts: The opponent's points during the stint, credited as pts is.
+  opp_team_id: The opponent's ESPN team id.
+  period: Period of the stint (a stint never spans a period end).
+  plus_minus: 'The stint''s +/-: pts - opp_pts.'
+  pts: The team's points during the stint, each scoring play credited to the five on the floor at it (a free throw to the
+    five at its foul).
+  season: Season, named by the year it ends (2027 is 2026-27).
+  seconds: Game-clock seconds of the stint.
+  stint_number: The stint's place among the player's stints in the game, from 1 in game order.
+  team_id: ESPN team id of the player's side.
 wbb_game_stints:
   clock_in: 'Period clock (seconds left) when the stint began: the clock at the action before their first.'
   clock_out: 'Period clock (seconds left) when the stint ended: the clock at their last action.'

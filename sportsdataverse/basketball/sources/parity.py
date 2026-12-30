@@ -82,8 +82,8 @@ LIVE_GATES: dict[str, tuple[float | None, float | None]] = {
     # liveData is tenths; margin 0.04 / 0.044 ft
     "shot_error_median_ft": (None, 0.55),
     "shot_error_p95_ft": (None, 0.9),
-    # each source's own prior: liveData has no line, so the prior is home court (KNOWN_LOSSY). Worst 0.97329
-    # (WNBA 401918020) since #1075's WP refit, which weighs the prior less (0.7905 before); margin 0.0033
+    # each source's own prior: liveData has no line, so the prior is home court (KNOWN_LOSSY). Worst 0.97280
+    # (NBA 401873197) under the #2222 clock formula, then 0.97329 (WNBA 401918020, #1075's refit); margin 0.0028
     "wp_corr": (0.97, None),
     # Equal prior, verified same-clock permutations replayed for NBA liveData only.
     # Worst 0.999697 (WNBA 401918300). The raw NBA 401809837 value remains visible in the report.

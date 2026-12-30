@@ -1,0 +1,20 @@
+{
+ "mbb": {
+  "season": 2026,
+  "games": 600,
+  "games_with_stints": 599,
+  "clock_left_out": 0.0079,
+  "clock_left_out_in_sequence_order": 0.0192,
+  "minutes_within_one_of_the_box": 0.9784,
+  "season_share_of_games_with_a_nameless_substitution": 0.0161
+ },
+ "wbb": {
+  "season": 2026,
+  "games": 600,
+  "games_with_stints": 600,
+  "clock_left_out": 0.0081,
+  "clock_left_out_in_sequence_order": 0.023,
+  "minutes_within_one_of_the_box": 0.9778,
+  "season_share_of_games_with_a_nameless_substitution": 0.0123
+ }
+}
