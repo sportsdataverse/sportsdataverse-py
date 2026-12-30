@@ -735,3 +735,16 @@ def test_league_wide_missing_file_is_no_data(monkeypatch, fetch):
     monkeypatch.setattr(mod, "_curl_transport", transport)
     with pytest.raises(NoDataError, match="has no liveData"):
         fetch()
+
+
+@pytest.mark.parametrize(
+    ("key", "value"), [("RETRIES", "-1"), ("BACKOFF", "-1"), ("BACKOFF", "inf"), ("BACKOFF", "nan")]
+)
+def test_invalid_retry_policy_stops_before_fetch(monkeypatch, key, value):
+    transport, seen = _fake_transport(200, json.dumps(PBP_PAYLOAD))
+    monkeypatch.setattr(mod, "_curl_transport", transport)
+    name = f"SDV_PY_NBA_STATS_{key}"
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ValueError, match=name):
+        nba_live_pbp("0022500001")
+    assert not seen

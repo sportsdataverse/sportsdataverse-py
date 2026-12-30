@@ -39,6 +39,83 @@ def _summary(rows: list[_Credit]) -> dict:
     }
 
 
+_GAME_CONTEXT = ("homeTeamId", "awayTeamId", "start.def_pos_team.id")
+_PASSERS = ("passer_player_id", "receiver_player_id")
+_EVENT_FLAGS = (
+    "completion",
+    "target",
+    "pass_attempt",
+    "rush",
+    "int",
+    "pass_td",
+    "rush_td",
+    "touchdown",
+    "scoringPlay",
+    "offense_score_play",
+    "isPenalty",
+    "isTurnover",
+)
+
+
+def _context(scope: pl.DataFrame) -> pl.DataFrame:
+    """Select only fields needed to explain the selected credits, including absent columns."""
+    return scope.select(
+        *(_identity(scope, key).alias(key) for key in (*_GAME_CONTEXT, *_PASSERS)),
+        *(src._nfl_whole(scope, key).alias(key) for key in ("air_yards", "yards_after_catch", "statYardage")),
+        *(
+            pl.col(key) if scope.schema.get(key) == pl.Boolean else pl.lit(None, dtype=pl.Boolean).alias(key)
+            for key in _EVENT_FLAGS
+        ),
+        has_lateral=pl.col("yds_lateral").is_not_null() if "yds_lateral" in scope else pl.lit(None, dtype=pl.Boolean),
+    )
+
+
+def _check_credit(row: dict, team: str | int, flag: str, yards: str | None, amount: int | None) -> list[str]:
+    """Corroboration only. A gain on a penalty, turnover or lateral may differ from play yardage."""
+    issues = []
+    home, away, defense = (_key(row[k]) for k in _GAME_CONTEXT)
+    if None in (home, away, defense):
+        issues.append("unknown_matchup")
+    elif str(team) == str(defense) or {str(team), str(defense)} != {str(home), str(away)}:
+        issues.append("conflicting_matchup")
+
+    required: dict[str, bool] = {}
+    if flag in ("completion", "target", "int", "pass_td"):
+        required["pass_attempt"] = True
+    if flag in ("completion", "pass_td"):
+        required.update(completion=True, target=True, int=False)
+        if any(_key(row[k]) is None for k in _PASSERS):
+            issues.append("missing_passer_or_receiver")
+    if flag == "int":
+        required["completion"] = False
+    if flag in ("pass_td", "rush_td"):
+        required.update(touchdown=True, scoringPlay=True, offense_score_play=True)
+        required["rush"] = flag == "rush_td"
+        required["rush_td" if flag == "pass_td" else "pass_td"] = False
+    for key, expected in required.items():
+        if row[key] is None:
+            issues.append("unknown_" + key)
+        elif row[key] is not expected:
+            issues.append("conflicting_" + key)
+
+    if yards:
+        if amount is None:
+            issues.append("unknown_gain")
+        elif any(row[k] is not False for k in ("isPenalty", "isTurnover", "has_lateral")):
+            issues.append("gain_not_comparable")
+        else:
+            net = row["statYardage"]
+            if net != amount:
+                issues.append("unknown_play_gain" if net is None else "conflicting_play_gain")
+            if yards == "yds_receiving":
+                air, after = row["air_yards"], row["yards_after_catch"]
+                if air is None or after is None:
+                    issues.append("unknown_air_or_yac")
+                elif air + after != amount:
+                    issues.append("conflicting_air_plus_yac")
+    return issues
+
+
 def football(plays: pl.DataFrame, example: dict) -> dict:
     """Inspect the requested NFL stat. Other players' credits never enter the player's totals.
 
@@ -69,12 +146,16 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
         excluded=no_play,
         amount=src._nfl_whole(scope, yards) if yards else pl.lit(1),
     )
+    context = _context(scope)
+    issue_counts: Counter[str] = Counter()
+    issue_samples: list[dict] = []
+    supported: list[_Credit] = []
     occurrences = Counter(lines["play"])
     counted: list[_Credit] = []
     nullified: list[_Credit] = []
     unassigned: list[_Credit] = []
     unknown_penalty = unknown_flag = unidentified = repeated = other_side = 0
-    for play, side, who, applies, excluded, amount in lines.iter_rows():
+    for i, (play, side, who, applies, excluded, amount) in enumerate(lines.iter_rows()):
         if side != team:
             other_side += int(who == player and applies is True)
             continue
@@ -87,12 +168,22 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
         elif who == player:
             bucket = nullified if excluded else counted
             bucket.append((_key(play), amount))
+            if excluded is not True:
+                issues = _check_credit(context.row(i, named=True), team, flag, yards, amount)
+                issue_counts.update(issues)
+                if issues:
+                    issue_samples.append({"play_id": _key(play), "issues": issues})
+                    issue_samples.sort(key=lambda item: (item["play_id"] is None, item["play_id"] or 0, item["issues"]))
+                    del issue_samples[5:]
+                if not issues and excluded is False and _key(play) is not None and occurrences[play] == 1:
+                    supported.append((_key(play), amount))
             unknown_penalty += int(excluded is None)
             if _key(play) is None:
                 unidentified += 1
             elif occurrences[play] > 1:
                 repeated += 1
     for condition, label in (
+        (issue_counts, "Player credit needs context review"),
         (not counted, "No recorded player credit for this stat"),
         (any(v is None for _, v in counted), "Unknown yardage on credited plays"),
         (nullified, "Player credits on nullified plays"),
@@ -109,6 +200,13 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
         "scope": "game_team_player_stat",
         "unit": "yards" if yards else "events",
         "counted": _summary(counted),
+        "credit_context": {
+            "issues": dict(issue_counts),
+            "sample": issue_samples,
+            "supported_rows": len(supported),
+            "supported_subtotal": _summary(supported)["known_subtotal"],
+            "unverified_rows": len(counted) - len(supported),
+        },
         "nullified": _summary(nullified),
         "unassigned_team": _summary(unassigned),
         "unknown_penalty_rows": unknown_penalty,

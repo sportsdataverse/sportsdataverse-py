@@ -93,6 +93,23 @@ def _value(frame: pl.DataFrame, keys: dict, stat: str) -> tuple[bool, int | None
     return True, value
 
 
+def _coverage(ours: pl.DataFrame, official: pl.DataFrame, keys: list[str], stat: str) -> dict:
+    """Separate missing rows from null cells for this game and statistic only."""
+    if any(frame.select(keys).is_duplicated().any() for frame in (ours, official)):
+        raise ValueError("ambiguous replay game keys")
+    missing = official.join(ours.select(keys), on=keys, how="anti")
+    extra = ours.join(official.select(keys), on=keys, how="anti")
+    return {
+        "official_rows": official.height,
+        "rebuilt_rows": ours.height,
+        "official_only_rows": missing.height,
+        "rebuilt_only_rows": extra.height,
+        "missing_official_values": official[stat].null_count(),
+        "missing_rebuilt_values": ours[stat].null_count(),
+        "teams_without_rebuilt_rows": sorted(set(official["team_id"]) - set(ours["team_id"])),
+    }
+
+
 def _compare(pair: tuple, level: str, example: dict, kind: str) -> dict:
     ours, official, stats = pair
     stat = example["stat"]
@@ -101,13 +118,20 @@ def _compare(pair: tuple, level: str, example: dict, kind: str) -> dict:
     }
     if stat not in stats or any(type(v) not in (str, int) or not str(v).strip() for v in keys.values()):
         raise ValueError("invalid example key or statistic")
-    if box_report._key_problem(ours, official, list(keys)) or not ours.filter(game_id=keys["game_id"]).height:
+    if box_report._key_problem(ours, official, list(keys)):
+        raise ValueError("invalid replay keys")
+    ours = ours.filter(game_id=keys["game_id"])
+    official = official.filter(game_id=keys["game_id"])
+    if ours.is_empty() or official.is_empty():
         raise ValueError("missing game or invalid replay keys")
+    coverage = _coverage(ours, official, list(keys), stat)
     found, recorded = _value(official, keys, stat)
     if not found or recorded is None or recorded != example["official"]:
         raise ValueError("official value no longer matches report")
     present, value = _value(ours, keys, stat)
-    if not present:
+    if level == "player" and keys["team_id"] in coverage["teams_without_rebuilt_rows"]:
+        status = "missing_team"
+    elif not present:
         status = "reproduced" if kind == "missing rebuilt row" else "now_missing"
     elif value is None:
         status = "unknown"
@@ -120,7 +144,8 @@ def _compare(pair: tuple, level: str, example: dict, kind: str) -> dict:
     return {
         "status": status,
         "stat": stat,
-        "game_id": keys["game_id"],
+        **keys,
+        "game_coverage": coverage,
         "official": recorded,
         "original_rebuilt": example["rebuilt"],
         "original_kind": kind,
@@ -155,6 +180,7 @@ def replay_source(source: dict, root: Path, name: str) -> dict:
         "original_rules": source.get("credit_rules"),
         "current_rules": box_report.credit_rules(name),
         "levels": results,
+        "incomplete_levels": sorted(level for level, grade in source["levels"].items() if "error" in grade),
     }
 
 
@@ -178,8 +204,16 @@ def main(argv: list[str] | None = None) -> int:
     ) as exc:
         print(json.dumps({"status": "unverified", "reason": type(exc).__name__}))
         return 2
-    print(json.dumps(result, allow_nan=False, sort_keys=True))
-    return 0 if all(r["status"] == "reproduced" for r in result["levels"].values()) else 1
+    if result["incomplete_levels"]:
+        status = "incomplete"
+    elif any(r["status"] != "reproduced" for r in result["levels"].values()):
+        status = "changed"
+    elif result["original_rules"] != result["current_rules"]:
+        status = "rules_changed"
+    else:
+        status = "reproduced"
+    print(json.dumps({"status": status, **result}, allow_nan=False, sort_keys=True))
+    return 0 if status == "reproduced" else 1
 
 
 if __name__ == "__main__":

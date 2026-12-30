@@ -183,3 +183,15 @@ def test_disk_rejects_incomplete_or_plays_only_summary(tmp_path: Path) -> None:
     saved.write_text(json.dumps(json.loads(body)["plays"]), encoding="utf-8")
     with pytest.raises(ValueError, match="JSON object"):
         nhl_pbp.nhl_pbp_disk(game_id, tmp_path)
+
+
+def test_team_sides_follow_espn_labels_and_reject_duplicates():
+    body = json.loads(CAPTURES[401675111].read_text(encoding="utf-8"))
+    sides = body["header"]["competitions"][0]["competitors"]
+    expected = {side["homeAway"]: int(side["team"]["id"]) for side in sides}
+    sides.reverse()
+    _, init = nhl_pbp.helper_nhl_game_data(body, nhl_pbp.helper_nhl_pickcenter(body))
+    assert (init["homeTeamId"], init["awayTeamId"]) == (expected["home"], expected["away"])
+    sides[1]["homeAway"] = sides[0]["homeAway"]
+    with pytest.raises(ValueError, match="one home"):
+        nhl_pbp.helper_nhl_game_data(body, init)

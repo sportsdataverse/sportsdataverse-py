@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import re
 from collections.abc import Callable, Iterator, Mapping
 from html.parser import HTMLParser
@@ -123,33 +124,53 @@ def _flights(html: str, keys: tuple[str, ...]) -> list[dict[str, Any]]:
         with contextlib.suppress(json.JSONDecodeError):
             rows[row[0].strip().rstrip(":")] = decoder.raw_decode(text, row.end())[0]
     found = [node for tree in rows.values() for node in _objects(tree) if all(k in node for k in keys)]
+    return [block for i, node in enumerate(found, 1) if (block := _read_block(i, node, keys, rows)) is not None]
+
+
+def _read_block(i: int, node: dict[str, Any], keys: tuple[str, ...], rows: Mapping[str, Any]) -> dict[str, Any] | None:
     try:
-        return [{k: _follow(node[k], rows) for k in keys} for node in found]
-    except (LookupError, TypeError, ValueError):
-        return []  # a reference that leads nowhere: the page changed, so its data is not here
+        return {k: _follow(node[k], rows) for k in keys}
+    except ValueError as exc:
+        logging.getLogger(__name__).warning("Skipping page block %d with invalid reference: %s", i, exc)
+        return None
 
 
 _REF = re.compile(r"\$([0-9a-f]+)((?::[^:]+)*)")
 
 
-def _follow(value: Any, rows: Mapping[str, Any], depth: int = 0) -> Any:
-    """``value`` with the stream's back references (``"$8a:1:props:team"``) replaced by what they point to."""
+def _follow(value: Any, rows: Mapping[str, Any], path: tuple[str, ...] = ()) -> Any:
+    """Resolve a stream reference without discarding unrelated blocks on a broken path."""
     if isinstance(value, list):
-        return [_follow(v, rows, depth) for v in value]
+        return [_follow(v, rows, path) for v in value]
     if isinstance(value, dict):
-        return {k: _follow(v, rows, depth) for k, v in value.items()}
+        return {k: _follow(v, rows, path) for k, v in value.items()}
     if value == "$undefined":
         return None
     ref = _REF.fullmatch(value) if isinstance(value, str) else None
-    if not ref or ref[1] not in rows or depth > 5:
+    if not ref:
         return value
-    node = rows[ref[1]]
-    for key in ref[2].split(":")[1:]:
-        if isinstance(node, list):
-            node = node[3 if key == "props" else int(key)]  # an element is ["$", tag, key, props]
-        else:
+    if ref[1] not in rows:
+        if ref[2]:
+            raise ValueError(f"missing stream row {ref[1]}")
+        return value  # a bare literal such as a price
+    if value in path or len(path) > 5:
+        raise ValueError(f"cycle or excessive nesting at row {ref[1]}")
+    node = _resolve_path(rows[ref[1]], ref)
+    return _follow(node, rows, (*path, value))
+
+
+def _resolve_path(node: Any, ref: re.Match[str]) -> Any:
+    for i, key in enumerate(ref[2].split(":")[1:], 1):
+        if isinstance(node, dict) and key in node:
             node = node[key]
-    return _follow(node, rows, depth + 1)
+        elif isinstance(node, list) and (key == "props" or key.isdecimal()):
+            index = 3 if key == "props" else int(key)
+            if index >= len(node):
+                raise ValueError(f"row {ref[1]} segment {i} index out of range")
+            node = node[index]
+        else:
+            raise ValueError(f"row {ref[1]} segment {i} missing or invalid")
+    return node
 
 
 class _Tables(HTMLParser):

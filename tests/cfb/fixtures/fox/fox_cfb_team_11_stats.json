@@ -1,0 +1,254 @@
+{
+  "leadersSections": [
+    {
+      "title": "PLAYER STATS",
+      "leaders": [
+        {
+          "template": "leader-image",
+          "title": "Passing Yards",
+          "name": "Darian Mensah",
+          "shortName": "D. Mensah",
+          "statAbbreviation": "PYDS",
+          "statValue": "4,330",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/passing/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=passing&sort=pass_yds&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "pass_yds"
+        },
+        {
+          "template": "leader-image",
+          "title": "Passing Touchdowns",
+          "name": "Darian Mensah",
+          "shortName": "D. Mensah",
+          "statAbbreviation": "PTD",
+          "statValue": "38",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/passing/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=passing&sort=pass_td&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "pass_td"
+        },
+        {
+          "template": "leader-image",
+          "title": "Rushing Yards",
+          "name": "Mark Fletcher Jr.",
+          "shortName": "M. Fletcher Jr.",
+          "statAbbreviation": "RYDS",
+          "statValue": "744",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/rushing/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=rushing&sort=rush_yds&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "rush_yds"
+        },
+        {
+          "template": "leader-image",
+          "title": "Rushing Touchdowns",
+          "name": "Mark Fletcher Jr.",
+          "shortName": "M. Fletcher Jr.",
+          "statAbbreviation": "RTD",
+          "statValue": "16",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/rushing/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=rushing&sort=rush_td&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "rush_td"
+        },
+        {
+          "template": "leader-image",
+          "title": "Receiving Yards",
+          "name": "Malachi Toney",
+          "shortName": "M. Toney",
+          "statAbbreviation": "RECYDS",
+          "statValue": "1,269",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/receiving/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=receiving&sort=rec_yds&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "rec_yds"
+        },
+        {
+          "template": "leader-image",
+          "title": "Receiving Touchdowns",
+          "name": "Malachi Toney",
+          "shortName": "M. Toney",
+          "statAbbreviation": "RECTD",
+          "statValue": "13",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/receiving/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=receiving&sort=rec_td&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "rec_td"
+        },
+        {
+          "template": "leader-image",
+          "title": "Kicking Points",
+          "name": "Jake Weinberg",
+          "shortName": "J. Weinberg",
+          "statAbbreviation": "PTS",
+          "statValue": "114",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/kicking/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=kicking&sort=k_pts&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "k_pts"
+        },
+        {
+          "template": "leader-image",
+          "title": "Kick Return Yards",
+          "name": "Somourian Wingo",
+          "shortName": "S. Wingo",
+          "statAbbreviation": "KR YDS",
+          "statValue": "212",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/returning/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=returning&sort=ret_yds&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "ret_yds"
+        },
+        {
+          "template": "leader-image",
+          "title": "Punt Return Yards",
+          "name": "Malachi Toney",
+          "shortName": "M. Toney",
+          "statAbbreviation": "PR YDS",
+          "statValue": "70",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/returning/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=returning&sort=ret_puntyds&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "ret_puntyds"
+        },
+        {
+          "template": "leader-image",
+          "title": "Defensive Interceptions",
+          "name": "JJ Dunnigan",
+          "shortName": "J. Dunnigan",
+          "statAbbreviation": "DEF INT",
+          "statValue": "3",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/defense/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=defense&sort=def_int&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "def_int"
+        },
+        {
+          "template": "leader-image",
+          "title": "Defensive Tackles",
+          "name": "Mohamed Toure",
+          "shortName": "M. Toure",
+          "statAbbreviation": "TCKL",
+          "statValue": "90",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/defense/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=defense&sort=tot&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "tot"
+        },
+        {
+          "template": "leader-image",
+          "title": "Sacks",
+          "name": "Marquise Lightfoot",
+          "shortName": "M. Lightfoot",
+          "statAbbreviation": "SCK",
+          "statValue": "11.5",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/defense/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=defense&sort=def_sacks&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "def_sacks"
+        },
+        {
+          "template": "leader-image",
+          "title": "Points",
+          "name": "Darian Mensah",
+          "shortName": "D. Mensah",
+          "statAbbreviation": "PTS",
+          "statValue": "250",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/scoring/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=scoring&sort=pts&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "pts"
+        },
+        {
+          "template": "leader-image",
+          "title": "All Purpose Yards",
+          "name": "Malachi Toney",
+          "shortName": "M. Toney",
+          "statAbbreviation": "AP YDS",
+          "statValue": "1,399",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/player/yardage/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-stats?category=yardage&sort=y_ap&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "y_ap"
+        }
+      ]
+    },
+    {
+      "title": "TEAM STATS",
+      "leaders": [
+        {
+          "template": "leader-stat",
+          "title": "Passing Yards / Game",
+          "statAbbreviation": "PYDS/G",
+          "statValue": "326.0",
+          "rankLine1": "3RD OVERALL",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/passing/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=passing&sort=pass_ydsg&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "pass_ydsg"
+        },
+        {
+          "template": "leader-stat",
+          "title": "Rushing Yards / Game",
+          "statAbbreviation": "RYDS/G",
+          "statValue": "163.1",
+          "rankLine1": "54TH OVERALL",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/rushing/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=rushing&sort=rush_ydsg&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "rush_ydsg"
+        },
+        {
+          "template": "leader-stat",
+          "title": "Kicking Points",
+          "statAbbreviation": "PTS",
+          "statValue": "122",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/kicking/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=kicking&sort=k_pts&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "k_pts"
+        },
+        {
+          "template": "leader-stat",
+          "title": "Kick Return Avg",
+          "statAbbreviation": "KR AVG",
+          "statValue": "18.1",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/returning/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=returning&sort=ret_avg&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "ret_avg"
+        },
+        {
+          "template": "leader-stat",
+          "title": "Punt Return Avg",
+          "statAbbreviation": "PR AVG",
+          "statValue": "8.4",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/returning/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=returning&sort=ret_puntavg&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "ret_puntavg"
+        },
+        {
+          "template": "leader-stat",
+          "title": "Sacks",
+          "statAbbreviation": "SCK",
+          "statValue": "38.0",
+          "rankLine1": "T-10TH OVERALL",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/defense/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=defense&sort=def_sacks&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "def_sacks"
+        },
+        {
+          "template": "leader-stat",
+          "title": "Third Down Pct",
+          "statAbbreviation": "3RD %",
+          "statValue": "51.5",
+          "rankLine1": "8TH OVERALL",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/downs/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=downs&sort=downs_3rdpct&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "downs_3rdpct"
+        },
+        {
+          "template": "leader-stat",
+          "title": "Yards / Game",
+          "statAbbreviation": "YDS/G",
+          "statValue": "489.1",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/yardage/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=yardage&sort=ydsg&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "ydsg"
+        },
+        {
+          "template": "leader-stat",
+          "title": "Turnover Plus/Minus",
+          "statAbbreviation": "+/-",
+          "statValue": "8",
+          "rankLine1": "T-16TH OVERALL",
+          "condensedUri": "https://api.foxsports.com/bifrost/v1/cfb/team/11/stats-con/team/turnovers/0",
+          "webUrl": "/college-football/miami-(fl)-hurricanes-team-summary-stats?category=turnovers&sort=to&season=2026&seasonType=reg&sortOrder=desc",
+          "selectionId": "to"
+        }
+      ]
+    }
+  ]
+}

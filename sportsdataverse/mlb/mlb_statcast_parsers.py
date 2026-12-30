@@ -68,6 +68,11 @@ def _pin_id_columns(df: pd.DataFrame) -> list[str]:
         if pd.api.types.is_float_dtype(s) and not (s.dropna() % 1 == 0).all():
             uncast.append(col)
         elif pd.api.types.is_integer_dtype(s) or pd.api.types.is_float_dtype(s):
+            # Pandas can infer uint64 beyond the range of nullable Int64.
+            # Preserve the source value rather than wrapping the identifier.
+            if ((s >= 2**63) | (s < -(2**63))).any():
+                uncast.append(col)
+                continue
             df[col] = s.astype("Int64")
     return uncast
 
@@ -81,7 +86,7 @@ _PERCENTILE_BOARD = {"xwoba", "xba", "brl", "brl_percent", "max_ev", "arm_streng
 
 def _pin_whole_leaderboard_columns(df: pd.DataFrame) -> pd.DataFrame:
     """``df`` with its whole-number columns as nullable ``Int64``, so a blank cell never makes one ``float64``."""
-    names = df.columns if _PERCENTILE_BOARD <= set(df.columns) else _WHOLE_LEADERBOARD_COLUMNS
+    names = df.columns if _PERCENTILE_BOARD.issubset(df.columns) else _WHOLE_LEADERBOARD_COLUMNS
     for col in names:
         if col in df.columns and pd.api.types.is_float_dtype(df[col]) and (df[col].dropna() % 1 == 0).all():
             df[col] = df[col].astype("Int64")

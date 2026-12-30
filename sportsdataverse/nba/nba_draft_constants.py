@@ -482,7 +482,7 @@ def build_combine_features(
         _assert_utf8_player_id(frame, name)
 
     if anthro.is_empty():
-        schema = {"player_id": pl.Utf8, "draft_year": pl.Int64, **{c: pl.Float64 for c in COMBINE_FEATURES}}
+        schema = {"player_id": pl.Utf8, "draft_year": pl.Int64, **dict.fromkeys(COMBINE_FEATURES, pl.Float64)}
         return pl.DataFrame(schema=schema)
 
     join_keys = ["player_id"] + (["draft_year"] if "draft_year" in anthro.columns else [])
@@ -500,7 +500,8 @@ def build_combine_features(
             continue
         other = measurements(other)
         other_keys = [k for k in join_keys if k in other.columns]
-        joined = joined.join(other, on=other_keys, how="left")
+        # A repeated side-table key would multiply a prospect's training weight.
+        joined = joined.join(other, on=other_keys, how="left", validate="m:1")
 
     for col in COMBINE_FEATURES:
         if col not in joined.columns:

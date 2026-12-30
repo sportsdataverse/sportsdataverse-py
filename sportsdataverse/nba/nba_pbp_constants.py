@@ -66,7 +66,7 @@ ENHANCED_PBP_SCHEMA: dict[str, pl.DataType] = {
     "score_away": pl.Utf8,
     "order_index": pl.Int64,
     "order_repair": pl.Utf8,
-    **{c: pl.Boolean for c in EVENT_FLAG_COLUMNS},
+    **dict.fromkeys(EVENT_FLAG_COLUMNS, pl.Boolean),
     # the shared play descriptors, appended by nba_v3_descriptors.add_v3_descriptors
     **V3_DESCRIPTOR_SCHEMA,
 }

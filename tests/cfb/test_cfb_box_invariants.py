@@ -62,3 +62,28 @@ def test_checker_names_what_it_catches():
 def test_checker_is_quiet_on_nothing():
     assert inv.check_box_invariants(None, None) == []
     assert inv.check_box_invariants({}, {}) == []
+
+
+def test_epa_denominators_use_captured_groups():
+    from pathlib import Path
+    import polars as pl
+
+    frame = pl.read_parquet(Path(__file__).parent / "fixtures/situational_snap/game_2025.parquet")
+    groups = [*frame.partition_by("pos_team_id"), frame.clear()]
+    for group in groups:
+        stats = situational_stats._grp(group)
+        path = "situational[home].plays"
+
+        def problems(**overrides):
+            return list(inv._grp_ok(path, {**stats, **overrides}))
+
+        assert problems() == []
+        assert stats["epa_play"] == (round(sum(group["EPA"]) / len(group), 3) if group.height else None)
+        if group.height:
+            assert problems(epa_play=None)[0].path == path
+            assert problems(epa_total=None)
+            assert problems(epa_play=float("nan"))
+            assert not problems(epa_play=0, epa_total=0)
+        else:
+            assert problems(epa_play=0)
+            assert problems(epa_total=1)

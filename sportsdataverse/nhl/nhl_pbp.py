@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from typing import Dict
+from typing import Dict as Dict  # Historical runtime wildcard re-export.
 from typing import TypedDict as _TypedDict
 
 import numpy as np
@@ -63,7 +63,7 @@ _RAW_SECTIONS = (
 )
 
 
-def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
+def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> dict:
     """espn_nhl_pbp() - Pull the game by id. Data from API endpoints - `nhl/playbyplay`, `nhl/summary`
 
     .. note::
@@ -138,7 +138,7 @@ def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
     for k in _DICT_SECTIONS:
         pbp_txt[k] = key_check(obj=summary, key=k, replacement={})
     for k in ["news", "shop"]:
-        if k in pbp_txt.keys():
+        if k in pbp_txt:
             del pbp_txt[k]
     if raw == True:
         return {k: pbp_txt.get(k, {}) for k in _RAW_SECTIONS}
@@ -213,42 +213,23 @@ def helper_nhl_game_data(pbp_txt: dict, init: _GameData) -> tuple[dict, _GameDat
     pbp_txt["homeTeamSpread"] = None if spread is None else (abs(spread) if init["homeFavorite"] else -abs(spread))
     pbp_txt["overUnder"] = init["overUnder"]
     # Home and Away identification variables
-    if pbp_txt["header"]["competitions"][0]["competitors"][0]["homeAway"] == "home":
-        pbp_txt["header"]["competitions"][0]["home"] = pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]
-        homeTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["id"])
-        homeTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["name"])
-        homeTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["location"])
-        homeTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["abbreviation"])
-        homeTeamNameAlt = re.sub("Stat(.+)", "St", homeTeamName)
-        pbp_txt["header"]["competitions"][0]["away"] = pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]
-        awayTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["id"])
-        awayTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["name"])
-        awayTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["location"])
-        awayTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["abbreviation"])
-        awayTeamNameAlt = re.sub("Stat(.+)", "St", awayTeamName)
-    else:
-        pbp_txt["header"]["competitions"][0]["away"] = pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]
-        awayTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["id"])
-        awayTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["name"])
-        awayTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["location"])
-        awayTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][0]["team"]["abbreviation"])
-        awayTeamNameAlt = re.sub("Stat(.+)", "St", awayTeamName)
-        pbp_txt["header"]["competitions"][0]["home"] = pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]
-        homeTeamId = int(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["id"])
-        homeTeamMascot = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["name"])
-        homeTeamName = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["location"])
-        homeTeamAbbrev = str(pbp_txt["header"]["competitions"][0]["competitors"][1]["team"]["abbreviation"])
-        homeTeamNameAlt = re.sub("Stat(.+)", "St", homeTeamName)
-    init["homeTeamId"] = homeTeamId
-    init["homeTeamMascot"] = homeTeamMascot
-    init["homeTeamName"] = homeTeamName
-    init["homeTeamAbbrev"] = homeTeamAbbrev
-    init["homeTeamNameAlt"] = homeTeamNameAlt
-    init["awayTeamId"] = awayTeamId
-    init["awayTeamMascot"] = awayTeamMascot
-    init["awayTeamName"] = awayTeamName
-    init["awayTeamAbbrev"] = awayTeamAbbrev
-    init["awayTeamNameAlt"] = awayTeamNameAlt
+    competition = pbp_txt["header"]["competitions"][0]
+    competitors = competition["competitors"]
+    teams = {c["homeAway"]: c["team"] for c in competitors}
+    if len(competitors) != 2 or teams.keys() != {"home", "away"}:
+        raise ValueError("Expected exactly one home and one away NHL competitor")
+    competition.update(teams)
+    home, away = teams["home"], teams["away"]
+    init["homeTeamId"] = int(home["id"])
+    init["homeTeamMascot"] = str(home["name"])
+    init["homeTeamName"] = str(home["location"])
+    init["homeTeamAbbrev"] = str(home["abbreviation"])
+    init["homeTeamNameAlt"] = re.sub("Stat(.+)", "St", init["homeTeamName"])
+    init["awayTeamId"] = int(away["id"])
+    init["awayTeamMascot"] = str(away["name"])
+    init["awayTeamName"] = str(away["location"])
+    init["awayTeamAbbrev"] = str(away["abbreviation"])
+    init["awayTeamNameAlt"] = re.sub("Stat(.+)", "St", init["awayTeamName"])
     return pbp_txt, init
 
 

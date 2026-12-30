@@ -438,3 +438,23 @@ def test_multifile_load_keeps_the_retry_flag_and_identifies_failed_season(monkey
         x.load_nba_stats_hustle_player(2024, season_type="regular-season", per_mode="totals")
     assert caught.value is failure and caught.value.transient
     assert "leaguehustlestatsplayer_regular-season_totals_2025.parquet for season 2024" in caplog.text
+
+
+def test_synergy_checks_unhashable_choices_before_download(monkeypatch):
+    raw = pl.read_parquet("tests/fixtures/bb_play_style/nba_synergy_2025.parquet")
+    cuts = raw.filter(pl.col("play_type") == "Cut")
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        return cuts
+
+    monkeypatch.setattr(x, "_read_release_parquet", fetch)
+    with pytest.raises(ValueError, match="play_type"):
+        x.load_nba_stats_synergy(2024, play_type=[["cut"]])
+    assert not calls
+    result = x.load_nba_stats_synergy(
+        2024, play_type=iter(["cut", "cut"]), season_type="regular-season", per_mode="totals"
+    )
+    assert len(calls) == 1
+    assert result.select(cuts.columns).equals(cuts)

@@ -54,14 +54,16 @@ VALUE_SCHEMA = {
 }
 
 
-def _strength_state(situation_code: str | None, is_winner_home: bool) -> str | None:
+def _strength_state(situation_code: str | None, is_winner_home: bool | None) -> str | None:
     """Derive even/pp/pk from the winner-team perspective's skater counts.
 
     ``situation_code`` is a 4-digit string ``<away_goalie><away_skaters>
     <home_skaters><home_goalie>``. even skaters -> "even"; winner's side
     has more skaters -> "pp"; fewer -> "pk".
     """
-    if situation_code is None or len(situation_code) != 4 or not situation_code.isdigit():
+    if is_winner_home is None or not isinstance(situation_code, str):
+        return None
+    if len(situation_code) != 4 or not situation_code.isascii() or not situation_code.isdecimal():
         return None
     away_skaters, home_skaters = int(situation_code[1]), int(situation_code[2])
     winner_skaters, opp_skaters = (home_skaters, away_skaters) if is_winner_home else (away_skaters, home_skaters)
@@ -109,7 +111,7 @@ def extract_faceoffs(pbp: pl.DataFrame) -> pl.DataFrame:
         for sc, home_win in zip(fo["situation_code"].to_list(), fo["is_home_win"].to_list(), strict=True)
     ]
     fo = fo.with_columns(pl.Series("strength_state", strength, dtype=pl.Utf8))
-    out = fo.select(
+    return fo.select(
         pl.col("game_id").cast(pl.Utf8),
         pl.col("season").cast(pl.Int64),
         pl.col("period").cast(pl.Int64),
@@ -120,7 +122,6 @@ def extract_faceoffs(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.col("winner_team_id").cast(pl.Utf8),
         pl.col("is_home_win").cast(pl.Boolean),
     )
-    return out
 
 
 @dataclass(frozen=True)

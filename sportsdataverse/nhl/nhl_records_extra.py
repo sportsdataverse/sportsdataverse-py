@@ -44,6 +44,8 @@ def _fetch(path: str, params: dict | None = None, **kwargs: _Unpack[_DownloadOpt
     # The last page may contain no records, even when total is positive.
     if not isinstance(page, dict) or not isinstance(page.get("data"), list):
         raise _AssetFetchError("Expected an NHL records page with a data array")
+    if not all(isinstance(record, dict) for record in page["data"]):
+        raise _AssetFetchError("Expected NHL records to contain objects")
     return page
 
 
@@ -54,7 +56,7 @@ def _build_params(**filters: object) -> dict | None:
     appending a bare ``?`` to the URL.
     """
     clean = {k: v for k, v in filters.items() if v is not None}
-    return clean if clean else None
+    return clean or None
 
 
 def nhl_records_coach_milestone_wins(wins: int, playoffs: bool = False, **filters: object) -> dict:
