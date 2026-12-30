@@ -1,4 +1,3 @@
-- **NBA / WNBA / G League Stats:** the season endpoints that can be narrowed to one game (`leaguegamefinder`,
-  `playergamestreakfinder`, `shotchartdetail`, `shotchartlineupdetail`, `teamdashlineups`, `videodetailsasset`) work
-  again with their default blank game id, which means every game. Since #2263 they raised "GameID must be an integer of
-  up to ten digits". The blank is now sent as is; it used to go out as ten zeros. (#2284)
+- **NBA / WNBA / G League Stats:** `shotchartdetail`, `leaguegamefinder` and the other season functions with an optional
+  game id work again without one. They raised an error, and before that asked for a game of ten zeros and came back
+  empty. (#2284)
