@@ -1192,3 +1192,22 @@ def test_score_dips_do_not_bridge_missing_or_scoring_plays(tmp_path):
         plays.with_columns(home_score=pl.when(~event).then(pl.col("home_score"))),
     ):
         assert not _score_dips(bad)["windows"]
+
+
+def test_period_credit_breakdown_and_missing_evidence(tmp_path):
+    from tools.validation.basketball_readback import _period_credits
+
+    plan, schedule, folder = _bundle(tmp_path, "wbb")
+    result = audit(plan, schedule, folder)["period_credits"]
+    assert result["differences"] == 2 and result["compared"] == 8
+    assert [
+        (x["period_number"], x["home_marked"] - x["home_change"], x["away_marked"] - x["away_change"])
+        for x in result["sample"]
+    ] == [(3, 19, 8), (4, 4, 6)]
+    games = pl.read_parquet(schedule)
+    plays = pl.read_parquet(folder / "pbp.parquet")
+    first = (pl.col("game_id") == 401806600) & (pl.col("game_play_number") == 38)
+    assert _period_credits(games, plays.filter(~first))["excluded_games"] == 1
+    damaged = plays.with_columns(scoring_play=pl.when(~first).then(pl.col("scoring_play")))
+    assert _period_credits(games, damaged)["unverified_periods"] == 1
+    assert _period_credits(games, plays.reverse()) == result

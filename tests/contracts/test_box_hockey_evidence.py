@@ -380,3 +380,28 @@ def test_nhl_regulation_clocks_exclude_shootouts(key, value, issue):
     )
     result = hockey(damaged.reverse(), team, nhl=True)["nhl_goal_clocks"]
     assert result["issues"][issue] == 1 and result["event_index_sample"] == [281]
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "issue"),
+    [
+        ("sec_from_start", 181, "sec_from_start"),
+        ("x_coord_original", 0, "x_coord_original"),
+        ("strength_state", "5v5", "strength_state"),
+        ("on_ice_away", "6,12,15", "on_ice_away"),
+        ("on_ice_home", None, "unverified_on_ice_home"),
+    ],
+)
+def test_pwhl_conversions_compare_context_only_after_unique_key_match(field, value, issue):
+    game = _pwhl(105)
+
+    def context(frame):
+        return hockey(frame, dict(game_id=105, stat="shots", team_id=1), nhl=False)
+
+    assert not context(game)["pair_context_issues"]
+    select = (pl.col("event") == "goal") & (pl.col("player_id") == 13)
+    damaged = game.with_columns(pl.when(select).then(pl.lit(value)).otherwise(pl.col(field)).alias(field))
+    result = context(damaged)
+    assert result["pair_context_issues"] == {issue: 1}
+    assert result["pair_context_sample"][0]["clock"] == "3:00"
+    assert not context(pl.concat([damaged, game.filter(select)]))["pair_context_issues"]

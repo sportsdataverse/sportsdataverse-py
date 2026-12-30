@@ -320,10 +320,36 @@ def _pwhl_on_ice(goals: pl.DataFrame, flags: list[str]) -> dict:
     return {"goals_with_identified_lineups": covered, "on_ice_issues": issues}
 
 
+def _pair_context(goal: dict, shot: dict) -> set[str]:
+    """Do not collapse unknown attributes into agreement or select a winning version."""
+    issues = set()
+    for field in (
+        "sec_from_start",
+        "strength_state",
+        "x_coord_original",
+        "y_coord_original",
+        "on_ice_home",
+        "on_ice_away",
+    ):
+        left, right = goal.get(field), shot.get(field)
+        if left is None or right is None:
+            issues.add(f"unverified_{field}")
+            continue
+        if field.startswith("on_ice_"):
+            if not all(isinstance(v, str) and re.fullmatch(r"[1-9][0-9]*(?:,[1-9][0-9]*)*", v) for v in (left, right)):
+                issues.add(f"unverified_{field}")
+                continue
+            left, right = sorted(left.split(",")), sorted(right.split(","))
+        if left != right:
+            issues.add(field)
+    return issues
+
+
 def _pwhl_pairs(side: pl.DataFrame, flags: list[str]) -> dict:
     """Use a side-specific join. A repeated clock and scorer cannot identify a unique pair."""
     goals: Counter = Counter()
     shots: Counter = Counter()
+    records: dict[tuple, dict] = {}
     missing = 0
     for row in side.iter_rows(named=True):
         if row["event"] == "goal":
@@ -343,12 +369,27 @@ def _pwhl_pairs(side: pl.DataFrame, flags: list[str]) -> dict:
         ):
             missing += 1
             continue
-        table[str(period), clock, actor] += 1
+        link = (str(period), clock, actor)
+        table[link] += 1
+        records[link, table is goals] = row
     keys = goals.keys() | shots.keys()
+    conflicts: Counter[str] = Counter()
+    samples: list[dict] = []
+    for link in sorted(keys):
+        if goals[link] != 1 or shots[link] != 1:
+            continue
+        issues = _pair_context(records[link, True], records[link, False])
+        if issues and len(samples) < 5:
+            samples.append(dict(period=link[0], clock=link[1], player_id=link[2], issues=sorted(issues)))
+        conflicts.update(issues)
+    if conflicts:
+        flags.append("Review PWHL paired conversion context")
     repeated = sum(max(goals[key], shots[key]) > 1 for key in keys)
     if missing or repeated or goals != shots:
         flags.append("Unresolved PWHL shot and goal pairs")
     return {
+        "pair_context_issues": conflicts,
+        "pair_context_sample": samples,
         "paired_conversions": sum(goals[k] == shots[k] == 1 for k in keys),
         "repeated_conversion_keys": repeated,
         "unidentified_scoring_rows": missing,
