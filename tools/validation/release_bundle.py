@@ -55,6 +55,10 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
         isinstance(inputs.get(k), dict) for k in ("candidate", "official", "baseline", "finals")
     ):
         raise ValueError("incomplete input metadata")
+    if inputs.keys() - {"candidate", "baseline", "official", "finals", "expected_keys", "team_totals", "readback"}:
+        raise ValueError("unknown release input")
+    if "team_totals" in inputs and ("expected_keys" not in inputs or data["level"] != "player"):
+        raise ValueError("team totals require independent player keys")
     for name, source in inputs.items():
         if (
             not isinstance(source, dict)
@@ -80,8 +84,35 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
             required_names.update(["team_id", *stats])
             if data["level"] == "player":
                 required_names.add("player_id")
+        if name == "expected_keys":
+            required_names.add("team_id")
+            if data["level"] == "player":
+                required_names.add("player_id")
+        if name == "team_totals":
+            required_names.update(["team_id", *stats])
         if len(names) != len(schema) or not required_names <= names:
             raise ValueError(f"missing or duplicate columns for {name}")
+    candidate = inputs["candidate"]
+    for role, fields in (
+        ("finals", ["game_id"]),
+        ("expected_keys", ["game_id", "team_id", "player_id"]),
+        ("team_totals", ["game_id", "team_id"]),
+    ):
+        if role not in inputs:
+            continue
+        types = dict(inputs[role]["schema"])
+        for key in fields:
+            if key == "player_id" and data["level"] != "player":
+                continue
+            if types[key] != dict(candidate["schema"])[key]:
+                issues.append(f"{role} key type mismatch: {key}")
+    sides = 2 * inputs["finals"]["rows"]
+    if data["level"] == "team" and candidate["rows"] != sides:
+        issues.append("unexpected team coverage")
+    if "team_totals" in inputs and inputs["team_totals"]["rows"] != sides:
+        issues.append("incomplete team totals")
+    if "expected_keys" in inputs and inputs["expected_keys"]["rows"] != candidate["rows"]:
+        issues.append("participant coverage mismatch")
     if inputs["baseline"]["schema"] != inputs["candidate"]["schema"]:
         issues.append("schema changed")
     if data["readback_checked"] is not True or "readback" not in inputs or inputs["candidate"] != inputs["readback"]:

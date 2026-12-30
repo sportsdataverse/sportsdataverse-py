@@ -190,3 +190,31 @@ def test_rehashed_evidence_requires_the_original_findings(receipt, tmp_path, dam
         meta["outputs"][name] = hashlib.sha256(file.read_bytes()).hexdigest()
     path.write_text(json.dumps(meta))
     assert release_bundle.main(args) == 2
+
+
+@pytest.mark.parametrize(
+    ("role", "change", "code"),
+    [
+        ("expected_keys", "missing_team", 2),
+        ("expected_keys", "mistyped", 1),
+        ("expected_keys", "short", 1),
+        ("finals", "short", 1),
+        ("team_totals", "invalid_level", 2),
+        ("unexpected", "unknown", 2),
+    ],
+)
+def test_reference_contract(receipt, role, change, code):
+    args, path, meta = receipt
+    inputs = meta["inputs"]
+    inputs["expected_keys"] = json.loads(json.dumps(inputs["candidate"]))
+    assert release_bundle.main(args) == 0
+    if change == "missing_team":
+        inputs[role]["schema"] = [pair for pair in inputs[role]["schema"] if pair[0] != "team_id"]
+    elif change == "mistyped":
+        inputs[role]["schema"][0][1] = "Boolean"
+    elif change == "short":
+        inputs[role]["rows"] += 1
+    else:
+        inputs[role] = inputs["candidate"]
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == code
