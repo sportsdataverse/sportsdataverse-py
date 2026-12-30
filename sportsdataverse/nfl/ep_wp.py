@@ -2778,7 +2778,8 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
 
     # A clock stoppage has no state of its own, nor has a try or kickoff a penalty wiped out (NFLPlayProcess's
     # _run_again_ep): it is run again, so it carries the board across and the plays around it read past it.
-    _stoppage = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False) | _wp_placeholder(df)
+    _clock = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+    _stoppage = _clock | _wp_placeholder(df)
     if "_run_again_ep" in df.columns:
         _stoppage = _stoppage | pl.col("_run_again_ep").is_not_null()
 
@@ -2924,7 +2925,9 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
                 & pl.col("start.pos_team.id").is_not_null()
             )
             .then(pl.when(pl.col("start.pos_team.id") == td_end).then(td_wp_after).otherwise(1 - td_wp_after))
-            .when(_pen_before_kick & kick_team.is_not_null() & kick_wb.is_not_null())
+            # A timeout has no state of its own either. nflfastR fills it up from the next play; the model read
+            # ESPN's placeholder (down -1 at the 15 after a score) as a snap, up to 0.28 off (4017727953195).
+            .when((_pen_before_kick | _clock) & kick_team.is_not_null() & kick_wb.is_not_null())
             .then(kick_board)
             .otherwise(pl.col("wp_before")),
         )

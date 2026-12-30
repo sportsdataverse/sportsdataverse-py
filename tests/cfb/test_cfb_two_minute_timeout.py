@@ -62,8 +62,12 @@ def test_the_two_minute_timeout_charges_nobody(game_id: int, rows: list[int]) ->
 
 
 def test_a_real_third_timeout_after_it_counts_again() -> None:
-    """Texas's last timeout of 401856682 was dropped: the two-minute row had used up its third."""
-    assert _run(401856682).json["timeouts"][251]["2"] == [401856682479, 401856682733, 401856682847]
+    """Texas's last timeout of 401856682 was dropped: the two-minute row had used up its third.
+
+    Fox's play by play numbers it "Timeout #1 by TEX" at 0:17. The row at 7:14, after a touchdown, is a television
+    break (``_media_timeout``) and no longer counts.
+    """
+    assert _run(401856682).json["timeouts"][251]["2"] == [401856682479, 401856682847]
 
 
 def test_no_logged_row_no_change() -> None:
