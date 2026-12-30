@@ -115,7 +115,7 @@ _DRIVE_RE = re.compile(
 )
 _DD_RE = re.compile(
     r"^(?P<down>1st|2nd|3rd|4th)\s+&\s+(?P<distance>\d+|Goal)\s+at\s+(?P<yard_line>\S.*\d)\s*$",
-    re.I,
+    re.IGNORECASE,
 )
 _DOWN = {"1st": 1, "2nd": 2, "3rd": 3, "4th": 4}
 
@@ -257,7 +257,7 @@ _FAKE_PUNT_RE = re.compile(r"^PUNT,\s(?=[^,]+(?:,[^,]+)? (?:rush|pass) )")
 # VU36, Smith for 1 yard to the VU37") is not read as the play's gain.
 _YARDS_RE = re.compile(
     r"for (?:(?P<n>\d+) yards? (?P<dir>gain|loss)|(?:a )?loss of (?P<loss>\d+) yards?|(?P<plain>\d+) yards?\b|no gain)",
-    re.I,
+    re.IGNORECASE,
 )
 # "to the VU37" -- or "to the 50 yardline" (midfield has no side code; emitted as "50")
 _END_YL_RE = re.compile(rf"to the (?:(50) yard ?line|({_YL_TOKEN})(?!\w))")
@@ -270,30 +270,30 @@ def _end_yard_line(text: str) -> str | None:
 
 _RUSH_RE = re.compile(
     rf"(?P<rusher>{_NAME}) rush(?:es)?(?:\s+(?P<dir>left|right|middle|up the middle))?",
-    re.I,
+    re.IGNORECASE,
 )
 _PASS_RE = re.compile(
     rf"(?P<passer>{_NAME})(?-i:(?:\s[a-z]+){{0,2}}) pass (?P<result>complete|incomplete|intercepted)"
     rf"(?:\s+(?P<depth>short|deep))?(?:\s+(?P<dir>left|right|middle))?"
     rf"(?:.*?\bto\s+(?P<receiver>{_NAME}))?",
-    re.I,
+    re.IGNORECASE,
 )
 # The kicker is optional ("kickoff 64 yards to the SCSU01 ..." names none), an onside kick reads
 # "<kicker> onside kickoff", and a kick can travel "1 yard" or a negative distance.
 _KICKOFF_RE = re.compile(
-    rf"(?:(?P<kicker>{_NAME}) )?(?:onside )?kickoff -?\d+ yards?(?:.*?(?P<returner>{_NAME}) return)?", re.I
+    rf"(?:(?P<kicker>{_NAME}) )?(?:onside )?kickoff -?\d+ yards?(?:.*?(?P<returner>{_NAME}) return)?", re.IGNORECASE
 )
 _PUNT_RE = re.compile(
     rf"(?:(?P<punter>{_NAME}) )?punt -?\d+ yards?"
     rf"(?:.*?(?:fair catch by (?P<fc>{_NAME})|(?P<returner>{_NAME}) return))?",
-    re.I,
+    re.IGNORECASE,
 )
-_SACK_RE = re.compile(rf"(?P<passer>{_NAME}) sacked", re.I)
+_SACK_RE = re.compile(rf"(?P<passer>{_NAME}) sacked", re.IGNORECASE)
 # "Kneel down by Rogers,Will at MSU01" / "de Laura,Jayden". A name with no comma is the team ("Kneel down by
 # Western Ky. at WKU25"), whose kneel the box gives to no player.
-_KNEEL_RE = re.compile(r"kneel down by (?P<rusher>(?:(?! at )[^,])+,(?:(?! at ).)+) at ", re.I)
-_FG_RE = re.compile(rf"(?P<kicker>{_NAME}) field goal", re.I)
-_XP_RE = re.compile(rf"(?P<kicker>{_NAME}) kick attempt", re.I)
+_KNEEL_RE = re.compile(r"kneel down by (?P<rusher>(?:(?! at )[^,])+,(?:(?! at ).)+) at ", re.IGNORECASE)
+_FG_RE = re.compile(rf"(?P<kicker>{_NAME}) field goal", re.IGNORECASE)
+_XP_RE = re.compile(rf"(?P<kicker>{_NAME}) kick attempt", re.IGNORECASE)
 #: play kinds by text marker, in tie-break order: the FIRST marker in the text types the
 #: play, so a row that prints the touchdown and its PAT together ("... TOUCHDOWN, clock
 #: 04:29, HARRIS, Clayton kick attempt good.") is the scoring play, not the kick. A 2-pt
@@ -324,12 +324,12 @@ def _play_kind(tl: str) -> str | None:
 _POSSESSION_RE = re.compile(r"^[^,]{1,16}? ball on [^,]*\d")  # "AKR ball on AKR20." / "Ore ball on Ore25." drive marker
 _TWOPT_RE = re.compile(
     rf"(?P<player>{_NAME}) (?P<kind>pass|run|rush) attempt (?P<result>Successful|failed)",
-    re.I,
+    re.IGNORECASE,
 )
 # A negative distance is the page's own error (57 of 129 negative kickoffs say "touchback", "kickoff -50 yards to the
 # PVAM0"), so it stays unknown: the kick regexes above read its names, these read only a non-negative distance.
-_KICK_YDS_RE = re.compile(r"kickoff (\d+) yards?", re.I)
-_PUNT_YDS_RE = re.compile(r"punt (\d+) yards?", re.I)
+_KICK_YDS_RE = re.compile(r"kickoff (\d+) yards?", re.IGNORECASE)
+_PUNT_YDS_RE = re.compile(r"punt (\d+) yards?", re.IGNORECASE)
 #: a quoted nickname after a name ('Scott,Jayden "Duke" return', 'Lacey Jr.,Karle "KJ" pass'): no actor regex reads one
 #: (only a quote right after a name: a challenge's quoted subject, '- "Fumble"', is not a nickname)
 #: (capped and without punctuation, so an unbalanced quote such as 'Drummer,Ja"Mez' cannot swallow a span up to a
@@ -339,15 +339,17 @@ _NICKNAME_RE = re.compile(r'(?<=[A-Za-z.\u2019\']) "[^".()]{1,20}"')
 _BRACKET_NICKNAME_RE = re.compile(r"(,\s?[A-Z][\w.'\u2019-]*) \([A-Z][a-z]{1,11}\)(?=\)| \(| at )")
 #: a school's state, not a tackler: "Miami (OH)", "LN(PA)23"; "TM" is the team
 _STATE_RE = re.compile(r"(?!TM)[A-Z]{2}")
-_RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
+# NCAA reports both "return 1 yard" and "return -1 yards". Keep the
+# sign for punts, kickoffs and the interception returns in cfbfastR.
+_RET_YDS_RE = re.compile(r"\breturn (?:(-?\d+)|for loss of (\d+)) yards?\b", re.IGNORECASE)
 # "from 24 yards GOOD" (2025) / "from 24 GOOD" (2019-era)
 #: 2013-2023 pages print "attempt from 45 GOOD | MISSED | BLOCKED"; 2020 on, "attempt from 34 yards
 #: GOOD | NO GOOD". MISSED was left out, so every miss in the older format carried no outcome.
-_FG_DETAIL_RE = re.compile(r"field goal attempt from (\d+)(?: yards)?\s+(GOOD|NO GOOD|MISSED|BLOCKED)", re.I)
+_FG_DETAIL_RE = re.compile(r"field goal attempt from (\d+)(?: yards)?\s+(GOOD|NO GOOD|MISSED|BLOCKED)", re.IGNORECASE)
 _PENALTY_RE = re.compile(
     rf"PENALTY (?P<team>{_SIDE_CHARS}{{2,10}}) (?P<type>[A-Za-z][A-Za-z /'\-]*?)"
     rf"(?:\s+\((?P<player>{_NAME})\))?\s+(?P<yards>\d+) yards",
-    re.I,
+    re.IGNORECASE,
 )
 
 #: Defensive / special-teams actors the text names outside the tackler parentheses. All
@@ -471,7 +473,7 @@ _SURNAME_OPENING_RE = re.compile(r"(?:^|-)(?:Mc|Mac|De|Di|Du|La|Le|Lo|Van|Von)$"
 # a short first name, the next player's surname and that one's suffix or initial: "WASHINGTON, Jes|ALEXANDER III", "Harris,J|Adams III"
 _FIRST_AND_NEXT_RE = re.compile(rf",\s?(?:[{_UP}][a-z]+[{_UP}]{{2}}|[{_UP}]\.?[{_UP}])[{_LET}'\-]+(?:\s|,\s?[JS]r)")
 _LETTERS_END_RE = re.compile(rf"[{_LET}]*$")
-_FUMBLE_RE = re.compile(r"\bfumble", re.I)
+_FUMBLE_RE = re.compile(r"\bfumble", re.IGNORECASE)
 # what a cut-off neighbor or a mangled ":" leaves around the names: "3aIsaac, Keenan", ". Williams, Jr."
 _STRAY_RE = re.compile(r"^(?:3a(?=[A-Z])|[;:,.\s])+|[;:\s]+$")
 
@@ -768,18 +770,16 @@ def _kick_return_fields(kind: str, text: str, out: dict) -> None:
                 m.groupdict().get("returner"),
             )
         ky = _KICK_YDS_RE.search(text)
-        ry = _RET_YDS_RE.search(text)
         out["kick_yards"] = int(ky.group(1)) if ky else None
-        out["return_yards"] = int(ry.group(1)) if ry else None
+        out["return_yards"] = _return_yards(text)
     elif kind == "punt":
         m = _PUNT_RE.search(text)
         if m:
             out["punter"] = m.group("punter")
             out["returner"] = m.groupdict().get("returner") or m.groupdict().get("fc")
         py = _PUNT_YDS_RE.search(text)
-        ry = _RET_YDS_RE.search(text)
         out["punt_yards"] = int(py.group(1)) if py else None
-        out["return_yards"] = int(ry.group(1)) if ry else None
+        out["return_yards"] = _return_yards(text)
 
 
 def _scoring_attempt_fields(kind: str, text: str, out: dict) -> None:
@@ -832,6 +832,14 @@ def _scrimmage_fields(kind: str, text: str, out: dict) -> None:
         if m:
             out["rusher"] = m.group("rusher")
             out["run_direction"] = (m.groupdict().get("dir") or "").lower() or None
+
+
+def _return_yards(text: str) -> int | None:
+    """Return distance, including signed old-format and explicit new-format losses."""
+    match = _RET_YDS_RE.search(text)
+    if match is None:
+        return None
+    return -int(match.group(2)) if match.group(2) else int(match.group(1))
 
 
 def _decompose_play_text(text: str) -> dict:

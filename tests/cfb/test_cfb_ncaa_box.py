@@ -284,7 +284,7 @@ def test_quarter_re_and_period_num_agree_on_ot_labels() -> None:
     for label in ("OT", "OT2", "1OT", "2OT", "1ot", "ot", "1stOT", "2ndOT", "8thOT"):
         assert _QUARTER_RE.match(label), label
         assert _period_num(label) is not None, label
-    for label in ("Total Offense", "Rushing", "Rice", "OTTO"):
+    for label in ("Total Offense", "Rushing", "Rice", "OTTO", "1OT2", "1stOT2"):
         assert not _QUARTER_RE.match(label), label
 
 

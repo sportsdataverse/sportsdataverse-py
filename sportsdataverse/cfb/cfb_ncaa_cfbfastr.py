@@ -64,6 +64,7 @@ from sportsdataverse.cfb.cfb_ncaa_cfbfastr_extras import (
 from sportsdataverse.cfb.cfb_ncaa_pbp import (
     _NAME,
     _RECOVERED_BY_RE,
+    _return_yards,
     _REVIEW_RE,
     _YL_TOKEN,
     _match_code,
@@ -84,24 +85,24 @@ _TRAILING_CLOCK_RE = re.compile(r"clock (\d{1,2}:\d{2})")
 # the spot a penalty is enforced TO, on pages that state the walk-off ("PENALTY IND
 # Holding 10 yards from FIU49 to IND41"). Older pages write "10 yards to the VU32",
 # which the parser's own end-yard-line rule already reads.
-_PENALTY_SPOT_RE = re.compile(rf"\d+ yards? from {_YL_TOKEN} to ({_YL_TOKEN})(?!\w)", re.I)
+_PENALTY_SPOT_RE = re.compile(rf"\d+ yards? from {_YL_TOKEN} to ({_YL_TOKEN})(?!\w)", re.IGNORECASE)
 _INT_BY_RE = re.compile(rf"intercepted by ({_NAME})")
-_RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
 # XP result. Anchored on the attempt (NC13): a bare "good" also reads out of a
 # tackler's name -- "kick attempt failed ( blocked by Yeoman,Corey) ... (Gooden,Darius)"
 # scored the missed kick. Both cases appear; "NO GOOD"/"no good" must not match.
-_KICK_GOOD_RE = re.compile(r"attempt\s+good", re.I)
+_KICK_GOOD_RE = re.compile(r"attempt\s+good", re.IGNORECASE)
 # NC20: a two-point try is good on "rush attempt Successful" (2025 pages) and "rush attempt good" /
 # "pass attempt to Black, Tarik good" (pages through 2021), the word not a player's surname: not "Good, Sam"
 # (a capitalized given name after the comma; "Successful PENALTY ..." still counts) and not past a " by "
 # ("... deflected by Sam Good"). "failed" / "no good" is a miss, and so is an incompletion, an
 # interception or a break-up.
 _TWO_POINT_GOOD_RE = re.compile(
-    r"(?:pass|run|rush) attempt(?: to (?:(?! by )[^()])*?)? (?:successful|good)\b(?!,\s*(?-i:[A-Z][a-z]))", re.I
+    r"(?:pass|run|rush) attempt(?: to (?:(?! by )[^()])*?)? (?:successful|good)\b(?!,\s*(?-i:[A-Z][a-z]))",
+    re.IGNORECASE,
 )
-_TWO_POINT_MISS_RE = re.compile(r"\bno good\b|\bfailed\b|unsuccessful|incomplete|intercept|broken up", re.I)
+_TWO_POINT_MISS_RE = re.compile(r"\bno good\b|\bfailed\b|unsuccessful|incomplete|intercept|broken up", re.IGNORECASE)
 # the try printed on the touchdown's own row (2019-era pages): "..., HARRIS, Clayton kick attempt good."
-_SAME_ROW_TRY_RE = re.compile(rf"kick attempt good|{_TWO_POINT_GOOD_RE.pattern}", re.I)
+_SAME_ROW_TRY_RE = re.compile(rf"kick attempt good|{_TWO_POINT_GOOD_RE.pattern}", re.IGNORECASE)
 
 
 def _two_point_good(text: str) -> bool:
@@ -662,8 +663,9 @@ def _play_columns(r: _Row, return_td: bool, teams: list[str], season: int | None
     is_sack = pt == "sack"
     completion = bool(r["pass_complete"]) if is_pass_att else False
     interception = r["turnover_type"] == "interception"
-    int_m = _INT_BY_RE.search(text)
-    ret_m = _RET_YDS_RE.search(text)
+    # A review may quote a different return in its discarded description.
+    ruling_text = _REVIEW_RE.split(text, 1)[0] if interception else ""
+    int_m = _INT_BY_RE.search(ruling_text)
     return {
         # typing
         "play_type": _play_type_label(r, return_td),
@@ -728,7 +730,7 @@ def _play_columns(r: _Row, return_td: bool, teams: list[str], season: int | None
         "yds_punt_return": r["return_yards"] if pt == "punt" else None,
         "yds_kickoff": r["kick_yards"],
         "yds_kickoff_return": r["return_yards"] if pt == "kickoff" else None,
-        "yds_int_return": int(ret_m.group(1)) if ret_m and interception else None,
+        "yds_int_return": _return_yards(ruling_text) if interception else None,
         "yds_fg": r["fg_distance"],
         "drive_result": r["drive_result"],
         "drive_scoring": r["drive_scored"],

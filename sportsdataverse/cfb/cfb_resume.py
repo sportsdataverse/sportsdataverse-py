@@ -383,7 +383,7 @@ def _resume_core(
         variant: _capped_margin_ratings(schedule, as_of_date, cap, fbs_only=variant == "fbs")[0]
         for variant, cap in _MARGIN_CAPS.items()
     }
-    agg = (
+    return (
         rows.group_by("team_id")
         .agg(
             pl.col("opp_adj_net").mean().alias("sos"),
@@ -408,7 +408,6 @@ def _resume_core(
         .select(_RESUME_COLUMNS)
         .sort("sos_rank", "team_id")
     )
-    return agg
 
 
 @overload
