@@ -104,6 +104,9 @@ def _row(plays: pl.DataFrame, play_id: int) -> dict:
         (401772776, 4017727762481),  # a punt fumbled back to the kicking team
         (401326410, 4013264101633),  # first and goal at the 2, which ESPN ends "1st & 10"
         (401671696, 4016716961315),  # offensive holding replays the down; ESPN counts it
+        (401671719, 4016717191578),  # offside wipes out 3rd and 5 at the 12: first and goal, not 4th and 5
+        (401671719, 401671719502),  # too many men on 1st and 10: 1st and 5, not 2nd and 10
+        (401671719, 401671719284),  # a false start on 2nd and 9: 2nd and 14, not 2nd and 10
         (401326443, 4013264432017),  # a field goal as the first half ends: the second-half kickoff is next
     ],
 )
@@ -152,6 +155,21 @@ def test_a_personal_foul_on_the_defense_gives_a_first_down(text, down, distance)
     # a finished game is left alone: the next snap has settled it
     done = pl.DataFrame([{**play, "status_type_completed": True}])
     assert _end_state_of_newest_play(done).equals(done)
+
+
+def test_a_replayed_down_is_marked_off_from_midfield():
+    from sportsdataverse.nfl.nfl_pbp import _end_state_of_newest_play
+
+    # midfield has no team in the text; the foul is marked off from the 50 all the same
+    play = {
+        "type.text": "Rush", "text": "B.Hall up the middle to 50 for 5 yards. PENALTY on NYJ-J.Simpson, Offensive "
+        "Holding, 10 yards, enforced at 50.", "status_type_completed": False, "scoringPlay": False,
+        "penalty_no_play": False, "homeTeamId": 20, "homeTeamAbbrev": "NYJ", "awayTeamAbbrev": "NE",
+        "start.pos_team.id": 20, "end.pos_team.id": 20, "start.down": 1, "start.distance": 10,
+        "start.yardsToEndzone": 55, "end.down": 2, "end.distance": 5, "end.yardsToEndzone": 60,
+    }  # fmt: skip
+    ended = _end_state_of_newest_play(pl.DataFrame([play])).row(0, named=True)
+    assert (ended["end.down"], ended["end.distance"], ended["end.yardsToEndzone"]) == (1, 15, 60)
 
 
 def test_offsetting_fouls_replay_the_down():

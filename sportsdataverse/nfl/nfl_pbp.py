@@ -9,6 +9,7 @@ import time
 import warnings
 from collections.abc import Iterator
 from functools import reduce
+from typing import Any
 from typing import Literal as _Literal
 from typing import overload as _overload
 from importlib.resources import files as _resource_files
@@ -2643,7 +2644,7 @@ def _value_newest_score(play_df: pl.DataFrame, end_margin: pl.Series, wp_end: np
         return
     lead = row["_margin"] if end_home else -row["_margin"]  # the home team's, before and after the play
     points = lead - (row["pos_score_diff_start"] if row["start.is_home"] else -row["pos_score_diff_start"])
-    half_over = row["period"] == 2 and seconds <= 0
+    half_over = row["period"] == 2 and seconds <= 0 and not row["penalty_no_play"]  # the snap is run again
     is_try = row["type.text"] in _TRY_TYPES  # a try filed on its own row: good or not, its team kicks off
     if not (half_over or is_try) and (points == 0 or not (row["scoringPlay"] or row["td_play"])):
         return
@@ -3294,9 +3295,33 @@ _NFL_REPLAY_FOUL = (
     r"|ineligible downfield|chop block|clipping|tripping|low block"
 )
 #: Fouls on the defense that give no automatic first down.
-_NFL_NO_FIRST_DOWN_FOUL = (
-    r"(?i)offside|encroachment|neutral zone|delay of game|illegal (?:substitution|formation)|too many|12 on"
-)
+_NFL_NO_FIRST_DOWN_FOUL = r"(?i)offside|encroachment|neutral zone|delay of game|illegal (?:substitution|formation)|too many|12 on|running into"
+
+
+def _after_the_foul(row: dict[str, Any], team: str, yards: int) -> tuple[int, int, int]:
+    """Down, distance and spot after a snap whose one enforced foul ``team`` committed; ESPN's where the text can't say.
+
+    A foul that replays the down, and any foul on a snap it wiped out, is counted from the snap's own down and line.
+    """
+    ends = row["end.down"], row["end.distance"], row["end.yardsToEndzone"]
+    offense = "home" if row["start.pos_team.id"] == row["homeTeamId"] else "away"
+    side = _nfl_side_of_abbrev(team, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
+    if side is None:
+        return ends
+    foul = next(clause for _, clause in _NFL_FOUL_CLAUSE_RE.findall(row["text"]) if _NFL_WALKED_OFF_RE.search(clause))
+    first_down = side != offense and not re.search(_NFL_NO_FIRST_DOWN_FOUL, foul)
+    if not row["penalty_no_play"] and not (side == offense and re.search(_NFL_REPLAY_FOUL, foul)):
+        return (1, 10, ends[2]) if first_down else ends
+    spot, marked = row["start.yardsToEndzone"], _NFL_ENFORCED_AT_RE.search(foul)
+    if marked:
+        line = int(marked[2])  # midfield has no team: "enforced at 50"
+        at = _nfl_side_of_abbrev(marked[1], row["homeTeamAbbrev"], row["awayTeamAbbrev"]) if line != 50 else offense
+        spot = spot if at is None else 100 - line if at == offense else line
+    spot += yards if side == offense else -yards
+    distance = row["start.distance"] + spot - row["start.yardsToEndzone"]
+    if not 1 <= spot <= 99:
+        return ends
+    return (1, 10, spot) if first_down or distance <= 0 else (row["start.down"], distance, spot)
 
 
 def _end_state_of_newest_play(plays: pl.DataFrame) -> pl.DataFrame:
@@ -3316,25 +3341,11 @@ def _end_state_of_newest_play(plays: pl.DataFrame) -> pl.DataFrame:
     if not kept or down not in (1, 2, 3, 4) or spot is None or not 1 <= spot <= 99:
         return plays
     fouls = _nfl_fouls_in_text(row["text"] or "")
-    if row["penalty_no_play"] and not fouls and re.search(r"(?i)\boffsetting\b", row["text"]):
+    snap = row["type.text"] in [*normalplay, "Penalty"] and row["start.down"] in (1, 2, 3, 4)
+    if snap and row["penalty_no_play"] and not fouls and re.search(r"(?i)\boffsetting\b", row["text"]):
         down, distance, spot = row["start.down"], row["start.distance"], row["start.yardsToEndzone"]
-    snap = row["type.text"] in normalplay and row["start.down"] in (1, 2, 3, 4) and not row["penalty_no_play"]
-    if snap and len(fouls) == 1:
-        offense = "home" if row["start.pos_team.id"] == row["homeTeamId"] else "away"
-        side = _nfl_side_of_abbrev(fouls[0][0], row["homeTeamAbbrev"], row["awayTeamAbbrev"])
-        foul = next(c for _, c in _NFL_FOUL_CLAUSE_RE.findall(row["text"]) if _NFL_WALKED_OFF_RE.search(c))
-        if side == offense and re.search(_NFL_REPLAY_FOUL, foul):
-            down = row["start.down"]
-            marked = re.search(r"(?i)(\d{1,2}) yards?, enforced at ([a-z]{2,3}) (\d{1,2})\b", foul)
-            from_side = marked and _nfl_side_of_abbrev(marked[2].upper(), row["homeTeamAbbrev"], row["awayTeamAbbrev"])
-            if marked and from_side:
-                yards, line = int(marked[1]), int(marked[3])
-                spot = (100 - line if from_side == offense else line) + yards
-                distance = row["start.distance"] + spot - row["start.yardsToEndzone"]
-                if not (1 <= spot <= 99 and distance >= 1):
-                    return plays
-        elif side is not None and side != offense and not re.search(_NFL_NO_FIRST_DOWN_FOUL, foul):
-            down, distance = 1, 10
+    elif snap and len(fouls) == 1:
+        down, distance, spot = _after_the_foul(row, *fouls[0])
     if down == 1 and distance is not None and distance >= 10:
         distance = min(distance, spot)
     here = pl.int_range(pl.len()) == row["_i"]
