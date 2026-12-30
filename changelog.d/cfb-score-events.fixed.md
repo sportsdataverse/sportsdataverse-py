@@ -1,1 +1,0 @@
-- **CFB:** Align misplaced field goals and touchdowns with verified scoring events. (#1724)

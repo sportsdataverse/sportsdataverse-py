@@ -1,7 +1,7 @@
 ---
 title: Migrating to 0.2.0
 sidebar_label: Migrating to 0.2.0
-sidebar_position: 2
+sidebar_position: 2.5
 description: "The breaking changes in sportsdataverse-py 0.2.0, with before and after code and how to migrate."
 ---
 

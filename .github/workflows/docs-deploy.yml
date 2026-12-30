@@ -1,7 +1,7 @@
 # Builds the Docusaurus static site and publishes it to the `gh-pages` branch
 # as a single orphan commit (no history growth). Hosting serves that branch as
 # a plain static deploy — no build step runs on the hosting provider, which is
-# the point: the heavyweight rspack build (current + 3 versioned snapshots +
+# the point: the heavyweight rspack build (current + the newest versioned snapshot +
 # the local-search index) runs here on free public-repo Actions minutes.
 #
 # Path-filtered: most pushes to main don't touch docs/** and skip this entirely.
@@ -33,7 +33,7 @@ permissions:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75  # 27 minutes at 0.2.0; each release's snapshot is a full copy of the reference
     defaults:
       run:
         working-directory: docs
@@ -54,11 +54,12 @@ jobs:
         run: yarn install --frozen-lockfile
 
       - name: Add swap
-        # Compiling every built version peaks past the runner's 16 GB of RAM (15.8 GB used when
-        # the #724 build-only run was killed). Swap absorbs that late spike; without it the kernel
-        # kills the runner, which reports only "received a shutdown signal".
+        # Compiling every built version peaks far past the runner's 16 GB of RAM: the #724 build-only run
+        # was killed at 15.8 GB, and with swap the build of 2026-12-27 used 34.6 GB. Without enough swap
+        # the kernel kills the runner, which reports only "received a shutdown signal".
         run: |
-          sudo fallocate -l 16G /mnt/sdv-swap
+          df -h /mnt
+          sudo fallocate -l 32G /mnt/sdv-swap
           sudo chmod 600 /mnt/sdv-swap
           sudo mkswap /mnt/sdv-swap > /dev/null
           sudo swapon /mnt/sdv-swap

@@ -1,1 +1,0 @@
-- **HockeyTech:** Keep later power-play windows usable when a penalty has no duration. (#2191)

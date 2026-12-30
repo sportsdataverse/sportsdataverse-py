@@ -67,9 +67,9 @@ function QuickStart(): ReactNode {
           <div className="col col--5">
             <CodeBlock language="bash">pip install sportsdataverse</CodeBlock>
             <p className={styles.note}>
-              These docs describe 0.2.0. Upgrading from 0.1.4 or the beta? Run{' '}
+              These docs describe 0.3.0. Upgrading from 0.2.0? Run{' '}
               <code>pip install -U sportsdataverse</code> and see{' '}
-              <Link to="/docs/guides/migration-0-2-0">Migrating to 0.2.0</Link>.
+              <Link to="/docs/guides/migration-0-3-0">Migrating to 0.3.0</Link>.
             </p>
           </div>
           <div className="col col--7">

@@ -1,1 +1,0 @@
-- **Data readers:** Type HockeyTech readers and strengthen play parsing and release evidence checks. (#2187)

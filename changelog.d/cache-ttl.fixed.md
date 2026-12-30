@@ -1,1 +1,0 @@
-- **Cache:** Reject boolean cache durations with TypeError and preserve zero-second bypasses. (#1741)

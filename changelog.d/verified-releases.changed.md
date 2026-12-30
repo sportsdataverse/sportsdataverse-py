@@ -1,2 +1,0 @@
-- **College basketball:** The RAPM solver now builds its weighted lineup matrix separately. (#2115)
-- **ESPN:** The downloader now checks alternate host responses in one helper, keeping the same retry budget. (#2115)

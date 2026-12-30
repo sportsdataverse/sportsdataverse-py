@@ -1,1 +1,0 @@
-- **MBB, WBB:** `mbb_college_season.FIELD_SIZE`, the constant 68. Use `tournament_field_size()`. (#2138)

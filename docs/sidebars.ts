@@ -68,7 +68,7 @@ const sidebars: SidebarsConfig = {
     {type: 'doc', id: 'ecosystem', label: 'Ecosystem & philosophy'},
     {type: 'doc', id: 'quality-of-life', label: 'Quality-of-life helpers'},
     // Hand-written task guides (docs/docs/guides/, ordered by frontmatter sidebar_position):
-    // install & CLI, the 0.2.0 migration, ids and joins, recipes, modeling, troubleshooting,
+    // install & CLI, the 0.3.0 and 0.2.0 migrations, ids and joins, recipes, modeling, troubleshooting,
     // and the provider-family overviews in guides/families/.
     {
       type: 'category',
@@ -78,7 +78,7 @@ const sidebars: SidebarsConfig = {
         title: 'Guides',
         slug: '/guides',
         description:
-          'Task-oriented guides: installing and the sdv CLI, migrating to 0.2.0, ids and joins, ' +
+          'Task-oriented guides: installing and the sdv CLI, migrating to 0.3.0, ids and joins, ' +
           'how-to recipes, models and validation, troubleshooting, and overviews of the larger ' +
           'provider families.',
       },

@@ -1,1 +1,0 @@
-- **CFB** Isolate game context and clock preparation before play ordering and feature calculations. (#1702)

@@ -1,1 +1,0 @@
-- **CFB:** Separate possession and timeout flags from the play processor. (#1757)

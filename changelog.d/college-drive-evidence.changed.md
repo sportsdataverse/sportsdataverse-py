@@ -1,1 +1,0 @@
-- **College football:** Isolate drive clocks and trace release, odds and calibration evidence. (#2060)

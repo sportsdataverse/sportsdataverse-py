@@ -1,1 +1,0 @@
-- **Football:** Keep injected Fox CFB and NFL envelopes with missing event data offline. (#1753)

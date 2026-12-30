@@ -1,1 +1,0 @@
-- **Football** Type-check source ID mapping and both the CBS and Shield NFL summary adapters. (#1720)

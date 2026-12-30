@@ -1,1 +1,0 @@
-- **College football:** Reconcile play changes, quote sources, ratings releases and overtime samples. (#1978)

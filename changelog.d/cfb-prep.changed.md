@@ -1,1 +1,0 @@
-- **CFB** Isolate play preparation and preserve snapshot removal before the completed-game size check. (#1695)

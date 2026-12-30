@@ -63,9 +63,10 @@ Beyond aggregation and tidying, the project also exists to make open-source
 expected-points and win-probability models reproducible and benchmarkable,
 especially for American football.
 
-> This README and the [docs](https://py.sportsdataverse.org) describe 0.2.0. Upgrading from 0.1.4 or the
-> 0.2.0b1 beta? Run `pip install -U sportsdataverse` and read the
-> [0.2.0 migration guide](https://py.sportsdataverse.org/docs/guides/migration-0-2-0). Release notes:
+> This README and the [docs](https://py.sportsdataverse.org) describe 0.3.0. Upgrading from 0.2.0? Run
+> `pip install -U sportsdataverse` and read the
+> [0.3.0 migration guide](https://py.sportsdataverse.org/docs/guides/migration-0-3-0) (from 0.1.x, read the
+> [0.2.0 one](https://py.sportsdataverse.org/docs/guides/migration-0-2-0) first). Release notes:
 > [CHANGELOG](https://py.sportsdataverse.org/CHANGELOG).
 
 ## **Supported leagues and data sources**

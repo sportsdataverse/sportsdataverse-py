@@ -1,1 +1,0 @@
-- **Release checks:** Compare staged CFB inputs, overtime cohorts and disputed NBA seasons. (#1918)

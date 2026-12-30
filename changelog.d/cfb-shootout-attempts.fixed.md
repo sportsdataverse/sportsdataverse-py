@@ -1,1 +1,0 @@
-- **CFB:** Recognize failed overtime shootout tries filed as own recoveries. (#1727)

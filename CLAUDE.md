@@ -1504,7 +1504,7 @@ The parts worth repeating here:
   new module needs a rule there, or `--check` fails naming it.
 - **Versioning**: the live default is the unversioned `docs/docs/` tree, labeled
   **main (latest)**. `cd docs && yarn version:docs <x.y.z>` snapshots it at a
-  release. `VERSIONS_TO_KEEP=3` means only the three newest snapshots build — the
+  release. `VERSIONS_TO_KEEP=1` means only the newest snapshot builds — the
   legacy `/docs/0.0.50/` archive is NOT served any more.
 
 ## Cheat sheet

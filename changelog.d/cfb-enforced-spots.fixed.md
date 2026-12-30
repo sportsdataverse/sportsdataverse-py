@@ -1,1 +1,0 @@
-- **CFB:** Orient enforced first downs using the next snap before computing expected points. (#1735)

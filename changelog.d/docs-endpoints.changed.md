@@ -1,1 +1,0 @@
-- **Docs** Share endpoint visibility and schema lookups between the reference pages and search index. (#1704)
