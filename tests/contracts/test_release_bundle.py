@@ -282,3 +282,22 @@ def test_retained_input_bytes(retained_inputs, damage):
             record["schema"].reverse()
         path.write_text(json.dumps(meta))
     assert release_bundle.main(args) == 2
+
+
+@pytest.mark.parametrize("role", ["baseline", "candidate", "official", "readback", "finals", "expected_keys"])
+def test_new_inputs_cannot_reuse_old_findings(retained_inputs, role, capsys):
+    args, path, meta, sources = retained_inputs
+    file = sources / (role + ".parquet")
+    if role == "expected_keys":
+        data = pl.read_parquet(sources / "candidate.parquet").select("game_id", "team_id")
+        # Same row count, but one participant belongs to a different team.
+        data = data.with_columns(team_id=pl.col("team_id") + 100000)
+    elif role == "finals":
+        data = pl.read_parquet(file).slice(1)
+    else:
+        data = pl.read_parquet(file).with_columns(team_score=pl.col("team_score") + 1)
+    data.write_parquet(file)
+    _, meta["inputs"][role] = release_check.read_input(file)
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
+    assert "stale findings" in json.loads(capsys.readouterr().out.splitlines()[-1])["invalid"][0]["error"]

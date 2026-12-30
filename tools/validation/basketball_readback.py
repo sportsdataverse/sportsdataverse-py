@@ -261,6 +261,34 @@ def _check_shots(findings: dict, name: str, frame: pl.DataFrame) -> None:
         _flag(findings, f"{name}.scoring_identity", bad)
 
 
+def _known_shots(findings: dict, players: pl.DataFrame, teams: pl.DataFrame, shared: list[str]) -> None:
+    """Bound partial boxes by known counts. Exclude ambiguous players and incoherent shot splits."""
+    fields: dict[str, pl.Expr] = {key: pl.col(key).cast(pl.Int128) for key in shared}
+    for made, attempts, label in (
+        (_FGM, _FGA, "field_goal"),
+        (_THREES, _THREE_ATT, "three_point"),
+        (_FTM, _FTA, "free_throw"),
+    ):
+        if made in fields and attempts in fields:
+            fields[label + "_misses"] = pl.when(fields[made] >= 0).then(fields[attempts] - fields[made])
+    if "field_goal_misses" in fields and "three_point_misses" in fields:
+        for whole, part, label in (
+            (_FGM, _THREES, "two_point_makes"),
+            ("field_goal_misses", "three_point_misses", "two_point_misses"),
+        ):
+            fields[label] = pl.when(fields[part] >= 0).then(fields[whole] - fields[part])
+    contributors = players.filter(pl.col("identified") & ~pl.col("did_not_play"))
+    known = contributors.group_by(_SIDE).agg(**{name: value.filter(value >= 0).sum() for name, value in fields.items()})
+    official = teams.filter(~pl.struct(_SIDE).is_duplicated()).select(*_SIDE, **fields)
+    compared = known.join(official, on=_SIDE, suffix="_official")
+    for name in fields:
+        observed, expected = pl.col(name), pl.col(name + "_official")
+        bad = compared.filter((expected >= 0) & (observed > expected)).select(
+            *_SIDE, observed=observed, expected=expected
+        )
+        _flag(findings, f"player_box.known_{name}_above_team", bad)
+
+
 def _player_totals(
     findings: dict,
     identified: pl.DataFrame,
@@ -273,6 +301,7 @@ def _player_totals(
     shared = [key for key in _COUNTS if key in teams and key in identified]
     if not shared:
         return
+    _known_shots(findings, identified, teams, shared)
     totals = identified.group_by(_SIDE).agg(
         pl.when(covered & ~_invalid_count(key, player=True).any())
         .then(pl.col(key).cast(pl.Int128).filter(participant).sum())
