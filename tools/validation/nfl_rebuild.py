@@ -143,7 +143,7 @@ def _game_changes(plays: list[dict[str, Any]]) -> dict[str, Any]:
     return {"games": games, "fields": fields}
 
 
-_IDENTITY = ("week", "home_team", "away_team", "posteam", "defteam")
+_IDENTITY = ("week", "season_type", "home_team", "away_team", "posteam", "defteam")
 _CLOCKS = ("quarter_seconds_remaining", "half_seconds_remaining", "game_seconds_remaining")
 _MODEL_LIMITS: dict[str, tuple[float, float] | None] = {
     "wp": (0, 1),
@@ -165,15 +165,22 @@ def _whole(value: Any) -> bool:
     return type(value) is int or (type(value) is float and value.is_integer())
 
 
+def _regular_season(season: int, week: int) -> bool:
+    """The NFL release panel spans the 2021 move to an 18-week regular season."""
+    return week <= (18 if season >= 2021 else 17)
+
+
 def _clock_issues(row: dict[str, Any], season: int, week: int) -> list[str]:
-    """Normalize regulation clocks to seconds left in the period, including both boundary values."""
+    """Normalize regulation and overtime clocks to seconds left in the period, including both boundary values."""
     issues = []
     raw_period = row.get("qtr")
     period = int(raw_period) if raw_period is not None and _whole(raw_period) else 0
-    regular = week <= (18 if season >= 2021 else 17)
+    regular = _regular_season(season, week)
     valid = period >= 1 and (not regular or period <= 5)
     if not valid:
         issues.append("qtr")
+    if valid and period > 4 and not any(key in row for key in _CLOCKS):
+        issues.append("missing_overtime_clock")
     remaining = set()
     for key, length in zip(_CLOCKS, (1, 2, 4), strict=True):
         if key not in row:
@@ -187,9 +194,15 @@ def _clock_issues(row: dict[str, Any], season: int, week: int) -> list[str]:
                 issues.append(key)
             else:
                 remaining.add(seconds)
-        elif key == "quarter_seconds_remaining" and regular and season >= 2017 and value > 600:
-            issues.append(key)
-        elif value > length * 900:
+        elif valid:
+            # In overtime all three release clocks restart at the period boundary.
+            # Postseason periods still allow 15 minutes, including multiple OTs.
+            maximum = 600 if regular and season >= 2017 else 900
+            if value > maximum:
+                issues.append(key)
+            else:
+                remaining.add(value)
+        elif value > length * 900 or (length == 1 and regular and season >= 2017 and value > 600):
             issues.append(key)
     if len(remaining) > 1:
         issues.append("clock_disagreement")
@@ -223,6 +236,9 @@ def _quality(frame: pl.DataFrame, season: int, source: str) -> dict[str, Any]:
                 issues.append(key)
         if "week" in row and (not _whole(row["week"]) or row["week"] != week):
             issues.append("week")
+        phase = "REG" if _regular_season(season, week) else "POST"
+        if "season_type" in row and row["season_type"] != phase:
+            issues.append("season_type")
         offense, defense = row.get("posteam"), row.get("defteam")
         for key in ("posteam", "defteam"):
             if row.get(key) is not None and row[key] not in (away, home):
