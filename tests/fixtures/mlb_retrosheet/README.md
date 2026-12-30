@@ -1,3 +1,12 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [`mlb_retrosheet` fixtures](#mlb_retrosheet-fixtures)
+  - [`parsed/`](#parsed)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # `mlb_retrosheet` fixtures
 
 Real Retrosheet files cut down to a few games, for `tests/mlb/test_mlb_retrosheet.py`. Each zip sits at the path it has
@@ -48,3 +57,6 @@ Rows of the loaders' own output, unchanged, for the ratings, the expectancy tabl
 | `games.parquet` | those five, and every game of 1871 to 1875 |
 | `game_logs_1876.parquet` | every game of 1876, nine columns |
 | `mlb_re24_matrix_2023_2024.parquet` | not Retrosheet: `load_mlb_re24_matrix([2023, 2024])`, made from MLB's own feed, for the comparison |
+
+`gl2024.txt` is the first game of [Chadwick's 2024 regular-season log](https://raw.githubusercontent.com/chadwickbureau/retrosheet/master/seasons/2024/gl2024.txt),
+captured December 29, 2026 to exercise the lowercase filename and nonconsecutive seasons.

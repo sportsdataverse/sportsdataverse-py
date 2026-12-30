@@ -416,9 +416,10 @@ Next-season xwOBA projection (Marcel + delta-method aging) for every batter.
 
 If `history` is `None`, builds player-season xwOBA history via
 `sportsdataverse.mlb.mlb_expected_stats.mlb_expected_stats` across
-the three seasons before `target_season` (ages must already be present
-on a supplied `history` frame -- this convenience path is intended for
-callers who already maintain an age-joined roster history).
+the three preceding seasons. A warning identifies empty seasons. Each
+batter contributes only observed seasons, weighted by calendar distance.
+Expected stats lack age, so automatic estimates warn, return null ages
+and omit the age adjustment. Supply age-joined history for that adjustment.
 
 Season type: the projection is regular season only, by construction. It
 reads `mlb_expected_stats` history, which is built from regular-season
@@ -942,7 +943,7 @@ artifact**.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `int \| list[int] \| None` | `None` | One season (int) or a list of seasons to collect via `sportsdataverse.mlb.mlb_api_extra.mlb_schedule`. Ignored when `pbp` is supplied. |
+| `seasons` | `int \| list[int] \| None` | `None` | One season (int) or a list of seasons to collect via `sportsdataverse.mlb.mlb_api_extra.mlb_schedule`. Only final regular-season game IDs count, once per ID, including both halves of doubleheaders. Ignored when `pbp` is supplied. |
 | `pbp` | `DataFrame \| None` | `None` | Pre-collected parsed play-by-play frame (skips the network collector -- primarily for tests / offline reuse). |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 

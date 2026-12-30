@@ -758,12 +758,13 @@ def _gs_inputs(
 
 
 def glickman_stern_predictor(
-    config: GSConfig = GSConfig(),
+    config: GSConfig | None = None,
     season_priors: pl.DataFrame | None = None,
     variance_events: pl.DataFrame | None = None,
 ) -> WeekPredictor:
     """Wrap the Glickman-Stern (1998) Kalman filter as a week predictor.
 
+    Each predictor snapshots its adjustments and starts a fresh filter on every call.
     Team strengths follow a weekly random walk (``sigma_w`` innovation)
     with an AR(1) season transition (``season_shrink`` + ``sigma_s``);
     each week the filter batch-updates on that week's observed margins.
@@ -804,6 +805,8 @@ def glickman_stern_predictor(
             oracle = build_nfl_market_oracle([2022, 2023])
             probs, rows = run_backtest(oracle, glickman_stern_predictor(GSConfig()), model_id="gs")
     """
+    if config is None:
+        config = GSConfig()
     priors, var_events = _gs_inputs(season_priors, variance_events)
 
     def predict(history: pl.DataFrame, slate: pl.DataFrame, store: VintageStore | None) -> pl.Series:

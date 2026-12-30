@@ -203,9 +203,9 @@ def test_1871_is_read_from_its_folder_and_from_the_all_season_file(served):
 
 def test_values_retrosheet_types_by_hand(served):
     games = {g["gid"]: g for g in mlb.load_mlb_retrosheet_games().iter_rows(named=True)}
-    assert games["IN9194805022"]["attendance"] is None  # typed "6500?"
-    assert games["SLA195009160"]["temp"] is None  # typed "unknown"
-    assert games["ALS193707070"]["pbp"] == "y"  # typed "Y"
+    assert games["IN9194805022"]["attendance"] is None  # source value "6500?"
+    assert games["SLA195009160"]["temp"] is None  # source value "unknown"
+    assert games["ALS193707070"]["pbp"] == "y"  # source value "Y"
     assert games["DET202205101"]["htbf"] is True and games["SLA195009160"]["htbf"] is False
     assert games["IN9194805022"]["htbf"] is False  # left blank
     assert games["ATL202606160"]["suspend"] == dt.date(2026, 6, 17)
@@ -499,3 +499,39 @@ def test_every_loader_carries_the_notice(name):
     assert "obtained free of charge from and is copyrighted by Retrosheet" in " ".join(
         getattr(mlb, name).__doc__.split()
     )
+
+
+def test_regular_logs_keep_nonconsecutive_years_and_report_gaps(served, monkeypatch):
+    fetch = rs._fetch
+
+    def read(url):
+        if url.endswith("/gl2024.txt"):
+            return (FIX / "gl2024.txt").read_bytes()
+        return fetch(url)
+
+    monkeypatch.setattr(rs, "_fetch", read)
+    with pytest.warns(UserWarning, match=r"season\(s\) \[1872, 1874\]") as notes:
+        logs = mlb.load_mlb_retrosheet_game_logs([1871, 1872, 1874, 1872, 2024])
+    assert len(notes) == 1
+    assert logs["date"].dt.year().to_list() == [1871, 1871, 1871, 2024]
+    assert sum(u.endswith("GL1872.TXT") for u in served) == 1
+    assert sum(u.endswith("gl1872.txt") for u in served) == 1
+    with pytest.warns(UserWarning, match=r"season\(s\) \[1872, 1874\]"):
+        empty = mlb.load_mlb_retrosheet_game_logs([1872, 1874])
+    assert empty.is_empty() and empty.schema == logs.schema
+
+
+def test_regular_logs_fail_on_transfer_or_wrong_year(served, monkeypatch):
+    fetch = rs._fetch
+
+    def broken(url):
+        if "1872" in url:
+            raise AssetFetchError("dropped connection")
+        return fetch(url)
+
+    monkeypatch.setattr(rs, "_fetch", broken)
+    with pytest.raises(AssetFetchError, match="dropped connection"):
+        mlb.load_mlb_retrosheet_game_logs([1871, 1872])
+    monkeypatch.setattr(rs, "_fetch", lambda url: (FIX / "gl2024.txt").read_bytes())
+    with pytest.raises(AssetFetchError, match="invalid game log dates for season 1871"):
+        mlb.load_mlb_retrosheet_game_logs(1871)

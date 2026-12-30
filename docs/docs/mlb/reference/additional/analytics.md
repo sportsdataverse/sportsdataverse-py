@@ -429,7 +429,9 @@ by, or a third strike that got away with the bases empty.
 
 Without `runners` the function can only read the pitch text (`des`), which tells fewer than 1 in 10 of them,
 and counts pitches below the zone with a runner on. Those values say little about a catcher (0.12 to 0.45 against
-Savant's season boards), so the function warns.
+Savant's season boards), so the function warns. Missing base
+columns also warn. Only observed runners qualify, but an explicit wild pitch
+or passed ball in the description or event still counts.
 
 Either way the expected block rate is the rate of all pitches in the same height bin, and `blocking_runs =
 blocks_above_expected * RUN_VALUES["wp_pb"]` (the documented fallback constant -- the narrating row's
@@ -459,7 +461,7 @@ one row per catcher. | Column | Type | Description | |---|---|---| | catcher_id 
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `runners` holds none of the games in `pitches`. |
+| `ValueError` | With `runners`, if no game matches or a base column is missing. |
 
 **Example**
 

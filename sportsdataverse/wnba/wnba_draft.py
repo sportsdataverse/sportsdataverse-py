@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import re
 from typing import Any, Literal, overload
+from collections.abc import Iterator as _Iterator
 
 import pandas as pd
 import polars as pl
@@ -126,6 +127,8 @@ def espn_wnba_draft(
         If ``raw=True``, returns the raw response dict.
 
     Raises:
+        ValueError: Two records for the same overall pick disagree on the
+            team or athlete when flattening the response.
         sportsdataverse.errors.NoDataError: ESPN returned 404.
         requests.exceptions.RequestException: Other network failures after
             retries.
@@ -199,32 +202,71 @@ def _build_schema() -> dict[str, type[pl.DataType] | pl.DataType]:
     return schema
 
 
-def _iter_pick_rows(payload: dict[str, Any], season: int) -> Any:
-    """Yield one row dict per inlined pick under ``payload['picks']``.
-
-    Falls back to walking ``rounds[].picks[]`` if ESPN reverts to the
-    nested-rounds shape.
-    """
-    teams = _by_id(payload.get("teams"))
-    positions = _by_id(payload.get("positions"))
-    picks_raw = payload.get("picks")
-    if isinstance(picks_raw, list) and picks_raw:
-        for pick in picks_raw:
-            row = _pick_to_row(pick, season=season, teams=teams, positions=positions)
-            if row is not None:
-                yield row
-        return
-
+def _draft_picks(payload: dict[str, Any]) -> _Iterator[tuple[dict, dict]]:
+    """Walk both ESPN shapes, retaining round metadata on overlapping selections."""
     rounds = payload.get("rounds")
     if isinstance(rounds, list):
         for rd in rounds:
             if not isinstance(rd, dict):
                 continue
-            round_no = _coerce_int(rd.get("number"))
             for pick in rd.get("picks") or []:
-                row = _pick_to_row(pick, season=season, round_default=round_no, teams=teams, positions=positions)
-                if row is not None:
-                    yield row
+                if isinstance(pick, dict):
+                    yield rd, pick
+    for pick in payload.get("picks") or []:
+        if isinstance(pick, dict):
+            yield {}, pick
+
+
+def _selections(payload: dict[str, Any]) -> _Iterator[tuple[dict, dict]]:
+    """Prefer the nested record when a flat list repeats it alongside extra picks."""
+    by_number: dict[int, tuple[dict, dict]] = {}
+    unnumbered: list[tuple[dict, dict]] = []
+    for rd, pick in _draft_picks(payload):
+        overall = _coerce_int(pick.get("overall") or pick.get("overallPick"))
+        if overall is None or overall < 1:
+            unnumbered.append((rd, pick))
+            continue
+        if overall in by_number:
+            prior_round, prior = by_number[overall]
+            by_number[overall] = prior_round, _merge_selection(overall, prior, pick)
+            continue
+        by_number[overall] = rd, pick
+    for number in sorted(by_number):
+        yield by_number[number]
+    yield from unnumbered
+
+
+def _merge_selection(number: int, prior: dict, pick: dict) -> dict:
+    """A repeated selection cannot silently replace a team or athlete."""
+
+    def identity(row: dict) -> tuple[int | None, int | None]:
+        team = row.get("team")
+        athlete = row.get("athlete")
+        team_id = team.get("id") if isinstance(team, dict) else None
+        athlete_id = athlete.get("id") if isinstance(athlete, dict) else None
+        return _coerce_int(team_id or row.get("teamId")), _coerce_int(athlete_id)
+
+    for first, second in zip(identity(prior), identity(pick), strict=True):
+        if first is not None and second is not None and first != second:
+            raise ValueError(f"Conflicting team or athlete for overall pick {number}")
+    # The nested round may carry only a pick number and team. Fill missing
+    # fields from the supplemental record without modifying the raw payload.
+    merged = {**pick, **{k: v for k, v in prior.items() if v is not None}}
+    for key in ("team", "athlete"):
+        if isinstance(prior.get(key), dict) and isinstance(pick.get(key), dict):
+            merged[key] = {**pick[key], **{k: v for k, v in prior[key].items() if v is not None}}
+    return merged
+
+
+def _iter_pick_rows(payload: dict[str, Any], season: int) -> _Iterator[dict[str, Any]]:
+    """Yield the live view of the same selections as the release parser."""
+    teams = _by_id(payload.get("teams"))
+    positions = _by_id(payload.get("positions"))
+    for rd, pick in _selections(payload):
+        round_no = _coerce_int(rd.get("number") or rd.get("round"))
+        row = _pick_to_row(pick, season=season, round_default=round_no, teams=teams, positions=positions)
+        if row is not None:
+            yield row
 
 
 def _pick_to_row(
@@ -259,7 +301,7 @@ def _pick_to_row(
     row["season"] = int(season)
     row["round_number"] = _coerce_int(pick.get("round")) or round_default
     row["pick_number"] = _coerce_int(pick.get("pick"))
-    row["overall_pick"] = _coerce_int(pick.get("overall"))
+    row["overall_pick"] = _coerce_int(pick.get("overall") or pick.get("overallPick"))
 
     # Team id ships at the pick level on the modern endpoint; ``team`` may
     # also exist as a richer dict on some payloads.
@@ -267,7 +309,7 @@ def _pick_to_row(
     if not isinstance(pick_team, dict):
         pick_team = {}
     pick_team = _with_lookup(pick_team, teams or {}, pick_team.get("id") or pick.get("teamId"))
-    row["team_id"] = _coerce_int(pick.get("teamId") or pick_team.get("id"))
+    row["team_id"] = _coerce_int(pick_team.get("id") or pick.get("teamId"))
     row["team_abbreviation"] = _stringify(pick_team.get("abbreviation"))
     row["team_display_name"] = _stringify(pick_team.get("displayName"))
 
@@ -579,7 +621,8 @@ def helper_wnba_draft(payload: dict, *, season: int) -> pl.DataFrame:
         no picks parse -- season builders skip empty frames.
 
     Raises:
-        ValueError: The payload names another draft year than ``season``. ESPN
+        ValueError: Two records for the same overall pick disagree on the
+            team or athlete, or the payload names another draft year. ESPN
             answers the current draft when it doesn't recognize the season
             parameter, and every pick would then carry the wrong team.
 
@@ -607,22 +650,12 @@ def helper_wnba_draft(payload: dict, *, season: int) -> pl.DataFrame:
     teams = _by_id(payload.get("teams"))
     positions = _by_id(payload.get("positions"))
     pieces: list[dict[str, Any]] = []
-    rounds = payload.get("rounds")
-    # ESPN's modern payloads set `rounds` to an integer count; only iterate an
-    # actual array of round objects (R is.list guard).
-    if isinstance(rounds, list):
-        for r in rounds:
-            if not isinstance(r, dict):
-                continue
-            rmeta: dict[str, str | None] = {
-                "round_number": _first_non_blank(_safe_chr(r.get("number")), _safe_chr(r.get("round"))),
-                "round_display_name": _first_non_blank(_safe_chr(r.get("displayName")), _safe_chr(r.get("name"))),
-            }
-            for p in r.get("picks") or []:
-                pieces.append(_parse_one_pick(season, rmeta, p, teams, positions))
-    flat_meta: dict[str, str | None] = {"round_number": None, "round_display_name": None}
-    for p in payload.get("picks") or []:
-        pieces.append(_parse_one_pick(season, flat_meta, p, teams, positions))
+    for rd, pick in _selections(payload):
+        rmeta = {
+            "round_number": _first_non_blank(_safe_chr(rd.get("number")), _safe_chr(rd.get("round"))),
+            "round_display_name": _first_non_blank(_safe_chr(rd.get("displayName")), _safe_chr(rd.get("name"))),
+        }
+        pieces.append(_parse_one_pick(season, rmeta, pick, teams, positions))
     if not pieces:
         return pl.DataFrame()
     df = pl.DataFrame(

@@ -714,6 +714,7 @@ One row per (game × team × athlete) with columns `game_id, team_id, home_away,
 
 | Exception | Description |
 |---|---|
+| `ValueError` | Competitor or roster identities conflict, repeat or lack a team or side. |
 | `AssetFetchError` | A competitors, roster or athlete fetch failed (not a 404). |
 | `NoDataError` | The competitors resource answered 404, or roster entries exist but no athlete record could be read (every athlete `$ref` 404'd, or no entry carries one). |
 

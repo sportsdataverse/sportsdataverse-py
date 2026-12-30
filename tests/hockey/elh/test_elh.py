@@ -44,6 +44,7 @@ _PARSERS: Dict[str, List[Callable[..., Any]]] = {
     "visualization__shots__match_id": [parse_elh_shots],
     "visualization__events__match_id": [parse_elh_events],
     "scoreboard__date": [parse_elh_scoreboard],
+    "events_2928324": [parse_elh_events],
 }
 # short -> (parser, fixture stem) for the schema test; the full body when there is one
 _SHORTS = {
@@ -347,3 +348,38 @@ def test_schemas_match_the_parsers_on_the_full_bodies(short: str) -> None:
 def test_home_exports_parsers_and_game_id_lister() -> None:
     assert {"parse_elh_pbp", "parse_elh_shots", "elh_game_ids"} <= set(elh.__all__)
     assert not any(name in elh.__all__ for name in ("elh_parsers", "elh_runtime"))
+
+
+@pytest.mark.parametrize(
+    ("stem", "minutes", "last"),
+    [
+        ("visualization__events__match_id", 60, [(61, 31), (52, 22)]),
+        ("events_2928324", 62, [(57, 31), (55, 27)]),
+    ],
+)
+def test_each_observed_minute_matches_the_recorded_totals(stem, minutes, last):
+    body = _load("full", stem)
+    frame = parse_elh_events(body)
+    assert frame.height == minutes * 2
+    for (key, side), expected in zip((("home", "home"), ("visitor", "away")), last, strict=True):
+        team = frame.filter(pl.col("team_side") == side)
+        rows = team.select("minute", "shots", "shots_on_goal").rows()
+        assert rows == [
+            (m, body[key]["shots"][str(m)], body[key]["shotsOnGoal"][str(m)]) for m in range(1, minutes + 1)
+        ]
+        assert rows[-1][1:] == expected
+
+
+def test_minute_union_keeps_a_zero_separate_from_an_absent_value():
+    body = _best("visualization__events__match_id")
+    shots, on_goal = body["home"]["shots"], body["home"]["shotsOnGoal"]
+    del shots["1"], on_goal["2"]
+    shots["02"] = shots.pop("2")
+    on_goal[3] = on_goal.pop("3")
+    df = parse_elh_events(body)
+    assert df.height == 120
+    assert df.select("minute", "shots", "shots_on_goal").head(3).rows() == [
+        (1, None, 0),
+        (2, 4, None),
+        (3, 5, on_goal[3]),
+    ]

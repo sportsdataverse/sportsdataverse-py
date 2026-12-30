@@ -428,3 +428,57 @@ def test_missing_identity_in_a_real_national_league_answer():
     assert url in str(caught.value)
     page["overview"]["gameId"] = game
     rt._check(url, None, page)
+
+
+@pytest.mark.parametrize("fixture", ["games__playoffs.json", "games__playouts.json"])
+def test_each_bracket_game_remains_with_its_own_series(fixture):
+    raw = _load(fixture)
+    expected = [
+        (
+            rnd["round"],
+            s["group"],
+            int(s["homeTeamId"]),
+            s["homeTeamResult"],
+            int(g["gameId"]),
+            int(g["homeTeamId"]),
+            int(g["awayTeamId"]),
+            g["homeTeamResult"],
+            g["awayTeamResult"],
+        )
+        for rnd in raw
+        for s in rnd["games"]
+        for g in s["games"]
+    ]
+    df = P.parse_nationalleague_bracket(raw)
+    assert (
+        df.select(
+            "round",
+            "series_group",
+            "series_home_team_id",
+            "series_home_team_result",
+            "game_id",
+            "home_team_id",
+            "away_team_id",
+            "home_team_result",
+            "away_team_result",
+        ).rows()
+        == expected
+    )
+
+
+def test_game_fields_cannot_replace_bracket_identity():
+    raw = _load("games__playoffs.json")
+    series = raw[0]["games"][0]
+    game = series["games"][0]
+    # Extend this game with fields already present at the outer levels.
+    game.update(round=raw[1]["round"], gameRound=raw[2]["round"], seriesHomeTeamId=series["awayTeamId"])
+    del game["awayTeamResult"]
+    series["games"][1]["round"] = raw[0]["round"]
+    df = P.parse_nationalleague_bracket(raw)
+    assert df["game_round"][1] is None
+    assert df["game_game_round"][1] == "final"
+    row = df.row(0, named=True)
+    assert (row["round"], row["game_round"], row["game_game_round"]) == ("final", "quarterfinal", "semifinal")
+    assert row["series_home_team_id"] == int(series["homeTeamId"])
+    assert row["game_series_home_team_id"] == int(series["awayTeamId"])
+    assert row["away_team_result"] is None
