@@ -757,6 +757,9 @@ curve = load_fp_curve()
 
 Load recruiting classes as per-recruit rows from the 247 RDB feed.
 
+A request that exhausts its retries warns and omits that season, including
+any already downloaded pages. An empty page after a full page ends the class.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |

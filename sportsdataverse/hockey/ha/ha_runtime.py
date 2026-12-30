@@ -58,6 +58,7 @@ no game), so the runtime stamps the request into the body under ``_request``
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -217,6 +218,29 @@ def wire_season(season: int | None) -> str:
 # --- the HTML schedule page ---------------------------------------------------------------------
 
 
+def _flight_runs(page: str) -> tuple[list[str], list[int]]:
+    """Concatenate adjacent flight chunks, never joining across a broken or truncated literal."""
+    parts: list[str] = []
+    runs: list[str] = []
+    damaged: list[int] = []
+    for number, start in enumerate(re.finditer(r"self\.__next_f\.push\(\[1,", page), 1):
+        match = _PUSH.match(page, start.start())
+        if match:
+            try:
+                parts.append(json.loads(match[1]))
+                continue
+            except json.JSONDecodeError:
+                pass
+        damaged.append(number)
+        runs.append("".join(parts))
+        parts.clear()
+    if parts:
+        runs.append("".join(parts))
+    if not runs:
+        raise AssetFetchError("hockeyallsvenskan.se/pages/matcher: no self.__next_f.push flight data in the page")
+    return runs, damaged
+
+
 def flight_text(page: str) -> str:
     """The RSC flight data of a Next.js page: every ``self.__next_f.push([1,"..."])`` string literal,
     decoded and concatenated in document order (an element can span chunks).
@@ -230,15 +254,10 @@ def flight_text(page: str) -> str:
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    out = []
-    for lit in _PUSH.findall(page):
-        try:
-            out.append(json.loads(lit))
-        except ValueError:
-            raise AssetFetchError("hockeyallsvenskan.se/pages/matcher: undecodable __next_f chunk") from None
-    if not out:
-        raise AssetFetchError("hockeyallsvenskan.se/pages/matcher: no self.__next_f.push flight data in the page")
-    return "".join(out)
+    runs, damaged = _flight_runs(page)
+    if damaged:
+        raise AssetFetchError(f"hockeyallsvenskan.se/pages/matcher: undecodable __next_f chunks {damaged}")
+    return runs[0]
 
 
 def extract_game_list(page: str) -> dict[str, Any]:
@@ -257,17 +276,26 @@ def extract_game_list(page: str) -> dict[str, Any]:
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    text = flight_text(page)
-    m = _GAME_LIST_KEY.search(text)
-    if not m:
-        raise AssetFetchError("hockeyallsvenskan.se/pages/matcher: no games.game-calendar element in the page")
-    try:
-        props, _ = json.JSONDecoder().raw_decode(text, m.end())
-    except ValueError:
-        raise AssetFetchError("hockeyallsvenskan.se/pages/matcher: game-calendar props are not JSON") from None
-    if not isinstance(props, dict) or not isinstance(props.get("games"), list):
-        raise AssetFetchError("hockeyallsvenskan.se/pages/matcher: game-calendar props carry no games list")
-    return props
+    runs, damaged = _flight_runs(page)
+    reason = "no games.game-calendar element in the page"
+    decoder = json.JSONDecoder()
+    for text in runs:
+        for match in _GAME_LIST_KEY.finditer(text):
+            try:
+                props, _ = decoder.raw_decode(text, match.end())
+            except ValueError:
+                reason = "game-calendar props are not JSON"
+                continue
+            if isinstance(props, dict) and isinstance(props.get("games"), list):
+                if damaged:
+                    logging.getLogger(__name__).warning(
+                        "Recovered complete game calendar despite damaged chunks %s", damaged
+                    )
+                return props
+            reason = "game-calendar props carry no games list"
+    if damaged:
+        reason += f"; damaged flight chunks {damaged}"
+    raise AssetFetchError(f"hockeyallsvenskan.se/pages/matcher: {reason}")
 
 
 def _get_page(url: str, **kwargs: Any) -> dict[str, Any]:

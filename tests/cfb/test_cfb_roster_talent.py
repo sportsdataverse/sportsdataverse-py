@@ -622,3 +622,38 @@ def test_no_team_info_at_all_warns_rather_than_raising(monkeypatch) -> None:
     with pytest.warns(UserWarning, match="no team_info available"):
         out = _mod._add_espn_team_id(rec)
     assert out.columns == list(_mod._RECRUIT_SCHEMA)
+
+
+def test_recruit_pages_distinguish_empty_tail_from_unavailable_middle(monkeypatch):
+    from pathlib import Path
+
+    root = Path(__file__).parent / "fixtures/recruit_pages"
+    pages = [pl.read_parquet(root / f"2021_page_{i}.parquet") for i in (1, 2)]
+    monkeypatch.setenv("SDV_PY_247_BACKOFF", "0")
+    monkeypatch.setenv("SDV_PY_247_DELAY", "0")
+    monkeypatch.setenv("SDV_PY_247_RETRIES", "2")
+    monkeypatch.setattr(_mod, "_PAGE_SIZE", 10)
+    seen = []
+
+    def fetch(*, page, **kwargs):
+        seen.append(page)
+        return pages[page - 1] if page <= len(pages) else pl.DataFrame()
+
+    monkeypatch.setattr(_mod, "sports247_recruits", fetch)
+    rows = load_recruit_classes(2021)
+    assert seen == [1, 2, 3]
+    assert rows.height == rows["recruit_id"].n_unique() == 15
+    seen.clear()
+
+    def unavailable(*, page, **kwargs):
+        if page == 2:
+            seen.append(page)
+            raise ConnectionError("interrupted")
+        return fetch(page=page)
+
+    monkeypatch.setattr(_mod, "sports247_recruits", unavailable)
+    with pytest.warns(UserWarning) as rec:
+        partial = load_recruit_classes(2021)
+    assert seen == [1, 2, 2]
+    assert partial.is_empty() and partial.schema == rows.schema
+    assert any("page 2 unavailable for 2021" in str(w.message) for w in rec)

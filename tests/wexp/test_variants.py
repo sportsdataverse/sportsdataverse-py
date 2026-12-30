@@ -77,3 +77,22 @@ def test_conference_prior_is_elo_only():
     with pytest.raises(ValueError, match="carryover_conference"):
         VariantConfig(core="glickman_stern", **kw)
     assert any(v.prior == "carryover_conference" for v in enumerate_variants())
+
+
+def test_grid_reports_only_expected_exclusions(monkeypatch, caplog):
+    import logging
+    from math import prod
+    from sportsdataverse.wexp import variants
+
+    with caplog.at_level(logging.DEBUG, logger=variants.__name__):
+        valid = variants.enumerate_variants()
+    rejected = prod(map(len, variants.AXES.values())) - len(valid)
+    assert len(valid) == 1896
+    assert f"{len(valid)} accepted, {rejected} incompatible" in caplog.text
+
+    def fail(**kwargs):
+        raise ValueError("unexpected construction failure")
+
+    monkeypatch.setattr(variants, "VariantConfig", fail)
+    with pytest.raises(ValueError, match="unexpected construction"):
+        variants.enumerate_variants()

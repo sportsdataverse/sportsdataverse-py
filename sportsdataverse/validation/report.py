@@ -26,7 +26,7 @@ from typing import Any
 import polars as pl
 
 from sportsdataverse.validation.findings import Severity
-from sportsdataverse.validation.pbp_invariants import RuleResult, evaluate
+from sportsdataverse.validation.pbp_invariants import _SAMPLE_N, RuleResult, evaluate
 
 #: Seasons a rule is trusted through when its scope has no upper bound.
 _OPEN = 2100
@@ -605,10 +605,10 @@ def _game_facts(frame: pl.DataFrame, header: dict | None) -> tuple[int | None, i
 
 def _sample_ids(result: RuleResult) -> list[Any]:
     """The play ids behind a fired rule, or the whole sample row when it carries no id."""
-    out = []
-    for row in result.samples:
-        out.append(row.get("id", row) if isinstance(row, dict) else row)
-    return out
+    return [
+        row["id"] if isinstance(row, dict) and row.get("id") not in (None, "") else row
+        for row in result.samples[:_SAMPLE_N]
+    ]
 
 
 def _severity(rule: Rule, league: str, source: str, season: int | None) -> Severity:

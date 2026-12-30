@@ -261,18 +261,23 @@ def _possession_ids(
             (t.get("entityLink") or {}).get("imageAltText"),
         ):
             if key:
-                name2id[key.strip()] = tid
+                label = key.strip()
+                if label:
+                    name2id[label] = tid if name2id.get(label, tid) == tid else None
     return name2id
 
 
-def _drive_scores(g: dict[str, Any]) -> dict[str, int]:
-    post: dict[str, int] = {}
-    for sc in g.get("scores") or []:
-        try:
-            post[(sc.get("title") or "").strip()] = int(sc.get("score"))
-        except (TypeError, ValueError):
-            pass
-    return post
+def _drive_scores(g: dict[str, Any], teams: dict[str, str | None]) -> dict[str, int]:
+    """Resolve each scoreboard entry once. Ambiguous updates keep the prior score."""
+    updates: dict[str, set[int]] = {}
+    for row in g.get("scores") or []:
+        if not isinstance(row, dict):
+            continue
+        team = _team_id(row) or teams.get(str(row.get("title") or "").strip())
+        value = str(row.get("score")).strip()
+        if team and value.isascii() and value.isdigit():
+            updates.setdefault(team, set()).add(int(value))
+    return {team: next(iter(values)) for team, values in updates.items() if len(values) == 1}
 
 
 def _fox_play(
@@ -430,6 +435,10 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
 
     header = _fox_header(h, left, right, covered)
     name2id = _possession_ids(left, right, away_id, home_id)
+    # Some older headers identify a team only by its abbreviation. Keep
+    # score updates possible without inventing an ID for possession.
+    away_key, home_key = away_id or away_abbr, home_id or home_abbr
+    score_teams = _possession_ids(left, right, away_key, home_key)
 
     secs = (fox_data.get("pbp") or {}).get("sections") or []
 
@@ -450,9 +459,9 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
             off_name = (g.get("entityLink") or {}).get("imageAltText") or ""
             # the drive's team from its contentUri (as fox_common does), the display name as fallback
             off_id = _team_id(g) or name2id.get(off_name.strip())
-            post = _drive_scores(g)
-            post_home = post.get(home_abbr, home_running)
-            post_away = post.get(away_abbr, away_running)
+            post = _drive_scores(g, score_teams)
+            post_home = post.get(home_key, home_running)
+            post_away = post.get(away_key, away_running)
 
             plays_out: list[dict[str, Any]] = []
             group_plays = g.get("plays") or []

@@ -219,15 +219,53 @@ def _curl_transport(
     return r.status_code, r.text
 
 
+def _normalize_game_id(clean: dict) -> None:
+    """Normalize whole-number exports without rounding or truncating a game ID."""
+    value = clean["GameID"]
+    if isinstance(value, str):
+        import re
+
+        match = re.fullmatch(r"([0-9]{1,10})(?:\.0+)?", value.strip())
+        if not match:
+            raise ValueError("GameID must be an integer of up to ten digits")
+        clean["GameID"] = match[1]
+    clean["GameID"] = _wire_text(clean["GameID"]).zfill(10)
+    result = clean["GameID"]
+    if not result.isascii() or not result.isdecimal() or len(result) != 10:
+        raise ValueError("GameID must be an integer of up to ten digits")
+
+
+def _query_game_id(url: str, params: dict) -> str:
+    """Normalize an embedded GameID without re-encoding unrelated URL parameters."""
+    from urllib.parse import unquote_plus
+
+    parsed = urlparse(url)
+    fields = parsed.query.split("&")
+    supplied = "GameID" in params
+    for i, field in enumerate(fields):
+        name, _, value = field.partition("=")
+        if unquote_plus(name) != "GameID":
+            continue
+        if supplied:
+            raise ValueError("GameID must appear only once")
+        embedded = {"GameID": unquote_plus(value)}
+        _normalize_game_id(embedded)
+        fields[i] = "GameID=" + embedded["GameID"]
+        supplied = True
+    return parsed._replace(query="&".join(fields)).geturl() if supplied else url
+
+
 def _stats_request(path: str, host: str, params: dict | None) -> tuple[str, str, dict]:
     """Normalize IDs and default seasons before sorting wire parameters."""
     clean: dict = {k: v for k, v in (params or {}).items() if v is not None}
     if "GameID" in clean:
-        clean["GameID"] = _wire_text(clean["GameID"]).zfill(10)  # 22400001.0 -> "0022400001", never "22400001.0"
+        _normalize_game_id(clean)
     if path.startswith(("http://", "https://")):
         url = path
     else:
         url = f"https://{host}/stats/{path}"
+    if "?" in url:
+        url = _query_game_id(url, clean)
     host = urlparse(url).netloc or host
     endpoint = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
     league = str(clean.get("LeagueID") or ("10" if "wnba" in host else "00"))
@@ -290,7 +328,7 @@ def _get(
 
     URL handling (dual bare-path / full-URL):
         - If *path* already starts with ``"http://"`` or ``"https://"``, it is
-          used verbatim as the request URL.
+          used as the request URL with any embedded GameID normalized.
         - Otherwise the URL is built as ``f"https://{host}/stats/{path}"``.
 
     Args:

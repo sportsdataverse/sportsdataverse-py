@@ -681,7 +681,8 @@ def grade_projected_box(projections: pl.DataFrame, logs: pl.DataFrame) -> pl.Dat
         :data:`PROJECTED_BOX_GRADE_SCHEMA`, one row per game date and ``stat`` (``min``, the six box
         stats and ``play``). For the box, over players who played: ``error`` is the mean absolute
         error, ``avg_error`` that of the player's season average, ``bias`` projected minus actual.
-        For ``play``, over players not listed Out: ``error`` is the Brier score of ``play_prob``,
+        For each stat, ``n`` counts rows with a finite actual, projection and average.
+        For ``play``, over players not listed Out with a finite probability: ``error`` is the Brier score of ``play_prob``,
         ``avg_error`` is null, ``bias`` the mean chance minus the share who played.
 
     Example:
@@ -696,29 +697,33 @@ def grade_projected_box(projections: pl.DataFrame, logs: pl.DataFrame) -> pl.Dat
     done = projections.filter(
         pl.col("proj_min").is_not_null() & pl.col("game_id").is_in(actual.get_column("game_id").unique().to_list())
     )
-    box = actual.filter(pl.col("min") > 0).select("game_id", "team_id", "player_id", "min", *_STATS)
+    box = actual.filter(pl.col("min").is_finite() & (pl.col("min") > 0)).select(
+        "game_id", "team_id", "player_id", "min", *_STATS
+    )
     assert done.schema["player_id"] == box.schema["player_id"], "player_id dtypes differ"
     j = done.join(box, on=["game_id", "team_id", "player_id"], how="left", validate="1:1")
     played = pl.col("min").is_not_null()
     key = ["season", "game_date"]
     frames = []
     for s in ("min", *_STATS):
+        # Use one denominator for the forecast and its baseline. Missing box stats are not zeros.
+        actual_stat, projected, average = pl.col(s), pl.col(f"proj_{s}"), pl.col(f"avg_{s}")
+        valid = played & actual_stat.is_finite() & projected.is_finite() & average.is_finite()
+        delta = (projected - actual_stat).filter(valid)
         frames.append(
-            j.filter(played)
-            .group_by(key)
-            .agg(
+            j.group_by(key).agg(
                 pl.lit(s).alias("stat"),
-                pl.len().alias("n"),
-                (pl.col(f"proj_{s}") - pl.col(s)).abs().mean().alias("error"),
-                (pl.col(f"avg_{s}") - pl.col(s)).abs().mean().alias("avg_error"),
-                (pl.col(f"proj_{s}") - pl.col(s)).mean().alias("bias"),
+                delta.len().alias("n"),
+                delta.abs().mean().alias("error"),
+                (average - actual_stat).filter(valid).abs().mean().alias("avg_error"),
+                delta.mean().alias("bias"),
             )
         )
-    miss = pl.col("play_prob") - played.cast(pl.Float64)
+    miss = (pl.col("play_prob") - played.cast(pl.Float64)).filter(pl.col("play_prob").is_finite())
     frames.append(
         j.group_by(key).agg(
             pl.lit("play").alias("stat"),
-            pl.len().alias("n"),
+            miss.len().alias("n"),
             (miss**2).mean().alias("error"),
             pl.lit(None, dtype=pl.Float64).alias("avg_error"),
             miss.mean().alias("bias"),
