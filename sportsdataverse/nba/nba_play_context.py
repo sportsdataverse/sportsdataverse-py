@@ -46,6 +46,7 @@ import polars as pl
 
 from sportsdataverse._common.shot_rim import is_unlocated, shot_distance_ft
 from sportsdataverse.nba import nba_play_context_constants as C
+from sportsdataverse._basketball_untimed_overtime import with_working_clock
 from sportsdataverse.nba.nba_possession_flags import _with_running_score
 from sportsdataverse.nba.nba_possession_rules import build_event_context, is_real_rebound, resolve_event_team
 from sportsdataverse.nba.nba_possessions import _resolve_teams, build_possessions
@@ -785,7 +786,7 @@ def _first_rebounds(
     by_event: dict[int, int | None],
 ) -> dict[tuple[int, int], int]:
     home_id, away_id = _resolve_teams(enhanced_pbp)
-    event_ctx = build_event_context(pbp_rows)
+    event_ctx = build_event_context(with_working_clock(pbp_rows))
     first_rebound: dict[tuple[int, int], int] = {}  # (possession, team) -> row of the team's first real rebound in it
     for i, row in enumerate(pbp_rows):
         if (row.get("event_type") or "") == "rebound" and is_real_rebound(event_ctx, i):
@@ -797,8 +798,8 @@ def _first_rebounds(
 
 def _putback(
     pbp_rows: list[dict[str, Any]], i: int, by_event: dict[int, int | None], poss_num: int, putback_seconds: float
-) -> bool:
-    """Find the preceding substantive event within this possession, skipping co-clock fouls."""
+) -> bool | None:
+    """Whether the shot follows its player's own rebound in time, skipping co-clock fouls; ``None`` without a clock."""
     row = pbp_rows[i]
     for j in range(i - 1, -1, -1):
         prev = pbp_rows[j]
@@ -809,12 +810,11 @@ def _putback(
             return False
         reb_clock = prev.get("seconds_remaining")
         shot_clock = row.get("seconds_remaining")
-        return (
-            reb_clock is not None
-            and shot_clock is not None
-            and 0 <= (float(reb_clock) - float(shot_clock)) <= putback_seconds
-            and by_event[prev["order_index"]] == poss_num
-        )
+        if by_event[prev["order_index"]] != poss_num:
+            return False
+        if reb_clock is None or shot_clock is None:
+            return None
+        return 0 <= (float(reb_clock) - float(shot_clock)) <= putback_seconds
     return False
 
 
@@ -853,6 +853,8 @@ def _shot_records(
             ctx = "transition"  # CTG: transition wins over putback
         elif is_putback:
             ctx = "putback"
+        elif row.get("seconds_remaining") is None:
+            ctx = "misc"  # no clock tells a transition or a putback from the rest, as in possession_context
         else:
             ctx = "halfcourt"
 
@@ -892,12 +894,12 @@ def build_play_context_shots(
 
     * ``is_putback`` — pbpstats ``field_goal.py:112-144``: an **unassisted 2-point**
       attempt whose preceding event is a **real offensive rebound by the same
-      player**, within ``putback_seconds``. A three is never a putback.
+      player**, within ``putback_seconds`` (null when the feed gives the two no clock). A three is never one.
     * ``is_second_chance_shot`` — the shot follows an offensive rebound earlier in
       the same possession, a player's or the team's, on the possession builder's own
       rule for a real rebound (the placeholder row between two free throws is none).
-    * ``shot_context`` — ``transition`` / ``putback`` / ``halfcourt``. **Transition
-      wins over putback**, reproducing CTG exactly: "if a team comes down in
+    * ``shot_context`` — ``transition`` / ``putback`` / ``halfcourt``, or ``misc`` for a shot
+      without a clock. **Transition wins over putback**, reproducing CTG exactly: "if a team comes down in
       transition and misses a shot but gets a putback, that putback is classified
       as part of the overall transition event."
 

@@ -753,12 +753,12 @@ play-level view — one row per field-goal attempt.
 
 * `is_putback` — pbpstats `field_goal.py:112-144`: an **unassisted 2-point**
   attempt whose preceding event is a **real offensive rebound by the same
-  player**, within `putback_seconds`. A three is never a putback.
+  player**, within `putback_seconds` (null when the feed gives the two no clock). A three is never one.
 * `is_second_chance_shot` — the shot follows an offensive rebound earlier in
   the same possession, a player's or the team's, on the possession builder's own
   rule for a real rebound (the placeholder row between two free throws is none).
-* `shot_context` — `transition` / `putback` / `halfcourt`. **Transition
-  wins over putback**, reproducing CTG exactly: "if a team comes down in
+* `shot_context` — `transition` / `putback` / `halfcourt`, or `misc` for a shot
+  without a clock. **Transition wins over putback**, reproducing CTG exactly: "if a team comes down in
   transition and misses a shot but gets a putback, that putback is classified
   as part of the overall transition event."
 
