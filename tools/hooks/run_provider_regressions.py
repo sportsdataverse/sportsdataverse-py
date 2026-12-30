@@ -26,6 +26,20 @@ PWHL = (
 )
 WBB_EXPORTS = ("tests/wbb/test_exports.py",)
 FEED_REPLAY = ("tests/contracts/test_feed_parity.py",)
+CAPTURE_SUITES = {
+    ("soccer",): (
+        "tests/soccer/test_soccer_provider_identity.py",
+        "tests/soccer/test_soccer_events.py",
+        "tests/soccer/test_soccer_spadl.py",
+        "tests/soccer/test_soccer_xthreat.py",
+        "tests/soccer/test_soccer_match_measures.py",
+        "tests/soccer/test_mls_match_report.py",
+    ),
+    ("f1", "racing"): ("tests/f1/test_f1.py", "tests/test_motorsport_timing_keys.py"),
+    ("racing", "boxing", "mma", "sumo"): ("tests/test_racing_and_combat_captures.py",),
+    ("lacrosse", "ultimate", "australian_football"): ("tests/test_field_provider_keys.py",),
+    ("volleyball", "rugby", "rugby_league"): ("tests/test_volleyball_and_rugby_captures.py",),
+}
 SHARED_BODIES = ("tests/test_shared_private_bodies.py",)
 NHL_SCORING = ("tests/nhl/test_nhl_impact_xg_model.py", "tests/tools/test_fit_nhl_replacement_level.py")
 HOCKEYTECH = ("tests/common/test_canon_hockeytech.py", "tests/hockeytech/test_shot_tables.py")
@@ -38,6 +52,8 @@ TOOL_TESTS = {
     "tools/validation/nfl_rebuild.py": "tests/tools/test_nfl_rebuild.py",
     "tools/torvik_status.py": "tests/tools/test_torvik_status.py",
     "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
+    "tools/pr_preflight.py": "tests/tools/test_pr_preflight.py",
+    "tools/hooks/run_guards.py": "tests/tools/test_run_guards.py",
     "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
     "tools/worktree_audit.py": "tests/tools/test_worktree_audit.py",
     "tools/check_installed.py": "tests/tools/test_check_installed.py",
@@ -76,6 +92,15 @@ COMMON = {
 }
 
 
+def _capture_tests(paths: list[str], *, shared: bool) -> tuple[str, ...]:
+    selected: tuple[str, ...] = ()
+    for sports, suite in CAPTURE_SUITES.items():
+        prefixes = tuple(f"{root}/{sport}/" for sport in sports for root in ("sportsdataverse", "tests"))
+        if shared or any(path in suite or path.startswith(prefixes) for path in paths):
+            selected += suite
+    return selected
+
+
 def selected_tests(paths: list[str]) -> tuple[str, ...]:
     """Include deleted paths. The fixed test files must survive or pytest will fail."""
     shared = any(
@@ -101,6 +126,7 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
             + WBB_EXPORTS
             + NHL_SCORING
             + FEED_REPLAY
+            + _capture_tests(paths, shared=True)
             + SHARED_BODIES
             + HOCKEYTECH
             + MAIN_HISTORY
@@ -201,6 +227,7 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         for path in paths
     ):
         tests += FEED_REPLAY
+    tests += _capture_tests(paths, shared="tests/test_league_feeds.py" in paths)
     shared_inputs = (
         "tests/_body_key.py",
         "sportsdataverse/scrape/ncaa/_box_html.py",

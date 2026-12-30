@@ -50,10 +50,10 @@ from sportsdataverse.mbb.mbb_ncaa_data_quality import (
 
 __all__ = [
     "ParseError",
+    "alias_combos",
     "build_sub_error",
     "combos",
     "fix_combos",
-    "alias_combos",
     "generic_misspellings",
     "misspellings",
     "players_with_duplicate_names",

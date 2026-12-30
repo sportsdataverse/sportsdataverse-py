@@ -208,3 +208,86 @@ def test_partial_rbi_cannot_hide_a_missing_runner(troy):
     result = _evidence(bad, rebuilt, official)["run_evidence"]
     assert result["play_totals"]["rbi"] is None and result["play_totals"]["r"] > 0
     assert result["issues"] == {"invalid_rbi": 1, "runner_count": 1}
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "issue"),
+    [
+        ("outs_on_play", 4, "invalid_outs"),
+        ("outs_on_play", 0, "missing_batter_out"),
+        ("is_double_play", True, "double_play_outs"),
+        ("is_hit", True, "hit_marker"),
+        ("count_balls", 4, "invalid_pitch_count"),
+        ("count_strikes", None, "invalid_pitch_count"),
+    ],
+)
+def test_outcomes_identify_damaged_strikeout(troy, field, value, issue):
+    plays, rebuilt, official = troy
+    assert not _evidence(*troy)["outcome_evidence"]["issues"]
+    changed = plays.with_columns(
+        pl.when(pl.col("play_number") == 4).then(pl.lit(value)).otherwise(pl.col(field)).alias(field)
+    )
+    report = _evidence(changed, rebuilt, official)["outcome_evidence"]
+    assert report["issues"] == {issue: 1}
+    assert report["play_number_sample"] == [4]
+
+
+def test_steal_wording_never_assigns_a_player(troy):
+    plays, rebuilt, official = troy
+    row = _evidence(*troy)["runner_evidence"]["sb"]
+    assert row["mentions"] == 1 and row["play_number_sample"] == [82]
+    damaged = plays.with_columns(description=pl.when(pl.col("play_number") != 82).then("description"))
+    lost = _evidence(damaged, rebuilt, official)["runner_evidence"]
+    assert lost["missing_descriptions"] == 1 and lost["sb"]["marked_without_wording"] == 1
+    assert lost["sb"]["mentions_minus_players"] == {"official": None, "rebuilt": None}
+    wrong = official.with_columns(sb=pl.lit(0))
+    assert _evidence(plays, rebuilt, wrong)["runner_evidence"]["sb"]["mentions_minus_players"]["official"] == 1
+
+
+def test_double_steal_and_secondary_caught_stealing():
+    rows = json.loads((FIX / "ncaa_secondary_runners.json").read_bytes())
+    plays = pl.DataFrame(rows, schema_overrides={"sac_type": pl.String, "scoring_runners": pl.List(pl.String)})
+    _, players = src.ncaa_baseball_box(plays)
+
+    def evidence(row):
+        return baseball(plays, dict(game_id=row["contest_id"], team_id=row["batting"]), (players, players))[
+            "runner_evidence"
+        ]
+
+    pair = evidence(rows[0])["sb"]
+    assert pair["secondary"] == 1 and pair["mentions"] == 2 and pair["multi_credit_plays"] == 1
+    for row in rows:
+        if "caught stealing" in row["description"]:
+            assert evidence(row)["cs"]["secondary"] >= 1
+
+
+def test_secondary_runner_evidence_uses_conservative_identity_bounds():
+    rows = json.loads((FIX / "ncaa_secondary_runners.json").read_bytes())
+    plays = pl.DataFrame(rows, schema_overrides={"sac_type": pl.String, "scoring_runners": pl.List(pl.String)})
+    _, players = src.ncaa_baseball_box(plays)
+
+    def links(frame, game, official=players):
+        sample = frame.filter(contest_id=game)
+        report = baseball(sample, dict(game_id=game, team_id=sample["batting"][0]), (players, official))["runner_links"]
+        assert "newman" not in json.dumps(report).lower()
+        return report
+
+    assert links(plays, "6491932")["unresolved"] == {"ambiguous": 1}
+    assert links(plays, "6515617")["resolved_play_links"] == 2
+    assert links(plays, "6515624")["resolved_play_links"] == 1
+    changed = players.with_columns(sb=pl.lit(0))
+    gap = links(plays, "6486554", changed)["coverage"]
+    assert gap["official"]["minimum_missing"] == {"sb": 1} and not gap["rebuilt"]["minimum_missing"]
+    assert links(plays, "6486554", players.head(0))["coverage"]["official"]["unknown_lines"] == 1
+    for replacement, reason in [
+        ("Newman,Kr", "unseen"),
+        ("", "unparsed"),
+        ("Newman,Kruise advanced as Biddick,Dylan", "unparsed"),
+    ]:
+        damaged = plays.with_columns(
+            description=pl.col("description").str.replace("Newman,Kruise stole", replacement + " stole")
+        )
+        unresolved = links(damaged, "6486554")
+        assert unresolved["unresolved"] == {reason: 1}
+        assert len(unresolved["play_number_sample"]) == 1
+    assert links(plays.drop("play_number"), "6486554")["unresolved"] == {"uncitable": 1}

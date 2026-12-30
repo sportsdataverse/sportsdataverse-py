@@ -65,9 +65,9 @@ pwhl_zone_transitions = _bind_pwhl(nhl_zone_transitions, "pwhl_zone_transitions"
 pwhl_edge_skating_value = _bind_pwhl(nhl_edge_skating_value, "pwhl_edge_skating_value")
 
 __all__ = [
+    "pwhl_edge_skating_value",
+    "pwhl_expected_assists",
     "pwhl_faceoff_value",
     "pwhl_penalty_value",
-    "pwhl_expected_assists",
     "pwhl_zone_transitions",
-    "pwhl_edge_skating_value",
 ]

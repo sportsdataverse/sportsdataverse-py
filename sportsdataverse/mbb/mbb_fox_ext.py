@@ -34,14 +34,14 @@ from sportsdataverse._fox_layout import (
 from sportsdataverse.errors import NoDataError
 
 __all__ = [
-    "fox_mbb_pbp",
     "fox_mbb_boxscore",
+    "fox_mbb_league_leaders",
     "fox_mbb_odds",
+    "fox_mbb_pbp",
+    "fox_mbb_standings",
+    "fox_mbb_team_gamelog",
     "fox_mbb_team_roster",
     "fox_mbb_team_stats",
-    "fox_mbb_team_gamelog",
-    "fox_mbb_standings",
-    "fox_mbb_league_leaders",
     "fox_mbb_teams",
     "fox_mbb_teams_all",
 ]

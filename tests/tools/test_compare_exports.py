@@ -1,9 +1,14 @@
-"""Exercise signature comparisons against the public download helper."""
+"""Exercise signatures, module declarations and re-exports against the installed source tree."""
 
 import inspect
+import sys
 from pathlib import Path
 
+import pytest
+
 from sportsdataverse import download
+from sportsdataverse.wnba import wnba_stats_parsers as parsers
+from tools import compare_exports
 from tools.compare_exports import _changes, _collisions, _read, _read_probes, _signature
 
 
@@ -77,7 +82,6 @@ def test_loader_contracts_cover_captured_and_absent_releases():
 
 
 def test_unstamped_or_ambiguous_nba_releases_are_never_verified():
-    import pytest
     from tools.verified_nba_release import alignment
 
     for count in (0, 1, 2):
@@ -100,11 +104,9 @@ def test_loader_domain_error_is_compared_instead_of_stopping_the_report():
 
 def test_report_records_id_and_empty_schema_drift(tmp_path, monkeypatch):
     import json
-    import sys
 
     import polars as pl
     import sportsdataverse as sdv
-    from tools import compare_exports
 
     fixtures = Path(__file__).resolve().parents[2] / "tests/fixtures/espn"
     baseline = compare_exports._loader_cases(fixtures)
@@ -160,3 +162,93 @@ def test_public_release_captures_and_empty_shapes():
             assert cases[f"{name}.absent.{output}"]["schema"]
         if "pwhl" in name:
             assert dict(cases[f"{name}.release.polars"]["schema"])["player_id"] == "String"
+
+
+_ROOT = Path(__file__).resolve().parents[2]
+_LEAF = "wnba.wnba_stats_parsers"
+
+
+@pytest.mark.parametrize("name", ["../wnba", "wnba..wnba_stats_parsers", "wnba/wnba_stats_parsers"])
+def test_module_paths_are_relative_import_names(name):
+    with pytest.raises(ValueError, match="invalid module path"):
+        compare_exports._snapshot(_ROOT, name)
+
+
+def test_leaf_must_come_from_requested_source(tmp_path):
+    expected = tmp_path / Path(parsers.__file__).name
+    expected.write_bytes(Path(parsers.__file__).read_bytes())
+    with pytest.raises(RuntimeError, match=parsers.__name__):
+        compare_exports._checked_module(parsers.__name__, expected)
+
+
+@pytest.mark.parametrize("invalid", ["duplicate", "non-string", "removed"])
+def test_literal_diagnostics_identify_bad_export(tmp_path, invalid):
+    # Mutate a copy of the real declaration without importing the edited module.
+    import ast
+
+    tree = ast.parse(Path(parsers.__file__).read_bytes())
+    declaration = next(node for node in tree.body if isinstance(node, ast.Assign) and node.targets[0].id == "__all__")
+    original = declaration.value.elts[0]
+    if invalid == "duplicate":
+        declaration.value.elts.append(original)
+        error = f"duplicate exports.*{original.value}"
+    elif invalid == "non-string":
+        declaration.value.elts.append(ast.Constant(None))
+        error = f"non-string export.*{parsers.__name__}"
+    else:
+        declaration.value.elts.pop(0)
+        error = f"runtime exports differ.*{original.value}"
+    source = tmp_path / Path(parsers.__file__).name
+    source.write_text(ast.unparse(tree), encoding="utf-8")
+    with pytest.raises(ValueError, match=error):
+        compare_exports._names(parsers, source)
+
+
+def test_unbound_export_names_the_leaf(monkeypatch):
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    name = parsers.__all__[0]
+    monkeypatch.delattr(parsers, name)
+    with pytest.raises(ValueError, match=f"unbound export: {parsers.__name__}.{name}"):
+        compare_exports._snapshot(_ROOT, _LEAF)
+
+
+def test_reordering_wnba_aliases_preserves_snapshot(monkeypatch):
+    from sportsdataverse.nba import nba_stats_parsers
+
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    before = compare_exports._snapshot(_ROOT, _LEAF)
+    monkeypatch.setattr(parsers, "__all__", list(reversed(parsers.__all__)))
+    assert compare_exports._snapshot(_ROOT, _LEAF) == before
+    for name in parsers.__all__:
+        origin = getattr(nba_stats_parsers, name.replace("wnba", "nba"))
+        assert getattr(parsers, name) is origin
+        assert before[f"{parsers.__name__}.{name}"][1:3] == [origin.__module__, origin.__qualname__]
+
+
+def test_nested_comparison_tracks_parent_and_root_in_both_orders():
+    module = "wnba.wnba_tracking_value"
+    bindings = _read(_ROOT, module)
+    assert _read(_ROOT, module, league_first=True) == bindings
+    name = "wnba_tracking_pass_value"
+    leaf = f"sportsdataverse.{module}.{name}"
+    assert bindings[leaf][4] == leaf
+    assert bindings[leaf] == bindings[f"sportsdataverse.wnba.{name}"] == bindings[f"sportsdataverse.{name}"]
+    # Restore a different real function at the parent only. Only that scope should report a collision.
+    bindings[f"sportsdataverse.wnba.{name}"] = bindings["sportsdataverse.wnba.wnba_tracking_drive_value"]
+    report = compare_exports._collision_report(bindings, module)
+    assert name in report["parent_collisions"]["wnba"]
+    assert name not in report["collisions"]
+    assert "parent_collisions" not in compare_exports._collision_report(bindings, "wnba")
+
+
+def test_fox_registered_names_extend_the_literal_list(monkeypatch):
+    from sportsdataverse.mbb import mbb_fox_ext
+
+    source = Path(mbb_fox_ext.__file__)
+    names = compare_exports._names(mbb_fox_ext, source)
+    assert "fox_mbb_event_matchup" in names
+    literal, extended = compare_exports._literal_exports(source, mbb_fox_ext.__name__)
+    assert extended and set(literal) < set(names)
+    monkeypatch.setattr(mbb_fox_ext, "__all__", [name for name in names if name != literal[0]])
+    with pytest.raises(ValueError, match="literal and runtime exports differ"):
+        compare_exports._names(mbb_fox_ext, source)

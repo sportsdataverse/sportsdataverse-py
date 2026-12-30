@@ -21,7 +21,7 @@ from sportsdataverse.mlb.mlb_pitching_constants import as_of_split
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
     import pandas as pd
 
-__all__ = ["pitcher_appearance_trends", "mlb_injury_risk"]
+__all__ = ["mlb_injury_risk", "pitcher_appearance_trends"]
 
 _FASTBALL_TYPES = ("FF", "SI", "FC")
 

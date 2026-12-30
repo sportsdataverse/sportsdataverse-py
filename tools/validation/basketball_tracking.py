@@ -94,6 +94,34 @@ _COUNTS = (
 )
 
 
+_TIME_RATES = ("percentageDefenderTotalTime", "percentageOffensiveTotalTime", "percentageTotalTimeBothOn")
+_SHOT_ALIASES = {name: group + "Rate" for group, rates in _SHOTS.items() for name in rates}
+_DETAIL_FIELDS = frozenset(
+    (*_COUNTS, *_TIME_RATES, "matchupMinutesSort", "partialPossessions", *(prefix + "Made" for prefix in _SHOTS))
+)
+
+
+def _uneven_details(box: dict, endpoint: str) -> bool:
+    """Compare both rosters, without requiring new fields of older feeds.
+
+    _stat_issue already enforces made/attempted pairs and the rate checks.
+    Normalize defensive-v2 and matchup-v3 shot percentage spellings.
+    """
+    signatures: set[frozenset[str]] = set()
+    for side in ("homeTeam", "awayTeam"):
+        for player in box[side]["players"]:
+            rows = player["matchups"] if endpoint == "boxscorematchupsv3" else [player]
+            for row in rows:
+                signatures.add(
+                    frozenset(
+                        _SHOT_ALIASES.get(k, k) for k in row["statistics"] if k in _DETAIL_FIELDS or k in _SHOT_ALIASES
+                    )
+                )
+                if len(signatures) > 1:
+                    return True
+    return False
+
+
 def _stat_issue(stats: dict, clock: str) -> str:
     """Validate only supplied families. The schedule slices include just the clock."""
     for key in _COUNTS:
@@ -109,12 +137,7 @@ def _stat_issue(stats: dict, clock: str) -> str:
         seconds = int(clock[:-3]) * 60 + int(clock[-2:])
         if not seconds - 0.5 <= stats["matchupMinutesSort"] <= seconds + 0.5:
             return "clock_conflict"
-    for key in (
-        "percentageDefenderTotalTime",
-        "percentageOffensiveTotalTime",
-        "percentageTotalTimeBothOn",
-        "fieldGoalPercentage",
-    ):
+    for key in (*_TIME_RATES, "fieldGoalPercentage"):
         if key in stats and (type(stats[key]) not in (int, float) or not 0 <= stats[key] <= 1):
             return "invalid_rate"
     for group, rates in _SHOTS.items():
@@ -373,6 +396,8 @@ def classify(
             return "unlisted_opponent"
     if active == 2 and invalid_clock:
         return "noncanonical_clock"
+    if active == 2 and endpoint in ("boxscoredefensivev2", "boxscorematchupsv3") and _uneven_details(box, endpoint):
+        return "partial"
     if active == 2 and endpoint == "boxscoreplayertrackv3":
         if duration := _duration_issue(box):
             return duration

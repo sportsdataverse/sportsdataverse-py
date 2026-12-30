@@ -24,12 +24,12 @@ from . import _storage
 
 __all__ = [
     "bundle_path",
-    "write_bundle",
+    "is_captured",
     "read_bundle",
     "read_bundle_with_tabs",
-    "is_captured",
     "tab_has_rows",
     "tab_tree",
+    "write_bundle",
 ]
 
 RAW_TREE = "raw"

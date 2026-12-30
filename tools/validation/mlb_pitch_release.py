@@ -169,6 +169,41 @@ def _inning_index(plays: list[dict], innings: list[dict]) -> None:
         raise ValueError("Incomplete inning partition")
 
 
+def _runner_events(play: dict, cursor: int) -> None:
+    """Runner offsets address runners, while each runner's playIndex addresses playEvents."""
+    events, runners = play["playEvents"], play["runners"]
+    actions = play["actionIndex"]
+    # Not every action is indexed. Verify only the advertised references.
+    if (
+        not isinstance(actions, list)
+        or [_number(i) for i in actions] != sorted(set(actions))
+        or any(i >= len(events) or events[i]["type"] != "action" for i in actions)
+    ):
+        raise ValueError(f"Invalid action index at plate appearance {cursor}")
+    offsets = play["runnerIndex"]
+    if (
+        not isinstance(runners, list)
+        or not isinstance(offsets, list)
+        or [_number(i) for i in offsets] != list(range(len(runners)))
+    ):
+        raise ValueError(f"Invalid runner index at plate appearance {cursor}")
+    recorded: set[int] = set()
+    outs = _number(play["count"]["outs"])
+    if outs > 3:
+        raise ValueError(f"Impossible out count at plate appearance {cursor}")
+    for runner in runners:
+        if _number(runner["details"]["playIndex"]) >= len(events):
+            raise ValueError(f"Unlinked runner at plate appearance {cursor}")
+        movement = runner["movement"]
+        number = movement["outNumber"]
+        if movement["isOut"] is not (number is not None):
+            raise ValueError(f"Runner out marker disagrees at plate appearance {cursor}")
+        if number is not None:
+            if _number(number, 1) > outs or number in recorded:
+                raise ValueError(f"Invalid runner out number at plate appearance {cursor}")
+            recorded.add(number)
+
+
 def _event_index(play: dict, cursor: int) -> None:
     events = play["playEvents"]
     if not isinstance(events, list) or not isinstance(play["pitchIndex"], list):
@@ -185,6 +220,7 @@ def _event_index(play: dict, cursor: int) -> None:
             raise ValueError(f"Pitch classification mismatch at plate appearance {cursor}")
         if _number(event["index"]) != pos or (event["isPitch"] and pos not in indexed):
             raise ValueError(f"Unindexed event at plate appearance {cursor}")
+    _runner_events(play, cursor)
 
 
 def _pitch_counts(stats: dict, label: str) -> Counter:
@@ -320,6 +356,71 @@ def _score_progression(live: dict) -> None:
             raise ValueError(f"{side}: batting RBI disagree with plays")
 
 
+def _runner_scores(plays: list[dict]) -> Counter:
+    """Several movements may describe one runner. Only the terminal score contributes."""
+    credits: Counter = Counter()
+    previous = 0
+    for index, play in enumerate(plays):
+        result = play["result"]
+        total = result["homeScore"] + result["awayScore"]
+        scorers: set[int] = set()
+        driven = 0
+        label = f"at plate appearance {index}"
+        for row in play["runners"]:
+            movement, detail = row["movement"], row["details"]
+            scored = movement["end"] == "score"
+            if detail.get("isScoringEvent") is not scored or (scored and movement["isOut"]):
+                raise ValueError(f"Invalid runner score marker {label}")
+            credit = detail.get("rbi")
+            if type(credit) is not bool or (credit and not scored):
+                raise ValueError(f"Invalid runner RBI marker {label}")
+            if scored:
+                player = (detail.get("runner") or {}).get("id")
+                if type(player) is not int or player < 1 or player in scorers:
+                    raise ValueError(f"Unknown or repeated scoring runner {label}")
+                scorers.add(player)
+                driven += credit
+        if len(scorers) != total - previous:
+            raise ValueError(f"Runner count disagrees with runs {label}")
+        if driven != result["rbi"]:
+            raise ValueError(f"Runner credits disagree with RBI {label}")
+        side = "away" if play["about"]["isTopInning"] else "home"
+        for scorer in scorers:
+            credits[side, scorer, "runs"] += 1
+        if driven:
+            credits[side, _number(play["matchup"]["batter"]["id"], 1), "rbi"] += driven
+        previous = total
+    return credits
+
+
+def _batting_credits(teams: dict, credits: Counter) -> None:
+    """Detect switched credits even when both clubs and the linescore agree."""
+    for side in ("home", "away"):
+        box = teams[side]
+        if not isinstance(box["batters"], list):
+            raise ValueError(f"{side}: invalid batter index")
+        batters = {_number(player, 1) for player in box["batters"]}
+        if len(batters) != len(box["batters"]):
+            raise ValueError(f"{side}: repeated batter index")
+        seen: set[int] = set()
+        for key, entry in box["players"].items():
+            line = entry["stats"].get("batting")
+            if not line:
+                continue  # Includes pitchers without a batting line.
+            player = _number(entry["person"]["id"], 1)
+            if player not in batters or key != f"ID{player}":
+                raise ValueError(f"{side}: unlinked batting line for {player}")
+            seen.add(player)
+            for stat in ("runs", "rbi"):
+                count = line.get(stat)
+                if type(count) is not int or count < 0:
+                    raise ValueError(f"{side}: missing or invalid {stat} for batter {player}")
+                if count != credits[side, player, stat]:
+                    raise ValueError(f"{side}: {stat} disagree for batter {player}")
+        if any(club == side and player not in seen for club, player, _ in credits):
+            raise ValueError(f"{side}: scoring credit without batting line")
+
+
 def _eligible_challenger(member: dict, player: int, fielding: bool, context: dict) -> bool:
     if not fielding:
         return player == context["batter_id"]
@@ -386,6 +487,7 @@ def _official(feed: dict, season: int) -> dict:
         raise ValueError(f"{game}: challenge counts disagree with team totals")
     _final_line(live, plays[-1])
     _score_progression(live)
+    _batting_credits(live["boxscore"]["teams"], _runner_scores(plays))
     _pitch_splits(plays, live["boxscore"]["teams"])
     return pitches
 

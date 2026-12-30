@@ -47,9 +47,9 @@ from sportsdataverse._crosswalk_basketball_sources import (
 )
 
 __all__ = [
-    "wbb_team_crosswalk",
-    "wbb_schedule_crosswalk",
     "wbb_player_crosswalk",
+    "wbb_schedule_crosswalk",
+    "wbb_team_crosswalk",
 ]
 
 # ---------------------------------------------------------------------------

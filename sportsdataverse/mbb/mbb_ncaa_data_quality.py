@@ -71,19 +71,19 @@ from sportsdataverse.mbb.mbb_ncaa_models import TeamId, Year
 
 __all__ = [
     "ParseError",
+    "alias_combos",
     "build_sub_error",
+    "combos",
     "enrich_sub_error",
     "enrich_sub_errors",
-    "combos",
     "fix_combos",
-    "alias_combos",
     "generic_misspellings",
     "misspellings",
-    "players_with_duplicate_names",
     "players_missing_from_boxscore",
+    "players_with_duplicate_names",
+    "same_school",
     "team_aliases",
     "team_name_equivalents",
-    "same_school",
 ]
 
 

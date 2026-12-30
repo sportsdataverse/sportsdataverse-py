@@ -198,3 +198,33 @@ def test_minor_movement_requires_consistent_scoring_and_outs():
     moves[0]["movement"].update(isOut=True, end=None)
     moves.append(moves[0])
     assert review(game, minor_sport=11)["failures"]["minor_plays"].startswith("excess_outs_")
+
+
+def test_minor_runner_links_allow_split_events_but_not_repeated_credits():
+    import copy
+    import pytest
+    from tools.validation.diamond_review import _minor_events
+
+    raw = gzip.decompress(_GAME.with_name("milb_26193.json.gz").read_bytes())
+    plays = json.loads(raw)["mlb"]["liveData"]["plays"]["allPlays"]
+    _minor_events(plays)  # Includes split movements and a caught stealing without a plate appearance.
+    for field, value, issue in [
+        ("playIndex", True, "invalid_runner_index"),
+        ("playIndex", -1, "invalid_runner_index"),
+        ("eventType", " ", "missing_runner_event"),
+        ("eventType", "walk", "unlinked_batter_event"),
+    ]:
+        changed = copy.deepcopy(plays[0])
+        changed["runners"][0]["details"][field] = value
+        with pytest.raises(ValueError, match=issue + "_0"):
+            _minor_events([changed])
+    changed = copy.deepcopy(plays[0])
+    changed["runners"].append(copy.deepcopy(changed["runners"][0]))
+    with pytest.raises(ValueError, match="repeated_runner_movement_0"):
+        _minor_events([changed])
+    changed["runners"][1]["details"]["playIndex"] += 1
+    with pytest.raises(ValueError, match="repeated_terminal_runner_0"):
+        _minor_events([changed])
+    game = json.loads(raw)
+    game["mlb"]["liveData"]["plays"]["allPlays"][0]["result"]["eventType"] = " "
+    assert review(game, minor_sport=11)["failures"]["minor_plays"] == "missing_result_0"

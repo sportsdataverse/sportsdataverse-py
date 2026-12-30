@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 import subprocess
 
 import pytest
@@ -52,6 +53,15 @@ def test_the_steps_that_turned_main_red_are_all_there():
     ):
         assert command in commands
     assert "uv sync" not in commands and "${{" not in commands
+
+
+def test_quality_lint_and_format_are_standalone_read_only_steps():
+    steps = preflight.load_steps(preflight.ROOT, "main")
+    commands = [shlex.split(step.run) for step in steps if step.name in {"ruff lint", "ruff format check"}]
+    assert commands == [
+        ["uv", "run", "--frozen", "ruff", "check", "--no-fix", "sportsdataverse/", "tests/", "tools/"],
+        ["uv", "run", "--frozen", "ruff", "format", "--check", "sportsdataverse/", "tests/", "tools/"],
+    ]
 
 
 def test_local_merge_check_uses_the_requested_commits_without_a_github_event():
@@ -157,12 +167,25 @@ def test_an_annotated_tag_uses_its_commit_as_the_merge_parent(repo, monkeypatch)
     assert observed and set(observed) == {(commit, commit)}
 
 
-def test_runs_the_merge_and_goes_on_after_a_failure(repo, capsys):
+def test_runs_the_merge_and_goes_on_after_a_failure(repo, capsys, monkeypatch):
+    source = WORKFLOWS / "quality.yml"
+    staged = repo / source.name
+    staged.write_bytes(source.read_bytes())
+    _git(repo, "add", source.name)
+    staged.write_bytes((WORKFLOWS / "codegen.yml").read_bytes())
+    untracked = repo / "baseline.json"
+    untracked.write_bytes((WORKFLOWS.parents[1] / "baseline/scoreboard-devel.json").read_bytes())
+    before = (_git(repo, "write-tree"), staged.read_bytes(), untracked.read_bytes())
+    # A hook may export repository-local paths. They must not leak into the merge or its checks.
+    monkeypatch.setenv("GIT_INDEX_FILE", str(repo / ".git/index"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(repo))
+    monkeypatch.setenv("GIT_DIR", str(repo / ".git"))
     head = _git(repo, "rev-parse", "HEAD")
     assert preflight.main(["--base", "main"]) == 1
     out = capsys.readouterr().out
     assert "FAIL  fails\nthe cause" in out and "never" not in out
     assert "2 of 3 steps passed." in out
+    assert before == (_git(repo, "write-tree"), staged.read_bytes(), untracked.read_bytes())
     assert _git(repo, "rev-parse", "HEAD") == head
     assert len(_git(repo, "worktree", "list").splitlines()) == 1
 

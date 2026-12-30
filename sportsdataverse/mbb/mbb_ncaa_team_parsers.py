@@ -130,13 +130,13 @@ from sportsdataverse.mbb.mbb_ncaa_html import jsoup_text, parse_html, select_con
 from sportsdataverse.mbb.mbb_ncaa_models import ConferenceId, TeamId
 
 __all__ = [
-    "get_team_triples",
-    "build_lineup_cli_array",
-    "build_available_team_list",
     "ScheduleBuilders",
+    "build_available_team_list",
+    "build_lineup_cli_array",
+    "get_neutral_games",
+    "get_team_triples",
     "v0_builders",
     "v1_builders",
-    "get_neutral_games",
 ]
 
 #: Error-reporter location tags (``` `ncaa.get_team_ids` ```/

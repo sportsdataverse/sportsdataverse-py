@@ -88,6 +88,32 @@ def _shot_locations(row: dict, entity: int, kind: EdgeKind) -> None:
         raise ValueError(f"{entity}: impossible unclassified shots or goals")
 
 
+def _speed_bands(row: dict, entity: int) -> None:
+    """Band labels use mph. Reported peaks use km/h, rounded to 3 or 4 decimals."""
+    for peak, precision, bands in (
+        ("top_speed", 3, (("speed_bursts_18", 18), ("speed_bursts_20", 20), ("speed_bursts_22", 22))),
+        (
+            "top_shot_speed",
+            4,
+            (
+                ("shots_70_to_80_mph", 70),
+                ("shots_80_to_90_mph", 80),
+                ("shots_90_to_100_mph", 90),
+                ("shots_over_100_mph", 100),
+            ),
+        ),
+    ):
+        value = row[peak]
+        if value is None and all(row[col] is None for col, _ in bands):
+            continue
+        if value is None or any(row[col] is None for col, _ in bands):
+            raise ValueError(f"{entity}: {peak} has incomplete bands")
+        # A peak does not establish a qualifying burst, so only test positive counts.
+        for col, mph in bands:
+            if row[col] and value + 0.5 * 10 ** (-precision) < mph * 1.609344:
+                raise ValueError(f"{entity}: {col} exceeds {peak}")
+
+
 def _movement(row: dict, entity: int, kind: EdgeKind) -> None:
     """Test only related measurements. Unclassified ice time can leave a positive distance residual."""
     for lower, upper in (
@@ -186,7 +212,33 @@ def _check_entity(row: dict, entity: int, kind: EdgeKind, season: int, game_type
             raise ValueError(f"{entity}: inconsistent team points")
     if kind != "goalie":
         _movement(row, entity, kind)
+        _speed_bands(row, entity)
     _shot_locations(row, entity, kind)
+
+
+def _residuals(row: dict, kind: EdgeKind, game_type: int) -> dict[str, int | None]:
+    """Report each independent arithmetic discrepancy. Unknown counts stay distinct from zeros."""
+    residuals: dict[str, int | None] = {}
+
+    def compare(name: str, field: str, parts: tuple[str, ...], *, cap: bool = False) -> None:
+        terms = [row[key] for key in (field, *parts)]
+        if any(type(v) is not int or v < 0 for v in terms):
+            residuals[name] = None
+            return
+        gap = terms[0] - sum(terms[1:])
+        if gap and (gap < 0 or not cap):
+            residuals[name] = gap
+
+    if kind == "skater":
+        compare("points", "points", ("goals", "assists"))
+        compare("sog", "sog", ("goals",), cap=True)
+    else:
+        compare("decisions", "games_played", ("wins", "losses", "ot_losses"), cap=kind == "goalie")
+        if kind == "goalie":
+            compare("shots_against", "shots_against", ("saves", "goals_against"))
+        elif game_type == 2:
+            compare("standings", "points", ("wins", "wins", "ot_losses"))
+    return residuals
 
 
 def _diagnose(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> dict:
@@ -196,6 +248,8 @@ def _diagnose(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) 
     missing: Counter[str] = Counter()
     errors: Counter[str] = Counter()
     samples: list[dict] = []
+    arithmetic: Counter[str] = Counter()
+    unknown: Counter[str] = Counter()
     for index, row in enumerate(frame.iter_rows(named=True)):
         entity = row[key]
         try:
@@ -209,12 +263,30 @@ def _diagnose(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) 
             errors[problem] += 1
             absent = [k for k in _CLUB_FIELDS.get(kind, {}) if row[k] is None]
             missing.update(absent)
+            residuals = (
+                _residuals(row, kind, game_type) if row["game_type"] == game_type and row["season"] == season else {}
+            )
+            for name, gap in residuals.items():
+                if gap is None:
+                    unknown[name] += 1
+                else:
+                    arithmetic[name] += 1
             if len(samples) < 10:
-                samples.append({"input_row": index, key: entity, "reason": problem, "missing_fields": absent})
+                samples.append(
+                    {
+                        "input_row": index,
+                        key: entity,
+                        "reason": problem,
+                        "missing_fields": absent,
+                        "residuals": residuals,
+                    }
+                )
     return {
         "rows_checked": frame.height,
         "rejected_rows": sum(errors.values()),
         "by_reason": dict(errors),
+        "inconsistent_counts": dict(arithmetic),
+        "unverifiable_counts": dict(unknown),
         "missing_on_rejected_rows": dict(missing),
         "sample": samples,
     }

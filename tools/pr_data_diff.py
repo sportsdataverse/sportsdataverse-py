@@ -1134,6 +1134,7 @@ class Report:
     new_active: list[str] = field(default_factory=list)
     reader_changes: dict[str, list[str]] = field(default_factory=dict)
     reader_evidence: dict[str, dict[str, str]] = field(default_factory=dict)
+    compared_readers: set[str] = field(default_factory=set)
     generated: dict[str, dict] = field(default_factory=dict)
     trace_findings: dict[str, list[str]] | None = None
 
@@ -1555,6 +1556,11 @@ def diff_profiles(base: Path, head: Path) -> Report:
             )
         ),
         remapped=remapped,
+        compared_readers={
+            label
+            for cid in comparable
+            if (label := hm["cases"][cid].get("reader_label")) and bm["cases"][cid].get("reader_label") == label
+        },
         ran=ran,
         generated=generated,
         trace_findings=traces,
@@ -1628,7 +1634,8 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
     none: List[str] = []
     partly: List[str] = []
     other: List[str] = []
-    for f in sorted(changed_files):
+    affected: set[str] = set()
+    for f in sorted(set(changed_files)):
         yml = re.fullmatch(r"tools/codegen/endpoints/\w+\.yaml", f)
         if not yml and not f.startswith("sportsdataverse/"):
             continue
@@ -1638,10 +1645,13 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
         unrun: List[str] = []
         if yml:
             labels, gaps = _yaml_labels(f, text, r)
+            affected.update(labels)
             ran, is_parser = len(gaps) < len(labels), bool(labels)
         elif f.endswith(".py"):
             mod = f[: -len(".py")].replace("/", ".").removesuffix(".__init__")
-            gaps = [k for k in r.uncovered if r.mapped[k].partition(":")[0] == mod]
+            module_labels = {k for k, target in r.mapped.items() if target.partition(":")[0] == mod}
+            affected.update(module_labels)
+            gaps = sorted(r.uncovered & module_labels)
             fns = _parser_names(mod, text)
             unrun = [fn for fn in dict.fromkeys(fns) if fn[0] != "_" and f"{mod}:{fn}" not in r.ran]
             ran, is_parser = mod in r.ran, bool(gaps or fns or "parser" in f.rpartition("/")[2])
@@ -1664,6 +1674,19 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
             f"- {len(other)} other library files this PR changes are run by no case directly, so their output "
         )
         lines[-1] += f"was not checked: {_listed(other, cap)}"
+    # A case for another label sharing the same callable cannot establish equivalence.
+    aliases = (r.coverage or {}).get("aliases", {})
+    for reason, readers in (
+        ("without a capture", affected & r.uncovered),
+        (
+            "planned but without comparable frames",
+            affected.intersection(r.mapped) - r.uncovered - aliases.keys() - r.compared_readers,
+        ),
+    ):
+        if readers:
+            lines.append(
+                f"- Changed endpoint labels {reason} ({len(readers)}): {_listed(list(map(_tick, sorted(readers))), cap)}"
+            )
     env = [_tick(f) for f in ("pyproject.toml", "uv.lock") if f in changed_files]
     if env:
         lines.append(f"- This PR changes {' and '.join(env)}, but both sides ran in head's environment: what a ")

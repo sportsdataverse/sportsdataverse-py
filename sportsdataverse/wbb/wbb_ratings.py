@@ -47,9 +47,9 @@ from sportsdataverse.mbb.mbb_ratings import (
 )
 
 __all__ = [
-    "build_o_rtg",
+    "adjust_off_rating_stats",
     "build_d_rtg",
     "build_net_points",
-    "adjust_off_rating_stats",
+    "build_o_rtg",
     "build_productivity",
 ]

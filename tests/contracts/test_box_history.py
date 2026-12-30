@@ -288,6 +288,19 @@ def test_current_archive_requires_all_eight_espn_basketball_samples(tmp_path):
         return buf.getvalue()
 
     assert len(_check_rows(archive(), sources)) == 8
+    for extra in ("ESPN wbb-coach.json", "other-team.parquet", "sub/ESPN nba-player.json", "sub\\sample"):
+        raw = io.BytesIO(archive())
+        with zipfile.ZipFile(raw, "a") as altered:
+            altered.writestr(extra, b"")
+        with pytest.raises(ValueError, match="member"):
+            _check_rows(raw.getvalue(), sources)
+    with pytest.raises(ValueError, match="unexpected discrepancy level"):
+        _check_rows(archive(), {**sources, "ESPN wbb": {"levels": {"coach": {}}}})
+    ledger = {"older": {("retained",)}}
+    (tmp_path / "ESPN wbb-player.json").write_text("{}")
+    with pytest.raises(ValueError, match="missing counts"):
+        _check_rows(archive(), sources, ledger)
+    assert ledger == {"older": {("retained",)}}
     (tmp_path / "ESPN wbb-player.parquet").unlink()
     with pytest.raises(KeyError, match="ESPN wbb-player"):
         _check_rows(archive(), sources)

@@ -32,8 +32,8 @@ if TYPE_CHECKING:  # pragma: no cover
     from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 
 __all__ = [
-    "ncaa_wbb_team_schedule",
     "ncaa_wbb_team_roster",
+    "ncaa_wbb_team_schedule",
 ]
 
 
