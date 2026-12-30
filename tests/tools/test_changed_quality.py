@@ -57,6 +57,12 @@ def test_named_findings_match_scoreboard_and_skip_generated_modules(tmp_path):
     assert actual["over 100 lines"] == size["functions_over_100"]
     assert actual["over 200 lines"] == size["functions_over_200"]
     assert actual["C901"] == lint["C901"]
+    attributed = Counter()
+    for (path, owner, rule), count in quality.lint_inventory(tmp_path).items():
+        assert path in files and owner
+        family = rule if rule in scoreboard.NOQA_BUCKETS else scoreboard.lint_family(rule)
+        attributed[family] += count
+    assert attributed == Counter(lint)
 
 
 def test_report_shows_both_sides_of_an_unchanged_total_and_prioritizes_module_edits():
@@ -86,10 +92,15 @@ def test_path_move_preserves_owner_and_ignores_staged_edits(tmp_path, monkeypatc
         ).strip()
 
     git("init", "-q")
+    project = source.parents[1]
+    for config in ("pyproject.toml", ".gitignore"):
+        shutil.copyfile(project / config, config)
+        git("add", config)
     Path(new).parent.mkdir(parents=True)
     shutil.copyfile(source, old)
     git("add", old)
     git("commit", "--no-verify", "-qm", "original")
+    baseline = quality._snapshot(quality._commit("HEAD"), quality.function_inventory)
     git("mv", old, new)
     git("commit", "--no-verify", "-qm", "relocate")
     Path(new).write_bytes(b"")
@@ -103,3 +114,12 @@ def test_path_move_preserves_owner_and_ignores_staged_edits(tmp_path, monkeypatc
         for label, count in labels.items()
     }
     assert not list(quality.changes("HEAD^", "HEAD^"))
+    moved = quality._snapshot(quality._commit("HEAD"), quality.function_inventory)
+    moves = list(quality.function_changes(baseline, moved))
+    assert len(moves) == baseline.total() == moved.total()
+    assert all(line.startswith(f"move | {new} | ") and f" | from {old} | " in line for line in moves)
+
+    # Copy exactly one real source, retaining its original path as well.
+    copies = list(quality.function_changes(baseline, baseline + moved))
+    assert len(copies) == baseline.total()
+    assert all(line.startswith(f"copy | {new} | ") for line in copies)

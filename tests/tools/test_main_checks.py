@@ -255,3 +255,21 @@ def test_push_observations_keep_failures_separate_from_green_quality_jobs():
             ],
         )
     ] == ["pending", "failure"]
+
+
+def test_public_job_ids_must_match_distinct_links_on_the_same_run():
+    import json
+    from pathlib import Path
+    from tools.main_checks import first_integration
+
+    run, jobs = json.loads(Path(__file__).with_name("main_attempts.json").read_bytes())[1]
+    selected = [dict(job, id=int(job["html_url"].split("/")[-1])) for job in jobs if job["name"] in REQUIRED]
+    record = first_integration([run["head_sha"]], [run], lambda _: selected)
+    assert record["job_ids"] == {job["name"]: job["id"] for job in selected}
+    first, second = selected
+    for bad in (
+        dict(first, id=second["id"]),
+        dict(first, id=second["id"], html_url=second["html_url"]),
+        dict(first, html_url=first["html_url"].replace(str(run["id"]), str(jobs[0]["run_attempt"]))),
+    ):
+        assert first_integration([run["head_sha"]], [run], lambda _: [bad, second]) is None

@@ -76,6 +76,25 @@ def _pins():
     }
 
 
+def _discovery_drift(sdv):
+    """Discovery visits all provider namespaces. Root bindings must stay intact."""
+    cold = {name: obj for name, obj in vars(sdv).items() if not name.startswith("_")}
+    sdv.list_functions()
+    warm = {name: obj for name, obj in vars(sdv).items() if not name.startswith("_")}
+
+    def origin(snapshot, name):
+        if name not in snapshot:
+            return "<absent>"
+        obj = snapshot[name]
+        return getattr(obj, "__module__", getattr(obj, "__name__", type(obj).__name__))
+
+    return {
+        name: [origin(cold, name), origin(warm, name)]
+        for name in sorted(cold.keys() | warm.keys())
+        if name not in cold or name not in warm or cold[name] is not warm[name]
+    }
+
+
 def _startup_exports():
     import sportsdataverse as sdv
 
@@ -89,19 +108,21 @@ def _startup_exports():
         if node.names[0].name == "*":
             names = getattr(module, "__all__", [n for n in vars(module) if not n.startswith("_")])
         else:
-            names = [alias.name for alias in node.names if not alias.asname]
+            names = [alias.name for alias in node.names if not alias.asname or alias.asname == alias.name]
         for name in names:
             bindings[name][node.module.removeprefix("sportsdataverse.")] = getattr(module, name)
     bindings["cache"]["root"] = sys.modules["sportsdataverse.cache"]
     conflicts = {name: owners for name, owners in bindings.items() if len(set(map(id, owners.values()))) > 1}
     return {
         "providers": {name: " ".join(owners) for name, owners in conflicts.items()},
+        "unbound": {name: list(owners) for name, owners in bindings.items() if name not in vars(sdv)},
         "wrong_winners": [
             name for name, owners in conflicts.items() if vars(sdv)[name] is not owners[next(reversed(owners))]
         ],
         "wrong_pins": [
             name for name, module in _pins().items() if vars(sdv)[name] is not getattr(sys.modules[module], name)
         ],
+        "discovery_drift": _discovery_drift(sdv),
     }
 
 
@@ -137,6 +158,15 @@ def test_conflicting_root_exports_and_winners(startup_exports):
         name: providers for providers, names in _COLLISIONS.items() for name in names.split()
     }
     assert startup_exports["wrong_winners"] == []
+
+
+def test_root_bindings_before_and_after_discovery(startup_exports):
+    # The PFF facade loads these children after the NFL wildcard import. They
+    # are available under nfl, but were never copied into the root namespace.
+    assert startup_exports["unbound"] == {
+        f"pff_{suffix}": ["nfl"] for suffix in ("api", "api_runtime", "core", "league", "parsers", "runtime")
+    }
+    assert startup_exports["discovery_drift"] == {}
 
 
 def test_type_only_imports_match_the_runtime_winners(startup_exports):

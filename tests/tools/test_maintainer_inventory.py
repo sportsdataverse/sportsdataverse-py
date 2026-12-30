@@ -76,3 +76,12 @@ def test_generated_counts_match_the_full_protected_path_set(monkeypatch):
     monkeypatch.setattr(inventory, "mypy_targets", lambda root: [*configured, configured[0]])
     with pytest.raises(ValueError, match="duplicate mypy target"):
         render(ROOT)
+
+
+def test_installed_inventory_checks_the_exact_module_path(tmp_path):
+    from tools.maintainer_inventory import check_wheel_modules
+
+    module = "sportsdataverse/nhl/nhl_api_web_parsers.py"
+    check_wheel_modules(ROOT, {module})
+    with pytest.raises(RuntimeError, match=module):
+        check_wheel_modules(tmp_path, {module})

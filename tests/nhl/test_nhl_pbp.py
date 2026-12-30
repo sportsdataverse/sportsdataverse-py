@@ -7,6 +7,8 @@ and, for the 2024 Stanley Cup Final G7, the NHL API's own ``timeRemaining`` on t
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import polars as pl
@@ -24,6 +26,24 @@ CAPTURES = {
     401688272: FIXTURES / "nhl_espn_pbp" / "summary_401688272.json",
 }
 COLS = [f"{edge}.{scope}_seconds_remaining" for edge in ("start", "end") for scope in ("period", "game")]
+
+
+def test_typing_compatibility_in_fresh_wildcard_imports():
+    script = """
+import typing as _typing
+from sportsdataverse.nhl.nhl_pbp import *
+module = {key for key in globals() if not key.startswith("_")}
+assert module == {
+    "annotations", "Dict", "download", "espn_nhl_pbp", "flatten_json_iterative",
+    "helper_nhl_game_data", "helper_nhl_pbp", "helper_nhl_pbp_features", "helper_nhl_pickcenter",
+    "json", "key_check", "nhl_pbp_disk", "np", "os", "pd", "pl", "re",
+}, module
+assert Dict is _typing.Dict
+del Dict
+from sportsdataverse.nhl import *
+assert Dict is _typing.Dict
+"""
+    subprocess.run([sys.executable, "-c", script], check=True, cwd=FIXTURES.parents[1])
 
 
 def _plays(game_id: int, monkeypatch: pytest.MonkeyPatch) -> pl.DataFrame:

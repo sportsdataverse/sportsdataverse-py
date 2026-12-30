@@ -41,7 +41,7 @@ classifier fit (see ``fit_draft_model.py``).
 
 from __future__ import annotations
 
-from sportsdataverse.nba.nba_draft_constants import (  # noqa: F401
+from sportsdataverse.nba.nba_draft_constants import (
     BOX_VALUE_FEATURES,
     COMBINE_FEATURES,
     LEAGUE_CONSTANTS,

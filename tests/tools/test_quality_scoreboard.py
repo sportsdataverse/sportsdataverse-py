@@ -185,7 +185,7 @@ def test_mypy_scope_separates_library_modules_from_other_targets(tmp_path, monke
         '"tools/cli.py", "sportsdataverse/nba_espn_ext.py"]\n',
         encoding="utf-8",
     )
-    monkeypatch.setattr(qs, "ruff_findings", lambda *args: [])
+    monkeypatch.setattr(qs, "lint_diagnostics", lambda *args: [])
     report = qs.snapshot(tmp_path, None)
     assert report["metrics"]["mypy_checked_files"]["value"] == 4
     assert report["metrics"]["mypy_handwritten_files"]["value"] == 1

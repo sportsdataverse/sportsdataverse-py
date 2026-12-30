@@ -127,6 +127,12 @@ def _delivery(jobs: list[dict], label: str) -> str | None:
     return steps[0].get("conclusion") if len(steps) == 1 else None
 
 
+def pending_responses(inventory: dict) -> list[str]:
+    """A passing marked test alone cannot demonstrate a provider response."""
+    counts = inventory.get("passed_with_response", {})
+    return [lane for lane in ("mlb", "other") if not counts.get(lane)]
+
+
 def _complete(inventory: dict, notebook: dict) -> bool:
     return (
         notebook.get("passed") is True
@@ -184,13 +190,16 @@ def live_report(run: dict, jobs: list[dict], notebook: dict, inventory: dict | N
         live=live,
         mlb=mlb,
         inventory=inventory,
+        pending_response_lanes=pending_responses(inventory),
         inventory_steps={lane: _delivery(jobs, lane) for lane in ("mlb", "other")},
         live_job=live_job,
         mlb_job=mlb_job,
         notebook=notebook,
         notebook_step=notebook_status,
         job_seconds=elapsed,
-        recovered=passed,
+        # Delivery and observed network responses are distinct. Only the latter
+        # allows a provider-recovery claim, regardless of the notebook job.
+        recovered=passed and not pending_responses(inventory),
     )
 
 
@@ -201,8 +210,18 @@ def check_delivery(run: dict, audit: Audit) -> dict:
     files = list(pages(f"runs/{run['id']}/artifacts", "artifacts", audit))
     inventory = inventory_result(run, audit, files)
     notebook = _notebook_archive(run, audit, files, f"pytest-notebooks-log-{run['id']}-1")
+    # Older receipts only attest to execution. A current marked inventory
+    # must also supply direct response evidence before automatic closure.
     verified = not audit.errors and _complete(inventory, notebook)
-    return dict(verified=verified, inventory=inventory, notebook=notebook, unavailable=audit.errors)
+    if inventory.get("markers_checked") and pending_responses(inventory):
+        verified = False
+    return dict(
+        verified=verified,
+        inventory=inventory,
+        notebook=notebook,
+        unavailable=audit.errors,
+        pending_response_lanes=pending_responses(inventory),
+    )
 
 
 def main() -> int:

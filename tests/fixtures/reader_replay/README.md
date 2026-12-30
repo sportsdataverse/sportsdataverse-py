@@ -189,6 +189,7 @@ events only. All three captures have empty overtime and shootout arrays.
 
 GET `https://api-web.nhle.com/v1/smartlinks` with no parameters on 2026-12-28 UTC
 returned HTTP 200 and `[]` (saved with a trailing newline in `smartlinks_empty.json`).
+A repeat GET on 2026-12-30 UTC again returned HTTP 200 and the same empty array.
 Keep the positive field comparison open until a populated response is available.
 
 The [SHL](../shl/README.md), [HockeyAllsvenskan](../ha/README.md) and

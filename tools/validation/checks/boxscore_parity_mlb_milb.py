@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import Any, TypeGuard
 
 import polars as pl
 
@@ -141,15 +141,18 @@ def _count(value: Any) -> int:
     return int(text.split(".")[0])
 
 
-def _valid_id(value: Any) -> bool:
+def _valid_id(value: object) -> TypeGuard[int]:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
 def _team_ids(payload: dict[str, Any]) -> dict[str, int]:
     teams = payload["gameData"]["teams"]
-    ids = {side: (teams.get(side) or {}).get("id") for side in _SIDES}
-    if not all(_valid_id(team) for team in ids.values()) or ids["away"] == ids["home"]:
-        raise ValueError("expected distinct positive MLB team IDs")
+    ids: dict[str, int] = {}
+    for side in _SIDES:
+        team_id = (teams.get(side) or {}).get("id")
+        if not _valid_id(team_id) or team_id in ids.values():
+            raise ValueError("expected distinct positive MLB team IDs")
+        ids[side] = team_id
     return ids
 
 

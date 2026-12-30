@@ -51,6 +51,8 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
+from tools.live_inventory import is_live
+
 # The NFL loaders' cache, for the whole run: in memory, with a throwaway directory. A developer's machine may
 # export a filesystem cache, which a test would read, and fill with its own stubbed season. And ``clear_cache()``
 # deletes the saved seasons in the directory in every mode, the default one (``~/.cache``) included. Set here,
@@ -67,7 +69,7 @@ if not (_inherited and "PYTEST_XDIST_WORKER" in os.environ):
 LIVE: bool = os.environ.get("SDV_PY_LIVE_TESTS") == "1"
 
 _LIVE_REASON = "Set SDV_PY_LIVE_TESTS=1 to run tests that hit live external APIs"
-skip_if_no_live = pytest.mark.skipif(not LIVE, reason=_LIVE_REASON)
+skip_if_no_live = pytest.mark.skipif(not LIVE, reason=_LIVE_REASON, sdv_live=True)
 
 
 def skip_on_transient_network_error(exc: BaseException) -> None:
@@ -146,8 +148,7 @@ def pytest_runtest_call(item: pytest.Item):
     try:
         return (yield)
     except Exception as exc:
-        live = any(m.kwargs.get("reason") == _LIVE_REASON for m in item.iter_markers("skipif"))
-        if live and _is_transient(exc):
+        if is_live(item) and _is_transient(exc):
             pytest.skip(f"Live upstream fetch failed transiently: {exc!r}")
         raise
 

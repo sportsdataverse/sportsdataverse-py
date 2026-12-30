@@ -15,7 +15,9 @@ from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, flatten_json_iterative, key_check
 
 
-Dict = _typing.Dict  # Historical runtime wildcard re-export.
+# Both nhl_pbp and sportsdataverse.nhl historically export typing.Dict via
+# wildcard imports. Keep this exact binding and keep new typing helpers private.
+Dict = _typing.Dict
 
 
 class _GameData(_TypedDict, total=False):
