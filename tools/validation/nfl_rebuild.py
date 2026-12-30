@@ -254,6 +254,26 @@ def _snap_issues(row: dict[str, Any]) -> list[str]:
 _Findings = dict[tuple[str, int], set[str]]
 
 
+def _clock_coverage(row: dict[str, Any], issues: list[str]) -> tuple[str, str]:
+    """Count corroborating clocks without treating an omitted column as an invalid value."""
+    if "qtr" in issues or "qtr" not in row:
+        return "unknown_period", "unverified"
+    period = "regulation" if row["qtr"] <= 4 else "overtime"
+    present = [k for k in _CLOCKS if k in row]
+    if not present:
+        return period, "no_clock_columns"
+    if all(row[k] is None for k in present):
+        return period, "all_missing"
+    if "clock_disagreement" in issues:
+        return period, "conflict"
+    usable = sum(k not in issues for k in present)
+    if not usable:
+        return period, "invalid"
+    if usable < len(present):
+        return period, "partial"
+    return period, "single_source" if usable == 1 else "corroborated"
+
+
 def _quality(frame: pl.DataFrame, season: int, source: str, *, findings: _Findings | None = None) -> dict[str, Any]:
     """Inspect each file on its own so two identical bad values cannot establish parity."""
     columns = (*_IDENTITY, "qtr", "play_type", *_SNAP_FIELDS, *_SNAP_FLAGS, *_CLOCKS, *_MODEL_LIMITS)
@@ -265,6 +285,8 @@ def _quality(frame: pl.DataFrame, season: int, source: str, *, findings: _Findin
     models = [key for key in _MODEL_LIMITS if key in frame]
     observed: Counter[str] = Counter()
     with_wp: set[str] = set()
+    clock_counts: dict[str, Counter[str]] = {}
+    missing_clocks: list[dict[str, Any]] = []
     overtime = 0
     overtime_wp: dict[str, Counter[str]] = {}
     for row in frame.select(*_KEYS, *selected).iter_rows(named=True):
@@ -302,6 +324,17 @@ def _quality(frame: pl.DataFrame, season: int, source: str, *, findings: _Findin
                     issues.append("missing_overtime_wp")
                 else:
                     coverage["scored" if _valid_model("wp", row["wp"]) else "invalid"] += 1
+        period, coverage_state = _clock_coverage(row, issues)
+        clock_counts.setdefault(period, Counter())[coverage_state] += 1
+        if coverage_state == "all_missing":
+            missing_clocks.append(
+                dict(
+                    game_id=game,
+                    play_id=row["play_id"],
+                    qtr=row["qtr"],
+                    has_play_type=isinstance(row.get("play_type"), str) and bool(row["play_type"].strip()),
+                )
+            )
         for key in models:
             value = row[key]
             if value is None:
@@ -324,6 +357,8 @@ def _quality(frame: pl.DataFrame, season: int, source: str, *, findings: _Findin
     return {
         "absent_columns": [key for key in columns if key not in frame],
         "valid_model_values": {key: observed[key] for key in models},
+        "clock_coverage": clock_counts,
+        "missing_clocks": sorted(missing_clocks, key=lambda item: (item["game_id"], item["play_id"])),
         "overtime_rows": overtime,
         "overtime_wp": overtime_wp,
         "no_valid_overtime_wp": sorted(game for game, data in overtime_wp.items() if not data["scored"]),

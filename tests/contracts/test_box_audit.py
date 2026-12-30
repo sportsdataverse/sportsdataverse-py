@@ -621,6 +621,20 @@ def test_offline_comparison_tracks_coverage_and_verifies_both_inputs(tmp_path, m
     t = comparison["levels"]["ESPN nba-team"]
     assert not t["same_detail"] and t["rebuilt_change"] == -1 and not t["official_change"]
     assert t["findings_change"] == t["by_kind"]["missing_rebuilt_row"] == 1
+    assert t["identities"]["new"] == 1 and not t["excluded_before"]
     for old, new in ((False, True), (True, False)):
         with pytest.raises(ValueError, match="complete"):
             box_audit_summary._comparison(dict(current, complete=old), dict(current, complete=new))
+
+
+def test_same_total_can_hide_identity_turnover(weekly_difference):
+    before = box_audit_summary._records(weekly_difference.slice(0, 3))
+    modified = weekly_difference.slice(1, 3).with_columns(
+        rebuilt=pl.when(pl.int_range(pl.len()) == 0).then(pl.lit("999")).otherwise(pl.col("rebuilt"))
+    )
+    after = box_audit_summary._records(modified)
+    diff = box_audit_summary._turnover(before, after)
+    assert diff["new"] == diff["no_longer_seen"] == diff["changed"] == diff["unchanged"] == 1
+    assert diff["examples"]["changed"][0]["after"]["rebuilt"] == "999"
+    assert not box_audit_summary._records(weekly_difference.with_columns(kind=pl.lit("invalid_official_key")))
+    assert box_audit_summary._turnover(before, before)["unchanged"] == 3
