@@ -88,6 +88,33 @@ def _shot_locations(row: dict, entity: int, kind: EdgeKind) -> None:
         raise ValueError(f"{entity}: impossible unclassified shots or goals")
 
 
+def _movement(row: dict, entity: int, kind: EdgeKind) -> None:
+    """Test only related measurements. Unclassified ice time can leave a positive distance residual."""
+    for lower, upper in (
+        ("avg_shot_speed", "top_shot_speed"),
+        ("distance_km_max_period", "distance_km_max_game"),
+        ("distance_km_max_game", "distance_km"),
+    ):
+        if row[lower] is not None and row[upper] is not None and row[lower] > row[upper]:
+            raise ValueError(f"{entity}: {lower} exceeds {upper}")
+    # Four distances each round to the nearest 0.0001 km. Missing strengths give a lower bound only.
+    distances = [row["distance_km" + suffix] for suffix in ("_es", "_pp", "_pk")]
+    if row["distance_km"] is not None and sum(d for d in distances if d is not None) > row["distance_km"] + 0.00020001:
+        raise ValueError(f"{entity}: strength distances exceed total")
+    for suffix in ("", "_es", "_pp", "_pk"):
+        parts = [row[zone + "_time_pct" + suffix] for zone in ("oz", "nz", "dz")]
+        if all(part is None for part in parts):
+            continue
+        if any(part is None for part in parts):
+            raise ValueError(f"{entity}: incomplete zone time{suffix}")
+        # A player can log zero tracked time on a special team (2023, 8481441).
+        if not any(parts) and suffix and row["distance_km" + suffix] == 0:
+            continue
+        precision = 7 if kind == "team" else 8
+        if not math.isclose(sum(parts), 1, abs_tol=1.5 * 10 ** (-precision)):
+            raise ValueError(f"{entity}: zone time{suffix} does not sum to one")
+
+
 def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> dict[int, dict]:
     schema = nhl_edge_season_rows({}, season, kind, game_type=game_type).schema
     if frame.is_empty() or dict(frame.schema) != dict(schema):
@@ -141,6 +168,8 @@ def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> 
                 raise ValueError(f"{entity}: incomplete or inconsistent team record")
             if game_type == 2 and row["points"] != 2 * row["wins"] + row["ot_losses"]:
                 raise ValueError(f"{entity}: inconsistent team points")
+        if kind != "goalie":
+            _movement(row, entity, kind)
         _shot_locations(row, entity, kind)
         by_id[entity] = row
     return by_id

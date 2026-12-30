@@ -300,3 +300,24 @@ def test_fractional_location_counts_cannot_be_truncated_during_replay(tmp_path):
     next(row for row in totals if row["locationCode"] == "long")["sog"] += 0.5
     with pytest.raises(ValueError, match="invalid capture type for sog_long"):
         review(path, "skater", 2024, 2, _sidecar(tmp_path, source))
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("avg_shot_speed", 220.0, "avg_shot_speed exceeds"),
+        ("distance_km_max_period", 10.0, "distance_km_max_period exceeds"),
+        ("distance_km_max_game", 500.0, "distance_km_max_game exceeds"),
+        ("distance_km_pp", 80.0, "strength distances exceed"),
+        ("oz_time_pct_es", None, "incomplete zone"),
+        ("dz_time_pct_pk", 0.2, "zone time_pk does not sum"),
+    ],
+)
+def test_movement_requires_consistent_related_readings(tmp_path, field, value, reason):
+    _, rows = _season()
+    path = tmp_path / "season.parquet"
+    rows.with_columns(
+        pl.when(pl.col("player_id") == 8478402).then(value).otherwise(pl.col(field)).alias(field)
+    ).write_parquet(path)
+    with pytest.raises(ValueError, match=reason):
+        review(path, "skater", 2024, 2)
