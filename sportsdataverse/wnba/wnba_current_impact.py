@@ -180,7 +180,7 @@ def wnba_current_impact_prior(
     """
     _require_wnba(possessions)
     return current_impact_prior(
-        player_logs,
+        _player_records(player_logs, "game_id"),
         team_logs,
         possessions,
         bio,
@@ -245,11 +245,21 @@ def wnba_current_impact(
     _require_wnba(possessions)
     return nba_current_impact(
         possessions,
-        priors,
+        _player_records(priors, "prior_date"),
         as_of,
         params=WNBA_CURRENT_IMPACT_PARAMS if params is None else params,
         return_as_pandas=return_as_pandas,
     )
+
+
+def _player_records(frame: pl.DataFrame, partition: str) -> pl.DataFrame:
+    """Remove exact replays and refuse conflicting records before weighting."""
+    if frame.is_empty():
+        return frame
+    records = frame.unique(maintain_order=True)
+    if records.select(partition, "player_id").is_duplicated().any():
+        raise ValueError(f"Conflicting WNBA player records for one {partition}")
+    return records
 
 
 def _require_wnba(possessions: pl.DataFrame) -> None:

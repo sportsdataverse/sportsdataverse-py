@@ -710,6 +710,13 @@ def test_wbb_schedule_crosswalk_parity(wbb_schedule_inputs) -> None:
     assert_frame_equal(got, repeated)
 
 
+def test_wbb_schedule_never_reuses_a_different_seasons_team_directory(wbb_schedule_inputs):
+    _, espn_games, bart_games, teams = wbb_schedule_inputs
+    unmatched = wbb_crosswalk._assemble_schedule_crosswalk(espn_games, bart_games, teams, SEASON - 1)
+    assert unmatched.height == espn_games.height + bart_games.height
+    assert set(unmatched["match_method"]) == {"espn_only", "bart_only"}
+
+
 def test_wbb_schedule_rejects_a_dropped_normalized_name(monkeypatch, wbb_schedule_inputs) -> None:
     _, espn_games, bart_games, teams = wbb_schedule_inputs
     keys = wbb_crosswalk._bart_keys

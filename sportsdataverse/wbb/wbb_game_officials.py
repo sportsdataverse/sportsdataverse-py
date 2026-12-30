@@ -268,27 +268,14 @@ def _opt_str(value: Any) -> str | None:
 
 
 def _opt_int(value: Any) -> int | None:
-    """Coerce ``value`` to ``int`` or ``None``."""
-    if value is None:
+    """Official order must fit the Int32 result column without truncation."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
         return None
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        s = value.strip()
-        if not s:
-            return None
-        try:
-            return int(s)
-        except ValueError:
-            try:
-                return int(float(s))
-            except ValueError:
-                return None
-    return None
+    try:
+        number = float(value)
+    except (ValueError, OverflowError):
+        return None
+    return int(number) if number.is_integer() and -(2**31) <= number < 2**31 else None
 
 
 # --- release producer (wehoop-wbb-data parity) --------------------------------
@@ -365,9 +352,7 @@ def helper_wbb_officials(payload: dict, *, season: int, game_id: int | str) -> p
                 "game_id": _rel_chr(_rel_int(game_id)),
                 "official_id": _rel_int(o.get("id")),
                 "official_uid": _rel_chr(o.get("uid")),
-                "official_full_name": _rel_chr(
-                    o.get("fullName") if o.get("fullName") is not None else o.get("displayName")
-                ),
+                "official_full_name": _rel_chr(o.get("fullName") or o.get("displayName")),
                 "official_display_name": _rel_chr(o.get("displayName")),
                 "official_first_name": _rel_chr(o.get("firstName")),
                 "official_last_name": _rel_chr(o.get("lastName")),

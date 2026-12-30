@@ -301,6 +301,10 @@ def _assemble_schedule_crosswalk(
     Returns:
         ``pl.DataFrame`` with :data:`SCHEDULE_COLUMNS`.
     """
+    # Caller-supplied crosswalks can cover several years. A historical
+    # provider alias must never win setdefault ahead of this season's row.
+    if "season" in team_xwalk.columns:
+        team_xwalk = team_xwalk.filter(pl.col("season").cast(pl.Int64, strict=False) == season)
     lookup = team_xwalk.filter(pl.col("bart_team").is_not_null())
     resolve: dict[str, int] = {}
     for key, tid in zip(_bart_keys(lookup["bart_team"].to_list()), lookup["espn_team_id"].to_list(), strict=True):
