@@ -128,7 +128,7 @@ from sportsdataverse.nfl.ep_wp import (
     calculate_wpa,
     calculate_xpass,
 )
-from sportsdataverse.nfl._espn_ot_wp import EspnOvertime
+from sportsdataverse.nfl._espn_ot_wp import _EspnOvertime
 from sportsdataverse.nfl.model_vars import (
     ESPN_FULL_KICK_TEXT_FROM,
     ESPN_UNTOLD_NO_PLAY_FROM,
@@ -2604,11 +2604,11 @@ def _espn_ot_context(play_df: pl.DataFrame, game_id: int | str) -> tuple[pl.Data
     return src, exprs
 
 
-def _espn_overtime(play_df: pl.DataFrame, game_id: int | str) -> EspnOvertime:
+def _espn_overtime(play_df: pl.DataFrame, game_id: int | str) -> _EspnOvertime:
     """The game's overtime plays, ready for nflfastR's overtime model (no rows in a game that had none)."""
     frame, _ = _espn_ot_context(play_df, game_id)
     possession = frame["_ot_possession"].to_numpy() if "_ot_possession" in frame.columns else None
-    return EspnOvertime(play_df, possession)
+    return _EspnOvertime(play_df, possession)
 
 
 def _end_team_margin(play_df: pl.DataFrame) -> pl.Expr:

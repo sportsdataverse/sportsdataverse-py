@@ -101,7 +101,7 @@ variant_hash(v)
 
 `VintageStore() -> 'None'`
 
-In-memory registry of vintage-keyed feature frames.
+In-memory registry of vintage-keyed feature snapshots.
 
 **Example**
 
@@ -182,7 +182,7 @@ Return a registered frame.
 
 **Returns**
 
-The registered `polars.DataFrame`.
+A copy-on-write clone of the registered `polars.DataFrame`.
 
 ### append_results {#append_results}
 
@@ -527,7 +527,7 @@ One row per `(season, team_id, week)` for weeks `1..last_week+1` with `carry_wei
 
 | Exception | Description |
 |---|---|
-| `ValueError` | A continuity table shares no `(season, team_id)` key with `returning`. |
+| `ValueError` | An input repeats a team-season or a continuity table shares no `(season, team_id)` key with `returning`. |
 
 **Example**
 
@@ -1337,7 +1337,7 @@ Deserved-win probability per game from per-drive EP deltas.
 | `games` | `DataFrame` |  | Frame with `game_id` (Utf8) and `home_team_id` (Utf8) — the oracle frame works directly. |
 | `method` | `str` | `'analytic'` | `"analytic"` (G3 normal) or `"resample"` (G2 drive bootstrap). |
 | `n_boot` | `int` | `2000` | Bootstrap draws per game (resample method). |
-| `seed` | `int \| None` | `0` | RNG seed for the bootstrap (fixed default: reproducible). |
+| `seed` | `int \| None` | `0` | RNG seed for the bootstrap, combined with each game ID for independent reproducible draws. |
 
 **Returns**
 
@@ -1355,7 +1355,7 @@ One row per game with both sides observed: `game_id` (Utf8), `pg_we` (home-persp
 
 | Exception | Description |
 |---|---|
-| `ValueError` | On an unknown `method`. |
+| `ValueError` | On an unknown `method` or duplicate game identifiers. |
 
 **Example**
 
@@ -1391,7 +1391,7 @@ The implied probability including vig (does not sum to 1 across sides).
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `price` is 0. |
+| `ValueError` | If `price` is 0 or non-finite. |
 
 **Example**
 

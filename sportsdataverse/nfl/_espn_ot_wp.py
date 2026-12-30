@@ -50,7 +50,7 @@ def _fill_from_neighbor(values: np.ndarray, home: np.ndarray, last: Optional[flo
     return np.where(home, filled, 1 - filled)
 
 
-class EspnOvertime:
+class _EspnOvertime:
     """The overtime rows of one game's ESPN play frame, valued by nflfastR's overtime model.
 
     Args:

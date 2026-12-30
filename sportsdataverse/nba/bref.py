@@ -257,7 +257,7 @@ def _bref_table(html: str, table_id: str | None = None) -> pl.DataFrame:
     keys = dict.fromkeys(key for row in rows for key in row)
     return pl.DataFrame(
         {key: [row.get(key) for row in rows] for key in keys},
-        schema={key: pl.Utf8 for key in keys},
+        schema=dict.fromkeys(keys, pl.Utf8),
     )
 
 

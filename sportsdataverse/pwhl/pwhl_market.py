@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 # and monkeypatch-interceptable).
 _core = importlib.import_module("sportsdataverse.nhl.nhl_market")
 
-__all__ = ["pwhl_predict_games", "pwhl_in_game_win_prob", "pwhl_upcoming_predictions"]
+__all__ = ["pwhl_in_game_win_prob", "pwhl_predict_games", "pwhl_upcoming_predictions"]
 
 #: The first PWHL season with published play-by-play, so the first one the ratings can read.
 _FIRST_SEASON = 2024

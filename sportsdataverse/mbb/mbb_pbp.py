@@ -181,7 +181,7 @@ def _mbb_pbp_from_summary(
     # parsed path places timeouts first, while raw follows ESPN's order.
     pbp_txt: dict[str, _Any] = {} if raw else {"timeouts": {}}
     for key in incoming_keys_expected:
-        pbp_txt[key] = summary[key] if key in summary else ({} if key in dict_keys_expected else [])
+        pbp_txt[key] = summary.get(key, {} if key in dict_keys_expected else [])
     if raw:
         return pbp_txt
 

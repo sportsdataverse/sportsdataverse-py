@@ -352,3 +352,72 @@ def test_fractional_five_on_five_shots_cannot_match_by_cast(tmp_path):
     page["savePctg5v5Details"]["shots"]["value"] += 0.25
     with pytest.raises(ValueError, match="capture type for shots_against_5v5"):
         review(path, "goalie", 2024, 2, _sidecar(tmp_path, source))
+
+
+def test_partial_goalie_rows_retain_a_diagnostic_without_relaxing_review(tmp_path, monkeypatch, capsys):
+    import sys
+    from tools.validation.nhl_edge_release import main
+
+    file = tmp_path / "goalies.parquet"
+    _, rows = _season("goalie")
+    rows.write_parquet(file)
+    monkeypatch.setattr(sys, "argv", ["nhl", "goalie", "2024", str(file), "--diagnose"])
+    assert main() == 0
+    assert json.loads(capsys.readouterr().out)["scope"] == "diagnostic_only"
+    first = rows.head(1).with_columns(pl.lit(None, dtype=pl.Int64).alias("shots_against"))
+    dup = rows.slice(1, 1)
+    pl.concat([first] + [dup] * 12).write_parquet(file)
+    assert main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["rows_checked"] == result["rejected_rows"] == 13
+    assert result["by_reason"]["duplicate identity"] == 12
+    assert result["missing_on_rejected_rows"]["shots_against"] == 1
+    assert len(result["sample"]) == 10 and result["sample"][0]["input_row"] == 0
+    with pytest.raises(ValueError):
+        review(file, "goalie", 2024, 2)
+
+
+@pytest.mark.parametrize("kind", ["team", "skater"])
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("speed_bursts_20", None, "top_speed has incomplete"),
+        ("shots_90_to_100_mph", None, "top_shot_speed has incomplete"),
+        ("top_speed", None, "top_speed has incomplete"),
+        ("top_speed", 26.0, "speed_bursts_18 exceeds"),
+        ("top_shot_speed", 110.0, "shots_70_to_80_mph exceeds"),
+    ],
+)
+def test_speed_band_coverage_and_units(kind, field, value, message, tmp_path):
+    _, rows = _season(kind)
+    path = tmp_path / "edge.parquet"
+    if field == "top_shot_speed":
+        rows = rows.with_columns(pl.lit(None, dtype=rows.schema["avg_shot_speed"]).alias("avg_shot_speed"))
+    rows.with_columns(pl.lit(value, dtype=rows.schema[field]).alias(field)).write_parquet(path)
+    with pytest.raises(ValueError, match=message):
+        review(path, kind, 2024, 2)
+
+
+@pytest.mark.parametrize("kind", ["skater", "goalie", "team"])
+def test_rejected_rows_report_independent_arithmetic_without_zero_fill(kind):
+    from tools.validation.nhl_edge_release import _diagnose
+
+    _, rows = _season(kind)
+    row = rows.head(1)
+    if kind == "skater":
+        row = row.with_columns(points=pl.col("points") + 2, sog=pl.lit(None))
+        expected = {"points": 2, "sog": None}
+    elif kind == "goalie":
+        row = row.with_columns(
+            losses=pl.col("games_played") + 1, wins=0, ot_losses=0, shots_against=pl.col("shots_against") - 1
+        )
+        expected = {"decisions": -1, "shots_against": -1}
+    else:
+        row = row.with_columns(wins=pl.col("wins") + 1)
+        expected = {"decisions": -1, "standings": -2}
+    result = _diagnose(row, kind, 2024, 2)
+    assert result["rejected_rows"] == 1
+    assert result["sample"][0]["residuals"] == expected
+    assert result["inconsistent_counts"] == {k: 1 for k, v in expected.items() if v is not None}
+    assert result["unverifiable_counts"] == {k: 1 for k, v in expected.items() if v is None}
+    assert not _diagnose(rows, kind, 2024, 2)["inconsistent_counts"]

@@ -22,26 +22,26 @@ from sportsdataverse.hockeytech._analytics import enrich_pbp
 from sportsdataverse.hockeytech._leagues import LEAGUES, _season_id_from_payload, most_recent_season_yr
 
 __all__ = [
-    "pwhl_schedule",
-    "pwhl_scorebar",
+    "most_recent_pwhl_season",
     "pwhl_game_info",
     "pwhl_game_summary",
+    "pwhl_leaders",
     "pwhl_pbp",
     "pwhl_player_box",
-    "pwhl_teams",
-    "pwhl_team_roster",
-    "pwhl_standings",
-    "pwhl_player_info",
-    "pwhl_player_stats",
     "pwhl_player_game_log",
+    "pwhl_player_info",
     "pwhl_player_search",
-    "pwhl_stats",
-    "pwhl_leaders",
-    "pwhl_streaks",
-    "pwhl_transactions",
+    "pwhl_player_stats",
     "pwhl_playoff_bracket",
+    "pwhl_schedule",
+    "pwhl_scorebar",
     "pwhl_season_id",
-    "most_recent_pwhl_season",
+    "pwhl_standings",
+    "pwhl_stats",
+    "pwhl_streaks",
+    "pwhl_team_roster",
+    "pwhl_teams",
+    "pwhl_transactions",
 ]
 
 _LG = "pwhl"

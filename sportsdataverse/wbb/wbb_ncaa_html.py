@@ -61,13 +61,13 @@ from sportsdataverse.mbb.mbb_ncaa_html import (
 )
 
 __all__ = [
-    "parse_html",
+    "attr_regex_filter",
+    "current_ncaa_team_alts",
+    "filter_matching_own",
     "jsoup_text",
-    "td_at",
+    "parse_html",
+    "select_contains",
     "select_matching",
     "select_matching_own",
-    "attr_regex_filter",
-    "select_contains",
-    "filter_matching_own",
-    "current_ncaa_team_alts",
+    "td_at",
 ]

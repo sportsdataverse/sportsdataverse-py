@@ -106,9 +106,9 @@ def test_every_overtime_play_hands_over_to_the_next(finals, game_id):
 
 def test_regulation_keeps_the_regulation_models(finals, monkeypatch):
     from sportsdataverse.nfl import nfl_pbp
-    from sportsdataverse.nfl._espn_ot_wp import EspnOvertime
+    from sportsdataverse.nfl._espn_ot_wp import _EspnOvertime
 
-    monkeypatch.setattr(nfl_pbp, "_espn_overtime", lambda plays, game_id: EspnOvertime(plays, None))
+    monkeypatch.setattr(nfl_pbp, "_espn_overtime", lambda plays, game_id: _EspnOvertime(plays, None))
     without = _plays(401772921, _summary(401772921))
     with_model = finals[401772921]
     regulation = with_model["period"] <= 4
@@ -121,10 +121,10 @@ def test_regulation_keeps_the_regulation_models(finals, monkeypatch):
 def test_a_feed_without_drive_ids_keeps_the_regulation_value(finals):
     import numpy as np
 
-    from sportsdataverse.nfl._espn_ot_wp import EspnOvertime
+    from sportsdataverse.nfl._espn_ot_wp import _EspnOvertime
 
     plays = finals[401772921]
-    overtime = EspnOvertime(plays, np.full(plays.height, np.nan))
+    overtime = _EspnOvertime(plays, np.full(plays.height, np.nan))
     scored = plays["wp"].to_numpy().copy()
     overtime.put(scored, overtime.start(np.zeros(plays.height)))
     assert (scored == plays["wp"].to_numpy()).all()

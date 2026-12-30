@@ -46,10 +46,10 @@ from sportsdataverse.mbb.mbb_lineup_stats import (
 )
 
 __all__ = [
-    "weighted_avg",
-    "complete_weighted_avg",
-    "calculate_aggregated_lineup_stats",
     "build_efficiency_margins",
-    "lineup_to_team_report",
+    "calculate_aggregated_lineup_stats",
+    "complete_weighted_avg",
     "get_stats_diff",
+    "lineup_to_team_report",
+    "weighted_avg",
 ]

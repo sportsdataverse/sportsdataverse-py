@@ -23,10 +23,9 @@ repos:
     # so the codegen generator's format pass and this hook agree byte-for-byte.
     rev: v0.15.12
     hooks:
-      # Run the linter.
       - id: ruff-check
+        args: [--fix]
       - id: ruff-format
-        # # Run the formatter.
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:

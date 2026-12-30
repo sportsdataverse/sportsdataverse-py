@@ -304,3 +304,138 @@ def test_plate_appearance_score_evidence_cannot_borrow_the_inning_total(problem,
     else:
         live["boxscore"]["teams"]["away"]["teamStats"]["batting"]["rbi"] += 1
     assert reason in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    "damage,problem",
+    [
+        ("duplicate", "playId"),
+        ("missing", "playId"),
+        ("mislabeled", "outcome flags"),
+        ("unknown", "Ambiguous"),
+        ("conflict", "Ambiguous"),
+        ("swap", "balls disagree"),
+    ],
+)
+def test_pitch_identity_and_split_cannot_hide_behind_pitch_totals(damage, problem):
+    feed, pitches = _capture()
+    first, second = [
+        ev for play in feed["liveData"]["plays"]["allPlays"] for ev in play["playEvents"] if ev["isPitch"]
+    ][:2]
+    if damage == "duplicate":
+        second["playId"] = first["playId"]
+    elif damage == "missing":
+        del first["playId"]
+    elif damage == "mislabeled":
+        first["details"].update(isInPlay=True, isStrike=False)
+    elif damage == "unknown":
+        first["details"]["isInPlay"] = 0
+    elif damage == "conflict":
+        first["details"]["isBall"] = True
+    else:
+        first["details"].update(isBall=True, isStrike=False, code="B")
+        first["details"]["call"]["code"] = "B"
+    assert problem in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    ("damage", "message"),
+    [
+        ("action", "action index"),
+        ("duplicate_action", "action index"),
+        ("runner", "runner index"),
+        ("event", "Unlinked runner"),
+        ("flag", "out marker disagrees"),
+        ("number", "out number"),
+        ("count", "out count"),
+    ],
+)
+def test_invalid_runner_or_action_reference_is_localized(damage, message):
+    feed, pitches = _capture()
+    first = feed["liveData"]["plays"]["allPlays"][0]
+    runner = first["runners"][0]
+    if damage == "action":
+        first["actionIndex"].append(first["pitchIndex"][0])
+    elif damage == "duplicate_action":
+        first["actionIndex"].append(first["actionIndex"][-1])
+    elif damage == "runner":
+        first["runnerIndex"].clear()
+    elif damage == "event":
+        runner["details"]["playIndex"] = len(first["playEvents"])
+    elif damage == "flag":
+        runner["movement"]["isOut"] = False
+    elif damage == "count":
+        first["count"]["outs"] = 4
+    else:
+        runner["movement"]["outNumber"] = 2
+    assert f"{message} at plate appearance 0" in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    ("damage", "reason"),
+    [
+        ("flag", "score marker"),
+        ("out", "score marker"),
+        ("rbi", "RBI marker"),
+        ("missing_id", "scoring runner"),
+        ("repeat", "scoring runner"),
+        ("missing", "Runner count disagrees with runs"),
+        ("credit", "credits disagree with RBI"),
+    ],
+)
+def test_runner_markers_independently_explain_scoring(damage, reason):
+    feed, pitches = _capture()
+    play = feed["liveData"]["plays"]["allPlays"][37]
+    safe, first, second = play["runners"]
+    if damage == "flag":
+        first["details"]["isScoringEvent"] = 1
+    elif damage == "out":
+        first["movement"].update(isOut=True, outNumber=1)
+        play["count"]["outs"] = 1
+    elif damage == "rbi":
+        safe["details"]["rbi"] = True
+    elif damage == "missing_id":
+        second["details"]["runner"].clear()
+    elif damage == "repeat":
+        second["details"]["runner"] = first["details"]["runner"]
+    elif damage == "missing":
+        play["runners"].pop()
+        play["runnerIndex"].pop()
+    else:
+        first["details"]["rbi"] = False
+    assert f"{reason} at plate appearance 37" in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("repeated", "repeated batter index"),
+        ("unlisted", "unlinked batting line"),
+        ("absent", "scoring credit without batting line"),
+        ("runs", "runs disagree for batter"),
+        ("rbi", "rbi disagree for batter"),
+        ("null", "missing or invalid rbi"),
+        ("boolean", "missing or invalid runs"),
+    ],
+)
+def test_matching_team_score_cannot_hide_damaged_batting_lines(fault, message):
+    feed, pitches = _capture()
+    box = feed["liveData"]["boxscore"]["teams"]["home"]
+
+    def line(player):
+        return box["players"][f"ID{player}"]["stats"]["batting"]
+
+    if fault == "repeated":
+        box["batters"].append(677587)
+    elif fault == "unlisted":
+        box["batters"].remove(677587)
+    elif fault == "absent":
+        line(677587).clear()
+    elif fault == "null":
+        line(677587)["rbi"] = None
+    elif fault == "boolean":
+        line(800050)["runs"] = False
+    else:
+        line(677587 if fault == "runs" else 800050)[fault] -= 1
+        line(680757)[fault] += 1
+    assert message in _invalid_source(feed, pitches)

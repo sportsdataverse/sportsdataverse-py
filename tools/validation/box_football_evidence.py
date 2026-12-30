@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import argparse
 from collections import Counter
+import json
+from pathlib import Path
+from decimal import Decimal
 
 import polars as pl
+
+from tools.validation.box_audit import verified_detail
 
 from tools.validation.checks import boxscore_parity_sources as src
 
@@ -61,8 +67,18 @@ _EVENT_FLAGS = (
 def _context(scope: pl.DataFrame) -> pl.DataFrame:
     """Select only fields needed to explain the selected credits, including absent columns."""
     return scope.select(
-        *(_identity(scope, key).alias(key) for key in (*_GAME_CONTEXT, *_PASSERS)),
-        *(src._nfl_whole(scope, key).alias(key) for key in ("air_yards", "yards_after_catch", "statYardage")),
+        *(_identity(scope, key).alias(key) for key in (*_GAME_CONTEXT, *_PASSERS, "end.pos_team.id")),
+        *(
+            src._nfl_whole(scope, key).alias(key)
+            for key in (
+                "air_yards",
+                "yards_after_catch",
+                "statYardage",
+                "start.yardsToEndzone",
+                "end.yardsToEndzone",
+                "drive_offense_yards",
+            )
+        ),
         *(
             pl.col(key) if scope.schema.get(key) == pl.Boolean else pl.lit(None, dtype=pl.Boolean).alias(key)
             for key in _EVENT_FLAGS
@@ -111,6 +127,19 @@ def _check_credit(row: dict, team: str | int, flag: str, yards: str | None, amou
         elif any(row[k] is not False for k in ("isPenalty", "isTurnover", "has_lateral")):
             issues.append("gain_not_comparable")
         else:
+            # A field flip at a change of possession uses different coordinates.
+            end_team = _key(row["end.pos_team.id"])
+            start, end = row["start.yardsToEndzone"], row["end.yardsToEndzone"]
+            if str(end_team) != str(team):
+                issues.append("unknown_gain_side" if end_team is None else "changed_gain_side")
+            elif start is None or end is None:
+                issues.append("incomplete_field_position")
+            elif not 0 <= start <= 100 or not 0 <= end <= 100:
+                issues.append("invalid_field_position")
+            elif start - end != amount:
+                issues.append("conflicting_field_gain")
+            if row["drive_offense_yards"] is not None and row["drive_offense_yards"] != amount:
+                issues.append("conflicting_drive_gain")
             net = row["statYardage"]
             if net != amount:
                 issues.append("unknown_play_gain" if net is None else "conflicting_play_gain")
@@ -223,3 +252,112 @@ def football(plays: pl.DataFrame, example: dict) -> dict:
         "repeated_play_id_rows": repeated,
         "flags": flags,
     }
+
+
+def _receiving_trace(plays: pl.DataFrame, game: str | int, team: str | int, player: str | int, expected: int) -> dict:
+    """Compare the release's credited plays to the measured rebuild, not the official sum."""
+    evidence = football(plays, dict(game_id=game, team_id=team, player_id=player, stat="rec_yards"))
+    counted = evidence.get("counted", {})
+    observed = counted.get("total")
+    if observed is None:
+        state = "incomplete" if counted.get("rows") else "unavailable"
+    elif observed != expected:
+        state = "changed_input"
+    elif evidence["flags"]:
+        state = "reproduced_with_warnings"
+    else:
+        state = "reproduced"
+    return dict(player_id=player, expected_rebuild=expected, state=state, evidence=evidence)
+
+
+def receiving_review(summary: dict, detail: bytes, *, plays: pl.DataFrame | None = None) -> dict:
+    """Rank observed player discrepancies by game and side in a verified weekly table.
+
+    Opposing changes may point to lateral or scorer attribution. A zero net
+    among measured rows does not establish team parity or suggest a repair.
+    """
+    rows, _ = verified_detail(summary, detail, "player", "ESPN NFL players-player")
+    expected: dict[tuple, int] = {}
+    related: dict[tuple, dict[str, dict]] = {}
+    unknown: dict[tuple, Counter] = {}
+    for game, team, player, kind, stat, official, rebuilt in rows.select(
+        "game_id", "team_id", "player_id", "kind", "stat", "official", "rebuilt"
+    ).iter_rows():
+        side = (game, team)
+        if kind != "difference":
+            unknown.setdefault(side, Counter())[kind] += 1
+            continue
+        if stat not in ("rec_yards", "pass_yards", "completions", "receptions", "targets"):
+            continue
+        if any(_key(key) is None for key in (game, team, player)):
+            raise ValueError("invalid football identity in discrepancy")
+        values = related.setdefault(side, {}).setdefault(stat, {})
+        if player in values:
+            raise ValueError("repeated NFL player discrepancy")
+        values[player] = int(Decimal(rebuilt)) - int(Decimal(official))
+        if stat == "rec_yards":
+            expected[game, team, player] = int(Decimal(rebuilt))
+    cases = []
+    for (game, team), stats in related.items():
+        if "rec_yards" not in stats:
+            continue
+        values = stats["rec_yards"]
+        net = sum(values.values())
+        absolute = sum(map(abs, values.values()))
+        cases.append(
+            dict(
+                game_id=game,
+                team_id=team,
+                related={
+                    stat: [dict(player_id=k, delta=d) for k, d in sorted(changes.items())]
+                    for stat, changes in sorted(stats.items())
+                    if stat != "rec_yards"
+                },
+                unmeasured=dict(unknown.get((game, team), {})),
+                net=net,
+                absolute=absolute,
+                offset_yards=(absolute - abs(net)) // 2,
+                players=[dict(player_id=k, delta=values[k]) for k in sorted(values)],
+            )
+        )
+        if plays is not None:
+            scope = (
+                plays.filter(_identity(plays, "game_id").cast(pl.String) == str(game))
+                if "game_id" in plays
+                else plays.clear()
+            )
+            cases[-1]["play_traces"] = [
+                _receiving_trace(scope, game, team, who, expected[game, team, who]) for who in sorted(values)
+            ]
+    cases.sort(key=lambda c: (-c["absolute"], c["game_id"], c["team_id"]))
+    return dict(
+        cases=cases,
+        absolute=sum(c["absolute"] for c in cases),
+        net=sum(c["net"] for c in cases),
+        measured_differences=sum(len(c["players"]) for c in cases),
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Read an unpacked weekly table. Absent related differences are not proof of agreement."""
+    from tools.validation.box_history import _evidence_json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--plays", type=Path, help="Optional local ESPN NFL play release Parquet for credit replay")
+    args = parser.parse_args(argv)
+    root = args.directory / "ESPN NFL players-player"
+    try:
+        data = receiving_review(
+            _evidence_json(root.with_suffix(".json").read_bytes()),
+            root.with_suffix(".parquet").read_bytes(),
+            plays=pl.read_parquet(args.plays) if args.plays is not None else None,
+        )
+    except (OSError, ValueError, TypeError, KeyError, pl.exceptions.PolarsError, pl.exceptions.PanicException):
+        parser.error("Missing or invalid weekly NFL player table or play evidence")
+    print(json.dumps(data, sort_keys=True, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

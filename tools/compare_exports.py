@@ -1,8 +1,9 @@
-"""Compare flat league and root imports in two trusted checkouts.
+"""Compare module, parent package and root imports in two trusted checkouts.
 
 Run from an environment with the project's dependencies installed::
 
     python tools/compare_exports.py mbb --base ../before --head .
+    python tools/compare_exports.py wnba.wnba_stats_parsers --base ../before --check-order
     python tools/compare_exports.py cfb --base ../release --check-order \
         --fixtures tests/fixtures/espn --report compat.json
 
@@ -11,12 +12,16 @@ for each version, with a deliberately unknown league to check lookup failures.
 With the adjacent MLB fielding fixture present, also check the full and reduced
 Statcast inputs for baserunning. The report separates existing root collisions from newly changed bindings.
 
+For a dotted module path, each parent package is included. Literal leaf
+``__all__`` lists and tuples must agree with the runtime bindings, ignoring order.
+Lists extended at runtime must retain every initial name.
 Each checkout is imported in a separate Python process. Exit 1 indicates drift.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import importlib
 import inspect
 import json
@@ -24,14 +29,81 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 from types import ModuleType
 
 
-def _names(module: ModuleType) -> list[str]:
+def _export_names(module: str, entries: Iterable[object]) -> list[str]:
+    names = []
+    for entry in entries:
+        if not isinstance(entry, str):
+            raise ValueError(f"non-string export in {module}.__all__")
+        names.append(entry)
+    duplicates = sorted(name for name, count in Counter(names).items() if count > 1)
+    if duplicates:
+        raise ValueError(f"duplicate exports in {module}: {', '.join(duplicates)}")
+    return names
+
+
+def _literal_exports(path: Path, module: str) -> tuple[list[str], bool] | None:
+    """Check literal declarations without evaluating computed export lists."""
+    body = ast.parse(path.read_bytes(), filename=str(path)).body
+    for i, node in enumerate(body):
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, ast.AnnAssign):
+            targets = [node.target]
+        else:
+            continue
+        if not any(isinstance(target, ast.Name) and target.id == "__all__" for target in targets):
+            continue
+        if isinstance(node.value, (ast.List, ast.Tuple)):
+            try:
+                entries = ast.literal_eval(node.value)
+            except ValueError:  # dynamic expression, e.g. a starred list of imports
+                return None
+            # FOX readers append the league registry to the handwritten exports.
+            extended = any(
+                isinstance(stmt, ast.AugAssign)
+                and isinstance(stmt.target, ast.Name)
+                and stmt.target.id == "__all__"
+                and isinstance(stmt.op, ast.Add)
+                for stmt in body[i + 1 :]
+            )
+            return _export_names(module, entries), extended
+    return None
+
+
+def _names(module: ModuleType, source: Path) -> list[str]:
     if hasattr(module, "__all__"):
-        return list(module.__all__)
-    return [name for name in vars(module) if not name.startswith("_")]
+        names = _export_names(module.__name__, module.__all__)
+    else:
+        names = [name for name in vars(module) if not name.startswith("_")]
+    if source.name != "__init__.py":
+        declared = _literal_exports(source, module.__name__)
+        if declared is not None:
+            literal, extended = declared
+            drift = set(literal) - set(names) if extended else set(literal) ^ set(names)
+            if drift:
+                raise ValueError(f"literal and runtime exports differ in {module.__name__}: {', '.join(sorted(drift))}")
+    return names
+
+
+def _module_source(root: Path, name: str) -> Path:
+    path = root.joinpath(*name.split("."))
+    source = path / "__init__.py" if (path / "__init__.py").is_file() else path.with_suffix(".py")
+    if not source.is_file() or not source.resolve().is_relative_to(root):
+        raise ValueError(f"no local module {name} in {root}")
+    return source.resolve()
+
+
+def _checked_module(name: str, source: Path) -> ModuleType:
+    module = importlib.import_module(name)
+    if not module.__file__ or Path(module.__file__).resolve() != source:
+        raise RuntimeError(f"unexpected location for {name}: {module.__file__}")
+    return module
 
 
 def _signature(obj: object, *, annotations: bool = True) -> str:
@@ -51,25 +123,35 @@ def _signature(obj: object, *, annotations: bool = True) -> str:
     return re.sub(r" at 0x[0-9a-fA-F]+>", ">", text)
 
 
+def _scopes(name: str) -> list[str]:
+    parts = name.split(".")
+    return [".".join(parts[:i]) for i in range(len(parts), 0, -1)]
+
+
+def _module_name(name: str) -> str:
+    if not all(part.isidentifier() for part in name.split(".")):
+        raise ValueError(f"invalid module path: {name!r}")
+    return name
+
+
 def _snapshot(root: Path, league: str, league_first: bool = False) -> dict[str, list[str]]:
-    if not (root / "sportsdataverse" / league / "__init__.py").is_file():
-        raise ValueError(f"no {league} package in {root}")
+    root = root.resolve()
+    # Prefer the most specific public path when recording aliases.
+    path = _scopes(f"sportsdataverse.{_module_name(league)}")
+    sources = {name: _module_source(root, name) for name in path}
     sys.path.insert(0, str(root))
-    if league_first:
-        importlib.import_module(f"sportsdataverse.{league}")
-    package = importlib.import_module("sportsdataverse")
-    if Path(package.__file__).resolve().parent != root / "sportsdataverse":
-        raise RuntimeError(f"unexpected package location: {package.__file__}")
-    submodule = importlib.import_module(f"sportsdataverse.{league}")
+    first = path[0] if league_first else path[-1]
+    _checked_module(first, sources[first])
     aliases: dict[int, str] = {}
     records = {}
-    for module in (submodule, package):
-        names = _names(module)
-        if len(set(names)) != len(names):
-            raise ValueError(f"duplicate exports in {module.__name__}")
-        for name in sorted(names):
-            key = f"{module.__name__}.{name}"
-            obj = getattr(module, name)
+    for module_name, source in sources.items():
+        module = _checked_module(module_name, source)
+        for name in sorted(_names(module, source)):
+            key = f"{module_name}.{name}"
+            try:
+                obj = getattr(module, name)
+            except AttributeError as exc:
+                raise ValueError(f"unbound export: {key}") from exc
             # Use the first public path as a stable identity across processes.
             alias = aliases.setdefault(id(obj), key) if callable(obj) or inspect.ismodule(obj) else ""
             records[key] = [
@@ -123,12 +205,21 @@ def _collisions(snapshot: dict[str, list[str]], league: str) -> list[str]:
     prefix = f"sportsdataverse.{league}."
     collisions = []
     for key, record in snapshot.items():
-        if key.startswith(prefix):
+        if key.startswith(prefix) and "." not in key[len(prefix) :]:
             name = key.removeprefix(prefix)
             root = snapshot.get(f"sportsdataverse.{name}")
             if root and root != record:
                 collisions.append(name)
     return sorted(collisions)
+
+
+def _collision_report(snapshot: dict[str, list[str]], league: str) -> dict[str, object]:
+    """Keep the flat report schema and identify shadowed names in each parent separately."""
+    report: dict[str, object] = {"collisions": _collisions(snapshot, league)}
+    parents = _scopes(league)[1:]
+    if parents:
+        report["parent_collisions"] = {name: _collisions(snapshot, name) for name in parents}
+    return report
 
 
 def _loader_cases(fixtures: Path) -> dict[str, object]:
@@ -281,7 +372,9 @@ def _read_probes(root: Path, fixtures: Path) -> dict[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("league")
+    parser.add_argument(
+        "league", type=_module_name, help="module path relative to sportsdataverse, such as wnba.wnba_stats_parsers"
+    )
     parser.add_argument("--base", type=Path)
     parser.add_argument("--head", type=Path, default=Path.cwd())
     parser.add_argument("--snapshot", type=Path, help=argparse.SUPPRESS)
@@ -290,8 +383,6 @@ def main() -> int:
     parser.add_argument("--fixtures", type=Path, help="ESPN capture directory for schema and exception comparisons")
     parser.add_argument("--report", type=Path, help="write a machine-readable compatibility diff")
     args = parser.parse_args()
-    if not args.league.isidentifier():
-        parser.error("league must be a package name")
     if args.snapshot:
         if args.fixtures:
             print(json.dumps(_probe(args.snapshot.resolve(), args.fixtures)))
@@ -328,7 +419,7 @@ def main() -> int:
     if args.report:
         report = {
             "changes": changes,
-            "collisions": _collisions(after, args.league),
+            **_collision_report(after, args.league),
             "bindings": {key: [before.get(key), after.get(key)] for key in changed},
             "behavior": behavior,
         }
