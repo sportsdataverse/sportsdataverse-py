@@ -33,7 +33,8 @@ _BOX_CONTEXT = ("team_uid", "team_winner", "team_home_away", "home_away", "oppon
 _CLOCK_FLOATS = ("clock_seconds", "start_period_seconds_remaining", "start_quarter_seconds_remaining")
 _CLOCK_TEXT = ("clock_display_value", "time")
 _CLOCK = ("period_number", "clock_minutes", *_CLOCK_TEXT, *_CLOCK_FLOATS)
-_PLAY_FLAGS = ("scoring_play", "is_assisted")
+_SHOT_FLAGS = ("is_field_goal", "is_free_throw", "is_made_shot", "is_missed_shot")
+_PLAY_FLAGS = ("scoring_play", "is_assisted", *_SHOT_FLAGS)
 _CREDITS = ("shooter_player_id", "athlete_id_1", "assist_player_id")
 _COLUMNS = {
     "pbp": [*_SIDE, "game_play_number", "id", "home_team_id", "away_team_id", "home_score", "away_score"],
@@ -94,7 +95,11 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
             schema = pl.read_parquet_schema(source)
             cols = [
                 *cols,
-                *(key for key in (*_PLAY_FLAGS, "score_value", "athlete_id_2", *_CREDITS, *_CLOCK) if key in schema),
+                *(
+                    key
+                    for key in (*_PLAY_FLAGS, "points_attempted", "score_value", "athlete_id_2", *_CREDITS, *_CLOCK)
+                    if key in schema
+                ),
             ]
             source.seek(0)
         if box:
@@ -121,7 +126,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
             if dtype != pl.Boolean:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
-        if key in (*_COUNTS, "athlete_id_2", *_CREDITS) and dtype == pl.Null:
+        if key in (*_COUNTS, "points_attempted", "athlete_id_2", *_CREDITS) and dtype == pl.Null:
             continue
         if key == "status_type_completed" or dtype.is_integer():
             continue
@@ -544,6 +549,29 @@ def _check_play_clocks(findings: dict, plays: pl.DataFrame, league: str, year: i
     return [key for key in fields if key not in plays]
 
 
+def _shot_flags(plays: pl.DataFrame) -> dict:
+    """College feeds can carry a shot value on missed attempts. Use markers for credit."""
+    missing = {*_SHOT_FLAGS, "scoring_play", "score_value", "points_attempted"} - set(plays.columns)
+    if missing:
+        return dict(status="unavailable", missing=sorted(missing))
+    field, free, made, missed = map(pl.col, _SHOT_FLAGS)
+    score, attempt, value = pl.col("scoring_play"), pl.col("points_attempted"), pl.col("score_value")
+    diagnostics = {
+        "unknown": pl.any_horizontal(pl.col(*_SHOT_FLAGS, "scoring_play").is_null()),
+        "shot_family": (field & free) | (score & ~(field | free)),
+        "outcome": (field & (made == missed)) | (~field & (made | missed)),
+        "attempt": (field & ~attempt.is_in([2, 3]).fill_null(False)) | (free & attempt.ne_missing(1)),
+        "marker": field & made.ne_missing(score),
+        "credit": score & value.ne_missing(attempt),
+    }
+    bad = plays.filter(pl.any_horizontal(*diagnostics.values())).select(*_SIDE, "game_play_number", "id", **diagnostics)
+    return dict(
+        rows=bad.height,
+        reasons={key: int(bad[key].sum()) for key in diagnostics},
+        sample=bad.sort("game_id", "game_play_number", "id").head(10).to_dicts(),
+    )
+
+
 def _unique_credits() -> pl.Expr:
     """Never combine a repeated event with its other versions."""
     return _valid_key(["game_id", "id", "game_play_number"]) & ~pl.any_horizontal(
@@ -954,6 +982,7 @@ def audit(
         checks=checks,
         findings=findings,
         score_transitions=_score_transitions(data["pbp"], games),
+        shot_flags=_shot_flags(data["pbp"]),
         assist_credits=_assist_credits(data["pbp"], data["player_box"]),
         player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
         credit_identity=_credit_identity(data["pbp"], data["player_box"]),
