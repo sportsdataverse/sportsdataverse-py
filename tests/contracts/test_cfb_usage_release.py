@@ -101,12 +101,12 @@ def test_name_only_credit_stays_visible_without_certifying_an_id(frames):
 @pytest.mark.parametrize("name", ["TEAM", "- Team"])  # both are in the released files, 2014 to 2026
 def test_a_play_nobody_owns_is_listed_and_a_nameless_negative_id_is_refused(frames, name):
     known = pl.col("player_id") != 5174080
-    team = pl.when(known).then("player_id").otherwise(-5869)
-    player = frames["player"].with_columns(player_id=team)
-    frames["player"] = player.with_columns(player_name=pl.when(known).then("player_name").otherwise(pl.lit(name)))
+    owned = frames["player"].with_columns(player_id=pl.when(known).then("player_id").otherwise(-5869))
+    label = pl.when(pl.col("player_id") == -5869).then(pl.lit(name)).otherwise("player_name")
+    frames["player"] = owned.with_columns(player_name=label)
     credit = [r for r in usage.audit(2026, **frames)["findings"] if "team_credit" in r["issues"]]
     assert [r["key"][2] for r in credit] == [-5869]
-    frames["player"] = player
+    frames["player"] = owned  # a person's name on the same ID
     with pytest.raises(ValueError, match="missing or invalid player ID"):
         usage.audit(2026, **frames)
 
