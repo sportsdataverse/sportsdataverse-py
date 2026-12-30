@@ -29,7 +29,7 @@ eligibility with actual ranked players in each release. Review means the held-ou
 reaches 0.5 there. Added and removed are counterfactual counts even for failed proposals.
 Eight of 18 league-metric combinations merit review. The WNBA adjusted RAPM offensive
 and total proposals fail the holdout. The remaining eight lack support.
-BPM and multi-season BOBAN have no matching refit. WAR is a count. Published ranks stay unchanged.
+BPM and multi-season BOBAN have no matching refit. WAR is a count. This first report changes no rank.
 
 ## Independent replay with a prior-season buffer
 
@@ -47,5 +47,6 @@ The [review table](../tests/fixtures/bb_refit_reliability/impact_gate_review.csv
 24 league-metric pairs. Thirteen reach half signal. WNBA offensive BPM and offensive
 and total adjusted RAPM fall short. Neither league supports plain RAPM or defensive
 adjusted RAPM. These are the same held-out seasons as the first analysis, so this is a
-sensitivity check. A new season would provide independent confirmation. Retain the
-existing ranks, the time-ordered BOBAN treatment and the WAR count exemption.
+sensitivity check. A new season would provide independent confirmation. The ranks
+use the thirteen values (`rate_gates.IMPACT_MIN_N`); every other rating keeps the on-court gate
+of its side. Retain the time-ordered BOBAN treatment and the WAR count exemption.

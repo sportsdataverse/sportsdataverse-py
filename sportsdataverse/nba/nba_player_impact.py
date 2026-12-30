@@ -11,17 +11,20 @@ follows the season-table suffix grammar of :mod:`sportsdataverse._common.league_
   ``off_poss + def_poss`` for a net rating and for ``war``.
 * ``<m>_rank`` / ``<m>_pct`` -- 1 is best, within ``(season, season_type)``, at least
   :data:`~sportsdataverse._common.league_context.MIN_COHORT_PLAYERS` ranked players. A rating
-  is ranked only when its ``<m>_n`` reaches the on-court gate of the same side in
-  :data:`~sportsdataverse._common.rate_gates.ON_OFF_MIN_N` (the possessions at which a player's
-  on-court rating is half signal: NBA 1,700 offensive / 1,600 defensive / 3,100 total, WNBA 610 /
-  1,200 / 1,600). A regularized or box rating is less noisy than the raw on-court rating at the
-  same sample, so the gate is conservative. ``war`` is a count, not a rate: it has no sample gate.
+  is ranked only when its ``<m>_n`` reaches its own gate in
+  :data:`~sportsdataverse._common.rate_gates.IMPACT_MIN_N`, the possessions at which that rating
+  is half signal. A rating with no gate there takes the on-court gate of the same side in
+  :data:`~sportsdataverse._common.rate_gates.ON_OFF_MIN_N` (NBA 1,700 offensive / 1,600
+  defensive / 3,100 total, WNBA 610 / 1,200 / 1,600): ``o_rapm``, ``d_rapm``, ``rapm`` and
+  ``d_adj_rapm`` in both leagues, and ``o_adj_rapm``, ``adj_rapm`` and ``obpm`` in the WNBA. That
+  gate only stands in: the rating can still be under half signal there. ``war`` is a count,
+  not a rate: it has no sample gate.
 
 Every metric is higher-is-better (a defensive rating is positive for a good defender) except
 ``boban_projected_sd``, which ranks ascending: 1 is the most certain projection. The three BOBAN
 columns are multi-season estimates with no single-side sample, so their ``<m>_n`` is the season's
 ``off_poss + def_poss`` and they take the net on-court gate, the closest existing one (NBA 3,100,
-WNBA 1,600): conservative again, since the Kalman filter also carries earlier seasons.
+WNBA 1,600): conservative, since the Kalman filter also carries earlier seasons.
 ``boban_projected_rating`` forecasts the next season; it is ranked within the season it was made.
 """
 
@@ -37,7 +40,7 @@ from sportsdataverse._common.league_context import (
     attach_sample_sizes,
     league_averages,
 )
-from sportsdataverse._common.rate_gates import NBA_LEVEL, ON_OFF_MIN_N
+from sportsdataverse._common.rate_gates import IMPACT_MIN_N, NBA_LEVEL, ON_OFF_MIN_N
 
 __all__ = [
     "CURRENT_IMPACT_RANKED",
@@ -82,7 +85,8 @@ def _level(league_id: str) -> str:
 
 
 def _gates(level: str) -> dict[str, float]:
-    return {m: ON_OFF_MIN_N[level][_GATE[s]] for m, s in IMPACT_RANKED.items() if m not in _UNGATED}
+    own = IMPACT_MIN_N[level]
+    return {m: own.get(m, ON_OFF_MIN_N[level][_GATE[s]]) for m, s in IMPACT_RANKED.items() if m not in _UNGATED}
 
 
 def nba_player_impact_context(
@@ -91,7 +95,7 @@ def nba_player_impact_context(
     """Append ``<m>_n``, ``<m>_rank`` and ``<m>_pct`` to a ``player_impact`` table.
 
     Ranks are computed within ``(season, season_type)`` over the players whose ``<m>_n`` reaches
-    the metric's gate (module docstring); a playoff run rarely reaches the regular-season gates,
+    the metric's gate (module docstring); most playoff runs fall short of the regular-season gates,
     so most playoff ranks are null. A row's rank and percentile are also null when its metric is
     null or non-finite, when its ``season`` or ``season_type`` is null, when fewer than
     :data:`~sportsdataverse._common.league_context.MIN_COHORT_PLAYERS` players qualify in the
