@@ -201,3 +201,57 @@ def test_waiting_and_superseded_pushes_are_visible_without_certifying_either():
         dict(revision=later, run=52138257157, attempt=1, workflow_status="pending"),
     ]
     assert not observed_test_runs(commits, runs + runs)
+
+
+def test_push_observations_keep_failures_separate_from_green_quality_jobs():
+    """GitHub push records for the failed tests on #2282 and the subsequent series."""
+    from tools.main_checks import observed_test_runs
+
+    runs = [
+        dict(
+            id=rid,
+            head_sha=sha,
+            path=f".github/workflows/{workflow}",
+            event="push",
+            head_branch="main",
+            status="completed",
+            run_attempt=1,
+            conclusion=conclusion,
+        )
+        for sha, rid, workflow, conclusion in [
+            ("62f4ebddfcdc7fd791f2c6d4e17d6ead3faf34a8", 52716328969, "quality.yml", "success"),
+            ("62f4ebddfcdc7fd791f2c6d4e17d6ead3faf34a8", 52716329017, "tests.yml", "failure"),
+            ("764fe9fa00b2665efc8e3ad16f562d202d5607d3", 52762465243, "quality.yml", "success"),
+            ("764fe9fa00b2665efc8e3ad16f562d202d5607d3", 52762465089, "tests.yml", "failure"),
+            ("9443e29eb148a71b4fde67b5d1edb0502379364c", 52796538692, "tests.yml", "cancelled"),
+            ("9443e29eb148a71b4fde67b5d1edb0502379364c", 52796538823, "quality.yml", "failure"),
+            ("5d30c789f50e507590b19f0e26180a6d7950ddb4", 52800234910, "tests.yml", "cancelled"),
+            ("5d30c789f50e507590b19f0e26180a6d7950ddb4", 52800235013, "quality.yml", None),
+        ]
+    ]
+    commits = list(dict.fromkeys(r["head_sha"] for r in runs))
+    observed = observed_test_runs(commits, runs)
+    assert [(r["run"], r["workflow_status"]) for r in observed] == [
+        (52716329017, "failure"),
+        (52762465089, "failure"),
+        (52796538692, "cancelled"),
+        (52800234910, "cancelled"),
+    ]
+    assert [row[2] for row in history(commits, runs, lambda _: [])] == ["failure", "failure", "cancelled", "cancelled"]
+    assert not observed_test_runs(commits, [r for r in runs if r["path"].endswith("quality.yml")])
+
+    # Corrupt an attempt's identity. One ID cannot be evidence for two commits.
+    prior = runs[0]
+    rerun = dict(prior, run_attempt=2, status="pending", conclusion=None)
+    assert not observed_test_runs(commits, [*runs, dict(rerun, head_sha=commits[-1])])
+    failed = next(r for r in runs if r["id"] == 52716329017)
+    assert [
+        a["workflow_status"]
+        for a in observed_test_runs(
+            commits,
+            [
+                failed,
+                dict(failed, run_attempt=2, status="pending", conclusion=None),
+            ],
+        )
+    ] == ["pending", "failure"]

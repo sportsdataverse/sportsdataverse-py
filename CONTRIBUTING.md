@@ -65,7 +65,7 @@ uv run pytest
 uv run mypy   # the [tool.mypy] files list scopes it; a path argument breaks the ratchet
 
 # Lint
-uv run ruff check sportsdataverse/
+uv run ruff check --no-fix sportsdataverse/
 
 # Add a new runtime dep
 uv add some-package
@@ -164,8 +164,9 @@ The rules below apply to **new modules** (and to legacy modules that you
 are intentionally migrating).
 
 - **Python target:** 3.10–3.14. `pyproject.toml` `[tool.ruff]` pins
-  `line-length = 120` and `fix = true` (so a bare `ruff check` rewrites files; pass
-  `--no-fix` to only report); the `[project]` classifiers cover through py314. Ruff runs
+  `line-length = 120` and `fix = false`. Ruff reports findings by default.
+  To apply safe fixes to one file, run `uv run ruff check --fix path/to/file.py`.
+  The `[project]` classifiers cover through py314. Ruff runs
   its default rules plus `BLE001` (`[tool.ruff.lint] extend-select`); the import-sorting
   `I` rules are **not** enabled and the standalone isort hook was removed, so import order
   is not enforced. Keep the load-bearing `# isort: off` block in
@@ -174,7 +175,8 @@ are intentionally migrating).
   three stages, because the config sets
   `default_install_hook_types: [pre-commit, commit-msg, pre-push]`. On an older clone, run
   `pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push`.
-  - **At commit:** `ruff-check` and `ruff-format`; the pre-commit-hooks file checks
+  - **At commit:** `ruff-check` applies safe fixes and `ruff-format` formats the selected files.
+    The pre-commit-hooks file checks
     (`trailing-whitespace`, `check-merge-conflict`, `check-ast`, `check-toml` / `-json` /
     `-xml` / `-yaml`, `check-symlinks`, `end-of-file-fixer`, `requirements-txt-fixer`,
     `check-added-large-files`, `debug-statements`); the pygrep-hooks
@@ -208,7 +210,7 @@ are intentionally migrating).
 
   ```sh
   uv run mypy   # the [tool.mypy] files ratchet scopes it; a path argument breaks the gate
-  uv run ruff check sportsdataverse/<your_module>.py
+  uv run ruff check --no-fix sportsdataverse/<your_module>.py
   ```
 
   **Before merging anything**, run what the pull request's jobs run and see every failure at once:
@@ -272,10 +274,10 @@ are intentionally migrating).
 on pushes to those branches, in the merge queue, nightly (`schedule`, 08:00 UTC) and on manual
 dispatch. Its jobs:
 
-- **`ruff + mypy`**: the quality scoreboard (below), `ruff check` and `ruff format --check` over
+- **`ruff + mypy`**: the quality scoreboard (below), `ruff check --no-fix` and `ruff format --check` over
   `sportsdataverse/ tests/ tools/`, `uv run --frozen mypy` (the `[tool.mypy] files` ratchet) and
   `pytest tests/contracts/`. The install step is `uv sync --locked`, so a stale `uv.lock` fails here.
-  Before ruff (whose `fix = true` rewrites the checkout) it runs the `guard` tests
+  Before the read-only Ruff checks it runs the `guard` tests
   (`tools/hooks/run_guards.py`), the full mutation-registry dry-run, and, on a PR or merge-queue run,
   the registry rows the diff touches (`--changed-since HEAD^1 --max-rows 20 --budget 600`; a queue run
   passes its `base_sha`).
