@@ -187,6 +187,9 @@ def wbb_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> di
 
 
 def helper_wbb_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _Any]:
+    # Disk replays can omit optional sections that the HTTP wrapper defaults.
+    if not _SUMMARY_DEFAULTS.keys() <= pbp_txt.keys():
+        pbp_txt.update(_summary_fields(pbp_txt, raw=False))
     init = helper_wbb_pickcenter(pbp_txt)
     pbp_txt, init = helper_wbb_game_data(pbp_txt, init)
 
@@ -228,17 +231,18 @@ def helper_wbb_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _A
 
 def helper_wbb_game_data(pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> tuple[dict[str, _Any], dict[str, _Any]]:
     pbp_txt["timeouts"] = {}
-    pbp_txt["teamInfo"] = pbp_txt["header"]["competitions"][0]
-    pbp_txt["season"] = pbp_txt["header"]["season"]
-    pbp_txt["playByPlaySource"] = pbp_txt["header"]["competitions"][0]["playByPlaySource"]
-    pbp_txt["boxscoreSource"] = pbp_txt["header"]["competitions"][0]["boxscoreSource"]
+    competition = pbp_txt["header"]["competitions"][0]
+    pbp_txt["teamInfo"] = competition
+    pbp_txt["season"] = pbp_txt["header"].get("season", pbp_txt.get("season"))
+    pbp_txt["playByPlaySource"] = competition.get("playByPlaySource")
+    pbp_txt["boxscoreSource"] = competition.get("boxscoreSource")
     pbp_txt["gameSpreadAvailable"] = init["gameSpreadAvailable"]
     pbp_txt["gameSpread"] = init["gameSpread"]
     pbp_txt["homeFavorite"] = init["homeFavorite"]
     spread = init["gameSpread"]
     pbp_txt["homeTeamSpread"] = None if spread is None else (abs(spread) if init["homeFavorite"] else -abs(spread))
     pbp_txt["overUnder"] = init["overUnder"]
-    _set_game_teams(pbp_txt["header"]["competitions"][0], init)
+    _set_game_teams(competition, init)
     return pbp_txt, init
 
 

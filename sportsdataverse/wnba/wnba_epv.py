@@ -40,10 +40,13 @@ _LEAGUE = "10"
 
 def _game_order(schedule: pl.DataFrame) -> pl.DataFrame:
     """``game_id`` and ``game_order`` (the game's date) from the ``wnba_stats_schedules`` release."""
-    return schedule.select(
+    order = schedule.select(
         pl.col("game_id").cast(pl.Utf8),
         pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date("%Y-%m-%d").alias("game_order"),
     ).unique()
+    if order["game_id"].null_count() or order["game_order"].null_count() or order["game_id"].is_duplicated().any():
+        raise ValueError("WNBA EPV requires one recorded date per game ID")
+    return order
 
 
 def _load(seasons: int | list[int], *, lineups: bool = False) -> tuple[pl.DataFrame, pl.DataFrame | None]:

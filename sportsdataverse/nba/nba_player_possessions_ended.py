@@ -74,7 +74,24 @@ def _possessions_ended(
         return pl.DataFrame(schema=_SCHEMA)
     games = schedule.select(pl.col("game_id").cast(pl.Utf8)).unique()
     poss = possessions.with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
-    plays = pbp.with_columns(pl.col("game_id").cast(pl.Utf8)).join(games, on="game_id", how="semi")
+    # A replayed page can repeat both a block and its following rebound.
+    # Deduplicate before shifting so a duplicate cannot change recovery or score twice.
+    plays = (
+        pbp.with_columns(pl.col("game_id").cast(pl.Utf8))
+        .join(games, on="game_id", how="semi")
+        .unique(
+            subset=[
+                "game_id",
+                "order_index",
+                "person_id",
+                "is_steal",
+                "is_block",
+                "is_rebound",
+                "is_offensive_rebound",
+            ],
+            maintain_order=True,
+        )
+    )
     defended = (
         poss.filter(pl.col("count_as_possession"))
         .select(pl.col("season", *_DEFENDERS).cast(pl.Int64))

@@ -15,6 +15,7 @@ NHL api-web modules but late-binds that module's own ``_to_output``.
 from __future__ import annotations
 
 import json
+import math
 import re
 from typing import Any
 
@@ -82,7 +83,9 @@ def _whole_numbers(df: pd.DataFrame, records: list[Any], sep: str = ".", prefix:
     Returns:
         ``df``, with those columns replaced in place.
     """
-    gapped = [c for c in df.columns if isinstance(c, str) and c.startswith(prefix) and df[c].dtype == "float64"]
+    # An ambiguous source name cannot identify a single series to restore.
+    unique = df.columns[~df.columns.duplicated(keep=False)]
+    gapped = [c for c in unique if isinstance(c, str) and c.startswith(prefix) and df[c].dtype == "float64"]
     gapped = [c for c in gapped if df[c].isna().any() and df[c].notna().any()]
     if not gapped or len(records) != len(df):
         return df
@@ -92,7 +95,7 @@ def _whole_numbers(df: pd.DataFrame, records: list[Any], sep: str = ".", prefix:
     rows = [_leaves(r, sep, tops) if isinstance(r, dict) else {} for r in records]
     for column, name in zip(gapped, names, strict=False):
         cells = [r.get(name) for r in rows]
-        cells = [None if isinstance(v, float) and v != v else v for v in cells]
+        cells = [None if isinstance(v, float) and math.isnan(v) else v for v in cells]
         present = [v for v in cells if v is not None]
         if not all(type(v) is int and -(2**63) <= v < 2**63 for v in present):
             continue
@@ -161,7 +164,7 @@ def _normalize_rows(rows: list[dict[str, Any]], *, text_ids: re.Pattern[str]) ->
             # stringify a boolean column as soon as one record omitted it.
             present = col[col.notna()]
             if present.map(type).nunique() > 1:
-                col = col.map(lambda v: v if v is None or (isinstance(v, float) and v != v) else str(v))
+                col = col.map(lambda v: v if v is None or (isinstance(v, float) and math.isnan(v)) else str(v))
             pdf[name] = col
 
     df = pl.from_pandas(pdf)

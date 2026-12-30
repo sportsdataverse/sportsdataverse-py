@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import importlib
 import math
+from numbers import Real
 from typing import Any
 from collections.abc import Callable, Mapping
 
@@ -140,7 +141,7 @@ def game_regulation_periods(
         return int(own)
     if lg == "mbb":
         return 2
-    if lg == "nba" or season is None or season != season:  # NaN != NaN
+    if lg == "nba" or season is None or (isinstance(season, Real) and math.isnan(season)):
         return 4
     return 2 if int(season) < _QUARTERS_FROM[lg] else 4
 
@@ -219,7 +220,7 @@ def _hfa(lg: str) -> float:
 def _is_neutral(neutral_site: object) -> bool:
     """A neutral-site flag; ``None``, NaN and pandas' ``pd.NA`` (a null schedule cell) are not neutral."""
     try:
-        return bool(bool(neutral_site) and neutral_site == neutral_site)  # NaN != NaN; numpy gives np.bool_
+        return bool(neutral_site) and not (isinstance(neutral_site, Real) and math.isnan(neutral_site))
     except TypeError:  # bool(pd.NA) raises
         return False
 
@@ -1126,7 +1127,7 @@ def player_game_rates(
         .cast(pl.Float64)
         .alias("_team_tsa"),
     )
-    joined = player_box.join(team, on=["game_id", "team_id"], how="left")
+    joined = player_box.join(team, on=["game_id", "team_id"], how="left", validate="m:1", maintain_order="left")
     fga, fta = pl.col("field_goals_attempted"), pl.col("free_throws_attempted")
     played = (pl.col("did_not_play").fill_null(False) == False) & (pl.col("minutes").fill_null(0.0) > 0)
     tsa = fga + FT_WEIGHT * fta
@@ -1184,7 +1185,9 @@ def _assemble_page_tables(
     prior: dict[str, object],
 ) -> dict[str, object]:
     """Build rates only with two boxed teams. Keep play-based splits independently available."""
-    two_teams = team_box.height == 2
+    two_teams = team_box.height == 2 and all(
+        name in team_box.columns and not team_box[name].null_count() for name in ("game_id", "team_id")
+    )
     from sportsdataverse.nba.nba_game_expected import team_game_expected  # these import this module
     from sportsdataverse.nba.nba_game_splits import player_game_splits, team_game_splits
 

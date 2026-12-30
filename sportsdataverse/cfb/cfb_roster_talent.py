@@ -84,6 +84,14 @@ def _env_num(name: str, default: float, cast: Callable[[str], float]) -> float:
     return val if val >= 0 else default
 
 
+def _recruit_attempt(season: int, page: int) -> tuple[pl.DataFrame | None, Exception | None]:
+    """Keep transport retries separate from normalization and schema checks."""
+    try:
+        return sports247_recruits(sport_key=1, year=season, page_size=_PAGE_SIZE, page=page), None
+    except Exception as exc:  # noqa: BLE001 - transport errors vary by backend
+        return None, exc
+
+
 def _fetch_recruit_page(*, season: int, page: int) -> pl.DataFrame | None:
     """Fetch one RDB page, retrying the transient network failures.
 
@@ -105,12 +113,11 @@ def _fetch_recruit_page(*, season: int, page: int) -> pl.DataFrame | None:
     backoff = _env_num("SDV_PY_247_BACKOFF", 2.0, float)
     last: Exception | None = None
     for attempt in range(1, attempts + 1):
-        try:
-            return sports247_recruits(sport_key=1, year=season, page_size=_PAGE_SIZE, page=page)
-        except Exception as exc:  # noqa: BLE001 - transport errors vary by backend
-            last = exc
-            if attempt < attempts:
-                time.sleep(backoff * attempt)
+        result, last = _recruit_attempt(season, page)
+        if last is None:
+            return result
+        if attempt < attempts:
+            time.sleep(backoff * attempt)
     warnings.warn(
         f"247 recruit page {page} for {season} failed after {attempts} attempts "
         f"({type(last).__name__}). That season's class is incomplete.",
@@ -200,6 +207,14 @@ def _normalize_recruit_page(raw: pl.DataFrame, season: int) -> pl.DataFrame:
     )
 
 
+def _class_members(recruits: pl.DataFrame) -> pl.DataFrame:
+    """Count an identified recruit once per school and class, retaining all anonymous rows."""
+    if "recruit_id" not in recruits.columns:
+        return recruits
+    key = pl.struct("season", "team_id", "recruit_id")
+    return recruits.filter(pl.col("recruit_id").is_null() | key.is_first_distinct())
+
+
 def blue_chip_ratio(recruits: pl.DataFrame, *, window: int = 4, division: str = "fbs") -> pl.DataFrame:
     """Blue-chip ratio per team-season over a trailing window of recruiting classes.
 
@@ -241,9 +256,13 @@ def blue_chip_ratio(recruits: pl.DataFrame, *, window: int = 4, division: str = 
             }
         )
     star_min = get_constants(division).blue_chip_star_min
-    per_class = recruits.group_by(["season", "team_id"]).agg(
-        pl.len().cast(pl.Int64).alias("n_recruits"),
-        (pl.col("stars") >= star_min).sum().cast(pl.Int64).alias("n_blue_chip"),
+    per_class = (
+        _class_members(recruits)
+        .group_by(["season", "team_id"])
+        .agg(
+            pl.len().cast(pl.Int64).alias("n_recruits"),
+            (pl.col("stars") >= star_min).sum().cast(pl.Int64).alias("n_blue_chip"),
+        )
     )
     # replicate each class row to the `window` seasons it is eligible for, then
     # re-aggregate per target season (no polars rolling over Int seasons)
@@ -272,7 +291,7 @@ _TALENT_SCHEMA: dict[str, pl.PolarsDataType] = {
 def _class_points(
     recruits: pl.DataFrame, star_points: dict[int, float], max_class_size: int, rank_decay: float
 ) -> pl.DataFrame:
-    pointed = recruits.with_columns(
+    pointed = _class_members(recruits).with_columns(
         pl.col("stars").replace_strict(star_points, default=0.0, return_dtype=pl.Float64).alias("star_points")
     )
     # DIMINISHING RETURNS BY RANK WITHIN THE CLASS.

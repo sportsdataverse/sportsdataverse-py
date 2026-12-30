@@ -341,6 +341,17 @@ def _team_box_from(name: str) -> pl.DataFrame:
     return helper_nba_team_box(json.loads((FIX / name).read_text(encoding="utf-8")))
 
 
+def test_missing_team_box_keys_cannot_pair_two_teams() -> None:
+    team = _team_box_from("summary_nba.json")
+    for key in ("game_id", "team_id"):
+        missing = team.with_columns(pl.lit(None, dtype=team.schema[key]).alias(key))
+        with pytest.raises(ValueError, match="same game_id"):
+            gp.team_game_rates(missing)
+    one_id = team.with_columns(pl.when(pl.col("team_id") == team["team_id"][0]).then(pl.col("team_id")))
+    with pytest.raises(ValueError, match="same game_id"):
+        gp.team_game_rates(one_id)
+
+
 def test_pre_2013_doubled_team_turnovers_are_undone() -> None:
     # 271128023 GS @ SAC (2007-11-29), ESPN's own payload: turnovers=17 teamTurnovers=17 totalTurnovers=34 (GS), 20/20/40 (SAC)
     box = _team_box_from("summary_nba_2007_team_box.json")

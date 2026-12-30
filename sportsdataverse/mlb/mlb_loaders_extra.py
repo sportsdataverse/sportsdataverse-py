@@ -121,6 +121,10 @@ def load_mlb_savant_leaderboard(board: str, seasons: int | list[int] | range, re
         raise SeasonNotFoundError(f"{board} starts in {first}")
     tag = f"mlb_savant_{board}"
     read = {s: _read_release_parquet(f"{SDVRELEASES}{tag}/{tag}_{s}.parquet") for s in wanted}
+    for year, frame in read.items():
+        if frame is not None and frame.height and "season" in frame.columns:
+            if (frame["season"].cast(pl.Float64) != year).fill_null(True).any():
+                raise ValueError(f"MLB Savant {board} contains rows outside the requested {year} partition")
     missing = [s for s, frame in read.items() if frame is None]
     if missing:
         cli_warn(f"load_mlb_savant_leaderboard({board}): no data for season(s) {missing} (skipped)")

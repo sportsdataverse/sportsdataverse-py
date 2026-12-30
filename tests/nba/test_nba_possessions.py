@@ -304,7 +304,9 @@ def test_possession_windows_match_source_clocks(game_id: str) -> None:
     poss = build_possessions(events)
     assert poss["possession_number"].to_list() == list(range(1, len(poss) + 1))
     clocks = {r["order_index"]: r["seconds_remaining"] for r in events.iter_rows(named=True)}
+    periods = dict(events.select("order_index", "period").iter_rows())
     for side in ("start", "end"):
+        assert [periods[i] for i in poss[f"{side}_order_index"]] == poss["period"].to_list()
         expected = [float(clocks[i] or 0) for i in poss[f"{side}_order_index"]]
         assert poss[f"{side}_seconds_remaining"].to_list() == expected
 

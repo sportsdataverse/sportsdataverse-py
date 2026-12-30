@@ -110,7 +110,7 @@ SEASON_DIVISIONS_SCHEMA: dict[str, pl.DataType] = {
 _CSV_SCHEMA = {k: v for k, v in SEASON_DIVISIONS_SCHEMA.items() if k not in ("sport", "season", "division")}
 _SCOREBOARD = "contests/scoreboards?utf8=%E2%9C%93"
 _LABEL_RE = re.compile(r"^(\d{4})-(\d{2})$")
-_DIVISION_RE = re.compile(r"^(?:D-?)?(I{1,3}|[123])$", re.I)
+_DIVISION_RE = re.compile(r"^(?:D-?)?(I{1,3}|[123])$", re.IGNORECASE)
 #: Labels that are a subdivision of D-I (football's two D-I scoreboards).
 _D1_SUBDIVISIONS = ("FBS", "FCS")
 _CACHE_NAME = "ncaa_season_divisions.json"
@@ -273,7 +273,7 @@ def _d1_ids_by_label(sport_code: str) -> dict[str, int]:
 
 def _select_options(page: str, name: str) -> list[tuple[str, str, bool]]:
     """``(value, label, selected)`` for each non-empty option of the page's ``<select name=name>``."""
-    m = re.search(rf'<select name="{name}".*?</select>', page, re.S)
+    m = re.search(rf'<select name="{name}".*?</select>', page, re.DOTALL)
     if m is None:
         return []
     return [

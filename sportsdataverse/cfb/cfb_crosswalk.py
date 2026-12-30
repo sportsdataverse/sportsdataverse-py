@@ -644,12 +644,26 @@ def _index_by(records: Sequence[Mapping[str, Any]], key: str) -> dict[str, Mappi
     return index
 
 
+def _ambiguous_team_keys(*directories: Sequence[Mapping[str, Any]]) -> set[str]:
+    """Do not join a short name that identifies multiple schools within any one feed."""
+    ambiguous: set[str] = set()
+    for directory in directories:
+        ids: dict[str, set[str]] = {}
+        for record in directory:
+            key = record.get("norm_key")
+            if key and record.get("team_id") is not None:
+                ids.setdefault(key, set()).add(str(record["team_id"]))
+        ambiguous.update(key for key, values in ids.items() if len(values) > 1)
+    return ambiguous
+
+
 def _merge_teams(
     espn: Sequence[Mapping[str, Any]],
     fox: Sequence[Mapping[str, Any]],
     yahoo: Sequence[Mapping[str, Any]],
 ) -> list[dict[str, Any]]:
     """Full-outer-join the three team directories on ``norm_key`` (pure)."""
+    ambiguous = _ambiguous_team_keys(espn, fox, yahoo)
     fox_by = _index_by(fox, "norm_key")
     yahoo_by = _index_by(yahoo, "norm_key")
     espn_keys = {r["norm_key"] for r in espn if r.get("norm_key")}
@@ -676,14 +690,19 @@ def _merge_teams(
     out: list[dict[str, Any]] = []
     for e in espn:  # ESPN-anchored rows first
         key = e.get("norm_key")
-        out.append(row(e, fox_by.get(key) if key else None, yahoo_by.get(key) if key else None))
+        if key in ambiguous:
+            out.append(row(e, None, None))
+        else:
+            out.append(row(e, fox_by.get(key) if key else None, yahoo_by.get(key) if key else None))
     for f in fox:  # Fox teams with no ESPN match
         key = f.get("norm_key")
-        if key and key not in espn_keys:
+        if key in ambiguous:
+            out.append(row(None, f, None))
+        elif key and key not in espn_keys:
             out.append(row(None, f, yahoo_by.get(key)))
     for y in yahoo:  # Yahoo teams with no ESPN or Fox match
         key = y.get("norm_key")
-        if key and key not in espn_keys and key not in fox_keys:
+        if key in ambiguous or (key and key not in espn_keys and key not in fox_keys):
             out.append(row(None, None, y))
     return out
 

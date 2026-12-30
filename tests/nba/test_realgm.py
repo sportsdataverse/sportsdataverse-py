@@ -598,6 +598,15 @@ def test_teardown_failure_logging_excludes_session_data(monkeypatch, caplog):
     assert "credentials" not in caplog.text and "secret" not in caplog.text
 
 
+def test_truncated_leaderboard_reports_incomplete_results(caplog):
+    html = (_FIXTURES / "individual_games.html").read_text(encoding="utf-8")
+    full = realgm.realgm_individual_games(fetcher=_fetcher(html))
+    assert "unclosed table" not in caplog.text
+    partial = realgm.realgm_individual_games(fetcher=_fetcher(html[: html.rindex("<tr")]))
+    assert "unclosed table" in caplog.text
+    assert partial.equals(full.head(99))
+
+
 def test_archived_realgm_dates_keep_their_calendar_day():
     from datetime import datetime
 

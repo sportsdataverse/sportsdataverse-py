@@ -175,6 +175,21 @@ def test_free_throws_take_the_whole_lineup_at_the_foul() -> None:
         assert kept[c].eq_missing(kept[f"o_{c}"]).all(), c
 
 
+@pytest.mark.parametrize("lg", list(LEAGUE))
+def test_impact_events_and_possessions_have_separate_contributions(lg: str) -> None:
+    pbp = _read(lg, "pbp")
+    rows = _rows(lg)
+    # The free-throw correction can split a single event into separate clock and scoring rows.
+    source = _read(lg, "possessions")
+    events = ncaa_impact_rows(pbp, source.head(0), league=LEAGUE[lg])
+    assert rows.head(events.height).equals(events)
+    assert events["home_poss"].sum() == events["away_poss"].sum() == 0
+    possessions = rows.slice(events.height)
+    assert possessions.height == source.height > 0
+    assert (possessions["home_poss"] + possessions["away_poss"] == 1).all()
+    assert possessions.select("home_pts", "away_pts", "seconds").sum().row(0) == (0, 0, 0.0)
+
+
 def test_possessions_need_events_and_a_side() -> None:
     pbp, poss = _read("mbb", "pbp"), _read("mbb", "possessions")
     no_pbp, no_side = "5722385", "5726007"

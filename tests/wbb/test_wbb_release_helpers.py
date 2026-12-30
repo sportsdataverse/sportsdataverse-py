@@ -120,6 +120,16 @@ def test_officials_empty_page_carries_the_columns():
     assert empty.columns == list(_OFFICIAL_COLS) and full.schema["official_id"] == pl.Int32
 
 
+def test_missing_official_name_keeps_display_name_and_appointment():
+    page = _officials_page()
+    first = page["items"][0]
+    del first["fullName"]
+    page["items"].append(first.copy())
+    officials = _officials(page)
+    assert officials.height == len(page["items"]) - 1
+    assert officials["official_full_name"][0] == first["displayName"]
+
+
 def test_officials_without_ids_are_not_collapsed():
     page = _officials_page()
     idless = {"position": page["items"][0]["position"]}  # every mapped field equal, no id
@@ -127,3 +137,13 @@ def test_officials_without_ids_are_not_collapsed():
     assert df.height == len(page["items"]) + 2
     # the same official listed twice is still one row (R distinct())
     assert _officials({**page, "items": [*page["items"], page["items"][0]]}).height == len(page["items"])
+
+
+def test_official_order_does_not_truncate_partial_values():
+    from sportsdataverse.wbb.wbb_game_officials import _parse_official
+
+    first = _officials_page()["items"][0]
+    for order in (True, "2.5", 1.5, 2**31, "Infinity"):
+        record = _parse_official({**first, "order": order})
+        assert record["order"] is None
+        assert record["official_id"] == str(first["id"])

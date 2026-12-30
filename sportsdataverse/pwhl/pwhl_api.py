@@ -204,6 +204,15 @@ def pwhl_schedule(
     """
     sid = _sid(season, season_id)
     payload = hockeytech_api(_LG, "modulekit", "schedule", {"season_id": sid})
+    # A placeholder between game objects must not discard the rest of the schedule.
+    if isinstance(payload, dict) and isinstance(site := payload.get("SiteKit"), dict):
+        games = site.get("Schedule")
+        if isinstance(games, list) and any(not isinstance(game, dict) for game in games):
+            records = [game for game in games if isinstance(game, dict)]
+            warnings.warn(
+                f"Skipped {len(games) - len(records)} invalid PWHL schedule record(s)", UserWarning, stacklevel=2
+            )
+            payload = {**payload, "SiteKit": {**site, "Schedule": records}}
     return P.parse_schedule(payload, return_as_pandas, season_id=sid)
 
 

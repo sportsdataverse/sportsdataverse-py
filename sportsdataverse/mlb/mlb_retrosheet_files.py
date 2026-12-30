@@ -150,8 +150,8 @@ def _years(archive: zipfile.ZipFile, pattern: str, path: str) -> dict[int, list[
 
 def _rows(data: bytes) -> Iterator[list[str]]:
     """The fields of each line that has any. A line is read by itself, so a stray quote cannot swallow the next one."""
-    for line in _rs._text(data).split("\n"):
-        line = line.rstrip("\r")
+    for raw_line in _rs._text(data).split("\n"):
+        line = raw_line.rstrip("\r")
         row = next(csv.reader([line]), []) if '"' in line else line.split(",")
         if any(row):
             yield row
@@ -1003,6 +1003,8 @@ def _records(data: bytes) -> Iterator[tuple[str | None, int, str, list[str]]]:
     gid, sequence = None, 0
     for row in _rows(data):
         if row[0] == "id":
+            if len(row) < 2 or not row[1].strip():
+                raise AssetFetchError("Retrosheet event file has a game boundary without an identifier")
             gid, sequence = row[1], 0
         sequence += 1
         yield gid, sequence, row[0], row[1:]

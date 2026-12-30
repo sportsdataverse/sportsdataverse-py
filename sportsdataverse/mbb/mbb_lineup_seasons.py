@@ -209,7 +209,10 @@ def ncaa_lineup_count_rows(
         "period",
         pl.col("game_seconds").alias("_clock"),
         # once clock has run in a period it has run: a later clock correction does not undo it
-        (pl.col("game_seconds").cast(pl.Float64) > start).cum_max().over("contest_id", "period").alias("_clock_ran"),
+        (pl.col("game_seconds").cast(pl.Float64) > start)
+        .cum_max()
+        .over("season", "contest_id", "period")
+        .alias("_clock_ran"),
         # The foul-lineup helper moves points and splits clocked rows; with neither, it only moves
         # the slots of each free throw.
         pl.lit(0.0).alias("seconds"),
@@ -217,7 +220,8 @@ def ncaa_lineup_count_rows(
         pl.lit(0).alias("away_pts"),
     )
     events = credit_free_throws_to_foul_lineup(
-        events,
+        events.with_columns(pl.struct("season", "game_id").alias("_game")),
+        game="_game",
         is_free_throw=pl.col("event_type") == "Free Throw",
         is_foul=pl.col("foul_class").is_not_null(),
         period="period",
@@ -268,7 +272,8 @@ def mbb_lineup_seasons(
             units.filter(n_players=2).sort("net_rtg_rank").head()
     """
     _check_league(league)
-    seasons = _as_season_list(seasons)  # read once: a generator would be spent on the first loader
+    # Each release must see the same seasons exactly once, including for generator inputs.
+    seasons = list(dict.fromkeys(_as_season_list(seasons)))
     pbp, possessions = _load_releases(seasons, league)
     counts = ncaa_lineup_count_rows(pbp, league=league, shots=_load_shots(seasons, league))
     rows = ncaa_impact_rows(pbp, possessions, league=league)

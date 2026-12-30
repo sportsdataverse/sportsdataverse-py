@@ -30,7 +30,7 @@ stat columns, the athlete / team metadata blocks, and the
 
 **Returns**
 
-A single-row wide DataFrame (polars by default). When `raw=True` returns the raw statistics JSON `dict`. See `sportsdataverse.wbb.espn_wbb_player_stats` for the column layout.
+A single-row wide DataFrame (polars by default). Missing minutes stay null. Use the recorded games played to distinguish a nonparticipant from a player credited with zero minutes. When `raw=True` returns the raw statistics JSON `dict`. See `sportsdataverse.wbb.espn_wbb_player_stats` for the column layout.
 
 | col_name | type | description |
 |---|---|---|

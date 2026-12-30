@@ -105,6 +105,8 @@ def espn_nhl_player_stats(
         * `fastRhockey <https://fastRhockey.sportsdataverse.org>`_ -- R sister package for hockey
         * `nhl-api-py <https://github.com/coreyjs/nhl-api-py>`_ -- NHL API client (Python)
     """
+    # Core returns an athlete-season total. Team metadata must not expand
+    # it to multiple stat lines when the athlete changes clubs.
     return _espn_player_stats(
         sport=_SPORT_SLUG,
         league=_LEAGUE_SLUG,

@@ -170,3 +170,81 @@ def test_roster_count_does_not_switch_the_outs_convention() -> None:
     assert plays.filter(roster).height
     changed = plays.with_columns(espn_outs=pl.when(roster).then(3).otherwise("espn_outs"))
     assert diamond.grade_outs(changed)["espn_change"].to_list() == original["espn_change"].to_list()
+
+
+@pytest.mark.parametrize("name", [BASEBALL, SOFTBALL])
+def test_duplicate_batter_block_does_not_disappear_as_namesakes(name: str) -> None:
+    payload = _payload(name)
+    players = payload["boxscore"]["players"]
+    players.append(players[0])
+    with pytest.raises(ValueError, match="away: duplicate ESPN batter block"):
+        diamond.espn_box(payload, "g")
+
+
+@pytest.mark.parametrize("field", ["AB", "H"])
+def test_compact_batting_line_checks_same_width_corruption(field: str) -> None:
+    payload = _payload(SOFTBALL)
+    block = payload["boxscore"]["players"][0]["statistics"][0]
+    # Bojan's 1-3 still provides an independent check when the team line is unavailable.
+    payload["boxscore"]["teams"] = []
+    block["athletes"][0]["stats"][block["names"].index(field)] = "2"
+    with pytest.raises(ValueError, match="Emily Bojan: ESPN H-AB"):
+        diamond.espn_box(payload, "g")
+
+
+@pytest.mark.parametrize(
+    ("field", "reason"),
+    [
+        ("atBats", "hits exceed"),
+        ("extraBaseHits", "extra-base hits"),
+        ("totalBases", "total bases"),
+    ],
+)
+def test_team_hit_arithmetic_without_a_roster(field: str, reason: str) -> None:
+    payload = _payload(BASEBALL)
+    payload["boxscore"]["players"] = []
+    stats = payload["boxscore"]["teams"][0]["statistics"][0]["stats"]
+    next(s for s in stats if s["name"] == field)["displayValue"] = "1"
+    with pytest.raises(ValueError, match=reason):
+        diamond.espn_box(payload, "g")
+
+
+def test_lost_batter_detected_before_namesake_filtering() -> None:
+    payload = _payload(BASEBALL)
+    batters = payload["boxscore"]["players"][0]["statistics"][0]["athletes"]
+    batters[1]["athlete"]["displayName"] = batters[0]["athlete"]["displayName"]
+    _, players = diamond.espn_box(payload, "g")
+    assert "bowen" not in players["player_id"].to_list()
+    # Gamster's missing at-bat in the plays must not also disappear from the comparison box.
+    batters.pop()
+    with pytest.raises(ValueError, match="g away ab: ESPN batters sum to 32, team has 33"):
+        diamond.espn_box(payload, "g")
+
+
+def test_missing_player_cell_leaves_only_that_stat_unchecked() -> None:
+    payload = _payload(SOFTBALL)
+    block = payload["boxscore"]["players"][0]["statistics"][0]
+    stats = block["athletes"][0]["stats"]
+    stats[block["names"].index("H")] = None
+    _, players = diamond.espn_box(payload, "g")
+    assert players.filter(pl.col("player_id") == "bojan")["h"].item() is None
+    block["athletes"][1]["stats"][block["names"].index("R")] = None
+    stats[block["names"].index("R")] = "1"
+    with pytest.raises(ValueError, match="away r: ESPN batters sum to 1, team has 0"):
+        diamond.espn_box(payload, "g")
+
+
+@pytest.mark.parametrize("text", [None, "", "  ", 42])
+def test_missing_result_text_cannot_reduce_the_play_count(text: object) -> None:
+    payload = _payload(BASEBALL)
+    payload["plays"][0]["text"] = text
+    with pytest.raises(ValueError, match="missing ESPN Play Result text"):
+        diamond.espn_plays(payload, "g")
+
+
+def test_null_softball_marker_cannot_hide_a_score_change():
+    payload = _payload(SOFTBALL)
+    marker = next(p for p in payload["plays"] if p["text"] is None)
+    marker["awayScore"] += 1
+    with pytest.raises(ValueError, match="missing ESPN Play Result text"):
+        diamond.espn_plays(payload, "g")

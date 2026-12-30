@@ -416,9 +416,9 @@ def match_yahoo_teams(team_xwalk: pl.DataFrame, yahoo: pl.DataFrame) -> pl.DataF
         rest_y = [y for y in ys if y["yahoo_team_id"] not in used]
         e_keys = [espn_key(e) for e in rest_e]
         y_keys = [yahoo_key(y) for y in rest_y]
-        y_by = {k: y for k, y in zip(y_keys, rest_y) if k and y_keys.count(k) == 1}
+        y_by = {k: y for k, y in zip(y_keys, rest_y, strict=True) if k and y_keys.count(k) == 1}
         ok = guard.get(method, lambda e, y: True)
-        for e, k in zip(rest_e, e_keys):
+        for e, k in zip(rest_e, e_keys, strict=True):
             if k and e_keys.count(k) == 1 and k in y_by and ok(e, y_by[k]):
                 matched[int(e[0])] = {**y_by[k], "yahoo_match_method": method}
                 used.add(y_by[k]["yahoo_team_id"])

@@ -83,7 +83,7 @@ def _skater_shares(stints: pl.DataFrame) -> tuple[dict[int, dict[str, float]], d
     pp_stats: dict[int, dict[str, float]] = {}
     pk_stats: dict[int, dict[str, float]] = {}
 
-    for rec in stints.to_dicts():
+    for rec in stints.iter_rows(named=True):
         split = special_teams_split(rec)
         if split is None:
             continue
@@ -93,7 +93,8 @@ def _skater_shares(stints: pl.DataFrame) -> tuple[dict[int, dict[str, float]], d
         # Each skater takes 1/n of the unit's seconds and xG, so the unit's value is split, not
         # copied to all n (which counted every PP goal about 5x and PK goal about 4x in GAR).
         for side, stats in ((pp_side, pp_stats), (pk_side, pk_stats)):
-            ids = rec[side] or []
+            # A repeated skater neither earns extra seconds nor dilutes teammates' shares.
+            ids = {pid for pid in rec[side] or [] if pid is not None}
             for pid in ids:
                 slot = stats.setdefault(pid, {"toi": 0.0, "share_s": 0.0, "share_xg": 0.0})
                 slot["toi"] += duration

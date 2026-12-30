@@ -103,7 +103,7 @@ def _aggregate_units(
             ("home_ids", "xgf_home", "xgf_away", home_abbr),
             ("away_ids", "xgf_away", "xgf_home", away_abbr),
         ):
-            ids = sorted(rec[side_ids_col] or [])
+            ids = sorted({pid for pid in rec[side_ids_col] or [] if pid is not None})
             if place is not None:  # exactly three forwards, or two defencemen: four forwards are no line
                 ids = [i for i in ids if place[i] == want]
                 if len(ids) > size:
