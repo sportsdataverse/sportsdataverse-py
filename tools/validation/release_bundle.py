@@ -60,7 +60,11 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
             or not re.fullmatch(r"[0-9a-f]{64}", source["sha256"])
         ):
             raise ValueError(f"bad input digest for {name}")
-        if type(source.get("rows")) is not int or source["rows"] <= 0 or not source.get("schema"):
+        if (
+            type(source.get("rows")) is not int
+            or source["rows"] < (0 if name == "baseline" else 1)
+            or not source.get("schema")
+        ):
             raise ValueError(f"bad input metadata for {name}")
         schema = source["schema"]
         if not isinstance(schema, list) or any(

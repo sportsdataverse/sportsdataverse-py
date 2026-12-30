@@ -107,3 +107,40 @@ def test_recheck_schema_without_trusting_status(receipt):
     base["schema"] = "broken"
     path.write_text(json.dumps(meta))
     assert release_bundle.main(args) == 2
+
+
+def test_empty_historical_release_still_checks_candidate_and_readback(tmp_path):
+    data = pl.read_parquet(Path(__file__).parent / "fixtures/bball_box_parity/mbb_team_box.parquet").select(
+        "game_id", "team_id", "team_score"
+    )
+    out = tmp_path / "first"
+    args = [
+        "--dataset",
+        "mbb",
+        "--producer",
+        "a" * 40,
+        "--library",
+        "b" * 40,
+        "--stats",
+        "team_score",
+        "--out",
+        str(out),
+    ]
+    for name, frame in (
+        ("baseline", data.clear()),
+        ("readback", data),
+        ("candidate", data),
+        ("official", data),
+        ("finals", data.select("game_id").unique()),
+    ):
+        frame.write_parquet(tmp_path / name)
+        args.extend(["--" + name, str(tmp_path / name)])
+    assert release_check.main(args) == 0
+    command = ["--expect", "mbb", "--reports", str(out)]
+    assert release_bundle.main(command) == 0
+    path = out / "manifest.json"
+    meta = json.loads(path.read_bytes())
+    assert meta["inputs"]["baseline"]["rows"] == 0 and meta["findings"]["baseline"]
+    meta["inputs"]["baseline"]["rows"] = -1
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(command) == 2

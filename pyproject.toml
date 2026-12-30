@@ -1321,6 +1321,7 @@ files = [
     "tools/validation/football_preflight.py",
     "tools/validation/situational_readback.py",
     "tools/validation/oracles.py",
+    "tools/validation/release_bundle.py",
     "tools/validation/registry.py",
     "tools/validation/cli.py",
     "tools/validation/nfl_rebuild.py",
