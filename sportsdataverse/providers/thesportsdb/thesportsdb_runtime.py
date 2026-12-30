@@ -26,6 +26,7 @@ import warnings
 from typing import Any
 
 from sportsdataverse import _codegen_runtime as _rt
+from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 
 FREE_TEST_KEY = "123"
 
@@ -74,7 +75,10 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list:
     key = (os.environ.get("THESPORTSDB_API_KEY") or "").strip() or FREE_TEST_KEY
     kwargs.setdefault("headers", {"User-Agent": _UA})
     keyed = url.replace("{key}", key).replace(f"/json/{FREE_TEST_KEY}/", f"/json/{key}/")
-    body = _rt._get(keyed, params, **kwargs)
+    body: object = _rt._get(keyed, params, **kwargs)
+    # An unknown id has a null collection *inside* an object. A scalar is not a listing.
+    if not isinstance(body, (dict, list)):
+        raise _AssetFetchError("Expected a TheSportsDB JSON object or array")
     route = keyed.split("?", 1)[0].rsplit("/", 1)[-1]
     cap = _FREE_KEY_CAPS.get(route)
     rows = body.get(cap[0]) if cap is not None and isinstance(body, dict) else None

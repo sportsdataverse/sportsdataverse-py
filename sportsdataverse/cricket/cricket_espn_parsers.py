@@ -40,10 +40,14 @@ def _stringify_lists(rows: list[dict]) -> list[dict]:
     return [{k: str(v) if isinstance(v, list) else v for k, v in row.items()} for row in rows]
 
 
-def _competitor(comp: dict, home_away: str) -> dict:
-    for c in comp.get("competitors", []) or []:
-        if c.get("homeAway") == home_away:
-            return c
+def _competitor(comp: dict, home_away: str) -> dict[str, Any]:
+    """Take the first row explicitly assigned to this side, never infer it from list position."""
+    competitors = comp.get("competitors")
+    if not isinstance(competitors, list):
+        return {}
+    for competitor in competitors:
+        if isinstance(competitor, dict) and competitor.get("homeAway") == home_away:
+            return competitor
     return {}
 
 

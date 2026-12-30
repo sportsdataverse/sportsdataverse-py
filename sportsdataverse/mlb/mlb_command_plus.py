@@ -19,8 +19,9 @@ Statcast data.
 
 from __future__ import annotations
 
+from collections.abc import Sequence as _Sequence
 from importlib.resources import files
-from typing import TYPE_CHECKING, Literal, overload
+from typing import TYPE_CHECKING, Literal, Protocol as _Protocol, overload
 
 import polars as pl
 
@@ -139,6 +140,16 @@ def _model_feature_names() -> list[str]:
     return COMMAND_FEATURES + [f"{c}_code" for c in _CATEGORICAL_RAW]
 
 
+class _CommandBooster(_BoosterPredictor, _Protocol):
+    """Model metadata needed at load time, before building the scoring matrix."""
+
+    def load_model(self, path: str, /) -> None: ...
+    def num_features(self) -> int: ...
+
+    @property
+    def feature_names(self) -> _Sequence[str] | None: ...
+
+
 def _load_command_booster(models_dir: str | None = None) -> _BoosterPredictor:
     from xgboost import Booster
 
@@ -146,8 +157,13 @@ def _load_command_booster(models_dir: str | None = None) -> _BoosterPredictor:
         path = f"{models_dir}/{COMMAND_PLUS_ARTIFACT}"
     else:
         path = str(files("sportsdataverse.mlb.models").joinpath(COMMAND_PLUS_ARTIFACT))
-    booster = Booster()
+    booster: _CommandBooster = Booster()
     booster.load_model(path)
+    expected = _model_feature_names()
+    # Older boosters may omit names, in which case only the input width can be checked.
+    names = booster.feature_names
+    if booster.num_features() != len(expected) or (names is not None and list(names) != expected):
+        raise ValueError("Command+ model features do not match the scoring columns in order")
     return booster
 
 

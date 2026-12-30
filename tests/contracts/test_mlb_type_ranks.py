@@ -40,3 +40,19 @@ def test_mix_and_within_type_movement_sum_to_the_observed_change(model):
     assert sum(movement.values()) == pytest.approx(observed)
     reverse = ranks.centering(sample, full)
     assert reverse == pytest.approx({k: -v for k, v in movement.items()})
+
+
+def test_sparse_totals_keep_each_pitcher_and_game_in_order():
+    scores = pl.read_parquet(ranks.ev.FIX / "forward/replay/stuff_splitters_2026.parquet").reverse()
+    pitchers, i = np.unique(scores["pitcher"].to_numpy(), return_inverse=True)
+    games, j = np.unique(scores["game_pk"].to_numpy(), return_inverse=True)
+    # Each unit weight selects one recorded game, without resampling or mixing pitchers.
+    weights = np.eye(len(games))
+    rows = scores.with_columns(n=pl.lit(1))
+    for key in ("n", "run_value", *ranks.ev.SIDES):
+        totals = ranks._weighted_totals(rows[key].to_numpy(), i, j, len(pitchers), weights)
+        expected = np.zeros((len(games), len(pitchers)))
+        grouped = rows.group_by("game_pk", "pitcher").agg(pl.col(key).sum())
+        for game, pitcher, value in grouped.iter_rows():
+            expected[np.searchsorted(games, game), np.searchsorted(pitchers, pitcher)] = value
+        np.testing.assert_allclose(totals, expected, atol=1e-12)

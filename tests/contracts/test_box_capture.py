@@ -91,6 +91,29 @@ def test_capture_preserves_examples_receipts_and_rows(tmp_path: Path, name: str,
         assert_frame_equal(pl.read_parquet(data), frame)
 
 
+def test_capture_tags_preserve_order_without_aliasing_the_registry() -> None:
+    _, source = _case(BASEBALL)
+    inputs = source["inputs"]
+    tags = box_capture.validate_inputs(BASEBALL, source["season"], inputs)
+    assert tags == [item["tag"] for item in inputs]
+    assert tags is not box_report.SOURCES[BASEBALL][0]
+    for invalid in (inputs[:-1], inputs[::-1], [inputs[0], inputs[0], *inputs[2:]]):
+        with pytest.raises(ValueError):
+            box_capture.validate_inputs(BASEBALL, source["season"], invalid)
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_capture_tag_must_be_a_string(missing: bool) -> None:
+    _, source = _case(WNBA)
+    receipt = source["inputs"][0]
+    if missing:
+        receipt.pop("tag")
+    else:
+        receipt["tag"] = receipt["rows"]
+    with pytest.raises(ValueError, match="Invalid capture receipt"):
+        box_capture.validate_inputs(WNBA, source["season"], source["inputs"])
+
+
 def test_only_example_games_and_no_overwrite(tmp_path: Path) -> None:
     frames, source = _case(BASEBALL)
     source["levels"]["player"]["example"] = None

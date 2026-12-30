@@ -65,14 +65,18 @@ def _records_frame(raw: Any, return_as_pandas: bool, where: str) -> pl.DataFrame
     return _as_pandas(df) if return_as_pandas else df
 
 
-def _extract_rows(raw: Any) -> list[dict[str, Any]]:
-    """Pull the row list out of any RDB payload shape (array / envelope / object)."""
+def _extract_rows(raw: object) -> list[object]:
+    """Select the first array in envelope order. Year lists contain scalars, not records."""
     if isinstance(raw, list):
         return raw
     if isinstance(raw, dict):
-        for k in _LIST_KEYS:
-            if isinstance(raw.get(k), list):
-                return raw[k]
+        for key in _LIST_KEYS:
+            rows = raw.get(key)
+            if isinstance(rows, list):
+                return rows
+        if any(key in raw for key in _LIST_KEYS):
+            # A null collection with pagination fields is not a single recruit.
+            return []
         # a single flat object (e.g. bettinginfo) -> one row; drop nested
         # pagination/meta-only dicts (no scalar payload) to a zero-row frame.
         if raw and any(not isinstance(v, (dict, list)) for v in raw.values()):

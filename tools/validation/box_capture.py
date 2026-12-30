@@ -29,11 +29,15 @@ def validate_inputs(name: str, season: int, inputs: list[dict]) -> list[str]:
     tags = box_report.SOURCES[name][0]
     if not isinstance(inputs, list) or len(inputs) != len(tags) or not tags:
         raise ValueError("Incomplete capture receipts")
+    checked: list[str] = []
     for tag, item in zip(tags, inputs, strict=True):
         if (
-            not re.fullmatch("[a-z][a-z0-9_]*", tag)
+            not isinstance(tag, str)
+            or tag in checked
+            or not re.fullmatch("[a-z][a-z0-9_]*", tag)
             or not isinstance(item, dict)
             or set(item) != {"tag", "name", "size", "digest", "rows"}
+            or not isinstance(item["tag"], str)
             or item["tag"] != tag
             or not isinstance(item["name"], str)
             or not re.fullmatch(rf"[A-Za-z0-9][A-Za-z0-9_.-]*_{season}\.parquet", item["name"])
@@ -42,7 +46,9 @@ def validate_inputs(name: str, season: int, inputs: list[dict]) -> list[str]:
             or item["rows"] <= 0
         ):
             raise ValueError("Invalid capture receipt")
-    return tags
+        # Never let a consumer mutate the source registry through the return value.
+        checked.append(tag)
+    return checked
 
 
 def examples_for(source: dict) -> tuple[dict[str, dict], list[str | int]]:

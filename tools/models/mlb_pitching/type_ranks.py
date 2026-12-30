@@ -24,6 +24,19 @@ def _summary(values: np.ndarray) -> dict:
     return {"rho": float(values[0]), "interval": np.quantile(values[1:], [0.025, 0.975]).tolist()}
 
 
+def _weighted_totals(
+    values: np.ndarray,
+    pitcher_index: np.ndarray,
+    game_index: np.ndarray,
+    n_pitchers: int,
+    weights: np.ndarray,
+) -> np.ndarray[tuple[int, int], np.dtype[np.float64]]:
+    """Aggregate pitcher-by-game values into draw-by-pitcher totals, including the observed draw."""
+    matrix = csr_matrix((values, (pitcher_index, game_index)), shape=(n_pitchers, weights.shape[0]))
+    totals: np.ndarray[tuple[int, int], np.dtype[np.float64]] = np.asarray(matrix @ weights, dtype=np.float64).T
+    return totals
+
+
 def by_type(rows: pl.DataFrame, board: pl.DataFrame) -> dict:
     """Resample whole games jointly across pitchers, keeping the external season board fixed."""
     if rows.n_unique(refit.KEY) != rows.height or rows.drop_nulls(refit.KEY).height != rows.height:
@@ -46,6 +59,9 @@ def by_type(rows: pl.DataFrame, board: pl.DataFrame) -> dict:
     )
     pitchers, i = np.unique(games["pitcher"].to_numpy(), return_inverse=True)
     labels, j = np.unique(games["game_pk"].to_numpy(), return_inverse=True)
+    # The dense Savant vector below must have exactly the same axis as each sparse product.
+    if not np.array_equal(pitchers, matched["pitcher"].to_numpy()):
+        raise ValueError("Pitcher order must match the paired rates")
     if len(labels) < 2:
         raise ValueError("Expected multiple games")
     rng = np.random.default_rng(1093)
@@ -53,7 +69,7 @@ def by_type(rows: pl.DataFrame, board: pl.DataFrame) -> dict:
     weights = np.vstack((np.ones(len(labels)), draws)).T
 
     def total(key: str) -> np.ndarray:
-        return (csr_matrix((games[key].to_numpy(), (i, j)), shape=(len(pitchers), len(labels))) @ weights).T
+        return _weighted_totals(games[key].to_numpy(), i, j, len(pitchers), weights)
 
     n = total("n")
     report["incomplete_draws"] = int((n == 0).any(axis=1).sum())

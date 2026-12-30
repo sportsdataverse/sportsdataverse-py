@@ -177,6 +177,14 @@ def decide_gate(cases: list[dict[str, Any]], ceiling: float) -> dict[str, Any]:
     }
 
 
+def _checked_bridge(bridge: pl.DataFrame) -> pl.DataFrame:
+    """Roster IDs identify a person within a single season."""
+    keys = bridge.select("season", "player_id", "person_id")
+    if any(keys.null_count().row(0)) or keys.n_unique(["season", "player_id"]) != keys.height:
+        raise ValueError("person bridge needs a unique, complete (season, player_id) to person_id mapping")
+    return bridge
+
+
 class Panel:
     """One league's person-keyed possessions, box scores and frozen settings, read through the producer's own code."""
 
@@ -184,7 +192,7 @@ class Panel:
         self.lg = lg
         self.brl, self.stab = _producer(root)
         self.names = list(self.stab._BOX_COUNTS)
-        self.bridge = self.brl.person_bridge(lg)
+        self.bridge = _checked_bridge(self.brl.person_bridge(lg))
         self._res: dict[int, pl.DataFrame | None] = {}
         self._base: dict[int, pl.DataFrame] = {}
 
@@ -212,7 +220,15 @@ class Panel:
 
     def spm(self, season: int) -> dict:
         prior = {s: self.base(s) for s in range(season - 3, season) if self.res(s) is not None}
-        return self.stab.fit_spm(self.lg, season, self.bridge, prior)
+        required = {"player_id", "orapm", "drapm", "off_poss", "def_poss"}
+        for year, players in prior.items():
+            missing = required.difference(players.columns)
+            if missing:
+                raise ValueError(f"{self.lg} {year}: missing prior columns {sorted(missing)}")
+        fitted = self.stab.fit_spm(self.lg, season, self.bridge, prior)
+        if not isinstance(fitted, dict) or fitted.get("seasons") != sorted(prior):
+            raise ValueError(f"{self.lg} {season}: box model must use the selected earlier seasons")
+        return fitted
 
     def design(self, season: int, now: pl.DataFrame, half: int | None = None, years: int | None = None) -> pl.DataFrame:
         """``now``'s stints stacked on the earlier seasons' (their ``half`` of the games when given)."""
@@ -229,6 +245,8 @@ class Panel:
         exposure = self.stab._exposure(stints)
         feats = self.stab.box_features(self.lg, season, self.bridge, set(ids.to_list()))
         out = self.stab.spm_prior(spm, feats, exposure, SHRINK_K[self.lg])
+        if not isinstance(out, pl.DataFrame) or not {"player_id", "orapm_prior", "drapm_prior"}.issubset(out.columns):
+            raise ValueError(f"{self.lg} {season}: incomplete box prior columns")
         if not se:
             return out
         key = self.bridge.filter(pl.col("season") == season).select("player_id", "person_id")

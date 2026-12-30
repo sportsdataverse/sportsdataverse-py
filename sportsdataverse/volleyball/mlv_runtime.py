@@ -42,10 +42,16 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     # the response cache would keep the birth dates
     kwargs["cache_ttl"] = 0
     body = FEED.get(url, query, **kwargs)
-    for page in range(2, int(at(body, "meta.last_page") or 1) + 1):
+    pages = int(at(body, "meta.last_page") or 1)
+    if pages > 1 and not isinstance(body.get("data"), list):
+        raise AssetFetchError(f"{url} answered page 1 without its rows")
+    for page in range(2, pages + 1):
         with later_page(url, page):
             rows = FEED.get(url, {**query, "page": page}, **kwargs).get("data")
         if not isinstance(rows, list):
             raise AssetFetchError(f"{url} answered page {page} without its rows")
         body["data"].extend(rows)
-    return without_birth_dates(body, "age")
+    filtered: object = without_birth_dates(body, "age")
+    if not isinstance(filtered, dict):
+        raise AssetFetchError("Expected an MLV response object after removing birth dates and ages")
+    return filtered
