@@ -220,3 +220,18 @@ def test_real_grid_keeps_integer_cell_indexes_and_empty_transition_rows() -> Non
     transitions = xt._move_transition_matrix(actions, 16, 12)
     assert transitions.dtype == np.float64
     assert (transitions[empty_cells] == 0).all()
+
+
+def test_partial_tracking_has_the_same_mask_for_nan_as_for_null() -> None:
+    source = _oracle_actions()
+    # Retain full first-half locations and only the origins for the second half.
+    first = source.filter(pl.col("period_id") == 1)
+    late = source.filter(pl.col("period_id") == 2).drop("end_x", "end_y")
+    partial = pl.concat([first, late], how="diagonal")
+    floating = partial.with_columns(pl.col("end_x", "end_y").fill_null(float("nan")))
+    expected = xt._move_transition_matrix(first, 16, 12)
+    model = xt.XThreat.from_json(ORACLE_GRID)
+    for frame in (partial, floating):
+        assert np.array_equal(xt._move_transition_matrix(frame, 16, 12), expected)
+        assert model.rate(frame).head(first.height).equals(model.rate(first))
+        assert model.rate(frame).tail(late.height).null_count() == late.height

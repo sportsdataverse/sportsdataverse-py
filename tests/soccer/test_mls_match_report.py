@@ -204,3 +204,13 @@ def test_an_answer_without_events_is_a_failed_fetch_not_a_match_without_shots(mo
 def test_live_report():
     out: Any = mls_match_report(MATCH_ID)
     assert out["teams"]["goals"].sum() == 5
+
+
+def test_substitution_pairs_keep_their_side_and_clock(report) -> None:
+    changes = [row["event"] for row in _body("match_events.json")["events"] if row["type"] == "substitutions"]
+    assert len(changes) == 8
+    players = {row["player_id"]: row for row in report["players"].iter_rows(named=True)}
+    for change in changes:
+        incoming, outgoing = players[change["player_in_id"]], players[change["player_out_id"]]
+        assert incoming["team_id"] == outgoing["team_id"] == change["team_id"]
+        assert incoming["minute_on"] == outgoing["minute_off"] == int(change["minute_of_play"])

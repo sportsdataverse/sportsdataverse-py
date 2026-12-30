@@ -17,7 +17,7 @@ Minutes each player played in the open Wyscout matches, stoppage time included.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `matches` | `Iterable[Mapping[str, Any]]` |  | Wyscout matches as in the files `matches_<competition>.json`. |
-| `actions` | `DataFrame` |  | The `soccer_wyscout_spadl` actions of the same matches, which give the length of each period. A match with no action there is left out. |
+| `actions` | `DataFrame` |  | The `soccer_wyscout_spadl` actions of the same matches, which give the length of each period. A match with no action there is left out. Substitutions beyond the observed duration do not add minutes or players. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

@@ -86,9 +86,22 @@ def _verify_sources(folder: Path, inputs: dict) -> dict[str, pl.DataFrame]:
     return frames
 
 
+def _impact(rows: pl.DataFrame) -> dict[str, Any]:
+    """Separate affected games, attribution gaps and statistic-specific discrepancies."""
+    identified = rows.filter(pl.col("game_id").is_not_null())
+    groups = rows.group_by("kind", "stat").len().sort("kind", "stat")
+    return {
+        "finding_rows": rows.height,
+        "affected_games": identified["game_id"].n_unique(),
+        "missing_game_id": rows.height - identified.height,
+        "by_kind_and_stat": groups.to_dicts(),
+        "game_sample": sorted(str(g) for g in identified["game_id"].unique())[:10],
+    }
+
+
 def _receipt(
     folder: Path, plan: dict[str, dict[str, Any]] | None = None, verify_inputs: bool = False
-) -> tuple[str, list[str]]:
+) -> tuple[str, list[str], dict[str, Any]]:
     data = json.loads((folder / "manifest.json").read_bytes(), object_pairs_hook=_unique)
     if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
         raise ValueError("unsupported receipt")
@@ -177,6 +190,7 @@ def _receipt(
     outputs = data.get("outputs")
     if not isinstance(data.get("findings"), dict):
         raise ValueError("missing finding counts")
+    impact: dict[str, Any] = {}
     if outputs is None:
         issues.append("legacy receipt without digests")
     else:
@@ -260,7 +274,8 @@ def _receipt(
             raise ValueError("incorrect change totals")
         if totals["introduced"] or totals["retained"]:
             issues.append("unresolved findings")
-    return label, issues
+        impact = {role: _impact(details[role]) for role in sides}
+    return label, issues, impact
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -279,6 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     if len(expected) != len(args.expect) or any(not s.strip() for s in expected):
         parser.error("expected dataset names must be distinct and nonempty")
     reports: dict[str, list[str]] = {}
+    impact: dict[str, dict[str, Any]] = {}
     failures = []
     plan = None
     if args.plan is not None:
@@ -288,10 +304,11 @@ def main(argv: list[str] | None = None) -> int:
             failures.append({"plan": args.plan.name, "error": str(exc)})
     for folder in args.reports:
         try:
-            label, issues = _receipt(folder, plan, args.verify_inputs)
+            label, issues, detail = _receipt(folder, plan, args.verify_inputs)
             if label in reports:
                 raise ValueError(f"duplicate dataset: {label}")
             reports[label] = issues
+            impact[label] = detail
         except (
             OSError,
             TypeError,
@@ -304,7 +321,10 @@ def main(argv: list[str] | None = None) -> int:
     missing = sorted(expected - reports.keys())
     extra = sorted(reports.keys() - expected)
     print(
-        json.dumps({"reports": reports, "missing": missing, "unexpected": extra, "invalid": failures}, sort_keys=True)
+        json.dumps(
+            {"reports": reports, "impact": impact, "missing": missing, "unexpected": extra, "invalid": failures},
+            sort_keys=True,
+        )
     )
     return 2 if missing or extra or failures else int(any(reports.values()))
 
