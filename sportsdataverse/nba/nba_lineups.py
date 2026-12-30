@@ -1163,13 +1163,17 @@ def _lineups_around_untimed_periods(
     the order of the plays. Zero rows when the rotation does not fill the timed periods, does not give five
     players a side as an untimed one opens, or is contradicted by who acts there.
     """
-    empty = pl.DataFrame(schema=LINEUPS_SCHEMA)
+
+    def rejected(why: str) -> pl.DataFrame:
+        logger.warning("players_on_court_from_rotation(%s): %s", enhanced_pbp["game_id"][0], why)
+        return pl.DataFrame(schema=LINEUPS_SCHEMA)
+
     rows, has_order = _ordered_rotation_rows(enhanced_pbp)
     rows = [r | {"_row": i} for i, r in enumerate(rows)]
     first = min(untimed)
     timed = [r for r in rows if int(r["period"]) < first]
     if not timed or {int(r["period"]) for r in rows if int(r["period"]) >= first} != untimed:
-        return empty
+        return rejected("a period without a clock comes before one with a clock")
     times, starts = _rotation_boundaries(timed, "20")
     fives: list[list[list[int | None]]] = []
     opening: dict[int, dict[int, list[int]]] = {period: {} for period in sorted(untimed)}
@@ -1178,14 +1182,14 @@ def _lineups_around_untimed_periods(
         stints = _untimed_rotation_stints(rotation.get(side) or rotation.get(side[0].lower() + side[1:]) or [], first)
         before = [s for s in stints if s["IN_TIME_REAL"] < _period_opening(first)]
         if not _fills_the_floor(before, _period_opening(first)):
-            return empty
+            return rejected("the stints don't fill the periods that have a clock")
         for period, teams in opening.items():
             at = _period_opening(period)
             teams[team_id] = sorted(
                 {int(s["PERSON_ID"]) for s in stints if s["IN_TIME_REAL"] <= at < s["OUT_TIME_REAL"]}
             )
             if len(teams[team_id]) != 5:
-                return empty
+                return rejected(f"the stints give team {team_id} no five as period {period} opens")
         exact, loose = _stint_name_map(stints)
         names[team_id] = {name: sorted(ids) for name, ids in (loose | exact).items()}
         fives.append(_resolve_team_oncourt(before, timed, times, starts, _build_sub_map(timed, times, team_id)))
@@ -1196,7 +1200,7 @@ def _lineups_around_untimed_periods(
         plays = sorted((r for r in rows if int(r["period"]) == period), key=lambda r: r["_order"])
         lineups = _walk_untimed_period(plays, names, teams)
         if not lineups:
-            return empty
+            return rejected(f"the plays of period {period} contradict the stints")
         walked += [row | {"order_index": row["order_index"] if has_order else None} for row in lineups]
         order += [r["_row"] for r in plays]
     placed = _rotation_lineup_frame(timed, has_order, *fives)
@@ -1280,14 +1284,7 @@ def players_on_court_from_rotation(
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
     untimed = untimed_periods(enhanced_pbp)
     if untimed:
-        lineups = _lineups_around_untimed_periods(enhanced_pbp, rotation, untimed, home_team_id, away_team_id)
-        if lineups.is_empty():
-            logger.warning(
-                "players_on_court_from_rotation: the rotation of %s can't seat its periods without a clock"
-                " — returning empty frame",
-                enhanced_pbp["game_id"][0],
-            )
-        return lineups
+        return _lineups_around_untimed_periods(enhanced_pbp, rotation, untimed, home_team_id, away_team_id)
 
     stints = _validated_rotation_stints(rotation)
     if stints is None:
