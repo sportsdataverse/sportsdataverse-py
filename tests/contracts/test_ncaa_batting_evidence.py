@@ -326,3 +326,23 @@ def test_bunt_replay_separates_advancing_error_without_changing_at_bats(troy):
     assert _evidence(missing, rebuilt, official)["bunt_review"]["contexts"] == {"unknown_outs": 2}
     conflict = plays.with_columns(play_number=pl.when(pl.col("play_number") == 95).then(28).otherwise("play_number"))
     assert _evidence(conflict, rebuilt, official)["bunt_review"]["contexts"] == {"ambiguous": 2}
+
+
+def test_school_score_changes_do_not_bridge_missing_rows(troy):
+    plays, rebuilt, official = troy
+
+    def check(frame):
+        return _evidence(frame, rebuilt, official)["score_changes"]
+
+    baseline = check(plays.reverse())
+    assert not baseline["issues"] and baseline["checked"] > 80
+    assert not check(plays.filter(pl.col("play_number") != 28))["issues"]
+    damaged = plays.with_columns(score_away=pl.when(pl.col("play_number") == 28).then(2).otherwise("score_away"))
+    result = check(damaged)
+    assert result["sample"][0]["play_number"] == 28
+    assert result["issues"]["score_decrease"] == 1
+    assert result["issues"]["fielding_score_changed"] == 2
+    assert result["issues"]["run_difference"] == 2
+    repeated = pl.concat([damaged, damaged.filter(play_number=28)])
+    assert not check(repeated)["issues"] and check(repeated)["unverified"] == 3
+    assert check(plays.drop("score_away"))["missing"] == ["score_away"]

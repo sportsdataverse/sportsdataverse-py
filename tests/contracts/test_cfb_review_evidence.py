@@ -351,3 +351,33 @@ def test_missing_cfb_source_keeps_every_contested_key_and_failure_stage(tmp_path
     assert second["issue"] == "espn_FileNotFoundError"
     path.write_text('{"id":null,' + capture[1:])
     assert trace.trace(raw, ncaa)[0]["issue"] == "espn_ValueError"
+
+
+def test_side_switch_retains_both_credit_and_context():
+    keys = [
+        "season",
+        "game_id",
+        "id",
+        "passer_player_id",
+        "receiver_player_id",
+        "pos_team_id",
+        "homeTeamId",
+        "awayTeamId",
+        "start.yardsToEndzone",
+    ]
+    data = pl.read_parquet(TESTS / "fixtures/game_story/espn_cfb_pbp_games.parquet", columns=keys).drop_nulls()
+    first = data.head(1)
+    team = "homeTeamId" if first["pos_team_id"][0] != first["homeTeamId"][0] else "awayTeamId"
+    swapped = first.with_columns(
+        pl.col(team).alias("pos_team_id"), (100 - pl.col("start.yardsToEndzone")).alias("start.yardsToEndzone")
+    )
+
+    def status(after):
+        return _college_plays(first, after, 2024)["possession_moves"]["changes"][0]
+
+    case = status(swapped)
+    assert case["state"] == "switched_sides" and case["changed_context"] == ["start.yardsToEndzone"]
+    assert case["retained_actors"] == [dict(role="passer", player_id=4431948), dict(role="receiver", player_id=4693881)]
+    for key, reason in (("homeTeamId", "changed_matchup"), ("pos_team_id", "unverified_side")):
+        assert status(swapped.with_columns(pl.lit(None, dtype=swapped.schema[key]).alias(key)))["state"] == reason
+    assert not _college_plays(data, data.reverse(), 2024)["possession_moves"]["changes"]

@@ -381,10 +381,53 @@ def _bunt_review(side: pl.DataFrame, relevant: pl.DataFrame, deltas: dict[str, i
     return dict(contexts=counts, examples=sorted(examples, key=lambda row: row["play_number"])[:5])
 
 
+def _score_changes(game: pl.DataFrame, flags: list[str]) -> dict:
+    """Use adjacent observations only. A missing or repeated sequence number breaks the chain."""
+    required = {"play_number", "score_home", "score_away", "runs_scored", "inning_top_bot"}
+    if missing := required - set(game.columns):
+        flags.append("Missing NCAA scoreboard inputs")
+        return dict(status="unavailable", missing=sorted(missing))
+    previous = None
+    issues: Counter[str] = Counter()
+    checked = 0
+    samples: list[dict] = []
+    for row in game.filter("_citable").sort("play_number").select(*sorted(required)).iter_rows(named=True):
+        index = row["play_number"]
+        score = (row["score_away"], row["score_home"])
+        if any(type(v) is not int or v < 0 for v in score):
+            previous = None
+            issues["invalid_score"] += 1
+            continue
+        if previous is not None and index == previous[0] + 1:
+            changes = [new - old for new, old in zip(score, previous[1])]
+            half = row["inning_top_bot"]
+            runs = row["runs_scored"]
+            problems = []
+            if min(changes) < 0:
+                problems.append("score_decrease")
+            if half not in ("top", "bot"):
+                problems.append("unknown_half")
+            elif changes[1 if half == "top" else 0]:
+                problems.append("fielding_score_changed")
+            if type(runs) is not int or runs < 0:
+                problems.append("missing_runs")
+            elif sum(changes) != runs:
+                problems.append("run_difference")
+            checked += 1
+            if problems and len(samples) < 5:
+                samples.append(dict(play_number=index, changes=changes, issues=problems))
+            issues.update(problems)
+        previous = index, score
+    if issues or checked != game.height - 1:
+        flags.append("Check NCAA scoring transitions")
+    return dict(checked=checked, unverified=game.height - 1 - checked, issues=issues, sample=samples)
+
+
 def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     """Compare player credits within one school and contest. Paired diagnostics list rebuilt first."""
     game = plays.filter(pl.col("contest_id") == example["game_id"])
-    side = _event_checks(game).filter(pl.col("batting") == example["team_id"])
+    game = _event_checks(game)
+    side = game.filter(pl.col("batting") == example["team_id"])
     if side.is_empty():
         return {"flags": ["School label absent from raw plays"], "status": "unavailable"}
     left, right = (_lines(frame, example) for frame in player_pair[:2])
@@ -441,6 +484,7 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         **counts,
         "batting_credit": credit,
         "run_evidence": run_evidence,
+        "score_changes": _score_changes(game, flags),
         "runner_evidence": _steals(side, credit, flags),
         "runner_links": _runner_links(side, (left, right), flags),
         "outcome_evidence": _outcome_evidence(side, flags),

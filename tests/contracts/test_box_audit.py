@@ -909,3 +909,50 @@ def test_suite_preserves_valid_evidence_and_invalid_precedence(tmp_path, capsys)
         with pytest.raises(SystemExit):
             run(bad, "bad")
     assert not (tmp_path / "bad").exists()
+
+
+def _run_suite(tmp_path, jobs, output="report", *flags):
+    path = tmp_path / "jobs.json"
+    path.write_text(json.dumps(jobs))
+    code = qa.main(["--suite", str(path), "--out", str(tmp_path / output), *flags])
+    result = json.loads((tmp_path / output / "summary.json").read_bytes())
+    assert code == result["exit_code"]
+    return result
+
+
+def _team_job(tmp_path, league="wbb"):
+    data = pl.read_parquet(FIX / f"{league}_team_box.parquet")
+    data.write_parquet(tmp_path / "box.parquet")
+    data.write_parquet(tmp_path / "compiled.parquet")
+    _finals(league, data).write_parquet(tmp_path / "schedule.parquet")
+    (tmp_path / "rules.json").write_text(json.dumps(dict(stats=["team_score"], final_score="team_score")))
+    return dict(
+        name=league, official="box.parquet", rebuilt="compiled.parquet", rules="rules.json", expected="schedule.parquet"
+    )
+
+
+def test_suite_locates_broken_sources_without_echoing_them(tmp_path):
+    job = _team_job(tmp_path)
+    (tmp_path / "private.txt").write_text("secret invalid data")
+    report = _run_suite(
+        tmp_path,
+        [
+            job,
+            dict(job, name="bad", official="private.txt"),
+            dict(job, name="config", rules="private.txt"),
+            dict(job, name="missing", expected="absent"),
+            dict(job, name="loop", rebuilt="report/001.parquet"),
+            dict(job, name="schema", rebuilt="schedule.parquet"),
+        ],
+    )
+    assert report["exit_code"] == 2
+    assert [j.get("stage") for j in report["jobs"]] == [
+        None,
+        "read_official",
+        "rules",
+        "path_expected",
+        "path_rebuilt",
+        "compare",
+    ]
+    assert "secret" not in str(report) and "private.txt" not in str(report)
+    assert report["jobs"][0]["status"] == "clean"

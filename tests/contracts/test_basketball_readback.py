@@ -1261,3 +1261,22 @@ def test_optional_credit_gate_preserves_release_exit_precedence(tmp_path):
     expected["files"]["pbp"]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     plan.write_text(json.dumps(expected))
     assert main([*argv, "--out", str(tmp_path / "missing.json")]) == 1
+
+
+@pytest.mark.parametrize("league", ["wbb", "mbb", "nba", "wnba"])
+def test_scoreboard_provenance_separates_rebuilt_markers(tmp_path, league):
+    from tools.validation.basketball_readback import _score_origin
+
+    plan, schedule, folder = _bundle(tmp_path, league)
+    result = audit(plan, schedule, folder)["score_origin"]
+    assert result["provider_games"] == int(league == "wbb")
+    assert result["rebuilt_games"] == 2 - result["provider_games"]
+    if league != "wbb":
+        return
+    assert result["review"][0]["game_id"] == 401806600 and result["review"][0]["provider"] == 544
+    frame = pl.read_parquet(folder / "pbp.parquet")
+    one = (pl.col("game_id") == 401806600) & (pl.col("game_play_number") == 1)
+    for value, field in (("rebuilt", "mixed_games"), ("unsupported", "unknown_games"), (None, "unknown_games")):
+        data = frame.with_columns(score_source=pl.when(one).then(pl.lit(value)).otherwise(pl.col("score_source")))
+        assert _score_origin(data)[field] == 1
+    assert _score_origin(frame.drop("score_source"))["status"] == "unavailable"

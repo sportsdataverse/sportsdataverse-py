@@ -101,6 +101,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
                     for key in (
                         *_PLAY_FLAGS,
                         *_TRIP_KEYS,
+                        "score_source",
                         "points_attempted",
                         "score_value",
                         "athlete_id_2",
@@ -123,6 +124,10 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     if df.is_empty():
         raise ValueError(f"{path.name} has no rows")
     for key, dtype in df.schema.items():
+        if key == "score_source" and dtype in (pl.String, pl.Null):
+            continue
+        if key == "score_source":
+            raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
         if key in _BOX_CONTEXT and dtype == pl.Null:
             continue
         if key in _CLOCK_FLOATS and dtype.is_float():
@@ -155,6 +160,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
             *_PLAY_FLAGS,
             *_CLOCK_FLOATS,
             *_CLOCK_TEXT,
+            "score_source",
             "team_uid",
             "team_home_away",
             "home_away",
@@ -1280,8 +1286,35 @@ def _wp_check(baseline: Path, candidate: Path) -> str:
     return digest
 
 
+def _score_origin(plays: pl.DataFrame) -> dict:
+    """A scoreboard reconstructed from the tags cannot independently corroborate them."""
+    source = "score_source"
+    if source not in plays:
+        return dict(status="unavailable", missing=[source])
+    label = pl.col(source)
+    games = (
+        plays.group_by("game_id")
+        .agg(
+            provider=label.eq("espn").fill_null(False).sum(),
+            reconstructed=label.eq("rebuilt").fill_null(False).sum(),
+            unknown=(~label.is_in(["espn", "rebuilt"]).fill_null(False)).sum(),
+        )
+        .sort("game_id")
+    )
+    complete = games.filter(pl.col("unknown") == 0)
+    mixed = complete.filter((pl.col("provider") > 0) & (pl.col("reconstructed") > 0))
+    return dict(
+        provider_games=complete.filter(pl.col("reconstructed") == 0).height,
+        rebuilt_games=complete.filter(pl.col("provider") == 0).height,
+        mixed_games=mixed.height,
+        unknown_games=games.height - complete.height,
+        review=games.filter((pl.col("provider") > 0) | (pl.col("unknown") > 0)).head(10).to_dicts(),
+    )
+
+
 def _credit_report(games: pl.DataFrame, data: dict[str, pl.DataFrame]) -> dict:
     return dict(
+        score_origin=_score_origin(data["pbp"]),
         score_transitions=_score_transitions(data["pbp"], games),
         free_throw_trips=_throw_trips(data["pbp"]),
         shot_flags=_shot_flags(data["pbp"], data["team_box"], data["player_box"]),
@@ -1323,6 +1356,7 @@ def _credit_review(report: dict) -> dict:
         elif any(panel[k] for k in fields):
             review.add(name)
 
+    check("score_origin", report["score_origin"], ("mixed_games", "unknown_games"))
     check("period_credits", report["period_credits"], ("excluded_games", "unverified_periods", "differences"))
     check("score_credits", report["score_credits"], ("unverified_sides", "excluded_games", "discrepancies"))
     changes = report["score_transitions"]
