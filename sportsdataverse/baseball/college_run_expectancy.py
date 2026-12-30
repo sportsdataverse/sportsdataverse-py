@@ -349,23 +349,21 @@ def college_baseball_re24(
         out = pl.DataFrame(schema=_MATRIX_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    eligible = state.filter(
-        pl.col("outs").is_in([0, 1, 2])
-        & pl.col("base_state").str.contains(r"^[1_][2_][3_]$")
-        & pl.col("half").is_in(["top", "bottom"])
-        & (pl.col("inning") > 0)
-        & ~((pl.col("half") == "bottom") & (pl.col("inning") >= constants.innings))
-    )
     half_grp = ["game_id", "inning", "half"]
-    eligible = eligible.sort(["game_id", "play_seq"]).with_columns(
-        (pl.col("runs_after") - pl.col("runs_before")).alias("runs_on_play")
-    )
-    eligible = eligible.with_columns(
-        (
-            pl.col("runs_on_play").sum().over(half_grp)
-            - pl.col("runs_on_play").cum_sum().over(half_grp)
-            + pl.col("runs_on_play")
-        ).alias("runs_rest_of_inning")
+    valid_state = pl.col("outs").is_in([0, 1, 2]) & pl.col("base_state").str.contains(r"^[1_][2_][3_]$")
+    # A damaged starting state cannot supply a matrix cell, but its score
+    # still counts for earlier batters. Prefer a complete copy on a replay.
+    eligible = (
+        state.filter(
+            pl.col("half").is_in(["top", "bottom"])
+            & (pl.col("inning") > 0)
+            & ~((pl.col("half") == "bottom") & (pl.col("inning") >= constants.innings))
+        )
+        .with_columns(valid_state.fill_null(False).alias("_valid_state"))
+        .sort(["game_id", "play_seq", "_valid_state"], maintain_order=True)
+        .unique([*half_grp, "play_seq"], keep="last", maintain_order=True)
+        .with_columns((pl.col("runs_after").last().over(half_grp) - pl.col("runs_before")).alias("runs_rest_of_inning"))
+        .filter("_valid_state")
     )
     out = (
         eligible.group_by("base_state", "outs")

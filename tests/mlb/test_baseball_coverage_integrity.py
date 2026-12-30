@@ -86,6 +86,23 @@ def test_invalid_states_cannot_create_extra_re24_cells():
     assert college_baseball_re24(state=pl.concat([state, bad, wrong_base]), league="college_baseball").equals(expected)
 
 
+def test_missing_state_on_a_scoring_play_preserves_runs_for_earlier_batters():
+    raw = json.loads((FIX / "league_ports/college_baseball_game_plays.json").read_bytes())
+    state = college_baseball_state(raw, league="college_baseball")
+    first = state.filter((pl.col("inning") == 1) & (pl.col("half") == "bottom"))
+    assert first["runs_after"].to_list() == [0, 0, 1, 3, 3, 3]
+    two_runs = pl.col("runs_after") - pl.col("runs_before") == 2
+    partial = first.with_columns(pl.when(~two_runs).then(pl.col("base_state")).alias("base_state"))
+    # Also replay the damaged copy alongside the intact play, in either order.
+    complete = college_baseball_re24(state=first, league="college_baseball")
+    for replay in (pl.concat([partial, first]), pl.concat([first, partial])):
+        assert college_baseball_re24(state=replay, league="college_baseball").equals(complete)
+    fitted = college_baseball_re24(state=partial, league="college_baseball")
+    assert fitted["n"].sum() == 5
+    opening = fitted.filter((pl.col("base_state") == "___") & (pl.col("outs") == 0))
+    assert opening["run_expectancy"].item() == 3.0
+
+
 def test_conflicting_schedule_types_do_not_duplicate_plays(monkeypatch):
     games = pl.read_parquet(FIX / "mlb_release/mlb_schedule_2025_two_games.parquet")
     plays = pl.read_parquet(FIX / "mlb_release/mlb_pbp_2025_three_games.parquet")
