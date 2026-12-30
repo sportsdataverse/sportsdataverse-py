@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from typing import Any, Union
+from typing import Any, TypeAlias
 
 import pandas as pd
 import polars as pl
@@ -52,7 +52,7 @@ __all__ = [
     "parse_sihf_table",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 
 # Table header aliases whose string cells are numbers. Anything not listed stays Utf8;
 # a value that does not parse (``""``, ``"-"``) becomes null rather than raising.

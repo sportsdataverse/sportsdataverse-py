@@ -50,7 +50,7 @@ from collections.abc import Callable
 
 _F = TypeVar("_F", bound=Callable[..., Any])
 
-__all__ = ["build_deprecation_message", "warn_deprecated", "deprecated"]
+__all__ = ["build_deprecation_message", "deprecated", "warn_deprecated"]
 
 
 def build_deprecation_message(

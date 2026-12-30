@@ -149,15 +149,15 @@ from typing import Any, NamedTuple as _NamedTuple
 from sportsdataverse._common.possessions import COLLEGE_FT_POSSESSION_WEIGHT
 
 __all__ = [
-    "LineupStatSet",
     "IGNORE_FIELDS",
     "SUM_FIELDS",
-    "weighted_avg",
-    "complete_weighted_avg",
+    "LineupStatSet",
     "build_efficiency_margins",
     "calculate_aggregated_lineup_stats",
+    "complete_weighted_avg",
     "get_stats_diff",
     "lineup_to_team_report",
+    "weighted_avg",
 ]
 
 LineupStatSet = dict[str, Any]

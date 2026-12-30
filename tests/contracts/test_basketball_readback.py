@@ -10,7 +10,7 @@ import shutil
 import polars as pl
 import pytest
 
-from tools.validation.basketball_readback import audit, main
+from tools.validation.basketball_readback import _check_play_clocks, audit, main
 
 CAPTURE = Path(__file__).parent / "fixtures" / "bball_box_parity"
 
@@ -719,3 +719,99 @@ def test_ambiguous_transitions_do_not_generate_score_changes(tmp_path, damage, s
     assert report["score_transitions"]["rows"] == 0
     if damage == "missing":
         assert "pbp.missing_score" in report["findings"]
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_scoring_markers_are_independent_of_terminal_agreement(tmp_path, league):
+    result = audit(*_bundle(tmp_path, league))
+    assert not result["findings"]
+    credit = result["score_credits"]
+    assert not credit["unverified_sides"]
+    if league == "wbb":
+        assert credit["status"] == "review"
+        assert {(row["game_id"], row["observed"], row["expected"]) for row in credit["sample"]} == {
+            (401806600, 95, 72),
+            (401806600, 74, 60),
+        }
+    else:
+        assert credit["status"] == "matched"
+
+
+@pytest.mark.parametrize(
+    ("column", "value", "reason"),
+    [
+        ("scoring_play", None, "unknown"),
+        ("team_id", None, "unassigned"),
+        ("score_value", 0, "invalid"),
+        ("id", None, "repeated"),
+    ],
+)
+def test_incomplete_play_credits_withhold_only_the_affected_game(tmp_path, column, value, reason):
+    plan, schedule, root = _bundle(tmp_path)
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    key = plays.filter(pl.col("scoring_play"))["id"][0]
+    plays.with_columns(
+        pl.when(pl.col("id") == key).then(pl.lit(value, dtype=plays.schema[column])).otherwise(column).alias(column)
+    ).write_parquet(path)
+    credit = audit(plan, schedule, root)["score_credits"]
+    assert credit["status"] == "review" and credit["unverified_sides"] == 2
+    assert credit["blocked_rows"][reason] == 1 and not credit["sample"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "reason"),
+    [
+        ("period_number", 0, "bounds"),
+        ("clock_display_value", "0:60", "format"),
+        ("time", "00:00", "time"),
+        ("clock_minutes", 1, "minutes"),
+        ("clock_seconds", 0.0, "seconds"),
+        ("start_quarter_seconds_remaining", None, "start_quarter_seconds_remaining"),
+    ],
+)
+def test_readback_clock_preserves_subsecond_credits(tmp_path, key, value, reason):
+    plan, schedule, root = _bundle(tmp_path, "nba")
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    selected = pl.col("clock_display_value") == "0:0.9"
+    plays.with_columns(
+        pl.when(selected).then(pl.lit(value, dtype=plays.schema[key])).otherwise(key).alias(key)
+    ).write_parquet(path)
+    result = audit(plan, schedule, root)
+    assert result["findings"]["pbp.clock_" + reason]["rows"] == plays.filter(selected).height
+    assert not result["skipped_clock_checks"]
+
+
+def test_clock_respects_overtime_and_unavailable_context(tmp_path):
+    plan, schedule, root = _bundle(tmp_path, "nba")
+    path = root / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    selected = (pl.col("period_number") == 5) & (pl.col("clock_minutes") == 5)
+    plays.drop("time").with_columns(
+        pl.when(selected).then(pl.lit("5:00.1")).otherwise("clock_display_value").alias("clock_display_value")
+    ).write_parquet(path)
+    result = audit(plan, schedule, root)
+    assert result["findings"]["pbp.clock_bounds"]["rows"] == plays.filter(selected).height
+    assert result["skipped_clock_checks"] == ["time"]
+
+
+@pytest.mark.parametrize(("league", "year", "first_quarters"), [("wbb", 2012, 2016), ("wnba", 2005, 2006)])
+def test_womens_clock_bounds_are_season_aware(league, year, first_quarters):
+    root = Path(__file__).parents[1] / "fixtures"
+    if league == "wbb":
+        plays = pl.read_parquet(root / "bb_pbp_descriptor_flags" / "espn_wbb_pbp_2012.parquet")
+    else:
+        # The captured 2005 double overtime uses seconds from period start's clock.
+        plays = pl.read_parquet(root / "bb_lineup_seasons" / "wnba_pbp_2005.parquet").select(
+            "game_id",
+            period_number="period",
+            clock_display_value=pl.col("seconds_remaining").map_elements(
+                lambda seconds: f"{int(seconds) // 60}:{seconds % 60:04.1f}", return_dtype=pl.String
+            ),
+        )
+    findings = {}
+    _check_play_clocks(findings, plays, league, year)
+    assert not findings
+    _check_play_clocks(findings, plays, league, first_quarters)
+    assert findings["pbp.clock_bounds"]["rows"] > 0

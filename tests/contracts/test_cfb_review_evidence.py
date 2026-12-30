@@ -132,3 +132,37 @@ def test_null_swaps_do_not_net_out_on_shared_plays():
     report = _college_plays(before, after.reverse().slice(1), 2015)
     assert report["field_transitions"] == {"text": {"lost": 1, "filled": 1, "edited": 0}}
     assert report["game_coverage"][0]["status"] == "changed_count"
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "reason"),
+    [
+        ("passer", " TEAM ", "missing_named_passer"),
+        ("play_text", None, "missing_play_text"),
+        ("play_text", "NEAL, Riley pass complete NO PLAY.", "annulled_in_text"),
+        ("play_text", "NEAL, Riley pass incomplete.", "conflicting_pass_result"),
+        ("no_play", None, "unconfirmed_live_play"),
+    ],
+)
+def test_same_state_credit_gaps_are_located_and_do_not_create_unique_matches(key, value, reason):
+    play, book = _pass()
+    source = book["pbp"][-1]
+    book["pbp"].append({**source, "play_number": 7, key: value})
+    row = {"contest": 200562, **_pass_evidence(play, "Ball St.", book)}
+    _tag_claims([row])
+    assert row["match"] == "incomplete_panel"
+    assert row["issue"] == f"1/7 {reason}"
+    assert [item["play_number"] for item in row["candidates"]] == [6]
+    source["no_play"] = True
+    assert not candidates(play, "Ball St.", book)
+
+
+def test_incomplete_reversal_and_unrelated_state_gap():
+    play, book = _pass()
+    book["pbp"][1]["passer"] = None
+    play["start"]["down"] = 2
+    play["type"]["text"] = "Pass Incompletion"
+    play["statYardage"] = 0
+    assert "issue" not in _pass_evidence(play, "Ball St.", book)
+    book["pbp"][0]["play_text"] = book["pbp"][1]["play_text"]
+    assert not candidates(play, "Ball St.", book)

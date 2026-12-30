@@ -216,3 +216,54 @@ def test_captured_try_distances_and_absent_columns_do_not_invent_a_down():
         for r in plays.select("play_type", "fixed_drive", "down", "ydstogo", "yardline_100").iter_rows(named=True)
     )
     assert not _snap_issues(plays.select("play_type").row(0, named=True))
+
+
+@pytest.mark.parametrize(("flag", "bad"), [("shotgun", 2), ("no_huddle", -1), ("qb_dropback", None), ("success", 0.5)])
+def test_scrimmage_flags_need_binary_values_in_identical_files(opening, tmp_path, flag, bad):
+    snap = opening.filter(pl.col("play_type") == "run").head(1)
+    frame = snap.with_columns(pl.lit(bad).alias(flag))
+    result = _check_same(frame, tmp_path)
+    assert result["review_required"]
+    assert result["quality"]["after"]["examples"][flag] == snap.select("game_id", "play_id").to_dicts()
+
+
+def test_success_only_compares_against_finite_epa_when_both_columns_present(opening, tmp_path):
+    snaps = opening.filter(pl.col("play_type").is_in(["run", "pass"]))
+    assert set(snaps["success"]) == {0.0, 1.0}
+    flipped = snaps.with_columns(success=1 - pl.col("success"))
+    quality = _check_same(flipped, tmp_path)["quality"]["after"]
+    assert quality["issues"] == {"success_epa_disagreement": snaps.height}
+    row = snaps.row(0, named=True)
+    for epa, expected in ((None, ["missing_success_epa"]), (float("nan"), []), (0, [])):
+        assert nfl_rebuild._snap_issues({**row, "success": 0, "epa": epa}) == expected
+    del row["epa"]
+    assert not nfl_rebuild._snap_issues(row)
+    assert not nfl_rebuild._snap_issues({**row, "play_type": None, "shotgun": None})
+
+
+def test_issue_turnover_cannot_hide_in_equal_totals_or_lost_keys(opening, tmp_path):
+    assert opening["play_id"].n_unique() == 5
+    left, right = tmp_path / "before.parquet", tmp_path / "after.parquet"
+
+    def variant(drop, keep):
+        return opening.filter(pl.col("play_id") != drop).with_columns(
+            wp=pl.when(pl.col("play_id") != keep).then(2.0).otherwise(0.5)
+        )
+
+    old, new, shared, cleared, broken = opening["play_id"].to_list()
+    variant(new, broken).write_parquet(left, metadata=_META)
+    variant(old, cleared).reverse().write_parquet(right, metadata=_META)
+    report = nfl_rebuild.compare(left, right, _STAMP)
+    assert report["quality"]["before"]["issues"]["wp"] == report["quality"]["after"]["issues"]["wp"] == 3
+    delta = report["issue_transitions"]
+    for state, play in (
+        ("play_added", new),
+        ("play_removed", old),
+        ("persistent", shared),
+        ("newly_flagged", broken),
+        ("no_longer_flagged", cleared),
+    ):
+        assert delta["counts"]["wp"][state] == 1
+        assert delta["examples"]["wp"][state] == [dict(game_id="2024_01_ARI_BUF", play_id=play)]
+    stationary = nfl_rebuild.compare(left, left, _STAMP)
+    assert stationary["issue_transitions"]["counts"]["wp"] == {"persistent": 3}

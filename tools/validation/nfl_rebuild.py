@@ -214,6 +214,7 @@ def _valid_model(key: str, value: Any) -> bool:
     return type(value) in (int, float) and math.isfinite(value) and (limits is None or limits[0] <= value <= limits[1])
 
 
+_SNAP_FLAGS = ("shotgun", "no_huddle", "qb_dropback", "success")
 _SNAP_FIELDS = ("down", "ydstogo", "yardline_100", "fixed_drive")
 
 
@@ -222,6 +223,14 @@ def _snap_issues(row: dict[str, Any]) -> list[str]:
     if row.get("play_type") not in ("pass", "run", "qb_kneel", "qb_spike"):
         return []
     issues = []
+    for key in _SNAP_FLAGS:
+        if key in row and (type(row[key]) not in (int, float) or row[key] not in (0, 1)):
+            issues.append(key)
+    if "success" in row and "success" not in issues and "epa" in row:
+        if row["epa"] is None:
+            issues.append("missing_success_epa")
+        elif _valid_model("epa", row["epa"]) and row["success"] != int(row["epa"] > 0):
+            issues.append("success_epa_disagreement")
     down, distance, spot = row.get("down"), row.get("ydstogo"), row.get("yardline_100")
     if "fixed_drive" in row and (not _whole(row["fixed_drive"]) or row["fixed_drive"] < 1):
         issues.append("fixed_drive")
@@ -242,9 +251,12 @@ def _snap_issues(row: dict[str, Any]) -> list[str]:
     return issues
 
 
-def _quality(frame: pl.DataFrame, season: int, source: str) -> dict[str, Any]:
+_Findings = dict[tuple[str, int], set[str]]
+
+
+def _quality(frame: pl.DataFrame, season: int, source: str, *, findings: _Findings | None = None) -> dict[str, Any]:
     """Inspect each file on its own so two identical bad values cannot establish parity."""
-    columns = (*_IDENTITY, "qtr", "play_type", *_SNAP_FIELDS, *_CLOCKS, *_MODEL_LIMITS)
+    columns = (*_IDENTITY, "qtr", "play_type", *_SNAP_FIELDS, *_SNAP_FLAGS, *_CLOCKS, *_MODEL_LIMITS)
     selected = [key for key in columns if key in frame]
     keys = {game: _game_key(game or "", season, source) for game in frame["game_id"].unique()}
     counts: Counter[str] = Counter()
@@ -302,6 +314,8 @@ def _quality(frame: pl.DataFrame, season: int, source: str) -> dict[str, Any]:
                     with_wp.add(game)
         if issues:
             affected[game] += 1
+            if findings is not None:
+                findings[game, row["play_id"]] = set(issues)
         for issue in issues:
             counts[issue] += 1
             sample = examples.setdefault(issue, [])
@@ -318,6 +332,29 @@ def _quality(frame: pl.DataFrame, season: int, source: str) -> dict[str, Any]:
         "affected_games": affected,
         "examples": examples,
     }
+
+
+def _issue_transitions(before: _Findings, after: _Findings, plays: list[dict[str, Any]]) -> dict[str, Any]:
+    """Track failed checks by actual play. A check may stop firing if its input becomes ineligible."""
+    added = {(p["game_id"], p["play_id"]) for p in plays if p["before"] is None}
+    removed = {(p["game_id"], p["play_id"]) for p in plays if p["after"] is None}
+    counts: dict[str, Counter[str]] = {}
+    samples: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for key in sorted(before.keys() | after.keys()):
+        prior = before.get(key, set())
+        current = after.get(key, set())
+        for issue in sorted(prior | current):
+            if issue in prior and issue in current:
+                state = "persistent"
+            elif issue in prior:
+                state = "play_removed" if key in removed else "no_longer_flagged"
+            else:
+                state = "play_added" if key in added else "newly_flagged"
+            counts.setdefault(issue, Counter())[state] += 1
+            examples = samples.setdefault(issue, {}).setdefault(state, [])
+            if len(examples) < 3:
+                examples.append({"game_id": key[0], "play_id": key[1]})
+    return {"counts": counts, "examples": samples}
 
 
 def _coverage(left: pl.DataFrame, right: pl.DataFrame, season: int, expected_games: Path | None) -> dict[str, Any]:
@@ -370,7 +407,12 @@ def compare(before: Path, after: Path, stamp: str, *, expected_games: Path | Non
             raise ValueError(f"{name}: missing rows or season values inconsistent with the metadata")
         if frame.schema["game_id"] != pl.String or not frame.schema["play_id"].is_integer():
             raise ValueError(f"{name}: expected NFL game strings and integer play IDs")
-    quality = {"before": _quality(left, int(season), "before"), "after": _quality(right, int(season), "after")}
+    prior: _Findings = {}
+    current: _Findings = {}
+    quality = {
+        "before": _quality(left, int(season), "before", findings=prior),
+        "after": _quality(right, int(season), "after", findings=current),
+    }
     coverage = _coverage(left, right, int(season), expected_games)
     schedule = coverage["schedule"] or {}
     schedule_gap = bool(schedule.get("missing") or schedule.get("unexpected"))
@@ -384,6 +426,7 @@ def compare(before: Path, after: Path, stamp: str, *, expected_games: Path | Non
         "row_counts": [left.height, right.height],
         "coverage": coverage,
         "quality": quality,
+        "issue_transitions": _issue_transitions(prior, current, plays),
         "review_required": bool(plays)
         or schedule_gap
         or any(row["issues"] or row["no_valid_wp"] or row["no_valid_overtime_wp"] for row in quality.values()),

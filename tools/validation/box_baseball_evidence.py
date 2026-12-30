@@ -167,6 +167,40 @@ def _run_evidence(side: pl.DataFrame, credit: dict, flags: list[str]) -> dict:
     return {"play_totals": observed, "issues": issues, "play_number_sample": samples}
 
 
+def _outcome_evidence(side: pl.DataFrame, flags: list[str]) -> dict:
+    """A runner out need not be a batter out. Counts are pre-delivery and can be absent."""
+    issues: Counter[str] = Counter()
+    samples: list[int] = []
+    observed = 0
+    hits = {"single", "double", "triple", "home_run"}
+    non_hits = {"walk", "hit_by_pitch", "fielders_choice", "strikeout", "groundout", "lineout", "flyout", "popup"}
+    for row in side.iter_rows(named=True):
+        problems = []
+        outs = row.get("outs_on_play")
+        if type(outs) is not int or not 0 <= outs <= 3:
+            problems.append("invalid_outs")
+        else:
+            if row.get("is_out") is True and not outs:
+                problems.append("missing_batter_out")
+            if row.get("is_double_play") is True and outs < 2:
+                problems.append("double_play_outs")
+        kind = row.get("play_type")
+        if isinstance(kind, str) and (kind in hits or kind in non_hits) and row.get("is_hit") is not (kind in hits):
+            problems.append("hit_marker")
+        balls, strikes = row.get("count_balls"), row.get("count_strikes")
+        if balls is not None or strikes is not None:
+            if type(balls) is int and 0 <= balls <= 3 and type(strikes) is int and 0 <= strikes <= 2:
+                observed += 1
+            else:
+                problems.append("invalid_pitch_count")
+        if problems and row["_citable"] and len(samples) < 5:
+            samples.append(row["play_number"])
+        issues.update(problems)
+    if issues:
+        flags.append("Review outs, hits and pitch counts")
+    return {"valid_pitch_counts": observed, "issues": issues, "play_number_sample": samples}
+
+
 def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     """Compare player credits within one school and contest. Paired diagnostics list rebuilt first."""
     game = plays.filter(pl.col("contest_id") == example["game_id"])
@@ -227,6 +261,7 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         **counts,
         "batting_credit": credit,
         "run_evidence": run_evidence,
+        "outcome_evidence": _outcome_evidence(side, flags),
         "bunt_choices_on_differing_lines": relevant.height,
         "bunt_play_number_sample": sample,
         "rebuilt_player_ab": left.total("ab"),
