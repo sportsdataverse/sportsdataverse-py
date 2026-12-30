@@ -21493,6 +21493,8 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "goalie_out_id": pl.Int64,
         "goalie_out_first": pl.String,
         "goalie_out_last": pl.String,
+        "home_win_prob": pl.Float64,
+        "away_win_prob": pl.Float64,
     },
     "loader_schemas:load_pwhl_penalty_summary": {
         "game_id": pl.Int64,

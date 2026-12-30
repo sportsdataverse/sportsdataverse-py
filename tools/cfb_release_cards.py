@@ -34,7 +34,7 @@ MANIFEST disagrees with the assets GitHub serves for any file the bundle carries
 an asset sdv-py does not bundle is printed as a warning). ``upload`` reads the live MANIFEST and asset
 digests, refuses when a bundled booster is not the one the release serves (a card must never describe
 another booster: boosters publish through cfbfastR-cfb-data's ``cfb_model_publish``), and lists the
-cards and gate records whose bytes differ from the MANIFEST's, layout-only differences included. With
+cards, gate records and tables whose bytes differ from the MANIFEST's, layout-only differences included. With
 ``--publish`` it refuses a bundle with uncommitted changes, uploads them with ``--clobber``,
 re-reads the MANIFEST (refusing if someone else changed it meanwhile), rewrites their entries and
 uploads MANIFEST.json last (saved first to a file it names, so a failed upload can be restored by
@@ -392,12 +392,15 @@ def bundle_files(bundle_dir: Path = BUNDLE_DIR) -> list[str]:
     return sorted(p.name for p in bundle_dir.iterdir() if p.is_file() and not p.name.endswith(_BUNDLE_ONLY_SUFFIXES))
 
 
+def _shared_tables(assets: dict[str, Any], bundle_dir: Path = BUNDLE_DIR) -> list[str]:
+    """The bundled files that are neither boosters nor their records, and that the release also carries."""
+    return [n for n in bundle_files(bundle_dir) if not n.endswith((".ubj", *_RECORDS)) and n in assets]
+
+
 def _compare_other(pin_assets: dict[str, Any], bundle_dir: Path) -> list[Row]:
     """A row per bundled non-model file the release also carries: its bytes must be the release's."""
     rows = []
-    for name in bundle_files(bundle_dir):
-        if name.endswith((".ubj", *_RECORDS)) or name not in pin_assets:
-            continue
+    for name in _shared_tables(pin_assets, bundle_dir):
         row = Row(name, card="-", gate="-")
         sha = sha256_bytes((bundle_dir / name).read_bytes())
         row.booster = f"{sha[:12]} / {pin_assets[name]['sha256'][:12]}"
@@ -630,7 +633,7 @@ class UploadPlan:
 def plan_upload(
     manifest: dict[str, Any], digests: dict[str, str] | None = None, bundle_dir: Path = BUNDLE_DIR
 ) -> UploadPlan:
-    """Plan the re-upload: the bundled cards and gate records whose bytes are not the live MANIFEST's.
+    """Plan the re-upload: the bundled cards, gate records and tables whose bytes are not the live MANIFEST's.
 
     A card goes up only beside the booster it describes: a bundled booster the release does not serve
     (by its MANIFEST entry and, when ``digests`` is given, by the asset GitHub serves) refuses the whole
@@ -662,6 +665,9 @@ def plan_upload(
         for path in (bundle_dir / f"{stem}.card.json", bundle_dir / f"{stem}.gate.json"):
             if path.exists() and (assets.get(path.name) or {}).get("sha256") != sha256_bytes(path.read_bytes()):
                 files.append(path)
+    for name in _shared_tables(assets, bundle_dir):
+        if assets[name].get("sha256") != sha256_bytes((bundle_dir / name).read_bytes()):
+            files.append(bundle_dir / name)
     return UploadPlan(files, refused, manifest)
 
 
@@ -902,7 +908,9 @@ def _parser() -> argparse.ArgumentParser:
     c = sub.add_parser("check", help="compare the bundle with the pinned (or --live) release; exit 1 on a mismatch")
     c.add_argument("--live", action="store_true", help="read the release now instead of the pin (network)")
     sub.add_parser("snapshot", help="re-pin tools/cfb_release_cards.pin.json from the live release (network)")
-    u = sub.add_parser("upload", help="re-upload the bundle's cards and gate records (dry run unless --publish)")
+    u = sub.add_parser(
+        "upload", help="re-upload the bundle's cards, gate records and tables (dry run unless --publish)"
+    )
     u.add_argument("--publish", action="store_true", help="really upload: changes a public release (owner only)")
     u.add_argument(
         "--allow-card-shape-change",
@@ -963,7 +971,7 @@ def _upload(args: argparse.Namespace, runner: Runner) -> int:
     if plan.refused:
         return 1
     if not plan.files:
-        print(f"nothing to upload: every bundled card and gate record is already on {TAG}")
+        print(f"nothing to upload: every bundled card, gate record and table is already on {TAG}")
         return 0
     if not args.publish:
         print("dry run: nothing uploaded (the owner re-runs with --publish)")
