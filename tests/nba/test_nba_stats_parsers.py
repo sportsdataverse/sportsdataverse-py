@@ -313,3 +313,13 @@ def test_non_tabular_row_set_warns_and_preserves_empty_schema():
         result = parse_nba_stats_result_sets(raw, result_set=rs["name"])
     assert result.is_empty()
     assert result.schema == dict.fromkeys(expected.columns, pl.Utf8)
+
+
+def test_blank_header_slots_keep_their_recorded_values():
+    raw = _load("cap_leaguedashplayerstats_nba.json")
+    rs = raw["resultSets"][0]
+    original = parse_nba_stats_result_sets(raw, result_set=rs["name"])
+    rs["headers"][:2] = ["", " "]
+    parsed = parse_nba_stats_result_sets(raw, result_set=rs["name"])
+    assert parsed.columns[:2] == ["column_1", "column_2"]
+    assert parsed.rows() == original.rows()

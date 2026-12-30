@@ -732,7 +732,8 @@ def _possession_records(rows: list[dict], game_id: str, home_id: int, away_id: i
     # (record index, defense team, defense score delta, defense shot counts): see credit_defense_scoring
     carries: list[tuple[int, int, int, dict[str, int]]] = []
 
-    for events, is_sc, offense in groups:
+    for events, is_sc, group_offense in groups:
+        offense = group_offense
         end_home: int = events[-1]["_home"]
         end_away: int = events[-1]["_away"]
         # the row that ended the possession, for the next one's start type: a putback, not the

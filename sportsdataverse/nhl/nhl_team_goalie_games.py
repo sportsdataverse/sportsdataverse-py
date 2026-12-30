@@ -210,10 +210,14 @@ def _follow_shots(h: bool, on: dict[tuple[bool, int], np.ndarray], shots: list[t
 def _goalies_seen(p: pl.DataFrame) -> tuple[dict[int, list], dict[int, list]]:
     """``(second, home side, goalie)`` by game: who each play lists in either net, and who the league says faced a shot."""
     named: dict[int, list[tuple[int, bool, int]]] = {}
+    plays = p.filter(pl.col("event_type") != "CHANGE")
     for side, h in (("home", True), ("away", False)):
-        who = p.filter(pl.col("event_type") != "CHANGE").select(
-            "game_id", "game_seconds", pl.col(f"{side}_goalie_id").cast(pl.Int64)
-        )
+        # A stale chart entry at an empty-net attempt cannot restore the defending goalie.
+        present = pl.lit(True)
+        if "empty_net" in plays.columns:
+            defending = pl.col("event_team_abbr") == pl.col("away_abbr" if h else "home_abbr")
+            present = ~(pl.col("empty_net").cast(pl.Boolean) & defending).fill_null(False)
+        who = plays.filter(present).select("game_id", "game_seconds", pl.col(f"{side}_goalie_id").cast(pl.Int64))
         for g, t, i in who.drop_nulls().iter_rows():
             named.setdefault(g, []).append((t, h, i))
     faced: dict[int, list[tuple[int, bool, int]]] = {}

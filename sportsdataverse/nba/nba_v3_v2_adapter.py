@@ -1134,22 +1134,19 @@ def _pbpstats_int(value: Any, default: int = 0) -> int:
         The parsed ``int``, or ``default`` when ``value`` is ``None``/empty
         or not parseable.
     """
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return int(value)
     if isinstance(value, int):
-        return value
-    text = str(value).strip()
+        return int(value)  # also normalize booleans
+    text = "" if value is None else str(value).strip()
     if not text:
         return default
     try:
         return int(text)
     except ValueError:
         try:
-            return int(float(text))
+            number = float(text)
         except ValueError:
             return default
+        return int(number) if number.is_integer() else default
 
 
 def _to_pbpstats_stats_nba_rows(v2_df: pl.DataFrame) -> list[dict[str, Any]]:

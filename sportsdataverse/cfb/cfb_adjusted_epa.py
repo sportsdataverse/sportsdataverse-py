@@ -216,7 +216,8 @@ def _prepare(
     missing = [c for c in required if c not in df.columns]
     if missing:
         raise KeyError(f"cfb_adjusted_epa: plays is missing required columns {missing}")
-    base = df.filter(pl.col("EPA").is_not_null() & ((pl.col("pass") == 1) | (pl.col("rush") == 1))).with_columns(
+    # NaN is non-null in Polars and would poison both counts and the ridge fit.
+    base = df.filter(pl.col("EPA").is_finite() & ((pl.col("pass") == 1) | (pl.col("rush") == 1))).with_columns(
         pos_team_id=pl.col("pos_team_id").cast(pl.Utf8),
         def_pos_team_id=pl.col("def_pos_team_id").cast(pl.Utf8),
         game_id=pl.col("game_id").cast(pl.Utf8),

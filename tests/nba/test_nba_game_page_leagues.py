@@ -676,3 +676,11 @@ def test_live_mbb_game_keeps_one_sided_boxes(monkeypatch: pytest.MonkeyPatch) ->
     assert frames["player_box"]["team_id"].to_list() == [258] * 11
     assert frames["team_game_rates"].is_empty()
     assert frames["player_game_rates"].is_empty()
+
+
+def test_season_text_still_supplies_regulation(monkeypatch: pytest.MonkeyPatch) -> None:
+    final = _final(monkeypatch, "wnba", "summary_wnba.json")
+    final.pop("format", None)
+    year = final["header"]["season"]["year"]
+    final["header"]["season"]["year"] = str(year)
+    assert gp._payload_regulation(final, "wnba") == 4

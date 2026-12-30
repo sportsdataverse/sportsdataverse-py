@@ -14,6 +14,7 @@ import polars as pl
 import pytest
 import requests
 
+from sportsdataverse._common_espn_player_stats import _coerce_int
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import AssetFetchError
 from tests.codegen.test_runtime_errors import _route
@@ -54,6 +55,17 @@ def test_stat_pivot_matches_every_stat_in_the_capture(monkeypatch):
         col = underscore(f"{cat}_{stat['name']}")
         assert df.schema[col] == pl.Float64, col
         assert df[col][0] == pytest.approx(float(stat["value"])), col
+
+
+def test_wbb_regular_season_uses_the_core_node_appearance_rate(monkeypatch):
+    """Replay the shared NBA core-v2 stat node to verify routing and the per-game pivot."""
+    from sportsdataverse.wbb.wbb_player_stats import espn_wbb_player_stats
+
+    calls = _serve(monkeypatch)
+    row = espn_wbb_player_stats(1966, 2024).row(0, named=True)
+    assert calls[0].endswith("/womens-college-basketball/seasons/2024/types/2/athletes/1966/statistics/")
+    assert (row["offensive_points"], row["general_games_played"]) == (1822.0, 71.0)
+    assert row["offensive_avg_points"] == pytest.approx(1822 / 71, abs=1e-6)
 
 
 def test_stat_pivot_takes_value_not_display_value(monkeypatch):
@@ -146,3 +158,9 @@ def test_team_logo_uses_first_available_link():
     assert expected["team_logo_href"] == team["logos"][0]["href"]
     team["logos"][:0] = [None, {}]
     assert _extract_team_meta(team) == expected
+
+
+def test_integral_stat_parser_preserves_precision_and_bounds() -> None:
+    assert _coerce_int("9007199254740993.0") == 9007199254740993
+    for invalid in ("1.01", 1.5, float("inf"), "NaN", True, 2**63):
+        assert _coerce_int(invalid) is None

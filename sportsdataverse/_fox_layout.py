@@ -25,6 +25,8 @@ from collections.abc import Sequence
 
 import polars as pl
 
+from sportsdataverse.dl_utils import _unique_column_names
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -139,9 +141,11 @@ def _table_rows(tbl: dict | None, extra: dict | None = None) -> list[dict]:
     if not tbl:
         return []
     headers = _headers(tbl)
-    names = [_clean(h) if h not in (None, "") else f"v{i}" for i, h in enumerate(headers)]
+    names = _unique_column_names([_clean(h) if h not in (None, "") else f"v{i}" for i, h in enumerate(headers)])
     out: list[dict] = []
     for r in tbl.get("rows", []) or []:
+        if not isinstance(r, dict):
+            continue
         cells = _cells(r.get("columns"))
         row = dict(extra)
         row.update(zip(names, cells, strict=False))

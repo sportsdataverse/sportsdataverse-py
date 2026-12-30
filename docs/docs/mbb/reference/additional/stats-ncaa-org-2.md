@@ -1274,7 +1274,7 @@ read from; `lineup_stats_bucket` handles a single already-folded event.
 
 **Returns**
 
-One `LineupStatSet` per distinct lineup (`_bucket_key`), in first-seen order, with `doc_count` set to that lineup's event count.
+One `LineupStatSet` per distinct lineup (`_bucket_key`), in first-seen order, with `doc_count` set to that lineup's event count. An exact replay of an interval contributes once.
 
 **Example**
 

@@ -46,6 +46,8 @@ _ROUTE_FLAGS = {
 
 
 def _date_chunks(start: str, end: str, days: int = 7) -> list[tuple[str, str]]:
+    if days < 1:
+        raise ValueError("chunk_days must be positive")
     s, e = date.fromisoformat(start), date.fromisoformat(end)
     out: list[tuple[str, str]] = []
     cur = s
@@ -117,8 +119,8 @@ def _translate_filters(filters: dict) -> dict:
         elif key in _SCALAR_FILTERS:
             out[_SCALAR_FILTERS[key]] = val
         elif key in _LIST_FILTERS:
-            ids = val if isinstance(val, (list, tuple)) else [val]
-            out[_LIST_FILTERS[key]] = [str(i) for i in ids]
+            ids = val if isinstance(val, (list, tuple, set)) else [val]
+            out[_LIST_FILTERS[key]] = [str(i) for i in ids if i is not None and i != ""]
         else:
             out[key] = val
     return out

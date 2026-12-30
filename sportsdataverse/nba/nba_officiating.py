@@ -711,11 +711,11 @@ def parse_nba_referee_assignments(
     """Parse NBA referee assignment payload into tidy DataFrames.
 
     Parses the raw referee assignment JSON from official.nba.com into two related
-    tables: officials (long format, one row per game × filled crew slot -- an empty
+    tables: officials (long format, one row for each filled crew slot in each game -- an empty
     slot yields no row) and replay center (one row per replay-center official per
     date per league; the feed ties these to a date, not a game, so there is no game key).
 
-    The ``crew_position`` column contains the feed's slot order (1–4); slot 1 is
+    The ``crew_position`` column contains the feed's slot order (1-4); slot 1 is
     inferred to be the crew chief from that order, as the NBA does not label roles
     in the API. The ``season`` column converts the feed's format ``<type digit><START year>``
     to an END year: START+1 for NBA/G-League (two-calendar-year seasons) and START
@@ -819,15 +819,13 @@ def _assignment_day(date: str | _dt.date) -> str:
 
 def _valid_assignment_block(block: object) -> bool:
     """Distinguish a no-game league from an error envelope or an unrecognized feed."""
-    if block == _NO_RECORD_BLOCK:
-        return True
-    if not isinstance(block, dict):
-        return False
+    if not isinstance(block, dict) or block == _NO_RECORD_BLOCK:
+        return block == _NO_RECORD_BLOCK
     for key in ("Table", "Table1"):
         table = block.get(key)
         if not isinstance(table, dict) or not isinstance(table.get("rows"), list):
             return False
-        if not all(isinstance(row, dict) for row in table["rows"]):
+        if any(not isinstance(row, dict) for row in table["rows"]):
             return False
     # Numeric game IDs may need padding, but normalized IDs must be ten digits.
     if not all(re.fullmatch(r"\d{10}", _l2m_gid(row.get("game_id")) or "") for row in block["Table"]["rows"]):
@@ -854,7 +852,7 @@ def nba_referee_assignments(
 
     Retrieves one league's referee crew assignments and replay-center officials for a
     date: NBA, G-League or WNBA, picked by ``league`` (``raw=True`` returns all three
-    leagues' blocks). The ``crew_position`` column (1–4) represents the feed's slot
+    leagues' blocks). The ``crew_position`` column (1-4) represents the feed's slot
     order; slot 1 is inferred to be the crew chief. The ``season`` column converts
     from the feed's format to an END year: START+1 for NBA/G-League
     (two-calendar-year seasons) and START unchanged for WNBA.

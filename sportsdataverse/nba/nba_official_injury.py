@@ -40,6 +40,7 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from zoneinfo import ZoneInfo
 
 import polars as pl
 
@@ -288,6 +289,8 @@ def _finish(rows: list[dict[str, Any]], report_time: dt.datetime | None) -> pl.D
     last: dict[str, str] = {}
     for r in rows:
         c = r["cells"]
+        if c.get("game_date") and c["game_date"] != last.get("game_date"):
+            last.clear()  # no team, matchup or tip time carries into a different slate
         if "matchup" in c and "team" not in c:
             last.pop("team", None)  # a new game restarts the team
         for k in _CARRY:
@@ -297,7 +300,7 @@ def _finish(rows: list[dict[str, Any]], report_time: dt.datetime | None) -> pl.D
                 c[k] = last.get(k)
         parts = sorted(r["frags"] + ([(r["top"], c["reason"])] if c.get("reason") else []))
         c["reason"] = " ".join(t for _, t in parts) or None
-        out.append({col: c.get(col) for col in _SCHEMA if col not in ("report_datetime",)})
+        out.append({col: c.get(col) for col in _SCHEMA if col != "report_datetime"})
     if not out:
         return pl.DataFrame(schema=_SCHEMA)
     df = pl.DataFrame(out, schema={k: pl.Utf8 for k in _SCHEMA if k != "report_datetime"})
@@ -481,8 +484,6 @@ def _fetch_report(
 
 
 def _now_eastern() -> dt.datetime:
-    from zoneinfo import ZoneInfo
-
     return dt.datetime.now(ZoneInfo("America/New_York")).replace(tzinfo=None)
 
 

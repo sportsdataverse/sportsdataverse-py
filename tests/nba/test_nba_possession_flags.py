@@ -269,3 +269,13 @@ def test_unknown_lineup_never_passes_the_starters_clause() -> None:
     out = add_possession_flags(blind, pbp)
     assert out["is_garbage_time"].sum() == 0
     assert out["is_transition"].sum() == OBSERVED["wnba_2025"][2]
+
+
+def test_missing_opener_does_not_borrow_a_prior_period_clock() -> None:
+    from sportsdataverse.nba.nba_possession_flags import _change_clock
+
+    poss, _ = _load("nba_2021_0022000983")
+    partial = poss.filter(~((pl.col("period") == 2) & (pl.col("number_in_period") == 1)))
+    second = _change_clock(partial).filter(pl.col("period") == 2).row(0, named=True)
+    assert second["number_in_period"] == 2
+    assert second["_ball_clock"] == second["start_seconds_remaining"] > 0

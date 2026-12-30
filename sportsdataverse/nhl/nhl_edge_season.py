@@ -610,7 +610,12 @@ def nhl_edge_season(
     .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
     _, text = _check(season, kind, game_type)
-    ids = nhl_edge_season_ids(season, kind, game_type=game_type) if player_ids is None else [int(i) for i in player_ids]
+    # A traded player can appear on both club lists. Read each page only once.
+    ids = (
+        nhl_edge_season_ids(season, kind, game_type=game_type)
+        if player_ids is None
+        else list(dict.fromkeys(int(i) for i in player_ids))
+    )
     pages = {i: {p: _page(p, i, text, game_type, sleep_seconds) for p in EDGE_SEASON_PAGES[kind]} for i in ids}
     out = nhl_edge_season_rows(pages, season, kind, game_type=game_type)
     return out.to_pandas() if return_as_pandas else out

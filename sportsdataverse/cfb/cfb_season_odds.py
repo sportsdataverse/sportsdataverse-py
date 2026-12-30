@@ -180,7 +180,8 @@ def _odds_schedule(schedule: pl.DataFrame, as_of_date: datetime.date | None) -> 
     # Re-key the engine on ESPN team_id (Utf8) so it aligns with ratings.team_id -- the
     # schedule ships numeric home_id/away_id alongside the display names.
     # (id_text, not cast(Utf8): a float id must read "401", never "401.0".)
-    schedule = schedule.with_columns(
+    # A replayed schedule row must not award a second result or a second simulation draw.
+    schedule = schedule.unique(maintain_order=True).with_columns(
         id_text(schedule, "home_id").alias("home_team"),
         id_text(schedule, "away_id").alias("away_team"),
     )
