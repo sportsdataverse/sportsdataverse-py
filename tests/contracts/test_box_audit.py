@@ -395,3 +395,67 @@ def test_step_summary_retains_verified_game_impact(tmp_path):
     qa.review(tmp_path, "ESPN mbb", "team", data.slice(1), data, ["team_score"])
     lines = summarize(tmp_path)
     assert "| ESPN mbb | team | 1 | 0 | 1 | 0 | 1 |" in lines
+
+
+def test_measured_differences_preserve_opposing_errors_with_zero_net(weekly_difference):
+    one = weekly_difference.head(1)
+    reverse = one.with_columns(rebuilt=pl.col("official"), official=pl.col("rebuilt"))
+    unknown = one.with_columns(kind=pl.lit("unreported_rebuilt"), rebuilt=pl.lit(None, dtype=pl.String))
+    movement = box_audit_summary._movement(pl.concat([one, reverse, unknown]))
+    assert movement == {"team_score": dict(above=1, below=1, net=0, absolute=2, largest=1)}
+    assert not box_audit_summary._movement(unknown)
+    lines = box_audit_summary._differences("NBA", "team", {"bad|label": movement["team_score"]})
+    assert "(see details)" in lines[0] and "bad" not in lines[0]
+
+
+def test_single_game_summary_keeps_signed_direction(tmp_path):
+    data = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    shifted = pl.concat([data.head(1).with_columns(team_score=pl.col("team_score") - 3), data.slice(1)])
+    qa.review(tmp_path, "ESPN wbb", "team", shifted, data, ["team_score"])
+    assert "| ESPN wbb | team | team_score | 0 | 1 | -3 | 3 | 3 |" in summarize(tmp_path)
+
+
+def test_opposing_player_gaps_are_grouped_by_game_side_and_stat(tmp_path):
+    data = (
+        pl.read_parquet(FIX / "nba_player_box.parquet")
+        .filter(~pl.col("did_not_play"))
+        .select("game_id", "team_id", player_id=pl.col("athlete_id"), points=pl.col("points").cast(pl.Int64))
+    )
+    side = data.filter(pl.col("points") > 2)
+    side = side.filter((pl.col("game_id") == side["game_id"][0]) & (pl.col("team_id") == side["team_id"][0])).head(3)
+    assert side.height == 3
+    rebuilt = side.with_columns(points=pl.col("points") + pl.Series([1, -1, 0]))
+    qa.review(tmp_path, "ESPN nba", "player", rebuilt, side, ["points"])
+    rows = pl.read_parquet(tmp_path / "ESPN nba-player.parquet")
+    assert box_audit_summary._offsets(rows) == dict(
+        games=1, sides=1, fully_offset=1, partially_offset=0, player_differences=2
+    )
+    with pytest.raises(ValueError, match="repeated player measurement"):
+        box_audit_summary._offsets(pl.concat([rows, rows]))
+    assert "| ESPN nba | 1 | 1 | 1 | 0 | 2 |" in summarize(tmp_path)
+    for key in ("game_id", "team_id", "stat"):
+        changed = rows.tail(1).with_columns(pl.lit("other").alias(key))
+        assert not box_audit_summary._offsets(pl.concat([rows.head(1), changed], how="vertical_relaxed"))["games"]
+    partial = side.with_columns(points=pl.col("points") + pl.Series([1, -2, 0]))
+    diff = qa.audit(partial, side, ["points"], player=True)
+    assert box_audit_summary._offsets(diff)["partially_offset"] == 1
+
+
+def test_json_summary_retains_partial_evidence_without_overwriting_it(tmp_path, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    qa.review(tmp_path, "ESPN nba", "team", data.slice(1), data, ["team_score"])
+    report = tmp_path / "receipt.json"
+    args = [str(tmp_path), "--json-out", str(report)]
+    assert box_audit_summary.main([*args, "--require-complete"]) == 2
+    saved = report.read_bytes()
+    result = json.loads(saved)
+    assert result["version"] == 1 and result["complete"] is False
+    assert (result["checked"], result["unverified"], result["affected"], result["findings"]) == (1, 18, 1, 1)
+    assert result["levels"]["ESPN wbb-player"] == {"verified": False}
+    table = result["levels"]["ESPN nba-team"]
+    assert table["verified"] and table["impact"]["missing_rows"] == 1
+    assert not table["opposing"] and not table["differences"]
+    assert table["official"] == data.height and table["rebuilt"] == data.height - 1
+    qa.review(tmp_path, "ESPN nba", "team", data, data, ["team_score"])
+    assert box_audit_summary.main(args) == 2 and report.read_bytes() == saved

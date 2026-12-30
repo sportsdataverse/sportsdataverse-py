@@ -336,3 +336,36 @@ def test_pitch_identity_and_split_cannot_hide_behind_pitch_totals(damage, proble
         first["details"].update(isBall=True, isStrike=False, code="B")
         first["details"]["call"]["code"] = "B"
     assert problem in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    ("damage", "message"),
+    [
+        ("action", "action index"),
+        ("duplicate_action", "action index"),
+        ("runner", "runner index"),
+        ("event", "Unlinked runner"),
+        ("flag", "out marker disagrees"),
+        ("number", "out number"),
+        ("count", "out count"),
+    ],
+)
+def test_invalid_runner_or_action_reference_is_localized(damage, message):
+    feed, pitches = _capture()
+    first = feed["liveData"]["plays"]["allPlays"][0]
+    runner = first["runners"][0]
+    if damage == "action":
+        first["actionIndex"].append(first["pitchIndex"][0])
+    elif damage == "duplicate_action":
+        first["actionIndex"].append(first["actionIndex"][-1])
+    elif damage == "runner":
+        first["runnerIndex"].clear()
+    elif damage == "event":
+        runner["details"]["playIndex"] = len(first["playEvents"])
+    elif damage == "flag":
+        runner["movement"]["isOut"] = False
+    elif damage == "count":
+        first["count"]["outs"] = 4
+    else:
+        runner["movement"]["outNumber"] = 2
+    assert f"{message} at plate appearance 0" in _invalid_source(feed, pitches)

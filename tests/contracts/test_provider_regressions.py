@@ -2,6 +2,7 @@
 
 from tools.hooks.run_provider_regressions import (
     ARCHIVE,
+    CAPTURE_SUITES,
     PWHL,
     BASKETBALL,
     RUNTIME,
@@ -81,6 +82,7 @@ def test_provider_regression_suite_is_complete_and_present():
         + WBB_EXPORTS
         + NHL_SCORING
         + FEED_REPLAY
+        + tuple(test for suite in CAPTURE_SUITES.values() for test in suite)
         + SHARED_BODIES
         + HOCKEYTECH
         + MAIN_HISTORY
@@ -168,3 +170,22 @@ def test_shared_body_pins_follow_owners_former_copies_and_guard_changes():
     paths = [module.replace(".", "/") + ".py" for module in modules]
     for path in (*paths, "tests/_body_key.py", *SHARED_BODIES):
         assert "tests/test_shared_private_bodies.py" in selected_tests([path]), path
+
+
+def test_recent_provider_changes_replay_their_real_capture_suites():
+    shared = selected_tests(["sportsdataverse/_league_feeds.py"])
+    for source, test in (
+        ("soccer/fifa_parsers.py", "soccer/test_soccer_provider_identity.py"),
+        ("soccer/spadl_wyscout.py", "soccer/test_soccer_spadl.py"),
+        ("f1/f1_extra.py", "f1/test_f1.py"),
+        ("racing/indycar_parsers.py", "test_motorsport_timing_keys.py"),
+        ("sumo/sumo_runtime.py", "test_racing_and_combat_captures.py"),
+        ("lacrosse/nll_runtime.py", "test_field_provider_keys.py"),
+        ("rugby/world_rugby_parsers.py", "test_volleyball_and_rugby_captures.py"),
+        ("volleyball/mlv_runtime.py", "test_volleyball_and_rugby_captures.py"),
+    ):
+        path, target = "sportsdataverse/" + source, "tests/" + test
+        assert (ROOT / path).is_file()
+        assert selected_tests([path, path]).count(target) == 1
+        assert selected_tests([target]).count(target) == 1
+        assert shared.count(target) == 1

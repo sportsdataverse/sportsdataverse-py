@@ -12,7 +12,7 @@ per-sport wrappers import from here and keep their own public signatures.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Protocol, Union
+from typing import TYPE_CHECKING, Protocol
 
 import polars as pl
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 # Basketball rating and stats callbacks use the default Polars backend.
 # Some callers normalize single years before passing them to a loader.
-SeasonLoader = Callable[[Union[int, list[int]]], pl.DataFrame]
+SeasonLoader = Callable[[int | list[int]], pl.DataFrame]
 SeasonListLoader = Callable[[list[int]], pl.DataFrame]
 
 

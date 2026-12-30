@@ -375,3 +375,24 @@ def test_partial_goalie_rows_retain_a_diagnostic_without_relaxing_review(tmp_pat
     assert len(result["sample"]) == 10 and result["sample"][0]["input_row"] == 0
     with pytest.raises(ValueError):
         review(file, "goalie", 2024, 2)
+
+
+@pytest.mark.parametrize("kind", ["team", "skater"])
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("speed_bursts_20", None, "top_speed has incomplete"),
+        ("shots_90_to_100_mph", None, "top_shot_speed has incomplete"),
+        ("top_speed", None, "top_speed has incomplete"),
+        ("top_speed", 26.0, "speed_bursts_18 exceeds"),
+        ("top_shot_speed", 110.0, "shots_70_to_80_mph exceeds"),
+    ],
+)
+def test_speed_band_coverage_and_units(kind, field, value, message, tmp_path):
+    _, rows = _season(kind)
+    path = tmp_path / "edge.parquet"
+    if field == "top_shot_speed":
+        rows = rows.with_columns(pl.lit(None, dtype=rows.schema["avg_shot_speed"]).alias("avg_shot_speed"))
+    rows.with_columns(pl.lit(value, dtype=rows.schema[field]).alias(field)).write_parquet(path)
+    with pytest.raises(ValueError, match=message):
+        review(path, kind, 2024, 2)

@@ -386,7 +386,7 @@ def summarize(frame: pl.DataFrame) -> dict[str, int]:
         raise ValueError("Each roster row needs exactly one match method or unmatched reason")
     if "espn_athlete_id" in frame.columns and frame.filter(matched != pl.col("espn_athlete_id").is_not_null()).height:
         raise ValueError("Match methods and ESPN athlete IDs disagree")
-    counts = {k: 0 for k in (*MATCH_METHODS, *UNMATCHED_REASONS)}
+    counts = dict.fromkeys((*MATCH_METHODS, *UNMATCHED_REASONS), 0)
     for col, labels in (("match_method", MATCH_METHODS), ("unmatched_reason", UNMATCHED_REASONS)):
         for key, n in frame.drop_nulls(col).group_by(col).agg(pl.len()).iter_rows():
             if key not in labels:

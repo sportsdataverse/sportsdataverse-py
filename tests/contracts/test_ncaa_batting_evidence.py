@@ -208,3 +208,25 @@ def test_partial_rbi_cannot_hide_a_missing_runner(troy):
     result = _evidence(bad, rebuilt, official)["run_evidence"]
     assert result["play_totals"]["rbi"] is None and result["play_totals"]["r"] > 0
     assert result["issues"] == {"invalid_rbi": 1, "runner_count": 1}
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "issue"),
+    [
+        ("outs_on_play", 4, "invalid_outs"),
+        ("outs_on_play", 0, "missing_batter_out"),
+        ("is_double_play", True, "double_play_outs"),
+        ("is_hit", True, "hit_marker"),
+        ("count_balls", 4, "invalid_pitch_count"),
+        ("count_strikes", None, "invalid_pitch_count"),
+    ],
+)
+def test_outcomes_identify_damaged_strikeout(troy, field, value, issue):
+    plays, rebuilt, official = troy
+    assert not _evidence(*troy)["outcome_evidence"]["issues"]
+    changed = plays.with_columns(
+        pl.when(pl.col("play_number") == 4).then(pl.lit(value)).otherwise(pl.col(field)).alias(field)
+    )
+    report = _evidence(changed, rebuilt, official)["outcome_evidence"]
+    assert report["issues"] == {issue: 1}
+    assert report["play_number_sample"] == [4]

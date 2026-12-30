@@ -62,36 +62,39 @@ def findings(text: str) -> collections.Counter[str]:
     return counts
 
 
-def changes(base: str) -> Iterator[str]:
-    files = (
+def changes(base: str, head: str = "HEAD") -> Iterator[str]:
+    """Read both snapshots by object ID. Renames remove one path and add another."""
+    start, end = _commit(base), _commit(head)
+    fields = (
         subprocess.check_output(
             [
                 "git",
                 "diff",
                 "--no-renames",
-                "--diff-filter=AM",
-                "--name-only",
+                "--diff-filter=AMDT",
+                "--name-status",
                 "-z",
-                base,
-                "HEAD",
+                start,
+                end,
                 "--",
                 "sportsdataverse",
             ]
         )
         .decode()
-        .split("\0")
+        .split("\0")[:-1]
     )
-    for name in sorted(filter(None, files)):
+    for status, name in zip(fields[::2], fields[1::2], strict=True):
         if not name.endswith(".py"):
             continue
-        previous = subprocess.run(["git", "show", f"{base}:{name}"], capture_output=True)
-        if previous.returncode and subprocess.check_output(["git", "ls-tree", base, "--", name]):
-            raise RuntimeError(f"Cannot read {name} at {base}")
-        before = findings(previous.stdout.decode("utf-8-sig"))
-        after = findings(subprocess.check_output(["git", "show", f"HEAD:{name}"]).decode("utf-8-sig"))
+        before = collections.Counter() if status == "A" else _file_findings(start, name)
+        after = collections.Counter() if status == "D" else _file_findings(end, name)
         for sign, delta in (("+", after - before), ("-", before - after)):
             for label, count in sorted(delta.items()):
                 yield f"{sign} {name} | {label} ({count})"
+
+
+def _file_findings(commit: str, name: str) -> collections.Counter[str]:
+    return findings(subprocess.check_output(["git", "show", f"{commit}:{name}"]).decode("utf-8-sig"))
 
 
 Inventory = collections.Counter[tuple[str, str, str]]

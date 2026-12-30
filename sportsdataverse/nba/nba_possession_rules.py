@@ -676,16 +676,15 @@ def _make_ends_possession_1_foul(ctx: EventContext, i: int, foul_idx: int) -> bo
     if len(other_makes) == 1 and len(ft11) == 1:
         shooter = rows[ft11[0]].get("person_id")
         return shooter != rows[other_makes[0]].get("person_id") and shooter == row.get("person_id")
-    elif ft11:
+    if ft11:
         return any(rows[j].get("team_id") == shooter_team for j in ft11)
-    else:
-        for j in co:
-            r = rows[j]
-            sub = _norm(r.get("sub_type"))
-            if (r.get("event_type") or "") == "turnover" and sub in ("lane violation", "offensive goaltending"):
-                return True
-            if (r.get("event_type") or "") == "violation" and sub == "double lane":
-                return True
+    for j in co:
+        r = rows[j]
+        sub = _norm(r.get("sub_type"))
+        if (r.get("event_type") or "") == "turnover" and sub in ("lane violation", "offensive goaltending"):
+            return True
+        if (r.get("event_type") or "") == "violation" and sub == "double lane":
+            return True
     return False
 
 

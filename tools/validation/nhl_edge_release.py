@@ -88,6 +88,32 @@ def _shot_locations(row: dict, entity: int, kind: EdgeKind) -> None:
         raise ValueError(f"{entity}: impossible unclassified shots or goals")
 
 
+def _speed_bands(row: dict, entity: int) -> None:
+    """Band labels use mph. Reported peaks use km/h, rounded to 3 or 4 decimals."""
+    for peak, precision, bands in (
+        ("top_speed", 3, (("speed_bursts_18", 18), ("speed_bursts_20", 20), ("speed_bursts_22", 22))),
+        (
+            "top_shot_speed",
+            4,
+            (
+                ("shots_70_to_80_mph", 70),
+                ("shots_80_to_90_mph", 80),
+                ("shots_90_to_100_mph", 90),
+                ("shots_over_100_mph", 100),
+            ),
+        ),
+    ):
+        value = row[peak]
+        if value is None and all(row[col] is None for col, _ in bands):
+            continue
+        if value is None or any(row[col] is None for col, _ in bands):
+            raise ValueError(f"{entity}: {peak} has incomplete bands")
+        # A peak does not establish a qualifying burst, so only test positive counts.
+        for col, mph in bands:
+            if row[col] and value + 0.5 * 10 ** (-precision) < mph * 1.609344:
+                raise ValueError(f"{entity}: {col} exceeds {peak}")
+
+
 def _movement(row: dict, entity: int, kind: EdgeKind) -> None:
     """Test only related measurements. Unclassified ice time can leave a positive distance residual."""
     for lower, upper in (
@@ -186,6 +212,7 @@ def _check_entity(row: dict, entity: int, kind: EdgeKind, season: int, game_type
             raise ValueError(f"{entity}: inconsistent team points")
     if kind != "goalie":
         _movement(row, entity, kind)
+        _speed_bands(row, entity)
     _shot_locations(row, entity, kind)
 
 
