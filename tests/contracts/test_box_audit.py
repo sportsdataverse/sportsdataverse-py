@@ -557,3 +557,29 @@ def test_linked_differences_require_both_levels_and_exact_stat():
     assert result["examples"][0]["residual"] == 1 and result["examples"][0]["player_gap"] == 0
     assert not box_audit_summary._linked(teams, players.clear())
     assert not box_audit_summary._linked(teams.with_columns(stat=pl.lit("fga")), players)
+
+
+def test_detail_exclusivity_respects_companion_diagnostics(weekly_difference):
+    keys = ["game_id", "team_id"]
+    row = weekly_difference.head(1)
+
+    def kind(tag):
+        return row.with_columns(
+            kind=pl.lit(tag), stat=pl.lit(None, dtype=pl.String) if tag.endswith(("_row", "_key")) else pl.col("stat")
+        )
+
+    def check(*rows):
+        qa._weekly_consistency(pl.concat(rows), keys, "NBA")
+
+    with pytest.raises(ValueError, match="repeated"):
+        check(row, row)
+    with pytest.raises(ValueError, match="conflicting"):
+        check(row, kind("unreported_rebuilt"))
+    with pytest.raises(ValueError, match="excluded"):
+        check(row, kind("duplicate_official_key"))
+    with pytest.raises(ValueError, match="structural"):
+        check(kind("missing_official_row"), kind("missing_rebuilt_row"))
+    check(kind("duplicate_rebuilt_key"), kind("duplicate_official_key"))
+    check(kind("missing_official_row"), kind("invalid_count"))
+    check(kind("invalid_official_key"), kind("invalid_official_key"))
+    check(kind("unreported_official"), kind("invalid_count"))

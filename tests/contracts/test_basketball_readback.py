@@ -944,3 +944,31 @@ def test_untrusted_assist_is_excluded(tmp_path, field, reason):
     assert result["reasons"][reason] == 1 and result["credited"] == 103
     assert result["gaps"]["partial"] == 1
     assert _assist_credits(data, players.drop("assists"))["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_attempt_fields_allow_college_missed_values(tmp_path, league):
+    plan, schedule, root = _bundle(tmp_path, league)
+    assert not audit(plan, schedule, root)["shot_flags"]["rows"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("is_field_goal", None, "unknown"),
+        ("is_free_throw", True, "shot_family"),
+        ("is_missed_shot", True, "outcome"),
+        ("points_attempted", 1, "attempt"),
+        ("scoring_play", False, "marker"),
+        ("score_value", 0, "credit"),
+    ],
+)
+def test_shot_disagreements_preserve_event_keys(field, value, reason):
+    from tools.validation.basketball_readback import _shot_flags
+
+    play = pl.read_parquet(CAPTURE / "wbb_pbp.parquet").filter("is_made_shot").head(1)
+    bad = play.with_columns(pl.lit(value, dtype=play.schema[field]).alias(field))
+    result = _shot_flags(bad)
+    assert result["rows"] == result["reasons"][reason] == 1
+    assert result["sample"][0]["id"] == play["id"][0]
+    assert _shot_flags(bad.drop("points_attempted"))["status"] == "unavailable"

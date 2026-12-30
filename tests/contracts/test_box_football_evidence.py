@@ -276,3 +276,31 @@ def test_related_pass_evidence_retains_credit_scope_and_missing_rows(plays, tmp_
     with pytest.raises(SystemExit) as exit_error:
         main([str(tmp_path)])
     assert exit_error.value.code == 2
+
+
+def test_receiving_trace_reproduces_only_known_credit_total(plays, tmp_path, capsys):
+    from tools.validation.box_audit import review
+    from tools.validation.box_football_evidence import main
+
+    _, box = espn_nfl_box(plays)
+    official = box.with_columns(rec_yards=pl.col("rec_yards") * 2)
+    review(tmp_path, "ESPN NFL players", "player", box, official, ["rec_yards"])
+    path = tmp_path / "plays.parquet"
+    for frame, state in [
+        (plays, "reproduced"),
+        (plays.reverse(), "reproduced"),
+        (plays.with_columns(yds_receiving=pl.lit(2)), "changed_input"),
+        (plays.with_columns(yds_receiving=pl.lit(None)), "incomplete"),
+        (plays.drop("game_id"), "unavailable"),
+        (plays.with_columns(completion=pl.lit(False)), "unavailable"),
+        (plays.drop("penalty_no_play"), "reproduced_with_warnings"),
+    ]:
+        frame.write_parquet(path)
+        assert main([str(tmp_path), "--plays", str(path)]) == 0
+        (case,) = json.loads(capsys.readouterr().out)["cases"]
+        (trace,) = case["play_traces"]
+        assert trace["state"] == state
+        assert trace["expected_rebuild"] == 13 and trace["player_id"] == 4430878
+        assert case["net"] == -13
+        if state == "reproduced":
+            assert trace["evidence"]["counted"]["sample"][0]["play_id"] == 40187265686

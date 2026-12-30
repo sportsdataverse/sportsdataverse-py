@@ -168,6 +168,54 @@ def _minor_plays(feed: dict) -> None:
             raise ValueError(f"excess_outs_{i}")
         if rbi > runs:
             raise ValueError(f"rbi_above_runs_{i}")
+    _minor_events(live["plays"]["allPlays"])
+
+
+def _minor_events(plays: list[dict]) -> None:
+    """A projected feed retains original play indices, even when event bodies are absent."""
+    for i, play in enumerate(plays):
+        kind = play["result"].get("eventType")
+        if not isinstance(kind, str) or not kind.strip():
+            raise ValueError(f"missing_result_{i}")
+        batter = play["matchup"]["batter"]["id"]
+        linked = False
+        seen: set[tuple] = set()
+        terminal: set[int] = set()
+        for row in play["runners"]:
+            detail, move = row["details"], row["movement"]
+            runner = detail["runner"]["id"]
+            event = detail.get("eventType")
+            if not isinstance(event, str) or not event.strip():
+                raise ValueError(f"missing_runner_event_{i}")
+            index = detail.get("playIndex")
+            if type(index) is not int or index < 0:
+                raise ValueError(f"invalid_runner_index_{i}")
+            key = (runner, index, event, move["end"])
+            if key in seen:
+                raise ValueError(f"repeated_runner_movement_{i}")
+            seen.add(key)
+            if move["isOut"] or move["end"] == "score":
+                if runner in terminal:
+                    raise ValueError(f"repeated_terminal_runner_{i}")
+                terminal.add(runner)
+            linked |= runner == batter and event == kind
+        # Pickoffs and other runner-only results do not always charge the batter.
+        if not linked and kind in {
+            "single",
+            "double",
+            "triple",
+            "home_run",
+            "walk",
+            "intent_walk",
+            "hit_by_pitch",
+            "field_out",
+            "force_out",
+            "strikeout",
+            "grounded_into_double_play",
+            "sac_bunt",
+            "sac_fly",
+        }:
+            raise ValueError(f"unlinked_batter_event_{i}")
 
 
 def _minor_batters(feed: dict) -> dict[str, Any]:
