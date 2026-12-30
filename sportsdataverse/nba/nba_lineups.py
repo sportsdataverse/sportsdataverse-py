@@ -1197,7 +1197,7 @@ def _lineups_around_untimed_periods(
         lineups = _walk_untimed_period(plays, names, teams)
         if not lineups:
             return empty
-        walked += lineups
+        walked += [row | {"order_index": row["order_index"] if has_order else None} for row in lineups]
         order += [r["_row"] for r in plays]
     placed = _rotation_lineup_frame(timed, has_order, *fives)
     return pl.concat([placed, pl.DataFrame(walked, schema=LINEUPS_SCHEMA)])[np.argsort(order)]

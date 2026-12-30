@@ -156,6 +156,18 @@ def test_the_rotation_opens_an_overtime_whose_starter_has_no_play(gid: str) -> N
         assert set(lineups.filter(OVERTIME).select(SLOTS).row(0)) == {opening[s] for s in SLOTS}
 
 
+def test_rotation_lineups_around_a_clockless_overtime_keep_the_rows_of_the_frame() -> None:
+    gid = "2022500047"
+    enhanced, rotation = _enhanced(gid), parse_rotation_resultsets(_raw(gid, "gamerotation"))
+    lineups = _rotation_lineups(gid, enhanced, rotation)
+    assert lineups["order_index"].to_list() == enhanced["order_index"].to_list()
+    turned = _rotation_lineups(gid, enhanced.reverse(), rotation)
+    assert turned.equals(lineups.reverse())
+    # an order the frame doesn't fully carry is not passed on, in the overtime no more than before it
+    holed = enhanced.with_columns(order_index=pl.when(pl.col("order_index") != 5).then(pl.col("order_index")))
+    assert _rotation_lineups(gid, holed, rotation)["order_index"].null_count() == enhanced.height
+
+
 def test_a_rotation_that_cannot_open_a_period_without_a_clock_is_rejected() -> None:
     gid = "2052200047"
     enhanced, rotation = _enhanced(gid), parse_rotation_resultsets(_raw(gid, "gamerotation"))
