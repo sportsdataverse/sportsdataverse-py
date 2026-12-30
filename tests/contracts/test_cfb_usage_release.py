@@ -239,3 +239,70 @@ def test_scoring_opportunity_misses_cannot_exceed_game_misses(frames) -> None:
     assert "so_reception_balance" in usage._zone_volume(team, True)
     team["so_touches"] += 1
     assert "so_reception_balance" not in usage._zone_volume(team, True)
+
+
+def test_team_gaps_include_receptions_scores_and_third_downs(frames):
+    players = frames["player"]
+    marker = pl.col("player_id") == 5174080
+    for field in ("receptions", "touchdowns", "third_down_opportunities", "third_down_conversions"):
+        players = players.with_columns(pl.when(marker).then(100).otherwise(field).alias(field))
+    frames["player"] = players
+    report = usage.audit(2026, **frames)
+    row = next(f for f in report["findings"] if f["level"] == "team_totals" and f["key"] == (401934095, 108))
+    assert row["issues"] == ["overcount"]
+    for field in ("completions", "touchdowns", "third_down_opportunities", "third_down_conversions"):
+        assert row["team_minus_players"][field] < 0
+
+
+def test_position_expectation_does_not_treat_unreported_inputs_as_zero(frames):
+    # Reproduce a bad join carrying the entire offense's third-down line onto one player.
+    offense = frames["team"].filter(pos_team_id=108).row(0, named=True)
+    players = (
+        frames["player"]
+        .filter(player_id=5174080)
+        .with_columns(pl.lit(offense[field]).alias(field) for field in offense if field.startswith("third_down_"))
+    )
+    frames["player"] = players
+    group = players.drop("player_name", "player_id")
+    frames["position_group"] = group.with_columns(third_down_expected=pl.col("third_down_expected") + 0.1)
+
+    def issues():
+        findings = usage.audit(2026, **frames)["findings"]
+        return [issue for finding in findings if finding["level"] == "position_totals" for issue in finding["issues"]]
+
+    assert "third_down_expected" in issues()
+    frames["player"] = players.with_columns(third_down_expected=pl.lit(None))
+    assert "incomplete_third_down_expected" in issues()
+
+
+def test_zone_successes_failures_and_trips_are_bounded_by_plays(frames):
+    team = frames["team"].filter(pos_team_id=108).row(0, named=True)
+    assert "so_plays" in usage._zone_plays({**team, "so_plays": team["plays"] + 1})
+    assert "rz_trips" in usage._zone_plays({**team, "rz_trips": team["rz_plays"] + 1})
+    for wins, inner in ((0, team["rz_plays"]), (team["so_plays"], 0)):
+        assert "rz_success_balance" in usage._zone_plays({**team, "so_successes": wins, "rz_successes": inner})
+
+
+@pytest.mark.parametrize(
+    "count,metric",
+    [
+        ("rushes", "rush_yards"),
+        ("rushes", "rush_epa"),
+        ("targets", "target_epa"),
+        ("receptions", "receiving_yards"),
+    ],
+)
+def test_unused_roles_cannot_earn_yards_or_epa(frames, count, metric):
+    player = frames["player"].row(0, named=True)
+    player.update({count: 0, metric: -1.0})
+    assert metric + "_without_" + count in usage._efficiency(player, False)
+
+
+@pytest.mark.parametrize("level", ["player", "position_group"])
+def test_orphan_credit_keeps_local_rate_and_volume_findings(frames, level):
+    frames["team"] = frames["team"].filter(pl.col("pos_team_id") != 108)
+    frames[level] = frames[level].with_columns(opportunities=pl.lit(999), success_rate=pl.lit(float("nan")))
+    report = usage.audit(2026, **frames)
+    row = next(f for f in report["findings"] if f["level"] == level and f["key"][:2] == (401934095, 108))
+    assert {"missing_team", "opportunities", "success_rate"} <= set(row["issues"])
+    json.dumps(report, allow_nan=False)

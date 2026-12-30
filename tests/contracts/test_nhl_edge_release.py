@@ -251,3 +251,52 @@ def test_explicitly_unavailable_team_shot_page_preserves_nulls(tmp_path: Path) -
     total["shots"] = None
     with pytest.raises(ValueError, match="detail summary"):
         review(path, "team", 2024, 2, _sidecar(tmp_path, source))
+
+
+@pytest.mark.parametrize(
+    ("kind", "entity", "field", "value", "problem"),
+    [
+        ("team", 22, "goals_mid", None, "incomplete shot location"),
+        ("team", 22, "goals", 2769, "goals exceed shots"),
+        ("skater", 8478402, "goals_high", 86, "goals exceed shots"),
+        ("goalie", 8480313, "saves_mid", 310, "saves disagree"),
+        ("goalie", 8480313, "saves_high", None, "saves disagree"),
+        ("goalie", 8480313, "save_pct", 0.908321, "save_pct differs"),
+        ("skater", 8478402, "shooting_pct_high", 0.2236, "shooting_pct differs"),
+        ("team", 22, "shooting_pct", None, "shooting_pct differs"),
+        ("skater", 8477320, "shooting_pct_high", 0.0, "shooting_pct without shots"),
+    ],
+)
+def test_location_totals_and_opportunities(tmp_path, kind, entity, field, value, problem):
+    _, rows = _season(kind)
+    key = "team_id" if kind == "team" else "player_id"
+    row = rows.filter(pl.col(key) == entity)
+    assert row.height == 1
+    path = tmp_path / "location.parquet"
+    row.with_columns(pl.lit(value, dtype=rows.schema[field]).alias(field)).write_parquet(path)
+    with pytest.raises(ValueError, match=problem):
+        review(path, kind, 2024, 2)
+
+
+def test_unclassified_areas_can_have_goals_only_with_enough_shots(tmp_path):
+    _, rows = _season()
+    row = rows.filter(player_id=8478402)
+    path = tmp_path / "location.parquet"
+    # 80 shots and 4 goals fall outside the three named areas. The long
+    # group has no goals, so changing its shot count preserves its 0% rate.
+    assert row.select("sog", "sog_high", "sog_mid", "sog_long").row(0) == (263, 85, 87, 11)
+    row.write_parquet(path)
+    assert review(path, "skater", 2024, 2)["scope"] == "asset_only"
+    row.with_columns(sog_long=pl.col("sog_long") + 80).write_parquet(path)
+    with pytest.raises(ValueError, match="unclassified"):
+        review(path, "skater", 2024, 2)
+
+
+def test_fractional_location_counts_cannot_be_truncated_during_replay(tmp_path):
+    source, rows = _season()
+    path = tmp_path / "location.parquet"
+    rows.write_parquet(path)
+    totals = source["pages"]["skater"]["8478402"]["skater-shot-location-detail"]["shotLocationTotals"]
+    next(row for row in totals if row["locationCode"] == "long")["sog"] += 0.5
+    with pytest.raises(ValueError, match="invalid capture type for sog_long"):
+        review(path, "skater", 2024, 2, _sidecar(tmp_path, source))
