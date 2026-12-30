@@ -51,7 +51,7 @@ def snapshot(root: Path, *, college_only: bool = False) -> dict:
             assets[key] = {"sha256": pins[key], "rows": record["rows"], "errors": {}}
         elif record["severity"] == "error":
             locator = record["locator"]
-            name = locator.get("rule") or locator["column"]
+            name = locator.get("rule") or locator.get("column") or "dataset"
             label = f"{record['check']}/{name}"
             errors = assets[key]["errors"]
             if label in errors:
@@ -91,7 +91,13 @@ def _validate_assets(assets: dict) -> None:
         if not isinstance(record.get("errors"), dict) or any(
             not label.strip()
             or not isinstance(detail, dict)
-            or not isinstance(detail.get("sample"), list)
+            or (
+                "sample" not in detail
+                or (
+                    not isinstance(detail["sample"], list)
+                    and not (label.startswith("schema_contract/") and detail["sample"] is None)
+                )
+            )
             or not isinstance(detail.get("message"), str)
             or "violations" not in detail
             for label, detail in record["errors"].items()

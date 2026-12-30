@@ -35,3 +35,16 @@ def test_changed_inventory_retains_evidence():
     changes = compare(data, changed)
     assert {r["status"] for r in changes} == {"added", "missing"}
     assert all(r["rows"] == 44330 and len(r["errors"]) == 6 for r in changes)
+
+
+def test_schema_discrepancies_do_not_need_row_samples():
+    data = json.loads(_FILE.read_bytes())
+    key = next(iter(data))
+    after = deepcopy(data)
+    missing = {"violations": None, "sample": None, "message": "missing required column 'play_id'"}
+    after[key]["errors"]["schema_contract/play_id"] = missing
+    (result,) = compare(data, after)
+    assert any(row["after"] == missing for row in result["checks"])
+    del missing["sample"]
+    with pytest.raises(ValueError, match="errors"):
+        compare(data, after)
