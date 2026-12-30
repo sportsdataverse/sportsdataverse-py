@@ -196,7 +196,9 @@ def _job_ids(run: dict, selected: list[dict]) -> dict[str, int] | None:
         if not sep or not suffix.isascii() or not suffix.isdecimal() or int(suffix) <= 0:
             return None
         job_id = int(suffix)
-        if "id" in job and (type(job["id"]) is not int or job["id"] != job_id or prefix != run.get("html_url")):
+        if not prefix or prefix != run.get("html_url"):
+            return None
+        if "id" in job and (type(job["id"]) is not int or job["id"] != job_id):
             return None
         result[job["name"]] = job_id
     return result if len(set(result.values())) == len(REQUIRED) else None

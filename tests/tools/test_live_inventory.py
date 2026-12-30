@@ -90,15 +90,17 @@ def test_collection_finish_respects_late_opt_in(request, monkeypatch, tmp_path):
     from tools.live_inventory import is_live
 
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(request.session, "items", [request.node])
-    request.node.add_marker(pytest.mark.skipif(False, reason=skip_if_no_live.kwargs["reason"]))
+    item = pytest.Function.from_parent(request.node.parent, name=request.node.name, callobj=request.node.obj)
+    monkeypatch.setattr(request.session, "items", [item])
+    item.add_marker(pytest.mark.skipif(False, reason=skip_if_no_live.kwargs["reason"]))
     inventory = Inventory("other")
     inventory.pytest_collection_finish(request.session)
-    assert not is_live(request.node) and inventory.live_ids == []
-    request.node.add_marker(skip_if_no_live)
-    assert is_live(request.node)
+    assert not is_live(item) and inventory.live_ids == []
+    item.add_marker(skip_if_no_live)
+    assert is_live(item)
     inventory.pytest_sessionfinish(request.session, 0)
     report = json.loads(Path("inventory-other.json").read_bytes())
+    assert not is_live(request.node)
     assert report["live_ids"] == inventory.selected
 
 
