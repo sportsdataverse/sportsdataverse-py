@@ -8232,9 +8232,10 @@ def _ball_lost_on_downs() -> pl.Expr:
 
     ``statYardage < start.distance`` misses two shapes. The 2025 vendor feed types a carry
     fumbled out of bounds "Fumble", never a normal play (401757314393, 11 yards on 4th & 19,
-    "TURNOVER ON DOWNS"), and a rounded gain can equal the distance ("4th & 1, run for 1 yd"
-    and the other team snaps there, 401415620104966101). The second needs the next snap: the
-    other team's 1st down on the spot this play reached, with no fumble or first down in the text.
+    "TURNOVER ON DOWNS"), and the feed can store a loss without its sign, so it reads as a gain
+    past the line ("run for loss of 3 yds" is ``3``, 401520307101859001; a loss of 1 on 4th & 1 is
+    ``1``, 401415620104966101). The second needs the next snap: the other team's 1st down where this
+    play ended, gained or lost, with no fumble or first down in the text.
     """
     c = pl.col
     nxt = _next_real_play
@@ -8248,13 +8249,13 @@ def _ball_lost_on_downs() -> pl.Expr:
         & ~c("penalty_1st_conv")
         & ~c("penalty_no_play")
     )
-    reached = 100 - (c("start.yardsToEndzone") - c("statYardage"))
+    snapped = 100 - c("start.yardsToEndzone")
     taken_there = (
         (nxt("start.pos_team.id") == c("end.pos_team.id"))
         & (nxt("start.down") == 1)
         & ((nxt("period.number") - 1) // 2 == (c("period.number") - 1) // 2)
         & (nxt("start.yardsToEndzone") == c("end.yardsToEndzone"))
-        & ((c("end.yardsToEndzone") - reached).abs() <= 2)
+        & (((c("end.yardsToEndzone") - snapped).abs() - c("statYardage").abs()).abs() <= 2)
         # a gain, then a fumble the other team has, is a lost fumble; "1ST DOWN" is a conversion
         & ~ruling.str.contains(r"(?i)fumbl|\b1st down\b")
     )
@@ -11126,6 +11127,7 @@ class CFBPlayProcess:
             # ---- prepare variables for wp_after calculations ----
             pl.when(
                 ((pl.col("type.text").is_in(end_change_vec)).or_(pl.col("downs_turnover") == True))
+                .or_(_epa.lost_scrimmage_fumble())
                 .and_(pl.col("kickoff_play") == False)
                 .and_(pl.col("scoringPlay") == False),
             )

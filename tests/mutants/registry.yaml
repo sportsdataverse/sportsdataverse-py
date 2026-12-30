@@ -19746,9 +19746,29 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: "(ruling.str.contains(_ON_DOWNS_RE) | taken_there)"
   mutant: "ruling.str.contains(_ON_DOWNS_RE)"
-  test: tests/cfb/test_cfb_takeover_states.py -k "rounded-gain"
+  test: tests/cfb/test_cfb_takeover_states.py -k "without-its-sign"
   expected: kill
-  note: "A 1-yard run on 4th & 1 that came up short would be valued as a conversion."
+  note: "A loss the feed stores without its sign would be valued as a conversion."
+
+- id: cfb-takeover-unsigned-loss
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "(((c(\"end.yardsToEndzone\") - snapped).abs() - c(\"statYardage\").abs()).abs() <= 2)"
+  mutant: "((c(\"end.yardsToEndzone\") - snapped - c(\"statYardage\")).abs() <= 2)"
+  test: tests/cfb/test_cfb_takeover_states.py -k "loss-of-3"
+  expected: kill
+  note: "A loss of 3 stored as 3 is 6 yards from where a gain of 3 ends, so the failed fourth down would be missed."
+
+- id: cfb-takeover-live-win-probability
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "                .or_(_epa.lost_scrimmage_fumble())\n"
+  mutant: "                .or_(pl.lit(False))\n"
+  test: tests/cfb/test_cfb_takeover_states.py -k "game_is_live"
+  expected: kill
+  note: "The last play of a live game would add the other team's expected points to the offense's margin."
 
 - id: cfb-takeover-lost-fumble-sign
   group: cfb-takeover

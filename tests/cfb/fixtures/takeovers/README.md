@@ -5,8 +5,10 @@ Kept: `drives`, `gameInfo`, `header`, `pickcenter`, `scoringPlays` and `boxscore
 
 | game | season | what it holds |
 |---|---|---|
+| 302610127 | 2010 | tied in the 4th quarter, a run on 4th & 1 fumbled and lost, still typed "Rush" |
 | 332430158 | 2013 | four fouls "penalty N yard ... accepted" that reach the line to gain with no "1ST down" in the text; a run on 4th & 1, fumbled and lost |
-| 401415620 | 2022 | "run for 1 yd" on 4th & 1, and the other team snaps there |
+| 401415620 | 2022 | 4th & 1 from the 45, down at the 46: stored and worded as a gain ("run for 1 yd") |
+| 401520307 | 2023 | "run for loss of 3 yds" on 4th & 2, stored as a gain of 3 |
 | 401757314 | 2025 | a carry fumbled out of bounds on 4th & 19, "TURNOVER ON DOWNS", typed "Fumble" |
 | 401856875 | 2026 | a punt return with one foul declined and one enforced, ending at the punting team's fourth down |
 | 401858303 | 2026 | two reviews that take a first down back; the old call follows as "(Original Play: ..., 1ST DOWN)" |

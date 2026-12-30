@@ -20,10 +20,14 @@ FIX = Path(__file__).parent / "fixtures" / "takeovers"
 ODDS = {"gameSpread": 3.0, "homeFavorite": True, "overUnder": 50.5, "gameSpreadAvailable": True}
 
 
+def _summary(game: int) -> dict:
+    with gzip.open(FIX / f"{game}.json.gz", "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 @functools.cache
 def _process(game: int):
-    with gzip.open(FIX / f"{game}.json.gz", "rt", encoding="utf-8") as fh:
-        summary = json.load(fh)
+    summary = _summary(game)
     proc = CFBPlayProcess(gameId=game, join_participants=False, odds_override=ODDS)
     proc.espn_cfb_pbp(summary=summary)
     box = proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)["advBoxScore"]
@@ -44,7 +48,8 @@ ENDS = [
     pytest.param(401864505, 401864505437, 401864505446, -1, id="lost-fumble-filed-as-fourth-down"),
     pytest.param(401856875, 401856875311, 401856875322, -1, id="punt-with-a-declined-and-an-enforced-foul"),
     pytest.param(401757314, 401757314393, 401757314400, -1, id="fumbled-out-of-bounds-on-downs"),
-    pytest.param(401415620, 401415620104966101, 401415620104966104, -1, id="rounded-gain-short-on-fourth"),
+    pytest.param(401415620, 401415620104966101, 401415620104966104, -1, id="loss-of-1-without-its-sign-on-fourth"),
+    pytest.param(401520307, 401520307101859001, 401520307101859003, -1, id="loss-of-3-without-its-sign-on-fourth"),
     pytest.param(332430158, 332430158262, 332430158264, -1, id="lost-fumble-typed-rush"),
     pytest.param(401864505, 401864505203, 401864505209, 1, id="kickoff-filed-in-the-other-half"),
 ]
@@ -67,6 +72,7 @@ def test_the_play_ends_where_the_next_team_snaps(game, play, snap, sign):
     [
         (401757314, 401757314393, True, False),  # out of bounds is no recovery
         (401415620, 401415620104966101, True, False),
+        (401520307, 401520307101859001, True, False),
         (332430158, 332430158262, False, True),  # the yard was gained, then Wyoming recovered
         (401864505, 401864505437, False, True),
     ],
@@ -105,3 +111,28 @@ def test_a_first_down_a_review_took_back_does_not_count():
     taken_back = plays.filter(~ruling)
     assert taken_back.height == 2
     assert taken_back["first_down_yards"].to_list() == [False, False]
+
+
+def test_a_lost_fumble_keeps_its_win_probability_while_the_game_is_live():
+    """On a live game's last play ``wp_after`` is read from the end state itself, not from the next snap."""
+    game, play = 302610127, 302610127252  # tied in the 4th quarter, Notre Dame fumbles on 4th & 1
+    summary = _summary(game)
+    drives = summary["drives"]["previous"]
+    last = next(i for i, d in enumerate(drives) if any(int(p["id"]) == play for p in d["plays"]))
+    drives[last]["plays"] = drives[last]["plays"][: [int(p["id"]) for p in drives[last]["plays"]].index(play) + 1]
+    summary["drives"] = {"previous": drives[: last + 1]}
+    summary["header"]["competitions"][0]["status"]["type"].update(
+        id="2", name="STATUS_IN_PROGRESS", state="in", completed=False
+    )
+    proc = CFBPlayProcess(gameId=game, join_participants=False, odds_override=ODDS)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    live = proc.plays_frame.row(by_predicate=pl.col("id").cast(pl.Int64) == play, named=True)
+    finished = _row(game, play)
+    for row in (live, finished):
+        assert row["type.text"] == "Rush" and row["fumble_lost"] is True
+        # both signed for the team that has the ball now, so its expected points come off the old offense's margin
+        assert row["end.ExpScoreDiff"] == pytest.approx(row["pos_score_diff_end"] - row["EP_end"], abs=EXACT)
+    # the next snap's own value; the clock between the two is what is left (0.003 on 2026-12-30)
+    assert live["wp_after"] == pytest.approx(finished["wp_after"], abs=0.01)
+    assert live["wpa"] < -0.1
