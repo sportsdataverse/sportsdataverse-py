@@ -75,7 +75,7 @@ class PositionConstants:
 
 
 # recency_weights / aging_damping / shrinkage_k fitted jointly by
-# dev/nfl_projection/fit_shrinkage.py (2026-07-08, fold-based revision after the
+# tools/models/nfl_projection/fit_constants.py (`shrinkage`; first 2026-07-08, fold-based revision after the
 # oracle-gate review): grid over weight/damping candidates x
 # scipy.optimize.minimize_scalar on k (bounded 0.01-400), minimizing POOLED
 # AS-OF FOLD MAE(proj_ppg, realized_ppg) on fold targets 2022 (hist 2020-21)
@@ -89,7 +89,7 @@ class PositionConstants:
 # carry-forward out-of-sample (documented xfail in the oracle gate).
 # aging_damping=0 where the 4-season delta-method curve is noise-dominated on
 # the folds (curve still fit + exposed; the damping gates its application).
-# base_availability fitted by dev/nfl_projection/fit_availability.py
+# base_availability fitted by tools/models/nfl_projection/fit_constants.py (`availability`)
 # (2026-07-08): all-player mean availability_rate per position over the
 # committed 2021-2023 snap corpus (population-consistent EB prior; minimizes
 # holdout games MAE 4.0192): QB 0.4746 (n=252), RB 0.5976 (n=496),
@@ -101,7 +101,7 @@ class PositionConstants:
 # winner-take-all position, so snap-derived availability folds benching/depth
 # churn into QB unavailability. The EB prior strength lives in
 # nfl_availability.EB_PRIOR_SEASONS (fitted 0.485).
-# fp_calibration fitted by dev/nfl_projection/fit_fantasy_calibration.py
+# fp_calibration fitted by tools/models/nfl_projection/fit_constants.py (`fantasy`)
 # (2026-07-08): numpy.polyfit deg-1 of realized season fantasy points on raw
 # projected fantasy points, pooled over as-of folds target=2022 (hist 2020-21)
 # and target=2023 (hist 2020-22), players with >= 8 realized games:

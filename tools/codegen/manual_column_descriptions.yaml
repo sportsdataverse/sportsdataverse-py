@@ -63486,6 +63486,21 @@ nfl_player_props:
   stat: Projected stat name (passing_yards for QB, rushing_yards for RB, receiving_yards for WR/TE).
   team_id: Player's team nflverse abbreviation as of the projection week.
   week: Week of the projected game; only weeks strictly before it feed the projection.
+nfl_player_moves:
+  espn_text: 'ESPN''s sentence.'
+  espn_transaction_key: 'Key of the row in ``load_nfl_espn_transactions``.'
+  from_team_id: 'ESPN id of the club a traded or claimed player left, where a feed names it.'
+  gsis_id: 'nflverse player id; null when the name fits no player or several.'
+  in_espn: 'True when ESPN''s feed has the move.'
+  in_yahoo: 'True when Yahoo''s feed has the move.'
+  move: 'Kind of move, from the list above.'
+  player_name: 'Player''s name.'
+  position: 'Position as the feed gives it.'
+  team_id: 'ESPN id of the club that made the move; of a trade or claim, the new club. Null if unclear.'
+  transaction_date: 'Day of the move; ESPN''s where both feeds have it.'
+  yahoo_player_id: 'Yahoo player id (Yahoo only).'
+  yahoo_text: 'Yahoo''s sentence.'
+  yahoo_transaction_key: 'Key of the row in ``load_nfl_transactions``.'
 nfl_player_war:
   air_ipa: 'Air-yards WPA added per pass (QB) or target (others): the model intercept.'
   air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s).'

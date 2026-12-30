@@ -252,4 +252,5 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [build_nfl_players](additional/ids-and-crosswalks.md#build_nfl_players) | Build an SDV-native NFL players frame from ESPN's public athletes endpoint. |
+| [nfl_player_moves](additional/ids-and-crosswalks.md#nfl_player_moves) | List NFL roster moves as one row per player and move, from ESPN's and Yahoo's feeds together. |
 | [nfl_players_crosswalk](additional/ids-and-crosswalks.md#nfl_players_crosswalk) | Pure-consumer ID crosswalk sliced from `load_nfl_players`. |

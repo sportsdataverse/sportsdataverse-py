@@ -817,6 +817,7 @@ files = [
     "sportsdataverse/nfl/nfl_gamescript.py",
     "sportsdataverse/nfl/nfl_kicker_rating.py",
     "sportsdataverse/nfl/nfl_player_war.py",
+    "sportsdataverse/nfl/nfl_player_moves.py",
     "sportsdataverse/football/varying_intercepts.py",
     "sportsdataverse/nfl/nfl_line_grades.py",
     "sportsdataverse/nfl/nfl_ngs_constants.py",

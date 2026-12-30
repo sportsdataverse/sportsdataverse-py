@@ -9589,6 +9589,7 @@
   "nfl_play_call_probabilities": "analytics",
   "nfl_play_call_tendencies": "analytics",
   "nfl_play_text_cpoe": "analytics",
+  "nfl_player_moves": "ids-and-crosswalks",
   "nfl_player_projection": "models-and-calculators-13",
   "nfl_player_props": "analytics",
   "nfl_player_war": "models-and-calculators-13",
