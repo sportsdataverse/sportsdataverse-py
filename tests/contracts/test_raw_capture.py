@@ -1012,3 +1012,15 @@ def test_wrong_game_cannot_refresh_even_with_schema_override(setup):
     _commit(root / "nfl-raw")
     assert _refresh(root, config, baselines, accept_worse=True) == 3
     assert path.read_bytes() == original
+
+
+def test_no_completed_game_cannot_seed_or_replace_a_baseline(setup, tmp_path):
+    root, config, baselines = setup
+    path = rc.baseline_path("nfl_fx", baselines)
+    before = path.read_bytes()
+    _set_rows(root, lambda r: True, status="STATUS_SCHEDULED")
+    assert _refresh(root, config, baselines, accept_worse=True) == 3
+    assert path.read_bytes() == before
+    fresh = tmp_path / "new"
+    assert _refresh(root, config, fresh) == 3
+    assert not rc.baseline_path("nfl_fx", fresh).exists()

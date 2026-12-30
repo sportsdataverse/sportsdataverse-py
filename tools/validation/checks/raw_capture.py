@@ -1150,6 +1150,9 @@ def refresh(
             for issue in integrity:
                 print(f"REFUSED: {name}/{fam_name}: {issue.message}")
             return 3
+        if not sigs:
+            print(f"REFUSED: {name}/{fam_name}: no verified captures")
+            return 3
         families[fam_name] = build_baseline([s for _, s in sigs])
         print(f"{name}/{fam_name}: {len(sigs)} captures measured")
     payload = {"source": name, "repo": cfg["repo"], "commit": repo.head(), "seasons": seasons, "families": families}
