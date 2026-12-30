@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal
 import json
 import os
 import re
@@ -40,6 +41,30 @@ def _impact(rows: pl.DataFrame) -> dict[str, int]:
     }
 
 
+def _movement(rows: pl.DataFrame) -> dict[str, dict[str, int]]:
+    """Group exact differences by stat. Never sum unlike quantities or substitute missing values."""
+    result: dict[str, dict[str, int]] = {}
+    differences = rows.filter(pl.col("kind") == "difference").select("stat", "official", "rebuilt")
+    for stat, official, rebuilt in differences.iter_rows():
+        # verified_detail has already checked that these are finite whole counts.
+        gap = int(Decimal(rebuilt)) - int(Decimal(official))
+        item = result.setdefault(stat, dict(above=0, below=0, net=0, absolute=0, largest=0))
+        item["above" if gap > 0 else "below"] += 1
+        item["net"] += gap
+        item["absolute"] += abs(gap)
+        item["largest"] = max(item["largest"], abs(gap))
+    return result
+
+
+def _differences(source: str, level: str, movement: dict[str, dict[str, int]]) -> list[str]:
+    lines = []
+    for stat, values in sorted(movement.items(), key=lambda pair: (-pair[1]["absolute"], pair[0]))[:5]:
+        # Do not include arbitrary text from a release in workflow markdown.
+        label = stat if re.fullmatch(r"[a-zA-Z0-9_]{1,64}", stat) else "(see details)"
+        lines.append(f"| {source} | {level} | {label} | " + " | ".join(f"{v:,}" for v in values.values()) + " |")
+    return lines
+
+
 def _summary(folder: Path) -> tuple[list[str], bool, int]:
     """Emit workflow warnings from fixed labels and counts only."""
     artifact = "box-audit"
@@ -63,6 +88,7 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
         "|---|---|---:|---:|---|",
     ]
     impacts = []
+    diff_lines = []
     checked = failed = affected = findings = 0
     for source in [*SOURCES, *ESPN_BASKETBALL]:
         for level in ["player"] if source == "ESPN NFL players" else ["team", "player"]:
@@ -73,6 +99,7 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
                 if any(not re.fullmatch(r"[a-zA-Z0-9_]+", k) for k in counts):
                     raise ValueError("unexpected finding label")
                 impact = _impact(rows)
+                diff_lines.extend(_differences(source, level, _movement(rows)))
                 if counts:
                     impacts.append(f"| {source} | {level} | " + " | ".join(f"{v:,}" for v in impact.values()) + " |")
                 total = sum(counts.values())
@@ -107,6 +134,19 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
                 "| Source | Level | Games | Findings without game ID | Games with missing rows | Games with differences | Most findings in one game |",
                 "|---|---|---:|---:|---:|---:|---:|",
                 *impacts,
+            ]
+        )
+    if diff_lines:
+        lines.extend(
+            [
+                "",
+                "#### Recorded count differences",
+                "",
+                "Up to five statistics per level by absolute difference. Net is rebuilt minus official. Above and below count rows with two observed numbers.",
+                "",
+                "| Source | Level | Stat | Above | Below | Net | Absolute | Largest gap |",
+                "|---|---|---|---:|---:|---:|---:|---:|",
+                *diff_lines,
             ]
         )
     return lines, complete, findings
