@@ -1504,6 +1504,7 @@ categories:
       - sportsdataverse.mbb.mbb_team_season_rates
       - sportsdataverse.mbb.mbb_game_impact
       - sportsdataverse.mbb.mbb_game_stints
+      - sportsdataverse.mbb.mbb_live_stints
       - sportsdataverse.mbb.mbb_lineup_seasons
       - sportsdataverse.mbb.mbb_player_on_off
       - sportsdataverse.mbb.mbb_play_style
@@ -1513,6 +1514,7 @@ categories:
       - sportsdataverse.wbb.wbb_team_season_rates
       - sportsdataverse.wbb.wbb_game_impact
       - sportsdataverse.wbb.wbb_game_stints
+      - sportsdataverse.wbb.wbb_live_stints
       - sportsdataverse.wbb.wbb_lineup_seasons
       - sportsdataverse.wbb.wbb_player_on_off
       - sportsdataverse.wbb.wbb_play_style

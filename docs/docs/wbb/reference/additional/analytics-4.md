@@ -1,10 +1,67 @@
 ---
-title: "Women's college basketball — additional Python functions — Analytics: wbb_matchup–wbb_situational"
-sidebar_label: "Analytics: wbb_matchup–wbb_situational"
+title: "Women's college basketball — additional Python functions — Analytics: wbb_live–wbb_situational"
+sidebar_label: "Analytics: wbb_live–wbb_situational"
 sidebar_position: 17
-description: "Women's college basketball — additional Python functions — Analytics: wbb_matchup–wbb_situational — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Analytics: wbb_live–wbb_situational — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Analytics: wbb_matchup–wbb_situational
+# Women's college basketball — additional Python functions — Analytics: wbb_live–wbb_situational
+
+### wbb_live_stints {#wbb_live_stints}
+
+`wbb_live_stints(plays: 'pl.DataFrame', player_box: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every player's stretches on the floor so far in a women's college game, from ESPN's plays.
+
+The women's twin of `~sportsdataverse.mbb.mbb_live_stints.mbb_live_stints`, which has the rules. Over 600 games
+of 2025-26 it left out 0.8% of the clock, and a player's minutes were within one of the box's 98% of the time.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame` |  | The game's plays (`~sportsdataverse.wbb.wbb_play_by_play.helper_wbb_play_by_play`), or `~sportsdataverse.wbb.wbb_loaders.load_wbb_pbp` rows of any number of games. |
+| `player_box` | `DataFrame` |  | The same games' player box, for the starters: `~sportsdataverse.wbb.wbb_player_box.helper_wbb_player_box` with `allow_partial=True` during a game, or `~sportsdataverse.wbb.wbb_loaders.load_wbb_player_boxscore`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per player and stint, with the columns of `~sportsdataverse.mbb.mbb_live_stints.mbb_live_stints`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2027 is 2026-27). |
+| `game_id` | Int64 | ESPN game id, as in the play-by-play. |
+| `team_id` | Int64 | ESPN team id of the player's side. |
+| `opp_team_id` | Int64 | The opponent's ESPN team id. |
+| `athlete_id` | Int64 | ESPN athlete id of the player on the floor. |
+| `stint_number` | Int64 | The stint's place among the player's stints in the game, from 1 in game order. |
+| `period` | Int64 | Period of the stint (a stint never spans a period end). |
+| `clock_in` | Float64 | Seconds left in the period when the player came on. |
+| `clock_out` | Float64 | Seconds left in the period when they went off, or at the latest play while they are still on. |
+| `seconds` | Float64 | Game-clock seconds of the stint. |
+| `minutes` | Float64 | Game-clock minutes of the stint (seconds / 60). |
+| `pts` | Int64 | The team's points during the stint, each scoring play credited to the five on the floor at it (a free throw to the five at its foul). |
+| `opp_pts` | Int64 | The opponent's points during the stint, credited as pts is. |
+| `plus_minus` | Int64 | The stint's +/-: pts - opp_pts. |
+| `on_floor` | Boolean | True on the stint a player is in at the latest play of a game that has not ended. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `polars.exceptions.ColumnNotFoundError` | If either frame lacks a column the walk reads. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.wbb import (
+    espn_wbb_pbp, helper_wbb_play_by_play, helper_wbb_player_box, wbb_live_stints,
+)
+game = espn_wbb_pbp(401912976, return_parsed=False)
+stints = wbb_live_stints(helper_wbb_play_by_play(game), helper_wbb_player_box(game, allow_partial=True))
+stints.filter(pl.col("on_floor") == True).select("team_id", "athlete_id", "seconds", "plus_minus")
+```
 
 ### wbb_matchup_stints {#wbb_matchup_stints}
 
@@ -748,53 +805,4 @@ One row per `(season, team_id, lineup_id, family, split)` with the columns of `s
 ```python
 from sportsdataverse.wbb import wbb_situational_lineup
 wbb_situational_lineup(2026).filter(split="transition").sort("poss", descending=True).head()
-```
-
-### wbb_situational_player {#wbb_situational_player}
-
-`wbb_situational_player(seasons: 'int | list[int]', *, top_n: 'int' = 25, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college player on-floor splits by situation.
-
-Delegates to `sportsdataverse.mbb.mbb_situational.mbb_situational_player` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). |
-| `top_n` | `int` | `25` | As `wbb_situational_team`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id, player_id, family, split)` with the columns of `sportsdataverse.nba.nba_situational.nba_situational_player` (String player ids).
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `team_id` | Int64 | ESPN team id of the team (Int64). |
-| `player_id` | String | stats.ncaa.org player id (no NCAA-to-ESPN player crosswalk yet). A possession counts for the five on the floor as it starts, with all its points. |
-| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent or play_type (college has no second-chance flag, so no chance family); within a family the splits add up to the all row. |
-| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot (p1, p2 for halves); h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court. |
-| `games` | Int64 | Games with at least one possession in the split (does not add up across a family). |
-| `minutes` | Float64 | Game-clock minutes of the split's possessions (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds of the split's possessions: each possession's start clock minus its end clock. |
-| `poss` | Int64 | Offensive possessions in the split. |
-| `opp_poss` | Int64 | Defensive possessions in the split. |
-| `pts` | Int64 | Points scored on the offensive possessions. |
-| `opp_pts` | Int64 | Points allowed on the defensive possessions. |
-| `plus_minus` | Int64 | Plus-minus over the split: pts - opp_pts. |
-| `off_rtg` | Float64 | Offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | Net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_situational_player
-wbb_situational_player(2026).filter(split="clutch").sort("net_rtg_n", descending=True).head()
 ```

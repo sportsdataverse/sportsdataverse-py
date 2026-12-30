@@ -374,7 +374,7 @@ One row per (season, team_id) -- see the mbb core for the schema.
 
 ```python
 from sportsdataverse.wbb import wbb_team_ratings
-wbb_team_ratings(2024).sort("rank").head()
+wbb_team_ratings(2024).head()  # best first; an unranked team is last
 ```
 
 ### win_prob_from_margin {#win_prob_from_margin}

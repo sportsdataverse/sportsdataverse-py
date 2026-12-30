@@ -540,6 +540,7 @@ from sportsdataverse.mbb import mbb_game_stints as mbb_game_stints  # noqa: F401
 from sportsdataverse.mbb import mbb_game_units as mbb_game_units  # noqa: F401
 from sportsdataverse.mbb import mbb_in_game_win_prob as mbb_in_game_win_prob  # noqa: F401
 from sportsdataverse.mbb import mbb_lineup_seasons as mbb_lineup_seasons  # noqa: F401
+from sportsdataverse.mbb import mbb_live_stints as mbb_live_stints  # noqa: F401
 from sportsdataverse.mbb import mbb_matchup_stints as mbb_matchup_stints  # noqa: F401
 from sportsdataverse.mbb import mbb_official_seasons as mbb_official_seasons  # noqa: F401
 from sportsdataverse.mbb import mbb_pbp_disk as mbb_pbp_disk  # noqa: F401
@@ -1275,6 +1276,7 @@ __all__ = [
     "mbb_game_units",
     "mbb_in_game_win_prob",
     "mbb_lineup_seasons",
+    "mbb_live_stints",
     "mbb_matchup_stints",
     "mbb_official_seasons",
     "mbb_pbp_disk",

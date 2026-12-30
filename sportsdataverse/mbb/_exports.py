@@ -426,6 +426,7 @@ HANDWRITTEN = (
     "mbb_game_units",
     "mbb_in_game_win_prob",
     "mbb_lineup_seasons",
+    "mbb_live_stints",
     "mbb_lineup_stats",
     "mbb_loaders",
     "mbb_luck",

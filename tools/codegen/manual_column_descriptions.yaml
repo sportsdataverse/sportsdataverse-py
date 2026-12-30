@@ -94231,6 +94231,23 @@ wnba_game_on_off:
     throw to the lineup at the last foul).
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   team_id: stats.nba.com team id.
+mbb_live_stints:
+  athlete_id: ESPN athlete id of the player on the floor.
+  clock_in: Seconds left in the period when the player came on.
+  clock_out: Seconds left in the period when they went off, or at the latest play while they are still on.
+  game_id: ESPN game id, as in the play-by-play.
+  minutes: Game-clock minutes of the stint (seconds / 60).
+  on_floor: True on the stint a player is in at the latest play of a game that has not ended.
+  opp_pts: The opponent's points during the stint, credited as pts is.
+  opp_team_id: The opponent's ESPN team id.
+  period: Period of the stint (a stint never spans a period end).
+  plus_minus: 'The stint''s +/-: pts - opp_pts.'
+  pts: The team's points during the stint, each scoring play credited to the five on the floor at it (a free throw to the
+    five at its foul).
+  season: Season, named by the year it ends (2027 is 2026-27).
+  seconds: Game-clock seconds of the stint.
+  stint_number: The stint's place among the player's stints in the game, from 1 in game order.
+  team_id: ESPN team id of the player's side.
 mbb_game_stints:
   clock_in: 'Period clock (seconds left) when the stint began: the clock at the action before their first.'
   clock_out: 'Period clock (seconds left) when the stint ended: the clock at their last action.'
@@ -94376,6 +94393,23 @@ mbb_game_on_off:
     throw to the lineup at the last foul).
   season: Season, named by the year it ends (2025 is 2024-25).
   team_id: ESPN team id; a non-D1 team has none and gets no rows.
+wbb_live_stints:
+  athlete_id: ESPN athlete id of the player on the floor.
+  clock_in: Seconds left in the period when the player came on.
+  clock_out: Seconds left in the period when they went off, or at the latest play while they are still on.
+  game_id: ESPN game id, as in the play-by-play.
+  minutes: Game-clock minutes of the stint (seconds / 60).
+  on_floor: True on the stint a player is in at the latest play of a game that has not ended.
+  opp_pts: The opponent's points during the stint, credited as pts is.
+  opp_team_id: The opponent's ESPN team id.
+  period: Period of the stint (a stint never spans a period end).
+  plus_minus: 'The stint''s +/-: pts - opp_pts.'
+  pts: The team's points during the stint, each scoring play credited to the five on the floor at it (a free throw to the
+    five at its foul).
+  season: Season, named by the year it ends (2027 is 2026-27).
+  seconds: Game-clock seconds of the stint.
+  stint_number: The stint's place among the player's stints in the game, from 1 in game order.
+  team_id: ESPN team id of the player's side.
 wbb_game_stints:
   clock_in: 'Period clock (seconds left) when the stint began: the clock at the action before their first.'
   clock_out: 'Period clock (seconds left) when the stint ended: the clock at their last action.'

@@ -56,7 +56,7 @@ team_box = mbb.load_mbb_team_boxscore([SEASON])
 names = team_box.select(pl.col("team_id").cast(pl.Int64), team="team_short_display_name").unique()
 
 ratings = mbb.load_mbb_ratings([SEASON]).with_columns(pl.col("team_id").cast(pl.Int64)).join(names, on="team_id")
-ratings.sort("rank").select("rank", "team", "games", pl.col("adj_o", "adj_d", "adj_em", "adj_tempo").round(1)).head()
+ratings.sort("rank", nulls_last=True).select("rank", "team", "games", pl.col("adj_o", "adj_d", "adj_em", "adj_tempo").round(1)).head()
 ```
 
 
