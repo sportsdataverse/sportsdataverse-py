@@ -19,12 +19,12 @@ def type_hint(t: str) -> str:
     return f"Union[{', '.join(parts)}]"
 
 
-def py_repr(value) -> str:
+def py_repr(value: object) -> str:
     """Render a default value as a Python literal."""
     return repr(value)
 
 
-def yaml_scalar(value) -> str:
+def yaml_scalar(value: object) -> str:
     """Render a string as a YAML front-matter scalar, quoting it only when plain YAML would not read it back unchanged.
 
     A label such as ``Turkey: BSL`` has a colon-space, which a bare ``title:`` line parses as a nested mapping

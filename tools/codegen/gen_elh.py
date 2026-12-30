@@ -147,7 +147,9 @@ def _params(op: dict, path_item: dict) -> List[dict]:
     return [*(path_item.get("parameters") or []), *(op.get("parameters") or [])]
 
 
-def _entry(path: str, op: dict, path_item: dict, short: str, parser: str, summary: str, host: str, family_host: str):
+def _entry(
+    path: str, op: dict, path_item: dict, short: str, parser: str, summary: str, host: str, family_host: str
+) -> Dict[str, Any]:
     params = _params(op, path_item)
     path_params = [p["name"] for p in params if p.get("in") == "path"]
     assert not {"league", "sport"} & set(path_params), path  # the renderer would substitute them as ESPN slugs

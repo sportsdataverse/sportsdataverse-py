@@ -13,15 +13,15 @@ Run: python tools/codegen/gen_sports247_site_pages.py
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 
 import yaml
 
 from sportsdataverse.dl_utils import underscore
 
-try:  # imported as tools.codegen.<gen> (the tests)
+if TYPE_CHECKING or __package__:  # imported as tools.codegen.<gen> (the tests)
     from tools.codegen.gen_soccer_common import refs_root, rewrite_schema_dir, write_yaml
-except ModuleNotFoundError:  # run as a script: this file's directory is sys.path[0]
+else:  # run as a script: this file's directory is sys.path[0]
     from gen_soccer_common import refs_root, rewrite_schema_dir, write_yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -207,7 +207,8 @@ def _flatten_columns(props: Dict[str, Any], comps: Dict[str, Any], prefix: str =
         elif ("allOf" in node or "$ref" in node) and resolved.get("properties"):
             nested.extend(_flatten_columns(resolved["properties"], comps, prefix=f"{key}_"))
         else:
-            scalars.append((key, _R_TYPE.get(resolved.get("type"), "character")))
+            kind = resolved.get("type")
+            scalars.append((key, _R_TYPE.get(kind, "character") if isinstance(kind, str) else "character"))
     return scalars + nested
 
 

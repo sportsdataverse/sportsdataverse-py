@@ -42,15 +42,15 @@ def _records(node: list) -> bool:
     )
 
 
-def _sig(node: Any, path: Tuple = ()) -> set:
+def _sig(node: Any, path: tuple[str | int, ...] = ()) -> set[tuple[tuple[str | int, ...], str]]:
     """``(path, type)`` for every leaf; record-list items share one ``[]`` path."""
     if isinstance(node, dict):
-        return set().union(*(_sig(v, path + (k,)) for k, v in node.items())) if node else {(path, "{}")}
+        return {leaf for k, v in node.items() for leaf in _sig(v, path + (k,))} if node else {(path, "{}")}
     if isinstance(node, list):
         if not node:
             return {(path, "[]")}
         rec = _records(node)
-        return set().union(*(_sig(v, path + ("[]" if rec else i,)) for i, v in enumerate(node)))
+        return {leaf for i, v in enumerate(node) for leaf in _sig(v, path + ("[]" if rec else i,))}
     return {(path, type(node).__name__)}
 
 
@@ -64,7 +64,8 @@ def trim(node: Any, key: str = "") -> Any:
     items = [trim(v) for v in node]
     if key == "headers" or not _records(items):  # never trim headers or scalar tuples
         return items
-    out, seen = [], set()
+    out = []
+    seen: set[tuple[tuple[str | int, ...], str]] = set()
     for i, v in enumerate(items):
         s = _sig(v)
         if i < _KEEP or not s <= seen:

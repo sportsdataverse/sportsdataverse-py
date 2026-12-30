@@ -18,6 +18,11 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
+from collections.abc import Callable, Iterable
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import polars as pl
 
 _ROOT = pathlib.Path(__file__).resolve().parents[2]  # the repo root, whatever the CWD
 sys.path.insert(0, str(_ROOT))
@@ -172,7 +177,7 @@ def _phrase(stat: str) -> str | None:
     return out
 
 
-def build(direction: dict[str, str]):
+def build(direction: dict[str, str]) -> Callable[[str], str | None]:
     def describe(col: str) -> str | None:
         if col in MISC:
             return MISC[col]
@@ -194,7 +199,7 @@ def build(direction: dict[str, str]):
     return describe
 
 
-def _measure_directions(frames) -> dict[str, str]:
+def _measure_directions(frames: Iterable[pl.DataFrame]) -> dict[str, str]:
     """Per-rank-column direction, measured rather than assumed.
 
     stats.wnba.com does not rank every statistic the same way -- pts_rank 1 is the
