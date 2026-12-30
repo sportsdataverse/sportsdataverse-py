@@ -35,8 +35,9 @@ from __future__ import annotations
 import copy
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -65,23 +66,23 @@ SEASON = (
 _PHASE = "Game type: HA regular season, HAPlayoff playoffs, HAkval playout (relegation series)."
 
 
-def _q(name: str, wire: str, desc: str, *, typ: str = "str", required: bool = False, **extra: Any) -> Dict[str, Any]:
-    out: Dict[str, Any] = {"name": name, "query_key": wire, "type": typ, "description": desc}
+def _q(name: str, wire: str, desc: str, *, typ: str = "str", required: bool = False, **extra: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {"name": name, "query_key": wire, "type": typ, "description": desc}
     if required:
         out["required"] = True
     out.update(extra)
     return out
 
 
-def _season() -> Dict[str, Any]:
+def _season() -> dict[str, Any]:
     return _q("season", "season", SEASON, typ="int", wire_transform="wire_season")
 
 
-def _phase() -> Dict[str, Any]:
+def _phase() -> dict[str, Any]:
     return _q("phase", "phase", _PHASE, choices=list(PHASES), default="HA")
 
 
-def _category(route: str) -> Dict[str, Any]:
+def _category(route: str) -> dict[str, Any]:
     allowed = list(CATEGORIES[route])
     desc = f"Stats category (column set), one of {', '.join(allowed)}. Anything else answers zero rows."
     return _q("category", "categories", desc, choices=allowed, default=allowed[0])
@@ -115,8 +116,8 @@ _FILTERS = [
 ]
 
 # short -> (spec path, parser, fixture, example request params or None, summary, endpoint fields)
-Entry = Tuple[str, Callable[..., Any], str, Optional[Dict[str, Any]], str, Dict[str, Any]]
-ENDPOINTS: Dict[str, Entry] = {
+Entry = tuple[str, Callable[..., Any], str, dict[str, Any] | None, str, dict[str, Any]]
+ENDPOINTS: dict[str, Entry] = {
     "schedule": (
         "/pages/matcher",
         P.parse_ha_schedule,
@@ -327,7 +328,7 @@ ENDPOINTS: Dict[str, Entry] = {
 }
 
 #: Descriptions of the columns the parsers name or derive (first source consulted).
-LOCAL: Dict[str, str] = {
+LOCAL: dict[str, str] = {
     "season": "Season END year (2026 = 2025/26).",
     "cms_season": "CMS season key as sent (season_2026 = 2026/27: a START year).",
     "game_cms_id": "CMS (Strapi) record id of the game.",
@@ -430,7 +431,7 @@ LOCAL: Dict[str, str] = {
     },
 }
 #: Per-wrapper overrides, where one leaf means different things by route.
-LOCAL_BY_SHORT: Dict[Tuple[str, str], str] = {
+LOCAL_BY_SHORT: dict[tuple[str, str], str] = {
     ("leaders", "slug"): "Player slug; joins ha_players.",
     ("players", "slug"): "Player slug; joins ha_leaders.",
     ("skater_stats", "g"): "Goals scored by the skater.",
@@ -455,9 +456,9 @@ _PREFIXES = (
 _ROW = re.compile(r"^\s*\|\s*`([^`]+)`\s*\|[^|]*\|(.*)\|\s*$")
 
 
-def _md_leaves(path: Path) -> Dict[str, str]:
+def _md_leaves(path: Path) -> dict[str, str]:
     """``{underscored leaf: description}`` from the returns md rows (first definition wins)."""
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         m = _ROW.match(line)
         if not m:
@@ -469,7 +470,7 @@ def _md_leaves(path: Path) -> Dict[str, str]:
     return out
 
 
-def _describe(name: str, sources: List[Dict[str, str]]) -> str:
+def _describe(name: str, sources: list[dict[str, str]]) -> str:
     for src in sources:
         if src.get(name):
             return src[name]
@@ -492,7 +493,7 @@ def _frame(entry: Entry) -> Any:
     return parser(body)
 
 
-def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
+def _endpoint(short: str, entry: Entry) -> dict[str, Any]:
     path, parser, _fixture, _request, summary, fields = entry
     names = [p["name"] for p in fields.get("extra_params", [])]
     assert not {"league", "sport"} & set(names), short  # the renderer substitutes those as ESPN slugs
@@ -513,11 +514,11 @@ def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
 _PER_CALL = frozenset({"season", "teamShortName"})
 
 
-def _json_request(ops: Dict[str, Any]) -> Dict[str, Any]:
+def _json_request(ops: dict[str, Any]) -> dict[str, Any]:
     return ((ops.get("post") or {}).get("requestBody") or {}).get("content", {}).get("application/json", {})
 
 
-def spec_snapshot(spec: Dict[str, Any]) -> Dict[str, Any]:
+def spec_snapshot(spec: dict[str, Any]) -> dict[str, Any]:
     """What the tests check against the spec: routes, POST request examples, ``categories`` enums."""
     paths = spec["paths"]
     examples = {p: _json_request(ops).get("example") for p, ops in paths.items()}
@@ -532,7 +533,7 @@ def spec_snapshot(spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _check_bodies(examples: Dict[str, Dict[str, Any]]) -> None:
+def _check_bodies(examples: dict[str, dict[str, Any]]) -> None:
     """The runtime's default bodies are the spec's request examples (minus the per-call fields)."""
     for path, example in examples.items():
         example = {k: v for k, v in example.items() if k not in _PER_CALL}
@@ -541,7 +542,7 @@ def _check_bodies(examples: Dict[str, Dict[str, Any]]) -> None:
             assert default == example, (path, default, example)
 
 
-def _write_schema_module(types: Dict[str, str]) -> None:
+def _write_schema_module(types: dict[str, str]) -> None:
     lines = [
         '"""Column -> returns-schema type for the ``ha`` parsers (written by tools/codegen/gen_ha.py)."""',
         "",
@@ -601,8 +602,8 @@ def main() -> None:
     sources = [LOCAL, spec_descriptions(spec), _md_leaves(refs / "hockeyallsvenskan-returns.md")]
     schema_dir = ROOT / "tools/codegen/schemas/native/ha"
     rewrite_schema_dir(schema_dir)
-    snippet: Dict[str, Dict[str, str]] = {}
-    types: Dict[str, str] = {}
+    snippet: dict[str, dict[str, str]] = {}
+    types: dict[str, str] = {}
     for short, entry in ENDPOINTS.items():
         cols = columns_from_frame(_frame(entry), [], leaf_fallback=False)
         texts = snippet.setdefault(f"ha_{short}", {})

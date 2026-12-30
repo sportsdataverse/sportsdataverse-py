@@ -17,7 +17,7 @@ Run: ``python tools/codegen/gen_openligadb.py``
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -42,7 +42,7 @@ STEM = "openligadb"
 
 # Wrapper short per spec path. Every spec path must be listed (asserted below) so
 # a route added upstream fails loudly instead of inventing a name.
-_SHORTS: Dict[str, str] = {
+_SHORTS: dict[str, str] = {
     "/getavailableleagues": "leagues",
     "/getavailablegroups/{league}/{season}": "groups",
     "/getcurrentgroup/{league}": "current_group",
@@ -62,14 +62,14 @@ _SHORTS: Dict[str, str] = {
 _SLUG_RENAMES = {"league": "league_slug"}
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short = _SHORTS[path]
     out_path = path
     for raw_name, safe in _SLUG_RENAMES.items():
         out_path = out_path.replace(f"{{{raw_name}}}", f"{{{safe}}}")
-    path_params: List[Dict[str, Any]] = []
-    extra_params: List[Dict[str, Any]] = []
-    example_args: Dict[str, Any] = {}
+    path_params: list[dict[str, Any]] = []
+    extra_params: list[dict[str, Any]] = []
+    example_args: dict[str, Any] = {}
     for prm in op.get("parameters", []):
         name = _SLUG_RENAMES.get(prm["name"], prm["name"])
         desc = str(prm.get("description") or "").strip()
@@ -96,7 +96,7 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
             example_args[underscore(name)] = str(prm["example"])
     assert not {"league", "sport"} & {p["name"] for p in path_params}, path
     assert "{league}" not in out_path and "{sport}" not in out_path, path
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": (op.get("summary") or f"Fetch {path}").rstrip(".") + ".",
         "path": out_path,
@@ -153,7 +153,7 @@ def main() -> None:
     for path, _op in ops:
         short = _SHORTS[path]
         capture = capture_for(refs, path)
-        schema: Dict[str, Any] = {"schema": short, "kind": "dataframe"}
+        schema: dict[str, Any] = {"schema": short, "kind": "dataframe"}
         if capture is None:
             unverified += 1
             schema["unverified"] = f"no committed capture in the reference checkout's {STEM}/captures"

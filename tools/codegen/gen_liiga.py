@@ -30,11 +30,12 @@ from __future__ import annotations
 import copy
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
-import polars as pl
 import native_schema_modules
+import polars as pl
 from gen_soccer_common import (
     ROOT,
     load_spec,
@@ -87,26 +88,26 @@ GAME_ID = "Game id (game_id in liiga_schedule or liiga_games), e.g. 1; unique on
 PLAYER_ID = "Player id (player_id in liiga_players_info or a lineup; equals fihaId), e.g. 21870028."
 
 
-def _q(name: str, wire: str, desc: str, *, typ: str = "str", required: bool = False, **extra: Any) -> Dict[str, Any]:
-    out: Dict[str, Any] = {"name": name, "query_key": wire, "type": typ, "description": desc}
+def _q(name: str, wire: str, desc: str, *, typ: str = "str", required: bool = False, **extra: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {"name": name, "query_key": wire, "type": typ, "description": desc}
     if required:
         out["required"] = True
     out.update(extra)
     return out
 
 
-def _p(name: str, desc: str, *, typ: str = "int", **extra: Any) -> Dict[str, Any]:
+def _p(name: str, desc: str, *, typ: str = "int", **extra: Any) -> dict[str, Any]:
     return {"name": name, "type": typ, "required": True, "description": desc, **extra}
 
 
-def _season_q(desc: str = SEASON_Q) -> Dict[str, Any]:
+def _season_q(desc: str = SEASON_Q) -> dict[str, Any]:
     return _q("season", "season", desc, typ="int")
 
 
-def _tournament_q(omitted: str, default: Optional[str] = None) -> Dict[str, Any]:
+def _tournament_q(omitted: str, default: str | None = None) -> dict[str, Any]:
     # A rendered ``choices`` check rejects None, so an optional tournament without a default is
     # checked by the runtime (liiga_runtime.TOURNAMENTS) instead.
-    extra: Dict[str, Any] = {} if default is None else {"choices": list(TOURNAMENTS), "default": default}
+    extra: dict[str, Any] = {} if default is None else {"choices": list(TOURNAMENTS), "default": default}
     return _q("tournament", "tournament", f"Tournament: {_T}. {omitted}", **extra)
 
 
@@ -118,8 +119,8 @@ _RANGE = [
 ]
 
 # short -> (spec path, wrapper path, parser, fixture, stamp (url, params) or None, summary, endpoint fields)
-Entry = Tuple[str, str, Callable[..., Any], str, Optional[Tuple[str, Optional[dict]]], str, Dict[str, Any]]
-ENDPOINTS: Dict[str, Entry] = {
+Entry = tuple[str, str, Callable[..., Any], str, tuple[str, dict | None] | None, str, dict[str, Any]]
+ENDPOINTS: dict[str, Entry] = {
     "tournament": (
         "/tournament",
         "/tournament",
@@ -381,7 +382,7 @@ ENDPOINTS: Dict[str, Entry] = {
 }
 
 #: Descriptions of the columns the parsers derive or rename (not in the spec or returns md).
-LOCAL: Dict[str, str] = {
+LOCAL: dict[str, str] = {
     "season": "Season END year (2026 = 2025-26).",
     "game_id": "Game id, unique only within a season: key a game as (season, game_id).",
     "player_id": "Player id; the same number in lineups, rosters, stat tables and the profile (fihaId).",
@@ -438,7 +439,7 @@ _HEAD = re.compile(r"^##\s+(.*?)\s*$")
 #: ``c`` takes the description of the md row ``<root><c>`` for the first root that has one, so a
 #: qualifier such as "(player, all-time)" never reaches another route's or another object's column of
 #: the same leaf name. Home and away rows document the same fields; the home path stands for both.
-SECTIONS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
+SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
     "tournament": ("/tournament", ("",)),
     "games": ("/games", ("",)),
     "goals": ("/games", ("home_team_goal_events_",)),
@@ -483,10 +484,10 @@ SECTIONS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
 _SIDE_ALIASES = (("home_", "Home team: "), ("away_", "Away team: "))
 
 
-def _md_sections(path: Path) -> Dict[str, Dict[str, str]]:
+def _md_sections(path: Path) -> dict[str, dict[str, str]]:
     """``{section heading: {underscored wire path: description}}`` from the returns md."""
-    out: Dict[str, Dict[str, str]] = {}
-    current: Optional[str] = None
+    out: dict[str, dict[str, str]] = {}
+    current: str | None = None
     for line in path.read_text(encoding="utf-8").splitlines():
         h = _HEAD.match(line)
         if h:
@@ -501,13 +502,13 @@ def _md_sections(path: Path) -> Dict[str, Dict[str, str]]:
     return out
 
 
-def _md(rows: Dict[str, str], roots: Tuple[str, ...], keys: Tuple[str, ...]) -> str:
+def _md(rows: dict[str, str], roots: tuple[str, ...], keys: tuple[str, ...]) -> str:
     """The first md row ``<root><key>``, with a context-free :data:`MD_REWRITE` applied."""
     text = next((rows[r + k] for k in keys for r in roots if rows.get(r + k)), "")
     return MD_REWRITE.get(text, text)
 
 
-def _describe(short: str, name: str, md: Dict[str, Dict[str, str]]) -> str:
+def _describe(short: str, name: str, md: dict[str, dict[str, str]]) -> str:
     """A column's description: :data:`ROUTE`, then :data:`LOCAL`, then its route's md row.
 
     A game row's ``home_<x>`` / ``away_<x>`` (:data:`_SIDE_ALIASES`) takes the description of
@@ -531,7 +532,7 @@ def _describe(short: str, name: str, md: Dict[str, Dict[str, str]]) -> str:
 
 #: Returns-md texts that only restate their field, rewritten. Keyed by the md text itself, so a
 #: rewrite only applies where the md had no route context to lose.
-MD_REWRITE: Dict[str, str] = {
+MD_REWRITE: dict[str, str] = {
     "Alternate captain.": "True when the player is an alternate captain (A).",
     "Attendance.": "Attendance (spectators) reported for the game.",
     "Captain.": "True when the player is the team captain (C).",
@@ -608,7 +609,7 @@ _NULL26 = "null for every player in the 2026 captures"
 
 #: Route-specific descriptions (keyed by wrapper short or md section) that replace a returns-md
 #: row which only restates the column name, or name a parser-built column of that route.
-ROUTE: Dict[str, Dict[str, str]] = {
+ROUTE: dict[str, dict[str, str]] = {
     "/games": {
         **_GAME_SIDE,
         "buy_tickets_url": "Ticket link for the game, else null.",
@@ -737,19 +738,19 @@ def _twin(name: str) -> str:
     return name
 
 
-def _dtype_codes(frames: Dict[str, pl.DataFrame]) -> Dict[str, Dict[str, str]]:
+def _dtype_codes(frames: dict[str, pl.DataFrame]) -> dict[str, dict[str, str]]:
     """``{short: {column: dtype code}}`` in frame order.
 
     A column with a value takes its own dtype. One null in every fixture row takes the dtype the same
     name (or its other-side twin) has where the family sends a value (``home_ranking`` is null in
     the one-game capture but an integer in /games), else the dtype the parser gave it.
     """
-    seen: Dict[str, set] = {}
+    seen: dict[str, set] = {}
     for df in frames.values():
         for name in df.columns:
             if df[name].null_count() < df.height:
                 seen.setdefault(name, set()).add(df.schema[name])
-    out: Dict[str, Dict[str, str]] = {}
+    out: dict[str, dict[str, str]] = {}
     for short, df in frames.items():
         out[short] = {}
         for name, dtype in df.schema.items():
@@ -762,7 +763,7 @@ def _dtype_codes(frames: Dict[str, pl.DataFrame]) -> Dict[str, Dict[str, str]]:
     return out
 
 
-def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
+def _endpoint(short: str, entry: Entry) -> dict[str, Any]:
     spec_path, path, parser, _fixture, _stamp_, summary, fields = entry
     names = [p["name"] for p in fields.get("path_params", [])]
     assert not {"league", "sport"} & set(names), path  # the renderer substitutes those as ESPN slugs
@@ -823,8 +824,8 @@ def main() -> None:
     rewrite_schema_dir(schema_dir)
     P.DTYPES = {}  # parse by the name rules alone, so the last run's liiga_dtypes.py cannot feed back
     codes = _dtype_codes({short: _frame(entry) for short, entry in ENDPOINTS.items()})
-    snippet: Dict[str, Dict[str, str]] = {}
-    bad: List[str] = []
+    snippet: dict[str, dict[str, str]] = {}
+    bad: list[str] = []
     for short in ENDPOINTS:
         key = f"{SCHEMA_PREFIX}{short}"
         snippet[key] = {}

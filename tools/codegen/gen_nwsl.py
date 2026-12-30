@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -60,7 +60,7 @@ _TOKEN = re.compile(r"\{([^}]+)\}")
 #   path -> (short, parser, capture, spec component fallback)
 # The fallback names a ``components.schemas`` entry whose properties supply the
 # returns columns when the committed capture parses to nothing.
-_ROUTES: Dict[str, tuple] = {
+_ROUTES: dict[str, tuple] = {
     "/v1/nwsl/football/competitions": ("competitions", "parse_nwsl_sdp", "sdp_competitions.json", None),
     "/v1/nwsl/football/seasons/multipleSeasonMatches": (
         "season_matches",
@@ -135,13 +135,13 @@ _EXTRA_STAT_COLUMNS = {
 _QUERY_DEFAULTS = {"locale": "en-US"}
 
 # Live-verified example ids from the committed captures.
-_EXAMPLE: Dict[str, Any] = {
+_EXAMPLE: dict[str, Any] = {
     "season_id": "nwsl::Football_Season::0b6761e4701749f593690c0f338da74c",
     "match_id": "nwsl::Football_Match::0b6761e4701749f593690c0f338da74c",
 }
 
 # Text for lineup columns neither the spec nor ``nwsl-returns.md`` describes. Consulted last.
-_EXTRA: Dict[str, str] = {
+_EXTRA: dict[str, str] = {
     "side": "home or away.",
     "player_shirt_main_color": "Main shirt color; empty when the feed sends none.",
     "player_shirt_secondary_color": "Second shirt color; empty when the feed sends none.",
@@ -152,7 +152,7 @@ _EXTRA: Dict[str, str] = {
 }
 
 # Columns whose name means something else in one table of a payload, read before the maps above.
-_BY_SECTION: Dict[str, Dict[str, Dict[str, str]]] = {
+_BY_SECTION: dict[str, dict[str, dict[str, str]]] = {
     "match_lineups": {
         "players": {"short_name": "Player's short name, e.g. T. Davidson."},
         "staff": {
@@ -192,14 +192,14 @@ def _emit_path(path: str) -> str:
     return snake_path(tail)
 
 
-def _path_params(path: str) -> List[Dict[str, Any]]:
+def _path_params(path: str) -> list[dict[str, Any]]:
     return [{"name": underscore(t), "type": "str", "required": True} for t in _TOKEN.findall(path)]
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short, parser, _capture, _fallback = _ROUTES[path]
     pps = _path_params(path)
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": op.get("summary") or f"GET {path}",
         "path": _emit_path(path),
@@ -221,7 +221,7 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     return entry
 
 
-def _capture_path(refs: Path, filename: Optional[str]) -> Optional[Path]:
+def _capture_path(refs: Path, filename: str | None) -> Path | None:
     return (refs / "captures" / filename) if filename else None
 
 

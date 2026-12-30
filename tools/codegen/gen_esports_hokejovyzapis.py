@@ -37,9 +37,10 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 import polars as pl
 from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
@@ -66,7 +67,7 @@ __all__: list[str] = []
 SCHEMAS: dict[str, dict[str, dict[str, str]]] = '''
 
 
-def write_package_schemas(schemas: Dict[str, Dict[str, Dict[str, str]]]) -> None:
+def write_package_schemas(schemas: dict[str, dict[str, dict[str, str]]]) -> None:
     """Write :data:`PACKAGE_SCHEMAS` (``json.dumps`` layout, left alone by ruff format)."""
     body = json.dumps(schemas, indent=4, ensure_ascii=False)
     with PACKAGE_SCHEMAS.open("w", encoding="utf-8", newline="\n") as fh:
@@ -82,7 +83,7 @@ class Family:
     site: str
     league_default: int
     league_doc: str
-    example: Dict[str, int]  # a completed 2026/27 game: match_id, team_id, league_part_id (season is fixed)
+    example: dict[str, int]  # a completed 2026/27 game: match_id, team_id, league_part_id (season is fixed)
 
     @property
     def capture_dir(self) -> str:
@@ -140,7 +141,7 @@ EXAMPLE_SEASON = 2027
 
 Parser = Callable[..., Any]
 # spec path -> (wrapper short, parser, summary). Every spec path except "/" must be listed.
-ROUTES: Dict[str, Tuple[str, Parser, str]] = {
+ROUTES: dict[str, tuple[str, Parser, str]] = {
     "/league-matches/{season}/{league_id}.json": (
         "schedule",
         P.parse_esports_schedule,
@@ -238,7 +239,7 @@ def slug(path: str) -> str:
     return path.strip("/").replace("/", "__").replace("{", "").replace("}", "").removesuffix(".json")
 
 
-def bucket_paths(spec: dict, bucket: str) -> List[Tuple[str, dict]]:
+def bucket_paths(spec: dict, bucket: str) -> list[tuple[str, dict]]:
     """``[(path, get_op)]`` the spec's per-path ``servers`` say ``bucket`` serves, listing route excluded."""
     out = []
     for path, item in spec["paths"].items():
@@ -248,9 +249,9 @@ def bucket_paths(spec: dict, bucket: str) -> List[Tuple[str, dict]]:
     return out
 
 
-def _path_param(fam: Family, prm: dict) -> Dict[str, Any]:
+def _path_param(fam: Family, prm: dict) -> dict[str, Any]:
     name = prm["name"]
-    entry: Dict[str, Any] = {"name": name, "type": "int", "required": True}
+    entry: dict[str, Any] = {"name": name, "type": "int", "required": True}
     if name == "league_id":
         entry.update(required=False, default=fam.league_default, description=f"Competition id. {fam.league_doc}")
     else:
@@ -266,7 +267,7 @@ def _example(fam: Family, name: str) -> int:
     return fam.league_default if name == "league_id" else fam.example[name]
 
 
-def endpoint_entry(fam: Family, path: str, op: dict) -> Dict[str, Any]:
+def endpoint_entry(fam: Family, path: str, op: dict) -> dict[str, Any]:
     short, parser, summary = ROUTES[path]
     params = [p for p in op.get("parameters", []) if p.get("in") == "path"]
     assert not {"league", "sport"} & {p["name"] for p in params}, path  # generate.py substitutes ESPN slugs
@@ -281,7 +282,7 @@ def endpoint_entry(fam: Family, path: str, op: dict) -> Dict[str, Any]:
     }
 
 
-def family_doc(fam: Family, ops: List[Tuple[str, dict]]) -> Dict[str, Any]:
+def family_doc(fam: Family, ops: list[tuple[str, dict]]) -> dict[str, Any]:
     return {
         "api": fam.stem,
         "host": SERVER.format(bucket=fam.bucket),
@@ -312,7 +313,7 @@ def family_doc(fam: Family, ops: List[Tuple[str, dict]]) -> Dict[str, Any]:
     }
 
 
-def source_body(refs: Path, fam: Family, path: str) -> Optional[Path]:
+def source_body(refs: Path, fam: Family, path: str) -> Path | None:
     """The full committed body when there is one, else the truncated refs capture."""
     full = ROOT / "tests/fixtures" / fam.stem / "full" / f"{slug(path)}.json"
     capture = refs / "captures" / fam.capture_dir / f"{slug(path)}.json"
@@ -396,15 +397,15 @@ _SHORT_DERIVED = {
 }
 
 
-def section_maps(md: Path) -> Dict[Tuple[str, str], Dict[str, str]]:
+def section_maps(md: Path) -> dict[tuple[str, str], dict[str, str]]:
     """``{(path, bucket_dir): {suffix_key: description}}`` from the returns doc's per-path tables.
 
     A row ``matches.[].home.id`` is reachable under every suffix (``matches_home_id``, ``home_id``,
     ``id``); the suffix that drops the fewest leading segments wins, so ``id`` resolves to the
     match id, not a team id.
     """
-    ranked: Dict[Tuple[str, str], Dict[str, Tuple[int, str]]] = {}
-    current: List[Dict[str, Tuple[int, str]]] = []
+    ranked: dict[tuple[str, str], dict[str, tuple[int, str]]] = {}
+    current: list[dict[str, tuple[int, str]]] = []
     for line in md.read_text(encoding="utf-8").splitlines():
         if m := _SECTION.match(line):
             buckets = [b.strip() for b in (m.group(2) or "de, icehl, eihl, den").split(",")]
@@ -422,7 +423,7 @@ def section_maps(md: Path) -> Dict[Tuple[str, str], Dict[str, str]]:
     return {k: {n: t for n, (_drop, t) in v.items()} for k, v in ranked.items()}
 
 
-def describe(short: str, col: str, cols: List[str], section: Dict[str, str]) -> str:
+def describe(short: str, col: str, cols: list[str], section: dict[str, str]) -> str:
     if (short, col) in _SHORT_DERIVED:
         return _SHORT_DERIVED[(short, col)]
     if col in DERIVED:
@@ -449,20 +450,20 @@ def main() -> None:
         raise SystemExit(f"{SOURCE}: spec paths without a route entry: {unknown}")
     sections = section_maps(refs / f"{SOURCE}-returns.md")
     plan = [(fam, bucket_paths(spec, fam.bucket)) for fam in FAMILIES]
-    frames: Dict[Tuple[str, str], Any] = {}
+    frames: dict[tuple[str, str], Any] = {}
     for fam, ops in plan:
         for path, _op in ops:
             body = source_body(refs, fam, path)
             if body is None:
                 raise SystemExit(f"{fam.stem}: no capture for {path}")
             frames[(fam.stem, path)] = ROUTES[path][1](json.loads(body.read_text(encoding="utf-8")))
-    union: Dict[str, Dict[str, Any]] = {}  # path -> {column: dtype}, first bucket that shows it wins
+    union: dict[str, dict[str, Any]] = {}  # path -> {column: dtype}, first bucket that shows it wins
     for (_stem, path), df in frames.items():
         if ROUTES[path][0] in UNION_SHORTS:
             for name, dtype in df.schema.items():
                 union.setdefault(path, {}).setdefault(name, dtype)
-    notes: Dict[str, Dict[str, str]] = {}
-    package: Dict[str, Dict[str, Dict[str, str]]] = {}
+    notes: dict[str, dict[str, str]] = {}
+    package: dict[str, dict[str, dict[str, str]]] = {}
     for fam, ops in plan:
         write_yaml(ROOT / f"tools/codegen/endpoints/{fam.stem}.yaml", family_doc(fam, ops))
         schema_dir = ROOT / f"tools/codegen/schemas/native/{fam.stem}"

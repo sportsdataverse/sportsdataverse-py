@@ -33,8 +33,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any
 
 import polars as pl
 from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
@@ -53,7 +54,7 @@ SNIPPET = ROOT / "tools" / "codegen" / f"{STEM}_column_descriptions.snippet.yaml
 # ``full/<file>``. ``md prefixes`` scope the returns-md rows to the part of the body the parser reads.
 _GAME = "/games/{gameId}"
 _GAME_FULL = "full/game_20261105000325.json"
-ENDPOINTS: List[Tuple[str, str, str, str, Tuple[str, ...], Any]] = [
+ENDPOINTS: list[tuple[str, str, str, str, tuple[str, ...], Any]] = [
     ("schedule", "/games", "parse_nationalleague_games", "games", ("[].",), None),
     ("current_games", "/games/current", "parse_nationalleague_games", "games__current", ("[].",), None),
     ("team_schedule", "/games/team/{teamId}", "parse_nationalleague_games", "games__team__teamId", ("[].",), None),
@@ -162,7 +163,7 @@ _INCREMENTAL = (
 )
 
 # Upstream names the parsers rename -> their new name, per shaper (the md documents the upstream name).
-_RENAMES: Dict[str, Dict[str, str]] = {
+_RENAMES: dict[str, dict[str, str]] = {
     "pbp": {"third": "period"},
     "player_box": {"fo": "faceoffs", "fo_percentage": "faceoffs_percentage"},
     "team_stats": {"fo": "faceoffs", "fo_percentage": "faceoffs_percentage"},
@@ -184,7 +185,7 @@ _PLAYER_ID = (
 _VIMEO = "Vimeo video id (Int64): vimeo.com/<id>."
 
 # Curated prose: columns the parsers add, and ids whose md text describes the upstream digit string.
-_DERIVED: Dict[str, str] = {
+_DERIVED: dict[str, str] = {
     "game_id": _GAME_ID,
     "team_id": _TEAM_ID,
     "home_team_id": "Home team. " + _TEAM_ID,
@@ -222,7 +223,7 @@ _DERIVED: Dict[str, str] = {
 
 # Returns-md texts under the description floor (15 characters, tests/codegen/test_manual_descriptions.py),
 # spelled out without changing their meaning.
-_LONGER: Dict[str, str] = {
+_LONGER: dict[str, str] = {
     "First assists": "First (primary) assists credited",
     "Second assists": "Second (secondary) assists credited",
     "Arena name": "Name of the arena the game is played in",
@@ -253,9 +254,9 @@ _LONGER: Dict[str, str] = {
 _FILLER = re.compile(r"^(the\s+)?\w+(\s+\w+)?\s+(column|field|value|id|name)\.?$", re.I)
 
 
-def _md_sections(path: Path) -> Dict[str, List[Tuple[str, str]]]:
+def _md_sections(path: Path) -> dict[str, list[tuple[str, str]]]:
     """``{route: [(column path, description), ...]}`` from the ``## `/route``` tables of the returns md."""
-    out: Dict[str, List[Tuple[str, str]]] = {}
+    out: dict[str, list[tuple[str, str]]] = {}
     route = None
     for line in path.read_text(encoding="utf-8").splitlines():
         head = re.match(r"^## `(/[^`]*)`", line)
@@ -276,13 +277,13 @@ def _key(rest: str) -> str:
     return "_".join(underscore(seg) for seg in rest.split(".") if seg and seg != "[]")
 
 
-def _descriptions(rows: List[Tuple[str, str]], prefixes: Tuple[str, ...], renames: Dict[str, str]) -> Dict[str, str]:
+def _descriptions(rows: list[tuple[str, str]], prefixes: tuple[str, ...], renames: dict[str, str]) -> dict[str, str]:
     """Column -> description for the md rows directly under ``prefixes``; ``prefix=label`` prepends ``label``.
 
     A row nested one list deeper than its prefix (``[].games.[].x`` under ``[].``) belongs to another
     shape and is skipped; the first prefix that documents a column wins.
     """
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for spec in prefixes:
         prefix, _, label = spec.partition("=")
         for col, desc in rows:
@@ -304,11 +305,11 @@ def _sample(refs: Path, sample: str) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _params(path: str, op: dict) -> Tuple[List[dict], List[dict], Dict[str, Any]]:
+def _params(path: str, op: dict) -> tuple[list[dict], list[dict], dict[str, Any]]:
     """``(path_params, extra_params, example_args)`` for one spec operation."""
-    pps: List[dict] = []
-    qps: List[dict] = []
-    examples: Dict[str, Any] = {}
+    pps: list[dict] = []
+    qps: list[dict] = []
+    examples: dict[str, Any] = {}
     for prm in op.get("parameters", []):
         wire, desc = prm["name"], str(prm.get("description") or "").strip()
         if prm.get("in") == "path":
@@ -324,13 +325,13 @@ def _params(path: str, op: dict) -> Tuple[List[dict], List[dict], Dict[str, Any]
     return pps, qps, examples
 
 
-def _entry(short: str, path: str, op: dict, parser: str, summary: Any) -> Dict[str, Any]:
+def _entry(short: str, path: str, op: dict, parser: str, summary: Any) -> dict[str, Any]:
     wire_path = path
     for wire, name in _PATH_PARAM.items():
         wire_path = wire_path.replace("{" + wire + "}", "{" + name + "}")
     pps, qps, examples = _params(path, op)
     assert not {"league", "sport"} & {p["name"] for p in pps}, path  # Review Focus 4: the renderer eats these
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": (summary or op.get("summary") or f"GET {path}").rstrip(".") + ".",  # prose, period-terminated
         "path": wire_path,
@@ -394,7 +395,7 @@ def main() -> None:
     md = _md_sections(refs / f"{STEM}-returns.md")
     schema_dir = ROOT / "tools/codegen/schemas/native" / STEM
     rewrite_schema_dir(schema_dir)
-    snippet: Dict[str, Dict[str, str]] = {}
+    snippet: dict[str, dict[str, str]] = {}
     blank = 0
     for short, path, parser, sample, prefixes, _ in ENDPOINTS:
         fn: Callable[..., pl.DataFrame] = getattr(P, parser)

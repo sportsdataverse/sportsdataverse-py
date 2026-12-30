@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -66,7 +66,7 @@ _TOKEN = re.compile(r"\{([^}]+)\}")
 # naming convention -- a slug algorithm would only produce worse names than this
 # table (``matches_seasons_season_id`` for the season schedule, say).
 #   path -> (short, host override, parser, capture file)
-_ROUTES: Dict[str, tuple] = {
+_ROUTES: dict[str, tuple] = {
     "/competitions": ("competitions", None, "parse_mls_api", "statsapi_competitions.json"),
     "/competitions/{competitionId}/seasons": (
         "competition_seasons",
@@ -165,7 +165,7 @@ _QUERY_DEFAULTS: dict[str, dict[str, Any]] = {
 _PYTYPE = {"integer": "int", "boolean": "bool", "string": "str"}
 
 # Live-verified example ids from the committed captures.
-_EXAMPLE: Dict[str, Any] = {
+_EXAMPLE: dict[str, Any] = {
     "competition_id": "MLS-COM-000001",
     "season_id": "MLS-SEA-0001KA",
     "match_id": "MLS-MAT-0009H8",
@@ -231,7 +231,7 @@ _DOCSTRINGS: dict[str, dict[str, Any]] = {
 }
 
 # Text for columns neither the spec nor ``mls-returns.md`` describes. Consulted last.
-_EXTRA: Dict[str, str] = {
+_EXTRA: dict[str, str] = {
     "air_humidity": "Relative humidity at the stadium, in percent.",
     "air_pressure": "Air pressure at the stadium, in hPa.",
     "floodlight": "Whether the floodlights were on (on or off).",
@@ -277,7 +277,7 @@ _EVENT_TEXT: dict[str, str] = {
 }
 
 # Columns whose name means something else in one table of a payload, read before the maps above.
-_BY_SECTION: Dict[str, Dict[str, Dict[str, str]]] = {
+_BY_SECTION: dict[str, dict[str, dict[str, str]]] = {
     "match": {
         "staff": {"role": "Job of the staff member, e.g. headcoach."},
         "referees": {"role": "Job of the official, e.g. videoRefereeAssistant."},
@@ -406,14 +406,14 @@ def _emit_path(path: str) -> str:
     return _TOKEN.sub(lambda m: "{" + _snake_token(m.group(1)) + "}", path)
 
 
-def _path_params(path: str) -> List[Dict[str, Any]]:
+def _path_params(path: str) -> list[dict[str, Any]]:
     return [{"name": _snake_token(t), "type": "str", "required": True} for t in _TOKEN.findall(path)]
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short, host, parser, _capture = _ROUTES[path]
     pps = _path_params(path)
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": op.get("summary") or f"GET {path}",
         "path": _emit_path(path),
@@ -441,7 +441,7 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     return entry
 
 
-def _capture_path(refs: Path, short: str, filename: Optional[str]) -> Optional[Path]:
+def _capture_path(refs: Path, short: str, filename: str | None) -> Path | None:
     if short in _LIVE:
         return FIXTURES / f"{short}.json"
     return (refs / "captures" / filename) if filename else None
