@@ -71,12 +71,12 @@ DEFAULT_MAX_CONSECUTIVE_FAILURES = 25
 FetchPagesFn = Callable[[Any, str], dict[str, str]]
 
 __all__ = [
+    "DEFAULT_MAX_CONSECUTIVE_FAILURES",
+    "OPTIONAL_PAGE_KEYS",
     "capture_contests",
     "capture_tabs",
     "refresh_officials",
     "shard",
-    "DEFAULT_MAX_CONSECUTIVE_FAILURES",
-    "OPTIONAL_PAGE_KEYS",
 ]
 
 

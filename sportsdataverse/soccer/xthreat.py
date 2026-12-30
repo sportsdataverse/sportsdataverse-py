@@ -38,7 +38,7 @@ from sportsdataverse.soccer.spadl import FIELD_LENGTH, FIELD_WIDTH
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["XThreat", "NotFittedError", "load_xthreat_model", "soccer_xthreat_rate"]
+__all__ = ["NotFittedError", "XThreat", "load_xthreat_model", "soccer_xthreat_rate"]
 
 _IndexArray = np.ndarray[tuple[int, ...], np.dtype[np.int64]]
 _FloatArray = np.ndarray[tuple[int, ...], np.dtype[np.float64]]

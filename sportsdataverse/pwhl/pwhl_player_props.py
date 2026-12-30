@@ -37,7 +37,7 @@ from sportsdataverse.pwhl.pwhl_xg_proxy import _one_spelling
 # reads sys.modules so _core is always the real module.
 _core = importlib.import_module("sportsdataverse.nhl.nhl_player_props")
 
-__all__ = ["pwhl_player_props", "pwhl_game_total"]
+__all__ = ["pwhl_game_total", "pwhl_player_props"]
 
 _PROPS_BOX_SCHEMA: dict[str, pl.DataType] = {
     "game_id": pl.Int64(),

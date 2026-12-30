@@ -36,7 +36,7 @@ from sportsdataverse.nhl.nhl_player_impact_constants import (
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["build_stints", "build_design", "nhl_skater_rapm"]
+__all__ = ["build_design", "build_stints", "nhl_skater_rapm"]
 
 _STINTS_SCHEMA = {
     "game_id": pl.Int64,
