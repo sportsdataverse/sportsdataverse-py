@@ -819,3 +819,38 @@ def test_release_exists_answers_no_only_for_a_404(monkeypatch):
     for _ in range(2):
         with pytest.raises(release._GhCliError):
             release._release_exists("t", "o/r")
+
+
+@pytest.mark.parametrize("body", [[], {}, {"rate": []}, {"resources": {"core": "unavailable"}}])
+def test_rate_limits_require_core_object(monkeypatch, body):
+    monkeypatch.setattr(release, "_invoke_gh", lambda args: json.dumps(body))
+    with pytest.raises(ValueError, match="GitHub"):
+        release.gh_cli_rate_limits(verbose=False)
+
+
+@pytest.mark.parametrize("field, value", [("reset", 10**30), ("used", -1), ("remaining", False), ("limit", "0")])
+def test_rate_limits_reject_invalid_counts_before_printing(monkeypatch, capsys, field, value):
+    monkeypatch.setattr(release, "_invoke_gh", lambda args: json.dumps({"rate": {field: value}}))
+    with pytest.raises(ValueError, match=field):
+        release.gh_cli_rate_limits()
+    assert not capsys.readouterr().out
+
+
+def test_missing_quota_fields_stay_unknown(monkeypatch):
+    def partial(args):
+        assert args == ["api", "rate_limit"]
+        return '{"resources":{"core":{"remaining":null}}}'
+
+    monkeypatch.setattr(release, "_invoke_gh", partial)
+    limits = release.gh_cli_rate_limits(verbose=False)
+    assert limits["rate"] == {"remaining": None, "reset_parsed": None}
+    assert limits["resources"]["core"] == {"remaining": None}
+
+
+def test_core_reset_in_utc(monkeypatch, capsys):
+    """Only the reset timestamp is retained from a read-only gh api rate_limit capture."""
+    body = {"rate": {"reset": 1798603348}}
+    monkeypatch.setattr(release, "_invoke_gh", lambda args: json.dumps(body))
+    limits = release.gh_cli_rate_limits()
+    assert limits["rate"]["reset_parsed"] == "2026-12-30 04:02:28 UTC"
+    assert "reset_parsed : 2026-12-30 04:02:28 UTC" in capsys.readouterr().out

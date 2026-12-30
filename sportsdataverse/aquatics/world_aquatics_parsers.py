@@ -51,13 +51,21 @@ _MEDALS = {1: "G", 2: "S", 3: "B"}
 
 
 def _seconds(path: str) -> Callable[[dict[str, Any]], float | None]:
-    """A time such as ``"1:02:01.30"`` or ``"53.01"`` in seconds; null for a text that is not a time."""
+    """Convert elapsed and split times to seconds, including forms such as ``1:02:01.30``.
+
+    Missing times and status labels such as withdrawals have no duration.
+    """
 
     def value(row: dict[str, Any]) -> float | None:
         parts = str(at(row, path) or "").lstrip("+").split(":")
-        if not all(part.replace(".", "", 1).isdigit() for part in parts):
-            return None
-        return round(sum(float(part) * 60**power for power, part in enumerate(reversed(parts))), 2)
+        seconds = 0.0
+        scale = 1
+        for part in reversed(parts):
+            if not part.replace(".", "", 1).isdecimal():
+                return None
+            seconds += float(part) * scale
+            scale *= 60
+        return round(seconds, 2)
 
     return value
 

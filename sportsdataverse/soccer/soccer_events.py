@@ -17,7 +17,7 @@ import importlib
 import json
 import os
 from types import ModuleType as _ModuleType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Callable
 from urllib.parse import quote
 
 from sportsdataverse._codegen_runtime import _as_pandas
@@ -36,16 +36,23 @@ _INSTALL_HINT = 'pip install "sportsdataverse[soccer]"'
 def _kloppy() -> _ModuleType:
     """Import kloppy lazily so the package imports without the ``soccer`` extra."""
     try:
-        import kloppy
+        return importlib.import_module("kloppy")
     except ImportError as exc:
         raise ImportError(f"kloppy is required: {_INSTALL_HINT}") from exc
-    return kloppy
 
 
-def _provider_module(key: str) -> _ModuleType:
-    """Import ``kloppy.<provider>`` explicitly: a bare ``import kloppy`` does not attach it."""
+def _open_data_reader(key: str) -> Callable[..., Any]:
+    """Import and check the provider explicitly. A bare kloppy import does not attach it."""
     _kloppy()
-    return importlib.import_module(f"kloppy.{_OPEN_DATA_PROVIDERS[key]}")
+    name = f"kloppy.{_OPEN_DATA_PROVIDERS[key]}"
+    try:
+        module = importlib.import_module(name)
+    except ImportError as exc:
+        raise ImportError(f"Cannot import {name}: {_INSTALL_HINT}") from exc
+    load: object = getattr(module, "load_open_data", None)
+    if not callable(load):
+        raise ImportError(f"{name}.load_open_data is required: {_INSTALL_HINT}")
+    return load
 
 
 def _stamp_game_id(dataset: Any, game_id: int | str) -> Any:
@@ -109,19 +116,19 @@ def _evict_cached(urls: list) -> None:
                 os.remove(fn)
 
 
-def _load_open_data(module: Any, key: str, match_id: int | str, kwargs: dict[str, Any]) -> Any:
+def _load_open_data(load: Callable[..., Any], key: str, match_id: int | str, kwargs: dict[str, Any]) -> Any:
     """``module.load_open_data``, retried once after evicting a cut-off body from kloppy's cache.
 
     The cache keeps a truncated download, so a plain retry would re-read the same partial file. A
     second corrupt body is a failed fetch (``AssetFetchError``), never a raw ``JSONDecodeError``.
     """
     try:
-        return module.load_open_data(match_id=match_id, **kwargs)
+        return load(match_id=match_id, **kwargs)
     except json.JSONDecodeError:
         urls = _open_data_urls(key, match_id)
         _evict_cached(urls)
         try:
-            return module.load_open_data(match_id=match_id, **kwargs)
+            return load(match_id=match_id, **kwargs)
         except json.JSONDecodeError as exc:
             raise AssetFetchError(
                 f"{key} open data: truncated or corrupt body for match {match_id} ({urls[0]}), "
@@ -177,7 +184,10 @@ def soccer_events_to_frame(dataset: Any, *, return_as_pandas: bool = False) -> p
     .. _sdvplot pitch_coords: https://sdvplot.sportsdataverse.org/
     .. _sdvplotR sdv_pitch_coords: https://sdvplotR.sportsdataverse.org/
     """
-    df = dataset.to_df(engine="polars")
+    to_df = getattr(dataset, "to_df", None)
+    if not callable(to_df):
+        raise TypeError("Expected a kloppy dataset with a callable to_df method")
+    df = to_df(engine="polars")
     renames = {c: underscore(c) for c in df.columns if underscore(c) != c}
     if renames:
         df = df.rename(renames)
@@ -229,9 +239,9 @@ def soccer_open_dataset(provider: str, match_id: int | str, **kwargs: Any) -> An
     key = provider.lower()
     if key not in _OPEN_DATA_PROVIDERS:
         raise ValueError(f"unknown open-data provider {provider!r}; supported: {sorted(_OPEN_DATA_PROVIDERS)}")
-    module = _provider_module(key)
+    load = _open_data_reader(key)
     kwargs.setdefault("coordinates", key)  # provider units (StatsBomb 120 x 80), what pitch_coords() expects
-    dataset = _load_open_data(module, key, match_id, kwargs)
+    dataset = _load_open_data(load, key, match_id, kwargs)
     return _stamp_game_id(dataset, match_id)
 
 

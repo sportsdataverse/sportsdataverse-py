@@ -164,6 +164,26 @@ def test_parse_soccer_summary_commentary_has_rows():
     assert c.height >= 1 and "text" in c.columns
 
 
+def test_summary_preserves_play_and_kick_order_with_partial_rows():
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    payload = _load("uefa.champions", "site-v2", "summary")
+    commentary, teams = payload["commentary"], payload["shootout"]
+    commentary[0].pop("play", None)
+    plays = [
+        (item["sequence"], int(play_id) if (play_id := (item.get("play") or {}).get("id")) else None)
+        for item in commentary
+    ]
+    kicks = [(int(team["id"]), int(shot["id"])) for team in teams for shot in team["shots"]]
+    assert len(plays) == 155 and len(kicks) == 10
+    commentary.insert(1, None)
+    teams[0]["shots"].insert(1, None)
+    teams.insert(1, None)
+    frames = parse_soccer_summary(payload)
+    assert frames["commentary"].select("sequence", "play_id").rows() == plays
+    assert frames["shootout"].select("team_entry_id", "shot_id").rows() == kicks
+
+
 def test_parse_soccer_summary_shootout_section_for_knockout():
     from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
 

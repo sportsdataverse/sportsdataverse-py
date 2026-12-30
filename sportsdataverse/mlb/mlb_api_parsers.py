@@ -223,8 +223,7 @@ def parse_mlb_api_schedule(payload: dict, return_as_pandas: bool = False) -> pl.
         date_str = (date_entry or {}).get("date")
         for game in date_entry.get("games") or []:
             row = {"schedule_date": date_str}
-            for k, v in (game or {}).items():
-                row[k] = v
+            row.update((game or {}).items())
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_mlb_api_schedule: rows")
 
@@ -289,8 +288,7 @@ def parse_mlb_api_standings(payload: dict, return_as_pandas: bool = False) -> pl
         }
         for team_row in div_entry.get("teamRecords") or []:
             row = dict(div_base)
-            for k, v in (team_row or {}).items():
-                row[k] = v
+            row.update((team_row or {}).items())
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_mlb_api_standings: rows")
 
@@ -337,8 +335,7 @@ def parse_mlb_api_person_stats(payload: dict, return_as_pandas: bool = False) ->
         }
         for split in block.get("splits") or []:
             row = dict(block_base)
-            for k, v in (split or {}).items():
-                row[k] = v
+            row.update((split or {}).items())
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_mlb_api_person_stats: rows")
 
@@ -379,8 +376,7 @@ def parse_mlb_api_boxscore(payload: dict, return_as_pandas: bool = False) -> pl.
         team_base = {"team_side": side, "team_id": team.get("id"), "team_name": team.get("name")}
         for player in (side_data.get("players") or {}).values():
             row = dict(team_base)
-            for k, v in (player or {}).items():
-                row[k] = v
+            row.update((player or {}).items())
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_mlb_api_boxscore: rows")
 

@@ -307,7 +307,10 @@ def main(argv: list[str] | None = None) -> int:
     from sportsdataverse.errors import SportsDataverseError
 
     try:
-        return args.func(args)
+        status = args.func(args)
+        if type(status) is not int or status not in (0, 1, 2):
+            raise RuntimeError("Command returned an invalid exit code")
+        return status
     except (ValueError, RuntimeError, SportsDataverseError) as e:
         # SportsDataverseError covers NoDataError (nothing there) and AssetFetchError (the fetch failed)
         print(f"sdv: {e}", file=sys.stderr)

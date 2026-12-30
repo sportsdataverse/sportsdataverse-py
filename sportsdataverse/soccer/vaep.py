@@ -668,13 +668,13 @@ def soccer_player_rating(
     done = (
         values.join(on, on=["game_id", "player_id"], how="semi")
         .group_by("player_id")
-        .agg(actions=pl.len().cast(pl.Int64), *[pl.col(c).sum() for c in parts])
+        .agg(pl.col(parts).sum(), actions=pl.len().cast(pl.Int64))
     )
     out = (
         played.filter(pl.col("minutes") >= min_minutes)
         .join(done, on="player_id", how="left")
         .with_columns(pl.col("actions", *parts).fill_null(0))
-        .with_columns((pl.col(c) * 90 / pl.col("minutes")).alias(f"{c}_per_90") for c in parts)
+        .with_columns((pl.col(parts) * 90 / pl.col("minutes")).name.suffix("_per_90"))
         .sort("vaep_value_per_90", "player_id", descending=[True, False])
     )
     return out.to_pandas() if return_as_pandas else out

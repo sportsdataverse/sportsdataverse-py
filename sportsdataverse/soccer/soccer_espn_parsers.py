@@ -18,7 +18,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _documented_empty, _pandas_ids
 from sportsdataverse._common_espn_parsers import _ids_int64
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.errors import _SHAPE_ERRORS, _warn_schema_drift
+from sportsdataverse.errors import _SHAPE_ERRORS, _object_rows, _warn_schema_drift
 
 # One malformed section can be empty while the rest of the summary remains
 # usable. Operational failures must reach the caller for retry or diagnosis.
@@ -484,14 +484,14 @@ def _read_form(text: Any) -> tuple:
     return None, None, None, None
 
 
-def _summary_teams(payload: dict) -> list[tuple[dict, set[str]]]:
+def _summary_teams(payload: dict, items: list[dict]) -> list[tuple[dict, set[str]]]:
     comps = _dicts(_dict(payload.get("header")).get("competitions"))
     teams = [_dict(c.get("team")) for c in _dicts(comps[0].get("competitors"))] if comps else []
     names = ("displayName", "shortDisplayName", "name", "location", "nickname")
     known = [(t, {_name_key(t.get(k)) for k in names} - {""}) for t in teams]
     # The text can spell a club its own way ("Los Angeles Football Club" for LAFC, "1. FC Köln" for FC Cologne).
     # When it names one club we know and one we do not, the second is the other side.
-    said = {(_read_form(item.get("text"))[0] or {}).get("t") for item in _dicts(payload.get("commentary"))} - {None}
+    said = {(_read_form(item.get("text"))[0] or {}).get("t") for item in items} - {None}
     matched = [t for t, _ in known if any(_match_team(n, known) is t for n in said)]
     unknown = {_name_key(n) for n in said if not _match_team(n, known)}
     if len(known) == 2 and len(matched) == len(unknown) == 1:
@@ -700,11 +700,13 @@ def _build_commentary(payload: dict) -> pl.DataFrame:
     try:
         items = _dicts(payload.get("commentary"))
         rows = []
-        teams, lineups = _summary_teams(payload), _Lineups(payload)
+        teams, lineups = _summary_teams(payload, items), _Lineups(payload)
+        # Foul pairs depend only on the original sequence, independent of the lineup lookup.
+        pairs = [_paired_row(items, n) for n in range(len(items))]
         # twice: a spelling the lineup lacks gets its id from any row of the match whose play settles it
         for _ in range(2):
             read = [
-                _read_commentary(item.get("text"), _dict(item.get("play")), teams, lineups, _paired_row(items, n))
+                _read_commentary(item.get("text"), _dict(item.get("play")), teams, lineups, pairs[n])
                 for n, item in enumerate(items)
             ]
         for item, said in zip(items, read):
@@ -943,23 +945,20 @@ def _build_shootout(payload: dict) -> pl.DataFrame:
     that go to penalties; returns zero-row frame when absent.
     """
     try:
-        items = payload.get("shootout") or []
-        rows = []
-        for team_entry in items:
-            team_name = team_entry.get("team")
-            entry_id = team_entry.get("id")
-            for shot in team_entry.get("shots") or []:
-                rows.append(
-                    {
-                        "team_entry_id": entry_id,
-                        "team_name": team_name,
-                        "shot_id": shot.get("id"),
-                        "player_id": shot.get("playerId"),
-                        "player": shot.get("player"),
-                        "shot_number": shot.get("shotNumber"),
-                        "did_score": shot.get("didScore"),
-                    }
-                )
+        # Preserve ESPN's team order and the order within each team, even across null rows.
+        rows = [
+            {
+                "team_entry_id": team.get("id"),
+                "team_name": team.get("team"),
+                "shot_id": shot.get("id"),
+                "player_id": shot.get("playerId"),
+                "player": shot.get("player"),
+                "shot_number": shot.get("shotNumber"),
+                "did_score": shot.get("didScore"),
+            }
+            for team in _object_rows(payload.get("shootout"))
+            for shot in _object_rows(team.get("shots"))
+        ]
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows))

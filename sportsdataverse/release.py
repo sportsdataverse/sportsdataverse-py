@@ -339,6 +339,20 @@ def gh_cli_release_assets(
     return df.to_pandas() if return_as_pandas else df
 
 
+def _core_quota(payload: dict[str, Any]) -> dict[str, Any]:
+    """Prefer the legacy core block and fall back to GitHub's resources map."""
+    rate = payload.get("rate")
+    if rate is None and isinstance(resources := payload.get("resources"), dict):
+        rate = resources.get("core")
+    if not isinstance(rate, dict):
+        raise ValueError("GitHub rate_limit response is missing the core quota")
+    for field in ("limit", "used", "remaining", "reset"):
+        value = rate.get(field)
+        if value is not None and (type(value) is not int or value < 0):
+            raise ValueError(f"Invalid GitHub core quota field: {field}")
+    return rate
+
+
 def gh_cli_rate_limits(verbose: bool = True) -> dict[str, Any]:
     """Return GitHub API rate limits (gh_cli.R L131-153).
 
@@ -347,7 +361,12 @@ def gh_cli_rate_limits(verbose: bool = True) -> dict[str, Any]:
 
     Returns:
         The full ``gh api rate_limit`` payload; ``rate`` gains a
-        ``reset_parsed`` UTC string.
+        ``reset_parsed`` UTC string, or ``None`` when the reset time is unknown.
+        If ``rate`` is missing, it is copied from ``resources.core``. Missing
+        counts are never inferred.
+
+    Raises:
+        ValueError: The response lacks a core quota or contains invalid values.
 
     Example:
         Quick start::
@@ -356,8 +375,15 @@ def gh_cli_rate_limits(verbose: bool = True) -> dict[str, Any]:
             limits = gh_cli_rate_limits(verbose=False)
     """
     all_rates = _parse_gh_json(_invoke_gh(["api", "rate_limit"]))
-    rate = all_rates["rate"]
-    rate["reset_parsed"] = datetime.fromtimestamp(rate["reset"], tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    if not isinstance(all_rates, dict):
+        raise ValueError("Expected a GitHub rate_limit object")
+    rate = all_rates["rate"] = _core_quota(all_rates).copy()
+    reset = rate.get("reset")
+    try:
+        stamp = datetime.fromtimestamp(reset, tz=timezone.utc) if reset is not None else None
+    except (OSError, OverflowError, ValueError) as exc:
+        raise ValueError("Invalid GitHub core quota field: reset") from exc
+    rate["reset_parsed"] = stamp.strftime("%Y-%m-%d %H:%M:%S UTC") if stamp is not None else None
     if verbose:
         for key, value in rate.items():
             print(f"{key} : {value}")

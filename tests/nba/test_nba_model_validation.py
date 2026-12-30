@@ -858,3 +858,38 @@ def test_reliability_refuses_prior_for_on_a_model_that_would_ignore_it():
     _, _, poss = _planted_ratings_setup()
     with pytest.raises(ValueError, match="fit_with_prior; RidgeRapmModel has none"):
         reliability(RidgeRapmModel(), poss, prior_for=lambda half: {})
+
+
+def test_half_priors_preserve_real_coefficients_in_either_order(monkeypatch):
+    from sportsdataverse.nba.nba_adj_rapm import AdjRapmModel
+    from sportsdataverse.nba.nba_model_validation import _with_half_prior
+    from sportsdataverse.nba.nba_rapm import RAPM_PENALTY, nba_rapm
+
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "bb_box_prior_v2"
+    possessions = pl.read_parquet(root / "nba_possessions_2024_slice.parquet")
+    games = sorted(possessions["game_id"].unique())[:8]
+    halves = [possessions.filter(pl.col("game_id").is_in(games[i::2])) for i in (0, 1)]
+    alpha = RAPM_PENALTY["00"]
+
+    def prior_for(half):
+        rows = nba_rapm(half, alpha=alpha).select("player_id", "o_rapm", "d_rapm")
+        return {int(pid): (o, d) for pid, o, d in rows.iter_rows()}
+
+    original = prior_for(pl.concat(halves))
+    model = AdjRapmModel(original.copy(), alphas=np.array([alpha]), n_samples=0)
+    expected = []
+    for half in halves:
+        independent = AdjRapmModel(prior_for(half), alphas=model.alphas, n_samples=0)
+        expected.append(_fit_on(independent, half))
+    for i in (0, 1, 1, 0):
+        half = halves[i]
+        local = _with_half_prior(model, half, prior_for)
+        fit, ids = _fit_on(local, half)
+        assert ids == expected[i][1]
+        np.testing.assert_array_equal(fit.coef, expected[i][0].coef)
+        assert model.prior == original
+
+    monkeypatch.setattr(AdjRapmModel, "__copy__", lambda self: self, raising=False)
+    with pytest.raises(ValueError, match="copied independently"):
+        reliability(model, pl.concat(halves), prior_for=prior_for)
+    assert model.prior == original

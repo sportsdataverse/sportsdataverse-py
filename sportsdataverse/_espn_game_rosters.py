@@ -244,13 +244,14 @@ def _snake_flattened(frame: pl.DataFrame) -> pl.DataFrame:
     MLB ships ``debutYear`` beside ``debut.year``: both snake-case to ``debut_year``. The top-level key wins by rule,
     whatever order the record (or pandas) put the columns in (R1002-6); ties keep the first.
     """
-    names = [underscore(c.replace(_NEST, "_").replace("$ref", "href")) for c in frame.columns]
+    columns = frame.columns
+    names = [underscore(c.replace(_NEST, "_").replace("$ref", "href")) for c in columns]
     best: dict[str, int] = {}
-    for i, (col, name) in enumerate(zip(frame.columns, names)):
+    for i, (col, name) in enumerate(zip(columns, names, strict=True)):
         if name not in best or col.count(_NEST) < frame.columns[best[name]].count(_NEST):
             best[name] = i
     keep = sorted(best.values())
-    out = frame.select([frame.columns[i] for i in keep])
+    out = frame.select([columns[i] for i in keep])
     out.columns = [names[i] for i in keep]
     return out
 

@@ -230,6 +230,21 @@ def test_a_rating_is_the_sum_per_90_minutes(actions: pl.DataFrame) -> None:
     assert (top["vaep_value"], top["minutes"]) == (pytest.approx(total), played)
     assert top["vaep_value_per_90"] == pytest.approx(total * 90 / played)
     assert soccer_player_rating(rated, minutes, min_minutes=60)["minutes"].min() >= 60
+    # The shortest appearances include two substitutes with the same number of minutes.
+    shortest = minutes["minutes_played"].min()
+    assert shortest == 14
+    assert soccer_player_rating(rated, minutes.reverse(), min_minutes=shortest).equals(out)
+    assert soccer_player_rating(rated, minutes, min_minutes=shortest + 1).equals(
+        out.filter(pl.col("minutes") > shortest)
+    )
+    for player, played in minutes.select("player_id", "minutes_played").iter_rows():
+        actions_for_player = rated.filter(pl.col("player_id") == player)
+        row = out.filter(pl.col("player_id") == player).row(0, named=True)
+        assert row["actions"] == actions_for_player.height
+        for part in ("offensive_value", "defensive_value", "vaep_value"):
+            expected = sum(actions_for_player[part])
+            assert row[part] == pytest.approx(expected)
+            assert row[f"{part}_per_90"] == pytest.approx(90 * expected / played)
     unseen = soccer_player_rating(rated.filter(pl.col("player_id") != top["player_id"]), minutes)
     assert unseen.filter(pl.col("player_id") == top["player_id"])["vaep_value_per_90"].to_list() == [0.0]
     second = pl.concat([rated, rated.with_columns(game_id=pl.lit("1"))])  # a match without minutes adds nothing

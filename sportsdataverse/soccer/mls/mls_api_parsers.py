@@ -231,6 +231,20 @@ def parse_mls_standings(
     return as_tables(out, return_as_pandas=return_as_pandas)
 
 
+def _match_team(side: str, block: dict[str, Any]) -> dict[str, Any]:
+    """Read the team metadata once, excluding the nested lineup and staff."""
+    scalars = {
+        k: v
+        for k, v in block.items()
+        if k not in ("players", "trainer_staff", "official_staff") and not isinstance(v, (list, dict))
+    }
+    # A null official_staff is a documented teams column. Populated
+    # collections belong to staff, and malformed scalars must stay out.
+    if "official_staff" in block and block["official_staff"] is None:
+        scalars["official_staff"] = None
+    return {"side": side, **scalars}
+
+
 def _match_side_rows(match: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Split the ``home`` / ``away`` team blocks into team, lineup and staff rows."""
     teams: list[dict[str, Any]] = []
@@ -240,17 +254,9 @@ def _match_side_rows(match: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
         block = match.get(side)
         if not isinstance(block, dict):
             continue
-        scalars = {
-            k: v
-            for k, v in block.items()
-            if k not in ("players", "trainer_staff", "official_staff") and not isinstance(v, (list, dict))
-        }
-        # A null official_staff is a documented teams column. Populated
-        # collections belong to staff, and malformed scalars must stay out.
-        if "official_staff" in block and block["official_staff"] is None:
-            scalars["official_staff"] = None
-        teams.append({"side": side, **scalars})
-        keys = {"side": side, "team_id": block.get("team_id"), "team_name": block.get("team_name")}
+        team = _match_team(side, block)
+        teams.append(team)
+        keys = {"side": side, "team_id": team.get("team_id"), "team_name": team.get("team_name")}
         for person in _object_rows(block.get("players"), f"parse_mls_match: {side}.players", stacklevel=4) or []:
             players.append({**keys, **person})
         for group in ("trainer_staff", "official_staff"):

@@ -690,6 +690,11 @@ def parse_weekly_powerindex(payload: dict, return_as_pandas: bool = False) -> pl
     return _output_frame(out, return_as_pandas, arrow=True)
 
 
+def _split_stats(names: list[str], stats: list) -> dict[str, Any]:
+    """Match values by position. Keep unlabelled trailing values and leave missing stats absent."""
+    return {underscore(names[i]) if i < len(names) else f"stat_{i}": value for i, value in enumerate(stats)}
+
+
 @_documented_frame
 @_documented_empty("athlete_overview")
 @_zero_rows_unless_dict
@@ -737,9 +742,7 @@ def parse_athlete_overview(payload: dict, return_as_pandas: bool = False) -> pl.
         row = dict(bio)
         row["split_name"] = split.get("name") or split.get("displayName")
         row["split_category"] = split.get("category")
-        for i, val in enumerate(stats):
-            col = underscore(names[i]) if i < len(names) else f"stat_{i}"
-            row[col] = val
+        row.update(_split_stats(names, stats))
         rows.append(row)
 
     if not rows:
@@ -774,8 +777,7 @@ def _stat_split_row(cat_name: str, names: list[str], split: dict) -> dict:
     }
     if season:
         row.update(season=season.get("year"), team_id=split.get("teamId"), position=split.get("position"))
-    for i, val in enumerate(split.get("stats") or []):
-        row[underscore(names[i]) if i < len(names) else f"stat_{i}"] = val
+    row.update(_split_stats(names, split.get("stats") or []))
     return row
 
 
@@ -1030,9 +1032,7 @@ def parse_athlete_splits(payload: dict, return_as_pandas: bool = False) -> pl.Da
                 "split_value": split.get("value"),
                 "split_description": split.get("description"),
             }
-            for i, val in enumerate(stats):
-                col = underscore(names[i]) if i < len(names) else f"stat_{i}"
-                row[col] = val
+            row.update(_split_stats(names, stats))
             rows.append(row)
 
     if not rows:
@@ -1389,18 +1389,19 @@ def _split_stat_rows(payload: dict) -> list[dict]:
         split_name = split.get("name") or split.get("displayName")
         for cat in (c for c in split.get("categories") or [] if isinstance(c, dict)):
             cat_name = cat.get("name") or cat.get("displayName")
-            for stat in (s for s in cat.get("stats") or [] if isinstance(s, dict)):
-                rows.append(
-                    {
-                        "split_name": split_name,
-                        "category_name": cat_name,
-                        "stat_name": stat.get("name"),
-                        "stat_abbreviation": stat.get("abbreviation"),
-                        "stat_value": stat.get("value"),
-                        "stat_display_value": stat.get("displayValue"),
-                        "stat_description": stat.get("description"),
-                    },
-                )
+            rows.extend(
+                {
+                    "split_name": split_name,
+                    "category_name": cat_name,
+                    "stat_name": stat.get("name"),
+                    "stat_abbreviation": stat.get("abbreviation"),
+                    "stat_value": stat.get("value"),
+                    "stat_display_value": stat.get("displayValue"),
+                    "stat_description": stat.get("description"),
+                }
+                for stat in cat.get("stats") or []
+                if isinstance(stat, dict)
+            )
     return rows
 
 
@@ -2598,8 +2599,7 @@ def parse_summary_boxscore_player(payload: dict, return_as_pandas: bool = False)
                 )
                 stats = athlete_row.get("stats") or []
                 # Keep partial or DNP rows even if a player lacks trailing stats.
-                for k, v in zip(keys, stats, strict=False):
-                    row[k] = v
+                row.update(zip(keys, stats, strict=False))
                 row.update(_athlete_named_stats(athlete_row))
                 rows.append(row)
 
@@ -3365,10 +3365,7 @@ def parse_summary_drive_plays(payload: dict, return_as_pandas: bool = False) -> 
         for play in drive.get("plays") or []:
             if not isinstance(play, dict):
                 continue
-            row = {"drive_id": drive_id, "drive_sequence": drive_seq}
-            for k, v in play.items():
-                row[k] = v
-            rows.append(row)
+            rows.append({"drive_id": drive_id, "drive_sequence": drive_seq, **play})
     return _row_per_item(rows, return_as_pandas, where="parse_summary_drive_plays: rows")
 
 
@@ -3593,15 +3590,13 @@ def parse_cdn_rankings(payload: dict, return_as_pandas: bool = False) -> pl.Data
     """
     data = _cdn_content(payload).get("data")
     polls = data.get("rankings") if isinstance(data, dict) else None
-    rows = []
+    rows: list[dict] = []
     for poll in polls if isinstance(polls, list) else []:
         if not isinstance(poll, dict):
             continue
         head = {"poll_id": poll.get("id"), "poll_name": poll.get("name"), "poll_short_name": poll.get("short_name")}
         for ranked, key in ((True, "ranks"), (False, "others")):
-            for entry in poll.get(key) or []:
-                if isinstance(entry, dict):
-                    rows.append({**head, "ranked": ranked, **entry})
+            rows.extend({**head, "ranked": ranked, **entry} for entry in poll.get(key) or [] if isinstance(entry, dict))
     if not rows:
         return _empty_frame(return_as_pandas)
     # Built in polars, not pandas: the vote-receiving rows have no rank, and a
