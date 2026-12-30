@@ -28,6 +28,7 @@ surface under ``"Other"`` until the mapping table here is updated.
 
 from __future__ import annotations
 
+from math import isfinite as _isfinite
 from typing import Any, Literal, overload
 
 import pandas as pd
@@ -408,18 +409,10 @@ def _safe_index(xs: list[Any], i: int) -> Any:
 
 def _coerce_float(v: Any) -> float | None:
     """Coerce ``v`` to ``float``, returning ``None`` if not convertible."""
-    if v is None:
+    if isinstance(v, bool) or not isinstance(v, (int, float, str)):
         return None
-    if isinstance(v, bool):
+    try:
+        value = float(v)
+    except (ValueError, OverflowError):
         return None
-    if isinstance(v, (int, float)):
-        return float(v)
-    if isinstance(v, str):
-        s = v.strip()
-        if not s:
-            return None
-        try:
-            return float(s)
-        except ValueError:
-            return None
-    return None
+    return value if _isfinite(value) else None

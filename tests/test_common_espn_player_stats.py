@@ -57,6 +57,17 @@ def test_stat_pivot_matches_every_stat_in_the_capture(monkeypatch):
         assert df[col][0] == pytest.approx(float(stat["value"])), col
 
 
+def test_wbb_regular_season_uses_the_core_node_appearance_rate(monkeypatch):
+    """Replay the shared NBA core-v2 stat node to verify routing and the per-game pivot."""
+    from sportsdataverse.wbb.wbb_player_stats import espn_wbb_player_stats
+
+    calls = _serve(monkeypatch)
+    row = espn_wbb_player_stats(1966, 2024).row(0, named=True)
+    assert calls[0].endswith("/womens-college-basketball/seasons/2024/types/2/athletes/1966/statistics/")
+    assert (row["offensive_points"], row["general_games_played"]) == (1822.0, 71.0)
+    assert row["offensive_avg_points"] == pytest.approx(1822 / 71, abs=1e-6)
+
+
 def test_stat_pivot_takes_value_not_display_value(monkeypatch):
     # pinned from the capture: displayValue "685/1269" and "59.9" must not replace the numbers
     _serve(monkeypatch)

@@ -227,18 +227,22 @@ def helper_wnba_pbp(game_id: int | str, pbp_txt: dict[str, _Any]) -> dict[str, _
 
 
 def helper_wnba_game_data(pbp_txt: dict[str, _Any], init: dict[str, _Any]) -> tuple[dict[str, _Any], dict[str, _Any]]:
+    competition = pbp_txt["header"]["competitions"][0]
+    teams = competition["competitors"]
+    if len(teams) != 2 or {team.get("homeAway") for team in teams} != {"home", "away"}:
+        raise ValueError("WNBA game requires one home team and one away team")
     pbp_txt["timeouts"] = {}
-    pbp_txt["teamInfo"] = pbp_txt["header"]["competitions"][0]
+    pbp_txt["teamInfo"] = competition
     pbp_txt["season"] = pbp_txt["header"]["season"]
-    pbp_txt["playByPlaySource"] = pbp_txt["header"]["competitions"][0]["playByPlaySource"]
-    pbp_txt["boxscoreSource"] = pbp_txt["header"]["competitions"][0]["boxscoreSource"]
+    pbp_txt["playByPlaySource"] = competition["playByPlaySource"]
+    pbp_txt["boxscoreSource"] = competition["boxscoreSource"]
     pbp_txt["gameSpreadAvailable"] = init["gameSpreadAvailable"]
     pbp_txt["gameSpread"] = init["gameSpread"]
     pbp_txt["homeFavorite"] = init["homeFavorite"]
     spread = init["gameSpread"]
     pbp_txt["homeTeamSpread"] = None if spread is None else (abs(spread) if init["homeFavorite"] else -abs(spread))
     pbp_txt["overUnder"] = init["overUnder"]
-    _set_game_teams(pbp_txt["header"]["competitions"][0], init)
+    _set_game_teams(competition, init)
     return pbp_txt, init
 
 
