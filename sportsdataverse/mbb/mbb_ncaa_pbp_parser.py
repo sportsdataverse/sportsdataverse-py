@@ -273,32 +273,27 @@ def _smtext_at(event: Tag, n: int) -> Tag | None:
 
 def _v0_event_time_finder(event: Tag) -> str | None:
     """``td.smtext:eq(0)``."""
-    text = jsoup_text(_smtext_at(event, 0))
-    return text if text else None
+    return jsoup_text(_smtext_at(event, 0)) or None
 
 
 def _v0_event_score_finder(event: Tag) -> str | None:
     """``td.smtext:eq(2)``."""
-    text = jsoup_text(_smtext_at(event, 2))
-    return text if text else None
+    return jsoup_text(_smtext_at(event, 2)) or None
 
 
 def _v0_game_event_finder(event: Tag) -> str | None:
     """``td.boldtext:not(.smtext)`` -- ``:not()`` is plain CSS."""
-    text = jsoup_text(event.select_one("td.boldtext:not(.smtext)"))
-    return text if text else None
+    return jsoup_text(event.select_one("td.boldtext:not(.smtext)")) or None
 
 
 def _v0_event_team_finder(event: Tag, target_team_first: bool) -> str | None:
     """``td.smtext:eq(index(true, target_team_first))``."""
-    text = jsoup_text(_smtext_at(event, _column_index(True, target_team_first)))
-    return text if text else None
+    return jsoup_text(_smtext_at(event, _column_index(True, target_team_first))) or None
 
 
 def _v0_event_opponent_finder(event: Tag, target_team_first: bool) -> str | None:
     """``td.smtext:eq(index(false, target_team_first))``."""
-    text = jsoup_text(_smtext_at(event, _column_index(False, target_team_first)))
-    return text if text else None
+    return jsoup_text(_smtext_at(event, _column_index(False, target_team_first))) or None
 
 
 #: The legacy (pre-2018-ish) NCAA play-by-play page layout
@@ -334,32 +329,27 @@ def _v1_event_finder(doc: BeautifulSoup) -> list[Tag]:
 
 def _v1_event_time_finder(event: Tag) -> str | None:
     """``td:eq(0)``."""
-    text = jsoup_text(td_at(event, 0))
-    return text if text else None
+    return jsoup_text(td_at(event, 0)) or None
 
 
 def _v1_event_score_finder(event: Tag) -> str | None:
     """``td:eq(2)``."""
-    text = jsoup_text(td_at(event, 2))
-    return text if text else None
+    return jsoup_text(td_at(event, 2)) or None
 
 
 def _v1_game_event_finder(event: Tag) -> str | None:
     """``td.boldtext``."""
-    text = jsoup_text(event.select_one("td.boldtext"))
-    return text if text else None
+    return jsoup_text(event.select_one("td.boldtext")) or None
 
 
 def _v1_event_team_finder(event: Tag, target_team_first: bool) -> str | None:
     """``td:eq(index(true, target_team_first))``."""
-    text = jsoup_text(td_at(event, _column_index(True, target_team_first)))
-    return text if text else None
+    return jsoup_text(td_at(event, _column_index(True, target_team_first))) or None
 
 
 def _v1_event_opponent_finder(event: Tag, target_team_first: bool) -> str | None:
     """``td:eq(index(false, target_team_first))``."""
-    text = jsoup_text(td_at(event, _column_index(False, target_team_first)))
-    return text if text else None
+    return jsoup_text(td_at(event, _column_index(False, target_team_first))) or None
 
 
 #: The 2018+ NCAA play-by-play page layout (``PlayByPlayParser.v1_builders``,
@@ -616,37 +606,29 @@ def enrich_and_reverse_game_events(in_events: list[PlayByPlayEvent]) -> list[Pla
 
     period = 1
     last: PlayByPlayEvent | None = None
+    # Accumulate chronologically, then reverse once instead of copying the
+    # entire prefix for each event. A break precedes the new period's opener.
     game_events: list[PlayByPlayEvent] = []
 
     for event in in_events:
-        if last is None:
-            last = event
-            game_events = [ascend_minutes(event, period)]
-        elif event.min > last.min + 1.1:
-            # Game break! (+1.1 for safety -- sometimes events are mildly
-            # out of order, e.g. end of 2019/20 Florida-Missouri 1st half.)
-            game_break = GameBreakEvent(duration_from_period(period, is_women_game), event.score)
-            new_period = period + 1
-            game_events = [ascend_minutes(event, new_period), game_break] + game_events
-            period = new_period
-            last = event
-        else:
+        if last is not None and event.min > last.min + 1.1:
+            # +1.1 tolerates mildly disordered events, e.g. Florida-Missouri 2019/20.
+            game_events.append(GameBreakEvent(duration_from_period(period, is_women_game), event.score))
+            period += 1
+        elif last is not None and event.min == 0:
             half_or_quarter_thresh = (
                 duration_from_period(period, is_women_game) - duration_from_period(period - 1, is_women_game) - 0.5
             )
-            if event.min == 0 and last.min >= half_or_quarter_thresh:
-                # Rare corruption: the initial block of 2nd-half results has
-                # a spurious 0:00 in the middle of it (e.g. 2020/21 N.C A&T
-                # vs. Alabama St. / Jackson St. vs. South Carolina St.).
-                adjusted_event = event.with_min(last.min)
-                game_events = [ascend_minutes(adjusted_event, period)] + game_events
-                last = adjusted_event
-            else:
-                game_events = [ascend_minutes(event, period)] + game_events
-                last = event
+            if last.min >= half_or_quarter_thresh:
+                # Spurious 0:00 among the opening plays, e.g. 2020/21 N.C A&T vs. Alabama St.
+                event = event.with_min(last.min)
+        game_events.append(ascend_minutes(event, period))
+        last = event
 
     end_score = last.score if last is not None else Score(0, 0)
-    return [GameEndEvent(duration_from_period(period, is_women_game), end_score)] + game_events
+    game_events.append(GameEndEvent(duration_from_period(period, is_women_game), end_score))
+    game_events.reverse()
+    return game_events
 
 
 # ---------------------------------------------------------------------------

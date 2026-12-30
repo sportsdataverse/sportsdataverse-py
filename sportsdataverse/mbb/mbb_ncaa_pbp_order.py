@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Callable
+from itertools import pairwise as _pairwise
 from typing import Any
 
 import polars as pl
@@ -110,7 +111,8 @@ def _is_own_basket(row: dict[str, Any], assist: dict[str, Any]) -> bool:
 def _own_row_before(rows: list[dict[str, Any]], i: int) -> dict[str, Any] | None:
     """The nearest row before assist ``i``, in its period, by its own team, that is no made shot and has no second player."""
     assist = rows[i]
-    for r in reversed(rows[:i]):
+    for j in range(i - 1, -1, -1):
+        r = rows[j]
         if r["period"] != assist["period"]:
             break
         own = r["event_team"] == assist["event_team"] and r["event_type"] not in (None, "Assist")
@@ -130,7 +132,7 @@ def _merge_assists(rows: list[dict[str, Any]], *, fix_assists: bool) -> None:
     nearest earlier row that is not a made shot, so the passer keeps the assist in the box score and no
     basket is marked assisted by mistake; with no such row either, it is dropped.
     """
-    pairs = zip(rows, rows[1:], strict=False)
+    pairs = _pairwise(rows)
     if not fix_assists:
         for row, nxt in pairs:
             if nxt["event_type"] == "Assist":

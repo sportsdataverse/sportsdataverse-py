@@ -491,3 +491,16 @@ def test_mlb_roster_rejects_another_athletes_link(monkeypatch):
     assert [row["athlete_id"] for row in read(game_id, raw=True)["rows"]] == ids
     with pytest.warns(UserWarning, match="2 ESPN MLB roster entries match no athlete record read"):
         assert read(game_id)["athlete_id"].to_list() == ids[2:]
+
+
+def test_mbb_game_rosters_uses_whole_event_ids_in_both_path_segments(monkeypatch):
+    body = _payload("event_competitors", "mbb")
+    href = body["items"][0]["$ref"]
+    game_id = int(re.search(r"/events/(\d+)/", href).group(1))
+    url = re.sub(r"/competitors/.*", "/competitors", href)
+    calls = _serve(monkeypatch, {_key(url): body})
+    read = _mod("mbb").espn_mbb_game_rosters
+    assert read(game_id=float(game_id), raw=True) == body
+    with pytest.raises(ValueError, match="game_id"):
+        read(game_id=game_id + 0.5, raw=True)
+    assert len(calls) == 1
