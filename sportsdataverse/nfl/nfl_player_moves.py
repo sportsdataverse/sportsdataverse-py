@@ -3,7 +3,7 @@
 ESPN writes one entry per club and day ("Waived DE Charles Snowden. Signed LB Curtis Jacobs to a contract."), with no
 player id and no move type. Yahoo writes one row per player, with its own id and type, and lists a trade or a claim on
 both clubs' pages. Neither has every move: of the players new to a club in midseason 2026 on nflverse's weekly rosters,
-ESPN had 93%, Yahoo 96% and either one 99%.
+ESPN had 95%, Yahoo 96% and the two together 99%.
 """
 
 from __future__ import annotations
