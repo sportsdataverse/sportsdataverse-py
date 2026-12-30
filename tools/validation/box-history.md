@@ -47,6 +47,22 @@ These observations do not establish causes. Repeated weekly misses can include t
 
 ## Find discrepancies after a scrape
 
+**Replaying the same games.** Download the trusted `box-report-RUN` JSON and extract `box-games-RUN-ATTEMPT` from the same successful upload. The scheduled workflow retains these artifacts for 90 days. Locally, add `--capture-dir box-games` to the normal box report command and use a fresh directory each time. Only the selected games from the public play and box files are retained. Do not mix captures across attempts or replace them with newer releases.
+
+```sh
+python -m tools.validation.box_replay box_report.json box-games --source "WNBA.com"
+```
+
+The command runs offline. It checks the report receipts and example keys, manifest digest, filenames, file hashes, byte and row counts and game membership before grading the original keys. Use trusted workflow artifacts. These checks do not authenticate a separately supplied report or independently recreate a full release digest from a slice.
+
+- Exit 0 means the selected discrepancies reproduced, including the original kind of missing row.
+- Exit 1 means at least one result changed. Inspect the JSON for a match with the official value, a different value, a missing row or an unknown number. This does not certify the season.
+- Exit 2 means the evidence could not be verified. Inspect the capture status and the original artifacts. A clean source has no selected games. Earlier reports lack this artifact.
+
+A source is skipped if its receipts are stale, a selected game is missing from any required input, or a slice exceeds 20,000 rows or 32 MiB. A failed capture leaves the grade intact. The report records local capture success separately from GitHub upload status.
+
+Only the weekly comparison applies these identity rules. V3 assist recovery requires repeated independent shooter descriptions for a unique rostered passer, a separate active scorer and matching scoring and assist text. The baseball rule accepts a 12-character hyphenated token only with a unique matching batting line, consistent runner evidence and no existing target. Neither uses official statistic totals. These sources start new comparison windows. Unaffected sports retain their existing windows.
+
 Open the weekly JSON and locate `sources → source name → levels → team or player → example`. The adjacent `evidence` object follows that game into the history JSON. The job summary lists review flags. A level without measured differences has no selected example. More than 10,000 rows for one game suppress the optional trace to bound memory use. Older reports can lack evidence, and a failed trace records an unavailable status without removing the discrepancy.
 
 - NBA and WNBA show same-team events, shot and free-throw evidence, and passer tokens compared with observed player columns. The reducer may also recognize aliases from descriptions. Mentions are clues only.

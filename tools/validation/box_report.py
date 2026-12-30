@@ -34,7 +34,7 @@ from typing import Any, Callable, TypedDict
 
 import polars as pl
 
-from tools.validation import box_audit, box_evidence
+from tools.validation import box_audit, box_batter_identity, box_capture, box_evidence, box_v3_identity
 from tools.validation.checks import boxscore_parity_sources as src
 
 c = pl.col
@@ -67,6 +67,7 @@ _V3 = {
 
 def _v3(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict[str, Pair]:
     ours_team, ours_player = src.stats_v3_box(plays)
+    ours_player = box_v3_identity.adjust(plays, player, ours_player)
     stats = [c(v).alias(k) for k, v in _V3.items()]
     played = ~c("minutes").fill_null("").is_in(["", "0:00", "00:00"])
     official_team = team.select(*_TEAM, *stats)
@@ -184,6 +185,7 @@ def _college_baseball(plays: pl.DataFrame, stats: pl.DataFrame) -> dict[str, Pai
             .drop("school")
         )
     ours_player = src.align_ncaa_suffixes(tokens, stats, ours_player, player)
+    ours_player = box_batter_identity.align(tokens, stats, ours_player, player)
     names = list(src.NCAA_BATTING)
     return {"team": (ours_team, team, names), "player": (ours_player, player, names)}
 
@@ -250,6 +252,15 @@ SOURCES: dict[str, tuple[list[str], Callable[..., dict[str, Pair]]]] = {
     "NCAA baseball": (["ncaa_baseball_pbp", "ncaa_baseball_player_stats"], _college_baseball),
     "ESPN NFL players": (["espn_nfl_pbp", "espn_nfl_player_box"], _nfl),
 }
+
+
+def credit_rules(name: str) -> str:
+    """Start a fresh comparison window only for sources whose identity rules changed."""
+    if name in ("NBA.com", "WNBA.com"):
+        return "v3-passer-identity-v2"
+    if name == "NCAA baseball":
+        return "clipped-batter-identity-v2"
+    return "partial-credits-v1"
 
 
 def _misses(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], rates: pl.DataFrame) -> dict[str, Any]:
@@ -510,6 +521,8 @@ def markdown(report: dict[str, Any]) -> str:
         if "error" in r:
             lines.append(f"| {name} | | | | | | {r['error']} |")
             continue
+        if r.get("capture", {}).get("status") == "unavailable":
+            notes.append(f"- {name} game capture unavailable. Keep the original inputs for replay.")
         for level, g in r["levels"].items():
             gaps = [f"{words}: {g[k]:,}" for k, words in _GAPS.items() if g.get(k)]
             findings = {
@@ -692,6 +705,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--history", type=Path, nargs="+", help="Summarize weekly report files offline instead of downloading"
     )
+    parser.add_argument("--capture-dir", type=Path, help="Preserve exact game slices for selected examples")
     parser.add_argument("--audit-dir", type=Path, help="Write separate team and player discrepancies before grading")
     args = parser.parse_args(argv)
     if args.history:
@@ -742,7 +756,7 @@ def main(argv: list[str] | None = None) -> int:
                     "season": batch.season,
                     "newest": batch.newest,
                     "inputs": batch.inputs,
-                    "credit_rules": "partial-credits-v1",
+                    "credit_rules": credit_rules(name),
                     "levels": grade(pairs),
                 }
                 box_evidence.attach(name, frames, pairs, report["sources"][name]["levels"])
@@ -754,6 +768,12 @@ def main(argv: list[str] | None = None) -> int:
         if build is _college_baseball and "levels" in report["sources"][name]:
             report["sources"][name]["runner_attribution"] = "secondary-clauses-v2-suffixes"
             report["sources"][name]["school_labels"] = sorted(_baseball_school_names())
+        source = report["sources"][name]
+        if args.capture_dir and "levels" in source:
+            try:
+                source["capture"] = box_capture.capture(args.capture_dir, name, frames, source)
+            except (Exception, pl.exceptions.PanicException) as exc:  # noqa: BLE001 -- optional archive
+                source["capture"] = {"status": "unavailable", "reason": type(exc).__name__}
         report["complete"] = name == list(SOURCES)[-1]
         _write(report, args.out)
     print(markdown(report))
