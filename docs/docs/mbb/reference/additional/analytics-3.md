@@ -277,6 +277,69 @@ units = mbb_lineup_seasons(2025)
 units.filter(n_players=2).sort("net_rtg_rank").head()
 ```
 
+### mbb_live_stints {#mbb_live_stints}
+
+`mbb_live_stints(plays: 'pl.DataFrame', player_box: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every player's stretches on the floor so far in a men's college game, from ESPN's plays.
+
+The box marks five starters a side, and ESPN's plays list each substitution since. ESPN adds and rewrites rows
+during a game, so call this again on each new read: it works the whole game out from the start. A stretch in which
+a side does not have exactly five on the floor is left out for that side, never guessed: about 0.6% of the clock over
+600 games of 2025-26, where a player's minutes were within one of the box's 98% of the time.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame` |  | The game's plays (`~sportsdataverse.mbb.mbb_play_by_play.helper_mbb_play_by_play`), or `~sportsdataverse.mbb.mbb_loaders.load_mbb_pbp` rows of any number of games. |
+| `player_box` | `DataFrame` |  | The same games' player box, for the starters: `~sportsdataverse.mbb.mbb_player_box.helper_mbb_player_box` with `allow_partial=True` during a game (without it an unfinished box has no rows), or `~sportsdataverse.mbb.mbb_loaders.load_mbb_player_boxscore`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per player and stint, sorted by game, team, player and stint: `season`, `game_id`, `team_id`, `opp_team_id`, `athlete_id`, `stint_number`, `period`, `clock_in` and `clock_out` (seconds left in the period), `seconds`, `minutes`, `pts`, `opp_pts`, `plus_minus` and `on_floor` (the player is on now; false once the game has ended). A free throw counts for the five on the floor at its foul. No rows for a game without five marked starters on both sides, or whose plays carry no substitutions before February 2025 (those games show the starters all game: check the season).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2027 is 2026-27). |
+| `game_id` | Int64 | ESPN game id. |
+| `team_id` | Int64 | ESPN team id. |
+| `opp_team_id` | Int64 | The opponent's ESPN team id. |
+| `athlete_id` | Int64 | ESPN athlete id. |
+| `stint_number` | Int64 | The stint's place among the player's stints in the game, from 1 in game order. |
+| `period` | Int64 | Period of the stint (a stint never spans a period end). |
+| `clock_in` | Float64 | Seconds left in the period when the player came on. |
+| `clock_out` | Float64 | Seconds left in the period when they went off, or at the latest play while they are still on. |
+| `seconds` | Float64 | Game-clock seconds of the stint. |
+| `minutes` | Float64 | Game-clock minutes of the stint (seconds / 60). |
+| `pts` | Int64 | The team's points during the stint, each scoring play credited to the five on the floor at it (a free throw to the five at its foul). |
+| `opp_pts` | Int64 | The opponent's points during the stint, credited as pts is. |
+| `plus_minus` | Int64 | The stint's +/-: pts - opp_pts. |
+| `on_floor` | Boolean | True on the stint a player is in at the latest play of a game that has not ended. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `polars.exceptions.ColumnNotFoundError` | If either frame lacks a column the walk reads. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mbb import (
+    espn_mbb_pbp, helper_mbb_play_by_play, helper_mbb_player_box, mbb_live_stints,
+)
+game = espn_mbb_pbp(401911260, return_parsed=False)
+stints = mbb_live_stints(helper_mbb_play_by_play(game), helper_mbb_player_box(game, allow_partial=True))
+stints.filter(pl.col("on_floor") == True).select("team_id", "athlete_id", "seconds", "plus_minus")
+
+# Minutes and plus-minus so far
+
+stints.group_by("team_id", "athlete_id").agg(pl.col("minutes", "plus_minus").sum())
+```
+
 ### mbb_matchup_stints {#mbb_matchup_stints}
 
 `mbb_matchup_stints(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -571,60 +634,4 @@ One row per `(season, team_id, player_id)`: `games` on the floor and `team_games
 from sportsdataverse.mbb.mbb_player_on_off import mbb_player_on_off
 on_off = mbb_player_on_off(2025)
 on_off.sort("net_rtg_diff_rank").head()
-```
-
-### mbb_player_season_box_rates {#mbb_player_season_box_rates}
-
-`mbb_player_season_box_rates(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Men's college per-36 points, rebounds and assists per player-season, ranked, with the season usage.
-
-Over every game of the season, from ESPN's player box. `pts_per36` / `reb_per36` /
-`ast_per36` are 36 x the total / minutes, each with `_n` (the minutes) and
-`_rank` / `_pct` among the season's players whose minutes reach the rate's gate (the
-minutes at which it is half signal on odd / even games). `usg_pct` is the season usage
-(FGA + 0.44 FTA + TOV over the team's while on the floor), not ranked.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (2026 is 2025-26). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, athlete_id)` (the ESPN id): `team_id` (his last game's team), `games`, `minutes`, `pts` / `reb` / `ast`, `usg_pct` with `usg_pct_n`, and the three per-36 rates with `_n` / `_rank` / `_pct`. A season without a release returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `athlete_id` | Int64 | ESPN athlete id of the player, the join key to the player box score. |
-| `team_id` | Int64 | ESPN team id of the player's last game of the season (a traded player has one row). |
-| `games` | Int64 | Games played (the pros' regular season, every college game). |
-| `minutes` | Float64 | Minutes played in those games. |
-| `pts` | Int64 | Points in those games. |
-| `reb` | Int64 | Rebounds in those games. |
-| `ast` | Int64 | Assists in those games. |
-| `usg_pct` | Float64 | Season usage: 100 x sum(uses) / sum(minutes x team uses / (team minutes / 5)), uses = FGA + 0.44 FTA + TOV; not ranked. |
-| `usg_pct_n` | Int64 | Minutes of the games with a usage behind usg_pct. |
-| `pts_per36` | Float64 | Points per 36 minutes: 36 x pts / minutes. |
-| `pts_per36_n` | Int64 | Minutes behind pts_per36. |
-| `reb_per36` | Float64 | Rebounds per 36 minutes: 36 x reb / minutes. |
-| `reb_per36_n` | Int64 | Minutes behind reb_per36. |
-| `ast_per36` | Float64 | Assists per 36 minutes: 36 x ast / minutes. |
-| `ast_per36_n` | Int64 | Minutes behind ast_per36. |
-| `pts_per36_rank` | Float64 | Rank of pts_per36 in the league-season (1 best, average ties) among players whose minutes reach its gate (split-half r = 0.5); null under the gate or with fewer than 10 qualifiers. |
-| `pts_per36_pct` | Float64 | Percentile of pts_per36 among the same qualifiers, 100 (n + 1 - rank) / (n + 1). |
-| `reb_per36_rank` | Float64 | Rank of reb_per36 in the league-season (1 best, average ties) among players whose minutes reach its gate (split-half r = 0.5); null under the gate or with fewer than 10 qualifiers. |
-| `reb_per36_pct` | Float64 | Percentile of reb_per36 among the same qualifiers, 100 (n + 1 - rank) / (n + 1). |
-| `ast_per36_rank` | Float64 | Rank of ast_per36 in the league-season (1 best, average ties) among players whose minutes reach its gate (split-half r = 0.5); null under the gate or with fewer than 10 qualifiers. |
-| `ast_per36_pct` | Float64 | Percentile of ast_per36 among the same qualifiers, 100 (n + 1 - rank) / (n + 1). |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_player_box_expected import mbb_player_season_box_rates
-rates = mbb_player_season_box_rates(2026)
-rates.sort("pts_per36_rank").select("athlete_id", "minutes", "pts_per36", "pts_per36_pct").head()
 ```
