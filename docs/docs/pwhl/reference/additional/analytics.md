@@ -271,11 +271,13 @@ built on this season's games dated before `as_of_date`. No score is read from th
 
 Which games are forecast:
 
-* Games dated on or after `as_of_date` whose status is a start time, "TBD" or blank. A game that has started,
-  finished, or been postponed, suspended, cancelled or forfeited is left out. A postponed game comes back once the
-  league gives it a new date and time.
-* The regular season and the playoffs, not the preseason. The league lists "if necessary" playoff games with a
-  start time, so they are forecast too.
+* Games dated on or after `as_of_date` whose status is a start time, "TBD", "If Necessary" or blank. A game that
+  has started, finished, or been postponed ("PPD" too), suspended, cancelled or forfeited is left out. A postponed
+  game comes back once the league gives it a new date and time.
+* A game whose status is none of these is left out with a warning, and so is a game without a date.
+* A game listed twice counts once. A row that says it started, finished or was called off beats one that says it is
+  still to be played; between two of a kind, one with a date beats one without, then the later row is used.
+* The regular season and the playoffs, not the preseason. "If necessary" playoff games are forecast too.
 
 Every game uses the same ratings, however far off it is. They are built from the published play-by-play, so a game
 counts once that day's files are out. A team with no game yet this season has no rating, so its games come back

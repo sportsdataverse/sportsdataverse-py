@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import importlib
+import warnings
 from typing import TYPE_CHECKING, Any, Literal, overload
 from zoneinfo import ZoneInfo
 
@@ -48,10 +49,16 @@ __all__ = ["pwhl_predict_games", "pwhl_in_game_win_prob", "pwhl_upcoming_predict
 #: The first PWHL season with published play-by-play, so the first one the ratings can read.
 _FIRST_SEASON = 2024
 
-#: ``game_status`` of a game still to be played: a start time ("7:00 pm EST"), "TBD", or blank. The feed's other
-#: labels are a clock and period, "Final...", "Postponed", "Suspended", "Cancelled" and "... Forfeit".
-_SCHEDULED = r"(?i)^\s*(\d{1,2}:\d{2}\s*[ap]\.?m\.?\s*[a-z]{0,5}|tb[da])?\s*$"
-_CALLED_OFF = r"(?i)postpone|suspend|cancel|forfeit"
+_TIME = r"\d{1,2}(:\d{2})?\s*[ap]\.?m\.?(\s*([a-z]{1,3}t|utc))?"
+_PERIOD = r"(\d(st|nd|rd|th)|\d?ot\d?|so|shootout)"
+#: What a ``game_status`` says about the game, first match first. Seen on the feed: a start time ("7:00 pm EST"),
+#: "TBD", a clock and period ("12:41 1st"), "Final" with or without "OT" / "SO", "Postponed" and "Suspended".
+_STATUS_KINDS = {
+    "called off": r"(?i)postpone|suspend|cancel|forfeit|\bppd\b",
+    "finished": r"(?i)\bfinal\b",
+    "started": rf"(?i)^\s*(\d{{1,2}}:\d{{2}}\s+)?{_PERIOD}(\s+{_PERIOD})?(\s+int(ermission)?)?\s*$|\bin progress\b",
+    "scheduled": rf"(?i)^\s*$|^\W*(({_TIME}|(time\s+)?tb[da])(\W+if\W?necessary)?|if\W?necessary)\W*$",
+}
 
 #: Column order and dtypes of the published ``pwhl_game_predictions`` table.
 _UPCOMING_SCHEMA: dict[str, Any] = {
@@ -241,11 +248,13 @@ def pwhl_upcoming_predictions(
 
     Which games are forecast:
 
-    * Games dated on or after ``as_of_date`` whose status is a start time, "TBD" or blank. A game that has started,
-      finished, or been postponed, suspended, cancelled or forfeited is left out. A postponed game comes back once the
-      league gives it a new date and time.
-    * The regular season and the playoffs, not the preseason. The league lists "if necessary" playoff games with a
-      start time, so they are forecast too.
+    * Games dated on or after ``as_of_date`` whose status is a start time, "TBD", "If Necessary" or blank. A game that
+      has started, finished, or been postponed ("PPD" too), suspended, cancelled or forfeited is left out. A postponed
+      game comes back once the league gives it a new date and time.
+    * A game whose status is none of these is left out with a warning, and so is a game without a date.
+    * A game listed twice counts once. A row that says it started, finished or was called off beats one that says it is
+      still to be played; between two of a kind, one with a date beats one without, then the later row is used.
+    * The regular season and the playoffs, not the preseason. "If necessary" playoff games are forecast too.
 
     Every game uses the same ratings, however far off it is. They are built from the published play-by-play, so a game
     counts once that day's files are out. A team with no game yet this season has no rating, so its games come back
@@ -286,6 +295,10 @@ def pwhl_upcoming_predictions(
         |away_reg_win_prob  |Float64|
         |exp_home_reg_goals |Float64|
         |exp_away_reg_goals |Float64|
+
+    Warns:
+        UserWarning: Games were left out because their status is not one listed above, or because they have no date.
+            The message names the statuses and the game ids.
 
     Raises:
         ValueError: The league lists no such season, or no ``game_date`` in ``schedule`` holds a full date (the
@@ -345,18 +358,41 @@ def pwhl_upcoming_predictions(
 
 
 def _games_to_forecast(schedule: pl.DataFrame, as_of_date: _dt.date, include_played: bool) -> pl.DataFrame:
-    """The schedule's games on or after ``as_of_date`` still to be played (or not called off, with ``include_played``)."""
+    """The schedule's games on or after ``as_of_date`` still to be played (or not called off, with ``include_played``).
+
+    Warns at the line that called :func:`pwhl_upcoming_predictions`.
+    """
     if schedule.is_empty():
         return schedule
     dates = pl.col("game_date")
     if schedule.schema["game_date"] == pl.String:
         dates = dates.str.slice(0, 10).str.to_date("%Y-%m-%d", strict=False)
     status = pl.col("game_status").cast(pl.String).fill_null("")
-    wanted = ~status.str.contains(_CALLED_OFF) if include_played else status.str.contains(_SCHEDULED)
+    kind = pl.coalesce(pl.when(status.str.contains(seen)).then(pl.lit(k)) for k, seen in _STATUS_KINDS.items())
     neutral = pl.col("neutral_site").fill_null(False) if "neutral_site" in schedule.columns else pl.lit(False)
-    games = schedule.with_columns(pl.col("game_id").cast(pl.Int64), game_date=dates.cast(pl.Date), neutral_site=neutral)
+    games = schedule.with_columns(
+        pl.col("game_id").cast(pl.Int64), game_date=dates.cast(pl.Date), neutral_site=neutral, _kind=kind
+    )
     if games["game_date"].null_count() == games.height:
         raise ValueError("no game_date in the schedule holds a full date (YYYY-MM-DD)")
-    return games.filter(wanted & (pl.col("game_date") >= as_of_date)).unique(
-        "game_id", keep="last", maintain_order=True
-    )
+    # One row per game before any is dropped, or a finished game's old "7:00 pm EST" row would be forecast. The rows
+    # that say more than a start time go last, so they are the ones kept; then the rows with a date.
+    games = games.sort(
+        pl.col("_kind").eq_missing("scheduled"), pl.col("game_date").is_null(), descending=True, maintain_order=True
+    ).unique("game_id", keep="last", maintain_order=True)
+
+    undated = games.filter(pl.col("game_date").is_null())
+    if undated.height:
+        ids = ", ".join(map(str, undated["game_id"].to_list()))
+        warnings.warn(f"left out {undated.height} PWHL game(s) without a full date: {ids}", UserWarning, stacklevel=3)
+    games = games.filter(pl.col("game_date") >= as_of_date)
+    unknown = games.filter(pl.col("_kind").is_null())
+    if unknown.height:
+        named = ", ".join(f"{i} ({s!r})" for i, s in unknown.select("game_id", "game_status").iter_rows())
+        warnings.warn(
+            f"left out {unknown.height} PWHL game(s) with a status that is not known: {named}",
+            UserWarning,
+            stacklevel=3,
+        )
+    kinds = ["scheduled", "started", "finished"] if include_played else ["scheduled"]
+    return games.filter(pl.col("_kind").is_in(kinds)).drop("_kind")
