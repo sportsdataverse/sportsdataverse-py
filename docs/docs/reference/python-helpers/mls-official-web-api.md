@@ -1,7 +1,7 @@
 ---
 title: "Package — additional Python functions — MLS official web API"
 sidebar_label: "MLS official web API"
-sidebar_position: 10
+sidebar_position: 11
 description: "Package — additional Python functions — MLS official web API — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Package — additional Python functions — MLS official web API

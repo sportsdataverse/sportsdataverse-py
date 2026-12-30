@@ -1,0 +1,50 @@
+{
+  "id": 23348754,
+  "conceptrecid": "22295583",
+  "doi": "10.5281/zenodo.23348754",
+  "metadata": {
+    "title": "Football Match Results and Goal Timing, 92 Leagues (2023–2026)",
+    "version": "2026.10",
+    "license": {
+      "id": "cc-by-4.0"
+    }
+  },
+  "files": [
+    {
+      "id": "5f0b2038-d421-43d4-baf4-51e866fc2de9",
+      "key": "dc_baseline.py",
+      "size": 4953,
+      "checksum": "md5:4152167d8e7174d8d6f0d7a0c0d3bff9",
+      "links": {
+        "self": "https://zenodo.org/api/records/23348754/files/dc_baseline.py/content"
+      }
+    },
+    {
+      "id": "d653df4f-4c5b-4498-ac2c-6c0618ada3a2",
+      "key": "football_charts_dc_baseline.ipynb",
+      "size": 18306,
+      "checksum": "md5:9514530f11ddf0b995e042bb1a47c839",
+      "links": {
+        "self": "https://zenodo.org/api/records/23348754/files/football_charts_dc_baseline.ipynb/content"
+      }
+    },
+    {
+      "id": "eae4a06f-863c-43b9-b2aa-d5cd0d7c5d7e",
+      "key": "football_charts_matches.csv",
+      "size": 9800279,
+      "checksum": "md5:0b0a72c2c316e6b7a3f522d2e3fb258f",
+      "links": {
+        "self": "https://zenodo.org/api/records/23348754/files/football_charts_matches.csv/content"
+      }
+    },
+    {
+      "id": "2c18f434-b394-4bde-a7ea-5ab10f762247",
+      "key": "DATA_DICTIONARY.md",
+      "size": 3107,
+      "checksum": "md5:e9d3f06bcdc49f0c193a8beb69d574a8",
+      "links": {
+        "self": "https://zenodo.org/api/records/23348754/files/DATA_DICTIONARY.md/content"
+      }
+    }
+  ]
+}

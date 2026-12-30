@@ -1,0 +1,89 @@
+"""``load_source_pbp`` on real rows of the ``source_*_pbp`` releases."""
+
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+import sportsdataverse as sdv
+from sportsdataverse import source_pbp
+from sportsdataverse.errors import AssetFetchError, SeasonNotFoundError
+from sportsdataverse.source_pbp import SOURCE_PBP_FIRST_SEASONS, load_source_pbp
+from tests.conftest import skip_if_no_live
+
+FIX = Path(__file__).resolve().parent / "fixtures" / "source_pbp"
+BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+
+
+@pytest.fixture
+def urls(monkeypatch):
+    asked = []
+
+    def read(url):
+        asked.append(url)
+        tag, name = url.split("/")[-2:]
+        source = tag.removeprefix("source_").removesuffix("_pbp")
+        path = FIX / f"{source}_{name.rsplit('_', 1)[1]}"
+        return pl.read_parquet(path) if path.exists() else None
+
+    monkeypatch.setattr(source_pbp, "_read_release_parquet", read)
+    return asked
+
+
+def test_seasons_are_combined_by_column_name(urls):
+    df = load_source_pbp("espn_wbb", [2004, 2026])
+    assert urls == [f"{BASE}source_espn_wbb_pbp/play_by_play_{s}.parquet" for s in (2004, 2026)]
+    old, new = (pl.read_parquet(FIX / f"espn_wbb_{s}.parquet") for s in (2004, 2026))
+    assert set(new.columns) - set(old.columns)  # the seasons really differ
+    assert df.columns[:2] == ["season", "source_game_id"]
+    assert set(df.columns) == {"season"} | set(old.columns) | set(new.columns)
+    assert df.schema["season"] == pl.Int64 and df.schema["source_game_id"] == pl.String
+    # Every source value arrives as published, in the source's order; what 2004 lacks is null.
+    assert df.filter(season=2004).select(old.columns).equals(old)
+    assert df.filter(season=2026).select(new.columns).equals(new)
+    lacks = [c for c in new.columns if c not in old.columns]
+    assert all(n == old.height for n in df.filter(season=2004).select(lacks).null_count().row(0))
+
+
+def test_a_season_without_a_file_is_skipped_with_a_warning(urls):
+    with pytest.warns(UserWarning, match=r"load_source_pbp\(espn_mbb\): no data for season\(s\) \[2004, 2005\]"):
+        df = load_source_pbp("espn_mbb", range(2003, 2006))
+    assert df["season"].unique().to_list() == [2003]
+    with pytest.warns(UserWarning, match="no data"):
+        assert load_source_pbp("espn_mbb", 2004).shape == (0, 0)
+
+
+def test_bad_arguments_raise_before_any_request(urls):
+    with pytest.raises(ValueError, match="unknown source 'espn_xfl'"):
+        load_source_pbp("espn_xfl", 2024)
+    with pytest.raises(SeasonNotFoundError, match="nhl starts in 2010"):
+        load_source_pbp("nhl", [2009, 2010])
+    assert urls == []
+
+
+def test_a_failed_fetch_is_an_error_not_a_missing_season(monkeypatch):
+    def refused(url):
+        raise AssetFetchError(f"{url}: HTTP 403")
+
+    monkeypatch.setattr(source_pbp, "_read_release_parquet", refused)
+    with pytest.raises(AssetFetchError, match="403"):
+        load_source_pbp("espn_wbb", 2026)
+
+
+def test_pandas_keeps_whole_numbers(urls):
+    df = load_source_pbp("espn_wbb", [2004, 2026], return_as_pandas=True)
+    want = load_source_pbp("espn_wbb", [2004, 2026])
+    assert list(df.columns) == want.columns and len(df) == want.height
+    ints = [c for c, t in want.schema.items() if t == pl.Int64]
+    assert ints and all("int64" in str(df[c].dtype).lower() for c in ints)
+
+
+def test_it_is_exported_at_the_top_level():
+    assert sdv.load_source_pbp is load_source_pbp
+
+
+@skip_if_no_live
+@pytest.mark.parametrize("source", ["pwhl", "espn_wbb", "wnba_stats", "ncaa_mfb", "ncaa_baseball"])
+def test_first_published_season_loads_live(source):
+    df = load_source_pbp(source, SOURCE_PBP_FIRST_SEASONS[source])
+    assert df.height > 1000 and df["source_game_id"].null_count() == 0

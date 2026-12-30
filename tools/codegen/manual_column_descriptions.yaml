@@ -101288,6 +101288,55 @@ soccer_espn_reep_team_crosswalk:
   match_method: How the ESPN team was tied to reep. 'key_espn' (reep already carries this ESPN id), 'name' (exactly one
     reep row in the league's country shares a normalized name or alias), 'review' (settled by hand in
     tools/soccer_espn_reep_overrides.yaml), 'unmatched' (reviewed; no reep row is this club, reep columns null).
+load_soccer_international_results:
+  date: Date of the match.
+  home_team: Home team, under the name it has now.
+  away_team: Away team, under the name it has now.
+  home_score: Home team's goals, extra time included and penalty shootouts left out.
+  away_score: Away team's goals, extra time included and penalty shootouts left out.
+  tournament: Name of the tournament, such as 'FIFA World Cup' or 'Friendly'.
+  city: City, town or administrative unit where the match was played.
+  country: Country where the match was played, under its name at the time.
+  neutral: True if the match was played at a neutral venue.
+load_soccer_international_shootouts:
+  date: Date of the match.
+  home_team: Home team, under the name it has now.
+  away_team: Away team, under the name it has now.
+  winner: Team that won the penalty shootout.
+  first_shooter: Team that took the first penalty of the shootout; null where the source has none.
+load_soccer_international_goalscorers:
+  date: Date of the match.
+  home_team: Home team, under the name it has now.
+  away_team: Away team, under the name it has now.
+  team: Team the goal counts for.
+  scorer: Name of the player who scored; null where the source has NA.
+  minute: Minute of the goal as the source gives it; the source's notes do not define it. Null where the source has NA.
+  own_goal: True if the goal was an own goal.
+  penalty: True if the goal was a penalty.
+  assist: Name of the player with the assist. The source's notes do not describe it, and it is null in most rows.
+load_soccer_international_former_names:
+  current: Team's current name, the one the other international results files use.
+  former: An earlier name of the same team.
+  start_date: First date of the earlier name, as the source lists it (its notes do not define the column).
+  end_date: Last date of the earlier name, as the source lists it (its notes do not define the column).
+load_soccer_football_charts_matches:
+  league: Short league code, such as 'premier' or 'spain1'.
+  league_name: League name, such as 'Primavera 1'.
+  country: Country of the league.
+  season: 'Season label: one year (''2025'') for leagues played within a year, two (''2024-2025'') for the rest.'
+  match_date: Date of the match, in UTC.
+  time: Kickoff time in UTC (HH:MM); null when unknown.
+  kickoff_utc: Kickoff date and time in UTC; null when unknown.
+  home_team: Home team's name; the same team keeps one name within a league.
+  away_team: Away team's name; the same team keeps one name within a league.
+  ht_result: Half-time score as 'home:away'; null in a few matches.
+  ft_result: Full-time score as 'home:away'.
+  home_goals: Home team's full-time goals.
+  away_goals: Away team's full-time goals.
+  total_goals: Both teams' full-time goals added up.
+  result: '''H'' for a home win, ''D'' for a draw, ''A'' for an away win.'
+  first_goal_time: Minute of the first goal; null if there were no goals or the times were not recorded.
+  all_goal_times: Minutes of all goals as text, such as '12,45,78'; null if there were no goals or the times were not recorded.
 load_soccer_transfermarkt_clubs:
   club_id: Transfermarkt club id (Int64); the club_id of soccer_espn_transfermarkt_team_crosswalk.
   club_code: Transfermarkt URL slug of the club (e.g. 'fc-barcelona').

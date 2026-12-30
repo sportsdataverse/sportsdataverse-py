@@ -1,0 +1,15 @@
+schema: load_soccer_international_former_names
+kind: dataframe
+columns:
+- name: current
+  type: character
+  description: ''
+- name: former
+  type: character
+  description: ''
+- name: start_date
+  type: date
+  description: ''
+- name: end_date
+  type: date
+  description: ''
