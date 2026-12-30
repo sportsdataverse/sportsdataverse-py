@@ -323,8 +323,10 @@ A game counts when it passes the trainer's filters (fit_paper_index.py
 play is marked completed (`status_type_completed`), and both sides' eight
 inputs are computable and finite (where the trainer required a finite mean EPA).
 The home/away ids are the last play's (by `game_play_number`). So is the score,
-unless the frame has `FINAL_SCORE_COLUMNS`: those decide the winner then, as a
-feed can stop before the last score or number a play out of order.
+unless the game has `FINAL_SCORE_COLUMNS` values. The last complete final
+pair then decides the winner, as a feed can stop before the last score. Games
+with only partial finals are skipped. If both finals are absent throughout,
+the last play's running scores decide together.
 On the NFL seasons the fit read, this selects exactly the fit's games.
 
 **Parameters**

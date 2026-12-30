@@ -1031,3 +1031,42 @@ def test_lineup_join_keys_use_order_index_only_when_it_lines_up(caplog: pytest.L
     assert lineup_join_keys(pl.concat([pbp.slice(1), other_game]), same_build) == ["game_id", "order_index"]
     # a covered pbp row with no lineup row at its order_index is a different build
     assert lineup_join_keys(pbp, same_build.slice(0, 2)) == ["game_id", "action_number"]
+
+
+@pytest.mark.parametrize(
+    ("game", "side", "team"), [("0021800869", "homeTeam", 1610612751), ("0022000829", "awayTeam", 1610612739)]
+)
+def test_period_rosters_follow_jarrett_allens_game_team_after_trade(game, side, team):
+    import gzip
+
+    from sportsdataverse.nba.nba_lineups import _name_map_from_period_boxes, _period_box_oncourt
+
+    root = _FIXTURES_ROOT.parent / "nba_sub_names" / game
+    with gzip.open(root / "boxscoretraditionalv3.json.gz") as fh:
+        full = json.load(fh)["boxScoreTraditional"]
+    with gzip.open(root / "boxscoretraditionalv3_period.json.gz") as fh:
+        periods = {int(k): v for k, v in json.load(fh).items()}
+    sides = full["homeTeamId"], full["awayTeamId"]
+    assert full[side]["teamId"] == team
+    assert 1628386 in {p["personId"] for p in full[side]["players"]}
+    names = _name_map_from_period_boxes(periods, sides)
+    assert set(names) == set(sides)
+    assert names[team]["j. allen"] == [1628386]
+
+    # Some responses omit the nested ID or the opposite team completely.
+    first = periods[1]["boxScoreTraditional"]
+    other = "awayTeam" if side == "homeTeam" else "homeTeam"
+    del first[other]
+    del first[side]["teamId"]
+    assert _name_map_from_period_boxes({1: periods[1]}, sides)[team]["j. allen"] == [1628386]
+    assert list(_period_box_oncourt(periods[1], sides)) == [team]
+    first[side]["teamId"] = full[other]["teamId"]
+    assert not _name_map_from_period_boxes({1: periods[1]}, sides)
+    assert not _period_box_oncourt(periods[1], sides)
+
+    # When both rosters claim the same team and no full box is available,
+    # assigning one arbitrarily could move the whole lineup.
+    first[side + "Id"] = full[other]["teamId"]
+    first[other] = full[other]
+    assert not _name_map_from_period_boxes({1: periods[1]})
+    assert not _period_box_oncourt(periods[1])

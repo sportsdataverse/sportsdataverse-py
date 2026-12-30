@@ -368,6 +368,12 @@ def test_merge_rosters_name_jersey_and_conflict() -> None:
     assert by["fox only"]["match_method"] == "unmatched"
     assert by["fox only"]["espn_athlete_id"] is None
 
+    unkeyed = {**fox[-1], "person_key": ""}
+    retained = _merge_rosters(espn, [*fox[:-1], unkeyed], [])
+    assert [(r["fox_athlete_id"], r["matched_sources"]) for r in retained if r["fox_athlete_id"] == "fx"] == [
+        ("fx", "fox")
+    ]
+
 
 def test_merge_rosters_name_only_when_no_jersey() -> None:
     espn = [
@@ -1603,3 +1609,28 @@ def test_schedule_crosswalk_fails_when_a_yahoo_week_stays_truncated(monkeypatch:
     with pytest.raises(CrosswalkSourceError, match=r"week=5.*non-JSON body"):
         cfb_schedule_crosswalk(2026, providers=("yahoo",))
     assert calls[5] == 3  # one fetch + two re-fetches, then the build fails
+
+
+def test_alabama_roster_keeps_unmatched_slots(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cw, "_get", lambda *a, **k: load_fixture("espn", "team_roster_cfb"))
+    monkeypatch.setattr(cw, "yahoo_team_roster", lambda **k: load_fixture("yahoo", "shangrila_team_roster_ncaaf"))
+    espn = cw._espn_roster(333)
+    yahoo = cw._yahoo_roster("ncaaf.t.333")
+    expected = {
+        5141394: "ncaaf.p.470421",
+        4888707: "ncaaf.p.337785",
+        5110500: "ncaaf.p.455512",
+        4692044: "ncaaf.p.316903",
+        4685507: "ncaaf.p.333303",
+    }
+    for players in (yahoo, list(reversed(yahoo))):
+        rows = _merge_rosters(espn, [], players)
+        assert len(rows) == 101
+        assert [r["espn_athlete_id"] for r in rows[:-1]] == [e["athlete_id"] for e in espn]
+        assert rows[-1]["yahoo_athlete_id"] == "ncaaf.p.312695"
+        assert [r["yahoo_athlete_id"] for r in rows[:-1]] == [expected.get(e["athlete_id"]) for e in espn]
+    # A missing anchor and a missing Yahoo player must not shift the next match.
+    rows = _merge_rosters([{}, *espn], [], [y for y in yahoo if y["athlete_id"] != expected[5110500]])
+    assert rows[0]["yahoo_athlete_id"] is None
+    assert rows[41]["yahoo_athlete_id"] is None
+    assert rows[86]["yahoo_athlete_id"] == expected[4685507]

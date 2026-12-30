@@ -799,3 +799,36 @@ def test_live_current_season():
     assert results.height > 300 and set(results["season"]) == {2027}
     assert sihf_api_web.sihf_standings(season=2027).height == 14
     assert sihf_api_web.sihf_player_stats(season=2027).height > 100
+
+
+def test_complete_sihf_tables_count_rows_including_short_and_unpaged_responses():
+    from sportsdataverse.hockey.sihf.sihf_runtime import _check_complete
+
+    for path in FULL:
+        _check_complete("table", _load(f"full/{path.name}"))
+    raw = _load(TABLES["results"])
+    with pytest.raises(AssetFetchError, match="announces 414 rows but serves 3"):
+        _check_complete("table", raw)
+    # SIHF counts rows in the response, not fixed-size pages.
+    _check_complete("table", {**raw, "pages": len(raw["data"])})
+    _check_complete("table", {**raw, "pages": 0, "data": []})
+    padded = [
+        {**c, "gameId": f" {c['gameId']} "} if isinstance(c, dict) and c.get("gameId") else c for c in raw["data"][0]
+    ]
+    with pytest.raises(AssetFetchError, match="duplicate SIHF result for game 20261105000001"):
+        _check_complete("table", {**raw, "pages": 3, "data": [padded, *raw["data"][:2]]})
+    with pytest.raises(AssetFetchError, match="duplicate SIHF result for game 20261105000001"):
+        _check_complete("table", {**raw, "pages": 3, "data": [raw["data"][0], *raw["data"][:2]]})
+
+
+def test_announced_sihf_rows_cannot_silently_disappear():
+    from sportsdataverse.hockey.sihf.sihf_runtime import _check_complete
+
+    body = _load("full/table__goalkeeperWin__2026__1.json")
+    assert body["pages"] == len(body["data"]) == 35
+    for bad in (None, {}, body["data"][:-1], []):
+        with pytest.raises(AssetFetchError, match="announces 35 rows"):
+            _check_complete("table", {**body, "pages": "35", "data": bad})
+    for bad in (True, -1, "35.0"):
+        with pytest.raises(AssetFetchError, match="invalid SIHF row count"):
+            _check_complete("table", {**body, "pages": bad})

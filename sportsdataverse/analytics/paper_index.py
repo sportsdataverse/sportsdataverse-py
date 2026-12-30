@@ -411,11 +411,11 @@ def paper_index_game(
 
 def _completed_games(pbp: pl.DataFrame) -> pl.DataFrame:
     """Take the last recorded state of each completed game with a winner."""
-    home_score, away_score = (
-        pl.coalesce(final, running) if final in pbp.columns else pl.col(running)
-        for final, running in zip(FINAL_SCORE_COLUMNS, ("homeScore", "awayScore"))
-    )
-    return (
+    # Finals repeat throughout college feeds. Take the last complete pair together,
+    # even if the last play has lost one side. Never mix a final with a running score.
+    home, away = (pl.col(c) if c in pbp.columns else pl.lit(None) for c in FINAL_SCORE_COLUMNS)
+    paired = home.is_finite() & away.is_finite()
+    games = (
         pbp.sort("game_play_number")
         .group_by("game_id")
         .agg(
@@ -425,11 +425,25 @@ def _completed_games(pbp: pl.DataFrame) -> pl.DataFrame:
             pl.col("status_type_completed").last().alias("completed"),
             pl.col("homeTeamId").last().alias("home_id"),
             pl.col("awayTeamId").last().alias("away_id"),
-            home_score.last().alias("home_score"),
-            away_score.last().alias("away_score"),
+            pl.col("homeScore").last().alias("home_score"),
+            pl.col("awayScore").last().alias("away_score"),
+            home.filter(paired).last().alias("home_final"),
+            away.filter(paired).last().alias("away_final"),
+            (home.is_not_null() | away.is_not_null()).any().alias("has_final"),
         )
-        .filter((pl.col("completed") == True) & (pl.col("home_score") != pl.col("away_score")))  # noqa: E712
+        .filter(pl.col("completed") == True)  # noqa: E712 - releases also use 0/1 flags
     )
+    games = games.with_columns(
+        pl.when("has_final").then("home_final").otherwise("home_score").alias("home_score"),
+        pl.when("has_final").then("away_final").otherwise("away_score").alias("away_score"),
+    ).drop("home_final", "away_final", "has_final")
+    valid = pl.col("home_score").is_finite() & pl.col("away_score").is_finite()
+    missing = games.height - games.select(valid.sum()).item()
+    if missing:
+        warnings.warn(
+            f"paper_index_games: skipped {missing} completed game(s) without a usable score pair", stacklevel=3
+        )
+    return games.filter(valid & (pl.col("home_score") != pl.col("away_score")))
 
 
 def _pair_game_views(finals: pl.DataFrame, inputs: pl.DataFrame) -> pl.DataFrame:
@@ -462,8 +476,10 @@ def paper_index_games(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     play is marked completed (``status_type_completed``), and both sides' eight
     inputs are computable and finite (where the trainer required a finite mean EPA).
     The home/away ids are the last play's (by ``game_play_number``). So is the score,
-    unless the frame has :data:`FINAL_SCORE_COLUMNS`: those decide the winner then, as a
-    feed can stop before the last score or number a play out of order.
+    unless the game has :data:`FINAL_SCORE_COLUMNS` values. The last complete final
+    pair then decides the winner, as a feed can stop before the last score. Games
+    with only partial finals are skipped. If both finals are absent throughout,
+    the last play's running scores decide together.
     On the NFL seasons the fit read, this selects exactly the fit's games.
 
     Args:
@@ -486,7 +502,7 @@ def paper_index_games(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
         An empty frame with the same columns when no game qualifies.
 
     Warns:
-        UserWarning: inputs were computable for fewer than 98% of the completed,
+        UserWarning: a completed game lacked a usable score pair, or inputs were computable for fewer than 98% of the completed,
             decided games (the trainer's join keep-floor) -- a feed problem would
             otherwise shrink every team's ``games`` and still give believable luck.
 

@@ -882,17 +882,20 @@ def load_mlb_retrosheet_schedules(
 def _game_log(path: str, fn: str) -> pl.DataFrame:
     url = f"{_rs.CHADWICK_RETROSHEET}/{path}"
     data = _rs._fetch(url)
-    if data[: data.find(b"\n")].count(b",") < len(_LOG_COLUMNS) - 1:
+    if data.partition(b"\n")[0].count(b",") < len(_LOG_COLUMNS) - 1:
         raise AssetFetchError(f"{url} answered with something other than a game log")
     return _rs._typed(data, _LOGS, fn, _LOG_COLUMNS)
 
 
 def _season_log(season: int, fn: str) -> pl.DataFrame:
     try:
-        return _game_log(f"seasons/{season}/GL{season}.TXT", fn)
+        log = _game_log(f"seasons/{season}/GL{season}.TXT", fn)
     except NoDataError:
         # 2024's name is in lower case.
-        return _game_log(f"seasons/{season}/gl{season}.txt", fn)
+        log = _game_log(f"seasons/{season}/gl{season}.txt", fn)
+    if log.is_empty() or log["date"].dt.year().unique().to_list() != [season]:
+        raise AssetFetchError(f"{fn}: invalid game log dates for season {season}")
+    return log
 
 
 def load_mlb_retrosheet_game_logs(
@@ -902,6 +905,8 @@ def load_mlb_retrosheet_game_logs(
 
     The logs are the only Retrosheet table with the results of games from 1876 to 1894. They are read from the Chadwick
     Baseball Bureau's copy of Retrosheet's files. A season's log holds its regular season; ``kind`` has the rest.
+    For regular logs a 404 on both filename variants warns once per batch with the missing seasons.
+    Other transfer failures and mismatched log years raise instead of returning incomplete results.
 
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org".

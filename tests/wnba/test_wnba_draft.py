@@ -138,3 +138,35 @@ def test_live_wrapper_names_the_team_position_and_school(monkeypatch):
     named = ("team_abbreviation", "team_display_name", "athlete_position_name", "school_name", "school_abbreviation")
     assert _pick(df, 1, *named) == ("IND", "Indiana Fever", "Point Guard", "Iowa", "IOWA")
     assert df.select(named).null_count().row(0) == (0,) * len(named)
+
+
+def test_mixed_rounds_and_flat_supplements_preserve_espn_pick_identity():
+    from sportsdataverse.wnba.wnba_draft import _iter_pick_rows
+
+    payload = _draft_payload("wnba")
+    expected = helper_wnba_draft(payload, season=2024)
+    picks = payload["picks"]
+    assert [pick["overall"] for pick in picks if pick["pick"] in (1, 12)] == [1, 12, 13, 24, 25, 36]
+    # Repartition the real draft. One traded selection occurs in both lists.
+    payload["rounds"] = [{"number": n, "picks": [pick for pick in picks if pick["round"] == n]} for n in (1, 2)]
+    payload["rounds"][1]["picks"][8] = {**picks[20], "teamId": None, "athlete": {}}
+    payload["picks"] = [picks[20], *reversed(picks[24:])]
+    assert payload["picks"][0]["traded"]
+    live = list(_iter_pick_rows(payload, 2024))
+    assert [(r["overall_pick"], r["round_number"], r["pick_number"], r["team_id"]) for r in live] == [
+        (p["overall"], p["round"], p["pick"], int(p["teamId"])) for p in picks
+    ]
+    assert helper_wnba_draft(payload, season=2024).equals(expected)
+
+
+def test_repeated_wnba_pick_cannot_silently_change_the_traded_team():
+    from sportsdataverse.wnba.wnba_draft import _iter_pick_rows
+
+    payload = _draft_payload("wnba")
+    third, fourth = payload["picks"][2:4]
+    assert third["traded"] and third["teamId"] != fourth["teamId"]
+    payload["rounds"] = [{"number": 1, "picks": [{**third, "teamId": fourth["teamId"]}]}]
+    with pytest.raises(ValueError, match="overall pick 3"):
+        helper_wnba_draft(payload, season=2024)
+    with pytest.raises(ValueError, match="overall pick 3"):
+        list(_iter_pick_rows(payload, 2024))
