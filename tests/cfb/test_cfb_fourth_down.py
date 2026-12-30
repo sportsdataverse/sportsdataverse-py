@@ -526,10 +526,13 @@ CFB4TH_FLOORS = {
     # 2026-12-12 fg_model refit (#1632, owner-approved: monotone in distance, min_child_weight 5): fg_wp MAE and
     # go_boost MAE re-baselined to the values measured on it (cfb4th scores FG with its own older model).
     # Before it: fg_wp 0.0157 MAE (0.015679), go_boost 0.9994 MAE (0.999372).
+    # 2026-12-30 punt table (tools/fit_cfb_punt_distribution.py, owner-approved): punt_wp MAE and go_boost corr
+    # re-baselined to the values measured on it. cfb4th reads its own older table; on real 2026 punts the new one is
+    # closer. Before it: punt_wp 0.0180 MAE (0.017954), go_boost 0.7766 corr (0.77674).
     "go_wp": (0.9981, 0.0143, 0.1136, 290),  # 0.99815 / 0.014229 / 0.113066 (n=293, R3)
     "fg_wp": (0.9976, 0.0158, 0.1163, 290),  # 0.99769 / 0.015730 / 0.116208 (n=293, #1632 FG refit)
-    "punt_wp": (0.9969, 0.0180, 0.1621, 215),  # 0.99692 / 0.017954 / 0.162050 (n=218)
-    "go_boost": (0.7766, 1.0000, 6.8780, 290),  # 0.77674 / 0.999984 / 6.858381 (first difference, pct-pts; R3, #1632)
+    "punt_wp": (0.9969, 0.0181, 0.1621, 215),  # 0.99691 / 0.018065 / 0.162112 (n=218)
+    "go_boost": (0.7752, 1.0000, 6.8780, 290),  # 0.77526 / 0.997788 / 6.864600 (first difference, pct-pts)
 }
 
 
