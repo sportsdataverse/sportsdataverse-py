@@ -694,6 +694,10 @@ def test_matchups_reveal_shared_omissions(league):
         return qa.audit(frame, frame, ["team_score"], expected=ref, matchups=True)
 
     assert compare(data).is_empty()
+    blank = compare(data.with_columns(team_id=pl.lit(None)))
+    assert {"invalid_official_key", "invalid_rebuilt_key", "missing_official_team", "missing_rebuilt_team"} <= set(
+        blank["kind"]
+    )
     assert set(compare(data.slice(1))["kind"]) == {"missing_official_team", "missing_rebuilt_team"}
     damaged = data.with_columns(team_id=pl.col("team_id") + 100000)
     assert "unexpected_official_team" in compare(damaged)["kind"]
@@ -717,6 +721,10 @@ def test_independent_finals_catch_matching_score_errors(league):
         return qa.audit(frame, frame, ["team_score"], expected=ref, final_score="team_score")
 
     assert check(data).is_empty()
+    blank = check(data.with_columns(team_id=pl.lit(None)))
+    assert {"invalid_official_key", "invalid_rebuilt_key", "missing_official_team", "missing_rebuilt_team"} <= set(
+        blank["kind"]
+    )
     missed = check(data.with_columns(team_score=pl.col("team_score") + 1))
     assert missed.height == data.height * 2
     assert set(missed["kind"]) == {"official_final_difference", "rebuilt_final_difference"}
