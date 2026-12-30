@@ -661,6 +661,39 @@ def _anonymous(attempts: pl.DataFrame) -> dict:
     )
 
 
+_BINS = ("two_made", "two_missed", "three_made", "three_missed", "free_made", "free_missed")
+
+
+def _shot_bins(frame: pl.DataFrame) -> pl.DataFrame:
+    """Disjoint shot categories keep a missed three out of two-point misses."""
+    made, shots, threes, long_shots, ft, trips = (pl.col(k).cast(pl.Int64) for k in _SHOOTING)
+    two = made - threes
+    return frame.select(
+        *_PERSON,
+        **dict(zip(_BINS, (two, shots - long_shots - two, threes, long_shots - threes, ft, trips - ft), strict=True)),
+    )
+
+
+def _residuals(unique: pl.DataFrame, sums: pl.DataFrame) -> tuple[dict, pl.DataFrame]:
+    """Observed credits are lower bounds. Never fill an absent official count."""
+    official = _shot_bins(unique)
+    valid = pl.all_horizontal(pl.col(_BINS).is_not_null() & (pl.col(_BINS) >= 0))
+    observed = _shot_bins(sums)
+    comparable = official.filter(valid)
+    gaps = comparable.join(observed, on=_PERSON, how="left", suffix="_seen").select(
+        *_PERSON, **{stat: pl.col(stat) - pl.col(stat + "_seen").fill_null(0) for stat in _BINS}
+    )
+    changed = gaps.filter(pl.any_horizontal(pl.col(_BINS) != 0)).sort(_PERSON)
+    return dict(
+        invalid_or_incomplete=official.height - comparable.height,
+        unlinked=observed.join(comparable, on=_PERSON, how="anti").height,
+        differing=changed.height,
+        shortfall={k: int(changed[k].clip(lower_bound=0).sum()) for k in _BINS},
+        excess={k: int(-changed[k].clip(upper_bound=0).sum()) for k in _BINS},
+        examples=changed.head(10).to_dicts(),
+    ), gaps
+
+
 def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = False) -> dict:
     """Recompute made and attempted splits from observed plays. Never fill an absent line with zeros."""
     stats = [stat for stat in _SHOOTING if stat in box]
@@ -689,7 +722,11 @@ def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = Fal
     comparable = {stat: (pl.col(stat + "_box") >= 0).fill_null(False) for stat in stats}
     gaps = {stat: comparable[stat] & (pl.col(stat) != pl.col(stat + "_box")) for stat in stats}
     rows = joined.filter(pl.any_horizontal(*gaps.values()))
+    residuals: dict = {}
+    if player and len(stats) == len(_SHOOTING):
+        residuals, _ = _residuals(unique, sums)
     return dict(
+        residuals=residuals,
         matched=joined.height,
         ambiguous_or_missing_box=sums.height - joined.height,
         without_attempts=unique.height - joined.height,

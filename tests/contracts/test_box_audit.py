@@ -706,3 +706,23 @@ def test_matchups_reveal_shared_omissions(league):
             compare(data, invalid)
     with pytest.raises(TypeError):
         compare(data, schedule.with_columns(home_id=pl.col("home_id").cast(pl.String)))
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_independent_finals_catch_matching_score_errors(league):
+    data = pl.read_parquet(FIX / f"{league}_team_box.parquet")
+    schedule = _finals(league, data)
+
+    def check(frame, ref=schedule):
+        return qa.audit(frame, frame, ["team_score"], expected=ref, final_score="team_score")
+
+    assert check(data).is_empty()
+    missed = check(data.with_columns(team_score=pl.col("team_score") + 1))
+    assert missed.height == data.height * 2
+    assert set(missed["kind"]) == {"official_final_difference", "rebuilt_final_difference"}
+    assert all(int(b) - int(a) == 1 for a, b in missed.select("official", "rebuilt").iter_rows())
+    unknown = check(data.with_columns(team_score=pl.lit(None)))
+    assert "official_final_unverified" in unknown["kind"]
+    for value in (None, -1, 0.5):
+        with pytest.raises(ValueError, match="Schedule scores"):
+            check(data, schedule.with_columns(home_score=pl.lit(value)))

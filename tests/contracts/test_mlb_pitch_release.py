@@ -439,3 +439,27 @@ def test_matching_team_score_cannot_hide_damaged_batting_lines(fault, message):
         line(677587 if fault == "runs" else 800050)[fault] -= 1
         line(680757)[fault] += 1
     assert message in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize("stat", ["hits", "doubles", "triples", "homeRuns", "totalBases"])
+def test_individual_hits_require_matching_event_types(stat):
+    feed, pitches = _capture()
+    side = feed["liveData"]["boxscore"]["teams"]["home"]
+    lines = [p["stats"]["batting"] for p in side["players"].values() if p["stats"]["batting"]]
+    lines[0][stat] += 1
+    if any(line[stat] for line in lines[1:]):
+        next(line for line in lines[1:] if line[stat])[stat] -= 1
+    assert f"{stat} disagree for batter" in _invalid_source(feed, pitches)
+
+
+def test_hit_credit_wrong_base_preserves_the_hit_total():
+    feed, pitches = _capture()
+    result = next(p["result"] for p in feed["liveData"]["plays"]["allPlays"] if p["result"]["eventType"] == "double")
+    result["eventType"] = "single"
+    assert "doubles disagree for batter" in _invalid_source(feed, pitches)
+
+
+def test_missing_outcome_does_not_count_as_verified_out():
+    feed, pitches = _capture()
+    del feed["liveData"]["plays"]["allPlays"][0]["result"]["eventType"]
+    assert "Missing batting outcome at plate appearance 0" in _invalid_source(feed, pitches)
