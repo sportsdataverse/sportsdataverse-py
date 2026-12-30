@@ -7,7 +7,7 @@ description: "One rating for every men's and women's college player from the box
 
 # College player rating
 
-How good is this player? The box score says what he did. On-court results say what happened while he was out there. This
+How good is this player? The box score says what they did. On-court results say what happened while they were out there. This
 rating uses both: it starts from the box score, then moves toward the results. It is in points per 100 possessions
 against an average Division I player.
 
@@ -26,7 +26,7 @@ rating.
 
 ## How it works
 
-- **The start:** his box score, his minutes, his rating last season and whether he is new to college basketball.
+- **The start:** the player's box score, minutes, rating last season, and whether they are new to college basketball.
 - **The update:** every stretch with the same ten players on the floor. Results from last season count, but less.
 - **The range:** each rating comes with an 80% range (`low_80` and `high_80`).
 
