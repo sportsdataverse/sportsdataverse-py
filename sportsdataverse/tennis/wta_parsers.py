@@ -235,6 +235,22 @@ def _coded(names: dict[str, str]) -> Callable[[dict[str, Any]], str | None]:
     return lambda row: names.get(str(row.get("Winner")).strip())
 
 
+def _match_outcome(row: dict[str, Any]) -> str | None:
+    """Finished Grand Slam matches can use standard winner codes even for unplayed or unfinished matches."""
+    outcome = _OUTCOME.get(str(row.get("Winner")).strip())
+    if outcome != "completed" or row.get("GrandSlam") is not True or row.get("MatchState") != "F":
+        return outcome
+    sets = row.get("NumSets")
+    if sets == 0 and row.get("ScoreString") == row.get("ScoreSet1A") == row.get("ScoreSet1B") == "":
+        return "walkover"
+    # Require a recorded score and an unfinished last set. Missing score fields alone are inconclusive.
+    if sets in (1, 2, 3) and row.get("ScoreString"):
+        games = [str(row.get(f"ScoreSet{sets}{side}")) for side in ("A", "B")]
+        if all(score in ("0", "1", "2", "3", "4", "5") for score in games):
+            return "retired"
+    return outcome
+
+
 def _name_of(side: str) -> Callable[[dict[str, Any]], str]:
     return lambda row: f"{row.get(f'PlayerNameFirst{side}') or ''} {row.get(f'PlayerNameLast{side}') or ''}".strip()
 
@@ -280,7 +296,7 @@ MATCHES = {
     **_side("A"),
     **_side("B"),
     "winner": (_coded(_WINNER), STR),
-    "outcome": (_coded(_OUTCOME), STR),
+    "outcome": (_match_outcome, STR),
     "score": ("ScoreString", STR),
     "sets_played": ("NumSets", INT),
     **_sets(),

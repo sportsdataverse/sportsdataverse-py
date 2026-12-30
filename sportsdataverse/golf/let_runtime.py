@@ -33,7 +33,8 @@ FEED = LeagueFeed(
 #: settings, site keys and advertising.
 _PRIVATE = re.compile(
     r"mail|telephone|^tel$|_fax$|^addr|^company_|_manager$|passcode|passocde|bank|^mos_|^mk_|^sms_|_keys?$"
-    r"|youtube|google|caddie|administrator|^ad_files$|^fact_sheets$|^medianet$"
+    r"|youtube|google|caddie|administrator|^ad_files$|^fact_sheets$|^medianet$",
+    re.IGNORECASE,
 )
 
 
