@@ -87,17 +87,25 @@ is the sole attributable contributor.
 
 - Follow PEP 8 with Ruff formatting (line-length 120, configured in
   `pyproject.toml [tool.ruff]`, with `line-ending = "lf"`). Ruff runs its
-  default rules plus `BLE001` only, so it removes unused imports but does NOT
+  default rules plus `BLE001` only, so it reports unused imports but does NOT
   sort imports or apply pyupgrade (`I` and `UP` are off) — black, pycln and
   flake8 are NOT used. Import order is not enforced: the standalone isort hook
   was removed because a re-sort breaks the load-bearing order in
   `sportsdataverse/__init__.py` (its `# isort: off` block).
-- Lint, format, and type-check before committing:
+- Check lint, formatting and types before committing. Use the repair commands only
+  when editing the selected file.
+
+  ```sh
+  uv run ruff check --no-fix sportsdataverse/<your_module>.py
+  uv run ruff format --check sportsdataverse/<your_module>.py
+  uv run mypy   # the [tool.mypy] files list scopes it; passing a path breaks the ratchet
+  ```
+
+  To apply repairs to that file:
 
   ```sh
   uv run ruff check --fix sportsdataverse/<your_module>.py
   uv run ruff format sportsdataverse/<your_module>.py
-  uv run mypy   # the [tool.mypy] files list scopes it; passing a path breaks the ratchet
   ```
 
 - New modules: full type hints required (params + returns); legacy modules
@@ -397,7 +405,7 @@ uv sync --all-extras --dev          # install runtime + extras + dev group
 uv run pytest                       # run gated suite (live tests skip)
 SDV_PY_LIVE_TESTS=1 uv run pytest   # include live API tests
 uv run mypy                         # scoped by the [tool.mypy] files list; never pass a path
-uv run ruff check sportsdataverse/<mod>.py
+uv run ruff check --no-fix sportsdataverse/<mod>.py
 uv build                            # build wheel + sdist
 uv add some-package                 # add runtime dep
 uv add --dev some-package           # add dev-only dep

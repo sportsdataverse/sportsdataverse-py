@@ -54,3 +54,25 @@ def test_two_additions_share_one_projection_in_either_order(tmp_path, monkeypatc
     paths.pop()
     with pytest.raises(ValueError, match="replacement"):
         inventory.projection(tmp_path, check=False)
+
+
+def test_generated_counts_match_the_full_protected_path_set(monkeypatch):
+    import json
+    import re
+    from tools import maintainer_inventory as inventory
+
+    configured = inventory.mypy_targets(ROOT)
+    board = json.loads((ROOT / "baseline/scoreboard-devel.json").read_bytes())
+    targets = set(configured)
+    files = set(inventory.handwritten_files(ROOT))
+    if not board["details"].get("mypy_target_replacements"):
+        assert sorted(targets) == board["details"]["mypy_targets"]
+    rendered = render(ROOT)
+    assert f"{len(targets):,} paths" in rendered
+    rows = re.findall(r"^\| `[^`]+` \| (\d+) \| (\d+) \|$", rendered, re.MULTILINE)
+    assert sum(int(checked) for checked, _ in rows) == len(files & targets)
+    assert sum(int(total) for _, total in rows) == len(files)
+    assert set(re.findall(r"^- \[`([^`]+)`\]", rendered, re.MULTILINE)) == files - targets
+    monkeypatch.setattr(inventory, "mypy_targets", lambda root: [*configured, configured[0]])
+    with pytest.raises(ValueError, match="duplicate mypy target"):
+        render(ROOT)

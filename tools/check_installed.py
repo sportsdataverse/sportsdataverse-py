@@ -94,6 +94,19 @@ def verify_import_order(site: Path, sdv) -> None:
     print(f"Verified {len(root_first)} basketball exports in both import orders")
 
 
+def check_origins(site: Path, dist: metadata.Distribution) -> None:
+    """Catch editable metadata or submodules leaking into a wheel smoke test."""
+    if Path(dist.locate_file("")).resolve() != site:
+        raise RuntimeError("Distribution metadata escaped the wheel installation")
+    for name, module in sys.modules.copy().items():
+        package = name.partition(".")[0]
+        if package not in {"sportsdataverse", "sdv_cli"} or module is None:
+            continue
+        origin = getattr(module, "__file__", None)
+        if origin and not Path(origin).resolve().is_relative_to(site / package):
+            raise RuntimeError(f"{name} escaped the wheel installation: {origin}")
+
+
 def verify(site: Path, *, minimal: bool = False, check_order: bool = False) -> None:
     sys.path.insert(0, str(site))
     if minimal:
@@ -141,9 +154,11 @@ def verify(site: Path, *, minimal: bool = False, check_order: bool = False) -> N
         else:
             raise RuntimeError("Missing PDF support must explain how to install the extra")
     dist = metadata.distribution("sportsdataverse")
+    check_origins(site, dist)
     (entry,) = dist.entry_points.select(group="console_scripts", name="sdv")
     if entry.load()(["--help"]) not in (None, 0):
         raise RuntimeError("Installed sdv CLI did not start")
+    check_origins(site, dist)
 
 
 def build(source: Path, target: Path) -> None:
@@ -177,7 +192,9 @@ def main():
 
         if Path(sdv.__file__).resolve() != site / "sportsdataverse/__init__.py":
             raise RuntimeError("League-first imports escaped the wheel installation")
-        print(json.dumps(basketball_exports(sdv)))
+        bindings = basketball_exports(sdv)
+        check_origins(site, metadata.distribution("sportsdataverse"))
+        print(json.dumps(bindings))
         return
     if args.verify:
         verify(args.verify.resolve(), minimal=args.minimal, check_order=args.check_order)
