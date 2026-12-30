@@ -101,9 +101,9 @@ def _scoring_context(plays: pl.DataFrame, rows: pl.DataFrame, nhl: bool, flags: 
         if missing:
             flags.append("Missing scoring matchup or event keys")
             return {}
-        keys = subset.with_columns(idx=src._hockey_number(subset, "event_idx", minimum=0))["idx"]
+        keys = plays.select(idx=src._hockey_number(plays, "event_idx", minimum=0))["idx"]
         duplicates = keys.is_duplicated() | keys.is_null()
-        if duplicates.any():
+        if duplicates.filter(scoring).any():
             flags.append("Repeated or missing scoring event index")
         games = subset.select(home=c("home_abbr"), away=c("away_abbr"))
     else:
@@ -248,6 +248,36 @@ def _reconcile(plays: pl.DataFrame, rows: pl.DataFrame, example: dict, nhl: bool
     return result
 
 
+def _shootout_evidence(attempts: pl.DataFrame, goals: pl.DataFrame, flags: list[str]) -> dict:
+    """Check terminal evidence independently of event order and repeated shooters."""
+    if attempts.is_empty():
+        return {}
+    sides = set(attempts["side"].drop_nulls())
+    missing = attempts["scorer"].null_count()
+    if missing:
+        flags.append("Unidentified shootout shooters")
+    conflicting = (
+        attempts.drop_nulls(["side", "scorer"])
+        .group_by("scorer")
+        .agg(c("side").n_unique())
+        .filter(c("side") > 1)
+        .height
+    )
+    if conflicting:
+        flags.append("Shootout shooter credited to both sides")
+    if goals["overtime"].any():
+        flags.append("Shootout alongside an overtime goal")
+    if len(sides) == 2:
+        first, second = sides
+        if (goals["side"] == first).sum() != (goals["side"] == second).sum():
+            flags.append("Unequal goal counts entering shootout")
+        if not attempts["converted"].null_count():
+            converted = attempts.filter(c("converted"))["side"]
+            if (converted == first).sum() == (converted == second).sum():
+                flags.append("No deciding shootout margin")
+    return {"shootout_missing_shooters": missing, "shootout_conflicting_shooters": conflicting}
+
+
 def hockey(plays: pl.DataFrame, example: dict, *, nhl: bool) -> dict:
     """Summarize observed rows for one team and, when available, a specific skater."""
     if plays.is_empty() or set(plays["game_id"]) != {example["game_id"]}:
@@ -276,6 +306,7 @@ def hockey(plays: pl.DataFrame, example: dict, *, nhl: bool) -> dict:
         "game_unknown_shootout_outcomes": attempts["converted"].null_count(),
     }
     report.update(_scoring_context(plays, rows, nhl, flags))
+    report.update(_shootout_evidence(attempts, goals, flags))
     try:
         report.update(_reconcile(plays, rows, example, nhl, flags))
     except (KeyError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:

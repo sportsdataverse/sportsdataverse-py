@@ -28,13 +28,7 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def _receipt(folder: Path) -> tuple[str, list[str]]:
-    data = json.loads((folder / "manifest.json").read_bytes(), object_pairs_hook=_unique)
-    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
-        raise ValueError("unsupported receipt")
-    label = data["dataset"]
-    if not isinstance(label, str) or not label.strip():
-        raise ValueError("missing dataset")
+def _contract(data: dict[str, Any]) -> list[str]:
     for revision in ("producer", "library"):
         if not isinstance(data.get(revision), str) or not re.fullmatch("[0-9a-f]{40}", data[revision]):
             raise ValueError(f"invalid {revision} commit")
@@ -47,7 +41,39 @@ def _receipt(folder: Path) -> tuple[str, list[str]]:
         or len(stats) != len(set(stats))
     ):
         raise ValueError("invalid level or statistics")
+    return stats
+
+
+def _plan(path: Path, expected: set[str]) -> dict[str, dict[str, Any]]:
+    """Load a separately maintained release plan. Never infer the plan from the receipts."""
+    plan = json.loads(path.read_bytes(), object_pairs_hook=_unique)
+    if not isinstance(plan, dict) or set(plan) != expected:
+        raise ValueError("plan must cover exactly the expected datasets")
+    for dataset, spec in plan.items():
+        if not isinstance(spec, dict) or set(spec) != {"producer", "library", "model", "level", "stats"}:
+            raise ValueError(f"incomplete plan for {dataset}")
+        _contract(spec)
+        if spec["model"] is not None and (not isinstance(spec["model"], str) or not spec["model"].strip()):
+            raise ValueError(f"invalid plan model for {dataset}")
+    return plan
+
+
+def _receipt(folder: Path, plan: dict[str, dict[str, Any]] | None = None) -> tuple[str, list[str]]:
+    data = json.loads((folder / "manifest.json").read_bytes(), object_pairs_hook=_unique)
+    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
+        raise ValueError("unsupported receipt")
+    label = data["dataset"]
+    if not isinstance(label, str) or not label.strip():
+        raise ValueError("missing dataset")
+    stats = _contract(data)
     issues = []
+    if plan and label in plan:
+        for field, value in plan[label].items():
+            if field == "stats":
+                if set(value) != set(stats):
+                    issues.append("plan mismatch: stats")
+            elif field not in data or data[field] != value:
+                issues.append(f"plan mismatch: {field}")
     if data["status"] != "clean" or data["controls"] != []:
         issues.append("review")
     inputs = data["inputs"]
@@ -179,6 +205,9 @@ def main(argv: list[str] | None = None) -> int:
     """Emit JSON and return 0 for clean, 1 for review or 2 for invalid coverage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expect", nargs="+", required=True)
+    parser.add_argument(
+        "--plan", type=Path, help="Independent JSON plan of revisions, model, level and statistics by dataset"
+    )
     parser.add_argument("--reports", nargs="+", type=Path, required=True)
     args = parser.parse_args(argv)
     expected = set(args.expect)
@@ -186,9 +215,15 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("expected dataset names must be distinct and nonempty")
     reports: dict[str, list[str]] = {}
     failures = []
+    plan = None
+    if args.plan is not None:
+        try:
+            plan = _plan(args.plan, expected)
+        except (ValueError, OSError) as exc:
+            failures.append({"plan": args.plan.name, "error": str(exc)})
     for folder in args.reports:
         try:
-            label, issues = _receipt(folder)
+            label, issues = _receipt(folder, plan)
             if label in reports:
                 raise ValueError(f"duplicate dataset: {label}")
             reports[label] = issues
