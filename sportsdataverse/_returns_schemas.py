@@ -8267,11 +8267,6 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "evidence": pl.String,
     },
     "loader_schemas:load_cfb_player_box": {
-        "stat_1": pl.String,
-        "stat_2": pl.String,
-        "stat_3": pl.String,
-        "stat_4": pl.String,
-        "stat_5": pl.String,
         "category": pl.String,
         "athlete_id": pl.Int64,
         "athlete_name": pl.String,
