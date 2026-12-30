@@ -10745,13 +10745,16 @@ class CFBPlayProcess:
 
     def __add_series_data(self, play_df: pl.DataFrame, series_start: str | None = None) -> pl.DataFrame:
         """cfbfastR's series / first-down decomposition (shared football series module)."""
+        # like the fourth-down rule above, read only on a whole play frame, not a caller's slice of its columns
+        awards = _foul_reached_the_line()
+        whole = set(awards.meta.root_names()) <= set(play_df.columns)
         return _add_series_data(
             play_df,
             penalty=penalty,
             normalplay=normalplay,
             series_start=series_start,
             wiped_can_convert=False,
-            penalty_awards=_foul_reached_the_line(),
+            penalty_awards=awards if whole else None,
         )
 
     def __after_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
