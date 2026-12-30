@@ -24,6 +24,8 @@ so rebinding would be wasteful. Timeouts / blocks are NOT retried here: they sta
 single-shot and rotate, preserving the fast-on-faults contract.
 """
 
+from __future__ import annotations
+
 import logging
 import itertools
 import os
