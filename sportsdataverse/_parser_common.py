@@ -31,6 +31,14 @@ __all__: list[str] = []
 _FROM_PANDAS_ERRORS = (TypeError, ValueError, NotImplementedError, pl.exceptions.PolarsError)
 
 
+def _with_parent_fields(parent: dict[str, Any], child: dict[str, Any]) -> dict[str, Any]:
+    """Keep parent columns first and authoritative, including explicit nulls."""
+    row = parent.copy()
+    for name, value in child.items():
+        row.setdefault(name, value)
+    return row
+
+
 def _snake_columns(df: pd.DataFrame) -> pd.DataFrame:
     """Rename ``df``'s columns in place to snake_case, dots to underscores, and return it."""
     df.columns = [underscore(c).replace(".", "_") for c in df.columns]

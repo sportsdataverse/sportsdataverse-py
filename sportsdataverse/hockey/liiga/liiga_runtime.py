@@ -60,20 +60,19 @@ REQUEST_KEY = "_request"
 
 _ERROR_KEYS = frozenset({"error", "errors", "message", "code", "detail", "status"})
 _ERROR_WORD = re.compile(r"(?i)\berror\b")
-#: Path -> the names of its numeric segments, in order.
-_STAMPED: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
-    (re.compile(r"/games/stats/(\d+)/(\d+)/?$"), ("season", "game_id")),
-    (re.compile(r"/games/(\d+)/(\d+)/?$"), ("season", "game_id")),
-    (re.compile(r"/shotmap/(\d+)/(\d+)/?$"), ("season", "game_id")),
-    (re.compile(r"/players/info/(\d+)/games/(\d+)/?$"), ("player_id", "season")),
+# Named groups are the replay keys. Reuse the same patterns for the scope checks.
+_GAME = re.compile(r"/games/(?P<season>\d+)/(?P<game_id>\d+)/?$")
+_GAME_LOG = re.compile(r"/players/info/(?P<player_id>\d+)/games/(?P<season>\d+)/?$")
+_STAMPED = (
+    _GAME,
+    _GAME_LOG,
+    re.compile(r"/(?:games/stats|shotmap)/(?P<season>\d+)/(?P<game_id>\d+)/?$"),
 )
-_GAME = re.compile(r"/games/(\d+)/(\d+)/?$")
-_GAME_LOG = re.compile(r"/players/info/\d+/games/(\d+)/?$")
 _SEASON_ROWS = re.compile(r"/(games|schedule)/?$")
 
 
 def _path(url: str) -> str:
-    return urlsplit(url).path
+    return urlsplit(url).path.removeprefix("/api/v2")
 
 
 def _is(value: Any, want: int) -> bool:
@@ -84,12 +83,12 @@ def _is(value: Any, want: int) -> bool:
 def _request_of(url: str, params: Mapping[str, Any] | None) -> dict[str, int]:
     """The ids the request names: path segments, plus the ``season`` query of ``/standings/``."""
     path = _path(url)
-    for pattern, names in _STAMPED:
-        m = pattern.search(path)
+    for pattern in _STAMPED:
+        m = pattern.fullmatch(path)
         if m:
-            return {name: int(v) for name, v in zip(names, m.groups())}
+            return {name: int(v) for name, v in m.groupdict().items()}
     season = (params or {}).get("season")
-    if path.rstrip("/").endswith("/standings") and season is not None:
+    if path.rstrip("/") == "/standings" and season is not None:
         return {"season": int(season)}
     return {}
 
@@ -143,9 +142,9 @@ def _scope(url: str, params: Mapping[str, Any] | None, body: Any) -> None:
     where = _rt._where(url)
     path = _path(url)
     params = params or {}
-    game = _GAME.search(path)
-    if game and "/games/stats/" not in path and not params.get("dataType"):
-        want_season, want_game = (int(x) for x in game.groups())
+    game = _GAME.fullmatch(path)
+    if game and not params.get("dataType"):
+        want_season, want_game = int(game["season"]), int(game["game_id"])
         g = body.get("game") if isinstance(body, dict) else None
         if not isinstance(g, dict) or not (_is(g.get("season"), want_season) and _is(g.get("id"), want_game)):
             got = (g.get("season"), g.get("id")) if isinstance(g, dict) else None
@@ -159,9 +158,9 @@ def _scope(url: str, params: Mapping[str, Any] | None, body: Any) -> None:
             got = bad[0].get("season") if isinstance(bad[0], dict) else bad[0]
             raise AssetFetchError(f"{where}: asked for season {season}, the body has season {got!r}")
         return
-    log = _GAME_LOG.search(path)
+    log = _GAME_LOG.fullmatch(path)
     if log and isinstance(body, dict):
-        end = int(log.group(1))
+        end = int(log["season"])
         lo, hi = f"{end - 1}-07-01", f"{end}-06-30T23:59:59Z"
         for rows in body.values():
             for r in rows if isinstance(rows, list) else []:

@@ -31,6 +31,7 @@ corrupt RAPM silently rather than loudly:
 from __future__ import annotations
 
 import hashlib
+import logging
 
 from typing import Literal
 
@@ -446,20 +447,20 @@ def _canonical_roster(df: pl.DataFrame, name_changes: pl.DataFrame | None) -> pl
 
 def _link_roster_seasons(rows: list[tuple[str, str, float | None, str | None, str]]) -> _Union:
     """Link consecutive seasons only when both sides are unique and height and class are compatible."""
-    by_name: dict[str, list[int]] = {}
-    for i, (_s, key, _h, _c, _t) in enumerate(rows):
-        by_name.setdefault(key, []).append(i)
+    by_name: dict[str, dict[int, list[int]]] = {}
+    skipped = 0
+    for i, (year, key, _h, _c, _t) in enumerate(rows):
+        if not key or not year or len(year) != 4 or not year.isascii() or not year.isdecimal():
+            skipped += 1
+            continue
+        by_name.setdefault(key, {}).setdefault(int(year), []).append(i)
+    if skipped:
+        logging.getLogger(__name__).warning(
+            "Retained %d roster rows without linking across seasons because season or player key was invalid", skipped
+        )
 
     uf = _Union(len(rows))
-    for idxs in by_name.values():
-        if len(idxs) < 2:
-            continue
-        by_season: dict[int, list[int]] = {}
-        for i in idxs:
-            try:
-                by_season.setdefault(int(rows[i][0]), []).append(i)
-            except (TypeError, ValueError):
-                continue
+    for by_season in by_name.values():
         for season in sorted(by_season):
             nxt = by_season.get(season + 1)
             cur = by_season[season]
@@ -496,6 +497,8 @@ def build_person_keys(
         The input columns plus ``player_key`` and a ``Utf8`` ``person_id`` that
         is stable across seasons and teams. ``player_id`` is preserved -- the
         synthetic key ADDS to the provider's id, never replaces it.
+        Rows without a four-digit season or a player key stay in the output but
+        do not participate in cross-season matching.
 
     **Why this has to exist.** ``player_id`` is a per-season roster-ENTRY id.
     Across 17 seasons, 83,518 roster rows carry 83,518 distinct ids, none

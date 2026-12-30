@@ -92,7 +92,10 @@ def _oracle(lg: str, games: pl.DataFrame) -> pl.DataFrame:
 def test_coach_of_record_against_basketball_reference(lg: str, espn: bool) -> None:
     games = _games(lg)
     credit = coach_of_record(games, _stints(lg, espn=espn))
-    scored = _oracle(lg, games).join(credit, on=["game_id", "team_id"], how="left", suffix="_ours")
+    keys = ["game_id", "team_id"]
+    assert credit.n_unique(keys) == credit.height
+    assert credit.join(games, on=keys, how="anti").is_empty()
+    scored = _oracle(lg, games).join(credit, on=keys, how="left", suffix="_ours")
     placed, credited, right = GATES[(lg, espn)]
     assert scored.height == placed
     assert scored["coach_ours"].is_not_null().sum() == credited

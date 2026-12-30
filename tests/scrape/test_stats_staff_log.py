@@ -23,7 +23,7 @@ SACRAMENTO, WASHINGTON, MIAMI = "1610612758", "1610612764", "1610612748"
 def _rows(log: dict) -> list[dict]:
     """The log's rows as dicts."""
     (table,) = log["resultSets"]
-    return [dict(zip(table["headers"], row)) for row in table["rowSet"]]
+    return [dict(zip(table["headers"], row, strict=True)) for row in table["rowSet"]]
 
 
 def _moves(log: dict) -> list[tuple]:
@@ -38,7 +38,7 @@ def _moves(log: dict) -> list[tuple]:
 def _staff(roster: dict) -> set[tuple]:
     """``(coach id, role)`` of everybody a roster capture lists."""
     (table,) = [t for t in roster["resultSets"] if t["name"] == "Coaches"]
-    records = [dict(zip(table["headers"], row)) for row in table["rowSet"]]
+    records = [dict(zip(table["headers"], row, strict=True)) for row in table["rowSet"]]
     return {(r["COACH_ID"], r["COACH_TYPE"]) for r in records}
 
 
@@ -180,3 +180,54 @@ def test_an_unreadable_log_is_reported_and_left_alone(sweep):
     assert sweep(after) == (2, 0, 0)
     assert sweep.path.read_text("utf-8") == '{"resultSets": ['
     assert len(sweep.messages) == 1 and "unreadable" in sweep.messages[0]
+
+
+@pytest.mark.parametrize("source", ["roster", "log"])
+@pytest.mark.parametrize("damage", ["duplicate", "short", "extra", "non_text", "missing_rows", "no_role"])
+def test_damaged_staff_records_cannot_close_an_open_role(source, damage):
+    (_, start), (after, roster) = copy.deepcopy(CAPTURES[SACRAMENTO])
+    log = update_staff_log(None, start, after)
+    (table,) = (roster if source == "roster" else log)["resultSets"]
+    if damage == "duplicate":
+        table["headers"][-1] = table["headers"][0]
+    elif damage == "short":
+        table["rowSet"][-1].pop()
+    elif damage == "extra":
+        table["rowSet"][0].append(table["rowSet"][0][-1])
+    elif damage == "no_role":
+        table["headers"][table["headers"].index("COACH_TYPE")] = "COACH_ROLE"
+    elif damage == "non_text":
+        table["headers"][0] = []
+    else:
+        del table["rowSet"]
+    before = copy.deepcopy(log)
+    with pytest.raises(ValueError, match="Coaches|CoachingStaffLog"):
+        update_staff_log(log, roster, after)
+    assert log == before
+
+
+def test_missing_id_column_cannot_replace_an_entire_staff():
+    (date, roster), _ = CAPTURES[SACRAMENTO]
+    names = copy.deepcopy(roster)
+    (table,) = names["resultSets"]
+    i = table["headers"].index("COACH_ID")
+    table["headers"].pop(i)
+    for row in table["rowSet"]:
+        row.pop(i)
+
+    by_name = update_staff_log(None, names, date)
+    assert update_staff_log(by_name, names, date) is by_name
+    by_id = update_staff_log(None, roster, date)
+    for old, new in ((by_id, names), (by_name, roster)):
+        with pytest.raises(ValueError, match="different identity"):
+            update_staff_log(old, new, date)
+
+
+@pytest.mark.parametrize("field", ["COACH_ID", "COACH_TYPE"])
+def test_missing_identity_or_role_does_not_start_a_new_stint(field):
+    (date, roster), _ = copy.deepcopy(CAPTURES[SACRAMENTO])
+    log = update_staff_log(None, roster, date)
+    (table,) = roster["resultSets"]
+    table["rowSet"][0][table["headers"].index(field)] = None
+    with pytest.raises(ValueError, match="identity|role"):
+        update_staff_log(log, roster, date)

@@ -24,7 +24,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb._scores import _hold_back_early_points, _scores_from_scoring_plays, _try_points
+from sportsdataverse.cfb._scores import _hold_back_early_points, _repair_scores, _scores_from_scoring_plays, _try_points
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _reorder_late_inserts
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
@@ -421,3 +421,19 @@ def test_a_try_adds_nothing_one_or_two(after_try):
     ):
         rows = [(6, 0, TD, True), (after_try, 0, text), (after_try + 6, 0, RUN), (after_try + 6, 0, TD, True)]
         assert _held(*rows)[1:3] == [(after_try, 0)] * 2
+
+
+def test_last_scoring_play_and_both_mask_length_errors():
+    game = 401752730
+    plays = [p for drive in _summary(game)["drives"]["previous"] for p in drive["plays"]]
+    scores = [p["homeScore"] for p in plays]
+    flags = [p["scoringPlay"] for p in plays]
+    last = max(i for i, flag in enumerate(flags) if flag)
+    final = _final(game)[0]
+    assert scores[last] == final == 31
+    assert scores[-1] == 34
+    assert _repair_scores(scores, flags, final) == scores[:last] + [final] * (len(scores) - last)
+    assert _repair_scores(scores[: last + 1], flags[: last + 1], final) == scores[: last + 1]
+    for values, mask in ((scores, flags[:-1]), (scores[:-1], flags)):
+        with pytest.raises(ValueError, match="one scoring flag"):
+            _repair_scores(values, mask, final)

@@ -51,13 +51,38 @@ def _records(table: dict[str, Any] | None) -> list[dict[str, Any]]:
     """The rows of a result table as dicts keyed on its headers."""
     if table is None:
         return []
-    headers = table.get("headers") or []
-    return [dict(zip(headers, row)) for row in table.get("rowSet") or []]
+    headers = table.get("headers")
+    rows = table.get("rowSet")
+    name = table["name"]
+    if not isinstance(headers, list) or not all(isinstance(h, str) and h.strip() for h in headers):
+        raise ValueError(f"{name} needs a list of column names")
+    if len(set(headers)) != len(headers):
+        raise ValueError(f"{name} has repeated column names")
+    if name == _TABLE and not set(_DATES).issubset(headers):
+        raise ValueError("not a coaching staff log")
+    if name == "Coaches" and set(_DATES).intersection(headers):
+        raise ValueError("Coaches columns conflict with staff log dates")
+    if not isinstance(rows, list):
+        raise ValueError(f"{name} needs a rowSet")
+    records = []
+    for i, row in enumerate(rows):
+        if not isinstance(row, list) or len(row) != len(headers):
+            raise ValueError(f"{name} row {i} must have {len(headers)} columns")
+        record = dict(zip(headers, row, strict=True))
+        _role(record)
+        records.append(record)
+    return records
 
 
-def _role(record: dict[str, Any]) -> tuple[Any, Any]:
-    """What makes two rows the same coach in the same role."""
-    return record.get("COACH_ID") or record.get("COACH_NAME"), record.get("COACH_TYPE")
+def _role(record: dict[str, Any]) -> tuple[str, str]:
+    """Use names only on feeds without an ID column. A missing ID is not a new hire."""
+    key = record.get("COACH_ID", record.get("COACH_NAME"))
+    role = record.get("COACH_TYPE")
+    if not ((type(key) is int and key > 0) or (isinstance(key, str) and key.strip())):
+        raise ValueError("Coaches need a valid identity")
+    if not isinstance(role, str) or not role.strip():
+        raise ValueError("Coaches need a valid role")
+    return str(key), role
 
 
 def update_staff_log(log: dict[str, Any] | None, roster: Any, date: str) -> dict[str, Any] | None:
@@ -73,7 +98,7 @@ def update_staff_log(log: dict[str, Any] | None, roster: Any, date: str) -> dict
         no coach at all is a gap in the answer, not a team without a staff, and changes nothing.
 
     Raises:
-        ValueError: If ``log`` is not a staff log.
+        ValueError: If the staff log or roster has malformed columns or rows.
 
     Example:
         >>> from sportsdataverse.scrape.stats.staff_log import update_staff_log
@@ -83,19 +108,17 @@ def update_staff_log(log: dict[str, Any] | None, roster: Any, date: str) -> dict
         [[7, 'Head Coach', None, None]]
     """
     table = _table(log, _TABLE)
-    if log is not None and (table is None or not set(_DATES) <= set(table.get("headers") or [])):
+    if log is not None and table is None:
         raise ValueError("not a coaching staff log")
+    rows = _records(table)
     coaches = _table(roster, "Coaches")
     listed = {_role(record): record for record in reversed(_records(coaches))}
     if coaches is None or not listed:
         return log
 
-    if table is None:
-        headers = [*coaches["headers"], *_DATES]
-        rows: list[dict[str, Any]] = []
-    else:
-        headers = table["headers"]
-        rows = _records(table)
+    headers = [*coaches["headers"], *_DATES] if table is None else table["headers"]
+    if ("COACH_ID" in headers) != ("COACH_ID" in coaches["headers"]):
+        raise ValueError("Coaches and staff log use different identity columns")
     here = {_role(row) for row in rows if row["GONE_BY"] is None}
     if log is not None and here == set(listed):
         return log

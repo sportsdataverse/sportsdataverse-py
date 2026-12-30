@@ -194,3 +194,16 @@ def test_return_as_pandas(plays, games):
         mlb_retrosheet_win_expectancy(one, return_as_pandas=True),
     ):
         assert type(frame).__module__.startswith("pandas") and len(frame)
+
+
+def test_final_era_overlap_and_gaps_across_captured_seasons(plays, games):
+    eras = {"series": (1975, 1975), "early": (1908, 1967), "pitching": (1968, 1968)}
+    values = mlb_retrosheet_play_values(plays, games, eras)
+    assert dict(values.select("season", "era").unique().iter_rows()) == {
+        1908: "early",
+        1968: "pitching",
+        1975: "series",
+        2021: None,
+    }
+    with pytest.raises(ValueError, match="share the season 1975"):
+        mlb_retrosheet_run_expectancy({**eras, "later": (1975, 2021)})

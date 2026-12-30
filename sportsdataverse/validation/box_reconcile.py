@@ -482,7 +482,7 @@ def _tid(value: Any) -> int | None:
         return value
     if isinstance(value, str):
         text = value.strip()
-        if text.lstrip("-").isdigit():
+        if text.removeprefix("-").isdecimal():
             return int(text)
     return None
 
@@ -508,7 +508,8 @@ def _by_team(rows: list[dict[str, Any]], key: str) -> dict[int, dict[str, Any]]:
     for row in rows:
         tid = _tid(row.get(key))
         if tid is not None:
-            out[tid] = row
+            # Keep the first total. The team identity check reports repeated rows.
+            out.setdefault(tid, row)
     return out
 
 
@@ -942,6 +943,31 @@ def _shares(box: dict[str, Any] | None) -> Any:
     )
 
 
+# Only the sections indexed by _by_team have one summary row per team.
+_TOTAL_KEYS = {
+    "team": "pos_team",
+    "turnover": "pos_team",
+    "team_usage": "pos_team",
+    "situational": "pos_team",
+    "defensive": "def_pos_team",
+}
+
+
+def _check_team_rows(box: dict[str, Any], section: str, teams: set[int], tally: _Tally) -> None:
+    """Report repeated totals regardless of which one came first."""
+    key = _TOTAL_KEYS[section]
+    seen: set[int] = set()
+    for row in _section(box, section) or []:
+        tally.checked += 1
+        value = row.get(key)
+        tid = _tid(value)
+        if tid is None or tid not in teams or tid in seen:
+            reason = "duplicate" if tid in seen else "missing or invalid"
+            tally.bad.append({"section": section, "column": key, "value": value, "reason": reason})
+        else:
+            seen.add(tid)
+
+
 def _team_ids(box: dict[str, Any] | None, teams: set[int]) -> Any:
     """``box.team_ids_in_game`` -- no section carries a team the game was not played by."""
     tally = _Tally()
@@ -950,10 +976,13 @@ def _team_ids(box: dict[str, Any] | None, teams: set[int]) -> Any:
     for name, rows in sorted(box.items()):
         if not isinstance(rows, list):
             continue
+        if name in _TOTAL_KEYS:
+            _check_team_rows(box, name, teams, tally)
+        keys = [k for k in ("pos_team", "def_pos_team", "team_id") if k != _TOTAL_KEYS.get(name)]
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            for key in ("pos_team", "def_pos_team", "team_id"):
+            for key in keys:
                 if key not in row or row[key] is None:
                     continue
                 tally.checked += 1

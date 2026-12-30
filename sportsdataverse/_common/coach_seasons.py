@@ -292,9 +292,10 @@ def coach_of_record(team_games: pl.DataFrame, stints: pl.DataFrame) -> pl.DataFr
         if who is None:
             unplaced += 1
             continue
-        nobody += all(k is None for k in who)
-        partial += any(k is None for k in who) and not all(k is None for k in who)
-        for game_id, k in zip(g["game_id"].to_list(), who):
+        missing = who.count(None)
+        nobody += missing == g.height
+        partial += 0 < missing < g.height
+        for game_id, k in zip(g["game_id"].to_list(), who, strict=True):
             if k is not None:
                 s = team_stints[k]
                 out.append(

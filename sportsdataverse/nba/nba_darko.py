@@ -31,7 +31,9 @@ def fit_aging_curve(panel: pl.DataFrame, ages: pl.DataFrame, *, smooth: int = 3)
     Args:
         panel: ``player_id``, ``season``, ``rating`` (per-player-season ratings).
         ages: ``player_id``, ``season``, ``age``.
-        smooth: Odd window for a centered moving average over ages (1 = no smoothing).
+        smooth: Positive odd window for a centered moving average over observed ages.
+            A window of one or a window wider than the series leaves the raw means intact.
+            At the edges of a smoothed series, missing neighbors contribute zero.
 
     Returns:
         An ``AgingCurve`` mapping each integer starting age to its mean YoY delta.
@@ -47,6 +49,8 @@ def fit_aging_curve(panel: pl.DataFrame, ages: pl.DataFrame, *, smooth: int = 3)
             curve = fit_aging_curve(panel, ages, smooth=1)
             print(curve.delta(24))  # ~1.0
     """
+    if isinstance(smooth, bool) or not isinstance(smooth, (int, np.integer)) or smooth < 1 or smooth % 2 == 0:
+        raise ValueError("smooth must be a positive odd integer")
     df = panel.join(ages, on=["player_id", "season"], how="inner").sort(["player_id", "season"])
     # consecutive-season pairs per player
     nxt = df.with_columns(
@@ -63,7 +67,7 @@ def fit_aging_curve(panel: pl.DataFrame, ages: pl.DataFrame, *, smooth: int = 3)
     if smooth > 1 and len(deltas) >= smooth:
         kern = np.ones(smooth) / smooth
         deltas = np.convolve(deltas, kern, mode="same")
-    return AgingCurve(delta_by_age={int(a): float(d) for a, d in zip(ages_arr, deltas)})
+    return AgingCurve(delta_by_age={int(a): float(d) for a, d in zip(ages_arr, deltas, strict=True)})
 
 
 def _kalman_filter(

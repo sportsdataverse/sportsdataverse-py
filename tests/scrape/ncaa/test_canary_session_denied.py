@@ -84,3 +84,62 @@ def test_canary_transport_returns_a_short_answer(cls: type, body: str, monkeypat
 
     assert t(_URL, {}, {}) == (200, body)
     assert page.fetches == 1
+
+
+@pytest.mark.parametrize("managed", [False, True])
+@pytest.mark.parametrize("partial_start", [False, True])
+def test_teardown_is_ordered_and_preserves_the_original_error(managed, partial_start, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from sportsdataverse.scrape.ncaa import canary
+
+    html = (Path(__file__).resolve().parents[2] / "fixtures/ncaa/bigballr/html/team_609554.html").read_text(
+        encoding="utf-8"
+    )
+    calls = []
+
+    def fail_close():
+        calls.append("close")
+        raise RuntimeError("close failed")
+
+    def stop():
+        calls.append("stop")
+        raise RuntimeError("stop failed")
+
+    driver = Mock(stop=stop)
+    browser = Mock(close=fail_close)
+    startup_error = RuntimeError("page startup failed")
+    if managed:
+        session = _ManagedCdpTransport("")
+        driver.chromium.connect_over_cdp.return_value = browser
+        if partial_start:
+            browser.new_page.side_effect = startup_error
+        api = SimpleNamespace(sync_playwright=lambda: SimpleNamespace(start=lambda: driver))
+        monkeypatch.setitem(sys.modules, "playwright.sync_api", api)
+    else:
+        session = _PatchrightTransport()
+
+        def launch(proxy):
+            session._pw = driver
+            session._ctx = browser
+            if partial_start:
+                raise startup_error
+            session._page = Mock()
+
+        monkeypatch.setattr(session, "_launch", launch)
+        session._atexit_registered = True
+
+    monkeypatch.setattr(canary, "_raw_fetch", lambda *args: (200, html))
+    if partial_start:
+        with pytest.raises(RuntimeError) as raised:
+            session(_URL, {}, {})
+        assert raised.value is startup_error
+    else:
+        with session:
+            assert session(_URL, {}, {}) == (200, html)
+    session.close()
+    assert calls == ["close", "stop"]
+    assert session._pw is session._page is None
+    assert (session._browser if managed else session._ctx) is None

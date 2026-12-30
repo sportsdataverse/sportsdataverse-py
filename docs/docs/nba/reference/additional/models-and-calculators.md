@@ -1277,7 +1277,7 @@ Fit the aging curve by the delta method: avg YoY rating change grouped by starti
 |---|---|---|---|
 | `panel` | `DataFrame` |  | `player_id`, `season`, `rating` (per-player-season ratings). |
 | `ages` | `DataFrame` |  | `player_id`, `season`, `age`. |
-| `smooth` | `int` | `3` | Odd window for a centered moving average over ages (1 = no smoothing). |
+| `smooth` | `int` | `3` | Positive odd window for a centered moving average over observed ages. A window of one or a window wider than the series leaves the raw means intact. At the edges of a smoothed series, missing neighbors contribute zero. |
 
 **Returns**
 

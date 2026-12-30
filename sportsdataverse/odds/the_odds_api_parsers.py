@@ -102,13 +102,23 @@ def _children(value: Any) -> list[dict[str, Any]]:
     return [record for record in value if _is_record(record)]
 
 
-def _flatten_odds(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Unroll a list of event dicts into long ``one row per outcome`` records.
+def _outcome_fields(outcome: dict[str, Any]) -> dict[str, Any]:
+    """Keep partial outcomes and reserve the event and market keys for their owners."""
+    return {
+        "outcome_name": outcome.get("name"),
+        "outcome_description": outcome.get("description"),
+        "outcome_price": outcome.get("price"),
+        "outcome_point": outcome.get("point"),
+        "outcome_link": outcome.get("link"),
+        "outcome_sid": outcome.get("sid"),
+    }
 
-    Each event carries ``bookmakers[].markets[].outcomes[]``; this explodes that
-    nesting into flat rows tagged with the event, bookmaker, market and outcome
-    fields. Events with no bookmakers still yield one bare event row so they are
-    not silently dropped.
+
+def _flatten_odds(events: list[dict[str, Any]], *, with_outcomes: bool = True) -> list[dict[str, Any]]:
+    """Share event, bookmaker and market identity across the two market views.
+
+    Odds retain a partial parent when its children are absent. The market
+    listing contains only offered markets, even when they have no prices.
     """
     rows: list[dict[str, Any]] = []
     for ev in events or []:
@@ -123,42 +133,22 @@ def _flatten_odds(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "away_team": ev.get("away_team"),
         }
         bookmakers = _children(ev.get("bookmakers"))
-        if not bookmakers:
-            rows.append(dict(base))
-            continue
+        if with_outcomes and not bookmakers:
+            rows.append(base)
         for bk in bookmakers:
-            bk_base = {
-                **base,
-                "bookmaker_key": bk.get("key"),
-                "bookmaker_title": bk.get("title"),
-                "bookmaker_last_update": bk.get("last_update"),
-            }
+            book = {**base, "bookmaker_key": bk.get("key"), "bookmaker_title": bk.get("title")}
+            if with_outcomes:
+                book["bookmaker_last_update"] = bk.get("last_update")
             markets = _children(bk.get("markets"))
-            if not markets:
-                rows.append(dict(bk_base))
-                continue
-            for mk in markets:
-                mk_base = {
-                    **bk_base,
-                    "market_key": mk.get("key"),
-                    "market_last_update": mk.get("last_update"),
-                }
-                outcomes = _children(mk.get("outcomes"))
-                if not outcomes:
-                    rows.append(dict(mk_base))
-                    continue
-                for oc in outcomes:
-                    rows.append(
-                        {
-                            **mk_base,
-                            "outcome_name": oc.get("name"),
-                            "outcome_description": oc.get("description"),
-                            "outcome_price": oc.get("price"),
-                            "outcome_point": oc.get("point"),
-                            "outcome_link": oc.get("link"),
-                            "outcome_sid": oc.get("sid"),
-                        },
-                    )
+            if with_outcomes and not markets:
+                rows.append(book)
+            for market in markets:
+                fields = {**book, "market_key": market.get("key"), "market_last_update": market.get("last_update")}
+                outcomes = _children(market.get("outcomes")) if with_outcomes else []
+                if outcomes:
+                    rows.extend({**fields, **_outcome_fields(oc)} for oc in outcomes)
+                else:
+                    rows.append(fields)
     return rows
 
 
@@ -304,29 +294,7 @@ def parse_toa_event_markets(raw: dict | list, return_as_pandas: bool = False) ->
             parse_toa_event_markets(raw).head()
     """
     events = raw if isinstance(raw, list) else [raw] if isinstance(raw, dict) else []
-    rows: list[dict[str, Any]] = []
-    for ev in events:
-        if not isinstance(ev, dict):
-            continue
-        base = {
-            "event_id": ev.get("id"),
-            "sport_key": ev.get("sport_key"),
-            "sport_title": ev.get("sport_title"),
-            "commence_time": ev.get("commence_time"),
-            "home_team": ev.get("home_team"),
-            "away_team": ev.get("away_team"),
-        }
-        for bk in _children(ev.get("bookmakers")):
-            for mk in _children(bk.get("markets")):
-                rows.append(
-                    {
-                        **base,
-                        "bookmaker_key": bk.get("key"),
-                        "bookmaker_title": bk.get("title"),
-                        "market_key": mk.get("key"),
-                        "market_last_update": mk.get("last_update"),
-                    },
-                )
+    rows = _flatten_odds(events, with_outcomes=False)
     return _to_frame(rows, return_as_pandas)
 
 

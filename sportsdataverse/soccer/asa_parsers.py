@@ -26,6 +26,7 @@ from typing import Any
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._parser_common import _with_parent_fields
 from sportsdataverse.errors import _data_only
 from sportsdataverse.soccer._frames import as_output, as_tables, rows_to_frame
 
@@ -145,8 +146,8 @@ def parse_asa_goals_added(
     actions: list[dict[str, Any]] = []
     for row in rows:
         keys = {k: row[k] for k in _GOALS_ADDED_KEYS if k in row}
-        for action in row.get("data") or []:
-            if isinstance(action, dict):
-                actions.append({**keys, **action})
+        breakdown = row.get("data")
+        if isinstance(breakdown, list):
+            actions.extend(_with_parent_fields(keys, action) for action in breakdown if isinstance(action, dict))
     tables = {"summary": rows_to_frame(summary), "actions": rows_to_frame(actions)}
     return as_tables(tables, return_as_pandas=return_as_pandas)

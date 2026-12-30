@@ -176,6 +176,16 @@ def _stop_on_session_denial(transport: Any, label: str, status: int, text: str, 
         raise _SessionDeniedError(f"{label}: Akamai denied this browser session (HTTP 403 Access Denied): {url}")
 
 
+def _close_resource(resource: Any, method: str) -> None:
+    """Attempt each release independently. Never log endpoint details from the exception."""
+    if resource is None:
+        return
+    try:
+        getattr(resource, method)()
+    except Exception as exc:  # noqa: BLE001 - keep the original error and release remaining resources
+        logging.getLogger(__name__).debug("Could not %s browser resource (%s)", method, type(exc).__name__)
+
+
 class _PatchrightTransport:
     """Local anti-detect (patchright) Chromium solver, proxy-bound like production.
 
@@ -279,12 +289,8 @@ class _PatchrightTransport:
         )
 
     def close(self) -> None:
-        for obj, meth in ((self._ctx, "close"), (self._pw, "stop")):
-            try:
-                if obj is not None:
-                    getattr(obj, meth)()
-            except Exception as exc:  # noqa: BLE001 - best-effort teardown
-                logging.getLogger(__name__).debug("Could not close session resource (%s)", type(exc).__name__)
+        _close_resource(self._ctx, "close")
+        _close_resource(self._pw, "stop")
         self._pw = self._ctx = self._page = None
         self._current_proxy = None
         if self._temp_dir is not None:
@@ -339,9 +345,13 @@ class _ManagedCdpTransport:
             return
         from playwright.sync_api import sync_playwright
 
-        self._pw = sync_playwright().start()
-        self._browser = self._pw.chromium.connect_over_cdp(self._endpoint, timeout=self.nav_timeout_ms)
-        self._page = self._browser.new_page()
+        try:
+            self._pw = sync_playwright().start()
+            self._browser = self._pw.chromium.connect_over_cdp(self._endpoint, timeout=self.nav_timeout_ms)
+            self._page = self._browser.new_page()
+        except BaseException:
+            self.close()
+            raise
 
     def __call__(self, url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         self._ensure()
@@ -358,12 +368,8 @@ class _ManagedCdpTransport:
         )
 
     def close(self) -> None:
-        for obj, meth in ((self._browser, "close"), (self._pw, "stop")):
-            try:
-                if obj is not None:
-                    getattr(obj, meth)()
-            except Exception as exc:  # noqa: BLE001 - best-effort teardown
-                logging.getLogger(__name__).debug("Could not close browser resource (%s)", type(exc).__name__)
+        _close_resource(self._browser, "close")
+        _close_resource(self._pw, "stop")
         self._pw = self._browser = self._page = None
 
     def __enter__(self) -> _ManagedCdpTransport:

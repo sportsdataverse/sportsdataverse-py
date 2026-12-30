@@ -26,6 +26,7 @@ from sportsdataverse._codegen_runtime import _as_pandas
 
 if TYPE_CHECKING:
     import pandas as pd
+    from bs4.element import Tag
 
 __all__ = [
     "TEAM_LIST_SCHEMA",
@@ -220,6 +221,38 @@ def parse_ncaa_team_schedule(
     return _finish(rows, TEAM_SCHEDULE_SCHEMA, return_as_pandas)
 
 
+def _roster_record(tr: Tag, head: list[str]) -> dict:
+    """On a short row trust the prefix through an aligned player link only."""
+    cells = tr.find_all(["th", "td"])
+    if len(cells) > len(head):
+        return {}
+    anchor = tr.find("a", href=_PLAYER_HREF_RE)
+    if anchor is not None:
+        # The player link is an independent alignment check for the name and jersey.
+        if "Name" not in head:
+            return {}
+        name_idx = head.index("Name")
+        if name_idx >= len(cells) or anchor.find_parent(["th", "td"]) is not cells[name_idx]:
+            return {}
+        if len(cells) < len(head):
+            # An omitted interior cell and an omitted tail are indistinguishable beyond Name.
+            head = head[: name_idx + 1]
+            cells = cells[: name_idx + 1]
+    elif len(cells) != len(head):
+        return {}
+    rec: dict = {}
+    for h, c in zip(head, cells, strict=True):
+        key = _ROSTER_COLMAP.get(h)
+        if key:
+            rec[key] = c.get_text(" ", strip=True) or None
+    pm = _PLAYER_HREF_RE.search(anchor["href"]) if anchor else None
+    rec["player_id"] = pm.group(1) if pm else None
+    for k in ("weight", "games_played", "games_started"):
+        v = rec.get(k)
+        rec[k] = int(v) if isinstance(v, str) and v.isdigit() else None
+    return rec
+
+
 def parse_ncaa_team_roster(
     html: str,
     team_id: str | None = None,
@@ -267,20 +300,7 @@ def parse_ncaa_team_roster(
         if trs:
             head = [c.get_text(" ", strip=True) for c in trs[0].find_all(["th", "td"])]
             for tr in trs[1:]:
-                cells = tr.find_all(["th", "td"])
-                if len(cells) != len(head):
-                    continue
-                rec: dict = {"team_id": team_id, "team_name": team_name}
-                for h, c in zip(head, cells):
-                    key = _ROSTER_COLMAP.get(h)
-                    if key:
-                        rec[key] = c.get_text(" ", strip=True) or None
-                a = tr.find("a", href=_PLAYER_HREF_RE)
-                pm = _PLAYER_HREF_RE.search(a["href"]) if a else None
-                rec["player_id"] = pm.group(1) if pm else None
-                for k in ("weight", "games_played", "games_started"):
-                    v = rec.get(k)
-                    rec[k] = int(v) if isinstance(v, str) and v.isdigit() else None
+                rec = _roster_record(tr, head)
                 if rec.get("player_name"):
-                    rows.append(rec)
+                    rows.append({"team_id": team_id, "team_name": team_name, **rec})
     return _finish(rows, TEAM_ROSTER_SCHEMA, return_as_pandas)

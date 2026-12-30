@@ -314,3 +314,26 @@ def test_nested_shape_errors_preserve_valid_parents_and_siblings(bad):
     assert toap.parse_toa_odds([dict(event, bookmakers=[dict(book, markets=[market])])])["market_key"].to_list() == [
         "h2h"
     ]
+
+
+def test_market_catalog_and_prices_agree_on_keys_with_partial_outcomes():
+    """The provider's published alternate-spread example supplies the event and prices."""
+    import json
+    from pathlib import Path
+
+    fixture = Path(__file__).parents[1] / "fixtures/the_odds_api/event_odds_alternate_spreads_spec_example.json"
+    event = json.loads(fixture.read_bytes())
+    book = event["bookmakers"][0]
+    market = book["markets"][0]
+    outcomes = market["outcomes"]
+    outcomes[0].pop("price")
+    keys = ("event_id", "bookmaker_key", "market_key")
+    expected = (event["id"], book["key"], market["key"])
+    catalog = toap.parse_toa_event_markets(event)
+    assert catalog.select(keys).rows() == [expected]
+    odds = toap.parse_toa_event_odds(event)
+    assert odds.select(keys).rows() == [expected] * len(outcomes)
+    assert odds["outcome_price"].to_list() == [row.get("price") for row in outcomes]
+    market.pop("outcomes")
+    assert toap.parse_toa_event_markets(event).equals(catalog)
+    assert toap.parse_toa_event_odds(event).select(keys).rows() == [expected]

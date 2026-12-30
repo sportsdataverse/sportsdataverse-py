@@ -47,7 +47,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas, _documented_empty
-from sportsdataverse._parser_common import _normalize_rows
+from sportsdataverse._parser_common import _normalize_rows, _with_parent_fields
 from sportsdataverse.errors import SchemaDriftWarning, _data_only
 
 __all__ = ["parse_polymarket"]
@@ -75,14 +75,14 @@ _TABLES = "native/polymarket"
 
 
 def _book_rows(raw: dict[str, Any]) -> list[dict[str, Any]]:
-    """One row per price level, tagged by side, carrying the book's scalars."""
+    """Keep side and book metadata authoritative while retaining level order."""
     scalars = {k: v for k, v in raw.items() if k not in _BOOK_SIDES and not isinstance(v, (list, dict))}
     rows: list[dict[str, Any]] = []
     for key, side in _BOOK_SIDES.items():
         levels = raw.get(key)
-        for level in levels if isinstance(levels, list) else []:  # a malformed side is no levels, never a raise
-            if isinstance(level, dict):
-                rows.append({**scalars, "side": side, **level})
+        if isinstance(levels, list):
+            context = {**scalars, "side": side}
+            rows.extend(_with_parent_fields(context, level) for level in levels if isinstance(level, dict))
     return rows
 
 

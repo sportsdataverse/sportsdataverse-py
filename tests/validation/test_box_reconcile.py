@@ -311,3 +311,37 @@ def test_cfb_share_missing_value_and_zero_denominator(cfb_game):
     skipped = _by_rule(plays, bad, "cfb")[rule]
     assert skipped.n_checked < before.n_checked
     assert skipped.n_violations == before.n_violations
+
+
+def test_advanced_totals_keep_first_team_and_report_unusable_keys(cfb_game):
+    from sportsdataverse.validation.pbp_invariants import evaluate
+
+    plays, summary, box = cfb_game
+    first, second = box["team"]
+    assert first["EPA_overall_off"] != second["EPA_overall_off"]
+    assert first["pass_yards"] != second["pass_yards"]
+    missing = {k: v for k, v in first.items() if k != "pos_team"}
+    repeat = {**second, "pos_team": str(first["pos_team"])}
+    malformed = {**second, "pos_team": float(first["pos_team"])}
+    bad = {**box, "team": [first, second, missing, repeat, malformed]}
+    results = {r.rule: r for r in evaluate(plays, summary=summary, box=bad, league="cfb")}
+    identity = results["box.team_ids_in_game"]
+    assert identity.n_violations == 3
+    assert [row["reason"] for row in identity.samples] == ["missing or invalid", "duplicate", "missing or invalid"]
+    for rule in ("epa.team_sum_matches_box", "box.adv_pass_yards_vs_live_plays"):
+        assert results[rule].n_checked == 2
+        assert results[rule].n_violations == 0
+
+
+@pytest.mark.parametrize("section", ["team", "team_usage", "turnover", "situational", "defensive"])
+def test_duplicate_totals_are_reported_in_either_order(cfb_game, section):
+    plays, _, box = cfb_game
+    rows = box[section]
+    duplicate = rows[0].copy()
+    if section == "turnover":
+        duplicate["Int_pbp"] += 5
+    for expanded in ([*rows, duplicate], [duplicate, *rows]):
+        check = _by_rule(plays, {**box, section: expanded}, "cfb")["box.team_ids_in_game"]
+        assert check.n_violations == 1
+        assert check.samples[0]["section"] == section
+        assert check.samples[0]["reason"] == "duplicate"

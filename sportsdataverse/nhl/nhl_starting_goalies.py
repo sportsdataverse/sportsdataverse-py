@@ -91,6 +91,7 @@ _SAVE_PCT_PRIOR = 0.905
 _SAVE_PCT_KAPPA = 600.0
 _GAME_DECAY = 0.985  # of a goalie's earlier shots, per game he played
 _SHARE_DECAY = 0.88  # of a team's earlier starts, per game
+_SHARE_WEIGHTS = tuple(_SHARE_DECAY**i for i in range(40))  # newest start first
 _ONE_DAY = _dt.timedelta(days=1)
 
 
@@ -184,6 +185,16 @@ def _share(starters: list[int], player_id: int) -> float:
     return sum(s == player_id for s in starters) / len(starters) if starters else 0.0
 
 
+def _recent_share(starters: list[int], player_id: int) -> float:
+    """Weight the last 40 starts from most to least recent, using only games played."""
+    if not starters:
+        return 0.0
+    window = starters[-len(_SHARE_WEIGHTS) :]
+    weights = _SHARE_WEIGHTS[: len(window)]
+    own = sum(weight for weight, starter in zip(weights, reversed(window), strict=True) if starter == player_id)
+    return own / sum(weights)
+
+
 class _Record:
     """What is known of every goalie and team on the morning of a day."""
 
@@ -237,8 +248,6 @@ class _Record:
         order = [q["starter"] for q in h]
         own = [q for q in h if q["starter"] == p]
         since = [(date - q["date"]).days for q in own]
-        weight = [_SHARE_DECAY**i for i in range(min(len(h), 40))]
-        recent = sum(w for w, s in zip(weight, reversed(order)) if s == p)
         relieved = bool(h) and order[-1] != p and h[-1]["seconds"].get(p, 0) > 0
         shots, goals = self.shots[p], self.goals[p]
         return {
@@ -247,7 +256,7 @@ class _Record:
             "s3": _share(order[-3:], p),
             "s10": _share(order[-10:], p),
             "season_share": _share(order, p),
-            "recent_share": recent / sum(weight) if weight else 0.0,
+            "recent_share": _recent_share(order, p),
             "streak": min(next((i for i, s in enumerate(reversed(order)) if s != p), len(order)), 10),
             "rest": min([_REST_CAP, *since[-1:]]),
             "dressed_last": any(p in q["seconds"] for q in h[-1:]),

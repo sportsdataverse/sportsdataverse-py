@@ -197,3 +197,22 @@ def test_live_players_xpass_usls_split_year_season() -> None:
     """USL Super League labels its seasons split-year (``2024-25``); ``season_name="2024"`` returns ``[]``."""
     df = asa.asa_players_xpass(league_slug="usls", season_name="2024-25")
     assert df.height >= 100  # 231 rows measured 2026-10-06; a partial reply would fall below
+
+
+def test_goals_added_actions_join_back_to_their_own_summary() -> None:
+    raw = _load("players_goals-added")
+    first, other, no_actions = raw[:3]
+    first["data"][0].update(player_id=other["player_id"], team_id=other["team_id"])
+    no_actions["data"].clear()
+    tables = parse_asa_goals_added(raw)
+    summary, actions = tables["summary"], tables["actions"]
+    assert summary["player_id"].to_list() == [row["player_id"] for row in raw]
+    assert actions.select("player_id", "team_id", "action_type").rows() == [
+        (row["player_id"], team, action["action_type"])
+        for row, team in zip(raw, summary["team_id"], strict=True)
+        for action in row["data"]
+    ]
+    for row in raw:
+        totals = actions.filter(pl.col("player_id") == row["player_id"])
+        assert totals["count_actions"].sum() == sum(action["count_actions"] for action in row["data"])
+        assert totals["goals_added_raw"].sum() == pytest.approx(sum(a["goals_added_raw"] for a in row["data"]))

@@ -20,6 +20,7 @@ import io
 from collections.abc import Mapping
 from functools import lru_cache
 from importlib import resources
+from itertools import pairwise
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -145,6 +146,7 @@ def _season_counts(states: pl.DataFrame) -> pl.DataFrame:
 
 
 def _check_eras(eras: Eras | None) -> Eras:
+    """Reject overlaps between inclusive ranges. Seasons in gaps have no era and no play values."""
     chosen = MLB_RUN_ERAS if eras is None else eras
     if not chosen:
         raise ValueError("eras is empty")
@@ -152,7 +154,7 @@ def _check_eras(eras: Eras | None) -> Eras:
     for first, last, name in spans:
         if first > last:
             raise ValueError(f"era {name!r} ends ({last}) before it starts ({first})")
-    for (_, last, name), (first, _, following) in zip(spans, spans[1:]):
+    for (_, last, name), (first, _, following) in pairwise(spans):
         if first <= last:
             raise ValueError(f"eras {name!r} and {following!r} share the season {first}")
     return chosen

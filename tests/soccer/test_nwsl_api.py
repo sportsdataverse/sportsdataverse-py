@@ -269,3 +269,25 @@ def test_runtime_non_json_body_is_a_failed_fetch(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(nwsl_api_runtime, "download", lambda **kw: _Bad())
     with pytest.raises(AssetFetchError, match="non-JSON body"):
         nwsl_api_runtime._get("https://api-sdp.nwslsoccer.com/v1/nwsl/football/competitions")
+
+
+def test_lineup_identity_comes_from_the_team_and_section() -> None:
+    raw = _load("sdp_match_lineups")
+    for side in ("home", "away"):
+        team = raw[side]
+        team.update(side=None, matchId=None)
+        team["fielded"][0].update(matchId=None, teamId=None, side=None, selection="benched")
+        team["staff"][0].update(matchId=None, teamId=None, side=None)
+    tables = parse_nwsl_lineups(raw)
+    teams = [(raw["matchId"], side, raw[side]["teamId"]) for side in ("home", "away")]
+    keys = ("match_id", "side", "team_id")
+    assert tables["teams"].select(keys).rows() == teams
+    assert tables["players"].select(*keys, "selection", "player_id").rows() == [
+        (*team, role, person["playerId"])
+        for team in teams
+        for role in ("fielded", "benched")
+        for person in raw[team[1]][role]
+    ]
+    assert tables["staff"].select(*keys, "staff_id").rows() == [
+        (*team, person["staffId"]) for team in teams for person in raw[team[1]]["staff"]
+    ]
