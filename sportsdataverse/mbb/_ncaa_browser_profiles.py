@@ -1,4 +1,5 @@
-"""Chromium profile folders of the stats.ncaa.org browser transports: naming, ownership, cleanup and shared files."""
+"""Chromium profile folders of the stats.ncaa.org browser transports (naming, ownership, cleanup, shared files), and the
+switch that keeps the browser's own traffic off the proxy."""
 
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ import struct
 import time
 import zlib
 from pathlib import Path
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -158,3 +160,32 @@ def _sweep_orphan_profiles(root: str) -> int:
         shutil.rmtree(d, ignore_errors=True)
         removed += 1
     return removed
+
+
+# Chrome's own service calls and the page's analytics beacons, never the answer or the bm-verify sensor (that is
+# served from stats.ncaa.org itself). Measured at 31% of a capture's metered traffic (December 2026).
+_NOISE_HOSTS = (
+    "google.com",
+    "googleapis.com",
+    "gstatic.com",
+    "gvt1.com",
+    "google-analytics.com",
+    "googletagmanager.com",
+    "go-mpulse.net",
+    "akstat.io",
+    "akamaihd.net",
+)
+
+
+def _block_noise(launch_kwargs: dict[str, Any]) -> None:
+    """Keep :data:`_NOISE_HOSTS` off a metered proxy, when ``SDV_PY_NCAA_BLOCK_NOISE=1`` (off by default).
+
+    The hosts are taken off the proxy and then made unresolvable, so their requests fail inside the browser: nothing
+    is sent through the proxy, and nothing leaves from this machine's own address. Without a proxy nothing changes.
+    """
+    proxy = launch_kwargs.get("proxy")
+    if not proxy or os.environ.get("SDV_PY_NCAA_BLOCK_NOISE", "").strip().lower() not in {"1", "true", "yes"}:
+        return
+    proxy["bypass"] = ",".join(f"{h},.{h}" for h in _NOISE_HOSTS)
+    rules = " , ".join(f"MAP {h} ~NOTFOUND , MAP *.{h} ~NOTFOUND" for h in _NOISE_HOSTS)
+    launch_kwargs["args"] = [*launch_kwargs.get("args", ()), f"--host-resolver-rules={rules}"]

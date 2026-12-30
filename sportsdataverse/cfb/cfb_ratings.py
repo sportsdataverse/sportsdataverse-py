@@ -528,6 +528,15 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     )
 
 
+def _finished_games(schedule: pl.DataFrame) -> pl.DataFrame:
+    """Use explicit completion and score evidence when the schedule carries it."""
+    if "completed" in schedule.columns:
+        schedule = schedule.filter(pl.col("completed").cast(pl.Boolean))
+    if {"home_points", "away_points"} <= set(schedule.columns):
+        schedule = schedule.drop_nulls(["home_points", "away_points"])
+    return schedule
+
+
 def _prepare_rating_plays(
     plays: pl.DataFrame, schedule: pl.DataFrame, *, fbs_only: bool, drop_kneels: bool, as_of_date: datetime.date | None
 ) -> pl.DataFrame:
@@ -564,9 +573,9 @@ def _prepare_rating_plays(
     apply_fbs = fbs_only and "home_division" in schedule.columns and "away_division" in schedule.columns
     if apply_fbs:
         sched_cols.extend([pl.col("home_division"), pl.col("away_division")])
-    schedule_dates = schedule.select(sched_cols)
+    schedule_dates = _finished_games(schedule).select(sched_cols).unique(maintain_order=True)
 
-    dated_plays = plays.join(schedule_dates, on="game_id", how="left")
+    dated_plays = plays.join(schedule_dates, on="game_id", how="inner", validate="m:1", maintain_order="left")
     if apply_fbs:
         dated_plays = dated_plays.filter((pl.col("home_division") == "fbs") & (pl.col("away_division") == "fbs")).drop(
             "home_division", "away_division"

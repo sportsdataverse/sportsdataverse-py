@@ -656,11 +656,8 @@ def _make_ends_possession_1_foul(ctx: EventContext, i: int, foul_idx: int) -> bo
     foul_team = foul_row.get("team_id")
     shooter_team = row.get("team_id")
 
-    if _norm(foul_row.get("sub_type")) in _FOUL_FLAGRANT and foul_team != shooter_team:
-        return True
-
-    if shooter_team == foul_team:
-        return False
+    if shooter_team == foul_team or _norm(foul_row.get("sub_type")) in _FOUL_FLAGRANT:
+        return shooter_team != foul_team
 
     co = ctx.co_clock(i)
     other_makes = [
@@ -677,10 +674,8 @@ def _make_ends_possession_1_foul(ctx: EventContext, i: int, foul_idx: int) -> bo
     ]
 
     if len(other_makes) == 1 and len(ft11) == 1:
-        if rows[ft11[0]].get("person_id") == rows[other_makes[0]].get("person_id"):
-            return False
-        if rows[ft11[0]].get("person_id") == row.get("person_id"):
-            return True
+        shooter = rows[ft11[0]].get("person_id")
+        return shooter != rows[other_makes[0]].get("person_id") and shooter == row.get("person_id")
     elif ft11:
         return any(rows[j].get("team_id") == shooter_team for j in ft11)
     else:
@@ -861,11 +856,7 @@ def ft_ends_possession(ctx: EventContext, i: int) -> bool:
     row = rows[i]
     if (row.get("event_type") or "") != "free_throw":
         return False
-    if not is_made_ft_row(row):
-        return False
-    if not is_last_ft_of_trip(row):
-        return False
-    if is_technical_ft_row(row):
+    if not is_made_ft_row(row) or not is_last_ft_of_trip(row) or is_technical_ft_row(row):
         return False
     if _retains_possession_after_ft(ctx, i):
         return False
@@ -969,11 +960,9 @@ def is_possession_ending_event(ctx: EventContext, i: int, offense_team_id: int, 
         return not is_make_that_does_not_end_possession(ctx, i)
     if et == "turnover":
         return not is_no_turnover(row)
-    if et == "rebound":
-        if not is_real_rebound(ctx, i):
-            return False
+    if et == "rebound" and is_real_rebound(ctx, i):
         reb_team = resolve_event_team(row, home_id, away_id)
-        return offense_team_id != 0 and reb_team != 0 and reb_team != offense_team_id
+        return offense_team_id != 0 and reb_team not in (0, offense_team_id)
     if et == "free_throw":
         return ft_ends_possession(ctx, i)
     if et == "jump_ball":

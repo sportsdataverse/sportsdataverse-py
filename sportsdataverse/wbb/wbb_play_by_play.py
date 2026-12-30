@@ -348,10 +348,11 @@ def _play_records(plays_raw: list[dict[str, Any]], pickcenter: Any) -> list[dict
     """
     # Compat: old nested participants[] -> dotted keys (R unnest_wider branch).
     plays: list[dict[str, Any]] = []
-    for p in _with_pickcenter_line(plays_raw, pickcenter):
-        parts = p.get("participants")
+    for source in _with_pickcenter_line(plays_raw, pickcenter):
+        p = source
+        parts = source.get("participants")
         if isinstance(parts, list):
-            p = {k: v for k, v in p.items() if k != "participants"}
+            p = {k: v for k, v in source.items() if k != "participants"}
             for i, part in enumerate(parts[:3]):
                 p[f"participants.{i}.athlete.id"] = ((part or {}).get("athlete") or {}).get("id")
         # R round-trips game_json through jsonlite::toJSON (default digits = 4)
@@ -359,8 +360,7 @@ def _play_records(plays_raw: list[dict[str, Any]], pickcenter: Any) -> list[dict
         # places. Visible on WNBA's fractional clocks, where the stored
         # payload carries float32-widened values (57.900001525878906 -> 57.9);
         # a no-op for WBB's integer clocks and one-decimal coordinates.
-        p = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()}
-        plays.append(p)
+        plays.append({k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()})
     return plays
 
 

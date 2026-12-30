@@ -16,6 +16,7 @@ from __future__ import annotations
 import ast
 import importlib
 import inspect
+import json
 import textwrap
 from pathlib import Path
 
@@ -73,8 +74,9 @@ SHARED = [
         "659422bc930c3ee6",
     ),
     (_FOX, "_clean", [(_FOX_EXT, "_clean")], "ed647fea3916cb44"),
-    # current body: #2184 spelled out zip()'s default (strict=False), the only change to the deleted copies' code
-    (_FOX, "_table_rows", [(_FOX_EXT, "_table_rows")], "aa0e5016686b3d01"),
+    # current body: #2184 spelled out zip()'s default (strict=False); #2276 keeps repeated column names apart and skips
+    # rows that are not objects
+    (_FOX, "_table_rows", [(_FOX_EXT, "_table_rows")], "d260fd9c148c3672"),
     (_FOX, "_cells", [(_FOX_EXT, "_cells")], "07a86db343005ad4"),
     (_FOX, "_uri_id", [(_FOX_EXT, "_uri_id")], "4afe6342d438de45"),
     (_FOX, "_full_team_name", [(_FOX_EXT, "_fox_team_fullname")], "4c321547055feb1d"),
@@ -201,7 +203,8 @@ SHARED_BODY_ONLY = [
         _ROSTERS,
         "roster_items",
         [(f"{_LG}.{lg}.{lg}_game_rosters", f"helper_{lg}_roster_items") for lg in _SEVEN if lg != "nhl"],
-        "cda7c997de20c708",
+        # #2268 switched the roster URL from str.format to the equivalent f-string.
+        "42ac502d75941b66",
     ),
     (
         _SCHEDULE,
@@ -420,3 +423,16 @@ def test_mls_nwsl_getters_share_one_body_and_keep_their_download_seam(runtime: s
     ]
     body = ast.parse(textwrap.dedent(inspect.getsource(module._get))).body[0].body[-1]
     assert ast.unparse(body) == "return _referer_get(download, REFERER, url, params, kwargs)"
+
+
+def test_shared_fox_rows_keep_distinct_counts_after_a_header_collision() -> None:
+    payload = json.loads((FIXTURES / "fox/cfb_league_stats_con_passing_0.json").read_bytes())
+    table = payload["sectionList"][0]["table"]
+    rows = importlib.import_module(_FOX)._table_rows
+    original = rows(table)
+    assert (original[0]["comp"], original[0]["gp"]) == ("365", "14")
+    table["headers"][0]["columns"][3]["text"] = "COMP"
+    table["rows"].insert(0, None)
+    changed = rows(table)
+    assert len(changed) == len(original)
+    assert [(r["comp"], r["comp_2"]) for r in changed] == [(r["comp"], r["gp"]) for r in original]

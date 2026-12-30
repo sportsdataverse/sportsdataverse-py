@@ -427,8 +427,31 @@ def _periods_played(head: Row, sides: list[Row]) -> int:
     return max(4, len(line), (_periods_by_minutes(sides) or 0) if level else 0)
 
 
-def _box_side(left: _Node, right: _Node) -> Row:
-    """One team's table pair: the names on the left, the 23 stat columns on the right."""
+def _repeated_line(lefts: list[_Node], rights: list[_Node]) -> list[str] | None:
+    """The stat line of one player that both teams' tables print again, without a name, right above the totals.
+
+    Seen in four playoff games of 2001-02. None unless the line has points, is the same in both tables and is exactly
+    one named player's: any other line without a name stays what it is, and ``_box_side`` refuses it if it has points.
+    """
+    named: list[list[str]] = []
+    last: list[list[str]] = []
+    for left, right in zip(lefts, rights, strict=True):
+        rows = [(_texts(who), _texts(line)) for who, line in zip(_rows_of(left)[2:], _rows_of(right)[2:])]
+        if [who for who, _line in rows[-2:]] != [["", "", ""], ["", "", "Totali"]]:
+            return None
+        named += [line for who, line in rows if who[2:] not in ([], [""], ["Squadra"], ["Totali"])]
+        last.append(rows[-2][1])
+    line = last[0]
+    scored = bool(_int("".join(line[:1])))  # a line without a name and without points was never refused
+    return line if scored and last[1:] == [line] and named.count(line) == 1 else None
+
+
+def _box_side(left: _Node, right: _Node, repeated: list[str] | None = None) -> Row:
+    """One team's table pair: the names on the left, the 23 stat columns on the right.
+
+    ``repeated`` is the ``_repeated_line`` of the page. It is left out, and the totals, which count it, are then the
+    sums of the other rows; they must differ from the site's by that line in every counting column.
+    """
     heads = [_texts(r) for r in _rows_of(left)][:2]
     _need(len(heads) == 2 and heads[1][:2] == ["Num", "Q"] and len(heads[1]) == 4, "the box score's layout changed")
     names, stats = (list(t.findall("tbody")) for t in (left, right))
@@ -438,6 +461,8 @@ def _box_side(left: _Node, right: _Node) -> Row:
     _need(len(people) == len(lines) >= 2, "the box score's two tables differ in length")
     players: list[Row] = []
     team_line: Row = {}
+    if repeated:
+        people, lines = people[:-2] + people[-1:], lines[:-2] + lines[-1:]
     for who, line in zip(people, lines, strict=True):
         _need(len(who) == 3 and len(line) == len(_BOX_HEAD), "a box score row of the wrong width")
         stat = {c: v for (c, _d), v in zip(_BOX_ORDER, _texts(line), strict=True) if c}
@@ -452,6 +477,14 @@ def _box_side(left: _Node, right: _Node) -> Row:
         else:
             players.append({**stat, "player_name": None})  # rebounds, turnovers and fouls no player is charged with
     _need(team_line and any(p["player_name"] for p in players), "the box score names no players or no totals")
+    if repeated:
+        extra = {c: v for (c, _d), v in zip(_BOX_ORDER, repeated, strict=True) if c}
+        for c in [c for c in team_line if c != "offensive_efficiency"]:
+            own = sum(_int(p[c]) or 0 for p in players)
+            fits = _int(team_line[c]) == own + (_int(extra[c]) or 0)
+            _need(fits, f"{heads[1][2]}: a player's line stands twice and the totals of {c} don't fit it")
+            team_line[c] = str(own)
+        team_line["offensive_efficiency"] = ""  # no sum, and the site's counts the line
     credited = sum(_int(p["points"]) or 0 for p in players)
     _need(credited == _int(team_line["points"]), f"{heads[1][2]}: the players' points add up to {credited}")
     return {"team": heads[1][2], "totals": team_line, "players": [p for p in players if p["player_name"]]}
@@ -469,7 +502,8 @@ def _match_page(html: str, path: str) -> Row:
         _need(not head["line_is_incomplete"], _BLANK_QUARTER)
         raise _NotParsed("the site has no box score for this game", empty=True)
     _need(len(lefts) == len(rights) == 2, "the box score's layout changed")
-    sides = [_box_side(a, b) for a, b in zip(lefts, rights, strict=True)]
+    repeated = _repeated_line(lefts, rights)
+    sides = [_box_side(a, b, repeated) for a, b in zip(lefts, rights, strict=True)]
     minutes = 200 + 25 * max(0, len(head["periods"]) - 4)  # five players for 40 minutes, and 5 more an overtime
     for side, score in zip(sides, head["score"], strict=True):
         _need(_int(side["totals"]["points"]) == score, f"{side['team']}: the box score and the final score differ")
@@ -740,6 +774,8 @@ def _settings(html: str) -> Row:
 
 def _archive_page(html: str) -> Row:
     """An archive page (results or standings): menu, chosen season and round, form key, table rows, postseason links."""
+    # Else it could pass for a round without games. The site's cache adds a comment behind the tag.
+    _need("</html>" in html, "the page is cut off")
     root = _dom(html)
     menu, rounds = root.find("select", id="edit-competizione"), root.find("select", id="edit-round")
     _need(menu is not None and rounds is not None, "the archive's form changed")

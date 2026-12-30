@@ -10040,8 +10040,8 @@
   group: bb-possession-flags
   finding: BB-D7
   file: sportsdataverse/nba/nba_possession_flags.py
-  snippet: '.then(pl.col("end_seconds_remaining").shift(1).over("game_id"))'
-  mutant: '.then(pl.col("start_seconds_remaining"))'
+  snippet: 'pl.coalesce(pl.col("end_seconds_remaining").shift(1).over("game_id", "period"), "start_seconds_remaining")'
+  mutant: 'pl.col("start_seconds_remaining")'
   test: tests/nba/test_nba_possession_flags.py::test_transition_tracks_synergy_2024
   expected: kill
   note: Timing from the possession's first row (often the shot itself) calls most possessions transition.
@@ -10317,7 +10317,14 @@
   group: bb-game-impact
   finding: BB-D6
   file: sportsdataverse/mbb/mbb_game_impact.py
-  snippet: 'kept = possessions.filter(has_events & (home_has | (pl.col("poss_team") == pl.col("away"))))'
+  snippet: |-
+    kept = possessions.filter(home_has | (pl.col("poss_team") == pl.col("away"))).join(
+            played,
+            left_on=[pl.col("season").cast(pl.Int64), pl.col("contest_id").cast(pl.Utf8)],
+            right_on=["season", "game_id"],
+            how="semi",
+            maintain_order="left",
+        )
   mutant: 'kept = possessions'
   test: tests/mbb/test_mbb_game_impact.py::test_possessions_need_events_and_a_side
   expected: kill
@@ -11753,7 +11760,7 @@
   group: bb-epv
   finding: BB-D24
   file: sportsdataverse/mbb/mbb_epv.py
-  snippet: 'shooter.forward_fill().over("game_id", "poss_num").fill_null(pl.col("_poss_side")).alias("_off_side")'
+  snippet: 'shooter.forward_fill().over("game_id", "period", "poss_num").fill_null(pl.col("_poss_side")).alias("_off_side")'
   mutant: 'pl.col("_poss_side").alias("_off_side")'
   test: tests/mbb/test_mbb_epv.py::test_no_possession_holds_the_other_sides_shots
   expected: kill
@@ -14058,8 +14065,8 @@
   group: mlb-markov-re24
   finding: mlb-markov-re24
   file: sportsdataverse/mlb/mlb_run_expectancy.py
-  snippet: '.filter((pl.col("outs_end").last().over(half_grp) == 3) & (pl.col("outs_start").max().over(half_grp) < 3))'
-  mutant: '.filter(pl.col("outs_start").max().over(half_grp) < 3)'
+  snippet: '(pl.col("outs_end").last().over(half_grp) == 3)'
+  mutant: 'pl.lit(True)'
   test: tests/mlb/test_mlb_markov_run_expectancy.py::test_truncated_half_drops_out_whole
   expected: kill
   note: A half that never reaches 3 outs would count as a short, cheap inning and bias RE down.
@@ -17761,12 +17768,30 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'and "PAT blocked" in (prev.get("text") or "")'
-  mutant: 'and False'
-  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  snippet: 'not in (1, 2, 3, 4):'
+  mutant: 'not in (1, 2):'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py tests/nfl/test_nfl_legacy_spots.py
   expected: kill
   note: >-
-    The fourth-quarter defensive return must precede the kickoff.
+    A second-half score or defensive return must precede the kickoff.
+- id: nfl-goal-line-snap-spot
+  group: nfl-wpa-scores
+  finding: ACC-2026-0641
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'plays = _fill_goal_line_spot(_fill_midfield_spot(plays))'
+  mutant: 'plays = _fill_midfield_spot(plays)'
+  test: tests/nfl/test_nfl_legacy_spots.py -k goal_line
+  expected: kill
+  note: A snap "at PIT 0" starts where its own yardage says.
+- id: nfl-goal-line-snap-distance
+  group: nfl-wpa-scores
+  finding: ACC-2026-0641
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'to_go.alias("start.distance"),'
+  mutant: 'c("start.distance"),'
+  test: tests/nfl/test_nfl_legacy_spots.py -k goal_line
+  expected: kill
+  note: ESPN's "1st & Goal at PIT 0" was 1st and 10.
 - id: nfl-wpa-defensive-pat
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores

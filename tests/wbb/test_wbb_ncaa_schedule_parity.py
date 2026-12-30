@@ -10,7 +10,11 @@ WBB oracle quirk (documented divergence, fixed deliberately): wbigballR's
 oracle's ``Home``/``Away`` cells hold ``NA`` wherever South Carolina's own name
 belongs. The Python port resolves per-league (``ncaa_teamids_wbb.csv``), so we
 assert our output says ``"South Carolina"`` exactly where the oracle is null,
-and matches the oracle on every other cell.
+and matches the oracle on every other cell but one.
+
+The one: wbigballR grows an opponent's name a letter at a time until a crosswalk
+name matches, so the first-round game of March 21, 2025 (contest 6366748) reads
+"Tennessee". South Carolina played Tennessee Tech, as the page's own link says.
 """
 
 from __future__ import annotations
@@ -65,7 +69,10 @@ class TestScheduleParity:
             pl.when(pl.Series(home_null)).then(None).otherwise(pl.col("home")).alias("home"),
             pl.when(pl.Series(away_null)).then(None).otherwise(pl.col("away")).alias("away"),
         )
-        assert_frame_equal(masked, oracle)
+        first_round = pl.col("game_id") == "6366748"
+        assert oracle.filter(first_round)["away"].to_list() == ["Tennessee"]
+        played = pl.when(first_round).then(pl.lit("Tennessee Tech")).otherwise("away")
+        assert_frame_equal(masked, oracle.with_columns(away=played))
 
 
 class TestRosterParity:

@@ -66,10 +66,8 @@ def _result_sets(raw: dict) -> list:
         # shot-location family ships a single result set as a dict (with 2-level headers)
         return [rs_dict]
     rs = raw.get("resultSet")
-    if isinstance(rs, dict):
-        return [rs]
-    if isinstance(rs, list):
-        return rs
+    if isinstance(rs, (dict, list)):
+        return [rs] if isinstance(rs, dict) else rs
     return _unwrapped_result_sets(raw)
 
 
@@ -465,7 +463,7 @@ def _to_frame(rs: dict) -> pl.DataFrame:
     Returns:
         A polars DataFrame with snake_cased column names (alternate spellings in
         ``_HEADER_ALIASES`` renamed to the documented ones; a header that is not
-        a string takes its text, a null one ``column_<position>``). Rows whose
+        a string takes its text, a null or blank one ``column_<position>``). Rows whose
         width differs from the headers are dropped. Returns an empty DataFrame
         when ``headers`` is absent, and a zero-row frame of ``Utf8`` columns when
         no row is left or the frame cannot be built (duplicate headers, say),
@@ -473,7 +471,7 @@ def _to_frame(rs: dict) -> pl.DataFrame:
     """
     headers = _canonical_headers(
         [
-            underscore(f"column_{i}" if h is None else str(h))
+            underscore(f"column_{i}" if h is None or not str(h).strip() else str(h))
             for i, h in enumerate(_flatten_headers(rs.get("headers") or []), 1)
         ]
     )
@@ -490,9 +488,10 @@ def _to_frame(rs: dict) -> pl.DataFrame:
         if not isinstance(row, (list, tuple)):
             _warn_schema_drift(f"{where}[{i}]", TypeError("expected a list of cells"))
             continue
-        if len(row) == len(headers):
-            # Stringify any list-valued cells so polars accepts a uniform schema.
-            norm.append(["|".join(map(str, c)) if isinstance(c, list) else c for c in row])
+        if len(row) != len(headers):
+            continue  # a short row gives no evidence of which column was lost
+        # Stringify any list-valued cells so polars accepts a uniform schema.
+        norm.append(["|".join(map(str, c)) if isinstance(c, list) else c for c in row])
     if norm:
         try:
             # infer_schema_length=None scans EVERY row before choosing dtypes.

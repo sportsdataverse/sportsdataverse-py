@@ -285,3 +285,15 @@ def test_pipeline_tackles(osu_texas):
 def test_before_2014_every_participant_slot_is_null():
     df = _pipeline(332570254)
     assert df.select(pl.col([f"{s}_player_id" for s in CFB_SLOTS]).is_not_null().sum()).row(0) == (0,) * len(CFB_SLOTS)
+
+
+def test_participant_slots_do_not_cross_games_on_reused_play_keys():
+    plays = pl.DataFrame(DOC["plays"], schema=_PLAY_SCHEMA)
+    parts = pl.from_dicts(DOC["participants"], infer_schema_length=None)
+    first = parts.head(1)
+    foreign = parts.filter(pl.col("game_id") != first["game_id"][0]).head(1)
+    assert foreign.height == 1
+    collision = foreign.with_columns(first["play_id"])
+    original = _add_cfb_player_slots(plays, parts)
+    replay = _add_cfb_player_slots(plays, pl.concat([collision, parts]))
+    assert replay.equals(original)

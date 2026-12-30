@@ -98,6 +98,19 @@ def test_name_only_credit_stays_visible_without_certifying_an_id(frames):
     assert any(r["key"] == (401934096, 155) for r in issues)
 
 
+@pytest.mark.parametrize("name", ["TEAM", "- Team"])  # both are in the released files, 2014 to 2026
+def test_a_play_nobody_owns_is_listed_and_a_nameless_negative_id_is_refused(frames, name):
+    known = pl.col("player_id") != 5174080
+    owned = frames["player"].with_columns(player_id=pl.when(known).then("player_id").otherwise(-5869))
+    label = pl.when(pl.col("player_id") == -5869).then(pl.lit(name)).otherwise("player_name")
+    frames["player"] = owned.with_columns(player_name=label)
+    credit = [r for r in usage.audit(2026, **frames)["findings"] if "team_credit" in r["issues"]]
+    assert [r["key"][2] for r in credit] == [-5869]
+    frames["player"] = owned  # a person's name on the same ID
+    with pytest.raises(ValueError, match="missing or invalid player ID"):
+        usage.audit(2026, **frames)
+
+
 def test_air_yards_use_only_targets_with_a_charted_spot(frames):
     groups = frames["position_group"]
     rb = pl.col("position_group") == "RB"

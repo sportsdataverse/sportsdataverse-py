@@ -65,7 +65,7 @@ def _pwhl_props_box(seasons: Any) -> pl.DataFrame:
     )
 
     frames = []
-    for season in _as_season_list(seasons):
+    for season in dict.fromkeys(_as_season_list(seasons)):
         box = load_pwhl_skater_boxscores(season)
         sched = load_pwhl_schedules(season)
         info = load_pwhl_game_info(season)
@@ -82,16 +82,16 @@ def _pwhl_props_box(seasons: Any) -> pl.DataFrame:
                 )
                 for side in ("home", "away")
             ]
-        )
+        ).unique(maintain_order=True)
         dates = info.select(
             pl.col("game_id").cast(pl.Int64), pl.col("game_date_iso").str.slice(0, 10).alias("game_date")
-        )
+        ).unique(maintain_order=True)
         box = box.with_columns(pl.col("game_id").cast(pl.Int64), pl.col("team_id").cast(pl.Int64))
         for key in ("game_id", "team_id"):
             assert box.schema[key] == teams.schema[key], f"{key}: {box.schema[key]} vs {teams.schema[key]}"
         frames.append(
-            box.join(teams, on=["game_id", "team_id"], how="inner")
-            .join(dates, on="game_id", how="left")
+            box.join(teams, on=["game_id", "team_id"], how="inner", validate="m:1")
+            .join(dates, on="game_id", how="left", validate="m:1")
             .select(
                 "game_id",
                 pl.col("player_id").cast(pl.Int64),

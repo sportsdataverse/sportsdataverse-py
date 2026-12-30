@@ -103,6 +103,8 @@ def espn_cfb_player_stats(
         * :func:`espn_cfb_player_stats_v3` -- comprehensive web-v3 stat payload
         * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- R sister package (``espn_cfb_player_stats``)
     """
+    # One statistics node per athlete and season type. Team metadata is
+    # descriptive and must not fan out the player's stat line.
     return _espn_player_stats(
         sport=_SPORT_SLUG,
         league=_LEAGUE_SLUG,

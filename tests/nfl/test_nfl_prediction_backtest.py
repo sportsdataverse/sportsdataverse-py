@@ -104,7 +104,7 @@ def test_total_mae_vs_closing_line(backtest):
 # ---------------------------------------------------------------------------
 # Phase-3 props backtest gates (2023 weeks 6-18, as-of by week).
 #
-# Observed at fit time (kappas/priors/SDs from dev/nfl_prediction/fit_props.py):
+# Observed at fit time (kappas/priors/SDs from tools/models/nfl_prediction/fit_props.py):
 #   mae passing_yards   = 70.508 (n=446)   -> floor 75.0
 #   mae rushing_yards   = 21.105 (n=938)   -> floor 23.0
 #   mae receiving_yards = 21.448 (n=2279)  -> floor 23.0

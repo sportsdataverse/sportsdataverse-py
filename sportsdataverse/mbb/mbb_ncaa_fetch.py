@@ -120,6 +120,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYet
 from sportsdataverse.mbb._ncaa_browser_profiles import (
     _OWNER_FILE,
     _PROFILE_PREFIX,
+    _block_noise,
     _keep_shared_files,
     _seed_shared_files,
     _sweep_orphan_profiles,
@@ -893,7 +894,7 @@ class _PlaywrightTransport:
         self._temp_dir = tempfile.TemporaryDirectory(prefix=_PROFILE_PREFIX)
         Path(self._temp_dir.name, _OWNER_FILE).write_text(str(os.getpid()))
         _seed_shared_files(self._temp_dir.name)
-        launch_kwargs: dict[str, object] = {
+        launch_kwargs: dict[str, Any] = {
             "user_data_dir": self._temp_dir.name,
             "user_agent": self.user_agent,
             "no_viewport": True,
@@ -910,6 +911,7 @@ class _PlaywrightTransport:
                 **({"username": username} if username else {}),
                 **({"password": parts.password} if parts.password else {}),
             }
+        _block_noise(launch_kwargs)
         # launch_persistent_context returns a BrowserContext (closeable) -- kept in
         # self._browser so close() works unchanged.
         self._browser = self._pw.chromium.launch_persistent_context(**launch_kwargs)

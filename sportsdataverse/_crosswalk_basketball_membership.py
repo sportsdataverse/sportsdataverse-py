@@ -51,7 +51,6 @@ def core_index_ids(label: str, fetch: Callable[[dict[str, Any]], Any], kind: str
         CrosswalkSourceError: A fetch failed, a multi-page read came up short
             of ``count``, or an item's ``$ref`` carries no numeric id.
     """
-    pattern = re.compile(rf"/{kind}/(\d+)")
 
     def _page(params: dict[str, Any]) -> tuple[dict[str, Any], list[Any]]:
         try:
@@ -63,7 +62,8 @@ def core_index_ids(label: str, fetch: Callable[[dict[str, Any]], Any], kind: str
             raise src.CrosswalkSourceError(f"{label}: malformed page {params or 1} (no items list)")
         return raw, page_items
 
-    first, items = _page({})
+    first, first_items = _page({})
+    items = first_items.copy()
     # The first page's paging fields hold for the whole read.
     try:
         pages, count = int(first.get("pageCount") or 1), int(first.get("count") or 0)
@@ -76,12 +76,20 @@ def core_index_ids(label: str, fetch: Callable[[dict[str, Any]], Any], kind: str
         items.extend(more)
     if len(items) < count:
         raise src.CrosswalkSourceError(f"{label}: read {len(items)} of {count} items across {pages} pages")
+    return _index_ids(label, kind, items)
+
+
+def _index_ids(label: str, kind: str, items: list[Any]) -> list[str]:
+    """Read the completed index without letting repeated pages satisfy the count."""
+    pattern = re.compile(rf"/{kind}/(\d+)")
     ids: list[str] = []
     for item in items:
         match = pattern.search(str(item.get("$ref") or "")) if isinstance(item, dict) else None
         if match is None:
             raise src.CrosswalkSourceError(f"{label}: an item carries no numeric {kind} id: {item!r}")
         ids.append(match.group(1))
+    if len(set(ids)) != len(ids):
+        raise src.CrosswalkSourceError(f"{label}: duplicate {kind} id across index entries")
     return ids
 
 

@@ -196,7 +196,8 @@ The NHL expected goals boosters are not bundled: `nhl_xg` reads them from the `n
 | `college_run_expectancy._PRIOR_WEIGHT` (100 PAs per base-out state of the MLB prior in the college win expectancy) | none | **seeded**, not a fit: no season of college plays is committed |
 | `paper_index` weights | `game-on-paper-app` `python/tools/fit_paper_index.py` (`43fd699f`) | tracked in that repo |
 | `nfl_prediction_constants.RatingsConfig.ridge_lambda` (25) | `tools/models/nfl_prediction/fit_ridge_lambda.py` | tracked; `reproduce` re-derives the original one-season fit (2023 weeks 6-18, argmax 25) offline from the committed fixtures; `run` reads nflverse play-by-play and schedules 2006-2025 and 2026 to date (network), rates each week from earlier weeks only as `nfl_ratings` does, and scores every penalty walk-forward, writing `tools/models/nfl_prediction/ridge_lambda_constants.json` (+ `.sha256`); `tests/nfl/test_nfl_ridge_lambda_fit.py` pins both. Its decision rule recommends 1600: the walk-forward choice (400 for 2011-2018, 1600 for 2019-2025) beats 25 by 0.103 pregame MAE (95% CI 0.054-0.157) and 0.005 log loss, but not on ECE or winner accuracy. The gain is mostly scale, not schedule adjustment: at 1600 `adj_net` is 0.13x (week 6) to 0.34x (season end) the unadjusted net EPA per play, against 0.89x and 0.97x at 25, and one pregame slope per games bucket cuts the gain to 0.043. The value is not identified (MAE flat from 400 to 3200). Before its two amendments (a wider grid, the production estimator) the rule recommended 400; the json replays each. Not adopted, pending the owner (a `nfl_ratings_weekly` rebuild, and the QB layer's 2026 score uses the shipped spine as its baseline) |
-| `nfl_prediction_constants.PROP_CONSTANTS` | `dev/nfl_prediction/fit_props.py` | **lost** (see below) |
+| `nfl_prediction_constants.PROP_CONSTANTS` | `tools/models/nfl_prediction/fit_props.py` | tracked; rewritten 2026-12-30 for the lost July script. On the committed 2023 player games every prior and kappa comes out again exactly, and the three spreads to 0.5% (`spreads` reads nflverse plays, revised since July). `tests/tools/test_fit_nfl_projection_constants.py` reruns the offline fits |
+| `nfl_projection_constants.POSITION_CONSTANTS`, `nfl_availability.EB_PRIOR_SEASONS` / `AVAIL_RECAL`, `nfl_draft_model.DEFAULT_LAM` | `tools/models/nfl_projection/fit_constants.py` | tracked; rewritten 2026-12-30 for the four lost July scripts, offline on `tests/fixtures/nfl_projection` (2020-2023, draft classes 2000-2019; 2024 is never read). Availability and the fantasy lines come out exactly, the shrinkage weights and damping exactly with k within 0.0005 points a game of the least error, and the draft penalty at the start of its plateau. The plateau rule (0.005 of rank correlation) is new: the lost script named the knee without one |
 | `nfl_prediction_constants.NFL_CONSTANTS`, `NFL_SUMMARY_PREDICTION` | `tools/models/nfl_prediction/fit_pregame.py` | tracked; `reproduce` re-derives `NFL_CONSTANTS["modern"]` offline from the committed 2023 fixtures; `run` reads `nfl_model_pbp`, `nfl_team_summaries`, `nfl_ratings_weekly` and schedules 2006-2025 (network), fits walk-forward by season and writes `tools/models/nfl_prediction/pregame_constants.json` (+ `.sha256`); `NFL_SUMMARY_PREDICTION` (Game on Paper's input, the team summaries' `net_adj_epa`) comes from it and the `spine` refit of `NFL_CONSTANTS` is reported, not adopted, until the QB layer's 2026 score; `tests/nfl/test_nfl_pregame_fit.py` pins both |
 | `nfl_prediction_constants.QB_LAYER_CONSTANTS` (`k`, `gamma`, `league`, `replacement`, `p_start`) | `tools/models/nfl_prediction/fit_qb_layer.py` | tracked; reads nflverse play-by-play 2006-2025, schedules and injury reports 2015-2025 (network) and writes `tools/models/nfl_prediction/qb_layer_constants.json` (constants, counts, the k and gamma profiles); `tests/nfl/test_nfl_qb_layer.py` pins the constants to it. No 2026 row is read: the layer is pre-registered for one out-of-sample score on 2026 weeks 5-18 (`tools/models/nfl_prediction/score_qb_layer.py`), and nothing is refit before that score |
 | `nhl_player_impact_constants.LEAGUE_CONSTANTS["nhl"].league_xg_rate_pp` / `league_xg_rate_pk` (4.98) | `tools/fit_nhl_special_teams_rates.py` | tracked; reads the `nhl_pbp_full` / `nhl_shifts` release assets (network, under a minute a season), scores them with the published `nhl_xg_models` boosters and pools every special-teams stint's power-play xG per 60. No offline re-derivation test. Refit 2026-11-17 after `build_stints` stopped dropping eventless intervals and stopped carrying a strength across an unexplained skater-count change (was 5.91), and 2026-12-24 on the rebuilt season files (was 4.99). Refit after every xG retrain, since the rate is on the boosters' scale. `get_constants("nhl", "v2")` holds the rate on the `nhl_shot_quality` scale (5.00, `--xg-model v2`, 2022-23 to 2025-26: 5.05, 5.04, 4.89, 5.03). The PWHL has its own row |
@@ -228,10 +229,9 @@ for their feature, digest and evidence checks. A card can record missing history
 The four basketball WP trainers and holdouts are already listed above.
 Use `--tables --check` for the 36 other model files. The digest registry
 `tools/models/table_lineage.json` names the local recipe for each, except the
-NFL punt table, a frozen legacy fit. The college punt table is refit with `tools/fit_cfb_punt_distribution.py`. Gate, importance, metadata and card
-sidecars are excluded. The five lost scripts below also denote frozen legacy
-constants. Keep these values fixed until replacement fits pass independent review.
-
+NFL punt table, a frozen legacy fit. The college punt table is refit with
+`tools/fit_cfb_punt_distribution.py`. Gate, importance, metadata and card
+sidecars are excluded.
 The five historical college player-value trainers now live in
 `tools/models/mbb_player_value/`. The embedded paths below identify their original
 locations. Run, for example, `python -m tools.models.mbb_player_value.fit_draft OUTPUT`
@@ -276,11 +276,6 @@ scripts) closes the gap.
 
 | cited path | status | cited from |
 |---|---|---|
-| `dev/nfl_prediction/fit_props.py` | lost | `nfl/nfl_prediction_constants.py` |
-| `dev/nfl_projection/fit_availability.py` | lost | `nfl/nfl_availability.py`, `nfl/nfl_projection_constants.py` |
-| `dev/nfl_projection/fit_draft_lambda.py` | lost | `nfl/nfl_draft_model.py` |
-| `dev/nfl_projection/fit_fantasy_calibration.py` | lost | `nfl/nfl_projection_constants.py` |
-| `dev/nfl_projection/fit_shrinkage.py` | lost | `nfl/nfl_projection_constants.py` |
 | `dev/mbb_player_value/fit_archetypes.py` | recovered under `tools/models/mbb_player_value/` | `mbb/models/{mbb,wbb}_archetypes.json` |
 | `dev/mbb_player_value/fit_box_bpm.py` | recovered under `tools/models/mbb_player_value/` | `mbb/models/{mbb,wbb}_box_bpm.json` |
 | `dev/mbb_player_value/fit_draft.py` | recovered under `tools/models/mbb_player_value/` | `mbb/models/{mbb,wbb}_draft.json` |

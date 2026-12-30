@@ -276,6 +276,7 @@ singleton (mutate at runtime, or set env vars before first use):
 | `SDV_PY_NCAA_IMPERSONATE` | `impersonate` | `"chrome"` |
 | `SDV_PY_NCAA_ROTATION_BACKOFF` | `rotation_backoff` (seconds) | `1.0` |
 | `SDV_PY_NCAA_ROTATE_EVERY` | `rotate_every` (proactive rotation after N successful fetches; `0` = never) | `200` |
+| `SDV_PY_NCAA_BLOCK_NOISE` | — (read at each browser launch) | off — `1` stops the capture browser's own Google calls and the page's analytics beacons, so they use none of a metered proxy's traffic |
 
 `NcaaFetchConfig.__repr__` redacts `proxy_url` credentials and the
 ProxyBonanza key — safe to print/log.

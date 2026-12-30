@@ -35,6 +35,7 @@ import json
 import logging
 import os
 import time
+from contextlib import suppress
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -84,17 +85,18 @@ def _fetch_roster(fn: Callable[[str], str], team_id: int) -> tuple[str | None, b
     is not a step toward the ban-suspect abort: the host answered.
     """
     path = f"teams/{team_id}/roster"
-    for _ in range(_TEAM_TRIES):
-        try:
-            return fn(path), False
-        except NotAvailableYetError:
-            logger.info("team_id=%s roster not posted yet -- skipped", team_id)
-            return None, True
-        except NoDataError:
-            logger.warning("team_id=%s has no roster page (HTTP 404) -- skipped", team_id)
-            return None, True
-        except AssetFetchError:
-            continue
+    try:
+        for _ in range(_TEAM_TRIES):
+            with suppress(AssetFetchError):
+                html = fn(path)
+                if html.strip():
+                    return html, False
+    except NotAvailableYetError:
+        logger.info("team_id=%s roster not posted yet -- skipped", team_id)
+        return None, True
+    except NoDataError:
+        logger.warning("team_id=%s has no roster page (HTTP 404) -- skipped", team_id)
+        return None, True
     return None, False
 
 

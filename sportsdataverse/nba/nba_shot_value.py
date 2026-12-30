@@ -709,9 +709,7 @@ def _fetch_scored(
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Fetch + concat per-shot frames and keep one LeagueAverages, scored.
 
-    ``game_id_nullable=None`` is REQUIRED: the wrapper's empty-string default
-    zero-pads to ``"0000000000"``, a nonexistent game filter that returns 0
-    shots. Returns ``(scored_shots, league_avgs)``.
+    ``game_id_nullable=None`` leaves the game filter out, so every game counts. Returns ``(scored_shots, league_avgs)``.
     """
     from sportsdataverse.nba.nba_stats import nba_stats_shotchartdetail
     from sportsdataverse.nba.nba_stats_parsers import parse_nba_stats_result_sets
@@ -792,7 +790,7 @@ def nba_shot_value(
         * `nba_api <https://github.com/swar/nba_api>`_ -- NBA/WNBA (Python)
         * `hoopR <https://hoopR.sportsdataverse.org>`_ -- men's basketball (R)
     """
-    scored, league_avgs = _fetch_scored(player_ids, season, league_id)
+    scored, _ = _fetch_scored(player_ids, season, league_id)
     out: dict[str, pl.DataFrame] = {
         "shots": scored,
         "talent": shooter_talent(scored, league_id=league_id),

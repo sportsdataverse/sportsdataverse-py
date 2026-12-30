@@ -138,6 +138,21 @@ def test_luck_affected_fields_verbatim():
     )
 
 
+def test_off_court_expectations_use_only_the_captured_shooters(
+    base_team, sample_team_off, base_players_map, rating_inputs
+):
+    players = rating_inputs["samplePlayerStatsResponse"]["responses"][0]["aggregations"]["tri_filter"]["buckets"][
+        "off"
+    ]["player"]["buckets"]
+    result = calc_off_team_luck_adj(sample_team_off, players, base_team, base_players_map, 100.0)
+    entries = result["player3PInfo"]
+    assert {name: row["shot_info_total_3p"] for name, row in entries.items()} == {
+        "Cowan, Anthony": 30,
+        "Mona, Reese": 1,
+    }
+    assert "Wiggins, Aaron" in base_players_map and "Wiggins, Aaron" not in entries
+
+
 def test_calc_off_team_luck_adj_baseline(base_team, sample_team_on, base_players_map, sample_players_on, inputs, snap):
     """Replay of ``"LuckUtils - calcOffTeamLuckAdj"`` (``LuckUtils.test.ts:38-50``)."""
     off_team_luck_adj = calc_off_team_luck_adj(

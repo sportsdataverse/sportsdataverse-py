@@ -272,6 +272,15 @@ def _zone_volume(row: dict, team: bool) -> list[str]:
     return issues
 
 
+def _team_credit(row: dict) -> bool:
+    """ESPN books a play nobody owns (a snap over the punter) to an athlete named "TEAM" or "- Team" with a negative ID."""
+    return (
+        type(row["player_id"]) is int
+        and row["player_id"] < 0
+        and str(row.get("player_name")).strip("- ").upper() == "TEAM"
+    )
+
+
 def _index(frame: pl.DataFrame, season: int, level: str) -> dict:
     if not frame.height or not frame.schema["season"].is_integer() or set(frame["season"]) != {season}:
         raise ValueError(f"{level}: empty or wrong season")
@@ -284,7 +293,7 @@ def _index(frame: pl.DataFrame, season: int, level: str) -> dict:
             player = row["player_id"]
             if player is None and isinstance(row.get("player_name"), str) and row["player_name"].strip():
                 player = "name:" + row["player_name"].strip()
-            elif not _whole(player) or not player:
+            elif not _team_credit(row) and (not _whole(player) or not player):
                 raise ValueError(f"{key}: missing or invalid player ID")
             key += (player,)
         elif level == "position_group":
@@ -334,6 +343,8 @@ def audit(season: int, team: pl.DataFrame, player: pl.DataFrame, position_group:
             if level == "player":
                 if row["player_id"] is None:
                     errors.append("unresolved_player_id")
+                elif _team_credit(row):
+                    errors.append("team_credit")
                 elif owners[key[0], key[2]] > 1:
                     errors.append("player_on_both_sides")
                 if not isinstance(row["position_group"], str) or not row["position_group"].strip():

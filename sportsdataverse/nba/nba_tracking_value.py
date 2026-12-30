@@ -14,7 +14,7 @@ implementation, nothing ported.
 from __future__ import annotations
 
 # Keep the legacy typing names exported through nba.__init__.
-from typing import TYPE_CHECKING, Callable, Optional as Optional, Union as Union
+from typing import TYPE_CHECKING, Callable as Callable, Optional as Optional, Union as Union
 
 import polars as pl
 
@@ -773,36 +773,22 @@ def nba_tracking_drive_value(
     season_list = _as_season_list(seasons)
     spec = MEASURE_SPECS["drive"]
 
-    frames = []
-    for season in season_list:
-        fetched = _fetch_leaguedash_tracking(
-            season, spec.measure, league_id=league_id, per_mode=per_mode, _get_fn=_get_fn
-        )
-        if fetched.height == 0:
-            continue
-        frames.append(fetched.with_columns(pl.lit(_season_label(season)).alias("season")))
-
-    if not frames:
+    df, group_cols = _tracking_sample(
+        season_list,
+        spec,
+        league_id=league_id,
+        per_mode=per_mode,
+        by_position=by_position,
+        positions=positions,
+        _get_fn=_get_fn,
+    )
+    if df.is_empty():
         out = pl.DataFrame(schema=_DRIVE_OE_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    df = pl.concat(frames, how="diagonal_relaxed")
-
-    if by_position:
-        df = _attach_role_bucket(df, season_list[0], league_id=league_id, positions=positions)
-        group_cols: list[str] = ["position_bucket"]
-    else:
-        df = df.with_columns(pl.lit("all").alias("position_bucket"))
-        group_cols = []
-
     out = _over_expected(df, actual=spec.actual, denom=spec.denom, group_cols=group_cols, out_prefix="drive")
     out = out.rename({"drive_oe": "drive_pts_oe"})
-    out = out.with_columns(
-        pl.when(pl.col("min") > 0)
-        .then(pl.col("drive_pts_oe") / (pl.col("min") / 36.0))
-        .otherwise(None)
-        .alias("drive_pts_oe_per_36")
-    )
+    out = out.with_columns(_per_36("drive_pts_oe"))
     if "drive_fta" in out.columns:
         out = _zscore_within(out, "drive_fta", "drives", group_cols, "rim_pressure")
     else:

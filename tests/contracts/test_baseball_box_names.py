@@ -38,6 +38,20 @@ def test_match_verified_by_both_sports(feeds):
     assert "LSU New Orleans" in feeds[0]["batting"]
 
 
+def test_a_team_without_an_ncaa_id_is_still_compared(feeds):
+    # Since December 30, 2026 the release names each row's team, and one outside the NCAA has no team_id.
+    plays, stats = feeds
+    ids = stats["team_id"].unique(maintain_order=True)
+    team = pl.col("team_id")
+    released = stats.with_columns(
+        team=team.replace_strict(ids, ["first", "second"]), team_id=pl.when(team != ids[0]).then(team)
+    )
+    want, got = b._college_baseball(plays, stats)["player"], b._college_baseball(plays, released)["player"]
+    assert got[1].height == want[1].height > 0
+    for old, new in zip(want[:2], got[:2]):
+        assert new.sort("team_id", "player_id").equals(old.sort("team_id", "player_id"))
+
+
 def test_ambiguous_or_missing_sides_keep_original_keys(feeds):
     ours, players = b.src.ncaa_baseball_box(feeds[0])
     box, official = b.src.ncaa_baseball_official_box(feeds[1])

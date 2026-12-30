@@ -222,7 +222,7 @@ def nhl_web_pbp_to_microstat(
 
     Raises:
         ValueError: With ``require_final``, a payload's game is not final; or a
-            payload's ``id`` is not an integer.
+            payload's ``id`` is not an integer, or two nonempty payloads share a game ID.
 
     Example:
         Quick start::
@@ -241,7 +241,18 @@ def nhl_web_pbp_to_microstat(
     .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
     items = [payloads] if isinstance(payloads, Mapping) else list(payloads)
-    frames = [_convert_one(p, require_final=require_final) for p in items]
+    # A second payload would restart event_idx at zero for the same game,
+    # attaching two sets of players to a single event key.
+    seen: set[str] = set()
+    frames = []
+    for payload in items:
+        frame = _convert_one(payload, require_final=require_final)
+        if frame.height:
+            game_id = frame["game_id"][0]
+            if game_id in seen:
+                raise ValueError(f"duplicate game payload: {game_id}")
+            seen.add(game_id)
+        frames.append(frame)
     out = pl.concat(frames, how="vertical") if frames else pl.DataFrame(schema=MICROSTAT_PBP_SCHEMA)
     return out.to_pandas() if return_as_pandas else out
 
@@ -289,7 +300,7 @@ def nhl_microstat_pbp(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per play across the games, in the order the ids were given.
+        One row per play across the games, in order of first appearance of each game ID.
         Same columns as :func:`nhl_web_pbp_to_microstat`.
 
         |col_name                 |type    |
@@ -342,7 +353,7 @@ def nhl_microstat_pbp(
     """
     from sportsdataverse.nhl.nhl_api_web import nhl_web_pbp
 
-    ids = [int(game_ids)] if isinstance(game_ids, (int, str)) else [int(g) for g in game_ids]
+    ids = [int(game_ids)] if isinstance(game_ids, (int, str)) else list(dict.fromkeys(int(g) for g in game_ids))
     # Convert each game as it arrives, so a season never holds every raw payload at once.
     frames = []
     for i, gid in enumerate(ids):

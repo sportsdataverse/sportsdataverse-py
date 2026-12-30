@@ -403,10 +403,11 @@ def build_design(stints: pl.DataFrame) -> tuple[sp.csr_matrix, np.ndarray, np.nd
     if stints.height == 0:
         return sp.csr_matrix((0, 0)), np.array([]), np.array([]), []
 
+    # CSR construction sums repeated coordinates. Membership is binary on each side.
+    stints = stints.with_columns(pl.col("home_ids", "away_ids").list.drop_nulls().list.unique())
     all_players: set[int] = set()
     for col in ("home_ids", "away_ids"):
-        for lst in stints[col].to_list():
-            all_players.update(lst or [])
+        all_players.update(stints[col].explode().drop_nulls().to_list())
     player_index = sorted(all_players)
     pos = {p: i for i, p in enumerate(player_index)}
     n = len(player_index)

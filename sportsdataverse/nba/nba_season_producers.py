@@ -188,7 +188,6 @@ def _season_stint(cat: dict, season_int: int) -> dict | None:
 def _category_rows(
     cat: dict, chosen: dict, ident: dict, season_int: int, athlete_id: int | str
 ) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
     stats = chosen.get("stats")
     if not stats:
         return []
@@ -209,27 +208,26 @@ def _category_rows(
     team_id = stint_team_id if stint_team_id is not None else ident.get("team_id")
     team_slug = _rel_chr(chosen.get("teamSlug"))
 
-    for i in range(n):
-        rows.append(
-            {
-                "season": season_int,
-                "athlete_id": _rel_int(athlete_id),
-                "athlete_display_name": ident.get("display_name"),
-                "athlete_position_abbreviation": ident.get("position_abbreviation"),
-                "athlete_jersey": ident.get("jersey"),
-                "team_id": team_id,
-                "team_slug": team_slug,
-                "team_display_name": ident.get("team_display_name"),
-                "category": cat_name,
-                "stat_label": labels[i],
-                "stat_name": names[i],
-                "stat_display_name": display_names[i],
-                "stat_description": descriptions[i],
-                "display_value": vals[i],
-                "value": _to_num(vals[i]),
-            }
-        )
-    return rows
+    return [
+        {
+            "season": season_int,
+            "athlete_id": _rel_int(athlete_id),
+            "athlete_display_name": ident.get("display_name"),
+            "athlete_position_abbreviation": ident.get("position_abbreviation"),
+            "athlete_jersey": ident.get("jersey"),
+            "team_id": team_id,
+            "team_slug": team_slug,
+            "team_display_name": ident.get("team_display_name"),
+            "category": cat_name,
+            "stat_label": labels[i],
+            "stat_name": names[i],
+            "stat_display_name": display_names[i],
+            "stat_description": descriptions[i],
+            "display_value": vals[i],
+            "value": _to_num(vals[i]),
+        }
+        for i in range(n)
+    ]
 
 
 def helper_nba_player_season_stats(

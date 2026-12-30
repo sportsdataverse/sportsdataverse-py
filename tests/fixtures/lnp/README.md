@@ -9,9 +9,10 @@
 # LNP (Serie A2) fixtures: provenance
 
 Real pages of `https://www.legapallacanestro.com` and files of the feed its calendar loads
-(`https://lnpstat.domino.it/getstatisticsfiles`), all fetched live on **2026-12-26** (the four games marked with a date
-and their schedule file: **2026-12-27**), without a key and ten seconds apart. Gzipped. Pages are cut to the `main-container` block: head, site header and footer (menus, sponsors) and
-scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON files are untouched.
+(`https://lnpstat.domino.it/getstatisticsfiles`), all fetched live on **2026-12-26** (games marked with a date: on that
+day, those of **2026-12-27** with their schedule file; `archive_x0102_italega2_rounds.json`: **2026-12-29**), without a key and ten seconds apart. Gzipped. Pages are cut to the `main-container` block: head, site header and footer (menus, sponsors) and
+scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON files are untouched, except
+`archive_x0102_italega2_rounds.json`, which holds only the table rows of its pages.
 
 | File | Source | What |
 |---|---|---|
@@ -28,12 +29,14 @@ scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON fi
 | … `x1718_ita2_a_132` | `ita2_a` | 2026-12-27. The period line lost the first quarter and has a blank fourth row |
 | … `x1213_ita2_3564` | `italega2` | Plays without players or clock |
 | `box_x0102_italega2_1.html` | `/wp/match/italega2_1/italega2/x0102` | Oldest season with a box score |
+| `box_x0102_italega2_ply_4`, `…_11`, `…_13`, `…_17` | `/wp/match/<game>/italega2_ply/x0102` | Fetched 2026-12-30. Playoff games whose page prints one player's line twice, the second time without a name above both teams' totals. Cut to the game's header and box score; **the teams and players have made-up names and the logos are gone**, the numbers are the site's |
 | `box_not_played.html` | `/wp/match/ita2_570/ita2/x2627` | A game still to be played |
 | `plays_none_x1617.html` | `/wp/match/ita2_a_10000/ita2_a/x1617/play-by-play` | A game without plays |
 | `plays_none_x1415_ita2_ply.html` | a 2014-15 playoff game's `/play-by-play` | No plays, and the final score where the periods should be |
 | `plays_no_game.html` | a 2008-09 `/play-by-play` address with an id that does not exist | The site's empty game page |
 | `archive.html` | `/serie/1/archivio-storico` | The archive form and its season menu |
 | `archive_x0102_italega2_1`, `archive_x0304_italega2_1`, `archive_x2425_ita2_1` | the same form, POST, round 1 | Round lists; 2003-04 is empty |
+| `archive_x0102_italega2_rounds.json` | the same form, POST, rounds 1 to 25 and 30 | 2026-12-29. Only the table rows, by round. Round 25 is empty; its games are under round 23. Rounds 26 to 29 were not fetched, the test makes them up |
 | `archive_x0203_italega2_all` | the same form, POST | A season listed in one table |
 | `archive_x1415_ita2_ply_first`, `…_finale-5`, `…_refused` | the same form, POST | Playoffs: first page, a named round, and the same round asked without `form_build_id` (wrong games) |
 | `archive_x2324_ita2_clock_all` | the same form, POST | The clock rounds, in one table; the feed has no file for them |

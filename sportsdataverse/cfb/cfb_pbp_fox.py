@@ -183,6 +183,11 @@ def _espn_type_text(play: dict[str, Any], parsed: dict[str, Any]) -> str:
     kick = _kick_type_text(evs, desc, td)
     if kick:
         return kick
+    return _scrimmage_type_text(evs, desc, td)
+
+
+def _scrimmage_type_text(evs: set[str], desc: str, td: bool) -> str:
+    """Retain event priority when a scrimmage play carries multiple Fox tags."""
     if "INC" in evs:
         return "Pass Incompletion"
     if "PASS" in evs:
@@ -195,7 +200,11 @@ def _espn_type_text(play: dict[str, Any], parsed: dict[str, Any]) -> str:
 
 
 def _period_num(s: str | None) -> int | None:
-    return {"1ST": 1, "2ND": 2, "3RD": 3, "4TH": 4, "OT": 5}.get((s or "").upper().strip())
+    label = (s or "").upper().strip()
+    overtime = re.fullmatch(r"([1-9][0-9]*)?\s*OT", label)
+    if overtime:
+        return 4 + int(overtime.group(1) or 1)
+    return {"1ST": 1, "2ND": 2, "3RD": 3, "4TH": 4}.get(label)
 
 
 def _abbr(team: dict[str, Any]) -> str:

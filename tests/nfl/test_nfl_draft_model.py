@@ -127,7 +127,7 @@ def test_oracle_draft_model_vs_realized_and_pick():
     TRAIN-ONLY median imputation of missing measurables (oracle-gate-review
     finding #4); pool the five holdout classes (n=1269). Observed 2026-07-08
     with DEFAULT_LAM=100 (selected on inner classes 2008-2014, see
-    dev/nfl_projection/fit_draft_lambda.py): ours 0.5872 vs pick-only 0.5865;
+    tools/models/nfl_projection/fit_constants.py): ours 0.5872 vs pick-only 0.5865;
     hit calibration max decile gap 0.0797 (gate 0.10). Floors set from observed
     values rounded down. Realized `car_av` is nflverse `w_av` (see fixture
     README); labels are career-to-capture-date AV, the conventional maturity

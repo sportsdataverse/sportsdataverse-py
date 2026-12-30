@@ -141,6 +141,11 @@ def test_symbol_only_headers_are_not_mistaken_for_rank_columns():
     assert _dedupe_headers(cleaned) == cleaned
 
 
+def test_repeated_metric_preserves_the_rank_pair_and_explicit_suffix():
+    names = ["adj_o", "", "adj_o", "", "adj_o_2"]
+    assert _dedupe_headers(names) == ["adj_o", "adj_o_rk", "adj_o_3", "adj_o_3_rk", "adj_o_2"]
+
+
 def test_dedupe_headers_never_collides():
     out = _dedupe_headers(["x", "x", "x", ""])
     assert len(set(out)) == len(out)

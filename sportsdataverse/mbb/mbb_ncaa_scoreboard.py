@@ -256,6 +256,10 @@ def _scoreboard_game_ids(
             f"scoreboard game-id count mismatch: {len(game_ids)} /contests/ links "
             f"vs {n_assignable} assignable games — page layout drift?"
         )
+    # Doubleheaders can repeat both schools, but each contest has its own
+    # box. A repeated ID could otherwise silently merge two separate games.
+    if len(set(game_ids)) != len(game_ids):
+        raise ValueError("scoreboard repeats a contest ID across games")
     id_found: list[str | None] = [None] * len(away_scores)
     id_iter = iter(game_ids)
     for i, ok in enumerate(assignable):

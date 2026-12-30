@@ -825,9 +825,8 @@ def _entry_leverage(plays: pl.DataFrame, leverage: pl.DataFrame) -> pl.DataFrame
         # A table built before extra innings had their own cells pooled them with the 9th, whatever the game's length.
         key = [c for c in _WE_KEY if c != "scheduled_innings"]
         states = states.with_columns(pl.col("inning").clip(upper_bound=9).alias("inning_capped"))
-    return states.join(leverage.select(*key, "leverage_index"), on=key, how="left").select(
-        "game_pk", "entered", "leverage_index"
-    )
+    lookup = leverage.select(*key, "leverage_index").unique()
+    return states.join(lookup, on=key, how="left", validate="m:1").select("game_pk", "entered", "leverage_index")
 
 
 def _pitching(
@@ -848,7 +847,7 @@ def _pitching(
     me = ["season", "player_id"]
     lines = (
         games.join(behind, on=["game_pk", "team_id"], how="left")
-        .join(era, on=me, how="left")
+        .join(era.unique(), on=me, how="left", validate="m:1")
         .join(contact, on=["game_pk", "player_id"], how="left")
         .with_columns(
             (

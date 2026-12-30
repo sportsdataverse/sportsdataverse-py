@@ -108,7 +108,7 @@ def _resolve_cbs_game_id(
         hands the game to the next source.
     """
     home, away = _cbs_team(home_espn_team_id), _cbs_team(away_espn_team_id)
-    if not home or not away:
+    if not home or not away or home[0] == away[0]:
         return None, {"how": "unresolved", "enhanced": None, "weeks_tried": []}
     if int(season_type) == 3:
         segment, weeks = "postseason", list(_POSTSEASON_WEEKS)
@@ -126,6 +126,17 @@ def _resolve_cbs_game_id(
         transport=transport,
         **kwargs,
     )
+
+
+def _near_kickoff(value: Any, target: datetime) -> bool:
+    """Ignore broken card dates without losing other games on the scoreboard."""
+    text = str(value)
+    if not re.fullmatch(r"[0-9]{8}", text):
+        return False
+    try:
+        return abs((datetime.strptime(text, "%Y%m%d") - target).days) <= 3
+    except ValueError:
+        return False
 
 
 def _match_cbs_card(
@@ -153,18 +164,23 @@ def _match_cbs_card(
         The CBS game id, or None when either club has no CBS id or no single game matches.
     """
     home, away = _cbs_team(home_espn_team_id), _cbs_team(away_espn_team_id)
-    if not home or not away:
+    if not home or not away or home[0] == away[0]:
         return None
     pair = {str(home[0]), str(away[0])}
-    hits = [c for c in cards if {str(c.get("home_cbs_team_id")), str(c.get("away_cbs_team_id"))} == pair]
+    hits = [
+        c
+        for c in cards
+        if {str(c.get("home_cbs_team_id")), str(c.get("away_cbs_team_id"))} == pair
+        and re.fullmatch(r"[1-9][0-9]*", str(c.get("cbs_game_id")))
+    ]
     et_date = _et_date(kickoff_utc)
     if et_date:
         # A card a day or three off is still this game (no pair meets twice in a week). Further
         # off is a different meeting -- or ESPN's ghost row for a game it re-listed under a new
         # id when it was postponed (UCF-Tulane 2016, 28 days), which must not claim the id.
         target = datetime.strptime(et_date, "%Y%m%d")
-        near = [c for c in hits if abs((datetime.strptime(str(c.get("date")), "%Y%m%d") - target).days) <= 3]
-        hits = [c for c in near if c.get("date") == et_date] or near
+        near = [c for c in hits if _near_kickoff(c.get("date"), target)]
+        hits = [c for c in near if str(c.get("date")) == et_date] or near
     # One game can sit on two pages (FBS and FCS for a cross-division game): count ids, not cards.
     ids = {str(c["cbs_game_id"]) for c in hits}
     return ids.pop() if len(ids) == 1 else None
