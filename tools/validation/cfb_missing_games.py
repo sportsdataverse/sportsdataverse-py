@@ -139,12 +139,37 @@ def _early_endings(live: list[Row]) -> list[int]:
     )
 
 
+def _snap_conflicts(play: Row) -> list[str]:
+    """Check the recorded snap, leaving official totals and adjudication to the caller."""
+    kind = play["play_type"]
+    if play["no_play"] is not False or kind not in _SNAPS:
+        return []
+    issues = []
+    if type(play["down"]) is not int or not 1 <= play["down"] <= 4:
+        issues.append("invalid_snap_down")
+    if kind != "pass" and play.get("pass_complete") is True:
+        issues.append("completion_on_non_pass")
+    # Return and enforcement yardage need not describe the offensive action.
+    if play["penalty_flag"] is False and play["turnover_type"] is None:
+        yards = play.get("yards_gained")
+        if kind == "pass" and play.get("pass_complete") is False:
+            if type(yards) is int and yards != 0:
+                issues.append("incomplete_pass_yardage")
+            if play["is_touchdown"] is True:
+                issues.append("incomplete_pass_touchdown")
+        if kind == "sack" and type(yards) is int and yards > 0:
+            issues.append("positive_sack_yardage")
+    return issues
+
+
 def _drive_flags(drive: Row, rows: list[Row]) -> set[str]:
     """Check the independent drive summary, including kicks outside offensive totals."""
     live = [p for p in rows if p["no_play"] is False and p["play_type"] in _SNAPS]
     # NCAA counts field goals as plays, but excludes punts and conversions.
     count = sum(p["play_type"] != "punt" for p in live)
     flags = set()
+    for play in live:
+        flags.update(_snap_conflicts(play))
     if type(drive["n_plays"]) is not int or count != drive["n_plays"]:
         flags.add("drive_play_count")
     last = max(live, key=lambda p: p["play_number"], default={})
@@ -203,6 +228,11 @@ def _drive_evidence(drive: Row, rows: list[Row], issues: set[str]) -> Row:
         "flags": sorted(issues),
         "drive_starts": sorted(p["play_number"] for p in rows if p["play_type"] == "drive_start"),
         "early_endings": _early_endings([p for p in snaps if p["no_play"] is False]),
+        "snap_conflicts": [
+            {"play_number": p["play_number"], "issues": snap_issues}
+            for p in sorted(snaps, key=lambda row: row["play_number"])
+            if (snap_issues := _snap_conflicts(p))
+        ],
         "unknown_live_plays": sorted(p["play_number"] for p in snaps if type(p["no_play"]) is not bool),
         "last_snaps": [{k: p[k] for k in fields} for p in snaps if p["play_number"] == terminal],
     }
