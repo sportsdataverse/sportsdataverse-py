@@ -10,6 +10,8 @@ games read live (2026-12-27):
 * **Redraw.** ESPN adds substitutions late and rewrites or drops rows while a game runs, so there is no state to carry:
   every call works the whole game out again.
 * **Never a guess.** A stretch in which a side does not have exactly five on the floor is left out for that side.
+* **Players without a name.** About one game in 60 has a player ESPN lists with neither name nor id, nearly always on a
+  team outside Division I. He counts toward his side's five and has no rows; his four teammates keep theirs.
 * **Points** follow the shared crediting rule (:mod:`sportsdataverse._common.game_stints`): a free throw counts for the
   five on the floor at its foul, everything else for the five at the play.
 
@@ -84,16 +86,21 @@ def _game_rows(plays: pl.DataFrame, starters: dict[int, set[int]], regulation: i
     on = {home: set(starters.get(home, ())), away: set(starters.get(away, ()))}
     if home == away or any(len(five) != 5 for five in on.values()):
         return []
+    nameless = {home: 0, away: 0}  # how many of a side's five ESPN gives no id for
+    lost: set[int] = set()  # sides a nameless player left without having come on: which of the five it was is unknown
+    # into the second half without one substitution: ESPN didn't list them, and the starters would show all game
+    late = plays.filter(pl.col("period_number") > regulation // 2).height > 0
+    if late and plays.filter(pl.col("type_text") == "Substitution").height == 0:
+        return []
     period_seconds = (40 // regulation) * 60.0
     rows: list[dict[str, object]] = []
     period, clock = 0, 0.0
 
     def add(ran: float, home_pts: int, away_pts: int, free_throw: bool, foul: bool) -> None:
-        floor = {
-            slot: player
-            for slots, team in ((HOME_SLOTS, home), (AWAY_SLOTS, away))
-            for slot, player in zip(slots, sorted(on[team]) if len(on[team]) == 5 else [None] * 5, strict=True)
-        }
+        floor: dict[str, int | None] = {}
+        for slots, team in ((HOME_SLOTS, home), (AWAY_SLOTS, away)):
+            known = sorted(on[team]) if team not in lost and len(on[team]) + nameless[team] == 5 else []
+            floor |= dict(zip(slots, [*known, *[None] * (5 - len(known))], strict=True))
         rows.append(
             {
                 "season": first["season"],
@@ -130,11 +137,18 @@ def _game_rows(plays: pl.DataFrame, starters: dict[int, set[int]], regulation: i
         if kind == "Substitution":
             if ran > 0:
                 add(ran, 0, 0, False, False)
-            if team in on and who is not None:
-                if "subbing in" in text:
+            if team in on and "subbing in" in text:
+                if who is None:
+                    nameless[team] += 1
+                else:
                     on[team].add(who)
-                elif "subbing out" in text:
+            elif team in on and "subbing out" in text:
+                if who is not None:
                     on[team].discard(who)
+                elif nameless[team]:
+                    nameless[team] -= 1
+                else:
+                    lost.add(team)
             continue
         points = (p["score_value"] or 0) if p["scoring_play"] else 0
         add(ran, points if team == home else 0, points if team == away else 0, "FreeThrow" in kind, "Foul" in kind)
@@ -156,8 +170,8 @@ def live_stints(plays: pl.DataFrame, player_box: pl.DataFrame, *, regulation_per
     Returns:
         :data:`LIVE_STINTS_SCHEMA` rows sorted by game, team, player and stint. ``clock_in`` and ``clock_out`` are
         seconds left in the period. ``on_floor`` marks the stint a player is in at the latest play of a game that has no
-        "End Game" row yet. A game without five marked starters on both sides has no rows (before the tip, or a
-        season without the data).
+        "End Game" row yet. A game without five marked starters on both sides has no rows (before the tip), nor
+        does one in its second half without a single substitution (a season without the data).
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If either frame lacks a column the walk reads.
@@ -197,6 +211,8 @@ def live_stints(plays: pl.DataFrame, player_box: pl.DataFrame, *, regulation_per
                 pl.col("player_id").is_in(pl.col("_floor"))
                 & (pl.col("period") == pl.col("_period"))
                 & (pl.col("clock_out") == pl.col("_clock"))
+                # off and back on at one stoppage makes two stints that end there: he is in the later one
+                & (pl.int_range(pl.len()).reverse().over("game_id", "team_id", "player_id") == 0)
             ).fill_null(False)
         )
         # in and out at one stoppage is no stint; a player who has just come on is on the floor with no time yet

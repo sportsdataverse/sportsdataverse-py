@@ -52,8 +52,9 @@ def mbb_live_stints(
         ``opp_team_id``, ``athlete_id``, ``stint_number``, ``period``, ``clock_in`` and ``clock_out`` (seconds left in
         the period), ``seconds``, ``minutes``, ``pts``, ``opp_pts``, ``plus_minus`` and ``on_floor`` (the player is on
         now; false once the game has ended). A free throw counts for the five on the floor at its foul. No rows for a
-        game without five marked starters on both sides, or whose plays carry no substitutions before February 2025
-        (those games show the starters all game: check the season).
+        game without five marked starters on both sides, or whose plays list no substitution by the second half (most
+        games before February 2025). A player ESPN gives no name or id (about one game in 60, nearly always on a team
+        outside Division I) has no rows either; his teammates keep theirs.
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If either frame lacks a column the walk reads.

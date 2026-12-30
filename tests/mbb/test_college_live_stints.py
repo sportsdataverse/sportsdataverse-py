@@ -129,6 +129,15 @@ def test_a_player_who_has_just_come_on_is_on_the_floor(ucla):
     assert now.filter(pl.col("seconds") == 0).height > 0
 
 
+def test_a_game_whose_substitutions_espn_did_not_list_has_no_rows(ucla):
+    """Most games before February 2025: the starters would otherwise show all forty minutes. Before the second half a
+    game can really have none yet."""
+    none = ucla["plays"].filter(pl.col("type_text") != "Substitution")
+    assert mbb_live_stints(none, ucla["player_box"]).height == 0
+    early = mbb_live_stints(none.filter(pl.col("game_play_number") <= 20), ucla["player_box"])
+    assert early["on_floor"].sum() == 10
+
+
 def test_no_starters_no_rows(ucla):
     """Before the tip ESPN marks nobody, and the frames can be empty altogether."""
     unmarked = ucla["player_box"].with_columns(starter=pl.lit(False))
@@ -137,3 +146,51 @@ def test_no_starters_no_rows(ucla):
         assert out.height == 0 and out.schema == LIVE_STINTS_SCHEMA
     pandas = mbb_live_stints(**ucla, return_as_pandas=True)
     assert len(pandas) == mbb_live_stints(**ucla).height and str(pandas["athlete_id"].dtype) == "int64"
+
+
+def _last_batch(ucla, rows: list[tuple[int, str, str]]) -> pl.DataFrame:
+    """The live game with more rows at its last stoppage, copied from its own last substitution."""
+    plays = ucla["plays"].sort("game_play_number")
+    sub = plays.filter(pl.col("type_text") == "Substitution").tail(1)
+    end = plays["game_play_number"].max()
+    clock = plays.tail(1).select("period_number", "clock_minutes", "clock_seconds").row(0, named=True)
+    more = [
+        sub.with_columns(
+            pl.lit(end + i, dtype=plays.schema["game_play_number"]).alias("game_play_number"),
+            *(pl.lit(v, dtype=plays.schema[c]).alias(c) for c, v in clock.items()),
+            pl.lit(UCLA, dtype=plays.schema["team_id"]).alias("team_id"),
+            pl.lit(who, dtype=plays.schema["athlete_id_1"]).alias("athlete_id_1"),
+            pl.lit(kind).alias("type_text"),
+            pl.lit(text).alias("text"),
+        )
+        for i, (who, kind, text) in enumerate(rows, start=1)
+    ]
+    return pl.concat([plays, *more])
+
+
+def test_off_and_back_on_at_one_stoppage_is_one_place_on_the_floor(ucla):
+    """Offense for defense around a foul: the player's two stints both end at the stoppage, and he is on once."""
+    five = mbb_live_stints(**ucla).filter((pl.col("on_floor") == True) & (pl.col("team_id") == UCLA))["athlete_id"]
+    bench = ucla["player_box"].filter((pl.col("team_id") == UCLA) & ~pl.col("athlete_id").is_in(five.implode()))
+    a, b = five[0], int(bench["athlete_id"][0])
+    out, on = (("Substitution", f"X subbing {w} for UCLA") for w in ("out", "in"))
+    plays = _last_batch(ucla, [(a, *out), (b, *on), (a, "PersonalFoul", "Foul"), (b, *out), (a, *on)])
+    now = mbb_live_stints(plays, ucla["player_box"]).filter((pl.col("on_floor") == True) & (pl.col("team_id") == UCLA))
+    assert sorted(now["athlete_id"]) == sorted(five)
+
+
+def test_a_player_without_an_id_counts_and_has_no_rows(ucla):
+    """ESPN's nameless rows read "  subbing in for TEAM" with a null id. The four beside him keep their stints; when
+    one leaves who never came on, nobody can say which of the five he was, so the side is left out from there."""
+    whole = mbb_live_stints(**ucla)
+    five = whole.filter((pl.col("on_floor") == True) & (pl.col("team_id") == UCLA))["athlete_id"]
+    out, on = (("Substitution", f"  subbing {w} for UCLA") for w in ("out", "in"))
+
+    def ucla_now(rows):
+        live = mbb_live_stints(_last_batch(ucla, rows), ucla["player_box"]).filter(pl.col("on_floor") == True)
+        assert live.filter(pl.col("team_id") == SDSU).height == 5
+        return sorted(live.filter(pl.col("team_id") == UCLA)["athlete_id"])
+
+    assert ucla_now([(five[0], *out), (None, *on)]) == sorted(five[1:])
+    assert ucla_now([(five[0], *out), (None, *on), (None, *out), (five[0], *on)]) == sorted(five)
+    assert ucla_now([(None, *out), (None, *on)]) == []
