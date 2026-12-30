@@ -54,7 +54,9 @@ lnp_box_teams:
     team.
   minutes: Minutes played, rounded by the site to whole minutes; the players' sum
     on a team row.
-  offensive_efficiency: 'The site''s OER: points per possession used.'
+  offensive_efficiency: 'The site''s OER: points per possession used. Null in four
+    2001-02 playoff games, where the site adds one player''s line to both teams''
+    totals; the other totals of these games leave it out.'
   offensive_rebounds: Offensive rebounds.
   opponent: Name of the opponent.
   opponent_id: The site's team id of the opponent; null when an old page carries none.

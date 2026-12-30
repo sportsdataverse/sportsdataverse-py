@@ -867,6 +867,196 @@ def test_a_nameless_row_with_points_is_refused(site):
         pkg.lnp_box_players(season=2027, competition="ita2", game_id="ita2_565")
 
 
+#: The four playoff games of 2001-02 whose page prints one player's line twice: score, players a team, whose line.
+REPEATED = {
+    "4": ([91, 71], [10, 10], "Beta 10"),
+    "11": ([94, 59], [10, 10], "Beta 07"),
+    "13": ([84, 97], [8, 10], "Beta 07"),
+    "17": ([93, 79], [10, 10], "Beta 07"),
+}
+COUNTS = [i for i, (c, _d) in enumerate(P._BOX_ORDER) if c and c != "offensive_efficiency"]
+STEALS = [c for c, _d in P._BOX_ORDER].index("steals")
+Rows = List[List[str]]
+
+
+def _repeated(number: str) -> Tuple[str, str]:
+    return gen.text(f"box_x0102_italega2_ply_{number}.html"), f"/wp/match/italega2_ply_{number}/italega2_ply/x0102"
+
+
+def _retabled(html: str, change: Callable[[List[Rows], List[Rows]], None]) -> str:
+    """The page after ``change(names, lines)`` on both teams' rows, with the totals and the final score that fit them.
+
+    The row that was last, the one without a name, counts in the totals and not in the score, as on the real pages.
+    """
+    tables = [list(P._dom(html).findall("td", f"table-{side}")) for side in ("left", "right")]
+    names, lines = ([[P._texts(r) for r in P._rows_of(t)[2:-1]] for t in both] for both in tables)
+    copies = [team[-1] for team in names]
+    change(names, lines)
+    blocks, score = [], []
+    for who, rows, copy in zip(names, lines, copies):
+        totals = [str(sum(int(r[i]) for r in rows)) if i in COUNTS else "" for i in range(23)]
+        blocks += [[*who, ["", "", "Totali"]], [*rows, totals]]
+        score.append(sum(int(r[0]) for w, r in zip(who, rows) if w is not copy))
+
+    def body(found: "re.Match[str]") -> str:
+        rows = "".join(f"<tr>{''.join(f'<td>{c}</td>' for c in r)}</tr>" for r in blocks.pop(0))
+        return f"{found[1]}<tbody>{rows}</tbody>"
+
+    html = re.sub(r'(<td[^>]*class="table-(?:left|right)">.*?</thead>\s*)<tbody>.*?</tbody>', body, html, flags=re.S)
+    assert not blocks
+    return re.sub(r'(<span class="score[^>]*>)\d+', lambda m: f"{m[1]}{score.pop(0)}", html)
+
+
+@pytest.mark.parametrize("number", REPEATED)
+def test_a_players_line_that_stands_twice_counts_once(number):
+    html, path = _repeated(number)
+    raw = {"rows": P._match_page(html, path)}
+    score, sizes, name = REPEATED[number]
+    teams, players = P.parse_lnp_box_teams(raw), P.parse_lnp_box_players(raw)
+    assert teams["points"].to_list() == score and teams["minutes"].to_list() == [200, 200]
+    assert players["player_name"].null_count() == 0
+    assert players["team"].value_counts(sort=False).sort("team")["count"].to_list() == sizes
+    columns = [P._BOX_ORDER[i][0] for i in COUNTS]
+    assert (
+        players.group_by("team").agg(pl.col(columns).sum()).sort("team").rows() == teams.select("team", *columns).rows()
+    )
+    assert teams["offensive_efficiency"].null_count() == 2 and players["offensive_efficiency"].null_count() == 0
+
+    # the page itself: the line without a name is that player's, and the site's totals count it
+    lefts, rights = (list(P._dom(html).findall("td", f"table-{side}")) for side in ("left", "right"))
+    lines = {
+        P._texts(w)[2]: P._texts(s) for a, b in zip(lefts, rights) for w, s in zip(P._rows_of(a)[2:], P._rows_of(b)[2:])
+    }
+    assert lines[""] == lines[name] and int(lines["Totali"][0]) == score[1] + int(lines[name][0])
+
+
+def _nothing(names, lines):
+    pass
+
+
+def _near_copy(names, lines):
+    for rows in lines:
+        rows[-1][STEALS] = str(int(rows[-1][STEALS]) + 1)
+
+
+def _two_players(names, lines):
+    at = min(range(8), key=lambda i: int(lines[0][i][1]))
+    lines[0][at] = list(lines[0][-1])
+
+
+def _other_line_in_one_team(names, lines):
+    lines[1][-1] = list(lines[1][0])
+
+
+def _in_one_team_only(names, lines):
+    lines[1][-1] = ["0"] * 23
+
+
+def _of_the_team_line(names, lines):
+    names[1][lines[1].index(lines[1][-1])][2] = "Squadra"  # what the site calls a line no player is charged with
+
+
+def _with_a_number(names, lines):
+    for rows in names:
+        rows[-1][0] = "14"
+
+
+def _with_a_star(names, lines):
+    for rows in names:
+        rows[-1][1] = "*"
+
+
+def _not_the_last_row(names, lines):
+    names[1].insert(0, names[1].pop())
+    lines[1].insert(0, lines[1].pop())
+
+
+def test_the_rebuilt_page_reads_like_the_real_one():
+    for number in REPEATED:
+        html, path = _repeated(number)
+        assert P._match_page(_retabled(html, _nothing), path) == P._match_page(html, path)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        *(_near_copy, _two_players, _other_line_in_one_team, _in_one_team_only),
+        *(_with_a_number, _with_a_star, _not_the_last_row, _of_the_team_line),
+    ],
+)
+@pytest.mark.parametrize("number", REPEATED)
+def test_any_other_line_without_a_name_is_refused(number, change):
+    html, path = _repeated(number)
+    with pytest.raises(P._NotParsed, match="points and no name"):
+        P._match_page(_retabled(html, change), path)
+
+
+def test_a_line_below_the_totals_is_refused():
+    """The nameless line is the last but one in both tables, but no totals follow it."""
+    html, path = _repeated("17")
+    more = iter([["", "", "Zeta"], ["0"] * 23] * 2)
+
+    def below(found: "re.Match[str]") -> str:
+        line, totals = found[1], found[2]
+        return f"{totals}{line}<tr>{''.join(f'<td>{c}</td>' for c in next(more))}</tr></tbody>"
+
+    row = r"(<tr>(?:<td>[^<]*</td>)+</tr>)"
+    html, tables = re.subn(f"{row}{row}</tbody>", below, _retabled(html, _nothing))
+    assert tables == 4
+    with pytest.raises(P._NotParsed, match="points and no name"):
+        P._match_page(html, path)
+
+
+@pytest.mark.parametrize("column", COUNTS)
+@pytest.mark.parametrize("side", [0, 1])
+def test_a_repeated_line_must_fit_every_total(side, column):
+    html, path = _repeated("13")
+    total = f"<tr><td>{'114' if side else '101'}</td>"
+    head, start, rest = _retabled(html, _nothing).partition(total)
+    cells = [total[4:], *re.findall(r"<td>.*?</td>", rest)]
+    number = int(re.search(r"\d+", cells[column])[0])
+    cells[column] = f"<td>{number + 1}</td>"
+    broken = f"{head}<tr>{''.join(cells[:23])}{rest[rest.index('</tr>') :]}"
+    assert start and broken != html
+    with pytest.raises(P._NotParsed, match=f"the totals of {P._BOX_ORDER[column][0]} don't fit"):
+        P._match_page(broken, path)
+
+
+def test_a_player_without_a_name_is_refused():
+    """The shape of a 2014-15 page: a starter with a number and points, but no name. Refused, as it always was."""
+    html, path = _repeated("17")
+
+    def change(names, lines):
+        for rows in (names, lines):
+            for team in rows:
+                team.pop()
+        names[1][0][:] = ["14", "*", ""]
+        names[0].append(["", "", ""])
+        lines[0].append(["0"] * 23)
+        names[1].append(["", "", ""])
+        lines[1].append(["0"] * 23)
+
+    with pytest.raises(P._NotParsed, match="Beta: a box score row with points and no name"):
+        P._match_page(_retabled(html, change), path)
+
+
+@pytest.mark.parametrize("minutes", ["0", "1", "5"])
+def test_a_line_without_points_is_not_a_repeated_one(minutes):
+    """Old pages end both tables with a nameless row of zeros; a player without points can have the same line."""
+    html, path = _repeated("17")
+
+    def change(names, lines):
+        for rows in lines:
+            rows[-1] = ["0", minutes, *["0"] * 21]
+        names[0].insert(0, ["", "", "Alfa 00"])
+        lines[0].insert(0, list(lines[0][-1]))
+
+    html = _retabled(html, change).replace("<td></td></tr></tbody>", "<td>0.99</td></tr></tbody>")
+    sides = P._match_page(html, path)["sides"]
+    assert [s["totals"]["offensive_efficiency"] for s in sides] == ["0.99", "0.99"]
+    assert [s["totals"]["minutes"] for s in sides] == [str(200 + 2 * int(minutes)), str(200 + int(minutes))]
+
+
 def test_a_career_table_that_differs_from_its_menu(site):
     site(_broken("player_A53578", 'selected="selected">Serie A2 26/27', 'selected="selected">Serie A2 25/26'))
     with pytest.raises(AssetFetchError, match="career table and its menu differ"):

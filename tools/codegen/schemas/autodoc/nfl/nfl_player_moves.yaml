@@ -1,0 +1,45 @@
+schema: nfl_player_moves
+kind: dataframe
+columns:
+- name: transaction_date
+  type: date
+  description: ''
+- name: move
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: from_team_id
+  type: integer
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: gsis_id
+  type: character
+  description: ''
+- name: yahoo_player_id
+  type: character
+  description: ''
+- name: in_espn
+  type: logical
+  description: ''
+- name: in_yahoo
+  type: logical
+  description: ''
+- name: espn_text
+  type: character
+  description: ''
+- name: yahoo_text
+  type: character
+  description: ''
+- name: espn_transaction_key
+  type: character
+  description: ''
+- name: yahoo_transaction_key
+  type: character
+  description: ''

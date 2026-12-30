@@ -17768,12 +17768,30 @@
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'and "PAT blocked" in (prev.get("text") or "")'
-  mutant: 'and False'
-  test: tests/nfl/test_nfl_pbp_sweep_fixes.py
+  snippet: 'not in (1, 2, 3, 4):'
+  mutant: 'not in (1, 2):'
+  test: tests/nfl/test_nfl_pbp_sweep_fixes.py tests/nfl/test_nfl_legacy_spots.py
   expected: kill
   note: >-
-    The fourth-quarter defensive return must precede the kickoff.
+    A second-half score or defensive return must precede the kickoff.
+- id: nfl-goal-line-snap-spot
+  group: nfl-wpa-scores
+  finding: ACC-2026-0641
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'plays = _fill_goal_line_spot(_fill_midfield_spot(plays))'
+  mutant: 'plays = _fill_midfield_spot(plays)'
+  test: tests/nfl/test_nfl_legacy_spots.py -k goal_line
+  expected: kill
+  note: A snap "at PIT 0" starts where its own yardage says.
+- id: nfl-goal-line-snap-distance
+  group: nfl-wpa-scores
+  finding: ACC-2026-0641
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'to_go.alias("start.distance"),'
+  mutant: 'c("start.distance"),'
+  test: tests/nfl/test_nfl_legacy_spots.py -k goal_line
+  expected: kill
+  note: ESPN's "1st & Goal at PIT 0" was 1st and 10.
 - id: nfl-wpa-defensive-pat
   group: nfl-wpa-scores
   finding: lane-B-nfl-wpa-scores

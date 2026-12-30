@@ -1631,6 +1631,7 @@ categories:
       - sportsdataverse._crosswalk_basketball_sources
       - sportsdataverse.basketball.basketball_crosswalk
       - sportsdataverse.cfb.cfb_crosswalk
+      - sportsdataverse.nfl.nfl_player_moves
       - sportsdataverse.mbb.mbb_crosswalk
       - sportsdataverse.mbb.mbb_ncaa_espn_crosswalk
       - sportsdataverse.nba.nba_crosswalk

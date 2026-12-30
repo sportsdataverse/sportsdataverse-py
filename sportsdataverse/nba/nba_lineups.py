@@ -126,6 +126,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._basketball_untimed_overtime import has_untimed_overtime
 from sportsdataverse.nba.nba_pbp_constants import LINEUPS_SCHEMA
 
 logger = logging.getLogger(__name__)
@@ -601,6 +602,10 @@ def _elapsed_time(period: int, seconds_remaining: float, clock: tuple[int, float
 
     - Regulation: ``((period-1)*L + (L-sr))*10`` -- NBA ``L = 720``
     - Overtime (5-minute periods): ``(P*L + (period-P-1)*300 + (300-sr))*10``
+
+    The G League's 2:00 overtimes (2020-21 and 2021-22) take the same formula: its rotation
+    writes them as the last two minutes of a 5-minute one (a substitution with 24.4 s left in
+    the first overtime of 2022100419 is at 31556, not 29956).
     """
     n_periods, period_len = clock
     if period <= n_periods:
@@ -1276,10 +1281,15 @@ def _on_court_rotation_else_pbp(
     *period_boxscores* is called only then. When it returns any period's box score,
     the periods are seeded from those (:func:`players_on_court_from_quarter_boxscores`);
     without it, or when it returns none, from the play-by-play alone.
+
+    A G League game with an untimed overtime always takes the second way: a rotation
+    places players by time, and those plays have only an order.
     """
-    oc = players_on_court_from_rotation(
-        enhanced_pbp, rotation, home_team_id=home_team_id, away_team_id=away_team_id, league_id=league_id
-    )
+    oc = pl.DataFrame(schema=LINEUPS_SCHEMA)
+    if not has_untimed_overtime(enhanced_pbp):
+        oc = players_on_court_from_rotation(
+            enhanced_pbp, rotation, home_team_id=home_team_id, away_team_id=away_team_id, league_id=league_id
+        )
     if oc.is_empty() and not enhanced_pbp.is_empty():
         boxes = period_boxscores() if period_boxscores is not None else {}
         if boxes:

@@ -82,6 +82,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_mfb_schedule` | [ncaa_mfb_schedule](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_schedule) | — |
 | `load_ncaa_mfb_rosters` | [ncaa_mfb_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_rosters) | — |
 | `load_ncaa_mfb_teams` | [ncaa_mfb_teams](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_teams) | — |
+| `load_ncaa_mfb_player_crosswalk` | [ncaa_mfb_player_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_crosswalk) | — |
 | `load_ncaa_mfb_team_stats` | [ncaa_mfb_team_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_team_stats) | — |
 | `load_ncaa_mfb_player_stats` | [ncaa_mfb_player_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_stats) | — |
 | `load_ncaa_mfb_player_defense` | [ncaa_mfb_player_defense](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_defense) | — |
@@ -169,6 +170,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_mfb_schedule](loaders/ncaa.md#load_ncaa_mfb_schedule) | Release: ncaa_mfb_schedule · asset … |
 | [load_ncaa_mfb_rosters](loaders/ncaa.md#load_ncaa_mfb_rosters) | Release: ncaa_mfb_rosters · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_rosters/ncaa_mfb_rosters_{season}.parquet` |
 | [load_ncaa_mfb_teams](loaders/ncaa.md#load_ncaa_mfb_teams) | Release: ncaa_mfb_teams · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_teams/ncaa_mfb_teams_{season}.parquet` |
+| [load_ncaa_mfb_player_crosswalk](loaders/ncaa.md#load_ncaa_mfb_player_crosswalk) | Release: ncaa_mfb_player_crosswalk · asset … |
 | [load_ncaa_mfb_team_stats](loaders/ncaa.md#load_ncaa_mfb_team_stats) | Release: ncaa_mfb_team_stats · asset … |
 | [load_ncaa_mfb_player_stats](loaders/ncaa.md#load_ncaa_mfb_player_stats) | Release: ncaa_mfb_player_stats · asset … |
 | [load_ncaa_mfb_player_defense](loaders/ncaa.md#load_ncaa_mfb_player_defense) | Release: ncaa_mfb_player_defense · asset … |

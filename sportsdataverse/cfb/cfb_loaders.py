@@ -89,6 +89,7 @@ __all__ = [
     "load_ncaa_mfb_schedule",
     "load_ncaa_mfb_rosters",
     "load_ncaa_mfb_teams",
+    "load_ncaa_mfb_player_crosswalk",
     "load_ncaa_mfb_team_stats",
     "load_ncaa_mfb_player_stats",
     "load_ncaa_mfb_player_defense",
@@ -10360,6 +10361,69 @@ def load_ncaa_mfb_teams(seasons, return_as_pandas: bool = False):
         else _empty_from_schema("loader_schemas:load_ncaa_mfb_teams")
     )
     out = _type_untyped("loader_schemas:load_ncaa_mfb_teams", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_mfb_player_crosswalk(seasons, return_as_pandas: bool = False):
+    """Load ncaa_mfb_player_crosswalk (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_crosswalk
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2013).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name         |type   |
+        |:----------------|:------|
+        |ncaa_team_id     |String |
+        |team_name        |String |
+        |ncaa_player_id   |String |
+        |player_name      |String |
+        |jersey           |String |
+        |position         |String |
+        |espn_team_id     |Int64  |
+        |espn_athlete_id  |Int64  |
+        |match_method     |String |
+        |unmatched_reason |String |
+        |season           |Int64  |
+
+    Note:
+        One row per player on a stats.ncaa.org roster. A player no ESPN roster has keeps an empty espn_athlete_id, and unmatched_reason says why.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2013.
+
+    Example:
+        Quick start::
+
+            load_ncaa_mfb_player_crosswalk(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2013:
+            raise SeasonNotFoundError("season cannot be less than 2013")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_player_crosswalk/ncaa_mfb_player_crosswalk_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_ncaa_mfb_player_crosswalk: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_mfb_player_crosswalk")
+    )
+    out = _type_untyped("loader_schemas:load_ncaa_mfb_player_crosswalk", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

@@ -716,10 +716,11 @@ def _nfl_void_fumble() -> pl.Expr:
 
 
 def _appended_score_order(rows: list[dict]) -> dict[int, int]:
-    """Restore a first-half score or defensive PAT with a postgame id to its drive.
+    """Restore a score with a postgame id to its drive.
 
-    Require ESPN's drive and sequence orders to agree and the next play to
-    carry the same score. The id itself must be unused between its neighbors.
+    ESPN files a few touchdowns this way: Cobb's catch at 14:52 of the fourth quarter follows Chicago's
+    last snap by id (4005542074237), and Chicago was read as the offense. Require ESPN's drive and sequence orders to
+    agree and the next play to carry the same score. The id itself must be unused between its neighbors.
     """
     if len(rows) < 3 or (rows[-1].get("period") or {}).get("number", 0) < 4:
         return {}
@@ -727,16 +728,9 @@ def _appended_score_order(rows: list[dict]) -> dict[int, int]:
     play = rows[i]
     if not 0 < i < len(rows) - 1 or not play.get("scoringPlay"):
         return {}
-    prev, nxt = rows[i - 1], rows[i + 1]
-    # ESPN also filed a fourth-quarter defensive PAT after the game
-    # (4016718784272). Require the blocked kick on the same clock.
-    if (play.get("period") or {}).get("number") not in (1, 2) and not (
-        (play.get("text") or "").rstrip().endswith("Defensive PAT Conversion")
-        and "PAT blocked" in (prev.get("text") or "")
-        and prev.get("clock") == play.get("clock")
-        and prev.get("period") == play.get("period")
-    ):
+    if (play.get("period") or {}).get("number") not in (1, 2, 3, 4):
         return {}
+    prev, nxt = rows[i - 1], rows[i + 1]
     seq = [str(row.get("sequenceNumber")) for row in (prev, play, nxt)]
     if not all(v.isdecimal() for v in seq) or not int(seq[0]) < int(seq[1]) < int(seq[2]):
         return {}
@@ -3289,6 +3283,53 @@ def _fill_midfield_spot(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _fill_goal_line_spot(plays: pl.DataFrame) -> pl.DataFrame:
+    """Give a snap ESPN placed on a goal line ("1st & Goal at PIT 0") the spot its own yardage implies.
+
+    No snap starts there. Williams ran 3 yards to his own 27 on 3111060230003, from the 24, and Cobb's 3-yard catch for
+    a touchdown on 4005542074237 began at the 3. Read as they stand they cost -6.1 and 6.7 points of EPA. A run or pass
+    whose end is on the same team's side of the count starts that many yards back; an offensive touchdown starts as far
+    out as it gained. ESPN's distance is 0 on such a "& Goal" row, so it is read back from the next down.
+    """
+    if "start.possessionText" not in plays.columns:  # another feed adapted to this shape
+        return plays
+    c = pl.col
+    gained = c("statYardage")
+    on_the_line = (
+        c("start.down").is_between(1, 4)
+        & (c("start.yardsToEndzone") == 0)
+        & (c("start.yardLine") == 0)
+        & c("start.possessionText").cast(pl.String).str.ends_with(" 0")
+        & ~c("type.text").is_in([*kickoff_vec, *punt_vec, *clock_stoppage_vec])
+        & ~c("type.text").str.contains("(?i)field goal")
+    ).fill_null(False)
+    touchdown = c("type.text").is_in(["Passing Touchdown", "Rushing Touchdown"]) & c("scoringPlay")
+    stayed = ~c("scoringPlay") & (c("start.team.id") == c("end.team.id")) & c("end.yardsToEndzone").is_between(1, 99)
+    spot = pl.when(touchdown).then(gained).when(stayed).then(c("end.yardsToEndzone") + gained)
+    plays = plays.with_columns(_spot=pl.when(on_the_line).then(spot)).with_columns(
+        _spot=pl.when(c("_spot").is_between(1, 99)).then(c("_spot"))
+    )
+    next_down = (c("start.down").shift(-1) > c("start.down")) & (c("start.team.id").shift(-1) == c("start.team.id"))
+    to_go = (
+        pl.when(c("_spot").is_not_null() & (c("start.distance") == 0) & next_down)
+        .then(pl.min_horizontal(c("start.distance").shift(-1) + gained, "_spot"))
+        .otherwise(c("start.distance"))
+    )
+    # filled as _resolve_possession fills it next, so the two name the same offense
+    offense = c("start.team.id").fill_null(strategy="forward").cast(pl.Int64, strict=False)
+    home_offense = offense == c("homeTeamId").cast(pl.Int64, strict=False)
+    return plays.with_columns(
+        to_go.alias("start.distance"),
+        pl.coalesce("_spot", "start.yardsToEndzone").alias("start.yardsToEndzone"),
+        pl.when(c("_spot").is_null())
+        .then(c("start.yardLine"))
+        .when(home_offense)
+        .then(100 - c("_spot"))
+        .otherwise(c("_spot"))
+        .alias("start.yardLine"),
+    ).drop("_spot")
+
+
 def _punt_line_of_scrimmage(init: dict) -> pl.Expr:
     # a punt a penalty wiped out is one whatever ESPN typed it (4016718372494, its own 14 read as 14 from the goal)
     wiped_punt = pl.col("penalty_no_play") & pl.col("text").str.contains(r"(?i)\bpunts -?\d+ yards?")
@@ -4527,7 +4568,7 @@ class NFLPlayProcess:
             plays = _repair_legacy_drive_starts(plays)
         pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], plays)
 
-        plays = _fill_midfield_spot(plays)
+        plays = _fill_goal_line_spot(_fill_midfield_spot(plays))
         plays = _resolve_possession(plays, init)
         opening_kicker = _opening_kicker(plays)
         plays = _timeout_counts(plays, init, pbp_txt["timeouts"])
@@ -6530,7 +6571,7 @@ class NFLPlayProcess:
                 pl.col("text")
                 .str.replace("for a 1st", "")
                 .str.extract(r"(?i)for (.+)")
-                .str.extract(r"(\d+)")
+                .str.extract(r"(-?\d+)")
                 .cast(pl.Int32),
             )
             .otherwise(None),

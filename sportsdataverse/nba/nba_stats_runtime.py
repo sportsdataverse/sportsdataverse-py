@@ -220,11 +220,17 @@ def _curl_transport(
 
 
 def _normalize_game_id(clean: dict) -> None:
-    """Normalize whole-number exports without rounding or truncating a game ID."""
+    """Normalize whole-number exports without rounding or truncating a game ID.
+
+    A blank ``GameID`` is sent blank: on the season endpoints that can be narrowed to one game
+    (``leaguegamefinder``, ``shotchartdetail``, ...) it means "every game" and is the default.
+    """
     value = clean["GameID"]
     if isinstance(value, str):
         import re
 
+        if not value:
+            return
         match = re.fullmatch(r"([0-9]{1,10})(?:\.0+)?", value.strip())
         if not match:
             raise ValueError("GameID must be an integer of up to ten digits")
@@ -337,6 +343,7 @@ def _get(
         params: Query-string parameters. ``None`` values are stripped before the
             request.  ``GameID`` is zero-padded to 10 characters; a numeric id
             goes through ``int`` first (``22400001.0`` -> ``"0022400001"``).
+            A blank ``GameID`` ("every game") is sent blank.
         host: Target host, used only when *path* is a bare endpoint name.
             Defaults to ``"stats.nba.com"``.
         headers: HTTP headers dict.  Defaults to ``stats_headers(host)``.
