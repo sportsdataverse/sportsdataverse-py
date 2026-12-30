@@ -149,3 +149,38 @@ def test_partial_overtime_gap_and_missing_play_type_are_visible(overtime, tmp_pa
     assert not quality["no_valid_overtime_wp"]
     assert quality["examples"]["missing_overtime_wp"] == [{"game_id": "2024_01_LA_DET", "play_id": 4368}]
     assert _check_same(overtime.drop("play_type"), tmp_path)["quality"]["after"]["issues"]["overtime_play_type"] == 10
+
+
+@pytest.mark.parametrize(
+    ("field", "changed", "flag"),
+    [
+        ("season_type", "POST", "season_type"),
+        ("game_seconds_remaining", 601, "game_seconds_remaining"),
+        ("half_seconds_remaining", 900, "half_seconds_remaining"),
+        ("quarter_seconds_remaining", 601, "quarter_seconds_remaining"),
+        ("half_seconds_remaining", 599, "clock_disagreement"),
+    ],
+)
+def test_overtime_cannot_reuse_a_regulation_clock(overtime, tmp_path, field, changed, flag):
+    kickoff = overtime.filter(play_id=4285)
+    assert kickoff["half_seconds_remaining"].item() == kickoff["game_seconds_remaining"].item() == 600
+    damaged = kickoff.with_columns(pl.lit(changed).alias(field))
+    report = _check_same(damaged, tmp_path)
+    assert report["review_required"]
+    assert report["quality"]["after"]["issues"] == {flag: 1}
+
+
+def test_overtime_clock_absence_and_partial_projection(overtime, tmp_path):
+    kickoff = overtime.filter(play_id=4285)
+    projected = kickoff.drop("half_seconds_remaining")
+    assert not _check_same(projected, tmp_path)["review_required"]
+    report = _check_same(projected.drop("game_seconds_remaining"), tmp_path)
+    assert report["quality"]["after"]["issues"] == {"missing_overtime_clock": 1}
+
+
+def test_2024_wildcard_does_not_use_regular_season_classification(tmp_path):
+    game = pl.read_parquet(_ROOT / "nfl_model_pbp_2024.parquet").filter(game_id="2024_19_DEN_BUF").head(3)
+    assert game["season_type"].to_list() == ["POST"] * 3
+    assert not _check_same(game, tmp_path)["review_required"]
+    wrong = _check_same(game.with_columns(season_type=pl.lit("REG")), tmp_path)
+    assert wrong["quality"]["after"]["issues"] == {"season_type": 3}

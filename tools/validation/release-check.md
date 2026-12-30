@@ -104,3 +104,26 @@ lowercase commit hashes in `producer` and `library`, a `model` label (or
 JSON null), the `level` (`player` or `team`) and the list of `stats`.
 Order does not matter for statistics. Drift returns 1. A malformed or
 incomplete plan returns 2, keeping the individual receipt results visible.
+
+For independent replay, keep a separate copy of each original input
+under the report's `inputs/` directory. Name the files `baseline.parquet`,
+`candidate.parquet`, `official.parquet`, `finals.parquet` and, when used,
+`readback.parquet`, `expected_keys.parquet` and `team_totals.parquet`.
+The copies must preserve the original bytes. Keep the baseline distinct
+from the candidate, even if they currently contain identical data.
+
+```sh
+python -m tools.validation.release_bundle --expect mbb-2026 wbb-2026 \
+  --reports out/mbb out/wbb --plan plan.json --verify-inputs
+```
+
+The command reads local files only. It replays all supplied comparisons,
+including participant, team and final-game checks, and verifies the coverage
+files and review decision. A report without a readback remains under review.
+A legacy manifest without output hashes cannot support a verified replay.
+
+Use `impact` to inspect each dataset's baseline, candidate and readback
+separately. Finding rows may repeat for one game. The summary separates null
+game IDs, counts distinct supplied IDs, shows up to ten IDs in lexical order,
+and groups findings by kind and statistic. A null statistic denotes a
+structural finding. An empty impact object means no verified details.

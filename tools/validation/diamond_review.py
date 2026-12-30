@@ -23,6 +23,7 @@ from typing import Any
 import polars as pl
 
 from tools.validation.checks import boxscore_parity_mlb_milb as box
+from tools.validation.checks import boxscore_parity_sources as src
 
 _MLB = (*box.MLB_BATTING, "e")
 _SOURCES: dict[str, tuple[str, Callable[[dict[str, Any]], box.Lines], tuple[str, ...]]] = {
@@ -106,6 +107,58 @@ def _minor_schedule(game: dict, sport: int, pk: int | None, official: box.Lines)
             raise ValueError(f"{side}_runs")
 
 
+def _minor_plays(feed: dict) -> None:
+    """Require a complete ordered capture but allow extras and an unplayed final bottom half."""
+    live = feed["liveData"]
+    clubs = live["boxscore"]["teams"]
+    # The official team reader already rejects duplicates within one side.
+    players = {
+        side: {row["person"]["id"] for row in clubs[side]["players"].values() if row["stats"].get("batting")}
+        for side in ("home", "away")
+    }
+    if players["home"] & players["away"]:
+        raise ValueError("ambiguous_batter")
+    previous = -1
+    for i, play in enumerate(live["plays"]["allPlays"]):
+        about = play["about"]
+        index, inning, top = about["atBatIndex"], about["inning"], about["isTopInning"]
+        if type(index) is not int or index != i or about["isComplete"] is not True:
+            raise ValueError(f"incomplete_play_{i}")
+        if type(inning) is not int or inning <= 0 or type(top) is not bool:
+            raise ValueError(f"inning_{i}")
+        half = 2 * (inning - 1) + int(not top)
+        if half not in (previous, previous + 1):
+            raise ValueError(f"half_sequence_{i}")
+        previous = half
+        batter = play["matchup"]["batter"]["id"]
+        pitcher = play["matchup"]["pitcher"]["id"]
+        if type(pitcher) is not int or pitcher <= 0 or pitcher == batter:
+            raise ValueError(f"matchup_{i}")
+        batting_ids = players["away" if top else "home"]
+        actors = [batter, *(move["details"]["runner"]["id"] for move in play["runners"])]
+        if any(type(actor) is not int or actor not in batting_ids for actor in actors):
+            raise ValueError(f"batting_side_{i}")
+        rbi = play["result"]["rbi"]
+        if type(rbi) is not int or not 0 <= rbi <= 4:
+            raise ValueError(f"rbi_{i}")
+
+
+def _minor_batters(feed: dict) -> dict[str, Any]:
+    """Compare player credits directly. The same team total can hide a swapped hit."""
+    plays, official = src.mlb_box(feed)[0], src.mlb_official_box(feed)[0]
+    left, right = (
+        {(row["team_id"], row["player_id"]): row for row in frame.iter_rows(named=True)} for frame in (plays, official)
+    )
+    changes = []
+    for key in sorted(left.keys() | right.keys()):
+        for stat in box.MLB_BATTING:
+            actual = left.get(key, {}).get(stat)
+            expected = right.get(key, {}).get(stat)
+            if actual != expected:
+                changes.append((key, stat, actual, expected))
+    return {"paired": len(left.keys() & right.keys()), "differences": changes}
+
+
 def review(game: dict[str, Any], *, minor_sport: int | None = None) -> dict[str, Any]:
     """Report every required count, incomplete feed and disagreement by side."""
     lines: dict[str, box.Lines] = {}
@@ -141,6 +194,7 @@ def review(game: dict[str, Any], *, minor_sport: int | None = None) -> dict[str,
     if not isinstance(pk, int) or isinstance(pk, bool) or pk <= 0:
         failures["game_pk"] = "invalid"
         pk = None
+    batters = None
     if minor_sport is not None:
         try:
             _minor_schedule(game, minor_sport, pk, lines.get("official", {}))
@@ -148,6 +202,16 @@ def review(game: dict[str, Any], *, minor_sport: int | None = None) -> dict[str,
             failures["schedule"] = "incomplete"
         except ValueError as exc:
             failures["schedule"] = str(exc)
+        if "plays" in lines and "official" in lines:
+            try:
+                _minor_plays(game["mlb"])
+                batters = _minor_batters(game["mlb"])
+                if batters["differences"]:
+                    failures["batters"] = "different_credits"
+            except (KeyError, TypeError, AttributeError, OverflowError, pl.exceptions.PolarsError):
+                failures["minor_plays"] = "incomplete"
+            except ValueError as exc:
+                failures["minor_plays"] = str(exc)
     rows: list[dict[str, Any]] = []
     for side in ("away", "home"):
         for stat in _MLB:
@@ -164,6 +228,7 @@ def review(game: dict[str, Any], *, minor_sport: int | None = None) -> dict[str,
         "game_pk": pk,
         "scope": "minor_schedule_and_feed" if minor_sport is not None else "cross_provider",
         "minor_sport": minor_sport,
+        "minor_batters": batters,
         "statcast": statcast,
         "status": "review" if failures or unknown or conflicts else "clean",
         "missing_counts": unknown,
