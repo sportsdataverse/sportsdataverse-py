@@ -187,3 +187,20 @@ def test_no_content_and_null_listing_remain_distinct(monkeypatch, status):
     page["table"] = None
     _serve(monkeypatch, 200, json.dumps(page))
     assert rt._get(_TABLE_URL) == page
+
+
+@pytest.mark.parametrize("route, key, cap", [("all_sports", "sports", 2), ("lookuptable", "table", 5)])
+def test_free_key_truncation_warning_tracks_only_the_requested_listing(monkeypatch, route, key, cap):
+    import warnings
+
+    monkeypatch.delenv("THESPORTSDB_API_KEY", raising=False)
+    _answer(monkeypatch, _FIX / "free_key_123" / f"{route}.json")
+    url = _TABLE_URL.replace("lookuptable.php", route + ".php")
+    with pytest.warns(UserWarning, match=f"at most {cap} rows from {route}") as caught:
+        result = rt._get(url + "#results")
+    assert len(caught) == 1
+    assert len(result[key]) == cap
+    _answer(monkeypatch, _FIX / "lookupevent.json")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert len(rt._get(_TABLE_URL.replace("lookuptable", "lookupevent"))["events"]) == 1

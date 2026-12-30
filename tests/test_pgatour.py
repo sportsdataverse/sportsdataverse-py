@@ -504,3 +504,26 @@ def test_positional_rounds_keep_a_null_slot():
     assert P._rounds([{"score": "70"}, None, {"score": "72"}], "score") == {
         "round_1": 70, "round_2": None, "round_3": 72, "round_4": None,
     }  # fmt: skip
+
+
+def test_tee_groups_keep_round_hole_and_player_identity():
+    raw = _load("tee_times_R2026014.json")
+    times = P.parse_pgatour_tee_times(raw)
+    assert times.select("round_number", "group_number", "start_tee", "player_id").rows() == [
+        (rnd["roundInt"], group["groupNumber"], group["startTee"], str(player["id"]))
+        for rnd in raw["payload"]["rounds"]
+        for group in rnd["groups"]
+        for player in group["players"]
+    ]
+    assert times.n_unique(["round_number", "player_id"]) == times.height
+
+
+def test_unreadable_tee_time_payload_is_a_fetch_error():
+    raw = _load("tee_times_R2026014.json")
+    assert rt.decode_payload(raw) == raw
+    encoded = _compressed(raw["payload"])
+    assert rt.decode_payload(encoded)["payload"] == raw["payload"]
+    wire = base64.b64decode(encoded["payload"])
+    for damaged in (wire[:-5], wire[:10] + wire[11:]):
+        with pytest.raises(AssetFetchError, match="base64 gzip JSON"):
+            rt.decode_payload({**encoded, "payload": base64.b64encode(damaged).decode()})

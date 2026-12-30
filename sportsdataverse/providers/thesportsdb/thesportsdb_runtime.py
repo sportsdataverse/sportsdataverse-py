@@ -79,7 +79,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list:
     # An unknown id has a null collection *inside* an object. A scalar is not a listing.
     if not isinstance(body, (dict, list)):
         raise _AssetFetchError("Expected a TheSportsDB JSON object or array")
-    route = keyed.split("?", 1)[0].rsplit("/", 1)[-1]
+    route = keyed.partition("#")[0].partition("?")[0].rsplit("/", 1)[-1]
     cap = _FREE_KEY_CAPS.get(route)
     rows = body.get(cap[0]) if cap is not None and isinstance(body, dict) else None
     if cap is not None and key == FREE_TEST_KEY and isinstance(rows, list) and len(rows) >= cap[1]:
