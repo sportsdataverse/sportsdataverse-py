@@ -35,7 +35,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import polars as pl
 
-from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
+from sportsdataverse.nba.nba_loaders import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two_for_one_flags
 
 if TYPE_CHECKING or __package__:

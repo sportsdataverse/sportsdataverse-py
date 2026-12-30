@@ -61,13 +61,13 @@ import numpy as np
 import polars as pl
 from release_season import release_season
 
-from sportsdataverse.nba import load_nba_stats_possessions, load_nba_stats_schedules
+from sportsdataverse.nba.nba_loaders import load_nba_stats_possessions, load_nba_stats_schedules
 from sportsdataverse.nba.nba_possession_flags import (
     TWO_FOR_ONE_GO_FLOOR,
     TWO_FOR_ONE_SHOT_CLOCK,
     two_for_one_summary,
 )
-from sportsdataverse.wnba import load_wnba_stats_possessions, load_wnba_stats_schedules
+from sportsdataverse.wnba.wnba_loaders import load_wnba_stats_possessions, load_wnba_stats_schedules
 
 SEASONS = {"nba": range(1997, 2027), "wnba": range(2006, 2027)}
 POOL = range(2016, 2027)

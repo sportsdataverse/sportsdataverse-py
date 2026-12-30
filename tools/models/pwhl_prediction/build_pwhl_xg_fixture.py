@@ -29,6 +29,9 @@ game-dates per season (PWHL seasons have few dates).
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Literal
+
 import numpy as np
 import polars as pl
 from scipy.stats import norm
@@ -56,8 +59,13 @@ SEASONS = (2024, 2025, 2026)
 SD_FIT_SEASONS = (2025,)  # fit margin_sd here (xG model from 2024)
 HELD_OUT_SEASON = 2026  # gate scores here (xG model from 2024+2025)
 BURN_IN_DATES = 10
-METHODS = ("quality", "coords")
-_FITTERS = {"quality": fit_shot_quality_xg, "coords": fit_pwhl_coord_xg}
+_Method = Literal["quality", "coords"]
+_Model = PwhlCoordXGModel | ShotQualityXGModel
+METHODS: tuple[_Method, ...] = ("quality", "coords")
+_FITTERS: dict[_Method, Callable[[pl.DataFrame], _Model]] = {
+    "quality": fit_shot_quality_xg,
+    "coords": fit_pwhl_coord_xg,
+}
 
 
 def _load_all() -> dict[int, tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]]:
@@ -98,9 +106,7 @@ def _season_results(sched: pl.DataFrame, info: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _walk(
-    season: int, loaded: dict, model: PwhlCoordXGModel | ShotQualityXGModel, xg_method: str
-) -> tuple[pl.DataFrame, list[dict]]:
+def _walk(season: int, loaded: dict, model: _Model, xg_method: _Method) -> tuple[pl.DataFrame, list[dict]]:
     """As-of walk over `season` with a FIXED (leak-free) xG model.
 
     Returns (season game_rates, per-game records with exp_margin + outcome).

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sportsdataverse.mlb import load_mlb_statcast
+from sportsdataverse.mlb.mlb_loaders import load_mlb_statcast
 from sportsdataverse.mlb.mlb_expected_stats import _add_value_columns, build_outcome_grid
 from sportsdataverse.mlb.mlb_hitting_constants import filter_season_type
 
