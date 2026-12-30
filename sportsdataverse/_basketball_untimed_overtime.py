@@ -113,11 +113,11 @@ def _and_one_rows(rows: Sequence[dict[str, Any]]) -> set[int]:
 def set_untimed_clock(df: pl.DataFrame) -> pl.DataFrame:
     """Give a G League game's untimed periods a clock the event-order repairs can group plays by.
 
-    A fourth quarter or overtime whose plays are all at 0:00 gets :func:`working_clock`, in ``seconds_remaining`` and,
-    as text, in ``clock``; the feed's own ``clock`` waits in ``_feed_clock`` for :func:`restore_feed_clock`.
-    One that counts down from above its longest timed clock (12:00, 5:00) has its last clock taken off once its end row is in, so its
-    ``seconds_remaining`` is the time that was left to play; until then that is unknown, as with no clock.
-    Every other period, and every other league, is returned as it came.
+    A fourth quarter or overtime whose plays are all at 0:00 gets :func:`working_clock`, in ``seconds_remaining``
+    and, as text, in ``clock``; the feed's own ``clock`` waits in ``_feed_clock`` for :func:`restore_feed_clock`.
+    One that counts down from above its longest timed clock (12:00 or 5:00) has its last clock taken off once its
+    end row is in, so its ``seconds_remaining`` is the time that was left to play; until then that is unknown, as
+    with no clock. Every other period, and every other league, is returned as it came.
     """
     if not is_g_league_game(df["game_id"][0]):
         return df
