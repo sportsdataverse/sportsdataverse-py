@@ -13,6 +13,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import _NOTE_ONLY_RE, CFBPlayProcess
+from sportsdataverse.football.series import _new_possession
 
 pytestmark = [
     pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning"),
@@ -90,9 +91,14 @@ def test_a_kickoff_filed_before_its_touchdown_starts_nothing():
 
 
 def test_one_play_filed_under_the_other_team_does_not_split_a_series():
-    # a North Texas pass filed under Ball State, between North Texas plays
+    # ESPN files a North Texas pass under Ball State, between North Texas plays; the snap-side repair gives it back
     plays = _plays(292462050).sort("game_play_number")
     at = plays["id"].to_list().index(292462050181)
     row, last = plays.row(at, named=True), plays.row(at - 1, named=True)
-    assert row["pos_team"] != last["pos_team"]
+    assert row["pos_team"] == last["pos_team"] == 249
     assert row["series"] == last["series"]
+    # as ESPN files it, which is how a snap the repair can't prove stays: still one possession
+    as_filed = pl.when(pl.col("id") == 292462050181).then(pl.lit(2050)).otherwise(pl.col("pos_team"))
+    kickoff = pl.col("type.text").str.contains("(?i)kickoff")
+    opens = plays.with_columns(pos_team=as_filed).select(_new_possession(~kickoff, kickoff)).to_series()
+    assert opens[at - 1 : at + 2].to_list() == [False, False, False]

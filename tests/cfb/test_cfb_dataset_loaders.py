@@ -18,8 +18,8 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-import yaml
 
+from tests._codegen_yaml import read_yaml
 from tests.conftest import skip_if_no_live
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -46,12 +46,12 @@ _DATASET_LOADERS = {
 
 
 def _loaders() -> dict[str, dict]:
-    entries = yaml.safe_load(_RELEASES.read_text(encoding="utf-8"))["loaders"]
+    entries = read_yaml(_RELEASES)["loaders"]
     return {e["fn"]: e for e in entries}
 
 
 def _schemas() -> dict[str, list[dict]]:
-    return yaml.safe_load(_SCHEMAS.read_text(encoding="utf-8"))
+    return read_yaml(_SCHEMAS)
 
 
 @pytest.mark.parametrize("fn", sorted(_DATASET_LOADERS))

@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -76,11 +77,12 @@ def test_checkpoint_is_private_and_cannot_certify_completion(
     assert not (tmp_path / "inventory-other.json").exists()
 
 
-def test_capture_only_item_cannot_count_as_live(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
-    # Exercise the actual collected item rather than guessing from the test path.
-    monkeypatch.setattr(request.session, "items", [request.node])
+def test_capture_only_item_cannot_count_as_live(request: pytest.FixtureRequest):
+    # Exercise the actual collected item rather than guessing from the test path. Never replace the real
+    # session's items: a pytest-xdist worker reads them after each test and dies when its test is missing.
+    session = SimpleNamespace(items=[request.node])
     inventory = Inventory("reference")
-    inventory.pytest_collection_finish(request.session)
+    inventory.pytest_collection_finish(session)
     assert inventory.selected == [inventory.identity(request.node.nodeid)]
     assert inventory.live_ids == []
 
@@ -91,14 +93,14 @@ def test_collection_finish_respects_late_opt_in(request, monkeypatch, tmp_path):
 
     monkeypatch.chdir(tmp_path)
     item = pytest.Function.from_parent(request.node.parent, name=request.node.name, callobj=request.node.obj)
-    monkeypatch.setattr(request.session, "items", [item])
+    session = SimpleNamespace(items=[item], config=request.config)
     item.add_marker(pytest.mark.skipif(False, reason=skip_if_no_live.kwargs["reason"]))
     inventory = Inventory("other")
-    inventory.pytest_collection_finish(request.session)
+    inventory.pytest_collection_finish(session)
     assert not is_live(item) and inventory.live_ids == []
     item.add_marker(skip_if_no_live)
     assert is_live(item)
-    inventory.pytest_sessionfinish(request.session, 0)
+    inventory.pytest_sessionfinish(session, 0)
     report = json.loads(Path("inventory-other.json").read_bytes())
     assert not is_live(request.node)
     assert report["live_ids"] == inventory.selected

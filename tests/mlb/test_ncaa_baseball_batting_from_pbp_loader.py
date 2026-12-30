@@ -4,10 +4,10 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-import yaml
 
 from sportsdataverse.errors import SeasonNotFoundError
 from sportsdataverse.mlb import load_ncaa_baseball_player_batting_from_pbp, mlb_loaders
+from tests._codegen_yaml import read_yaml
 
 FN = "load_ncaa_baseball_player_batting_from_pbp"
 ASSET = "ncaa_baseball_player_batting_from_pbp_2023.parquet"
@@ -19,7 +19,7 @@ CODEGEN = Path(__file__).resolve().parents[2] / "tools" / "codegen"
 
 
 def _yaml(name: str) -> dict:
-    return yaml.safe_load((CODEGEN / name).read_text(encoding="utf-8"))
+    return read_yaml(CODEGEN / name)
 
 
 def test_declared_columns_are_the_published_ones_and_described():

@@ -20,6 +20,7 @@ from sportsdataverse.nba.nba_draft_model import _load_artifact
 from sportsdataverse.nba.nba_draft_model import _score as score_draft
 from sportsdataverse.nba.nba_rookie_projection import _load_rookie_artifact
 from sportsdataverse.nba.nba_rookie_projection import _score as score_rookie
+from tests._codegen_yaml import read_yaml
 from tools.models.nba_draft import capture_pick_corpus as cap
 from tools.models.nba_draft import regate_pick_curves as rg
 from tools.models.nba_draft.fit_pick_curve import OVERRIDE, apply_curve
@@ -178,12 +179,11 @@ def test_every_real_pick_gets_an_interval(corpus: pl.DataFrame) -> None:
 
 
 def _doc_texts() -> dict[str, str]:
-    import yaml
 
     from sportsdataverse.nba.nba_draft_model import nba_draft_model
     from sportsdataverse.nba.nba_rookie_projection import nba_rookie_projection
 
-    desc = yaml.safe_load(Path("tools/codegen/manual_column_descriptions.yaml").read_text(encoding="utf-8"))
+    desc = read_yaml(Path("tools/codegen/manual_column_descriptions.yaml"))
     prereg = Path(rg.PREREG).read_text(encoding="utf-8").partition("## Appended")[2]
     ledger = json.loads(Path("tools/models/model_ledger.json").read_text(encoding="utf-8"))
     rows = [r for r in ledger["models"] if r["league"] == "nba" and r["model"] in ("draft_value", "rookie_projection")]
