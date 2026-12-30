@@ -919,27 +919,56 @@ def _normalize_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
 _NOT_FROM_SCORES = ("adj_o", "adj_d", "adj_tempo", "raw_o", "raw_d", "adj_o_blend", "adj_d_blend")
 
 
-def _rank_teams(ratings: pl.DataFrame, tempo: pl.DataFrame, blend: pl.DataFrame, scored: list[int]) -> pl.DataFrame:
-    """Rank within each season and withhold metrics a score-only season cannot supply."""
+def _placed_teams(eff: pl.DataFrame, prior: pl.DataFrame) -> pl.DataFrame:
+    """Whether each (season, team)'s rating is on the league's scale: ``_placed`` for the raw one, ``_placed_blend``.
+
+    The schedule places a group of teams only through a chain of games to the rest. A team outside the season's
+    largest group is rated against its own opponents alone. A preseason prior on any team of the group places all of
+    it in the blend.
+    """
+    from sportsdataverse.mbb.mbb_adjustment_ledger import main_schedule_group
+
+    key = ["season", "team_id"]
+    teams = eff.select(key).unique(maintain_order=True)
+    main = main_schedule_group(eff).select(key).unique()
+    has_prior = prior.select(key).unique()
+    games = eff.select(*key, "opp_team_id")
+    anchored = pl.concat([main, has_prior.join(teams, on=key, how="semi")]).unique()
+    while True:  # an anchored team places its opponents, and they theirs
+        opponents = games.join(anchored, on=key, how="semi").select("season", team_id="opp_team_id")
+        grown = pl.concat([anchored, opponents]).unique()
+        if grown.height == anchored.height:
+            break
+        anchored = grown
+    return teams.join(main.with_columns(_placed=pl.lit(True)), on=key, how="left").join(
+        anchored.with_columns(_placed_blend=pl.lit(True)), on=key, how="left"
+    )
+
+
+def _rank_teams(
+    ratings: pl.DataFrame, tempo: pl.DataFrame, blend: pl.DataFrame, placed: pl.DataFrame, scored: list[int]
+) -> pl.DataFrame:
+    """Rank the placed teams within each season and withhold metrics a score-only season cannot supply."""
+
+    def rank(rating: str, on_scale: str) -> pl.Expr:
+        value = pl.when(pl.col(on_scale) == True).then(pl.col(rating))
+        return value.rank(method="dense", descending=True).over("season").cast(pl.Int64)
+
+    z = (pl.col("adj_em") - pl.col("adj_em").mean().over("season")) / pl.col("adj_em").std().over("season")
     return (
         ratings.join(tempo, on=["season", "team_id"], how="left")
         .join(blend, on=["season", "team_id"], how="left", validate="1:1")
+        .join(placed, on=["season", "team_id"], how="left", validate="1:1")
         .with_columns(
-            pl.col("adj_em_blend")
-            .rank(method="dense", descending=True)
-            .over("season")
-            .cast(pl.Int64)
-            .alias("rank_blend"),
-            pl.col("adj_em").rank(method="dense", descending=True).over("season").cast(pl.Int64).alias("rank"),
-            ((pl.col("adj_em") - pl.col("adj_em").mean().over("season")) / pl.col("adj_em").std().over("season")).alias(
-                "adj_em_z"
-            ),
+            rank("adj_em_blend", "_placed_blend").alias("rank_blend"),
+            rank("adj_em", "_placed").alias("rank"),
+            adj_em_z=z,
         )
         .with_columns(
             pl.when(pl.col("season").is_in(scored)).then(None).otherwise(pl.col(c)).alias(c) for c in _NOT_FROM_SCORES
         )
         .select(list(_RATINGS_SCHEMA))
-        .sort(["season", "rank"])
+        .sort("season", "rank", nulls_last=True)
     )
 
 
@@ -980,6 +1009,9 @@ def mbb_team_ratings(
         ``adj_o_blend, adj_d_blend, adj_em_blend, rank_blend`` (dense, on
         ``adj_em_blend``) and ``prior_games``. A season whose previous season is not
         released has no prior: ``prior_games`` 0 and the blend equals the raw rating.
+        ``rank`` is null for a team no chain of games links to the season's largest group of teams (two small
+        schools that met once), since its rating is not on the others' scale. ``rank_blend`` is null for it too,
+        unless a prior in its group places it. They sort last.
         Empty input returns that schema with zero rows.
 
     Raises:
@@ -1021,8 +1053,9 @@ def mbb_team_ratings(
             load_preseason_prior(int(s), raw_schedule.filter(pl.col("season") == s), league=league)
             for s in eff.get_column("season").unique().sort().to_list()
         ]
-        blend = _blend_ratings(eff, ratings, pl.concat(priors), league=league)
-        out = _rank_teams(ratings, tempo, blend, scored)
+        prior = pl.concat(priors)
+        blend = _blend_ratings(eff, ratings, prior, league=league)
+        out = _rank_teams(ratings, tempo, blend, _placed_teams(eff, prior), scored)
 
     return out.to_pandas() if return_as_pandas else out
 
