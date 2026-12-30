@@ -11,6 +11,7 @@ import argparse
 import gzip
 import json
 import zlib
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ import polars as pl
 from tools.validation.checks import boxscore_parity_mlb_milb as box
 
 _MLB = (*box.MLB_BATTING, "e")
-_SOURCES = {
+_SOURCES: dict[str, tuple[str, Callable[[dict[str, Any]], box.Lines], tuple[str, ...]]] = {
     "official": ("mlb", box.feed_box_lines, _MLB),
     "plays": ("mlb", box.feed_lines, _MLB),
     "espn": ("espn", box.espn_box_lines, tuple(box.ESPN_BATTING)),
