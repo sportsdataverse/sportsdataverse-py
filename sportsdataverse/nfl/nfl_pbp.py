@@ -9,6 +9,7 @@ import time
 import warnings
 from collections.abc import Iterator
 from functools import reduce
+from typing import Any
 from typing import Literal as _Literal
 from typing import overload as _overload
 from importlib.resources import files as _resource_files
@@ -120,8 +121,10 @@ from sportsdataverse.nfl.ep_wp import (
     _espn_wp_features,
     _load_model as _ep_wp_load_model,
     _models_strict,
+    _newest_live_play,
     _newest_play_flipped,
     _next_play,
+    _value_newest_score,
     _wp_dead_penalty,
     _wp_placeholder,
     calculate_epa,
@@ -3216,6 +3219,83 @@ def _end_clock_and_timeouts(plays: pl.DataFrame, opening_kicker: int | None) -> 
     )
 
 
+#: Fouls that replay the down when the offense commits them (Rule 14); a dead-ball foul or a loss of down doesn't.
+_NFL_REPLAY_FOUL = (
+    r"(?i)offensive holding|offensive pass interference|illegal (?:block|crackback|use of hands|shift|motion|formation)"
+    r"|ineligible downfield|chop block|clipping|tripping|low block"
+)
+#: Fouls on the defense that give no automatic first down.
+_NFL_NO_FIRST_DOWN_FOUL = r"(?i)offside|encroachment|neutral zone|delay of game|illegal (?:substitution|formation)|too many|12 on|running into"
+
+
+def _after_the_foul(row: dict[str, Any], team: str, yards: int) -> tuple[int, int, int]:
+    """Down, distance and spot after a snap whose one enforced foul ``team`` committed; ESPN's where the text can't say.
+
+    A foul that replays the down, and any foul on a snap it wiped out, is counted from the snap's own down and line.
+    """
+    ends = row["end.down"], row["end.distance"], row["end.yardsToEndzone"]
+    offense = "home" if row["start.pos_team.id"] == row["homeTeamId"] else "away"
+    side = _nfl_side_of_abbrev(team, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
+    if side is None:
+        return ends
+    foul = next(
+        clause for _, clause in _NFL_FOUL_CLAUSE_RE.findall(row["_standing"]) if _NFL_WALKED_OFF_RE.search(clause)
+    )
+    first_down = side != offense and not re.search(_NFL_NO_FIRST_DOWN_FOUL, foul)
+    if not row["penalty_no_play"] and not (side == offense and re.search(_NFL_REPLAY_FOUL, foul)):
+        return (1, 10, ends[2]) if first_down else ends
+    spot, marked = row["start.yardsToEndzone"], _NFL_ENFORCED_AT_RE.search(foul)
+    if marked:
+        line = int(marked[2])  # midfield has no team: "enforced at 50"
+        at = _nfl_side_of_abbrev(marked[1], row["homeTeamAbbrev"], row["awayTeamAbbrev"]) if line != 50 else offense
+        spot = spot if at is None else 100 - line if at == offense else line
+    spot += yards if side == offense else -yards
+    distance = row["start.distance"] + spot - row["start.yardsToEndzone"]
+    if not 1 <= spot <= 99:
+        return ends
+    return (1, 10, spot) if first_down or distance <= 0 else (row["start.down"], distance, spot)
+
+
+def _end_state_of_newest_play(plays: pl.DataFrame) -> pl.DataFrame:
+    """The down and distance after the newest play of a game in progress, where ESPN's own end is wrong.
+
+    Every other play ends where the next one starts (:func:`_end_state_from_next_play`), which hides two habits of
+    ESPN's ``end``: first and goal reads "1st & 10", and a play with a flag counts its down even when the foul
+    replays it or gives a first down, or the fouls offset. The spot of a replayed down is the one the foul's text gives.
+    """
+    stop = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+    live = plays.with_row_index("_i").filter(~stop)
+    if live.is_empty() or live["status_type_completed"][-1] is True:
+        return plays
+    row = live.with_columns(_standing=_nfl_standing_text()).row(-1, named=True)
+    down, distance, spot = row["end.down"], row["end.distance"], row["end.yardsToEndzone"]
+    kept = row["start.pos_team.id"] == row["end.pos_team.id"] and not row["scoringPlay"]
+    if not kept or down not in (1, 2, 3, 4) or spot is None or not 1 <= spot <= 99:
+        return plays
+    fouls = _nfl_fouls_in_text(row["_standing"])
+    snap = row["type.text"] in [*normalplay, "Penalty"] and row["start.down"] in (1, 2, 3, 4)
+    if snap and row["penalty_no_play"] and not fouls and re.search(r"(?i)\boffsetting\b", row["_standing"]):
+        down, distance, spot = row["start.down"], row["start.distance"], row["start.yardsToEndzone"]
+    elif snap and len(fouls) == 1:
+        down, distance, spot = _after_the_foul(row, *fouls[0])
+    if down == 1 and distance is not None and distance >= 10:
+        distance = min(distance, spot)
+    here = pl.int_range(pl.len()) == row["_i"]
+    return plays.with_columns(
+        pl.when(here).then(down).otherwise(pl.col("end.down")).cast(plays.schema["end.down"]).alias("end.down"),
+        pl.when(here)
+        .then(distance)
+        .otherwise(pl.col("end.distance"))
+        .cast(plays.schema["end.distance"])
+        .alias("end.distance"),
+        pl.when(here)
+        .then(spot)
+        .otherwise(pl.col("end.yardsToEndzone"))
+        .cast(plays.schema["end.yardsToEndzone"])
+        .alias("end.yardsToEndzone"),
+    )
+
+
 def _repair_legacy_drive_starts(plays: pl.DataFrame) -> pl.DataFrame:
     """Recover the 2012 drive openers filed at the opponent's zero (not midfield).
 
@@ -3471,7 +3551,7 @@ def _field_position(plays: pl.DataFrame, init: dict) -> pl.DataFrame:
             .alias("end.yardsToEndzone"),
         )
     )
-    return plays.drop("_timeout_pool").pipe(_end_spot_from_next_snap)
+    return plays.drop("_timeout_pool").pipe(_end_spot_from_next_snap).pipe(_end_state_of_newest_play)
 
 
 def _scoring_play_types(plays: pl.DataFrame) -> pl.DataFrame:
@@ -6338,7 +6418,10 @@ class NFLPlayProcess:
                 .then(True)
                 .otherwise(False),
                 # --- Change of pos_team by lead('pos_team', 1)----
-                change_of_pos_team=pl.when(
+                # the newest play of a live game has no next one: ESPN's end team says who has the ball
+                change_of_pos_team=pl.when(_newest_live_play(play_df))
+                .then((pl.col("start.pos_team.id") != pl.col("end.pos_team.id")).fill_null(False))
+                .when(
                     (pl.col("pos_team") == pl.col("lead_pos_team")).and_(
                         ((pl.col("lead_play_type").is_in(["End Period", "End of Half"])) == False).or_(
                             pl.col("lead_play_type").is_null(),
@@ -7880,6 +7963,10 @@ class NFLPlayProcess:
         EP_start = np.clip(_probs_start @ _EP_POINT_VALUES, -10.0, 10.0)
 
         tb_fallback = (pl.col("kickoff_tb") == True) & ~pl.col("_kick_spot")  # R831-1: next snap wins
+        # live, no snap is there yet, but the text tells a landing-zone touchback: "Touchback to the SEA 20"
+        told_spot = pl.when(_newest_live_play(play_df)).then(
+            100 - pl.col("text").str.extract(r"(?i)touchback to the [a-z]{2,3} (\d{1,2})\b", 1).cast(pl.Int64)
+        )
         # a play that ends at :00 ends its half, unless a penalty wiped it out and another snap follows (4013261274615)
         snap = ~pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
         snaps_left = snap.cast(pl.Int32).cum_sum(reverse=True).over((pl.col("period") + 1) // 2) - snap
@@ -7923,7 +8010,9 @@ class NFLPlayProcess:
                 # set with the C-H5 rewrite): from 2024 a kick that lands in the landing zone and rolls
                 # into the end zone is a touchback at the 20, not the 30 / 35 (R831-1). The punt
                 # touchback below is the 20 in every season.
-                pl.when(tb_fallback)
+                pl.when(tb_fallback & told_spot.is_not_null())
+                .then(told_spot)
+                .when(tb_fallback)
                 .then(touchback_yardline_expr(pl.col("season")))  # EX-2.3-a: the EP_start_touchback spot
                 .otherwise(pl.col("end.yardsToEndzone"))
                 .alias("end.yardsToEndzone"),
@@ -8779,6 +8868,7 @@ class NFLPlayProcess:
             def_timeouts_col="end.defPosTeamTimeouts",
         )
         WP_end = _wp_model.predict(DMatrix(X_wp_end, feature_names=WP_SPREAD_FEATURES))
+        _value_newest_score(play_df, end_view["_end_team_score_diff"], WP_end, _wp_model)
         overtime = _espn_overtime(play_df, self.gameId)
         overtime_start = np.full(play_df.height, np.nan)
         if overtime.rows.size:
