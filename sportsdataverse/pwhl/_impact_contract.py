@@ -295,7 +295,10 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
 def _check_shot_alignment(on_net: pl.DataFrame, scored: pl.DataFrame) -> None:
     """Check the positional join before attaching xG to ordered events."""
     assert scored.height == on_net.height, f"pwhl_shot_xg scored {scored.height} of {on_net.height} shots"
-    for key in ("game_id", "player_id"):
+    # A single shooter can have consecutive attempts in the same game.
+    for key in ("game_id", "player_id", "team_id", "goalie_id", "sec_from_start"):
+        if key == "sec_from_start" and key not in on_net.columns:
+            continue
         aligned = on_net[key].cast(pl.Int64).eq_missing(scored[key].cast(pl.Int64)).all()
         assert aligned, f"pwhl_shot_xg rows are not in pbp order ({key})"
 
