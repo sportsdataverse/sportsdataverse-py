@@ -332,3 +332,13 @@ def test_live_competitions_table() -> None:
     comps = load_soccer_transfermarkt_competitions()
     assert dict(comps.schema) == tm._TABLES["competitions"]
     assert "GB1" in comps["competition_id"].to_list()
+
+
+def test_valuation_history_keeps_dates_club_moves_and_missing_competitions(served) -> None:
+    source = pl.read_csv(FIX / "player_valuations.csv", infer_schema=False)
+    keys = ["player_id", "date", "current_club_id"]
+    assert source.height == 194 and not source.select(keys).is_duplicated().any()
+    assert source.filter(pl.col("player_id") == "100131")["current_club_id"].n_unique() == 5
+    assert source["player_club_domestic_competition_id"].null_count() == 35
+    actual = load_soccer_transfermarkt_player_valuations()
+    assert actual.cast(pl.String).select(source.columns).equals(source)

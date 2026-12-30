@@ -181,6 +181,19 @@ def parse_espn_fantasy_season(raw: Mapping[str, Any]) -> FantasySeason:
         raise NoDataError("the ESPN league has no regular-season schedule yet")
 
     decided = {m["matchupPeriodId"] for m in matchups if m.get("winner") in ("HOME", "AWAY", "TIE")}
+    # Compare scores over complete weeks. A single final pairing must not turn
+    # the remaining live scores into observations or count a simulated week twice.
+    incomplete = {
+        m["matchupPeriodId"]
+        for m in matchups
+        if m.get("home")
+        and m.get("away")
+        and (
+            m.get("winner") not in ("HOME", "AWAY", "TIE")
+            or _points(m["home"].get("totalPoints")) is None
+            or _points(m["away"].get("totalPoints")) is None
+        )
+    }
     rows = []
     for m in matchups:
         week, winner = m["matchupPeriodId"], m.get("winner")
@@ -190,14 +203,8 @@ def parse_espn_fantasy_season(raw: Mapping[str, Any]) -> FantasySeason:
             if not m.get(side):
                 continue
             mine, theirs = m[side], m.get(other) or {}
-            final = week in decided
-            result = (
-                None
-                if not theirs or winner in (None, "UNDECIDED")
-                else 0.5
-                if winner == "TIE"
-                else float(winner == won)
-            )
+            final = week in decided and week not in incomplete
+            result = None if not theirs or not final else 0.5 if winner == "TIE" else float(winner == won)
             rows.append(
                 {
                     "week": week,

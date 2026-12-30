@@ -133,6 +133,14 @@ def test_five_man_units_match_stats_nba_lineups() -> None:
 @pytest.mark.parametrize("lg", list(LEAGUES))
 def test_two_and_three_man_units_are_ten_times_the_fives(lg: str) -> None:
     out = _built(lg)
+    # A pair or trio can recur in many fives. All appearances must land on one canonical key.
+    assert not out.select("season", "team_id", "n_players", "lineup_id").is_duplicated().any()
+    for size in (2, 3, 5):
+        group = out.filter(pl.col("n_players") == size)
+        players = group.select(f"player_{i}" for i in range(1, size + 1)).iter_rows()
+        for ids, key in zip(players, group["lineup_id"], strict=True):
+            assert len(set(ids)) == size
+            assert key == "-".join(map(str, sorted(ids)))
     cols = [*_TOTALS, *_NS, "tov_pct_n"]
     per = out.group_by("team_id", "n_players").agg(pl.col(cols).sum())
     fives = per.filter(pl.col("n_players") == 5).drop("n_players")

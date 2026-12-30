@@ -395,7 +395,8 @@ def soccer_wyscout_minutes(
     Args:
         matches: Wyscout matches as in the files ``matches_<competition>.json``.
         actions: The :func:`soccer_wyscout_spadl` actions of the same matches, which give the length of each period.
-            A match with no action there is left out.
+            A match with no action there is left out. Substitutions beyond the observed duration
+            do not add minutes or players.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -433,16 +434,20 @@ def soccer_wyscout_minutes(
         if game not in lengths:
             continue
         periods = lengths[game]
+        duration = sum(periods)
         for team in match["teamsData"].values():
             formation = team.get("formation") or {}
             lineup, bench = formation.get("lineup") or [], formation.get("bench") or []
-            off = {p["playerId"]: sum(periods) for p in lineup}
+            off = {p["playerId"]: duration for p in lineup}
             on = dict.fromkeys(off, 0)
             swaps = formation.get("substitutions") or []
             for swap in swaps if isinstance(swaps, list) else []:  # Wyscout writes "null" for none
                 minute = _expand(int(swap["minute"]), periods)
+                # A partial action feed can end before the substitutions in the match sheet.
+                if minute > duration:
+                    continue
                 off[swap["playerOut"]] = minute
-                on[swap["playerIn"]], off[swap["playerIn"]] = minute, sum(periods)
+                on[swap["playerIn"]], off[swap["playerIn"]] = minute, duration
             for p in [*lineup, *bench]:
                 if p["playerId"] in off and str(p.get("redCards") or "0") != "0":
                     off[p["playerId"]] = min(off[p["playerId"]], _expand(int(p["redCards"]), periods))

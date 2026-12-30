@@ -228,3 +228,38 @@ def test_punt_cannot_also_be_a_made_field_goal() -> None:
     assert punt["play_type"] == "punt"
     punt["fg_made"] = True
     assert "field_goal_conflict" in _compare(**capture)["flags"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "field", "value", "issue"),
+    [
+        ("rush", "down", True, "invalid_snap_down"),
+        ("rush", "down", 5, "invalid_snap_down"),
+        ("rush", "pass_complete", True, "completion_on_non_pass"),
+        ("pass", "yards_gained", -2, "incomplete_pass_yardage"),
+        ("pass", "is_touchdown", True, "incomplete_pass_touchdown"),
+        ("sack", "yards_gained", 1, "positive_sack_yardage"),
+    ],
+)
+def test_conflicting_live_snap_preserves_exact_coordinates(kind, field, value, issue):
+    capture = _capture()
+    play = next(
+        p
+        for p in capture["tables"]["pbp"]
+        if p["play_type"] == kind and not p["pass_complete"] and not p["turnover_type"] and p["no_play"] is False
+    )
+    play[field] = value
+    report = _compare(**capture)
+    assert issue in report["flags"]
+    drive = next(d for d in report["drive_issues"] if d["drive_number"] == play["drive_number"])
+    assert drive["snap_conflicts"] == [{"play_number": play["play_number"], "issues": [issue]}]
+
+
+def test_penalty_or_return_yards_are_not_observed_pass_gains():
+    capture = _capture()
+    for p in capture["tables"]["pbp"]:
+        if p["play_type"] == "pass" and not p["pass_complete"]:
+            p["yards_gained"] = 5
+            if p["turnover_type"] is None:
+                p["penalty_flag"] = True
+    assert "incomplete_pass_yardage" not in _compare(**capture)["flags"]

@@ -1,0 +1,6 @@
+game_id,season,home_team,away_team,status,completed,fbs_participant
+401628439,2024,Georgia,Georgia Tech,STATUS_FINAL,true,true
+401628504,2024,Ohio State,Iowa,STATUS_FINAL,true,true
+401628580,2024,Villanova,Youngstown State,,true,false
+401635537,2024,North Carolina,Charlotte,STATUS_FINAL,true,true
+401640992,2024,App State,Liberty,STATUS_CANCELED,false,true

@@ -540,14 +540,17 @@ havoc.sort("havoc_per_game_rank").select(
 
 ### cfb_playoff_seeds {#cfb_playoff_seeds}
 
-`cfb_playoff_seeds(standings: 'FrameLike', rankings: 'FrameLike | None' = None, playoff_seeds: 'int' = 12, *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
+`cfb_playoff_seeds(standings: 'FrameLike', rankings: 'FrameLike | None' = None, playoff_seeds: 'int | None' = None, *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
 
-Assign College Football Playoff seeds (12 teams, by season).
+Assign College Football Playoff seeds (12 teams, 24 from 2027), by season.
 
-Two selection rules, picked by `season`. The field is seeded straight by ranking order, except in 2024, when the
+The selection rules are picked by `season`. The field is seeded straight by ranking order, except in 2024, when the
 four highest-ranked conference champions took seeds 1 to 4 (and the first-round byes):
 
-* **2026+** (`season=None` or `>= 2026`, the current rule): the ACC,
+* **2027+** (`season >= 2027`): 24 teams. The ACC, Big Ten, Big 12 and SEC champions and the
+  highest-ranked team of the six conferences below are in; the other 19 are the highest-ranked teams
+  left. Notre Dame has no bid of its own.
+* **2026** (`season=None` or `2026`, the current rule): the ACC,
   Big Ten, Big 12 and SEC champions are in regardless of ranking; so is
   the highest-ranked team (champion or not) of the American, Conference
   USA, MAC, Mountain West, Pac-12 and Sun Belt; and Notre Dame (`"Notre Dame"` or
@@ -576,13 +579,16 @@ Notre Dame no bid. Both match Notre Dame as `"Notre Dame"` or
 Called on its own, this function cannot see a season: pass `season=` for standings of a pre-2026 season
 (`cfb_standings(..., playoff_seeds=...)` reads it from `season`-keyed games instead).
 
+The CFP has not said where an automatic qualifier ranked below the 24-team field is seeded. The 12-team
+rule is carried over: it takes the lowest seed.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `standings` | `FrameLike` |  | Output of `cfb_standings` (needs `sim`, `team`, `conference`, `conf_champ`, `win_pct`, `sov`, `sos`, `pd`). An optional `division` column (from `cfb_standings`' `teams`) restricts seeding to FBS: a row whose `division` is not `"FBS"` (any case, leading/trailing whitespace ignored) is never seeded; null stays eligible. |
 | `rankings` | `FrameLike \| None` | `None` | Optional frame with columns `team` and `rank` (1 = best). Unranked teams order after ranked ones by the fallback. With a `sim` column each simulation is seeded from its own rows (`sportsdataverse.cfb.cfb_committee_rankings` returns that shape), so every simulation needs some; leave the column out to use one ranking for all of them. |
-| `playoff_seeds` | `int` | `12` | Field size (default 12). Automatic qualifiers are capped at this size. |
+| `playoff_seeds` | `int \| None` | `None` | Field size. The default (`None`) follows `season`: 24 from 2027, 12 before it and with no season. Automatic qualifiers are capped at this size. |
 | `season` | `int \| None` | `None` | Season whose selection rule applies (default `None` = the current, 2026 rule). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -611,7 +617,7 @@ The standings frame with a `seed` column (Int64; null outside the field, includi
 | `sos` | Float64 | Strength of schedule, conference-REG-scoped (unlike nflseedR's overall version) - conference opponents' summed conference wins (ties half) over their summed conference games, one term per conference game played (pooled, as cfbseedR); 0.0 for independents. |
 | `conf_rank` | Int64 | Rank within the conference from the tiebreaker cascade (1 = best); null for independents. |
 | `conf_champ` | Boolean | Whether the team is its conference's champion - the CONF_CHAMP game winner when one was played, otherwise the conference's rank-1 team; always false for independents. |
-| `seed` | Int64 | College Football Playoff seed under the straight-seeding rule (1 = best); null for teams outside the field. From 2026 the ACC / Big Ten / Big 12 / SEC champions, the highest-ranked Group-of-6 team (champion or not) and a Notre Dame ranked within the field size are selected before at-large teams; before 2026, the five highest-ranked conference champions. Automatic qualifiers are capped at the field size. Always null for a non-FBS division. |
+| `seed` | Int64 | College Football Playoff seed under the straight-seeding rule (1 = best); null for teams outside the field. From 2026 the ACC / Big Ten / Big 12 / SEC champions and the highest-ranked Group-of-6 team (champion or not) are selected before at-large teams, and in 2026 alone so is a Notre Dame ranked within the field size; before 2026, the five highest-ranked conference champions. Automatic qualifiers are capped at the field size. Always null for a non-FBS division. |
 
 **Raises**
 
@@ -631,6 +637,10 @@ print(seeded.filter(pl.col("seed").is_not_null()))
 # The 2024-2025 rule (5 highest-ranked champions)
 
 seeded = cfb_playoff_seeds(st, rankings=ranks_df, season=2025)
+
+# The 24-team field of 2027
+
+seeded = cfb_playoff_seeds(st, rankings=ranks_df, season=2027)
 ```
 
 ### cfb_resume {#cfb_resume}
@@ -784,7 +794,7 @@ rp.sort("overall_returning", descending=True).head(10)
 
 ### cfb_season_odds {#cfb_season_odds}
 
-`cfb_season_odds(seasons: 'int | list[int]', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, playoff_seeds: 'int' = 12, seed: 'int' = 0, era: 'str' = 'modern', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`cfb_season_odds(seasons: 'int | list[int]', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, playoff_seeds: 'int | None' = None, seed: 'int' = 0, era: 'str' = 'modern', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Ratings-driven season Monte Carlo: conference / playoff / championship odds.
 
@@ -805,7 +815,7 @@ standings, the playoff field, or the output.
 | `seasons` | `int \| list[int]` |  | A single season (an `int`, or a one-element list). Multiple seasons raise `ValueError` -- the simulation engine is single-season. |
 | `as_of_date` | `date \| None` | `None` | Leakage boundary applied to BOTH the ratings vintage and the game set. Ratings are fit only on plays from games with `date < as_of_date` (`cfb_ratings.cfb_ratings`), and schedule results from `start_date` on/after `as_of_date` are masked so those games are simulated instead of replayed; masked postseason rows are dropped (the matchup is itself an outcome) and regenerated from each sim's own standings. `None` uses the full season as-is. |
 | `n_sims` | `int` | `10000` | Number of simulated seasons. |
-| `playoff_seeds` | `int` | `12` | CFP field size. |
+| `playoff_seeds` | `int \| None` | `None` | CFP field size. The default (`None`) follows the season: 24 from 2027, else 12. |
 | `seed` | `int` | `0` | RNG seed for reproducibility. |
 | `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`. |
 | `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |

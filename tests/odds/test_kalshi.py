@@ -134,3 +134,16 @@ def test_out_of_range_price_still_reaches_the_quote_guard():
     raw["orderbook_fp"]["yes_dollars"][0][0] = "-" + raw["orderbook_fp"]["yes_dollars"][0][0]
     with pytest.raises(ValueError, match="dollars"):
         kalshi_book_quotes(raw)
+
+
+def test_series_metadata_matches_both_individually_recorded_sports_scopes():
+    from sportsdataverse.odds.kalshi_parsers import parse_kalshi
+
+    raw = load("series-with-metadata")
+    details = [load("scope-" + name)["series"] for name in ("KXWNBADRAFTTOP5", "KXUCL1HSPREAD")]
+    keys = ["ticker", "title", "product_metadata_scope"]
+    expected = [(s["ticker"], s["title"], s["product_metadata"]["scope"]) for s in details]
+    assert parse_kalshi(raw).select(keys).rows() == expected
+    for detail, row in zip(details, expected, strict=True):
+        assert parse_kalshi({"series": detail}).select(keys).rows() == [row]
+    assert "product_metadata_scope" not in parse_kalshi(load("series")).columns

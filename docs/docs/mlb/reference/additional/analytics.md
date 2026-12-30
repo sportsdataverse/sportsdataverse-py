@@ -16,7 +16,9 @@ Consumes the output of `pitch_features`. Within each plate
 appearance (`game_pk`, `pitcher`, `at_bat_number`, sorted by
 `pitch_number`), adds `prev_pitch_type`/`prev_release_pos_x`/
 `prev_release_pos_z`/`prev_plate_x`/`prev_plate_z` via
-`shift(1)`. Within each game (`game_pk`, `pitcher`, sorted by
+`shift(1)`. A gap, a repeated pitch number on either side of a
+transition, or a batter change leaves these lags null. Workload
+features still count the input observations. Within each game (`game_pk`, `pitcher`, sorted by
 `at_bat_number` then `pitch_number`), adds `cum_pitches_game`
 (running pitch count), `batter_faced_index` (distinct-`at_bat_number`
 rank), and `times_through_order` (`min(3, (batter_faced_index-1)//9+1)`).

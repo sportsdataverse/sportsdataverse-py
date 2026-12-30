@@ -81,6 +81,7 @@ def add_series_data(
     normalplay: Collection[str],
     series_start: str | None = None,
     wiped_can_convert: bool = True,
+    penalty_awards: pl.Expr | None = None,
 ) -> pl.DataFrame:
     """Port of cfbfastR's series / first-down decomposition.
 
@@ -124,6 +125,8 @@ def add_series_data(
         series_start: Name of an extra Boolean column to emit, or None for none: ``new_series``'s rule with
             Timeout / End Period rows skipped (see :func:`_series_start`), for numbering series. ``new_series``
             itself stays R's.
+        penalty_awards: Rows whose foul gave the offense a first down that neither the text ("1st down") nor the
+            foul's name says, or None. College passes the 2004-13 feed's.
 
     Returns:
         ``play_df`` with the first-down and series-start columns described below.
@@ -151,7 +154,7 @@ def add_series_data(
 
     play_df = _conversion_events(play_df, penalty, normalplay, can_convert, end_rows)
     play_df = _earned_yards(play_df, normalplay, penalty, can_convert)
-    play_df = _earned_penalties(play_df, stands, end_rows)
+    play_df = _earned_penalties(play_df, stands, end_rows, penalty_awards)
     play_df = _half_history(play_df)
     play_df = _series_boundaries(play_df, to_ep)
     if series_start:
@@ -236,6 +239,7 @@ def _conversion_events(
 def _earned_yards(
     play_df: pl.DataFrame, normalplay: Collection[str], penalty: Collection[str], can_convert: pl.Expr
 ) -> pl.DataFrame:
+    ruling = pl.col("text").str.replace(r"(?is)\(original play:.*$", "")
     return play_df.with_columns(
         # --- Earned-first-down family (conversion-row, snap-attributed) ---
         # Unlike the series-start firstD_by_* family below (which flags
@@ -255,7 +259,9 @@ def _earned_yards(
             # the occasional goal-to-go TD the stat crew credited).
             # Penalty-involved rows are excluded here so accepted-penalty
             # conversions keep routing to the penalty bucket.
-            (pl.col("text").str.contains(r"(?i)\b1st down\b").fill_null(False))
+            # A review's reversed call is not the ruling: "for 4 yards ... CALL OVERTURNED. (Original
+            # Play: ... for 5 yards ..., 1ST DOWN)" is no first down (160 released plays, 2025-26).
+            (ruling.str.contains(r"(?i)\b1st down\b").fill_null(False))
             .and_(pl.col("text").str.contains("(?i)short of") == False)
             .and_(pl.col("text").str.contains("(?i)penalty") == False)
             .and_(
@@ -337,10 +343,13 @@ def _earned_yards(
     )
 
 
-def _earned_penalties(play_df: pl.DataFrame, stands: pl.Expr, end_rows: list[str]) -> pl.DataFrame:
+def _earned_penalties(
+    play_df: pl.DataFrame, stands: pl.Expr, end_rows: list[str], awards: pl.Expr | None = None
+) -> pl.DataFrame:
+    awarded = pl.lit(False) if awards is None else awards.fill_null(False)
     return play_df.with_columns(
         first_down_penalty=(
-            (pl.col("penalty_1st_conv") == True).or_(
+            ((pl.col("penalty_1st_conv") == True) | awarded).or_(
                 # accepted automatic-first-down foul by the DEFENSE whose
                 # text lacks the "1st down" phrase (era/vendor dependent).
                 # NCAA automatic-first-down fouls ONLY: DPI, roughing the

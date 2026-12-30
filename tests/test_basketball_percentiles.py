@@ -238,3 +238,13 @@ def test_every_possession_count_reads_the_repaired_2007_08_rebounds():
     sched = schedule.rename(names)
     eff = raw_game_efficiency(sched, box).select(pl.col("game_id").cast(pl.Int64), "poss")
     assert dict(eff.iter_rows()) == pytest.approx(dict(own.select("game_id", "poss").unique().iter_rows()))
+
+
+def test_sparse_ladders_survive_numpy_missing_values_and_ties(games):
+    # A float array round trip represents unreported stats as NaN instead of null.
+    source = games["wbb"]
+    replay = source.with_columns(pl.Series(m, source[m].to_numpy()) for m in TEAM_GAME_METRICS)
+    expected = basketball_percentiles(source)
+    assert expected["stl"].n_unique() < expected.height
+    assert expected["stl"].is_sorted()
+    assert basketball_percentiles(replay).equals(expected)

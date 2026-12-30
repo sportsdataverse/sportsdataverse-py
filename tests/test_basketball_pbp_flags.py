@@ -205,6 +205,22 @@ def test_wnba_2002_to_2012_text_forms(wnba_old: pl.DataFrame) -> None:
     assert blocked.height and blocked["is_blocked"].all() and blocked["is_block"].all()
 
 
+def test_personal_block_keeps_its_meaning_in_a_mixed_feed() -> None:
+    # The same provider label describes a blocked shot in WBB and a blocking foul in the WNBA.
+    rows = pl.concat(
+        [
+            pl.read_parquet(FIX / f"espn_{name}.parquet").filter(pl.col("type_text") == "PersonalBlock").head(1)
+            for name in ("wbb_pbp_2012", "wnba_pbp_2006_2015")
+        ],
+        how="diagonal_relaxed",
+    )
+    flags = espn_descriptor_flags(rows)
+    assert flags.select("game_id", "is_block", "is_foul", "foul_class").rows() == [
+        (313150009, True, False, None),
+        (400847198, False, True, "blocking"),
+    ]
+
+
 def test_wnba_personal_block_and_take_are_fouls(wnba_old: pl.DataFrame) -> None:
     rows = wnba_old.filter(pl.col("type_text").is_in(["PersonalBlock", "PersonalTake"]))
     assert set(rows["type_text"]) == {"PersonalBlock", "PersonalTake"}

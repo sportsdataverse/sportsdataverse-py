@@ -48,3 +48,29 @@ def test_schema_discrepancies_do_not_need_row_samples():
     del missing["sample"]
     with pytest.raises(ValueError, match="errors"):
         compare(data, after)
+
+
+@pytest.mark.parametrize("bad", [None, False, 0, 1, 3.5, 44331, float("inf"), float("nan"), "169"])
+def test_row_counts_bound_the_sample_and_cannot_exceed_the_release(bad):
+    data = json.loads(_FILE.read_bytes())
+    first = next(iter(next(iter(data.values()))["errors"].values()))
+    first["violations"] = bad
+    with pytest.raises(ValueError, match="errors"):
+        compare(data, data)
+
+
+@pytest.mark.parametrize(("field", "bad"), [("message", " "), ("sample", []), ("sample", [None]), ("sample", [{}])])
+def test_missing_row_evidence_cannot_pass_as_identical(field, bad):
+    data = json.loads(_FILE.read_bytes())
+    first = next(iter(next(iter(data.values()))["errors"].values()))
+    first[field] = bad
+    with pytest.raises(ValueError, match="errors"):
+        compare(data, data)
+
+
+def test_same_bytes_with_incompatible_row_counts_are_invalid():
+    data = json.loads(_FILE.read_bytes())
+    after = deepcopy(data)
+    next(iter(after.values()))["rows"] -= 1
+    with pytest.raises(ValueError, match="identical release bytes"):
+        compare(data, after)

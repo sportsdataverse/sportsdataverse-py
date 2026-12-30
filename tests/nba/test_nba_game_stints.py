@@ -168,6 +168,11 @@ def test_stint_possessions_follow_the_possession_s_own_ten(lg: str) -> None:
 def test_stints_are_ordered_runs_within_a_period(lg: str) -> None:
     stints = _stints(lg)
     assert (stints["clock_in"] >= stints["clock_out"]).all()
+    assert stints["seconds"].min() >= 0
+    # Clock counts down. A player's next entrance must follow the previous exit.
+    previous = pl.col("clock_out").shift().over(*KEY, "period", order_by="stint_number")
+    gaps = stints.select(previous - pl.col("clock_in")).to_series().drop_nulls()
+    assert gaps.len() > 0 and gaps.min() >= 0
     assert ((stints["clock_in"] - stints["clock_out"] - stints["seconds"]).abs() < 1e-6).all()
     numbered = stints.group_by(KEY).agg((pl.col("stint_number").sort() == pl.int_range(1, pl.len() + 1)).all())
     assert numbered["stint_number"].all()

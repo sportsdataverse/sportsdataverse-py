@@ -367,3 +367,42 @@ def test_live_games_and_public_league_directory():
     fba = games.filter(pl.col("game_abbrev") == "FBA").row(0, named=True)
     lobby = espn_fantasy_league_directory("fba", fba["current_season_id"])
     assert lobby.schema["league_id"] == pl.Int64
+
+
+def test_fba_boxscores_keep_scoring_period_team_and_lineup_identity():
+    raw = load("fba/league_mBoxscore.json")
+    frame = _p().parse_espn_fantasy_league_boxscores(raw)
+    expected = [
+        (
+            raw["scoringPeriodId"],
+            m["matchupPeriodId"],
+            m["id"],
+            side,
+            m[side]["teamId"],
+            e["playerId"],
+            e["lineupSlotId"],
+        )
+        for m in raw["schedule"]
+        for side in ("home", "away")
+        for e in m[side]["rosterForCurrentScoringPeriod"]["entries"]
+    ]
+    assert (
+        frame.select(
+            "scoring_period_id", "matchup_period_id", "matchup_id", "side", "team_id", "player_id", "lineup_slot_id"
+        ).rows()
+        == expected
+    )
+
+
+def test_fba_filter_requests_cannot_share_a_cached_body(fake):
+    from sportsdataverse.providers.espn_fantasy import espn_fantasy_players
+
+    players = load("fba/players.json")
+    calls = fake(players)
+    for row in players[:2]:
+        criteria = {"filterIds": {"value": [row["id"]]}}
+        espn_fantasy_players("fba", 2027, fantasy_filter=json.dumps(criteria), cache_ttl=3600, return_parsed=False)
+        assert json.loads(calls[-1]["headers"]["X-Fantasy-Filter"]) == criteria
+        assert calls[-1]["cache_ttl"] == 0
+        assert "X-Fantasy-Filter" not in calls[-1]["params"]
+    assert len(calls) == 2 and calls[0]["url"] == calls[1]["url"]

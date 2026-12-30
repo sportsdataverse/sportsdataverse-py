@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import polars as pl
@@ -73,6 +74,25 @@ def _unique(pairs: list[tuple[str, object]]) -> dict:
     return data
 
 
+def _valid_error(label: str, detail: dict, rows: int) -> bool:
+    """Keep dataset-level schema findings separate from sampled row violations."""
+    if not isinstance(label, str) or not isinstance(detail, dict) or not {"violations", "sample"} <= detail.keys():
+        return False
+    check, _, name = label.partition("/")
+    message = detail.get("message")
+    if not name.strip() or not isinstance(message, str) or not message.strip():
+        return False
+    count, sample = detail["violations"], detail["sample"]
+    if count is not None and not (type(count) is int or (type(count) is float and count.is_integer())):
+        return False
+    if sample is not None and (not isinstance(sample, list) or not all(isinstance(r, dict) and r for r in sample)):
+        return False
+    if check == "schema_contract":
+        # Missing columns have no row sample. The metric may count missing fields.
+        return count is None or count >= 0
+    return check == "definitional" and count is not None and sample is not None and 0 < len(sample) <= count <= rows
+
+
 def _validate_assets(assets: dict) -> None:
     if not isinstance(assets, dict) or not assets:
         raise ValueError("empty or invalid release snapshot")
@@ -89,18 +109,7 @@ def _validate_assets(assets: dict) -> None:
         if type(record.get("rows")) is not int or record["rows"] <= 0:
             raise ValueError(f"invalid row count for {key}")
         if not isinstance(record.get("errors"), dict) or any(
-            not label.strip()
-            or not isinstance(detail, dict)
-            or (
-                "sample" not in detail
-                or (
-                    not isinstance(detail["sample"], list)
-                    and not (label.startswith("schema_contract/") and detail["sample"] is None)
-                )
-            )
-            or not isinstance(detail.get("message"), str)
-            or "violations" not in detail
-            for label, detail in record["errors"].items()
+            not _valid_error(label, detail, record["rows"]) for label, detail in record["errors"].items()
         ):
             raise ValueError(f"invalid errors for {key}")
 
@@ -116,13 +125,15 @@ def compare(before: dict, after: dict) -> list[dict]:
             continue
         record = {"asset": key, "before": old and old["sha256"], "after": new and new["sha256"]}
         if not old or not new:
-            evidence = new if new else old
+            evidence = after[key] if new else before[key]
             changes.append(
                 dict(record, status="added" if new else "missing", rows=evidence["rows"], errors=evidence["errors"])
             )
             continue
         delta = new["rows"] - old["rows"]
         if old["sha256"] == new["sha256"]:
+            if delta:
+                raise ValueError(f"conflicting row counts for identical release bytes: {key}")
             status = "same bytes, different validation"
         elif delta < 0:
             status = "fewer rows, check coverage"
@@ -144,7 +155,7 @@ def _validate_college_keys(frame: pl.DataFrame, season: int) -> None:
     # A double cannot identify ESPN's 18-digit plays, even where it happens to be unique.
     for key in _PLAY_KEYS:
         ids = frame[key]
-        if not ids.dtype.is_integer() or ids.null_count() or ids.min() <= 0:
+        if not ids.dtype.is_integer() or ids.null_count() or (ids <= 0).any():
             raise ValueError(f"Missing or invalid CFB play key {key}")
     if frame.select(_PLAY_KEYS).is_duplicated().any():
         raise ValueError("Missing or duplicate CFB play key")
@@ -166,6 +177,28 @@ def _removed_evidence(frame: pl.DataFrame, removed: list[dict], columns: tuple[s
     return records
 
 
+def _game_coverage(before: pl.DataFrame, after: pl.DataFrame, shared: pl.DataFrame) -> list[dict]:
+    """Show only games with play turnover, including equal-size swaps."""
+    prior, current, retained = (Counter(frame["game_id"].to_list()) for frame in (before, after, shared))
+    changes = []
+    for game in sorted(prior.keys() | current.keys()):
+        removed, added = prior[game] - retained[game], current[game] - retained[game]
+        if not (removed or added):
+            continue
+        if game not in current:
+            status = "game_missing"
+        elif game not in prior:
+            status = "game_added"
+        elif not retained[game]:
+            status = "all_keys_replaced"
+        elif removed == added:
+            status = "equal_count_swap"
+        else:
+            status = "changed_count"
+        changes.append(dict(game_id=game, status=status, added=added, removed=removed, shared=retained[game]))
+    return changes
+
+
 def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> dict:
     """Report every changed CFB play and rule key, including rows beyond the sample."""
     from tools.validation.checks.definitional import RULES
@@ -184,6 +217,7 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
 
     old, new = shared(before, after), shared(after, before)
     changes = {}
+    transitions = {}
     dates = 0
     for column in old.columns:
         changed = old[column].ne_missing(new[column])
@@ -191,6 +225,9 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
             dates = int(changed.sum())
         elif changed.any():
             changes[column] = old.select(keys).filter(changed).to_dicts()
+            lost = int((changed & new[column].is_null()).sum())
+            filled = int((changed & old[column].is_null()).sum())
+            transitions[column] = {"lost": lost, "filled": filled, "edited": len(changes[column]) - lost - filled}
 
     rules = {}
     removed_evidence = {}
@@ -217,6 +254,8 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
         "added": differences(after, before),
         "removed": differences(before, after),
         "shared": old.height,
+        "game_coverage": _game_coverage(before, after, old),
+        "field_transitions": transitions,
         "scored_date_changes": dates,
         "changed_fields": changes,
         "rules": rules,
@@ -232,7 +271,7 @@ def _college_error_keys(root: Path, assets: dict) -> list[dict]:
     tag = RELEASES["cfb_model_pbp"][0]
     rules = {f"definitional/{r.name}": r for r in RULES["cfb_model_pbp"]}
     keys = _PLAY_KEYS
-    rows = []
+    rows: list[dict] = []
     for asset, record in sorted(assets.items()):
         if not record["errors"]:
             continue
@@ -271,7 +310,7 @@ def _college_details(changes: list[dict], original: Path, replacement: Path) -> 
             if hashlib.sha256(raw).hexdigest() != digest:
                 raise ValueError(f"CFB snapshot mismatch for {path}")
             frames.append(pl.read_parquet(raw))
-        change["plays"] = _college_plays(*frames, season=int(asset.stem[-4:]))
+        change["plays"] = _college_plays(frames[0], frames[1], season=int(asset.stem[-4:]))
 
 
 def main() -> None:
