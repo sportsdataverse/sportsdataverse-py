@@ -439,3 +439,26 @@ def test_f1_season_results_raises_on_an_empty_page_before_total(monkeypatch: pyt
     _season_pages(monkeypatch, limit=2, drop_from=2)
     with pytest.raises(AssetFetchError, match="offset 2 of"):
         laps_mod.f1_season_results(2024)
+
+
+@pytest.mark.parametrize("limit", ["0", 0, "-1", "unknown", 0.5, True])
+def test_invalid_lap_limit_never_repeats_or_rewinds(monkeypatch, limit):
+    page = _load("2024__1__laps")
+    page["MRData"]["limit"] = limit
+    rec = _Recorder(page)
+    monkeypatch.setattr(f1_mod, "_get", rec)
+    monkeypatch.setattr(laps_mod.time, "sleep", lambda _: pytest.fail("retried after a bad limit"))
+    with pytest.raises(AssetFetchError, match="invalid page limit at offset 0"):
+        laps_mod.f1_laps(2024, 1)
+    assert len(rec.calls) == 1
+
+
+def test_laps_preserve_every_driver_and_parent_key():
+    page = _load("2024__1__laps")
+    expected = [
+        (int(race["season"]), int(race["round"]), int(lap["number"]), t["driverId"], t["time"])
+        for race in page["MRData"]["RaceTable"]["Races"]
+        for lap in race["Laps"]
+        for t in lap["Timings"]
+    ]
+    assert parse_f1_mrdata(page).select("season", "round", "lap_number", "driver_id", "time").rows() == expected
