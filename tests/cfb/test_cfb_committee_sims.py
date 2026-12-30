@@ -283,11 +283,15 @@ def test_a_real_season_under_the_24_team_rules() -> None:
     titles = (
         played.filter(pl.col("game_type") == "CONF_CHAMP")
         .join(teams.select(pl.col("team").alias("home_team"), "conference"), on="home_team")
-        .group_by("conference")
+        .group_by("sim", "conference")
         .len()
     )
-    assert not set(titles["conference"]) & set(power)
-    assert titles["len"].unique().to_list() == [sims]  # every other conference still plays one
+    # each of the other six FBS conferences still plays one in every season
+    fbs = titles.filter(pl.col("conference").is_in(teams.filter(pl.col("division") == "FBS")["conference"].to_list()))
+    others = ["American Athletic", "Conference USA", "Mid-American", "Mountain West", "Pac-12", "Sun Belt"]
+    assert sorted(fbs["conference"].unique()) == others
+    assert fbs.height == len(others) * sims
+    assert titles["len"].unique().to_list() == [1]
     champs = st.filter(pl.col("conference").is_in(power) & pl.col("conf_champ"))
     assert champs.height == 4 * sims
     assert champs["conf_rank"].unique().to_list() == [1]
