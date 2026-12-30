@@ -111,11 +111,51 @@ def test_a_block_of_a_heave_is_the_one_player_of_that_name() -> None:
     keys = ("actionNumber", "actionType", "teamId", "personId", "playerName", "description")
     actions = [dict(zip(keys, row, strict=True)) for row in rows]
     assert play_roles(actions)["blockPersonId"].to_list() == [None, 1642264, None]
-    # a second Castle in the game: the name stays, the id does not
-    twin = {**actions[0], "actionNumber": 769, "teamId": 1610612745, "personId": 1}
-    roles = play_roles([twin, *actions])
-    assert roles.row(2, named=True)["blockPersonId"] is None
-    assert roles.row(2, named=True)["blockPlayerName"] == "Castle"
+
+
+def test_a_doubtful_row_of_a_real_game_gives_no_id() -> None:
+    """0022200001 with one of its own rows changed or repeated: the count of rows holds and no id is guessed."""
+    actions = _read(PLAYS["0022200001"])["game"]["actions"]
+    before = play_roles(actions)
+    shot = before["blockPersonId"].is_not_null().arg_true()[0]
+    number = actions[shot]["actionNumber"]
+    credit = next(i for i, a in enumerate(actions) if a["actionNumber"] == number and " BLOCK (" in a["description"])
+
+    def with_row(i: int, **changes: Any) -> pl.DataFrame:
+        return play_roles([*actions[:i], {**actions[i], **changes}, *actions[i + 1 :]])
+
+    # the block credited to the team, under the team's id
+    team = with_row(credit, personId=actions[credit]["teamId"], playerName="")
+    assert team["blockPersonId"][shot] is None and team["blockPlayerName"][shot] == before["blockPlayerName"][shot]
+    # one number on two block rows, then on two missed shots, points to no single play
+    for twice in (credit, shot):
+        roles = play_roles([*actions, actions[twice]])
+        assert roles.height == len(actions) + 1
+        assert roles["blockPersonId"][shot] is None and roles["blockPlayerName"][shot] is None
+
+
+def test_an_assist_needs_the_players_own_name() -> None:
+    """0021800143: "Kanter" is found by rows such as "Kanter REBOUND"; a longer surname or the shooter is not him."""
+    actions = _read(PLAYS["0021800143"])["game"]["actions"]
+    longer = [
+        {**a, "description": a["description"].replace("Kanter ", "Kanter Davis ", 1)} if a["personId"] == 202683 else a
+        for a in actions
+    ]
+    kanter = play_roles(longer).filter(pl.col("assistPlayerName") == "Kanter")
+    assert kanter["assistPersonId"].to_list() == [None] * 7
+    made = next(a for a in actions if a["actionType"] == "Made Shot" and " AST)" in a["description"])
+    own = {**made, "description": f"{made['playerName']} 2' Layup (2 PTS) ({made['playerName']} 1 AST)"}
+    assert play_roles([own])["assistPersonId"].to_list() == [None]
+
+
+def test_a_field_the_feed_sends_is_kept() -> None:
+    payload = _read(PLAYS["0022200001"])
+    game = payload["game"]
+    sent = {"game": {**game, "actions": [{**game["actions"][0], "blockPersonId": 7}, *game["actions"][1:]]}}
+    plays = parse_nba_stats_result_sets(sent)
+    assert plays.height == len(game["actions"])
+    assert plays["block_person_id"].drop_nulls().to_list() == [7]
+    assert plays["steal_person_id"].equals(parse_nba_stats_result_sets(payload)["steal_person_id"])
 
 
 def test_a_malformed_action_gives_no_role() -> None:

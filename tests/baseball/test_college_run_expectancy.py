@@ -374,6 +374,19 @@ def test_run_rule_drops_every_bottom_half_the_rule_can_end():
     assert dropped.equals(college_baseball_re24(league="college_softball", state=state.filter(~bottom_fifth)))
 
 
+def test_run_rule_drops_the_bottom_of_the_sixth_too():
+    """A whole seven-inning game: the bottoms of the 5th and 6th go, 8 of the 69 plate appearances kept before."""
+    with open("tests/fixtures/league_ports/college_softball_game_plays_regular_season.json") as f:
+        state = college_baseball_state(json.load(f), league="college_softball")
+    kept = [
+        college_baseball_re24(league="college_softball", state=state, run_rule=rule)["n"].sum()
+        for rule in (False, True)
+    ]
+    bottom = pl.col("half") == "bottom"
+    assert [state.filter(bottom, pl.col("inning") == i).height > 0 for i in (5, 6)] == [True, True]
+    assert kept == [69, 61]
+
+
 def test_run_rule_is_off_by_default():
     state = _run_rule_game()
     default = college_baseball_re24(league="college_softball", state=state)

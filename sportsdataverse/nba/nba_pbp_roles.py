@@ -43,6 +43,9 @@ _READ: dict[str, tuple[str, type[pl.DataType]]] = {
 #: names hold a bracket of their own ("(McCray, Nikki ( 1 AST)").
 _ASSIST = (r"\(\d+ PTS\) \((.+) \d+ AST\)", r"\(([^()]+?) \d+ AST\)")
 
+#: What follows the player's name on his own row of a common event: a shot's distance, a rebound, a free throw.
+_EVENT = r"^ (?:\d+' |REBOUND |BLOCK |STEAL |Free Throw )"
+
 
 def _cell(value: Any, dtype: type[pl.DataType]) -> int | str | None:
     """The value as the column's type, null where the feed sent something else (a malformed row never raises)."""
@@ -82,8 +85,8 @@ def _by_own_rows(df: pl.DataFrame, name: pl.Series, person: pl.Series) -> pl.Ser
     """``person`` with its gaps filled by the one teammate whose own rows open with the assister's name.
 
     ``player_name`` is the name of today, the description the name of the day: Enes Freedom's 2018 rows read
-    "Kanter REBOUND (Off:1 Def:0)". A suffix after the name is another name ("Smith Jr." is not "Smith"), and a
-    name that opens two teammates' rows stays null.
+    "Kanter REBOUND (Off:1 Def:0)". Only rows with the event straight after the name count, since "Smith Jr." and
+    "Smith Davis" are not "Smith". A name that opens two teammates' rows stays null.
     """
     asked = df.select("_row", "team_id", _name=name, _known=person).filter(
         pl.col("_known").is_null(), pl.col("_name").is_not_null()
@@ -94,8 +97,7 @@ def _by_own_rows(df: pl.DataFrame, name: pl.Series, person: pl.Series) -> pl.Ser
     found = (
         asked.join(own, on="team_id")
         .with_columns(_rest=pl.col("_text").str.strip_prefix(pl.col("_name")))
-        .filter(pl.col("_rest") != pl.col("_text"), pl.col("_rest").str.starts_with(" "))
-        .filter(~pl.col("_rest").str.contains(r"^ (?:Jr|Sr|II|III|IV|V)\b"))
+        .filter(pl.col("_rest") != pl.col("_text"), pl.col("_rest").str.contains(_EVENT))
         .group_by("_row")
         .agg(pl.col("person_id").unique())
         .filter(pl.col("person_id").list.len() == 1)
@@ -152,6 +154,8 @@ def play_roles(actions: list[dict[str, Any]]) -> pl.DataFrame:
         )
     ).to_series()
     assister_id = _by_own_rows(df, assister, _assister_ids(df, assister))
+    # nobody assists himself: the name is then a teammate's who has no row of his own
+    assister_id = assister_id.set(assister_id == df["person_id"], None)
     named = _name_heave_blockers(df)
     block, steal = _paired(named, "BLOCK", ("Missed Shot", "Heave")), _paired(named, "STEAL", ("Turnover",))
     values = (assister_id, assister, *block.get_columns(), *steal.get_columns())

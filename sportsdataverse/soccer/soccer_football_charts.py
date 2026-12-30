@@ -49,9 +49,12 @@ def _newest_file() -> tuple[str, str]:
         resp = download(url, headers=_HEADERS)
     _check_response(resp, url)
     record = _json_body(resp, url)
-    for entry in record.get("files") or []:
-        if entry.get("key") == FOOTBALL_CHARTS_FILE:
-            return entry["links"]["self"], entry["checksum"].removeprefix("md5:")
+    try:
+        for entry in record.get("files") or []:
+            if entry.get("key") == FOOTBALL_CHARTS_FILE:
+                return entry["links"]["self"], entry["checksum"].removeprefix("md5:")
+    except (AttributeError, KeyError, TypeError) as exc:
+        raise AssetFetchError(f"{url}: the record is not in the form Zenodo documents ({exc!r})") from exc
     raise AssetFetchError(f"{url}: the newest version has no {FOOTBALL_CHARTS_FILE}")
 
 
@@ -80,11 +83,14 @@ def load_soccer_football_charts_matches(*, return_as_pandas: bool = False) -> pl
 
     Things to know about the 2026.10 version, all left as published:
 
-    - Two matches appear twice: Bourg en Bresse v Le Puy-en-Velay (2026-02-06), and Werder Bremen II v
-      Hamburger SV II (2026-04-26) with two different scores.
+    - 30 matches appear twice. 28 are play-offs of April and May 2026 between two tiers, listed under both
+      leagues (Wolfsburg v Paderborn is in ``germany1`` and ``germany2``): when you add up leagues, keep one row
+      per ``match_date``, ``home_team`` and ``away_team``. The other two repeat within a league: Bourg en Bresse
+      v Le Puy-en-Velay (2026-02-06), and Werder Bremen II v Hamburger SV II (2026-04-26) with two different
+      scores.
     - Nine Primavera 1 matches have a decimal ``first_goal_time``, and seven of those say ``Not found`` in
       ``all_goal_times``.
-    - In 78 other matches ``all_goal_times`` has fewer or more minutes than ``total_goals``.
+    - In 78 other matches ``all_goal_times`` has fewer or more minutes than ``total_goals``, and in 57 more with goals it is null.
 
     Args:
         return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.

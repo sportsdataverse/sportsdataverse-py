@@ -61,6 +61,15 @@ def test_bad_arguments_raise_before_any_request(urls):
     assert urls == []
 
 
+def test_the_first_seasons_are_the_releases():
+    """Each release's first file on 2026-12-30."""
+    assert SOURCE_PBP_FIRST_SEASONS == {
+        **{"espn_cfb": 2001, "espn_nfl": 2001, "espn_nba": 2002, "espn_wnba": 2002, "espn_mbb": 2003, "espn_wbb": 2004},
+        **{"ncaa_mbb": 2010, "ncaa_wbb": 2010, "ncaa_baseball": 2012, "ncaa_mfb": 2013},
+        **{"mlb_stats_api": 1988, "nba_stats": 1997, "wnba_stats": 1997, "nfl_com": 1999, "nhl": 2010, "pwhl": 2024},
+    }
+
+
 def test_a_failed_fetch_is_an_error_not_a_missing_season(monkeypatch):
     def refused(url):
         raise AssetFetchError(f"{url}: HTTP 403")

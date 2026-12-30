@@ -34,12 +34,14 @@ def _record(md5: str | None = None) -> bytes:
     return json.dumps(record).encode()
 
 
-def _serve(monkeypatch, record: bytes, body: bytes, status: int = 200) -> list[tuple[str, dict]]:
+def _serve(
+    monkeypatch, record: bytes, body: bytes, status: int = 200, record_status: int = 200
+) -> list[tuple[str, dict]]:
     calls: list[tuple[str, dict]] = []
 
     def fake(url: str, **kwargs):
         calls.append((url, kwargs.get("headers") or {}))
-        return _Resp(record) if url == fc.FOOTBALL_CHARTS_RECORD_URL else _Resp(body, status)
+        return _Resp(record, record_status) if url == fc.FOOTBALL_CHARTS_RECORD_URL else _Resp(body, status)
 
     monkeypatch.setattr(fc, "download", fake)
     return calls
@@ -98,6 +100,22 @@ def test_gone_refused_and_renamed(monkeypatch) -> None:
     _serve(monkeypatch, _record().replace(b"football_charts_matches.csv", b"matches.csv"), b"")
     with pytest.raises(AssetFetchError, match="has no football_charts_matches.csv"):
         fc.load_soccer_football_charts_matches()
+
+
+def test_a_record_that_cannot_be_used_is_a_failed_fetch(monkeypatch) -> None:
+    _serve(monkeypatch, _record(), b"", record_status=404)
+    with pytest.raises(NoDataError):
+        fc.load_soccer_football_charts_matches()
+    _serve(monkeypatch, _record(), b"", record_status=429)
+    with pytest.raises(AssetFetchError, match="429"):
+        fc.load_soccer_football_charts_matches()
+    record = json.loads(_record())
+    for entry in record["files"]:
+        del entry["links"]
+    for changed in (record, [record]):
+        _serve(monkeypatch, json.dumps(changed).encode(), b"")
+        with pytest.raises(AssetFetchError, match="not in the form"):
+            fc.load_soccer_football_charts_matches()
 
 
 @skip_if_no_live
