@@ -991,6 +991,22 @@ def test_any_other_line_without_a_name_is_refused(number, change):
         P._match_page(_retabled(html, change), path)
 
 
+def test_a_line_below_the_totals_is_refused():
+    """The nameless line is the last but one in both tables, but no totals follow it."""
+    html, path = _repeated("17")
+    more = iter([["", "", "Zeta"], ["0"] * 23] * 2)
+
+    def below(found: "re.Match[str]") -> str:
+        line, totals = found[1], found[2]
+        return f"{totals}{line}<tr>{''.join(f'<td>{c}</td>' for c in next(more))}</tr></tbody>"
+
+    row = r"(<tr>(?:<td>[^<]*</td>)+</tr>)"
+    html, tables = re.subn(f"{row}{row}</tbody>", below, _retabled(html, _nothing))
+    assert tables == 4
+    with pytest.raises(P._NotParsed, match="points and no name"):
+        P._match_page(html, path)
+
+
 @pytest.mark.parametrize("column", COUNTS)
 @pytest.mark.parametrize("side", [0, 1])
 def test_a_repeated_line_must_fit_every_total(side, column):

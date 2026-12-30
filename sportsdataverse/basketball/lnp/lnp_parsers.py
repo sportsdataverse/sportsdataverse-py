@@ -484,7 +484,7 @@ def _box_side(left: _Node, right: _Node, repeated: list[str] | None = None) -> R
             fits = _int(team_line[c]) == own + (_int(extra[c]) or 0)
             _need(fits, f"{heads[1][2]}: a player's line stands twice and the totals of {c} don't fit it")
             team_line[c] = str(own)
-        team_line["offensive_efficiency"] = ""  # no sum, and the site's counts the line twice
+        team_line["offensive_efficiency"] = ""  # no sum, and the site's counts the line
     credited = sum(_int(p["points"]) or 0 for p in players)
     _need(credited == _int(team_line["points"]), f"{heads[1][2]}: the players' points add up to {credited}")
     return {"team": heads[1][2], "totals": team_line, "players": [p for p in players if p["player_name"]]}
