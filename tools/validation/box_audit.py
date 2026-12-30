@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import logging
+import sys
 from decimal import Decimal, InvalidOperation
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -188,14 +189,15 @@ _LISTS = {"at_most", "sums"}
 _OPTIONS = _FIELDS | _SWITCHES | _SCORE_FIELDS | _LISTS
 
 
+def distinct(pairs: list[tuple]) -> dict:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate validation option")
+    return obj
+
+
 def _profile(raw: bytes) -> dict:
     """Load only validation options. A rules file never controls data or output paths."""
-
-    def distinct(pairs: list[tuple]) -> dict:
-        obj = dict(pairs)
-        if len(obj) != len(pairs):
-            raise ValueError("Duplicate validation option")
-        return obj
 
     def field(value: object) -> bool:
         return isinstance(value, str) and bool(value.strip()) and value == value.strip()
@@ -480,9 +482,121 @@ def save(path: Path, rows: pl.DataFrame, *, exclusive: bool = False) -> dict[str
     return dict(rows.group_by("kind").len().sort("kind").iter_rows())
 
 
+_ERRORS = (
+    OSError,
+    TypeError,
+    ValueError,
+    OverflowError,
+    RecursionError,
+    pl.exceptions.PolarsError,
+    pl.exceptions.PanicException,
+)
+_JOB_FILES = {"official", "rebuilt", "rules", "expected", "expected_keys", "team_totals"}
+
+
+def _job(root: Path, item: dict, out: Path) -> argparse.Namespace:
+    if set(item) - _JOB_FILES - {"name"} or not {"official", "rebuilt", "rules"} <= item.keys():
+        raise ValueError("Invalid suite job fields")
+    options: dict = dict.fromkeys(_OPTIONS | _JOB_FILES)
+    options.update(dict.fromkeys(_SWITCHES, False))
+    for name in sorted(_JOB_FILES & item.keys()):
+        raw = item[name]
+        if not isinstance(raw, str) or not raw.strip() or Path(raw).anchor or ":" in raw or ".." in Path(raw).parts:
+            raise ValueError(f"Expected a local relative path for {name}")
+        source = (root / raw).resolve(strict=True)
+        if not source.is_relative_to(root) or not source.is_file():
+            raise ValueError(f"Invalid file for {name}")
+        options[name] = source
+    return argparse.Namespace(out=out, **options)
+
+
+def _suite(path: Path, out: Path) -> int:
+    """Keep successful jobs and report incomplete validation as exit 2."""
+    jobs = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=distinct)
+    if not isinstance(jobs, list) or not jobs:
+        raise ValueError("Expected a nonempty list of jobs")
+    names: set[str] = set()
+    for item in jobs:
+        name = item.get("name") if isinstance(item, dict) else None
+        if not isinstance(name, str) or not name.strip() or name.strip() != name or name in names:
+            raise ValueError("Expected a unique nonempty name for each job")
+        names.add(name)
+    root = path.resolve(strict=True).parent
+    out.mkdir(parents=True, exist_ok=False)
+    results = []
+    code = 0
+    for index, item in enumerate(jobs, 1):
+        target = out / f"{index:03}.parquet"
+        try:
+            receipt = _run(_job(root, item, target))
+        except _ERRORS as error:
+            results.append(dict(name=item["name"], status="invalid", error=type(error).__name__))
+            code = 2
+            continue
+        flagged = bool(receipt["findings"])
+        code = max(code, int(flagged))
+        results.append(dict(name=item["name"], status="review" if flagged else "clean", file=target.name, **receipt))
+    payload = json.dumps({"exit_code": code, "jobs": results})
+    with (out / "summary.json").open("x", encoding="utf8") as stream:
+        stream.write(payload + "\n")
+    print(payload)
+    return code
+
+
+def _run(args: argparse.Namespace) -> dict:
+    digest = None
+    if args.rules is not None:
+        if any(getattr(args, name) for name in _OPTIONS):
+            raise ValueError("Do not mix --rules with individual check options")
+        raw = args.rules.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        for key, value in _profile(raw).items():
+            setattr(args, key, value)
+    issues = audit(
+        pl.read_parquet(args.rebuilt, glob=False),
+        pl.read_parquet(args.official, glob=False),
+        args.stats,
+        player=args.player,
+        one_team=args.one_team,
+        nonnegative=args.nonnegative,
+        at_most=args.at_most,
+        sums=args.sums,
+        additive=args.additive,
+        player_score=args.player_score,
+        matchups=args.matchups,
+        final_score=args.final_score,
+        expected=pl.read_parquet(args.expected, glob=False) if args.expected else None,
+        expected_keys=pl.read_parquet(args.expected_keys, glob=False) if args.expected_keys else None,
+        team_totals=pl.read_parquet(args.team_totals, glob=False) if args.team_totals else None,
+    )
+    counts = save(args.out, issues, exclusive=True)
+    return {
+        "findings": counts,
+        "rules_sha256": digest,
+        "schedule_checked": args.expected is not None,
+        "matchups_checked": args.matchups or args.final_score is not None or args.player_score is not None,
+        "player_score": args.player_score,
+        "additive": (args.additive or args.stats) if args.team_totals else None,
+        "final_score": args.final_score,
+        "one_team_checked": args.one_team,
+        "participants_checked": args.expected_keys is not None,
+        "team_totals_checked": args.team_totals is not None,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     """Check aligned local Parquet files, returning 0 clean, 1 findings or 2 invalid input."""
     parser = argparse.ArgumentParser(description=__doc__)
+    argv = sys.argv[1:] if argv is None else argv
+    if any(arg == "--suite" or arg.startswith("--suite=") for arg in argv):
+        parser.add_argument("--suite", type=Path, required=True)
+        parser.add_argument("--out", type=Path, required=True)
+        options = parser.parse_args(argv)
+        try:
+            return _suite(options.suite, options.out)
+        except _ERRORS as error:
+            parser.error(str(error))
+    parser.epilog = "For repeatable batches use --suite JOBS.json --out NEW_DIRECTORY."
     parser.add_argument("--rebuilt", type=Path, required=True)
     parser.add_argument("--official", type=Path, required=True)
     parser.add_argument("--expected", type=Path)
@@ -518,52 +632,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.out.exists() or args.out.is_symlink():
         parser.error("choose a new findings path")
-    digest = None
     try:
-        if args.rules is not None:
-            if any(getattr(args, name) for name in _OPTIONS):
-                raise ValueError("Do not mix --rules with individual check options")
-            raw = args.rules.read_bytes()
-            digest = hashlib.sha256(raw).hexdigest()
-            for key, value in _profile(raw).items():
-                setattr(args, key, value)
-        issues = audit(
-            pl.read_parquet(args.rebuilt),
-            pl.read_parquet(args.official),
-            args.stats,
-            player=args.player,
-            one_team=args.one_team,
-            nonnegative=args.nonnegative,
-            at_most=args.at_most,
-            sums=args.sums,
-            additive=args.additive,
-            player_score=args.player_score,
-            matchups=args.matchups,
-            final_score=args.final_score,
-            expected=pl.read_parquet(args.expected) if args.expected else None,
-            expected_keys=pl.read_parquet(args.expected_keys) if args.expected_keys else None,
-            team_totals=pl.read_parquet(args.team_totals) if args.team_totals else None,
-        )
-        counts = save(args.out, issues, exclusive=True)
-    except (OSError, TypeError, ValueError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as error:
+        receipt = _run(args)
+    except _ERRORS as error:
         parser.error(str(error))
-    print(
-        json.dumps(
-            {
-                "findings": counts,
-                "rules_sha256": digest,
-                "schedule_checked": args.expected is not None,
-                "matchups_checked": args.matchups or args.final_score is not None or args.player_score is not None,
-                "player_score": args.player_score,
-                "additive": (args.additive or args.stats) if args.team_totals else None,
-                "final_score": args.final_score,
-                "one_team_checked": args.one_team,
-                "participants_checked": args.expected_keys is not None,
-                "team_totals_checked": args.team_totals is not None,
-            }
-        )
-    )
-    return int(bool(counts))
+    print(json.dumps(receipt))
+    return int(bool(receipt["findings"]))
 
 
 def _weekly_identity(rows: pl.DataFrame, keys: list[str], stem: str) -> None:

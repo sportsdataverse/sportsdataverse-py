@@ -4,6 +4,7 @@
 
 - [Weekly box-score evidence](#weekly-box-score-evidence)
   - [Find discrepancies after a scrape](#find-discrepancies-after-a-scrape)
+  - [Run several local audits after compilation](#run-several-local-audits-after-compilation)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -188,3 +189,35 @@ game, team, player, kind and statistic. Invalid keys are counted separately.
 A value change refers to the stored evidence, including formatting. Missing
 findings may reflect different coverage. Neither a self-comparison nor two
 different receipts satisfy the four-week history gate.
+
+## Run several local audits after compilation
+
+Use `python -m tools.validation.box_audit --suite jobs.json --out reports/run-01`.
+Choose a fresh directory for each run. A suite contains a nonempty JSON list.
+Paths are relative to the suite file and must stay under its directory.
+
+```json
+[{"name":"WBB teams","official":"official.parquet","rebuilt":"computed.parquet","expected":"finals.parquet","rules":"teams.json"}]
+```
+
+A minimal teams.json looks like this.
+
+```json
+{"stats":["team_score"],"final_score":"team_score","nonnegative":["team_score"]}
+```
+
+Supply independent completed games with game_id, home_id, away_id,
+home_score and away_score. Use matchups for side coverage alone. For player
+jobs set player and optionally one_team. Supply expected_keys for roster
+coverage, team_totals with additive for selected counting stats, or
+player_score with the roster and finals. Use at_most pairs to compare makes
+with attempts and sums lists like [["points","ft","twos","twos","threes","threes","threes"]]
+for exact identities. Use only stats that share the same accounting rules.
+In comparisons to a separate reference, inspect kind for the source being
+checked. The reference value appears in official and the observation in rebuilt.
+
+Read summary.json for job names, rule digests and numbered Parquet files.
+Exit 0 means every job passed the configured checks, 1 means findings, and
+2 means incomplete validation. Invalid jobs take precedence over findings.
+Treat a missing summary as incomplete. Fix invalid jobs before relying on a
+clean result. Re-run with a new output path to preserve the evidence.

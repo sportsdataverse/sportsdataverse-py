@@ -868,3 +868,44 @@ def test_reusable_box_rules_are_strict_and_reproducible(tmp_path, capsys):
             qa._profile(json.dumps({"stats": ["x"], **bad}).encode())
     with pytest.raises(ValueError, match="Duplicate"):
         qa._profile(b'{"stats":["x"],"stats":["y"]}')
+
+
+def test_suite_preserves_valid_evidence_and_invalid_precedence(tmp_path, capsys):
+    frame = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    frame.write_parquet(tmp_path / "full.parquet")
+    frame.slice(1).write_parquet(tmp_path / "partial.parquet")
+    _finals("wbb", frame).write_parquet(tmp_path / "ref.parquet")
+    (tmp_path / "rules.json").write_text(json.dumps(dict(stats=["team_score"], final_score="team_score")))
+    good = dict(
+        name="full", official="full.parquet", rebuilt="full.parquet", expected="ref.parquet", rules="rules.json"
+    )
+    partial = dict(good, name="partial", rebuilt="partial.parquet")
+    manifest = tmp_path / "suite.json"
+
+    def run(jobs, name):
+        manifest.write_text(json.dumps(jobs))
+        return qa.main(["--suite", str(manifest), "--out", str(tmp_path / name)])
+
+    assert run([good], "clean") == 0
+    assert run([partial, good], "flagged") == 1
+    capsys.readouterr()
+    jobs = [
+        dict(good, name="missing", expected="missing.parquet"),
+        partial,
+        good,
+        dict(good, name="escape", official="../bad"),
+        dict(good, name="typo", expect="ref.parquet"),
+    ]
+    assert run(jobs, "mixed") == 2
+    summary = json.loads((tmp_path / "mixed/summary.json").read_text())
+    assert summary == json.loads(capsys.readouterr().out)
+    assert [j["status"] for j in summary["jobs"]] == ["invalid", "review", "clean", "invalid", "invalid"]
+    assert summary["jobs"][1]["findings"]["missing_rebuilt_team"] == 1
+    assert pl.read_parquet(tmp_path / "mixed/002.parquet").height > 0
+    assert pl.read_parquet(tmp_path / "mixed/003.parquet").is_empty()
+    with pytest.raises(SystemExit):
+        run([good], "mixed")
+    for bad in ([], [good, good], [dict(good, name=" ")]):
+        with pytest.raises(SystemExit):
+            run(bad, "bad")
+    assert not (tmp_path / "bad").exists()

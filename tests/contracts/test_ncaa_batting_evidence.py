@@ -312,3 +312,17 @@ def test_exclusive_batting_lines_explain_part_of_a_team_gap(troy):
     unknown = official.with_columns(ab=pl.when(pl.col("player_id") != player).then("ab"))
     assert ab(unknown)["unpaired_net"] is None
     assert ab(pl.concat([official, official.head(1)]))["unpaired_net"] is None
+
+
+def test_bunt_replay_separates_advancing_error_without_changing_at_bats(troy):
+    plays, rebuilt, official = troy
+    result = _evidence(*troy)
+    assert result["bunt_review"]["examples"] == [
+        dict(play_number=28, context="error_with_advance", rebuilt_minus_official_ab=1),
+        dict(play_number=95, context="recorded_out", rebuilt_minus_official_ab=1),
+    ]
+    assert result["at_bats"] == 30 and result["official_player_ab"] == 29
+    missing = plays.drop("outs_on_play")
+    assert _evidence(missing, rebuilt, official)["bunt_review"]["contexts"] == {"unknown_outs": 2}
+    conflict = plays.with_columns(play_number=pl.when(pl.col("play_number") == 95).then(28).otherwise("play_number"))
+    assert _evidence(conflict, rebuilt, official)["bunt_review"]["contexts"] == {"ambiguous": 2}

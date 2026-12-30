@@ -359,3 +359,28 @@ def test_receiver_change_requires_retained_live_completion(plays):
         assert _receiver_moves(plays, rows, 26)["only_before"] == 1
     assert _receiver_moves(plays, changed.drop("completion"), 26)["status"] == "unavailable"
     assert not _receiver_moves(plays, changed, 1)["moves"]
+
+
+def test_prior_receiver_cli_preserves_measured_and_unmeasured_residuals(plays, tmp_path, capsys):
+    from tools.validation.box_audit import review
+    from tools.validation.box_football_evidence import main
+
+    _, box = espn_nfl_box(plays)
+    official = box.with_columns(
+        rec_yards=pl.when(pl.col("player_id") == 4430878).then(2).otherwise(pl.col("rec_yards"))
+    )
+    review(tmp_path, "ESPN NFL players", "player", box, official, ["rec_yards"])
+    path = tmp_path / "plays.parquet"
+    prior = tmp_path / "prior.parquet"
+    plays.write_parquet(path)
+    plays.with_columns(receiver_player_id=pl.lit(3912547)).write_parquet(prior)
+    assert main([str(tmp_path), "--prior-plays", str(prior), "--plays", str(path)]) == 0
+    (case,) = json.loads(capsys.readouterr().out)["cases"]
+    old, current = case["receiver_changes"]["player_impacts"]
+    assert old["moved_yards"] == -13 and old["weekly_gap"] is None and old["residual"] is None
+    assert current == dict(
+        player_id=4430878, moved_yards=13, weekly_gap=11, residual=-2, play_count=1, play_sample=[40187265686]
+    )
+    with pytest.raises(SystemExit) as err:
+        main([str(tmp_path), "--prior-plays", str(prior)])
+    assert err.value.code == 2

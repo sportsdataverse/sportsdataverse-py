@@ -338,6 +338,49 @@ def _steals(side: pl.DataFrame, credit: dict, flags: list[str]) -> dict:
     return {"missing_descriptions": missing, **result}
 
 
+def _bunt_review(side: pl.DataFrame, relevant: pl.DataFrame, deltas: dict[str, int]) -> dict:
+    """Separate error-assisted advances from known outs. Neither establishes sacrifice credit."""
+    names: dict[str, set[str]] = {}
+    for name, key in side.select("batter", key=src._surname(pl.col("batter"))).unique().iter_rows():
+        if name and key:
+            names.setdefault(key, set()).add(name)
+    counts: Counter[str] = Counter()
+    examples = []
+    for play in relevant.with_columns(key=src._surname(pl.col("batter"))).iter_rows(named=True):
+        key = play["key"]
+        if not play["_citable"] or play["_unknown_sacrifice"] or len(names.get(key, ())) != 1:
+            counts["ambiguous"] += 1
+            continue
+        outs = play.get("outs_on_play")
+        error = play.get("error_position")
+        movement = play.get("runners_advanced")
+        runs = play.get("runs_scored")
+        if type(outs) is not int or not 0 <= outs <= 3:
+            reason = "unknown_outs"
+        elif outs:
+            reason = "recorded_out"
+        elif (
+            isinstance(error, str)
+            and error.strip()
+            and (
+                (type(runs) is int and runs > 0)
+                or (
+                    isinstance(movement, list)
+                    and any(
+                        isinstance(m, str) and m.strip() and not m.startswith(str(play["batter"]) + "->")
+                        for m in movement
+                    )
+                )
+            )
+        ):
+            reason = "error_with_advance"
+        else:
+            reason = "other_no_out"
+        counts[reason] += 1
+        examples.append(dict(play_number=play["play_number"], context=reason, rebuilt_minus_official_ab=deltas[key]))
+    return dict(contexts=counts, examples=sorted(examples, key=lambda row: row["play_number"])[:5])
+
+
 def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     """Compare player credits within one school and contest. Paired diagnostics list rebuilt first."""
     game = plays.filter(pl.col("contest_id") == example["game_id"])
@@ -403,6 +446,7 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         "outcome_evidence": _outcome_evidence(side, flags),
         "bunt_choices_on_differing_lines": relevant.height,
         "bunt_play_number_sample": sample,
+        "bunt_review": _bunt_review(side, relevant, deltas),
         "rebuilt_player_ab": left.total("ab"),
         "official_player_ab": right.total("ab"),
         "shared_batters_compared": len(deltas),

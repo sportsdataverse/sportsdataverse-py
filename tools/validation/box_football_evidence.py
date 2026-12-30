@@ -343,6 +343,33 @@ def _receiver_moves(before: pl.DataFrame, after: pl.DataFrame, team: str | int) 
     )
 
 
+def _move_residuals(changes: dict, measured: dict) -> list[dict]:
+    """Compare signed credit movement to weekly gaps. Neither release is assumed official."""
+    if changes["status"] != "observed":
+        return []
+    impacts: Counter = Counter()
+    references: dict[tuple, list] = {}
+    for move in changes["moves"]:
+        for person, amount in ((move["previous"], -move["before_yards"]), (move["current"], move["after_yards"])):
+            impacts[person] += amount
+            references.setdefault((type(person).__name__, person), []).append(move["play_id"])
+    result = []
+    for (_, person), ids in sorted(references.items()):
+        delta = measured.get(person)
+        net = impacts[person]
+        result.append(
+            dict(
+                player_id=person,
+                moved_yards=net,
+                weekly_gap=delta,
+                residual=delta - net if delta is not None else None,
+                play_count=len(ids),
+                play_sample=ids[:5],
+            )
+        )
+    return result
+
+
 def receiving_review(
     summary: dict, detail: bytes, *, plays: pl.DataFrame | None = None, prior_plays: pl.DataFrame | None = None
 ) -> dict:
@@ -409,7 +436,9 @@ def receiving_review(
                     if "game_id" in prior_plays
                     else prior_plays.clear()
                 )
-                cases[-1]["receiver_changes"] = _receiver_moves(prior, scope, team)
+                transitions = _receiver_moves(prior, scope, team)
+                transitions["player_impacts"] = _move_residuals(transitions, values)
+                cases[-1]["receiver_changes"] = transitions
             cases[-1]["play_traces"] = [
                 _receiving_trace(scope, game, team, who, expected[game, team, who], values) for who in sorted(values)
             ]
