@@ -136,7 +136,7 @@ def test_oracle_availability_vs_realized_2024(captured_player_ids):
     leave-one-fold-out games MAE on the 2022/2023 as-of folds) +
     AVAIL_RECAL=(0.2040, 0.6821) (polyfit pooled over both folds; the 2024
     holdout was never touched during selection — see
-    dev/nfl_projection/fit_availability.py): single out-of-sample 2024 run
+    tools/models/nfl_projection/fit_constants.py): single out-of-sample 2024 run
     gives games MAE 3.5436 (floor 3.6), max decile calibration gap 0.0494
     (gate 0.05).
 

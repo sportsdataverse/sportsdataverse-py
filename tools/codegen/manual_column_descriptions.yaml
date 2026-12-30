@@ -53976,6 +53976,18 @@ load_ncaa_mfb_pbp_cfbfastr:
   away_wp_before: Away team win probability at the snap.
   home_wp_after: Home team win probability after the play.
   away_wp_after: Away team win probability after the play.
+load_ncaa_mfb_player_crosswalk:
+  espn_athlete_id: ESPN athlete id of the same player; empty when none was found (see `unmatched_reason`).
+  espn_team_id: ESPN id of the player's school.
+  jersey: Jersey number on the stats.ncaa.org roster.
+  match_method: "How the two rosters were matched: `name_jersey` (name and number), `name`, `last_jersey` (surname and number) or `jaro_winkler` (a close spelling); empty without a match."
+  ncaa_player_id: stats.ncaa.org player id. It is issued per season, so a player's id changes from year to year.
+  ncaa_team_id: stats.ncaa.org team id, issued per season like the player's.
+  player_name: Name on the stats.ncaa.org roster.
+  position: Position on the stats.ncaa.org roster.
+  season: Season as a 4-digit starting year (integer).
+  team_name: School name as stats.ncaa.org lists it.
+  unmatched_reason: "Why there is no ESPN id: `no_espn_players` (ESPN's game rosters have no players for the school that season), `no_candidate`, `ambiguous` (several players fit) or `no_espn_team`; empty with a match."
 load_ncaa_mfb_player_defense:
   contest_id: stats.ncaa.org contest id, as text.
   team: Team the player was defending for, as the page's drive titles name it.
@@ -63488,6 +63500,21 @@ nfl_player_props:
   stat: Projected stat name (passing_yards for QB, rushing_yards for RB, receiving_yards for WR/TE).
   team_id: Player's team nflverse abbreviation as of the projection week.
   week: Week of the projected game; only weeks strictly before it feed the projection.
+nfl_player_moves:
+  espn_text: 'ESPN''s sentence.'
+  espn_transaction_key: 'Key of the row in ``load_nfl_espn_transactions``.'
+  from_team_id: 'ESPN id of the club a traded or claimed player left, where a feed names it.'
+  gsis_id: 'nflverse player id; null when the name fits no player or several.'
+  in_espn: 'True when ESPN''s feed has the move.'
+  in_yahoo: 'True when Yahoo''s feed has the move.'
+  move: 'Kind of move, from the list above.'
+  player_name: 'Name as Yahoo gives it, else as ESPN''s entry does.'
+  position: 'Position as the feed gives it.'
+  team_id: 'ESPN id of the club that made the move; of a trade or claim, the new club. Null if unclear.'
+  transaction_date: 'Day of the move; ESPN''s where both feeds have it.'
+  yahoo_player_id: 'Yahoo player id (Yahoo only).'
+  yahoo_text: 'Yahoo''s sentence.'
+  yahoo_transaction_key: 'Key of the row in ``load_nfl_transactions``.'
 nfl_player_war:
   air_ipa: 'Air-yards WPA added per pass (QB) or target (others): the model intercept.'
   air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s).'

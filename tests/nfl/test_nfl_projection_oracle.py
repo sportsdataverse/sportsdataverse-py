@@ -5,7 +5,7 @@ Floors are set from observed values at gate time (rounded down) per the
 FOLDS ONLY (targets 2022 + 2023 inside the train corpus; the 2024 holdout was
 never touched during fitting — oracle-gate-review finding #1 remediation), and
 2024 was then evaluated ONCE, out-of-sample (2026-07-08, see
-dev/nfl_projection/fit_shrinkage.py):
+tools/models/nfl_projection/fit_constants.py):
 
     pos  spearman  mae_proj  mae_carry  beats_carry
     QB   0.6146    2.4949    3.8881     yes
