@@ -475,6 +475,9 @@ teams_pd[["team_abbr", "team_name", "team_conf", "team_division"]].head()
 
 Load NFL trades data
 
+The file is nflverse's, and it can lag: on December 30, 2026 its newest trade was from April 17, 2026. ESPN's
+transactions (`espn_nfl_transactions`) list later ones as text, without player ids or the picks as columns.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |

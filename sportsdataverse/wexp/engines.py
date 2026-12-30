@@ -344,6 +344,10 @@ def _eligible_response_rows(
     responses: pl.DataFrame, games: pl.DataFrame, resp_col: str, close_filter: float | None
 ) -> pl.DataFrame:
     """Match team responses to dated games and mark non-neutral home offenses."""
+    if games["game_id"].is_duplicated().any():
+        raise ValueError("duplicate game_id would multiply team responses")
+    if responses.select("game_id", "off_team_id").is_duplicated().any():
+        raise ValueError("duplicate team response for (game_id, off_team_id)")
     # A team with no scoring opportunities has a null points_per_opp. One missing response
     # poisons every coefficient, so exclude it before fitting even when the margin is known.
     rows = responses.join(games, on="game_id", how="inner").filter(
@@ -392,6 +396,9 @@ def response_ridge_vintages(
         Vintage table: ``season`` / ``as_of_week`` / ``team_id`` (Utf8) /
         ``off_coef`` / ``def_coef`` / ``adj_net`` plus per-vintage
         ``intercept`` / ``hfa`` and the ``lam`` / ``close_filter`` stamps.
+
+    Raises:
+        ValueError: The oracle repeats a game or the responses repeat an offense in a game.
 
     Example:
         Quick start::

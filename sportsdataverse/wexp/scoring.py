@@ -207,7 +207,7 @@ def score_probs(
 
     The canonical scoring loop shared by the baseline driver and the
     walk-forward backtest. Pooled rows use ``season = -1``. Ties (null
-    ``home_win``) and null probabilities are dropped, so a model scored on
+    ``home_win``) and non-finite or null probabilities are dropped, so a model scored on
     a partial-coverage column (e.g. the open-market baseline) is scored
     only on the games it actually predicted.
 
@@ -233,10 +233,12 @@ def score_probs(
             rows = score_probs(probs, "p_home", league="nfl", model_id="elo", variant_hash="a1", vintage_policy="V2")
     """
     frames: list[pl.DataFrame] = []
+    frame = frame.filter(
+        pl.col(prob_col).cast(pl.Float64).is_finite() & pl.col("home_win").cast(pl.Float64).is_finite()
+    )
     seasons: list[int] = [-1, *sorted(frame["season"].unique().to_list())]
     for season in seasons:
         sub = frame if season == -1 else frame.filter(pl.col("season") == season)
-        sub = sub.drop_nulls(["home_win", prob_col])
         if sub.height == 0:
             continue
         y = sub["home_win"].to_numpy()

@@ -138,6 +138,8 @@ def _streams(raw: bytes, flags: int, typesize: int, size: int, last: bool) -> li
     streams, pos = [], 0
     for _ in range(nstreams):
         (clen,) = struct.unpack("<i", raw[pos : pos + 4])
+        if clen <= 0 or pos + 4 + clen > len(raw):
+            raise struct.error("invalid blosc stream length")
         streams.append((raw[pos + 4 : pos + 4 + clen], part))
         pos += 4 + clen
     return streams
