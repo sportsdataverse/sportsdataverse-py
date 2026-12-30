@@ -508,3 +508,20 @@ def test_case_receipts_separate_directions_and_preserve_keys(weekly_difference):
     assert not box_audit_summary._cases(rows.clear())
     with pytest.raises(ValueError, match="duplicate measurement"):
         box_audit_summary._cases(pl.concat([rows, rows]))
+
+
+def test_missing_lines_preserve_direction_and_grain():
+    box = pl.read_parquet(FIX / "nba_player_box.parquet").with_columns(player_id=pl.col("athlete_id"))
+    side = box.filter(
+        (pl.col("game_id") == box["game_id"][0]) & (pl.col("team_id") == box["team_id"][0]) & (pl.col("points") > 0)
+    ).head(4)
+    assert side.height == 4
+    change = side.slice(1).with_columns(points=pl.col("points") + 1)
+    rows = qa.audit(change, side.head(3), ["points"], player=True)
+    result = box_audit_summary._coverage(rows)
+    assert result["both_directions"] == result["balanced"] == result["also_measured"] == 1
+    assert result["examples"][0]["official_only"] == result["examples"][0]["rebuilt_only"] == 1
+    partial = box_audit_summary._coverage(qa.audit(side.head(1), side, ["points"], player=True))
+    assert partial["balanced"] == 0 and partial["examples"][0]["official_only"] == 3
+    with pytest.raises(ValueError, match="repeated missing identity"):
+        box_audit_summary._coverage(pl.concat([rows, rows]))

@@ -834,3 +834,28 @@ def test_individual_markers_with_scoreboard_evidence(tmp_path):
         "status": "unavailable",
         "missing": ["scoring_play"],
     }
+
+
+@pytest.mark.parametrize("league,unknown", [("nba", 0), ("wnba", 0), ("wbb", 0), ("mbb", 26)])
+def test_marked_shooter_identity(tmp_path, league, unknown):
+    plan, schedule, root = _bundle(tmp_path, league)
+    result = audit(plan, schedule, root)["credit_identity"]
+    assert result["reasons"]["unidentified"] == unknown
+    assert result["rows"] == unknown and len(result["sample"]) <= 10
+    if league == "nba":
+        from tools.validation.basketball_readback import _credit_identity
+
+        plays = pl.read_parquet(root / "pbp.parquet").filter("scoring_play").head(1)
+        players = pl.read_parquet(root / "player_box.parquet")
+        shooter = plays["shooter_player_id"][0]
+        match = (pl.col("game_id") == plays["game_id"][0]) & (pl.col("athlete_id") == shooter)
+        changed = plays.with_columns(assist_player_id=pl.lit(shooter), athlete_id_1=pl.lit(shooter + 1))
+        reasons = _credit_identity(changed, players)["reasons"]
+        assert reasons["primary_disagrees"] == reasons["self_assist"] == 1
+        for box, reason in [
+            (pl.concat([players, players.filter(match)]), "no_unique_box"),
+            (players.with_columns(did_not_play=pl.lit(True)), "inactive_or_unknown"),
+            (players.with_columns(team_id=pl.col("team_id") + 1), "opposite_box"),
+        ]:
+            assert _credit_identity(plays, box)["reasons"][reason] == 1
+        assert _credit_identity(plays.drop("shooter_player_id"), players)["status"] == "unavailable"

@@ -166,3 +166,38 @@ def test_incomplete_reversal_and_unrelated_state_gap():
     assert "issue" not in _pass_evidence(play, "Ball St.", book)
     book["pbp"][0]["play_text"] = book["pbp"][1]["play_text"]
     assert not candidates(play, "Ball St.", book)
+
+
+@pytest.mark.parametrize(
+    ("key", "bad", "why"),
+    [
+        ("down", None, "unverified_down"),
+        ("distance", True, "unverified_distance"),
+        ("yard_line_number", 50.0, "unverified_yard_line_number"),
+        ("pass_complete", 1, "unverified_pass_complete"),
+        ("yards_gained", None, "unverified_yards_gained"),
+        ("play_number", None, "invalid_play_key"),
+    ],
+)
+def test_unknown_competing_pass_does_not_make_good_match_unique(key, bad, why):
+    play, book = _pass()
+    rival = {**book["pbp"][-1], "play_number": 7, key: bad}
+    book["pbp"].append(rival)
+    row = {"contest": 200562, **_pass_evidence(play, "Ball St.", book)}
+    _tag_claims([row])
+    assert row["match"] == "incomplete_panel" and why in row["issue"]
+    assert row["candidates"][0]["play_number"] == 6
+    rival["distance"] = 5
+    assert "issue" not in _pass_evidence(play, "Ball St.", book)
+
+
+def test_repeated_competitor_or_unconfirmed_side_stays_unresolved():
+    play, book = _pass()
+    rival = {**book["pbp"][-1], "play_number": 7}
+    book["pbp"].extend([rival, rival.copy()])
+    assert "repeated_play_key" in _pass_evidence(play, "Ball St.", book)["issue"]
+    book["pbp"].pop()
+    play["start"]["possessionText"] = "BALLST 49"
+    rival["yard_line_number"] = 49
+    del rival["yard_line_side"]
+    assert "unverified_yard_line_side" in _pass_evidence(play, "Ball St.", book)["issue"]

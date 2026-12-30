@@ -356,6 +356,36 @@ def _score_progression(live: dict) -> None:
             raise ValueError(f"{side}: batting RBI disagree with plays")
 
 
+def _runner_scores(plays: list[dict]) -> None:
+    """Several movements may describe one runner. Only the terminal score contributes."""
+    previous = 0
+    for index, play in enumerate(plays):
+        result = play["result"]
+        total = result["homeScore"] + result["awayScore"]
+        scorers: set[int] = set()
+        driven = 0
+        label = f"at plate appearance {index}"
+        for row in play["runners"]:
+            movement, detail = row["movement"], row["details"]
+            scored = movement["end"] == "score"
+            if detail.get("isScoringEvent") is not scored or (scored and movement["isOut"]):
+                raise ValueError(f"Invalid runner score marker {label}")
+            credit = detail.get("rbi")
+            if type(credit) is not bool or (credit and not scored):
+                raise ValueError(f"Invalid runner RBI marker {label}")
+            if scored:
+                player = (detail.get("runner") or {}).get("id")
+                if type(player) is not int or player < 1 or player in scorers:
+                    raise ValueError(f"Unknown or repeated scoring runner {label}")
+                scorers.add(player)
+                driven += credit
+        if len(scorers) != total - previous:
+            raise ValueError(f"Runner count disagrees with runs {label}")
+        if driven != result["rbi"]:
+            raise ValueError(f"Runner credits disagree with RBI {label}")
+        previous = total
+
+
 def _eligible_challenger(member: dict, player: int, fielding: bool, context: dict) -> bool:
     if not fielding:
         return player == context["batter_id"]
@@ -422,6 +452,7 @@ def _official(feed: dict, season: int) -> dict:
         raise ValueError(f"{game}: challenge counts disagree with team totals")
     _final_line(live, plays[-1])
     _score_progression(live)
+    _runner_scores(plays)
     _pitch_splits(plays, live["boxscore"]["teams"])
     return pitches
 

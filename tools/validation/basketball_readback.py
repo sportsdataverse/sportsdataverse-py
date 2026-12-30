@@ -33,6 +33,7 @@ _BOX_CONTEXT = ("team_uid", "team_winner", "team_home_away", "home_away", "oppon
 _CLOCK_FLOATS = ("clock_seconds", "start_period_seconds_remaining", "start_quarter_seconds_remaining")
 _CLOCK_TEXT = ("clock_display_value", "time")
 _CLOCK = ("period_number", "clock_minutes", *_CLOCK_TEXT, *_CLOCK_FLOATS)
+_CREDITS = ("shooter_player_id", "athlete_id_1", "assist_player_id")
 _COLUMNS = {
     "pbp": [*_SIDE, "game_play_number", "id", "home_team_id", "away_team_id", "home_score", "away_score"],
     "team_box": [*_SIDE, "team_score", "team_uid"],
@@ -90,7 +91,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     with path.open("rb") as source:
         if "game_play_number" in cols:
             schema = pl.read_parquet_schema(source)
-            cols = [*cols, *(key for key in ("scoring_play", "score_value", *_CLOCK) if key in schema)]
+            cols = [*cols, *(key for key in ("scoring_play", "score_value", *_CREDITS, *_CLOCK) if key in schema)]
             source.seek(0)
         if box:
             schema = pl.read_parquet_schema(source)
@@ -116,11 +117,15 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
             if dtype != pl.Boolean:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
-        if key in _COUNTS and dtype == pl.Null:
+        if key in (*_COUNTS, *_CREDITS) and dtype == pl.Null:
             continue
         if key == "status_type_completed" or dtype.is_integer():
             continue
-        if key in ("game_id", "athlete_id") and dtype == pl.String and not df[key].str.contains(r"[^0-9]").any():
+        if (
+            key in ("game_id", "athlete_id", *_CREDITS)
+            and dtype == pl.String
+            and not df[key].str.contains(r"[^0-9]").any()
+        ):
             continue
         raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
     if df["season"].null_count() or not (df["season"] == year).all():
@@ -535,6 +540,42 @@ def _check_play_clocks(findings: dict, plays: pl.DataFrame, league: str, year: i
     return [key for key in fields if key not in plays]
 
 
+def _credit_identity(plays: pl.DataFrame, players: pl.DataFrame) -> dict:
+    """Keep scoring-side and credited athlete evidence independent of the score totals."""
+    missing = sorted({"scoring_play", *_CREDITS} - set(plays.columns))
+    if "scoring_play" not in plays or "shooter_player_id" not in plays:
+        return dict(status="unavailable", missing=missing)
+    marked = plays.filter("scoring_play").select(*_SIDE, "game_play_number", "id", *(k for k in _CREDITS if k in plays))
+    roster = (
+        players.filter(_valid_key(_PERSON))
+        .group_by("game_id", "athlete_id")
+        .agg(copies=pl.len(), box_team=pl.col("team_id").first(), inactive=pl.col("did_not_play").first())
+    )
+    scorer = pl.col("shooter_player_id")
+    known = scorer.fill_null(0) > 0
+    panel = marked.join(
+        roster, left_on=["game_id", "shooter_player_id"], right_on=["game_id", "athlete_id"], how="left"
+    )
+    reasons = {
+        "unidentified": ~known,
+        "no_unique_box": known & (pl.col("copies").fill_null(0) != 1),
+        "opposite_box": (pl.col("copies") == 1) & (pl.col("box_team") != pl.col("team_id")),
+        "inactive_or_unknown": (pl.col("copies") == 1) & pl.col("inactive").fill_null(True),
+    }
+    if "athlete_id_1" in panel:
+        reasons["primary_disagrees"] = known & (pl.col("athlete_id_1") != scorer)
+    if "assist_player_id" in panel:
+        reasons["self_assist"] = known & (pl.col("assist_player_id") == scorer)
+    bad = panel.filter(pl.any_horizontal(*reasons.values())).with_columns(**reasons)
+    return dict(
+        missing=missing,
+        marked=marked.height,
+        rows=bad.height,
+        reasons={key: int(bad[key].sum()) for key in reasons},
+        sample=bad.sort("game_id", "game_play_number", "id").select(*marked.columns, *reasons).head(10).to_dicts(),
+    )
+
+
 def _score_credits(games: pl.DataFrame, plays: pl.DataFrame) -> dict:
     """Keep provider scoring annotations separate from final score agreement.
 
@@ -809,6 +850,7 @@ def audit(
         checks=checks,
         findings=findings,
         score_transitions=_score_transitions(data["pbp"], games),
+        credit_identity=_credit_identity(data["pbp"], data["player_box"]),
         score_credits=_score_credits(games, data["pbp"]),
         rosters_checked="rosters" in checks,
         mirrors_checked=mirrors is not None,
