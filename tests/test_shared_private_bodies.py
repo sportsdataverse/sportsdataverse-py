@@ -73,8 +73,9 @@ SHARED = [
         "659422bc930c3ee6",
     ),
     (_FOX, "_clean", [(_FOX_EXT, "_clean")], "ed647fea3916cb44"),
-    # current body: #2184 spelled out zip()'s default (strict=False), the only change to the deleted copies' code
-    (_FOX, "_table_rows", [(_FOX_EXT, "_table_rows")], "aa0e5016686b3d01"),
+    # current body: #2184 spelled out zip()'s default (strict=False); #2276 keeps repeated column names apart and skips
+    # rows that are not objects
+    (_FOX, "_table_rows", [(_FOX_EXT, "_table_rows")], "d260fd9c148c3672"),
     (_FOX, "_cells", [(_FOX_EXT, "_cells")], "07a86db343005ad4"),
     (_FOX, "_uri_id", [(_FOX_EXT, "_uri_id")], "4afe6342d438de45"),
     (_FOX, "_full_team_name", [(_FOX_EXT, "_fox_team_fullname")], "4c321547055feb1d"),
