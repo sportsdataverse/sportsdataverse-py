@@ -598,7 +598,7 @@ def _throw_trips(plays: pl.DataFrame) -> dict:
     )
 
 
-def _shot_flags(plays: pl.DataFrame, teams: pl.DataFrame | None = None) -> dict:
+def _shot_flags(plays: pl.DataFrame, teams: pl.DataFrame | None = None, players: pl.DataFrame | None = None) -> dict:
     """College feeds can carry a shot value on missed attempts. Use markers for credit."""
     missing = {*_SHOT_FLAGS, "scoring_play", "score_value", "points_attempted"} - set(plays.columns)
     if missing:
@@ -620,24 +620,40 @@ def _shot_flags(plays: pl.DataFrame, teams: pl.DataFrame | None = None) -> dict:
         reasons={key: int(bad[key].sum()) for key in diagnostics},
         sample=bad.sort("game_id", "game_play_number", "id").head(10).to_dicts(),
     )
-    if teams is not None:
+    if teams is not None or players is not None:
         valid = ~inconsistent & _unique_credits() & _valid_key(_SIDE)
         attempts = plays.with_columns(valid=valid).filter(field | free | inconsistent)
-        result["teams"] = _shot_lines(attempts, teams)
+        if teams is not None:
+            result["teams"] = _shot_lines(attempts, teams)
+        if players is not None:
+            result["players"] = _shot_lines(attempts, players, player=True)
     return result
 
 
-def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame) -> dict:
+def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame, *, player: bool = False) -> dict:
     """Recompute made and attempted splits from observed plays. Never fill an absent line with zeros."""
     stats = [stat for stat in _SHOOTING if stat in box]
     if not stats:
         return dict(status="unavailable", missing=list(_SHOOTING))
-    key = _SIDE
+    key = _PERSON if player else _SIDE
+    if player:
+        if "shooter_player_id" not in attempts:
+            return dict(status="unavailable", missing=["shooter_player_id"])
+        attempts = attempts.with_columns(
+            athlete_id=pl.col("shooter_player_id"), valid=pl.col("valid") & _valid_key(["shooter_player_id"])
+        )
     field, free, score = map(pl.col, ("is_field_goal", "is_free_throw", "scoring_play"))
     three = field & (pl.col("points_attempted") == 3)
     outcomes = zip(_SHOOTING, (field & score, field, three & score, three, free & score, free), strict=True)
     sums = attempts.filter("valid").group_by(key).agg(**{stat: flag.sum() for stat, flag in outcomes if stat in stats})
-    unique = box.filter(_valid_key(key) & ~pl.struct(key).is_duplicated())
+    if player:
+        unique = box.filter(
+            _valid_key(key) & ~pl.struct("game_id", "athlete_id").is_duplicated() & ~pl.col("did_not_play")
+        )
+    else:
+        unique = box.filter(_valid_key(key) & ~pl.struct(key).is_duplicated())
+    missing_attempts = unique.join(sums, on=key, how="anti").filter(pl.any_horizontal(pl.col(stats) > 0))
+    partial = attempts.filter(~pl.col("valid")).select("game_id").unique()
     joined = sums.join(unique.select(*key, *stats), on=key, suffix="_box")
     comparable = {stat: (pl.col(stat + "_box") >= 0).fill_null(False) for stat in stats}
     gaps = {stat: comparable[stat] & (pl.col(stat) != pl.col(stat + "_box")) for stat in stats}
@@ -646,6 +662,9 @@ def _shot_lines(attempts: pl.DataFrame, box: pl.DataFrame) -> dict:
         matched=joined.height,
         ambiguous_or_missing_box=sums.height - joined.height,
         without_attempts=unique.height - joined.height,
+        unexplained_lines=missing_attempts.height,
+        unexplained_sample=missing_attempts.sort(key).select(*key, *stats).head(5).to_dicts(),
+        partial_disagreements=rows.join(partial, on="game_id", how="semi").height,
         excluded=attempts.filter(~pl.col("valid")).height,
         missing=[stat for stat in _SHOOTING if stat not in box],
         measured=joined.select(**{k: v.sum() for k, v in comparable.items()}).row(0, named=True),
@@ -1066,7 +1085,7 @@ def audit(
         findings=findings,
         score_transitions=_score_transitions(data["pbp"], games),
         free_throw_trips=_throw_trips(data["pbp"]),
-        shot_flags=_shot_flags(data["pbp"], data["team_box"]),
+        shot_flags=_shot_flags(data["pbp"], data["team_box"], data["player_box"]),
         assist_credits=_assist_credits(data["pbp"], data["player_box"]),
         player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
         credit_identity=_credit_identity(data["pbp"], data["player_box"]),

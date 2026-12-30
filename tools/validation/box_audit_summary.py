@@ -289,6 +289,25 @@ def _turnover(old: _Records, new: _Records) -> dict:
     )
 
 
+def _game(records: dict[str, _Records], source: str, game_id: str) -> dict:
+    """Review a single source without changing any whole-archive totals or exit status."""
+    levels: dict[str, list[dict]] = {}
+    for level in _levels(source):
+        table = records[f"{source}-{level}"]
+        matches = []
+        for key, (official, rebuilt) in table.items():
+            if str(key[0]) != game_id:
+                continue
+            item = dict(team_id=str(key[1]), kind=key[-2], stat=key[-1], official=official, rebuilt=rebuilt)
+            if level == "player":
+                item["player_id"] = str(key[2])
+            matches.append(item)
+        levels[level] = sorted(
+            matches, key=lambda item: (item["team_id"], item.get("player_id", ""), item["kind"], item["stat"] or "")
+        )
+    return dict(source=source, game_id=game_id, levels=levels, matched=sum(map(len, levels.values())))
+
+
 def _levels(source: str) -> tuple[str, ...]:
     return ("player",) if source == "ESPN NFL players" else ("team", "player")
 
@@ -497,7 +516,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--baseline-zip", type=Path, help="Compare the current ZIP against a second verified ZIP")
     parser.add_argument("--baseline-sha256", help="Independent digest of the comparison ZIP")
+    parser.add_argument("--source", choices=[*SOURCES, *ESPN_BASKETBALL], help="Audit source for --game-id")
+    parser.add_argument("--game-id", help="Keep the exact game identifier, including leading zeros")
     args = parser.parse_args(argv)
+    select = args.source is not None or args.game_id is not None
+    if select and not (args.source and args.game_id and args.game_id.strip() and args.archive_sha256 and args.json_out):
+        print("::error::Game review requires a source, game ID, ZIP digest and new JSON output path.")
+        return 2
     compare = args.baseline_zip is not None or args.baseline_sha256 is not None
     if compare and not (args.baseline_zip and args.baseline_sha256 and args.archive_sha256 and args.json_out):
         print("::error::Comparison requires both ZIP digests, a baseline ZIP and a new JSON output path.")
@@ -507,8 +532,12 @@ def main(argv: list[str] | None = None) -> int:
         try:
             current: dict[str, _Records] = {}
             lines, complete, findings = _offline(
-                args.directory, args.archive_sha256, receipt, current if compare else None
+                args.directory, args.archive_sha256, receipt, current if compare or select else None
             )
+            if select:
+                if not complete:
+                    raise ValueError("game review needs complete evidence")
+                receipt["game"] = _game(current, args.source, args.game_id)
             if compare:
                 before: dict = {}
                 prior: dict[str, _Records] = {}

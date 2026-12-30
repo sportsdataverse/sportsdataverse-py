@@ -251,6 +251,55 @@ def _failure_evidence(
     return records
 
 
+def _credit_changes(old: pl.DataFrame, new: pl.DataFrame) -> dict:
+    """Compare aligned plays by exact IDs. Names and descriptions are context, never join keys."""
+    skipped = []
+    rows = []
+    counts: Counter[str] = Counter()
+    for role in ("passer", "receiver", "rusher"):
+        actor, name = f"{role}_player_id", f"{role}_player_name"
+        if actor not in old:
+            skipped.append(role)
+            continue
+        changed = old[actor].ne_missing(new[actor])
+        if name in old:
+            changed |= old[name].ne_missing(new[name])
+        for i in changed.arg_true():
+
+            def same(key: str) -> bool | None:
+                if key not in old:
+                    return None
+                previous, current = old[key][i], new[key][i]
+                if any(x is None or (isinstance(x, str) and not x.strip()) for x in (previous, current)):
+                    return None
+                return previous == current
+
+            before, after = old[actor][i], new[actor][i]
+            if any(x is not None and (type(x) is not int or x <= 0) for x in (before, after)):
+                state = "unverified_id"
+            elif before == after:
+                state = "name_only" if before is not None else "unidentified_name_change"
+            elif before is None:
+                state = "id_supplied"
+            elif after is None:
+                state = "id_lost"
+            else:
+                state = "id_reassigned"
+            counts[state] += 1
+            rows.append(
+                dict(
+                    game_id=old["game_id"][i],
+                    id=old["id"][i],
+                    role=role,
+                    state=state,
+                    same_name=same(name),
+                    same_text=same("text"),
+                    same_team=same("pos_team_id"),
+                )
+            )
+    return dict(skipped_roles=skipped, counts=dict(counts), changes=rows)
+
+
 def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> dict:
     """Report every changed CFB play and rule key, including rows beyond the sample."""
     from tools.validation.checks.definitional import RULES
@@ -310,6 +359,7 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
         "removed": differences(before, after),
         "shared": old.height,
         "game_coverage": _game_coverage(before, after, old),
+        "credit_changes": _credit_changes(old, new),
         "field_transitions": transitions,
         "scored_date_changes": dates,
         "changed_fields": changes,
