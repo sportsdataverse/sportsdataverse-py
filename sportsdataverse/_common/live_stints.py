@@ -2,16 +2,16 @@
 
 ESPN lists college substitutions one player at a time ("X subbing in for TEAM") in every game since 2025-26 and in most
 from February 2025. The box marks each side's five starters with the first plays, so the starters plus every
-substitution so far give the five on the floor. The rules, each measured on whole seasons of finished games and on two
-games read live (2026-12-27):
+substitution so far give the five on the floor. The figures here and in the public docstrings are from 600 finished games
+a league of 2025-26 (``tools/live_stints_coverage.py``); the walk was also checked on games read while they were played.
 
-* **Order.** Rows are taken in ESPN's own list order (``game_play_number``). Ordered by ``sequence_number`` the count of
-  five a side is right 96% of the time, in list order 99%.
+* **Order.** Rows are taken in ESPN's own list order (``game_play_number``). That leaves out 0.8% of the clock, against
+  about 2% when the rows are ordered by ``sequence_number``.
 * **Redraw.** ESPN adds substitutions late and rewrites or drops rows while a game runs, so there is no state to carry:
   every call works the whole game out again.
 * **Never a guess.** A stretch in which a side does not have exactly five on the floor is left out for that side.
-* **Players without a name.** About one game in 60 has a player ESPN lists with neither name nor id, nearly always on a
-  team outside Division I. He counts toward his side's five and has no rows; his four teammates keep theirs.
+* **Players without a name.** One or two games in a hundred have a player ESPN lists with neither name nor id, nearly
+  always on a team outside Division I. He counts toward his side's five and has no rows; his four teammates keep theirs.
 * **Points** follow the shared crediting rule (:mod:`sportsdataverse._common.game_stints`): a free throw counts for the
   five on the floor at its foul, everything else for the five at the play.
 

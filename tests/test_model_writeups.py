@@ -92,9 +92,23 @@ def _wnba_opening_band() -> Iterator[str]:
     looks = design["second_look_rated_start"]
     assert [n for n, r in looks.items() if r["passes_every_shape_check"]] == [next(iter(looks))] == ["formula"]
     assert not any(r["passes_every_shape_check"] for r in design["first_look_weekly_start"].values())
+    for run in [*looks.values(), *design["first_look_weekly_start"].values()]:  # the rule in the script's docstring
+        within = all(
+            f["largest_opening_gap"] <= 0.06
+            and f["underdog_up_25_5_min"] >= 0.95
+            and f["favorite_down_25_5_min"] <= 0.05
+            for f in run["folds"].values()
+        )
+        assert run["passes_every_shape_check"] is within
     formula = looks["formula"]
     assert formula["difference_plus_2se"] < 0
     assert max(f["largest_opening_gap"] for f in formula["folds"].values()) < 0.03
+    yield "opens within 3 points of any start and did better on four past seasons"
+    assert len(formula["folds"]) == 4
+    served = looks["booster_as_served_today"]["folds"]
+    assert sum(formula["folds"][s]["largest_gap"] > served[s]["largest_gap"] for s in served) == 3
+    yield "in three of them its largest calibration gap was a little bigger"
+    yield "Give it a good pregame number of 95% and it still opens at 80%"
     yield f"(log loss {formula['new']:.3f} against {formula['old']:.3f})"
     opening = [
         wnba_in_game_win_prob(_TIP, start)["home_win_prob"][0] for start in (0.001, 0.03, 0.5, 0.8, 0.95, 0.97, 0.999)

@@ -1030,7 +1030,7 @@ def mbb_team_ratings(
 
             from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
             ratings = mbb_team_ratings(2024)
-            ratings.sort("rank").head()
+            ratings.head()  # best first; an unranked team is last
     """
     seasons_list = [seasons] if isinstance(seasons, int) else list(seasons)
     load_schedule, load_team_box = _league_loaders(league)

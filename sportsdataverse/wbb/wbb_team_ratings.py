@@ -11,7 +11,7 @@ Example:
 
         from sportsdataverse.wbb.wbb_team_ratings import wbb_team_ratings
         ratings = wbb_team_ratings(2024)
-        ratings.sort("rank").head()
+        ratings.head()
 
 See Also:
     * `wehoop <https://wehoop.sportsdataverse.org>`_ -- women's basketball (R)
@@ -58,6 +58,6 @@ def wbb_team_ratings(
         Quick start::
 
             from sportsdataverse.wbb import wbb_team_ratings
-            wbb_team_ratings(2024).sort("rank").head()
+            wbb_team_ratings(2024).head()  # best first; an unranked team is last
     """
     return mbb_team_ratings(seasons, league="womens", return_as_pandas=return_as_pandas)

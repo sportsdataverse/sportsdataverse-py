@@ -56,5 +56,36 @@ def test_a_preseason_prior_places_its_whole_group_in_the_blend(monkeypatch):
     assert group.height == 3
     assert CARVER not in _load("prior_womens_2020")["team_id"].to_list()
     assert group["rank"].null_count() == 3
+    assert out["adj_em_z"].null_count() == 0  # a z-score is not a place in the ranking: every rated team keeps one
     assert out["rank_blend"].null_count() == 0
     assert out["rank"].drop_nulls().sort().to_list() == list(range(1, out.height - 2))
+
+
+def test_a_prior_places_teams_two_games_away_and_only_in_its_own_season(monkeypatch):
+    """Morris met Savannah State, who met Carver: a prior on Morris alone places all three. The second season is the same
+    games less ten of the league's, with no prior for the three: none is placed there, and it has its own ranking."""
+    chain = [SAVANNAH_STATE, CARVER, MORRIS]
+
+    def as_2021(rows: pl.DataFrame) -> pl.DataFrame:
+        columns = [pl.lit(2021, dtype=rows.schema["season"]).alias("season")]
+        if "game_id" in rows.columns:
+            columns.append(pl.col("game_id") + 1_000_000)
+        return rows.with_columns(columns)
+
+    schedule, box = _load("schedule_womens_2020"), _load("team_box_womens_2020")
+    league = schedule.filter(~pl.any_horizontal(pl.col("home_id", "away_id").cast(pl.Utf8).is_in(chain)))
+    left_out = league["game_id"][:10].implode()
+    prior = _load("prior_womens_2020").filter(pl.col("team_id") != SAVANNAH_STATE)
+    two = {
+        "schedule": pl.concat([schedule, as_2021(schedule.filter(~pl.col("game_id").is_in(left_out)))]),
+        "team_boxscore": pl.concat([box, as_2021(box.filter(~pl.col("game_id").is_in(left_out)))]),
+        "prior": pl.concat([prior, as_2021(prior.filter(~pl.col("team_id").is_in(chain)))]),
+    }
+    monkeypatch.setattr(wbb_loaders, "load_wbb_schedule", lambda seasons: two["schedule"])
+    monkeypatch.setattr(wbb_loaders, "load_wbb_team_boxscore", lambda seasons: two["team_boxscore"])
+    monkeypatch.setattr(ratings, "load_preseason_prior", lambda *a, **k: two["prior"])
+    out = ratings.mbb_team_ratings([2020, 2021], league="womens")
+    for season, unplaced in ((2020, 0), (2021, 3)):
+        one = out.filter(pl.col("season") == season)
+        assert one.filter(pl.col("team_id").is_in(chain))["rank_blend"].null_count() == unplaced
+        assert one["rank"].drop_nulls().to_list() == list(range(1, one.height - 2))

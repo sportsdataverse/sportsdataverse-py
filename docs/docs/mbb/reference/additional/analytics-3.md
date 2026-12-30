@@ -285,7 +285,7 @@ Every player's stretches on the floor so far in a men's college game, from ESPN'
 
 The box marks five starters a side, and ESPN's plays list each substitution since. ESPN adds and rewrites rows
 during a game, so call this again on each new read: it works the whole game out from the start. A stretch in which
-a side does not have exactly five on the floor is left out for that side, never guessed: about 0.6% of the clock over
+a side does not have exactly five on the floor is left out for that side, never guessed: about 0.8% of the clock over
 600 games of 2025-26, where a player's minutes were within one of the box's 98% of the time.
 
 **Parameters**
@@ -298,7 +298,7 @@ a side does not have exactly five on the floor is left out for that side, never 
 
 **Returns**
 
-One row per player and stint, sorted by game, team, player and stint: `season`, `game_id`, `team_id`, `opp_team_id`, `athlete_id`, `stint_number`, `period`, `clock_in` and `clock_out` (seconds left in the period), `seconds`, `minutes`, `pts`, `opp_pts`, `plus_minus` and `on_floor` (the player is on now; false once the game has ended). A free throw counts for the five on the floor at its foul. No rows for a game without five marked starters on both sides, or whose plays list no substitution by the second half (most games before February 2025). A player ESPN gives no name or id (about one game in 60, nearly always on a team outside Division I) has no rows either; his teammates keep theirs.
+One row per player and stint, sorted by game, team, player and stint: `season`, `game_id`, `team_id`, `opp_team_id`, `athlete_id`, `stint_number`, `period`, `clock_in` and `clock_out` (seconds left in the period), `seconds`, `minutes`, `pts`, `opp_pts`, `plus_minus` and `on_floor` (the player is on now; false once the game has ended). A free throw counts for the five on the floor at its foul. No rows for a game without five marked starters on both sides, or whose plays list no substitution by the second half (most games before February 2025). A player ESPN gives no name or id (one or two games in a hundred, nearly always on a team outside Division I) has no rows either; his teammates keep theirs.
 
 | col_name | type | description |
 |---|---|---|

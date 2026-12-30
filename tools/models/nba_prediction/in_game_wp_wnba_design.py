@@ -10,7 +10,8 @@ The shipped WNBA booster opens between 10% and 80% whatever the pregame chance. 
 
 The rule was written before any candidate was scored:
 
-* **Choosing.** Forward folds: test 2022, 2023, 2024 and 2025, each trained on 2013 up to the season before. The score,
+* **Choosing.** Forward folds: test 2022, 2023, 2024 and 2025, each trained on 2013 up to the season before (the
+  three-season booster, the shipped recipe, on the three seasons before). The score,
   the paired comparison and the shape checks are the NBA script's: play log loss averaged inside a game, then over
   games; a tie at the tip within 6 points of the start for any start from 3% to 97%; a 10% underdog up 25 with five
   minutes left at 95% or more, and the mirror. Take the simplest candidate within one standard error of the best among
@@ -25,8 +26,10 @@ the tip), which is what led to the start itself.
 against 0.4303 for the shipped recipe as it is served, -0.0098 with a standard error of 0.0025 over 1,079 games. It is
 the choice. Being a second look, that is a lead for 2027 to confirm, not a pass.
 
-Not settled by it: every recipe misses 0.05 in some season (the formula 3 to 8 points, the served recipe 3 to 10), since a
-WNBA season is 240 to 310 games. 2024 and 2025 are not untouched either: the shipped booster trained on 2024 and was
+Not settled by it: calibration. The largest gap was smaller for the served recipe in three of the four seasons (2023 6.4
+points against the formula's 7.0, 2024 3.0 against 3.2, 2025 7.5 against 8.2) and larger only in 2022 (10.1 against 5.3).
+By the 2027 rule the formula would have missed that check in 2023 and 2025. A WNBA season is 240 to 310 games, so these
+gaps are noisy. 2024 and 2025 are not untouched either: the shipped booster trained on 2024 and was
 gated on 2025. 2026 is not read here: ``wp_model_cards.py`` reserves it for the simulation-against-market test.
 ``wnba_win_prob.build_wnba_season_wp`` still starts from the weekly rating, so adopting the formula means giving it the
 rated prior too.

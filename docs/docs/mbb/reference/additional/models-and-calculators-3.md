@@ -662,7 +662,7 @@ One row per (season, team_id) with columns `season, team_id, adj_o, adj_d, adj_e
 ```python
 from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
 ratings = mbb_team_ratings(2024)
-ratings.sort("rank").head()
+ratings.head()  # best first; an unranked team is last
 ```
 
 ### mbb_transfer_projection {#mbb_transfer_projection}

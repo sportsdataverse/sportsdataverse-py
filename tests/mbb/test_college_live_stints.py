@@ -7,14 +7,15 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse._common.live_stints import LIVE_STINTS_SCHEMA
+from sportsdataverse._common.live_stints import _BOX_COLS, _PLAY_COLS, LIVE_STINTS_SCHEMA
 from sportsdataverse.mbb import mbb_live_stints
 from sportsdataverse.mbb.mbb_pbp import _mbb_pbp_from_summary
 from sportsdataverse.nba.nba_game_page import game_page_frames
 from sportsdataverse.wbb import helper_wbb_play_by_play, wbb_live_stints
 from sportsdataverse.wbb.wbb_pbp import _summary_fields, helper_wbb_pbp
 
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "college_live_stints"
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = ROOT / "tests" / "fixtures" / "college_live_stints"
 SDSU, UCLA = 21, 26
 
 
@@ -80,13 +81,44 @@ def test_the_five_a_side_carry_the_whole_score_and_clock(ucla, overtime):
 
 def test_a_finished_game_has_nobody_on_the_floor(overtime):
     out = mbb_live_stints(**overtime)
-    assert out["on_floor"].sum() == 0
+    assert out["on_floor"].sum() == 0 and out["on_floor"].null_count() == 0
     assert out.filter(pl.col("period") == 3)["clock_in"].max() == 300.0
     # no stint crosses a period, and one player's never overlap
     per = out.sort("athlete_id", "period", "clock_in", descending=[False, False, True])
     after = pl.col("clock_out").shift(1).over("athlete_id", "period")
     assert per.filter(pl.col("clock_in") > after).height == 0
     assert out.select((pl.col("clock_in") - pl.col("clock_out") - pl.col("seconds")).abs().max()).item() == 0
+
+
+def test_a_free_throw_counts_for_the_five_at_its_foul(ucla):
+    """8:11 left: a foul (play 379), Philon out and Perry in for UCLA, then Booker makes the free throw (386). The point
+    is Philon's, who was on for the foul, and not Perry's."""
+    philon, perry = 5144546, 5060706
+    before, after = (
+        dict(
+            mbb_live_stints(ucla["plays"].filter(pl.col("game_play_number") <= last), ucla["player_box"])
+            .group_by("athlete_id")
+            .agg(pl.col("plus_minus").sum())
+            .iter_rows()
+        )
+        for last in (385, 386)
+    )
+    assert after[philon] - before[philon] == 1
+    assert after[perry] == before[perry]
+
+
+def test_games_are_told_apart_and_the_order_of_the_rows_does_not_matter(ucla, overtime):
+    frames = {
+        n: pl.concat([f[n].select(pl.col(c).cast(t) for c, t in schema.items()) for f in (ucla, overtime)]).sample(
+            fraction=1, shuffle=True, seed=1
+        )
+        for n, schema in (("plays", _PLAY_COLS), ("player_box", _BOX_COLS))
+    }
+    together = mbb_live_stints(**frames)
+    assert together["game_id"].n_unique() == 2
+    for one in (ucla, overtime):
+        alone = mbb_live_stints(**one)
+        assert together.filter(pl.col("game_id") == alone["game_id"][0]).equals(alone)
 
 
 def test_a_womens_game_grows_from_read_to_read():
@@ -98,6 +130,8 @@ def test_a_womens_game_grows_from_read_to_read():
     assert late["seconds"].sum() > early["seconds"].sum()
     # quarters, not halves: a stint from a period's start begins at ten minutes
     assert late["clock_in"].max() == 600.0
+    pandas = wbb_live_stints(*_wbb("wbb_401912976_late"), return_as_pandas=True)
+    assert type(pandas).__module__.startswith("pandas") and len(pandas) == late.height
 
 
 def test_a_side_without_exactly_five_is_left_out_not_guessed(ucla):
@@ -193,4 +227,18 @@ def test_a_player_without_an_id_counts_and_has_no_rows(ucla):
 
     assert ucla_now([(five[0], *out), (None, *on)]) == sorted(five[1:])
     assert ucla_now([(five[0], *out), (None, *on), (None, *out), (five[0], *on)]) == sorted(five)
+    assert ucla_now([(None, *out)]) == []  # not the old five: one of them has left
     assert ucla_now([(None, *out), (None, *on)]) == []
+
+
+def test_the_docstrings_quote_the_measured_figures():
+    """``tools/live_stints_coverage.py`` measures them; its result is committed beside it."""
+    measured = json.loads((ROOT / "tools" / "live_stints_coverage.json").read_text(encoding="utf-8"))
+    for league, function in (("mbb", mbb_live_stints), ("wbb", wbb_live_stints)):
+        figures = measured[league]
+        text = " ".join((function.__doc__ or "").split())
+        assert f"{figures['clock_left_out']:.1%} of the clock" in text
+        assert f"within one of the box's {figures['minutes_within_one_of_the_box']:.0%} of the time" in text
+        assert f"{figures['games']} games of {figures['season'] - 1}-{figures['season'] % 100}" in text
+        assert figures["clock_left_out"] < 0.5 * figures["clock_left_out_in_sequence_order"]
+        assert 0.01 < figures["season_share_of_games_with_a_nameless_substitution"] < 0.02

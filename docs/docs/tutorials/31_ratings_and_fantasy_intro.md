@@ -111,7 +111,7 @@ from a second file:
 ```python
 teams = mbb.load_mbb_team_boxscore([2026]).select("team_id", "team_display_name").unique("team_id")
 college = mbb.load_mbb_ratings([2026]).with_columns(pl.col("team_id").cast(pl.Int64))
-college.join(teams.with_columns(pl.col("team_id").cast(pl.Int64)), on="team_id").sort("rank").select(
+college.join(teams.with_columns(pl.col("team_id").cast(pl.Int64)), on="team_id").sort("rank", nulls_last=True).select(
     "rank", "team_display_name", pl.col("adj_o", "adj_d", "adj_em", "adj_tempo").round(1)
 ).head(8)
 ```
