@@ -6265,12 +6265,12 @@ def _two_minute_timeout(season: int) -> pl.Expr:
 def _media_timeout(plays: pl.DataFrame, season: int) -> pl.Expr:
     """The rows that are a television break ESPN logs as "Timeout <team>", from 2023.
 
-    From 2023 ESPN files the breaks under a team, nearly always the home one: 451 of 946 games of 2024 give a team
-    more than three in a half. A break falls between two drives, where a team hardly ever stops the clock. Against
-    Fox's numbered timeouts ("Timeout #2 by OSU") in 3,004 games of 2023 to 2026, a row between drives was a real one
-    9% of the time and any other row 70%. Leaving those out, and rows ESPN gives no down, makes the timeouts left
-    right on 90% of 2026 plays for the home team and 91% for the visitors (75% and 76% before). In the last two
-    minutes of a half teams do stop the clock around a change of possession, so there every row counts.
+    From 2023 ESPN files the breaks under a team, through 2024 nearly always the home one: 451 of 946 games of 2024
+    give a team more than three in a half. A break falls between two drives, where a team hardly ever stops the clock.
+    Against Fox's numbered timeouts ("Timeout #2 by OSU") in 3,003 games, 2% to 5% of the home team's rows between
+    drives were real, and of the visitors' 76% in 2023, 45% in 2024, 11% in 2025 and 5% in 2026. So the visitors' rows
+    are left out from ``VENDOR_FEED_FROM`` only. In the last two minutes of a half teams do stop the clock around a
+    change of possession, so there every row counts.
     """
     if season < MEDIA_TIMEOUT_FROM or "drive.id" not in plays.columns:
         return pl.lit(False)
@@ -6283,8 +6283,12 @@ def _media_timeout(plays: pl.DataFrame, season: int) -> pl.Expr:
     # the newest row of a live game has no next drive yet: it counts until one starts
     between = drive.forward_fill() != drive.backward_fill()
     no_down = pl.col("start.down") <= 0
+    breaks_side = pl.lit(True) if season >= VENDOR_FEED_FROM else pl.col("homeTimeoutCalled")
     return (
-        (kind == "Timeout") & (pl.col("period.number") <= 4) & (no_down | (between & ~closing)).fill_null(False)
+        (kind == "Timeout")
+        & breaks_side
+        & (pl.col("period.number") <= 4)
+        & (no_down | (between & ~closing)).fill_null(False)
     ).fill_null(False)
 
 
