@@ -53,6 +53,7 @@ from sportsdataverse.mbb.mbb_ncaa_fetch import (
     NcaaFetchConfig,
     NcaaFetcher,
     _ban_check,
+    _block_noise,
     _browser_response_unsolved,
     _fresh_session,
     _is_challenge,
@@ -264,6 +265,7 @@ class _PatchrightTransport:
                 **({"username": username} if username else {}),
                 **({"password": parts.password} if parts.password else {}),
             }
+        _block_noise(launch)
         self._ctx = self._pw.chromium.launch_persistent_context(**launch)
         self._page = self._ctx.pages[0] if self._ctx.pages else self._ctx.new_page()
         self._current_proxy = proxy
