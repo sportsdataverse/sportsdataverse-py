@@ -412,6 +412,27 @@ def _pair(espn: list[_Move], yahoo: list[_Move]) -> list[tuple[_Move | None, _Mo
     return rows + [(None, y) for i, y in enumerate(yahoo) if i not in taken]
 
 
+def _row(e: _Move | None, y: _Move | None) -> dict[str, object]:
+    """One output row, without its nflverse id, from ESPN's telling of a move, Yahoo's, or both."""
+    first = e or y
+    assert first is not None
+    return {
+        "transaction_date": first.date,
+        "move": y.move if e and y and e.move in _SAYS_LESS and y.move != "other" else first.move,
+        "team_id": (y.team_id if y else None) or first.team_id,
+        "from_team_id": (y.from_team_id if y else None) or first.from_team_id,
+        "player_name": y.name if y else first.name,
+        "position": first.position,
+        "yahoo_player_id": y.yahoo_player_id if y else None,
+        "in_espn": e is not None,
+        "in_yahoo": y is not None,
+        "espn_text": e.text if e else None,
+        "yahoo_text": y.text if y else None,
+        "espn_transaction_key": e.key if e else None,
+        "yahoo_transaction_key": y.key if y else None,
+    }
+
+
 def _gsis_ids(rows: list[dict[str, object]], players: pl.DataFrame) -> list[str | None]:
     """Each row's nflverse id, by name, then career span, then the unit the position plays in; null when not unique."""
     index: dict[str, set[int]] = {}
@@ -536,28 +557,7 @@ def nfl_player_moves(
     yahoo = load_nfl_transactions(seasons) if yahoo is None else yahoo
     told = _espn_moves(espn) if espn.height else []
     listed = _yahoo_moves(yahoo) if yahoo.height else []
-    rows: list[dict[str, object]] = []
-    for e, y in _pair(told, listed):
-        first = e or y
-        assert first is not None
-        move = y.move if e and y and e.move in _SAYS_LESS and y.move != "other" else first.move
-        rows.append(
-            {
-                "transaction_date": first.date,
-                "move": move,
-                "team_id": (y.team_id if y else None) or first.team_id,
-                "from_team_id": (y.from_team_id if y else None) or first.from_team_id,
-                "player_name": y.name if y else first.name,
-                "position": first.position,
-                "yahoo_player_id": y.yahoo_player_id if y else None,
-                "in_espn": e is not None,
-                "in_yahoo": y is not None,
-                "espn_text": e.text if e else None,
-                "yahoo_text": y.text if y else None,
-                "espn_transaction_key": e.key if e else None,
-                "yahoo_transaction_key": y.key if y else None,
-            }
-        )
+    rows = [_row(e, y) for e, y in _pair(told, listed)]
     if rows:
         ids = _gsis_ids(rows, load_nfl_players() if players is None else players)
         rows = [{**row, "gsis_id": gsis} for row, gsis in zip(rows, ids, strict=True)]
