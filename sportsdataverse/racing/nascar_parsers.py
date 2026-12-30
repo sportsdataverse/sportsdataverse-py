@@ -436,6 +436,15 @@ def parse_nascar_race_list(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`RACE_LIST` columns, by series and then in race order.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_race_list
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_race_list
+
+            df = parse_nascar_race_list(nascar_race_list(season=2026, return_parsed=False))
+            print(df.shape)
     """
     rows = [race for n in (1, 2, 3) for race in nodes(raw, f"series_{n}")]
     return table(rows, RACE_LIST, return_as_pandas)
@@ -450,6 +459,15 @@ def parse_nascar_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_schedule
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_schedule
+
+            df = parse_nascar_schedule(nascar_schedule(season=2026, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "response"), SCHEDULE, return_as_pandas)
 
@@ -463,6 +481,16 @@ def parse_nascar_race_results(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`RACE_RESULTS` columns, in finishing order.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_race_results
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_race_results
+
+            raw = nascar_race_results(race_id=5596, season=2026, series_id=1, return_parsed=False)
+            df = parse_nascar_race_results(raw)
+            print(df.shape)
     """
     return table(nodes(_weekend(raw)[1], "results"), RACE_RESULTS, return_as_pandas)
 
@@ -476,6 +504,16 @@ def parse_nascar_stage_results(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`STAGE_RESULTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_stage_results
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_stage_results
+
+            raw = nascar_stage_results(race_id=5596, season=2026, series_id=1, return_parsed=False)
+            df = parse_nascar_stage_results(raw)
+            print(df.shape)
     """
     keys, race = _weekend(raw)
     rows = [
@@ -495,6 +533,15 @@ def parse_nascar_cautions(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`CAUTIONS` columns, in race order.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_cautions
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_cautions
+
+            df = parse_nascar_cautions(nascar_cautions(race_id=5596, season=2026, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     keys, race = _weekend(raw)
     rows = [{**c, **keys, "caution_number": i} for i, c in enumerate(nodes(race, "caution_segments"), 1)]
@@ -510,6 +557,16 @@ def parse_nascar_weekend_runs(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`WEEKEND_RUNS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_weekend_runs
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_weekend_runs
+
+            raw = nascar_weekend_runs(race_id=5596, season=2026, series_id=1, return_parsed=False)
+            df = parse_nascar_weekend_runs(raw)
+            print(df.shape)
     """
     keys = request_of(raw)
     rows = [
@@ -531,6 +588,15 @@ def parse_nascar_lap_times(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`LAP_TIMES` columns, each car's laps in order.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_lap_times
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_lap_times
+
+            df = parse_nascar_lap_times(nascar_lap_times(race_id=5596, season=2026, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     keys = request_of(raw)
     flags = {f.get("LapsCompleted"): f.get("FlagState") for f in nodes(raw, "flags")}
@@ -552,6 +618,15 @@ def parse_nascar_lap_notes(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`LAP_NOTES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_lap_notes
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_lap_notes
+
+            df = parse_nascar_lap_notes(nascar_lap_notes(race_id=5596, season=2026, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     keys = request_of(raw)
     laps = raw.get("laps") if isinstance(raw, dict) else None
@@ -572,6 +647,15 @@ def parse_nascar_pit_stops(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`PIT_STOPS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_pit_stops
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_pit_stops
+
+            df = parse_nascar_pit_stops(nascar_pit_stops(race_id=5596, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     keys = request_of(raw)
     return table([{**stop, **keys} for stop in nodes(raw)], PIT_STOPS, return_as_pandas)
@@ -586,6 +670,15 @@ def parse_nascar_live_feed(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`LIVE_FEED` columns, in running order.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_live_feed
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_live_feed
+
+            df = parse_nascar_live_feed(nascar_live_feed(race_id=5596, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     race = {k: v for k, v in raw.items() if k != "vehicles"} if isinstance(raw, dict) else {}
     rows = [{**race, **car} for car in nodes(raw, "vehicles")]
@@ -603,6 +696,15 @@ def parse_nascar_lap_averages(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`LAP_AVERAGES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_lap_averages
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_lap_averages
+
+            df = parse_nascar_lap_averages(nascar_lap_averages(race_id=5596, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     keys = request_of(raw)
     rows = [
@@ -622,6 +724,15 @@ def parse_nascar_loop_stats(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`LOOP_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_loop_stats
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_loop_stats
+
+            df = parse_nascar_loop_stats(nascar_loop_stats(race_id=5596, season=2026, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     keys = request_of(raw)
     rows = [{**d, **keys, "race_name": race.get("race_name")} for race in nodes(raw) for d in nodes(race, "drivers")]
@@ -642,6 +753,15 @@ def parse_nascar_driver_points(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`DRIVER_POINTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_driver_points
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_driver_points
+
+            df = parse_nascar_driver_points(nascar_driver_points(season=2026, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     return _standings(raw, DRIVER_POINTS, return_as_pandas)
 
@@ -655,6 +775,15 @@ def parse_nascar_owner_points(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`OWNER_POINTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_owner_points
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_owner_points
+
+            df = parse_nascar_owner_points(nascar_owner_points(season=2026, series_id=1, return_parsed=False))
+            print(df.shape)
     """
     return _standings(raw, OWNER_POINTS, return_as_pandas)
 
@@ -668,6 +797,16 @@ def parse_nascar_manufacturer_points(raw: Any, return_as_pandas: bool = False) -
 
     Returns:
         A frame with :data:`MANUFACTURER_POINTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_manufacturer_points
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_manufacturer_points
+
+            raw = nascar_manufacturer_points(season=2026, series_id=1, return_parsed=False)
+            df = parse_nascar_manufacturer_points(raw)
+            print(df.shape)
     """
     return _standings(raw, MANUFACTURER_POINTS, return_as_pandas)
 
@@ -681,6 +820,15 @@ def parse_nascar_drivers(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`DRIVERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_drivers
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_drivers
+
+            df = parse_nascar_drivers(nascar_drivers(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "response"), DRIVERS, return_as_pandas)
 
@@ -694,5 +842,14 @@ def parse_nascar_tracks(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`TRACKS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import nascar_tracks
+            from sportsdataverse.racing.nascar_parsers import parse_nascar_tracks
+
+            df = parse_nascar_tracks(nascar_tracks(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "items"), TRACKS, return_as_pandas)

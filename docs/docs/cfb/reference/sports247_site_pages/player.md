@@ -74,7 +74,7 @@ Player detail (identity + primary-sport rating/ranks).
 ### Example {#sports247_site_pages_player-example}
 
 ```python
-sports247_site_pages_player()
+sports247_site_pages_player(key=...)
 ```
 
 ## sports247_site_pages_player_current_institution
@@ -267,7 +267,7 @@ Player-at-institution association detail.
 ### Example {#sports247_site_pages_player_institution-example}
 
 ```python
-sports247_site_pages_player_institution()
+sports247_site_pages_player_institution(key=...)
 ```
 
 ## sports247_site_pages_player_institution_evaluation
@@ -310,7 +310,7 @@ Scout evaluation of a player-institution fit.
 ### Example {#sports247_site_pages_player_institution_evaluation-example}
 
 ```python
-sports247_site_pages_player_institution_evaluation()
+sports247_site_pages_player_institution_evaluation(key=...)
 ```
 
 ## sports247_site_pages_player_primary_sport
@@ -525,5 +525,5 @@ PlayerSport detail (note lowercase route segment).
 ### Example {#sports247_site_pages_playersport-example}
 
 ```python
-sports247_site_pages_playersport()
+sports247_site_pages_playersport(key=...)
 ```

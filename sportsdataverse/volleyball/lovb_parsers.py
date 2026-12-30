@@ -291,6 +291,15 @@ def parse_lovb_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import lovb_schedule
+            from sportsdataverse.volleyball.lovb_parsers import parse_lovb_schedule
+
+            df = parse_lovb_schedule(lovb_schedule(season=2027, return_parsed=False))
+            print(df.shape)
     """
     asked = _asked(raw, "season")
     return table([{**row, **asked} for row in nodes(raw, "games")], SCHEDULE, return_as_pandas)
@@ -305,6 +314,15 @@ def parse_lovb_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import lovb_standings
+            from sportsdataverse.volleyball.lovb_parsers import parse_lovb_standings
+
+            df = parse_lovb_standings(lovb_standings(season=2027, return_parsed=False))
+            print(df.shape)
     """
     asked = _asked(raw, "season")
     rows = [
@@ -324,6 +342,15 @@ def parse_lovb_team_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`TEAM_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import lovb_team_stats
+            from sportsdataverse.volleyball.lovb_parsers import parse_lovb_team_stats
+
+            df = parse_lovb_team_stats(lovb_team_stats(season=2027, return_parsed=False))
+            print(df.shape)
     """
     asked = _asked(raw, "season")
     return table([{**row, **asked} for row in nodes(raw, "teams.stats")], TEAM_STATS, return_as_pandas)
@@ -338,6 +365,15 @@ def parse_lovb_player_stats(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`PLAYER_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import lovb_player_stats
+            from sportsdataverse.volleyball.lovb_parsers import parse_lovb_player_stats
+
+            df = parse_lovb_player_stats(lovb_player_stats(season=2027, return_parsed=False))
+            print(df.shape)
     """
     asked, names = _asked(raw, "season"), at(raw, "players.athleteDisplayBySlug") or {}
     rows = []
@@ -356,6 +392,15 @@ def parse_lovb_player_totals(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`PLAYER_TOTALS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import lovb_player_totals
+            from sportsdataverse.volleyball.lovb_parsers import parse_lovb_player_totals
+
+            df = parse_lovb_player_totals(lovb_player_totals(season=2027, return_parsed=False))
+            print(df.shape)
     """
     asked = _asked(raw, "season")
     rows = [
@@ -376,6 +421,16 @@ def parse_lovb_player_match_stats(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`PLAYER_MATCH_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import lovb_player_match_stats
+            from sportsdataverse.volleyball.lovb_parsers import parse_lovb_player_match_stats
+
+            raw = lovb_player_match_stats(match="261216-neb-atx", season=2027, return_parsed=False)
+            df = parse_lovb_player_match_stats(raw)
+            print(df.shape)
     """
     asked = _asked(raw, "season", "match")
     rows = [
@@ -395,6 +450,16 @@ def parse_lovb_team_match_stats(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`TEAM_MATCH_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import lovb_team_match_stats
+            from sportsdataverse.volleyball.lovb_parsers import parse_lovb_team_match_stats
+
+            raw = lovb_team_match_stats(match="261216-neb-atx", season=2027, return_parsed=False)
+            df = parse_lovb_team_match_stats(raw)
+            print(df.shape)
     """
     asked = {**_asked(raw, "season", "match"), "match_id": at(raw, "gameId")}
     return table([{**row, **asked} for row in nodes(raw, "teamComparison")], TEAM_MATCH_STATS, return_as_pandas)
@@ -409,6 +474,15 @@ def parse_lovb_roster(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`ROSTER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.volleyball import lovb_roster
+            from sportsdataverse.volleyball.lovb_parsers import parse_lovb_roster
+
+            df = parse_lovb_roster(lovb_roster(team="lovb-austin-volleyball", return_parsed=False))
+            print(df.shape)
     """
     asked = _asked(raw, "team")
     rows = [

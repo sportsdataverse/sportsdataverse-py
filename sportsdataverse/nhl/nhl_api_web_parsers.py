@@ -127,6 +127,22 @@ def parse_nhl_web_pbp(payload: dict, return_as_pandas: bool = False) -> pl.DataF
     types via ``typeCode`` / ``typeDescKey``. Keep provider order even
     when shootout attempts share a clock. A goal in the shootout has
     its own event ID and a period type of ``SO``.
+
+    Args:
+        payload: What ``nhl_web_pbp()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_web_pbp
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_pbp
+
+            df = parse_nhl_web_pbp(nhl_web_pbp(game_id=2024020001, return_parsed=False))
+            print(df.shape)
     """
     plays = _as_dict(payload).get("plays")
     return _flatten_rows(plays, return_as_pandas, where="parse_nhl_web_pbp: plays")
@@ -155,6 +171,22 @@ def parse_nhl_web_boxscore(payload: dict, return_as_pandas: bool = False) -> pl.
     before its last part is rewritten to the ``"J. Kulich"`` form the rest of
     the feed uses. A name that already holds a space (``"J.T. Compher"``) is
     never touched.
+
+    Args:
+        payload: What ``nhl_boxscore()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_boxscore
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_boxscore
+
+            df = parse_nhl_web_boxscore(nhl_boxscore(game_id=2024020001, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -180,6 +212,22 @@ def parse_nhl_web_landing(payload: dict, return_as_pandas: bool = False) -> pl.D
     periodDescriptor, gameState, clock, plus a ``summary`` sub-dict with
     scoring / threeStars / penalties — those are stringified to keep the
     output one row per call).
+
+    Args:
+        payload: What ``nhl_landing()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_landing
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_landing
+
+            df = parse_nhl_web_landing(nhl_landing(game_id=2024020001, return_parsed=False))
+            print(df.shape)
     """
     return _single_row(payload, return_as_pandas)
 
@@ -248,6 +296,22 @@ def parse_nhl_web_schedule(payload: dict, return_as_pandas: bool = False) -> pl.
     Input: ``{gameWeek: [{date, dayAbbrev, numberOfGames, games: [...]},
     ...], ...}``. Walks every ``gameWeek[].games[]`` and prefixes the
     day's ``date`` onto each game row.
+
+    Args:
+        payload: What ``nhl_web_schedule()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_web_schedule
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_schedule
+
+            df = parse_nhl_web_schedule(nhl_web_schedule(return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -267,6 +331,22 @@ def parse_nhl_web_score(payload: dict, return_as_pandas: bool = False) -> pl.Dat
 
     Shape: ``{currentDate, games: [...], gameWeek: [...]}``.
     Returns the ``games`` array flattened.
+
+    Args:
+        payload: What ``nhl_score()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_score
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_score
+
+            df = parse_nhl_web_score(nhl_score(return_parsed=False))
+            print(df.shape)
     """
     return _flatten_rows(_as_dict(payload).get("games"), return_as_pandas, where="parse_nhl_web_score: games")
 
@@ -277,6 +357,22 @@ def parse_nhl_web_scoreboard(payload: dict, return_as_pandas: bool = False) -> p
     Shape: ``{focusedDate, gamesByDate: [{date, games: [...]}, ...]}``.
     Walks every ``gamesByDate[].games[]`` and prefixes the day's
     ``date`` as ``scoreboard_date``.
+
+    Args:
+        payload: What ``nhl_scoreboard()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_scoreboard
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_scoreboard
+
+            df = parse_nhl_web_scoreboard(nhl_scoreboard(date="2024-03-01", return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -299,6 +395,22 @@ def parse_nhl_web_club_schedule(payload: dict, return_as_pandas: bool = False) -
     payload shape plus a few context fields (``currentSeason``,
     ``previousSeason``, ``clubTimezone``). The context fields are
     prefixed onto each row as ``club_*`` columns.
+
+    Args:
+        payload: What ``nhl_club_schedule_week()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_club_schedule_week
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_club_schedule
+
+            df = parse_nhl_web_club_schedule(nhl_club_schedule_week(team="TOR", return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -323,14 +435,48 @@ def parse_nhl_web_club_schedule(payload: dict, return_as_pandas: bool = False) -
 
 
 def parse_nhl_web_standings(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """Parse ``nhl_standings()`` into one row per team."""
+    """Parse ``nhl_standings()`` into one row per team.
+
+    Args:
+        payload: What ``nhl_standings()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_standings
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_standings
+
+            df = parse_nhl_web_standings(nhl_standings(return_parsed=False))
+            print(df.shape)
+    """
     return _flatten_rows(
         _as_dict(payload).get("standings"), return_as_pandas, where="parse_nhl_web_standings: standings"
     )
 
 
 def parse_nhl_web_standings_season(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """Parse ``nhl_standings_season()`` into one row per season."""
+    """Parse ``nhl_standings_season()`` into one row per season.
+
+    Args:
+        payload: What ``nhl_standings_season()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_standings_season
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_standings_season
+
+            df = parse_nhl_web_standings_season(nhl_standings_season(return_parsed=False))
+            print(df.shape)
+    """
     return _flatten_rows(
         _as_dict(payload).get("seasons"), return_as_pandas, where="parse_nhl_web_standings_season: seasons"
     )
@@ -378,6 +524,22 @@ def parse_nhl_web_roster(payload: dict, return_as_pandas: bool = False) -> pl.Da
     Shape: ``{forwards: [...], defensemen: [...], goalies: [...]}``.
     Merges all three position groups with a ``position_group`` column
     so the output is one long-form frame instead of three.
+
+    Args:
+        payload: What ``nhl_roster()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_roster
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_roster
+
+            df = parse_nhl_web_roster(nhl_roster(team="TOR", return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -394,6 +556,22 @@ def parse_nhl_web_player_landing(payload: dict, return_as_pandas: bool = False) 
     """Parse ``nhl_player_landing()`` into a single-row player
     profile. Nested ``featuredStats`` / ``careerTotals`` / ``last5Games``
     sub-frames are stringified — call them out separately if needed.
+
+    Args:
+        payload: What ``nhl_player_landing()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_player_landing
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_player_landing
+
+            df = parse_nhl_web_player_landing(nhl_player_landing(player_id=8480801, return_parsed=False))
+            print(df.shape)
     """
     return _single_row(payload, return_as_pandas)
 
@@ -403,6 +581,22 @@ def parse_nhl_web_player_game_log(payload: dict, return_as_pandas: bool = False)
 
     Walks ``payload["gameLog"]`` (~76 games per season for a regular
     skater) and flattens.
+
+    Args:
+        payload: What ``nhl_player_game_log()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_player_game_log
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_player_game_log
+
+            df = parse_nhl_web_player_game_log(nhl_player_game_log(player_id=8480801, return_parsed=False))
+            print(df.shape)
     """
     return _flatten_rows(
         _as_dict(payload).get("gameLog"), return_as_pandas, where="parse_nhl_web_player_game_log: gameLog"
@@ -423,6 +617,22 @@ def parse_nhl_web_leaders(payload: dict, return_as_pandas: bool = False) -> pl.D
     for skaters; ``{wins: [...], savePctg: [...]}`` for goalies. This
     parser walks every top-level list-valued key, tags each row with
     the ``category`` it came from, and concatenates.
+
+    Args:
+        payload: What ``nhl_skater_leaders()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_skater_leaders
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_leaders
+
+            df = parse_nhl_web_leaders(nhl_skater_leaders(return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -440,7 +650,24 @@ def parse_nhl_web_leaders(payload: dict, return_as_pandas: bool = False) -> pl.D
 
 
 def parse_nhl_web_draft_picks(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """Parse ``nhl_draft_picks()`` into one row per pick."""
+    """Parse ``nhl_draft_picks()`` into one row per pick.
+
+    Args:
+        payload: What ``nhl_draft_picks()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_draft_picks
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_draft_picks
+
+            df = parse_nhl_web_draft_picks(nhl_draft_picks(year=2024, return_parsed=False))
+            print(df.shape)
+    """
     return _flatten_rows(_as_dict(payload).get("picks"), return_as_pandas, where="parse_nhl_web_draft_picks: picks")
 
 
@@ -449,6 +676,22 @@ def parse_nhl_web_player_spotlight(payload: object, return_as_pandas: bool = Fal
 
     The ``/v1/player-spotlight`` endpoint returns a *bare top-level JSON
     array* of currently-spotlighted players, so this parser flattens it directly.
+
+    Args:
+        payload: What ``nhl_player_spotlight()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_player_spotlight
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_player_spotlight
+
+            df = parse_nhl_web_player_spotlight(nhl_player_spotlight(return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, list):
         return _empty_frame(return_as_pandas)
@@ -461,6 +704,22 @@ def parse_nhl_web_draft_rankings(payload: dict, return_as_pandas: bool = False) 
     Input: ``{draftYear, categoryId, categoryKey, rankings: [...]}``. Each
     ``rankings[]`` row is flattened and prefixed with the draft-year / category
     context so a row carries both the prospect and which board it came from.
+
+    Args:
+        payload: What ``nhl_draft_rankings()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_draft_rankings
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_draft_rankings
+
+            df = parse_nhl_web_draft_rankings(nhl_draft_rankings(year=2024, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -483,6 +742,22 @@ def parse_nhl_web_playoff_series(payload: dict, return_as_pandas: bool = False) 
     Input: ``{round, seriesLetter, topSeedTeam, bottomSeedTeam, games: [...]}``.
     Emits one row per game prefixed with series context (round, series letter,
     top/bottom seed team ids + abbrevs).
+
+    Args:
+        payload: What ``nhl_playoff_series()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_playoff_series
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_playoff_series
+
+            df = parse_nhl_web_playoff_series(nhl_playoff_series(season=2025, series_letter="a", return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -511,6 +786,22 @@ def parse_nhl_web_playoff_bracket(payload: dict, return_as_pandas: bool = False)
     complete bracket). Each series row is flattened, so the nested
     ``topSeedTeam`` / ``bottomSeedTeam`` dicts become ``top_seed_team_*`` /
     ``bottom_seed_team_*`` columns, as fastRhockey's ``series`` frame does.
+
+    Args:
+        payload: What ``nhl_playoff_bracket()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_playoff_bracket
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_playoff_bracket
+
+            df = parse_nhl_web_playoff_bracket(nhl_playoff_bracket(year=2025, return_parsed=False))
+            print(df.shape)
     """
     return _flatten_rows(
         _as_dict(payload).get("series"), return_as_pandas, where="parse_nhl_web_playoff_bracket: series"
@@ -525,6 +816,22 @@ def parse_nhl_web_playoff_carousel(payload: dict, return_as_pandas: bool = False
     and prefixes the season and the round's label / abbreviation onto each
     series row, so the frame is one tidy row per series instead of fastRhockey's
     one row per round with a nested ``series`` list.
+
+    Args:
+        payload: What ``nhl_playoff_carousel()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_playoff_carousel
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_playoff_carousel
+
+            df = parse_nhl_web_playoff_carousel(nhl_playoff_carousel(season=2025, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -555,6 +862,22 @@ def parse_nhl_web_partner_game_odds(payload: dict, return_as_pandas: bool = Fals
     Each team's ``odds[]`` line becomes one row tagged ``home_away`` and
     prefixed with the game and betting-partner context. A team carrying no
     odds lines still gives one row (with null ``odds_*``), so no game drops out.
+
+    Args:
+        payload: What ``nhl_partner_game_odds()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_partner_game_odds
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_partner_game_odds
+
+            df = parse_nhl_web_partner_game_odds(nhl_partner_game_odds(country_code="US", return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -604,6 +927,22 @@ def parse_nhl_web_ppt_replay(payload: dict, return_as_pandas: bool = False) -> p
     ``eventId``). The header ``id`` is emitted as ``game_id``; nested dicts
     flatten to ``away_team_*`` / ``home_team_*`` / ``goal_*`` columns and the
     ``goal_assists`` list is stringified. A non-goal event carries the header only.
+
+    Args:
+        payload: What ``nhl_ppt_replay()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_ppt_replay
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_ppt_replay
+
+            df = parse_nhl_web_ppt_replay(nhl_ppt_replay(game_id=2025020500, event_number=261, return_parsed=False))
+            print(df.shape)
     """
     data = _as_dict(payload)
     if not data:
@@ -619,6 +958,22 @@ def parse_nhl_web_team_prospects(payload: dict, return_as_pandas: bool = False) 
     Shape: ``{forwards: [...], defensemen: [...], goalies: [...]}``. Merges
     the three groups with a ``prospect_group`` column (the fastRhockey name),
     so the output is one long-form frame.
+
+    Args:
+        payload: What ``nhl_team_prospects()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_team_prospects
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_team_prospects
+
+            df = parse_nhl_web_team_prospects(nhl_team_prospects(team="EDM", return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -637,6 +992,22 @@ def parse_nhl_web_tv_schedule(payload: dict, return_as_pandas: bool = False) -> 
     Input: ``{date, startDate, endDate, broadcasts: [...]}``. Each
     ``broadcasts[]`` row is flattened and prefixed with the requested day
     as ``schedule_date``.
+
+    Args:
+        payload: What ``nhl_tv_schedule()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_tv_schedule
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_tv_schedule
+
+            df = parse_nhl_web_tv_schedule(nhl_tv_schedule(date="2025-04-01", return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -660,6 +1031,22 @@ def parse_nhl_web_flat(payload: object, return_as_pandas: bool = False) -> pl.Da
     flatten to ``parent_child`` columns); a top-level JSON array gives one row
     per element (the postal lookup answers one entry per team holding local
     broadcast rights to the code). Anything else gives a zero-row frame.
+
+    Args:
+        payload: What ``nhl_location()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_location
+            from sportsdataverse.nhl.nhl_api_web_parsers import parse_nhl_web_flat
+
+            df = parse_nhl_web_flat(nhl_location(return_parsed=False))
+            print(df.shape)
     """
     if isinstance(payload, list):
         return _flatten_rows(payload, return_as_pandas, where="parse_nhl_web_flat: payload")

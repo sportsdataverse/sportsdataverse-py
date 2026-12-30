@@ -400,17 +400,65 @@ def _hole_rows(row: _Row) -> Iterator[_Row]:
 
 
 def parse_let_schedule(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tournament of a season: dates, course, par and length by hole, purse and winner."""
+    """One row per tournament of a season: dates, course, par and length by hole, purse and winner.
+
+    Args:
+        raw: What ``let_schedule()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_schedule
+            from sportsdataverse.golf.let_parsers import parse_let_schedule
+
+            df = parse_let_schedule(let_schedule(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, nodes(raw, "tournaments.tournaments_entry")), SCHEDULE, return_as_pandas)
 
 
 def parse_let_players(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player of a season: country, and the years they turned professional and joined the tour."""
+    """One row per player of a season: country, and the years they turned professional and joined the tour.
+
+    Args:
+        raw: What ``let_players()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_players
+            from sportsdataverse.golf.let_parsers import parse_let_players
+
+            df = parse_let_players(let_players(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, nodes(raw, "players.players_entry")), PLAYERS, return_as_pandas)
 
 
 def parse_let_tables(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per table a season has, standings then statistics, with the code that asks for it."""
+    """One row per table a season has, standings then statistics, with the code that asks for it.
+
+    Args:
+        raw: What ``let_tables()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_tables
+            from sportsdataverse.golf.let_parsers import parse_let_tables
+
+            df = parse_let_tables(let_tables(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     rows = [
         {**row, "_kind": kind}
         for kind, path in (("standings", "ooms.ooms_entry"), ("statistics", "stats.stats_entry"))
@@ -420,17 +468,65 @@ def parse_let_tables(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFram
 
 
 def parse_let_standings(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player in one of a season's standings: position, points or money, wins and top tens."""
+    """One row per player in one of a season's standings: position, points or money, wins and top tens.
+
+    Args:
+        raw: What ``let_standings()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_standings
+            from sportsdataverse.golf.let_parsers import parse_let_standings
+
+            df = parse_let_standings(let_standings(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, nodes(raw, "oom.oom_entry")), STANDINGS, return_as_pandas)
 
 
 def parse_let_statistics(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player in one of a season's statistics: position and value."""
+    """One row per player in one of a season's statistics: position and value.
+
+    Args:
+        raw: What ``let_statistics()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_statistics
+            from sportsdataverse.golf.let_parsers import parse_let_statistics
+
+            df = parse_let_statistics(let_statistics(season=2026, statistic_id="Z2", return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, nodes(raw, "oom.oom_entry")), STATISTICS, return_as_pandas)
 
 
 def parse_let_prize_money(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per finishing place: what a tournament pays it."""
+    """One row per finishing place: what a tournament pays it.
+
+    Args:
+        raw: What ``let_prize_money()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_prize_money
+            from sportsdataverse.golf.let_parsers import parse_let_prize_money
+
+            df = parse_let_prize_money(let_prize_money(event_id="1918", season=2026, return_parsed=False))
+            print(df.shape)
+    """
     rows = [
         {**fund, **prize, "_place": place}
         for fund in nodes(raw, "prize_funds.fund")
@@ -440,7 +536,23 @@ def parse_let_prize_money(raw: Any, *, return_as_pandas: bool = False) -> pl.Dat
 
 
 def parse_let_results(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player: finish, score by round, whether they made the cut, points and prize money."""
+    """One row per player: finish, score by round, whether they made the cut, points and prize money.
+
+    Args:
+        raw: What ``let_results()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_results
+            from sportsdataverse.golf.let_parsers import parse_let_results
+
+            df = parse_let_results(let_results(event_id="1918", season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, list(_side_of(nodes(raw, "result.result_entry")))), RESULTS, return_as_pandas)
 
 
@@ -450,32 +562,128 @@ def _entrants(raw: Any) -> list[_Row]:
 
 
 def parse_let_leaderboard(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player: position, score and to par, in total and by round, live or final."""
+    """One row per player: position, score and to par, in total and by round, live or final.
+
+    Args:
+        raw: What ``let_leaderboard()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_leaderboard
+            from sportsdataverse.golf.let_parsers import parse_let_leaderboard
+
+            df = parse_let_leaderboard(let_leaderboard(event_id="1918", season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, _entrants(raw)), LEADERBOARD, return_as_pandas)
 
 
 def parse_let_hole_scores(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per hole a player finished: score, par, putts, fairway, green and driving distance."""
+    """One row per hole a player finished: score, par, putts, fairway, green and driving distance.
+
+    Args:
+        raw: What ``let_hole_scores()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_hole_scores
+            from sportsdataverse.golf.let_parsers import parse_let_hole_scores
+
+            df = parse_let_hole_scores(let_hole_scores(event_id="1918", season=2026, return_parsed=False))
+            print(df.shape)
+    """
     rows = [hole for row in _entrants(raw) for hole in _hole_rows(row)]
     return table(_with(raw, rows), HOLE_SCORES, return_as_pandas)
 
 
 def parse_let_tee_times(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player of a round: group, tee time and starting hole."""
+    """One row per player of a round: group, tee time and starting hole.
+
+    Args:
+        raw: What ``let_tee_times()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_tee_times
+            from sportsdataverse.golf.let_parsers import parse_let_tee_times
+
+            df = parse_let_tee_times(let_tee_times(event_id="1918", season=2026, return_parsed=False))
+            print(df.shape)
+    """
     rows = [row for row in nodes(raw, "draw.draw_entry") if row.get("playerno")]
     return table(_with(raw, rows), TEE_TIMES, return_as_pandas)
 
 
 def parse_let_player_events(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tournament a player entered in a season: finish, score by round and prize money."""
+    """One row per tournament a player entered in a season: finish, score by round and prize money.
+
+    Args:
+        raw: What ``let_player_events()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_player_events
+            from sportsdataverse.golf.let_parsers import parse_let_player_events
+
+            df = parse_let_player_events(let_player_events(player_id=912606, season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, nodes(raw, "tourns.tourn_details")), PLAYER_EVENTS, return_as_pandas)
 
 
 def parse_let_player_standings(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per standings table a player is in: position, points or money."""
+    """One row per standings table a player is in: position, points or money.
+
+    Args:
+        raw: What ``let_player_standings()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_player_standings
+            from sportsdataverse.golf.let_parsers import parse_let_player_standings
+
+            df = parse_let_player_standings(let_player_standings(player_id=912606, season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, nodes(raw, "ooms.tourn_details")), PLAYER_STANDINGS, return_as_pandas)
 
 
 def parse_let_player_statistics(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per statistic a player has in a season: position, value and the rounds or holes counted."""
+    """One row per statistic a player has in a season: position, value and the rounds or holes counted.
+
+    Args:
+        raw: What ``let_player_statistics()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import let_player_statistics
+            from sportsdataverse.golf.let_parsers import parse_let_player_statistics
+
+            df = parse_let_player_statistics(let_player_statistics(player_id=912606, season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with(raw, nodes(raw, "stats.tourn_details")), PLAYER_STATISTICS, return_as_pandas)

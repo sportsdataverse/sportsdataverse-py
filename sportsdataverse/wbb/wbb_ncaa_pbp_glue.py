@@ -31,7 +31,7 @@ Example:
 
         from sportsdataverse.wbb.wbb_ncaa_pbp_glue import enrich_shot_events_with_pbp
 
-        enriched = enrich_shot_events_with_pbp(shots, pbp_events, lineup_events)
+        enriched = enrich_shot_events_with_pbp(shots, pbp_events, lineup_events, bad_lineup_events, box_lineup)
 
 See Also:
     * `wehoop`_ -- R-side women's college basketball data + on/off analysis.

@@ -179,7 +179,7 @@ Single CoachRanking row.
 ### Example {#sports247_site_pages_coach_ranking-example}
 
 ```python
-sports247_site_pages_coach_ranking()
+sports247_site_pages_coach_ranking(key=...)
 ```
 
 ## sports247_site_pages_coach_rankings

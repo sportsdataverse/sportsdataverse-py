@@ -224,58 +224,235 @@ def _of_event(raw: Any, path: str) -> list[dict[str, Any]]:
 
 
 def parse_wagr_event_types(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per type of event: its id and name."""
+    """One row per type of event: its id and name.
+
+    Args:
+        raw: What ``wagr_event_types()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_event_types
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_event_types
+
+            df = parse_wagr_event_types(wagr_event_types(return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw), EVENT_TYPES, return_as_pandas)
 
 
 def parse_wagr_countries(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per country, with its region."""
+    """One row per country, with its region.
+
+    Args:
+        raw: What ``wagr_countries()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_countries
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_countries
+
+            df = parse_wagr_countries(wagr_countries(return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw), COUNTRIES, return_as_pandas)
 
 
 def parse_wagr_rankings(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per ranked player: rank, last week's rank and points average."""
+    """One row per ranked player: rank, last week's rank and points average.
+
+    Args:
+        raw: What ``wagr_rankings()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_rankings
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_rankings
+
+            df = parse_wagr_rankings(wagr_rankings(gender="women", page_size=25, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with_gender(raw, "rankingLandingModels"), RANKINGS, return_as_pandas)
 
 
 def parse_wagr_events(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per event: dates, type, courses, field strength and winners."""
+    """One row per event: dates, type, courses, field strength and winners.
+
+    Args:
+        raw: What ``wagr_events()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_events
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_events
+
+            df = parse_wagr_events(wagr_events(event_type=5, gender="men", week=40, year=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with_gender(raw, "events"), EVENTS, return_as_pandas)
 
 
 def parse_wagr_event(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row: an event's dates, format, organizer and field strength."""
+    """One row: an event's dates, format, organizer and field strength.
+
+    Args:
+        raw: What ``wagr_event()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_event
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_event
+
+            df = parse_wagr_event(wagr_event(event_id=272227, return_parsed=False))
+            print(df.shape)
+    """
     return table(_of_event(raw, "eventDetailsData.eventDetails"), EVENT, return_as_pandas)
 
 
 def parse_wagr_event_results(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player: finish, score by round and ranking points."""
+    """One row per player: finish, score by round and ranking points.
+
+    Args:
+        raw: What ``wagr_event_results()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_event_results
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_event_results
+
+            df = parse_wagr_event_results(wagr_event_results(event_id=272227, return_parsed=False))
+            print(df.shape)
+    """
     return table(_of_event(raw, "eventResultsData.eventResults.results"), EVENT_RESULTS, return_as_pandas)
 
 
 def parse_wagr_player(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row: a player's rank, best rank, points average, wins and school."""
+    """One row: a player's rank, best rank, points average, wins and school.
+
+    Args:
+        raw: What ``wagr_player()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_player
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_player
+
+            df = parse_wagr_player(wagr_player(player_id=34568, return_parsed=False))
+            print(df.shape)
+    """
     rows = [raw] if isinstance(raw, dict) and raw.get("playerId") else []
     return table(rows, PLAYER, return_as_pandas)
 
 
 def parse_wagr_player_events(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per event a player played: finish, field strength and ranking points."""
+    """One row per event a player played: finish, field strength and ranking points.
+
+    Args:
+        raw: What ``wagr_player_events()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_player_events
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_player_events
+
+            df = parse_wagr_player_events(wagr_player_events(events="2025", player_id=34568, return_parsed=False))
+            print(df.shape)
+    """
     player_id = request_of(raw).get("profileId")
     rows = [{**row, "_player_id": player_id} for row in nodes(raw, "playerProfileEvents")]
     return table(rows, PLAYER_EVENTS, return_as_pandas)
 
 
 def parse_wagr_player_ranking_history(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per ranking week: the player's rank, and the event played that week."""
+    """One row per ranking week: the player's rank, and the event played that week.
+
+    Args:
+        raw: What ``wagr_player_ranking_history()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_player_ranking_history
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_player_ranking_history
+
+            raw = wagr_player_ranking_history(first_year=2026, last_year=2026, player_id=34568, return_parsed=False)
+            df = parse_wagr_player_ranking_history(raw)
+            print(df.shape)
+    """
     return table(nodes(raw), RANKING_HISTORY, return_as_pandas)
 
 
 def parse_wagr_number_ones(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player who has been ranked first: weeks at number one."""
+    """One row per player who has been ranked first: weeks at number one.
+
+    Args:
+        raw: What ``wagr_number_ones()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_number_ones
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_number_ones
+
+            df = parse_wagr_number_ones(wagr_number_ones(gender="women", return_parsed=False))
+            print(df.shape)
+    """
     return table(_with_gender(raw, "playerList"), NUMBER_ONES, return_as_pandas)
 
 
 def parse_wagr_turned_pro(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per ranked amateur who turned professional, latest first."""
+    """One row per ranked amateur who turned professional, latest first.
+
+    Args:
+        raw: What ``wagr_turned_pro()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import wagr_turned_pro
+            from sportsdataverse.golf.wagr_parsers import parse_wagr_turned_pro
+
+            df = parse_wagr_turned_pro(wagr_turned_pro(gender="men", page_size=25, return_parsed=False))
+            print(df.shape)
+    """
     return table(_with_gender(raw, "playersList"), TURNED_PRO, return_as_pandas)

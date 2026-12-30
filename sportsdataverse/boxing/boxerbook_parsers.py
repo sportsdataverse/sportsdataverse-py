@@ -109,6 +109,15 @@ def parse_boxerbook_schedule(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.boxing import boxerbook_schedule
+            from sportsdataverse.boxing.boxerbook_parsers import parse_boxerbook_schedule
+
+            df = parse_boxerbook_schedule(boxerbook_schedule(return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {
@@ -134,6 +143,15 @@ def parse_boxerbook_results(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`RESULTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.boxing import boxerbook_results
+            from sportsdataverse.boxing.boxerbook_parsers import parse_boxerbook_results
+
+            df = parse_boxerbook_results(boxerbook_results(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "bouts"), RESULTS, return_as_pandas)
 
@@ -147,6 +165,15 @@ def parse_boxerbook_boxer_search(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`BOXERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.boxing import boxerbook_boxer_search
+            from sportsdataverse.boxing.boxerbook_parsers import parse_boxerbook_boxer_search
+
+            df = parse_boxerbook_boxer_search(boxerbook_boxer_search(query="canelo", return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "results"), BOXERS, return_as_pandas)
 
@@ -162,6 +189,15 @@ def parse_boxerbook_rankings(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`RANKINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.boxing import boxerbook_rankings
+            from sportsdataverse.boxing.boxerbook_parsers import parse_boxerbook_rankings
+
+            df = parse_boxerbook_rankings(boxerbook_rankings(division="hea", return_parsed=False))
+            print(df.shape)
     """
     head = {
         "publisher": at(raw, "publisher"),

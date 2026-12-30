@@ -177,6 +177,15 @@ def parse_ufa_teams(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
 
     Returns:
         A frame with :data:`TEAMS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.ultimate import ufa_teams
+            from sportsdataverse.ultimate.ufa_parsers import parse_ufa_teams
+
+            df = parse_ufa_teams(ufa_teams(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data"), TEAMS, return_as_pandas)
 
@@ -190,6 +199,15 @@ def parse_ufa_players(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`PLAYERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.ultimate import ufa_players
+            from sportsdataverse.ultimate.ufa_parsers import parse_ufa_players
+
+            df = parse_ufa_players(ufa_players(season=2026, team_id="spiders", return_parsed=False))
+            print(df.shape)
     """
     rows = [{**player, "team": team} for player in nodes(raw, "data") for team in nodes(player, "teams")]
     return table(rows, PLAYERS, return_as_pandas)
@@ -204,6 +222,15 @@ def parse_ufa_games(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
 
     Returns:
         A frame with :data:`GAMES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.ultimate import ufa_games
+            from sportsdataverse.ultimate.ufa_parsers import parse_ufa_games
+
+            df = parse_ufa_games(ufa_games(date="2026-08", return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data"), GAMES, return_as_pandas)
 
@@ -217,6 +244,15 @@ def parse_ufa_game_events(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`EVENTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.ultimate import ufa_game_events
+            from sportsdataverse.ultimate.ufa_parsers import parse_ufa_game_events
+
+            df = parse_ufa_game_events(ufa_game_events(game_id="2026-08-28-MIN-OAK", return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**event, **request_of(raw), "recorded_by": side, "sequence": number}
@@ -235,6 +271,15 @@ def parse_ufa_player_game_stats(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`PLAYER_GAME_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.ultimate import ufa_player_game_stats
+            from sportsdataverse.ultimate.ufa_parsers import parse_ufa_player_game_stats
+
+            df = parse_ufa_player_game_stats(ufa_player_game_stats(game_id="2026-08-28-MIN-OAK", return_parsed=False))
+            print(df.shape)
     """
     return table([{**row, **request_of(raw)} for row in nodes(raw, "data")], PLAYER_GAME_STATS, return_as_pandas)
 
@@ -248,5 +293,14 @@ def parse_ufa_player_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`PLAYER_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.ultimate import ufa_player_stats
+            from sportsdataverse.ultimate.ufa_parsers import parse_ufa_player_stats
+
+            df = parse_ufa_player_stats(ufa_player_stats(player_id="bjagt", return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "data"), PLAYER_STATS, return_as_pandas)

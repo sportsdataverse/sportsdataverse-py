@@ -203,6 +203,15 @@ def parse_ausl_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.ausl import ausl_schedule
+            from sportsdataverse.baseball.ausl.ausl_parsers import parse_ausl_schedule
+
+            df = parse_ausl_schedule(ausl_schedule(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table([_game(row) for row in _rows(raw)], SCHEDULE, return_as_pandas)
 
@@ -216,6 +225,15 @@ def parse_ausl_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.ausl import ausl_standings
+            from sportsdataverse.baseball.ausl.ausl_parsers import parse_ausl_standings
+
+            df = parse_ausl_standings(ausl_standings(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), STANDINGS, return_as_pandas)
 
@@ -229,6 +247,15 @@ def parse_ausl_player_batting(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`PLAYER_BATTING` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.ausl import ausl_player_batting
+            from sportsdataverse.baseball.ausl.ausl_parsers import parse_ausl_player_batting
+
+            df = parse_ausl_player_batting(ausl_player_batting(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), PLAYER_BATTING, return_as_pandas)
 
@@ -242,6 +269,15 @@ def parse_ausl_player_pitching(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`PLAYER_PITCHING` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.ausl import ausl_player_pitching
+            from sportsdataverse.baseball.ausl.ausl_parsers import parse_ausl_player_pitching
+
+            df = parse_ausl_player_pitching(ausl_player_pitching(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), PLAYER_PITCHING, return_as_pandas)
 
@@ -255,6 +291,15 @@ def parse_ausl_player_fielding(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`PLAYER_FIELDING` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.ausl import ausl_player_fielding
+            from sportsdataverse.baseball.ausl.ausl_parsers import parse_ausl_player_fielding
+
+            df = parse_ausl_player_fielding(ausl_player_fielding(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), PLAYER_FIELDING, return_as_pandas)
 
@@ -268,6 +313,15 @@ def parse_ausl_team_batting(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`TEAM_BATTING` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.ausl import ausl_team_batting
+            from sportsdataverse.baseball.ausl.ausl_parsers import parse_ausl_team_batting
+
+            df = parse_ausl_team_batting(ausl_team_batting(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), TEAM_BATTING, return_as_pandas)
 
@@ -281,6 +335,15 @@ def parse_ausl_team_pitching(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`TEAM_PITCHING` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.ausl import ausl_team_pitching
+            from sportsdataverse.baseball.ausl.ausl_parsers import parse_ausl_team_pitching
+
+            df = parse_ausl_team_pitching(ausl_team_pitching(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), TEAM_PITCHING, return_as_pandas)
 
@@ -294,5 +357,14 @@ def parse_ausl_team_fielding(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`TEAM_FIELDING` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.ausl import ausl_team_fielding
+            from sportsdataverse.baseball.ausl.ausl_parsers import parse_ausl_team_fielding
+
+            df = parse_ausl_team_fielding(ausl_team_fielding(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(_rows(raw), TEAM_FIELDING, return_as_pandas)

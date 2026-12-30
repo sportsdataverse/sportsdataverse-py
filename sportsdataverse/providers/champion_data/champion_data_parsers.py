@@ -102,6 +102,15 @@ def parse_champion_data_competitions(raw: Any, return_as_pandas: bool = False) -
 
     Returns:
         A frame with :data:`COMPETITIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.champion_data import champion_data_competitions
+            from sportsdataverse.providers.champion_data.champion_data_parsers import parse_champion_data_competitions
+
+            df = parse_champion_data_competitions(champion_data_competitions(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "competitionDetails.competition"), COMPETITIONS, return_as_pandas)
 
@@ -115,6 +124,15 @@ def parse_champion_data_fixture(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`FIXTURE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.champion_data import champion_data_fixture
+            from sportsdataverse.providers.champion_data.champion_data_parsers import parse_champion_data_fixture
+
+            df = parse_champion_data_fixture(champion_data_fixture(competition_id=12949, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "fixture.match"), FIXTURE, return_as_pandas)
 
@@ -130,6 +148,16 @@ def parse_champion_data_player_stats(raw: Any, return_as_pandas: bool = False) -
 
     Returns:
         A frame with :data:`PLAYER_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.champion_data import champion_data_player_stats
+            from sportsdataverse.providers.champion_data.champion_data_parsers import parse_champion_data_player_stats
+
+            raw = champion_data_player_stats(competition_id=12949, match_id=129490101, return_parsed=False)
+            df = parse_champion_data_player_stats(raw)
+            print(df.shape)
     """
     match = at(raw, "matchStats")
     names = {p.get("playerId"): p.get("displayName") for p in nodes(match, "playerInfo.player")}
@@ -162,6 +190,16 @@ def parse_champion_data_score_flow(raw: Any, return_as_pandas: bool = False) -> 
 
     Returns:
         A frame with :data:`SCORE_FLOW` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.champion_data import champion_data_score_flow
+            from sportsdataverse.providers.champion_data.champion_data_parsers import parse_champion_data_score_flow
+
+            raw = champion_data_score_flow(competition_id=12949, match_id=129490101, return_parsed=False)
+            df = parse_champion_data_score_flow(raw)
+            print(df.shape)
     """
     match = at(raw, "matchStats")
     rows = [

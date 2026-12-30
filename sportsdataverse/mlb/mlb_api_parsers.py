@@ -170,6 +170,15 @@ def parse_mlb_api_list(payload: dict, return_as_pandas: bool = False) -> pl.Data
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per item. Zero rows
         when no recognized list key resolves.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_team
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_list
+
+            df = parse_mlb_api_list(mlb_team(team_id=10, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -212,6 +221,16 @@ def parse_mlb_api_schedule(payload: dict, return_as_pandas: bool = False) -> pl.
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per game.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_game_changes
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_schedule
+
+            raw = mlb_game_changes(sport_id=1, updated_since="2023-09-01T00:00:00Z", return_parsed=False)
+            df = parse_mlb_api_schedule(raw)
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -245,6 +264,22 @@ def parse_mlb_api_team_roster(payload: dict, return_as_pandas: bool = False) -> 
     teamId, rosterType, ...}``. The ``person`` / ``position`` / ``status``
     sub-dicts are flattened (``person_id``, ``position_abbreviation``,
     ``status_code``).
+
+    Args:
+        payload: What ``mlb_team_roster()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_team_roster
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_team_roster
+
+            df = parse_mlb_api_team_roster(mlb_team_roster(team_id=10, return_parsed=False))
+            print(df.shape)
     """
     return _flatten_rows(_as_dict(payload).get("roster"), return_as_pandas, where="parse_mlb_api_team_roster: roster")
 
@@ -365,6 +400,15 @@ def parse_mlb_api_boxscore(payload: dict, return_as_pandas: bool = False) -> pl.
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per player on either roster.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_boxscore
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_boxscore
+
+            df = parse_mlb_api_boxscore(mlb_boxscore(game_pk=716390, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -445,6 +489,15 @@ def parse_mlb_api_linescore(payload: dict, return_as_pandas: bool = False) -> pl
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per inning.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_linescore
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_linescore
+
+            df = parse_mlb_api_linescore(mlb_linescore(game_pk=716390, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -467,6 +520,15 @@ def parse_mlb_api_play_by_play(payload: dict, return_as_pandas: bool = False) ->
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per play (at-bat).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_play_by_play
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_play_by_play
+
+            df = parse_mlb_api_play_by_play(mlb_play_by_play(game_pk=716390, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)
@@ -764,6 +826,15 @@ def parse_mlb_api_win_probability(payload: object, return_as_pandas: bool = Fals
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per play in win-prob order.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_win_probability
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_win_probability
+
+            df = parse_mlb_api_win_probability(mlb_win_probability(game_pk=716390, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, list):
         return _empty_frame(return_as_pandas)
@@ -787,6 +858,22 @@ def parse_mlb_api_draft_latest(payload: dict, return_as_pandas: bool = False) ->
     single object rather than a list -- so it is flattened as one row (with the
     ``copyright`` boilerplate dropped). The nested ``pick`` sub-dict is unrolled
     into ``pick_*`` columns.
+
+    Args:
+        payload: What ``mlb_draft_latest()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_draft_latest
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_draft_latest
+
+            df = parse_mlb_api_draft_latest(mlb_draft_latest(year=2023, return_parsed=False))
+            print(df.shape)
     """
     payload = _as_dict(payload)
     if not payload:
@@ -807,6 +894,15 @@ def parse_mlb_api_draft(payload: object, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per pick; zero rows when the payload has none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_draft
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_draft
+
+            df = parse_mlb_api_draft(mlb_draft(year=2024, return_parsed=False))
+            print(df.shape)
     """
     where = "parse_mlb_api_draft: drafts.rounds[].picks[]"
     try:
@@ -831,6 +927,15 @@ def parse_mlb_api_game_content(payload: object, return_as_pandas: bool = False) 
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per broadcast; zero rows when none is listed.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_game_content
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_game_content
+
+            df = parse_mlb_api_game_content(mlb_game_content(game_pk=716390, return_parsed=False))
+            print(df.shape)
     """
     where = "parse_mlb_api_game_content: media.epg[].items[]"
     try:
@@ -855,6 +960,15 @@ def parse_mlb_api_game_context_metrics(payload: object, return_as_pandas: bool =
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row; zero rows for an empty payload.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_game_context_metrics
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_game_context_metrics
+
+            df = parse_mlb_api_game_context_metrics(mlb_game_context_metrics(game_pk=716390, return_parsed=False))
+            print(df.shape)
     """
     body = _as_dict(payload)
     chances = {k: v for k, v in body.items() if k not in ("copyright", "game") and v != {}}
@@ -873,6 +987,15 @@ def parse_mlb_api_meta(payload: object, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per entry.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_meta
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_meta
+
+            df = parse_mlb_api_meta(mlb_meta(meta_type="leagueLeaderTypes", return_parsed=False))
+            print(df.shape)
     """
     return _flatten_rows(payload, return_as_pandas, where="parse_mlb_api_meta: payload[]")
 
@@ -883,6 +1006,22 @@ def parse_mlb_api_timecodes(payload: object, return_as_pandas: bool = False) -> 
     The ``feed/live/timestamps`` and ``feed/color/timestamps`` endpoints return
     a bare JSON array of timecode strings (e.g. ``"20230929_215457"``). This
     parser shapes that into a single ``timecode`` column, one row per timestamp.
+
+    Args:
+        payload: What ``mlb_game_timestamps()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_game_timestamps
+            from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_timecodes
+
+            df = parse_mlb_api_timecodes(mlb_game_timestamps(game_pk=716390, return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, list):
         return _empty_frame(return_as_pandas)

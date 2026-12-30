@@ -226,6 +226,15 @@ def parse_world_rugby_rankings(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`RANKINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_rankings
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_rankings
+
+            df = parse_world_rugby_rankings(world_rugby_rankings(return_parsed=False))
+            print(df.shape)
     """
     head = {"label": at(raw, "label"), "effective_date": at(raw, "effective.label")}
     return table([{**entry, **head} for entry in nodes(raw, "entries")], RANKINGS, return_as_pandas)
@@ -242,6 +251,16 @@ def parse_world_rugby_matches(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`MATCHES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_matches
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_matches
+
+            raw = world_rugby_matches(end_date="2026-11-22", sport="mru", start_date="2026-11-20", return_parsed=False)
+            df = parse_world_rugby_matches(raw)
+            print(df.shape)
     """
     event = at(raw, "event")
     rows = nodes(raw, "content") or [
@@ -259,6 +278,16 @@ def parse_world_rugby_match_lineups(raw: Any, return_as_pandas: bool = False) ->
 
     Returns:
         A frame with :data:`LINEUPS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_match_lineups
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_match_lineups
+
+            raw = world_rugby_match_lineups(match_id="9cc660b2-da6d-432e-95c2-6826b9119d22", return_parsed=False)
+            df = parse_world_rugby_match_lineups(raw)
+            print(df.shape)
     """
     rows = [
         {
@@ -283,6 +312,16 @@ def parse_world_rugby_match_timeline(raw: Any, return_as_pandas: bool = False) -
 
     Returns:
         A frame with :data:`TIMELINE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_match_timeline
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_match_timeline
+
+            raw = world_rugby_match_timeline(match_id="9cc660b2-da6d-432e-95c2-6826b9119d22", return_parsed=False)
+            df = parse_world_rugby_match_timeline(raw)
+            print(df.shape)
     """
     match = at(raw, "match") or {}
     rows = [
@@ -309,6 +348,16 @@ def parse_world_rugby_match_stats(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`MATCH_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_match_stats
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_match_stats
+
+            raw = world_rugby_match_stats(match_id="9cc660b2-da6d-432e-95c2-6826b9119d22", return_parsed=False)
+            df = parse_world_rugby_match_stats(raw)
+            print(df.shape)
     """
     rows = [
         {**side, **player, "stat": underscore(name), "value": value}
@@ -328,6 +377,15 @@ def parse_world_rugby_events(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`EVENTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_events
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_events
+
+            df = parse_world_rugby_events(world_rugby_events(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "content"), EVENTS, return_as_pandas)
 
@@ -341,6 +399,16 @@ def parse_world_rugby_event_standings(raw: Any, return_as_pandas: bool = False) 
 
     Returns:
         A frame with :data:`EVENT_STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_event_standings
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_event_standings
+
+            raw = world_rugby_event_standings(event_id="795ee1f0-cbee-4c72-b0b2-aadf1546a18e", return_parsed=False)
+            df = parse_world_rugby_event_standings(raw)
+            print(df.shape)
     """
     rows = [
         {**entry, "event_id": at(raw, "event.id"), "table": pool.get("shortLabel") or pool.get("label")}
@@ -359,6 +427,16 @@ def parse_world_rugby_event_squad(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`EVENT_SQUAD` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_event_squad
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_event_squad
+
+            raw = world_rugby_event_squad(event_id="795ee1f0-cbee-4c72-b0b2-aadf1546a18e", team_id="52", return_parsed=False)
+            df = parse_world_rugby_event_squad(raw)
+            print(df.shape)
     """
     head = {"event_id": at(raw, "event.id"), "team_id": at(raw, "team.id"), "team_name": at(raw, "team.name")}
     return table([{**player, **head} for player in nodes(raw, "players")], EVENT_SQUAD, return_as_pandas)
@@ -373,6 +451,16 @@ def parse_world_rugby_player(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`PLAYER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby import world_rugby_player
+            from sportsdataverse.rugby.world_rugby_parsers import parse_world_rugby_player
+
+            raw = world_rugby_player(player_id="8fd4b914-3b34-47f0-b0f7-4d668337f1f7", return_parsed=False)
+            df = parse_world_rugby_player(raw)
+            print(df.shape)
     """
     rows = [raw] if isinstance(raw, dict) and raw.get("id") else []
     return table(rows, PLAYER, return_as_pandas)
