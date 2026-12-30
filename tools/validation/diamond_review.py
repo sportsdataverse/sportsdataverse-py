@@ -2,7 +2,7 @@
 
 Run python -m tools.validation.diamond_review GAME.json.gz on a JSON object
 containing mlb, espn and yahoo provider payloads for one independently linked
-game. The scorecard reports evidence, never selects a winning provider.
+game. Optional statcast rows are audited against the same official box. The scorecard reports evidence, never selects a winning provider.
 """
 
 from __future__ import annotations
@@ -26,6 +26,40 @@ _SOURCES: dict[str, tuple[str, Callable[[dict[str, Any]], box.Lines], tuple[str,
     "espn": ("espn", box.espn_box_lines, tuple(box.ESPN_BATTING)),
     "yahoo": ("yahoo", box.yahoo_box_lines, ("r", "h", "e")),
 }
+
+
+def _savant(
+    rows: Any, pk: int | None, official: box.Lines, failures: dict[str, str]
+) -> list[tuple[str, str, int, int]]:
+    """Reconcile terminal pitches without folding them into the four-provider denominator."""
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
+        failures["statcast"] = "invalid_payload"
+        return []
+    if any("game_pk" in row for row in rows) and any(
+        type(row.get("game_pk")) is not int or row["game_pk"] != pk for row in rows
+    ):
+        failures["statcast"] = "wrong_game"
+        return []
+    if any(type(row.get(key)) is not int for row in rows for key in ("at_bat_number", "pitch_number")):
+        failures["statcast"] = "invalid_order"
+        return []
+    try:
+        pitches = pl.DataFrame(rows, infer_schema_length=None)
+        totals = box.statcast_lines(pitches)
+        if pitches["inning_topbot"].n_unique() != 2:
+            failures["statcast"] = "missing_half"
+            return []
+        if pitches["at_bat_number"].n_unique() != pitches["at_bat_number"].max():
+            failures["statcast"] = "missing_at_bat"
+        compared = box.compare_lines(totals, official)
+    except (KeyError, TypeError, ValueError, OverflowError, pl.exceptions.PolarsError) as exc:
+        failures["statcast"] = type(exc).__name__
+        return []
+    if len(compared) != 18:
+        failures["statcast_box"] = "incomplete"
+    if any(left != right for _, _, left, right in compared):
+        failures["statcast_box"] = "conflict"
+    return compared
 
 
 def review(game: dict[str, Any]) -> dict[str, Any]:
@@ -71,10 +105,12 @@ def review(game: dict[str, Any]) -> dict[str, Any]:
             missing = [s for s, v in values.items() if v is None]
             conflict = len({v for v in values.values() if v is not None}) > 1
             rows.append({"side": side, "stat": stat, "values": values, "missing": missing, "conflict": conflict})
+    statcast = _savant(game["statcast"], pk, lines.get("official", {}), failures) if "statcast" in game else None
     unknown = sum(len(r["missing"]) for r in rows)
     conflicts = sum(r["conflict"] for r in rows)
     return {
         "game_pk": pk,
+        "statcast": statcast,
         "status": "review" if failures or unknown or conflicts else "clean",
         "missing_counts": unknown,
         "conflicts": conflicts,
