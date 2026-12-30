@@ -338,3 +338,78 @@ def test_a_401_after_another_thread_reminted_reuses_its_token(monkeypatch):
     assert rt._guest_jwt() == "expired"
     assert rt._guest_jwt("expired", refresh=True) == "fresh"  # this thread re-mints ...
     assert rt._guest_jwt("expired", refresh=True) == "fresh"  # ... a second one reuses it
+
+
+def test_partial_recruit_page_preserves_id_and_rank_order():
+    from sportsdataverse.cfb.sports247_parsers import parse_sports247_result_set
+
+    page = _load("sports247_recruits_fb_2026")
+    rows = page["players"][:-1]
+    expected = parse_sports247_result_set(rows)
+    assert parse_sports247_result_set({**page, "players": rows}).equals(expected)
+    assert expected["key"].to_list() == [r["key"] for r in rows]
+    assert expected["composite_national_rank"].to_list() == [r["compositeNationalRank"] for r in rows]
+    assert parse_sports247_result_set({**page, "players": None}).is_empty()
+
+
+def test_missing_session_does_not_create_a_successful_empty_listing(monkeypatch):
+    import sportsdataverse.cfb.sports247_runtime as rt
+    from sportsdataverse.errors import AssetFetchError
+
+    monkeypatch.setattr(rt, "_mint_guest_jwt", lambda: None)
+    with pytest.raises(AssetFetchError, match="session unavailable"):
+        rt._get("https://ipa.247sports.com/rdb/v1/recruits/", transport=lambda *a: pytest.fail("unexpected call"))
+    for path, name in [
+        ("teams", "sports247_teams_football"),
+        ("rankings/1/2026/institutionrankings", "sports247_institution_rankings_fb_2026"),
+        ("public", "sports247_teams_football"),
+    ]:
+        raw = _load(name)
+        assert rt._get(f"https://ipa.247sports.com/rdb/v1/{path}/", transport=lambda *a: (200, json.dumps(raw))) == raw
+
+
+@pytest.mark.parametrize("status", [401, 403, 200])
+def test_failed_recruit_response_never_echoes_a_session(monkeypatch, status):
+    import sportsdataverse.cfb.sports247_runtime as rt
+    from sportsdataverse.errors import AssetFetchError
+
+    tokens = iter(["first-placeholder", "next-placeholder"])
+    monkeypatch.setattr(rt, "_mint_guest_jwt", lambda: next(tokens))
+
+    def reply(url, params, headers, proxy_url):
+        return status, headers["Authorization"].removeprefix("Bearer ")
+
+    with pytest.raises(AssetFetchError, match=f"HTTP {status}") as error:
+        rt._get("https://ipa.247sports.com/rdb/v1/recruits/", transport=reply)
+    assert "placeholder" not in str(error.value)
+    assert error.value.__context__ is None
+
+
+def test_explicit_authorization_is_never_replaced_or_quoted(monkeypatch):
+    import sportsdataverse.cfb.sports247_runtime as rt
+    from sportsdataverse.errors import AssetFetchError
+
+    monkeypatch.setattr(rt, "_mint_guest_jwt", lambda: pytest.fail("unexpected guest session"))
+    headers = {"authorization": "Bearer caller-placeholder"}
+
+    def refused(url, params, sent, proxy_url):
+        assert sent == headers
+        return 401, sent["authorization"].removeprefix("Bearer ")
+
+    with pytest.raises(AssetFetchError, match="HTTP 401") as error:
+        rt._get("https://ipa.247sports.com/rdb/v1/recruits/", headers=headers, transport=refused)
+    assert "placeholder" not in str(error.value)
+    assert error.value.__context__ is None
+
+
+def test_transport_failure_does_not_chain_an_echoed_session():
+    import sportsdataverse.cfb.sports247_runtime as rt
+    from sportsdataverse.errors import AssetFetchError
+
+    def broken(url, params, headers, proxy_url):
+        raise OSError(headers["Authorization"].removeprefix("Bearer "))
+
+    with pytest.raises(AssetFetchError, match="transport") as error:
+        rt._get("https://ipa.247sports.com/rdb/v1/recruits/", transport=broken)
+    assert "stub-jwt" not in str(error.value)
+    assert error.value.__context__ is None and error.value.__cause__ is None

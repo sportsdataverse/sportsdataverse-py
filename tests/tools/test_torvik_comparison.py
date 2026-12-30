@@ -234,3 +234,20 @@ def test_the_result_stays_out_of_the_repository(monkeypatch: pytest.MonkeyPatch,
     with pytest.raises(SystemExit, match="outside this repository"):
         tc.main()
     assert not out.exists()
+
+
+def test_home_and_neutral_probability_follow_the_fitted_margin(seasons):
+    import statistics
+
+    columns = ("today", "torvik")
+    scale = tc.fit_scale(seasons[2024], columns)
+    gaps, at_home, _ = tc._arrays(seasons[2025], columns)
+    assert set(at_home) == {0.0, 1.0}
+    expected = [
+        a * scale.points[0] + b * scale.points[1] + scale.home * h for (a, b), h in zip(gaps, at_home, strict=True)
+    ]
+    normal = statistics.NormalDist(0, scale.spread)
+    np.testing.assert_allclose(scale.margin(gaps, at_home), expected, atol=1e-12, rtol=0)
+    np.testing.assert_allclose(scale.prob(gaps, at_home), [normal.cdf(v) for v in expected], atol=1e-12, rtol=0)
+    with pytest.raises(ValueError, match="venue flag"):
+        scale.margin(gaps, at_home[:, None])

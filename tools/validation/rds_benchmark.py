@@ -29,13 +29,10 @@ BEFORE = "2649d93fbb8^:sportsdataverse/_rds.py"
 
 
 def peak_bytes() -> int:
-    if sys.platform == "win32":
-        import psutil
+    """Use the wheel benchmark's byte conversion on every platform."""
+    from tools.benchmark_import import _peak_bytes
 
-        return psutil.Process().memory_info().peak_wset
-    import resource
-
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
+    return _peak_bytes()
 
 
 def measure(module: Path, source: Path, output: Path) -> None:
@@ -108,4 +105,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if not __package__:
+        # Direct script execution, including the fresh --measure process.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     main()

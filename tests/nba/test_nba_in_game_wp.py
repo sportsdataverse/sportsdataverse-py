@@ -163,3 +163,26 @@ def test_nba_play_with_no_score_has_no_probability() -> None:
     out = nba_in_game_win_prob(_synthetic_pbp().with_columns(home_score=pl.lit(None, dtype=pl.Int64)), 0.5)
     assert out["home_win_prob"].null_count() == out.height
     assert out["home_win_prob"].is_nan().sum() == 0
+
+
+def test_design_scores_one_loss_per_game_in_feature_order():
+    from tools.models.nba_prediction import in_game_wp_design as design
+
+    model = design.fit.load_model(design.fit.MODELS_DIR / design.fit.LEAGUES["00"]["artifact"])
+    games = pl.read_parquet(FIXTURE_DIR / "nba_calibration_2024.parquet").head(3000).partition_by("game_id")
+    inputs, expected = [], {}
+    for game in games[:-1]:
+        start = float(game["pregame_home_prob"][0])
+        frame = in_game_features(game, start)
+        inputs.append(frame.with_columns(game["game_id"], game["home_win"], pl.lit(2024).alias("season")))
+        p = nba_in_game_win_prob(game, start)["home_win_prob"].clip(1e-6, 1 - 1e-6)
+        expected[game["game_id"][0]] = -sum(
+            math.log(q if y else 1 - q) for q, y in zip(p, game["home_win"], strict=True)
+        ) / len(p)
+    assert len({len(g) for g in inputs}) > 1
+    plays = pl.concat(inputs).reverse()
+    scores = design.predict(model, plays.select(reversed(plays.columns)))
+    losses = design.game_log_loss(plays, scores)
+    np.testing.assert_allclose(losses, [expected[k] for k in sorted(expected)], atol=1e-12, rtol=0)
+    with pytest.raises(ValueError, match="one win probability"):
+        design.game_log_loss(plays, scores[:, None])

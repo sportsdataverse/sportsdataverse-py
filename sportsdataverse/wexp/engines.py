@@ -340,6 +340,24 @@ def cfb_drive_ep_responses(pbp: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _eligible_response_rows(
+    responses: pl.DataFrame, games: pl.DataFrame, resp_col: str, close_filter: float | None
+) -> pl.DataFrame:
+    """Match team responses to dated games and mark non-neutral home offenses."""
+    # A team with no scoring opportunities has a null points_per_opp. One missing response
+    # poisons every coefficient, so exclude it before fitting even when the margin is known.
+    rows = responses.join(games, on="game_id", how="inner").filter(
+        pl.col("home_margin").is_not_null() & pl.col(resp_col).is_not_null()
+    )
+    if close_filter is not None:
+        rows = rows.filter(pl.col("home_margin").abs() <= close_filter)
+    return rows.with_columns(
+        homeflag=pl.when((pl.col("off_team_id") == pl.col("home_team_id")) & (pl.col("neutral_site") == False))  # noqa: E712
+        .then(pl.col("off_team_id"))
+        .otherwise(pl.lit(""))
+    )
+
+
 def response_ridge_vintages(
     responses: pl.DataFrame,
     oracle: pl.DataFrame,
@@ -387,28 +405,10 @@ def response_ridge_vintages(
     games = normalize_walk_weeks(oracle).select(
         "game_id", "season", "week", "home_team_id", "neutral_site", "home_margin"
     )
-    # Drop null RESPONSES as well as null margins. The ridge solver has no
-    # null handling: one null response makes every coefficient in that
-    # vintage NaN, and NaN survives the downstream `drop_nulls` guards
-    # (polars null != NaN), so the run finishes with silently-missing
-    # predictions instead of raising. `cfb_scoring_opportunities` emits a
-    # deliberate null `points_per_opp` for teams with no scoring
-    # opportunity, which is exactly this path. `ridge_margin_vintages`
-    # already filters its response; these two must not be asymmetric.
-    rows = responses.join(games, on="game_id", how="inner").filter(
-        pl.col("home_margin").is_not_null() & pl.col(resp_col).is_not_null()
-    )
-    if close_filter is not None:
-        rows = rows.filter(pl.col("home_margin").abs() <= close_filter)
-    rows = rows.with_columns(
-        homeflag=pl.when((pl.col("off_team_id") == pl.col("home_team_id")) & (pl.col("neutral_site") == False))  # noqa: E712
-        .then(pl.col("off_team_id"))
-        .otherwise(pl.lit(""))
-    )
+    rows = _eligible_response_rows(responses, games, resp_col, close_filter)
     frames: list[pl.DataFrame] = []
-    for season, week in (
-        normalize_walk_weeks(oracle).select("season", "week").unique().sort("season", "week").iter_rows()
-    ):
+    # The oracle defines the full prediction calendar, even for weeks with no eligible responses.
+    for season, week in games.select("season", "week").unique().sort("season", "week").iter_rows():
         fit = rows.filter((pl.col("season") == season) & (pl.col("week") < week))
         if fit.height == 0:
             continue

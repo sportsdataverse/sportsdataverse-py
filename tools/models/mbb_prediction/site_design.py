@@ -350,8 +350,13 @@ def verdict(today: dict[str, Any], court: dict[str, Any], by_season: dict[str, f
 
 
 def _logit(p: np.ndarray) -> np.ndarray:
+    """Log odds for probabilities in [0, 1]. Clip both tails to keep endpoints finite.
+
+    Values outside that interval saturate at the same limits. Missing probabilities stay NaN.
+    """
     p = np.clip(p, 1e-6, 1 - 1e-6)
-    return np.log(p / (1 - p))
+    logits: np.ndarray = np.log(p / (1 - p))
+    return logits
 
 
 def _live(lg: str, season: int, cache: Path, frozen: dict[str, Any], records: pl.DataFrame) -> dict[str, pl.DataFrame]:

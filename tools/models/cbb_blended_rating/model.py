@@ -178,9 +178,13 @@ def player_features(seen: Season, team: pl.DataFrame, history: "list[Rating]", k
 def _against_team(features: pl.DataFrame, names: "list[str]") -> np.ndarray:
     """Each feature minus its minutes-weighted mean over the player's team (plain mean if nobody has played)."""
     w = pl.when(pl.col("minutes").sum().over("team") > 0).then(pl.col("minutes")).otherwise(1.0)
-    return features.select(
+    centered = features.select(
         [(pl.col(c) - (pl.col(c) * w).sum().over("team") / w.sum().over("team")).alias(c) for c in names]
-    ).to_numpy()
+    )
+    if centered.columns != list(names):
+        raise ValueError("expected one team-relative column per feature in coefficient order")
+    matrix: np.ndarray = centered.to_numpy()
+    return matrix
 
 
 # ------------------------------------------------------------------- ratings
@@ -336,11 +340,17 @@ def gram(later: Season, features: pl.DataFrame, names: "list[str]", mu: float, h
 
 
 def ridge(grams: "list[Gram]", alpha: float) -> np.ndarray:
+    if not grams:
+        raise ValueError("ridge requires at least one season")
+    n = grams[0].xy.size
+    if any(g.xx.shape != (n, n) or g.xy.shape != (n,) for g in grams):
+        raise ValueError("expected one ridge target per coefficient in every season")
     xx = sum((g.xx for g in grams), np.zeros_like(grams[0].xx))
     xy = sum((g.xy for g in grams), np.zeros_like(grams[0].xy))
     # Scale-free: each feature is penalized in units of its own spread on the floor.
     spread = np.sqrt(np.maximum(np.diag(xx), 1e-9) / max(float(np.trace(xx)) / len(xy), 1e-9))
-    return np.asarray(np.linalg.solve(xx + alpha * np.diag(spread**2), xy))
+    coefficients: np.ndarray = np.asarray(np.linalg.solve(xx + alpha * np.diag(spread**2), xy))
+    return coefficients
 
 
 def held_out_gain(grams: "list[Gram]", alpha: float) -> float:

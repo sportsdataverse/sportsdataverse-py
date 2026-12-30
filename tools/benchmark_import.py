@@ -18,7 +18,7 @@ import time
 from importlib import metadata
 from io import BytesIO
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 
 
 _FIXTURES = Path(__file__).resolve().parents[1] / "tests"
@@ -30,13 +30,25 @@ _URL = (
 )
 
 
+class _Parity(TypedDict):
+    eager_names: int
+    eager_sha256: str
+    discovery_sha256: str
+    package_handlers: list[str]
+    polars_config: dict
+    pwhl_urls_sha256: str
+    mbb_rows: int
+    team_box: str
+    mbb_sha256: str
+
+
 class Sample(TypedDict):
     import_ms: float
     first_load_ms: float
     box_ms: float
     peak_rss_bytes: int
     imported_modules: int
-    parity: dict[str, object]
+    parity: _Parity
 
 
 def _digest(value: object) -> str:
@@ -61,11 +73,11 @@ def _capture(url: str) -> BytesIO:
 
 
 def _peak_bytes() -> int:
-    """High-water mark of this child only, including the captured box computation."""
+    """Process high-water mark in bytes. Both benchmarks call this inside the measured child."""
     if sys.platform == "win32":
         import psutil
 
-        return psutil.Process().memory_info().peak_wset
+        return int(psutil.Process().memory_info().peak_wset)
     import resource
 
     size = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
@@ -160,9 +172,30 @@ def _probe(target: Path) -> Sample:
     }
 
 
+def _decode_sample(output: bytes) -> Sample:
+    """Validate the isolated child's measurements before aggregating any runs."""
+    try:
+        sample: object = json.loads(output)
+    except ValueError as exc:
+        raise ValueError("Invalid benchmark JSON from child process") from exc
+    if not isinstance(sample, dict) or sample.keys() != Sample.__required_keys__:
+        raise ValueError("Unexpected benchmark fields from child process")
+    for key in ("import_ms", "first_load_ms", "box_ms"):
+        value = sample[key]
+        if type(value) not in (int, float) or not 0 <= value <= sys.float_info.max:
+            raise ValueError(f"Invalid benchmark duration: {key}")
+    for key in ("peak_rss_bytes", "imported_modules"):
+        if type(sample[key]) is not int or sample[key] <= 0:
+            raise ValueError(f"Invalid benchmark count: {key}")
+    parity = sample["parity"]
+    if not isinstance(parity, dict) or parity.keys() != _Parity.__required_keys__:
+        raise ValueError("Incomplete benchmark parity evidence")
+    return cast(Sample, sample)
+
+
 def _sample(target: Path) -> Sample:
     output = subprocess.check_output([sys.executable, "-I", str(Path(__file__).resolve()), "--probe", str(target)])
-    return json.loads(output)
+    return _decode_sample(output)
 
 
 def _report(samples: list[Sample], version: str) -> dict[str, object]:

@@ -364,13 +364,15 @@ def _by_season_expr(table: tuple[tuple[int, int], ...], season: pl.Expr) -> pl.E
     return expr
 
 
-def _cfb_touchback_yardline_np(season: Any) -> np.ndarray:
+def _cfb_touchback_yardline_np(season: Any) -> np.ndarray[tuple[int, ...], np.dtype[np.int64]]:
     """:data:`TOUCHBACK_YARDLINE_BY_SEASON` per element of a season array (the numpy decision surfaces).
 
     A NaN season falls to the oldest spot, as a null season does in :func:`cfb_touchback_yardline_expr`.
     """
     s = np.asarray(season, dtype=float)
-    out = np.full(s.shape, TOUCHBACK_YARDLINE_BY_SEASON[-1][1], dtype=np.int64)
+    out: np.ndarray[tuple[int, ...], np.dtype[np.int64]] = np.full(
+        s.shape, TOUCHBACK_YARDLINE_BY_SEASON[-1][1], dtype=np.int64
+    )
     for first_season, value in reversed(TOUCHBACK_YARDLINE_BY_SEASON[:-1]):
         out = np.where(s >= first_season, value, out)
     return out

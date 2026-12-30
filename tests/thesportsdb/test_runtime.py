@@ -174,3 +174,16 @@ def test_a_premium_key_never_warns(monkeypatch):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         assert len(rt._get(_TABLE_URL)["table"]) == 5
+
+
+@pytest.mark.parametrize("status", [204, 205])
+def test_no_content_and_null_listing_remain_distinct(monkeypatch, status):
+    from tests.codegen.test_runtime_errors import _serve
+
+    monkeypatch.delenv("THESPORTSDB_API_KEY", raising=False)
+    _serve(monkeypatch, status)
+    assert rt._get(_TABLE_URL) == {}
+    page = json.loads((_FIX / "lookuptable.json").read_text(encoding="utf-8"))
+    page["table"] = None
+    _serve(monkeypatch, 200, json.dumps(page))
+    assert rt._get(_TABLE_URL) == page

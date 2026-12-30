@@ -47,12 +47,29 @@ from collections.abc import Callable
 
 from sportsdataverse._codegen_runtime import _CHROME_UA, _JsonData, _json_text, _transport_errors
 from sportsdataverse.dl_utils import _ENV_TIMEOUT, _env_int
+from sportsdataverse.errors import AssetFetchError
 
 __all__ = ["_get", "rdb_headers"]
 
 Transport = Callable[[str, dict, dict, str | None], tuple]
 
 _SITE_ROOT = "https://247sports.com/"
+# Only these generated RDB routes are known to require a guest session. Missing
+# cookies must not prevent a request to a public endpoint or a new listing.
+_GUEST_ROUTES = frozenset(
+    {
+        "recruits",
+        "transfers",
+        "coaches",
+        "transferPortalPlayerfeed",
+        "compositeTeamRankingFeed",
+        "transferPortalOnlyTeamFeed",
+        "currentTargetPredictions",
+        "year",
+        "autocomplete",
+        "positions",
+    }
+)
 # Process-lifetime cache of the guest bearer JWT; re-minted on a 401/403. Minted under
 # ``_jwt_lock`` so threads that miss together share one mint (A-L71).
 _jwt: str | None = None
@@ -111,7 +128,8 @@ def _mint_guest_jwt() -> str | None:
     try:
         sess = creq.Session()
         sess.get(_SITE_ROOT, headers=rdb_headers(), impersonate="chrome", timeout=_env_int(_ENV_TIMEOUT, 30))
-        return sess.cookies.get("JWT")
+        token: object = sess.cookies.get("JWT")
+        return token if isinstance(token, str) and token and not any(c.isspace() for c in token) else None
     except Exception:  # noqa: BLE001  # pragma: no cover - network failure path
         return None
 
@@ -142,6 +160,29 @@ def _curl_transport(
     return r.status_code, r.text
 
 
+def _send(transport: Transport, url: str, params: dict, headers: dict, proxy_url: str | None) -> tuple:
+    """Drop the transport exception chain if it can carry an unlabelled session value."""
+    try:
+        with _transport_errors(url):
+            return transport(url, params, headers, proxy_url)
+    except AssetFetchError:
+        if not any(key.lower() == "authorization" for key in headers):
+            raise
+    raise AssetFetchError("247Sports request failed during transport")
+
+
+def _read_reply(url: str, status: int, text: str, *, authenticated: bool) -> _JsonData:
+    """Never quote a session-bearing response in a failure, including an unlabelled echo."""
+    try:
+        return _json_text(url, status, text)
+    except (AssetFetchError, ValueError) as exc:
+        if not authenticated or not text:
+            raise
+        failure = type(exc)(f"247Sports returned an invalid response (HTTP {status})")
+    # Do not chain the rejected text through __context__.
+    raise failure
+
+
 def _get(
     url: str,
     params: dict[str, Any] | None = None,
@@ -161,7 +202,8 @@ def _get(
         url: fully-qualified RDB URL built by the generated wrapper. A missing
             trailing slash is added (the RDB 301s slash-less paths).
         params: query-string parameters; ``None`` values are stripped.
-        headers: HTTP headers dict. Defaults to :func:`rdb_headers`.
+        headers: HTTP headers dict. Defaults to :func:`rdb_headers`. An explicit
+            Authorization header takes precedence over the guest session.
         transport: callable with signature
             ``(url, params, headers, proxy_url) -> (status_code, text)``.
             Defaults to curl_cffi Chrome impersonation.
@@ -178,7 +220,8 @@ def _get(
     Raises:
         NoDataError: the RDB answered 404.
         ValueError: the RDB answered 400 / 422 -- the request is wrong.
-        AssetFetchError: any other non-2xx (a 401/403 that survived the re-mint, a
+        AssetFetchError: a missing session on a guest-only route, any other
+            non-2xx (a 401/403 that survived the re-mint, a
             429, a 5xx), a transport failure, or a 2xx whose body is empty (not
             204/205) or not JSON -- the answer is unknown.
 
@@ -198,16 +241,18 @@ def _get(
     full = base + sep + query
 
     _transport = transport or _curl_transport
+    supplied = any(k.lower() == "authorization" and v for k, v in (headers or {}).items())
+    use_guest = auth and not supplied
     for attempt in range(2):
         hdrs = dict(headers or rdb_headers())
-        token = _guest_jwt() if auth else None
+        token = _guest_jwt() if use_guest else None
         if token:
             hdrs["Authorization"] = f"Bearer {token}"
-        with _transport_errors(full):
-            status, text = _transport(full, clean, hdrs, proxy_url)
-        # 401/403 == the guest token expired (or was never minted). Re-mint once;
-        # a second refusal (or a failed mint) is a failed fetch, raised below.
-        if auth and status in (401, 403) and attempt == 0 and _guest_jwt(token, refresh=True) is not None:
+        elif use_guest and base.rstrip("/").rsplit("/", 1)[-1] in _GUEST_ROUTES:
+            raise AssetFetchError("247Sports guest session unavailable")
+        status, text = _send(_transport, full, clean, hdrs, proxy_url)
+        # A caller's own authorization is never replaced with the guest session.
+        if use_guest and status in (401, 403) and attempt == 0 and _guest_jwt(token, refresh=True) is not None:
             continue
-        return _json_text(full, status, text)
+        return _read_reply(full, status, text, authenticated=supplied or bool(token))
     return {}  # unreachable: the second attempt always returns or raises

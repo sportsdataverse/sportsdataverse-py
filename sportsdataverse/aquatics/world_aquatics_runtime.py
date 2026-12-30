@@ -52,8 +52,14 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     kwargs["cache_ttl"] = 0
     try:
         body = FEED.pages(url, query, "pageInfo.numPages", limit=50, **kwargs)
+    except _rt._NoContent:
+        # The outer decorator maps 204/205 to an empty object, including on rankings.
+        raise
     except NoDataError as exc:
         if "/rankings/" not in url:
             raise
         raise AssetFetchError(f"{url} did not answer (an empty HTTP 404). Try again in a few minutes") from exc
-    return without_birth_dates(body)
+    filtered: object = without_birth_dates(body)
+    if not isinstance(filtered, dict):
+        raise AssetFetchError("Expected a World Aquatics response object after removing birth dates")
+    return filtered

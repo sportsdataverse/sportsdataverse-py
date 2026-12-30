@@ -70,10 +70,14 @@ def frame(season: int, cache: Path) -> pl.DataFrame:
 
 def game_log_loss(plays: pl.DataFrame, p: np.ndarray) -> np.ndarray:
     """Play log loss averaged inside each game (sorted by season and game id)."""
+    if p.shape != (plays.height,):
+        raise ValueError("expected one win probability per play")
     y, q = plays["home_win"].to_numpy(), np.clip(p, 1e-6, 1 - 1e-6)
     loss = -(y * np.log(q) + (1 - y) * np.log(1 - q))
     rows = plays.select("season", "game_id").with_columns(pl.Series("loss", loss))
-    return rows.group_by("season", "game_id").agg(pl.col("loss").mean()).sort("season", "game_id")["loss"].to_numpy()
+    games = rows.group_by("season", "game_id").agg(pl.col("loss").mean()).sort("season", "game_id")
+    means: np.ndarray = games["loss"].to_numpy()
+    return means
 
 
 def _states(rows: list[tuple[float, float, float]]) -> pl.DataFrame:
@@ -92,7 +96,17 @@ def _states(rows: list[tuple[float, float, float]]) -> pl.DataFrame:
 
 
 def predict(model: Any, plays: pl.DataFrame) -> np.ndarray:
-    return model.inplace_predict(plays.select(model.feature_names).to_numpy())
+    """Score each play in the fitted feature order, before column labels are lost."""
+    names = model.feature_names
+    if names is None:
+        raise ValueError("win probability model has no feature names")
+    selected = plays.select(names)
+    if selected.columns != list(names):
+        raise ValueError("expected individual win probability features in model order")
+    probabilities: np.ndarray = model.inplace_predict(selected.to_numpy())
+    if probabilities.shape != (plays.height,):
+        raise ValueError("expected one win probability per play")
+    return probabilities
 
 
 def shape(model: Any) -> dict[str, float]:

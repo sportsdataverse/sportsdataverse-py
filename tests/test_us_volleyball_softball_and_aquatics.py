@@ -383,3 +383,44 @@ def test_flight_follows_the_streams_references():
 def test_flight_a_reference_that_leads_nowhere_is_a_page_without_its_data():
     page = _stream('1:["$","div",null,{"stats":"$1:props:gone:0"}]\n')
     assert sp.flight("stats")(page) is None and sp.flights("stats")(page) is None
+
+
+@pytest.mark.parametrize("status", [204, 205])
+def test_empty_ranking_is_not_a_failed_ranking(monkeypatch, status):
+    from tests.codegen.test_runtime_errors import _serve
+
+    _serve(monkeypatch, status)
+    assert world_aquatics_runtime._get("https://api.worldaquatics.com/fina/rankings/waterPolo") == {}
+
+
+@pytest.mark.parametrize(
+    ("runtime", "family", "name", "rows", "path"),
+    [
+        (world_aquatics_runtime, "world_aquatics", "results", "Heats.0.Results", "/events/1"),
+        (mlv_runtime, "mlv", "roster", "data.0.player", "/rosters/278/player-rosters"),
+    ],
+)
+def test_private_fields_do_not_change_captured_results(monkeypatch, runtime, family, name, rows, path):
+    raw = _load(family, name)
+    raw.pop("_request")
+    expected = json.loads(json.dumps(raw))
+    nested = raw
+    for key in rows.split("."):
+        nested = nested[int(key)] if key.isdigit() else nested[key]
+    record = nested[0] if isinstance(nested, list) else nested
+    record.update({"DOB": None, "dateOfBirth": None})
+    if family == "mlv":
+        record["Age"] = None
+    monkeypatch.setattr(lf._rt, "_get", lambda *args, **kwargs: raw)
+    result = runtime._get(runtime.HOST + path)
+    result.pop("_request")
+    assert result == expected
+
+
+def test_mlv_paginated_roster_requires_first_page_rows(monkeypatch):
+    raw = _load("mlv", "roster")
+    raw.pop("data")
+    raw["meta"] = {"last_page": 2}
+    monkeypatch.setattr(lf._rt, "_get", lambda *args, **kwargs: raw)
+    with pytest.raises(AssetFetchError, match="page 1"):
+        mlv_runtime._get("https://mlvb.com/api/rosters/278/player-rosters")

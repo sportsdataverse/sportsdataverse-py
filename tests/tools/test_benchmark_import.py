@@ -1,10 +1,11 @@
 """Exercise the wheel probe against real captures, with no dependency on a prebuilt wheel."""
 
+import json
 from pathlib import Path
 
 import pytest
 
-from tools.benchmark_import import _report, _sample, _version
+from tools.benchmark_import import _decode_sample, _report, _sample, _version
 
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -30,6 +31,27 @@ def test_fresh_process_checks_real_load_and_rejects_parity_drift() -> None:
     for key in ("box_ms", "peak_rss_bytes"):
         assert report[f"median_{key}"] > 0
         assert report["ranges"][key] == [report[f"median_{key}"]] * 2
+
+    encoded = json.dumps(sample).encode("utf-8")
+    assert _decode_sample(encoded) == sample
+    with pytest.raises(ValueError, match="JSON"):
+        _decode_sample(encoded[:-1])
+    incomplete = sample.copy()
+    incomplete.pop("box_ms")
+    with pytest.raises(ValueError, match="fields"):
+        _decode_sample(json.dumps(incomplete).encode())
+    for key, value in (
+        ("import_ms", float("nan")),
+        ("first_load_ms", -sample["first_load_ms"]),
+        ("box_ms", True),
+        ("import_ms", 10**400),
+        ("peak_rss_bytes", 0),
+        ("imported_modules", False),
+        ("parity", None),
+        ("parity", {"mbb_rows": sample["parity"]["mbb_rows"]}),
+    ):
+        with pytest.raises(ValueError, match="benchmark"):
+            _decode_sample(json.dumps({**sample, key: value}).encode())
 
     changed = sample.copy()
     changed["parity"] = {**sample["parity"], "discovery_sha256": ""}

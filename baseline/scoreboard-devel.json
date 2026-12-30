@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 69,
+      "value": 68,
       "better": "lower",
       "label": "Functions over 100 lines"
     },

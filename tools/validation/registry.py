@@ -86,6 +86,18 @@ def load_thresholds(domain: str) -> dict[str, float]:
     return _thresholds.for_league(domain)
 
 
+def _schema_columns(pairs: list[tuple[str, object]]) -> dict[str, str]:
+    """Reject duplicate columns before JSON decoding can silently keep the last one."""
+    columns: dict[str, str] = {}
+    for name, dtype in pairs:
+        if not name.strip() or not isinstance(dtype, str) or not dtype.strip():
+            raise ValueError("column names and dtype labels must be non-empty strings")
+        if name in columns:
+            raise ValueError(f"duplicate column {name!r}")
+        columns[name] = dtype
+    return columns
+
+
 def load_schema(name: str) -> dict[str, str]:
     """Load a column-dtype schema snapshot for a dataset.
 
@@ -101,11 +113,19 @@ def load_schema(name: str) -> dict[str, str]:
 
     Raises:
         FileNotFoundError: If the schema snapshot file does not exist.
+        ValueError: If the file is not a non-empty object of unique column names
+            and dtype labels. Labels remain strings so new Polars types can be recorded.
     """
     path = _SCHEMAS_DIR / f"{name}.json"
     if not path.exists():
         raise FileNotFoundError(f"Schema snapshot not found: {path}. Run the schema-capture tool to generate it.")
-    return json.loads(path.read_text())
+    try:
+        schema: object = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_schema_columns)
+    except ValueError as exc:
+        raise ValueError(f"Invalid schema {path.name}: {exc}") from exc
+    if not isinstance(schema, dict) or not schema:
+        raise ValueError(f"Invalid schema {path.name}: expected a non-empty object")
+    return schema
 
 
 def _read_parquet_glob(glob_expanded: str) -> pl.DataFrame:

@@ -121,3 +121,26 @@ def test_pandas_in_and_out(frames):
 
 def test_the_held_out_seasons_are_not_in_the_fit():
     assert yards._load_params()["trained_seasons"] == [2021, 2022, 2023, 2024]
+
+
+def test_training_targets_keep_the_team_feature_order(frames):
+    from tools.models.cfb_yards_projection.fit import _actual
+
+    rows = [r for r in yards._projection_rows(yards._team_games(**frames)) if r.game.totals]
+    assert len(rows) == 4
+    for stat, fit in yards._load_params()["team"].items():
+        targets = _actual(rows, stat)
+        features = yards._team_features(rows, stat, fit["prior_games"], fit["league_average"])
+        assert targets.dtype == np.float64 and targets.shape == (features.shape[0],)
+        category = stat.removesuffix("_yards")
+        totals = [sum(line[1] for line in r.game.lines[category].values()) for r in rows]
+        np.testing.assert_array_equal(targets, totals)
+        np.testing.assert_array_equal(_actual(rows[::-1], stat), targets[::-1])
+        assert _actual([], stat).shape == (0,)
+
+    rows[1].game.totals.pop("passing_yards")
+    with pytest.raises(KeyError, match="passing_yards"):
+        _actual(rows, "passing_yards")
+    rows[1].game.totals["passing_yards"] = float("nan")
+    with pytest.raises(ValueError, match="finite passing_yards"):
+        _actual(rows, "passing_yards")

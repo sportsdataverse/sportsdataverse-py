@@ -7,7 +7,7 @@ import pytest
 from polars.testing import assert_frame_equal
 
 from sportsdataverse.wexp.backtest import elo_predictor, run_backtest
-from sportsdataverse.wexp.engines import ridge_margin_vintages
+from sportsdataverse.wexp.engines import response_ridge_vintages, ridge_margin_vintages
 from sportsdataverse.wexp.features import sos_sor_vintages
 from sportsdataverse.wexp.oracle_market import cfb_market_oracle_from_lines
 from sportsdataverse.wexp.scoring import score_probs
@@ -74,3 +74,32 @@ def test_cfb_backtest_scores_both_schedule_and_market_samples(cfb_oracle):
         for label, sample in (("all", probs), ("lined", lined))
     ]
     assert_frame_equal(rows, pl.concat(expected), check_exact=True)
+
+
+@pytest.mark.parametrize("limit", [None, 7.0])
+def test_response_ratings_keep_the_calendar_when_a_week_has_no_rows(cfb_oracle, limit):
+    # Replay each side's observed scoring margin. Withholding week four must preserve
+    # its vintage and leave it identical to week five when no intervening response exists.
+    games = cfb_oracle.filter((pl.col("season") == 2024) & (pl.col("week") <= 5))
+    prior = games.filter(pl.col("week") < 4)
+    responses = pl.concat(
+        [
+            prior.select(
+                "game_id",
+                off_team_id=pl.col(off),
+                def_team_id=pl.col(defense),
+                margin=pl.col("home_margin") * sign,
+            )
+            for off, defense, sign in (("home_team_id", "away_team_id", 1), ("away_team_id", "home_team_id", -1))
+        ]
+    )
+    ratings = response_ridge_vintages(responses, games, lam=1.0, resp_col="margin", close_filter=limit)
+    week4 = ratings.filter(as_of_week=4).drop("as_of_week").sort("team_id")
+    week5 = ratings.filter(as_of_week=5).drop("as_of_week").sort("team_id")
+    assert not week4.is_empty()
+    assert_frame_equal(week4, week5, check_exact=True)
+    if limit is not None:
+        expected = response_ridge_vintages(
+            responses.filter(pl.col("margin").abs() <= limit), games, lam=1.0, resp_col="margin"
+        )
+        assert_frame_equal(ratings.drop("close_filter"), expected.drop("close_filter"))
