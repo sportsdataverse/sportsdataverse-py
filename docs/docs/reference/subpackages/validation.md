@@ -196,7 +196,7 @@ skipped silently.
 | `frame` | `DataFrame` |  | one game's processed plays, in processor row order -- the `plays_frame` attribute of `NFLPlayProcess` / `CFBPlayProcess`. |
 | `league` | `str` |  | `"nfl"` or `"cfb"`. |
 | `header` | `dict \| None` | `None` | the game's ESPN-shaped `header` dict. Only used to resolve `game_id` / `season` when the frame carries neither. |
-| `source` | `str` | `'espn'` | the source the game came from (`"espn"`, `"shield"`, `"cbs"`, `"yahoo"`, `"fox"`, `"ncaa"`). Rules that only judge ESPN's own feed are skipped for an adapted source. |
+| `source` | `str` | `'espn'` | the source the game came from (`"espn"`, `"shield"`, `"cbs"`, `"yahoo"`, `"fox"`, `"ncaa"`). Rules that only judge ESPN's own feed are skipped for an adapted source. Source names are case-insensitive. |
 | `summary` | `dict \| None` | `None` | the full ESPN-shaped summary, when available. Enables the header-score, final-WP, dropped-play, drive-count and ESPN box rules. |
 | `box` | `dict \| None` | `None` | the processor's `advBoxScore` dict. Enables the team box and team EPA aggregations. |
 
@@ -208,7 +208,7 @@ skipped silently.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `league` is neither `"nfl"` nor `"cfb"`. |
+| `ValueError` | If the league or source is unsupported. |
 
 **Example**
 
