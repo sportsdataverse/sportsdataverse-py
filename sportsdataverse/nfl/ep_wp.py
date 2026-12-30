@@ -2629,7 +2629,8 @@ def _value_newest_score(play_df: pl.DataFrame, end_margin: pl.Series, wp_end: np
         return
     lead = row["_margin"] if end_home else -row["_margin"]  # the home team's, before and after the play
     points = lead - (row["pos_score_diff_start"] if row["start.is_home"] else -row["pos_score_diff_start"])
-    half_over = row["period"] == 2 and seconds <= 0 and not row["penalty_no_play"]  # the snap is run again
+    # a snap the foul wiped out is run again; a safety the foul gave stands
+    half_over = row["period"] == 2 and seconds <= 0 and not (row["penalty_no_play"] and not row["scoringPlay"])
     is_try = row["type.text"] in _TRY_TYPES  # a try filed on its own row: good or not, its team kicks off
     if not (half_over or is_try) and (points == 0 or not (row["scoringPlay"] or row["td_play"])):
         return

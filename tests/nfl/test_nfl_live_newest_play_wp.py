@@ -12,6 +12,7 @@ import gzip
 import json
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -296,3 +297,33 @@ def test_a_try_on_its_own_row_hands_the_ball_over(scores):
         # the made kick is the finished game's board; two points are worth a little more, none a little less
         gap = (1 if row["start.is_home"] else -1) * (live["home_wp_after"] - row["home_wp_after"])
         assert {1: abs(gap) < 0.005, 2: 0 <= gap < 0.05, 0: -0.05 < gap <= 0}[points], (kind, gap)
+
+
+def test_a_score_a_foul_gave_still_ends_the_half():
+    """A foul in the end zone gives a safety and its text says "No Play"; at 0:00 the second half is next."""
+    from sportsdataverse.nfl.ep_wp import _value_newest_score
+
+    class Board:
+        """Keeps the features it is asked about."""
+
+        def predict(self, matrix):
+            self.asked = matrix.get_data().toarray()
+            return np.full(self.asked.shape[0], 0.5)
+
+    # 4013264432017: a field goal as the first half ends
+    summary = _live_after(_summary(401326443), 4013264432017)
+    plays = _plays(401326443, summary)
+    asked = {}
+    for wiped, scored in ((False, True), (True, True), (True, False)):
+        board = Board()
+        row = plays["id"] == 4013264432017
+        flagged = plays.with_columns(
+            penalty_no_play=pl.when(row).then(wiped).otherwise("penalty_no_play"),
+            scoringPlay=pl.when(row).then(scored).otherwise("scoringPlay"),
+            td_play=pl.when(row).then(False).otherwise("td_play"),
+        )
+        _value_newest_score(flagged, plays["end.pos_score_diff"], np.zeros(plays.height), board)
+        asked[wiped, scored] = getattr(board, "asked", None)
+    assert asked[False, True] is not None
+    np.testing.assert_array_equal(asked[True, True], asked[False, True])
+    assert asked[True, False] is None  # nothing scored and the snap is run again
