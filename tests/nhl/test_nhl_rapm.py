@@ -421,3 +421,11 @@ def test_build_stints_ignores_line_change_rows():
     named = pl.col("strength_state") == pl.format("{}v{}", n_home, n_away)
     named |= pl.col("strength_state") == pl.format("{}v{}", n_away, n_home)
     assert stints.filter(named)["duration"].sum() / stints["duration"].sum() == pytest.approx(0.9625, abs=1e-4)
+
+
+def test_compact_line_changes_preserve_montreal_stints():
+    shifts = pl.read_parquet(FIX / "montreal_2009_10_shifts.parquet")
+    pbp = pl.read_parquet(FIX / "montreal_2009_10_pbp.parquet")
+    compact = shifts.with_columns(pl.col("ids_on", "ids_off").str.replace_all(", ", ","))
+    assert not compact.equals(shifts)
+    assert build_stints(compact, pbp).equals(build_stints(shifts, pbp))

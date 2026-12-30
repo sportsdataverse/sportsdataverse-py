@@ -22,3 +22,17 @@ def test_valid_scopes_route_to_their_endpoint(scope, path, monkeypatch):
     monkeypatch.setattr(nhl_records_extra, "_fetch", lambda p, **k: seen.append(p) or {})
     nhl_records_extra.nhl_records_comeback_wins(scope=scope)
     assert seen == [path]
+
+
+def test_records_reject_unwrapped_row_ids(monkeypatch):
+    import json
+    from pathlib import Path
+    from sportsdataverse.errors import AssetFetchError
+
+    page = json.loads((Path(__file__).parents[1] / "fixtures/nhl_records/first.json").read_bytes())
+    monkeypatch.setattr(nhl_records_extra, "download", lambda **kw: object())
+    monkeypatch.setattr(nhl_records_extra, "_json_body", lambda *a: page)
+    assert nhl_records_extra._fetch("/coach") == page
+    page["data"][-1] = page["data"][-1]["id"]
+    with pytest.raises(AssetFetchError, match="objects"):
+        nhl_records_extra._fetch("/coach")

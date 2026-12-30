@@ -350,3 +350,15 @@ def test_numeric_text_leaves_a_number_too_large_for_int64_as_text():
     out = _numeric_text(pd.DataFrame({"big": ["18446744073709551616", "1"], "id": ["2889", "15"]}))
     assert out["big"].tolist() == ["18446744073709551616", "1"]
     assert str(out["id"].dtype) == "Int64"
+
+
+def test_unsigned_out_of_range_id_remains_as_read():
+    import pandas as pd
+    from sportsdataverse.mlb.mlb_statcast_parsers import _pin_id_columns
+
+    raw = pd.read_csv(FIX / "search_2024-06-15_head.csv", usecols=["game_pk"])
+    raw["game_pk"] = raw["game_pk"].astype("uint64")
+    raw.loc[0, "game_pk"] = 2**63
+    original = raw["game_pk"].copy()
+    assert "game_pk" in _pin_id_columns(raw)
+    assert raw["game_pk"].equals(original)

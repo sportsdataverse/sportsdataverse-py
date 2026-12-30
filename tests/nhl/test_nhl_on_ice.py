@@ -328,3 +328,17 @@ def test_real_line_changes_show_the_correct_players_at_both_endpoints(pbp: pl.Da
             labels = module._labels(chart, home)
             assert len(labels) == chart.on.shape[1]
             assert set(labels) <= set(module.SITUATIONS)
+
+
+def test_duplicate_five_on_five_rows_cannot_expand_game_scores(monkeypatch, pbp, shots, positions):
+    module = importlib.import_module("sportsdataverse.nhl.nhl_on_ice")
+    finish = module._finished_skaters
+
+    def repeat_even_shift(out, p, place):
+        repeated = out.filter(pl.col("situation") == "5v5").head(1)
+        assert repeated.height == 1
+        return finish(out.vstack(repeated), p, place)
+
+    monkeypatch.setattr(module, "_finished_skaters", repeat_even_shift)
+    with pytest.raises(pl.exceptions.ComputeError, match="m:1"):
+        nhl_skater_games(pbp, shots, positions=positions)

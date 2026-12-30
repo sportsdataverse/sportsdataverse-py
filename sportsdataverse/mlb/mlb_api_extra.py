@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import sys as _sys
 from collections.abc import Mapping as _Mapping
-from typing import Dict, List, Optional, Union  # noqa: F401
 
 import pandas as pd
 import polars as pl
@@ -58,6 +57,8 @@ def _get_resource(
         AssetFetchError: any other non-2xx or a connection failure after retries, or
             a 2xx whose body is empty (not 204/205) or not JSON.
     """
+    # False and zero are meaningful wire values. Never mutate a caller's
+    # parameter dictionary when dropping the absent fields.
     clean = {k: v for k, v in (params or {}).items() if v is not None}
     url = f"{_BASE}{path}"
     with _transport_errors(url):
