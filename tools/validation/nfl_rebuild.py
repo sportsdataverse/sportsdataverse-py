@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 from collections import Counter
 from importlib import metadata
@@ -142,7 +143,154 @@ def _game_changes(plays: list[dict[str, Any]]) -> dict[str, Any]:
     return {"games": games, "fields": fields}
 
 
-def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
+_IDENTITY = ("week", "home_team", "away_team", "posteam", "defteam")
+_CLOCKS = ("quarter_seconds_remaining", "half_seconds_remaining", "game_seconds_remaining")
+_MODEL_LIMITS: dict[str, tuple[float, float] | None] = {
+    "wp": (0, 1),
+    "xpass": (0, 1),
+    "fg_make_prob": (0, 1),
+    "cpoe": (-100, 100),
+    "epa": None,
+}
+
+
+def _game_key(game: str, season: int, source: str) -> tuple[int, str, str]:
+    match = re.fullmatch(rf"{season}_(0[1-9]|1[0-9]|2[0-2])_([A-Z]+)_([A-Z]+)", game)
+    if not match or match[2] == match[3]:
+        raise ValueError(f"{source}: missing game ID or game key inconsistent with {season}")
+    return int(match[1]), match[2], match[3]
+
+
+def _whole(value: Any) -> bool:
+    return type(value) is int or (type(value) is float and value.is_integer())
+
+
+def _clock_issues(row: dict[str, Any], season: int, week: int) -> list[str]:
+    """Normalize regulation clocks to seconds left in the period, including both boundary values."""
+    issues = []
+    raw_period = row.get("qtr")
+    period = int(raw_period) if raw_period is not None and _whole(raw_period) else 0
+    regular = week <= (18 if season >= 2021 else 17)
+    valid = period >= 1 and (not regular or period <= 5)
+    if not valid:
+        issues.append("qtr")
+    remaining = set()
+    for key, length in zip(_CLOCKS, (1, 2, 4), strict=True):
+        if key not in row:
+            continue
+        value = row[key]
+        if not _whole(value) or value < 0:
+            issues.append(key)
+        elif valid and period <= 4:
+            seconds = value - (length - 1 - (period - 1) % length) * 900
+            if not 0 <= seconds <= 900:
+                issues.append(key)
+            else:
+                remaining.add(seconds)
+        elif key == "quarter_seconds_remaining" and regular and season >= 2017 and value > 600:
+            issues.append(key)
+        elif value > length * 900:
+            issues.append(key)
+    if len(remaining) > 1:
+        issues.append("clock_disagreement")
+    return issues
+
+
+def _quality(frame: pl.DataFrame, season: int, source: str) -> dict[str, Any]:
+    """Inspect each file on its own so two identical bad values cannot establish parity."""
+    columns = (*_IDENTITY, "qtr", *_CLOCKS, *_MODEL_LIMITS)
+    selected = [key for key in columns if key in frame]
+    keys = {game: _game_key(game or "", season, source) for game in frame["game_id"].unique()}
+    counts: Counter[str] = Counter()
+    affected: Counter[str] = Counter()
+    examples: dict[str, list[dict[str, Any]]] = {}
+    models = [key for key in _MODEL_LIMITS if key in frame]
+    observed: Counter[str] = Counter()
+    with_wp: set[str] = set()
+    overtime = 0
+    for row in frame.select(*_KEYS, *selected).iter_rows(named=True):
+        game = row["game_id"]
+        week, away, home = keys[game]
+        issues = []
+        for key, expected in (("home_team", home), ("away_team", away)):
+            if key in row and row[key] != expected:
+                issues.append(key)
+        if "week" in row and (not _whole(row["week"]) or row["week"] != week):
+            issues.append("week")
+        offense, defense = row.get("posteam"), row.get("defteam")
+        for key in ("posteam", "defteam"):
+            if row.get(key) is not None and row[key] not in (away, home):
+                issues.append(key)
+        if offense is not None and offense == defense:
+            issues.append("same_side")
+        if "qtr" in row or any(key in row for key in _CLOCKS):
+            issues.extend(_clock_issues(row, season, week))
+            if "qtr" not in issues and row["qtr"] > 4:
+                overtime += 1
+        for key in models:
+            value = row[key]
+            if value is None:
+                continue  # Many models score only eligible plays.
+            limits = _MODEL_LIMITS[key]
+            if (
+                type(value) not in (int, float)
+                or not math.isfinite(value)
+                or (limits and not limits[0] <= value <= limits[1])
+            ):
+                issues.append(key)
+            else:
+                observed[key] += 1
+                if key == "wp":
+                    with_wp.add(game)
+        if issues:
+            affected[game] += 1
+        for issue in issues:
+            counts[issue] += 1
+            sample = examples.setdefault(issue, [])
+            if len(sample) < 3:
+                sample.append({k: row[k] for k in _KEYS})
+    return {
+        "absent_columns": [key for key in columns if key not in frame],
+        "valid_model_values": {key: observed[key] for key in models},
+        "overtime_rows": overtime,
+        "no_valid_wp": sorted(keys.keys() - with_wp),
+        "issues": counts,
+        "affected_games": affected,
+        "examples": examples,
+    }
+
+
+def _coverage(left: pl.DataFrame, right: pl.DataFrame, season: int, expected_games: Path | None) -> dict[str, Any]:
+    previous = Counter(left["game_id"].to_list())
+    current = Counter(right["game_id"].to_list())
+    coverage: dict[str, Any] = {
+        "games": [len(previous), len(current)],
+        "removed": sorted(previous.keys() - current.keys()),
+        "added": sorted(current.keys() - previous.keys()),
+        "changed_counts": {
+            game: [previous[game], current[game]]
+            for game in sorted(previous.keys() & current.keys())
+            if previous[game] != current[game]
+        },
+        "schedule": None,
+    }
+    if expected_games is not None:
+        raw = expected_games.read_bytes()
+        games = raw.decode("utf-8-sig").splitlines()
+        if not games or len(games) != len(set(games)):
+            raise ValueError("Empty or duplicate expected game list")
+        for game in games:
+            _game_key(game, season, "schedule")
+        coverage["schedule"] = {
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "count": len(games),
+            "missing": sorted(set(games) - current.keys()),
+            "unexpected": sorted(current.keys() - set(games)),
+        }
+    return coverage
+
+
+def compare(before: Path, after: Path, stamp: str, *, expected_games: Path | None = None) -> dict[str, Any]:
     """Compare one rebuilt season against its predecessor and reject stale or mixed inputs."""
     if not stamp:
         raise ValueError("A processing stamp is required")
@@ -162,11 +310,10 @@ def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
             raise ValueError(f"{name}: missing rows or season values inconsistent with the metadata")
         if frame.schema["game_id"] != pl.String or not frame.schema["play_id"].is_integer():
             raise ValueError(f"{name}: expected NFL game strings and integer play IDs")
-        key = re.compile(rf"{int(season)}_(?:0[1-9]|1[0-9]|2[0-2])_([A-Z]+)_([A-Z]+)")
-        for game in frame["game_id"].unique():
-            match = key.fullmatch(game or "")
-            if not match or match[1] == match[2]:
-                raise ValueError(f"{name}: missing game ID or game key inconsistent with {season}")
+    quality = {"before": _quality(left, int(season), "before"), "after": _quality(right, int(season), "after")}
+    coverage = _coverage(left, right, int(season), expected_games)
+    schedule = coverage["schedule"] or {}
+    schedule_gap = bool(schedule.get("missing") or schedule.get("unexpected"))
     plays = play_differences(left, right)
     return {
         "after_stamp": stamp,
@@ -175,6 +322,11 @@ def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
         "before_sha256": hashlib.sha256(old).hexdigest(),
         "after_sha256": hashlib.sha256(new).hexdigest(),
         "row_counts": [left.height, right.height],
+        "coverage": coverage,
+        "quality": quality,
+        "review_required": bool(plays)
+        or schedule_gap
+        or any(row["issues"] or row["no_valid_wp"] for row in quality.values()),
         "summary": _game_changes(plays),
         "plays": plays,
     }
@@ -199,6 +351,7 @@ def main() -> int:
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
     diff.add_argument("--after-pins", type=Path, help="Require a matching full pin capture after processing")
+    diff.add_argument("--expected-games", type=Path, help="Independent final game IDs, one per line")
     args = parser.parse_args()
     try:
         if args.command == "pin":
@@ -211,11 +364,11 @@ def main() -> int:
             if _read_pins(args.after_pins) != pins:
                 raise ValueError("Producer pins changed during processing")
         report = {"pins": pins, "pins_rechecked": args.after_pins is not None}
-        report.update(compare(args.before, args.after, pins["processing_version"]))
+        report.update(compare(args.before, args.after, pins["processing_version"], expected_games=args.expected_games))
     except _BAD_INPUT as exc:
-        parser.error(str(exc))  # exit 2: 1 means that plays differ
+        parser.error(str(exc))  # exit 2: 1 means that review is required
     print(json.dumps(report, indent=2))
-    return int(bool(report["plays"]))
+    return int(bool(report["review_required"]))
 
 
 if __name__ == "__main__":

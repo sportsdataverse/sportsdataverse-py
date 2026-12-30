@@ -164,3 +164,88 @@ def test_preserve_empty_player_lists_with_evidence_and_unconfirmed_schedule(tmp_
     first = captures["1022600001"][name][ENDPOINTS[name]]["homeTeam"]["players"][0]
     box["homeTeam"]["statistics"] = first["statistics"]
     assert classify(json.dumps(doc).encode(), name, game, None, None) == "partial"
+
+
+def _captured(league: str, endpoint: str) -> dict:
+    path = Path(__file__).parents[1] / "fixtures" / f"{league}_stats" / "endpoints" / f"{endpoint}.json"
+    return json.loads(path.read_bytes())
+
+
+def _result(doc: dict, endpoint: str) -> str:
+    box = doc[ENDPOINTS[endpoint]]
+    return classify(json.dumps(doc).encode(), endpoint, box["gameId"], box["homeTeamId"], box["awayTeamId"])
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+@pytest.mark.parametrize("endpoint", ENDPOINTS)
+def test_captured_stat_families(league: str, endpoint: str) -> None:
+    # Two players per team from 0022300061 and 1022600128. WNBA includes
+    # ordinary assists and FG% despite zero movement, touches and passes.
+    doc = _captured(league, endpoint)
+    expected = "zero_tracking" if league == "wnba" and endpoint == "boxscoreplayertrackv3" else "present"
+    assert _result(doc, endpoint) == expected
+
+
+@pytest.mark.parametrize(
+    "key, value, expected",
+    [
+        ("matchupMinutesSort", 44, "clock_conflict"),
+        ("matchupMinutesSort", False, "invalid_measurement"),
+        ("partialPossessions", -1, "invalid_measurement"),
+        ("matchupFieldGoalsMade", True, "invalid_shots"),
+        ("matchupFieldGoalsPercentage", 0.33, "invalid_rate"),
+        ("percentageTotalTimeBothOn", 1.1, "invalid_rate"),
+        ("matchupFreeThrowsAttempted", -1, "invalid_shots"),
+        ("playerPoints", 3, "scoring_conflict"),
+        ("teamPoints", True, "invalid_count"),
+    ],
+)
+def test_matchup_detail_is_not_validated_by_clock_alone(key, value, expected) -> None:
+    endpoint = "boxscorematchupsv3"
+    doc = _captured("nba", endpoint)
+    matchup = doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]["matchups"][0]
+    matchup["statistics"][key] = value
+    assert _result(doc, endpoint) == expected
+
+
+def test_defensive_summary_has_only_a_scoring_floor() -> None:
+    endpoint = "boxscoredefensivev2"
+    doc = _captured("nba", endpoint)
+    stats = doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]["statistics"]
+    # Five makes including two threes, 14 points and no free throw fields.
+    assert _result(doc, endpoint) == "present"
+    stats["playerPoints"] = 11
+    assert _result(doc, endpoint) == "scoring_conflict"
+    stats.update(matchupThreePointersAttempted=10, matchupThreePointerPercentage=0.2)
+    assert _result(doc, endpoint) == "invalid_shots"
+    del stats["matchupThreePointersAttempted"]
+    assert _result(doc, endpoint) == "partial"
+
+
+def test_sample_above_team_total_or_corrupt_team_line() -> None:
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured("nba", endpoint)
+    team = doc[ENDPOINTS[endpoint]]["homeTeam"]
+    team["statistics"]["assists"] = 6  # Two captured players already have seven.
+    assert _result(doc, endpoint) == "above_team_total"
+    team["statistics"]["assists"] = 7
+    assert _result(doc, endpoint) == "present"
+    team["statistics"]["contestedFieldGoalPercentage"] = 0
+    assert _result(doc, endpoint) == "invalid_rate"
+    team["statistics"] = None
+    assert _result(doc, endpoint) == "partial"
+
+
+def test_omitted_assists_are_not_counted_as_zero() -> None:
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured("nba", endpoint)
+    player = doc[ENDPOINTS[endpoint]]["homeTeam"]["players"][0]
+    del player["statistics"]["assists"]
+    assert _result(doc, endpoint) == "partial"
+
+
+def test_missing_team_aggregate_cannot_validate_player_totals() -> None:
+    endpoint = "boxscoreplayertrackv3"
+    doc = _captured("nba", endpoint)
+    del doc[ENDPOINTS[endpoint]]["homeTeam"]["statistics"]
+    assert _result(doc, endpoint) == "partial"
