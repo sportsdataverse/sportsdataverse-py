@@ -304,3 +304,38 @@ def test_receiving_trace_reproduces_only_known_credit_total(plays, tmp_path, cap
         assert case["net"] == -13
         if state == "reproduced":
             assert trace["evidence"]["counted"]["sample"][0]["play_id"] == 40187265686
+
+
+def test_receiver_gap_requires_a_replayed_signed_credit(plays, tmp_path):
+    from tools.validation.box_audit import review
+    from tools.validation.box_football_evidence import receiving_review
+
+    _, box = espn_nfl_box(plays)
+    official = box.with_columns(
+        rec_yards=pl.col("rec_yards")
+        + pl.when(pl.col("player_id") == 4430878).then(-13).when(pl.col("player_id") == 3912547).then(13).otherwise(0)
+    )
+    review(tmp_path, "ESPN NFL players", "player", box, official, ["rec_yards"])
+    table = tmp_path / "ESPN NFL players-player.parquet"
+
+    def witnesses(frame):
+        case = receiving_review(json.loads(table.with_suffix(".json").read_bytes()), table.read_bytes(), plays=frame)[
+            "cases"
+        ][0]
+        return {t["player_id"]: t["exact_gap"] for t in case["play_traces"]}
+
+    case = witnesses(plays.reverse())
+    assert case[4430878] == dict(
+        play_count=1,
+        play_sample=[40187265686],
+        opposite_player_count=1,
+        opposite_player_sample=[3912547],
+        single_play_pair=True,
+    )
+    assert not case[3912547]["single_play_pair"]
+    for frame in (
+        plays.drop("penalty_no_play"),
+        plays.with_columns(yds_receiving=pl.lit(-13)),
+        pl.concat([plays, plays]),
+    ):
+        assert not witnesses(frame)[4430878]["play_count"]

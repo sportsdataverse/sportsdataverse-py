@@ -1082,3 +1082,25 @@ def test_shooter_and_team_scopes_stay_independent(tmp_path):
         assert result["players"]["ambiguous_or_missing_box"] == 1
     absent = _shot_flags(plays.drop("shooter_player_id"), teams, players)
     assert absent["players"]["status"] == "unavailable" and absent["teams"] == truth["teams"]
+
+
+def test_anonymous_attempts_separate_passer_and_missing_primary(tmp_path):
+    result = audit(*_bundle(tmp_path))["shot_flags"]["anonymous"]
+    assert result["attempts"] == 66 and result["points"] == 41
+    assert result["no_primary"] == 65 and result["passer_only"] == 1
+    assert result["conflicts"][0]["game_play_number"] == 408
+    from tools.validation.basketball_readback import _anonymous
+
+    assert result["group_count"] == len(result["groups"])
+    attempts = (
+        pl.read_parquet(CAPTURE / "mbb_pbp.parquet")
+        .filter(pl.col("points_attempted") > 0)
+        .head(24)
+        .with_columns(
+            valid=pl.lit(True), shooter_player_id=pl.lit(None, dtype=pl.Int64), game_id=pl.int_range(1, pl.len() + 1)
+        )
+    )
+    capped = _anonymous(attempts)
+    assert capped["group_count"] == 24 and len(capped["groups"]) == 20
+    assert sum(x["attempts"] for x in result["groups"]) == 66
+    assert {x["team_id"] for x in result["groups"]} == {3155}
