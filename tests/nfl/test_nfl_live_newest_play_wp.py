@@ -70,6 +70,19 @@ def test_the_newest_play_reads_as_it_will_once_the_next_one_arrives(game_id, pla
     assert live["home_wp_after"] + live["away_wp_after"] == pytest.approx(1.0)
 
 
+@pytest.mark.parametrize(
+    ("game_id", "play_id"),
+    [
+        (401326383, 4013263832990),  # ESPN leaves the kicking team in end.pos_team on this touchback
+    ],
+)
+def test_a_touchback_keeps_the_receivers_view(game_id, play_id):
+    summary = _summary(game_id)
+    row = _plays(game_id, copy.deepcopy(summary)).filter(pl.col("id") == play_id).row(0, named=True)
+    live = _plays(game_id, _live_after(summary, play_id)).filter(pl.col("id") == play_id).row(0, named=True)
+    assert live["home_wp_after"] == pytest.approx(row["home_wp_after"], abs=0.03)
+
+
 def test_the_newest_play_that_kept_possession_is_untouched():
     summary = _summary(331208021)
     final = _plays(331208021, copy.deepcopy(summary))
