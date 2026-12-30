@@ -103,11 +103,10 @@ def _stat_issue(stats: dict, clock: str) -> str:
             return "invalid_measurement"
     if "matchupMinutesSort" in stats:
         # Raw time includes fractions, while the displayed clock rounds to seconds.
-        if (
-            len(clock) > 9
-            or stats["matchupMinutesSort"] > 60_000_000
-            or abs(int(clock[:-3]) * 60 + int(clock[-2:]) - stats["matchupMinutesSort"]) > 0.5
-        ):
+        if len(clock) > 9:
+            return "clock_conflict"
+        seconds = int(clock[:-3]) * 60 + int(clock[-2:])
+        if not seconds - 0.5 <= stats["matchupMinutesSort"] <= seconds + 0.5:
             return "clock_conflict"
     for key in (
         "percentageDefenderTotalTime",

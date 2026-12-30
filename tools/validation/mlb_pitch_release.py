@@ -177,6 +177,10 @@ def _event_index(play: dict, cursor: int) -> None:
     if offsets != sorted(indexed) or any(i >= len(events) for i in indexed):
         raise ValueError(f"Invalid pitch index at plate appearance {cursor}")
     for pos, event in enumerate(events):
+        if event["type"] == "action" and pos in indexed:
+            raise ValueError(f"Non-pitch action in pitch index at plate appearance {cursor}")
+        if (event["type"] == "pitch") != event["isPitch"]:
+            raise ValueError(f"Pitch classification mismatch at plate appearance {cursor}")
         if _number(event["index"]) != pos or (event["isPitch"] and pos not in indexed):
             raise ValueError(f"Unindexed event at plate appearance {cursor}")
 

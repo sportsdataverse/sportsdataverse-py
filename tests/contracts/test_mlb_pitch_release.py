@@ -195,3 +195,11 @@ def test_matchup_must_belong_to_the_correct_club_even_on_a_narrow_release(role, 
     wrong = feed["liveData"]["boxscore"]["teams"][side]["pitchers"][-1]
     play["matchup"][role]["id"] = wrong
     assert "matchup player" in audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]
+
+
+def test_pregame_actions_cannot_be_indexed_as_pitches():
+    feed, pitches = _capture()
+    first = feed["liveData"]["plays"]["allPlays"][0]
+    assert first["playEvents"][0]["type"] == "action"
+    first["pitchIndex"].insert(0, 0)
+    assert "Non-pitch action" in audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]

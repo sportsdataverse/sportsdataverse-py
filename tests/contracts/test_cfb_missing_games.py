@@ -46,7 +46,10 @@ def test_duplicate_play_and_missing_total() -> None:
     capture = _capture()
     tables = capture["tables"]
     tables["pbp"].append(tables["pbp"][0])
-    assert "play_sequence" in _compare(**capture)["flags"]
+    result = _compare(**capture)
+    assert "play_sequence" in result["flags"]
+    assert result["unverified_totals"]
+    assert "play_sequence" in result["drive_issues"][0]["flags"]
     tables["team_stats"].pop()
     with pytest.raises(ValueError, match="NCAA totals"):
         _compare(**capture)

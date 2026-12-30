@@ -15,7 +15,7 @@ import argparse
 import csv
 import json
 import re
-from collections import Counter
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -188,11 +188,18 @@ def _drive_evidence(drive: Row, rows: list[Row], issues: set[str]) -> Row:
     """Keep the last snap, including a nullified fourth-down attempt, beside the expected result."""
     snaps = [p for p in rows if p["play_type"] in _SNAPS]
     terminal = max((p["play_number"] for p in snaps), default=None)
+    # A known snap with an unknown live flag leaves that family unverified.
+    # An unexplained gap could affect either rushing or passing.
+    counted = [p for p in snaps if p["play_type"] != "punt"]
+    minimum = sum(p["no_play"] is False for p in counted)
+    maximum = sum(p["no_play"] is not True for p in counted)
+    expected = drive["n_plays"]
     fields = ("play_number", "play_type", "down", "no_play", "penalty_flag", "turnover_type")
     return {
         "drive_number": drive["drive_number"],
         "team": drive["team"],
         "expected": drive["end_how"],
+        "unexplained_play_count": type(expected) is not int or not minimum <= expected <= maximum,
         "flags": sorted(issues),
         "drive_starts": sorted(p["play_number"] for p in rows if p["play_type"] == "drive_start"),
         "early_endings": _early_endings([p for p in snaps if p["no_play"] is False]),
@@ -219,12 +226,18 @@ def _drives(
         flags.add("period_order")
     if {d["period"] for d in drives} != set(range(1, last + 1)):
         flags.add("drive_periods")
-    counts = Counter(p["drive_number"] for p in plays)
-    absent = sorted(set(by_drive) - set(counts))
-    if absent or counts.keys() != by_drive.keys():
+    grouped: dict[int, list[Row]] = defaultdict(list)
+    for play in plays:
+        grouped[play["drive_number"]].append(play)
+    absent = sorted(by_drive.keys() - grouped.keys())
+    if grouped.keys() != by_drive.keys():
         flags.add("drive_coverage")
-    sequence = sorted((p["drive_number"], p["play_number"]) for p in plays)
-    if sequence != [(d, i) for d in sorted(counts) for i in range(1, counts[d] + 1)]:
+    broken = {
+        number
+        for number, group in grouped.items()
+        if sorted(p["play_number"] for p in group) != list(range(1, len(group) + 1))
+    }
+    if broken:
         flags.add("play_sequence")
     if any(not p["description_length"] or not p["play_type"] for p in plays):
         flags.add("missing_description")
@@ -234,8 +247,10 @@ def _drives(
             flags.add("offense")
     drive_issues = []
     for number, drive in sorted(by_drive.items()):
-        sequence_rows = [p for p in plays if p["drive_number"] == number]
+        sequence_rows = grouped.get(number, [])
         issues = _drive_flags(drive, sequence_rows)
+        if number in broken:
+            issues.add("play_sequence")
         if issues:
             flags.update(issues)
             drive_issues.append(_drive_evidence(drive, sequence_rows, issues))
@@ -269,13 +284,11 @@ def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
     deltas = []
     unverified = []
     # Keep the observed subtotals, but do not present them as complete game totals.
-    suspect = {d["drive_number"] for d in drive_issues if "drive_play_count" in d["flags"]}
+    suspect = {d["drive_number"] for d in drive_issues if d["unexplained_play_count"] or "play_sequence" in d["flags"]}
     suspect.update(absent)
-    coordinates = Counter((p["drive_number"], p["play_number"]) for p in plays)
-    suspect.update(d for (d, _), n in coordinates.items() if n > 1)
     partial = {_school(d["team"]) for d in tables["drives"] if d["drive_number"] in suspect}
     partial.update(_school(p["offense"]) for p in plays if p["drive_number"] in suspect)
-    if flags.intersection({"offense", "drive_sequence"}) or ("play_sequence" in flags and not suspect):
+    if flags.intersection({"offense", "drive_sequence"}):
         partial.update(teams)
     for side, name in zip(_SIDES, teams, strict=True):
         (competitor,) = [t for t in competitors if t["homeAway"] == side]

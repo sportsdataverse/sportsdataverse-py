@@ -34,7 +34,7 @@ def test_independent_schedule_exposes_a_game_missing_from_both_files(tmp_path: P
     expected = tmp_path / "finals.txt"
     expected.write_text("\n".join(frame["game_id"].unique()), encoding="utf-8-sig")
     partial = tmp_path / "partial.parquet"
-    frame.head(5).write_parquet(partial, metadata=_META)
+    frame.filter(pl.col("game_id") != "2024_17_DEN_CIN").write_parquet(partial, metadata=_META)
     report = nfl_rebuild.compare(partial, partial, _STAMP, expected_games=expected)
     assert report["plays"] == []
     assert report["review_required"]
@@ -56,7 +56,9 @@ def test_invalid_final_lists_cannot_establish_coverage(tmp_path: Path, text: str
 
 def test_lost_plays_are_distinct_from_an_entire_missing_game(tmp_path: Path) -> None:
     partial = tmp_path / "partial.parquet"
-    pl.read_parquet(_SLICE).slice(1, 4).write_parquet(partial, metadata=_META)
+    pl.read_parquet(_SLICE).filter((pl.col("game_id") != "2024_17_DEN_CIN") & (pl.col("play_id") != 61)).write_parquet(
+        partial, metadata=_META
+    )
     report = nfl_rebuild.compare(_SLICE, partial, _STAMP)
     assert report["coverage"]["removed"] == ["2024_17_DEN_CIN"]
     assert report["coverage"]["changed_counts"] == {"2024_01_ARI_BUF": [2, 1]}

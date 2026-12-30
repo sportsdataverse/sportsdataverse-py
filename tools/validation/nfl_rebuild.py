@@ -168,9 +168,10 @@ def _whole(value: Any) -> bool:
 def _clock_issues(row: dict[str, Any], season: int, week: int) -> list[str]:
     """Normalize regulation clocks to seconds left in the period, including both boundary values."""
     issues = []
-    period = row.get("qtr")
+    raw_period = row.get("qtr")
+    period = int(raw_period) if raw_period is not None and _whole(raw_period) else 0
     regular = week <= (18 if season >= 2021 else 17)
-    valid = _whole(period) and period >= 1 and (not regular or period <= 5)
+    valid = period >= 1 and (not regular or period <= 5)
     if not valid:
         issues.append("qtr")
     remaining = set()
