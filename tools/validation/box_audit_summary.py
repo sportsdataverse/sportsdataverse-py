@@ -185,6 +185,51 @@ def _attribution(rows: pl.DataFrame) -> dict:
     return result
 
 
+def _linked(teams: pl.DataFrame, players: pl.DataFrame) -> dict:
+    """Compare observed changes only. The absence of a discrepancy is never treated as a zero."""
+
+    def gaps(frame: pl.DataFrame) -> dict[tuple, list[int]]:
+        out: dict[tuple, list[int]] = {}
+        for game, side, stat, left, right in (
+            frame.filter(pl.col("kind") == "difference")
+            .select("game_id", "team_id", "stat", "official", "rebuilt")
+            .iter_rows()
+        ):
+            out.setdefault((game, side, stat), []).append(int(Decimal(right)) - int(Decimal(left)))
+        return out
+
+    team_gaps = gaps(teams)
+    player_gaps = gaps(players)
+    incomplete = set(players.filter(pl.col("kind") != "difference").select("game_id", "team_id").iter_rows())
+    result: dict[str, dict] = {}
+    for key, changes in team_gaps.items():
+        if key not in player_gaps:
+            continue
+        if len(changes) != 1:
+            raise ValueError("ambiguous team gap")
+        game, side, stat = key
+        observed = sum(player_gaps[key])
+        residual = changes[0] - observed
+        item = result.setdefault(stat, dict(shared=0, aligned=0, with_gaps=0, examples=[]))
+        item["shared"] += 1
+        item["aligned"] += int(residual == 0)
+        item["with_gaps"] += int((game, side) in incomplete)
+        item["examples"].append(
+            dict(
+                game_id=str(game),
+                team_id=str(side),
+                team_gap=changes[0],
+                player_gap=observed,
+                residual=residual,
+                player_lines=len(player_gaps[key]),
+                other_player_findings=(game, side) in incomplete,
+            )
+        )
+    for item in result.values():
+        item["examples"] = sorted(item["examples"], key=lambda x: (-abs(x["residual"]), x["game_id"], x["team_id"]))[:5]
+    return result
+
+
 def _levels(source: str) -> tuple[str, ...]:
     return ("player",) if source == "ESPN NFL players" else ("team", "player")
 
@@ -225,6 +270,7 @@ def _summary(
     levels: dict[str, dict] = {}
     checked = failed = affected = findings = 0
     for source in [*SOURCES, *ESPN_BASKETBALL]:
+        team_rows = None
         for level in _levels(source):
             stem = f"{source}-{level}"
             levels[stem] = {"verified": False}
@@ -256,6 +302,11 @@ def _summary(
                     attribution=_attribution(rows) if receipt is not None else {},
                     cases=_cases(rows) if receipt is not None else {},
                 )
+                if receipt is not None:
+                    if level == "team":
+                        team_rows = rows
+                    elif team_rows is not None:
+                        levels[stem]["linked"] = _linked(team_rows, rows)
                 checked += 1
                 affected += int(total > 0)
                 findings += total

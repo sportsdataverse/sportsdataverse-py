@@ -888,3 +888,59 @@ def test_scorer_totals_preserve_partial_gaps(tmp_path, league):
         )
         pl.concat([data, scorer]).write_parquet(box)
         assert audit(plan, schedule, root)["player_credit_totals"]["unmatched"] == 1
+
+
+@pytest.mark.parametrize("league,count,gaps", [("nba", 104, 0), ("wnba", 90, 1), ("mbb", 54, 8), ("wbb", 67, 6)])
+def test_assist_evidence_matches_captures(tmp_path, league, count, gaps):
+    plan, schedule, root = _bundle(tmp_path, league)
+    result = audit(plan, schedule, root)["assist_credits"]
+    assert result["credited"] == count
+    assert len(result["gaps"]["sample"]) == gaps
+    if league == "mbb":
+        assert result["reasons"]["invalid_pair"] == 1
+        (event,) = result["review"]
+        assert event["game_id"] == 401823340 and event["game_play_number"] == 408 and event["shooter_player_id"] is None
+    else:
+        assert not any(result["reasons"].values())
+    if league == "wnba":
+        (sample,) = result["gaps"]["sample"]
+        assert (sample["game_id"], sample["athlete_id"], sample["assists"], sample["observed"]) == (
+            401856954,
+            4433791,
+            10,
+            9,
+        )
+
+
+@pytest.mark.parametrize(
+    "field,reason",
+    [
+        ("is_assisted", "marker"),
+        ("score_value", "not_field_goal"),
+        ("athlete_id_2", "passer_conflict"),
+        ("shooter_player_id", "invalid_pair"),
+    ],
+)
+def test_untrusted_assist_is_excluded(tmp_path, field, reason):
+    from tools.validation.basketball_readback import _assist_credits
+
+    _, _, root = _bundle(tmp_path, "nba")
+    data = pl.read_parquet(root / "pbp.parquet")
+    players = pl.read_parquet(root / "player_box.parquet")
+    event = data.filter("is_assisted").head(1)
+    value = {
+        "is_assisted": False,
+        "score_value": 1,
+        "athlete_id_2": -1,
+        "shooter_player_id": event["assist_player_id"][0],
+    }[field]
+    damaged = data.with_columns(
+        pl.when(pl.col("id") == event["id"][0])
+        .then(pl.lit(value, dtype=data.schema[field]))
+        .otherwise(field)
+        .alias(field)
+    )
+    result = _assist_credits(damaged, players)
+    assert result["reasons"][reason] == 1 and result["credited"] == 103
+    assert result["gaps"]["partial"] == 1
+    assert _assist_credits(data, players.drop("assists"))["status"] == "unavailable"
