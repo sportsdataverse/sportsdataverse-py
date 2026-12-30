@@ -26,7 +26,8 @@ rating.
 
 ## How it works
 
-- **The start:** the player's box score, minutes, rating last season, and whether they are new to college basketball.
+- **The start:** the player's box score and minutes, how strong the team is, last season's rating, and whether they are new to
+  college basketball.
 - **The update:** every stretch with the same ten players on the floor. Results from last season count, but less.
 
 ## How it did
