@@ -234,6 +234,7 @@ def test_free_throws_a_college_feed_marks_as_no_shot_name_the_offense() -> None:
     plays = second_chance_plays(pbp, league="mbb")
     pts = dict(plays.select("game_play_number", "sc_play_pts").iter_rows())
     assert [pts[n] for n in (126, 232, 360, 361)] == [0, 0, 1, 1]
+    assert plays.height == pbp.height and plays["game_play_number"].equals(pbp["game_play_number"])
     assert plays.filter(pl.col("game_play_number").is_between(120, 126))["chance_number"].to_list() == [1] * 7
     team = team_second_chance_box(pbp, league="mbb")
     assert dict(team.select("team_id", "sc_ftm").iter_rows()) == {2348: 2, 55: 0}

@@ -51,6 +51,7 @@ import polars.selectors as cs
 from scipy.special import gammaln
 from scipy.stats import norm
 
+from sportsdataverse._temporal import as_date
 from sportsdataverse.nhl.nhl_prediction_constants import LeagueConstants, get_constants
 
 _PREDICT_SCHEMA: dict[str, pl.PolarsDataType] = {
@@ -162,6 +163,27 @@ def win_prob_from_margin(exp_margin: float, *, league: str = "nhl") -> float:
 _Total = TypeVar("_Total", float, pl.Expr)
 
 
+def _market_date(frame: pl.DataFrame, name: str) -> pl.Expr:
+    """A malformed quote has no matching day and cannot invalidate other prices."""
+    if frame.schema[name] == pl.String:
+        return pl.col(name).str.to_date("%Y-%m-%d", strict=False)
+    return as_date(pl.col(name))
+
+
+def _join_market_line(games: pl.DataFrame, odds: pl.DataFrame) -> pl.DataFrame:
+    """Use all shared game identifiers. Conflicting prices give no unique edge."""
+    keys = ["game_id", *(name for name in ("home_team", "away_team") if name in games.columns and name in odds.columns)]
+    game_day = next((c for c in ("game_date", "date") if c in games.columns), None)
+    odds_day = next((c for c in ("game_date", "date") if c in odds.columns), None)
+    if game_day and odds_day:
+        games = games.with_columns(_market_day=_market_date(games, game_day))
+        odds = odds.with_columns(_market_day=_market_date(odds, odds_day))
+        keys.append("_market_day")
+    quotes = odds.select(*keys, "close_puck_line_home").drop_nulls("close_puck_line_home").unique()
+    quotes = quotes.filter(pl.len().over(keys) == 1)
+    return games.join(quotes, on=keys, how="left", validate="m:1", maintain_order="left")
+
+
 def _scale_total(raw_total: _Total, const: LeagueConstants) -> _Total:
     """Stretch an even-strength raw total around its league mean onto the all-goals scale.
 
@@ -256,6 +278,8 @@ def nhl_predict_games(
         league: resolves HFA/sigma via :func:`get_constants`.
         odds: optional frame with ``game_id``, ``close_puck_line_home``; when
             supplied, ``market_edge = exp_margin - close_puck_line_home``.
+            Shared team and date columns must agree. Conflicting lines
+            for the same game leave its edge unknown.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -327,7 +351,7 @@ def nhl_predict_games(
         assert out.schema["game_id"] == odds.schema["game_id"], (
             f"game_id dtype {out.schema['game_id']} != odds game_id dtype {odds.schema['game_id']}"
         )
-        out = out.join(odds.select("game_id", "close_puck_line_home"), on="game_id", how="left")
+        out = _join_market_line(out, odds)
         out = out.with_columns((pl.col("exp_margin") - pl.col("close_puck_line_home")).alias("market_edge"))
     else:
         out = out.with_columns(pl.lit(None, dtype=pl.Float64).alias("market_edge"))

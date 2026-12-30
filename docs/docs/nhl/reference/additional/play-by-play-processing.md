@@ -194,7 +194,7 @@ not final. A game whose feed holds no plays (or, with
 
 **Returns**
 
-One row per play across the games, in the order the ids were given. Same columns as `nhl_web_pbp_to_microstat`.
+One row per play across the games, in order of first appearance of each game ID. Same columns as `nhl_web_pbp_to_microstat`.
 
 | col_name | type | description |
 |---|---|---|
@@ -473,7 +473,7 @@ One row per play, in the column order below. Zero payloads, or payloads with no 
 
 | Exception | Description |
 |---|---|
-| `ValueError` | With `require_final`, a payload's game is not final; or a payload's `id` is not an integer. |
+| `ValueError` | With `require_final`, a payload's game is not final; or a payload's `id` is not an integer, or two nonempty payloads share a game ID. |
 
 **Example**
 

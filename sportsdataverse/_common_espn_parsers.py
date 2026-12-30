@@ -230,14 +230,15 @@ def _snake_columns(df: pd.DataFrame) -> pd.DataFrame:
     df.columns = [underscore(c) for c in df.columns]
     if df.columns.is_unique:
         return df
-    for name in df.columns[df.columns.duplicated()].unique():
-        twins = [df.iloc[:, i] for i, c in enumerate(df.columns) if c == name]
-        merged = twins[0]
-        for twin in twins[1:]:
-            merged = merged.where(merged.notna(), twin)
-        first = list(df.columns).index(name)
-        df = df.loc[:, df.columns != name].copy()
-        df.insert(first, name, merged)
+    # Merge by position once, without dropping and re-inserting columns for every collision.
+    columns: dict[str, pd.Series] = {}
+    for name, values in df.items():
+        if name in columns:
+            first = columns[name]
+            columns[name] = first.where(first.notna(), values)
+        else:
+            columns[name] = values
+    df = pd.DataFrame(columns, index=df.index)
     return df
 
 

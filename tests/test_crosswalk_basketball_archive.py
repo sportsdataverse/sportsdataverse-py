@@ -17,6 +17,7 @@ import pytest
 from sportsdataverse._crosswalk_basketball_archive import (
     _espn_games,
     _pair_exhibition_by_roster,
+    _pair_teams,
     _with_summary_dates,
     build_archive_crosswalks,
     read_stats_archive,
@@ -599,3 +600,11 @@ def test_wnba_yahoo_leg_fails_soft(monkeypatch: pytest.MonkeyPatch, caplog: pyte
     assert out["team"]["yahoo_team_id"].null_count() == 2
     assert out["schedule"]["yahoo_game_id"].null_count() == 1
     assert "Yahoo teams unavailable" in caplog.text
+
+
+def test_repeated_box_scores_cannot_inflate_confidence() -> None:
+    games = read_stats_archive(F / "nba_stats" / "json", "nba", 2015)["games"]
+    espn = _espn_games(_espn("nba")[0])
+    expected = _pair_teams(espn, games, "nba")
+    assert expected.height == 2
+    assert _pair_teams(espn, pl.concat([games, games]), "nba").equals(expected)

@@ -30,7 +30,7 @@ lists inside detail payloads:
   forward-compat if NHL restores the surface.)*
 * **Detail pages** (``*_detail``, ``*_5v5_detail``, ``*_comparison``) —
   multi-section single-entity payload. Parser: :func:`parse_edge_detail`.
-* **Shot-location** (``*_shot_location_*``) — strike-zone–style heat map
+* **Shot-location** (``*_shot_location_*``) — strike-zone-style heat map
   with one cell per zone (17-cell grid + 4-12 row aggregate).
   Parser: :func:`parse_edge_shot_location`.
 * **Zone-time** (``*_zone_time_*``) — possession share by zone (offensive,
@@ -139,12 +139,13 @@ def parse_edge_top10(payload: dict, return_as_pandas: bool = False) -> pl.DataFr
     """
     if isinstance(payload, list):  # the live boards answer with a bare list of ranked rows
         payload = {"items": payload}
-    if not payload or not isinstance(payload, dict):
+    if not payload or not isinstance(payload, dict) or _error_envelope_code(payload) is not None:
         return _empty_frame(return_as_pandas)
     rows: list | None = None
     for key in _TOP10_LIST_KEYS:
         candidate = payload.get(key)
-        if isinstance(candidate, list) and candidate:
+        # A placeholder-only category must not hide a populated leaderboard.
+        if isinstance(candidate, list) and any(row not in (None, {}) for row in candidate):
             rows = candidate
             break
     if rows is None:

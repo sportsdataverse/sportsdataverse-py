@@ -42,11 +42,8 @@ _GSAX_SCHEMA = {
 def _attribute_goalie(scored: pl.DataFrame) -> pl.DataFrame:
     """Attribute each shot to the *defending* team's on-ice goalie.
 
-    Prefers ``load_nhl_pbp_full``'s own ``home_goalie_id``/``away_goalie_id`` columns
-    (the on-ice goalie at that event) over deriving goalie identity from shift-chart
-    personnel, per the design spec's Open Item ("prefer a pbp goalie column if
-    ``load_nhl_pbp`` carries one"). Where the chart misses the goalie, the one the league
-    names on the shot (``event_goalie_id``) is used.
+    Use the goalie the league names on the shot (``event_goalie_id``) when available,
+    falling back to the defending side's on-ice goalie.
 
     Args:
         scored: an ``nhl_xg``-scored frame carrying ``event_team_abbr``, ``home_abbr``,
@@ -84,12 +81,12 @@ def _aggregate_gsax(scored: pl.DataFrame) -> pl.DataFrame:
         ga:Int64, gsax:Float64`` (``gsax_per_60`` is appended by the public
         ``nhl_goalie_gsax`` once TOI is available).
     """
-    attributed = _attribute_goalie(scored)
-    unblocked = attributed.filter(
-        pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL"])
-        & pl.col("xg").is_not_null()
-        & pl.col("defending_goalie_id").is_not_null()
-    )
+    eligible = pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL"]) & pl.col("xg").is_finite()
+    if "empty_net" in scored.columns:
+        eligible &= ~pl.col("empty_net").cast(pl.Boolean).fill_null(False)
+    if "period_type" in scored.columns:
+        eligible &= (pl.col("period_type") != "SHOOTOUT").fill_null(True)
+    unblocked = _attribute_goalie(scored.filter(eligible)).drop_nulls("defending_goalie_id")
     if unblocked.height == 0:
         return pl.DataFrame(
             schema={"player_id": pl.Int64, "goalie": pl.Utf8, "shots": pl.Int64, "xga": pl.Float64, "ga": pl.Int64}

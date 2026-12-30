@@ -290,7 +290,9 @@ def match_players(ncaa: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
         .with_row_index("id")
         .with_columns(pl.col("id").cast(pl.Utf8))
     )
-    right = _keyed(espn.select(list(_SIDE_SCHEMA)))
+    # Fuzzy matching uses Python dictionary keys, where two missing team
+    # IDs would otherwise form a block even though SQL-style joins skip them.
+    right = _keyed(espn.select(list(_SIDE_SCHEMA)).drop_nulls(["espn_team_id", "id"]))
     ambiguous: set[str] = set()
     matched: list[pl.DataFrame] = []
     pending, free = left, right
@@ -301,6 +303,10 @@ def match_players(ncaa: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
         ("jaro_winkler", None),
     ):
         pairs = _jw_tier(pending, free, ambiguous) if keys is None else _tier(pending, free, keys, ambiguous)
+        # A weaker key cannot break a stronger tie. Keep the tied players in
+        # the candidate pool so they still prevent other non-unique claims.
+        if ambiguous:
+            pairs = pairs.filter(~pl.col("id").is_in(pl.Series(sorted(ambiguous), dtype=pl.Utf8).implode()))
         pairs = pairs.join(pending.select("id", "espn_team_id"), on="id", how="left")
         matched.append(pairs.with_columns(pl.lit(method).alias("match_method")))
         pending = pending.join(pairs, on="id", how="anti")

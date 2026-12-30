@@ -432,3 +432,22 @@ def test_the_docs_say_it_has_not_passed():
     said = f"missed by {chosen['rmse_wins']:.2f} wins a club, the run difference by {chosen['run_difference_rmse_wins']:.2f}"
     assert said in doc
     assert "has not passed its own pass rule" in " ".join((mlb.mlb_player_value.__doc__ or "").split())
+
+
+def test_repeated_pitcher_season_keeps_expected_runs(june_2024):
+    era = june_2024["expected_era"]
+    repeated = dict(june_2024, expected_era=pl.concat([era, era]))
+    expected = _pitching(june_2024, flat=False)
+    actual = _pitching(repeated, flat=False)
+    for first, replay in zip(expected, actual, strict=True):
+        assert first.height == replay.height
+        assert first["runs"].sort().to_list() == pytest.approx(replay["runs"].sort().to_list())
+
+
+def test_repeated_leverage_cell_does_not_multiply_pitchers(june_2024):
+    plays = value._plate_appearances(june_2024["pbp"], june_2024["runners"], value._final_games(june_2024["schedule"]))
+    leverage = june_2024["leverage"]
+    expected = value._entry_leverage(plays, leverage)
+    replay = value._entry_leverage(plays, pl.concat([leverage, leverage]))
+    assert replay.height == plays.height
+    assert replay.equals(expected)

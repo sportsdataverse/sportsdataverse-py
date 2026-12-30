@@ -124,7 +124,9 @@ def parse_nhl_web_pbp(payload: dict, return_as_pandas: bool = False) -> pl.DataF
     Walks ``payload["plays"]`` (~330 plays per game) and flattens each
     play's nested ``periodDescriptor`` / ``details`` sub-dicts. The PBP
     feed identifies plays by ``eventId`` + ``sortOrder`` and keys event
-    types via ``typeCode`` / ``typeDescKey``.
+    types via ``typeCode`` / ``typeDescKey``. Keep provider order even
+    when shootout attempts share a clock. A goal in the shootout has
+    its own event ID and a period type of ``SO``.
     """
     plays = _as_dict(payload).get("plays")
     return _flatten_rows(plays, return_as_pandas, where="parse_nhl_web_pbp: plays")
@@ -139,11 +141,11 @@ def _space_initial(name: object) -> object:
 
 
 def parse_nhl_web_boxscore(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """Parse ``nhl_boxscore()`` into one row per (team × player).
+    """Parse ``nhl_boxscore()`` into one row per (team x player).
 
     Boxscore ships ``playerByGameStats: {awayTeam: {forwards, defense,
     goalies}, homeTeam: {forwards, defense, goalies}}``. This parser
-    walks all six (team × position-group) buckets and tags each row
+    walks all six (team x position-group) buckets and tags each row
     with ``home_away`` ("home" / "away") and ``position_group``
     ("forwards" / "defense" / "goalies") so the output is one tidy
     long-form frame.
@@ -414,7 +416,7 @@ def parse_nhl_web_player_game_log(payload: dict, return_as_pandas: bool = False)
 
 def parse_nhl_web_leaders(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Parse ``nhl_skater_leaders()`` / ``nhl_goalie_leaders()``
-    into one row per (category × player).
+    into one row per (category x player).
 
     The leaders payloads are keyed by stat category at the top level —
     e.g. ``{points: [<10 player rows>], goals: [<10 player rows>], ...}``

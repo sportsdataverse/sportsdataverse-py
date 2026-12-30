@@ -247,26 +247,19 @@ def _extract_athletes(summary: dict[str, Any]) -> list[dict[str, Any]]:
     both shapes.
     """
     raw_athletes = summary.get("athletes")
-    if not raw_athletes:
+    if not isinstance(raw_athletes, list):
         return []
 
-    if (
-        isinstance(raw_athletes, list)
-        and raw_athletes
-        and isinstance(raw_athletes[0], dict)
-        and "items" in raw_athletes[0]
-    ):
-        flattened: list[dict[str, Any]] = []
-        for group in raw_athletes:
-            items = group.get("items") or []
-            if isinstance(items, list):
-                flattened.extend(item for item in items if isinstance(item, dict))
-        return flattened
-
-    if isinstance(raw_athletes, list):
-        return [a for a in raw_athletes if isinstance(a, dict)]
-
-    return []
+    # Decide per entry so an incomplete group cannot hide the next athlete.
+    athletes: list[dict[str, Any]] = []
+    for entry in raw_athletes:
+        if not isinstance(entry, dict):
+            continue
+        if "items" not in entry:
+            athletes.append(entry)
+        elif isinstance(entry["items"], list):
+            athletes.extend(item for item in entry["items"] if isinstance(item, dict))
+    return athletes
 
 
 def _attach_link_web(df: pl.DataFrame) -> pl.DataFrame:

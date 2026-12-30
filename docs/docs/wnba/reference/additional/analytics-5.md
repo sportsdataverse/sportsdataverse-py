@@ -52,7 +52,7 @@ One row per `(season, team_id, game_id, family, split)`, the columns of `nba_sit
 
 `wnba_team_clutch(season: 'int', *, league_id: 'str' = '10', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-WNBA clutch skill (league_id='10'). See sportsdataverse.nba.nba_clutch.nba_team_clutch.
+WNBA clutch skill (league_id='10'). The team feed covers the last five minutes with either side ahead by at most five points. The baseline uses the full game.
 
 **Parameters**
 

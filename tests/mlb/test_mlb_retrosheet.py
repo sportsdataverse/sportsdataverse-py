@@ -70,7 +70,7 @@ def served(monkeypatch):
 
     monkeypatch.setattr(rs, "download", fake_download)
     monkeypatch.setattr(rs._rt, "_fetch_release_parquet", no_release)
-    monkeypatch.setattr(rs, "_kept", None)
+    monkeypatch.setattr(rs._cache, "entry", None)
     monkeypatch.setattr(rs, "FEED", rs.LeagueFeed(min_interval=0.0))
     return calls
 
@@ -82,7 +82,7 @@ def _archive(monkeypatch, name: str, **members: bytes) -> None:
         for member, data in members.items():
             z.writestr(member, data)
     monkeypatch.setattr(rs, "download", lambda url, *a, **k: _Resp(body.getvalue()))
-    monkeypatch.setattr(rs, "_kept", None)
+    monkeypatch.setattr(rs._cache, "entry", None)
 
 
 # -- the tables, and that they agree with each other ------------------------------------------------------------------
@@ -112,7 +112,7 @@ def test_a_season_in_the_release_is_read_from_it_and_one_that_is_not_from_retros
 
     monkeypatch.setattr(rs._rt, "_fetch_release_parquet", release)
     served.clear()
-    monkeypatch.setattr(rs, "_kept", None)
+    monkeypatch.setattr(rs._cache, "entry", None)
     out = load([2018, 2019])
     assert out.equals(pl.concat([source, source]) if table != "plays" else source)  # plays are kept once by game
     assert asked == [["mlb_retrosheet", f"retrosheet_{table}_{s}.parquet"] for s in (2018, 2019)]
@@ -394,7 +394,7 @@ def test_a_failed_fetch_is_never_an_empty_season(served, monkeypatch, answer, er
 def test_the_file_reader_speaks_the_error_vocabulary(monkeypatch, case):
     status, body, ctype, want = _CASES[case]
     calls, blocked = _answer_every_transport(monkeypatch, status, body, ctype)
-    monkeypatch.setattr(rs, "_kept", None)
+    monkeypatch.setattr(rs._cache, "entry", None)
     # Its answer is a file, so a 204 is a failed fetch here, not the empty answer it is from a query API.
     with pytest.raises(AssetFetchError if want == "nothing" else want):
         rs._archive("downloads/2019/2019csvs.zip")
@@ -417,7 +417,7 @@ def test_a_damaged_archive_is_a_failed_fetch(served, monkeypatch):
     # A wrong checksum is damage too, and so is a broken list of files.
     good = (FIX / "downloads/2019/2019csvs.zip").read_bytes()
     for bad in (_flip(good, info.CRC.to_bytes(4, "little")), _flip(good, b"PK\x01\x02")):
-        monkeypatch.setattr(rs, "_kept", None)
+        monkeypatch.setattr(rs._cache, "entry", None)
         monkeypatch.setattr(rs, "download", lambda url, *a, bad=bad, **k: _Resp(bad))
         with pytest.raises(AssetFetchError):
             mlb.load_mlb_retrosheet_batting(2019)
@@ -554,3 +554,24 @@ def test_regular_log_uppercase_missing_then_lowercase_transport_failure(served, 
     monkeypatch.setattr(rs, "_fetch", interrupted)
     with pytest.raises(AssetFetchError, match="interrupted transfer"):
         mlb.load_mlb_retrosheet_game_logs(2024)
+
+
+def test_damaged_event_boundary_cannot_inherit_a_previous_game():
+    from sportsdataverse.mlb.mlb_retrosheet_files import _records
+
+    with zipfile.ZipFile(FIX / "events/1925eve.zip") as archive:
+        rows = archive.read("1925BOS.EVA").splitlines()
+        second = len(rows)
+        rows.extend(archive.read("1925.EDA").splitlines())
+    records = list(_records(b"\n".join(rows[: second + 1])))
+    assert records[0][:2] == ("BOS192504220", 1)
+    assert records[-1][:2] == ("BOS192504230", 1)
+    with pytest.raises(AssetFetchError, match="without an identifier"):
+        list(_records(b"\n".join([*rows[:second], rows[second][:3]])))
+
+
+def test_empty_retrosheet_member_is_a_failed_fetch():
+    with zipfile.ZipFile(FIX / "downloads/gameinfo.zip") as archive:
+        table = archive.read("gameinfo.csv")
+    with pytest.raises(AssetFetchError, match="no CSV"):
+        rs._typed(table[:0], rs.Table(), "gameinfo.csv")

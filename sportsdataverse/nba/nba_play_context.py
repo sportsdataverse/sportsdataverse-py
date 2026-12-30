@@ -320,6 +320,12 @@ def _live_rebound_start(prev_end_row: dict, pbp_rows: list[dict], pos_by_order: 
     return f"Off{stem}Miss", "off_live_rebound"
 
 
+_FIXED_START_BUCKETS = {
+    C.START_TYPE_TIMEOUT: "off_timeout",
+    C.START_TYPE_LIVE_BALL_TURNOVER: "off_steal",
+}
+
+
 def _start_type_detail(
     coarse: str,
     prev_end_row: dict | None,
@@ -335,10 +341,8 @@ def _start_type_detail(
     only *refines* the made/missed branches with the shot's CTG zone (``pbp_rows`` carry
     ``ctg_shot_zone``).
     """
-    if coarse == C.START_TYPE_TIMEOUT:
-        return C.START_TYPE_TIMEOUT, "off_timeout"
-    if coarse == C.START_TYPE_LIVE_BALL_TURNOVER:
-        return C.START_TYPE_LIVE_BALL_TURNOVER, "off_steal"
+    if coarse in _FIXED_START_BUCKETS:
+        return coarse, _FIXED_START_BUCKETS[coarse]
     if prev_end_row is None or coarse == C.START_TYPE_DEADBALL:
         return C.START_TYPE_DEADBALL, "off_deadball"
 
@@ -348,9 +352,8 @@ def _start_type_detail(
         if et == "free_throw":
             return C.START_TYPE_FT_MAKE, "off_made"
         zone = prev_end_row.get("ctg_shot_zone")
-        if zone is None:
-            return C.START_TYPE_DEADBALL, "off_deadball"
-        return f"Off{C.START_TYPE_ZONE_STEMS[zone]}Make", "off_made"
+        if zone is not None:
+            return f"Off{C.START_TYPE_ZONE_STEMS[zone]}Make", "off_made"
 
     if coarse == "OffMissedShot":
         return _live_rebound_start(prev_end_row, pbp_rows, pos_by_order)
@@ -419,14 +422,16 @@ def add_start_type_detail(
     buckets: list[str] = []
     for r in prows:
         prev_end_order = end_by_number.get(r["possession_number"] - 1)
-        prev_end_row = (
-            pbp_rows[pos_by_order[prev_end_order]]
-            if prev_end_order is not None and prev_end_order in pos_by_order
-            else None
-        )
+        prev_pos = pos_by_order.get(prev_end_order) if prev_end_order is not None else None
+        prev_end_row = pbp_rows[prev_pos] if prev_pos is not None else None
         # The first possession of a period is always a dead-ball start (pbpstats).
         coarse = r.get("possession_start_type") or C.START_TYPE_DEADBALL
-        if (r.get("number_in_period") or 0) == 1:
+        if (r.get("number_in_period") or 0) == 1 or (
+            prev_end_row is not None
+            and prev_end_row.get("period") is not None
+            and r.get("period") is not None
+            and prev_end_row["period"] != r["period"]
+        ):
             coarse = C.START_TYPE_DEADBALL
             prev_end_row = None
         detail, bucket = _start_type_detail(coarse, prev_end_row, pbp_rows, pos_by_order)
@@ -1397,7 +1402,7 @@ def player_play_context(
     on_rates = _context_rates(on_counts, league_ppp)
     off_rates = _context_rates(off_counts, league_ppp)
 
-    metric_cols = [c for c in _CONTEXT_METRIC_SCHEMA if c not in ("halfcourt_points",)]
+    metric_cols = [c for c in _CONTEXT_METRIC_SCHEMA if c != "halfcourt_points"]
     out = on_rates.join(
         off_rates.rename({c: f"off_{c}" for c in metric_cols}),
         on=["offense_team_id", "player_id"],

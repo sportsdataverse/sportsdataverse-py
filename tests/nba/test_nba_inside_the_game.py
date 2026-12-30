@@ -262,6 +262,14 @@ def test_reports_stack_games(monkeypatch):
     assert f["shots"].height == 6 and f["header"].height == 1
 
 
+def test_report_game_id_aliases_do_not_repeat_players(monkeypatch):
+    transport, calls = _transport((200, _html(POST)))
+    monkeypatch.setattr(mod, "_curl_transport", transport)
+    reports = nba_game_reports(game_ids=["0022601211", 22601211])
+    assert len(calls) == 1
+    assert reports["top_performers"].equals(parse_nba_game_report(POST)["top_performers"])
+
+
 def test_reports_without_games_keep_the_schema():
     f = nba_game_reports(game_ids=[], pregame=True)
     assert list(f) == PRE_KEYS and all(v.height == 0 for v in f.values())
