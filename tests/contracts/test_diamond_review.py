@@ -90,3 +90,35 @@ def test_savant_rejects_coerced_keys_mixed_games_and_divergent_totals():
     assert result["failures"] == {"statcast_box": "conflict"}
     assert result["conflicts"] == 0
     assert len(result["statcast"]) == 18
+
+
+def test_minor_league_schedule_and_box_are_a_separate_evidence_scope(capsys):
+    # Stats API feed/live and separately captured sport-season schedule game rows.
+    # The gzip projections retain the original source hashes, batting fields, runner
+    # movements, error credits and IDs. No ESPN or Yahoo coverage is implied.
+    for game, sport in [(26193, 11), (785566, 14), (815177, 11)]:
+        path = _GAME.with_name(f"milb_{game}.json.gz")
+        assert main([str(path), "--minor-sport", str(sport)]) == 0
+        report = json.loads(capsys.readouterr().out)
+        assert report["scope"] == "minor_schedule_and_feed"
+        assert report["game_pk"] == game
+        assert len(report["rows"]) == 28
+        assert all(set(r["values"]) == {"official", "plays"} for r in report["rows"])
+
+
+def test_wrong_minor_league_schedule_cannot_confirm_agreeing_boxes():
+    game = json.loads(gzip.decompress(_GAME.with_name("milb_815177.json.gz").read_bytes()))
+    assert review(game)["status"] == "review"
+    assert review(game, minor_sport=14)["failures"]["schedule"] == "away_club"
+    schedule = game["schedule"]
+    schedule["teams"]["home"]["score"] += 1
+    report = review(game, minor_sport=11)
+    assert report["conflicts"] == 0 and report["failures"] == {"schedule": "home_runs"}
+    schedule["teams"]["away"]["team"]["id"] = schedule["teams"]["home"]["team"]["id"]
+    assert review(game, minor_sport=11)["failures"]["schedule"] == "away_club"
+    schedule["status"]["codedGameState"] = "I"
+    assert review(game, minor_sport=11)["failures"]["schedule"] == "not_final"
+    schedule["gamePk"] += 1
+    assert review(game, minor_sport=11)["failures"]["schedule"] == "game_identity"
+    del game["schedule"]
+    assert review(game, minor_sport=11)["failures"]["schedule"] == "incomplete"

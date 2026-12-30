@@ -18,7 +18,7 @@ from typing import Any
 
 import polars as pl
 
-from tools.validation.release_check import finding_changes, read_input
+from tools.validation.release_check import finding_changes, read_input, reconcile_inputs
 
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -142,8 +142,7 @@ def _receipt(
             required_names.update(["team_id", *stats])
         if len(names) != len(schema) or not required_names <= names:
             raise ValueError(f"missing or duplicate columns for {name}")
-    if verify_inputs:
-        _verify_sources(folder, inputs)
+    sources = _verify_sources(folder, inputs) if verify_inputs else None
     candidate = inputs["candidate"]
     for role, fields in (
         ("finals", ["game_id"]),
@@ -212,6 +211,15 @@ def _receipt(
                     raise ValueError(f"incorrect finding counts: {name}")
                 if counts and path.stem != "baseline":
                     issues.append(f"{path.stem} discrepancies")
+        if sources is not None:
+            replay = reconcile_inputs(sources, stats, data["level"] == "player")
+            for role, actual_rows in replay.items():
+                reported = details[role]
+                columns = actual_rows.columns
+                if reported.schema != actual_rows.schema or not reported.sort(columns).equals(
+                    actual_rows.sort(columns)
+                ):
+                    raise ValueError(f"stale findings for {role}")
         # Counts can agree after a finding moves to another team or player.
         # Rebuild the full multiset, including null keys and repeated findings.
         expected = finding_changes(details)
