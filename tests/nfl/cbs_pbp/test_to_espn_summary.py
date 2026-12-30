@@ -1464,6 +1464,39 @@ def test_a_try_cbs_does_not_name_is_folded_into_its_touchdown(kind, text, made):
             "J.Myers kicks 62 yards from SEA 35 to ATL 3. A.Smith to ATL 21 for 18 yards. FUMBLES, RECOVERED by SEA-B.Wagner.",
             18,
         ),
+        # and ends where the ball was recovered, as the NFL and ESPN book it (26663166 play 41)
+        (
+            ["Kickoff", "FumbleReturn"],
+            [64, 0],
+            "Y.Koo kicks 64 yards from ATL 35 to SF 1. J.Hasty to SF 16 for 15 yards (Q.Ollison). FUMBLES (Q.Ollison) - "
+            "RECOVERED by ATL-R.Grant at SF 14. R.Grant to SF 12 for 2 yards (R.Cracraft).",
+            13,
+        ),
+        # or went out (29377339 play 2767)
+        (
+            ["Kickoff", "FumbleReturn"],
+            [62, 0],
+            "M.Wright kicks 62 yards from KC 35 to LV 3. D.Turner to LV 31 for 28 yards (C.Conner). FUMBLES (C.Conner) - "
+            "ball out of bounds at LV 30. LV-D.Turner was injured during the play.",
+            27,
+        ),
+        # a ball that rolled on toward the kicker's goal costs nothing (29327413 play 2514)
+        (
+            ["Kickoff", "FumbleReturn"],
+            [65, 0],
+            "J.Moody kicks 65 yards from SF 35 to GB 0. K.Nixon to SF 27 for 73 yards (D.Flannigan-Fowles). FUMBLES "
+            "(D.Flannigan-Fowles) - recovered by GB-Er.Wilson at SF 20.",
+            73,
+        ),
+        # after a lateral the told yards are not the run that was fumbled (3115781 play 4390)
+        (
+            ["Kickoff", "FumbleReturn"],
+            [34, 0],
+            "Y.Koo kicks 34 yards from ATL 35 to SF 31. D.Samuel to SF 15 for -16 yards. Lateral to R.James Jr. to SF 22 "
+            "for 7 yards. Lateral to R.Mostert to SF 22 for no gain. FUMBLES touched at SF 3 RECOVERED by ATL-O.Zaccheaus "
+            "at SF 0. TOUCHDOWN.",
+            -16,
+        ),
     ],
 )
 def test_stat_yardage_is_what_espn_books(types, yards, text, expected):
