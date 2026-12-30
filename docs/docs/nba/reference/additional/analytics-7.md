@@ -266,7 +266,7 @@ Fetch and parse NBA referee assignments for a given date from official.nba.com.
 
 Retrieves one league's referee crew assignments and replay-center officials for a
 date: NBA, G-League or WNBA, picked by `league` (`raw=True` returns all three
-leagues' blocks). The `crew_position` column (1–4) represents the feed's slot
+leagues' blocks). The `crew_position` column (1-4) represents the feed's slot
 order; slot 1 is inferred to be the crew chief. The `season` column converts
 from the feed's format to an END year: START+1 for NBA/G-League
 (two-calendar-year seasons) and START unchanged for WNBA.

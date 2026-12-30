@@ -33,7 +33,12 @@ _PLAYER_RATES_SCHEMA: dict[str, pl.DataType] = {
 def _check_two_teams(team_box: pl.DataFrame, who: str) -> None:
     if team_box.height != 2:
         raise ValueError(f"{who} needs the two team rows of one game, got {team_box.height} team rows")
-    if team_box["game_id"].n_unique() != 1 or team_box["team_id"].n_unique() != 2:
+    if (
+        team_box["game_id"].null_count()
+        or team_box["team_id"].null_count()
+        or team_box["game_id"].n_unique() != 1
+        or team_box["team_id"].n_unique() != 2
+    ):
         raise ValueError(f"{who} needs two different teams of the same game_id")
 
 
@@ -61,9 +66,8 @@ def _game_boxes(final: dict, lg: str, comp: dict) -> tuple[pl.DataFrame, pl.Data
     """``(team_box, player_box, rate_team_box, rate_player_box)``; a live game's partial boxes get null rate inputs."""
     live = ((comp.get("status") or {}).get("type") or {}).get("state") == "in"
     if live:
-        from sportsdataverse.wbb.wbb_team_box import helper_wbb_team_box
-
-        team_box = helper_wbb_team_box(final, allow_partial=True)
+        # The shared WBB converter accepts incomplete ESPN team boxes for all four leagues.
+        team_box = _converter("wbb", "team_box")(final, allow_partial=True)
         player_box = _converter(lg, "player_box")(final, allow_partial=True)
     else:
         team_box = _converter(lg, "team_box")(final)

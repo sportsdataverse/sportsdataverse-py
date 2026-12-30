@@ -775,6 +775,27 @@ def test_jaro_winkler_matches_r_stringdist(left: str, right: str, expected: floa
     assert jaro_winkler(left, right) == pytest.approx(expected, abs=1e-15)
 
 
+def test_nba_schedule_conflicts_preserve_unmatched_source_rows() -> None:
+    release = FIXTURES.parent / "basketball_release_ids"
+    teams = pl.read_parquet(release / "nba_team_crosswalk_2026.parquet")
+    source = pl.read_parquet(release / "nba_schedule_crosswalk_2026.parquet")
+    game = source.select("espn_game_id", "game_date", "home_espn_team_id", "away_espn_team_id")
+    other = source.select(
+        "nba_game_id", "game_date", "nba_home_team_id", "nba_away_team_id", "season_type", "nba_game_code"
+    )
+    assemble = nba_crosswalk._assemble_schedule_crosswalk
+    match = assemble(game, other, teams, SEASON).row(0, named=True)
+    assert (match["espn_game_id"], match["nba_game_id"], match["match_method"]) == ("401809234", "0022500003", "both")
+    repeated = assemble(pl.concat([game, game]), other, teams, SEASON)
+    assert sorted(repeated["match_method"]) == ["espn_only", "espn_only", "stats_only"]
+    conflict = teams.filter(pl.col("espn_team_id") == match["home_espn_team_id"]).with_columns(
+        pl.lit(match["away_espn_team_id"], dtype=teams.schema["espn_team_id"]).alias("espn_team_id")
+    )
+    for mapping in (pl.concat([teams, conflict]), pl.concat([conflict, teams])):
+        split = assemble(game, other, mapping, SEASON)
+        assert sorted(split["match_method"]) == ["espn_only", "stats_only"]
+
+
 def test_alias_tables_only_merge_spellings() -> None:
     """No alias may map a name onto another alias's key (that would chain)."""
     for table in (
