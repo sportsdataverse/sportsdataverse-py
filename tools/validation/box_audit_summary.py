@@ -88,7 +88,7 @@ def _offsets(rows: pl.DataFrame) -> dict[str, int]:
     )
 
 
-def _summary(folder: Path) -> tuple[list[str], bool, int]:
+def _summary(folder: Path, *, receipt: dict | None = None) -> tuple[list[str], bool, int]:
     """Emit workflow warnings from fixed labels and counts only."""
     artifact = "box-audit"
     if "GITHUB_RUN_ID" in os.environ and "GITHUB_RUN_ATTEMPT" in os.environ:
@@ -113,10 +113,12 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
     offsets = []
     impacts = []
     diff_lines = []
+    levels: dict[str, dict] = {}
     checked = failed = affected = findings = 0
     for source in [*SOURCES, *ESPN_BASKETBALL]:
         for level in ["player"] if source == "ESPN NFL players" else ["team", "player"]:
             stem = f"{source}-{level}"
+            levels[stem] = {"verified": False}
             try:
                 r = json.loads((folder / f"{stem}.json").read_text(encoding="utf8"), object_pairs_hook=_unique)
                 rows, counts = verified_detail(r, (folder / f"{stem}.parquet").read_bytes(), level, stem)
@@ -126,10 +128,21 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
                 opposing = _offsets(rows)
                 if opposing.get("games"):
                     offsets.append(f"| {source} | " + " | ".join(f"{v:,}" for v in opposing.values()) + " |")
-                diff_lines.extend(_differences(source, level, _movement(rows)))
+                movement = _movement(rows)
+                diff_lines.extend(_differences(source, level, movement))
                 if counts:
                     impacts.append(f"| {source} | {level} | " + " | ".join(f"{v:,}" for v in impact.values()) + " |")
                 total = sum(counts.values())
+                levels[stem] = dict(
+                    verified=True,
+                    official=r["official"],
+                    rebuilt=r["rebuilt"],
+                    sha256=r["sha256"],
+                    counts=counts,
+                    impact=impact,
+                    differences=movement,
+                    opposing=opposing,
+                )
                 checked += 1
                 affected += int(total > 0)
                 findings += total
@@ -189,6 +202,16 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
                 *offsets,
             ]
         )
+    if receipt is not None:
+        receipt.update(
+            version=1,
+            complete=complete,
+            checked=checked,
+            unverified=failed,
+            affected=affected,
+            findings=findings,
+            levels=levels,
+        )
     return lines, complete, findings
 
 
@@ -208,8 +231,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fail-on-findings", action="store_true", help="Return 1 for discrepancies in validated levels"
     )
+    parser.add_argument(
+        "--json-out", type=Path, help="Write a new JSON receipt including all statistics and unverified levels"
+    )
     args = parser.parse_args(argv)
-    lines, complete, findings = _summary(args.directory)
+    receipt: dict = {}
+    lines, complete, findings = _summary(args.directory, receipt=receipt)
     table = "\n".join(lines) + "\n"
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf8") as f:
@@ -217,6 +244,14 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(table)
 
+    if args.json_out is not None:
+        try:
+            payload = json.dumps(receipt, allow_nan=False, sort_keys=True)
+            with args.json_out.open("x", encoding="utf8") as output:
+                output.write(payload + chr(10))
+        except (OSError, ValueError):
+            print("::error::Could not write a new QA receipt. Use a fresh writable path.")
+            return 2
     if args.require_complete and not complete:
         return 2
     return int(args.fail_on_findings and findings > 0)
