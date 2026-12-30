@@ -195,6 +195,39 @@ def _pitch_counts(stats: dict, label: str) -> Counter:
     return values
 
 
+def _pitch_splits(plays: list[dict], clubs: dict) -> None:
+    """Verify official ball/strike totals. Balls put into play count as strikes in pitching lines."""
+    by_pitcher: Counter = Counter()
+    seen: set[str] = set()
+    identifiers = any("playId" in e for p in plays for e in p["playEvents"] if e["isPitch"])
+    for play in plays:
+        side = "home" if play["about"]["isTopInning"] else "away"
+        for event in play["playEvents"]:
+            if not event["isPitch"]:
+                continue
+            if identifiers:
+                key = event.get("playId")
+                if not isinstance(key, str) or not key.strip() or key in seen:
+                    raise ValueError("Missing or repeated pitch playId")
+                seen.add(key)
+            detail = event["details"]
+            flags = [detail.get(k) for k in ("isBall", "isStrike", "isInPlay")]
+            if any(type(v) is not bool for v in flags) or sum(flags) != 1:
+                raise ValueError("Ambiguous ball, strike or in-play flags")
+            known = {"B": 0, "*B": 0, "H": 0, "C": 1, "S": 1, "F": 1, "W": 1, "L": 1, "X": 2, "D": 2, "E": 2}
+            code = detail["call"]["code"]
+            if code in known and not flags[known[code]]:
+                raise ValueError("Pitch call differs from outcome flags")
+            pitcher = play["matchup"]["pitcher"]["id"]
+            by_pitcher[side, pitcher, "balls" if flags[0] else "strikes"] += 1
+    for side in ("home", "away"):
+        for player in clubs[side]["pitchers"]:
+            line = clubs[side]["players"][f"ID{player}"]["stats"]["pitching"]
+            for field in ("balls", "strikes"):
+                if by_pitcher[side, player, field] != line[field]:
+                    raise ValueError(f"{side} pitcher {player} {field} disagree with plays")
+
+
 def _box_pitches(box: dict, side: str) -> None:
     expected = _pitch_counts(box["teamStats"]["pitching"], side)
     actual: Counter = Counter()
@@ -353,6 +386,7 @@ def _official(feed: dict, season: int) -> dict:
         raise ValueError(f"{game}: challenge counts disagree with team totals")
     _final_line(live, plays[-1])
     _score_progression(live)
+    _pitch_splits(plays, live["boxscore"]["teams"])
     return pitches
 
 

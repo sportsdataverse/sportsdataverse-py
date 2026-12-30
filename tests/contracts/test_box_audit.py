@@ -377,3 +377,21 @@ def test_equal_count_with_different_format_is_not_a_difference(weekly_difference
     qa._weekly_values(weekly_difference, "nba")
     with pytest.raises(ValueError, match="invalid difference"):
         qa._weekly_values(weekly_difference.with_columns(rebuilt=pl.col("official") + ".0"), "nba")
+
+
+def test_game_impact_separates_duplicate_and_unidentified_findings(weekly_difference):
+    first = weekly_difference.head(1)
+    lost = first.with_columns(kind=pl.lit("missing_rebuilt_row"))
+    rows = pl.concat([first, first, lost, first.with_columns(game_id=pl.lit(None, dtype=first.schema["game_id"]))])
+    assert box_audit_summary._impact(rows) == dict(
+        games=1, unidentified=1, missing_rows=1, different_values=1, max_findings=3
+    )
+    assert not any(box_audit_summary._impact(rows.clear()).values())
+    assert box_audit_summary._impact(rows.with_columns(game_id=pl.lit(" ")))["unidentified"] == 4
+
+
+def test_step_summary_retains_verified_game_impact(tmp_path):
+    data = pl.read_parquet(FIX / "mbb_team_box.parquet")
+    qa.review(tmp_path, "ESPN mbb", "team", data.slice(1), data, ["team_score"])
+    lines = summarize(tmp_path)
+    assert "| ESPN mbb | team | 1 | 0 | 1 | 0 | 1 |" in lines
