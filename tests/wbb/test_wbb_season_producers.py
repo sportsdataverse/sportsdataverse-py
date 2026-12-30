@@ -17,7 +17,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.wbb.wbb_season_producers import helper_wbb_standings
+from sportsdataverse.wbb.wbb_season_producers import helper_wbb_standings, helper_wbb_team_season_stats
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "season_producers"
 
@@ -62,3 +62,27 @@ def test_game_roster_preserves_same_surname_players_and_unused_subs():
     assert johnsons["athlete_id"].n_unique() == 2
     assert roster["did_not_play"].sum() == 10
     assert roster.height == 26
+
+
+@pytest.mark.parametrize(("season", "count"), [(2026, 45), (2027, 77)])
+def test_team_stat_rows_follow_the_recorded_categories(season: int, count: int) -> None:
+    with gzip.open(FIX / f"wbb_team_stats_{season}_52.json.gz", "rt", encoding="utf-8") as file:
+        raw = json.load(file)
+    categories = raw["results"]["stats"]["categories"]
+    stats = helper_wbb_team_season_stats(raw, season=season, team_id="52")
+    assert stats.height == count
+    assert stats.select("season", "team_id", "team_display_name").unique().rows() == [
+        (season, 52, raw["team"]["displayName"])
+    ]
+    assert stats.select("category", "stat_name", "display_value").rows() == [
+        (cat["name"], stat["name"], stat.get("displayValue")) for cat in categories for stat in cat["stats"]
+    ]
+
+    # Lose a category and the first numeric value without losing the rest of the feed.
+    categories.pop()
+    categories[0]["stats"][0].pop("value")
+    partial = helper_wbb_team_season_stats(raw, season=season, team_id=52)
+    assert partial["value"][0] is None
+    assert partial.slice(1).equals(stats.slice(1, partial.height - 1))
+    categories.clear()
+    assert helper_wbb_team_season_stats(raw, season=season, team_id=52).is_empty()

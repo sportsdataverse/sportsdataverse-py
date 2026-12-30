@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _SHOT_ADDED, _shot_keys, ncaa_pbp_shot_locations
+from sportsdataverse.mbb.ncaa_pbp.to_espn_summary import _claim_shot, _shot_index
 
 FIX = Path(__file__).parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
 FG = pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", "missed"])
@@ -205,3 +206,19 @@ def test_a_float_shot_value(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFram
     pbp, shots, out = mbb27
     got = ncaa_pbp_shot_locations(pbp.with_columns(pl.col("shot_value").cast(pl.Float64)), shots)
     assert got.select(_SHOT_ADDED).equals(out.select(_SHOT_ADDED))
+
+
+def test_summary_consumes_clock_ties_once_in_shooter_order() -> None:
+    """Contest 6625134 has three makes at 17:46, two by the same player."""
+    pbp, shots = _load("join", 2027)
+    contest = pl.col("contest_id") == "6625134"
+    rows = pbp.filter(
+        contest, pl.col("clock") == "17:46", pl.col("period") == 2, pl.col("event_result") == "made"
+    ).to_dicts()
+    index = _shot_index(shots.filter(contest).to_dicts())
+    first, second, third = index[2, 1066, "256", True]
+    assert _claim_shot(index, rows[1], None) is None
+    assert _claim_shot(index, rows[1], 1066) is second
+    assert _claim_shot(index, rows[0], 1066) is first
+    assert _claim_shot(index, rows[2], 1066) is third
+    assert _claim_shot(index, rows[0], 1066) is None

@@ -170,6 +170,41 @@ def _season_totals(rows: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.D
     return team, on, sets
 
 
+def _span_windows(stints: pl.DataFrame, seen: pl.DataFrame, listed_all: pl.DataFrame) -> pl.DataFrame:
+    """Choose inclusive team date bounds before aggregating off-court contributions."""
+    keys = ["season", "team_id"]
+    # His games for other teams that season bound the span: the last one before his first game here,
+    # the first one after his last. Game by game, so a return to an earlier team still bounds both
+    # (A, then B, then A again: B's span closes before the return; A's keeps the B weeks inside it).
+    other = seen.select("season", "player_id", pl.col("team_id").alias("_t"), pl.col("game_date").alias("_d"))
+    pairs = (
+        stints.select(*keys, "player_id", "_first", "_last")
+        .join(other, on=["season", "player_id"])
+        .filter(pl.col("_t") != pl.col("team_id"))
+    )
+    bounds = pairs.group_by([*keys, "player_id"]).agg(
+        pl.col("_d").filter(pl.col("_d") < pl.col("_first")).max().alias("_prev"),
+        pl.col("_d").filter(pl.col("_d") > pl.col("_last")).min().alias("_next"),
+    )
+    # Where every team game has its list, his last listed game closes the span (waived, or traded
+    # before he played for his next team); a team-season with a game unlisted keeps the open end,
+    # since the gap could hold his last games (the inactive lists alone cover few games before 2025).
+    full = listed_all.with_columns(pl.lit(True).alias("_full"))
+    return (
+        stints.join(bounds, on=[*keys, "player_id"], how="left", validate="1:1")
+        .join(full, on=keys, how="left", validate="m:1")
+        .select(
+            *keys,
+            "player_id",
+            pl.coalesce(pl.col("_prev") + pl.duration(days=1), pl.col("_first")).alias("_start"),
+            pl.when(pl.col("_full"))
+            .then(pl.min_horizontal(pl.col("_next") - pl.duration(days=1), pl.col("_last")))
+            .otherwise(pl.col("_next") - pl.duration(days=1))
+            .alias("_end"),
+        )
+    )
+
+
 def _span_off(rows: pl.DataFrame, game_dates: pl.DataFrame, rosters: pl.DataFrame | None = None) -> pl.DataFrame:
     """Per player and team-season: the team's games in his span with it, minus his own stints.
 
@@ -220,36 +255,7 @@ def _span_off(rows: pl.DataFrame, game_dates: pl.DataFrame, rosters: pl.DataFram
             validate="1:1",
         )
     )
-    # His games for other teams that season bound the span: the last one before his first game here,
-    # the first one after his last. Game by game, so a return to an earlier team still bounds both
-    # (A, then B, then A again: B's span closes before the return; A's keeps the B weeks inside it).
-    other = seen.select("season", "player_id", pl.col("team_id").alias("_t"), pl.col("game_date").alias("_d"))
-    pairs = (
-        stints.select(*keys, "player_id", "_first", "_last")
-        .join(other, on=["season", "player_id"])
-        .filter(pl.col("_t") != pl.col("team_id"))
-    )
-    bounds = pairs.group_by([*keys, "player_id"]).agg(
-        pl.col("_d").filter(pl.col("_d") < pl.col("_first")).max().alias("_prev"),
-        pl.col("_d").filter(pl.col("_d") > pl.col("_last")).min().alias("_next"),
-    )
-    # Where every team game has its list, his last listed game closes the span (waived, or traded
-    # before he played for his next team); a team-season with a game unlisted keeps the open end,
-    # since the gap could hold his last games (the inactive lists alone cover few games before 2025).
-    full = listed_all.with_columns(pl.lit(True).alias("_full"))
-    window = (
-        stints.join(bounds, on=[*keys, "player_id"], how="left", validate="1:1")
-        .join(full, on=keys, how="left", validate="m:1")
-        .select(
-            *keys,
-            "player_id",
-            pl.coalesce(pl.col("_prev") + pl.duration(days=1), pl.col("_first")).alias("_start"),
-            pl.when(pl.col("_full"))
-            .then(pl.min_horizontal(pl.col("_next") - pl.duration(days=1), pl.col("_last")))
-            .otherwise(pl.col("_next") - pl.duration(days=1))
-            .alias("_end"),
-        )
-    )
+    window = _span_windows(stints, seen, listed_all)
     # ponytail: every player x every team game, then the window filter: ~20 x 82 rows a team-season.
     in_span = (
         window.join(team_games, on=keys)

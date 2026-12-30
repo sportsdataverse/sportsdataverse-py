@@ -354,3 +354,23 @@ def test_the_default_is_the_published_equal_weight_fit() -> None:
     np.testing.assert_allclose(coef.o_coef, ridge.coef_, rtol=1e-12, atol=1e-14)
     weighted = train_spm(rows, rows.select("player_id", "o_rapm", "d_rapm"), weight="min", alpha=SPM_ALPHA_WEIGHTED)
     assert not np.allclose(coef.o_coef, weighted.o_coef)
+
+
+@pytest.mark.parametrize("season", [2024, 2025])
+def test_real_spm_scores_follow_coefficient_order(season) -> None:
+    from dataclasses import replace
+    from pathlib import Path
+
+    from polars.testing import assert_frame_equal
+
+    fx = Path(__file__).resolve().parents[1] / "fixtures" / "bb_adj_rapm_penalty" / "spm_rows_2024_2025.parquet"
+    rows = pl.read_parquet(fx).filter((pl.col("league") == "nba") & (pl.col("season") == season))
+    coef = train_spm(rows, rows.select("player_id", "o_rapm", "d_rapm"))
+    expected = nba_spm(rows, coef)
+    assert expected.height > 0
+    assert_frame_equal(nba_spm(rows.select(rows.columns[::-1]), coef), expected, check_exact=True)
+    with pytest.raises(pl.exceptions.ColumnNotFoundError, match=SPM_FEATURES[0]):
+        nba_spm(rows.drop(SPM_FEATURES[0]), coef)
+    # Even an expression selecting the right number of columns can change their order.
+    with pytest.raises(ValueError, match="coefficient order"):
+        nba_spm(rows.select(SPM_FEATURES[::-1]), replace(coef, feature_names=["*"]))

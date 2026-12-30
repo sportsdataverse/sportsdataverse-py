@@ -11,6 +11,7 @@ import datetime
 import json
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
@@ -199,3 +200,38 @@ def test_the_constants_are_the_recorded_fit() -> None:
     for league, fit in PRESEASON_RANGE.items():
         assert record[league]["fitted"] == pytest.approx(fit._asdict())
         assert max(record[league]["fit"]["seasons"]) < min(record[league]["held_out"]["seasons"])
+
+
+@pytest.mark.parametrize("batch", [1, 4, 10])
+def test_wins_follow_draw_and_team_order(corpus, monkeypatch, batch) -> None:
+    """Replay each batch's seeded draws with the season simulator and count wins by winning team."""
+    from sportsdataverse.mbb import mbb_preseason as preseason
+    from sportsdataverse.mbb.mbb_college_season import _draw_shift, _remaining_games, game_noise_sd
+
+    league, inputs = corpus["league"], corpus["inputs"]
+    res = corpus["out"].sort("team_id")
+    n, sd = res.height, PRESEASON_RANGE[league].rating_sd
+    em = res["rating"].to_numpy()
+    sched = _remaining_games(inputs.remaining, inputs.teams, res, em, np.arange(1, n + 1), league)
+    monkeypatch.setattr(preseason, "_BATCH", batch)
+    got = preseason._simulated_wins(em, sched, sd, league, n_sims=10, seed=17)
+    assert got.shape == (10, 2 * n) and got.dtype == np.float32
+
+    # A single-column home matrix otherwise broadcasts across every team.
+    partial = dict(sched, inc_h=sched["inc_h"][:, :1])
+    with pytest.raises(ValueError, match="conference win columns"):
+        preseason._simulated_wins(em, partial, sd, league, n_sims=1, seed=17)
+
+    rng = np.random.default_rng(17)
+    h, a = sched["h"], sched["a"]
+    noise = game_noise_sd(np.where(h >= 0, sd, 0.0), np.where(a >= 0, sd, 0.0), league)
+    conf = sched["inc_h"][:, n : 2 * n].any(axis=1)
+    assert conf.any() and not conf.all()
+    for start in range(0, 10, batch):
+        size = min(batch, 10 - start)
+        _, prob = _draw_shift(rng, {"tau": np.full(n, sd), "sd_game": noise}, sched, size, league, True)
+        winners = np.where(rng.random(prob.shape) < prob, h, a)
+        for i, winner in enumerate(winners, start):
+            valid = winner >= 0
+            np.testing.assert_array_equal(got[i, :n], np.bincount(winner[valid], minlength=n))
+            np.testing.assert_array_equal(got[i, n:], np.bincount(winner[valid & conf], minlength=n))

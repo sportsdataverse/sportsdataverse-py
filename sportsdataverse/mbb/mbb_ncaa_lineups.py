@@ -45,7 +45,7 @@ from __future__ import annotations
 import itertools
 import math
 from typing import Literal, overload
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 
 import pandas as pd
 import polars as pl
@@ -773,6 +773,28 @@ def _drop_split_cols(lineups: pl.DataFrame) -> pl.DataFrame:
     return lineups.drop(drop) if drop else lineups
 
 
+def _empty_combos(labels: list[str], num_cols: list[str]) -> pl.DataFrame:
+    """Retain string labels and numeric stats when no group clears the minute cutoff."""
+    return pl.DataFrame(schema={**dict.fromkeys(labels, pl.Utf8), **dict.fromkeys(num_cols, pl.Float64)})
+
+
+def _eligible_combos(
+    team_lineups: pl.DataFrame, n: int, min_mins: float
+) -> Iterator[tuple[tuple[str, ...], pl.Series]]:
+    """Yield qualifying players in sorted order with the mask of their shared lineups."""
+    rows = team_lineups.select(list(_P_COLS)).rows()
+    sets = [frozenset(r) for r in rows]
+    players = sorted({p for r in rows for p in r})
+    mins_vals: list[float] = team_lineups["mins"].to_list()
+
+    for combo in itertools.combinations(players, n):
+        cs = set(combo)
+        total = math.fsum(m for s, m in zip(sets, mins_vals, strict=True) if cs <= s)
+        # get_player_combos.R:50-55 — strictly greater than the threshold.
+        if total > min_mins:
+            yield combo, pl.Series([cs <= lineup for lineup in sets])
+
+
 def _team_comb(
     team_lineups: pl.DataFrame,
     *,
@@ -782,24 +804,9 @@ def _team_comb(
     num_cols: list[str],
 ) -> pl.DataFrame:
     """Per-team combo enumeration + aggregation (``get_player_combos.R:42-191``)."""
-    rows = team_lineups.select(list(_P_COLS)).rows()
-    sets = [frozenset(r) for r in rows]
-    players = sorted({p for r in rows for p in r})
-    mins_vals: list[float] = team_lineups["mins"].to_list()
-
-    kept: list[tuple[str, ...]] = []
-    for combo in itertools.combinations(players, n):
-        cs = set(combo)
-        total = math.fsum(m for s, m in zip(sets, mins_vals, strict=True) if cs <= s)
-        # get_player_combos.R:50-55 — strictly greater than the threshold.
-        if total > min_mins:
-            kept.append(combo)
-
     p_out = [f"p{i}" for i in range(1, n + 1)]
     frames: list[pl.DataFrame] = []
-    for combo in kept:
-        cs = set(combo)
-        mask = pl.Series([cs <= s for s in sets])
+    for combo, mask in _eligible_combos(team_lineups, n, min_mins):
         summed = pl.DataFrame(_fsum_row(team_lineups.filter(mask), num_cols))
         # get_player_combos.R:60-100 — recompute the ratio block (ePOSS is
         # NOT recomputed; the summed value stands), then
@@ -825,8 +832,7 @@ def _team_comb(
         frames.append(summed.select(p_out + num_cols))
 
     if not frames:
-        schema = {**dict.fromkeys(p_out, pl.Utf8), **dict.fromkeys(num_cols, pl.Float64)}
-        return pl.DataFrame(schema=schema)
+        return _empty_combos(p_out, num_cols)
     return pl.concat(frames)
 
 
@@ -956,15 +962,7 @@ def ncaa_mbb_player_combos(
         if part.height:
             parts.append(part.with_columns(pl.lit(team).alias("team")).select(["team", *p_out, *num_cols]))
 
-    if parts:
-        out = pl.concat(parts)
-    else:
-        schema = {
-            "team": pl.Utf8,
-            **dict.fromkeys(p_out, pl.Utf8),
-            **dict.fromkeys(num_cols, pl.Float64),
-        }
-        out = pl.DataFrame(schema=schema)
+    out = pl.concat(parts) if parts else _empty_combos(["team", *p_out], num_cols)
     if return_as_pandas:
         return out.to_pandas()
     return out

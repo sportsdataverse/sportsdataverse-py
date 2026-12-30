@@ -18,6 +18,7 @@ import datetime
 from typing import Final, Literal, NamedTuple, overload
 
 import numpy as np
+import numpy.typing as _npt
 import pandas as pd
 import polars as pl
 from scipy.stats import norm
@@ -92,19 +93,26 @@ _BATCH = 1000
 
 def _simulated_wins(
     em: np.ndarray, sched: dict[str, np.ndarray], sd: float, league: str, n_sims: int, seed: int
-) -> np.ndarray:
-    """``(n_sims, 2 * teams)`` wins and conference wins, one rating miss per team and season."""
+) -> _npt.NDArray[np.float32]:
+    """Rows follow simulation order. Columns hold total wins then conference wins in team order.
+
+    Draw each batch's rating errors before its game outcomes to preserve seeded results.
+    """
     n, h, a = em.size, sched["h"], sched["a"]
     rng, scale = np.random.default_rng(seed), get_constants(league).em_scale
     noise = game_noise_sd(np.where(h >= 0, sd, 0.0), np.where(a >= 0, sd, 0.0), league)
-    out = []
+    inc_h, inc_a = sched["inc_h"][:, : 2 * n], sched["inc_a"][:, : 2 * n]
+    if inc_h.shape != (h.size, 2 * n) or inc_a.shape != inc_h.shape:
+        raise ValueError("preseason_outlook: expected total and conference win columns for each team")
+    out: list[_npt.NDArray[np.float32]] = []
     for start in range(0, n_sims, _BATCH):
         b = min(_BATCH, n_sims - start)
         miss = rng.standard_normal((b, n)) * sd
         gap = np.where(h >= 0, miss[:, np.maximum(h, 0)], 0.0) - np.where(a >= 0, miss[:, np.maximum(a, 0)], 0.0)
         home_won = (rng.random((b, h.size)) < norm.cdf((sched["mu"] + scale * gap) / noise)).astype(np.float32)
-        out.append(home_won @ sched["inc_h"][:, : 2 * n] + (1.0 - home_won) @ sched["inc_a"][:, : 2 * n])
-    return np.concatenate(out)
+        out.append(home_won @ inc_h + (1.0 - home_won) @ inc_a)
+    wins: _npt.NDArray[np.float32] = np.concatenate(out, axis=0)
+    return wins
 
 
 def preseason_outlook(

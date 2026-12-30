@@ -320,9 +320,9 @@ pbp = mlb_pbp(game_pk=games["game_pk"][0])
 
 ### mlb_pbp_diff {#mlb_pbp_diff}
 
-`mlb_pbp_diff(game_pk: 'int', start_timecode: 'str', end_timecode: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict'`
+`mlb_pbp_diff(game_pk: 'int', start_timecode: 'str', end_timecode: 'str | None' = None, **kwargs: '_Unpack[_DownloadOptionsWithHeaders]') -> 'dict | list'`
 
-GET /api/v1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed.
+GET /api/v1.1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed.
 
 Replays of in-game state for low-bandwidth clients.
 
@@ -336,7 +336,7 @@ Replays of in-game state for low-bandwidth clients.
 
 **Returns**
 
-dict | list: The parsed JSON body of the diff, unparsed (no committed capture pins its shape yet).
+dict | list: A full feed object when a patch is unavailable, or a list of changes. Identical timecodes can return an empty list.
 
 **Raises**
 

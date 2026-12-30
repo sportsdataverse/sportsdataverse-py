@@ -30,6 +30,7 @@ than the 1e-4 those ratings stop at; the two differ by at most about 4e-4 AdjEM.
 from __future__ import annotations
 
 import numpy as np
+import numpy.typing as _npt
 import pandas as pd
 import polars as pl
 from scipy.sparse import coo_matrix
@@ -113,8 +114,8 @@ def laplacian_adj_em(team: np.ndarray, opp: np.ndarray, margin: np.ndarray, n: i
     return np.linalg.solve(lap, rhs), played
 
 
-def _loo_influence(sub: pl.DataFrame) -> np.ndarray:
-    """Per row of ``sub`` (one season), the team's AdjEM minus its AdjEM without that game."""
+def _loo_influence(sub: pl.DataFrame) -> _npt.NDArray[np.float64]:
+    """AdjEM minus AdjEM without each game, in input row order. A team's sole game stays NaN."""
     teams = sorted(set(sub["team_id"].to_list()) | set(sub["opp_team_id"].to_list()))
     index = {t: i for i, t in enumerate(teams)}
     ti = np.array([index[t] for t in sub["team_id"].to_list()], dtype=np.int64)
@@ -131,7 +132,7 @@ def _loo_influence(sub: pl.DataFrame) -> np.ndarray:
     pinv = np.linalg.pinv(lap)
     base = pinv @ rhs
     gid = sub["game_id"].to_numpy()
-    out = np.full(sub.height, np.nan)
+    out: _npt.NDArray[np.float64] = np.full(sub.height, np.nan, dtype=np.float64)
     order = np.argsort(gid, kind="stable")
     starts = np.flatnonzero(np.r_[True, gid[order][1:] != gid[order][:-1]])
     for rows in np.split(order, starts[1:]):
@@ -153,8 +154,8 @@ def _loo_influence(sub: pl.DataFrame) -> np.ndarray:
                 # (Two teams that only played each other leave nothing to re-level: both stay NaN.)
                 if d_new[comp].sum() > 0:
                     shift = (d_new[comp] @ full[comp]) / d_new[comp].sum()
-                    out[a] = np.nan if deg[i] == 1 else shift
-                    out[b] = np.nan if deg[j] == 1 else shift
+                    eligible = rows[d_new[ti[rows]] > 0]
+                    out[eligible] = shift
                 continue
             keep = gid != gid[a]
             v, played = laplacian_adj_em(ti[keep], oi[keep], margin[keep], n)

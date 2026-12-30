@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+import numpy.typing as _npt
 import pandas as pd
 import polars as pl
 from sklearn.linear_model import Ridge
@@ -49,9 +50,13 @@ class SpmCoefficients:
     feature_names: list[str]
 
 
-def _feature_matrix(box_features: pl.DataFrame, feature_names: list[str]) -> np.ndarray:
-    """Extract a float64 numpy matrix from *box_features* for *feature_names*."""
-    return box_features.select(feature_names).to_numpy().astype(np.float64)
+def _feature_matrix(box_features: pl.DataFrame, feature_names: list[str]) -> _npt.NDArray[np.float64]:
+    """Select one column per coefficient in fitted order, independent of the input column order."""
+    ordered = box_features.select(feature_names)
+    if ordered.columns != list(feature_names):
+        raise ValueError("SPM features must identify individual columns in coefficient order")
+    matrix: _npt.NDArray[np.float64] = ordered.to_numpy().astype(np.float64)
+    return matrix
 
 
 def train_spm(

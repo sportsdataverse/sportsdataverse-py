@@ -32,6 +32,7 @@ from sportsdataverse.cfb.cfb_text_features import (
     _review_cols,
     _tackler_cols,
     _try_cols,
+    _yards_to_endzone,
 )
 
 # a fixture's pregame odds or play order are not what these tests read
@@ -283,6 +284,21 @@ def test_processor_spots_and_dtypes():
     # the Owls' own 44 and Charlotte's own 31, each the offense's side
     assert _play("summary_401645333.json", "last_first_penalty_from")["penalty_from_yardline"] == 56
     assert _play("summary_401645333.json", "digit_side_penalty_from")["penalty_from_yardline"] == 69
+
+
+def test_midfield_and_missing_positions():
+    # The opening kickoff has no possession text. Arkansas then starts
+    # plays in its own territory, at midfield and on Auburn's side.
+    name = "summary_401752746.json"
+    drive = json.loads((FIX / name).read_bytes())["drives"]["previous"][0]
+    frame = _processed(name)
+    for raw in drive["plays"][:5]:
+        play = frame.filter(pl.col("id") == int(raw["id"])).row(0, named=True)
+        start = raw["start"]
+        spot = start.get("possessionText", "").split()
+        play["_tok"] = spot[0] if spot else None
+        play["_yd"] = int(spot[-1]) if spot else None
+        assert _yards_to_endzone(play) == (start["yardsToEndzone"] if spot else None)
 
 
 def test_spike_and_blocked_try():

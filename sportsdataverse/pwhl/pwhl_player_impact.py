@@ -155,15 +155,16 @@ def _adapted(pbp: pl.DataFrame, shifts: pl.DataFrame, xg_model: Any) -> tuple[pl
 
 
 def _insufficient_pwhl_shifts(shifts: pl.DataFrame, *, fn_name: str) -> bool:
-    insufficient = shifts.height < _MIN_PWHL_SHIFTS_ROWS
-    if insufficient:
+    """Warn only below the input row threshold. The minimum itself qualifies."""
+    if shifts.height < _MIN_PWHL_SHIFTS_ROWS:
         cli_warn(
             f"{fn_name}: insufficient PWHL shift-chart coverage "
             f"({shifts.height} rows < {_MIN_PWHL_SHIFTS_ROWS}) -- returning an empty "
             "frame rather than fitting a degenerate ridge/aggregation. See "
             "sportsdataverse.pwhl.pwhl_player_impact's module docstring."
         )
-    return insufficient
+        return True
+    return False
 
 
 def pwhl_skater_rapm(

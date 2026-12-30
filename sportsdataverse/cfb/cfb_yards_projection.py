@@ -209,25 +209,31 @@ def _projection_rows(games: Sequence[_TeamGame]) -> list[_ProjectionRow]:
     return out
 
 
-def _team_features(rows: Sequence[_ProjectionRow], stat: str, prior_games: float, league_average: float) -> np.ndarray:
-    """Intercept, own average, average allowed by the opponent, rating gap, home field."""
+def _team_features(
+    rows: Sequence[_ProjectionRow], stat: str, prior_games: float, league_average: float
+) -> np.ndarray[tuple[int, int], np.dtype[np.float64]]:
+    """One float64 row per eligible team, in the fitted coefficient order.
+
+    Eligibility excludes missing ratings and insufficient team or opponent
+    history. Incomplete box scores never contribute zeroes to either average.
+    The columns are intercept, own average, opponent allowance, rating gap
+    and home field, even for an empty set of eligible games.
+    """
 
     def average(games: Iterable[_TeamGame]) -> float:
         values = [game.totals[stat] for game in games]
         return (sum(values) + prior_games * league_average) / (len(values) + prior_games)
 
-    return np.array(
-        [
-            [
-                1.0,
-                average(row.history),
-                average(row.allowed),
-                (row.game.rating or 0.0) - (row.game.opponent_rating or 0.0),
-                row.game.home,
-            ]
-            for row in rows
-        ]
-    )
+    features: np.ndarray[tuple[int, int], np.dtype[np.float64]] = np.empty((len(rows), 5), dtype=np.float64)
+    for i, row in enumerate(rows):
+        features[i] = (
+            1.0,
+            average(row.history),
+            average(row.allowed),
+            (row.game.rating or 0.0) - (row.game.opponent_rating or 0.0),
+            row.game.home,
+        )
+    return features
 
 
 def _player_history(row: _ProjectionRow, category: str) -> _PlayerHistory:

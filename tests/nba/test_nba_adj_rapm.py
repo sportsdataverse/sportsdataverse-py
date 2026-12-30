@@ -230,3 +230,30 @@ def test_a_non_positive_penalty_is_refused(real_possessions_and_prior) -> None:
     for bad in (0.0, -1.0):
         with pytest.raises(ValueError, match="positive"):
             nba_adj_rapm(poss, prior, alpha=bad, n_samples=2)
+
+
+@pytest.mark.parametrize("use_prior", [False, True])
+def test_real_prior_and_design_column_order(real_possessions_and_prior, use_prior) -> None:
+    """Check every offensive and defensive coefficient against a dense residualized ridge fit."""
+    from sklearn.linear_model import Ridge
+
+    from sportsdataverse.nba.nba_rapm import build_rapm_design
+
+    possessions, recorded, _ = real_possessions_and_prior
+    prior = recorded if use_prior else {}
+    design, points, ids = build_rapm_design(possessions)
+    means = np.array([prior.get(int(pid), (0.0, 0.0)) for pid in ids])
+    mu = np.concatenate([means[:, 0], -means[:, 1]]) / 100
+    dense = design.toarray().astype(np.float64)
+    ridge = Ridge(alpha=100, solver="svd").fit(dense, points - dense @ mu)
+    fit = _fit_prior_ridge(design, points, mu, alpha=100, n_samples=2)
+    np.testing.assert_allclose(fit.coef, ridge.coef_ + mu, rtol=1e-10, atol=1e-12)
+    np.testing.assert_allclose(
+        design @ fit.coef + fit.intercept, ridge.predict(dense) + dense @ mu, rtol=1e-10, atol=1e-12
+    )
+    out = nba_adj_rapm(possessions, prior, alpha=100, prior_scale=1, n_samples=2)
+    np.testing.assert_array_equal(out["player_id"], ids)
+    np.testing.assert_allclose(out["o_adj_rapm"], 100 * fit.coef[: len(ids)])
+    np.testing.assert_allclose(out["d_adj_rapm"], -100 * fit.coef[len(ids) :])
+    with pytest.raises(ValueError, match="one value per design column"):
+        _fit_prior_ridge(design, points, mu[:, None], alpha=100, n_samples=2)

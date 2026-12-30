@@ -132,8 +132,9 @@ def test_idmap_lookup_falls_back_on_a_failed_fetch(serve, monkeypatch):
     assert how != "data_api" and row is None
 
 
-def test_odds_204_is_nothing(serve):
-    serve(lambda url: (204, ""))
+@pytest.mark.parametrize("status", [204, 205])
+def test_odds_204_is_nothing(serve, status):
+    serve(lambda url: (status, ""))
     assert _odds() == {}
 
 

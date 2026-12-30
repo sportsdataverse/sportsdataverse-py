@@ -13,7 +13,7 @@
       "label": "Hand-written lines"
     },
     "functions_over_100_lines": {
-      "value": 72,
+      "value": 69,
       "better": "lower",
       "label": "Functions over 100 lines"
     },
@@ -88,7 +88,7 @@
       "label": "noqa comments naming a rule the project does not run (ruff RUF100)"
     },
     "lint_unused_arguments": {
-      "value": 158,
+      "value": 157,
       "better": "lower",
       "label": "Function arguments never used (ruff ARG)"
     },

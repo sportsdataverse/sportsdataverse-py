@@ -20,7 +20,7 @@ import polars as pl
 import xgboost
 from xgboost import DMatrix
 
-from sportsdataverse.cfb.model_cards import card_era_contract, card_features
+from sportsdataverse.cfb.model_cards import card_era_contract, card_features, load_model_card as _load_model_card
 
 __all__ = [
     "calculate_completion_probability",
@@ -130,6 +130,18 @@ def normalize_pbp_columns(df: pl.DataFrame, model: str) -> pl.DataFrame:
     return out
 
 
+def _checked_predictions(model: str, raw: object, rows: int) -> np.ndarray:
+    """Check both row alignment and class width before assigning scores to plays."""
+    predictions: np.ndarray = np.asarray(raw)
+    classes = _load_model_card(model).get("hyperparameters", {}).get("num_class", 1)
+    expected = (rows,) if classes == 1 else (rows, classes)
+    # XGBoost may flatten an empty or single-row multiclass result. The EP
+    # and fourth-down calculators already handle that native representation.
+    if predictions.shape == expected or (rows <= 1 and predictions.shape == (rows * classes,)):
+        return predictions
+    raise ValueError(f"{model} returned prediction shape {predictions.shape}, expected {expected}")
+
+
 def predict_from_card(df: pl.DataFrame, model: str, booster: Any) -> np.ndarray:
     """Score ``df`` with ``booster``, validated and ordered by the model's card.
 
@@ -141,12 +153,14 @@ def predict_from_card(df: pl.DataFrame, model: str, booster: Any) -> np.ndarray:
         booster: The loaded ``xgboost.Booster``.
 
     Returns:
-        The booster's raw predictions.
+        The booster's raw predictions, one score or vector of class
+        probabilities per input row.
 
     Raises:
         ValueError: When any declared feature is absent from ``df``. Every
             missing column is named in one message -- the failure this surface
             exists to remove is a caller unable to tell what their frame lacks.
+            Also raised for incompatible booster feature order or prediction shape.
 
     Example:
         Quick start::
@@ -163,11 +177,15 @@ def predict_from_card(df: pl.DataFrame, model: str, booster: Any) -> np.ndarray:
         )
     # Selected in the CARD's order, never the frame's: XGBoost aligns a DMatrix
     # by position, so frame order would silently score against wrong columns.
+    trained = getattr(booster, "feature_names", None)
+    if trained is not None and list(trained) != feats:
+        raise ValueError(f"{model} booster feature names or order differ from its card")
     matrix = df.select(feats).to_pandas()
     # An empty frame scores to an empty result of the right shape; only XGBoost's
     # "Empty dataset" log line is silenced, and only then.
     with xgboost.config_context(verbosity=0 if df.height == 0 else xgboost.get_config()["verbosity"]):
-        return booster.predict(DMatrix(matrix, feature_names=feats))
+        predictions = booster.predict(DMatrix(matrix, feature_names=feats))
+    return _checked_predictions(model, predictions, df.height)
 
 
 def add_era_columns(df: pl.DataFrame, model: str, season: int | None = None) -> pl.DataFrame:

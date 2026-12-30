@@ -244,3 +244,10 @@ def test_every_teams_only_game_matches_a_rerun(eff: pl.DataFrame, ledger: pl.Dat
             else:
                 assert infl is None
     assert worst < GATE
+
+
+def test_influence_missing_only_for_unrated_teams(ledger: pl.DataFrame) -> None:
+    """The sole-game side drops out. The other team's influence still belongs on its own row."""
+    sole_game = pl.len().over("team_id") == 1
+    assert ledger.select((pl.col("loo_influence").is_null() == sole_game).all()).item()
+    assert ledger["loo_influence"].drop_nulls().is_finite().all()

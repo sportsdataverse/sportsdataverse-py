@@ -279,3 +279,16 @@ def test_pwhl_keeps_its_scored_shots_and_rates(pbp, shifts, wrapper, engine, sco
         keys = ["team", "unit_ids"] if units else ["player_id"]
     assert reference.height > 0
     assert_frame_equal(result.sort(keys), reference.sort(keys))
+
+
+def test_real_shift_coverage_threshold(shifts, monkeypatch) -> None:
+    from sportsdataverse.pwhl import pwhl_player_impact as impact
+
+    warnings = []
+    monkeypatch.setattr(impact, "cli_warn", warnings.append)
+    assert shifts.height > 10
+    for frame in (shifts, shifts.head(10)):
+        assert impact._insufficient_pwhl_shifts(frame, fn_name="pwhl_skater_rapm") is False
+    assert not warnings
+    assert impact._insufficient_pwhl_shifts(shifts.head(9), fn_name="pwhl_skater_rapm") is True
+    assert len(warnings) == 1 and "9 rows < 10" in warnings[0]

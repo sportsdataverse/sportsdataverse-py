@@ -54,7 +54,18 @@ def _clean(name: Any) -> str:
 def _shangrila_get(query_name: str, params: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     """GET a shangrila persisted query, merging the common locale params."""
     merged = {"lang": "en-US", "region": "US", "tz": "America/Chicago", **params}
-    return _get(f"{SHANGRILA_BASE}/{query_name}", params=merged, headers=_HEADERS, **kwargs)
+    payload = _get(f"{SHANGRILA_BASE}/{query_name}", params=merged, headers=_HEADERS, **kwargs)
+    if not isinstance(payload, dict):
+        # The box score has always treated a null or non-object reply as no rows.
+        if query_name == "playbookBoxscore":
+            return {}
+        raise AssetFetchError(f"{query_name} expected a JSON object")
+    data = payload.get("data")
+    if data is not None and not isinstance(data, dict):
+        raise AssetFetchError(f"{query_name} expected a data object")
+    if payload.get("errors") and not data:
+        raise AssetFetchError(f"{query_name} returned errors without data")
+    return payload
 
 
 def _entity_cols(row: dict[str, Any]) -> dict[str, Any]:

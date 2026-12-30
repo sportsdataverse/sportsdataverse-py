@@ -16,6 +16,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _csv, _json_body, _transport_errors
 from sportsdataverse.dl_utils import _DownloadOptionsWithHeaders, _DownloadOptionsWithParams, download
+from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_officials
 
 if _sys.version_info >= (3, 11):
@@ -43,10 +44,10 @@ __all__ = [
 ]
 
 
-def _get(
+def _get_resource(
     path: str, params: _Mapping[str, object] | None = None, **kwargs: _Unpack[_DownloadOptionsWithHeaders]
-) -> dict:
-    """GET ``{_BASE}{path}`` as JSON.
+) -> dict | list:
+    """Fetch a Stats API resource, including array-valued live patches.
 
     Strips ``None`` values from ``params`` before sending so caller wrappers can
     pass every optional param uniformly without producing ``?foo=&bar=`` urls.
@@ -61,7 +62,20 @@ def _get(
     url = f"{_BASE}{path}"
     with _transport_errors(url):
         resp = download(url=url, params=clean, **kwargs)
-    return _json_body(resp, url)
+    data: object = _json_body(resp, url)
+    if not isinstance(data, (dict, list)):
+        raise _AssetFetchError("Expected an MLB Stats API object or array")
+    return data
+
+
+def _get(
+    path: str, params: _Mapping[str, object] | None = None, **kwargs: _Unpack[_DownloadOptionsWithHeaders]
+) -> dict:
+    """Schedule, live feed, team, player and league resources use object envelopes."""
+    data = _get_resource(path, params=params, **kwargs)
+    if not isinstance(data, dict):
+        raise _AssetFetchError("Expected an MLB Stats API object")
+    return data
 
 
 def mlb_schedule(
@@ -205,14 +219,14 @@ def mlb_pbp_diff(
     start_timecode: str,
     end_timecode: str | None = None,
     **kwargs: _Unpack[_DownloadOptionsWithHeaders],
-) -> dict:
-    """GET /api/v1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed.
+) -> dict | list:
+    """GET /api/v1.1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed.
 
     Replays of in-game state for low-bandwidth clients.
 
     Returns:
-        dict | list: The parsed JSON body of the diff, unparsed (no committed capture
-            pins its shape yet).
+        dict | list: A full feed object when a patch is unavailable, or a list of
+            changes. Identical timecodes can return an empty list.
 
     Raises:
         NoDataError: statsapi answered 404.
@@ -220,8 +234,8 @@ def mlb_pbp_diff(
         AssetFetchError: Any other non-2xx or a connection failure after retries, or a 2xx
             whose body is empty or not JSON.
     """
-    return _get(
-        f"/api/v1/game/{game_pk}/feed/live/diffPatch",
+    return _get_resource(
+        f"/api/v1.1/game/{game_pk}/feed/live/diffPatch",
         params={
             "startTimecode": start_timecode,
             "endTimecode": end_timecode,

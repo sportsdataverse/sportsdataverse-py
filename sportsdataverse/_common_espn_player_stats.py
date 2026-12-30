@@ -47,7 +47,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse.dl_utils import download, underscore
-from sportsdataverse.errors import NoDataError
+from sportsdataverse.errors import AssetFetchError, NoDataError
 
 _CORE_V2_HOST: str = "https://sports.core.api.espn.com/v2/sports"
 
@@ -157,7 +157,7 @@ def _espn_player_stats(
     athlete_url = f"{base}/{season}/athletes/{athlete_id}"
 
     # Statistics node is authoritative: a 404 here raises (NoDataError).
-    stats_payload: dict[str, Any] = _download_json(download, stats_url, **kwargs)
+    stats_payload = _player_node(stats_url, **kwargs)
 
     if raw:
         return stats_payload
@@ -196,6 +196,14 @@ def _espn_player_stats(
     return frame
 
 
+def _player_node(url: str, **kwargs: Any) -> dict[str, Any]:
+    """Statistics, athlete and team nodes are objects, including empty pages."""
+    payload: object = _download_json(download, url, **kwargs)
+    if not isinstance(payload, dict):
+        raise AssetFetchError("Expected a JSON object for an ESPN player statistics or metadata node")
+    return payload
+
+
 def _safe_json(url: str | None, **kwargs: Any) -> dict[str, Any] | None:
     """GET + ``.json()`` of an optional node: ``None`` when it is absent (no URL, or a 404).
 
@@ -205,7 +213,7 @@ def _safe_json(url: str | None, **kwargs: Any) -> dict[str, Any] | None:
     if not url:
         return None
     try:
-        return _download_json(download, url, **kwargs)
+        return _player_node(url, **kwargs)
     except NoDataError:
         return None
 

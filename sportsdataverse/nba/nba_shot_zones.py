@@ -111,9 +111,10 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
     Returns:
         Raw ``dict`` from ``nba_stats_playbyplayv3``.
     """
-    from sportsdataverse.nba.nba_stats import nba_stats_playbyplayv3
+    # Share the enhanced parser's envelope checks, including missing actions before tipoff.
+    from sportsdataverse.nba.nba_enhanced_pbp import _fetch_pbp as fetch_v3
 
-    return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+    return fetch_v3(game_id, league_id)
 
 
 # ---------------------------------------------------------------------------

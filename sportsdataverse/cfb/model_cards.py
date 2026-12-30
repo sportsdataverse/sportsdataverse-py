@@ -26,7 +26,13 @@ def _read_card_json(model: str) -> dict[str, Any]:
     path = _MODEL_DIR / f"{model}.card.json"
     if not path.exists():
         raise FileNotFoundError(f"no published card for {model!r} at {path}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        card = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(f"invalid JSON in {path.name}: {exc}") from exc
+    if not isinstance(card, dict):
+        raise ValueError(f"{path.name} must contain a JSON object")
+    return card
 
 
 @lru_cache(maxsize=None)
@@ -41,6 +47,7 @@ def load_model_card(model: str) -> dict[str, Any]:
 
     Raises:
         FileNotFoundError: When no card ships for that model.
+        ValueError: When the named file does not contain a JSON object.
 
     Example:
         Quick start::
