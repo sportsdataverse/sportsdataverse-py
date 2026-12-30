@@ -2597,7 +2597,7 @@ def _newest_play_flipped(df: pl.DataFrame) -> pl.Expr:
     read from ``is_home``, which the end features are built on: a touchback can carry the receiver's
     features under the kicking team's ``end.pos_team.id`` (4013263832990).
     """
-    stop = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False) | _wp_placeholder(df)
+    stop = _wp_placeholder(df) | pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
     if "_run_again_ep" in df.columns:  # a try or kickoff a penalty wiped out is no later play
         stop = stop | pl.col("_run_again_ep").is_not_null()
     later = _next_play(pl.lit(True), stop)

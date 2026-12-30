@@ -278,7 +278,7 @@ def test_noise_hosts_leave_the_metered_proxy_only_when_asked(fake_browser, monke
     quiet = launch(proxied)
     # off the proxy AND unresolvable: never fetched from this machine's own address instead
     rules = next(a for a in quiet["args"] if a.startswith("--host-resolver-rules="))
-    for host in F._NOISE_HOSTS:
+    for host in P._NOISE_HOSTS:
         assert {host, f".{host}"} <= set(quiet["proxy"]["bypass"].split(","))
         assert f"MAP {host} ~NOTFOUND" in rules and f"MAP *.{host} ~NOTFOUND" in rules
     assert "ncaa" not in quiet["proxy"]["bypass"]

@@ -120,6 +120,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYet
 from sportsdataverse.mbb._ncaa_browser_profiles import (
     _OWNER_FILE,
     _PROFILE_PREFIX,
+    _block_noise,
     _keep_shared_files,
     _seed_shared_files,
     _sweep_orphan_profiles,
@@ -704,35 +705,6 @@ def _fresh_session(username: str | None) -> str | None:
     A username without the field is returned as is: its exit IP is the port's, and only another port changes it.
     """
     return _SESSION_ID_RE.sub(lambda m: m[1] + uuid.uuid4().hex[:12], username) if username else username
-
-
-# Chrome's own service calls and the page's analytics beacons, never the answer or the bm-verify sensor (that is
-# served from stats.ncaa.org itself). Measured at 31% of a capture's metered traffic (December 2026).
-_NOISE_HOSTS = (
-    "google.com",
-    "googleapis.com",
-    "gstatic.com",
-    "gvt1.com",
-    "google-analytics.com",
-    "googletagmanager.com",
-    "go-mpulse.net",
-    "akstat.io",
-    "akamaihd.net",
-)
-
-
-def _block_noise(launch_kwargs: dict[str, Any]) -> None:
-    """Keep :data:`_NOISE_HOSTS` off a metered proxy, when ``SDV_PY_NCAA_BLOCK_NOISE=1`` (off by default).
-
-    The hosts are taken off the proxy and then made unresolvable, so their requests fail inside the browser: nothing
-    is sent through the proxy, and nothing leaves from this machine's own address. Without a proxy nothing changes.
-    """
-    proxy = launch_kwargs.get("proxy")
-    if not proxy or os.environ.get("SDV_PY_NCAA_BLOCK_NOISE", "").strip().lower() not in {"1", "true", "yes"}:
-        return
-    proxy["bypass"] = ",".join(f"{h},.{h}" for h in _NOISE_HOSTS)
-    rules = " , ".join(f"MAP {h} ~NOTFOUND , MAP *.{h} ~NOTFOUND" for h in _NOISE_HOSTS)
-    launch_kwargs["args"] = [*launch_kwargs.get("args", ()), f"--host-resolver-rules={rules}"]
 
 
 # Failures that, on this many proxies in one fetch, are the page's and not the proxy's: raise the
