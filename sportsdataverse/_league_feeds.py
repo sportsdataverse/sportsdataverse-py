@@ -152,6 +152,9 @@ class LeagueFeed:
         count = at(body, page_count) or 1
         if count > limit:
             raise ValueError(f"{url} has {count} pages for these arguments, over {limit}: narrow them, or pass page=")
+        if count > 1:
+            # Extend only our own page lists. Keep nested row objects unchanged.
+            body = {k: list(v) if isinstance(v, list) else v for k, v in body.items()}
         for page in range(1, count):
             with later_page(url, page + 1):
                 more = self.get(url, {**(params or {}), "page": page}, **kwargs)
