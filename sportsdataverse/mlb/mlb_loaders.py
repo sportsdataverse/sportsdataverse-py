@@ -1979,6 +1979,8 @@ def load_ncaa_baseball_player_stats(seasons, return_as_pandas: bool = False):
         |tp            |String |
         |sbapct        |String |
         |season        |Int64  |
+        |team          |String |
+        |player_id     |String |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2012.

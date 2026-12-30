@@ -17671,6 +17671,8 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "tp": pl.String,
         "sbapct": pl.String,
         "season": pl.Int64,
+        "team": pl.String,
+        "player_id": pl.String,
     },
     "loader_schemas:load_ncaa_baseball_rosters": {
         "team_id": pl.String,
