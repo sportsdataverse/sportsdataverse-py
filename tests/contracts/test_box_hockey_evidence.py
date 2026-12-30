@@ -262,3 +262,50 @@ def test_shootout_requires_tied_game_and_deciding_attempts():
     report = hockey(tied, dict(game_id=106, team_id=3, stat="goals"), nhl=False)
     assert "No deciding shootout margin" in report["flags"]
     assert report["shootout_conflicting_shooters"] == 0
+
+
+def test_converted_shots_need_the_same_clock_and_scorer():
+    game = _pwhl(106)
+    example = dict(game_id=106, stat="shots", team_id=3)
+
+    def pairs(frame):
+        return hockey(frame, example, nhl=False)
+
+    assert pairs(game)["paired_conversions"] == 3
+    select = (pl.col("event") == "goal") & (pl.col("player_id") == 114)
+    for field, new in [("time_of_period", "5:36"), ("player_id", 32), ("period_of_game", "3")]:
+        result = pairs(game.with_columns(pl.when(select).then(pl.lit(new)).otherwise(pl.col(field)).alias(field)))
+        assert result["paired_conversions"] == 2
+        assert result["unmatched_conversions"] == result["unmatched_goals"] == 1
+    duplicate = pairs(pl.concat([game, game.filter(select)]))
+    assert duplicate["repeated_conversion_keys"] == 1 and duplicate["paired_conversions"] == 2
+    partial = pairs(game.with_columns(time_of_period=pl.when(select).then(None).otherwise("time_of_period")))
+    assert partial["unidentified_scoring_rows"] == 1
+
+
+@pytest.mark.parametrize(
+    ("slot", "replacement", "issue"),
+    [
+        ("plus_player_one_id", 0, "invalid_skater"),
+        ("plus_player_one_id", 15, "repeated_plus"),
+        ("minus_player_one_id", 67, "repeated_minus"),
+        ("minus_player_one_id", 12, "both_sides"),
+        ("plus_player_five_id", None, "scorer_not_listed"),
+        ("minus_player_five_id", None, "missing_columns"),
+    ],
+)
+def test_goal_lineups_preserve_credit_and_allow_short_handed_units(slot, replacement, issue):
+    game = _pwhl(105)
+    example = dict(game_id=105, team_id=1, stat="goals")
+    baseline = hockey(game, example, nhl=False)
+    assert not baseline["on_ice_issues"]
+    assert baseline["goals_with_identified_lineups"] == baseline["side_goals"] > 0
+    if issue == "missing_columns":
+        changed = game.drop(slot)
+    else:
+        selected = (pl.col("event") == "goal") & (pl.col("player_id") == 13)
+        changed = game.with_columns(pl.when(selected).then(pl.lit(replacement)).otherwise(pl.col(slot)).alias(slot))
+    report = hockey(changed, example, nhl=False)
+    assert report["on_ice_issues"][issue] > 0
+    assert report["side_total"] == baseline["side_total"]
+    assert "Review PWHL on-ice goal lineups" in report["flags"]

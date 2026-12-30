@@ -47,6 +47,10 @@ def latest_attempts(runs):
             return []
         seen.add(key)
         previous = by_id.get(run["id"])
+        if previous is not None and any(
+            previous.get(field) != run.get(field) for field in ("head_sha", "event", "head_branch", "path")
+        ):
+            return []
         if previous is None or run["run_attempt"] > previous["run_attempt"]:
             by_id[run["id"]] = run
     return [by_id[key] for key in sorted(by_id, reverse=True)]
@@ -72,18 +76,29 @@ def attempt_jobs(run, rows):
     return rows
 
 
+def _workflow_status(run):
+    if run["status"] != "completed":
+        return run["status"]
+    return run.get("conclusion") or "unknown"
+
+
 def history(commits, runs, fetch_jobs):
     """Pick the latest push per commit and inspect jobs for that exact run attempt."""
     by_commit = {}
     for run in latest_attempts(runs):
-        if run["event"] == "push" and run["head_branch"] == "main":
+        # Legacy callers pass records from the workflow-specific endpoint without a path.
+        if (
+            run["event"] == "push"
+            and run["head_branch"] == "main"
+            and run.get("path", ".github/workflows/tests.yml") == ".github/workflows/tests.yml"
+        ):
             by_commit.setdefault(run["head_sha"], run)
     for distance, sha in enumerate(commits):
         run = by_commit.get(sha)
         if not run:
             yield distance, sha, "no push run in window", None
             continue
-        outcome = run["conclusion"] or run["status"]
+        outcome = _workflow_status(run)
         if run["status"] == "completed" and outcome == "success":
             matches = [job for job in attempt_jobs(run, fetch_jobs(run)) if job.get("name") in REQUIRED]
             if (
@@ -126,17 +141,22 @@ def _main_pushes(runs):
 
 def observed_test_runs(commits, runs):
     """Keep superseded and pending attempts visible even if no complete pair is available."""
-    latest = _main_pushes(runs)
+    rows = list(runs)
+    if not latest_attempts(rows):
+        return []
+    by_sha = {}
+    for run in sorted(rows, key=lambda r: (r["id"], r["run_attempt"]), reverse=True):
+        if run["event"] == "push" and run["head_branch"] == "main" and run["path"] == ".github/workflows/tests.yml":
+            by_sha.setdefault(run["head_sha"], []).append(run)
     attempts = []
     for sha in commits:
-        run = latest.get((sha, ".github/workflows/tests.yml"))
-        if run:
+        for run in by_sha.get(sha, []):
             attempts.append(
                 {
                     "revision": sha,
                     "run": run["id"],
                     "attempt": run["run_attempt"],
-                    "workflow_status": run["conclusion"] or run["status"],
+                    "workflow_status": _workflow_status(run),
                 }
             )
     return attempts

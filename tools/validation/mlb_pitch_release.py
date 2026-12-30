@@ -169,6 +169,41 @@ def _inning_index(plays: list[dict], innings: list[dict]) -> None:
         raise ValueError("Incomplete inning partition")
 
 
+def _runner_events(play: dict, cursor: int) -> None:
+    """Runner offsets address runners, while each runner's playIndex addresses playEvents."""
+    events, runners = play["playEvents"], play["runners"]
+    actions = play["actionIndex"]
+    # Not every action is indexed. Verify only the advertised references.
+    if (
+        not isinstance(actions, list)
+        or [_number(i) for i in actions] != sorted(set(actions))
+        or any(i >= len(events) or events[i]["type"] != "action" for i in actions)
+    ):
+        raise ValueError(f"Invalid action index at plate appearance {cursor}")
+    offsets = play["runnerIndex"]
+    if (
+        not isinstance(runners, list)
+        or not isinstance(offsets, list)
+        or [_number(i) for i in offsets] != list(range(len(runners)))
+    ):
+        raise ValueError(f"Invalid runner index at plate appearance {cursor}")
+    recorded: set[int] = set()
+    outs = _number(play["count"]["outs"])
+    if outs > 3:
+        raise ValueError(f"Impossible out count at plate appearance {cursor}")
+    for runner in runners:
+        if _number(runner["details"]["playIndex"]) >= len(events):
+            raise ValueError(f"Unlinked runner at plate appearance {cursor}")
+        movement = runner["movement"]
+        number = movement["outNumber"]
+        if movement["isOut"] is not (number is not None):
+            raise ValueError(f"Runner out marker disagrees at plate appearance {cursor}")
+        if number is not None:
+            if _number(number, 1) > outs or number in recorded:
+                raise ValueError(f"Invalid runner out number at plate appearance {cursor}")
+            recorded.add(number)
+
+
 def _event_index(play: dict, cursor: int) -> None:
     events = play["playEvents"]
     if not isinstance(events, list) or not isinstance(play["pitchIndex"], list):
@@ -185,6 +220,7 @@ def _event_index(play: dict, cursor: int) -> None:
             raise ValueError(f"Pitch classification mismatch at plate appearance {cursor}")
         if _number(event["index"]) != pos or (event["isPitch"] and pos not in indexed):
             raise ValueError(f"Unindexed event at plate appearance {cursor}")
+    _runner_events(play, cursor)
 
 
 def _pitch_counts(stats: dict, label: str) -> Counter:
@@ -193,6 +229,39 @@ def _pitch_counts(stats: dict, label: str) -> Counter:
     if _number(stats["pitchesThrown"]) != count or values["balls"] + values["strikes"] != count:
         raise ValueError(f"{label}: inconsistent pitches, balls or strikes")
     return values
+
+
+def _pitch_splits(plays: list[dict], clubs: dict) -> None:
+    """Verify official ball/strike totals. Balls put into play count as strikes in pitching lines."""
+    by_pitcher: Counter = Counter()
+    seen: set[str] = set()
+    identifiers = any("playId" in e for p in plays for e in p["playEvents"] if e["isPitch"])
+    for play in plays:
+        side = "home" if play["about"]["isTopInning"] else "away"
+        for event in play["playEvents"]:
+            if not event["isPitch"]:
+                continue
+            if identifiers:
+                key = event.get("playId")
+                if not isinstance(key, str) or not key.strip() or key in seen:
+                    raise ValueError("Missing or repeated pitch playId")
+                seen.add(key)
+            detail = event["details"]
+            flags = [detail.get(k) for k in ("isBall", "isStrike", "isInPlay")]
+            if any(type(v) is not bool for v in flags) or sum(flags) != 1:
+                raise ValueError("Ambiguous ball, strike or in-play flags")
+            known = {"B": 0, "*B": 0, "H": 0, "C": 1, "S": 1, "F": 1, "W": 1, "L": 1, "X": 2, "D": 2, "E": 2}
+            code = detail["call"]["code"]
+            if code in known and not flags[known[code]]:
+                raise ValueError("Pitch call differs from outcome flags")
+            pitcher = play["matchup"]["pitcher"]["id"]
+            by_pitcher[side, pitcher, "balls" if flags[0] else "strikes"] += 1
+    for side in ("home", "away"):
+        for player in clubs[side]["pitchers"]:
+            line = clubs[side]["players"][f"ID{player}"]["stats"]["pitching"]
+            for field in ("balls", "strikes"):
+                if by_pitcher[side, player, field] != line[field]:
+                    raise ValueError(f"{side} pitcher {player} {field} disagree with plays")
 
 
 def _box_pitches(box: dict, side: str) -> None:
@@ -353,6 +422,7 @@ def _official(feed: dict, season: int) -> dict:
         raise ValueError(f"{game}: challenge counts disagree with team totals")
     _final_line(live, plays[-1])
     _score_progression(live)
+    _pitch_splits(plays, live["boxscore"]["teams"])
     return pitches
 
 

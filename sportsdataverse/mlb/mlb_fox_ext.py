@@ -31,12 +31,12 @@ from sportsdataverse._fox_layout import (
 )
 
 __all__ = [
+    "fox_mlb_league_leaders",
     "fox_mlb_odds",
+    "fox_mlb_standings",
+    "fox_mlb_team_gamelog",
     "fox_mlb_team_roster",
     "fox_mlb_team_stats",
-    "fox_mlb_team_gamelog",
-    "fox_mlb_standings",
-    "fox_mlb_league_leaders",
 ]
 
 _SPORT = "mlb"

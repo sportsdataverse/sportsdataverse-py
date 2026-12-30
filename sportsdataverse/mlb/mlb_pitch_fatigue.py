@@ -19,7 +19,7 @@ from sportsdataverse.mlb.mlb_pitching_constants import get_baselines
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
     import pandas as pd
 
-__all__ = ["tto_penalty_table", "add_velo_drop_from_start", "mlb_times_through_order"]
+__all__ = ["add_velo_drop_from_start", "mlb_times_through_order", "tto_penalty_table"]
 
 _TTO_TABLE_SCHEMA: dict = {
     "times_through_order": pl.Int64,

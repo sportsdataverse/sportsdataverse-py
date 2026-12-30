@@ -184,7 +184,27 @@ def _whole_number(value: object) -> bool:
     return type(value) is int or (isinstance(value, float) and value.is_integer() and abs(value) < 2**53)
 
 
-def _score_path(summary: Row, plays: list[dict[str, Any]]) -> set[str]:
+def _score_step(kind: Any, offense: int, defense: int) -> set[str]:
+    """Review only consecutive trusted observations. A conversion return can put both teams on the board."""
+    flags = set()
+    if max(offense, defense) > 8:
+        flags.add("score_jump")
+    if offense in (4, 5) or defense in (4, 5):
+        flags.add("unexplained_score_step")
+    if min(offense, defense) > 0 and sorted((offense, defense)) not in ([1, 6], [2, 6]):
+        flags.add("both_teams_scored")
+    if kind in ("Rushing Touchdown", "Passing Touchdown") and offense not in (6, 7, 8):
+        flags.add("touchdown_score")
+    if kind == "Field Goal Good" and (offense, defense) != (3, 0):
+        flags.add("field_goal_score")
+    if kind in ("Timeout", "End of Game", "End of Half", "End of Period") and (offense or defense):
+        flags.add("administrative_score_change")
+    if kind == "Pass Incompletion" and max(offense, defense) > 0:
+        flags.add("incomplete_pass_score")
+    return flags
+
+
+def _score_path(summary: Row, plays: list[dict[str, Any]], samples: dict[str, list[int]] | None = None) -> set[str]:
     """Trace the frozen CFB scoreboard by school, even when possession flips.
 
     Corrections and combined conversion rows need review. Never infer credits from
@@ -217,17 +237,23 @@ def _score_path(summary: Row, plays: list[dict[str, Any]]) -> set[str]:
         if any(scores[team] < prior[team] for team in limits):
             flags.add("score_reversal")
         if _whole_number(ordinal) and prior_row is not None and ordinal == prior_row + 1:
-            if any(scores[team] - prior[team] > 8 for team in limits):
-                flags.add("score_jump")
-            if offensive_td and scores[possession] - prior[possession] not in (6, 7, 8):
-                flags.add("touchdown_score")
+            other = play["def_pos_team"]
+            findings = _score_step(
+                play["play_type"], scores[possession] - prior[possession], scores[other] - prior[other]
+            )
+            flags.update(findings)
+            if samples is not None:
+                for reason in sorted(findings):
+                    examples = samples.setdefault(reason, [])
+                    if len(examples) < 3:
+                        examples.append(int(ordinal))
         elif offensive_td:
             flags.add("touchdown_unverified")
         prior, prior_row = scores, int(ordinal) if _whole_number(ordinal) else None
     return flags
 
 
-def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
+def _sequence(summary: Row, frame: pl.DataFrame, *, samples: dict[str, list[int]] | None = None) -> list[str]:
     """Test necessary conditions only. Even contiguous row numbers can hide upstream omissions."""
     flags: set[str] = set()
     # The frozen panel has one 2025 exception. A season swap preserves the
@@ -239,7 +265,7 @@ def _sequence(summary: Row, frame: pl.DataFrame) -> list[str]:
     if not frame.height:
         return sorted(flags | {"no_plays"})
     plays = frame.sort("game_row_number").to_dicts()
-    flags.update(_score_path(summary, plays))
+    flags.update(_score_path(summary, plays, samples))
     last_period = int(summary["last_period"])
     periods = {p["period"] for p in plays}
     if periods != set(range(1, last_period + 1)):
@@ -302,6 +328,7 @@ def _coverage(csv_file: Path, directory: Path) -> dict[str, Any]:
         set(panel) == set(PANEL) and {int(r["season"]) for r in panel.values()} == {2024, 2025}, "CFB panel incomplete"
     )
     results = {}
+    examples: dict[str, dict[str, list[int]]] = {}
     for year in (2024, 2025):
         games = [g for g, r in panel.items() if int(r["season"]) == year]
         frame = (
@@ -320,9 +347,13 @@ def _coverage(csv_file: Path, directory: Path) -> dict[str, Any]:
                 and all(_count(row, k) == 0 for k in ("summary_plays", "raw_drive_plays", "final_plays")),
                 f"{game}: expected confirmed final with no ESPN plays",
             )
-            results[str(game)] = _sequence(row, frame.filter(pl.col("game_id") == game))
+            samples: dict[str, list[int]] = {}
+            results[str(game)] = _sequence(row, frame.filter(pl.col("game_id") == game), samples=samples)
+            if samples:
+                examples[str(game)] = samples
     return {
         "games": results,
+        "scoring_step_rows": examples,
         "needs_source_confirmation": len(results),
         "flags": dict(Counter(f for flags in results.values() for f in flags)),
     }

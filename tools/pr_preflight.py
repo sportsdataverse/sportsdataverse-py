@@ -167,8 +167,16 @@ def run_step(step: Step, tree: Path, env: dict[str, str]) -> Result:
     return Result(step, done.returncode == 0, time.monotonic() - started, done.stdout)
 
 
+def _checkout_env() -> dict[str, str]:
+    """Resolve the checkout from the subprocess directory, including when invoked by a Git hook."""
+    local = {"GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX"}
+    return {k: v for k, v in os.environ.items() if k not in local}
+
+
 def git(*args: str, cwd: Path | None = None) -> str:
-    return subprocess.run(["git", *args], cwd=cwd or ROOT, check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(
+        ["git", *args], cwd=cwd or ROOT, env=_checkout_env(), check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def merge_into_base(base: str, tree: Path) -> None:
@@ -179,6 +187,7 @@ def merge_into_base(base: str, tree: Path) -> None:
     merge = subprocess.run(
         ["git", *who, "merge", "--no-ff", "--no-edit", "--no-verify", head],
         cwd=tree,
+        env=_checkout_env(),
         capture_output=True,
         text=True,
         check=False,
@@ -233,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory(prefix="pr-preflight-") as folder:
         scratch = Path(folder)
         tree = scratch / "tree"
-        env = os.environ | {
+        env = _checkout_env() | {
             "GITHUB_EVENT_NAME": "pull_request",
             "PREFLIGHT_BASE": git("rev-parse", f"{args.base}^{{commit}}"),
             "PREFLIGHT_HEAD": git("rev-parse", "HEAD"),
@@ -259,7 +268,11 @@ def main(argv: list[str] | None = None) -> int:
                 show(results[-1])
         finally:
             subprocess.run(
-                ["git", "worktree", "remove", "--force", str(tree)], cwd=ROOT, check=False, capture_output=True
+                ["git", "worktree", "remove", "--force", str(tree)],
+                cwd=ROOT,
+                env=_checkout_env(),
+                check=False,
+                capture_output=True,
             )
     return report(results)
 

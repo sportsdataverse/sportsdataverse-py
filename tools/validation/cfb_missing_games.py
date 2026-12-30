@@ -300,6 +300,21 @@ def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
     _require(last in (4, 5) and summary["status"] == "STATUS_FINAL", "unexpected period or status")
     periods = ["1", "2", "3", "4", "1OT"][:last]
     (competition,) = espn["header"]["competitions"]
+    if "id" in competition and _integer(competition["id"]) != game:
+        flags.add("competition_identity")
+    if "status" in competition:
+        status = competition["status"]
+        kind = status.get("type") if isinstance(status, dict) else None
+        if not isinstance(kind, dict) or kind.get("completed") is not True or kind.get("state") != "post":
+            flags.add("unconfirmed_final")
+        if not isinstance(status, dict) or type(status.get("period")) is not int or status["period"] != last:
+            flags.add("final_period")
+    if any(
+        "espn_game_id" in row and _integer(row["espn_game_id"]) != game
+        for records in tables.values()
+        for row in records
+    ):
+        flags.add("crosswalk_game")
     competitors = competition["competitors"]
     boxes = espn["boxscore"]["teams"]
     _require(len(competitors) == len(boxes) == 2, "incorrect ESPN side count")
@@ -324,6 +339,9 @@ def _compare(summary: Row, espn: Row, tables: dict[str, list[Row]]) -> Row:
         (competitor,) = [t for t in competitors if t["homeAway"] == side]
         (box,) = [t for t in boxes if t["homeAway"] == side]
         score = _integer(summary[side + "_score"])
+        other = _integer(summary["away_score" if side == "home" else "home_score"])
+        if score == other or ("winner" in competitor and competitor["winner"] is not (score > other)):
+            flags.add("final_winner")
         if (
             competitor["team"]["id"] != box["team"]["id"]
             or competitor["team"]["displayName"] != summary[side + "_team"]

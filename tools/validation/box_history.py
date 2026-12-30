@@ -68,13 +68,33 @@ def _recurring(ledgers: Iterable[set[tuple[str, ...]]]) -> list[dict]:
     ][:20]
 
 
+def _inventory(archive: zipfile.ZipFile, sources: dict, *, legacy: bool = False) -> None:
+    """Match the complete run to its graded levels before any ledger updates."""
+    entries = archive.infolist()
+    names = {info.filename for info in entries}
+    if len(names) != len(entries) or sum(i.file_size for i in entries) > 256_000_000:
+        raise ValueError("duplicate or oversized discrepancy archive")
+    if any(info.orig_filename != info.filename or "/" in info.filename or chr(92) in info.filename for info in entries):
+        raise ValueError("invalid discrepancy member path")
+    expected: set[str] = set()
+    for name, source in sources.items():
+        levels = source.get("levels", {})
+        if not isinstance(levels, dict) or set(levels) - {"team", "player"}:
+            raise ValueError("unexpected discrepancy level")
+        expected.update(f"{name}-{level}.{suffix}" for level in levels for suffix in ("json", "parquet"))
+    if missing := expected - names:
+        raise KeyError(min(missing))
+    # Earlier runs did not enumerate every basketball sample in the report.
+    if not legacy and names != expected:
+        raise ValueError("unexpected discrepancy member")
+
+
 def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None, *, legacy: bool = False) -> dict:
     """Read in memory, never extract paths supplied by an artifact."""
     counts = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        names = archive.namelist()
-        if len(set(names)) != len(names) or sum(i.file_size for i in archive.infolist()) > 256_000_000:
-            raise ValueError("duplicate or oversized discrepancy archive")
+        _inventory(archive, sources, legacy=legacy)
+        pending: Ledger = {}
         for name in sources:
             levels = sources[name].get("levels", {})
             for level in ("team", "player"):
@@ -123,11 +143,14 @@ def _check_rows(raw: bytes, sources: dict, ledger: Ledger | None = None, *, lega
                     # Review identity is independent of changes to the reported
                     # values. Never combine players, teams or finding kinds.
                     valid = rows.drop_nulls(keys)
-                    ledger.setdefault(name, set()).update(
+                    pending.setdefault(name, set()).update(
                         (level, *map(str, row)) for row in valid.select(*keys, "kind", "stat").unique().iter_rows()
                     )
     if not counts:
         raise ValueError("no comparable discrepancy tables")
+    if ledger is not None:
+        for name, keys_seen in pending.items():
+            ledger.setdefault(name, set()).update(keys_seen)
     return counts
 
 

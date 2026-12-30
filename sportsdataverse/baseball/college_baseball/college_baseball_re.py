@@ -21,7 +21,7 @@ import polars as pl
 
 from sportsdataverse.baseball import college_run_expectancy as _core
 
-__all__ = ["college_baseball_state", "college_baseball_re24", "college_baseball_wpa"]
+__all__ = ["college_baseball_re24", "college_baseball_state", "college_baseball_wpa"]
 
 
 def college_baseball_state(plays: dict[str, Any]) -> pl.DataFrame:

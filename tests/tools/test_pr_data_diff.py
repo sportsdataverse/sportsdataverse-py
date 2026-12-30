@@ -1192,3 +1192,26 @@ def test_equal_gap_count_does_not_hide_reader_or_capture_changes(tmp_path, monke
     assert any("renamed/" in v for v in changes["Added captures"])
     assert any("afl.competitions" in v for v in changes["Added captures"])
     assert all(t in dd.render(report, cap=None) for t in changes)
+
+
+def test_changed_module_does_not_borrow_another_endpoints_replay(tmp_path):
+    """One real capture compares, one is one-sided, and another has no capture."""
+    plan = dd.build_plan(ROOT)
+    labels = ("afl.competitions", "espn.summary")
+    cases = [next(c for c in plan["replay_cases"] if c["parser"] == label) for label in labels]
+    actual = dd.run_cases(cases, ROOT, ROOT)
+    assert all(not item["error"] for item in actual.values())
+    missing = "espn.calendar_offseason"
+    mapped = {label: plan["mapped"][label] for label in (*labels, missing)}
+    meta = {"mapped": mapped, "uncovered": [missing]}
+    left, right = tmp_path / "base", tmp_path / "head"
+    dd.write_profile(left, {cases[0]["id"]: actual[cases[0]["id"]]}, meta)
+    dd.write_profile(right, actual, meta)
+    paths = [target.partition(":")[0].replace(".", "/") + ".py" for target in mapped.values()]
+    report = dd.diff_profiles(left, right)
+    assert report.n_compared > 0
+    assert report.compared_readers == {labels[0]}
+    message = dd.render(report, cap=None, changed_files=paths)
+    assert f"without a capture (1): `{missing}`" in message
+    assert f"planned but without comparable frames (1): `{labels[1]}`" in message
+    assert "planned but without comparable frames" not in dd.render(dd.diff_profiles(right, right), changed_files=paths)

@@ -51,9 +51,9 @@ from sportsdataverse.mbb.mbb_ncaa_team_ids import _league_data_bytes
 logger = logging.getLogger(__name__)
 
 __all__ = [
-    "mbb_team_crosswalk",
-    "mbb_schedule_crosswalk",
     "mbb_player_crosswalk",
+    "mbb_schedule_crosswalk",
+    "mbb_team_crosswalk",
 ]
 
 # ---------------------------------------------------------------------------

@@ -23,6 +23,7 @@ class Inventory:
         self.lane = lane
         self.selected: list[str] = []
         self.outcomes: dict[str, str] = {}
+        self.live_ids: list[str] | None = None
 
     @staticmethod
     def identity(nodeid: str) -> str:
@@ -39,6 +40,13 @@ class Inventory:
         if misplaced:
             raise pytest.UsageError(f"{len(misplaced)} tests outside {self.lane} partition")
         self.selected = [self.identity(item.nodeid) for item in session.items]
+        # Scheduled partitions also execute offline tests. Keep the opt-in marker
+        # separate from the lane so a capture replay cannot stand in for a live test.
+        self.live_ids = [
+            digest
+            for item, digest in zip(session.items, self.selected, strict=True)
+            if any("SDV_PY_LIVE_TESTS=1" in str(m.kwargs.get("reason", "")) for m in item.iter_markers("skipif"))
+        ]
         if len(self.selected) != len(set(self.selected)):
             raise pytest.UsageError("Duplicate live test IDs")
 
@@ -79,6 +87,7 @@ class Inventory:
                     attempt=os.getenv("GITHUB_RUN_ATTEMPT"),
                     exit_code=int(exitstatus),
                     tests=records,
+                    live_ids=self.live_ids,
                 ),
                 stream,
                 sort_keys=True,
@@ -134,11 +143,22 @@ def compare(mlb: dict, other: dict, reference: dict | None = None) -> dict:
             "selected": len(tests),
             "counts": dict(Counter(tests.values())),
         }
+        live_ids = report.get("live_ids")
+        if live_ids is not None:
+            if not isinstance(live_ids, list) or any(not isinstance(k, str) or k not in tests for k in live_ids):
+                raise ValueError(f"Invalid {label} live markers")
+            if len(live_ids) != len(set(live_ids)):
+                raise ValueError(f"Duplicate {label} live markers")
+            live_counts = Counter(tests[k] for k in live_ids)
+            summary[label + "_live_marked"] = dict(live_counts)
+            if not live_counts["passed"]:
+                succeeded = False
     summary["reference_checked"] = reference is not None
     if reference is not None:
         if (
             reference.get("lane") != "reference"
             or reference.get("revision") != mlb["revision"]
+            or any(reference.get(k) is not None and reference[k] != mlb[k] for k in ("run", "attempt"))
             or type(reference.get("exit_code")) is not int
             or reference["exit_code"] != 0
             or not isinstance(reference.get("tests"), dict)

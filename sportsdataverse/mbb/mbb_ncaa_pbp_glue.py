@@ -176,12 +176,12 @@ from sportsdataverse.mbb.mbb_ncaa_stints import (
 
 __all__ = [
     "PeekableIterator",
-    "inject_starting_lineup_into_box",
     "enrich_shot_events_with_pbp",
+    "extract_player_from_ev",
     "find_lineup",
     "find_pbp_clump",
+    "inject_starting_lineup_into_box",
     "matching_player",
-    "extract_player_from_ev",
     "right_kind_of_shot",
     "shot_value",
 ]
