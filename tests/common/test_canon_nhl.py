@@ -405,3 +405,45 @@ def test_a_game_without_a_chart_has_no_players_on_the_ice(records):
 def test_the_source_has_a_bit_of_its_own():
     bits = [row["bit"] for row in sources().values()]
     assert len(bits) == len(set(bits)) and sources()["nhl"]["bit"] == 13
+
+
+def test_switch_gap_is_unknown_until_the_next_goalie_is_observed(games, records):
+    """NJ changed goalies at the second intermission. The chart resolves 34 plays the shots alone cannot."""
+    pbp = games["2023020955"]["pbp"]
+    feed = adapter._plays(pbp)
+    no_chart = nhl_record([pbp])["hockey_events"]
+    chart = records["2023020955"]["hockey_events"]
+    first, last = [next(i for i, p in enumerate(feed) if p.raw["eventId"] == event) for event in (809, 906)]
+    assert last - first == 35
+    assert no_chart["away_goalie_key"][first] == "nhl:8482076"
+    assert no_chart["away_goalie_key"][last] == "nhl:8481033"
+    for i in range(first + 1, last):
+        assert no_chart["away_goalie_key"][i] is None
+        assert chart["away_goalie_key"][i] == ("nhl:8482076" if feed[i].period == 2 else "nhl:8481033")
+        assert chart["home_goalie_key"][i] == no_chart["home_goalie_key"][i] == "nhl:8480843"
+
+
+def test_empty_net_and_opposing_goalie_cannot_anchor_a_gap(games):
+    pbp = games["2023020955"]["pbp"]
+    feed = adapter._plays(pbp)
+    game = adapter._Game("", 24, 1, 300, {p["playerId"]: p for p in pbp["rosterSpots"]}, {})
+    shot = next(p for p in feed if p.raw["eventId"] == 809)
+    empty = next(p for p in feed if p.raw["situationCode"] == "0651")
+    # Fault injection on the captured plays: a stale id on a pulled-net play, then a wrong-team id.
+    faceoff = next(p for p in feed if p.raw["eventId"] == 51)
+    assert faceoff.kind == "faceoff"
+    assert adapter._known_goalies(game, [faceoff._replace(details=shot.details)])[1] == [None]
+    stale = empty._replace(details=shot.details)
+    wrong = shot._replace(details={**shot.details, "goalieInNetId": 8480843})
+    assert adapter._known_goalies(game, [stale, wrong])[1] == [None, None]
+    assert adapter._known_goalies(game, [shot, wrong])[1] == [8482076, 8482076]
+
+
+def test_shootout_cannot_supply_a_goalie_for_regulation(games):
+    pbp = games["2026020550"]["pbp"]
+    team, opponent = pbp["homeTeam"]["id"], pbp["awayTeam"]["id"]
+    game = adapter._Game("", team, opponent, 300, {p["playerId"]: p for p in pbp["rosterSpots"]}, {})
+    tail = adapter._plays(pbp)[-10:]
+    assert tail[0].period_type == "OT"
+    assert any(p.period_type == "SO" and p.details.get("goalieInNetId") for p in tail)
+    assert adapter._known_goalies(game, tail) == {team: [None] * len(tail), opponent: [None] * len(tail)}

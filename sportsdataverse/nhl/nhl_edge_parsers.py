@@ -483,12 +483,42 @@ def parse_edge_hardest_shots(payload: dict, return_as_pandas: bool = False) -> p
 # ---------------------------------------------------------------------------
 
 
+# Row sources observed in the detail and comparison captures.
+# Season availability describes the page even when there are fewer observations.
+_EDGE_TABLES = {
+    "hardestShots",
+    "topSkatingSpeeds",
+    "savePctg5v5Last10",
+    "savePctgLast10",
+    "skatingDistanceLast10",
+    "skatingDistanceDetails",
+    "shotSpeedDetails",
+    "shotLocationDetails",
+    "shotLocationTotals",
+    "shotLocationSummary",
+    "sogDetails",
+    "sogSummary",
+    "zoneTimeDetails",
+}
+
+
+def _edge_table(payload: dict) -> str | None:
+    """Prefer observed table keys, then more object rows. Ties retain wire order."""
+
+    def rank(key: str) -> tuple[int, int]:
+        priority = 2 if key in _EDGE_TABLES else 0 if key == "seasonsWithEdgeStats" else 1
+        return priority, sum(isinstance(row, dict) for row in payload[key])
+
+    candidates = (key for key, rows in payload.items() if isinstance(rows, list) and isinstance(_first_row(rows), dict))
+    return max(candidates, key=rank, default=None)
+
+
 def parse_edge_payload(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Generic best-effort flatten for any EDGE payload shape.
 
-    Picks the largest list of dicts inside the payload (most likely to be
-    the "interesting" row source) and flattens it; falls back to flattening
-    the payload itself as a single row.
+    Prefers known EDGE tables over unfamiliar lists and season metadata.
+    Within a group, selects the most object rows, breaking ties in input order.
+    With no row list, flattens the payload itself as a single row.
 
     Args:
         payload: Raw JSON dict from any ``nhl_edge_*`` wrapper.
@@ -500,15 +530,7 @@ def parse_edge_payload(payload: dict, return_as_pandas: bool = False) -> pl.Data
     if not payload or not isinstance(payload, dict) or _error_envelope_code(payload) is not None:
         return _empty_frame(return_as_pandas)
 
-    # Find the largest list-of-dicts to use as rows.
-    best_key = None
-    best_len = 0
-    for key, val in payload.items():
-        if isinstance(val, list) and isinstance(_first_row(val), dict):  # a leading null row too (R953-2)
-            if len(val) > best_len:
-                best_len = len(val)
-                best_key = key
-
+    best_key = _edge_table(payload)
     if best_key is not None:
         try:
             df = _json_normalize(_object_rows(payload[best_key]), sep="_")

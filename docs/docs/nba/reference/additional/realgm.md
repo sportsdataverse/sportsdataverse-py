@@ -941,7 +941,7 @@ items), so this parses the DOM rather than a `<table>`.
 
 **Returns**
 
-One row per transaction -- `date` (`polars.Date`) and `transaction` (text). Zero rows (with that schema) when no dated block parsed.
+One row per transaction -- `date` (`polars.Date`) and `transaction` (text). Zero rows (with that schema) when no dated block parsed. Missing and invalid date headings are counted separately in a warning log when blocks are skipped.
 
 | col_name | type | description |
 |---|---|---|

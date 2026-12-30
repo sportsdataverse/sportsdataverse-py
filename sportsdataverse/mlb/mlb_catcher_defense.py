@@ -125,6 +125,17 @@ def _loose_pitches(pitches: pl.DataFrame, runners: pl.DataFrame) -> pl.DataFrame
     )
 
 
+_BASES = ("on_1b", "on_2b", "on_3b")
+
+
+def _occupied(pitches: pl.DataFrame) -> pl.Expr:
+    """Only an observed runner qualifies. Some Statcast exports encode empty bases as NaN."""
+    bases = [name for name in _BASES if name in pitches.columns]
+    if not bases:
+        return pl.lit(False)
+    return pl.any_horizontal(pl.col(bases).cast(pl.Int64, strict=False).is_not_null())
+
+
 def _opportunities_from_runners(pitches: pl.DataFrame, runners: pl.DataFrame) -> pl.DataFrame:
     """Every pitch that could get past the catcher with a runner on, plus every one that did."""
     df = pitches.with_columns(
@@ -146,7 +157,7 @@ def _opportunities_from_runners(pitches: pl.DataFrame, runners: pl.DataFrame) ->
         )
     loose = _loose_pitches(df, runners).with_columns(pl.lit(True).alias("is_loose"))
     df = df.join(loose, on=[*_PA_KEY, "pitch_number"], how="left").with_columns(pl.col("is_loose").fill_null(False))
-    runner_on = pl.any_horizontal(pl.col("on_1b", "on_2b", "on_3b").is_not_null())
+    runner_on = _occupied(df)
     # A null height is an automatic ball or strike: nothing was thrown.
     thrown = pl.col("pz_norm").is_not_null() & ~pl.col("description").is_in(_CONTACT_DESCRIPTIONS).fill_null(False)
     return df.filter((runner_on & thrown) | pl.col("is_loose"))
@@ -154,20 +165,12 @@ def _opportunities_from_runners(pitches: pl.DataFrame, runners: pl.DataFrame) ->
 
 def _opportunities_from_text(pitches: pl.DataFrame) -> pl.DataFrame:
     """Pitches below the zone with a runner on, plus the few wild pitches and passed balls the pitch text tells."""
-    on_base_cols = [c for c in ("on_1b", "on_2b", "on_3b") if c in pitches.columns]
+    runner_on = _occupied(pitches)
+    is_loose = pl.lit(False)
     if "des" in pitches.columns:
-        is_loose = pl.col("des").str.contains(_WP_PB_DES_PATTERN).fill_null(False)
-    elif "events" in pitches.columns:
-        # is_in(...) on a null events value returns null in polars -- most
-        # pitches don't terminate a PA and so carry a null events, which
-        # must read as "not a WP/PB" (False), never propagate as null.
-        is_loose = pl.col("events").is_in(_WP_PB_EVENTS).fill_null(False)
-    else:
-        is_loose = pl.lit(False)
-    if on_base_cols:
-        runner_on = pl.any_horizontal([pl.col(c).is_not_null() for c in on_base_cols])
-    else:
-        runner_on = pl.lit(False)
+        is_loose = pl.col("des").cast(pl.String).str.contains(_WP_PB_DES_PATTERN).fill_null(False)
+    if "events" in pitches.columns:
+        is_loose = is_loose | pl.col("events").is_in(_WP_PB_EVENTS).fill_null(False)
     df = pitches.with_columns(is_loose.alias("is_loose"))
     return df.filter(((pl.col("pz_norm") < 0) & runner_on) | pl.col("is_loose"))
 
@@ -223,7 +226,9 @@ def mlb_catcher_blocking(
 
     Without ``runners`` the function can only read the pitch text (``des``), which tells fewer than 1 in 10 of them,
     and counts pitches below the zone with a runner on. Those values say little about a catcher (0.12 to 0.45 against
-    Savant's season boards), so the function warns.
+    Savant's season boards), so the function warns. Missing base
+    columns also warn. Only observed runners qualify, but an explicit wild pitch
+    or passed ball in the description or event still counts.
 
     Either way the expected block rate is the rate of all pitches in the same height bin, and ``blocking_runs =
     blocks_above_expected * RUN_VALUES["wp_pb"]`` (the documented fallback constant -- the narrating row's
@@ -258,7 +263,7 @@ def mlb_catcher_blocking(
         | blocking_runs | Float64 | blocks_above_expected x RUN_VALUES["wp_pb"] |
 
     Raises:
-        ValueError: If ``runners`` holds none of the games in ``pitches``.
+        ValueError: With ``runners``, if no game matches or a base column is missing.
 
     Example:
         Quick start::
@@ -282,10 +287,18 @@ def mlb_catcher_blocking(
         out = pl.DataFrame(schema=_BLOCKING_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
+    missing = [base for base in _BASES if base not in pitches.columns]
+    if runners is not None and missing:
+        raise ValueError(f"mlb_catcher_blocking: missing runner columns for runner movements {missing}")
     if runners is None:
+        coverage = (
+            f" Missing runner columns {missing}. Counting only known occupied bases and reported loose balls."
+            if missing
+            else ""
+        )
         warnings.warn(
             "mlb_catcher_blocking() without `runners` sees fewer than 1 in 10 wild pitches and passed balls. Pass "
-            "the runner movements of the same games, such as load_mlb_runners(season).",
+            "the runner movements of the same games, such as load_mlb_runners(season)." + coverage,
             UserWarning,
             stacklevel=2,
         )

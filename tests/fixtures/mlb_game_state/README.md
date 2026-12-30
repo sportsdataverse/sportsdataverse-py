@@ -122,3 +122,6 @@ narrative.
 - `savant_called_pitches.parquet`: `plate_x:Float64`, `plate_z:Float64`,
   `sz_top:Float64`, `sz_bot:Float64`, `description:Utf8`, `pitch_type:Utf8`,
   `umpire_id:Utf8`.
+
+`schedule_2024_09_30.json` is MLB's [doubleheader schedule](https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=2024-09-30&fields=dates,date,games,gamePk,gameType,gameNumber,status,codedGameState,detailedState)
+for September 30, 2024, with the fields selected by the API. Captured December 29, 2026.

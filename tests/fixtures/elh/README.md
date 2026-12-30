@@ -31,3 +31,9 @@ Keyless sources, captured 2026-10-12:
 File names follow the capture tool's slug rule (the path template, `/` -> `__`, braces and
 `.json` dropped; `/` -> `list`). Everything is public data that hokej.cz's pages read anonymously; nothing is
 edited out.
+
+Additional full overtime capture on 2026-12-30 UTC, separate from the date above.
+`full/events_2928324.json` is the unchanged [events feed](https://s3-eu-west-1.amazonaws.com/hokej.cz/visualization/events/2928324.json)
+for HC Kometa Brno vs HC Škoda Plzeň on 2026-10-11 (1–2, 62 minutes).
+The match ID comes from `full/scoreboard__date.json`. SHA-256
+`614af36872b4c196a845e27f9c20b67903329872ba5175fa259564f61575ada3`.

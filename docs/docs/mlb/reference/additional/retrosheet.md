@@ -495,6 +495,8 @@ Load Retrosheet's game logs: 161 fields per major-league game since 1871, with b
 
 The logs are the only Retrosheet table with the results of games from 1876 to 1894. They are read from the Chadwick
 Baseball Bureau's copy of Retrosheet's files. A season's log holds its regular season; `kind` has the rest.
+For regular logs a 404 on both filename variants warns once per batch with the missing seasons.
+Other transfer failures and mismatched log years raise instead of returning incomplete results.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org".

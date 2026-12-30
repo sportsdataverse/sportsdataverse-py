@@ -45,3 +45,21 @@ def test_identity_lookup_keeps_the_team_of_the_latest_game():
     assert lookup["7"]["team_id"] == 2 and lookup["7"]["team_display_name"] == "New"
     assert lookup["8"]["team_id"] == 6  # same date: the later row in frame order
     assert build_nba_player_identity_lookup(box.drop("game_date"))["7"]["team_id"] == 3  # frame order
+
+
+def test_shortened_stats_keep_explicit_gaps_and_category_identity():
+    from sportsdataverse.nba.nba_season_producers import helper_nba_player_season_stats
+
+    with gzip.open(FIX / "nba_player_season_stats_3945274.json.gz") as fh:
+        payload = json.load(fh)
+    complete = helper_nba_player_season_stats(payload, season=2025, athlete_id=3945274)
+    cat = next(c for c in payload["categories"] if c["name"] == "averages")
+    entry = next(row for row in cat["statistics"] if row.get("teamSlug") == "2024-25 Totals")
+    assert cat["names"][-1] == "avgPoints" and entry["stats"][-1] == "28.2"
+    entry["stats"].pop()
+    entry["stats"][1] = None
+    partial = helper_nba_player_season_stats(payload, season=2025, athlete_id=3945274)
+    affected = (pl.col("category") == "averages") & pl.col("stat_name").is_in(["gamesStarted", "avgPoints"])
+    assert partial.drop("display_value", "value").equals(complete.drop("display_value", "value"))
+    assert partial.filter(~affected).equals(complete.filter(~affected))
+    assert partial.filter(affected).select("display_value", "value").rows() == [(None, None), (None, None)]

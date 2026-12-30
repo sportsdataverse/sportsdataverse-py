@@ -897,7 +897,7 @@ def _merge_rosters(
         }
 
     # Fox players ESPN didn't list
-    fox_only = [f for f in fox if f.get("person_key") and f["person_key"] not in espn_keys]
+    fox_only = [f for f in fox if f.get("person_key") not in espn_keys]
     pairs: list[tuple[Mapping[str, Any] | None, Mapping[str, Any] | None]] = [
         (e, fox_by.get(e["person_key"]) if e.get("person_key") else None) for e in espn
     ]
@@ -906,11 +906,12 @@ def _merge_rosters(
     anchors = [
         {**e, "jersey_key": f["jersey_key"]}
         if e and f and not e.get("jersey_key") and f.get("jersey_key")
-        else (e or f)
+        else (e or f or {})
         for e, f in pairs
     ]
-    ys = _match_yahoo([a for a in anchors if a is not None], yahoo)
-    out = [row(e, f, y) for (e, f), y in zip(pairs, ys)]
+    # Unmatched players still occupy a slot. Filtering anchors would shift every later ID.
+    ys = _match_yahoo(anchors, yahoo)
+    out = [row(e, f, y) for (e, f), y in zip(pairs, ys, strict=True)]
     matched = {id(y) for y in ys if y is not None}
     out += [row(None, None, y) for y in yahoo if id(y) not in matched]  # Yahoo players neither ESPN nor Fox listed
     return out

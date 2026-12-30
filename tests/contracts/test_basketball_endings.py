@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.validation.basketball_endings import review
+from tools.validation.basketball_endings import _period_issues, review
 
 
 def _game(game: int) -> dict:
@@ -66,3 +66,99 @@ def test_repeated_known_player_blocks_corroboration():
     assert result["player_totals"] == result["header"]
     assert "duplicate_player" in result["findings"]
     assert not result["corroborated_stale_marker"]
+
+
+@pytest.mark.parametrize("corruption", ["winner", "id"])
+def test_header_identity_survives_neither_a_second_winner_nor_a_substituted_team(corruption):
+    raw = _game(400833423)
+    home, away = raw["header"]["competitions"][0]["competitors"]
+    if corruption == "winner":
+        away["winner"] = home["winner"]
+    else:
+        away["team"]["id"] = home["team"]["id"]
+    result = review(raw, 400833423)
+    assert "team_identity" in result["findings"]
+    assert not result["corroborated_stale_marker"]
+
+
+@pytest.mark.parametrize(
+    ("corruption", "finding"),
+    [
+        ("points", "shooting_line"),
+        ("attempt", "shot_totals"),
+        ("bounds", "shooting_line"),
+        ("partial", "shooting_line"),
+    ],
+)
+def test_matching_point_totals_cannot_clear_bad_shooting(corruption, finding):
+    raw = _game(400833423)
+    box = raw["boxscore"]["players"][0]["statistics"][0]
+    first, second = [row["stats"] for row in box["athletes"] if row["didNotPlay"] is False][:2]
+    if corruption == "points":
+        first[1], second[1] = str(int(first[1]) - 1), str(int(second[1]) + 1)
+    elif corruption == "attempt":
+        first[2] = "3-7"
+    elif corruption == "bounds":
+        first[3] = "1-6"  # Two made twos, no remaining attempts.
+    else:
+        first[3] = ""
+    result = review(raw, 400833423)
+    assert result["player_totals"] == result["header"]
+    assert finding in result["findings"]
+    assert not result["corroborated_stale_marker"]
+
+
+def test_extra_time_requires_a_tie_at_each_boundary_even_if_final_points_agree():
+    raw = _game(400926737)
+    team = raw["header"]["competitions"][0]["competitors"][0]
+    third, fourth = team["linescores"][2:]
+    third["displayValue"], fourth["displayValue"] = fourth["displayValue"], third["displayValue"]
+    result = review(raw, 400926737)
+    assert result["player_totals"] == result["header"] == [80, 76]
+    assert {"period_scoring", "overtime_boundary"} <= set(result["findings"])
+    assert not result["corroborated_stale_marker"]
+
+
+def test_wbb_period_evidence_includes_all_four_quarters():
+    root = Path(__file__).parents[1] / "basketball" / "fixtures" / "ncaa_parity"
+    raw = json.loads(gzip.decompress((root / "espn_wbb_401906979.json.gz").read_bytes()))
+    home, away = raw["header"]["competitions"][0]["competitors"]
+    plays = raw["plays"]
+    assert _period_issues(plays, (home, away), 4) == []
+    home["linescores"].pop()
+    assert "period_totals" in _period_issues(plays, (home, away), 4)
+
+
+@pytest.mark.parametrize(
+    ("field", "defect", "finding"),
+    [
+        ("clock", "19:55", "period_clock"),
+        ("clock", "0:60", "period_clock"),
+        ("period", 3, "period_order"),
+        ("period", True, "period_order"),
+    ],
+)
+def test_invalid_clock_or_period_cannot_be_hidden_by_a_clean_ending(field, defect, finding):
+    raw = _game(400833423)
+    home, away = raw["header"]["competitions"][0]["competitors"]
+    raw["plays"][1][field]["displayValue" if field == "clock" else "number"] = defect
+    assert finding in _period_issues(raw["plays"], (home, away), 2)
+
+
+@pytest.mark.parametrize("field", ["scoreValue", "team"])
+def test_scoring_credits_are_checked_by_period_and_side(field):
+    raw = _game(400833423)
+    home, away = raw["header"]["competitions"][0]["competitors"]
+    play = raw["plays"][0]
+    play[field] = True if field == "scoreValue" else away["team"]
+    issues = _period_issues(raw["plays"], (home, away), 2)
+    assert "period_scoring" in issues
+    if field == "scoreValue":
+        assert "scoring_credit" in issues
+
+
+def test_unknown_clock_is_not_a_zero_clock():
+    raw = _game(400833423)
+    home, away = raw["header"]["competitions"][0]["competitors"]
+    del raw["plays"][-1]["clock"]
+    assert "period_clock" in _period_issues(raw["plays"], (home, away), 2)
