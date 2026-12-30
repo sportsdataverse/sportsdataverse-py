@@ -90,7 +90,8 @@ def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
     )
     down, distance = _typed(df, "start.down", pl.Int64), _typed(df, "start.distance", pl.Int64)
     share = down.replace_strict(SUCCESS_SHARE, default=None, return_dtype=pl.Float64)
-    kept = ~flag("turnover_vec")  # an interception or lost fumble never succeeds, nor does its return touchdown
+    # an interception or lost fumble never succeeds, nor does its return touchdown; a lost fumble can keep the type Rush
+    kept = ~flag("turnover_vec") & ~flag("pos_fumble_lost")
     success = kept & ((yards >= share * distance).fill_null(False) | flag("touchdown"))
     explosive = kept & (
         (rush & (yards >= EXPLOSIVE_RUSH_YARDS)) | (passed & (yards >= EXPLOSIVE_PASS_YARDS))

@@ -314,7 +314,7 @@ tal.sort("talent_rank").head(10)
 
 ### cfb_simulations {#cfb_simulations}
 
-`cfb_simulations(games: 'FrameLike', teams: 'FrameLike', compute_results: 'ComputeResultsFn | None' = None, *, simulations: 'int' = 10000, playoff_seeds: 'int' = 12, tiebreaker_depth: 'str' = 'SOS', sim_include: 'str' = 'POST', rankings: 'FrameLike | RankingsFn | None' = None, tiebreaker_data: 'dict[str, FrameLike] | None' = None, seed: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | Any]'`
+`cfb_simulations(games: 'FrameLike', teams: 'FrameLike', compute_results: 'ComputeResultsFn | None' = None, *, simulations: 'int' = 10000, playoff_seeds: 'int | None' = None, tiebreaker_depth: 'str' = 'SOS', sim_include: 'str' = 'POST', rankings: 'FrameLike | RankingsFn | None' = None, tiebreaker_data: 'dict[str, FrameLike] | None' = None, seed: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | Any]'`
 
 Simulate college football seasons (nflseedR-style week loop).
 
@@ -332,7 +332,7 @@ CFB simplification.
 | `teams` | `FrameLike` |  | Team table (`team`, `conference`, plus the optional `sportsdataverse.cfb.cfb_standings` columns). |
 | `compute_results` | `ComputeResultsFn \| None` | `None` | Results generator with the signature `fn(teams, games, week_num, **kwargs) -> {"teams": ..., "games": ...}` filling `result` for that week's unplayed games only. Defaults to `cfb_compute_results` (dynamic ELO). |
 | `simulations` | `int` | `10000` | Number of simulated seasons (sequential, no chunking). |
-| `playoff_seeds` | `int` | `12` | CFP field size passed to `cfb_playoff_seeds`. |
+| `playoff_seeds` | `int \| None` | `None` | CFP field size passed to `cfb_playoff_seeds`. The default (`None`) follows a `season`-keyed input's season: 24 from 2027, else 12. |
 | `tiebreaker_depth` | `str` | `'SOS'` | nflseedR depth ladder (`RANDOM` < `PRE-SOV` < `SOS` < `POINTS`) used by every standings computation. |
 | `sim_include` | `str` | `'POST'` | How deep to simulate: `"REG"` (regular season only), `"CONF"` (+ conference championships) or `"POST"` (+ CFP bracket, default). |
 | `rankings` | `FrameLike \| RankingsFn \| None` | `None` | Optional committee rankings (`team`, `rank`) forwarded to `cfb_playoff_seeds`; with a `sim` column (1 to `simulations`) each simulation is seeded from its own rows. Or a function `fn(standings, games, teams)` that returns such a frame from each simulation's results before the bracket, e.g. `cfb_committee_rankings` with its ratings bound. When None, seeding falls back to the per-sim standings ordering (documented in `cfb_playoff_seeds`). |

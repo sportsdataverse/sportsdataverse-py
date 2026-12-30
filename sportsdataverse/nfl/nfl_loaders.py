@@ -1561,6 +1561,9 @@ def load_nfl_ftn_charting(seasons: List[int], return_as_pandas: bool = False) ->
 def load_nfl_trades(return_as_pandas: bool = False) -> pl.DataFrame | _pd.DataFrame:
     """Load NFL trades data
 
+    The file is nflverse's, and it can lag: on December 30, 2026 its newest trade was from April 17, 2026. ESPN's
+    transactions (``espn_nfl_transactions``) list later ones as text, without player ids or the picks as columns.
+
     Args:
         return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
 

@@ -998,7 +998,11 @@ def _finish_attribution(play_df: pl.DataFrame, temporary_flags: set[str]) -> pl.
 
 
 def refine_play_types_post_attribution(
-    play_df: pl.DataFrame, *, normalplay: Sequence[str], end_change_vec: Sequence[str]
+    play_df: pl.DataFrame,
+    *,
+    normalplay: Sequence[str],
+    end_change_vec: Sequence[str],
+    lost_on_downs: pl.Expr | None = None,
 ) -> pl.DataFrame:
     """Correct two play-type labels that need the post-attribution turnover signal.
 
@@ -1025,7 +1029,8 @@ def refine_play_types_post_attribution(
     ``type.text in end_change_vec`` *live*, so they self-heal; the box-score turnover
     totals are ESPN-sourced and unaffected. The recompute mirrors
     ``__add_play_category_flags`` (``downs_turnover`` and ``pos_score_diff_end``) and is
-    idempotent for unrelabeled rows.
+    idempotent for unrelabeled rows. ``lost_on_downs`` (college) names the failed fourth downs
+    the yardage alone does not show.
     """
     opp = ["Fumble Recovery (Opponent)", "Fumble Recovery (Opponent) Touchdown"]
     play_df = play_df.with_columns(
@@ -1062,7 +1067,7 @@ def refine_play_types_post_attribution(
             .and_(pl.col("penalty_1st_conv") == False),
         )
         .then(True)
-        .otherwise(False),
+        .otherwise(pl.lit(False) if lost_on_downs is None else lost_on_downs),
     )
     play_df = play_df.with_columns(
         pos_score_diff_end=pl.when(
