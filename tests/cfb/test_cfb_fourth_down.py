@@ -681,3 +681,20 @@ def test_fd_model_explicit_dir_is_read_as_given(monkeypatch, tmp_path) -> None:
 
     monkeypatch.setenv("SDV_PY_CFB_MODEL_DIR", str(tmp_path))
     assert fd._fd_model_cache_path() == tmp_path / "fd_model.ubj"
+
+
+def test_kneel_out_limits_on_the_2023_slice():
+    from sportsdataverse.cfb.cfb_fourth_down import _end_game_clamp
+
+    plays = pl.read_csv(CFB4TH_SLICE, schema_overrides={"game_id": pl.Utf8, "id": pl.Utf8})
+    wp = plays["cfb4th_go_wp"].to_numpy()
+    margin = plays["pos_score_diff_start"].to_numpy()
+    seconds = plays["start.adj_TimeSecsRem"].to_numpy()
+    period = plays["period"].to_numpy()
+    timeouts = plays["start.defPosTeamTimeouts"].to_numpy()
+    limits = np.select([timeouts == 0, timeouts == 1, timeouts == 2], [120, 80, 40], default=-np.inf)
+    clamped = (margin > 0) & (period == 4) & (seconds < limits)
+    assert clamped.any() and not clamped.all()
+    for value in (0.0, 1.0):
+        actual = _end_game_clamp(wp, margin, seconds, period, timeouts, value=value)
+        np.testing.assert_array_equal(actual, np.where(clamped, value, wp))

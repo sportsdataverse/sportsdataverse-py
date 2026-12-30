@@ -25,20 +25,20 @@ from sportsdataverse.cfb.cfb_ncaa_pbp import (
 
 _Row = dict[str, Any]
 _Pair = tuple[int, int]
-_QTR_MARKER_RE = re.compile(r"start of (\d)(?:st|nd|rd|th) quarter", re.I)
+_QTR_MARKER_RE = re.compile(r"start\s+of\s+(\d)(?:st|nd|rd|th)\s+quarter", re.IGNORECASE)
 # Pages through 2021 print overtime snaps after ONE "Start of OT quarter" line for the whole
 # overtime (sometimes riding an "End of game" line), not one per overtime period.
-_OT_MARKER_RE = re.compile(r"start of ot quarter", re.I)
+_OT_MARKER_RE = re.compile(r"start\s+of\s+ot\s+quarter", re.IGNORECASE)
 # Row types that are not a snap (None: a line the parser cannot classify, such as "Change of
 # possession, ..."): a drive holding only these (the empty drive a page opens after the last
 # overtime possession) is not an overtime possession.
 _NON_SNAP_TYPES = frozenset({None, "unknown", "drive_start", "period_marker", "timeout", "coin_toss"})
-_END_OF_GAME_RE = re.compile(r"end of game", re.I)
+_END_OF_GAME_RE = re.compile(r"end\s+of\s+game", re.IGNORECASE)
 # a printed clock: "..., clock 00:07." or the 2024 pages' leading "(00:44) ..." (a row printing
 # both, "(00:03) ... GOOD, clock 00:00.", ends at the trailing one)
-_PRINTED_CLOCK_RE = re.compile(r"clock (\d+):(\d+)|^\((\d+):(\d+)\)", re.I)
+_PRINTED_CLOCK_RE = re.compile(r"clock\s+(\d+):(\d+)|^\((\d+):(\d+)\)", re.IGNORECASE)
 #: a try attempted on the touchdown's own row, made or not ("..., TOUCHDOWN. X kick attempt failed.")
-_TRY_ON_ROW_RE = re.compile(r"touchdown.*\b(?:kick|pass|run|rush) attempt\b", re.I)
+_TRY_ON_ROW_RE = re.compile(r"touchdown.*\b(?:kick|pass|run|rush)\s+attempt\b", re.IGNORECASE)
 
 
 def _exact_side(token: str | None, codes: list[str]) -> tuple[str, int] | None:
@@ -493,7 +493,7 @@ class GameClock:
         # quarter's 15:00), and a drive that straddles the break keeps the drives tab's
         # starting quarter -- so the marker, not the drive, sets the period from there on.
         # ``drive_period`` only moves the period FORWARD (a page can print quarter 0).
-        qm = _QTR_MARKER_RE.search(text.lower())
+        qm = _QTR_MARKER_RE.search(text)
         if qm:
             self.marker_period = int(qm.group(1))
         period = max(game.drive_period.get(r["drive_number"]) or 0, self.marker_period)

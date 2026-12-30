@@ -1321,3 +1321,46 @@ def test_declined_fouls_come_from_the_parsers_flag_and_fall_back_to_the_text():
     assert zeroed["penalty_declined"].sum() == 0
     old = to_cfbfastr(fouls.drop("penalty_declined", "penalty_offset"), season=2025)
     assert old["penalty_declined"].sum() > 0
+
+
+def test_unusual_spacing_does_not_hide_the_quarter_or_printed_clock() -> None:
+    from sportsdataverse.cfb._ncaa_game import _PRINTED_CLOCK_RE, _QTR_MARKER_RE
+
+    df = _bundle_frame("6386512")
+    markers = df.filter(pl.col("play_text").str.contains(r"(?i)start of [234]"))
+    assert markers.height == 3
+    for row in markers.iter_rows(named=True):
+        text = row["play_text"].upper().replace(" ", "\u00a0 ")
+        quarter = _QTR_MARKER_RE.search(text)
+        clock = _PRINTED_CLOCK_RE.search(text)
+        assert quarter and int(quarter.group(1)) == row["period"]
+        assert clock and int(clock.group(1)) == row["clock.minutes"]
+        assert int(clock.group(2)) == row["clock.seconds"]
+
+
+@pytest.mark.parametrize(
+    ("cid", "player", "team", "returns"),
+    [
+        ("1735539", "Malik McGue", "ETSU", [-1, 19, 10, 1]),
+        ("1737981", "Terry Williams", "UT Martin", [23, -3, 65]),
+        ("230304", "Je Ryan Butler", "South Dakota St.", [5, -5]),
+        ("6386493", "Jairus Mack", "Western Ky.", [1]),
+        ("6386574", "Joshua Porter", "South Fla.", [-1, 1, 14]),
+        ("6396796", "Malcolm Simmons", "Auburn", [1, -1, 6, 3]),
+    ],
+)
+def test_punt_returns_match_the_ncaa_spots(cid, player, team, returns):
+    """Read independently from the catch and end spots, before any penalty walk-off."""
+    df = _frame(cid)
+    fielded = df.filter(pl.col("punt_returner_player_name") == player)
+    # Fair catches name the same player but never credit return yards.
+    assert fielded.filter("punt_fair_catch")["yds_punt_return"].is_null().all()
+    assert fielded.filter(~pl.col("punt_fair_catch"))["yds_punt_return"].to_list() == returns
+    received = df.filter(pl.col("def_pos_team") == team)
+    assert received["yds_punt_return"].sum() == sum(returns)
+
+
+def test_interception_return_can_lose_yards():
+    # Jeffery Brewer intercepted at SU-ETSU10 and finished at SU-ETSU5.
+    picks = _frame("1735539").filter(pl.col("interception_player_name") == "Jeffery Brewer")
+    assert picks["yds_int_return"].to_list() == [-5]

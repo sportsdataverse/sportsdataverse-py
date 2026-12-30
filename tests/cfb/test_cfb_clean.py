@@ -138,3 +138,10 @@ def test_catch_that_ends_in_a_safety_is_a_completion(
 def test_text_patterns_match_the_espn_processor(here: str, there: str) -> None:
     """Both cleaners port the same R patterns: a fix to one has to reach the other."""
     assert getattr(cfb_clean, here) == getattr(cfb_pbp, there)
+
+
+def test_missing_original_types_fall_back_to_the_feed(plays: pl.DataFrame, cleaned: pl.DataFrame) -> None:
+    without = plays.drop("orig_play_type")
+    partial = plays.with_columns(orig_play_type=pl.when(pl.int_range(pl.len()) % 2 == 0).then(pl.col("orig_play_type")))
+    for frame in (without, partial):
+        assert clean_cfb_pbp(frame).select(cleaned.columns).equals(cleaned)
