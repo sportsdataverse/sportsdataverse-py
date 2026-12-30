@@ -1,4 +1,4 @@
-"""Pitcher-side references independent of the legacy sign regression checks."""
+"""Pitcher-side references for Stuff+ and Command+, season by season."""
 
 import polars as pl
 import pytest

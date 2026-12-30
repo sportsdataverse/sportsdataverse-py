@@ -124,7 +124,8 @@ shell); no other public source surfaced verifiable real Stuff+ numbers in plain 
 session. Rather than fabricate a "published leaderboard sample" (which would violate the repo's
 "validate against real captures, never synthetic" rule under a misleading label), **this fixture
 and the corresponding third oracle leg (Task 2.4 §b, Spearman vs published rank) are deferred**.
-The old negated-rate tests check compatibility. The signed pitcher gate is
+The oracle tests in `tests/mlb/` compare with the published rate as it stands and are strict
+expected failures for both bundled models (issue #1894). The command-line form of the gate is
 `python -m tools.models.mlb_pitching.pitcher_reference`. It exits 1 for the
 current incumbents. Both miss their unchanged signed floors on the 42 joined
 2024 fixture arsenals. Separate checks establish the sign with a real walk,
