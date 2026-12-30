@@ -5639,7 +5639,7 @@ def _misfiled_snaps(plays: pl.DataFrame, boxscore: object) -> dict[int, int]:
     return found
 
 
-def _refiled_snap(rows: list[dict], i: int, side: int) -> dict[str, int | None]:
+def _refiled_snap(rows: list[dict], i: int, side: int, found: dict[int, int]) -> dict[str, int | None]:
     """The start and end of a snap that *side* took, from a row ESPN read from the other goal line.
 
     ``yardsToEndzone`` counts from the wrong goal, so it is turned round. Not so where ESPN had the
@@ -5660,11 +5660,15 @@ def _refiled_snap(rows: list[dict], i: int, side: int) -> dict[str, int | None]:
         ),
         {},
     )
+    # the next snap by the offense that took it, which may be misfiled as well
+    j, after = next(((j, r) for j, r in enumerate(rows[i + 1 :], i + 1) if r["start.down"] in (1, 2, 3, 4)), (i, {}))
+    taker = found.get(j, after["start.team.id"]) if after else None
     text = row["text"] or ""
-    lost = re.search(r"(?i)intercept|fumbl", text) or (
-        down == 4 and not re.search(r"(?i)1st down|touchdown| td\b", text)
-    )
-    spot, end = (None if row[c] is None else 100 - row[c] for c in ("start.yardsToEndzone", "end.yardsToEndzone"))
+    lost = re.search(r"(?i)intercept", text) or (re.search(r"(?i)fumbl", text) and taker != side)
+    lost = lost or (down == 4 and not re.search(r"(?i)1st down|touchdown| td\b", text))
+    spot, end = row["start.yardsToEndzone"], row["end.yardsToEndzone"]
+    spot = None if spot is None else 100 - spot
+    end = end if end is None or end < 0 else 100 - end  # -1 is a spot ESPN does not have
     out = {"end.team.id": row["end.team.id"], "end.yardsToEndzone": row["end.yardsToEndzone"]}
     if row["end.team.id"] == row["start.team.id"] and not lost:
         out = {"end.team.id": side, "end.yardsToEndzone": end}
@@ -5677,9 +5681,8 @@ def _refiled_snap(rows: list[dict], i: int, side: int) -> dict[str, int | None]:
             if stop == spot:
                 out["end.yardsToEndzone"] = left  # an incompletion ends where it started
             spot = left
-    after = next((r for r in rows[i + 1 :] if r["start.down"] in (1, 2, 3, 4)), {})
     took_over = bool(before) and before["start.team.id"] != side
-    if took_over and after.get("start.team.id") == side and after["start.down"] < 3 and down != 1:
+    if took_over and taker == side and after["start.down"] < 3 and down != 1:
         down, distance = 1, 0
     if distance == 0 and down is not None and spot is not None:
         needed, start = before.get("start.distance"), before.get("start.yardsToEndzone")
@@ -5700,7 +5703,7 @@ def _restore_snap_side(plays: pl.DataFrame, boxscore: object) -> pl.DataFrame:
     fields += ["end.team.id", "end.yardsToEndzone"]
     rows = plays.select("text", "period.number", *(pl.col(c).cast(pl.Int64, strict=False) for c in fields)).to_dicts()
     for i, side in found.items():  # in order: a run of misfiled snaps reads the ones already put right
-        rows[i] |= _refiled_snap(rows, i, side)
+        rows[i] |= _refiled_snap(rows, i, side, found)
     fixed = pl.from_dicts([{c: r[c] for c in fields} for r in rows], schema=dict.fromkeys(fields, pl.Int64))
     hit = pl.int_range(pl.len()).is_in(list(found))
     return plays.with_columns(

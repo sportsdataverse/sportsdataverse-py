@@ -1,12 +1,13 @@
-"""Snaps ESPN starts with the team that did not have the ball (NM-1041), on five real games."""
+"""Snaps ESPN starts with the team that did not have the ball (NM-1041), on six real games."""
 
 import gzip
 import json
 from pathlib import Path
 
+import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _box_sides, _misfiled_snaps, _prepare_plays
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _box_sides, _misfiled_snaps, _prepare_plays, _refiled_snap
 
 # the injected line is a placeholder; test_default_odds_warn asserts the warning
 pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
@@ -72,3 +73,28 @@ def test_a_sentence_with_the_wrong_player_moves_nothing():
     ]
     assert len(wrong) == 6
     assert _misfiled_snaps(rows, summary["boxscore"]) == {}
+
+
+def test_the_first_of_two_misfiled_snaps_after_a_takeover_is_first_down(plays):
+    """ESPN files Boston College's first snap after a punt, and its next one, as Wake Forest's 4th & 1 and 1st & 10."""
+    (row,) = [r for r in plays(312740103) if (r["text"] or "").endswith("to the BC 38 for a 1ST down.")]
+    assert row["start.pos_team.id"] == 103
+    assert [row[c] for c in STATE] == [1, 10, 58, 62]
+
+
+def test_the_end_of_a_refiled_snap_follows_who_kept_the_ball():
+    """Texas's 14:52 snap in 401236017, with ESPN's "no spot" marker and with a fumble in its sentence."""
+    rows = _prepare_plays(_summary(401236017)["drives"])
+    fields = ["start.team.id", "end.team.id", "start.distance", "start.yardsToEndzone", "end.yardsToEndzone"]
+    rows = rows.select(
+        "text", "period.number", "clock.displayValue", "start.down", *(pl.col(c).cast(pl.Int64) for c in fields)
+    )
+    rows = rows.to_dicts()
+    (i,) = [k for k, r in enumerate(rows) if (r["period.number"], r["clock.displayValue"]) == (4, "14:52")]
+    taken = _refiled_snap(rows, i, 197, {i: 197, i + 1: 197})
+    assert (taken["end.team.id"], taken["end.yardsToEndzone"]) == (197, 78)
+    kept = [r | {"text": r["text"] + " fumbled, recovered by OKST"} if k == i else r for k, r in enumerate(rows)]
+    assert _refiled_snap(kept, i, 197, {i: 197, i + 1: 197})["end.team.id"] == 197
+    assert _refiled_snap(kept, i, 197, {i: 197})["end.team.id"] == rows[i]["end.team.id"]  # the other team's snap next
+    unknown = [r | {"end.yardsToEndzone": -1} if k == i else r for k, r in enumerate(rows)]
+    assert _refiled_snap(unknown, i, 197, {i: 197, i + 1: 197})["end.yardsToEndzone"] == -1
