@@ -1,5 +1,6 @@
 """Exercise the local release gate with captured ESPN rows and damaged copies."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -88,3 +89,51 @@ def test_shared_missing_side_even_with_matching_game_ids(bundle, tmp_path):
     assert (
         pl.read_parquet(tmp_path / "out/lost-keys.parquet").rows() == data.select("game_id", "team_id").head(1).rows()
     )
+
+
+def test_candidate_and_baseline_findings_are_compared_as_multisets(bundle, tmp_path):
+    data, args = bundle
+    bad = data.head(1).with_columns(team_id=pl.lit(None, dtype=data.schema["team_id"]))
+    pl.concat([data, bad, bad]).write_parquet(tmp_path / "baseline")
+    pl.concat([data, bad]).with_columns(team_score=pl.col("team_score") + 1).write_parquet(tmp_path / "candidate")
+    assert main(args) == 1
+    out = tmp_path / "out"
+    receipt = json.loads((out / "manifest.json").read_bytes())
+    assert receipt["finding_changes"] == {"introduced": data.height, "retained": 1, "disappeared": 1}
+    assert receipt["findings"]["readback"]["difference"] == data.height
+    assert receipt["outputs"] == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in out.glob("*.parquet")}
+    invalid = pl.read_parquet(out / "finding-changes.parquet").filter(kind="invalid_rebuilt_key")
+    assert invalid.select("baseline", "candidate").rows() == [(2, 1)]
+
+
+def test_readback_bytes_and_semantics_are_distinct(bundle, tmp_path):
+    data, args = bundle
+    data.reverse().write_parquet(tmp_path / "readback")
+    assert main(args) == 1
+    receipt = json.loads((tmp_path / "out/manifest.json").read_bytes())
+    assert receipt["controls"] == ["readback_mismatch"]
+    assert not receipt["findings"]["readback"]
+    assert not any(receipt["finding_changes"].values())
+
+
+def test_release_checks_independent_participation_and_team_sums(bundle, tmp_path):
+    teams, args = bundle
+    players = (
+        pl.read_parquet(FIX / "mbb_player_box.parquet")
+        .filter(~pl.col("did_not_play"))
+        .select("game_id", "team_id", player_id=pl.col("athlete_id"), team_score=pl.col("points"))
+    )
+    roster = players.select("game_id", "team_id", "player_id")
+    roster.write_parquet(tmp_path / "roster")
+    teams.write_parquet(tmp_path / "teams")
+    for name in ("baseline", "candidate", "readback", "official"):
+        players.slice(1).write_parquet(tmp_path / name)
+    args.extend(["--player", "--expected-keys", str(tmp_path / "roster"), "--team-totals", str(tmp_path / "teams")])
+    assert main(args) == 1
+    result = json.loads((tmp_path / "out/manifest.json").read_bytes())
+    assert result["inputs"]["expected_keys"]["rows"] == players.height
+    assert result["inputs"]["team_totals"]["rows"] == teams.height
+    for source in ("baseline", "candidate", "readback"):
+        assert result["findings"][source]["missing_rebuilt_participant"] == 1
+        assert result["findings"][source]["unverified_rebuilt_sum"] == 1
+    assert main([*args, "--team-totals", str(tmp_path / "roster"), "--out", str(tmp_path / "other")]) == 2

@@ -39,6 +39,8 @@ class _Comparison(TypedDict):
     inputs: dict[str, _Input]
     controls: list[str]
     readback_checked: bool
+    finding_changes: dict[str, int]
+    outputs: dict[str, str]
     findings: dict[str, dict[str, int]]
     status: Literal["review", "clean"]
 
@@ -62,8 +64,7 @@ def _read(path: Path) -> tuple[pl.DataFrame, _Input]:
 
 def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, _Input]]:
     names = ["candidate", "baseline", "official", "finals"]
-    if args.readback:
-        names.append("readback")
+    names.extend(name for name in ("readback", "expected_keys", "team_totals") if getattr(args, name, None))
     frames = {}
     inputs = {}
     seen: list[Path] = []
@@ -74,6 +75,25 @@ def _load(args: argparse.Namespace) -> tuple[dict[str, pl.DataFrame], dict[str, 
         seen.append(path)
         frames[name], inputs[name] = _read(path)
     return frames, inputs
+
+
+def _changes(issues: dict[str, pl.DataFrame]) -> pl.DataFrame:
+    """Compare multisets of full findings, including repeated invalid rows and null IDs."""
+    old, new = issues["baseline"], issues["candidate"]
+    fields = old.columns
+    combined = pl.concat(
+        [
+            old.with_columns(baseline=pl.lit(1), candidate=pl.lit(0)),
+            new.with_columns(baseline=pl.lit(0), candidate=pl.lit(1)),
+        ],
+        how="vertical_relaxed",
+    )
+    grouped = combined.group_by(fields).agg(pl.col("baseline", "candidate").cast(pl.Int64).sum())
+    return grouped.with_columns(
+        retained=pl.min_horizontal("baseline", "candidate"),
+        introduced=(pl.col("candidate") - pl.col("baseline")).clip(lower_bound=0),
+        disappeared=(pl.col("baseline") - pl.col("candidate")).clip(lower_bound=0),
+    ).sort(fields)
 
 
 def _compare(args: argparse.Namespace) -> _Comparison:
@@ -90,10 +110,24 @@ def _compare(args: argparse.Namespace) -> _Comparison:
             args.stats,
             player=args.player,
             expected=frames["finals"],
+            expected_keys=frames.get("expected_keys"),
+            team_totals=frames.get("team_totals"),
         )
         for name in ("baseline", "candidate")
     }
+    changes = _changes(issues)
+    if "readback" in frames:
+        issues["readback"] = audit(
+            frames["readback"],
+            frames["candidate"],
+            args.stats,
+            player=args.player,
+            expected=frames["finals"],
+            expected_keys=frames.get("expected_keys"),
+            team_totals=frames.get("team_totals"),
+        )
     args.out.mkdir(parents=True, exist_ok=False)
+    changes.write_parquet(args.out / "finding-changes.parquet")
     keys = ["game_id", "team_id"] + (["player_id"] if args.player else [])
     # Dropping the same player from both sources is invisible to a plain
     # candidate/official join. Preserve every disappearing baseline key.
@@ -109,6 +143,8 @@ def _compare(args: argparse.Namespace) -> _Comparison:
     counts = {name: save(args.out / f"{name}.parquet", rows) for name, rows in issues.items()}
     return {
         "version": 1,
+        "finding_changes": {k: int(changes[k].sum()) for k in ("introduced", "retained", "disappeared")},
+        "outputs": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(args.out.glob("*.parquet"))},
         "dataset": args.dataset,
         "level": "player" if args.player else "team",
         "stats": args.stats,
@@ -119,7 +155,7 @@ def _compare(args: argparse.Namespace) -> _Comparison:
         "controls": controls,
         "readback_checked": args.readback is not None,
         "findings": counts,
-        "status": "review" if controls or counts["candidate"] else "clean",
+        "status": "review" if controls or counts["candidate"] or counts.get("readback") else "clean",
     }
 
 
@@ -128,6 +164,8 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("baseline", "candidate", "official", "finals", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--readback", type=Path)
+    parser.add_argument("--expected-keys", type=Path, help="Independent list of game, team and any player IDs")
+    parser.add_argument("--team-totals", type=Path, help="Independent team totals for additive player counts")
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--producer", type=_revision, required=True)
     parser.add_argument("--library", type=_revision, required=True)
