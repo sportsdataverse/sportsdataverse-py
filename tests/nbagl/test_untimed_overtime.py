@@ -307,6 +307,9 @@ def test_clutch_time_is_unknown_in_a_fourth_quarter_without_a_clock() -> None:
     assert fourth.filter(pl.col("unknown").is_not_null())["known"].sum() == 0  # False: the score was not close
     rest = both.filter(pl.col("period") != 4)
     assert rest["known"].to_list() == rest["unknown"].to_list()
+    late = blind.filter(pl.col("period") > 1)  # a frame without the first quarter, which tells quarters from halves
+    context = v3_possession_context(late, build_possessions(late)).filter(period=4)
+    assert context["is_clutch"].null_count() == fourth["unknown"].null_count()
 
 
 def _with_real_clock(payload: dict[str, Any]) -> dict[str, Any]:

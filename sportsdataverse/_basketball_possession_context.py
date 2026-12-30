@@ -396,23 +396,20 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     unknown = pl.col("shot_family").is_null() & pl.col("_dist").is_null()
     heave = pl.when(~late).then(False).when(late.is_null() | unknown).then(None).otherwise(far)
     margin = (pl.col("_home_score") - pl.col("_away_score")).forward_fill().shift(1).over(**_over()).fill_null(0)
+    close = margin.abs() <= CLUTCH_MARGIN
     clutch = (
         (pl.col("_period") >= pl.col("_reg_periods"))
         & ((pl.col("_sec") <= CLUTCH_SECONDS) | pl.col("_untimed"))
-        & (margin.abs() <= CLUTCH_MARGIN)
-    ).fill_null(False)
-    # a whole overtime is clutch time, but only the last minutes of a quarter are: unknown where it has no clock
-    clutch = (
-        pl.when(clutch & pl.col("_untimed") & (pl.col("_period") == pl.col("_reg_periods")))
-        .then(None)
-        .otherwise(clutch)
+        & close
     )
+    # a whole overtime is clutch time, but only the last minutes of a fourth quarter are: unknown without a clock
+    unknown_clutch = pl.col("_untimed") & (pl.col("_period") == 4) & close
     return ev.with_columns(
         putback.alias("is_putback"),
         and_one.alias("is_and_one"),
         and_one_ft.alias("_and_one_ft"),
         heave.alias("is_end_period_heave"),
-        clutch.alias("is_clutch"),
+        pl.when(~unknown_clutch.fill_null(False)).then(clutch.fill_null(False)).alias("is_clutch"),
     ).drop("_ft_after_make")
 
 
