@@ -459,3 +459,37 @@ def test_json_summary_retains_partial_evidence_without_overwriting_it(tmp_path, 
     assert table["official"] == data.height and table["rebuilt"] == data.height - 1
     qa.review(tmp_path, "ESPN nba", "team", data, data, ["team_score"])
     assert box_audit_summary.main(args) == 2 and report.read_bytes() == saved
+
+
+def test_offline_digest_and_inventory_before_summary(tmp_path, monkeypatch):
+    import zipfile
+
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(box_audit_summary, "SOURCES", {})
+    monkeypatch.setattr(box_audit_summary, "ESPN_BASKETBALL", ("ESPN nba",))
+    folder = tmp_path / "tables"
+    folder.mkdir()
+    for level in ("team", "player"):
+        data = pl.read_parquet(FIX / f"nba_{level}_box.parquet")
+        if level == "player":
+            data = data.with_columns(player_id=pl.col("athlete_id"))
+        qa.review(folder, "ESPN nba", level, data.slice(1), data, ["team_score"])
+    path = tmp_path / "weekly.zip"
+    with zipfile.ZipFile(path, "w") as bundle:
+        for table in folder.iterdir():
+            bundle.write(table, table.name)
+    report = tmp_path / "report.json"
+    base = [str(path), "--require-complete", "--fail-on-findings", "--json-out", str(report)]
+    assert box_audit_summary.main(base) == 2
+    base.append("--archive-sha256")
+    for wrong in ("", "a" * 64, "zz"):
+        assert box_audit_summary.main([*base, wrong]) == 2
+        assert not report.exists()
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert box_audit_summary.main([*base, digest.upper()]) == 1
+    result = json.loads(report.read_bytes())
+    assert result["archive_sha256"] == digest and result["complete"] and result["checked"] == 2
+    with zipfile.ZipFile(path, "a") as bundle:
+        bundle.writestr("nested/foo", b"")
+    assert box_audit_summary.main([str(path), "--archive-sha256", hashlib.sha256(path.read_bytes()).hexdigest()]) == 2
+    assert not (tmp_path / "nested").exists()
