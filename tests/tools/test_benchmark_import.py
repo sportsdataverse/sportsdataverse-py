@@ -53,6 +53,19 @@ def test_fresh_process_checks_real_load_and_rejects_parity_drift() -> None:
         with pytest.raises(ValueError, match="benchmark"):
             _decode_sample(json.dumps({**sample, key: value}).encode())
 
+    for key, value in (
+        ("mbb_rows", None),
+        ("mbb_rows", sample["parity"]["mbb_rows"] - 1),
+        ("eager_names", True),
+        ("discovery_sha256", ""),
+        ("team_box", "z" * 64),
+        ("package_handlers", [None]),
+        ("polars_config", []),
+    ):
+        damaged = {**sample, "parity": {**sample["parity"], key: value}}
+        with pytest.raises(ValueError, match="benchmark"):
+            _decode_sample(json.dumps(damaged).encode())
+
     changed = sample.copy()
     changed["parity"] = {**sample["parity"], "discovery_sha256": ""}
     with pytest.raises(RuntimeError, match="Parity differs"):

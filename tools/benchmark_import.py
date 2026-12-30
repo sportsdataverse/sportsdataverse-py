@@ -11,6 +11,7 @@ import hashlib
 import json
 import logging
 import platform
+import re
 import statistics
 import subprocess
 import sys
@@ -18,11 +19,15 @@ import time
 from importlib import metadata
 from io import BytesIO
 from pathlib import Path
-from typing import TypedDict, cast
+from typing import TYPE_CHECKING, TypedDict, cast
+
+if TYPE_CHECKING:
+    import polars as pl
 
 
 _FIXTURES = Path(__file__).resolve().parents[1] / "tests"
 _MBB = _FIXTURES / "fixtures/espn/basketball_pbp/release_mbb_2024_401574445.parquet"
+_MBB_ROWS = 284
 _PWHL = _FIXTURES / "contracts/fixtures/raw_captures/pwhl_schedule_master.parquet"
 _URL = (
     "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
@@ -84,6 +89,24 @@ def _peak_bytes() -> int:
     return int(size if sys.platform == "darwin" else size * 1024)
 
 
+def _verify_captures(plays: pl.DataFrame) -> pl.Series:
+    import polars as pl
+
+    captured = pl.read_parquet(_MBB)
+    if (
+        plays.height != _MBB_ROWS
+        or plays.select(captured.columns).schema != captured.schema
+        or not plays.select(captured.columns).equals(captured)
+        or plays["game_id"].unique().to_list() != [401574445]
+        or not plays["play_id"].equals(plays["id"])
+    ):
+        raise RuntimeError("Captured MBB game changed")
+    urls = pl.read_parquet(_PWHL, columns=["game_json_url"])["game_json_url"]
+    if urls.dtype != pl.String or urls.str.len_chars().sum() != 34408 or urls.null_count() != 155:
+        raise RuntimeError("Polars did not read the captured arrow.r.vctrs values as strings")
+    return urls
+
+
 def _probe(target: Path) -> Sample:
     """Run once in an isolated child. Keep validation and discovery outside both timers."""
     if "sportsdataverse" in sys.modules:
@@ -126,18 +149,7 @@ def _probe(target: Path) -> Sample:
 
     import polars as pl
 
-    captured = pl.read_parquet(_MBB)
-    if (
-        plays.height != 284
-        or plays.select(captured.columns).schema != captured.schema
-        or not plays.select(captured.columns).equals(captured)
-        or plays["game_id"].unique().to_list() != [401574445]
-        or not plays["play_id"].equals(plays["id"])
-    ):
-        raise RuntimeError("Captured MBB game changed")
-    urls = pl.read_parquet(_PWHL, columns=["game_json_url"])["game_json_url"]
-    if urls.dtype != pl.String or urls.str.len_chars().sum() != 34408 or urls.null_count() != 155:
-        raise RuntimeError("Polars did not read the captured arrow.r.vctrs values as strings")
+    urls = _verify_captures(plays)
     functions = sdv.list_functions()
     if "load_mbb_pbp" not in functions["mbb"]:
         raise RuntimeError("Public loader missing from discovery")
@@ -172,6 +184,24 @@ def _probe(target: Path) -> Sample:
     }
 
 
+def _check_parity(parity: object) -> None:
+    """Reject damaged evidence even when the report contains just one run."""
+    if not isinstance(parity, dict) or parity.keys() != _Parity.__required_keys__:
+        raise ValueError("Incomplete benchmark parity evidence")
+    for key in ("eager_sha256", "discovery_sha256", "pwhl_urls_sha256", "team_box", "mbb_sha256"):
+        value = parity[key]
+        if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value):
+            raise ValueError(f"Invalid benchmark digest: {key}")
+    for key in ("eager_names", "mbb_rows"):
+        if type(parity[key]) is not int or parity[key] <= 0:
+            raise ValueError(f"Invalid benchmark count: {key}")
+    if parity["mbb_rows"] != _MBB_ROWS or not isinstance(parity["polars_config"], dict):
+        raise ValueError("Invalid benchmark capture or Polars configuration")
+    handlers = parity["package_handlers"]
+    if not isinstance(handlers, list) or not handlers or not all(isinstance(name, str) for name in handlers):
+        raise ValueError("Invalid benchmark package handlers")
+
+
 def _decode_sample(output: bytes) -> Sample:
     """Validate the isolated child's measurements before aggregating any runs."""
     try:
@@ -187,9 +217,7 @@ def _decode_sample(output: bytes) -> Sample:
     for key in ("peak_rss_bytes", "imported_modules"):
         if type(sample[key]) is not int or sample[key] <= 0:
             raise ValueError(f"Invalid benchmark count: {key}")
-    parity = sample["parity"]
-    if not isinstance(parity, dict) or parity.keys() != _Parity.__required_keys__:
-        raise ValueError("Incomplete benchmark parity evidence")
+    _check_parity(sample["parity"])
     return cast(Sample, sample)
 
 
