@@ -21,7 +21,7 @@ from sportsdataverse.hockeytech import hockeytech_api
 from sportsdataverse.hockeytech._analytics import _corsi_with_toi, corsi_fenwick_on_ice, player_toi
 from sportsdataverse.hockeytech._parsers import parse_shifts
 
-__all__ = ["pwhl_game_shifts", "pwhl_player_toi", "pwhl_game_corsi"]
+__all__ = ["pwhl_game_corsi", "pwhl_game_shifts", "pwhl_player_toi"]
 
 _LG = "pwhl"
 

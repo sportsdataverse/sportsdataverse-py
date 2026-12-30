@@ -46,11 +46,11 @@ if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
 
 __all__ = [
     "HERHOOPSTATS",
-    "herhoopstats_login",
     "has_herhoopstats_login",
-    "herhoopstats_teams",
-    "herhoopstats_team_stats",
+    "herhoopstats_login",
     "herhoopstats_team_roster",
+    "herhoopstats_team_stats",
+    "herhoopstats_teams",
 ]
 
 HERHOOPSTATS = SubscriptionSite(
