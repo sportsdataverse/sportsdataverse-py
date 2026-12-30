@@ -195,7 +195,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mlb_win_expectancy](additional/models-and-calculators.md#mlb_win_expectancy) | Home win expectancy before each plate appearance, between two equal teams. |
 | [mlb_win_probability_added](additional/models-and-calculators.md#mlb_win_probability_added) | Per-play win-probability-added from a `mlb_win_expectancy` frame. |
 | [pbp_base_out_states](additional/models-and-calculators.md#pbp_base_out_states) | Reconstruct pre-play base-out state from statsapi play-by-play. |
-| [pearson_corr](additional/models-and-calculators.md#pearson_corr) | Pearson correlation coefficient between two 1-D arrays. |
+| [pearson_corr](additional/models-and-calculators-2.md#pearson_corr) | Pearson correlation coefficient between two 1-D arrays. |
 | [prop_over_prob](additional/models-and-calculators-2.md#prop_over_prob) | P(realized count > line) under a Poisson(expected) model. |
 | [run_value](additional/models-and-calculators-2.md#run_value) | Run value of a single event: `re[after] - re[before] + runs_on_play`. |
 | [spearman_corr](additional/models-and-calculators-2.md#spearman_corr) | Spearman rank correlation between two arrays. |

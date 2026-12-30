@@ -120,6 +120,7 @@ Real single-game ESPN Core v2 `.../plays` captures, one per league. Captured
 | `college_softball_game_plays.json` | 401873598 | 59 | away 4, home 5 | 7-inning game (regulation confirmed: max `period.number` observed == 7). |
 | `college_baseball_game_plays_regular_season.json` | 401748961 | 112 | see the test | A regular-season game (2025), whose rows give the state BEFORE each play; the two captures above are tournament games, whose rows give it after. Captured 2026-12-27 from the Core v2 `.../plays?limit=1000` route, trimmed to the `Play Result` and `Start Batter/Pitcher` rows and the fields the reconstruction reads (athlete links dropped). |
 | `college_softball_game_plays_regular_season.json` | 401747287 | 85 | see the test | Same, softball (2025). |
+| `college_softball_game_plays_run_rule.json` | 401747692 | 55 | 12 | Same, softball (Kentucky at Arkansas, 2025): Arkansas led 10-2 with two outs in the bottom of the 5th and the run-ahead rule ended the game there. Captured 2026-12-30. |
 | `college_baseball_summary.json` | 401874444 | — | — | Site v2 summary capture for the same game; not currently consumed by the RE24/WPA port (state reconstruction only needs `game_plays`). |
 | `college_softball_summary.json` | 401873598 | — | — | Same, softball. |
 

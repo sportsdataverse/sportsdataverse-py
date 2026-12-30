@@ -353,3 +353,34 @@ def test_regular_season_rows_are_the_state_before_the_play(league, n_plays, runs
     )
     assert state["runs_after"].max() == runs
     assert int((state["runs_after"] - state["runs_before"]).sum()) == runs
+
+
+def _run_rule_game() -> pl.DataFrame:
+    """Arkansas 10, Kentucky 2: the run-ahead rule stopped it with two out in the bottom of the 5th."""
+    with open("tests/fixtures/league_ports/college_softball_game_plays_run_rule.json") as f:
+        return college_baseball_state(json.load(f), league="college_softball")
+
+
+def test_run_rule_drops_every_bottom_half_the_rule_can_end():
+    """Six of the game's 55 plate appearances came in the bottom of the 5th, which stopped at two outs."""
+    state = _run_rule_game()
+    bottom_fifth = (pl.col("inning") == 5) & (pl.col("half") == "bottom")
+    assert (state.height, state.filter(bottom_fifth).height) == (55, 6)
+    assert state.filter(bottom_fifth)["outs"].to_list()[-1] == 2
+
+    dropped = college_baseball_re24(league="college_softball", state=state, run_rule=True)
+
+    assert dropped["n"].sum() == 49
+    assert dropped.equals(college_baseball_re24(league="college_softball", state=state.filter(~bottom_fifth)))
+
+
+def test_run_rule_is_off_by_default():
+    state = _run_rule_game()
+    default = college_baseball_re24(league="college_softball", state=state)
+    assert default["n"].sum() == 55
+    assert default.equals(college_baseball_re24(league="college_softball", state=state, run_rule=False))
+
+
+def test_run_rule_needs_a_rule_every_conference_plays():
+    with pytest.raises(ValueError, match="run-ahead rule"):
+        college_baseball_re24(league="college_baseball", run_rule=True)

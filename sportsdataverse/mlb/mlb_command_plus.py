@@ -198,6 +198,13 @@ def mlb_command_plus(
     "+"-scale constants, so 100 still means a league-average regular-season
     pitch. The location and count inputs need no per-pull baseline.
 
+    Warning: the bundled model fails its own skill check on one season of
+    three. Its scores should rise with Savant's run value per 100 pitches,
+    which is also better for the pitcher when higher. The rank correlation is
+    -0.06 on 42 held-out 2024 arsenals, where at least +0.04 is required, then
+    +0.07 in 2025 and +0.17 in 2026. Treat Command+ as a weak signal: see
+    `issue #1894 <https://github.com/sportsdataverse/sportsdataverse-py/issues/1894>`_.
+
     Args:
         pitches: Output of :func:`sportsdataverse.mlb.mlb_pitch_features.pitch_features`
             (needs ``plate_x_abs``, ``plate_z_norm``, ``in_zone``,
