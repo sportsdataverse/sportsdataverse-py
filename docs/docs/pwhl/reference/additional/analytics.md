@@ -279,12 +279,9 @@ Which games are forecast:
   still to be played; between two of a kind, one with a date beats one without, then the later row is used.
 * The regular season and the playoffs, not the preseason. "If necessary" playoff games are forecast too.
 
-Every game uses the same ratings, however far off it is. They are built from the published play-by-play, so a game
-counts once that day's files are out. A team with no game yet this season has no rating, so its games come back
-with null forecasts.
-
-The league does not mark neutral-site games. They are forecast with the home edge, as in the published table,
-unless `schedule` has a Boolean `neutral_site` column.
+Every game uses the same ratings, built from the published play-by-play, so a game counts once that day's files are
+out. A team with no game yet this season has no rating, and its forecasts are null. The league does not mark
+neutral-site games: they get the home edge, unless `schedule` has a Boolean `neutral_site` column.
 
 **Parameters**
 
@@ -332,7 +329,6 @@ One row per game, in date order. A zero-row frame with the same columns when not
 
 ```python
 from sportsdataverse.pwhl import pwhl_upcoming_predictions
-
 games = pwhl_upcoming_predictions()
 print(games.select("game_date", "home_team", "away_team", "home_win_prob"))
 

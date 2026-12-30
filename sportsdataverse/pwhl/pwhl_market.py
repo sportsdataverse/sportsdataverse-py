@@ -256,12 +256,9 @@ def pwhl_upcoming_predictions(
       still to be played; between two of a kind, one with a date beats one without, then the later row is used.
     * The regular season and the playoffs, not the preseason. "If necessary" playoff games are forecast too.
 
-    Every game uses the same ratings, however far off it is. They are built from the published play-by-play, so a game
-    counts once that day's files are out. A team with no game yet this season has no rating, so its games come back
-    with null forecasts.
-
-    The league does not mark neutral-site games. They are forecast with the home edge, as in the published table,
-    unless ``schedule`` has a Boolean ``neutral_site`` column.
+    Every game uses the same ratings, built from the published play-by-play, so a game counts once that day's files are
+    out. A team with no game yet this season has no rating, and its forecasts are null. The league does not mark
+    neutral-site games: they get the home edge, unless ``schedule`` has a Boolean ``neutral_site`` column.
 
     Args:
         season: Season as an END year (2027 = the 2026-27 season, ``>= 2024``). Defaults to the newest regular season.
@@ -297,8 +294,7 @@ def pwhl_upcoming_predictions(
         |exp_away_reg_goals |Float64|
 
     Warns:
-        UserWarning: Games were left out because their status is not one listed above, or because they have no date.
-            The message names the statuses and the game ids.
+        UserWarning: Games were left out because their status is not one listed above, or they have no date.
 
     Raises:
         ValueError: The league lists no such season, or no ``game_date`` in ``schedule`` holds a full date (the
@@ -310,7 +306,6 @@ def pwhl_upcoming_predictions(
         Quick start::
 
             from sportsdataverse.pwhl import pwhl_upcoming_predictions
-
             games = pwhl_upcoming_predictions()
             print(games.select("game_date", "home_team", "away_team", "home_win_prob"))
 
@@ -334,27 +329,29 @@ def pwhl_upcoming_predictions(
 
     listed = _season_schedule(season) if schedule is None else schedule
     games = _games_to_forecast(listed, as_of_date, include_played)
-    if games.height:
-        if ratings is None:
-            from sportsdataverse.pwhl.pwhl_team_ratings import pwhl_team_ratings
-
-            # This season alone, as the published table is built: adding last season changes the shot model's fit,
-            # and with it every forecast.
-            ratings = pwhl_team_ratings(season, as_of_date=as_of_date)
-        if "season" in ratings.columns:
-            ratings = ratings.filter(pl.col("season") == season)
-        games = _rated_names(games, ratings, season)
-        preds = pwhl_predict_games(games.select("game_id", "home_team", "away_team", "neutral_site"), ratings)
-        out = (
-            games.select("game_id", "game_date", "home_team", "away_team", "neutral_site")
-            .join(preds.drop("home_team", "away_team", "neutral_site"), on="game_id", how="left")
-            .with_columns(season=pl.lit(season), as_of_date=pl.lit(as_of_date))
-            .select(pl.col(c).cast(t) for c, t in _UPCOMING_SCHEMA.items())
-            .sort("game_date", "game_id")
-        )
-    else:
-        out = pl.DataFrame(schema=_UPCOMING_SCHEMA)
+    out = _forecast(games, ratings, season, as_of_date) if games.height else pl.DataFrame(schema=_UPCOMING_SCHEMA)
     return _pandas_ids(out) if return_as_pandas else out
+
+
+def _forecast(games: pl.DataFrame, ratings: pl.DataFrame | None, season: int, as_of_date: _dt.date) -> pl.DataFrame:
+    """The forecasts of ``games``, in the published table's columns, with the ratings built here when not given."""
+    if ratings is None:
+        from sportsdataverse.pwhl.pwhl_team_ratings import pwhl_team_ratings
+
+        # This season alone, as the published table is built: adding last season changes the shot model's fit,
+        # and with it every forecast.
+        ratings = pwhl_team_ratings(season, as_of_date=as_of_date)
+    if "season" in ratings.columns:
+        ratings = ratings.filter(pl.col("season") == season)
+    games = _rated_names(games, ratings, season)
+    preds = pwhl_predict_games(games.select("game_id", "home_team", "away_team", "neutral_site"), ratings)
+    return (
+        games.select("game_id", "game_date", "home_team", "away_team", "neutral_site")
+        .join(preds.drop("home_team", "away_team", "neutral_site"), on="game_id", how="left")
+        .with_columns(season=pl.lit(season), as_of_date=pl.lit(as_of_date))
+        .select(pl.col(c).cast(t) for c, t in _UPCOMING_SCHEMA.items())
+        .sort("game_date", "game_id")
+    )
 
 
 def _games_to_forecast(schedule: pl.DataFrame, as_of_date: _dt.date, include_played: bool) -> pl.DataFrame:
