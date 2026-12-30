@@ -883,6 +883,8 @@ def load_pwhl_pbp(seasons, return_as_pandas: bool = False):
         |goalie_out_id               |Int64   |
         |goalie_out_first            |String  |
         |goalie_out_last             |String  |
+        |home_win_prob               |Float64 |
+        |away_win_prob               |Float64 |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2024.

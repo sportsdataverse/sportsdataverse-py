@@ -6247,16 +6247,6 @@ load_cfb_player_aliases:
 - name: evidence
   type: String
 load_cfb_player_box:
-- name: stat_1
-  type: String
-- name: stat_2
-  type: String
-- name: stat_3
-  type: String
-- name: stat_4
-  type: String
-- name: stat_5
-  type: String
 - name: category
   type: String
 - name: athlete_id
@@ -33790,6 +33780,10 @@ load_pwhl_pbp:
   type: String
 - name: goalie_out_last
   type: String
+- name: home_win_prob
+  type: Float64
+- name: away_win_prob
+  type: Float64
 load_pwhl_penalty_summary:
 - name: game_id
   type: Int64

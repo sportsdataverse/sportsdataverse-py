@@ -138,6 +138,15 @@ def parse_squiggle_teams(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`TEAMS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import squiggle_teams
+            from sportsdataverse.australian_football.squiggle_parsers import parse_squiggle_teams
+
+            df = parse_squiggle_teams(squiggle_teams(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "teams"), TEAMS, return_as_pandas)
 
@@ -151,6 +160,15 @@ def parse_squiggle_games(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`GAMES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import squiggle_games
+            from sportsdataverse.australian_football.squiggle_parsers import parse_squiggle_games
+
+            df = parse_squiggle_games(squiggle_games(round=1, season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "games"), GAMES, return_as_pandas)
 
@@ -164,6 +182,15 @@ def parse_squiggle_sources(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`SOURCES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import squiggle_sources
+            from sportsdataverse.australian_football.squiggle_parsers import parse_squiggle_sources
+
+            df = parse_squiggle_sources(squiggle_sources(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "sources"), SOURCES, return_as_pandas)
 
@@ -177,6 +204,15 @@ def parse_squiggle_tips(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`TIPS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import squiggle_tips
+            from sportsdataverse.australian_football.squiggle_parsers import parse_squiggle_tips
+
+            df = parse_squiggle_tips(squiggle_tips(round=1, season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "tips"), TIPS, return_as_pandas)
 
@@ -190,6 +226,15 @@ def parse_squiggle_standings(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import squiggle_standings
+            from sportsdataverse.australian_football.squiggle_parsers import parse_squiggle_standings
+
+            df = parse_squiggle_standings(squiggle_standings(round=3, season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table([{**request_of(raw), **row} for row in nodes(raw, "standings")], STANDINGS, return_as_pandas)
 
@@ -203,6 +248,15 @@ def parse_squiggle_projected_ladder(raw: Any, return_as_pandas: bool = False) ->
 
     Returns:
         A frame with :data:`PROJECTED_LADDER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import squiggle_projected_ladder
+            from sportsdataverse.australian_football.squiggle_parsers import parse_squiggle_projected_ladder
+
+            df = parse_squiggle_projected_ladder(squiggle_projected_ladder(round=3, season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "ladder"), PROJECTED_LADDER, return_as_pandas)
 
@@ -216,5 +270,14 @@ def parse_squiggle_power_rankings(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`POWER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.australian_football import squiggle_power_rankings
+            from sportsdataverse.australian_football.squiggle_parsers import parse_squiggle_power_rankings
+
+            df = parse_squiggle_power_rankings(squiggle_power_rankings(round=3, season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "power"), POWER, return_as_pandas)

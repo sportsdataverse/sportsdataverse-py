@@ -1,9 +1,9 @@
 {
   "tag": "cfb_model_artifacts",
   "repo": "sportsdataverse/sportsdataverse-data",
-  "captured": "2026-12-15",
+  "captured": "2026-12-30",
   "model_version": "2026.12.12",
-  "generated": "2026-12-15",
+  "generated": "2026-12-30",
   "assets": {
     "cfb_cp_model.card.json": {
       "sha256": "0a22fa5fe8274e25efd91c2689a081715418ec0dff00256969e0ebd8a9384610",
@@ -483,8 +483,8 @@
       "card": "pgwp_model.card.json"
     },
     "punt_distribution.parquet": {
-      "sha256": "cc768a79587c85955f9deafbe47d63d6fdf25884e21e82534af51ce8ed7dd037",
-      "bytes": 29677
+      "sha256": "beb26279e283fa75a7dcc4da7a8856f12b5dff48804b1f75ff7f2099d28148af",
+      "bytes": 54456
     },
     "qbr_model.card.json": {
       "sha256": "e25cc56fc260ba1f6d77db9208b467f0882c94f90f22b5ed8c4d9bfdb88ebf44",

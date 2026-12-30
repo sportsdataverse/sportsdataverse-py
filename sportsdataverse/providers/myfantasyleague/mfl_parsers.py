@@ -440,6 +440,15 @@ def parse_mfl_league(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`LEAGUE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_league
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_league
+
+            df = parse_mfl_league(mfl_league(league_id="54040", season=2020, return_parsed=False))
+            print(df.shape)
     """
     league = at(raw, "league")
     return table([{**league, **_of_league(raw)}] if isinstance(league, dict) else [], LEAGUE, return_as_pandas)
@@ -454,6 +463,15 @@ def parse_mfl_franchises(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`FRANCHISES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_franchises
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_franchises
+
+            df = parse_mfl_franchises(mfl_franchises(league_id="54040", season=2020, return_parsed=False))
+            print(df.shape)
     """
     names = {d.get("id"): d.get("name") for d in nodes(raw, "league.divisions.division")}
     rows = [
@@ -472,6 +490,15 @@ def parse_mfl_rules(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
 
     Returns:
         A frame with :data:`RULES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_rules
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_rules
+
+            df = parse_mfl_rules(mfl_rules(league_id="54040", season=2020, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**rule, **_of_league(raw), "positions": group.get("positions")}
@@ -490,6 +517,15 @@ def parse_mfl_all_rules(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`ALL_RULES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_all_rules
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_all_rules
+
+            df = parse_mfl_all_rules(mfl_all_rules(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "allRules.rule"), ALL_RULES, return_as_pandas)
 
@@ -503,6 +539,15 @@ def parse_mfl_rosters(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`ROSTERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_rosters
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_rosters
+
+            df = parse_mfl_rosters(mfl_rosters(league_id="54040", season=2020, week=3, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**player, **_of_league(raw), "franchise_id": team.get("id"), "week": team.get("week")}
@@ -521,6 +566,16 @@ def parse_mfl_free_agents(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`FREE_AGENTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_free_agents
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_free_agents
+
+            raw = mfl_free_agents(league_id="54040", position="TE", season=2020, return_parsed=False)
+            df = parse_mfl_free_agents(raw)
+            print(df.shape)
     """
     rows = [
         {**player, **_of_league(raw)}
@@ -539,6 +594,15 @@ def parse_mfl_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_schedule
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_schedule
+
+            df = parse_mfl_schedule(mfl_schedule(league_id="54040", season=2020, week=3, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**side, "week": week.get("week")}
@@ -558,6 +622,15 @@ def parse_mfl_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_standings
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_standings
+
+            df = parse_mfl_standings(mfl_standings(league_id="54040", season=2020, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**row, **_of_league(raw), "place": place}
@@ -575,6 +648,16 @@ def parse_mfl_weekly_results(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`WEEKLY_RESULTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_weekly_results
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_weekly_results
+
+            raw = mfl_weekly_results(league_id="54040", season=2020, week=3, return_parsed=False)
+            df = parse_mfl_weekly_results(raw)
+            print(df.shape)
     """
     return table(_week_sides(raw, "weeklyResults"), WEEKLY_RESULTS, return_as_pandas)
 
@@ -588,6 +671,16 @@ def parse_mfl_weekly_players(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`WEEKLY_PLAYERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_weekly_players
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_weekly_players
+
+            raw = mfl_weekly_players(league_id="54040", season=2020, week=3, return_parsed=False)
+            df = parse_mfl_weekly_players(raw)
+            print(df.shape)
     """
     # A franchise with two games in the week is listed in both, with the same players.
     teams = {str(side.get("id")): side for side in _week_sides(raw, "weeklyResults")}
@@ -608,6 +701,15 @@ def parse_mfl_live_scoring(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`LIVE_SCORING` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_live_scoring
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_live_scoring
+
+            df = parse_mfl_live_scoring(mfl_live_scoring(league_id="54040", season=2020, week=3, return_parsed=False))
+            print(df.shape)
     """
     return table(_week_sides(raw, "liveScoring"), LIVE_SCORING, return_as_pandas)
 
@@ -621,6 +723,16 @@ def parse_mfl_player_scores(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`PLAYER_SCORES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_player_scores
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_player_scores
+
+            raw = mfl_player_scores(league_id="54040", limit=5, season=2020, week=3, return_parsed=False)
+            df = parse_mfl_player_scores(raw)
+            print(df.shape)
     """
     rows = [{**row, **_of_league(raw)} for row in nodes(raw, "playerScores.playerScore")]
     return table(rows, PLAYER_SCORES, return_as_pandas)
@@ -635,6 +747,16 @@ def parse_mfl_projected_scores(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`PROJECTED_SCORES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_projected_scores
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_projected_scores
+
+            raw = mfl_projected_scores(league_id="54040", limit=5, season=2020, week=3, return_parsed=False)
+            df = parse_mfl_projected_scores(raw)
+            print(df.shape)
     """
     week = at(raw, "projectedScores.week")
     rows = [{**row, **_of_league(raw), "week": week} for row in nodes(raw, "projectedScores.playerScore")]
@@ -650,6 +772,15 @@ def parse_mfl_draft_results(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`DRAFT_RESULTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_draft_results
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_draft_results
+
+            df = parse_mfl_draft_results(mfl_draft_results(league_id="54040", season=2020, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**pick, **_of_league(raw), "unit": unit.get("unit"), "overall": number}
@@ -668,6 +799,16 @@ def parse_mfl_future_draft_picks(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`FUTURE_DRAFT_PICKS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_future_draft_picks
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_future_draft_picks
+
+            raw = mfl_future_draft_picks(league_id="54040", season=2020, return_parsed=False)
+            df = parse_mfl_future_draft_picks(raw)
+            print(df.shape)
     """
     rows = [
         {**pick, **_of_league(raw), "franchise_id": team.get("id")}
@@ -686,6 +827,15 @@ def parse_mfl_transactions(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`TRANSACTIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_transactions
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_transactions
+
+            df = parse_mfl_transactions(mfl_transactions(league_id="54040", season=2020, week=3, return_parsed=False))
+            print(df.shape)
     """
     rows = [{**row, **_of_league(raw)} for row in nodes(raw, "transactions.transaction")]
     return table(rows, TRANSACTIONS, return_as_pandas)
@@ -700,6 +850,15 @@ def parse_mfl_trade_bait(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`TRADE_BAIT` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_trade_bait
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_trade_bait
+
+            df = parse_mfl_trade_bait(mfl_trade_bait(league_id="54040", season=2020, return_parsed=False))
+            print(df.shape)
     """
     rows = [{**row, **_of_league(raw)} for row in nodes(raw, "tradeBaits.tradeBait")]
     return table(rows, TRADE_BAIT, return_as_pandas)
@@ -714,6 +873,16 @@ def parse_mfl_player_roster_status(raw: Any, return_as_pandas: bool = False) -> 
 
     Returns:
         A frame with :data:`ROSTER_STATUS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_player_roster_status
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_player_roster_status
+
+            raw = mfl_player_roster_status(league_id="54040", player_id="13189,12620", season=2020, week=3, return_parsed=False)
+            df = parse_mfl_player_roster_status(raw)
+            print(df.shape)
     """
     rows = [
         {**where, **_of_league(raw), "player_id": player.get("id"), "is_free_agent": player.get("is_fa") or False}
@@ -732,6 +901,15 @@ def parse_mfl_playoff_brackets(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`PLAYOFF_BRACKETS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_playoff_brackets
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_playoff_brackets
+
+            df = parse_mfl_playoff_brackets(mfl_playoff_brackets(league_id="54040", season=2020, return_parsed=False))
+            print(df.shape)
     """
     rows = [{**row, **_of_league(raw)} for row in nodes(raw, "playoffBrackets.playoffBracket")]
     return table(rows, PLAYOFF_BRACKETS, return_as_pandas)
@@ -746,6 +924,16 @@ def parse_mfl_playoff_bracket(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`PLAYOFF_BRACKET` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_playoff_bracket
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_playoff_bracket
+
+            raw = mfl_playoff_bracket(bracket_id=1, league_id="37920", season=2020, return_parsed=False)
+            df = parse_mfl_playoff_bracket(raw)
+            print(df.shape)
     """
     bracket = at(raw, "playoffBracket.bracket_id")
     rows = [
@@ -765,6 +953,15 @@ def parse_mfl_points_allowed(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`POINTS_ALLOWED` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_points_allowed
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_points_allowed
+
+            df = parse_mfl_points_allowed(mfl_points_allowed(league_id="54040", season=2020, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**position, **_of_league(raw), "nfl_team": team.get("id")}
@@ -783,6 +980,15 @@ def parse_mfl_players(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`PLAYERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_players
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_players
+
+            df = parse_mfl_players(mfl_players(player_id="13189,0531,14836", season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "players.player"), PLAYERS, return_as_pandas)
 
@@ -796,6 +1002,15 @@ def parse_mfl_adp(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd
 
     Returns:
         A frame with :data:`ADP` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_adp
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_adp
+
+            df = parse_mfl_adp(mfl_adp(period="AUG15", season=2026, return_parsed=False))
+            print(df.shape)
     """
     shared = {
         "season": request_of(raw).get("season"),
@@ -814,6 +1029,15 @@ def parse_mfl_aav(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd
 
     Returns:
         A frame with :data:`AAV` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_aav
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_aav
+
+            df = parse_mfl_aav(mfl_aav(period="AUG15", season=2026, return_parsed=False))
+            print(df.shape)
     """
     shared = {
         "season": request_of(raw).get("season"),
@@ -832,6 +1056,15 @@ def parse_mfl_trend(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
 
     Returns:
         A frame with :data:`TREND` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_top_adds
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_trend
+
+            df = parse_mfl_trend(mfl_top_adds(limit=5, season=2026, return_parsed=False))
+            print(df.shape)
     """
     season = request_of(raw).get("season")
     keys = ("topAdds", "topDrops", "topStarters", "topTrades", "topOwns")
@@ -848,6 +1081,15 @@ def parse_mfl_player_ranks(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`PLAYER_RANKS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_player_ranks
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_player_ranks
+
+            df = parse_mfl_player_ranks(mfl_player_ranks(position="TE", season=2026, return_parsed=False))
+            print(df.shape)
     """
     shared = {"season": request_of(raw).get("season"), "position": at(raw, "player_ranks.pos")}
     return table([{**row, **shared} for row in nodes(raw, "player_ranks.player")], PLAYER_RANKS, return_as_pandas)
@@ -862,6 +1104,15 @@ def parse_mfl_injuries(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`INJURIES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_injuries
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_injuries
+
+            df = parse_mfl_injuries(mfl_injuries(season=2026, week=10, return_parsed=False))
+            print(df.shape)
     """
     shared = {
         "season": request_of(raw).get("season"),
@@ -880,6 +1131,15 @@ def parse_mfl_nfl_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`NFL_SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_nfl_schedule
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_nfl_schedule
+
+            df = parse_mfl_nfl_schedule(mfl_nfl_schedule(season=2026, week=3, return_parsed=False))
+            print(df.shape)
     """
     season = request_of(raw).get("season")
     rows = []
@@ -899,6 +1159,15 @@ def parse_mfl_nfl_bye_weeks(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`BYE_WEEKS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.myfantasyleague import mfl_nfl_bye_weeks
+            from sportsdataverse.providers.myfantasyleague.mfl_parsers import parse_mfl_nfl_bye_weeks
+
+            df = parse_mfl_nfl_bye_weeks(mfl_nfl_bye_weeks(season=2026, return_parsed=False))
+            print(df.shape)
     """
     season = request_of(raw).get("season")
     return table([{**row, "season": season} for row in nodes(raw, "nflByeWeeks.team")], BYE_WEEKS, return_as_pandas)

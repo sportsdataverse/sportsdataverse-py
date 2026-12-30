@@ -355,50 +355,210 @@ def _player_rows(raw: Any) -> Iterator[tuple[Any, ...]]:
 
 
 def parse_cricsheet_datasets(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per set of matches Cricsheet offers: by match type, competition, event, year, country or team."""
+    """One row per set of matches Cricsheet offers: by match type, competition, event, year, country or team.
+
+    Args:
+        raw: What ``cricsheet_datasets()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_datasets
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_datasets
+
+            df = parse_cricsheet_datasets(cricsheet_datasets(return_parsed=False))
+            print(df.shape)
+    """
     return table(_items(raw), DATASETS, return_as_pandas)
 
 
 def parse_cricsheet_matches(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per match: teams, venue, toss, result and officials."""
+    """One row per match: teams, venue, toss, result and officials.
+
+    Args:
+        raw: What ``cricsheet_matches()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_matches
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_matches
+
+            df = parse_cricsheet_matches(cricsheet_matches(dataset="mlc", return_parsed=False))
+            print(df.shape)
+    """
     return table((m for _, _, m in _matches(raw)), MATCHES, return_as_pandas)
 
 
 def parse_cricsheet_match_players(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per player named in a match, replacements included."""
+    """One row per player named in a match, replacements included.
+
+    Args:
+        raw: What ``cricsheet_match_players()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_match_players
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_match_players
+
+            df = parse_cricsheet_match_players(cricsheet_match_players(dataset="mlc", return_parsed=False))
+            print(df.shape)
+    """
     return _frame(_player_rows(raw), MATCH_PLAYERS, return_as_pandas)
 
 
 def parse_cricsheet_innings(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per innings, super overs included: its total, wickets, balls, extras and target."""
+    """One row per innings, super overs included: its total, wickets, balls, extras and target.
+
+    Args:
+        raw: What ``cricsheet_innings()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_innings
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_innings
+
+            df = parse_cricsheet_innings(cricsheet_innings(dataset="mlc", return_parsed=False))
+            print(df.shape)
+    """
     return _frame(_innings(raw, _innings_rows), INNINGS, return_as_pandas)
 
 
 def parse_cricsheet_deliveries(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per delivery bowled, with the innings' score after it."""
+    """One row per delivery bowled, with the innings' score after it.
+
+    Args:
+        raw: What ``cricsheet_deliveries()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_deliveries
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_deliveries
+
+            df = parse_cricsheet_deliveries(cricsheet_deliveries(dataset="mlc", match_id=1528590, return_parsed=False))
+            print(df.shape)
+    """
     return _frame(_innings(raw, _delivery_rows), DELIVERIES, return_as_pandas)
 
 
 def parse_cricsheet_wickets(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per batter who was out or retired."""
+    """One row per batter who was out or retired.
+
+    Args:
+        raw: What ``cricsheet_wickets()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_wickets
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_wickets
+
+            df = parse_cricsheet_wickets(cricsheet_wickets(dataset="mlc", return_parsed=False))
+            print(df.shape)
+    """
     return _frame(_innings(raw, _wicket_rows), WICKETS, return_as_pandas)
 
 
 def parse_cricsheet_people(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per person in the register, with their ids on other sites."""
+    """One row per person in the register, with their ids on other sites.
+
+    Args:
+        raw: What ``cricsheet_people()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_people
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_people
+
+            df = parse_cricsheet_people(cricsheet_people(return_parsed=False))
+            print(df.shape)
+    """
     return table(_items(raw), PEOPLE, return_as_pandas)
 
 
 def parse_cricsheet_people_names(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per other name a person in the register appears under."""
+    """One row per other name a person in the register appears under.
+
+    Args:
+        raw: What ``cricsheet_people_names()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_people_names
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_people_names
+
+            df = parse_cricsheet_people_names(cricsheet_people_names(return_parsed=False))
+            print(df.shape)
+    """
     return table(_items(raw), PEOPLE_NAMES, return_as_pandas)
 
 
 def parse_cricsheet_venues(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per venue in the register, with its Cricinfo ids."""
+    """One row per venue in the register, with its Cricinfo ids.
+
+    Args:
+        raw: What ``cricsheet_venues()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_venues
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_venues
+
+            df = parse_cricsheet_venues(cricsheet_venues(return_parsed=False))
+            print(df.shape)
+    """
     return table(_items(raw), VENUES, return_as_pandas)
 
 
 def parse_cricsheet_venue_names(raw: Any, *, return_as_pandas: bool = False) -> Frame:
-    """One row per other name a venue in the register has gone by."""
+    """One row per other name a venue in the register has gone by.
+
+    Args:
+        raw: What ``cricsheet_venue_names()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cricket import cricsheet_venue_names
+            from sportsdataverse.cricket.cricsheet_parsers import parse_cricsheet_venue_names
+
+            df = parse_cricsheet_venue_names(cricsheet_venue_names(return_parsed=False))
+            print(df.shape)
+    """
     return table(_items(raw), VENUE_NAMES, return_as_pandas)

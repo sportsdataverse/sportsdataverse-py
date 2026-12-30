@@ -391,7 +391,7 @@ def test_go_fail_clamp_pins_the_turnover_that_loses_the_lead():
 def test_return_touchdown_keeps_the_punting_teams_own_lead():
     # cfb4th: -(flipped) - 7 == orig - 7. The double negation reduced to
     # -orig - 7, turning a 10-point lead into a 17-point deficit. Return-TD rows
-    # carry <0.2% of the mass, so this is asserted on the arithmetic directly
+    # carry <1% of the mass on average, so this is asserted on the arithmetic directly
     # rather than through an aggregate that would hide it.
     orig = np.array([10.0, -4.0, 0.0])
     flipped = -orig
@@ -440,7 +440,7 @@ def test_return_touchdown_rows_clamp_toward_a_win_not_a_loss():
     # the score to a certain loss. Those rows must clamp to 1 instead.
     #
     # Asserted through the clamp helper directly: return-TD rows carry under
-    # 0.2% of the punt distribution's mass, so an aggregate would hide the sign.
+    # 1% of the punt distribution's mass, so an aggregate would hide the sign.
     from sportsdataverse.cfb.cfb_fourth_down import _end_game_clamp
 
     wp = np.array([0.5])
@@ -462,7 +462,7 @@ def test_punt_path_itself_routes_return_touchdowns_to_the_winning_clamp(monkeypa
     # `return_td` selector inside get_punt_wp, so a regression to value=0.0
     # there would not fail it. Swap the empirical distribution for a certain
     # return touchdown: punt_wp is then decided entirely by that branch, and the
-    # 0.2%-of-the-mass problem that forced the helper-level test disappears.
+    # small-share problem that forced the helper-level test disappears.
     from sportsdataverse.cfb import cfb_fourth_down as m
 
     monkeypatch.setattr(
@@ -526,10 +526,14 @@ CFB4TH_FLOORS = {
     # 2026-12-12 fg_model refit (#1632, owner-approved: monotone in distance, min_child_weight 5): fg_wp MAE and
     # go_boost MAE re-baselined to the values measured on it (cfb4th scores FG with its own older model).
     # Before it: fg_wp 0.0157 MAE (0.015679), go_boost 0.9994 MAE (0.999372).
+    # 2026-12-30 punt table (tools/fit_cfb_punt_distribution.py, owner-approved): punt_wp MAE and max, and go_boost corr
+    # re-baselined to the values measured on it. cfb4th reads its own older table; on real 2026 punts the new one is
+    # closer. Before it: punt_wp 0.0180 MAE (0.017954) and 0.1621 max (0.162050),
+    # go_boost 0.7766 corr (0.77674).
     "go_wp": (0.9981, 0.0143, 0.1136, 290),  # 0.99815 / 0.014229 / 0.113066 (n=293, R3)
     "fg_wp": (0.9976, 0.0158, 0.1163, 290),  # 0.99769 / 0.015730 / 0.116208 (n=293, #1632 FG refit)
-    "punt_wp": (0.9969, 0.0180, 0.1621, 215),  # 0.99692 / 0.017954 / 0.162050 (n=218)
-    "go_boost": (0.7766, 1.0000, 6.8780, 290),  # 0.77674 / 0.999984 / 6.858381 (first difference, pct-pts; R3, #1632)
+    "punt_wp": (0.9969, 0.0181, 0.1622, 215),  # 0.99691 / 0.018065 / 0.162112 (n=218)
+    "go_boost": (0.7752, 1.0000, 6.8780, 290),  # 0.77526 / 0.997788 / 6.864600 (first difference, pct-pts)
 }
 
 

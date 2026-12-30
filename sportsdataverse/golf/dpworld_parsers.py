@@ -111,7 +111,24 @@ def _tour(raw: Any) -> dict[str, Any]:
 
 
 def parse_dpworld_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per event of the season (``dpworld_schedule``)."""
+    """One row per event of the season (``dpworld_schedule``).
+
+    Args:
+        raw: What ``dpworld_schedule()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import dpworld_schedule
+            from sportsdataverse.golf.dpworld_parsers import parse_dpworld_schedule
+
+            df = parse_dpworld_schedule(dpworld_schedule(return_parsed=False))
+            print(df.shape)
+    """
     schedule = at(raw, "scheduleData.scheduleData")
     shared = {**_tour(raw), "_season": at(schedule, "Season")}
     # The main tour's groups are its swings; the other tours' are months.
@@ -126,7 +143,24 @@ def parse_dpworld_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
 
 def parse_dpworld_rankings(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player and ranking (``dpworld_rankings``)."""
+    """One row per player and ranking (``dpworld_rankings``).
+
+    Args:
+        raw: What ``dpworld_rankings()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import dpworld_rankings
+            from sportsdataverse.golf.dpworld_parsers import parse_dpworld_rankings
+
+            df = parse_dpworld_rankings(dpworld_rankings(return_parsed=False))
+            print(df.shape)
+    """
     ranking = at(raw, "initialRankingData")
     names = {g.get("Group"): g for g in nodes(ranking, "Groups")}
     shared = {
@@ -144,12 +178,46 @@ def parse_dpworld_rankings(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
 
 def parse_dpworld_players(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per listed player (``dpworld_players``)."""
+    """One row per listed player (``dpworld_players``).
+
+    Args:
+        raw: What ``dpworld_players()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import dpworld_players
+            from sportsdataverse.golf.dpworld_parsers import parse_dpworld_players
+
+            df = parse_dpworld_players(dpworld_players(return_parsed=False))
+            print(df.shape)
+    """
     rows = [{**p, **_tour(raw)} for p in nodes(raw, "initialPlayerListingData.data.playerFilterList")]
     return table(rows, PLAYERS, return_as_pandas)
 
 
 def parse_dpworld_recent_winners(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per recent winner, the latest first (``dpworld_recent_winners``)."""
+    """One row per recent winner, the latest first (``dpworld_recent_winners``).
+
+    Args:
+        raw: What ``dpworld_recent_winners()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import dpworld_recent_winners
+            from sportsdataverse.golf.dpworld_parsers import parse_dpworld_recent_winners
+
+            df = parse_dpworld_recent_winners(dpworld_recent_winners(return_parsed=False))
+            print(df.shape)
+    """
     rows = [{**p, **_tour(raw)} for p in nodes(raw, "initialRecentWinnersData.data")]
     return table(rows, RECENT_WINNERS, return_as_pandas)

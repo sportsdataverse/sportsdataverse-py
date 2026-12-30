@@ -289,6 +289,15 @@ def parse_fleaflicker_standings(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_standings
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_standings
+
+            df = parse_fleaflicker_standings(fleaflicker_standings(league_id=206154, return_parsed=False))
+            print(df.shape)
     """
     shared = {**_of_league(raw), "season": at(raw, "season")}
     rows = [
@@ -308,6 +317,16 @@ def parse_fleaflicker_category_standings(raw: Any, return_as_pandas: bool = Fals
 
     Returns:
         A frame with :data:`CATEGORY_STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_category_standings
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_category_standings
+
+            raw = fleaflicker_category_standings(league_id=21579, season=2019, sport="MLB", return_parsed=False)
+            df = parse_fleaflicker_category_standings(raw)
+            print(df.shape)
     """
     shared = {**_of_league(raw), "season": at(raw, "season")}
     rows = [
@@ -328,6 +347,15 @@ def parse_fleaflicker_rules(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`RULES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_rules
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_rules
+
+            df = parse_fleaflicker_rules(fleaflicker_rules(league_id=206154, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**rule, **_of_league(raw), "group": group.get("label")}
@@ -346,6 +374,15 @@ def parse_fleaflicker_roster_positions(raw: Any, return_as_pandas: bool = False)
 
     Returns:
         A frame with :data:`ROSTER_POSITIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_roster_positions
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_roster_positions
+
+            df = parse_fleaflicker_roster_positions(fleaflicker_roster_positions(league_id=206154, return_parsed=False))
+            print(df.shape)
     """
     rows = [{**slot, **_of_league(raw)} for slot in nodes(raw, "rosterPositions")]
     return table(rows, ROSTER_POSITIONS, return_as_pandas)
@@ -360,6 +397,15 @@ def parse_fleaflicker_scoreboard(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`SCOREBOARD` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_scoreboard
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_scoreboard
+
+            df = parse_fleaflicker_scoreboard(fleaflicker_scoreboard(league_id=206154, period=5, return_parsed=False))
+            print(df.shape)
     """
     period = at(raw, "schedulePeriod.low") or {}
     start = period.get("startEpochMilli")
@@ -381,6 +427,16 @@ def parse_fleaflicker_boxscore(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`BOXSCORE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_boxscore
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_boxscore
+
+            raw = fleaflicker_boxscore(game_id=47213790, league_id=206154, return_parsed=False)
+            df = parse_fleaflicker_boxscore(raw)
+            print(df.shape)
     """
     game = at(raw, "game") or {}
     rows = [
@@ -410,6 +466,15 @@ def parse_fleaflicker_rosters(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`ROSTERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_rosters
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_rosters
+
+            df = parse_fleaflicker_rosters(fleaflicker_rosters(league_id=206154, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**player, **_of_league(raw), "owning_team": roster.get("team")}
@@ -428,6 +493,15 @@ def parse_fleaflicker_roster(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`ROSTER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_roster
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_roster
+
+            df = parse_fleaflicker_roster(fleaflicker_roster(league_id=206154, team_id=1373501, return_parsed=False))
+            print(df.shape)
     """
     shared = {**_of_league(raw), "team_id": request_of(raw).get("team_id")}
     rows = [
@@ -448,6 +522,16 @@ def parse_fleaflicker_team_picks(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`TEAM_PICKS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_team_picks
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_team_picks
+
+            raw = fleaflicker_team_picks(league_id=206154, team_id=1373501, return_parsed=False)
+            df = parse_fleaflicker_team_picks(raw)
+            print(df.shape)
     """
     return table([{**pick, **_of_league(raw)} for pick in nodes(raw, "picks")], TEAM_PICKS, return_as_pandas)
 
@@ -461,6 +545,16 @@ def parse_fleaflicker_draft_board(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`DRAFT_BOARD` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_draft_board
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_draft_board
+
+            raw = fleaflicker_draft_board(league_id=12100, season=2026, sport="NHL", return_parsed=False)
+            df = parse_fleaflicker_draft_board(raw)
+            print(df.shape)
     """
     rows = [
         {**cell, **_of_league(raw)} for row in nodes(raw, "rows") for cell in nodes(row, "cells") if cell.get("slot")
@@ -477,6 +571,15 @@ def parse_fleaflicker_transactions(raw: Any, return_as_pandas: bool = False) -> 
 
     Returns:
         A frame with :data:`TRANSACTIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_transactions
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_transactions
+
+            df = parse_fleaflicker_transactions(fleaflicker_transactions(league_id=206154, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**item, **_of_league(raw), "time": int(item["timeEpochMilli"]) if item.get("timeEpochMilli") else None}
@@ -495,6 +598,15 @@ def parse_fleaflicker_trades(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`TRADES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_trades
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_trades
+
+            df = parse_fleaflicker_trades(fleaflicker_trades(league_id=206154, return_parsed=False))
+            print(df.shape)
     """
     rows = []
     for trade in nodes(raw, "trades"):
@@ -524,5 +636,14 @@ def parse_fleaflicker_players(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`PLAYERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fleaflicker import fleaflicker_players
+            from sportsdataverse.providers.fleaflicker.fleaflicker_parsers import parse_fleaflicker_players
+
+            df = parse_fleaflicker_players(fleaflicker_players(league_id=206154, name="Allen", return_parsed=False))
+            print(df.shape)
     """
     return table([{**row, **_of_league(raw)} for row in nodes(raw, "players")], PLAYERS, return_as_pandas)

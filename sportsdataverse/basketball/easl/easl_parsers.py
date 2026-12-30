@@ -845,7 +845,7 @@ def parse_easl_schedule(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_schedule, parse_easl_schedule
-            raw = easl_schedule(return_parsed=False)
+            raw = easl_schedule(season=2026, return_parsed=False)
             parse_easl_schedule(raw)
 
         Pandas::
@@ -873,7 +873,7 @@ def parse_easl_game(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_game, parse_easl_game
-            raw = easl_game(return_parsed=False)
+            raw = easl_game(fixture_id="10af8fd4-106e-11f1-960b-5798087c7aa3", return_parsed=False)
             parse_easl_game(raw)
 
         Pandas::
@@ -900,7 +900,7 @@ def parse_easl_player_box(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_player_box, parse_easl_player_box
-            raw = easl_player_box(return_parsed=False)
+            raw = easl_player_box(fixture_id="10af8fd4-106e-11f1-960b-5798087c7aa3", return_parsed=False)
             parse_easl_player_box(raw)
 
         Pandas::
@@ -927,7 +927,7 @@ def parse_easl_pbp(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_pbp, parse_easl_pbp
-            raw = easl_pbp(return_parsed=False)
+            raw = easl_pbp(fixture_id="10af8fd4-106e-11f1-960b-5798087c7aa3", return_parsed=False)
             parse_easl_pbp(raw)
 
         Pandas::
@@ -955,7 +955,7 @@ def parse_easl_team_box(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_team_box, parse_easl_team_box
-            raw = easl_team_box(return_parsed=False)
+            raw = easl_team_box(fixture_id="10af8fd4-106e-11f1-960b-5798087c7aa3", return_parsed=False)
             parse_easl_team_box(raw)
 
         Pandas::
@@ -982,7 +982,7 @@ def parse_easl_team_box_by_period(raw: Any, *, return_as_pandas: bool = False) -
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_team_box_by_period, parse_easl_team_box_by_period
-            raw = easl_team_box_by_period(return_parsed=False)
+            raw = easl_team_box_by_period(fixture_id="10af8fd4-106e-11f1-960b-5798087c7aa3", return_parsed=False)
             parse_easl_team_box_by_period(raw)
 
         Pandas::
@@ -1010,7 +1010,7 @@ def parse_easl_standings(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_standings, parse_easl_standings
-            raw = easl_standings(return_parsed=False)
+            raw = easl_standings(season=2026, return_parsed=False)
             parse_easl_standings(raw)
 
         Pandas::
@@ -1037,7 +1037,7 @@ def parse_easl_leaders(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_leaders, parse_easl_leaders
-            raw = easl_leaders(return_parsed=False)
+            raw = easl_leaders(season=2026, return_parsed=False)
             parse_easl_leaders(raw)
 
         Pandas::
@@ -1092,7 +1092,7 @@ def parse_easl_team(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_team, parse_easl_team
-            raw = easl_team(return_parsed=False)
+            raw = easl_team(team_id="865489e8-b0f5-11ed-8b3f-c199a9dea184", return_parsed=False)
             parse_easl_team(raw)
 
         Pandas::
@@ -1120,7 +1120,7 @@ def parse_easl_team_schedule(raw: Any, *, return_as_pandas: bool = False) -> Fra
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_team_schedule, parse_easl_team_schedule
-            raw = easl_team_schedule(return_parsed=False)
+            raw = easl_team_schedule(season=2026, team_id="865489e8-b0f5-11ed-8b3f-c199a9dea184", return_parsed=False)
             parse_easl_team_schedule(raw)
 
         Pandas::
@@ -1149,7 +1149,7 @@ def parse_easl_team_stats(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_team_stats, parse_easl_team_stats
-            raw = easl_team_stats(return_parsed=False)
+            raw = easl_team_stats(season=2026, team_id="865489e8-b0f5-11ed-8b3f-c199a9dea184", return_parsed=False)
             parse_easl_team_stats(raw)
 
         Pandas::
@@ -1188,7 +1188,7 @@ def parse_easl_team_leaders(raw: Any, *, return_as_pandas: bool = False) -> Fram
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_team_leaders, parse_easl_team_leaders
-            raw = easl_team_leaders(return_parsed=False)
+            raw = easl_team_leaders(season=2026, team_id="865489e8-b0f5-11ed-8b3f-c199a9dea184", return_parsed=False)
             parse_easl_team_leaders(raw)
 
         Pandas::
@@ -1216,7 +1216,7 @@ def parse_easl_players(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_players, parse_easl_players
-            raw = easl_players(return_parsed=False)
+            raw = easl_players(season=2026, team_id="865489e8-b0f5-11ed-8b3f-c199a9dea184", return_parsed=False)
             parse_easl_players(raw)
 
         Pandas::
@@ -1243,7 +1243,7 @@ def parse_easl_player(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_player, parse_easl_player
-            raw = easl_player(return_parsed=False)
+            raw = easl_player(player_id="85c99dab-9f67-11f0-8780-a731edb5aad5", return_parsed=False)
             parse_easl_player(raw)
 
         Pandas::
@@ -1270,7 +1270,7 @@ def parse_easl_player_stats(raw: Any, *, return_as_pandas: bool = False) -> Fram
         Quick start::
 
             from sportsdataverse.basketball.easl import easl_player_stats, parse_easl_player_stats
-            raw = easl_player_stats(return_parsed=False)
+            raw = easl_player_stats(player_id="85c99dab-9f67-11f0-8780-a731edb5aad5", return_parsed=False)
             parse_easl_player_stats(raw)
 
         Pandas::

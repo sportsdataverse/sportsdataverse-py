@@ -344,6 +344,18 @@ def test_the_real_release_serves_every_bundled_booster(pin):
     assert cards.plan_upload(_manifest(pin)).refused == []
 
 
+def test_upload_plans_a_bundled_table_the_release_has_in_another_version(tmp_path, pin):
+    bundle = _bundle(tmp_path, "qbr_model")
+    table = bundle / "punt_distribution.parquet"
+    shutil.copyfile(cards.BUNDLE_DIR / table.name, table)
+    (bundle / "not_on_the_release.parquet").write_bytes(b"x")
+    manifest = _manifest(pin)
+    manifest["assets"][table.name]["sha256"] = cards.sha256_bytes(table.read_bytes())
+    assert cards.plan_upload(manifest, bundle_dir=bundle).files == []
+    plan = cards.plan_upload(_stale(manifest, table.name), bundle_dir=bundle)
+    assert plan.files == [table] and plan.refused == []
+
+
 def test_upload_is_refused_for_a_booster_the_release_does_not_serve(tmp_path, pin):
     bundle = _bundle(tmp_path, "qbr_model", "two_pt_model")
     _edit_card(bundle, "qbr_model", note="edited")

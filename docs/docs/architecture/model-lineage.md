@@ -228,8 +228,9 @@ All 33 bundled UBJs have cards. Run `python -m tools.models.audit_boosters --che
 for their feature, digest and evidence checks. A card can record missing history.
 The four basketball WP trainers and holdouts are already listed above.
 Use `--tables --check` for the 36 other model files. The digest registry
-`tools/models/table_lineage.json` names the local recipe for each, except the two
-external punt tables, frozen legacy fits. Gate, importance, metadata and card
+`tools/models/table_lineage.json` names the local recipe for each, except the
+NFL punt table, a frozen legacy fit. The college punt table is refit with
+`tools/fit_cfb_punt_distribution.py`. Gate, importance, metadata and card
 sidecars are excluded.
 The five historical college player-value trainers now live in
 `tools/models/mbb_player_value/`. The embedded paths below identify their original
@@ -314,8 +315,8 @@ A CFB model publish ends in an sdv-py PR that changes the bundle. Before that PR
 2. Copy the booster, card and gate record into `sportsdataverse/cfb/models/` and commit them. Run
    `uv run python tools/cfb_release_cards.py check --live`: the booster rows pass; a card row fails
    when the bundle's card differs from the trainer's card on the release.
-3. Run `uv run python tools/cfb_release_cards.py upload`. This dry run lists the cards and gate records
-   whose bytes differ from the release's MANIFEST, layout-only differences included, so it can list a
+3. Run `uv run python tools/cfb_release_cards.py upload`. This dry run lists the cards, gate records and
+   tables (the bundled parquets the release carries) whose bytes differ from the release's MANIFEST, layout-only differences included, so it can list a
    file `check` passes. It refuses when the release does not serve a bundled booster (go back to step
    1). It also refuses any card whose shape differs from the card the release serves, or from the
    pinned release card: its key sets at every level, every array's dimensions (a 3 x 7 matrix becoming

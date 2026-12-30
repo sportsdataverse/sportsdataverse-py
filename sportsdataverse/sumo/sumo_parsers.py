@@ -136,6 +136,15 @@ def parse_sumo_rikishis(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`RIKISHIS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_rikishis
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_rikishis
+
+            df = parse_sumo_rikishis(sumo_rikishis(heya="Isegahama", return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "records"), RIKISHIS, return_as_pandas)
 
@@ -149,6 +158,15 @@ def parse_sumo_rikishi(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`RIKISHIS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_rikishi
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_rikishi
+
+            df = parse_sumo_rikishi(sumo_rikishi(rikishi_id=19, return_parsed=False))
+            print(df.shape)
     """
     return table([raw] if isinstance(raw, dict) and "id" in raw else [], RIKISHIS, return_as_pandas)
 
@@ -162,6 +180,15 @@ def parse_sumo_rikishi_stats(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`STATS` columns, in the order the divisions come in.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_rikishi_stats
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_rikishi_stats
+
+            df = parse_sumo_rikishi_stats(sumo_rikishi_stats(rikishi_id=19, return_parsed=False))
+            print(df.shape)
     """
     maps = {out: at(raw, key) for out, key in _BY_DIVISION.items()}
     by: dict[str, dict[str, Any]] = {out: found if isinstance(found, dict) else {} for out, found in maps.items()}
@@ -181,6 +208,15 @@ def parse_sumo_bouts(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`BOUTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_torikumi
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_bouts
+
+            df = parse_sumo_bouts(sumo_torikumi(basho_id=202511, day=15, division="Makuuchi", return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "records") + nodes(raw, "torikumi"), BOUTS, return_as_pandas)
 
@@ -194,6 +230,15 @@ def parse_sumo_head_to_head(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`BOUTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_head_to_head
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_head_to_head
+
+            df = parse_sumo_head_to_head(sumo_head_to_head(opponent_id=22, rikishi_id=19, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "matches"), BOUTS, return_as_pandas)
 
@@ -207,6 +252,15 @@ def parse_sumo_basho(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`BASHO` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_basho
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_basho
+
+            df = parse_sumo_basho(sumo_basho(basho_id=202511, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {
@@ -231,6 +285,15 @@ def parse_sumo_banzuke(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`BANZUKE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_banzuke
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_banzuke
+
+            df = parse_sumo_banzuke(sumo_banzuke(basho_id=202511, division="Makuuchi", return_parsed=False))
+            print(df.shape)
     """
     rows = [{**row, **request_of(raw)} for side in ("east", "west") for row in nodes(raw, side)]
     rows.sort(key=lambda row: (row.get("rankValue") or 0, row.get("side") != "East"))
@@ -246,6 +309,15 @@ def parse_sumo_kimarite(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`KIMARITE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_kimarite
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_kimarite
+
+            df = parse_sumo_kimarite(sumo_kimarite(return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "records"), KIMARITE, return_as_pandas)
 
@@ -259,6 +331,15 @@ def parse_sumo_measurements(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`MEASUREMENTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_measurements
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_measurements
+
+            df = parse_sumo_measurements(sumo_measurements(rikishi_id=19, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), MEASUREMENTS, return_as_pandas)
 
@@ -272,6 +353,15 @@ def parse_sumo_ranks(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`RANKS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_ranks
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_ranks
+
+            df = parse_sumo_ranks(sumo_ranks(rikishi_id=19, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), RANKS, return_as_pandas)
 
@@ -285,5 +375,14 @@ def parse_sumo_shikonas(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`SHIKONAS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.sumo import sumo_shikonas
+            from sportsdataverse.sumo.sumo_parsers import parse_sumo_shikonas
+
+            df = parse_sumo_shikonas(sumo_shikonas(rikishi_id=19, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), SHIKONAS, return_as_pandas)

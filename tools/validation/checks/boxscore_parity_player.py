@@ -287,7 +287,7 @@ def pbp_player_lines(frame: pl.DataFrame) -> pl.DataFrame:
 
 
 #: category -> (stat, expression over an ESPN player-box row). 2004-05 files
-#: carry passing as stat_1 ("c/att") and stat_2 (yards).
+#: published before October 18, 2026 carry passing as stat_1 ("c/att") and stat_2 (yards).
 ESPN_STATS: dict[str, list[tuple[str, pl.Expr]]] = {
     "passing": [
         ("completions", pl.coalesce(_split("completions/passingAttempts", 0, "/"), _split("stat_1", 0, "/"))),

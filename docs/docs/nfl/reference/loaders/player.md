@@ -41,21 +41,21 @@ load_nfl_player_aliases()
 Release: [espn_nfl_player_box](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_player_box) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_player_box/player_box_{season}.parquet`
 
 :::caution[Coverage]
-One row per (game, team, athlete, ESPN stat category): sportsdataverse/nfl-data turns each boxscore.players category's keys into columns, so only that category's columns are filled and every stat is ESPN's display string (cast before arithmetic). A passing row ESPN served without a QBR value (all 249 2026 preseason passing rows, plus 4 regular-season ones) lands in stat_1-stat_7 with the named passing columns null; the 2020 and 2022-2025 assets have no stat_* columns, so a multi-season read null-fills them, while in 2002-2005 every passing row lands in stat_1-stat_7 and the named passing columns are absent. Published 2002-2026 (season = START year; 2026 includes preseason games). A season with no asset raises NoDataError.
+One row per (game, team, athlete, ESPN stat category): sportsdataverse/nfl-data turns each boxscore.players category's keys into columns, so only that category's columns are filled and every stat is ESPN's display string (cast before arithmetic). A passing row ESPN served without a QBR value fills the named passing columns except adjQBR (QBRating is also null on most 2013 passing rows) and repeats ESPN's seven values in stat_1-stat_7. In 2002-2005 every passing row is like this, in 2006-2019 and 2021 only 6 to 23 a season, and in 2026 all 249 preseason passing rows plus 4 regular-season ones so far. The 2020 and 2022-2025 assets have no stat_* columns, so a multi-season read null-fills them. Published 2002-2026 (season = START year; 2026 includes preseason games). A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_player_box-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `completions/passingAttempts` | String | Passing category: completions and pass attempts as ESPN's combined 'C/ATT' text (e.g. '21/34'). Null on other categories and on passing rows that fell to stat_1-stat_7. |
+| `completions/passingAttempts` | String | Passing category: completions and pass attempts as ESPN's combined 'C/ATT' text (e.g. '21/34'). Null on other categories. |
 | `passingYards` | String | Passing category: passing yards for the passer, as text. |
 | `yardsPerPassAttempt` | String | Passing category: yards per pass attempt, one decimal, as text. |
 | `passingTouchdowns` | String | Passing category: touchdown passes thrown, as text. |
 | `interceptions` | String | Interceptions as text, filled in two categories: on passing rows the interceptions the passer threw, on interceptions-category rows the interceptions the defender made. |
 | `sacks-sackYardsLost` | String | Passing category: times sacked and yards lost to sacks as ESPN's combined 'sacks-yards' text (e.g. '1-10'). |
-| `adjQBR` | String | Passing category: ESPN's adjusted Total QBR for the passer (0-100), as text; '--' where ESPN shows no value. Null on passing rows ESPN served without a QBR value, which land in stat_1-stat_7. |
-| `QBRating` | String | Passing category: NFL passer rating for the passer (0-158.3 scale), as text. |
+| `adjQBR` | String | Passing category: ESPN's adjusted Total QBR for the passer (0-100), as text; '--' where ESPN shows no value. Null on passing rows ESPN served without a QBR value; their other values are in the named passing columns and, by position, in stat_1-stat_7. |
+| `QBRating` | String | Passing category: NFL passer rating for the passer (0-158.3 scale), as text. Null on most passing rows of 2013, where the value ESPN served last is not the passer rating. |
 | `category` | String | ESPN box-score stat category of the row: passing, rushing, receiving, fumbles, defensive, interceptions, kickReturns, puntReturns, kicking or punting. It decides which stat columns are filled; the rest are null. |
 | `athlete_id` | Int64 | ESPN athlete id of the player (Int64). |
 | `athlete_name` | String | Player's full name as ESPN displays it in the box score. |
@@ -104,19 +104,19 @@ One row per (game, team, athlete, ESPN stat category): sportsdataverse/nfl-data 
 | `puntReturnTouchdowns` | String | Punt-return category: punt returns taken for touchdowns, as text. |
 | `game_id` | Int64 | ESPN event id of the game (Int64, e.g. 401872656). |
 | `season` | Int64 | NFL season, the STARTING year (2026 = the 2026-27 season, playoffs included). |
-| `week` | Int64 | ESPN week number of the game; it restarts at 1 within each season_type (2026: preseason weeks 1-4, regular season 1-14 so far), so pair it with season_type. |
+| `week` | Int64 | ESPN week number of the game; it restarts at 1 within each season_type (in 2026 both the preseason and the regular season start at week 1), so pair it with season_type. |
 | `season_type` | Int64 | ESPN season type of the game as an integer: 1 preseason, 2 regular season, 3 postseason (the 2026 asset holds 1 and 2 so far). |
 | `nflverse_game_id` | String | nflverse game id 'season_week_away_home' from the nfl-raw crosswalk (String, e.g. '2026_01_ARI_LAC'); preseason games use the PRE form, e.g. '2026_PRE1_TEN_SF' for ESPN preseason week 2. |
 | `fumbles` | String | Fumbles category: fumbles by the player, as text. |
 | `fumblesLost` | String | Fumbles category: the player's fumbles lost to the opponent, as text. |
 | `fumblesRecovered` | String | Fumbles category: fumbles the player recovered, as text. |
-| `stat_1` | String | Value 1 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: completions/attempts as 'C/ATT' text. Filled only on those rows, where the named passing columns are null; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row lands here. |
-| `stat_2` | String | Value 2 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: passing yards. Filled only on those rows, where the named passing columns are null; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row lands here. |
-| `stat_3` | String | Value 3 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: yards per pass attempt. Filled only on those rows, where the named passing columns are null; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row lands here. |
-| `stat_4` | String | Value 4 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: touchdown passes. Filled only on those rows, where the named passing columns are null; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row lands here. |
-| `stat_5` | String | Value 5 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: interceptions thrown. Filled only on those rows, where the named passing columns are null; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row lands here. |
-| `stat_6` | String | Value 6 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: times sacked and yards lost as 'sacks-yards' text. Filled only on those rows, where the named passing columns are null; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row lands here. |
-| `stat_7` | String | Value 7 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: passer rating, the QBRating value. Filled only on those rows, where the named passing columns are null; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row lands here. |
+| `stat_1` | String | Value 1 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: completions/attempts as 'C/ATT' text, the completions/passingAttempts value. Filled only on those rows, in addition to the named column; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row has it. |
+| `stat_2` | String | Value 2 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: passing yards, the passingYards value. Filled only on those rows, in addition to the named column; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row has it. |
+| `stat_3` | String | Value 3 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: yards per pass attempt, the yardsPerPassAttempt value. Filled only on those rows, in addition to the named column; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row has it. |
+| `stat_4` | String | Value 4 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: touchdown passes, the passingTouchdowns value. Filled only on those rows, in addition to the named column; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row has it. |
+| `stat_5` | String | Value 5 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: interceptions, the interceptions value. Filled only on those rows, in addition to the named column; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row has it. |
+| `stat_6` | String | Value 6 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: sacks and yards lost as 'sacks-yards' text, the sacks-sackYardsLost value. Filled only on those rows, in addition to the named column; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row has it. |
+| `stat_7` | String | Value 7 of a passing row ESPN served one value short of its keys (no QBR value), kept by position: passer rating. Filled only on those rows. Equals QBRating, except on 17 of the 23 such rows in 2013, where it is another number and QBRating is null; absent from the 2020 and 2022-2025 assets (a multi-season read null-fills it); in 2002-2005 every passing row has it. |
 
 ```python
 load_nfl_player_box(seasons=2026)

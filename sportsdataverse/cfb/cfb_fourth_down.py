@@ -787,8 +787,8 @@ def _punt_outcomes(supported: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
     # and pos_score_diff_start = -pos_diff - 7 on the punting team.
     new_ytg = np.where(return_td, _cfb_touchback_yardline_np(flipped_state["season"]), new_ytg)
     flipped_state["yards_to_goal"] = new_ytg
-    # punt distance distribution already excludes muffs; on a return TD undo the
-    # one flip so the punting team is the possessing team again (receives kickoff)
+    # the punt distribution has the muffs the receiving team recovered, not those it
+    # lost; on a return TD undo the one flip so the punting team is the possessing team again (receives kickoff)
     pos_diff_flipped = flipped_state["pos_score_diff_start"].to_numpy().astype(float)
     # cfb4th negates the ALREADY-FLIPPED differential and then subtracts seven,
     # which leaves the punting team's own lead minus the return touchdown:
@@ -832,7 +832,7 @@ def _punt_outcomes(supported: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
     # on those rows `wp` already belongs to the kneeling team and the same
     # situation is a WIN. cfb4th clamps both to zero, which pins a punting team
     # still leading after conceding the score to a certain loss; return-TD rows
-    # carry under 0.2% of the mass, so this is a small deliberate divergence
+    # carry under 1% of the mass on average: a small deliberate divergence
     # rather than a faithful port.
     clamp_args = (
         flipped_state["pos_score_diff_start"].to_numpy().astype(float),
