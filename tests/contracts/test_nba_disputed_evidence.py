@@ -7,6 +7,7 @@ import polars as pl
 import pytest
 
 from tools.nba_disputed_games import GAMES, disputed_credits, inspect_game, quarter_trace, scoring_trace
+from tools.validation import nba_release_review as release
 
 CAPTURE = Path(__file__).parents[1] / "fixtures" / "nba_disputes"
 
@@ -104,3 +105,79 @@ def test_promoted_player_ids_preserve_cross_team_credits(tmp_path):
     logs.with_columns(player_id=pl.col("player_id") + 0.5).write_parquet(path)
     with pytest.raises(ValueError, match="player roster"):
         inspect_game(tmp_path, 1997, gid)
+
+
+def test_partial_lineups_are_counted_without_changing_the_stamped_control():
+    rows = pl.read_parquet(CAPTURE.parent / "nba_stamp/nba_possessions_2027.parquet")
+    coverage = release.lineup_coverage(rows.filter(pl.col("game_id").str.starts_with("002")))
+    assert coverage["complete"] == 85429
+    assert coverage["excluded"] == len(coverage["sample"]) == 4
+    assert all(r["game_id"] and r["possession_number"] for r in coverage["sample"])
+
+
+@pytest.fixture(scope="module")
+def wnba_release():
+    root = CAPTURE.parent / "bb_factor_rapm"
+    games = pl.read_parquet(root / "wnba_schedule_2025.parquet").filter(season_type="regular-season")
+    rows = pl.read_parquet(root / "wnba_possessions_2025.parquet").join(games, on="game_id", how="semi")
+    impact = pl.read_parquet(root / "wnba_player_impact_2024_2025.parquet").filter(season=2025)
+    return rows, impact
+
+
+def test_wnba_player_count_oracle_and_incomplete_fit(wnba_release):
+    rows, impact = wnba_release
+    assert impact.height == 181
+    # The captured fit reproduces the sparse design, including a repeated
+    # player. Matching column sums do not make a ten-slot lineup valid.
+    assert not any(release._fit_counts(rows, impact).values())
+    duplicate = rows.drop_nulls(release._LINEUP).filter(pl.concat_list(release._LINEUP).list.n_unique() < 10)
+    assert duplicate.height > 0
+    with pytest.raises(ValueError, match="Repeated player") as exc:
+        release.count_differences(rows, impact)
+    assert str(duplicate["game_id"][0]) in str(exc.value)
+    for bad in (
+        impact.with_columns(player_id=pl.col("player_id") + 0.5),
+        impact.with_columns(off_poss=pl.lit(None, dtype=pl.Int64)),
+        impact.with_columns(def_poss=pl.lit(-1)),
+        impact.with_columns(off_poss=pl.col("off_poss") + 0.5),
+    ):
+        with pytest.raises(ValueError, match="player_id|off_poss|def_poss"):
+            release.count_differences(rows, bad)
+
+
+@pytest.mark.parametrize("slot", ["off_player_2", "def_player_1"])
+def test_same_player_cannot_occupy_two_slots_on_a_wnba_possession(wnba_release, slot):
+    rows, impact = wnba_release
+    damaged = rows.drop_nulls(release._LINEUP).head(1).with_columns(pl.col("off_player_1").alias(slot))
+    with pytest.raises(ValueError, match="Repeated player"):
+        release.count_differences(damaged, impact)
+
+
+def test_partial_release_retains_independent_findings_for_each_year(tmp_path, monkeypatch, capsys):
+    root = CAPTURE.parent / "nba_stamp"
+    schedule = "nba_schedule_2027.parquet"
+    (tmp_path / schedule).write_bytes((root / schedule).read_bytes())
+    path = "nba_possessions_2027.parquet"
+    rows = pl.read_parquet(root / path)
+    # Two opposing changes leave even the team's final total untouched.
+    first = rows.filter(pl.col("game_id").str.starts_with("002")).row(0, named=True)
+    team = (pl.col("game_id") == first["game_id"]) & (pl.col("offense_team_id") == first["offense_team_id"])
+    a, b = rows.filter(team)["possession_number"].head(2).to_list()
+    delta = (
+        pl.when(team & (pl.col("possession_number") == a))
+        .then(0.5)
+        .when(team & (pl.col("possession_number") == b))
+        .then(-0.5)
+        .otherwise(0)
+    )
+    rows.with_columns(points=pl.col("points") + delta).write_parquet(tmp_path / path)
+    monkeypatch.setattr("sys.argv", ["review", str(tmp_path), "2026", "2027"])
+    assert release.main() == 1
+    reports = json.loads(capsys.readouterr().out)
+    assert "inputs" in reports["2026"]["errors"]
+    review = reports["2027"]
+    assert "points" in review["errors"]["scores_or_sequence"]
+    assert "player_counts" in review["errors"] and "published_fit" in review["errors"]
+    assert review["player_differences"] is review["players"] is None
+    assert review["lineup_coverage"]["excluded"] == 4
+    assert str(tmp_path) not in str(reports)

@@ -34,6 +34,24 @@ def _require(
             raise ValueError(f"expected nonnegative integer {c}")
 
 
+def _shooting(frame: pl.DataFrame, prefix: str = "") -> None:
+    """Check each box or split before aggregation can hide opposing errors."""
+    fgm, fga, threes, attempts, ftm, fta = (
+        pl.col(prefix + c).cast(pl.Int64) for c in ("fgm", "fga", "fg3m", "fg3a", "ftm", "fta")
+    )
+    checks = {
+        "field goal makes exceed attempts": fgm > fga,
+        "free throw makes exceed attempts": ftm > fta,
+        "three point makes exceed attempts": threes > attempts,
+        "threes exceed field goal totals": (threes > fgm) | (attempts > fga),
+        "two point makes exceed attempts": (fgm - threes) > (fga - attempts),
+    }
+    failures = frame.select(expr.any().alias(label) for label, expr in checks.items()).row(0, named=True)
+    for label, failed in failures.items():
+        if failed:
+            raise ValueError(f"{prefix}{label}")
+
+
 def _totals(box: pl.DataFrame) -> pl.DataFrame:
     if box.group_by("game_id").len().filter(pl.col("len") != 2).height:
         raise ValueError("each final requires two box sides")
@@ -56,6 +74,7 @@ def assess(table: pl.DataFrame, box: pl.DataFrame, finals: pl.DataFrame, season:
     _require(table, season, ["team_id", "family", "split"], ["games", "pts", "opp_pts", *COUNTS])
     if not finals.select(SIDE).sort(SIDE).equals(box.select(SIDE).sort(SIDE)):
         raise ValueError("final game/team keys disagree with boxes")
+    _shooting(box)
     audited = finals
     if scoped:
         # Scope comes only from the independent schedule. Never infer eligibility
@@ -84,6 +103,7 @@ def assess(table: pl.DataFrame, box: pl.DataFrame, finals: pl.DataFrame, season:
         raise ValueError("incomplete split families")
     whole = table.filter(family="all")
     for prefix in ("", "opp_"):
+        _shooting(table, prefix)
         score = 2 * pl.col(prefix + "fgm") + pl.col(prefix + "fg3m") + pl.col(prefix + "ftm")
         if table.filter(pl.col(prefix + "pts") != score).height:
             raise ValueError(f"{prefix}pts disagree with shooting totals")

@@ -1,0 +1,1 @@
+- **Validation:** Validate situational shooting, disputed scores and football evidence. (#2260)
