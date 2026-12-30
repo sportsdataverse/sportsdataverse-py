@@ -37,14 +37,23 @@ def _load(season: int, data_dir: Path | None) -> list[yards._ProjectionRow]:
     if data_dir is None:
         frames = (load_cfb_schedule(season), load_cfb_player_box(season), load_cfb_ratings_weekly(season))
     else:
-        names = (f"cfb_schedules_{season}", f"box_{season}", f"cfb_ratings_weekly_{season}")
-        frames = tuple(pl.read_parquet(data_dir / f"{name}.parquet") for name in names)
+        frames = (
+            pl.read_parquet(data_dir / f"cfb_schedules_{season}.parquet"),
+            pl.read_parquet(data_dir / f"box_{season}.parquet"),
+            pl.read_parquet(data_dir / f"cfb_ratings_weekly_{season}.parquet"),
+        )
     # a game without both box scores has no result to fit on
     return [row for row in yards._projection_rows(yards._team_games(*frames)) if row.game.totals]
 
 
-def _actual(rows: Sequence[yards._ProjectionRow], stat: str) -> np.ndarray:
-    return np.array([row.game.totals[stat] for row in rows])
+def _actual(rows: Sequence[yards._ProjectionRow], stat: str) -> np.ndarray[tuple[int], np.dtype[np.float64]]:
+    """One observed total per feature row. Never drop an incomplete row or fill it with zero."""
+    targets: np.ndarray[tuple[int], np.dtype[np.float64]] = np.asarray(
+        [row.game.totals[stat] for row in rows], dtype=np.float64
+    )
+    if targets.shape != (len(rows),) or not np.isfinite(targets).all():
+        raise ValueError(f"Expected one finite {stat} total per team-game")
+    return targets
 
 
 def _bands(projection: np.ndarray, error: np.ndarray, bins: int = 8) -> dict[str, list[float]]:
@@ -65,10 +74,9 @@ def _fit_team(rows: Sequence[yards._ProjectionRow], stat: str) -> tuple[dict[str
         projection = np.empty(len(rows))
         for held_out in SEASONS:
             train = [row for row in rows if row.game.season != held_out]
-            average = float(np.mean(_actual(train, stat)))
-            coef = np.linalg.lstsq(yards._team_features(train, stat, prior, average), _actual(train, stat), rcond=None)[
-                0
-            ]
+            targets = _actual(train, stat)
+            average = float(np.mean(targets))
+            coef = np.linalg.lstsq(yards._team_features(train, stat, prior, average), targets, rcond=None)[0]
             test = [row for row in rows if row.game.season == held_out]
             projection[season == held_out] = yards._team_features(test, stat, prior, average) @ coef
         error = float(np.mean((projection - actual) ** 2))

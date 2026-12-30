@@ -179,3 +179,21 @@ def test_cricket_header_says_the_match_is_over():
     header = parse_cricket_summary(_load("8048", "site-v2", "summary"), section="header")
     assert header["status_description"].item() == "Result"
     assert header["status_state"].item() == "post"
+
+
+def test_scoreboard_uses_only_the_first_explicit_match_for_each_side():
+    from sportsdataverse.cricket.cricket_espn_parsers import parse_cricket_scoreboard
+
+    payload = _load("8048", "site-v2", "scoreboard")
+    competition = payload["events"][0]["competitions"][0]
+    home, away = competition["competitors"]
+    competition["competitors"] = [None, away, home, {**away, "homeAway": "home"}]
+    result = parse_cricket_scoreboard(payload).row(0, named=True)
+    assert str(result["home_team_id"]) == home["team"]["id"]
+    assert result["home_score"] == home["score"]
+    competition["competitors"] = [away]
+    result = parse_cricket_scoreboard(payload).row(0, named=True)
+    assert result["home_team_id"] is None
+    assert result["home_score"] is None
+    assert str(result["away_team_id"]) == away["team"]["id"]
+    assert result["away_score"] == away["score"]

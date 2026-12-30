@@ -4,6 +4,7 @@ import json
 import math
 from typing import Any
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -116,3 +117,14 @@ def test_the_recorded_verdict_follows_from_the_recorded_scores(lg: str) -> None:
             abs(slope["today"] - 1),
         )
         assert not r["rule"][v]["passed"]
+
+
+def test_logit_preserves_recorded_estimates_and_bounds_endpoints():
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "fixtures/mbb_prediction/pbp_sample_2024.parquet"
+    frame = pl.read_parquet(path, columns=["pregame_home_prob", "home_win"]).unique()
+    probs = np.concatenate([frame[name].to_numpy() for name in frame.columns])
+    assert probs.min() == 0 and probs.max() == 1
+    clipped = [min(1 - 1e-6, max(1e-6, p)) for p in probs]
+    np.testing.assert_allclose(sd._logit(probs), [math.log(p / (1 - p)) for p in clipped], atol=1e-12, rtol=0)

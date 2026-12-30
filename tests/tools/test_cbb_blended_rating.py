@@ -413,3 +413,40 @@ def test_the_range_is_shown_only_where_it_was_tested(seasons):
     assert rate.range_applies(called_off) is False
     assert rate.range_applies(whole) is True
     assert rate.range_applies(december) is False and rate.range_applies(finished) is False
+
+
+def test_team_centering_uses_minutes_and_preserves_coefficient_order(walked):
+    features = walked[0][2020].features
+    names = list(reversed(model.FEATURES["box"]))
+    group = features.filter(pl.col("team") == features["team"][0])
+    values = group.select(names).to_numpy()
+    weights = group["minutes"].to_numpy()
+    np.testing.assert_allclose(model._against_team(group, names), values - np.average(values, axis=0, weights=weights))
+    no_minutes = group.with_columns(pl.col("minutes") * 0)
+    np.testing.assert_allclose(model._against_team(no_minutes, names), values - values.mean(axis=0))
+    grams = list(fit.grams(walked[0], "box").values())
+    assert model.ridge(grams, 100.0).shape == (2 * len(names),)
+    with pytest.raises(ValueError, match="one ridge target"):
+        model.ridge([grams[0], replace(grams[1], xy=grams[1].xy[:1])], 100.0)
+
+
+def test_range_misses_count_only_matched_players_and_reject_bad_pairs(walked, constants):
+    looks, finals = walked
+    view, late = looks[2020], finals[2020]
+    early = model.blend(view.seen, view.features, view.team, "P1", constants, compute_se=True)
+    later = dict(late.players.select("person_id", "rapm_net").rows())
+    rows = [p for p in early.players.to_dicts() if p["off_poss"] + p["def_poss"] >= 1000 and p["person_id"] in later]
+    expected = [abs(later[p["person_id"]] - p["rapm_net"]) / p["rapm_net_se"] for p in rows]
+    assert len(rows) > 1
+    np.testing.assert_array_equal(np.sort(fit.range_misses(early, late)), sorted(expected))
+    missing = pl.col("person_id") == rows[0]["person_id"]
+    partial = replace(late, players=late.players.filter(~missing))
+    np.testing.assert_array_equal(np.sort(fit.range_misses(early, partial)), sorted(expected[1:]))
+    bad = late.players.with_columns(pl.when(~missing).then(pl.col("rapm_net")).alias("rapm_net"))
+    with pytest.raises(ValueError, match="finite paired ratings"):
+        fit.range_misses(early, replace(late, players=bad))
+    no_error = early.players.with_columns(
+        pl.when(missing).then(0.0).otherwise(pl.col("rapm_net_se")).alias("rapm_net_se")
+    )
+    with pytest.raises(ValueError, match="positive standard errors"):
+        fit.range_misses(replace(early, players=no_error), late)

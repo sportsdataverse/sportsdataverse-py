@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import numpy as np
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_command_plus import COMMAND_FEATURES, mlb_command_plus
 from sportsdataverse.mlb.mlb_pitch_features import pitch_features
@@ -48,3 +52,29 @@ def test_mlb_command_plus_empty_pitcher_level():
     assert empty.height == 0
     assert "command_plus" in empty.columns
     assert "pitch_type" not in empty.columns
+
+
+def test_command_loader_checks_the_model_before_scoring(tmp_path):
+    from xgboost import Booster, DMatrix
+
+    from sportsdataverse.mlb.mlb_command_plus import (
+        COMMAND_PLUS_ARTIFACT,
+        _encode_categoricals,
+        _load_command_booster,
+        _model_feature_names,
+    )
+
+    pitches = pl.read_parquet("tests/fixtures/mlb_pitching/pitches_2024-06-15.parquet")
+    features = _encode_categoricals(pitch_features(pitches))
+    names = _model_feature_names()
+    matrix = DMatrix(features.select(names).drop_nulls().to_numpy(), feature_names=names)
+    bundled = _load_command_booster()
+    explicit = _load_command_booster(str(Path("sportsdataverse/mlb/models")))
+    np.testing.assert_array_equal(explicit.predict(matrix), bundled.predict(matrix))
+
+    # Keep all trained coefficients, but label the recorded features in the wrong order.
+    mislabeled = Booster(model_file=Path("sportsdataverse/mlb/models") / COMMAND_PLUS_ARTIFACT)
+    mislabeled.feature_names = names[::-1]
+    mislabeled.save_model(tmp_path / COMMAND_PLUS_ARTIFACT)
+    with pytest.raises(ValueError, match="features"):
+        _load_command_booster(str(tmp_path))

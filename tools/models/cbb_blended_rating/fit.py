@@ -168,13 +168,18 @@ def range_misses(early: Rating, late: Rating, minimum: int = 1000) -> np.ndarray
     """``|later rating - rating| / its standard error`` for players with ``minimum`` possessions when first rated.
 
     For point 5 the later rating is the same season's final blended rating.
+    Each matched player counts once. A missing later row has no comparison.
+    Malformed pairs raise instead of counting as misses or changing the denominator.
     """
-    j = early.players.filter(pl.col("off_poss") + pl.col("def_poss") >= minimum).join(
-        late.players.select("person_id", pl.col("rapm_net").alias("late")), on="person_id", how="inner"
+    eligible = early.players.filter(pl.col("off_poss") + pl.col("def_poss") >= minimum)
+    paired = eligible.join(
+        late.players.select("person_id", pl.col("rapm_net").alias("late")), on="person_id", how="inner", validate="1:1"
     )
-    return j.select(((pl.col("late") - pl.col("rapm_net")).abs() / pl.col("rapm_net_se")).alias("miss"))[
-        "miss"
-    ].to_numpy()
+    misses: np.ndarray = ((paired["late"] - paired["rapm_net"]).abs() / paired["rapm_net_se"]).to_numpy()
+    errors = paired["rapm_net_se"].to_numpy()
+    if not np.isfinite(misses).all() or not np.isfinite(errors).all() or (errors <= 0).any():
+        raise ValueError("expected finite paired ratings and positive standard errors")
+    return misses
 
 
 def range_scale(misses: np.ndarray) -> float:

@@ -117,10 +117,15 @@ class Scale:
     spread: float
 
     def margin(self, gaps: np.ndarray, at_home: np.ndarray) -> np.ndarray:
-        return gaps @ np.array(self.points) + self.home * at_home
+        """Home minus away points, adding home advantage only off neutral sites."""
+        if gaps.ndim != 2 or gaps.shape[1] != len(self.points) or at_home.shape != (len(gaps),):
+            raise ValueError("expected one rating gap per coefficient and one venue flag per game")
+        margin: np.ndarray = gaps @ np.array(self.points) + self.home * at_home
+        return margin
 
     def prob(self, gaps: np.ndarray, at_home: np.ndarray) -> np.ndarray:
-        return norm.cdf(self.margin(gaps, at_home) / self.spread)
+        probabilities: np.ndarray = norm.cdf(self.margin(gaps, at_home) / self.spread)
+        return probabilities
 
 
 def _arrays(g: pl.DataFrame, columns: tuple[str, ...]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

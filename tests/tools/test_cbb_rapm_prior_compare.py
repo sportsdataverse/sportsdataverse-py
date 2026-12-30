@@ -137,3 +137,19 @@ def test_the_saved_verdict_follows_from_the_saved_parts(league):
     assert tuple(r["season"] for r in cov) == COVERAGE_SEASONS[league]
     assert all(in_band(r["coverage"], (0.92, 0.98)) == r["coverage_pass"] for r in cov)
     assert verdict(gate, acc, cov, -0.80, 0.95) == read(f"{league}_verdict")
+
+
+def test_person_keys_require_the_season_and_an_unambiguous_mapping():
+    from pathlib import Path
+
+    from tools.models.cbb_blended_rating.data import person_bridge
+    from tools.models.cbb_rapm_prior_se.compare import _checked_bridge
+
+    fixtures = Path(__file__).resolve().parents[1] / "fixtures/cbb_blended_rating"
+    bridge = person_bridge([pl.read_parquet(fixtures / f"team_rosters_{year}.parquet") for year in (2019, 2020)], None)
+    assert _checked_bridge(bridge).equals(bridge)
+    assert bridge["person_id"].n_unique() < bridge.height
+    with pytest.raises(ValueError, match="unique"):
+        _checked_bridge(pl.concat([bridge, bridge.head(1)]))
+    with pytest.raises(ValueError, match="complete"):
+        _checked_bridge(bridge.with_columns(pl.lit(None, dtype=pl.String).alias("person_id")))
