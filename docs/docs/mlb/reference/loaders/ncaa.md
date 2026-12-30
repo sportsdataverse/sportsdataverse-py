@@ -24,7 +24,7 @@ All seasons were classified again from the play text on 2026-12-23. That was bef
 | `inning_top_bot` | String | Half of the inning in which the play occurred: `top` or `bot` (bottom). |
 | `batting` | String | Name of the team at bat on the play. |
 | `fielding` | String | Name of the team in the field on the play. |
-| `play_number` | Int64 | Sequence number of the play within the game. |
+| `play_number` | Int64 | Sequence number of the play within the game. It can skip numbers (2019-2023, most often in 2021-2023), because rows that only gave an inning's totals are left out, so don't use it to count plays. |
 | `score_away` | Int64 |  |
 | `score_home` | Int64 |  |
 | `batter` | String | MLBAM player id of the batter. |
