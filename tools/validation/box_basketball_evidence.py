@@ -69,7 +69,7 @@ def _shot_credit(row: dict, marked: list[str], issues: list[str]) -> int:
 def _shot_context(rows: list[dict], actions: Counter, target: int | None) -> dict:
     """Count only corroborated attempts in point subtotals. Never export descriptions or aliases."""
     counts: Counter[str] = Counter()
-    sample = []
+    sample: list[dict[str, object]] = []
     attempts = supported = points = player_attempts = player_points = 0
     for row in rows:
         marked = [label for key, label in _SHOTS.items() if row.get(key) is True]

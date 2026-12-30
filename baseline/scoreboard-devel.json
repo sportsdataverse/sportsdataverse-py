@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1421,
+      "value": 1422,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -1827,7 +1827,7 @@
       "tools/validation/release_check.py",
       "tools/validation/situational_readback.py"
     ],
-    "mypy_provenance": "Protect all 1,421 explicit mypy targets, including 1,327 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,422 explicit mypy targets, including 1,327 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
