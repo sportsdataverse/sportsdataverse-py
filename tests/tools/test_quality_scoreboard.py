@@ -2,9 +2,11 @@
 
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 
 _spec = importlib.util.spec_from_file_location(
@@ -27,6 +29,45 @@ def snap(**values):
         "measured_at": "2026-10-08T00:00:00+00:00",
         "metrics": {k: {"value": v, "better": better[k], "label": k} for k, v in values.items()},
     }
+
+
+def test_repairs_are_explicit_at_commit_time():
+    root = Path(__file__).resolve().parents[2]
+    config = qs.tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ruff"]
+    assert not config.get("fix") and not config.get("fix-only")
+    repos = yaml.safe_load((root / ".pre-commit-config.yaml").read_bytes())["repos"]
+    hooks = [hook for repo in repos for hook in repo["hooks"] if hook["id"] == "ruff-check"]
+    assert len(hooks) == 1
+    assert "--fix" in hooks[0]["args"]
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("--fix",),
+        ("--fix-only",),
+        ("--config", "fix = true"),
+        ("--config", "fix-only = true"),
+        ("--output-file", "sportsdataverse/__init__.py"),
+        ("--select", "--fix"),
+    ],
+)
+def test_scoreboard_rejects_writing_options_before_invoking_ruff(tmp_path, args):
+    with pytest.raises(ValueError, match="Ruff"):
+        qs.ruff_diagnostics(tmp_path, *args)
+
+
+def test_scoreboard_keeps_source_intact_even_with_local_fix_settings(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    source = Path("sportsdataverse/_common/__init__.py")
+    target = tmp_path / source
+    target.parent.mkdir(parents=True)
+    shutil.copyfile(root / source, target)
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.ruff]\ntarget-version = "py310"\nfix-only = true\nfix = true\n', encoding="utf-8"
+    )
+    qs.measure_lint(tmp_path, {source.as_posix(): target})
+    assert target.read_bytes() == (root / source).read_bytes()
 
 
 def test_lint_family_keeps_lookalike_codes_apart():

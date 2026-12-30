@@ -498,3 +498,17 @@ def test_dry_run_leads_with_repairs_and_keeps_the_full_list_on_request(tree, cap
     assert run(rows, "--list", "--dry-run") == 1
     output = capsys.readouterr().out
     assert output.index("stale") < output.index("working")
+
+
+def test_staged_real_mutation_target_does_not_select_rows(tmp_path):
+    row = next(r for r in rm.load_registry(rm.REGISTRY) if r["file"].startswith("sportsdataverse/soccer/"))
+    path = tmp_path / row["file"]
+    path.parent.mkdir(parents=True)
+    original = (rm.ROOT / row["file"]).read_text(encoding="utf-8")
+    path.write_bytes(original.encode())
+    _commit(tmp_path, "source")
+    path.write_bytes(rm.mutate(original, row).encode())
+    _git(tmp_path, "add", row["file"])
+    assert not rm.touching([row], rm.changed_paths("HEAD", tmp_path))
+    _commit(tmp_path, "mutation")
+    assert rm.touching([row], rm.changed_paths("HEAD^", tmp_path)) == [row]

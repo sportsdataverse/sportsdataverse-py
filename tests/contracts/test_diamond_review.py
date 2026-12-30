@@ -169,3 +169,32 @@ def test_minor_cross_side_batter_needs_review_even_when_team_totals_match():
     result = review(game, minor_sport=11)
     assert result["status"] == "review"
     assert result["failures"]["minor_plays"] == "ambiguous_batter"
+
+
+def test_minor_movement_requires_consistent_scoring_and_outs():
+    import pytest
+    from tools.validation.diamond_review import _minor_plays
+
+    raw = gzip.decompress(_GAME.with_name("milb_26193.json.gz").read_bytes())
+    for path, value, problem in [
+        (("about", "halfInning"), "bottom", "half_label_0"),
+        (("runners", 0, "movement", "end"), "1B", "runner_destination_0"),
+        (("runners", 0, "movement", "isOut"), 1, "runner_destination_0"),
+        (("runners", 0, "details", "earned"), True, "earned_run_0"),
+        (("result", "rbi"), 1, "rbi_above_runs_0"),
+    ]:
+        game = json.loads(raw)
+        node = game["mlb"]["liveData"]["plays"]["allPlays"][0]
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = value
+        with pytest.raises(ValueError, match=problem):
+            _minor_plays(game["mlb"])
+        assert review(game, minor_sport=11)["status"] == "review"
+    game = json.loads(raw)
+    moves = game["mlb"]["liveData"]["plays"]["allPlays"][0]["runners"]
+    moves[0]["movement"].update(isOut=False, end="1B")
+    assert review(game, minor_sport=11)["failures"]["minor_plays"].startswith("unfinished_half_before_")
+    moves[0]["movement"].update(isOut=True, end=None)
+    moves.append(moves[0])
+    assert review(game, minor_sport=11)["failures"]["minor_plays"].startswith("excess_outs_")

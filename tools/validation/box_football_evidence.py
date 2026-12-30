@@ -61,8 +61,18 @@ _EVENT_FLAGS = (
 def _context(scope: pl.DataFrame) -> pl.DataFrame:
     """Select only fields needed to explain the selected credits, including absent columns."""
     return scope.select(
-        *(_identity(scope, key).alias(key) for key in (*_GAME_CONTEXT, *_PASSERS)),
-        *(src._nfl_whole(scope, key).alias(key) for key in ("air_yards", "yards_after_catch", "statYardage")),
+        *(_identity(scope, key).alias(key) for key in (*_GAME_CONTEXT, *_PASSERS, "end.pos_team.id")),
+        *(
+            src._nfl_whole(scope, key).alias(key)
+            for key in (
+                "air_yards",
+                "yards_after_catch",
+                "statYardage",
+                "start.yardsToEndzone",
+                "end.yardsToEndzone",
+                "drive_offense_yards",
+            )
+        ),
         *(
             pl.col(key) if scope.schema.get(key) == pl.Boolean else pl.lit(None, dtype=pl.Boolean).alias(key)
             for key in _EVENT_FLAGS
@@ -111,6 +121,19 @@ def _check_credit(row: dict, team: str | int, flag: str, yards: str | None, amou
         elif any(row[k] is not False for k in ("isPenalty", "isTurnover", "has_lateral")):
             issues.append("gain_not_comparable")
         else:
+            # A field flip at a change of possession uses different coordinates.
+            end_team = _key(row["end.pos_team.id"])
+            start, end = row["start.yardsToEndzone"], row["end.yardsToEndzone"]
+            if str(end_team) != str(team):
+                issues.append("unknown_gain_side" if end_team is None else "changed_gain_side")
+            elif start is None or end is None:
+                issues.append("incomplete_field_position")
+            elif not 0 <= start <= 100 or not 0 <= end <= 100:
+                issues.append("invalid_field_position")
+            elif start - end != amount:
+                issues.append("conflicting_field_gain")
+            if row["drive_offense_yards"] is not None and row["drive_offense_yards"] != amount:
+                issues.append("conflicting_drive_gain")
             net = row["statYardage"]
             if net != amount:
                 issues.append("unknown_play_gain" if net is None else "conflicting_play_gain")

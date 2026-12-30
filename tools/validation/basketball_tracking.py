@@ -155,21 +155,28 @@ def _stat_issue(stats: dict, clock: str) -> str:
             and abs(stats["fieldGoalPercentage"] - makes / attempts) > _RATE_TOLERANCE
         ):
             return "invalid_rate"
-    if "teamPoints" in stats and "playerPoints" in stats and stats["playerPoints"] > stats["teamPoints"]:
-        return "scoring_conflict"
-    if "matchupFieldGoalsMade" in stats and "matchupThreePointersMade" in stats:
-        fg, threes = stats["matchupFieldGoalsMade"], stats["matchupThreePointersMade"]
+    for prefix, blocks in (("matchup", "matchupBlocks"), ("help", "helpBlocks")):
+        shots = prefix + "FieldGoals"
+        if blocks in stats and shots + "Made" in stats:
+            if stats[blocks] > stats[shots + "Attempted"] - stats[shots + "Made"]:
+                return "invalid_blocks"
+    # Partial shooting evidence gives a lower bound, never an inferred zero.
+    fg = stats.get("matchupFieldGoalsMade")
+    threes = stats.get("matchupThreePointersMade")
+    if fg is not None and threes is not None:
         twos_attempted = stats["matchupFieldGoalsAttempted"] - stats["matchupThreePointersAttempted"]
         if not 0 <= fg - threes <= twos_attempted:
             return "invalid_shots"
-        # Defensive summaries omit free throws. Do not assume they were zero.
-        points = stats.get("playerPoints")
-        minimum = 2 * fg + threes
-        if points is not None and (
-            points < minimum
-            or ("matchupFreeThrowsMade" in stats and points != minimum + stats["matchupFreeThrowsMade"])
-        ):
-            return "scoring_conflict"
+    points = stats.get("playerPoints")
+    free = stats.get("matchupFreeThrowsMade")
+    minimum = 2 * max(fg or 0, threes or 0) + (threes or 0) + (free or 0)
+    if points is not None and (
+        points < minimum or (fg is not None and threes is not None and free is not None and points != minimum)
+    ):
+        return "scoring_conflict"
+    # A player's own points cannot also carry their assists.
+    if "teamPoints" in stats and stats["teamPoints"] < max(points or 0, minimum) + 2 * stats.get("matchupAssists", 0):
+        return "scoring_conflict"
     return ""
 
 

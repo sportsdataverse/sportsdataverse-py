@@ -185,8 +185,8 @@ def merge_base(ref: str, root: Path) -> str:
 def changed_paths(base: str, root: Path) -> List[str]:
     """Files that differ between ``base`` and ``HEAD``.
 
-    Commit to commit, never the working tree: the CI lint job runs ``ruff check`` (``fix = true``) first,
-    and a file it rewrites in the checkout must not select rows. ``-z``: paths with spaces or non-ASCII.
+    CI uses ``ruff check --no-fix``. Staged changes and local repairs are outside
+    the committed comparison and must not select rows. ``-z``: paths with spaces or non-ASCII.
     """
     out = _git(["diff", "--name-only", "-z", base, "HEAD"], root, f"--changed-since {base}")
     return [_norm(p) for p in out.split("\0") if p]

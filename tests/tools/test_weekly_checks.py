@@ -83,6 +83,11 @@ def test_shard_gaps_are_independent_of_completed_job_status():
     (row,) = coverage({run["id"]: run}, [(report, rows)], lambda _: jobs)
     assert len(row["missing"]) == 11 and "mutation-nightly-11-1" in row["missing"]
     assert row["results"][report["artifact"]] == {entry["status"]: 1 for entry in rows}
+    for changed in (dict(report, run_attempt=2), dict(report, run_attempt=True), dict(report, head_sha="")):
+        (stale,) = coverage({run["id"]: run}, [(changed, rows)], lambda _: jobs)
+        assert not stale["results"] and len(stale["missing"]) == 12
+    (duplicate,) = coverage({run["id"]: run}, [(report, rows)] * 2, lambda _: jobs)
+    assert not duplicate["reported_checkouts"] and len(duplicate["missing"]) == 12
     (unknown,) = coverage({run["id"]: run}, [], lambda _: [])
     assert unknown["missing"] is None
 

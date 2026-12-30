@@ -94,6 +94,7 @@ def _export_bindings(source: bytes) -> set[tuple[str, str]]:
 
 def _lost_binding(base: str, path: str) -> bool:
     """A re-export can disappear from the current consumer map. Never import old code."""
+    path = path.replace("\\", "/")
     previous = subprocess.run(["git", "show", f"{base}:{path}"], cwd=generate.ROOT, capture_output=True, check=False)
     if previous.returncode:
         # New file or unavailable history. Let the full render decide.
@@ -138,7 +139,9 @@ def main(paths: list[str]) -> int:
     parser.add_argument("files", nargs="*")
     args = parser.parse_args(paths)
     paths = args.files
-    base = None
+    # Explicit paths can lose an export too. Compare working files with HEAD
+    # unless the caller supplies a broader comparison via --since.
+    base = "HEAD"
     if args.since:
         base = subprocess.check_output(
             ["git", "merge-base", "--", args.since, "HEAD"], cwd=generate.ROOT, text=True
