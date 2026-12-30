@@ -355,3 +355,13 @@ def test_goalie_stats_real_values_and_scale():
 def test_goalie_stats_descriptions_exist():
     manual = yaml.safe_load((ROOT / "tools" / "codegen" / "manual_column_descriptions.yaml").read_text("utf-8"))
     assert {"w", "l", "sop", "ga", "sv", "sv_pct", "gaa", "so", "toi"} <= set(manual["khl_player_stats"])
+
+
+def test_text_playoff_flags_preserve_false():
+    raw = _load("standings__regular.json")
+    standings = P.parse_khl_standings(raw)
+    team = raw["data"]["json"]["league"][0]["rows"][0]
+    assert team["is_out_playoff"] is False
+    for flag in ("False", "0"):
+        team["is_out_playoff"] = flag
+        assert P.parse_khl_standings(raw).equals(standings)

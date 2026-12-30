@@ -42,9 +42,7 @@ def liiga(codes: dict[str, dict[str, str]], parsers: dict[str, str]) -> str:
         "gap-filled column and an all-null column, so an empty frame stacks onto a populated one.",
         '"""',
         "",
-        "from typing import Dict",
-        "",
-        "DTYPES: Dict[str, Dict[str, str]] = {",
+        "DTYPES: dict[str, dict[str, str]] = {",
     ]
     for parser in sorted(by_parser):
         lines.append(f'    "{parser}": {{')

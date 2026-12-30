@@ -57,7 +57,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from typing import Any, Union
+from typing import Any, TypeAlias
 
 import pandas as pd
 import polars as pl
@@ -88,7 +88,7 @@ __all__ = [
     "parse_liiga_teams",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 
 #: Where the runtime stamps the request (``liiga_runtime.REQUEST_KEY``).
 _REQUEST = "_request"
@@ -143,7 +143,7 @@ def _split_team_id(value: Any) -> tuple[int | None, str | None]:
     if isinstance(value, str):
         m = _TEAM_ID.match(value)
         if m:
-            return int(m.group(1)), (m.group(2) or None)
+            return int(m.group(1)), (m.group(2) or "").strip() or None
     return None, None
 
 

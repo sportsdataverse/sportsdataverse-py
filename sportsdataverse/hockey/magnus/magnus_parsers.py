@@ -43,7 +43,7 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Any, Union
+from typing import Any, TypeAlias
 from collections.abc import Callable, Iterable, Mapping
 
 import pandas as pd
@@ -63,7 +63,7 @@ __all__ = [
     "parse_magnus_teams",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: TypeAlias = pl.DataFrame | pd.DataFrame
 Getter = Callable[[Mapping[str, Any]], Any]
 Spec = dict[str, tuple[Any, Getter]]
 
@@ -120,11 +120,12 @@ def _int(value: Any) -> int | None:
     """An int or a digit string as ``int``; anything else (a bool, a float, an object) -> ``None``."""
     if isinstance(value, bool):
         return None
-    if isinstance(value, int):
-        return value
-    if isinstance(value, str) and value.strip().lstrip("-").isdigit():
-        return int(value.strip())
-    return None
+    if isinstance(value, str) and value.strip().removeprefix("-").isdecimal():
+        try:
+            value = int(value)
+        except ValueError:
+            return None
+    return value if isinstance(value, int) and -(1 << 63) <= value < (1 << 63) else None
 
 
 def _coerce(value: Any, dtype: Any) -> Any:

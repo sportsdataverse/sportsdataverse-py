@@ -545,9 +545,7 @@ def _write_schema_module(types: Dict[str, str]) -> None:
     lines = [
         '"""Column -> returns-schema type for the ``ha`` parsers (written by tools/codegen/gen_ha.py)."""',
         "",
-        "from typing import Dict",
-        "",
-        "DTYPES: Dict[str, str] = {",
+        "DTYPES: dict[str, str] = {",
         *(f"    {json.dumps(name, ensure_ascii=False)}: {json.dumps(typ)}," for name, typ in sorted(types.items())),
         "}",
         "",

@@ -96,6 +96,14 @@ def test_pwhl_pbp_enriched_full_parity(monkeypatch):
     for c in required_cols:
         assert c in df.columns, f"missing column: {c}"
 
+    from sportsdataverse.hockeytech._analytics import add_strength_state
+
+    goalies = df["goalie_id"].drop_nulls().unique().to_list()
+    assert goalies
+    expected = add_strength_state(df, goalies)
+    repeated = add_strength_state(df, [*goalies, *map(str, goalies)])
+    assert repeated.equals(expected)
+
     # On-ice populated on shots — multiple players, home != away
     shots = df.filter(pl.col("event") == "shot")
     s = shots.filter(pl.col("on_ice_home").is_not_null()).head(1)

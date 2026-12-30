@@ -690,3 +690,12 @@ def test_flight_recovery_stops_at_a_broken_chunk(caplog):
     assert "damaged chunks [1]" in caplog.text
     assert [r["id"] for r in recovered["games"]] == [r["id"] for r in props["games"]]
     assert recovered == props
+
+
+def test_rookie_flags_tolerate_whitespace_in_text_form():
+    raw = _load("api__all-players.json")
+    original = P.parse_ha_players(raw)
+    assert original["is_rookie"].to_list() == [False] * 3
+    for player in raw["players"]:
+        player["isRookie"] = f" {player['isRookie']} "
+    assert P.parse_ha_players(raw).equals(original)

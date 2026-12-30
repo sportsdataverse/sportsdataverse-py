@@ -70,7 +70,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from typing import Any, Union
+from typing import Any, TypeAlias as _TypeAlias
 
 import pandas as pd
 import polars as pl
@@ -92,7 +92,7 @@ __all__ = [
     "parse_ha_teams",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: _TypeAlias = pl.DataFrame | pd.DataFrame
 
 #: Where the runtime stamps the request (``ha_runtime.REQUEST_KEY``).
 _REQUEST = "_request"
@@ -294,7 +294,12 @@ def _typed(df: pl.DataFrame) -> pl.DataFrame:
         elif col == "attendance":
             casts.append(_count(pl.col(col)).alias(col))
         elif want == pl.Boolean and dtype == pl.String:
-            casts.append(pl.col(col).str.to_lowercase().replace_strict({"true": True, "false": False}, default=None))
+            casts.append(
+                pl.col(col)
+                .str.strip_chars()
+                .str.to_lowercase()
+                .replace_strict({"true": True, "false": False}, default=None)
+            )
         elif want in (pl.Int64, pl.Float64) and not _INT_ID.search(col):
             casts.append(_number(pl.col(col), want).alias(col))
         elif want == pl.String:

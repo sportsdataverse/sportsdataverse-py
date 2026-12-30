@@ -623,9 +623,7 @@ def write_schema_module() -> None:
         "with a populated one.",
         '"""',
         "",
-        "from typing import Dict",
-        "",
-        "SCHEMAS: Dict[str, str] = {",
+        "SCHEMAS: dict[str, str] = {",
     ]
     for path in sorted(ROOT.glob("tools/codegen/schemas/native/khl_*/*.yaml")):
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
