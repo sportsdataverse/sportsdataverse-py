@@ -41,6 +41,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -115,7 +116,7 @@ def classify(text: str) -> str:
         return BAN
     if _is_challenge(text):
         return CHALLENGE
-    if len(text) < _MIN_CONTENT_BYTES:
+    if len(text) < _MIN_CONTENT_BYTES or not text.strip():
         return STUB
     return CLEAN
 
@@ -302,10 +303,8 @@ class _PatchrightTransport:
             except OSError:  # Chromium may still be writing into it: remove what we can
                 # Unmark first: a leftover then ages out as unmarked, even on Windows where
                 # _pid_alive keeps every marked profile.
-                try:
+                with suppress(OSError):
                     Path(self._temp_dir.name, _OWNER_FILE).unlink(missing_ok=True)
-                except OSError:
-                    pass
                 shutil.rmtree(self._temp_dir.name, ignore_errors=True)
                 # Handled here: without this the finalizer retries at GC and raises a ResourceWarning.
                 self._temp_dir._finalizer.detach()  # type: ignore[attr-defined]
@@ -493,22 +492,26 @@ def scorecard(vendor: dict, rows: list[dict], n_games: int) -> str:
     total = len(rows)
     clean_pct = 100 * counts[CLEAN] / total if total else 0.0
     # A game is clean only if BOTH its pages are clean (production needs both).
-    by_game: dict[str, list[str]] = {}
+    by_game: dict[str, list[dict]] = {}
     for r in rows:
-        by_game.setdefault(r["cid"], []).append(r["cat"])
-    clean_games = sum(1 for cats in by_game.values() if all(c == CLEAN for c in cats))
+        by_game.setdefault(r["cid"], []).append(r)
+    clean_games = sum(
+        1
+        for game in by_game.values()
+        if {r["page"] for r in game} == set(PAGES) and all(r["cat"] == CLEAN for r in game)
+    )
     # First non-clean fetch's game index = IP-lifetime signal.
     first_fail = next((r["game_idx"] for r in rows if r["cat"] != CLEAN), None)
     clean_bytes = [r["bytes"] for r in rows if r["cat"] == CLEAN]
     med_bytes = int(statistics.median(clean_bytes)) if clean_bytes else 0
-    verdict = "PASS" if clean_games >= 0.9 * n_games else "FAIL"
+    verdict = "PASS" if n_games > 0 and clean_games >= 0.9 * n_games else "FAIL"
 
     lines = [
         f"### {vendor['name']}  ({vendor['type']}) -- **{verdict}**",
         "",
         f"- clean pages: **{counts[CLEAN]}/{total}** ({clean_pct:.0f}%)",
         f"- clean games (both pages): **{clean_games}/{n_games}**",
-        f"- first failure at game #: {first_fail if first_fail else 'none'}",
+        f"- first failure at game #: {first_fail or 'none'}",
         f"- median clean page size: {med_bytes:,} B",
         "- breakdown: " + ", ".join(f"{c}={counts[c]}" for c in _CATS if counts[c]),
         "",

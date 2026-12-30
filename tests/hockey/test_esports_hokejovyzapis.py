@@ -386,7 +386,11 @@ def test_empty_and_populated_frames_share_the_schema_and_concat(route):
     schema = _schema(stem, ep)
     cols = list(schema)
     parse = _parser(ep)
-    full = parse(_load(FIX / stem / f"{_slug(ep['path'])}.json"), columns=cols)
+    body = _load(FIX / stem / f"{_slug(ep['path'])}.json")
+    full = parse(body, columns=cols)
+    # A caller can reuse the Index from a pandas result without testing its truth value.
+    assert parse(body, columns=pd.Index(cols)).equals(full)
+    assert parse({}, columns=pd.Index(cols)).schema == full.schema
     assert full.height > 0
     assert dict(full.schema) == {c: _POLARS[t] for c, t in schema.items()}
     for empty in (parse({}, columns=cols), parse(None, columns=cols), parse([], columns=cols)):

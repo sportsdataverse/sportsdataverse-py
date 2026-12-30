@@ -1,0 +1,1 @@
+- **Validation:** Guard required values, raw captures, baseline refreshes and college releases. (#2257)

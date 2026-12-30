@@ -27,6 +27,13 @@ def test_orchestrator_returns_five_models(monkeypatch, shot_value_corpus):
     assert out["talent"].height > 0 and out["zones"].height > 0
 
 
+def test_shots_without_a_league_baseline_are_not_scored_as_zero(monkeypatch, shot_value_corpus):
+    raw = _raw_from_frames({"Shot_Chart_Detail": shot_value_corpus["shots"]})
+    monkeypatch.setattr(nba_stats, "nba_stats_shotchartdetail", lambda **kw: raw)
+    out = nba_shot_value([201939], "2022-23")
+    assert all(frame.is_empty() for frame in out.values())
+
+
 def test_orchestrator_pandas(monkeypatch, shot_value_corpus):
     raw = _raw_from_frames(
         {"Shot_Chart_Detail": shot_value_corpus["shots"], "LeagueAverages": shot_value_corpus["league_avgs"]}

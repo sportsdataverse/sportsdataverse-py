@@ -177,3 +177,22 @@ def test_repeated_enrichment_preserves_every_captured_family() -> None:
     enriched = identity.enrich_parsed(parsed, root=FIX.parent, league="mbb", season=2027)
     assert enriched is parsed
     assert json.dumps(enriched) == first
+
+
+def test_identical_names_from_two_captured_rosters_stay_unresolved(tmp_path):
+    import polars as pl
+
+    snapshot = FIX.parents[2] / "ncaa_espn_player_crosswalk/mbb_2024_ncaa_team_rosters.parquet"
+    rosters = pl.read_parquet(snapshot)
+    teams = ["560775", "561136"]
+    folder = tmp_path / "mbb/rosters/json/2024"
+    folder.mkdir(parents=True)
+    for team in teams:
+        rosters.filter(pl.col("team_id").cast(pl.String) == team).write_json(folder / f"{team}.json")
+    index = identity.load_roster_index(str(tmp_path), "mbb", 2024)
+    key = identity._key_name("Jordan Johnson")
+    assert {index[t]["names"][key][0] for t in teams} == {"8392114", "8372129"}
+    names, codes = identity._game_player_index(index, teams)
+    assert names and key not in names
+    shared = index[teams[0]]["codes"].keys() & index[teams[1]]["codes"].keys()
+    assert shared and shared.isdisjoint(codes)

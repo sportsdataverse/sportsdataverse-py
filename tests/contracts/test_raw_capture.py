@@ -531,7 +531,10 @@ def test_freshness_runs_for_every_family(root, tmp_path):
     real = rc.load_config()["sources"]["nfl_raw"]["families"]
     config = _config(tmp_path, families={"espn": real["espn"], "shield": real["shield"]})
     baselines = tmp_path / "baselines"
-    assert _refresh(root, config, baselines) == 0
+    # The only captured Shield games are pregame shells. Refuse the
+    # entire baseline but still measure freshness for both families.
+    assert _refresh(root, config, baselines) == 3
+    assert not rc.baseline_path("nfl_fx", baselines).exists()
     fresh = _by(_run(root, config, baselines), "raw_freshness")
     assert sorted(f.locator["family"] for f in fresh) == ["espn", "shield"]
 
@@ -948,3 +951,79 @@ def test_unlisted_contests_retain_warning_and_show_raw_years_missing_crosswalks(
     assert finding.severity.value == "warn" and finding.metric == 2
     assert finding.locator["raw_without_crosswalk"] == {"2027": 1}
     assert finding.locator["matched_ids"] == finding.locator["remaining_ids"] == 1
+
+
+@pytest.mark.parametrize("state", [None, "", False])
+def test_missing_nested_final_status_cannot_certify_mlb_capture(tmp_path, state):
+    path = "mlb/raw/statsapi/2026/824445.json.gz"
+    repo, _ = _schedule_repo(tmp_path, "mlb_raw", {path: FIX / "single" / "mlb_statsapi_824445.json.gz"})
+
+    def damage(payload):
+        payload["gameData"]["status"]["abstractGameState"] = state
+        return payload
+
+    _rewrite(tmp_path / "mlb_raw" / path, damage)
+    _commit(tmp_path / "mlb_raw")
+    cfg = rc.source_config("mlb_raw")
+    fam = cfg["families"]["statsapi"]
+    captured, _ = rc.list_family(repo, fam, [2026])
+    found, sigs = rc.check_integrity(cfg, "statsapi", fam, repo, pl.DataFrame(), captured, ["824445"])
+    assert [f.locator["kind"] for f in found] == ["missing game state"]
+    assert not sigs
+
+
+def test_conflicting_id_is_not_hidden_by_the_first_path(root, tmp_path):
+    family = rc.source_config("nfl_raw")["families"]["espn"]
+    paths = [["header", "id"], ["gameId"]]
+    config = _config(tmp_path, families={"espn": {**family, "id_paths": paths}})
+    _rewrite(root / "nfl-raw" / ESPN / "401873119.json.gz", lambda d: {**d, "gameId": 401873120})
+    _rewrite(root / "nfl-raw" / ESPN / "401873121.json.gz", lambda d: {**d, "gameId": 401873121})
+    _commit(root / "nfl-raw")
+    found = _run(root, config, tmp_path / "none")
+    (err,) = _by(found, "raw_integrity", "error")
+    assert err.locator["kind"] == "conflicting game ids"
+    assert err.sample == [{"id": "401873119", "inside": ["401873119", "401873120"]}]
+    assert _by(found, "raw_coverage")[0].locator["families"]["espn"]["parsed"] == 4
+
+
+def test_missing_shield_crosswalk_cannot_certify_file_identity(root, tmp_path):
+    _set_rows(root, lambda r: r["game_id"] == "2026_15_SF_LAC", status="STATUS_FINAL", shield_game_id=None)
+    shield = rc.source_config("nfl_raw")["families"]["shield"]
+    config = _config(tmp_path, families={"shield": shield})
+    found = _run(root, config, tmp_path / "none", as_of=dt.date(2026, 12, 22))
+    (err,) = _by(found, "raw_integrity", "error")
+    assert err.locator["kind"] == "missing schedule game id"
+    assert err.sample == [{"id": "2026_15_SF_LAC", "column": "shield_game_id"}]
+
+
+@pytest.mark.parametrize("replacement", [None, "truncated", {}])
+def test_unusable_play_rows_do_not_evade_required_keys(replacement):
+    payload = json.loads(gzip.decompress((FIX / "single" / "nhl_raw_2026020532.json.gz").read_bytes()))
+    cfg, baseline = rc.source_config("nhl_raw"), rc.load_baseline("nhl_raw")
+    for damage in ([replacement, *payload["all_plays"][1:]], [replacement]):
+        sig = rc.signature({**payload, "all_plays": damage})
+        found = rc.check_schema_drift(cfg, "raw", [("2026020532", sig)], baseline)
+        assert any(f.locator["kind"] == "missing key" for f in _errors(found))
+
+
+def test_wrong_game_cannot_refresh_even_with_schema_override(setup):
+    root, config, baselines = setup
+    path = rc.baseline_path("nfl_fx", baselines)
+    original = path.read_bytes()
+    store = root / "nfl-raw" / ESPN
+    shutil.copyfile(store / "401873119.json.gz", store / "401873120.json.gz")
+    _commit(root / "nfl-raw")
+    assert _refresh(root, config, baselines, accept_worse=True) == 3
+    assert path.read_bytes() == original
+
+
+def test_no_completed_game_cannot_seed_or_replace_a_baseline(setup, tmp_path):
+    root, config, baselines = setup
+    path = rc.baseline_path("nfl_fx", baselines)
+    before = path.read_bytes()
+    _set_rows(root, lambda r: True, status="STATUS_SCHEDULED")
+    assert _refresh(root, config, baselines, accept_worse=True) == 3
+    assert path.read_bytes() == before
+    fresh = tmp_path / "new"
+    assert _refresh(root, config, fresh) == 3
+    assert not rc.baseline_path("nfl_fx", fresh).exists()

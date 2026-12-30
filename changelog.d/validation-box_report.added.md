@@ -1,0 +1,1 @@
+- **Validation:** Preserve partial box grades and detect unreliable play evidence. (#2262)

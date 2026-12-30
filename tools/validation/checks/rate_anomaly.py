@@ -57,11 +57,35 @@ DEFAULT_FLOOR = 0.5
 _MIN_SEASONS = 3
 
 
+def _valid_key(frame: pl.DataFrame, field: str, *, year: bool = False) -> pl.Expr:
+    """Reject noncanonical text keys and floats that cannot identify an integer reliably."""
+    x, dtype = pl.col(field), frame.schema[field]
+    if dtype == pl.String:
+        return x.str.contains(r"^[1-9][0-9]{3}$" if year else r"^[1-9][0-9]*$").fill_null(False)
+    if not (dtype.is_integer() or dtype.is_float()):
+        return pl.lit(False)
+    valid = x.is_between(1000, 9999) if year else x > 0
+    if dtype.is_float():
+        limit = 2**24 if dtype == pl.Float32 else 2**53
+        valid &= (x == x.floor()) & (x < limit)
+    return valid.fill_null(False)
+
+
+def _event(frame: pl.DataFrame, flag: str) -> pl.Expr | None:
+    """Count booleans and exact binary numbers only. Preserve unknowns."""
+    value, dtype = pl.col(flag), frame.schema[flag]
+    if dtype == pl.Boolean:
+        return value
+    if dtype.is_integer() or dtype.is_float():
+        return pl.when((value == 0) | (value == 1)).then(value == 1)
+    return None
+
+
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Report seasons whose per-game event rate collapsed versus the median season.
 
-    Skips when the dataset has no spec, the season/denominator columns are
-    absent, or fewer than ``_MIN_SEASONS`` seasons are present (a median over
+    Skips when the dataset has no spec or season/denominator columns.
+    Rate comparisons require at least ``_MIN_SEASONS`` complete seasons (a median over
     one or two seasons is not a baseline). Flags whose median rate is zero are
     skipped -- there is no meaningful ratio to take.
 
@@ -71,10 +95,9 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         ctx: Check context supplying the domain and thresholds.
 
     Returns:
-        One Finding per (flag, season) collapse; empty when every season holds.
-        Never raises: an unregistered dataset, missing columns, too few seasons,
-        or a zero-median flag all short-circuit to an empty list, because a
-        check that aborts a run is worse than one that reports nothing.
+        Warnings for excluded identifiers and incomplete event columns, plus
+        collapses on measured seasons. A partially observed rate is bounded
+        in its warning and cannot depress the reference median.
 
     Example:
         Run the check over a registered dataset::
@@ -100,26 +123,82 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     if not usable:
         return []
 
-    per_season = (
-        frame.group_by(season_col)
-        .agg(
-            _denom=pl.col(denom_col).n_unique(),
-            **{f: (pl.col(f) == True).fill_null(False).sum() for f in usable},  # noqa: E712
+    findings: list[Finding] = []
+
+    def warn(column: str, reason: str, count: int, **context: object) -> None:
+        locator: dict[str, object] = {"column": column, "reason": reason}
+        if "season" in context:
+            locator["season"] = context["season"]
+        findings.append(
+            Finding(
+                "rate_anomaly",
+                Severity.WARN,
+                ctx.domain,
+                dataset,
+                f"{column!r} {reason.replace('_', ' ')} ({count})"
+                + (f" in {context['season']}" if "season" in context else ""),
+                locator=locator,
+                actual=count,
+                needs_judgment=True,
+                sample=[context] if context else None,
+            )
         )
+
+    keyed = frame.select(season_col, denom_col, *usable).with_columns(
+        _season_ok=_valid_key(frame, season_col, year=True), _game_ok=_valid_key(frame, denom_col)
+    )
+    for field, check in ((season_col, "_season_ok"), (denom_col, "_game_ok")):
+        if count := keyed.height - int(keyed[check].sum()):
+            warn(field, "invalid_identity", count)
+    clean = keyed.filter(pl.col("_season_ok") & pl.col("_game_ok"))
+    if clean.is_empty():
+        return findings
+    shared = clean.group_by(denom_col).agg(pl.col(season_col).n_unique()).filter(pl.col(season_col) > 1)
+    if shared.height:
+        warn(denom_col, "multiple_seasons", shared.height)
+        clean = clean.join(shared, on=denom_col, how="anti")
+        if clean.is_empty():
+            return findings
+
+    aggregates = []
+    for flag in usable:
+        value = _event(clean, flag)
+        aggregates.extend(
+            [
+                (value.sum() if value is not None else pl.lit(0)).alias(flag),
+                (value.null_count() if value is not None else pl.len()).alias(flag + "_unknown"),
+                pl.col(flag).null_count().alias(flag + "_missing"),
+            ]
+        )
+    per_season = (
+        clean.group_by(season_col)
+        .agg(*aggregates, _denom=pl.col(denom_col).n_unique(), _rows=pl.len())
         .sort(season_col)
     )
-    if per_season.height < _MIN_SEASONS:
-        return []
-
-    rates = per_season.select(
-        season_col,
-        pl.col("_denom"),
-        *[(pl.col(f) / pl.col("_denom")).alias(f) for f in usable],
-    )
     floor = ctx.thresholds.get("season_rate_floor", DEFAULT_FLOOR)
-
-    findings: list[Finding] = []
     for flag in usable:
+        unknown = flag + "_unknown"
+        for row in per_season.filter(pl.col(unknown) > 0).iter_rows(named=True):
+            games = row["_denom"]
+            missing = row[flag + "_missing"]
+            bounds = {
+                "season": row[season_col],
+                "games": games,
+                "rows": row["_rows"],
+                "known_events": row[flag],
+                "unknown_rows": row[unknown],
+                "min_per_game": row[flag] / games,
+                "max_per_game": (row[flag] + row[unknown]) / games,
+            }
+            if missing:
+                warn(flag, "missing_flag", missing, **bounds)
+            if row[unknown] > missing:
+                warn(flag, "invalid_flag", row[unknown] - missing, **bounds)
+        rates = per_season.filter(pl.col(unknown) == 0).select(
+            season_col, "_denom", (pl.col(flag) / pl.col("_denom")).alias(flag)
+        )
+        if rates.height < _MIN_SEASONS:
+            continue
         median = rates.get_column(flag).median()
         if not median:  # zero or null median -> no meaningful ratio
             continue

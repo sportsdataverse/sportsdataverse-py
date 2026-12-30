@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from contextlib import suppress
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -102,12 +103,14 @@ def _contest_ids_from_html(html: str, team_id: int, league: str, season: int, ro
 def _team_contest_ids(team_id: int, fetch_fn: FetchFn, league: str, season: int, root: str | Path | None) -> list[str]:
     try:
         html = fetch_fn(team_id)
+        if not html.strip():
+            raise AssetFetchError(f"empty team schedule page for team_id={team_id}")
     except AssetFetchError:
         # NcaaFetcher raises AssetFetchError on a ban-suspect / exhausted-proxy
         # response ("BAN-SUSPECT:<marker>" is folded into the message). The
         # sweep in discover_season decides retry/skip/abort -- one flaky
         # bm-verify solve must not read as a ban.
-        logger.warning("fetch failed for team_id=%s (bm-verify / ban-suspect)", team_id)
+        logger.warning("schedule fetch failed for team_id=%s", team_id)
         raise
     return _contest_ids_from_html(html, team_id, league, season, root)
 
@@ -120,14 +123,13 @@ def _sweep_team(
     ``missing`` is True for a 404, which is not retried and -- as in the capture stage --
     is not a step toward the ban-suspect abort: the host answered.
     """
-    for _ in range(_TEAM_TRIES):
-        try:
-            return _team_contest_ids(team_id, fetch_fn, league, season, root), False
-        except NoDataError:
-            logger.warning("team_id=%s has no team page (HTTP 404) -- skipped", team_id)
-            return None, True
-        except AssetFetchError:
-            continue
+    try:
+        for _ in range(_TEAM_TRIES):
+            with suppress(AssetFetchError):
+                return _team_contest_ids(team_id, fetch_fn, league, season, root), False
+    except NoDataError:
+        logger.warning("team_id=%s has no team page (HTTP 404) -- skipped", team_id)
+        return None, True
     return None, False
 
 

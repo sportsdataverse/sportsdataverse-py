@@ -1,8 +1,6 @@
 """Column -> returns-schema type for the ``ha`` parsers (written by tools/codegen/gen_ha.py)."""
 
-from typing import Dict
-
-DTYPES: Dict[str, str] = {
+DTYPES: dict[str, str] = {
     "a": "integer",
     "arena": "character",
     "assist1_jersey_today": "integer",

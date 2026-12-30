@@ -307,9 +307,7 @@ def _write_schema_module(dtypes: Dict[str, Dict[str, str]]) -> None:
         "Codes: str, int, float, bool, list[int] (see ``shl_parsers._SCHEMA_DTYPES``).",
         '"""',
         "",
-        "from typing import Dict",
-        "",
-        "SCHEMAS: Dict[str, Dict[str, str]] = {",
+        "SCHEMAS: dict[str, dict[str, str]] = {",
     ]
     for short in sorted(dtypes):
         lines.append(f"    {json.dumps(short)}: {{")  # double quotes: ruff format leaves the file alone
