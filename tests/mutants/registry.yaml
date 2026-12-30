@@ -2808,11 +2808,11 @@
   group: ncaa-era
   finding: B-GB-27
   file: sportsdataverse/mbb/mbb_ncaa_schedule.py
-  snippet: 'crosswalk.filter(pl.col("id") == int(team_id))'
-  mutant: 'crosswalk.filter(pl.col("id") == team_id)'
+  snippet: 'names.get(int(team_id))'
+  mutant: 'names.get(team_id)'
   test: tests/mbb/test_mbb_ncaa_schedule.py -k format_guard
   expected: kill
-  note: A str team id raises ComputeError (string vs i64) on a supported page.
+  note: A str team id finds no name, so the team's own side of every game is null.
 - id: ncaa-pbp-float-contest-id
   group: ncaa-era
   finding: B-L38
