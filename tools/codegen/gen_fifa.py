@@ -33,8 +33,9 @@ Run: ``python tools/codegen/gen_fifa.py``
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Dict, Iterable, List
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -82,7 +83,7 @@ _TOKEN = re.compile(r"\{([^}]+)\}")
 _LOC = "JSON list of `{Locale, Description}` objects"
 
 # Whole column names whose meaning differs from the same leaf under a prefix.
-_EXACT: Dict[str, str] = {
+_EXACT: dict[str, str] = {
     "goals": "Goals credited to the player.",
     "weather_type": "Weather: condition code (null in the captures).",
     "weather_type_localized": f"Weather: localized condition, {_LOC}.",
@@ -90,7 +91,7 @@ _EXACT: Dict[str, str] = {
 
 # FIFA vocabulary keyed by the UNPREFIXED leaf, so one entry covers ``score`` /
 # ``home_score`` / ``away_team_score`` alike.
-_LEAF: Dict[str, str] = {
+_LEAF: dict[str, str] = {
     # --- ids (Utf8 join keys) ---
     "id_competition": "FIFA competition id (17 = FIFA World Cup; Utf8 join key).",
     "id_season": "FIFA season id (285023 = FIFA World Cup 2026; Utf8 join key).",
@@ -263,7 +264,7 @@ def _leaf(name: str) -> str:
     return ""
 
 
-def _curated(columns: Iterable[str]) -> Dict[str, str]:
+def _curated(columns: Iterable[str]) -> dict[str, str]:
     """``{column: prose}`` for every column the curated vocabulary resolves."""
     out = {c: _EXACT.get(c) or _leaf(c) for c in columns}
     return {c: d for c, d in out.items() if d}
@@ -280,11 +281,11 @@ def _capture_for(refs: Path, path: str) -> Path | None:
     return candidate if candidate.exists() else None
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short = _short(op)
-    path_params: List[Dict[str, Any]] = []
-    extra_params: List[Dict[str, Any]] = []
-    example_args: Dict[str, Any] = {}
+    path_params: list[dict[str, Any]] = []
+    extra_params: list[dict[str, Any]] = []
+    example_args: dict[str, Any] = {}
     for prm in op.get("parameters", []):
         wire = prm["name"]
         name = underscore(wire)
@@ -301,7 +302,7 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     names = {p["name"] for p in path_params}
     assert not {"league", "sport"} & names, path
     assert {underscore(t) for t in _TOKEN.findall(path)} == names, path
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": _SUMMARIES[short],
         "path": snake_path(path),
@@ -366,7 +367,7 @@ def main() -> None:
     for path, op in ops:
         short = _short(op)
         capture = _capture_for(refs, path)
-        schema: Dict[str, Any] = {"schema": short, "kind": "dataframe", "columns": []}
+        schema: dict[str, Any] = {"schema": short, "kind": "dataframe", "columns": []}
         if capture is None:
             schema["unverified"] = f"no committed capture in the reference checkout's {STEM}/captures"
         else:

@@ -29,8 +29,9 @@ from __future__ import annotations
 
 import copy
 import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
 
@@ -57,12 +58,12 @@ STAGE = "Season stage: regular (default) or playoff."
 GAME_ID = "Game id (game_id in vhl_schedule; the report's and the broadcast's idgame), e.g. 899223."
 
 
-def _p(name: str, desc: str) -> Dict[str, Any]:
+def _p(name: str, desc: str) -> dict[str, Any]:
     return {"name": name, "type": "int", "required": True, "description": desc}
 
 
-def _q(name: str, wire: str, desc: str, *, typ: str = "str", required: bool = False, **extra: Any) -> Dict[str, Any]:
-    out: Dict[str, Any] = {"name": name, "query_key": wire, "type": typ, "description": desc}
+def _q(name: str, wire: str, desc: str, *, typ: str = "str", required: bool = False, **extra: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {"name": name, "query_key": wire, "type": typ, "description": desc}
     if required:
         out["required"] = True
     out.update(extra)
@@ -84,8 +85,8 @@ _PLAYER = {
 _REPORT_REQ = {"season": 2026, "stage": "regular", "tn": 1374, "game_id": 899223}
 
 # short -> (spec path, wrapper path, parser, fixture, request stamp, md section, record prefixes, summary, fields)
-Entry = Tuple[str, str, Callable[..., Any], str, Dict[str, Any], str, Tuple[str, ...], str, Dict[str, Any]]
-ENDPOINTS: Dict[str, Entry] = {
+Entry = tuple[str, str, Callable[..., Any], str, dict[str, Any], str, tuple[str, ...], str, dict[str, Any]]
+ENDPOINTS: dict[str, Entry] = {
     "schedule": (
         "/en/calendar/{tn}/0/",
         "/en/calendar/{season}/0/",
@@ -257,7 +258,7 @@ ENDPOINTS: Dict[str, Entry] = {
 }
 
 #: Descriptions of the columns the parsers add or re-key (they win over the returns md).
-LOCAL: Dict[str, str] = {
+LOCAL: dict[str, str] = {
     "season": "Season END year (2026 = 2025/26).",
     "stage": "Season stage: regular or playoff.",
     "tn": "Tournament id of the season stage (2025/26 regular season = 1374, playoffs = 1375); vhl_tn maps "
@@ -316,10 +317,10 @@ _SECTIONS = {
 }
 
 
-def _md_rows(path: Path) -> Dict[str, Dict[str, str]]:
+def _md_rows(path: Path) -> dict[str, dict[str, str]]:
     """``{section: {record path: description}}`` from the returns md."""
-    out: Dict[str, Dict[str, str]] = {}
-    section: Optional[str] = None
+    out: dict[str, dict[str, str]] = {}
+    section: str | None = None
     for line in path.read_text(encoding="utf-8").splitlines():
         h = _HEADING.match(line)
         if h:
@@ -333,7 +334,7 @@ def _md_rows(path: Path) -> Dict[str, Dict[str, str]]:
     return out
 
 
-def _describe(name: str, entry: Entry, md: Dict[str, Dict[str, str]]) -> str:
+def _describe(name: str, entry: Entry, md: dict[str, dict[str, str]]) -> str:
     if name in LOCAL:
         return LOCAL[name]
     section, prefixes = entry[5], entry[6]
@@ -362,7 +363,7 @@ def _frame(entry: Entry) -> Any:
     return parser(rec)
 
 
-def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
+def _endpoint(short: str, entry: Entry) -> dict[str, Any]:
     _sp, path, parser, _fixture, _stamp, _section, _prefixes, summary, fields = entry
     names = [p["name"] for p in fields.get("path_params", [])]
     assert not {"league", "sport"} & set(names), path  # the renderer substitutes those as ESPN slugs
@@ -427,10 +428,10 @@ def main() -> None:
     md = _md_rows(refs / "vhl-returns.md")
     schema_dir = ROOT / "tools/codegen/schemas/native/vhl"
     rewrite_schema_dir(schema_dir)
-    snippet: Dict[str, Dict[str, str]] = {}
-    bad: List[str] = []
+    snippet: dict[str, dict[str, str]] = {}
+    bad: list[str] = []
     for short, entry in ENDPOINTS.items():
-        cols: List[Dict[str, str]] = columns_from_frame(_frame(entry), [], leaf_fallback=False)
+        cols: list[dict[str, str]] = columns_from_frame(_frame(entry), [], leaf_fallback=False)
         block = snippet.setdefault(f"vhl_{short}", {})
         for col in cols:
             text = _describe(col["name"], entry, md).strip()

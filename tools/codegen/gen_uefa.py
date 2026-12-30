@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 from urllib.parse import urlsplit
 
 from gen_soccer_common import (
@@ -65,13 +65,13 @@ GETTER = "sportsdataverse.soccer.uefa_runtime"
 
 # The spec's summaries are bare ``host/path`` strings; the docstring headline wants prose.
 # Column prose the spec and the returns doc lack; consulted before them.
-_COLUMN_NOTES: Dict[str, str] = {
+_COLUMN_NOTES: dict[str, str] = {
     "statistics": "The team's full statistic list for the match, JSON-encoded (one {name, value} object per statistic).",
     "competition_phase": "Competition phase: TOURNAMENT (main draw) or QUALIFYING.",
 }
 
 # UEFA answers 404 when a paged route is called without both of these, so they get a default.
-_PAGING: Dict[str, Dict[str, str]] = {
+_PAGING: dict[str, dict[str, str]] = {
     "limit": {"default": "500", "description": "Rows per page. UEFA answers 404 when limit or offset is missing."},
     "offset": {
         "default": "0",
@@ -79,7 +79,7 @@ _PAGING: Dict[str, Dict[str, str]] = {
     },
 }
 
-_SUMMARIES: Dict[str, str] = {
+_SUMMARIES: dict[str, str] = {
     "competitions": "UEFA competitions by id (Champions League 1, Europa League 3, Conference League 2019)",
     "teams": "Teams entered in a UEFA competition season",
     "players": "Players registered in a UEFA competition season",
@@ -95,7 +95,7 @@ _OPID_PREFIX = re.compile(r"^[a-z]+_v\d+_")
 
 # Path-param examples the spec does not carry: the capture's match (a 2025-26
 # UCL match from /v5/matches), so the docs example resolves to the committed file.
-_EXAMPLE_PATH_ARGS: Dict[str, str] = {"match_id": "2047742"}
+_EXAMPLE_PATH_ARGS: dict[str, str] = {"match_id": "2047742"}
 
 _UNVERIFIED = "no committed capture in the reference checkout's uefa/captures"
 
@@ -116,20 +116,20 @@ def _host(spec: dict, path: str, op: dict) -> str:
     return str(servers[0]["url"]).rstrip("/")
 
 
-def _path_params(op: dict) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
+def _path_params(op: dict) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     for prm in op.get("parameters", []):
         if prm.get("in") != "path":
             continue
-        entry: Dict[str, Any] = {"name": underscore(prm["name"]), "type": "str", "required": True}
+        entry: dict[str, Any] = {"name": underscore(prm["name"]), "type": "str", "required": True}
         if prm.get("description"):
             entry["description"] = str(prm["description"]).strip()
         out.append(entry)
     return out
 
 
-def _example_args(op: dict) -> Dict[str, Any]:
-    out: Dict[str, Any] = {}
+def _example_args(op: dict) -> dict[str, Any]:
+    out: dict[str, Any] = {}
     for prm in op.get("parameters", []):
         name = underscore(prm["name"])
         if "example" in prm:
@@ -139,7 +139,7 @@ def _example_args(op: dict) -> Dict[str, Any]:
     return out
 
 
-def _capture_for(refs: Path, host: str, path: str, example_args: Dict[str, Any]) -> Optional[Path]:
+def _capture_for(refs: Path, host: str, path: str, example_args: dict[str, Any]) -> Path | None:
     """The committed capture, named by ``capture.py``'s slug of the example URL.
 
     ``slug(url) = hostname.split(".")[0] + "__" + path.strip("/").replace("/", "__")``
@@ -152,12 +152,12 @@ def _capture_for(refs: Path, host: str, path: str, example_args: Dict[str, Any])
     return candidate if candidate.exists() else None
 
 
-def _endpoint_entry(spec: dict, path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(spec: dict, path: str, op: dict) -> dict[str, Any]:
     short = _short(path, op)
     pps = _path_params(op)
     names = {p["name"] for p in pps}
     assert not {"league", "sport"} & names, path
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": _SUMMARIES[short].rstrip(".") + ".",
         "path": snake_path(path),
@@ -234,7 +234,7 @@ def main() -> None:
     for path, op in ops:
         short = _short(path, op)
         capture = _capture_for(refs, _host(spec, path, op), path, _example_args(op))
-        schema: Dict[str, Any] = {"schema": short, "kind": "dataframe"}
+        schema: dict[str, Any] = {"schema": short, "kind": "dataframe"}
         if capture is None:
             unverified += 1
             schema["unverified"] = _UNVERIFIED

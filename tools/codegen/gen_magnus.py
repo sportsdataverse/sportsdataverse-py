@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import copy
 import json
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import polars as pl
 from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
@@ -56,8 +56,8 @@ SEASON_DESCRIPTION = (
 )
 
 
-def _param(name: str, wire: str, typ: str, description: str, *, required: bool = False, **extra: Any) -> Dict[str, Any]:
-    out: Dict[str, Any] = {"name": name, "query_key": wire, "type": typ, "description": description}
+def _param(name: str, wire: str, typ: str, description: str, *, required: bool = False, **extra: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {"name": name, "query_key": wire, "type": typ, "description": description}
     if required:
         out["required"] = True
     out.update(extra)
@@ -68,7 +68,7 @@ SEASON = _param("season", "competition_id", "int", SEASON_DESCRIPTION, required=
 
 # short -> (admin-ajax action, parser, [(python name, wire key, type, required)], fixed params,
 #           wire keys deliberately not exposed, example args)
-AJAX_ENDPOINTS: Dict[str, Dict[str, Any]] = {
+AJAX_ENDPOINTS: dict[str, dict[str, Any]] = {
     "competitions": {
         "action": "get_competition_by_type",
         "parser": "parse_magnus_competitions",
@@ -125,7 +125,7 @@ AJAX_ENDPOINTS: Dict[str, Dict[str, Any]] = {
     },
 }
 
-GAME_ENDPOINTS: Dict[str, Dict[str, str]] = {
+GAME_ENDPOINTS: dict[str, dict[str, str]] = {
     "game": {
         "parser": "parse_magnus_game",
         "summary": "Game header from the game sheet: teams, score, start time, status, attendance and rink (one row).",
@@ -158,8 +158,8 @@ RAISES = [
 SEE_ALSO = [
     {"name": "Ligue Magnus", "url": "https://liguemagnus.com/", "note": "the league site whose data the wrappers read"},
 ]
-FAMILY_DOC: Dict[str, Any] = {"example_import": True, "raises": RAISES, "see_also": SEE_ALSO}
-GAME_DOC: Dict[str, Any] = {
+FAMILY_DOC: dict[str, Any] = {"example_import": True, "raises": RAISES, "see_also": SEE_ALSO}
+GAME_DOC: dict[str, Any] = {
     **FAMILY_DOC,
     "raw_doc": "the game sheet ``Dict`` extracted from the page's embedded JSON (staff birth dates removed)",
 }
@@ -177,8 +177,8 @@ def _description(op: dict, wire: str, required: bool) -> str:
     return f"Required. {text}" if required and not text.startswith("Required.") else text
 
 
-def _ajax_entry(short: str, cfg: Dict[str, Any], op: dict) -> Dict[str, Any]:
-    params: List[Dict[str, Any]] = []
+def _ajax_entry(short: str, cfg: dict[str, Any], op: dict) -> dict[str, Any]:
+    params: list[dict[str, Any]] = []
     for p in cfg["params"]:
         if isinstance(p, dict):
             params.append(dict(p))
@@ -205,7 +205,7 @@ def _ajax_entry(short: str, cfg: Dict[str, Any], op: dict) -> Dict[str, Any]:
     }
 
 
-def _game_entry(short: str, cfg: Dict[str, str], op: dict) -> Dict[str, Any]:
+def _game_entry(short: str, cfg: dict[str, str], op: dict) -> dict[str, Any]:
     (path_param,) = [p for p in op.get("parameters", []) if p.get("in") == "path"]
     return {
         "short": short,
@@ -226,7 +226,7 @@ def _game_entry(short: str, cfg: Dict[str, str], op: dict) -> Dict[str, Any]:
     }
 
 
-def _fixture(short: str) -> Optional[dict]:
+def _fixture(short: str) -> dict | None:
     """The body a route's returns-schema is derived from: the FULL game sheet for the game routes."""
     if short in GAME_ENDPOINTS:
         path = FULL_GAME
@@ -235,7 +235,7 @@ def _fixture(short: str) -> Optional[dict]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _columns(frame: pl.DataFrame) -> List[Dict[str, str]]:
+def _columns(frame: pl.DataFrame) -> list[dict[str, str]]:
     """Returns-schema columns with blank descriptions; list / date / datetime keep their own type names."""
     cols = columns_from_frame(frame, [], leaf_fallback=False)
     for col, dtype in zip(cols, frame.dtypes):

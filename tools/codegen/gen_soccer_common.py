@@ -25,8 +25,9 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any
 
 import polars as pl
 import yaml
@@ -312,12 +313,12 @@ def load_spec(refs: Path, filename: str) -> dict:
     return yaml.safe_load((refs / filename).read_text(encoding="utf-8"))
 
 
-def get_ops(spec: dict) -> List[tuple]:
+def get_ops(spec: dict) -> list[tuple]:
     """``[(path, get_operation), ...]`` for every GET path, in spec order."""
     return [(path, ops["get"]) for path, ops in spec["paths"].items() if "get" in ops]
 
 
-def spec_descriptions(spec: dict) -> Dict[str, str]:
+def spec_descriptions(spec: dict) -> dict[str, str]:
     """``{snake_cased_property: description}`` unioned over every component schema.
 
     Keyed by the snake_cased name because that is what the parsers emit. First
@@ -325,7 +326,7 @@ def spec_descriptions(spec: dict) -> Dict[str, str]:
     appears -- adequate for a docs table and stable across runs (component order
     in the frozen spec is fixed).
     """
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for schema in (spec.get("components", {}).get("schemas") or {}).values():
         for name, prop in ((schema or {}).get("properties") or {}).items():
             desc = (prop or {}).get("description")
@@ -335,7 +336,7 @@ def spec_descriptions(spec: dict) -> Dict[str, str]:
     return out
 
 
-def markdown_descriptions(path: Path) -> Dict[str, str]:
+def markdown_descriptions(path: Path) -> dict[str, str]:
     """``{snake_cased_column: description}`` from the markdown tables in a returns doc.
 
     Reads every ``| col | type | ... | description |`` table in the file and keys
@@ -344,7 +345,7 @@ def markdown_descriptions(path: Path) -> Dict[str, str]:
     different prose keeps the first definition. That is a documentation-only
     trade-off -- the column *set* always comes from the capture, never from here.
     """
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     if not path.exists():
         return out
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -403,7 +404,7 @@ def _decapitalize(text: str) -> str:
     return text[:1].lower() + text[1:]
 
 
-def describe(name: str, sources: Sequence[Dict[str, str]], *, leaf_fallback: bool = True) -> str:
+def describe(name: str, sources: Sequence[dict[str, str]], *, leaf_fallback: bool = True) -> str:
     """Resolve a description for one snake_cased column name.
 
     Three tiers, in order:
@@ -445,8 +446,8 @@ def describe(name: str, sources: Sequence[Dict[str, str]], *, leaf_fallback: boo
 
 
 def columns_from_frame(
-    df: pl.DataFrame, descriptions: Sequence[Dict[str, str]], *, leaf_fallback: bool = True
-) -> List[Dict[str, str]]:
+    df: pl.DataFrame, descriptions: Sequence[dict[str, str]], *, leaf_fallback: bool = True
+) -> list[dict[str, str]]:
     """``[{name, type, description}, ...]`` for a parsed frame.
 
     Args:
@@ -457,7 +458,7 @@ def columns_from_frame(
     Returns:
         One entry per column, in frame order.
     """
-    cols: List[Dict[str, str]] = []
+    cols: list[dict[str, str]] = []
     for name, dtype in df.schema.items():
         cols.append(
             {
@@ -469,7 +470,7 @@ def columns_from_frame(
     return cols
 
 
-def component_columns(spec: dict, component: str, descriptions: Sequence[Dict[str, str]]) -> List[Dict[str, str]]:
+def component_columns(spec: dict, component: str, descriptions: Sequence[dict[str, str]]) -> list[dict[str, str]]:
     """``[{name, type, description}, ...]`` from a spec component's properties.
 
     Used only where a route's committed capture legitimately parses to nothing --
@@ -478,7 +479,7 @@ def component_columns(spec: dict, component: str, descriptions: Sequence[Dict[st
     from an empty frame.
     """
     props = ((spec.get("components", {}).get("schemas") or {}).get(component) or {}).get("properties") or {}
-    cols: List[Dict[str, str]] = []
+    cols: list[dict[str, str]] = []
     for name, prop in props.items():
         key = underscore(str(name))
         desc = str((prop or {}).get("description") or "").strip()
@@ -499,9 +500,9 @@ def component_columns(spec: dict, component: str, descriptions: Sequence[Dict[st
 
 
 def parse_capture(
-    path: Optional[Path],
+    path: Path | None,
     parser: Callable[..., Any],
-    primary: Optional[str] = None,
+    primary: str | None = None,
 ) -> pl.DataFrame:
     """Run ``parser`` over a committed capture and return the frame to document.
 
@@ -526,11 +527,11 @@ def parse_capture(
 
 def schema_doc(
     short: str,
-    path: Optional[Path],
+    path: Path | None,
     parser: Callable[..., Any],
-    descriptions: List[Dict[str, str]],
-    by_section: Optional[Dict[str, Dict[str, str]]] = None,
-) -> Dict[str, Any]:
+    descriptions: list[dict[str, str]],
+    by_section: dict[str, dict[str, str]] | None = None,
+) -> dict[str, Any]:
     """The returns-schema of an endpoint, from its parser run over a committed capture.
 
     A parser that returns one frame gives ``kind: dataframe``; one that returns a mapping of frames gives
