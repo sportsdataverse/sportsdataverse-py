@@ -39,17 +39,18 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     """Compare available player AB lines within one school and contest, preserving missing values."""
     side = plays.filter(pl.col("batting") == example["team_id"])
     if side.is_empty():
-        return {"flags": ["School label absent from raw plays"]}
+        return {"flags": ["School label absent from raw plays"], "status": "unavailable"}
     ours, official = (_lines(frame, example) for frame in player_pair[:2])
     shared = ours.keys() & official.keys()
-    deltas = sorted(ours[k] - official[k] for k in shared if ours[k] is not None and official[k] is not None)
-    differences = [d for d in deltas if d]
+    deltas = {k: ours[k] - official[k] for k in shared if ours[k] is not None and official[k] is not None}
+    different = [k for k, delta in deltas.items() if delta]
+    differences = sorted(deltas[k] for k in different)
     flags = []
     if differences:
         flags.append("Shared batter lines disagree on at bats")
     if ours.keys() != official.keys():
         flags.append("Unpaired batter keys")
-    if len(shared) != len(deltas) or not ours or not official or None in ours.values() or None in official.values():
+    if not ours or not official or None in ours.values() or None in official.values():
         flags.append("Incomplete batting lines")
     possible = _candidate(ours, official, example.get("player_id"))
     if possible:
@@ -57,17 +58,20 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     sac = pl.col("sac_type").fill_null("").str.strip_chars()
     bunt = pl.col("description").fill_null("").str.contains(r"(?i)\bbunt\b")
     ab = src._ncaa_at_bat()
-    counts = (
-        side.with_columns(description=src._runner_text())
-        .select(
-            at_bats=ab.sum(),
-            sacrifices=(sac != "").sum(),
-            unnamed_at_bats=(ab & src._surname(pl.col("batter")).is_null()).sum(),
-            bunt_choices=(ab & (pl.col("play_type") == "fielders_choice") & bunt).sum(),
-            unknown_types=pl.col("play_type").fill_null("unknown").is_in(["unknown", ""]).sum(),
-        )
-        .row(0, named=True)
-    )
+    choice = ab & (pl.col("play_type") == "fielders_choice") & bunt
+    side = side.with_columns(description=src._runner_text())
+    # Only exact surname keys. A suspected abbreviation cannot move a play into this sample.
+    relevant = side.filter(choice & src._surname(pl.col("batter")).is_in(different))
+    sample = []
+    if "play_number" in relevant and relevant.schema["play_number"].is_integer():
+        sample = relevant["play_number"].drop_nulls().sort().head(5).to_list()
+    counts = side.select(
+        at_bats=ab.sum(),
+        sacrifices=(sac != "").sum(),
+        unnamed_at_bats=(ab & src._surname(pl.col("batter")).is_null()).sum(),
+        bunt_choices=choice.sum(),
+        unknown_types=pl.col("play_type").fill_null("unknown").is_in(["unknown", ""]).sum(),
+    ).row(0, named=True)
     if counts["bunt_choices"]:
         flags.append("Check bunt choices counted as at bats")
     if counts["unnamed_at_bats"] or counts["unknown_types"]:
@@ -76,6 +80,8 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         "flags": flags,
         "scope": "school_game_ab",
         **counts,
+        "bunt_choices_on_differing_lines": relevant.height,
+        "bunt_play_number_sample": sample,
         "rebuilt_player_ab": _sum(ours),
         "official_player_ab": _sum(official),
         "shared_batters_compared": len(deltas),

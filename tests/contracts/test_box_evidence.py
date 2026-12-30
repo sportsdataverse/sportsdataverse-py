@@ -76,7 +76,10 @@ def test_baseball_isolates_official_example_and_preserves_unpaired_keys(contest,
         assert evidence["at_bats"] == evidence["rebuilt_player_ab"] == 30
         assert evidence["official_player_ab"] == 29
         assert evidence["rebuilt_minus_official_sample"] == [1]
-        assert evidence["sacrifices"] == evidence["bunt_choices"] == 2
+        assert evidence["sacrifices"] == 2
+        assert evidence["bunt_choices"] == 3  # play 14 belongs to a different batter
+        assert evidence["bunt_choices_on_differing_lines"] == 2
+        assert evidence["bunt_play_number_sample"] == [28, 95]
         pairs["player"] = (pairs["player"][0], pairs["player"][1].with_columns(ab=pl.lit(None)), ["ab"])
         box_evidence.attach(name, frames, pairs, levels)
         assert levels[level]["evidence"]["official_player_ab"] is None
@@ -105,3 +108,15 @@ def test_trace_failure_is_local_and_cannot_leak_text(monkeypatch):
     assert "evidence" not in levels["team"]
     unsafe = {"example": {"game_id": "|bad"}, "evidence": {"flags": ["<hidden>"]}}
     assert box_evidence.summary(unsafe).endswith("see JSON counts")
+
+
+def test_corrupted_game_key_does_not_materialize_an_entire_season(monkeypatch):
+    plays = _load(box_report.SOURCES["WNBA.com"][0], None).frames[0].select("game_id")
+    levels = {"player": {"example": {"game_id": "1022600001"}}}
+    box_evidence.attach("WNBA.com", [pl.concat([plays] * 22)], {}, levels)
+    assert levels["player"]["evidence"]["status"] == "unavailable"
+    for malformed in ({"flags": [None]}, {"flags": [], "count": float("nan")}):
+        monkeypatch.setattr(box_evidence, "basketball", lambda *args, value=malformed: value)
+        box_evidence.attach("WNBA.com", [plays], {}, levels)
+        assert levels["player"]["evidence"]["status"] == "unavailable"
+        json.dumps(levels, allow_nan=False)

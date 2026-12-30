@@ -15,7 +15,11 @@ from tools.validation.box_hockey_evidence import hockey
 
 def _trace(name: str, plays: pl.DataFrame, pairs: dict, example: dict) -> dict:
     key = "contest_id" if name == "NCAA baseball" else "game_id"
-    game = plays.filter(pl.col(key) == example["game_id"])
+    selected = plays[key] == example["game_id"]
+    # Prevent a corrupt constant game key from materializing a season as Python rows.
+    if selected.sum() > 10_000:
+        return {"flags": ["Too many events for a single game"], "status": "unavailable"}
+    game = plays.filter(selected)
     if game.is_empty():
         return {"flags": ["No plays for example game"], "status": "unavailable"}
     if name == "NCAA baseball":
@@ -36,6 +40,9 @@ def attach(name: str, frames: list[pl.DataFrame], pairs: dict, levels: dict) -> 
             continue
         try:
             evidence = _trace(name, frames[0], pairs, example)
+            flags = evidence["flags"]
+            if not isinstance(flags, list) or not all(isinstance(flag, str) for flag in flags):
+                raise TypeError("invalid evidence flags")
             json.dumps(evidence, allow_nan=False)
         except (Exception, pl.exceptions.PanicException) as exc:  # noqa: BLE001 -- optional evidence only
             evidence = {"status": "unavailable", "reason": type(exc).__name__, "flags": ["Game evidence unavailable"]}
