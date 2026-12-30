@@ -17045,8 +17045,8 @@
   group: nfl-no-play-wp
   finding: lane-B-nfl-no-play-wp
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'before_try = _stoppage & _next_play(is_try, _stoppage)'
-  mutant: 'before_try = _stoppage & is_try.shift(-1).over("game_id")'
+  snippet: 'before_try = (_stoppage & _next_play(is_try, _stoppage)).fill_null(False)'
+  mutant: 'before_try = (_stoppage & is_try.shift(-1).over("game_id")).fill_null(False)'
   test: tests/nfl/test_nfl_no_play_snaps.py
   expected: kill
   note: >-

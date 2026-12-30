@@ -42,6 +42,7 @@ from sportsdataverse._xgb import xgb_threads as _xgb_threads
 import contextlib
 import json
 import os
+import re
 import tempfile
 import warnings
 from functools import lru_cache
@@ -2277,7 +2278,11 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
         else pl.lit(True)
     )
     if "_next_in_order" in df.columns:
-        possession_changed = possession_changed | (pl.col("_next_in_order") == False).fill_null(True)  # noqa: E712
+        # the newest play of a live game has no next one to doubt: its end team is the evidence there is
+        out_of_order = (pl.col("_next_in_order") == False).fill_null(True)  # noqa: E712
+        if "status_type_completed" in df.columns:
+            out_of_order = out_of_order & ~_newest_live_play(df)
+        possession_changed = possession_changed | out_of_order
     # The scoring overlays below key on ESPN's type.text. Two kinds of row are typed wrong for that:
     # a kicking-team recovery returned for a touchdown is typed "Kickoff Return Touchdown" (an
     # offense_score_vec type) but scores for the kicker, so it takes the defense-TD values (R831-6,
@@ -2588,6 +2593,98 @@ def _wp_placeholder(df: pl.DataFrame) -> pl.Expr:
     return (kind.fill_null("Unknown") == "Unknown") & label.fill_null(False)
 
 
+def _newest_live_play(df: pl.DataFrame) -> pl.Expr:
+    """The newest play of a game in progress: no later play says where it ended. A completed game has none."""
+    stop = _wp_placeholder(df) | pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+    if "_run_again_ep" in df.columns:  # a try or kickoff a penalty wiped out is no later play
+        stop = stop | pl.col("_run_again_ep").is_not_null()
+    later = _next_play(pl.lit(True), stop)
+    return ~pl.col("status_type_completed").eq(True).fill_null(False) & ~stop & later.is_null()
+
+
+def _live_try_to_come(df: pl.DataFrame, stoppage: pl.Expr, last_type: pl.Expr) -> pl.Expr:
+    """The try a penalty just wiped out in a live game: it is still to be kicked, so it stands on the touchdown's board."""
+    if "_run_again_ep" not in df.columns:
+        return pl.lit(False)
+    live = ~pl.col("status_type_completed").eq(True).fill_null(False)
+    newest = pl.col("_run_again_ep").is_not_null() & _next_play(pl.lit(True), stoppage).is_null()
+    return live & newest & last_type.str.contains("(?i)touchdown").fill_null(False)
+
+
+def _value_newest_score(play_df: pl.DataFrame, end_margin: pl.Series, wp_end: np.ndarray, model: Booster) -> None:
+    """Value, in place, a live game's newest play when a kickoff follows it: a score, or the end of the first half.
+
+    Any other play ends where ESPN says. After a score ESPN's end is a placeholder (the scorer at a goal line, no
+    down), so the page undervalued it by 4 to 5 points until the kickoff came. The value is the kickoff's own: the
+    receiver at the touchback spot. A touchdown whose try is still to come is weighed by the try's odds.
+    """
+    from xgboost import DMatrix
+
+    live = play_df.with_row_index("_i").with_columns(_margin=end_margin).filter(_newest_live_play(play_df))
+    if live.is_empty():
+        return
+    row = live.row(0, named=True)
+    seconds, end_home = row["end.TimeSecsRem"], row["end.is_home"]
+    if row["_margin"] is None or seconds is None or row["period"] > 4 or (row["period"] == 4 and seconds <= 0):
+        return
+    lead = row["_margin"] if end_home else -row["_margin"]  # the home team's, before and after the play
+    points = lead - (row["pos_score_diff_start"] if row["start.is_home"] else -row["pos_score_diff_start"])
+    # a snap the foul wiped out is run again; a safety the foul gave stands
+    half_over = row["period"] == 2 and seconds <= 0 and not (row["penalty_no_play"] and not row["scoringPlay"])
+    is_try = row["type.text"] in _TRY_TYPES  # a try filed on its own row: good or not, its team kicks off
+    if not (half_over or is_try) and (points == 0 or not (row["scoringPlay"] or row["td_play"])):
+        return
+    scorer_home = points > 0
+    # a try to come: (its odds, its points); the odds are those of the board __process_wpa builds for a filed try
+    tries = [(1.0, 0)]
+    if abs(points) == 6 and not re.search(_ot_wp._FAILED_TRY, row["text"] or ""):
+        behind = lead if scorer_home else -lead
+        two = behind == -2 or re.search(r"(?i)two-point conversion", row["text"] or "")
+        tries = [(0.46, 2), (0.54, 0)] if two else [(0.92, 1), (0.08, 0)]
+    kicked_first = row["firstHalfKickoffTeamId"]
+    if half_over:
+        receiver_home = kicked_first == row["homeTeamId"]
+    elif is_try:
+        receiver_home = not row["start.is_home"]
+    else:
+        receiver_home = scorer_home if abs(points) == 2 else not scorer_home  # a safety is kicked to its scorer
+    receiver = row["homeTeamId"] if receiver_home else row["awayTeamId"]
+    timeouts = (3, 3) if half_over else (row["end.homeTeamTimeouts"], row["end.awayTeamTimeouts"])
+    if not receiver_home:
+        timeouts = timeouts[::-1]
+    flip = 1 if receiver_home == end_home else -1
+    view = live.select(pl.all().repeat_by(len(tries)).explode(empty_as_null=True)).with_columns(
+        _receives=pl.lit(row["period"] <= 2 and not half_over and kicked_first == receiver),
+        _home=pl.lit(receiver_home),
+        _spread=pl.col("end.spread_time") * flip,
+        _half=pl.lit(1800 if half_over else seconds, dtype=pl.Float64),
+        _game=pl.lit(1800 if half_over else row["end.adj_TimeSecsRem"], dtype=pl.Float64),
+        _diff=pl.Series([(lead + (k if scorer_home else -k)) * (1 if receiver_home else -1) for _, k in tries]),
+        _down=pl.lit(1),
+        _distance=pl.lit(10),
+        _spot=touchback_yardline_expr(pl.col("season")),
+        _own_timeouts=pl.lit(timeouts[0]),
+        _their_timeouts=pl.lit(timeouts[1]),
+    )
+    features = _espn_wp_features(
+        view,
+        receive_ko_col="_receives",
+        spread_time_col="_spread",
+        home_col="_home",
+        half_sec_col="_half",
+        game_sec_col="_game",
+        score_diff_col="_diff",
+        down_col="_down",
+        ydstogo_col="_distance",
+        yardline_col="_spot",
+        pos_timeouts_col="_own_timeouts",
+        def_timeouts_col="_their_timeouts",
+    )
+    received = model.predict(DMatrix(features, feature_names=WP_SPREAD_FEATURES))
+    value = float(np.dot(received, [odds for odds, _ in tries]))
+    wp_end[row["_i"]] = value if receiver_home == end_home else 1 - value
+
+
 def _newest_play_flipped(df: pl.DataFrame) -> pl.Expr:
     """The newest live play of a game in progress, when its end state is the other team's view.
 
@@ -2597,11 +2694,7 @@ def _newest_play_flipped(df: pl.DataFrame) -> pl.Expr:
     read from ``is_home``, which the end features are built on: a touchback can carry the receiver's
     features under the kicking team's ``end.pos_team.id`` (4013263832990).
     """
-    stop = _wp_placeholder(df) | pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
-    if "_run_again_ep" in df.columns:  # a try or kickoff a penalty wiped out is no later play
-        stop = stop | pl.col("_run_again_ep").is_not_null()
-    later = _next_play(pl.lit(True), stop)
-    newest = ~pl.col("status_type_completed").eq(True).fill_null(False) & ~stop & later.is_null()
+    newest = _newest_live_play(df)
     view = "is_home" if {"start.is_home", "end.is_home"} <= set(df.columns) else "pos_team.id"
     return newest & (pl.col(f"start.{view}") != pl.col(f"end.{view}"))
 
@@ -2819,9 +2912,12 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # pick-six sits in the scorer's frame, not the frame of the touchdown row, which started
     # with the other team), so the value is restated for this row's own team.
     is_try = pl.col("type.text").is_in(_TRY_TYPES)
-    before_try = _stoppage & _next_play(is_try, _stoppage)
+    to_come = _live_try_to_come(df, _stoppage, _last_play("type.text"))
+    before_try = (_stoppage & _next_play(is_try, _stoppage)).fill_null(False) | to_come
     try_team = (
-        pl.when(is_try).then(pl.col("start.pos_team.id")).otherwise(_next_play(pl.col("start.pos_team.id"), _stoppage))
+        pl.when(is_try | to_come)
+        .then(pl.col("start.pos_team.id"))
+        .otherwise(_next_play(pl.col("start.pos_team.id"), _stoppage))
     )
     td_wp_after = _last_play("wp_after")
 
