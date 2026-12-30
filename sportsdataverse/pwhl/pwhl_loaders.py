@@ -1827,7 +1827,7 @@ def load_pwhl_upcoming_predictions(seasons, return_as_pandas: bool = False):
         |exp_away_reg_goals |Float64 |
 
     Note:
-        One row per game of the season still to be played: expected goals, win and regulation-tie probabilities from the two teams' ratings on as_of_date, the day the file was built. Rebuilt after each daily PWHL build; a game leaves the table once it is played and is then in load_pwhl_game_predictions. When the season is over the file has no rows. The forecasts are not kept, so yesterday's are gone. season is the END year, 2027 on. Built by fastRhockey-pwhl-data with pwhl_upcoming_predictions.
+        One row per game of the season still to be played: expected goals, win and regulation-tie probabilities from the two teams' ratings on as_of_date, the day the file was built. Rebuilt after each daily PWHL build; a game leaves the table once it is played and is then in load_pwhl_game_predictions, except the games of the season's first game date, which that table leaves out. Not a full schedule: a postponed game is missing until it has a new date. When the season is over the file has no rows. The forecasts are not kept, so yesterday's are gone. season is the END year, 2027 on. Built by fastRhockey-pwhl-data with pwhl_upcoming_predictions.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2027.
