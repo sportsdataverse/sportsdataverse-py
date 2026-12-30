@@ -404,3 +404,38 @@ def test_runner_markers_independently_explain_scoring(damage, reason):
     else:
         first["details"]["rbi"] = False
     assert f"{reason} at plate appearance 37" in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("repeated", "repeated batter index"),
+        ("unlisted", "unlinked batting line"),
+        ("absent", "scoring credit without batting line"),
+        ("runs", "runs disagree for batter"),
+        ("rbi", "rbi disagree for batter"),
+        ("null", "missing or invalid rbi"),
+        ("boolean", "missing or invalid runs"),
+    ],
+)
+def test_matching_team_score_cannot_hide_damaged_batting_lines(fault, message):
+    feed, pitches = _capture()
+    box = feed["liveData"]["boxscore"]["teams"]["home"]
+
+    def line(player):
+        return box["players"][f"ID{player}"]["stats"]["batting"]
+
+    if fault == "repeated":
+        box["batters"].append(677587)
+    elif fault == "unlisted":
+        box["batters"].remove(677587)
+    elif fault == "absent":
+        line(677587).clear()
+    elif fault == "null":
+        line(677587)["rbi"] = None
+    elif fault == "boolean":
+        line(800050)["runs"] = False
+    else:
+        line(677587 if fault == "runs" else 800050)[fault] -= 1
+        line(680757)[fault] += 1
+    assert message in _invalid_source(feed, pitches)

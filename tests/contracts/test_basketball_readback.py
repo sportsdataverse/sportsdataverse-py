@@ -1011,3 +1011,35 @@ def test_throw_trip_integrity(field, value, reason):
     assert _throw_trips(damaged)["reasons"][reason] == 1
     assert _throw_trips(plays.drop("ft_trip_id"))["status"] == "unavailable"
     assert _throw_trips(pl.concat([plays, plays.head(1)]))["unassigned"] == 2
+
+
+@pytest.mark.parametrize(
+    "league,differences",
+    [
+        ("nba", (0, 3, 0, 2, 0, 0)),
+        ("wnba", (0, 1, 0, 1, 0, 0)),
+        ("wbb", (2, 2, 1, 2, 2, 2)),
+        ("mbb", (0, 0, 0, 0, 0, 0)),
+    ],
+)
+def test_team_shooting_from_plays(tmp_path, league, differences):
+    result = audit(*_bundle(tmp_path, league))["shot_flags"]["teams"]
+    assert result["matched"] == 4 and not result["excluded"]
+    assert all(v == 4 for v in result["measured"].values())
+    assert tuple(result["differences"].values()) == differences
+
+
+def test_partial_team_shot_evidence(tmp_path):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, root = _bundle(tmp_path, "mbb")
+    plays = pl.read_parquet(root / "pbp.parquet")
+    teams = pl.read_parquet(root / "team_box.parquet")
+    damaged = teams.with_columns(field_goals_made=pl.lit(None, dtype=pl.Int64)).drop("free_throws_made")
+    report = _shot_flags(plays, damaged)["teams"]
+    assert report["missing"] == ["free_throws_made"] and report["measured"]["field_goals_made"] == 0
+    repeated = pl.concat([teams, teams.head(1)])
+    assert _shot_flags(plays, repeated)["teams"]["ambiguous_or_missing_box"] == 1
+    duplicated = pl.concat([plays, plays.filter("is_field_goal").head(1)])
+    assert _shot_flags(duplicated, teams)["teams"]["excluded"] == 2
+    assert _shot_flags(plays.head(1), teams)["teams"]["without_attempts"] >= 3

@@ -248,12 +248,57 @@ def _comparison(before: dict, after: dict) -> dict:
     return {"baseline_sha256": before["archive_sha256"], "levels": levels}
 
 
+_Records = dict[tuple, tuple]
+
+
+def _records(rows: pl.DataFrame) -> _Records:
+    """Keep typed keys. A text identifier with leading zeros is distinct from an integer."""
+    keys = ["game_id", "team_id"]
+    if "player_id" in rows:
+        keys.append("player_id")
+    valid = rows.filter(~pl.col("kind").is_in(["invalid_official_key", "invalid_rebuilt_key"]))
+    return {tuple(row[:-2]): row[-2:] for row in valid.select(*keys, "kind", "stat", "official", "rebuilt").iter_rows()}
+
+
+def _turnover(old: _Records, new: _Records) -> dict:
+    common = old.keys() & new.keys()
+    changed = {key for key in common if old[key] != new[key]}
+    added = new.keys() - old.keys()
+    absent = old.keys() - new.keys()
+
+    def examples(keys: set[tuple]) -> list[dict]:
+        out = []
+        for key in sorted(keys, key=repr)[:5]:
+            fields = ["game_id", "team_id"]
+            if len(key) == 5:
+                fields.append("player_id")
+            item = dict(zip([*fields, "kind", "stat"], key))
+            for label, records in [("before", old), ("after", new)]:
+                if key in records:
+                    left, right = records[key]
+                    item[label] = dict(official=left, rebuilt=right)
+            out.append(item)
+        return out
+
+    return dict(
+        new=len(added),
+        no_longer_seen=len(absent),
+        changed=len(changed),
+        unchanged=len(common) - len(changed),
+        examples=dict(new=examples(added), no_longer_seen=examples(absent), changed=examples(changed)),
+    )
+
+
 def _levels(source: str) -> tuple[str, ...]:
     return ("player",) if source == "ESPN NFL players" else ("team", "player")
 
 
 def _summary(
-    folder: Path, *, receipt: dict | None = None, archive: zipfile.ZipFile | None = None
+    folder: Path,
+    *,
+    receipt: dict | None = None,
+    archive: zipfile.ZipFile | None = None,
+    records: dict[str, _Records] | None = None,
 ) -> tuple[list[str], bool, int]:
     """Emit workflow warnings from fixed labels and counts only."""
 
@@ -325,6 +370,8 @@ def _summary(
                         team_rows = rows
                     elif team_rows is not None:
                         levels[stem]["linked"] = _linked(team_rows, rows)
+                if records is not None:
+                    records[stem] = _records(rows)
                 checked += 1
                 affected += int(total > 0)
                 findings += total
@@ -413,7 +460,9 @@ def summarize(folder: Path) -> list[str]:
     return _summary(folder)[0]
 
 
-def _offline(path: Path, digest: str, receipt: dict) -> tuple[list[str], bool, int]:
+def _offline(
+    path: Path, digest: str, receipt: dict, records: dict[str, _Records] | None = None
+) -> tuple[list[str], bool, int]:
     """Read the same bytes that were hashed. Never materialize archive member paths."""
     if not re.fullmatch("[0-9a-fA-F]{64}", digest) or not path.is_file():
         raise ValueError("expected a digest and local ZIP")
@@ -426,7 +475,7 @@ def _offline(path: Path, digest: str, receipt: dict) -> tuple[list[str], bool, i
         expected = {source: {"levels": dict.fromkeys(_levels(source))} for source in [*SOURCES, *ESPN_BASKETBALL]}
         _inventory(archive, expected)
         receipt["archive_sha256"] = digest.lower()
-        return _summary(path, receipt=receipt, archive=archive)
+        return _summary(path, receipt=receipt, archive=archive, records=records)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -456,11 +505,19 @@ def main(argv: list[str] | None = None) -> int:
     receipt: dict = {}
     if args.archive_sha256 is not None:
         try:
-            lines, complete, findings = _offline(args.directory, args.archive_sha256, receipt)
+            current: dict[str, _Records] = {}
+            lines, complete, findings = _offline(
+                args.directory, args.archive_sha256, receipt, current if compare else None
+            )
             if compare:
                 before: dict = {}
-                _offline(args.baseline_zip, args.baseline_sha256, before)
+                prior: dict[str, _Records] = {}
+                _offline(args.baseline_zip, args.baseline_sha256, before, prior)
                 receipt["comparison"] = _comparison(before, receipt)
+                for stem, delta in receipt["comparison"]["levels"].items():
+                    delta["identities"] = _turnover(prior[stem], current[stem])
+                    delta["excluded_before"] = sum(before["levels"][stem]["counts"].values()) - len(prior[stem])
+                    delta["excluded_after"] = sum(receipt["levels"][stem]["counts"].values()) - len(current[stem])
                 lines.extend(["", "Baseline changes are in the JSON report. Coverage can differ between runs."])
         except (OSError, ValueError, KeyError, zipfile.BadZipFile, RuntimeError, zlib.error, EOFError):
             print("::error::Invalid weekly ZIP, digest or table inventory. Comparisons require two complete audits.")
