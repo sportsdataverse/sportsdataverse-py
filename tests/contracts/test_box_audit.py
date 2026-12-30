@@ -493,3 +493,18 @@ def test_offline_digest_and_inventory_before_summary(tmp_path, monkeypatch):
         bundle.writestr("nested/foo", b"")
     assert box_audit_summary.main([str(path), "--archive-sha256", hashlib.sha256(path.read_bytes()).hexdigest()]) == 2
     assert not (tmp_path / "nested").exists()
+
+
+def test_case_receipts_separate_directions_and_preserve_keys(weekly_difference):
+    rows = weekly_difference.with_columns(game_id=pl.col("game_id").cast(pl.String).str.pad_start(15, "0"))
+    rows = pl.concat([rows.head(1).with_columns(rebuilt=pl.lit("-1")), rows.slice(1)])
+    cases = box_audit_summary._cases(rows)
+    assert cases == box_audit_summary._cases(rows.reverse())
+    pair = cases["team_score"]
+    assert pair["above"]["gap"] == 1 and pair["below"]["gap"] < 0
+    assert pair["below"]["game_id"] == rows["game_id"][0]
+    assert pair["below"]["official"] == int(rows["official"][0])
+    assert pair["below"]["rebuilt"] == -1 and "player_id" not in pair["above"]
+    assert not box_audit_summary._cases(rows.clear())
+    with pytest.raises(ValueError, match="duplicate measurement"):
+        box_audit_summary._cases(pl.concat([rows, rows]))
