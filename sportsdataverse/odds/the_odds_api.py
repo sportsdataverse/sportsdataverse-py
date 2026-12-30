@@ -158,6 +158,9 @@ def _toa_get(
             _USAGE["last_cost"] = int(cost)
     except (TypeError, ValueError):
         pass
+    # No-content replies carry quota headers but no event or snapshot envelope.
+    if resp.status_code in (204, 205):
+        return {}
     # 422 is how this API rejects bad params: ValueError; any other non-2xx: AssetFetchError.
     try:
         _check_status(f"{TOA_BASE}/{path}", resp.status_code, resp.text or "", label=f"The Odds API /v4/{path}")

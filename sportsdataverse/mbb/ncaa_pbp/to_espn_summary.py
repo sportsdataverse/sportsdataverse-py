@@ -412,9 +412,12 @@ def _espn_kind(row: Mapping[str, Any]) -> str | None:
     return None
 
 
-def _shot_index(shots: Sequence[Mapping[str, Any]]) -> dict[tuple, list[Mapping[str, Any]]]:
+_ShotIndex = dict[tuple[int, int, str, bool], list[Mapping[str, Any]]]
+
+
+def _shot_index(shots: Sequence[Mapping[str, Any]]) -> _ShotIndex:
     """``(period, seconds left, ESPN team id, made) -> shots``, consumed in order as plays claim them."""
-    index: dict[tuple, list[Mapping[str, Any]]] = defaultdict(list)
+    index: _ShotIndex = defaultdict(list)
     for s in shots:
         try:
             key = (int(s["period"]), int(float(s["sec_left"])), str(s.get("espn_team_id")), bool(s.get("made")))
@@ -424,8 +427,10 @@ def _shot_index(shots: Sequence[Mapping[str, Any]]) -> dict[tuple, list[Mapping[
     return index
 
 
-def _claim_shot(index: dict[tuple, list], row: Mapping[str, Any], seconds_left: int | None) -> Mapping | None:
-    """The ``ncaa_shots`` row of one field-goal play: same key, the same shooter first, else the first left."""
+def _claim_shot(index: _ShotIndex, row: Mapping[str, Any], seconds_left: int | None) -> Mapping[str, Any] | None:
+    """Consume one shot per play, preferring the first matching shooter then capture order."""
+    if seconds_left is None:
+        return None
     key = (
         int(row.get("period") or 0),
         seconds_left,
@@ -759,7 +764,7 @@ def _header(rows: Sequence[Mapping[str, Any]], eid: str, team_obj: dict, final: 
     }
 
 
-def _shot_fields(row: dict, r: Mapping[str, Any], ids: _Ids, shots: dict[tuple, list]) -> int:
+def _shot_fields(row: dict, r: Mapping[str, Any], ids: _Ids, shots: _ShotIndex) -> int:
     """Participants, and the shot fields of a field goal or free throw; 1 when a field goal goes unlocated."""
     etype, made = r.get("event_type"), r.get("event_result") == "made"
     fg, ft = etype in _FIELD_GOALS, etype == "Free Throw"
@@ -786,7 +791,7 @@ def _shot_fields(row: dict, r: Mapping[str, Any], ids: _Ids, shots: dict[tuple, 
 
 
 def _plays(
-    rows: Sequence[Mapping[str, Any]], eid: str, league: str, team_obj: dict, ids: _Ids, shots: dict[tuple, list]
+    rows: Sequence[Mapping[str, Any]], eid: str, league: str, team_obj: dict, ids: _Ids, shots: _ShotIndex
 ) -> tuple[list[dict], int]:
     """ESPN ``plays[]`` in game order, with ESPN's start / end rows; ``(plays, unlocated field goals)``."""
     regulation, minutes, word = _regulation(league, rows[0].get("season") if rows else None)

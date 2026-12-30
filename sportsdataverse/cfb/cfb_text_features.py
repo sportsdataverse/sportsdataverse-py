@@ -218,16 +218,17 @@ def _yards_to_endzone(row: dict) -> int | None:
 
     Null when the side code matches neither team (or both equally): a wrong side mirrors the field.
     """
-    tok, yd, offense = row["_tok"], row["_yd"], row["start.pos_team.id"]
-    if tok is None or yd is None or offense is None:
+    tok, offense = row["_tok"], row["start.pos_team.id"]
+    yd = row["_yd"]
+    if tok is None or not isinstance(yd, int) or offense is None:
         return None
     if yd == 50:
         return 50
     side = _token_side(_squash_team(tok), row)
     if side is None:
         return None
-    offense_side = (side == "home") == (offense == row["homeTeamId"])
-    return 100 - yd if offense_side else yd
+    possession_side = "home" if offense == row["homeTeamId"] else "away"
+    return 100 - yd if side == possession_side else yd
 
 
 def _spot_col(pattern: str, name: str) -> pl.Expr:

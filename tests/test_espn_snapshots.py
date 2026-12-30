@@ -340,6 +340,40 @@ def test_unknown_league_raises_rather_than_returning_empty():
         espn_injuries_snapshot("notaleague", request_delay=0)
 
 
+def test_injury_wrappers_receive_raw_mode_and_one_observation_date(monkeypatch):
+    import importlib
+    import inspect
+
+    leagues = ("nba", "wnba", "nhl", "mlb", "cfb", "mbb", "wbb")
+    calls = []
+
+    def loader(league):
+        def fetch(*, return_parsed):
+            calls.append((league, return_parsed))
+            return load_fixture("espn", f"injuries_{league}")
+
+        return fetch
+
+    for league in leagues:
+        module = importlib.import_module(f"sportsdataverse.{league}")
+        name = f"espn_{league}_injuries"
+        inspect.signature(getattr(module, name)).bind(return_parsed=False)
+        monkeypatch.setattr(module, name, loader(league))
+
+    got = espn_injuries_snapshot(leagues, as_of_date=STAMP, request_delay=0)
+    assert calls == [(league, False) for league in leagues]
+    assert got.equals(pl.concat([_snapshot(league) for league in leagues]))
+
+
+def test_incompatible_injury_wrapper_fails_before_any_request(monkeypatch):
+    calls = []
+    monkeypatch.setattr("sportsdataverse.nba.espn_nba_injuries", lambda **kwargs: calls.append(kwargs))
+    monkeypatch.setattr("sportsdataverse.mlb.espn_mlb_injuries", lambda: None)
+    with pytest.raises(ValueError, match="espn_mlb_injuries must accept return_parsed=False"):
+        espn_injuries_snapshot(["nba", "mlb"], request_delay=0)
+    assert not calls
+
+
 def test_fetch_stamps_one_date_across_leagues(monkeypatch):
     """A run that straddles UTC midnight must not stamp two different dates."""
     import sportsdataverse.espn_snapshots as mod

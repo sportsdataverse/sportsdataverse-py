@@ -69,7 +69,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mlb_game_info](additional/mlb-stats-api.md#mlb_game_info) | Venue, weather, attendance, first pitch and length of a game, in one row. |
 | [mlb_game_officials](additional/mlb-stats-api.md#mlb_game_officials) | GET /api/v1/game/{gamePk}/boxscore — the umpires who worked one game. |
 | [mlb_game_pks](additional/mlb-stats-api.md#mlb_game_pks) | Games of one day in the majors, the minors or any set of levels, with the `game_pk` other functions take. |
-| [mlb_pbp_diff](additional/mlb-stats-api.md#mlb_pbp_diff) | GET /api/v1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed. |
+| [mlb_pbp_diff](additional/mlb-stats-api.md#mlb_pbp_diff) | GET /api/v1.1/game/{gamePk}/feed/live/diffPatch — JSON-patch diff of the live feed. |
 | [mlb_pbp_live](additional/mlb-stats-api.md#mlb_pbp_live) | GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1). |
 | [mlb_person_stats](additional/mlb-stats-api.md#mlb_person_stats) | GET /api/v1/people/{personId}/stats — player aggregate stats. |
 | [mlb_probables](additional/mlb-stats-api.md#mlb_probables) | Probable starting pitchers for a game, with its home-plate umpire. |

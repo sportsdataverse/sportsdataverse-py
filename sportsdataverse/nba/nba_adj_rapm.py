@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+import numpy.typing as _npt
 import pandas as pd
 import polars as pl
 from scipy.linalg import cho_factor, cho_solve
@@ -62,6 +63,13 @@ ADJ_RAPM_PRIOR_SCALE["20"] = ADJ_RAPM_PRIOR_SCALE["00"]
 #: than at 1.5 in both leagues (2026-11-26).
 ADJ_RAPM_PRIOR_SCALE_WEIGHTED: dict[str, float] = {"00": 1.5, "10": 1.5}
 ADJ_RAPM_PRIOR_SCALE_WEIGHTED["20"] = ADJ_RAPM_PRIOR_SCALE_WEIGHTED["00"]
+
+
+def _centered_transpose_product(X: csr_matrix, mean: np.ndarray, v: np.ndarray) -> _npt.NDArray[np.float64]:
+    """Centered transpose product in design column order, without densifying X."""
+    product: _npt.NDArray[np.float64] = np.asarray(X.T @ v, dtype=np.float64).ravel()
+    product -= X.shape[0] * mean * float(v.mean())
+    return product
 
 
 def _fit_prior_ridge(
@@ -126,6 +134,8 @@ def _fit_prior_ridge(
     """
     n, two_p = X.shape
     prior_mean = np.asarray(prior_mean, dtype=np.float64)
+    if prior_mean.shape != (two_p,):
+        raise ValueError("prior_mean must be a vector with one value per design column")
 
     # Residualize: y' = y - X @ prior_mean
     yprime = np.asarray(y, dtype=np.float64) - X @ prior_mean
@@ -139,10 +149,7 @@ def _fit_prior_ridge(
     A[np.diag_indices_from(A)] += lam
     chol = cho_factor(A)
 
-    def xct(v: np.ndarray) -> np.ndarray:  # Xcᵀ v without densifying X
-        return np.asarray(X.T @ v, dtype=np.float64).ravel() - n * mean * float(v.mean())
-
-    Xct_yprime = xct(yprime)  # the deterministic part of the RHS
+    Xct_yprime = _centered_transpose_product(X, mean, yprime)  # the deterministic part of the RHS
     delta_hat = cho_solve(chol, Xct_yprime)
     intercept = float(yprime.mean() - mean @ delta_hat)
     beta_hat = prior_mean + delta_hat
@@ -158,7 +165,7 @@ def _fit_prior_ridge(
     for s in range(n_samples):
         ey = rng.normal(0.0, sigma, size=n)
         ep = rng.normal(0.0, np.sqrt(lam) * sigma, size=two_p)
-        samples[s] = prior_mean + cho_solve(chol, Xct_yprime + xct(ey) + ep)
+        samples[s] = prior_mean + cho_solve(chol, Xct_yprime + _centered_transpose_product(X, mean, ey) + ep)
 
     return FitResult(coef=beta_hat, intercept=intercept, posterior=samples)
 

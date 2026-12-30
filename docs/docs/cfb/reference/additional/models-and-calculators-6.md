@@ -559,13 +559,13 @@ Score `df` with `booster`, validated and ordered by the model's card.
 
 **Returns**
 
-The booster's raw predictions.
+The booster's raw predictions, one score or vector of class probabilities per input row.
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | When any declared feature is absent from `df`. Every missing column is named in one message -- the failure this surface exists to remove is a caller unable to tell what their frame lacks. |
+| `ValueError` | When any declared feature is absent from `df`. Every missing column is named in one message -- the failure this surface exists to remove is a caller unable to tell what their frame lacks. Also raised for incompatible booster feature order or prediction shape. |
 
 **Example**
 

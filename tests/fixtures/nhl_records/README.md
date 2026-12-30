@@ -25,3 +25,7 @@ parser offline.
 
 Every endpoint ships the same `{data: [...], total: N}` shape so a
 single parser handles all of them.
+
+Captured 2026-12-29 from [NHL Records](https://records.nhl.com/site/api/coach-fewest-games-to-100-wins)
+with limit=3. Files first, second and last use start=0, 3 and 3000 respectively.
+The final request is beyond the 365 available rows.

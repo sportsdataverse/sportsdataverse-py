@@ -60,11 +60,12 @@ Example:
 from __future__ import annotations
 
 import importlib
+import inspect
 import re
 import time
 import warnings
 from datetime import date, datetime, timezone
-from typing import Any
+from typing import Any, Literal, Protocol, cast
 from collections.abc import Callable, Mapping, Sequence
 
 import polars as pl
@@ -358,6 +359,12 @@ def _gather(
     return frames
 
 
+class _InjuryLoader(Protocol):
+    """The raw response mode shared by the league injury wrappers."""
+
+    def __call__(self, *, return_parsed: Literal[False]) -> Mapping[str, Any] | None: ...
+
+
 def espn_injuries_snapshot(
     leagues: str | Sequence[str] = ESPN_INJURY_LEAGUES,
     *,
@@ -401,16 +408,22 @@ def espn_injuries_snapshot(
     slugs = [leagues] if isinstance(leagues, str) else list(leagues)
     stamp = as_of_date or datetime.now(timezone.utc).date()
 
-    def _wrapper(slug: str) -> Callable[..., Any]:
+    def _wrapper(slug: str) -> _InjuryLoader:
         try:
             from sportsdataverse import _MOVED  # a moved league (nbl -> basketball.nbl) imports from its home
 
             module = importlib.import_module(f"sportsdataverse.{_MOVED.get(slug, slug)}")
-            return getattr(module, f"espn_{slug}_injuries")
+            loader = getattr(module, f"espn_{slug}_injuries")
         except (ImportError, AttributeError) as exc:
             raise ValueError(
                 f"no espn_{slug}_injuries wrapper -- known leagues: {', '.join(ESPN_INJURY_LEAGUES)}"
             ) from exc
+
+        try:
+            inspect.signature(loader).bind(return_parsed=False)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"espn_{slug}_injuries must accept return_parsed=False") from exc
+        return cast(_InjuryLoader, loader)
 
     fetchers = {slug: _wrapper(slug) for slug in slugs}  # a bad slug raises here, not as a failed fetch
     frames = _gather(

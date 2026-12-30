@@ -2,12 +2,46 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import pytest
 import xgboost as xgb
 
 from sportsdataverse.cfb import model_calculators as mc
+
+
+@pytest.fixture
+def captured_game():
+    return pl.read_parquet(Path(__file__).parents[1] / "fixtures/cfb_ep_chain_check/game_401636866.parquet")
+
+
+@pytest.mark.parametrize("model", ["ep_model", "xpass_model"])
+def test_predictions_keep_game_rows_and_card_order(model, captured_game):
+    frame = mc.add_era_columns(mc.normalize_pbp_columns(captured_game, model), model)
+    booster = mc._booster_for(model)
+    features = mc.card_features(model)
+    ordered = frame.select(features)
+    expected = booster.predict(xgb.DMatrix(ordered.to_pandas(), feature_names=features))
+    reversed_frame = ordered.select(features[::-1])
+    np.testing.assert_array_equal(mc.predict_from_card(reversed_frame, model, booster), expected)
+    np.testing.assert_array_equal(mc.predict_from_card(reversed_frame.head(1), model, booster), expected[:1])
+    assert mc.predict_from_card(ordered.clear(), model, booster).size == 0
+
+
+def test_prediction_rejects_missing_rows_and_wrong_class_count(monkeypatch, captured_game):
+    model = "ep_model"
+    frame = mc.normalize_pbp_columns(captured_game, model)
+    booster = mc._booster_for(model).copy()
+    scores = mc.predict_from_card(frame, model, booster)
+    for partial in (scores[:-1], scores[:, :-1]):
+        monkeypatch.setattr(booster, "predict", lambda _matrix, values=partial: values)
+        with pytest.raises(ValueError, match="ep_model returned prediction shape"):
+            mc.predict_from_card(frame, model, booster)
+    monkeypatch.setattr(mc, "card_features", lambda _: list(reversed(booster.feature_names)))
+    with pytest.raises(ValueError, match="ep_model booster feature"):
+        mc.predict_from_card(frame, model, booster)
 
 
 def _booster(features):

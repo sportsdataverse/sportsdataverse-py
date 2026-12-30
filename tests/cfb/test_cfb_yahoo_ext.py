@@ -153,6 +153,28 @@ def _route(monkeypatch, **by_query):
     return calls
 
 
+def test_scoreboard_keeps_partial_week_team_ids_in_order(monkeypatch):
+    listing = _fixture("shangrila_league_game_ids_by_date_ncaaf_2025_w5.json")
+    payload = _fixture("shangrila_scoreboard_game_ncaaf_2025_w5.json")
+    games = payload["data"]["games"]
+    games.pop()
+    _route(monkeypatch, leagueGameIdsByDate=listing, scoreboardGame=payload)
+    with pytest.warns(UserWarning, match="returned 2 of 3"):
+        frame = y.yahoo_cfb_scoreboard(season=2025, week=5)
+    assert frame.select("game_id", "home_team_id", "away_team_id").rows() == [
+        ("ncaaf.g.202509250099", "ncaaf.t.99", "ncaaf.t.97"),
+        ("ncaaf.g.202509260008", "ncaaf.t.8", "ncaaf.t.3"),
+    ]
+
+
+@pytest.mark.parametrize("missing", ["envelope", "games_key"])
+def test_query_rejects_bare_list_instead_of_a_game_envelope(monkeypatch, missing):
+    games = _fixture("shangrila_scoreboard_game_ncaaf_2025_w5.json")["data"]["games"]
+    _route(monkeypatch, leagueGameIdsByDate=games if missing == "envelope" else {"data": games})
+    with pytest.raises(y.AssetFetchError, match="leagueGameIdsByDate expected a .* object"):
+        y.yahoo_cfb_scoreboard(season=2025, week=5)
+
+
 def test_scoreboard_on_a_real_capture(monkeypatch):
     """2025 week 5: leagueGameIdsByDate lists the ids, ONE scoreboardGame call fetches them."""
     calls = _route(

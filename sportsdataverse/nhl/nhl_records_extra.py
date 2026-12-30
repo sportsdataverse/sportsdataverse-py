@@ -12,6 +12,7 @@ import sys as _sys
 
 from sportsdataverse._codegen_runtime import _json_body, _transport_errors
 from sportsdataverse.dl_utils import _DownloadOptionsWithHeaders, download
+from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 
 if _sys.version_info >= (3, 11):
     from typing import Unpack as _Unpack
@@ -37,7 +38,13 @@ def _fetch(path: str, params: dict | None = None, **kwargs: _Unpack[_DownloadOpt
     url = f"{_RECORDS_BASE}{path}"
     with _transport_errors(url):
         resp = download(url=url, params=params, **kwargs)
-    return _json_body(resp, url)
+    if getattr(resp, "status_code", None) in (204, 205):
+        return {}
+    page: object = _json_body(resp, url)
+    # The last page may contain no records, even when total is positive.
+    if not isinstance(page, dict) or not isinstance(page.get("data"), list):
+        raise _AssetFetchError("Expected an NHL records page with a data array")
+    return page
 
 
 def _build_params(**filters: object) -> dict | None:

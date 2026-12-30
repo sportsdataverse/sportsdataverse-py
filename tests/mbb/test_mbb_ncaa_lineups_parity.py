@@ -21,6 +21,7 @@ UNROUNDED ``o_trans_pct``/``d_trans_pct`` columns.
 from __future__ import annotations
 
 import math
+from itertools import combinations
 
 import pandas as pd
 import polars as pl
@@ -190,3 +191,23 @@ def test_on_off_zeroes_status_rows_when_no_five_matches(oracle_lineups: pl.DataF
     out = ncaa_mbb_on_off(ON_OFF_PLAYERS, oracle_lineups, included=ON_OFF_PLAYERS, excluded=ON_OFF_PLAYERS)
     assert out["status"].to_list() == ["KEATON.WAGLER On", "KEATON.WAGLER Off"]
     assert all(v == 0 for row in out.drop("status").rows() for v in row)
+
+
+@pytest.mark.parametrize("n", [2, 3, 4, 5])
+def test_combo_eligibility_uses_only_shared_minutes(oracle_lineups: pl.DataFrame, n: int) -> None:
+    """Wisconsin went to overtime. Sum each real five into its constituent groups."""
+    lineups = oracle_lineups.filter(pl.col("team") == "Wisconsin")
+    shared: dict[tuple[str, ...], list[float]] = {}
+    for *players, minutes in lineups.select("p1", "p2", "p3", "p4", "p5", "mins").iter_rows():
+        for group in combinations(sorted(players), n):
+            shared.setdefault(group, []).append(minutes)
+    assert lineups["mins"].sum() > 40
+    totals = {group: math.fsum(values) for group, values in shared.items()}
+    cutoff = sorted(totals.values())[len(totals) // 2]
+    result = ncaa_mbb_player_combos(lineups, n=n, min_mins=cutoff)
+    empty = ncaa_mbb_player_combos(lineups, n=n, min_mins=max(totals.values()))
+    assert empty.is_empty() and empty.schema == result.schema
+    groups = result.select([f"p{i}" for i in range(1, n + 1)]).rows()
+    assert groups == sorted(g for g, minutes in totals.items() if minutes > cutoff)
+    for group, minutes in zip(groups, result["mins"], strict=True):
+        assert minutes == pytest.approx(totals[group], abs=0.00501)

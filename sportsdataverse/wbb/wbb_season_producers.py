@@ -368,7 +368,7 @@ def _player_season_identity(
     }
 
 
-def _player_stat_rows(meta: dict[str, Any], cat: dict, season_vals: list[Any]) -> list[dict[str, Any]]:
+def _parallel_stat_rows(meta: dict[str, Any], cat: dict, season_vals: list[Any]) -> list[dict[str, Any]]:
     """Align parallel label arrays to the values present in this category."""
     if not season_vals:
         return []
@@ -455,7 +455,7 @@ def helper_wbb_player_season_stats(
     meta = _player_season_identity(payload, ident, chosen, season_int, athlete_id)
     rows = []
     for category, _, values in selected:
-        rows.extend(_player_stat_rows(meta, category, values))
+        rows.extend(_parallel_stat_rows(meta, category, values))
     return _frame(
         _split_made_attempted(rows),
         _PLAYER_STATS_COLS,
@@ -484,6 +484,44 @@ _TEAM_STATS_COLS: tuple[str, ...] = (
     "display_value",
     "value",
 )
+
+
+def _team_season_identity(payload: dict, season: int, team_id: int | str) -> dict[str, Any]:
+    """Team metadata common to all categories, including the requested-team fallback."""
+    team = payload.get("team") or payload.get("requestedTeam") or {}
+    logos = team.get("logos") or []
+    return {
+        "season": int(season),
+        "team_id": _rel_int(team_id),
+        "team_slug": _rel_chr(team.get("slug")),
+        "team_abbreviation": _rel_chr(team.get("abbreviation")),
+        "team_display_name": _rel_chr(team.get("displayName")),
+        "team_short_display_name": _rel_chr(team.get("shortDisplayName")),
+        "team_color": _rel_chr(team.get("color")),
+        "team_alternate_color": _rel_chr(team.get("alternateColor")),
+        "team_logo": _rel_chr(team.get("logo") or ((logos[0] or {}).get("href") if logos else None)),
+    }
+
+
+def _team_stat_rows(meta: dict[str, Any], cat: dict) -> list[dict[str, Any]]:
+    """Keep the published display value separate from the numeric statistic."""
+    stats = cat.get("stats")
+    if not (isinstance(stats, list) and stats and isinstance(stats[0], dict)):
+        return _parallel_stat_rows(meta, cat, cat.get("totals") or cat.get("values") or [])
+    category = _coalesce_chr(cat.get("name"), cat.get("displayName"))
+    return [
+        {
+            **meta,
+            "category": category,
+            "stat_label": _rel_chr(stat.get("shortDisplayName")),
+            "stat_name": _rel_chr(stat.get("name")),
+            "stat_display_name": _rel_chr(stat.get("displayName")),
+            "stat_description": _rel_chr(stat.get("description")),
+            "display_value": _rel_chr(stat.get("displayValue")),
+            "value": _to_num(stat.get("value")),
+        }
+        for stat in stats
+    ]
 
 
 def helper_wbb_team_season_stats(payload: dict, *, season: int, team_id: int | str) -> pl.DataFrame:
@@ -526,66 +564,8 @@ def helper_wbb_team_season_stats(payload: dict, *, season: int, team_id: int | s
     )
     if not categories:
         return pl.DataFrame()
-    team = payload.get("team") or payload.get("requestedTeam") or {}
-    logos = team.get("logos") or []
-    meta = {
-        "team_slug": _rel_chr(team.get("slug")),
-        "team_abbreviation": _rel_chr(team.get("abbreviation")),
-        "team_display_name": _rel_chr(team.get("displayName")),
-        "team_short_display_name": _rel_chr(team.get("shortDisplayName")),
-        "team_color": _rel_chr(team.get("color")),
-        "team_alternate_color": _rel_chr(team.get("alternateColor")),
-        "team_logo": _rel_chr(team.get("logo") or ((logos[0] or {}).get("href") if logos else None)),
-    }
-
-    def _base_row() -> dict[str, Any]:
-        return {"season": int(season), "team_id": _rel_int(team_id), **meta}
-
-    rows: list[dict[str, Any]] = []
-    for cat in categories:
-        cat_name = _coalesce_chr(cat.get("name"), cat.get("displayName"))
-        stats_list = cat.get("stats")
-        if isinstance(stats_list, list) and stats_list and isinstance(stats_list[0], dict):
-            # Shape A: list-of-dicts.
-            for s in stats_list:
-                row = _base_row()
-                row.update(
-                    {
-                        "category": cat_name,
-                        "stat_label": _rel_chr(s.get("shortDisplayName")),
-                        "stat_name": _rel_chr(s.get("name")),
-                        "stat_display_name": _rel_chr(s.get("displayName")),
-                        "stat_description": _rel_chr(s.get("description")),
-                        "display_value": _rel_chr(s.get("displayValue")),
-                        "value": _to_num(s.get("value")),
-                    }
-                )
-                rows.append(row)
-            continue
-        # Shape B: parallel arrays.
-        totals = cat.get("totals") or cat.get("values") or []
-        if not totals:
-            continue
-        vals = [_rel_chr(v) for v in totals]
-        n = len(vals)
-        labels = _pad(cat.get("labels"), n)
-        names = _pad(cat.get("names"), n)
-        display_names = _pad(cat.get("displayNames"), n)
-        descriptions = _pad(cat.get("descriptions"), n)
-        for i in range(n):
-            row = _base_row()
-            row.update(
-                {
-                    "category": cat_name,
-                    "stat_label": labels[i],
-                    "stat_name": names[i],
-                    "stat_display_name": display_names[i],
-                    "stat_description": descriptions[i],
-                    "display_value": vals[i],
-                    "value": _to_num(vals[i]),
-                }
-            )
-            rows.append(row)
+    meta = _team_season_identity(payload, season, team_id)
+    rows = [row for cat in categories for row in _team_stat_rows(meta, cat)]
     return _frame(rows, _TEAM_STATS_COLS, int32=("season", "team_id"), float64=("value",))
 
 

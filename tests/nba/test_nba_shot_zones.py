@@ -150,3 +150,24 @@ def test_nba_shot_zones_rejects_an_unknown_league() -> None:
 
     with pytest.raises(ValueError, match="league_id must be one of"):
         nba_shot_zones("0022200001", "99")
+
+
+def test_shot_zones_check_raw_game_actions(monkeypatch):
+    from sportsdataverse.nba import nba_stats
+    from sportsdataverse.nba.nba_shot_zones import nba_shot_zones
+
+    raw = json.loads((FX / "playbyplayv3.json").read_text())
+    monkeypatch.setattr(nba_stats, "nba_stats_playbyplayv3", lambda **kw: raw)
+    actions = raw["game"]["actions"]
+    box = json.loads((FX / "boxscoretraditionalv3.json").read_text())["boxScoreTraditional"]
+    attempts = sum(box[t]["statistics"]["fieldGoalsAttempted"] for t in ("homeTeam", "awayTeam"))
+    assert nba_shot_zones(FX.name).height == attempts == sum(a["isFieldGoal"] for a in actions)
+    for action in actions:
+        if action["isFieldGoal"]:
+            action["xLegacy"] = action["yLegacy"] = None
+    assert nba_shot_zones(FX.name).height == attempts
+    raw["game"]["actions"] = actions[0]
+    with pytest.raises(TypeError, match="actions"):
+        nba_shot_zones(FX.name)
+    raw["game"].pop("actions")
+    assert nba_shot_zones(FX.name).is_empty()

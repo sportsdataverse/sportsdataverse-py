@@ -125,3 +125,14 @@ def test_nhl_stat_with_a_numeric_display_but_no_value_keeps_the_number(monkeypat
     assert all(row.schema[underscore(f"{cat}_{s['name']}")] == pl.Float64 for cat, s in stats)
     assert row["defensive_shootout_saves"][0] == 0.0 and row["general_ties"][0] == 0.0
     assert row["penalties_time_between_fights"][0] is None and blank["penalties_time_between_fights"] == "0:00"
+
+
+@pytest.mark.parametrize("metadata", [False, True])
+def test_a_non_object_node_is_not_a_missing_season(monkeypatch, metadata):
+    categories = json.dumps(json.loads(STATS)["splits"]["categories"])
+    if metadata:
+        _serve(monkeypatch, athlete_status=200, athlete_body=categories)
+    else:
+        _serve(monkeypatch, stats=categories)
+    with pytest.raises(AssetFetchError, match="JSON object"):
+        _lebron()

@@ -1,3 +1,16 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [MLB Stats API fixture payloads](#mlb-stats-api-fixture-payloads)
+  - [0.0.55 — list-shaped prose endpoints (auto `@return` tables)](#0055--list-shaped-prose-endpoints-auto-return-tables)
+  - [0.0.56 — dedicated game-endpoint parsers](#0056--dedicated-game-endpoint-parsers)
+  - [Umpires](#umpires)
+  - [Runners and pitches](#runners-and-pitches)
+  - [Play-by-play of the majors and the minors](#play-by-play-of-the-majors-and-the-minors)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # MLB Stats API fixture payloads
 
 Captured 2026-05-24 from `https://statsapi.mlb.com/api/v1/`. Used by
@@ -14,7 +27,7 @@ Captured 2026-05-24 from `https://statsapi.mlb.com/api/v1/`. Used by
 | `sports.json`                    | `/sports`                             | 20 sports (MLB, AAA, AA, A+, A, Rookie, KBO, NPB, etc.) |
 | `divisions.json`                 | `/divisions`                          | 61 divisions across all sport IDs |
 
-### 0.0.55 — list-shaped prose endpoints (auto `@return` tables)
+## 0.0.55 — list-shaped prose endpoints (auto `@return` tables)
 
 Captured 2026-06-12. These feed `returns_schema: native/mlb_api/<short>` via
 `tools/codegen/native_fixture_map.yaml` so the generic `parse_mlb_api_list` /
@@ -34,7 +47,7 @@ Captured 2026-06-12. These feed `returns_schema: native/mlb_api/<short>` via
 | `umpires.json`                   | `/jobs/umpires`                            | 98 active umpires |
 | `schedule_postseason_2024.json`  | `/schedule/postseason?season=2024&sportId=1` | 43 postseason games |
 
-### 0.0.56 — dedicated game-endpoint parsers
+## 0.0.56 — dedicated game-endpoint parsers
 
 Captured 2026-06-12 from game `745282`. These use purpose-built parsers
 (`parse_mlb_api_boxscore` / `_linescore` / `_play_by_play` / `_win_probability`)
@@ -48,7 +61,7 @@ does not recognize.
 | `play_by_play_745282.json`       | `/game/745282/playByPlay`      | per-play event log (`allPlays`) |
 | `win_probability_745282.json`    | `/game/745282/winProbability`  | per-play win-probability series |
 
-### Umpires
+## Umpires
 
 Real live feeds from the `baseballr-mlb-raw` archive (`mlb/raw/statsapi/<year>/<game_pk>.json.gz`),
 copied 2026-12-22 and cut to the game's id, date and umpires (`gameData.game`, `gameData.datetime`,
@@ -59,7 +72,7 @@ copied 2026-12-22 and cut to the game's id, date and umpires (`gameData.game`, `
 | `feed_officials_446251.json`     | `/v1.1/game/446251/feed/live`  | 2015 NLDS, six umpires |
 | `feed_officials_194639.json`     | `/v1.1/game/194639/feed/live`  | 1988, MLB's record has one of the crew |
 
-### Runners and pitches
+## Runners and pitches
 
 `feed_plays_716390.json` is a real live feed from the same archive (Tampa Bay at Boston, 2023), copied
 2026-12-24 and cut to the game's id and ten of its 63 plays (0 to 5, 13, 18, 19 and 54: substitutions and
@@ -69,7 +82,7 @@ sportsdataverse-data releases `mlb_runners` and `mlb_pitches` hold for the same 
 second, separately built reading of those games. The pitches of 745282 are not here because MLB re-measured
 some spin rates between that capture and the release.
 
-### Play-by-play of the majors and the minors
+## Play-by-play of the majors and the minors
 
 `feed_half_innings_<game_pk>.json` are real live feeds (`/v1.1/game/<game_pk>/feed/live`), captured 2026-12-25 and cut to
 the game, its two teams and whole half-innings; hot and cold zones are left out. `baseballr_half_innings.parquet` is what
@@ -85,3 +98,9 @@ baseballr's `mlb_pbp(add_base_state = TRUE)` returned for the same plays that da
 To refresh, re-capture with the same URLs and overwrite the files
 (stem-matched). The parser tests are payload-agnostic so newer captures
 will keep working as long as the schema doesn't change.
+
+The patch files for game 745282 were captured 2026-12-29 from
+`/api/v1.1/game/745282/feed/live/diffPatch` with startTimecode=20240929_193623.
+The diff uses endTimecode=20240929_193638. The empty patch repeats the start time.
+The single-time request omits endTimecode. Its full feed is trimmed to gamePk,
+link and metaData. The two bounded responses retain every operation.

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import polars as pl
 import pytest
@@ -60,6 +61,29 @@ def test_nothing_is_projected_before_three_games_or_without_ratings(frames):
     assert project_cfb_yards(2026, **frames)["teams"]["week"].min() >= 4
     frames["ratings_weekly"] = frames["ratings_weekly"].filter(pl.col("through_week") < WEEK - 1)
     assert project_cfb_yards(2026, WEEK, **frames)["teams"].is_empty()
+
+
+def test_team_feature_matrix_retains_fitted_order_including_empty_weeks(frames):
+    games = yards._team_games(**frames)
+    rows = yards._projection_rows(games)
+    assert rows
+    for stat, fit in yards._load_params()["team"].items():
+        prior, average = fit["prior_games"], fit["league_average"]
+        early = yards._projection_rows([g for g in games if g.week <= 3])
+        empty = yards._team_features(early, stat, prior, average)
+        assert empty.shape == (0, 5) and empty.dtype == np.float64
+        features = yards._team_features(rows, stat, prior, average)
+        assert features.shape == (len(rows), 5) and features.dtype == np.float64
+        for row, values in zip(rows, features, strict=True):
+            assert values.tolist() == pytest.approx(
+                [
+                    1.0,
+                    (sum(g.totals[stat] for g in row.history) + prior * average) / (len(row.history) + prior),
+                    (sum(g.totals[stat] for g in row.allowed) + prior * average) / (len(row.allowed) + prior),
+                    row.game.rating - row.game.opponent_rating,
+                    row.game.home,
+                ]
+            )
 
 
 def test_the_split_adds_up_to_the_team(frames):

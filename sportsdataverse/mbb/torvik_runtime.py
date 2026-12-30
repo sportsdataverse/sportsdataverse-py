@@ -26,6 +26,7 @@ from typing import Any
 
 from sportsdataverse._codegen_runtime import _check_response, _json_body, _text_body, _transport_errors
 from sportsdataverse.dl_utils import download
+from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 
 _UA = "Mozilla/5.0 (sportsdataverse-py; +https://py.sportsdataverse.org)"
 
@@ -60,5 +61,8 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list | s
     ctype = (resp.headers.get("content-type") or "").lower() if getattr(resp, "headers", None) else ""
     if "json" in ctype:
         # A JSON-labeled body that will not decode is a failed fetch, never text to parse.
-        return _json_body(resp, url)
+        data: object = _json_body(resp, url)
+        if not isinstance(data, (dict, list)):
+            raise _AssetFetchError("Expected a Torvik JSON object or array")
+        return data
     return _text_body(resp, url, html=False)  # every barttorvik file is CSV or JSON; a page is its outage answer

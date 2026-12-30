@@ -9,6 +9,8 @@ replaces them.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from sportsdataverse.cfb import model_cards
@@ -19,6 +21,28 @@ def _clear_cache():
     model_cards.load_model_card.cache_clear()
     yield
     model_cards.load_model_card.cache_clear()
+
+
+def test_all_packaged_cards_match_source():
+    cards = list(model_cards._MODEL_DIR.glob("*.card.json"))
+    assert cards
+    for path in cards:
+        assert model_cards.load_model_card(path.name.removesuffix(".card.json")) == json.loads(path.read_bytes())
+
+
+@pytest.mark.parametrize("damage", ["truncated", "features_only"])
+def test_invalid_card_names_the_file_and_is_not_cached(monkeypatch, tmp_path, damage):
+    source = model_cards._MODEL_DIR / "ep_model.card.json"
+    payload = source.read_bytes()
+    path = tmp_path / source.name
+    path.write_bytes(
+        payload.rstrip()[:-1] if damage == "truncated" else json.dumps(json.loads(payload)["features"]).encode()
+    )
+    monkeypatch.setattr(model_cards, "_MODEL_DIR", tmp_path)
+    with pytest.raises(ValueError, match=r"ep_model\.card\.json"):
+        model_cards.load_model_card("ep_model")
+    path.write_bytes(payload)
+    assert model_cards.load_model_card("ep_model") == json.loads(payload)
 
 
 def _stub(monkeypatch, payload):
