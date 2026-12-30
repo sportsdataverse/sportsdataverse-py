@@ -50,7 +50,7 @@ def _as_rows(raw: Any) -> list[dict[str, Any]]:
     headlines = raw.get("headlines")
     if isinstance(headlines, list):
         return [h for h in headlines if isinstance(h, dict)]
-    return [raw] if raw else []
+    return [raw] if raw and "headlines" not in raw else []
 
 
 def _encode(value: Any) -> Any:

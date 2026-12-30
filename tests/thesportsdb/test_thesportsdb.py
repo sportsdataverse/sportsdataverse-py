@@ -98,3 +98,15 @@ def test_required_query_params_are_marked_required():
     ep = next(e for e in doc["endpoints"] if e["short"] == "team")
     prm = next(p for p in ep["extra_params"] if p["name"] == "id")
     assert prm["description"].startswith("Required.")
+
+
+def test_event_grain_and_competitor_ids_survive_partial_lists():
+    from sportsdataverse.providers.thesportsdb.thesportsdb_parsers import parse_thesportsdb
+
+    season = load("eventsseason")["events"]
+    detail = load("lookupevent")
+    fields = ["id_event", "id_league", "id_home_team", "id_away_team"]
+    expected = [(e["idEvent"], e["idLeague"], e["idHomeTeam"], e["idAwayTeam"]) for e in season]
+    assert parse_thesportsdb(detail).select(fields).rows() == expected[:1]
+    assert parse_thesportsdb({"events": [None, *season, None]}).select(fields).rows() == expected
+    assert parse_thesportsdb({"events": None}).is_empty()
