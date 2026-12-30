@@ -336,6 +336,33 @@ def _offensive_points(two_pt_good: pl.Expr, two_pt_failed: pl.Expr) -> pl.Expr:
     )
 
 
+def lost_scrimmage_fumble() -> pl.Expr:
+    """A run or pass the offense fumbled to the other team, still typed as the run or the pass.
+
+    ESPN's own type hands the ball over ("Fumble Recovery (Opponent)") except on fourth down: "Taylor
+    Martinez rush for 1 yard, fumbled, recovered by Wyom" on 4th & 1 stays a Rush (332430158262), and
+    its end was valued as if the offense had kept the ball. About 90 released rows, 2004 to 2026.
+    """
+    return (
+        (pl.col("fumble_lost") == True)
+        & (pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
+        & (pl.col("scoringPlay") == False)
+        & (pl.col("punt") == False)
+        & (pl.col("kickoff_play") == False)
+        & ~pl.col("type.text").is_in(end_change_vec)
+    ).fill_null(False)
+
+
+def turn_lost_fumble_margin(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Sign the end margin for the team that has the ball, as the play types that hand it over already are."""
+    return play_df.with_columns(
+        pl.when(lost_scrimmage_fumble() & ~pl.col("downs_turnover"))
+        .then(-1 * pl.col("pos_score_diff_end"))
+        .otherwise(pl.col("pos_score_diff_end"))
+        .alias("pos_score_diff_end"),
+    )
+
+
 def _realize_scores(play_df: pl.DataFrame, ot_rows: pl.Expr) -> pl.DataFrame:
     """Replace field-position estimates with points realized or conceded on this play."""
     two_pt_good, two_pt_failed = _folded_two_point_attempt(play_df)
@@ -392,7 +419,9 @@ def _realize_scores(play_df: pl.DataFrame, ot_rows: pl.Expr) -> pl.DataFrame:
         # Flips for Turnovers that aren't kickoffs. In overtime the possession is over at 0: the other
         # team starts its own from the 25 (or the game is over), never from where this play ended.
         .when(
-            ((pl.col("type.text").is_in(end_change_vec)).or_(pl.col("downs_turnover") == True)).and_(
+            (
+                pl.col("type.text").is_in(end_change_vec) | (pl.col("downs_turnover") == True) | lost_scrimmage_fumble()
+            ).and_(
                 pl.col("type.text").is_in(kickoff_vec) == False,
             ),
         )

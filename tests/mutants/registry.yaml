@@ -17650,8 +17650,8 @@
   group: first-down-created
   finding: FD-CREATED
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'series_start=series_start, wiped_can_convert=False'
-  mutant: 'series_start=series_start, wiped_can_convert=True'
+  snippet: "            wiped_can_convert=False,"
+  mutant: "            wiped_can_convert=True,"
   test: tests/football/test_first_down_created.py
   expected: kill
   note: >-
@@ -19718,3 +19718,64 @@
   test: tests/basketball/test_genius.py -k "comments_cannot_identify"
   expected: kill
   note: A hidden field inside a comment could reject the correct LKL schedule or certify an unidentified one.
+
+# --- Changes of possession and first downs (ACC-2026-0221, ACC-2026-0400) ---
+- id: cfb-takeover-first-down
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "    took_over = ~kickoff & hands_over"
+  mutant: "    took_over = pl.lit(False) & ~kickoff & hands_over"
+  test: tests/cfb/test_cfb_takeover_states.py -k "filed-as-fourth-down"
+  expected: kill
+  note: "A lost fumble would end at the old offense's next down again (401864505437, EPA -0.14)."
+
+- id: cfb-takeover-kickoff-half
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "        kickoff & (c(\"end.yardsToEndzone\") < 45)"
+  mutant: "        kickoff & (c(\"end.yardsToEndzone\") < 0)"
+  test: tests/cfb/test_cfb_takeover_states.py -k "kickoff-filed"
+  expected: kill
+  note: "A return to the receiver's own 14 would read as 14 yards from scoring (401864505203)."
+
+- id: cfb-takeover-rounded-fourth
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "(ruling.str.contains(_ON_DOWNS_RE) | taken_there)"
+  mutant: "ruling.str.contains(_ON_DOWNS_RE)"
+  test: tests/cfb/test_cfb_takeover_states.py -k "rounded-gain"
+  expected: kill
+  note: "A 1-yard run on 4th & 1 that came up short would be valued as a conversion."
+
+- id: cfb-takeover-lost-fumble-sign
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/_epa.py
+  snippet: "(pl.col(\"downs_turnover\") == True) | lost_scrimmage_fumble()"
+  mutant: "(pl.col(\"downs_turnover\") == True)"
+  test: tests/cfb/test_cfb_takeover_states.py -k "typed-rush"
+  expected: kill
+  note: "A fumble lost on fourth down would be worth the other team's points to the offense."
+
+- id: cfb-first-down-accepted-foul
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "            penalty_awards=_foul_reached_the_line(),\n"
+  mutant: "            penalty_awards=None,\n"
+  test: tests/cfb/test_cfb_takeover_states.py -k "accepted_foul or espns_box"
+  expected: kill
+  note: "Penalty first downs of the 2004-13 wording would drop out of the box again."
+
+- id: cfb-first-down-overturned-call
+  group: cfb-takeover
+  finding: ACC-2026-0221
+  file: sportsdataverse/football/series.py
+  snippet: "            (ruling.str.contains(r\"(?i)\\b1st down\\b\").fill_null(False))"
+  mutant: "            (pl.col(\"text\").str.contains(r\"(?i)\\b1st down\\b\").fill_null(False))"
+  test: tests/cfb/test_cfb_takeover_states.py -k "review_took_back"
+  expected: kill
+  note: "A first down a review took back would count."

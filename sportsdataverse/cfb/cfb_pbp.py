@@ -4080,6 +4080,62 @@ def _restore_confirmed_first_downs(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _restore_takeover_states(df: pl.DataFrame) -> pl.DataFrame:
+    """End a change of possession, or a kickoff, where the new offense snaps.
+
+    A team that takes the ball over has 1st down. The 2025 vendor feed keeps the old
+    offense's next down on lost fumbles, returns and punts ("recovered by UTEP ... at
+    TSU13" from 3rd & 12 ends at 4th & 10, 401864505437): 1,342 released rows from 2004
+    to 2026, 1,020 of them in 2025 and 2026. Their EP was a fourth down's. A few also keep
+    the spot from before a foul (401856873196 ends at the 97; the 10 yards are marked from
+    the return's start, and ASU snaps at the 77).
+
+    The same feed can file a kickoff's end in the kicking team's half: a kick out of
+    bounds at the 35 (401752922610), a kick fielded and fumbled (401752746485), or a
+    return whose foul has its own row next (401864505203, UTEP at its own 14 read as 14
+    yards from scoring). A kickoff ending inside the kicking team's 45 is moved only when
+    the receiver's next row is more than 25 yards away.
+
+    Both need the next row to be that team's own 1st down in the same half.
+    """
+    c = pl.col
+    nxt = _next_real_play
+    new_offense = (
+        ~c("scoringPlay")
+        & (c("period.number") <= 4)
+        & ~c("type.text").str.contains(_ADMIN_ROW_RE)
+        & ~nxt("type.text").str.contains(_NOT_A_SNAP_RE)
+        & ~nxt("type.text").str.contains(_ADMIN_ROW_RE)
+        & ((nxt("period.number") - 1) // 2 == (c("period.number") - 1) // 2)
+        & (nxt("start.pos_team.id") == c("end.pos_team.id"))
+        & (nxt("start.down") == 1)
+        & (nxt("start.distance") >= 1)
+        & nxt("start.yardsToEndzone").is_between(1, 99)
+    )
+    kickoff = c("type.text").is_in(kickoff_vec)
+    # Only plays that hand the ball over: a run or a pass whose end names the other team, on an early down and with
+    # no fumble or interception, is a feed out of order (401415259), and its next snap says nothing about it. The text
+    # is read too, because a lost fumble gets its type later ("Fumble Recovery (Opponent)").
+    hands_over = (
+        c("type.text").is_in(end_change_vec)
+        | c("text").str.contains(r"(?i)intercept|fumbl")
+        | ((c("start.down") == 4) & (c("type.text") != "Penalty"))
+    )
+    took_over = ~kickoff & hands_over & (c("start.pos_team.id") != c("end.pos_team.id")) & (c("end.down") != 1)
+    kick_misfiled = (
+        kickoff & (c("end.yardsToEndzone") < 45) & ((c("end.yardsToEndzone") - nxt("start.yardsToEndzone")).abs() > 25)
+    )
+    restore = (new_offense & (took_over | kick_misfiled)).fill_null(False)
+    return (
+        df.with_columns(_takeover=restore)
+        .with_columns(
+            pl.when(c("_takeover")).then(nxt("start." + key)).otherwise(c("end." + key)).alias("end." + key)
+            for key in ("yardsToEndzone", "distance", "down")
+        )
+        .drop("_takeover")
+    )
+
+
 def _next_real_play(col: str) -> pl.Expr:
     """``col`` on the next row that is not an administrative row (up to two skipped)."""
     return (
@@ -8133,6 +8189,78 @@ def _touchdown_flags() -> dict[str, pl.Expr]:
     }
 
 
+_ON_DOWNS_RE = r"(?i)turnover on downs"
+#: The call a review overturned, which follows the ruling.
+_OVERTURNED_CALL_RE = r"(?is)\(original play:.*$"
+#: A fumble the feed names no recovery for that went out of bounds on a failed fourth down.
+_FUMBLED_OUT_ON_DOWNS_RE = r"(?i)fumbled.*out of bounds.*turnover on downs"
+
+
+#: The 2004-13 feed's enforced foul: "Nevada penalty 15 yard personal foul accepted." It says "for a 1ST
+#: down" on some, mostly where a play gained yards first.
+_ACCEPTED_FOUL_RE = r"(?i)\bpenalty \d+ yards? .*\baccepted\b"
+
+
+def _foul_reached_the_line() -> pl.Expr:
+    """A defensive foul in the 2004-13 wording that moved the offense past the line to gain.
+
+    Most of these texts name the yards and "accepted" but no first down, so ``penalty_1st_conv`` is
+    false: 5,140 released rows from 2006 to 2013 went uncounted. ESPN's box counts them; the 4,005 team
+    games that hold one matched its total 6.7% of the time, and 62.7% with them counted. The
+    offense's next snap has to be a first down, so a foul that only shortened the distance is out.
+    """
+    c = pl.col
+    gain = pl.when(c("penalty_no_play") == True).then(0).otherwise(c("statYardage").fill_null(0))  # noqa: E712
+    return (
+        c("text").str.contains(_ACCEPTED_FOUL_RE)
+        & (c("penalized_team") == c("def_pos_team"))
+        & ~c("penalty_declined")
+        & ~c("penalty_offset")
+        & ~c("scoringPlay")
+        & ~c("punt")
+        & c("start.down").is_between(1, 4)
+        & (c("start.distance") > 0)
+        & (c("yds_penalty").abs() > 0)
+        & (gain + c("yds_penalty").abs() >= c("start.distance"))
+        & (_next_real_play("start.pos_team.id") == c("start.pos_team.id"))
+        & (_next_real_play("start.down") == 1)
+    ).fill_null(False)
+
+
+def _ball_lost_on_downs() -> pl.Expr:
+    """A failed fourth down that the yardage alone does not show.
+
+    ``statYardage < start.distance`` misses two shapes. The 2025 vendor feed types a carry
+    fumbled out of bounds "Fumble", never a normal play (401757314393, 11 yards on 4th & 19,
+    "TURNOVER ON DOWNS"), and a rounded gain can equal the distance ("4th & 1, run for 1 yd"
+    and the other team snaps there, 401415620104966101). The second needs the next snap: the
+    other team's 1st down on the spot this play reached, with no fumble or first down in the text.
+    """
+    c = pl.col
+    nxt = _next_real_play
+    ruling = c("text").str.replace(_OVERTURNED_CALL_RE, "")
+    failed = (
+        c("type.text").is_in([*normalplay, "Fumble"])
+        & (c("start.down") == 4)
+        & (c("start.pos_team.id") != c("end.pos_team.id"))
+        & ~c("scoringPlay")
+        & ~c("punt")
+        & ~c("penalty_1st_conv")
+        & ~c("penalty_no_play")
+    )
+    reached = 100 - (c("start.yardsToEndzone") - c("statYardage"))
+    taken_there = (
+        (nxt("start.pos_team.id") == c("end.pos_team.id"))
+        & (nxt("start.down") == 1)
+        & ((nxt("period.number") - 1) // 2 == (c("period.number") - 1) // 2)
+        & (nxt("start.yardsToEndzone") == c("end.yardsToEndzone"))
+        & ((c("end.yardsToEndzone") - reached).abs() <= 2)
+        # a gain, then a fumble the other team has, is a lost fumble; "1ST DOWN" is a conversion
+        & ~ruling.str.contains(r"(?i)fumbl|\b1st down\b")
+    )
+    return (failed & (ruling.str.contains(_ON_DOWNS_RE) | taken_there)).fill_null(False)
+
+
 def _turnovers_and_kicks() -> dict[str, pl.Expr]:
     return {
         # --- Change of possession via turnover
@@ -9547,7 +9675,7 @@ class CFBPlayProcess:
             if ot_periods is None:
                 ot_periods = _lone_ot_touchdown(play_df, (self.json or {}).get("header"))
         _warn_period_steps_back(play_df, self.gameId)
-        play_df = _restore_confirmed_first_downs(play_df)
+        play_df = _restore_takeover_states(_restore_confirmed_first_downs(play_df))
         play_df = _timeout_start_state(play_df)
         # A half or game that ends on a Timeout row ends on the play before it (C-NF-12): end_of_half
         # reads the next row that is not a Timeout, and a Timeout row never takes it.
@@ -10500,6 +10628,9 @@ class CFBPlayProcess:
             penalty_team_text=_penalty_team_text(),
             penalty_side=_side_named_by_nickname(),
             sign_penalty_yards=True,
+            # out of bounds is no recovery: the ball went over on downs, not on the fumble
+            void_fumble=pl.col("text").str.contains(_FUMBLED_OUT_ON_DOWNS_RE)
+            & ~pl.col("text").str.contains(r"(?i)recovered by"),
         )
         if {"pos_fumble_lost", "def_fumble_lost"} <= set(play_df.columns):
             # fumble_lost was "a fumble and the ball changed hands", which calls a punt returner who
@@ -10603,12 +10734,24 @@ class CFBPlayProcess:
 
     def __refine_play_types_post_attribution(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """Correct two play-type labels that need the post-attribution turnover signal."""
-        return _refine_play_types_post_attribution(play_df, normalplay=normalplay, end_change_vec=end_change_vec)
+        # read again here: ``statYardage`` has its final value only now (252530142159 was 0, then 16)
+        whole = {"scoringPlay", "penalty_no_play", "period.number", "start.yardsToEndzone"} <= set(play_df.columns)
+        return _refine_play_types_post_attribution(
+            play_df,
+            normalplay=normalplay,
+            end_change_vec=end_change_vec,
+            lost_on_downs=_ball_lost_on_downs() if whole else None,
+        )
 
     def __add_series_data(self, play_df: pl.DataFrame, series_start: str | None = None) -> pl.DataFrame:
         """cfbfastR's series / first-down decomposition (shared football series module)."""
         return _add_series_data(
-            play_df, penalty=penalty, normalplay=normalplay, series_start=series_start, wiped_can_convert=False
+            play_df,
+            penalty=penalty,
+            normalplay=normalplay,
+            series_start=series_start,
+            wiped_can_convert=False,
+            penalty_awards=_foul_reached_the_line(),
         )
 
     def __after_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
@@ -10664,7 +10807,7 @@ class CFBPlayProcess:
         touchback = self.__score_ep(play_df[ep_start_touchback_columns])
         start = self.__score_ep(play_df[ep_start_columns])
 
-        play_df = _normalize_ep_end(_repair_ep_end(play_df))
+        play_df = _normalize_ep_end(_repair_ep_end(_epa.turn_lost_fumble_margin(play_df)))
         end = self.__score_ep(play_df[ep_end_columns])
 
         play_df = _epa.prepare_penalty(play_df)
