@@ -835,7 +835,8 @@ def enrich_stats(
         curr_stats = _enrich_stats_with_clump(
             event_parser, player_filter_coder, clump, prev_clumps, player_index, curr_stats
         )
-        prev_clumps = [clump] + prev_clumps
+        # Scramble and transition checks consult only the immediately preceding clump.
+        prev_clumps = [clump]
     return curr_stats
 
 
@@ -1114,7 +1115,7 @@ def is_scramble(
     off_evs = [ev for ev in curr_clump.evs if _is_off_ev(ev, event_parser)]
     skip_2nd_chance = last_clump_offense_time is None
     # (ie lineup start or possession switch, start with 2nd chance => probably misordered events)
-    first_off_ev_set, first_off_ev_list, _ctx = _get_first_off_ev_set(
+    first_off_ev_set, _events, _ctx = _get_first_off_ev_set(
         curr_clump, event_parser, off_evs, allow_tos=False, skip_2nd_chance=skip_2nd_chance
     )
     has_multiple_distinct_off_evs = any(ev not in first_off_ev_set for ev in off_evs)
@@ -1538,7 +1539,7 @@ def _merge_assist_events(a: list[AssistEvent] | None, b: list[AssistEvent] | Non
     (``sum_assist.case_maybe_assist2``) --
     debug-only concatenation, no de-duplication (matches the Scala TODO)."""
     merged = (a or []) + (b or [])
-    return merged if merged else None
+    return merged or None
 
 
 def _sum_opt_assist_info(a: AssistInfo | None, b: AssistInfo | None) -> AssistInfo | None:

@@ -509,3 +509,15 @@ def test_the_captured_401_says_cbs_closed_the_api(monkeypatch):
     with pytest.raises(AssetFetchError, match=r"HTTP 401.*CBS's own apps") as caught:
         cbs_game_scoring_plays(1)
     assert "/resource/game/scoring/plays/1" in str(caught.value)
+
+
+def test_normalized_fields_do_not_overwrite_a_numbered_source_column():
+    plays = _load("game_scoring_plays_ncaaf")["plays"]
+    rows = [
+        {"real_clock": p["real_clock"], "realClock": p["time_remaining"], "real_clock_2": p["description"]}
+        for p in plays
+    ]
+    frame = parse_cbs_napi(rows)
+    assert frame.columns == ["real_clock", "real_clock_3", "real_clock_2"]
+    assert frame["real_clock_2"].to_list() == [p["description"] for p in plays]
+    assert frame["real_clock_3"].to_list() == [p["time_remaining"] for p in plays]

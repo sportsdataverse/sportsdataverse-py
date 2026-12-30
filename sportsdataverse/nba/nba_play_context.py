@@ -985,8 +985,7 @@ def add_play_context(
     poss = add_start_type_detail(poss, enhanced_pbp, corner_min_abs_x=corner_min_abs_x)
     poss = add_transition(poss, enhanced_pbp, transition_seconds=transition_seconds, variant=transition_variant)
     poss = flag_heave_possessions(poss)
-    poss = flag_garbage_time(poss, enhanced_pbp, starters_on_court=starters_on_court)
-    return poss
+    return flag_garbage_time(poss, enhanced_pbp, starters_on_court=starters_on_court)
 
 
 # ---------------------------------------------------------------------------

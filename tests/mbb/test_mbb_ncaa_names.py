@@ -637,6 +637,7 @@ def test_captured_duplicate_surnames_and_suffixes() -> None:
     suffixes = [p.id.name for p in box.players if "Jr." in p.id.name]
     assert set(suffixes) == {"Lindo Jr., Ricky", "Smith Jr., Serrel"}
     for name in suffixes:
+        assert box_aware_compare(name, name) == StrongSurnameMatch(name, 100)
         player_id = build_player_code(name, box.team.team)
         decision = _resolve_player(player_id, ctx)
         resolved, ctx = tidy_player(name, ctx)

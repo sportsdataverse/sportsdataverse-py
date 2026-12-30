@@ -854,3 +854,15 @@ def test_core_reset_in_utc(monkeypatch, capsys):
     limits = release.gh_cli_rate_limits()
     assert limits["rate"]["reset_parsed"] == "2026-12-30 04:02:28 UTC"
     assert "reset_parsed : 2026-12-30 04:02:28 UTC" in capsys.readouterr().out
+
+
+def test_rds_timestamp_instant_is_independent_of_display_offset(tmp_path):
+    frame = r_parity_frame().select("season")
+    stamp = datetime(2026, 7, 12, 14, tzinfo=timezone.utc)
+    instants = [stamp, stamp.replace(tzinfo=None), stamp.astimezone(timezone(timedelta(hours=-4)))]
+    data = set()
+    for index, instant in enumerate(instants):
+        out = tmp_path / f"timestamp-{index}.rds"
+        write_rds(frame, out, attributes={"sportsdataverse_timestamp": instant}, compress=False)
+        data.add(out.read_bytes())
+    assert len(data) == 1

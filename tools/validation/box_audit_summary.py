@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
@@ -13,7 +15,14 @@ from tools.validation.box_audit import verified_detail
 from tools.validation.box_report import ESPN_BASKETBALL, SOURCES
 
 
-def _summary(folder: Path) -> tuple[list[str], bool]:
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate summary field")
+    return result
+
+
+def _summary(folder: Path) -> tuple[list[str], bool, int]:
     """Emit workflow warnings from fixed labels and counts only."""
     artifact = "box-audit"
     if "GITHUB_RUN_ID" in os.environ and "GITHUB_RUN_ATTEMPT" in os.environ:
@@ -35,22 +44,36 @@ def _summary(folder: Path) -> tuple[list[str], bool]:
         "| Source | Level | Official rows | Rebuilt rows | Findings |",
         "|---|---|---:|---:|---|",
     ]
+    checked = failed = affected = findings = 0
     for source in [*SOURCES, *ESPN_BASKETBALL]:
         for level in ["player"] if source == "ESPN NFL players" else ["team", "player"]:
             stem = f"{source}-{level}"
             try:
-                r = json.loads((folder / f"{stem}.json").read_text(encoding="utf8"))
+                r = json.loads((folder / f"{stem}.json").read_text(encoding="utf8"), object_pairs_hook=_unique)
                 _, counts = verified_detail(r, (folder / f"{stem}.parquet").read_bytes(), level, stem)
+                if any(not re.fullmatch(r"[a-zA-Z0-9_]+", k) for k in counts):
+                    raise ValueError("unexpected finding label")
                 total = sum(counts.values())
-                detail = ", ".join(f"{k} {n:,}" for k, n in counts.items())
+                checked += 1
+                affected += int(total > 0)
+                findings += total
+                detail = ", ".join(f"{k} {n:,}" for k, n in sorted(counts.items()))
                 lines.append(f"| {source} | {level} | {r['official']:,} | {r['rebuilt']:,} | {detail or '0'} |")
                 if total:
                     print(f"::warning::{stem} has {total} box findings. {delivery}.")
             except (OSError, ValueError, KeyError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException):
+                failed += 1
                 complete = False
                 lines.append(f"| {source} | {level} | | | Not validated |")
                 print(f"::warning::{stem} was not validated. Check the inputs and validation log.")
-    return lines, complete
+    lines.extend(
+        [
+            "",
+            f"Validated {checked}/{checked + failed} levels. {failed} unverified. "
+            f"Levels with discrepancies: {affected}. Findings: {findings:,}.",
+        ]
+    )
+    return lines, complete, findings
 
 
 def summarize(folder: Path) -> list[str]:
@@ -66,8 +89,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Return 2 for missing or invalid evidence, independently of statistical discrepancies",
     )
+    parser.add_argument(
+        "--fail-on-findings", action="store_true", help="Return 1 for discrepancies in validated levels"
+    )
     args = parser.parse_args(argv)
-    lines, complete = _summary(args.directory)
+    lines, complete, findings = _summary(args.directory)
     table = "\n".join(lines) + "\n"
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf8") as f:
@@ -75,7 +101,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(table)
 
-    return 2 if args.require_complete and not complete else 0
+    if args.require_complete and not complete:
+        return 2
+    return int(args.fail_on_findings and findings > 0)
 
 
 if __name__ == "__main__":

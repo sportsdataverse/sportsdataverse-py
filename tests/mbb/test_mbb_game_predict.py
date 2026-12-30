@@ -227,3 +227,17 @@ def test_in_game_wp_monotone_in_score_diff():
     probs = [mbb_in_game_win_prob(_play(600, 50 + d, 50), 0.5)["home_win_prob"][0] for d in (-15, -5, 0, 5, 15)]
     assert probs == sorted(probs)
     assert probs[0] < 0.5 < probs[-1]
+
+
+@pytest.mark.parametrize(("league", "prefix"), [("mens", "mbb"), ("womens", "wbb")])
+def test_bundled_in_game_wp_names_match_the_model_card(league, prefix):
+    import json
+    from importlib.resources import files
+
+    from sportsdataverse.mbb.mbb_game_predict import _load_wp_artifact
+
+    pytest.importorskip("xgboost")
+    card = files("sportsdataverse.mbb") / "models" / f"{prefix}_in_game_wp.card.json"
+    artifact = _load_wp_artifact(league)
+    assert artifact["features"] == json.loads(card.read_text(encoding="utf-8"))["features"]
+    assert artifact is _load_wp_artifact(league)

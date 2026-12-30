@@ -44,7 +44,7 @@ would likewise arrive as ``String`` and refuse to concat with the same column's
 from __future__ import annotations
 
 import json
-from typing import Any, Union
+from typing import Any, TypeAlias as _TypeAlias
 from collections.abc import Iterable
 
 import pandas as pd
@@ -52,7 +52,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._parser_common import _json_normalize
-from sportsdataverse.dl_utils import underscore
+from sportsdataverse.dl_utils import _unique_column_names, underscore
 from sportsdataverse.errors import _data_only
 
 __all__ = [
@@ -62,7 +62,7 @@ __all__ = [
     "parse_cbs_napi_standings",
 ]
 
-DataFrameT = Union[pl.DataFrame, pd.DataFrame]
+DataFrameT: _TypeAlias = pl.DataFrame | pd.DataFrame
 
 # Keys NAPI uses for its HTTP-200 failure envelope (no ``data`` alongside them).
 _ERROR_KEYS = ("error", "errors", "warnings")
@@ -75,17 +75,7 @@ def _dedupe(names: Iterable[str]) -> list[str]:
     name (``team-code_id`` vs ``teamCode_id``); pandas tolerates duplicate
     columns but polars rejects the frame.
     """
-    seen: dict[str, int] = {}
-    out: list[str] = []
-    for raw in names:
-        name = underscore(str(raw))
-        if name in seen:
-            seen[name] += 1
-            name = f"{name}_{seen[name]}"
-        else:
-            seen[name] = 1
-        out.append(name)
-    return out
+    return _unique_column_names([underscore(str(raw)) for raw in names])
 
 
 def _stringify(value: Any) -> Any:

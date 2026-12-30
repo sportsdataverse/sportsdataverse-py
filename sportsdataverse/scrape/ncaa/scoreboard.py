@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 import re
 from datetime import date, datetime, timedelta
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 from collections.abc import Callable, Iterable
 
 import polars as pl
@@ -40,7 +40,7 @@ SCOREBOARD_CONTESTS_SCHEMA: dict[str, pl.DataType] = {
 _CONTEST_RE = re.compile(r"/contests/(\d+)/")
 _SHOWN_DATE_RE = re.compile(r"""#game_date"\)\.val\('(\d{2}/\d{2}/\d{4})'\)""")
 
-DateLike = Union[date, str]
+DateLike = date | str
 
 
 def _as_date(value: DateLike) -> date:

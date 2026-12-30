@@ -5,8 +5,6 @@ teams helper that the season-loop loader template can't express.
 
 from __future__ import annotations
 
-from typing import List  # noqa: F401
-
 import pandas as _pd
 import polars as pl
 

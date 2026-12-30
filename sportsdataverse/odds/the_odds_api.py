@@ -21,6 +21,7 @@ quota.
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping as _Mapping
 from typing import TYPE_CHECKING, Union
 
 from sportsdataverse._codegen_runtime import _check_status, _json_body, _transport_errors
@@ -111,6 +112,32 @@ def _checked_payload(payload: object, *, snapshot: bool, single_event: bool) -> 
     return payload
 
 
+_QUOTA_HEADERS = {
+    "x-requests-remaining": "requests_remaining",
+    "x-requests-used": "requests_used",
+    "x-requests-last": "last_cost",
+}
+
+
+def _quota_count(value: str) -> int | None:
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def _record_usage(headers: object) -> None:
+    """Apply valid counters together, preserving earlier readings for missing or malformed fields."""
+    if not isinstance(headers, _Mapping):
+        return
+    updates: dict[str, int | None] = {}
+    for name, value in headers.items():
+        slot = _QUOTA_HEADERS.get(str(name).lower())
+        if slot and (count := _quota_count(value)) is not None:
+            updates[slot] = count
+    _USAGE.update(updates)
+
+
 def _toa_get(
     path: str,
     params: dict | None = None,
@@ -144,20 +171,7 @@ def _toa_get(
     merged.update({k: v for k, v in (params or {}).items() if v is not None})
     with _transport_errors(f"{TOA_BASE}/{path}"):  # a connection failure is a failed fetch (B-L91)
         resp = download(url=f"{TOA_BASE}/{path}", params=merged, **kwargs)
-    headers = getattr(resp, "headers", None) or {}
-    for hdr, slot in (("x-requests-remaining", "requests_remaining"), ("x-requests-used", "requests_used")):
-        try:
-            value = headers.get(hdr)
-            if value is not None:
-                _USAGE[slot] = int(value)
-        except (TypeError, ValueError):
-            pass
-    cost = headers.get("x-requests-last") if hasattr(headers, "get") else None
-    try:
-        if cost is not None:
-            _USAGE["last_cost"] = int(cost)
-    except (TypeError, ValueError):
-        pass
+    _record_usage(getattr(resp, "headers", None))
     # No-content replies carry quota headers but no event or snapshot envelope.
     if resp.status_code in (204, 205):
         return {}

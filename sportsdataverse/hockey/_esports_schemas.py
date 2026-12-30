@@ -7,12 +7,10 @@ frame the dtypes of a populated one. Written by ``tools/codegen/gen_esports_hoke
 do not edit.
 """
 
-from typing import Dict, List
-
-__all__: List[str] = []
+__all__: list[str] = []
 
 # fmt: off
-SCHEMAS: Dict[str, Dict[str, Dict[str, str]]] = {
+SCHEMAS: dict[str, dict[str, dict[str, str]]] = {
     "del_esports": {
         "faceoffs": {
             "id": "integer",

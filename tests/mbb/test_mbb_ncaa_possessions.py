@@ -579,6 +579,22 @@ def test_wisconsin_overtime_possessions_with_and_without_the_unresolved_lineup()
     box = get_box_lineup(stats.name, stats.read_text(encoding="utf-8"), TeamId("Wisconsin"), format_version=1)
     good, bad = create_lineup_data(pbp.name, pbp.read_text(encoding="utf-8"), box, format_version=1)
     assert len(bad) == 1
+    # Bieliauskas makes the first and misses the second with the same posted score.
+    # A mistaken descending stable sort would treat the second attempt as dead.
+    from sportsdataverse.mbb.mbb_ncaa_possessions import _missed_dead_ft
+
+    trip = sorted(
+        (
+            raw
+            for lineup in good + bad
+            for raw in lineup.raw_game_events
+            if "52-53,Aleksas Bieliauskas, freethrow" in raw.info
+        ),
+        key=lambda raw: raw.min,
+    )
+    assert all(raw.team is not None for raw in trip)
+    assert [raw.info.rsplit(" ", 1)[-1] for raw in trip] == ["made", "missed"]
+    assert not _missed_dead_ft(ConcurrentClump(trip[1:]), ConcurrentClump(trip[:1]), lambda ev: ev.team)
     # The parser already scored each stint. Replay with those counters reset.
     for stints, seconds, total in ((good + bad, 2700, 72), (good, 2643, 70)):
         reset = [

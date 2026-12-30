@@ -1,0 +1,1 @@
+- **Validation:** Reconcile release changes, turnover labels, college links and NFL credits. (#2255)

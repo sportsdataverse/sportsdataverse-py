@@ -82,9 +82,10 @@ def espn_mbb_game_rosters(
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
         .. _ESPN: https://www.espn.com
     """
-    # summary endpoint for pickcenter array
-    summary_url = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/{x}/competitions/{x}/competitors".format(
-        x=game_id,
+    event = _espn_game_rosters._event_id(game_id)
+    summary_url = (
+        "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/"
+        f"events/{event}/competitions/{event}/competitors"
     )
     summary = _download_json(download, summary_url, **kwargs)
     if raw:

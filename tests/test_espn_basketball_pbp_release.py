@@ -200,3 +200,13 @@ def test_wnba_sub_second_clocks_are_float(monkeypatch: pytest.MonkeyPatch) -> No
     df = _call(monkeypatch, "wnba", _raw("wnba", 401726992))
     assert df.schema["clock_seconds"] == pl.Float64
     assert (df["clock_seconds"] % 1 != 0).any()
+
+
+def test_unattributed_plays_retain_event_ids(monkeypatch: pytest.MonkeyPatch) -> None:
+    payload = _raw("mbb", 401830342)
+    sparse = [int(p["id"]) for p in payload["plays"] if "team" not in p and "participants" not in p]
+    assert sparse and sparse[0] == 401830342114335176
+    frame = _call(monkeypatch, "mbb", payload)
+    rows = frame.filter(pl.col("id").is_in(sparse))
+    assert rows["id"].to_list() == rows["play_id"].to_list() == sparse
+    assert rows["game_id"].unique().to_list() == [401830342]

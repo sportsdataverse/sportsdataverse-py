@@ -110,10 +110,11 @@ from __future__ import annotations
 
 import functools
 from dataclasses import dataclass
-from typing import Any, Union, cast
+from typing import Any, TypeAlias as _TypeAlias, cast
 from collections.abc import Callable, Sequence
 
 import numpy as np
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse.cfb.cfb_tiebreaker_rules import CONFERENCE_TIEBREAKERS, _conf_rules, _Rung
@@ -131,7 +132,7 @@ _RecSim = dict[str, dict[str, list[float]]]
 # per-team cascade metrics: metric name -> value (None = optional input unavailable)
 _Metrics = dict[str, dict[str, float | None]]
 
-FrameLike = Union[pl.DataFrame, Any]
+FrameLike: _TypeAlias = pl.DataFrame | _pd.DataFrame
 
 # ponytail: caps are module constants (only the SEC / Big 12 use these rungs);
 # the registry rung params carry them for cross-language fidelity — make the

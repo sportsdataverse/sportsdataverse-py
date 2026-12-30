@@ -10,6 +10,8 @@ from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse._espn_schedule import _extract_home_away_nba, _schedule_frame, _scoreboard_event
 from sportsdataverse.dl_utils import download
 
+_SCOREBOARD_DATES = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates="
+
 
 def espn_nba_schedule(
     dates: int | str | None = None,
@@ -121,39 +123,27 @@ def espn_nba_calendar(
     if ondays is not None:
         full_schedule = __ondays_nba_calendar(season, **kwargs)
     else:
-        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={season}"
-        txt = _download_json(download, url, **kwargs).get("leagues")[0].get("calendar")
-        datenum = list(map(lambda x: x[:10].replace("-", ""), txt))
-        date = list(map(lambda x: x[:10], txt))
-        year = list(map(lambda x: x[:4], txt))
-        month = list(map(lambda x: x[5:7], txt))
-        day = list(map(lambda x: x[8:10], txt))
-        data = {
-            "season": season,
-            "datetime": txt,
-            "date": date,
-            "year": year,
-            "month": month,
-            "day": day,
-            "dateURL": datenum,
-        }
-        full_schedule = pl.DataFrame(data)
-        full_schedule = full_schedule.with_columns(
-            url="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + pl.col("dateURL"),
+        body = _download_json(download, f"{_SCOREBOARD_DATES}{season}", **kwargs)
+        timestamps = body["leagues"][0]["calendar"]
+        date = pl.col("datetime").str.slice(0, 10)
+        full_schedule = pl.DataFrame(timestamps, schema={"datetime": pl.Utf8}).select(
+            pl.lit(season).alias("season"),
+            "datetime",
+            date.alias("date"),
+            date.str.slice(0, 4).alias("year"),
+            date.str.slice(5, 2).alias("month"),
+            date.str.slice(8, 2).alias("day"),
+            date.str.replace_all("-", "", literal=True).alias("dateURL"),
         )
+    full_schedule = full_schedule.with_columns(url=_SCOREBOARD_DATES + pl.col("dateURL"))
     return _as_pandas(full_schedule) if return_as_pandas else full_schedule
 
 
 def __ondays_nba_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/{season}/types/2/calendar/ondays"
     txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
-    result = pl.DataFrame(txt, schema=["dates"])
-    result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
-    result = result.with_columns(
-        url="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + pl.col("dateURL"),
-    )
-
-    return result
+    result = pl.DataFrame(txt, schema={"dates": pl.Utf8})
+    return result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
 
 
 def most_recent_nba_season() -> int:
@@ -178,10 +168,8 @@ def most_recent_nba_season() -> int:
             from sportsdataverse.nba import load_nba_schedule, most_recent_nba_season
             sched = load_nba_schedule(seasons=[most_recent_nba_season()])
     """
-    if int(str(datetime.date.today())[5:7]) >= 10:
-        return int(str(datetime.date.today())[:4]) + 1
-    else:
-        return int(str(datetime.date.today())[:4])
+    today = datetime.date.today()
+    return today.year + 1 if today.month >= 10 else today.year
 
 
 def year_to_season(year: int) -> str:

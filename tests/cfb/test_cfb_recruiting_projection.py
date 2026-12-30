@@ -142,3 +142,20 @@ def test_crosswalk_all_seasons_missing_returns_typed_empty(monkeypatch):
     xw = _mod._crosswalk_names_to_espn([2026])
     assert xw.height == 0
     assert xw.columns == ["norm_key", "espn_id"]
+
+
+def test_empty_talent_does_not_fetch_unusable_features(monkeypatch):
+    from pathlib import Path
+
+    source = Path(__file__).parents[1] / "fixtures/cfb_projection/talent_247_2023.parquet"
+    talent = pl.read_parquet(source).filter(pl.col("season") == 2022)
+    assert talent.is_empty()
+    monkeypatch.setattr(_mod, "_load_talent", lambda seasons, division: talent)
+
+    def unexpected(*args):
+        raise AssertionError("No roster population requires returning production or results")
+
+    monkeypatch.setattr(_mod, "_load_returning", unexpected)
+    monkeypatch.setattr(_mod, "_load_results", unexpected)
+    out = _build_projection_matrix([2022])
+    assert out.is_empty() and out.columns == ["season", "team_id", *_mod.FEATURES, "wins", "points_margin"]

@@ -393,3 +393,12 @@ def test_a_bench_foul_is_technical_and_an_unnamed_class_is_null(pbp: pl.DataFram
     assert out["foul_class"][foul[1]] is None
     assert out["ft_number"][ft] is None and out["ft_attempts"][ft] is None
     assert out.schema["ft_number"] == pl.Int32
+
+
+def test_home_only_rows_keep_a_nullable_visitor_column(pbp: pl.DataFrame) -> None:
+    home = pbp.filter((pl.col("location") == "h") & (pl.col("team_id") != 0))
+    sides = _home_away(home)
+    assert sides.height == home["game_id"].n_unique() > 0
+    assert sides["home_team_id"].null_count() == 0
+    assert sides["away_team_id"].dtype == pl.Int64
+    assert sides["away_team_id"].null_count() == sides.height

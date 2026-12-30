@@ -404,7 +404,7 @@ def _match_by_schedule(ncaa: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
             for side in ("home_espn_team_id", "away_espn_team_id")
         ]
     )
-    windowed = pl.concat([espn.with_columns((pl.col("game_date") + pl.duration(days=d))) for d in (-1, 1)])
+    windowed = pl.concat([espn.with_columns(pl.col("game_date") + pl.duration(days=d)) for d in (-1, 1)])
 
     tiers = (
         ("exact", _EXACT_KEYS, lambda: _unambiguous(espn, _EXACT_KEYS), None),
@@ -614,7 +614,7 @@ def stamp_parsed(root: str | Path, league: str, season: int) -> int:
 
 def summarize(frame: pl.DataFrame) -> dict[str, int]:
     """Per-tier hit counts + the unmatched residue, for the build log."""
-    counts = {m: 0 for m in MATCH_METHODS}
+    counts = dict.fromkeys(MATCH_METHODS, 0)
     if frame.height:
         for row in (
             frame.drop_nulls("match_method").group_by("match_method").agg(pl.len().alias("n")).iter_rows(named=True)

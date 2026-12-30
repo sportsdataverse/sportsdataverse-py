@@ -724,6 +724,21 @@ def rapm_inputs() -> dict:
     return load_rapm_inputs()
 
 
+def test_each_captured_stint_contributes_one_row_per_side(inputs: dict, rating_inputs: dict) -> None:
+    lineups = copy.deepcopy(first_lineup_list(inputs))
+    report = lineup_to_team_report({"lineups": lineups, "avgOff": 100.0})
+    players = rating_inputs["samplePlayerStatsResponse"]["responses"][0]["aggregations"]["tri_filter"]["buckets"][
+        "baseline"
+    ]["player"]["buckets"]
+    ctx = build_player_context(report["players"], lineups, {p["key"]: copy.deepcopy(p) for p in players}, {}, 100.0)
+    for side, weights in zip(("off", "def"), calc_player_weights(ctx), strict=True):
+        retained = ctx["filtered_lineups"](side)
+        assert len(lineups) == 3
+        assert all(row is source for row, source in zip(retained, lineups, strict=True))
+        possessions = np.array([row[f"{side}_poss"]["value"] for row in lineups])
+        np.testing.assert_allclose(weights.max(axis=1) ** 2, possessions / possessions.sum())
+
+
 def test_low_possession_offense_uses_its_own_ridge_grid(inputs: dict, rating_inputs: dict) -> None:
     """The last captured lineup has 197 offensive possessions and five players."""
     lineups = copy.deepcopy(first_lineup_list(inputs)[-1:])

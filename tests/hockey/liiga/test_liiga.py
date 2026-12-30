@@ -588,3 +588,11 @@ def test_runtime_lets_an_omitted_season_through_unchecked(transport):
 def test_replay_keys_are_bound_to_their_routes(route, expected):
     for suffix in ("", "/", "/?lang=fi"):
         assert R._request_of(f"{HOST}/{route}{suffix}", {"season": 2026}) == expected
+
+
+def test_team_id_padding_does_not_leak_into_slug():
+    raw = _load("games.json")
+    expected = P.parse_liiga_games(raw)
+    team = raw[0]["homeTeam"]
+    team["teamId"] = f" {team['teamId']}  "
+    assert P.parse_liiga_games(raw).equals(expected)

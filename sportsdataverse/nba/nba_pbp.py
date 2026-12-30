@@ -152,8 +152,6 @@ def _nba_pbp_from_summary(
     v3_placement: bool = False,
 ) -> pl.DataFrame | pd.DataFrame | dict[str, _Any]:
     """``espn_nba_pbp``'s processing of an already-fetched ``summary`` payload."""
-    pbp_txt: dict[str, _Any] = {"timeouts": {}}
-
     incoming_keys_expected = [
         "boxscore",
         "format",
@@ -178,14 +176,11 @@ def _nba_pbp_from_summary(
     ]
     dict_keys_expected = ["boxscore", "format", "gameInfo", "predictor", "article", "header", "season", "standings"]
     # the expected keys in a fixed order, a missing one empty ({} for dict keys, [] for arrays)
-    pbp_json = {
-        k: summary[k] if k in summary else ({} if k in dict_keys_expected else []) for k in incoming_keys_expected
-    }
+    pbp_json = {k: summary.get(k, {} if k in dict_keys_expected else []) for k in incoming_keys_expected}
     if raw:
         return pbp_json
-    pbp_txt.update(pbp_json)
 
-    game = helper_nba_pbp(game_id, pbp_txt)
+    game = helper_nba_pbp(game_id, pbp_json)
     if not return_parsed:
         return game
     plays = helper_nba_play_by_play(game, order_repairs=order_repairs, v3_placement=v3_placement)

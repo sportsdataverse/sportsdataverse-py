@@ -112,3 +112,52 @@ def test_missing_action_cannot_silently_drop_a_turnover(tmp_path):
     ).write_parquet(source)
     with pytest.raises(ValueError, match="missing action type"):
         audit(source, "nba", 2004)
+
+
+def _full_game() -> pl.DataFrame:
+    rows = pl.read_parquet(_CAPTURE.parent / "defense_scores/pbp_2026.parquet")
+    return add_v3_descriptors(rows.filter(pl.col("game_id") == "0022500003"))
+
+
+def test_shared_action_numbers_and_blank_defensive_actions_are_valid(tmp_path):
+    rows = _full_game()
+    # Anunoby's turnover and Allen's steal share action 28, at orders 19 and 20.
+    assert rows.filter(pl.col("action_number") == 28)["action_type"].to_list() == ["Turnover", ""]
+    assert rows["is_live_ball_turnover"].sum() == 16
+    assert rows["is_block"].sum() == 8
+    assert rows["is_team_turnover"].sum() == 1
+    path = tmp_path / "game.parquet"
+    rows.reverse().write_parquet(path)
+    report = audit(path, "nba", 2026)
+    assert report["turnovers"] == 29 and not report["events"]
+
+
+def test_corrupt_event_evidence_fails_even_when_labels_agree(tmp_path):
+    rows = _full_game()
+    path = tmp_path / "game.parquet"
+    for field in ("is_live_ball_turnover", "is_team_turnover", "is_steal", "is_block"):
+        rows.with_columns((~pl.col(field)).alias(field)).write_parquet(path)
+        with pytest.raises(ValueError, match=field):
+            audit(path, "nba", 2026)
+    # Remove the linked steal without updating the turnover flag.
+    rows.filter(pl.col("order_index") != 20).write_parquet(path)
+    with pytest.raises(ValueError, match="is_live_ball_turnover"):
+        audit(path, "nba", 2026)
+    rows.with_columns(description=pl.when(pl.col("order_index") != 20).then("description")).write_parquet(path)
+    with pytest.raises(ValueError, match="missing action type"):
+        audit(path, "nba", 2026)
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+def test_bad_turnover_keys_and_lost_subtypes(tmp_path, league):
+    _, path = _captures(tmp_path, league)
+    rows = pl.read_parquet(path)
+    first = rows.filter(pl.col("is_turnover")).head(1)
+    duplicate = first.with_columns(pl.col("order_index") + 1)
+    pl.concat([rows, duplicate]).write_parquet(path)
+    with pytest.raises(ValueError, match="duplicate turnover action"):
+        audit(path, league, 2004)
+    for field, message in (("team_id", "team_id"), ("person_id", "person_id"), ("sub_type", "subtype")):
+        rows.with_columns(pl.when(~pl.col("is_turnover")).then(field).alias(field)).write_parquet(path)
+        with pytest.raises(ValueError, match=message):
+            audit(path, league, 2004)

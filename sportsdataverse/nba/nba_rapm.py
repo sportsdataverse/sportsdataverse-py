@@ -145,7 +145,7 @@ def build_rapm_design(
     off = possessions.select(_OFF).to_numpy().astype(np.int64)
     deff = possessions.select(_DEF).to_numpy().astype(np.int64)
 
-    pids = sorted(set(int(v) for v in np.concatenate([off.ravel(), deff.ravel()])))
+    pids = sorted({int(v) for side in (off, deff) for v in side.flat})
     idx: dict[int, int] = {p: k for k, p in enumerate(pids)}
     P = len(pids)
     n = possessions.height

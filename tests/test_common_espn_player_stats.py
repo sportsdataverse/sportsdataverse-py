@@ -136,3 +136,13 @@ def test_a_non_object_node_is_not_a_missing_season(monkeypatch, metadata):
         _serve(monkeypatch, stats=categories)
     with pytest.raises(AssetFetchError, match="JSON object"):
         _lebron()
+
+
+def test_team_logo_uses_first_available_link():
+    from sportsdataverse._common_espn_player_stats import _extract_team_meta
+
+    team = json.loads((FIX / "espn/team_core_nba.json").read_bytes())
+    expected = _extract_team_meta(team)
+    assert expected["team_logo_href"] == team["logos"][0]["href"]
+    team["logos"][:0] = [None, {}]
+    assert _extract_team_meta(team) == expected

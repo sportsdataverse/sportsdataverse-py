@@ -24,9 +24,9 @@ from __future__ import annotations
 import re
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from typing import Any, Iterator
+from typing import Any
 from urllib.parse import urlencode, urlsplit
 
 import requests
@@ -150,7 +150,7 @@ def _retry_after(resp: Any) -> float:
 
 def _decode(url: str, content: bytes | bytearray, content_type: str) -> str:
     """Body bytes -> text, STRICTLY in the declared charset (UTF-8 when none is declared)."""
-    m = re.search(r"charset=[\"']?([\w.:-]+)", content_type or "", re.I)
+    m = re.search(r"(?:^|;)\s*charset\s*=\s*[\"']?([\w.:-]+)", content_type or "", re.IGNORECASE)
     charset = m.group(1) if m else "utf-8"
     try:
         text = (content or b"").decode(charset)

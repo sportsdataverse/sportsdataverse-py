@@ -21,6 +21,52 @@ START = {
 }
 
 
+def _check_rates(frame: pl.DataFrame) -> None:
+    """Use only within-season comparisons. A release slice may omit higher ranked teams."""
+    for name in frame.columns:
+        if not name.endswith("_raw"):
+            continue
+        # eFG gives made threes 1.5 field goals. Adjusted estimates are not observed percentages.
+        ceiling = 150 if name.startswith("efg_") else 100
+        if not frame[name].is_between(0, ceiling).fill_null(False).all():
+            raise ValueError(f"out-of-range raw rate {name}")
+        prefix = name.removesuffix("_raw")
+        shrunk = pl.col(prefix + "_shrunk")
+        rank = pl.col(prefix + "_rank")
+        # Compare ordering and ties without treating rank gaps as evidence of missing teams.
+        descending = prefix.endswith("_off")
+        ordered = shrunk.rank("dense", descending=descending).over("season")
+        minimum = shrunk.rank("min", descending=descending).over("season")
+        if frame.filter((rank.rank("dense").over("season") != ordered) | (rank < minimum)).height:
+            raise ValueError(f"inconsistent release rank {prefix}")
+
+
+def _check_head(frame: pl.DataFrame) -> None:
+    """Shared or unresolved records are coach totals. Never sum them across a team."""
+    games, wins, losses = (pl.col(k) for k in ("games", "wins", "losses"))
+    # Subtract only nonnegative counts to avoid accepting a wrapped Int64 sum.
+    record = (games >= 0) & (wins >= 0) & (losses >= 0) & (games - wins == losses)
+    if frame.filter(~record.fill_null(False)).height:
+        raise ValueError("inconsistent head coach record")
+    start, end, first, last = (pl.col(k) for k in ("start_date", "end_date", "first_game_id", "last_game_id"))
+    season_record = pl.col("basis").is_in(["co_head", "unresolved"])
+    dated = pl.col("basis").is_in(["season_only", "dated_change", "record_split"])
+    no_span = pl.all_horizontal([k.is_null() for k in (start, end, first, last)])
+    endpoints = ((games == 1) & (first == last) & (start == end)) | ((games > 1) & (first != last))
+    span = (start <= end) & (first > 0) & (last > 0) & endpoints
+    if frame.filter(~((season_record & no_span) | (dated & span)).fill_null(False)).height:
+        raise ValueError("inconsistent head coach stint")
+
+
+def _check_assistant(frame: pl.DataFrame) -> None:
+    """Check release attribution offline. A live article URL does not identify a revision."""
+    revision = pl.col("source_url").str.contains(
+        r"^https://en\.wikipedia\.org/(?:w/index\.php\?(?:title=[^&#\s]+&)?oldid=|wiki/Special:PermanentLink/)[1-9][0-9]*$"
+    )
+    if frame.filter(~(revision & (pl.col("license") == "CC BY-SA 4.0")).fill_null(False)).height:
+        raise ValueError("invalid assistant coach revision or license")
+
+
 def _check_rows(tag: str, frame: pl.DataFrame, first: int, last: int) -> None:
     keys = ["season", "team_id"]
     labels = ["team"]
@@ -48,6 +94,12 @@ def _check_rows(tag: str, frame: pl.DataFrame, first: int, last: int) -> None:
             raise ValueError(f"invalid rate {name}")
         if name.endswith(("_n", "_rank")) and not (frame[name] > 0).fill_null(False).all():
             raise ValueError(f"invalid count {name}")
+    if tag.endswith("breakdowns"):
+        _check_rates(frame)
+    elif tag.endswith("head_coaches"):
+        _check_head(frame)
+    else:
+        _check_assistant(frame)
 
 
 def _verify_tag(tag: str, assets: list[dict], directory: Path, through: int) -> dict:

@@ -64,7 +64,14 @@ def build_aging_deltas(season_values: pl.DataFrame, *, min_minutes: float = 500.
             })
             build_aging_deltas(season_values)
     """
-    df = season_values.filter(pl.col("minutes") >= min_minutes).sort("player_id", "age")
+    # A missing value cannot contribute to the weighted denominator. Zero
+    # minutes also give an undefined mean when the caller sets a zero floor.
+    df = season_values.filter(
+        pl.col("season_value").is_finite(),
+        pl.col("minutes").is_finite(),
+        pl.col("minutes") > 0,
+        pl.col("minutes") >= min_minutes,
+    ).sort("player_id", "age")
     paired = df.join(
         df.select(
             "player_id",
@@ -89,7 +96,7 @@ def build_aging_deltas(season_values: pl.DataFrame, *, min_minutes: float = 500.
     ages = per_age["age"].to_list()
     deltas = per_age["delta"].to_list()
     level = np.concatenate([[0.0], np.cumsum(deltas)])
-    curve_ages = ages + [ages[-1] + 1]
+    curve_ages = [*ages, ages[-1] + 1]
     floor_frac = 0.4
     level_arr = np.asarray(level)
     level_range = level_arr.max() - level_arr.min()
@@ -100,7 +107,9 @@ def build_aging_deltas(season_values: pl.DataFrame, *, min_minutes: float = 500.
         # age stays a strictly positive, ratio-usable multiplier.
         unit = (level_arr - level_arr.min()) / level_range
         rel = floor_frac + (1.0 - floor_frac) * unit
-    n_pairs = per_age["n_pairs"].to_list() + [per_age["n_pairs"][-1]]
+    # The final point is inferred from the same pairs as the last observed age.
+    counts = per_age["n_pairs"].to_list()
+    n_pairs = [*counts, counts[-1]]
     return pl.DataFrame({"age": curve_ages, "rel_value": rel, "n_pairs": n_pairs}).cast(
         {"age": pl.Int64, "n_pairs": pl.Int64}
     )

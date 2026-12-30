@@ -1767,3 +1767,16 @@ def test_espn_rosters_past_season_without_box_scores_raises(monkeypatch: pytest.
     monkeypatch.setattr(src, "_box_loader", lambda league: lambda season: pl.DataFrame())
     with pytest.raises(CrosswalkSourceError, match="cannot fall back"):
         espn_rosters("wbb", 1, "X", 2014)
+
+
+def test_torvik_all_dates_lost_is_not_an_empty_season(monkeypatch):
+    rows = json.loads((Path(__file__).parent / "fixtures/torvik/2025_super_sked_head.json").read_bytes())
+    monkeypatch.setattr("sportsdataverse.mbb.torvik_runtime._get", lambda *a, **kw: rows)
+    expected = bart_super_sked("mbb", 2025)
+    assert expected.height == 15
+    rows[0][1] = None
+    assert bart_super_sked("mbb", 2025).equals(expected.slice(1))
+    for row in rows:
+        row[1] = None
+    with pytest.raises(CrosswalkSourceError, match="readable date"):
+        bart_super_sked("mbb", 2025)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Generator
 from dataclasses import dataclass, field
 
@@ -22,7 +23,9 @@ class AgingCurve:
 
     def delta(self, age: float) -> float:
         """Aging drift for a player of (rounded) ``age``; 0.0 outside the fitted range."""
-        return float(self.delta_by_age.get(int(round(age)), 0.0))
+        if not math.isfinite(age):
+            raise ValueError("age must be finite")
+        return float(self.delta_by_age.get(round(age), 0.0))
 
 
 def fit_aging_curve(panel: pl.DataFrame, ages: pl.DataFrame, *, smooth: int = 3) -> AgingCurve:
@@ -51,7 +54,7 @@ def fit_aging_curve(panel: pl.DataFrame, ages: pl.DataFrame, *, smooth: int = 3)
     """
     if isinstance(smooth, bool) or not isinstance(smooth, (int, np.integer)) or smooth < 1 or smooth % 2 == 0:
         raise ValueError("smooth must be a positive odd integer")
-    df = panel.join(ages, on=["player_id", "season"], how="inner").sort(["player_id", "season"])
+    df = panel.join(ages, on=["player_id", "season"], how="inner", validate="m:1").sort(["player_id", "season"])
     # consecutive-season pairs per player
     nxt = df.with_columns(
         pl.col("season").shift(-1).over("player_id").alias("season_next"),

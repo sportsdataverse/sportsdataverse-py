@@ -398,3 +398,10 @@ def test_the_season_type_comes_from_the_game_id_when_the_file_has_none(nba_2026_
     assert_frame_equal(shot_attempts(nba_2026_shots.drop("season_type_id")), shot_attempts(nba_2026_shots))
     preseason = wnba_2025_shots.with_columns(game_id=pl.lit("1012500001"))
     assert shot_attempts(preseason, league="wnba").height == 0
+
+
+def test_unknown_and_missing_metrics_are_reported_together(nba_2026_shots):
+    attempts = shot_attempts(nba_2026_shots).head(2).with_columns(pl.Series("metric", [None, "unknown"]))
+    with pytest.raises(ValueError, match="without bucket edges") as exc:
+        metric_curves(attempts, "nba")
+    assert "None" in str(exc.value) and "unknown" in str(exc.value)
