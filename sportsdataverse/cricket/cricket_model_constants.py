@@ -74,6 +74,9 @@ def auc_score(y_true: np.ndarray, p_pred: np.ndarray) -> float:
         The AUC in ``[0, 1]``; ``0.5`` when either class is empty (undefined
         ranking), matching a no-skill baseline.
 
+    Raises:
+        ValueError: Inputs are not equal-length vectors of binary outcomes and finite scores.
+
     Example:
         Quick start::
 
@@ -83,6 +86,10 @@ def auc_score(y_true: np.ndarray, p_pred: np.ndarray) -> float:
     """
     y = np.asarray(y_true, dtype=float)
     p = np.asarray(p_pred, dtype=float)
+    if y.ndim != 1 or y.shape != p.shape:
+        raise ValueError("outcomes and scores must be equal-length vectors")
+    if not np.isin(y, (0.0, 1.0)).all() or not np.isfinite(p).all():
+        raise ValueError("AUC requires binary outcomes and finite scores")
     n_pos = float(np.sum(y == 1.0))
     n_neg = float(np.sum(y == 0.0))
     if n_pos == 0.0 or n_neg == 0.0:

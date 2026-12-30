@@ -616,6 +616,129 @@ def test_wta_reads_every_page_and_only_the_page_asked_for(monkeypatch):
         rt._get(url, {})
 
 
+def test_dpworld_schedule_identifies_completed_events_and_their_winners():
+    # The tour's 2027 season starts in calendar 2026. Never infer it from the date.
+    results = _frame("dpworld", "schedule").filter(pl.col("completed"))
+    assert results.select("season", "event_id", "winner_id").rows() == [
+        (2027, 2027100, 41420),
+        (2027, 2027101, 41763),
+    ]
+    winners = _frame("dpworld", "recent_winners")
+    assert winners.select("order", "player_id").rows() == [
+        (p["SortOrder"], p["PlayerId"]) for p in _load("dpworld", "recent_winners")["initialRecentWinnersData"]["data"]
+    ]
+    assert set(results["winner_id"]) <= set(winners["player_id"])
+
+
+def test_dpworld_tour_must_be_a_single_component(monkeypatch):
+    rt = _runtime("dpworld")
+    schedule = _load("dpworld", "schedule")
+    calls = []
+
+    def read(url, *_args, **_kwargs):
+        calls.append(url)
+        return schedule
+
+    monkeypatch.setattr(rt.FEED, "get", read)
+    url = f"{rt.HOST}/dpworld-tour/schedule"
+    assert rt._get(url) == schedule
+    for segment in ("dpworld-tour/../legends-tour", "dpworld-tour/", "dpworld-tour/players"):
+        with pytest.raises(ValueError, match="tour"):
+            rt._get(f"{rt.HOST}/{segment}/schedule")
+    assert calls == [url]
+
+
+def test_let_holes_keep_each_entrants_round_context():
+    holes = _frame("let", "hole_scores")
+    assert holes.n_unique(["player_id", "round", "hole"]) == holes.height
+    for player in _load("let", "hole_scores")["scores"]["scores_entry"]:
+        for number in range(1, 5):
+            card = holes.filter(player_id=int(player["member_no"]), round=number).sort("hole")
+            total = player[f"score_R{number}"]
+            if total.isdigit():
+                scores = [int(s) for s in player[f"hole_scores_R{number}"].split(",") if s]
+                deltas = [int(s) for s in player[f"hole_vspars_R{number}"].split(",") if s]
+                assert card["hole"].to_list() == list(range(1, 19))
+                assert card["par"].to_list() == [s - d for s, d in zip(scores, deltas, strict=True)]
+                assert card["score"].to_list() == scores and sum(scores) == int(total)
+            else:
+                assert card.is_empty()
+
+
+def test_let_scrubbing_retains_the_public_result_without_caching(monkeypatch):
+    raw = _load("let", "results")
+    original = _frame("let", "results")
+    # Exercise nested casing changes using only a field name and a public value.
+    row = raw["result"]["result_entry"][0]
+    row["Contact_Email"] = raw["full_name"]
+    fake = _answer(monkeypatch, raw)
+    cleaned = _runtime("let")._get(f"{_LET}/2026-2016-result-result-PF.json", cache_ttl=3600)
+    assert fake.calls[0][2]["cache_ttl"] == 0
+    assert "Contact_Email" not in cleaned["result"]["result_entry"][0]
+    assert _parser("let", "parse_let_results")(cleaned).equals(original)
+
+
+def test_lpga_partial_card_preserves_the_other_rounds_and_hole_numbers():
+    raw = _load("lpga", "scorecard")
+    full = _frame("lpga", "scorecard")
+    card = raw["result"]["scorecards"][1]
+    card["scores"].pop(4)
+    card["holes"].reverse()
+    partial = _parser("lpga", "parse_lpga_scorecard")(raw)
+    assert partial.select("tournament_id", "entry_id", "player_id").unique().rows() == [(2026077, 208960, 99069)]
+    assert partial.n_unique(["player_id", "round", "hole"]) == 71
+    assert partial.equals(full.filter(~((pl.col("round") == 2) & (pl.col("hole") == 5))))
+
+
+def test_lpga_scoring_page_stamps_one_tour_at_a_time(monkeypatch):
+    rt = _runtime("lpga")
+    raw = _load("lpga", "stat_tables")
+    fake = _answer(monkeypatch, raw, raw)
+    for index, tour in enumerate(("lpga", "epson")):
+        answer = rt._get(f"{rt.HOST}/page/json", {"tour": tour, "section": "scoring"})
+        url, sent, _ = fake.calls[index]
+        assert url == f"https://www.{('lpga', 'epsontour')[index]}.com/-/page/json"
+        assert sent == {"url": "/stats-and-rankings/scoring"}
+        assert answer["_request"] == {**sent, "tour": tour}
+
+
+def test_wagr_tied_players_keep_their_order_and_event_id():
+    results = _frame("wagr", "event_results")
+    raw = _load("wagr", "event_results")
+    entries = raw["eventResultsData"]["eventResults"]["results"]
+    assert results.select("event_id", "player_id", "finish_position").rows() == [
+        (int(raw["_request"]["event_id"]), p["playerId"], p["finishPosition"]) for p in entries
+    ]
+    assert results.filter(finish_position="3")["player_id"].to_list() == [34568, 33883, 33944]
+
+
+def test_wagr_page_rows_must_be_lists_of_the_promised_size(monkeypatch):
+    rt = _runtime("wagr")
+    url = f"{_WAGR}/events/getEvents"
+    raw = _load("wagr", "events")
+    # The capture is trimmed. Replay its five real events over two pages.
+    events = raw["events"]
+    settings = {**raw["eventsTableSettings"], "totalNumberOfEvents": len(events)}
+    first = {**raw, "events": events[:-1], "eventsTableSettings": settings}
+    last = {**first, "events": events[-1:]}
+    monkeypatch.setattr(rt, "PAGE_SIZE", len(events) - 1)
+    _answer(monkeypatch, first, last)
+    assert rt._get(url, {"year": 2026})["events"] == events
+    for invalid in (events[-1], events[-2:], events[:1], [events[-1]["eventId"]]):
+        _answer(monkeypatch, first, {**last, "events": invalid})
+        with pytest.raises(AssetFetchError):
+            rt._get(url, {"year": 2026})
+    _answer(monkeypatch, {**first, "eventsTableSettings": {}})
+    with pytest.raises(AssetFetchError, match="valid event count"):
+        rt._get(url, {"year": 2026})
+    _answer(monkeypatch, first, {**last, "eventsTableSettings": raw["eventsTableSettings"]})
+    with pytest.raises(AssetFetchError, match="count on page 2"):
+        rt._get(url, {"year": 2026})
+    fake = _answer(monkeypatch, last)
+    assert rt._get(url, {"year": 2026, "pageNumber": 2})["events"] == events[-1:]
+    assert len(fake.calls) == 1
+
+
 def test_dpworld_tour_is_checked_before_any_fetch(monkeypatch):
     fake = _answer(monkeypatch, {})
     with pytest.raises(ValueError, match="tour must be one of dpworld-tour"):

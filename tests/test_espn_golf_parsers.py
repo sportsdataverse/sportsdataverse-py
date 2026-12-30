@@ -264,3 +264,23 @@ def test_scoreboard_rows_leave_the_leaderboard_only_columns_null():
     df = parse_golf_scoreboard(_load("pga", "scoreboard"))
     for col in ("player_status", "player_status_abbr", "playoff", "thru"):
         assert df[col].null_count() == df.height, col
+
+
+@pytest.mark.parametrize("tour, name", [("pga", "leaderboard_401580335"), ("liv", "leaderboard_401614919")])
+def test_every_reported_round_stays_in_its_source_period(tour, name):
+    raw = _load(tour, name)
+    field = raw["events"][0]["competitions"][0]["competitors"]
+    parsed = parse_golf_leaderboard(raw)
+    assert len(field) == parsed.height == parsed["player_id"].n_unique()
+    expected = {
+        int(c["id"]): {
+            s["period"]: (s["value"], s["displayValue"])
+            for s in c["linescores"]
+            if not s.get("isPlayoff") and s["displayValue"] != "-"
+        }
+        for c in field
+    }
+    for player in parsed.iter_rows(named=True):
+        rounds = expected[player["player_id"]]
+        for n in range(1, 5):
+            assert (player[f"round_{n}"], player[f"round_{n}_to_par"]) == rounds.get(n, (None, None))
