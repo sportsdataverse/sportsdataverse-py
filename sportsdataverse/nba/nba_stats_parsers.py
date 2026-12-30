@@ -32,10 +32,10 @@ if TYPE_CHECKING:
     import pandas as pd
 
 __all__ = [
-    "parse_nba_stats_result_sets",
+    "parse_nba_stats_commonallplayers",
     "parse_nba_stats_leaguedashplayerstats",
     "parse_nba_stats_playercareerstats",
-    "parse_nba_stats_commonallplayers",
+    "parse_nba_stats_result_sets",
 ]
 
 

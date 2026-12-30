@@ -51,9 +51,9 @@ if TYPE_CHECKING:
 
 __all__ = [
     "TRACKING_ENTITY_KEYS",
+    "_fetch_ptstats",
     "aggregate_tracking_frames",
     "nba_tracking_aggregate",
-    "_fetch_ptstats",
 ]
 
 # ---------------------------------------------------------------------------

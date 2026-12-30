@@ -55,8 +55,8 @@ from sportsdataverse.nba.nba_prediction_constants import get_constants
 __all__ = [
     "nba_player_props",
     "player_rates",
-    "project_player_line",
     "prob_over",
+    "project_player_line",
     "prop_distribution",
     "team_pace_projection",
 ]
