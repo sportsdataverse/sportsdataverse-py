@@ -70,9 +70,9 @@ def _norm(suffix: str) -> str:
     return _TOKEN.sub("*", s)
 
 
-def _gen_index():
-    """league -> {generated_name: (host_class, norm_suffix)}."""
-    out = defaultdict(dict)
+def _gen_index() -> defaultdict[str, dict[str, tuple[str, str, str]]]:
+    """Map each generated name to its host, normalized suffix and original path."""
+    out: defaultdict[str, dict[str, tuple[str, str, str]]] = defaultdict(dict)
     docs = {api: yaml.safe_load((ENDPOINTS / f"{api}.yaml").read_text(encoding="utf-8")) for api in _API_HOST}
     for prefix, (_rel, scopes, _sport, _slug) in _PKG.items():
         for api, doc in docs.items():
@@ -82,20 +82,22 @@ def _gen_index():
                 hc = ep.get("host") or _API_HOST[api]
                 path = ep["path"].replace("[", "").replace("]", "")
                 suffix = re.sub(r"^/\{sport\}/(leagues/)?\{league\}", "", path)
-                out[prefix][f"espn_{prefix}_{ep['short']}"] = (hc, _norm(suffix), ep["path"], hc)
+                out[prefix][f"espn_{prefix}_{ep['short']}"] = (hc, _norm(suffix), ep["path"])
     return out
 
 
-def _r_index():
+def _r_index() -> defaultdict[str, defaultdict[tuple[str, str], set[str]]]:
     """league -> {(host_class, norm_suffix): set(r_fn_names)}."""
-    out = defaultdict(lambda: defaultdict(set))
-    seen_dirs = {}
+    out: defaultdict[str, defaultdict[tuple[str, str], set[str]]] = defaultdict(lambda: defaultdict(set))
+    seen_dirs: dict[str, list[str]] = {}
     for prefix, (rel, _scopes, sport, slug) in _PKG.items():
         rdir = f"{_DEV}/{rel}/R"
-        files = seen_dirs.setdefault(rdir, sorted(glob.glob(f"{rdir}/*.R")))
+        if rdir not in seen_dirs:
+            seen_dirs[rdir] = sorted(glob.glob(f"{rdir}/*.R"))
+        files = seen_dirs[rdir]
         strip_re = re.compile(rf"^/{sport}/(?:leagues/)?{re.escape(slug)}")
         for path in files:
-            txt = open(path, encoding="utf-8", errors="ignore").read()
+            txt = Path(path).read_text(encoding="utf-8", errors="ignore")
             starts = [(m.group(1), m.start()) for m in _FUNC.finditer(txt)]
             for i, (fn, st) in enumerate(starts):
                 if not fn.startswith(f"espn_{prefix}_"):
@@ -139,7 +141,7 @@ def main() -> int:
         renamed = review = keep = 0
         rows = []
         for g in sorted(gmap):
-            hc, ns, path, _ = gmap[g]
+            hc, ns, path = gmap[g]
             if g in rexp:
                 rows.append((g, hc, path, "keep (exact R match)"))
                 continue
@@ -170,8 +172,8 @@ def main() -> int:
             md.append(f"| `{g}` | {hc} | `{path}` | {sug} |")
 
     md.insert(1, "## Totals\n\n| league | gen | exact | rename | review | keep |\n|---|--:|--:|--:|--:|--:|")
-    for prefix, (g, e, rn, rv, k) in totals.items():
-        md.insert(3, f"| {prefix} | {g} | {e} | {rn} | {rv} | {k} |")
+    for prefix, (generated, e, rn, rv, k) in totals.items():
+        md.insert(3, f"| {prefix} | {generated} | {e} | {rn} | {rv} | {k} |")
 
     out = ROOT / "docs" / "superpowers" / "specs" / "espn-r-naming-worksheet.md"
     out.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
@@ -189,7 +191,7 @@ def main() -> int:
     return 0
 
 
-def _r_export_names(rel: str, prefix: str) -> set:
+def _r_export_names(rel: str, prefix: str) -> set[str]:
     txt = Path(f"{_DEV}/{rel}/NAMESPACE").read_text(encoding="utf-8", errors="ignore")
     return set(re.findall(rf"export\((espn_{prefix}_[a-z0-9_]+)\)", txt))
 

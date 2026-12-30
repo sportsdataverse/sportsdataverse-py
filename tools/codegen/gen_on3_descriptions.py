@@ -598,8 +598,11 @@ def compose(schema: str, col: str) -> str:
 def main() -> None:
     out: dict[str, dict[str, str]] = {}
     for f in sorted(glob.glob(os.path.join(SCHEMA_DIR, "*.yaml"))):
-        d = yaml.safe_load(open(f, encoding="utf-8")) or {}
+        with open(f, encoding="utf-8") as stream:
+            d = yaml.safe_load(stream) or {}
         schema = d.get("schema")
+        if not isinstance(schema, str) or not schema.strip():
+            raise ValueError(f"{f}: expected a non-empty schema name")
         block = {}
         for c in d.get("columns") or []:
             text = compose(schema, c["name"])

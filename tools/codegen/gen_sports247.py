@@ -38,13 +38,13 @@ bytes — output depends solely on the curated tables above.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
 import yaml
 
-try:  # imported as tools.codegen.<gen> (the tests)
+if TYPE_CHECKING or __package__:  # imported as tools.codegen.<gen> (the tests)
     from tools.codegen.gen_soccer_common import refs_root
-except ModuleNotFoundError:  # run as a script: this file's directory is sys.path[0]
+else:  # run as a script: this file's directory is sys.path[0]
     from gen_soccer_common import refs_root
 
 ROOT = Path(__file__).resolve().parents[2]

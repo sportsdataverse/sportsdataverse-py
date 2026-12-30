@@ -49,7 +49,7 @@ def main(argv: list[str]) -> None:
                 changed += 1
         cur[k] = have
 
-    def dump(k):
+    def dump(k: str) -> str:
         return yaml.safe_dump({k: dict(sorted(cur[k].items()))}, sort_keys=False, allow_unicode=True, width=120)
 
     # Rewrite each merged block WHERE IT ALREADY SITS, so the diff is only the added
@@ -58,7 +58,7 @@ def main(argv: list[str]) -> None:
     out, i, placed = [], 0, set()
     while i < len(lines):
         k = lines[i].rstrip()[:-1] if KEY.match(lines[i]) else None
-        if k in new:
+        if k is not None and k in new:
             if cur.get(k):
                 out.append(dump(k))
             placed.add(k)

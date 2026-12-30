@@ -432,7 +432,8 @@ def _tables(short: str, props: Optional[Dict[str, Any]]) -> List[str]:
 
 def _row_path(data: Dict[str, Any]) -> str:
     """The dotted key path to the rows of a single-collection response (the parser's descent, naming the keys)."""
-    path, node = [], data
+    path: list[str] = []
+    node: object = data
     while True:
         node = node[0] if isinstance(node, list) and node else node
         if not isinstance(node, dict) or len(node) != 1:

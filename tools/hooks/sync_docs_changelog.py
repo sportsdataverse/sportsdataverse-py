@@ -162,18 +162,23 @@ def _page(title: str, intro: str, sections: list[str]) -> str:
     return (f"---\ntitle: {title}\n---\n\n# {title}\n\n{intro}\n\n" + "\n".join(sections)).rstrip() + "\n"
 
 
-def _newest(recent: list[str]) -> str:
-    return _VERSION.match(recent[0]).group(1) if recent else "the first release"
+def _release_version(recent: list[str], index: int) -> str:
+    if not recent:
+        return "the first release"
+    match = _VERSION.match(recent[index])
+    if match is None:
+        raise ValueError("missing release version in changelog section")
+    return match.group(1)
 
 
 def render(text: str) -> dict[str, str]:
     """``{file name under docs/src/pages: content}`` for the two committed pages."""
     recent, older = split(text)
-    oldest = _VERSION.match(recent[-1]).group(1) if recent else "the first release"
+    oldest = _release_version(recent, -1)
     return {
         "CHANGELOG.md": _page(
             "Changelog",
-            f"The newest releases. Changes merged since {_newest(recent)} are under [Unreleased](/changelog-unreleased);"
+            f"The newest releases. Changes merged since {_release_version(recent, 0)} are under [Unreleased](/changelog-unreleased);"
             " older releases are in the [archive](/changelog-archive).",
             recent,
         ),
@@ -191,7 +196,7 @@ def render_unreleased(text: str, fragments: dict[str, list[str]]) -> str:
     section = assemble(fragments, "Unreleased") if fragments else "Nothing has been merged since the last release.\n"
     return _page(
         "Unreleased changes",
-        f"Merged to `main` since {_newest(recent)} and not yet released. Released versions are on the"
+        f"Merged to `main` since {_release_version(recent, 0)} and not yet released. Released versions are on the"
         " [Changelog](/CHANGELOG).",
         [section],
     )
@@ -204,8 +209,8 @@ def main(argv: list[str]) -> int:
             errors = style_errors(FRAGMENTS)
         except ValueError as e:
             errors = [str(e)]
-        for e in errors:
-            print(f"sync_docs_changelog: {e}", file=sys.stderr)
+        for error in errors:
+            print(f"sync_docs_changelog: {error}", file=sys.stderr)
         return 1 if errors else 0
     try:
         text = SOURCE.read_text(encoding="utf-8")

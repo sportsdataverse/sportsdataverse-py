@@ -37,7 +37,10 @@ import sys
 import tempfile
 import unicodedata
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
+
+if TYPE_CHECKING:
+    from nbformat import NotebookNode
 
 _LEAGUES = "cfb|nfl|nba|wnba|mbb|wbb|mlb|nhl|pwhl"
 
@@ -98,7 +101,7 @@ class NotebookCellError(RuntimeError):
     """A notebook has cells that raised or that show the reader an empty table."""
 
 
-def _execute(nb):
+def _execute(nb: NotebookNode) -> None:
     """Execute a notebook in-memory; raise :class:`NotebookCellError` naming every bad cell, not only the first."""
     from nbclient import NotebookClient
 
@@ -112,7 +115,7 @@ def _execute(nb):
 _EMPTY_FRAME = re.compile(r"^shape: \(0, \d+\)", re.M)  # the first line of an empty polars frame
 
 
-def _cell_problems(nb) -> list[str]:
+def _cell_problems(nb: NotebookNode) -> list[str]:
     """One line per executed cell that raised, or whose output is a table with no rows.
 
     An empty table is a fault, not a result: it is what a renamed column, a season that has not
@@ -130,7 +133,7 @@ def _cell_problems(nb) -> list[str]:
     return problems
 
 
-def _to_markdown(nb, stem: str) -> str:
+def _to_markdown(nb: NotebookNode, stem: str) -> str:
     """Render an (executed) notebook node to a markdown body string."""
     from nbconvert import MarkdownExporter
     from traitlets.config import Config
@@ -154,7 +157,7 @@ def _to_markdown(nb, stem: str) -> str:
     return body
 
 
-def _clean_outputs(nb) -> None:
+def _clean_outputs(nb: NotebookNode) -> None:
     """In-place: tidy executed cell outputs for clean, theme-safe rendering.
 
     * Drop ``stderr`` stream outputs (warning noise -- e.g. env-specific version

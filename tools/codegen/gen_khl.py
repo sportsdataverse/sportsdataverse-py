@@ -97,16 +97,20 @@ def _required(name: str, key: str, desc: str) -> Dict[str, Any]:
 
 
 GAME = _required("game_id", "values[gameid]", "khl.ru game id (the schedule's game_id; equals webcaster event khl_id).")
-GAME_SEASON = {**SEASON, "description": SEASON["description"].replace("None = the site's current season.", "")}
+GAME_SEASON = {
+    **SEASON,
+    "description": SEASON["description"].replace("None = the site's current season.", ""),
+}
 GAME_SEASON["description"] += "The game's season; required unless tournament_id is given."
-GAME_PARAMS = [GAME, GAME_SEASON, STAGE, TOURNAMENT]
-SEASON_PARAMS = [SEASON, STAGE, TOURNAMENT]
+GAME_PARAMS: List[Dict[str, Any]] = [GAME, GAME_SEASON, STAGE, TOURNAMENT]
+SEASON_PARAMS: List[Dict[str, Any]] = [SEASON, STAGE, TOURNAMENT]
 
 # --- khl.ru REST --------------------------------------------------------------------------------
 
 REST_HOST = "https://www.khl.ru/rest"
 #: path -> [(short, parser, summary, params, fixed form fields, example args, fixture)]
-REST: Dict[str, List[Tuple[str, str, str, List[Dict[str, Any]], Dict[str, Any], Dict[str, Any], str]]] = {
+_RestRoute = Tuple[str, str, str, List[Dict[str, Any]], Dict[str, Any], Dict[str, Any], str | tuple[str, ...]]
+REST: Dict[str, List[_RestRoute]] = {
     "/calendar/list/": [
         (
             "schedule",
@@ -332,7 +336,7 @@ WC_SEASON = {
     .replace("tournament id (tnId)", "webcaster stage id")
     .replace("the site's current season", "the current stage"),
 }
-WC_SEASON_PARAMS = [WC_SEASON, STAGE, WC_STAGE_ID]
+WC_SEASON_PARAMS: List[Dict[str, Any]] = [WC_SEASON, STAGE, WC_STAGE_ID]
 #: path -> (short, parser, summary, params, example args, fixture)
 WEBCASTER: Dict[str, Tuple[str, str, str, List[Dict[str, Any]], Dict[str, Any], str]] = {
     "/data.json": (
