@@ -54,7 +54,7 @@ __all__ = [
 
 # a period sub-row inside team_stats: "1st Inning" / "Extra Innings" / "App" is a
 # stat, so only genuine inning/quarter labels count as period rows.
-_PERIOD_RE = re.compile(r"^(?:\d+(?:st|nd|rd|th)\s+(?:Inning|Quarter)|OT\s*\d*|Extra\s+Innings)$", re.I)
+_PERIOD_RE = re.compile(r"^(?:\d+(?:st|nd|rd|th)\s+(?:Inning|Quarter)|OT\s*\d*|Extra\s+Innings)$", re.IGNORECASE)
 
 
 def _snake(c: str) -> str:
@@ -106,7 +106,7 @@ def parse_college_baseball_ncaa_linescore(
         all_rows = _rows(table)
         header = all_rows[0]  # ['', '1', ... , 'R', 'H', 'E']
         # trailing R/H/E (or S) totals; the numeric labels between are innings.
-        rhe = [i for i, h in enumerate(header) if h in ("R", "H", "E", "S")]
+        totals = {h: i for i, h in enumerate(header) if h in ("R", "H", "E", "S")}
         innings_idx = [i for i, h in enumerate(header) if h.isdigit()]
         game_date, venue, attendance = None, None, None
         team_rows = []
@@ -125,9 +125,10 @@ def parse_college_baseball_ncaa_linescore(
                     venue = v
         for idx, tr in enumerate(team_rows):
             team = tr[0]
-            r_tot = _int(tr[rhe[0]]) if rhe else None
-            h_tot = _int(tr[rhe[1]]) if len(rhe) > 1 else None
-            e_tot = _int(tr[rhe[2]]) if len(rhe) > 2 else None
+            # Missing totals must not shift the next statistic into its slot.
+            r_tot = _int(tr[totals["R" if "R" in totals else "S"]])
+            h_tot = _int(tr[totals["H"]]) if "H" in totals else None
+            e_tot = _int(tr[totals["E"]]) if "E" in totals else None
             rows.extend(
                 {
                     "contest_id": cid,

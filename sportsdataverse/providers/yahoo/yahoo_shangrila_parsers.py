@@ -33,14 +33,14 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Union
+from typing import Any, TypeAlias as _TypeAlias
 
 import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._parser_common import _json_normalize
-from sportsdataverse.dl_utils import underscore
+from sportsdataverse.dl_utils import _unique_column_names, underscore
 from sportsdataverse.providers.yahoo.yahoo_tennis_parsers import parse_yahoo_tennis_matches
 
 __all__ = [
@@ -50,7 +50,7 @@ __all__ = [
     "parse_yahoo_tennis_matches",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: _TypeAlias = pl.DataFrame | pd.DataFrame
 
 
 def _pin_id_columns(frame: pl.DataFrame) -> pl.DataFrame:
@@ -107,17 +107,8 @@ def _rows_to_frame(rows: list[Any]) -> pl.DataFrame:
         return pl.DataFrame({"value": [None if r is None else str(r) for r in rows]})
     normalized = [r if isinstance(r, dict) else {"value": r} for r in rows]
     df = _json_normalize(normalized, sep="_")
-    seen: dict[str, int] = {}
-    cols: list[str] = []
-    for c in df.columns:
-        name = underscore(re.sub(r"\W+", "_", str(c))).strip("_")
-        if name in seen:
-            seen[name] += 1
-            name = f"{name}_{seen[name]}"
-        else:
-            seen[name] = 1
-        cols.append(name)
-    df.columns = cols
+    cols = [underscore(re.sub(r"\W+", "_", str(c))).strip("_") for c in df.columns]
+    df.columns = _unique_column_names(cols)
     for c in df.columns:
         if df[c].dtype == object:
             # B-M17: a key absent from some rows is pandas' NaN: null, never the string "nan"; and a column

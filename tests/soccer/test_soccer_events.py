@@ -269,3 +269,22 @@ def test_open_dataset_resolves_the_provider_in_a_fresh_interpreter() -> None:
     )
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "8658"
+
+
+def test_snake_case_collisions_preserve_all_event_columns(raw_events: list) -> None:
+    events = pl.DataFrame(
+        {
+            "eventId": [e["id"] for e in raw_events],
+            "event_id_2": [e["period"] for e in raw_events],
+            "event_id": [e["index"] for e in raw_events],
+        }
+    )
+
+    class Dataset:
+        def to_df(self, *, engine: str) -> pl.DataFrame:
+            assert engine == "polars"
+            return events
+
+    result = soccer_events_to_frame(Dataset())
+    assert result.columns == ["event_id", "event_id_2", "event_id_3"]
+    assert result.rows() == events.rows()
