@@ -7,7 +7,7 @@ import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas, _download_json
-from sportsdataverse._espn_schedule import _extract_home_away_nba, _schedule_frame, _scoreboard_event
+from sportsdataverse._espn_schedule import _calendar_frame, _extract_home_away_nba, _schedule_frame, _scoreboard_event
 from sportsdataverse.dl_utils import download
 
 
@@ -82,6 +82,9 @@ def scoreboard_event_parsing(event: dict[str, _Any]) -> dict[str, _Any]:
 __extract_home_away = _extract_home_away_nba
 
 
+_WNBA_CALENDAR_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates="
+
+
 def espn_wnba_calendar(
     season: int | None = None, ondays: bool | None = None, return_as_pandas: bool = False, **kwargs: object
 ) -> pl.DataFrame | _pd.DataFrame:
@@ -123,39 +126,14 @@ def espn_wnba_calendar(
     if ondays is not None:
         full_schedule = __ondays_wnba_calendar(season, **kwargs)
     else:
-        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates={season}"
-        txt = _download_json(download, url, **kwargs).get("leagues")[0].get("calendar")
-        datenum = list(map(lambda x: x[:10].replace("-", ""), txt))
-        date = list(map(lambda x: x[:10], txt))
-        year = list(map(lambda x: x[:4], txt))
-        month = list(map(lambda x: x[5:7], txt))
-        day = list(map(lambda x: x[8:10], txt))
-        data = {
-            "season": season,
-            "datetime": txt,
-            "date": date,
-            "year": year,
-            "month": month,
-            "day": day,
-            "dateURL": datenum,
-        }
-        full_schedule = pl.DataFrame(data)
-        full_schedule = full_schedule.with_columns(
-            url="https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=" + pl.col("dateURL"),
-        )
+        payload = _download_json(download, f"{_WNBA_CALENDAR_URL}{season}", **kwargs)
+        full_schedule = _calendar_frame(payload, season, _WNBA_CALENDAR_URL, ondays=False)
     return _as_pandas(full_schedule) if return_as_pandas else full_schedule
 
 
 def __ondays_wnba_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/wnba/seasons/{season}/types/2/calendar/ondays"
-    txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
-    result = pl.DataFrame(txt, schema=["dates"])
-    result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
-    result = result.with_columns(
-        url="https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=" + pl.col("dateURL"),
-    )
-
-    return result
+    return _calendar_frame(_download_json(download, url, **kwargs), season, _WNBA_CALENDAR_URL, ondays=True)
 
 
 def most_recent_wnba_season() -> int:

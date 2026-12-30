@@ -220,7 +220,7 @@ def _safe_json(url: str | None, **kwargs: Any) -> dict[str, Any] | None:
 
 def _extract_athlete_meta(payload: dict[str, Any] | None) -> dict[str, Any]:
     """Lift curated athlete-identity fields into snake_case output columns."""
-    out: dict[str, Any] = {col: None for col in _ATHLETE_FIELD_MAP.values()}
+    out: dict[str, Any] = dict.fromkeys(_ATHLETE_FIELD_MAP.values())
     out.update(
         {
             "position_id": None,
@@ -260,7 +260,7 @@ def _extract_athlete_meta(payload: dict[str, Any] | None) -> dict[str, Any]:
 
 def _extract_team_meta(payload: dict[str, Any] | None) -> dict[str, Any]:
     """Lift curated team-identity fields into ``team_``-prefixed columns."""
-    out: dict[str, Any] = {col: None for col in _TEAM_FIELD_MAP.values()}
+    out: dict[str, Any] = dict.fromkeys(_TEAM_FIELD_MAP.values())
     out["team_logo_href"] = None
     if not isinstance(payload, dict):
         return out
@@ -270,8 +270,10 @@ def _extract_team_meta(payload: dict[str, Any] | None) -> dict[str, Any]:
             out[dest] = payload[src]
 
     logos = payload.get("logos")
-    if isinstance(logos, list) and logos and isinstance(logos[0], dict):
-        out["team_logo_href"] = logos[0].get("href")
+    if isinstance(logos, list):
+        out["team_logo_href"] = next(
+            (logo.get("href") for logo in logos if isinstance(logo, dict) and logo.get("href")), None
+        )
 
     return out
 

@@ -4,7 +4,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse import _espn_game_rosters
-from sportsdataverse._codegen_runtime import _download_json, _pandas_ids, _wire_text
+from sportsdataverse._codegen_runtime import _download_json, _pandas_ids
 from sportsdataverse.dl_utils import (  # noqa: F401 -- normalize_team_roster_columns leaks via `import *` (coverage_allowlist.yaml)
     download,
     normalize_team_roster_columns,
@@ -82,9 +82,7 @@ def espn_mbb_game_rosters(
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
         .. _ESPN: https://www.espn.com
     """
-    event = _wire_text(game_id)
-    if not event.isascii() or not event.isdecimal():
-        raise ValueError("game_id must be a whole numeric ESPN event ID")
+    event = _espn_game_rosters._event_id(game_id)
     summary_url = (
         "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/"
         f"events/{event}/competitions/{event}/competitors"

@@ -8,7 +8,12 @@ import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas, _download_json
-from sportsdataverse._espn_schedule import _extract_home_away_college, _schedule_frame, _scoreboard_event
+from sportsdataverse._espn_schedule import (
+    _calendar_frame,
+    _extract_home_away_college,
+    _schedule_frame,
+    _scoreboard_event,
+)
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import SeasonNotFoundError
 
@@ -100,6 +105,11 @@ def scoreboard_event_parsing(event: dict[str, _Any]) -> dict[str, _Any]:
 __extract_home_away = _extract_home_away_college
 
 
+_WBB_CALENDAR_URL = (
+    "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?groups=50&dates="
+)
+
+
 def espn_wbb_calendar(
     season: int | None = None, ondays: bool | None = None, return_as_pandas: bool = False, **kwargs: object
 ) -> pl.DataFrame | _pd.DataFrame:
@@ -149,41 +159,14 @@ def espn_wbb_calendar(
     if ondays:
         full_schedule = __ondays_wbb_calendar(season, **kwargs)
     else:
-        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?groups=50&dates={season}"
-        txt = _download_json(download, url, **kwargs).get("leagues")[0].get("calendar")
-        datenum = list(map(lambda x: x[:10].replace("-", ""), txt))
-        date = list(map(lambda x: x[:10], txt))
-        year = list(map(lambda x: x[:4], txt))
-        month = list(map(lambda x: x[5:7], txt))
-        day = list(map(lambda x: x[8:10], txt))
-        data = {
-            "season": season,
-            "datetime": txt,
-            "date": date,
-            "year": year,
-            "month": month,
-            "day": day,
-            "dateURL": datenum,
-        }
-        full_schedule = pl.DataFrame(data)
-        full_schedule = full_schedule.with_columns(
-            url="https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?groups=50&dates="
-            + pl.col("dateURL"),
-        )
+        payload = _download_json(download, f"{_WBB_CALENDAR_URL}{season}", **kwargs)
+        full_schedule = _calendar_frame(payload, season, _WBB_CALENDAR_URL, ondays=False)
     return _as_pandas(full_schedule) if return_as_pandas else full_schedule
 
 
 def __ondays_wbb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/{season}/types/2/calendar/ondays?groups=50"
-    txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
-    result = pl.DataFrame(txt, schema=["dates"])
-    result = result.with_columns(dateURL=pl.col("dates").str.slice(0, 10))
-    result = result.with_columns(
-        url="https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?groups=50&dates="
-        + pl.col("dateURL"),
-    )
-
-    return result
+    return _calendar_frame(_download_json(download, url, **kwargs), season, _WBB_CALENDAR_URL, ondays=True)
 
 
 def most_recent_wbb_season() -> int:
@@ -210,10 +193,8 @@ def most_recent_wbb_season() -> int:
         .. _wehoop: https://wehoop.sportsdataverse.org
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    if datetime.datetime.now().month >= 10:
-        return datetime.datetime.now().year + 1
-    else:
-        return datetime.datetime.now().year
+    now = datetime.datetime.now()
+    return now.year + 1 if now.month >= 10 else now.year
 
 
 # R: dplyr::across(any_of(...), as.integer) in espn_wbb_0{1,2,3}_*_creation.R.
