@@ -193,7 +193,7 @@ Release: [ncaa_baseball_player_stats](https://github.com/sportsdataverse/sportsd
 | col_name | type | description |
 |---|---|---|
 | `contest_id` | String | NCAA contest identifier for the game the row belongs to, the same id as `game_key`. |
-| `team_id` | String | Unique ESPN team identifier. |
+| `team_id` | String | stats.ncaa.org id of the team that season, as in load_ncaa_baseball_rosters(); null for an opponent outside the NCAA. |
 | `number` | String | Jersey number. |
 | `name` | String | Display name. |
 | `position` | String | Position the NCAA baseball feed reports for the player. |
@@ -251,6 +251,8 @@ Release: [ncaa_baseball_player_stats](https://github.com/sportsdataverse/sportsd
 | `tp` | String | Triple plays the player took part in. |
 | `sbapct` | String | Stolen-base success rate allowed by the catcher, as a PROPORTION on 0-1 (e.g. 0.625), not a percentage. |
 | `season` | Int64 | Season year. |
+| `team` | String | School name as the box page writes it. |
+| `player_id` | String | stats.ncaa.org id of the player that season, as in load_ncaa_baseball_rosters(); null where the page has no link. |
 
 ```python
 load_ncaa_baseball_player_stats(seasons=2025)
