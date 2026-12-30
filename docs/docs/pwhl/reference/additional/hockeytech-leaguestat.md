@@ -1141,7 +1141,7 @@ Fetches shifts via `pwhl_game_shifts` then aggregates via
 
 **Returns**
 
-One row per player with `player_id`, `first_name`, `last_name`, `toi_seconds`, `num_shifts`, `avg_shift_s`, sorted by `toi_seconds` descending.
+One row per player with `player_id`, `first_name`, `last_name`, `toi_seconds`, `num_shifts`, `avg_shift_s`, sorted by `toi_seconds` descending. When no shift for a player has both clock readings, their total and average are unknown.
 
 | col_name | type | description |
 |---|---|---|

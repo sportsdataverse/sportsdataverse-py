@@ -568,7 +568,10 @@ def nhl_projected_starters(
         "player_id",
         pl.col("status").alias("starter_source"),
     )
-    candidates = goalies.select([key for key in _SCHEMA if key != "started"])
+    # A null player or side is not a second distinct starter in a two-team game.
+    candidates = goalies.select([key for key in _SCHEMA if key != "started"]).drop_nulls(
+        [*side, "game_date", "is_home", "player_id"]
+    )
     ranked = (
         candidates.join(reports, on=[*side, "game_date", "player_id"], how="left", validate="m:1")
         .sort(["starter_source", "start_prob", "player_id"], descending=[False, True, False], nulls_last=True)
