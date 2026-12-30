@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import zipfile
 import zlib
 
@@ -531,6 +532,29 @@ def _retain(path: Path, content: bytes) -> None:
             raise ValueError(f"local copy differs: {path.name}") from None
 
 
+def _run_issues(run: dict) -> list[str]:
+    """Keep readable evidence from failed runs without counting it toward a review."""
+    issues = []
+    if run.get("conclusion") != "success":
+        issues.append("run_not_successful")
+    if not re.fullmatch(r"[0-9a-f]{40}", run["head_sha"]):
+        issues.append("invalid_revision")
+    times = {}
+    for field in ("created_at", "updated_at"):
+        raw = run.get(field)
+        try:
+            if not isinstance(raw, str) or not re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+]00:00)", raw
+            ):
+                raise ValueError
+            times[field] = timestamp(raw)
+        except ValueError:
+            issues.append("invalid_" + field)
+    if len(times) == 2 and times["created_at"] > times["updated_at"]:
+        issues.append("reversed_run_times")
+    return issues
+
+
 def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
     directory.mkdir(parents=True, exist_ok=True)
     entries = []
@@ -554,6 +578,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
             entry["unverified"] = "duplicate scheduled run"
             continue
         seen_runs.add(run["id"])
+        entry["run_issues"] = _run_issues(run)
         entry.update(
             workflow=run["path"],
             attempt=run["run_attempt"],
@@ -595,6 +620,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
     result = trend(paths)
     # Missing the newest week must not leave an earlier window looking current.
     full = len(entries) == len(paths) == 4 and not audit.errors
+    qualified = full and all(not entry["run_issues"] for entry in entries)
     full_details = full and all("details" in entry and entry["report_complete"] for entry in entries)
     for source, row in result.items():
         row["invalid_input_runs"] = [entry["run"] for entry in entries if source in entry.get("input_errors", {})]
@@ -605,6 +631,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
         ]
         row["review_eligible"] = (
             row["review_eligible"]
+            and qualified
             and full_details
             and not row["invalid_input_runs"]
             and not row["unverified_game_runs"]
@@ -618,6 +645,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
         "sources": result,
         "verified_reports": len(paths),
         "missing_detail_runs": [entry["run"] for entry in entries if "details_unverified" in entry],
+        "ineligible_runs": [entry["run"] for entry in entries if entry.get("run_issues") or "unverified" in entry],
         "unverified_runs": [entry["run"] for entry in entries if "unverified" in entry],
         "all_artifacts_verified": full_details and all(not row["unverified_game_runs"] for row in result.values()),
         "all_inputs_documented": full and all(not entry["input_errors"] for entry in entries),

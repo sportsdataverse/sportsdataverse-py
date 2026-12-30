@@ -221,7 +221,24 @@ def test_effects_require_a_complete_identified_qb_panel(tmp_path: Path) -> None:
         row["published_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         return audit._effects(tmp_path, row)
 
-    assert 0 < read(frame)["qbs_with_attempts"] < 73
+    measured = read(frame)
+    assert measured["active_qbs_with_nonzero_effect"] == measured["qbs_with_attempts"] == 72
+    assert measured["unpaired_players"] == 0
+    with pytest.raises(ValueError, match="fewer players"):
+        read(frame.filter(qb))
+    for key in ("position", "player_id"):
+        with pytest.raises(ValueError, match="player-season"):
+            read(frame.with_columns((pl.col(key) + " ").alias(key)))
+    with pytest.raises(ValueError, match="player-season"):
+        read(frame.with_columns(season=pl.col("season").cast(pl.Float64)))
+    with pytest.raises(ValueError, match="non-numeric"):
+        read(frame.with_columns(air_war=pl.lit(False)))
+    for value in (None, float("nan")):
+        broken = (
+            pl.when(pl.col("player_id") == frame.filter(~qb)["player_id"][0]).then(pl.lit(value)).otherwise("air_war")
+        )
+        with pytest.raises(ValueError, match="incomplete non-QB"):
+            read(frame.with_columns(air_war=broken))
     with pytest.raises(ValueError, match="player-season"):
         read(frame.with_columns(season=pl.lit(2014)))
     with pytest.raises(ValueError, match="player-season"):

@@ -144,3 +144,105 @@ def test_empty_historical_release_still_checks_candidate_and_readback(tmp_path):
     meta["inputs"]["baseline"]["rows"] = -1
     path.write_text(json.dumps(meta))
     assert release_bundle.main(command) == 2
+
+
+@pytest.mark.parametrize("damage", ["game", "team", "multiplicity", "stat", "grain", "inventory"])
+def test_rehashed_evidence_requires_the_original_findings(receipt, tmp_path, damage):
+    args, _, _ = receipt
+    out = tmp_path / "repair"
+    cmd = [
+        "--dataset",
+        "mbb",
+        "--producer",
+        "a" * 40,
+        "--library",
+        "b" * 40,
+        "--stats",
+        "team_score",
+        "--out",
+        str(out),
+    ]
+    baseline = tmp_path / "baseline"
+    pl.read_parquet(baseline).slice(1).write_parquet(baseline)
+    for name in ("official", "candidate", "baseline", "readback", "finals"):
+        cmd.extend(["--" + name, str(tmp_path / name)])
+    assert release_check.main(cmd) == 0
+    args[-1] = str(out)
+    assert release_bundle.main(args) == 0
+    path = out / "manifest.json"
+    meta = json.loads(path.read_bytes())
+    if damage == "inventory":
+        meta["findings"]["other"] = {}
+    else:
+        name = "baseline.parquet" if damage in {"stat", "grain"} else "finding-changes.parquet"
+        file = out / name
+        rows = pl.read_parquet(file)
+        if damage in {"team", "game"}:
+            key = damage + "_id"
+            rows = rows.with_columns(pl.lit(None, dtype=rows.schema[key]).alias(key))
+        elif damage == "multiplicity":
+            rows = rows.with_columns((pl.col("baseline") + 1).alias("baseline"))
+        elif damage == "grain":
+            rows = rows.drop("team_id")
+        else:
+            rows = rows.with_columns(stat=pl.lit("assists"))
+        rows.write_parquet(file)
+        meta["outputs"][name] = hashlib.sha256(file.read_bytes()).hexdigest()
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
+
+
+@pytest.mark.parametrize(
+    ("role", "change", "code"),
+    [
+        ("expected_keys", "missing_team", 2),
+        ("expected_keys", "mistyped", 1),
+        ("expected_keys", "short", 1),
+        ("finals", "short", 1),
+        ("team_totals", "invalid_level", 2),
+        ("unexpected", "unknown", 2),
+    ],
+)
+def test_reference_contract(receipt, role, change, code):
+    args, path, meta = receipt
+    inputs = meta["inputs"]
+    inputs["expected_keys"] = json.loads(json.dumps(inputs["candidate"]))
+    assert release_bundle.main(args) == 0
+    if change == "missing_team":
+        inputs[role]["schema"] = [pair for pair in inputs[role]["schema"] if pair[0] != "team_id"]
+    elif change == "mistyped":
+        inputs[role]["schema"][0][1] = "Boolean"
+    elif change == "short":
+        inputs[role]["rows"] += 1
+    else:
+        inputs[role] = inputs["candidate"]
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == code
+
+
+@pytest.mark.parametrize(
+    ("field", "other"),
+    [
+        ("producer", "c" * 40),
+        ("library", "d" * 40),
+        ("model", "new"),
+        ("level", "player"),
+        ("stats", ["team_score", "assists"]),
+    ],
+)
+def test_expected_release_plan(receipt, tmp_path, capsys, field, other):
+    args, _, meta = receipt
+    plan = tmp_path / "plan.json"
+    args.extend(["--plan", str(plan)])
+    entry = {k: meta[k] for k in ("producer", "library", "model", "level", "stats")}
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 0
+    entry[field] = other
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 1
+    assert json.loads(capsys.readouterr().out.splitlines()[-1])["reports"]["mbb"] == ["plan mismatch: " + field]
+    entry.pop(field)
+    plan.write_text(json.dumps({"mbb": entry}))
+    assert release_bundle.main(args) == 2
+    plan.write_text('{"mbb":{}, "mbb":{}}')
+    assert release_bundle.main(args) == 2

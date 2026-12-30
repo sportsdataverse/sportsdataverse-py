@@ -181,3 +181,27 @@ def test_partial_release_retains_independent_findings_for_each_year(tmp_path, mo
     assert review["player_differences"] is review["players"] is None
     assert review["lineup_coverage"]["excluded"] == 4
     assert str(tmp_path) not in str(reports)
+
+
+def test_slot_conflicts_are_localized_without_fabricating_possession_numbers(wnba_release):
+    rows, _ = wnba_release
+    detail = release.lineup_coverage(rows)["slot_conflicts"]
+    assert detail["rows"] == 14 and detail["games"] == 1
+    assert detail["offense"] + detail["defense"] == 14
+    assert detail["offense"] and detail["defense"]
+    assert detail["both_sides"] == detail["partial"] == 0
+    assert len(detail["sample"]) == 10
+    for item in detail["sample"]:
+        assert item["game_id"] == rows["game_id"][item["input_row_index"]] == "1022500218"
+        assert "possession_number" not in item
+
+
+def test_null_slots_do_not_count_as_players_or_hide_a_cross_side_collision(wnba_release):
+    rows, _ = wnba_release
+    clean = rows.drop_nulls(release._LINEUP).head(1)
+    partial = clean.with_columns(off_player_2=None, off_player_3=None)
+    assert release.lineup_coverage(partial)["slot_conflicts"]["rows"] == 0
+    bad = partial.with_columns(def_player_5=pl.col("off_player_1"))
+    detail = release.lineup_coverage(bad)["slot_conflicts"]
+    assert detail["rows"] == detail["partial"] == detail["both_sides"] == 1
+    assert detail["offense"] == detail["defense"] == 0

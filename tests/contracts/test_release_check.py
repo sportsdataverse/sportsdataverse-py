@@ -137,3 +137,29 @@ def test_release_checks_independent_participation_and_team_sums(bundle, tmp_path
         assert result["findings"][source]["missing_rebuilt_participant"] == 1
         assert result["findings"][source]["unverified_rebuilt_sum"] == 1
     assert main([*args, "--team-totals", str(tmp_path / "roster"), "--out", str(tmp_path / "other")]) == 2
+
+
+def test_release_bundle_checks_player_reference_columns(bundle, tmp_path):
+    from tools.validation import release_bundle
+
+    teams, args = bundle
+    players = (
+        pl.read_parquet(FIX / "mbb_player_box.parquet")
+        .filter(~pl.col("did_not_play"))
+        .select("game_id", "team_id", player_id=pl.col("athlete_id"), team_score=pl.col("points"))
+    )
+    for name in ("baseline", "candidate", "readback", "official"):
+        players.write_parquet(tmp_path / name)
+    players.select("game_id", "team_id", "player_id").write_parquet(tmp_path / "keys")
+    teams.write_parquet(tmp_path / "totals")
+    args.extend(["--player", "--expected-keys", str(tmp_path / "keys"), "--team-totals", str(tmp_path / "totals")])
+    assert main(args) == 0
+    command = ["--expect", "mbb-2026", "--reports", str(tmp_path / "out")]
+    assert release_bundle.main(command) == 0
+    path = tmp_path / "out/manifest.json"
+    raw = path.read_bytes()
+    for role in ("expected_keys", "team_totals"):
+        receipt = json.loads(raw)
+        receipt["inputs"][role]["schema"].pop()
+        path.write_text(json.dumps(receipt))
+        assert release_bundle.main(command) == 2

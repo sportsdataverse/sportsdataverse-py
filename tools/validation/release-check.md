@@ -96,3 +96,11 @@ compared counts agree.
 across baseline and candidate. A changed value appears as one disappearance
 and one introduction. A disappearance alone does not establish a repair.
 The manifest includes aggregate counts and SHA-256 digests of output tables.
+
+To compare a bundle with an independently reviewed release plan, add
+`--plan plan.json` to `release_bundle`. Key the JSON object by exactly the
+dataset names supplied to `--expect`. For each dataset provide the full
+lowercase commit hashes in `producer` and `library`, a `model` label (or
+JSON null), the `level` (`player` or `team`) and the list of `stats`.
+Order does not matter for statistics. Drift returns 1. A malformed or
+incomplete plan returns 2, keeping the individual receipt results visible.

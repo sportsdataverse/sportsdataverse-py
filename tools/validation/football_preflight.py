@@ -338,18 +338,25 @@ def _effects(directory: Path, row: Row) -> dict[str, Any]:
     )
     frame = pl.read_parquet(BytesIO(data))
     _require(
-        frame["season"].unique().to_list() == [int(row["year"])]
+        frame["season"].dtype.is_integer()
+        and frame["season"].unique().to_list() == [int(row["year"])]
+        and frame["position"].dtype == frame["player_id"].dtype == pl.String
         and frame["position"].null_count() == 0
         and frame["position"].str.strip_chars().ne("").all()
         and frame["player_id"].null_count() == 0
         and frame["player_id"].str.strip_chars().ne("").all()
+        and all(frame[k].eq(frame[k].str.strip_chars()).all() for k in ("player_id", "position"))
         and frame["player_id"].n_unique() == frame.height,
         f"{asset.name}: invalid player-season identity",
     )
+    paired = _count(row, "matched_players")
+    _require(frame.height >= paired, f"{asset.name}: fewer players than matched pairs")
     qbs = frame.filter(pl.col("position") == "QB")
     part = row["component"]
+    war, effect = part + "_war", part + "_ipa"
+    _require(all(frame[k].dtype.is_numeric() for k in (war, effect)), "non-numeric WAR evidence")
     _require(
-        qbs.height == _count(row, "group_paired") and qbs[part + "_war"].to_list() == [0.0] * qbs.height,
+        qbs.height == _count(row, "group_paired") and qbs[war].to_list() == [0.0] * qbs.height,
         "QB panel disagrees with WAR report",
     )
     attempts = qbs["pass_attempts"]
@@ -357,12 +364,16 @@ def _effects(directory: Path, row: Row) -> dict[str, Any]:
         attempts.dtype.is_integer() and attempts.null_count() == 0 and (attempts >= 0).all() and (attempts > 0).any(),
         f"{asset.name}: missing or invalid QB opportunities",
     )
-    _require(qbs[part + "_ipa"].is_finite().sum() == qbs.height, "missing QB effects")
-    other = frame.filter(pl.col("position") != "QB")[part + "_war"].abs().max()
+    _require(qbs[effect].is_finite().sum() == qbs.height, "missing QB effects")
+    comparison = frame.filter(pl.col("position") != "QB")[war]
+    _require(comparison.is_finite().sum() == len(comparison), "incomplete non-QB WAR comparison")
+    other = comparison.abs().max()
     _require(isinstance(other, (int, float)) and math.isfinite(other), "missing non-QB WAR comparison")
     return {
-        "max_abs_qb_ipa": qbs[part + "_ipa"].abs().max(),
-        "pass_attempts": attempts.sum(),
+        "max_abs_qb_ipa": qbs[effect].abs().max(),
+        "unpaired_players": frame.height - paired,
+        "active_qbs_with_nonzero_effect": ((attempts > 0) & (qbs[effect] != 0)).sum(),
+        "pass_attempts": sum(attempts.to_list()),
         "qbs_with_attempts": (attempts > 0).sum(),
         "non_qb_max_abs_war": other,
     }
