@@ -643,7 +643,8 @@ def _text_body(resp: Any, url: str, *, html: bool = True) -> str:
     status = getattr(resp, "status_code", 200)
     if not text.strip() and status not in (204, 205):
         raise AssetFetchError(f"{_where(url)} answered HTTP {status} with an empty body")
-    if not html and text.lstrip("\ufeff \t\r\n").startswith("<"):
+    # Requests may decode a UTF-8 BOM as Latin-1 on text/plain. Inspect the prefix only.
+    if not html and text.lstrip("\ufeff \t\r\n").removeprefix("\u00ef\u00bb\u00bf").lstrip().startswith("<"):
         raise AssetFetchError(f"{_where(url)} answered HTTP {status} with a page, not data: {_excerpt(text)}")
     return text
 
@@ -661,7 +662,16 @@ def _json_body(resp: Any, url: str) -> Any:
     return _json_text(url, status, getattr(resp, "text", "") or "")
 
 
-def _referer_get(fetch: Callable[..., Any], referer: str, url: str, params: dict | None, kwargs: dict[str, Any]) -> Any:
+def _json_collection(body: object, url: str) -> dict[str, Any] | list[Any]:
+    """Narrow decoded data for readers that cannot handle even allowlisted JSON strings."""
+    if isinstance(body, (dict, list)):
+        return body
+    raise AssetFetchError(f"{_where(url)} expected a JSON object or array")
+
+
+def _referer_get(
+    fetch: Callable[..., Any], referer: str, url: str, params: dict | None, kwargs: dict[str, Any]
+) -> dict[str, Any] | list[Any]:
     """The shared body of the ``mls_api`` / ``nwsl_api`` getters (A-L8): GET ``url`` as JSON with a site
     ``Referer`` and :data:`_CHROME_UA`, a caller's ``headers`` mapping winning key-by-key.
 
@@ -672,7 +682,7 @@ def _referer_get(fetch: Callable[..., Any], referer: str, url: str, params: dict
     clean = {k: v for k, v in (params or {}).items() if v is not None}
     with _transport_errors(url):
         resp = fetch(url=url, params=clean, headers=headers, **kwargs)
-    return _json_body(resp, url)
+    return _json_collection(_json_body(resp, url), url)
 
 
 #: Re-fetches of a 2xx JSON body that arrived cut off (see :func:`_download_json`).

@@ -93,6 +93,10 @@ class EloConfig:
             raise ValueError("fallback_group must differ from season_start_group")
 
 
+# Only immutable parameters are shared. Each walk owns its ratings and season history.
+_DEFAULT_CONFIG = EloConfig()
+
+
 def _home_gain(diff: float, p_home: float, margin: float, config: EloConfig) -> float:
     """Rating points a game moves from the away team to the home team.
 
@@ -219,7 +223,7 @@ def _walk_elo(
 
 def elo_ratings(
     games: pl.DataFrame,
-    config: EloConfig = EloConfig(),
+    config: EloConfig = _DEFAULT_CONFIG,
     season_priors: pl.DataFrame | None = None,
     hfa_by_season: dict[int, float] | None = None,
 ) -> pl.DataFrame:

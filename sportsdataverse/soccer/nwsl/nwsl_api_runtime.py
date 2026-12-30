@@ -28,7 +28,7 @@ REFERER = "https://www.nwslsoccer.com/"
 __all__ = ["REFERER", "_get"]
 
 
-def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any] | list[Any]:
     """GET ``url`` as JSON with the NWSL site headers.
 
     Args:

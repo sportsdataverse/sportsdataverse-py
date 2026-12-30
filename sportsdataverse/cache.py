@@ -68,6 +68,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -422,17 +423,31 @@ def _request_secrets(url: str, params: dict[str, Any] | None = None) -> list[str
     return [v for v in dict.fromkeys(found) if len(v) >= 8]  # a short value would shred ordinary text
 
 
+def _publish_cache_entry(staging: Path, path: Path) -> None:
+    """Allow a concurrent Windows reader or writer a brief chance to release the entry."""
+    try:
+        os.replace(staging, path)
+    except PermissionError as exc:
+        if getattr(exc, "winerror", None) not in (5, 32):  # access denied or sharing violation
+            raise
+        time.sleep(0.01)
+        os.replace(staging, path)
+
+
 def _write_cache_entry(path: Path, payload: str) -> None:
     """Publish only a complete response, leaving any previous entry intact on interruption."""
     # Each writer owns a distinct temporary file in the destination directory.
     # Close before replacing on Windows. The .tmp suffix keeps it out of cache reads and clears.
-    staging = _NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False)
+    staging: Path | None = None
     try:
-        with staging:
-            staging.write(payload)
-        os.replace(staging.name, path)
+        with _NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False) as stream:
+            staging = Path(stream.name)
+            stream.write(payload)
+        _publish_cache_entry(staging, path)
+        staging = None
     finally:
-        Path(staging.name).unlink(missing_ok=True)
+        if staging is not None:
+            staging.unlink(missing_ok=True)
 
 
 def cache_set(

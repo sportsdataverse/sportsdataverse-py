@@ -164,8 +164,7 @@ def parse_nhl_web_boxscore(payload: dict, return_as_pandas: bool = False) -> pl.
         for pos_group in ("forwards", "defense", "goalies"):
             for player in team_block.get(pos_group) or []:
                 row: dict[str, object] = {"home_away": ha, "position_group": pos_group}
-                for k, v in (player or {}).items():
-                    row[k] = v
+                row.update((player or {}).items())
                 if "name" in row and isinstance(row["name"], dict):
                     row["name"] = {lang: _space_initial(n) for lang, n in row["name"].items()}
                 rows.append(row)
@@ -256,8 +255,7 @@ def parse_nhl_web_schedule(payload: dict, return_as_pandas: bool = False) -> pl.
         date_str = (day or {}).get("date")
         for game in day.get("games") or []:
             row = {"schedule_date": date_str}
-            for k, v in (game or {}).items():
-                row[k] = v
+            row.update((game or {}).items())
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_schedule: rows")
 
@@ -286,8 +284,7 @@ def parse_nhl_web_scoreboard(payload: dict, return_as_pandas: bool = False) -> p
         date_str = (day or {}).get("date")
         for game in day.get("games") or []:
             row = {"scoreboard_date": date_str}
-            for k, v in (game or {}).items():
-                row[k] = v
+            row.update((game or {}).items())
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_scoreboard: rows")
 
@@ -313,8 +310,7 @@ def parse_nhl_web_club_schedule(payload: dict, return_as_pandas: bool = False) -
     rows: list[dict[str, object]] = []
     for game in games:
         row = dict(ctx)
-        for k, v in (game or {}).items():
-            row[k] = v
+        row.update((game or {}).items())
         rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_club_schedule: rows")
 
@@ -387,8 +383,7 @@ def parse_nhl_web_roster(payload: dict, return_as_pandas: bool = False) -> pl.Da
     for pos_group in ("forwards", "defensemen", "goalies"):
         for player in payload.get(pos_group) or []:
             row: dict[str, object] = {"position_group": pos_group}
-            for k, v in (player or {}).items():
-                row[k] = v
+            row.update((player or {}).items())
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_roster: rows")
 
@@ -437,8 +432,7 @@ def parse_nhl_web_leaders(payload: dict, return_as_pandas: bool = False) -> pl.D
             if not isinstance(player, dict):
                 continue
             row = {"category": category}
-            for k, v in player.items():
-                row[k] = v
+            row.update(player)
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_leaders: rows")
 
@@ -476,8 +470,7 @@ def parse_nhl_web_draft_rankings(payload: dict, return_as_pandas: bool = False) 
     rows: list[dict[str, object]] = []
     for prospect in payload.get("rankings") or []:
         row = dict(base)
-        for k, v in (prospect or {}).items():
-            row[k] = v
+        row.update((prospect or {}).items())
         rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_draft_rankings: rows")
 
@@ -504,8 +497,7 @@ def parse_nhl_web_playoff_series(payload: dict, return_as_pandas: bool = False) 
     rows: list[dict[str, object]] = []
     for game in payload.get("games") or []:
         row = dict(base)
-        for k, v in (game or {}).items():
-            row[k] = v
+        row.update((game or {}).items())
         rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_playoff_series: rows")
 

@@ -77,6 +77,17 @@ def test_missing_kloppy_is_a_clear_import_error(monkeypatch: pytest.MonkeyPatch)
         soccer_open_events("statsbomb", 8658)
 
 
+def test_incompatible_reader_fails_before_loading(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(statsbomb, "load_open_data", None)
+    with pytest.raises(ImportError, match=r"kloppy.statsbomb.load_open_data.*sportsdataverse\[soccer\]"):
+        soccer_open_events("statsbomb", 8658)
+
+
+def test_dataset_must_support_frame_conversion(raw_events: list) -> None:
+    with pytest.raises(TypeError, match="to_df"):
+        soccer_events_to_frame(raw_events)
+
+
 def test_unknown_provider_lists_the_supported_keys() -> None:
     with pytest.raises(ValueError, match=r"'opta'.*statsbomb"):
         soccer_open_events("opta", 1)

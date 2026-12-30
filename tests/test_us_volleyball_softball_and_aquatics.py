@@ -424,3 +424,21 @@ def test_mlv_paginated_roster_requires_first_page_rows(monkeypatch):
     monkeypatch.setattr(lf._rt, "_get", lambda *args, **kwargs: raw)
     with pytest.raises(AssetFetchError, match="page 1"):
         mlv_runtime._get("https://mlvb.com/api/rosters/278/player-rosters")
+
+
+@pytest.mark.parametrize("name", ["splits", "cases/splits_neutral_relay"])
+def test_world_aquatics_seconds_follow_each_recorded_clock(name):
+    raw = _load("world_aquatics", name)
+    splits = aquatics.parse_world_aquatics_splits(raw)
+    cumulative = pl.col("split_seconds").cum_sum().over("heat", "country_code", order_by="split")
+    assert splits.select(cumulative).to_series().to_list() == pytest.approx(splits["seconds"].to_list())
+    for frame in (aquatics.parse_world_aquatics_results(raw), splits):
+        for clock, seconds in frame.select("time", "seconds").iter_rows():
+            minutes, _, remainder = clock.rpartition(":")
+            assert seconds == pytest.approx(int(minutes or 0) * 60 + float(remainder))
+
+
+def test_world_aquatics_untimed_results_have_no_duration():
+    rows = aquatics.parse_world_aquatics_results(_load("world_aquatics", "cases/results_duet"))
+    assert rows.height == 15
+    assert rows["seconds"].null_count() == rows["time"].null_count() == rows.height

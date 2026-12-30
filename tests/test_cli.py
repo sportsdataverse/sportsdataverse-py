@@ -326,3 +326,12 @@ def test_card_uses_first_valid_clubhouse_from_espn_capture():
         assert _link({"logos": [None, *team["logos"]]}) == team["logos"][0]["href"]
         assert _link({"links": bad}, "clubhouse") is None
         assert _link({"links": bad + [dict(target, rel="clubhouse")]}, "clubhouse") == target["href"]
+
+
+@pytest.mark.parametrize("invalid", [None, True, "0", 3])
+def test_dispatch_rejects_invalid_handler_exit_code(monkeypatch, capsys, invalid):
+    from sportsdataverse import cli
+
+    monkeypatch.setattr(cli, "cmd_function_count", lambda args: invalid)
+    assert main(["function-count"]) == 2
+    assert "sdv: Command returned an invalid exit code" in capsys.readouterr().err

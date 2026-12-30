@@ -3313,7 +3313,7 @@
   group: codegen-runtime
   finding: A-L63
   file: sportsdataverse/_codegen_runtime.py
-  snippet: 'text.lstrip("\ufeff \t\r\n").startswith("<")'
+  snippet: 'text.lstrip("\ufeff \t\r\n").removeprefix("\u00ef\u00bb\u00bf").lstrip().startswith("<")'
   mutant: 'text.startswith("<")'
   test: tests/test_runtime_body_vocabulary.py -k whitespace_or_a_bom
   expected: kill
@@ -13614,8 +13614,8 @@
   group: nhl-box-agreement
   finding: nhl-box-source-agreement
   file: sportsdataverse/_common_espn_parsers.py
-  snippet: '                for k, v in zip(keys, stats, strict=False):'
-  mutant: '                for k, v in zip(keys, stats[1:] + stats[:1], strict=False):'
+  snippet: '                row.update(zip(keys, stats, strict=False))'
+  mutant: '                row.update(zip(keys, stats[1:] + stats[:1], strict=False))'
   test: tests/nhl/test_nhl_box_source_agreement.py::test_goals_assists_shots_and_plus_minus_agree_on_every_skater
   expected: kill
   note: ESPN boxscore stats zipped one key off would put assists under goals and so on.
@@ -18694,7 +18694,7 @@
   finding: ACC-2026-0415
   file: sportsdataverse/_html_tables.py
   snippet: |-
-    numbers = [int(cell.replace(",", "")) if has else None for cell, has in zip(cells, filled)]
+    numbers = [int(cell.replace(",", "")) if has else None for cell, has in zip(cells, filled, strict=True)]
   mutant: |-
     numbers = [None if pd.isna(v) else int(v) for v in frame.iloc[:, j]]
   test: 'tests/test_whole_number_columns.py -k html'

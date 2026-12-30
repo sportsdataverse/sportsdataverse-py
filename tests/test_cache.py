@@ -803,3 +803,87 @@ def test_interrupted_download_preserves_previous_file(interruption, monkeypatch,
     assert list(tmp_cache_dir.iterdir()) == [entry]
     assert entry.read_bytes() == original
     assert cache.cache_get(url, {}) == payload
+
+
+@pytest.mark.parametrize("interrupt", [False, True])
+def test_concurrent_staging_files_close_before_replace(tmp_path, monkeypatch, interrupt):
+    """Both writers finish staging while readers still see the original capture."""
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+    from threading import Barrier
+
+    from sportsdataverse import cache
+
+    fixtures = Path(__file__).parent / "fixtures/hockeytech"
+    old, first, second = [
+        (fixtures / name).read_text(encoding="utf-8")
+        for name in ("pwhl_seasons.json", "pwhl_teams_5.json", "pwhl_leaders_5.json")
+    ]
+    entry = tmp_path / "response.json"
+    entry.write_text(old, encoding="utf-8")
+    create, publish = cache._NamedTemporaryFile, cache._publish_cache_entry
+    streams = {}
+
+    def track(*args, **kwargs):
+        stream = create(*args, **kwargs)
+        streams[Path(stream.name)] = stream
+        return stream
+
+    def check_staged():
+        assert len(streams) == 2
+        assert all(stream.closed for stream in streams.values())
+        assert {p.read_text(encoding="utf-8") for p in streams} == {first, second}
+        assert entry.read_text(encoding="utf-8") == old
+
+    ready = Barrier(2, action=check_staged, timeout=10)
+
+    def race(source, destination):
+        ready.wait()
+        if interrupt and Path(source).read_text(encoding="utf-8") == first:
+            raise PermissionError("refresh interrupted")
+        publish(source, destination)
+
+    monkeypatch.setattr(cache, "_NamedTemporaryFile", track)
+    monkeypatch.setattr(cache, "_publish_cache_entry", race)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a, b = [pool.submit(cache._write_cache_entry, entry, body) for body in (first, second)]
+        b.result()
+        if interrupt:
+            with pytest.raises(PermissionError, match="interrupted"):
+                a.result()
+        else:
+            a.result()
+    assert entry.read_text(encoding="utf-8") in ({second} if interrupt else {first, second})
+    assert list(tmp_path.iterdir()) == [entry]
+
+
+@pytest.mark.parametrize("winerror", [5, 32])
+def test_cache_retries_windows_contention_once(tmp_path, monkeypatch, winerror):
+    from pathlib import Path
+
+    from sportsdataverse import cache
+
+    fixture = Path(__file__).parent / "fixtures/hockeytech/pwhl_seasons.json"
+    payload = fixture.read_text(encoding="utf-8")
+    entry = tmp_path / "response.json"
+    error = PermissionError("busy destination")
+    error.winerror = winerror
+    replace = cache.os.replace
+
+    def collide(source, destination):
+        if attempt.call_count == 1:
+            raise error
+        replace(source, destination)
+
+    attempt = Mock(side_effect=collide)
+    monkeypatch.setattr(cache.os, "replace", attempt)
+    cache._write_cache_entry(entry, payload)
+    assert attempt.call_count == 2
+    assert entry.read_text(encoding="utf-8") == payload
+    attempt.reset_mock()
+    attempt.side_effect = error
+    with pytest.raises(PermissionError):
+        cache._write_cache_entry(entry, payload)
+    assert attempt.call_count == 2
+    assert list(tmp_path.iterdir()) == [entry]
+    assert entry.read_text(encoding="utf-8") == payload

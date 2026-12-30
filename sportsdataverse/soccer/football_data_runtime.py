@@ -19,6 +19,7 @@ from sportsdataverse._codegen_runtime import (
     _check_response,
     _excerpt,
     _json_body,
+    _json_collection,
     _text_body,
     _transport_errors,
     _where,
@@ -54,7 +55,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list | s
     ctype = (resp.headers.get("content-type") or "").lower() if getattr(resp, "headers", None) else ""
     if "json" in ctype:
         # A JSON-labeled body that will not decode is a failed fetch, never text to parse.
-        return _json_body(resp, url)
+        return _json_collection(_json_body(resp, url), url)
     if "html" in ctype:
         # Every legitimate body here is text/csv or text/plain, so HTML is an error page or an
         # interstitial -- and this host answers those with 200, not 404. Passed through as text it
@@ -65,4 +66,4 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list | s
             f"{_where(url)} answered HTTP {getattr(resp, 'status_code', 200)} with an HTML body "
             f"instead of CSV: {_excerpt(getattr(resp, 'text', '') or '')}"
         )
-    return _text_body(resp, url)
+    return _text_body(resp, url, html=False)

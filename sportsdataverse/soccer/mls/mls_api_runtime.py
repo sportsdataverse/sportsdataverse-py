@@ -55,7 +55,7 @@ def bool_str(value: Any, name: str = "value") -> str | None:
     return _shared(value, name)
 
 
-def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict | list:
+def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any] | list[Any]:
     """GET ``url`` as JSON with the MLS site headers.
 
     Args:

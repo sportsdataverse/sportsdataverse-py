@@ -38,7 +38,7 @@
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 1974,
+      "value": 1973,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -48,12 +48,12 @@
       "label": "Loops and calls that should be comprehensions (ruff C4)"
     },
     "lint_simplifiable_code": {
-      "value": 72,
+      "value": 71,
       "better": "lower",
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
     "lint_likely_bugs": {
-      "value": 72,
+      "value": 67,
       "better": "lower",
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
@@ -68,7 +68,7 @@
       "label": "Unnecessary statements and calls (ruff PIE)"
     },
     "lint_performance_patterns": {
-      "value": 137,
+      "value": 113,
       "better": "lower",
       "label": "Slow loop patterns (ruff PERF)"
     },

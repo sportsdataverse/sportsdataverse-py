@@ -175,6 +175,18 @@ def test_parse_mls_match_splits_every_block() -> None:
     assert "role" in tables["referees"].columns
 
 
+@pytest.mark.parametrize("sides", [("home", "away"), ("home",), ("away",)])
+def test_lineup_and_staff_keep_the_correct_team(sides: tuple[str, ...]) -> None:
+    match = _load("match_report_match")
+    tables = parse_mls_match({side: match[side] for side in sides})
+    standings = parse_mls_standings(_load("statsapi_standings_conference"))["entries"]
+    clubs = dict(standings.select("team_id", "team").rows())
+    expected = [(side, match[side]["team_id"], clubs[match[side]["team_id"]]) for side in sides]
+    for key in ("teams", "players", "staff"):
+        actual = tables[key].select("side", "team_id", "team_name")
+        assert actual.unique(maintain_order=True).rows() == expected
+
+
 def test_parse_mls_match_person_ids_are_utf8() -> None:
     tables = parse_mls_match(_load("statsapi_match_single"))
     assert tables["players"].schema["person_id"] == pl.String

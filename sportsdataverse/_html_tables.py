@@ -211,7 +211,7 @@ def _keep_whole_numbers(frame: Any, node: Any) -> Any:
         cells = text.iloc[:, j]
         if not cells[filled].str.fullmatch(r"\s*[+-]?\d[\d,]*\s*").all():
             continue
-        numbers = [int(cell.replace(",", "")) if has else None for cell, has in zip(cells, filled)]
+        numbers = [int(cell.replace(",", "")) if has else None for cell, has in zip(cells, filled, strict=True)]
         if all(n is None or -(2**63) <= n < 2**63 for n in numbers):
             frame.isetitem(j, pd.array(numbers, dtype="Int64"))
     return frame

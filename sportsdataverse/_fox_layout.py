@@ -20,7 +20,7 @@ import os
 import re
 import warnings
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Dict, Union
+from typing import TYPE_CHECKING, Any, Union
 from collections.abc import Sequence
 
 import polars as pl
@@ -112,6 +112,11 @@ def _cells(columns: Any) -> list[str | None]:
     return [c.get("text") if isinstance(c, dict) else c for c in (columns or [])]
 
 
+def _headers(table: dict) -> list[str | None]:
+    """Keep blank cells in place. Each layout assigns its own meaning to them."""
+    return _cells((table.get("headers") or [{}])[0].get("columns"))
+
+
 def _uri_id(uri: str | None) -> str | None:
     if not uri:
         return None
@@ -133,14 +138,13 @@ def _table_rows(tbl: dict | None, extra: dict | None = None) -> list[dict]:
     extra = extra or {}
     if not tbl:
         return []
-    headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+    headers = _headers(tbl)
     names = [_clean(h) if h not in (None, "") else f"v{i}" for i, h in enumerate(headers)]
     out: list[dict] = []
     for r in tbl.get("rows", []) or []:
         cells = _cells(r.get("columns"))
         row = dict(extra)
-        for name, val in zip(names, cells, strict=False):
-            row[name] = val
+        row.update(zip(names, cells, strict=False))
         row["entity_id"] = _uri_id((r.get("entityLink") or {}).get("contentUri"))
         out.append(row)
     return out
@@ -151,7 +155,7 @@ def parse_roster(raw: dict, team_id: int | str) -> list[dict]:
     """team/{id}/roster groups -> one row per player (athletes only)."""
     rows: list[dict] = []
     for g in raw.get("groups", []) or []:
-        headers = _cells((g.get("headers") or [{}])[0].get("columns"))
+        headers = _headers(g)
         group_label = g.get("title") or (headers[0] if headers else None)
         col_names = ["player"] + [str(h).lower() for h in headers[1:]]
         for r in g.get("rows", []) or []:
@@ -160,8 +164,7 @@ def parse_roster(raw: dict, team_id: int | str) -> list[dict]:
                 continue
             cells = _cells(r.get("columns"))
             row = {"team_id": str(team_id), "position_group": group_label}
-            for name, val in zip(col_names, cells, strict=False):
-                row[name] = val
+            row.update(zip(col_names, cells, strict=False))
             row["athlete_id"] = _uri_id(uri)
             rows.append(row)
     return rows
@@ -169,20 +172,7 @@ def parse_roster(raw: dict, team_id: int | str) -> list[dict]:
 
 def parse_team_stats(raw: dict, team_id: int | str) -> list[dict]:
     """team/{id}/stats leadersSections -> one row per category stat leader."""
-    rows: list[dict] = []
-    for sec in raw.get("leadersSections", []) or []:
-        for ld in sec.get("leaders", []) or []:
-            rows.append(
-                {
-                    "team_id": str(team_id),
-                    "category": sec.get("title"),
-                    "stat": ld.get("title"),
-                    "stat_abbreviation": ld.get("statAbbreviation"),
-                    "player": ld.get("name"),
-                    "value": ld.get("statValue"),
-                }
-            )
-    return rows
+    return [{"team_id": str(team_id), **row} for row in parse_stat_leaders(raw)]
 
 
 def parse_team_gamelog(raw: dict, team_id: int | str) -> list[dict]:
@@ -191,7 +181,7 @@ def parse_team_gamelog(raw: dict, team_id: int | str) -> list[dict]:
     for sec in raw.get("sectionList", []) or []:
         category = sec.get("id")
         for tbl in sec.get("tables", []) or []:
-            headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+            headers = _headers(tbl)
             season_type = headers[0] if headers else None
             stat_names: list[str] = []
             seen: dict[str, int] = {}
@@ -364,7 +354,7 @@ def parse_league_leaders(raw: dict) -> list[dict]:
     rows: list[dict] = []
     for sec in raw.get("sectionList", []) or []:
         tbl = sec.get("table") or {}
-        headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+        headers = _headers(tbl)
         ranked = headers[2] if len(headers) > 2 else None
         rows += _table_rows(tbl, {"leaderboard": _clean(ranked) if ranked else None})
     return rows
@@ -432,7 +422,7 @@ def parse_boxscore(raw: dict, game_id: int | str) -> list[dict]:
             tbl = item.get("boxscoreTable")
             if not tbl:
                 continue
-            headers = _cells((tbl.get("headers") or [{}])[0].get("columns"))
+            headers = _headers(tbl)
             stat_group = headers[0] if headers else None
             stat_names = [_clean(h) for h in headers[1:]]
             for r in tbl.get("rows", []) or []:
@@ -593,11 +583,9 @@ def parse_selection_nav(raw: dict) -> list[dict]:
         }
 
     for list_name in ("groupList", "dailyList"):
-        for item in raw.get(list_name, []) or []:
-            rows.append(_row(list_name, item))
+        rows.extend(_row(list_name, item) for item in raw.get(list_name) or [])
     for grp in raw.get("selectionGroupList", []) or []:
-        for item in grp.get("selectionList", []) or []:
-            rows.append(_row("selectionList", item))
+        rows.extend(_row("selectionList", item) for item in grp.get("selectionList") or [])
     return rows
 
 
@@ -709,26 +697,23 @@ def parse_nav_items(raw: dict) -> list[dict]:
             rows = parse_nav_items(fox_get("nfl/league/teamnav"))
     """
     buckets: list[tuple] = [(None, raw.get("navItems") or [])]
-    for g in raw.get("groups", []) or []:
-        buckets.append(((g.get("header") or {}).get("title"), g.get("items") or []))
-    rows: list[dict] = []
-    for group_title, items in buckets:
-        for it in items:
-            link = it.get("entityLink") or {}
-            rows.append(
-                {
-                    "group": group_title,
-                    "fox_id": _uri_id(link.get("contentUri")),
-                    "abbreviation": it.get("title"),
-                    "name": link.get("title") or it.get("imageAltText"),
-                    "content_uri": link.get("contentUri"),
-                    "content_type": link.get("contentType"),
-                    "web_url": link.get("webUrl") or it.get("webUrl"),
-                    "color": link.get("color"),
-                    "logo_url": it.get("logoUrl"),
-                }
-            )
-    return rows
+    buckets.extend(((g.get("header") or {}).get("title"), g.get("items") or []) for g in raw.get("groups") or [])
+    return [_nav_item(group_title, item) for group_title, items in buckets for item in items]
+
+
+def _nav_item(group_title: str | None, item: dict) -> dict:
+    link = item.get("entityLink") or {}
+    return {
+        "group": group_title,
+        "fox_id": _uri_id(link.get("contentUri")),
+        "abbreviation": item.get("title"),
+        "name": link.get("title") or item.get("imageAltText"),
+        "content_uri": link.get("contentUri"),
+        "content_type": link.get("contentType"),
+        "web_url": link.get("webUrl") or item.get("webUrl"),
+        "color": link.get("color"),
+        "logo_url": item.get("logoUrl"),
+    }
 
 
 def parse_header(raw: dict) -> list[dict]:
@@ -830,19 +815,17 @@ def parse_stat_leaders(raw: dict) -> list[dict]:
             from sportsdataverse._fox_layout import fox_get, parse_stat_leaders
             rows = parse_stat_leaders(fox_get("nfl/league/stats"))
     """
-    rows: list[dict] = []
-    for sec in raw.get("leadersSections", []) or []:
-        for ld in sec.get("leaders", []) or []:
-            rows.append(
-                {
-                    "category": sec.get("title"),
-                    "stat": ld.get("title"),
-                    "stat_abbreviation": ld.get("statAbbreviation"),
-                    "player": ld.get("name"),
-                    "value": ld.get("statValue"),
-                }
-            )
-    return rows
+    return [
+        {
+            "category": section.get("title"),
+            "stat": leader.get("title"),
+            "stat_abbreviation": leader.get("statAbbreviation"),
+            "player": leader.get("name"),
+            "value": leader.get("statValue"),
+        }
+        for section in raw.get("leadersSections") or []
+        for leader in section.get("leaders") or []
+    ]
 
 
 def parse_odds_board(raw: dict) -> list[dict]:
@@ -1100,7 +1083,7 @@ def fox_get_feed(path: str, params: dict | None = None, **kwargs: Any) -> dict[s
     return _fox_object(f"{HOST}/{path}", FEED_KEY, params, kwargs)
 
 
-_Result = Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]
+_Result = Union[pl.DataFrame, "pd.DataFrame", dict[str, Any]]
 
 
 def fox_search_content(

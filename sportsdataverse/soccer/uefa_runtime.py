@@ -20,7 +20,7 @@ from __future__ import annotations
 import warnings
 from typing import Any
 
-from sportsdataverse._codegen_runtime import _CHROME_UA, _json_body, _transport_errors
+from sportsdataverse._codegen_runtime import _CHROME_UA, _json_body, _json_collection, _transport_errors
 from sportsdataverse.dl_utils import download
 
 __all__ = ["UEFA_HEADERS", "_get"]
@@ -78,4 +78,4 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any] 
             UserWarning,
             stacklevel=3,
         )
-    return body
+    return _json_collection(body, url)

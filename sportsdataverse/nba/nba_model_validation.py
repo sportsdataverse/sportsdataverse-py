@@ -13,6 +13,7 @@ import datetime
 from collections.abc import Iterator as _Iterator
 from dataclasses import dataclass
 from typing import Callable, Dict, Protocol, Tuple, TypeAlias, Union
+from typing import cast as _cast
 
 import numpy as np
 import polars as pl
@@ -463,8 +464,11 @@ def _with_half_prior(model: AnyModel, half: pl.DataFrame, prior_for: PriorBuilde
     """``model`` itself, or with ``prior_for`` a copy of it whose prior comes from ``half`` alone."""
     if prior_for is None:
         return model
-    own = copy.copy(model)
-    setattr(own, "prior", dict(prior_for(half)))
+    # reliability checks fit_with_prior before splitting the games.
+    own = copy.copy(_cast(PriorModel, model))
+    if own is model:
+        raise ValueError("prior_for requires a model that can be copied independently")
+    own.prior = dict(prior_for(half))
     return own
 
 
@@ -504,7 +508,7 @@ def reliability(
         shared between the two halves.
 
     Raises:
-        ValueError: If ``prior_for`` is given for a model with no ``fit_with_prior``, which would ignore it.
+        ValueError: If ``prior_for`` is given for a model with no ``fit_with_prior`` or whose copy is itself.
 
     Example:
         Quick start::
