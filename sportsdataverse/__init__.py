@@ -44,6 +44,7 @@ _apply_thread_env()
 import importlib as _importlib
 import logging as _logging
 from collections.abc import Sequence as _Sequence
+from contextlib import suppress as _suppress
 from importlib.machinery import ModuleSpec as _ModuleSpec
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 from typing import Any as _Any
@@ -55,12 +56,10 @@ import polars as _pl
 # vectors (glue strings, such as the NHL and PWHL schedules' game_json_url) as
 # arrow.r.vctrs; read them as their storage type, as polars 1.x does.
 if hasattr(_pl, "register_extension_type"):  # polars >= 1.36; older has no Extension dtype
-    try:
+    # A previous import may already have registered this type. Polars versions
+    # differ in whether duplicate registration raises ValueError or ComputeError.
+    with _suppress(ValueError, _pl.exceptions.ComputeError):
         _pl.register_extension_type("arrow.r.vctrs", as_storage=True)
-    # already registered in this process: Rust raises ComputeError (1.36.1-2.0); polars'
-    # own ValueError check is dead behind a typo today, but a fix would make it live
-    except (ValueError, _pl.exceptions.ComputeError):
-        pass
 
 # Library logging convention (PEP 282): attach a NullHandler at the package
 # root so merely importing sportsdataverse never emits log output unless the

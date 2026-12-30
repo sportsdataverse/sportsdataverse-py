@@ -238,8 +238,7 @@ def _snake_columns(df: pd.DataFrame) -> pd.DataFrame:
             columns[name] = first.where(first.notna(), values)
         else:
             columns[name] = values
-    df = pd.DataFrame(columns, index=df.index)
-    return df
+    return pd.DataFrame(columns, index=df.index)
 
 
 #: ESPN id columns that are not integers: kept String at the parser boundary (task 5.2). ``now_id`` is ESPN's

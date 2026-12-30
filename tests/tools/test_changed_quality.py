@@ -1,6 +1,7 @@
 """Regression checks for changes hidden by a constant project-wide count."""
 
 import shutil
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -70,3 +71,35 @@ def test_report_shows_both_sides_of_an_unchanged_total_and_prioritizes_module_ed
         "-  0 | old.py | Processor.step | C901 (2)",
         "-  0 | old.py | Processor.step | over 100 lines (1)",
     ]
+
+
+def test_path_move_preserves_owner_and_ignores_staged_edits(tmp_path, monkeypatch):
+    source = Path(__file__).resolve().parents[2] / "sportsdataverse/dl_utils.py"
+    old = "sportsdataverse/dl_utils.py"
+    new = "sportsdataverse/shared/dl_utils.py"
+    monkeypatch.chdir(tmp_path)
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@x", "-c", "commit.gpgsign=false", *args],
+            text=True,
+        ).strip()
+
+    git("init", "-q")
+    Path(new).parent.mkdir(parents=True)
+    shutil.copyfile(source, old)
+    git("add", old)
+    git("commit", "--no-verify", "-qm", "original")
+    git("mv", old, new)
+    git("commit", "--no-verify", "-qm", "relocate")
+    Path(new).write_bytes(b"")
+    git("add", new)
+    observed = set(quality.changes("HEAD^"))
+    labels = findings(source.read_text(encoding="utf-8"))
+    assert any("." in label.split()[0] for label in labels)
+    assert observed == {
+        f"{sign} {path} | {label} ({count})"
+        for sign, path in (("-", old), ("+", new))
+        for label, count in labels.items()
+    }
+    assert not list(quality.changes("HEAD^", "HEAD^"))

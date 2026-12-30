@@ -227,9 +227,9 @@ from sportsdataverse.mbb.mbb_ncaa_stints import (
 __all__ = [
     "get_box_lineup",
     "inject_validated_players",
-    "parse_period_from_filename",
     "parse_date",
     "parse_final_score",
+    "parse_period_from_filename",
     "parse_players_from_boxscore",
     "validate_box_score",
 ]

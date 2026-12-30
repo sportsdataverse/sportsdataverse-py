@@ -94,7 +94,7 @@ game, team and venue ids. Every other `venue_id` is a row of `load_espn_venues`.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `league` | `str` |  | `"nba"`, `"wnba"`, `"mbb"`, `"wbb"`, `"cfb"`, `"nfl"`, `"nhl"`, `"mlb"` or `"pwhl"`. |
-| `seasons` | `int \| list[int]` |  | One season or several, numbered as the league's schedule numbers them (2025 is the NBA's 2024-25 and the NFL's 2025-26). The first is 2001 for `"cfb"` and `"mlb"`, 2002 for `"nba"`, `"wnba"` and `"mbb"`, 2006 for `"nfl"`, 2011 for `"nhl"`, 2012 for `"wbb"` and 2024 for `"pwhl"`. |
+| `seasons` | `int \| list[int]` |  | One season or several, numbered as the league's schedule numbers them (2025 is the NBA's 2024-25 and the NFL's 2025-26). Repeated seasons are read once in request order. The first is 2001 for `"cfb"` and `"mlb"`, 2002 for `"nba"`, `"wnba"` and `"mbb"`, 2006 for `"nfl"`, 2011 for `"nhl"`, 2012 for `"wbb"` and 2024 for `"pwhl"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -209,7 +209,7 @@ One row per run and valid time; empty (same columns) when no run qualifies.
 | Exception | Description |
 |---|---|
 | `ValueError` | An unknown model, a naive or pytz cutoff, an empty station or a lookback out of range. |
-| `AssetFetchError` | IEM could not be reached, refused the request, or answered something that is not its CSV. |
+| `AssetFetchError` | IEM could not be reached, refused the request, or returned malformed CSV or rows outside the requested station or model. |
 | `RuntimeError` | A returned row breaks the issued-before rule or came from another model (a bug or an upstream change; never expected). |
 
 **Example**

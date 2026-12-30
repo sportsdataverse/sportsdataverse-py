@@ -402,7 +402,7 @@ def nflfastr_attempts(pbp: pl.DataFrame) -> pl.DataFrame:
     plays = pbp
     if "season_type" in plays.columns:
         plays = plays.filter(pl.col("season_type").is_in(_NFLFASTR_SEASON_TYPES))
-    team = dict(team_id=_as_id(plays, "posteam"), team_name=pl.col("posteam"), id_source="gsis")
+    team = {"team_id": _as_id(plays, "posteam"), "team_name": pl.col("posteam"), "id_source": "gsis"}
     frames = []
     fg = plays.filter((pl.col("field_goal_attempt") == 1) & pl.col("kick_distance").is_not_null())
     frames.append(

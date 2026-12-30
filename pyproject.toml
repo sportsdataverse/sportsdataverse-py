@@ -276,7 +276,8 @@ sportsdataverse = ["_common/data/canon/*.yaml", "cfb/models/*", "cfb/ncaa_pbp/da
 
 [tool.ruff]
 line-length = 120
-fix = true
+# Only explicit repairs and the pre-commit hook should edit source files.
+fix = false
 show-fixes = true
 exclude = [
     "venv",

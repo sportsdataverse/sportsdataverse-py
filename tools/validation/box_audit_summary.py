@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal
 import json
 import os
 import re
@@ -22,7 +23,72 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def _summary(folder: Path) -> tuple[list[str], bool, int]:
+def _impact(rows: pl.DataFrame) -> dict[str, int]:
+    """One game can generate many discrepancies. Null or blank identities are never a game."""
+    key = pl.col("game_id")
+    valid = key.is_not_null()
+    if rows.schema["game_id"] == pl.String:
+        valid &= key.str.strip_chars() != ""
+    games = rows.filter(valid)
+    missing = games.filter(pl.col("kind").is_in(["missing_official_row", "missing_rebuilt_row"]))
+    measured = games.filter(pl.col("kind") == "difference")
+    return {
+        "games": games["game_id"].n_unique(),
+        "unidentified": rows.height - games.height,
+        "missing_rows": missing["game_id"].n_unique(),
+        "different_values": measured["game_id"].n_unique(),
+        "max_findings": max(games.group_by("game_id").len()["len"].to_list(), default=0),
+    }
+
+
+def _movement(rows: pl.DataFrame) -> dict[str, dict[str, int]]:
+    """Group exact differences by stat. Never sum unlike quantities or substitute missing values."""
+    result: dict[str, dict[str, int]] = {}
+    differences = rows.filter(pl.col("kind") == "difference").select("stat", "official", "rebuilt")
+    for stat, official, rebuilt in differences.iter_rows():
+        # verified_detail has already checked that these are finite whole counts.
+        gap = int(Decimal(rebuilt)) - int(Decimal(official))
+        item = result.setdefault(stat, dict(above=0, below=0, net=0, absolute=0, largest=0))
+        item["above" if gap > 0 else "below"] += 1
+        item["net"] += gap
+        item["absolute"] += abs(gap)
+        item["largest"] = max(item["largest"], abs(gap))
+    return result
+
+
+def _differences(source: str, level: str, movement: dict[str, dict[str, int]]) -> list[str]:
+    lines = []
+    for stat, values in sorted(movement.items(), key=lambda pair: (-pair[1]["absolute"], pair[0]))[:5]:
+        # Do not include arbitrary text from a release in workflow markdown.
+        label = stat if re.fullmatch(r"[a-zA-Z0-9_]{1,64}", stat) else "(see details)"
+        lines.append(f"| {source} | {level} | {label} | " + " | ".join(f"{v:,}" for v in values.values()) + " |")
+    return lines
+
+
+def _offsets(rows: pl.DataFrame) -> dict[str, int]:
+    """Locate opposing player differences on the same side, never infer a corrected attribution."""
+    if "player_id" not in rows:
+        return {}
+    groups: dict[tuple, list[int]] = {}
+    measured = rows.filter(pl.col("kind") == "difference")
+    if measured.select("game_id", "team_id", "player_id", "stat").is_duplicated().any():
+        raise ValueError("repeated player measurement")
+    for game, team, stat, official, rebuilt in measured.select(
+        "game_id", "team_id", "stat", "official", "rebuilt"
+    ).iter_rows():
+        gap = int(Decimal(rebuilt)) - int(Decimal(official))
+        groups.setdefault((game, team, stat), []).append(gap)
+    opposed = {key: values for key, values in groups.items() if min(values) < 0 < max(values)}
+    return dict(
+        games=len({key[0] for key in opposed}),
+        sides=len({key[:2] for key in opposed}),
+        fully_offset=sum(sum(v) == 0 for v in opposed.values()),
+        partially_offset=sum(sum(v) != 0 for v in opposed.values()),
+        player_differences=sum(map(len, opposed.values())),
+    )
+
+
+def _summary(folder: Path, *, receipt: dict | None = None) -> tuple[list[str], bool, int]:
     """Emit workflow warnings from fixed labels and counts only."""
     artifact = "box-audit"
     if "GITHUB_RUN_ID" in os.environ and "GITHUB_RUN_ATTEMPT" in os.environ:
@@ -44,16 +110,39 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
         "| Source | Level | Official rows | Rebuilt rows | Findings |",
         "|---|---|---:|---:|---|",
     ]
+    offsets = []
+    impacts = []
+    diff_lines = []
+    levels: dict[str, dict] = {}
     checked = failed = affected = findings = 0
     for source in [*SOURCES, *ESPN_BASKETBALL]:
         for level in ["player"] if source == "ESPN NFL players" else ["team", "player"]:
             stem = f"{source}-{level}"
+            levels[stem] = {"verified": False}
             try:
                 r = json.loads((folder / f"{stem}.json").read_text(encoding="utf8"), object_pairs_hook=_unique)
-                _, counts = verified_detail(r, (folder / f"{stem}.parquet").read_bytes(), level, stem)
+                rows, counts = verified_detail(r, (folder / f"{stem}.parquet").read_bytes(), level, stem)
                 if any(not re.fullmatch(r"[a-zA-Z0-9_]+", k) for k in counts):
                     raise ValueError("unexpected finding label")
+                impact = _impact(rows)
+                opposing = _offsets(rows)
+                if opposing.get("games"):
+                    offsets.append(f"| {source} | " + " | ".join(f"{v:,}" for v in opposing.values()) + " |")
+                movement = _movement(rows)
+                diff_lines.extend(_differences(source, level, movement))
+                if counts:
+                    impacts.append(f"| {source} | {level} | " + " | ".join(f"{v:,}" for v in impact.values()) + " |")
                 total = sum(counts.values())
+                levels[stem] = dict(
+                    verified=True,
+                    official=r["official"],
+                    rebuilt=r["rebuilt"],
+                    sha256=r["sha256"],
+                    counts=counts,
+                    impact=impact,
+                    differences=movement,
+                    opposing=opposing,
+                )
                 checked += 1
                 affected += int(total > 0)
                 findings += total
@@ -73,6 +162,56 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
             f"Levels with discrepancies: {affected}. Findings: {findings:,}.",
         ]
     )
+    if impacts:
+        lines.extend(
+            [
+                "",
+                "#### Games needing review",
+                "",
+                "Counts are distinct within a level. A game may have both missing rows and different values.",
+                "The two findings columns count rows, including repeats.",
+                "",
+                "| Source | Level | Games | Findings without game ID | Games with missing rows | Games with differences | Most findings in one game |",
+                "|---|---|---:|---:|---:|---:|---:|",
+                *impacts,
+            ]
+        )
+    if diff_lines:
+        lines.extend(
+            [
+                "",
+                "#### Recorded count differences",
+                "",
+                "Up to five statistics per level by absolute difference. Net is rebuilt minus official. Above and below count rows with two observed numbers.",
+                "",
+                "| Source | Level | Stat | Above | Below | Net | Absolute | Largest gap |",
+                "|---|---|---|---:|---:|---:|---:|---:|",
+                *diff_lines,
+            ]
+        )
+    if offsets:
+        lines.extend(
+            [
+                "",
+                "#### Opposing player differences",
+                "",
+                "One group is a game, team and statistic. Opposite errors can cancel even if the team total agrees. Only observed differences are included.",
+                "",
+                "| Source | Games | Team games | Groups with zero net | Groups with remaining gap | Player differences |",
+                "|---|---:|---:|---:|---:|---:|",
+                *offsets,
+            ]
+        )
+    if receipt is not None:
+        receipt.update(
+            version=1,
+            complete=complete,
+            checked=checked,
+            unverified=failed,
+            affected=affected,
+            findings=findings,
+            levels=levels,
+        )
     return lines, complete, findings
 
 
@@ -92,8 +231,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fail-on-findings", action="store_true", help="Return 1 for discrepancies in validated levels"
     )
+    parser.add_argument(
+        "--json-out", type=Path, help="Write a new JSON receipt including all statistics and unverified levels"
+    )
     args = parser.parse_args(argv)
-    lines, complete, findings = _summary(args.directory)
+    receipt: dict = {}
+    lines, complete, findings = _summary(args.directory, receipt=receipt)
     table = "\n".join(lines) + "\n"
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf8") as f:
@@ -101,6 +244,14 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(table)
 
+    if args.json_out is not None:
+        try:
+            payload = json.dumps(receipt, allow_nan=False, sort_keys=True)
+            with args.json_out.open("x", encoding="utf8") as output:
+                output.write(payload + chr(10))
+        except (OSError, ValueError):
+            print("::error::Could not write a new QA receipt. Use a fresh writable path.")
+            return 2
     if args.require_complete and not complete:
         return 2
     return int(args.fail_on_findings and findings > 0)

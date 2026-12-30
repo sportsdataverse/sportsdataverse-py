@@ -109,9 +109,9 @@ logger = logging.getLogger(__name__)
 
 __all__ = [
     "PBP_SCHEMA",
-    "parse_ncaa_bb_game_pbp",
     "ncaa_mbb_game_pbp",
     "ncaa_mbb_play_by_play",
+    "parse_ncaa_bb_game_pbp",
 ]
 
 #: bigballR's 35-column ``scrape_game`` frame, snake_cased (``Half_Status`` →

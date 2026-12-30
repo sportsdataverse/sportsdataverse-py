@@ -46,7 +46,7 @@ def _validate(frame: pl.DataFrame, league: str, season: int) -> None:
             raise ValueError("season column disagrees with requested season")
     # A turnover and its steal may share an action number. The order key remains distinct.
     order = frame["order_index"]
-    if not order.dtype.is_integer() or order.null_count() or order.min() < 0:
+    if not order.dtype.is_integer() or order.null_count() or (order < 0).any():
         raise ValueError("missing or invalid event order")
     if frame.select(_KEY).is_duplicated().any():
         raise ValueError("missing or ambiguous game and order key")
@@ -59,14 +59,14 @@ def _validate(frame: pl.DataFrame, league: str, season: int) -> None:
     if (flag != (frame["action_type"] == "Turnover").fill_null(False)).any():
         raise ValueError("turnover flag contradicts the raw action")
     numbers = frame["action_number"].filter(flag)
-    if not numbers.dtype.is_integer() or numbers.null_count() or numbers.min() < 0:
+    if not numbers.dtype.is_integer() or numbers.null_count() or (numbers < 0).any():
         raise ValueError("invalid turnover action number")
     if frame.select("game_id", "action_number").filter(flag).is_duplicated().any():
         raise ValueError("duplicate turnover action in game")
     for key in ("person_id", "team_id"):
         ids = frame[key].filter(flag)
         # A team turnover may put the franchise in person_id and zero in team_id.
-        if not ids.dtype.is_integer() or ids.null_count() or ids.min() < (1 if key == "person_id" else 0):
+        if not ids.dtype.is_integer() or ids.null_count() or (ids < (1 if key == "person_id" else 0)).any():
             raise ValueError(f"invalid turnover {key}")
     if frame.schema[_LABEL] != pl.String or frame.schema["sub_type"] != pl.String:
         raise ValueError("expected string labels and raw subtypes")
@@ -82,7 +82,34 @@ def _validate(frame: pl.DataFrame, league: str, season: int) -> None:
             raise ValueError("missing turnover subtype without No Turnover evidence")
 
 
-def _expected_labels(frame: pl.DataFrame) -> pl.Series:
+def _steal_links(derived: pl.DataFrame) -> dict:
+    """Preserve a turnover's label even if its apparent defensive credit needs review."""
+
+    def prior(key: str) -> pl.Expr:
+        return pl.col(key).shift(1).over("game_id", order_by="order_index")
+
+    checks = {
+        "missing_turnover": ~prior("is_turnover").fill_null(False),
+        "action_mismatch": pl.col("action_number").ne_missing(prior("action_number")),
+    }
+    for key in ("team_id", "person_id"):
+        if not derived.schema[key].is_integer():
+            raise ValueError(f"invalid steal {key}")
+        checks[key] = (pl.col(key) <= 0).fill_null(True) | (pl.col(key) == prior(key))
+    for key in ("period", "clock"):
+        if key in derived:
+            checks[key] = pl.col(key).is_null() | pl.col(key).ne_missing(prior(key))
+    links = derived.select(*_KEY, "is_steal", **checks).filter("is_steal")
+    suspect = links.filter(pl.any_horizontal(*checks))
+    return {
+        "checked": links.height,
+        "suspect": suspect.height,
+        "by_reason": {k: int(suspect[k].sum()) for k in checks},
+        "sample": suspect.sort(_KEY).head(10).drop("is_steal").to_dicts(),
+    }
+
+
+def _expected_labels(frame: pl.DataFrame) -> tuple[pl.Series, dict]:
     # Recompute on the full event stream. Filtering to turnovers first loses the following steal.
     derived = add_v3_descriptors(frame)
     blank = frame["action_type"].str.strip_chars() == ""
@@ -91,7 +118,7 @@ def _expected_labels(frame: pl.DataFrame) -> pl.Series:
     for key in ("is_steal", "is_block", "is_live_ball_turnover", "is_team_turnover"):
         if key in frame and (frame[key].dtype != pl.Boolean or not frame[key].equals(derived[key])):
             raise ValueError(f"{key} contradicts raw v3 events")
-    return derived[_LABEL].filter(frame["is_turnover"])
+    return derived[_LABEL].filter(frame["is_turnover"]), _steal_links(derived)
 
 
 def _check_candidate(source: pl.DataFrame, staged: pl.DataFrame) -> None:
@@ -106,7 +133,7 @@ def audit(source: Path, league: str, season: int, candidate: Path | None = None)
     """List exact differences for one captured partition, keeping unrelated label drift separate."""
     frame, digest = _read(source)
     _validate(frame, league, season)
-    expected = _expected_labels(frame)
+    expected, links = _expected_labels(frame)
     staged_digest = None
     flag = frame["is_turnover"]
     turns = frame.filter(flag)
@@ -135,6 +162,7 @@ def audit(source: Path, league: str, season: int, candidate: Path | None = None)
         "source_sha256": digest,
         "candidate_sha256": staged_digest,
         "rows": frame.height,
+        "steal_links": links,
         "turnovers": turns.height,
         "historical": sum(counts.values()),
         "by_label": dict(sorted(counts.items())),
@@ -156,7 +184,7 @@ def main() -> int:
     except (OSError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2, allow_nan=False))
-    return int(bool(report["remaining"] or report["other_differences"]))
+    return int(bool(report["remaining"] or report["other_differences"] or report["steal_links"]["suspect"]))
 
 
 if __name__ == "__main__":

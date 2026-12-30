@@ -49,6 +49,12 @@ Vintage table: `season` / `as_of_week` / `team_id` (Utf8) / `off_coef` / `def_co
 | `lam` | Float64 | Ridge penalty the vintage was fit with. |
 | `close_filter` | Float64 | Games with a final \|home_margin\| beyond this were left out of the fit; null when no filter was set. |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | The oracle repeats a game or the responses repeat an offense in a game. |
+
 **Example**
 
 ```python
@@ -255,7 +261,7 @@ Score one probability column per season and pooled into result rows.
 
 The canonical scoring loop shared by the baseline driver and the
 walk-forward backtest. Pooled rows use `season = -1`. Ties (null
-`home_win`) and null probabilities are dropped, so a model scored on
+`home_win`) and non-finite or null probabilities are dropped, so a model scored on
 a partial-coverage column (e.g. the open-market baseline) is scored
 only on the games it actually predicted.
 
