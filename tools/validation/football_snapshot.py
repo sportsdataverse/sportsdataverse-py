@@ -114,6 +114,31 @@ def _validate_assets(assets: dict) -> None:
             raise ValueError(f"invalid errors for {key}")
 
 
+def _finding_change(label: str, old: dict, new: dict) -> dict:
+    """Describe changes to the evidence. Losing a check or a sample never proves a repair."""
+    left, right = old["errors"].get(label), new["errors"].get(label)
+    detail = {"check": label, "before": left, "after": right}
+    if left is None or right is None:
+        return dict(detail, transition="new_finding" if left is None else "no_longer_reported")
+    changes = {
+        "sample_changed": left["sample"] != right["sample"],
+        "message_changed": left["message"] != right["message"],
+    }
+    # Schema violations may count missing fields. Only row-based rules
+    # admit a comparison per release row, not per eligible observation.
+    if not label.startswith("definitional/"):
+        return dict(detail, transition="schema_check", **changes)
+    before, after = int(left["violations"]), int(right["violations"])
+    contrast = after * old["rows"] - before * new["rows"]
+    return dict(
+        detail,
+        transition="persisting",
+        violation_delta=after - before,
+        per_release_row="higher" if contrast > 0 else "lower" if contrast < 0 else "same",
+        **changes,
+    )
+
+
 def compare(before: dict, after: dict) -> list[dict]:
     """Never call a missing season or a shorter file a successful repair."""
     _validate_assets(before)
@@ -141,7 +166,7 @@ def compare(before: dict, after: dict) -> list[dict]:
             status = "different bytes"
         checks = []
         for label in sorted(old["errors"].keys() | new["errors"].keys()):
-            checks.append({"check": label, "before": old["errors"].get(label), "after": new["errors"].get(label)})
+            checks.append(_finding_change(label, old, new))
         changes.append(dict(record, status=status, row_delta=delta, checks=checks))
     return changes
 
