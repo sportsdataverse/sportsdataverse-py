@@ -45,6 +45,8 @@ def _repair_scores(scores: list, scoring: list, final: int | None) -> list:
 def _repair_pass(scores: list, scoring: list, final: int | None, after_last: int | None) -> list:
     """One pass of :func:`_repair_scores`; ``after_last`` is the feed's change after its last row, if any."""
     n = len(scores)
+    if len(scoring) != n:
+        raise ValueError("Expected one scoring flag per score, including the last play")
     # the feed's next value that differs from each row's (None when it never changes again)
     next_change: list[int | None] = [None] * n
     if n:
@@ -53,7 +55,7 @@ def _repair_pass(scores: list, scoring: list, final: int | None, after_last: int
         next_change[i] = scores[i + 1] if scores[i + 1] != scores[i] else next_change[i + 1]
     ahead = [*scores[1:], final, final]
     out, prev = [], None
-    for i, (cur, is_scoring) in enumerate(zip(scores, scoring)):
+    for i, (cur, is_scoring) in enumerate(zip(scores, scoring, strict=True)):
         if cur is not None and prev is not None:
             confirmed = all(a is None or a == cur for a in ahead[i : i + 2])
             following = next_change[i]

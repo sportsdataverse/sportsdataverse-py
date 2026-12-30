@@ -28,6 +28,7 @@ import polars as pl
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mbb.mbb_ncaa_schedule import parse_ncaa_bb_team_schedule
 
+from ._storage import atomic_output
 from .capture import _contest_id_list, _env_int  # a leaf too (bundle only)
 
 # The schedules dataset tree is a pure side effect of the sweep below: this
@@ -163,35 +164,52 @@ def _team_slice(
     return ids
 
 
+def _checkpoint_ids(path: Path, league: str, season: int, team_id: int) -> list[str] | None:
+    """Accept historical ID lists. New checkpoints also bind the IDs to their source."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, FileNotFoundError):
+        return None
+    if isinstance(data, dict):
+        if type(data.get("season")) is not int or type(data.get("team_id")) is not int:
+            return None
+        if (data.get("league"), data.get("season"), data.get("team_id")) != (league, season, team_id):
+            return None
+        data = data.get("contest_ids")
+    if not isinstance(data, list):
+        return None
+    if not all(isinstance(v, str) and v.isascii() and v.isdecimal() for v in data):
+        return None
+    return data
+
+
 def _discovery_checkpoints(
     root: str | Path | None, league: str, season: int, ids: list[int]
 ) -> tuple[Path | None, dict[int, list[str]]]:
-    """An interrupted sweep can reuse the contest IDs of any completed team."""
-    scratch: Path | None = None
+    """Resume only the requested teams, using their exact filenames within this season."""
+    if root is None:
+        return None, {}
+    scratch = Path(root) / league / ".discover" / str(season)
     checkpointed: dict[int, list[str]] = {}
-    if root is not None:
-        scratch = Path(root) / league / ".discover" / str(season)
-        if scratch.is_dir():
-            for f in scratch.glob("*.json"):
-                try:
-                    checkpointed[int(f.stem)] = json.loads(f.read_text())
-                except (ValueError, json.JSONDecodeError):
-                    continue
-        if checkpointed:
-            already = sum(1 for t in ids if t in checkpointed)
-            logger.info(
-                "resuming discovery: %d/%d team pages already checkpointed",
-                already,
-                len(ids),
-            )
-
+    if scratch.is_dir():
+        for team_id in dict.fromkeys(ids):
+            path = scratch / f"{team_id}.json"
+            if path.is_file():
+                contests = _checkpoint_ids(path, league, season, team_id)
+                if contests is None:
+                    logger.warning("Invalid discovery checkpoint for team_id=%s, retrying", team_id)
+                else:
+                    checkpointed[team_id] = contests
+    if checkpointed:
+        logger.info("resuming discovery: %d/%d team pages already checkpointed", len(checkpointed), len(ids))
     return scratch, checkpointed
 
 
-def _save_contests(scratch: Path | None, team_id: int, contests: list[str]) -> None:
+def _save_contests(scratch: Path | None, team_id: int, contests: list[str], league: str, season: int) -> None:
     if scratch is not None:
-        scratch.mkdir(parents=True, exist_ok=True)
-        (scratch / f"{team_id}.json").write_text(json.dumps(contests))
+        data = {"league": league, "season": season, "team_id": team_id, "contest_ids": contests}
+        with atomic_output(scratch / f"{team_id}.json") as tmp:
+            tmp.write_text(json.dumps(data), encoding="utf-8")
 
 
 def _saved_contests(
@@ -207,7 +225,7 @@ def _saved_contests(
     if cached is None:
         return checkpointed.get(team_id)
     contests = _contest_ids_from_html(cached, team_id, league, season, root)
-    _save_contests(scratch, team_id, contests)
+    _save_contests(scratch, team_id, contests, league, season)
     return contests
 
 
@@ -243,7 +261,7 @@ def _sweep_contests(ids: list[int], fn: FetchFn, league: str, season: int, root:
             continue
         consecutive = 0
         contest_ids.update(got)
-        _save_contests(scratch, team_id, got)
+        _save_contests(scratch, team_id, got, league, season)
     if skipped:
         logger.warning(
             "discovery finished with %d/%d teams skipped: %s%s",
@@ -291,8 +309,10 @@ def discover_season(
             parquet`` (columns ``contest_id``, ``season``, ``captured``), and
             checkpoint each swept team page to ``{root}/{league}/.discover/
             {season}/{team_id}.json`` so an aborted sweep RESUMES instead of
-            restarting (disk-is-checkpoint, same pattern as capture). Delete
-            that directory to force a from-scratch re-sweep of the season.
+            restarting. New checkpoints record league, season and team ID.
+            Legacy ID lists have no embedded identity, so their exact path
+            is the only available source of team and season information.
+            Invalid checkpoints are retried unless saved HTML can be parsed.
 
             It ALSO persists the schedules dataset tree from the very same
             fetch -- ``{root}/{league}/schedules/html/{season}/{team_id}.html``

@@ -92,3 +92,30 @@ def test_team_name_strips_record_and_trailing_junk() -> None:
     assert df.get_column("team_name").unique().to_list() == ["A&M-Corpus Christi Islanders"]
     ro = parse_ncaa_team_roster(_rd("mba_roster_614839"), team_id="614839")
     assert ro.get_column("team_name").unique().to_list() == ["A&M-Corpus Christi Islanders"]
+
+
+def test_roster_short_rows_only_keep_aligned_identity():
+    from copy import copy
+
+    from bs4 import BeautifulSoup
+
+    html = _rd("mba_roster_614839")
+    original = parse_ncaa_team_roster(html)
+    soup = BeautifulSoup(html, "html.parser")
+    table = soup.select_one("table[id^=rosters_form_players_]")
+    rows = table.find_all("tr")
+    # Remove one trailing cell, one before the name, and one after the
+    # name. The last row gains an extra cell from the same table.
+    rows[1].find_all("td")[-1].decompose()
+    rows[2].find_all("td")[0].decompose()
+    rows[3].find_all("td")[4].decompose()
+    rows[4].append(copy(rows[5].find_all("td")[-1]))
+    parsed = parse_ncaa_team_roster(str(soup))
+    assert parsed.columns == list(TEAM_ROSTER_SCHEMA)
+    assert parsed.height == original.height - 2
+    assert parsed.slice(2).equals(original.slice(4))
+    for actual, source in [(0, 0), (1, 2)]:
+        for key in ("jersey", "player_name", "player_id", "games_started"):
+            assert parsed[key][actual] == original[key][source]
+        assert parsed["high_school"][actual] is None
+        assert parsed["player_class"][actual] is None

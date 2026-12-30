@@ -29,6 +29,7 @@ from typing import Any
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._parser_common import _with_parent_fields
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _object_rows
 from sportsdataverse.soccer._frames import as_output, as_tables, rows_to_frame
@@ -307,12 +308,14 @@ def parse_nwsl_lineups(
             for k, v in block.items()
             if k not in ("fielded", "benched", "staff") and not isinstance(v, (list, dict))
         }
-        teams.append({"matchId": match_id, "side": side, **scalars})
-        keys = {"matchId": match_id, "side": side, "teamId": block.get("teamId")}
+        context = {"matchId": match_id, "side": side}
+        teams.append(_with_parent_fields(context, scalars))
+        keys = {**context, "teamId": block.get("teamId")}
         for selection in ("fielded", "benched"):
-            for person in _object_rows(block.get(selection), f"parse_nwsl_lineups: {side}.{selection}") or []:
-                players.append({**keys, "selection": selection, **person})
-        for person in _object_rows(block.get("staff"), f"parse_nwsl_lineups: {side}.staff") or []:
-            staff.append({**keys, **person})
+            people = _object_rows(block.get(selection), f"parse_nwsl_lineups: {side}.{selection}")
+            role = {**keys, "selection": selection}
+            players.extend(_with_parent_fields(role, person) for person in people or [])
+        coaches = _object_rows(block.get("staff"), f"parse_nwsl_lineups: {side}.staff")
+        staff.extend(_with_parent_fields(keys, person) for person in coaches or [])
     out = {"teams": rows_to_frame(teams), "players": rows_to_frame(players), "staff": rows_to_frame(staff)}
     return as_tables(out, return_as_pandas=return_as_pandas)

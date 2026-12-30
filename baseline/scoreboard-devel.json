@@ -53,7 +53,7 @@
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
     "lint_likely_bugs": {
-      "value": 67,
+      "value": 57,
       "better": "lower",
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
@@ -68,12 +68,12 @@
       "label": "Unnecessary statements and calls (ruff PIE)"
     },
     "lint_performance_patterns": {
-      "value": 113,
+      "value": 100,
       "better": "lower",
       "label": "Slow loop patterns (ruff PERF)"
     },
     "lint_ruff_specific": {
-      "value": 609,
+      "value": 608,
       "better": "lower",
       "label": "Ruff-specific correctness and style rules (ruff RUF, without RUF100)"
     },

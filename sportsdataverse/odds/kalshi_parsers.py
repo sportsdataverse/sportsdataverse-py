@@ -34,6 +34,7 @@ malformed payload, snake_cased columns.
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
@@ -56,13 +57,27 @@ _BOOK_KEY = "orderbook_fp"
 _BOOK_SIDES = {"yes_dollars": "yes", "no_dollars": "no"}
 
 
+def _is_amount(cell: Any) -> bool:
+    """Check fixed-point text without rounding. The quote reader checks price bounds."""
+    if isinstance(cell, str):
+        return re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", cell) is not None
+    return type(cell) is int or (isinstance(cell, float) and math.isfinite(cell))
+
+
+def _is_level(level: Any) -> bool:
+    """The first two cells must both contain a fixed-point amount. Ignore trailing metadata."""
+    return isinstance(level, (list, tuple)) and len(level) >= 2 and _is_amount(level[0]) and _is_amount(level[1])
+
+
 def _book_rows(book: dict[str, Any]) -> list[dict[str, Any]]:
-    """One row per price level: side, price, size -- prices stay strings."""
+    """Omit malformed sides and levels without rounding or sorting valid quotes."""
     rows: list[dict[str, Any]] = []
     for key, side in _BOOK_SIDES.items():
-        for level in book.get(key) or []:
-            if isinstance(level, (list, tuple)) and len(level) >= 2:
-                rows.append({"side": side, "price": str(level[0]), "size": str(level[1])})
+        levels = book.get(key)
+        if isinstance(levels, (list, tuple)):
+            rows.extend(
+                {"side": side, "price": str(level[0]), "size": str(level[1])} for level in levels if _is_level(level)
+            )
     return rows
 
 

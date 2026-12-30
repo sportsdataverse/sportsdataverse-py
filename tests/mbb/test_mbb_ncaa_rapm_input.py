@@ -543,3 +543,31 @@ def test_captured_indiana_game_time_spelling() -> None:
     assert expand_xwalk_aliases(xwalk, observed).equals(xwalk)
     resolved = expand_xwalk_aliases(xwalk, observed, name_changes=changes)
     assert resolved.slice(xwalk.height).rows() == [("Indiana", "PHOENIX.STOTJIN", "5239065")]
+
+
+def test_consecutive_roster_links_reconcile_transfers_and_unlinked_rows(caplog):
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "fixtures/mbb_player_value/rosters_2025_2026.parquet"
+    roster = pl.read_parquet(path).rename({"height_in": "ht_inches", "team_id": "team"})
+    linked = build_person_keys(roster)
+    assert linked["player_id"].equals(roster["player_id"])
+    people = linked.group_by("person_id").agg(
+        pl.col("season").n_unique().alias("seasons"), pl.col("team").n_unique().alias("teams")
+    )
+    across = people.filter(pl.col("seasons") == 2)
+    assert linked.height == 25_494
+    assert across.height == 9_303
+    assert people.height - across.height == 6_885
+    transfers = across.filter(pl.col("teams") > 1).sort("person_id")
+    assert transfers.height == 20
+
+    pair = linked.filter(pl.col("person_id") == transfers["person_id"][0]).sort("season")
+    for invalid in (None, "9" * 5_000):
+        damaged = pair.with_columns(
+            pl.when(pl.col("season") == "2026").then(pl.lit(invalid)).otherwise(pl.col("season")).alias("season")
+        )
+        separate = build_person_keys(damaged.select(roster.columns))
+        assert separate.height == pair.height
+        assert separate["person_id"].n_unique() == 2
+    assert "without linking across seasons" in caplog.text

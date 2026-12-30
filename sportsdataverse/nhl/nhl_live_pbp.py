@@ -275,7 +275,7 @@ def _play_row(game: _Game, play: Mapping[str, Any]) -> Row:
         "shot_type": details.get("shotType"),
         "sort_order": play.get("sortOrder"),
     }
-    for i, (player, role) in enumerate(zip(ids, roles), start=1):
+    for i, (player, role) in enumerate(zip(ids, roles, strict=True), start=1):
         row |= {
             f"event_player_{i}_id": player,
             f"event_player_{i}_name": game.names.get(player or 0),

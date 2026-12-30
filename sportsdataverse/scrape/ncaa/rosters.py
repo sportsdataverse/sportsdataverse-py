@@ -45,9 +45,10 @@ import polars as pl
 # The roster parser is league-agnostic (sdv-py's mbb schedule module reuses this
 # exact function); only the (team, season) -> id crosswalk is league-specific,
 # and ncaa_datasets owns that two-entry mapping plus the tree writers.
+from ._storage import atomic_output
 from .datasets import TEAM_ID_CROSSWALKS as _TEAM_ID_CROSSWALKS
 from .datasets import persist_roster, read_html
-from sportsdataverse.errors import AssetFetchError, NoDataError
+from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
 from sportsdataverse.mbb.mbb_coach_seasons import parse_ncaa_team_coach
 from sportsdataverse.mbb.mbb_ncaa_schedule import parse_ncaa_bb_team_roster
 
@@ -79,12 +80,16 @@ def _default_fetch_fn(
 def _fetch_roster(fn: Callable[[str], str], team_id: int) -> tuple[str | None, bool]:
     """``(page, missing)``: the roster page, or None after ``_TEAM_TRIES`` failed fetches.
 
-    ``missing`` is True for a 404, which is not retried and -- as in the capture stage --
+    ``missing`` is True for an unposted page or a 404, which is not retried and -- as in the capture stage --
     is not a step toward the ban-suspect abort: the host answered.
     """
+    path = f"teams/{team_id}/roster"
     for _ in range(_TEAM_TRIES):
         try:
-            return fn(f"teams/{team_id}/roster"), False
+            return fn(path), False
+        except NotAvailableYetError:
+            logger.info("team_id=%s roster not posted yet -- skipped", team_id)
+            return None, True
         except NoDataError:
             logger.warning("team_id=%s has no roster page (HTTP 404) -- skipped", team_id)
             return None, True
@@ -133,7 +138,8 @@ def _write_team_payload(
         "captured_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "players": df.to_dicts(),
     }
-    dest.write_text(json.dumps(payload), encoding="utf-8")
+    with atomic_output(dest) as tmp:
+        tmp.write_text(json.dumps(payload), encoding="utf-8")
     logger.info(
         "team_id=%s (%s): %d players%s",
         team_id,
@@ -143,13 +149,30 @@ def _write_team_payload(
     )
 
 
-def _saved_roster(dest: Path, refresh_before: dt.date | None) -> tuple[dict[str, Any], bool]:
-    """Load the prior payload only for refreshes and report whether it can be reused."""
+def _roster_matches(payload: object, league: str, season: int, team_id: int) -> bool:
+    """Older payloads may omit identity fields or use text IDs. Reject explicit conflicts."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("players"), list):
+        return False
+    expected = {"league": league, "season": season, "team_id": team_id}
+    return all(str(payload.get(k, v)) == str(v) for k, v in expected.items())
+
+
+def _saved_roster(
+    dest: Path, refresh_before: dt.date | None, league: str, season: int, team_id: int
+) -> tuple[dict[str, Any], bool]:
+    """A partial write from an older sweep cannot stand in for a completed roster."""
     if not dest.exists():
         return {}, False
+    try:
+        payload = json.loads(dest.read_text(encoding="utf-8"))
+    except ValueError:
+        logger.warning("Unreadable roster for team_id=%s, retrying", dest.stem)
+        return {}, False
+    if not _roster_matches(payload, league, season, team_id):
+        logger.warning("Invalid roster for team_id=%s, retrying", dest.stem)
+        return {}, False
     if refresh_before is None:
-        return {}, True
-    payload: dict[str, Any] = json.loads(dest.read_text(encoding="utf-8"))
+        return payload, True
     captured_on = _captured_on(payload)
     return payload, captured_on is not None and captured_on >= refresh_before
 
@@ -194,7 +217,7 @@ def capture_rosters(
     failed: list[int] = []
     for team_id, team_name in pairs:
         dest = out_dir / f"{team_id}.json"
-        payload, current = _saved_roster(dest, refresh_before)
+        payload, current = _saved_roster(dest, refresh_before, league, season, team_id)
         if current:
             # Captured already. Seasons captured BEFORE the rosters tree existed
             # have no html to re-parse; ncaa_datasets.rebuild_missing seeds their

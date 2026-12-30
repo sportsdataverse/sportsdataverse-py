@@ -36,7 +36,7 @@ from typing import Any
 
 import polars as pl
 
-from sportsdataverse.validation.box_reconcile import evaluate_box
+from sportsdataverse.validation.box_reconcile import _by_team, _section, _tid, evaluate_box
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _SAMPLE_N = 5
@@ -1608,13 +1608,7 @@ def _box_play_totals(df: pl.DataFrame, league: str) -> pl.DataFrame:
 
 
 def _advanced_team_rows(box: dict[str, Any] | None) -> dict[int, dict[str, Any]]:
-    adv = {}
-    for row in (box or {}).get("team") or []:
-        try:
-            adv[int(row.get("pos_team"))] = row
-        except (TypeError, ValueError):
-            continue
-    return adv
+    return _by_team(_section(box, "team") or [], "pos_team")
 
 
 def _espn_passing_and_rush_attempts(e: dict[str, int | None], league: str, sacks: int) -> tuple[int | None, int | None]:
@@ -1832,12 +1826,7 @@ def _aggregations(
     out: list[RuleResult | None] = []
     team_box = (box or {}).get("team") or []
     if team_box and _has(df, "pos_team", "EPA", "scrimmage_play"):
-        rows = {}
-        for r in team_box:
-            try:
-                rows[int(r["pos_team"])] = r
-            except (KeyError, TypeError, ValueError):
-                continue
+        rows = _advanced_team_rows(box)
         live = (
             df.filter(_t("scrimmage_play"))
             .group_by("pos_team")
@@ -1846,10 +1835,7 @@ def _aggregations(
         bad = []
         matched = 0
         for row in live.iter_rows(named=True):
-            try:
-                tid = int(row["pos_team"])
-            except (TypeError, ValueError):
-                tid = None
+            tid = _tid(row["pos_team"])
             want = rows.get(tid, {}).get("EPA_overall_off") if tid is not None else None
             if want is None:
                 # a renamed box key or a float-origin id ("194.0") used to read as a clean

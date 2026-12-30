@@ -568,3 +568,23 @@ def test_runtime_checks_the_tournament_before_sending(transport):
 def test_runtime_lets_an_omitted_season_through_unchecked(transport):
     transport["queue"] = [_Resp(200, [{"id": 1, "season": 2027}])]
     assert R._get(f"{HOST}/schedule", {"season": None})[0]["season"] == 2027
+
+
+@pytest.mark.parametrize(
+    "route, expected",
+    [
+        ("games/2026/1", {"season": 2026, "game_id": 1}),
+        ("games/stats/2026/1", {"season": 2026, "game_id": 1}),
+        ("shotmap/2026/1", {"season": 2026, "game_id": 1}),
+        ("players/info/21870028/games/2026", {"player_id": 21870028, "season": 2026}),
+        ("standings", {"season": 2026}),
+        ("games", {}),
+        ("players/info/21870028", {}),
+        ("games/stats/2026", {}),
+        ("unknown/games/2026/1", {}),
+        ("unknown/standings", {}),
+    ],
+)
+def test_replay_keys_are_bound_to_their_routes(route, expected):
+    for suffix in ("", "/", "/?lang=fi"):
+        assert R._request_of(f"{HOST}/{route}{suffix}", {"season": 2026}) == expected

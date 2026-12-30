@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
+import pytest
+
+from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_AGE_CENTER
 
 from sportsdataverse.nba.nba_darko import (
     AgingCurve,
@@ -211,3 +216,38 @@ def test_darko_live_smoke() -> None:
         "projected_rating",
         "projected_sd",
     }
+
+
+def test_aging_windows_keep_recorded_cohorts_aligned():
+    root = Path(__file__).parents[1] / "fixtures" / "bb_box_prior_v2"
+    # age_c == 0 also represents an unknown age imputed at the center.
+    raw = pl.read_parquet(root / "nba_panel_2022_2023.parquet").filter(pl.col("age_c") != 0)
+    panel = raw.select("player_id", "season", rating="o_target")
+    ages = raw.select("player_id", "season", age=pl.col("age_c") * 10 + BOX_PRIOR_AGE_CENTER)
+    first = raw.filter(pl.col("season") == 2022)
+    second = raw.filter(pl.col("season") == 2023)
+    pairs = first.join(second, on="player_id")
+    assert pairs.height == 375
+    means = (
+        pairs.group_by(age=(pl.col("age_c") * 10 + BOX_PRIOR_AGE_CENTER).round().cast(pl.Int64))
+        .agg(delta=(pl.col("o_target_right") - pl.col("o_target")).mean())
+        .sort("age")
+    )
+    keys, deltas = means["age"].to_list(), means["delta"].to_list()
+    assert len(keys) == 19
+    for width in (1, 3, 5, 21):
+        curve = fit_aging_curve(panel, ages, smooth=width)
+        assert list(curve.delta_by_age) == keys
+        for i, age in enumerate(keys):
+            lo, hi = max(0, i - width // 2), i + width // 2 + 1
+            expected = deltas[i] if width > len(keys) else sum(deltas[lo:hi]) / width
+            assert curve.delta(age) == pytest.approx(expected, abs=1e-11)
+
+    player = pairs["player_id"][0]
+    single = panel.filter(pl.col("player_id") == player)
+    assert len(fit_aging_curve(single, ages).delta_by_age) == 1
+    assert fit_aging_curve(single, ages) == fit_aging_curve(single, ages, smooth=1)
+    assert fit_aging_curve(single.head(1), ages).delta_by_age == {}
+    for invalid in (0, -1, 2, True, 1.5):
+        with pytest.raises(ValueError, match="positive odd"):
+            fit_aging_curve(panel, ages, smooth=invalid)

@@ -1266,7 +1266,7 @@ Synthesize a cross-season `person_id` for roster rows.
 
 **Returns**
 
-The input columns plus `player_key` and a `Utf8` `person_id` that is stable across seasons and teams. `player_id` is preserved -- the synthetic key ADDS to the provider's id, never replaces it.
+The input columns plus `player_key` and a `Utf8` `person_id` that is stable across seasons and teams. `player_id` is preserved -- the synthetic key ADDS to the provider's id, never replaces it. Rows without a four-digit season or a player key stay in the output but do not participate in cross-season matching.
 
 | col_name | type | description |
 |---|---|---|

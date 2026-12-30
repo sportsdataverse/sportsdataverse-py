@@ -63,6 +63,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.baseball.college_run_expectancy import (
+    _run_values,
     college_baseball_re24,
     college_baseball_state,
     college_baseball_wpa,
@@ -241,3 +242,19 @@ def test_run_expectancy_never_negative_synthetic_multi_game():
     matrix = college_baseball_re24(league="college_baseball", state=state)
     assert matrix.height <= 24
     assert matrix["run_expectancy"].min() >= 0.0
+
+
+@pytest.mark.parametrize("league", _LEAGUES)
+def test_run_values_align_through_every_inning_boundary(league):
+    state, matrix, spec = _fitted(league)
+    values = _run_values(state.reverse(), matrix)
+    assert values["play_seq"].to_list() == sorted(state["play_seq"].to_list())
+    halves = values.partition_by("game_id", "inning", "half")
+    assert len(halves) == spec["n_halves"]
+    for half in halves:
+        assert half["re_after"].to_list() == [*half["re_before"].to_list()[1:], 0.0]
+        assert half["run_value"].sum() == pytest.approx(half["runs_on_play"].sum() - half["re_before"][0])
+
+    for broken in (pl.concat([state, state.head(1)]), state.with_columns(pl.lit(None).alias("play_seq"))):
+        with pytest.raises(ValueError, match="present and unique"):
+            _run_values(broken, matrix)

@@ -1031,3 +1031,99 @@ def test_optional_tab_requires_decoded_html_before_persistence(tmp_path):
     with pytest.raises(SystemExit, match="expected HTML text"):
         capture.capture_contests(["5722355"], 2025, league="mbb", root=tmp_path, fetcher=fetcher)
     assert not bundle_path(tmp_path, "mbb", "2025", "5722355").exists()
+
+
+@pytest.mark.parametrize("failure", [NoDataError, AssetFetchError, NotAvailableYetError])
+def test_roster_outage_is_retryable_and_cannot_publish_progress(tmp_path, failure):
+    from unittest.mock import Mock
+
+    fetch = Mock(side_effect=failure("unavailable"))
+    options = dict(league="mbb", root=tmp_path, team_ids=[ILLINOIS], fetch_fn=fetch)
+    assert rosters.capture_rosters(2026, **options) == (0, 0, 1)
+    assert fetch.call_count == (3 if failure is AssetFetchError else 1)
+    assert not list(tmp_path.rglob("*.json"))
+    fetch.side_effect = None
+    fetch.return_value = ROSTER_JUL
+    assert rosters.capture_rosters(2026, **options) == (1, 0, 0)
+    assert rosters.capture_rosters(2026, **options) == (0, 1, 0)
+    dest = tmp_path / f"mbb/team_rosters/2026/{ILLINOIS}.json"
+    complete = json.loads(dest.read_text(encoding="utf-8"))
+    assert len(complete["players"]) == 14
+    dest.write_text(json.dumps(complete)[:-1], encoding="utf-8")
+    fetch.side_effect = AssertionError("should reparse committed HTML")
+    assert rosters.capture_rosters(2026, **options) == (1, 0, 0)
+    assert json.loads(dest.read_text(encoding="utf-8"))["players"] == complete["players"]
+
+
+def test_roster_interrupted_before_publish_keeps_last_complete_payload(tmp_path, monkeypatch):
+    from sportsdataverse.scrape.ncaa import _storage
+
+    dest = _saved_roster(tmp_path, "2026-07-13T02:24:03")["payload"]
+    original = dest.read_bytes()
+
+    def stop(tmp, path):
+        assert path == dest
+        assert len(json.loads(tmp.read_text(encoding="utf-8"))["players"]) == 14
+        raise OSError("interrupted")
+
+    monkeypatch.setattr(_storage, "publish", stop)
+    with pytest.raises(OSError, match="interrupted"):
+        rosters._write_team_payload(dest, ROSTER_AUG, ILLINOIS, None, season=2026, league="mbb")
+    assert dest.read_bytes() == original
+    assert list(dest.parent.iterdir()) == [dest]
+
+
+def test_discovery_rejects_stale_or_malformed_checkpoints_and_reuses_legacy_ids(tmp_path):
+    from unittest.mock import Mock
+
+    html = (FIX / "bigballr/html/team_609554.html").read_text(encoding="utf-8")
+    ids = discover._contest_ids_from_html(html, ILLINOIS, "mbb", 2026, None)
+    assert ids
+    fetch = Mock(return_value=html)
+    options = dict(league="mbb", team_ids=[ILLINOIS], fetch_fn=fetch)
+    clean = discover.discover_season(2026, **options)
+    scratch = tmp_path / "mbb/.discover/2026"
+    scratch.mkdir(parents=True)
+    saved = scratch / f"{ILLINOIS}.json"
+    saved.write_text(json.dumps(ids), encoding="utf-8")
+    fetch.reset_mock()
+    fetch.side_effect = AssertionError("should resume without fetching")
+    assert discover.discover_season(2026, root=tmp_path, **options).equals(clean)
+    discover._save_contests(scratch, ILLINOIS, ids, "mbb", 2026)
+    checkpoint = json.loads(saved.read_text(encoding="utf-8"))
+    assert discover.discover_season(2026, root=tmp_path, **options).equals(clean)
+    fetch.assert_not_called()
+    for invalid in (
+        ids[0],
+        [int(ids[0])],
+        [None],
+        [""],
+        [ids[0] + ".json"],
+        [ids[0], False],
+        {**checkpoint, "season": 2026.0},
+        {**checkpoint, "team_id": float(ILLINOIS)},
+        {**checkpoint, "season": 2025},
+        {**checkpoint, "league": "wbb"},
+        {**checkpoint, "team_id": 592003},
+        {**checkpoint, "contest_ids": [None]},
+    ):
+        saved.write_text(json.dumps(invalid), encoding="utf-8")
+        assert discover._discovery_checkpoints(tmp_path, "mbb", 2026, [ILLINOIS])[1] == {}
+    # Shard retry gets a 404. A final unsharded sweep must still retry that team.
+    fetch.side_effect = NoDataError("HTTP 404")
+    assert discover.discover_season(2026, root=tmp_path, shard=(0, 2), write_master=False, **options).is_empty()
+    fetch.side_effect = None
+    assert discover.discover_season(2026, root=tmp_path, **options).equals(clean)
+    assert fetch.call_count == 2
+    assert json.loads(saved.read_text(encoding="utf-8")) == checkpoint
+
+
+def test_saved_roster_rejects_conflicting_identity_and_accepts_legacy_payload(tmp_path):
+    dest = _saved_roster(tmp_path, "2026-07-13T02:24:03")["payload"]
+    data = json.loads(dest.read_text(encoding="utf-8"))
+    for field, wrong in (("league", "wbb"), ("team_id", 592003), ("season", 2025), ("season", 2026.0)):
+        dest.write_text(json.dumps({**data, field: wrong}), encoding="utf-8")
+        assert rosters._saved_roster(dest, None, "mbb", 2026, ILLINOIS) == ({}, False)
+    legacy = {"players": data["players"], "team_id": str(ILLINOIS)}
+    dest.write_text(json.dumps(legacy), encoding="utf-8")
+    assert rosters._saved_roster(dest, None, "mbb", 2026, ILLINOIS) == (legacy, True)

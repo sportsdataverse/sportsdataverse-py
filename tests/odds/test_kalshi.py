@@ -110,3 +110,27 @@ def test_cursor_is_a_caller_parameter():
     for short in ("events", "markets", "trades"):
         ep = next(e for e in doc["endpoints"] if e["short"] == short)
         assert "cursor" in {p["name"] for p in ep["extra_params"]}, short
+
+
+def test_orderbook_keeps_fixed_point_text_and_omits_broken_pairs():
+    from sportsdataverse.odds.kalshi_parsers import parse_kalshi
+
+    raw = load("markets__ticker__orderbook")
+    book = raw["orderbook_fp"]
+    expected = [(side, p, s) for side in ("yes", "no") for p, s in book[f"{side}_dollars"]]
+    pair = book["yes_dollars"][0]
+    book["yes_dollars"][1:1] = [pair[:1], [pair[0], None], [False, pair[1]], [pair, pair]]
+    assert parse_kalshi(raw).select("side", "price", "size").rows() == expected
+    book["yes_dollars"] = len(book["yes_dollars"])
+    assert parse_kalshi(raw).select("side", "price", "size").rows() == [row for row in expected if row[0] == "no"]
+    book["no_dollars"].clear()
+    assert parse_kalshi(raw).is_empty()
+
+
+def test_out_of_range_price_still_reaches_the_quote_guard():
+    from sportsdataverse.odds.kalshi_book import kalshi_book_quotes
+
+    raw = load("markets__ticker__orderbook")
+    raw["orderbook_fp"]["yes_dollars"][0][0] = "-" + raw["orderbook_fp"]["yes_dollars"][0][0]
+    with pytest.raises(ValueError, match="dollars"):
+        kalshi_book_quotes(raw)

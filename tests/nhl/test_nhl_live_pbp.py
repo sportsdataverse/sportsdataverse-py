@@ -395,3 +395,34 @@ def test_native_id_pandas_shift_nulls_and_payload_precedence() -> None:
     assert str(got["source_event_id"].dtype) == "Int64"
     assert got["source_event_id"].isna().equals(got["event_type"] == "CHANGE")
     assert set(got["source_event_id"].dropna()) == {play["eventId"] for play in raw["plays"]}
+
+
+@pytest.mark.parametrize("game_id", GAMES)
+def test_player_slots_follow_the_event_and_roster(game_id):
+    from sportsdataverse.nhl.nhl_live_pbp import _Game, _play_row
+
+    fields = {
+        "goal": [("scoringPlayerId", "Scorer"), ("assist1PlayerId", "Assist"), ("assist2PlayerId", "Assist")],
+        "penalty": [
+            ("committedByPlayerId", "PenaltyOn"),
+            ("drawnByPlayerId", "DrewBy"),
+            ("servedByPlayerId", "ServedBy"),
+        ],
+        "blocked-shot": [("shootingPlayerId", "Shooter"), ("blockingPlayerId", "Blocker")],
+    }
+    payload = _canon(game_id)["pbp"]
+    game = _Game(payload)
+    roster = {spot["playerId"] for spot in payload["rosterSpots"]}
+    checked = 0
+    for play in payload["plays"]:
+        if play["typeDescKey"] not in fields:
+            continue
+        row = _play_row(game, play)
+        for slot, (field, label) in enumerate(fields[play["typeDescKey"]], 1):
+            player_id = play["details"].get(field)
+            assert row[f"event_player_{slot}_id"] == player_id
+            if player_id is not None:
+                checked += 1
+                assert player_id in roster
+                assert row[f"event_player_{slot}_type"] == label
+    assert checked > 0

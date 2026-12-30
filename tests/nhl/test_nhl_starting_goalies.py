@@ -152,7 +152,7 @@ def test_inputs_of_a_captured_team(box, inputs):
                 continue
             assert r["s10"] == pytest.approx(starters[i - 10 : i].count(p) / 10)
             assert r["last"] == (starters[i - 1] == p)
-            seen = [d for d, s in zip(dates[:i], starters[:i]) if s == p]
+            seen = [d for d, s in zip(dates[:i], starters[:i], strict=True) if s == p]
             assert r["rest"] == min((dates[i] - seen[-1]).days, 30)
             assert r["starts7"] == sum((dates[i] - d).days <= 7 for d in seen)
             assert r["played_yesterday"] == ((dates[i] - dates[i - 1]).days == 1)
@@ -299,3 +299,26 @@ def test_report_changes_and_conflicting_selections(goalies):
     baseline = nhl_projected_starters(game, snapshots.clear(), as_of=change)
     assert baseline.height == 2 and baseline["starter_source"].unique().to_list() == ["model"]
     assert conflict.equals(baseline)
+
+
+def test_recent_share_uses_the_latest_forty_starts(box):
+    from sportsdataverse.nhl.nhl_starting_goalies import _recent_share
+
+    starters = (
+        box.filter(
+            (pl.col("team_abbrev") == "EDM")
+            & pl.col("starter")
+            & pl.col("game_id").cast(pl.String).str.starts_with("2023")
+        )
+        .sort("game_date", "game_id")["player_id"]
+        .to_list()
+    )
+    assert len(starters) > 40
+    for n in (0, 1, 12, 39, 40, 41, len(starters)):
+        history = starters[:n]
+        # Index from the oldest game in the window, independently of the implementation.
+        weights = [0.88 ** (n - 1 - i) for i in range(max(0, n - 40), n)]
+        for player in set(starters):
+            credit = sum(w for w, starter in zip(weights, history[-40:], strict=True) if player == starter)
+            expected = credit / sum(weights) if n else 0.0
+            assert _recent_share(history, player) == pytest.approx(expected, abs=1e-14)

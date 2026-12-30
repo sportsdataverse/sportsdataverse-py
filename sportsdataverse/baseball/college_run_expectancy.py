@@ -377,6 +377,9 @@ def college_baseball_re24(
 
 def _run_values(state: pl.DataFrame, matrix: pl.DataFrame) -> pl.DataFrame:
     """Compute changes in expected runs without crossing half-inning boundaries."""
+    keys = state.select("game_id", "play_seq")
+    if any(keys.null_count().row(0)) or keys.is_duplicated().any():
+        raise ValueError("Each game_id and play_seq pair must be present and unique")
     ordered = state.sort(["game_id", "play_seq"]).with_columns(
         (pl.col("runs_after") - pl.col("runs_before")).alias("runs_on_play")
     )
@@ -399,10 +402,10 @@ def _run_values(state: pl.DataFrame, matrix: pl.DataFrame) -> pl.DataFrame:
             and nxt["inning"] == r["inning"]
             and nxt["half"] == r["half"]
         ):
-            re_after.append(_re(nxt["base_state"], nxt["outs"]))
+            re_after.append(re_before[i + 1])
         else:
             re_after.append(0.0)
-    run_val = [ra - rb + r["runs_on_play"] for ra, rb, r in zip(re_after, re_before, rows)]
+    run_val = [ra - rb + r["runs_on_play"] for ra, rb, r in zip(re_after, re_before, rows, strict=True)]
 
     return ordered.with_columns(
         pl.Series("re_before", re_before, dtype=pl.Float64),

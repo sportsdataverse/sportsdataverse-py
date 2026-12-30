@@ -320,3 +320,18 @@ def test_paging_is_caller_supplied_not_followed():
     assert "offset" in {p["name"] for p in by_short["gamma_markets"]["extra_params"]}
     assert "next_cursor" in {p["name"] for p in by_short["clob_markets"]["extra_params"]}
     assert {"limit", "offset", "active", "closed"} <= {p["name"] for p in by_short["us_markets"]["extra_params"]}
+
+
+@pytest.mark.parametrize("key, side", [("bids", "bid"), ("asks", "ask")])
+def test_single_side_levels_cannot_relabel_the_book(key, side):
+    from sportsdataverse.odds.polymarket_parsers import parse_polymarket
+
+    book = load("clob__book")
+    book.pop("asks" if key == "bids" else "bids")
+    # A level repeating a parent field must not change the instrument, timestamp or side.
+    book[key][0].update(market=None, asset_id=None, timestamp=None, side=None)
+    levels = parse_polymarket(book)
+    assert levels.select("market", "asset_id", "timestamp", "side", "price", "size").rows() == [
+        (book["market"], book["asset_id"], book["timestamp"], side, level["price"], level["size"])
+        for level in book[key]
+    ]
