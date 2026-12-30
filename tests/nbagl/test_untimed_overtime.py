@@ -301,10 +301,14 @@ def test_a_fourth_quarter_without_a_clock_keeps_its_plays_possessions_and_lineup
 def test_clutch_time_is_unknown_in_a_fourth_quarter_without_a_clock() -> None:
     timed, blind = _enhanced("2022500047"), _without_fourth_quarter_clock("2022500047")
     known, unknown = (v3_possession_context(e, build_possessions(e)) for e in (timed, blind))
-    both = pl.DataFrame({"period": known["period"], "known": known["is_clutch"], "unknown": unknown["is_clutch"]})
+    lead = (pl.col("score_home").cast(pl.Int64, strict=False) - pl.col("score_away").cast(pl.Int64, strict=False)).abs()
+    both = blind.select("period", close=lead.forward_fill().shift(1).fill_null(0) <= 5).with_columns(
+        known=known["is_clutch"], unknown=unknown["is_clutch"]
+    )
     fourth = both.filter(period=4)
-    assert fourth["unknown"].null_count() > fourth["known"].sum() > 0
-    assert fourth.filter(pl.col("unknown").is_not_null())["known"].sum() == 0  # False: the score was not close
+    assert fourth["known"].any()
+    assert 0 < fourth["close"].sum() < fourth.height
+    assert fourth["unknown"].to_list() == [None if close else False for close in fourth["close"]]
     rest = both.filter(pl.col("period") != 4)
     assert rest["known"].to_list() == rest["unknown"].to_list()
     late = blind.filter(pl.col("period") > 1)  # a frame without the first quarter, which tells quarters from halves
