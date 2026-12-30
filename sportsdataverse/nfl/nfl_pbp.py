@@ -120,6 +120,7 @@ from sportsdataverse.nfl.ep_wp import (
     _espn_wp_features,
     _load_model as _ep_wp_load_model,
     _models_strict,
+    _newest_play,
     _next_play,
     _wp_dead_penalty,
     _wp_placeholder,
@@ -8676,13 +8677,14 @@ class NFLPlayProcess:
         # or fumble return -- that read as the scorer at its own 1 trailing by the lead it
         # had just taken. State the margin for the end team there, so the touchdown ends
         # where every other touchdown does: the scorer's board with the TD counted, about
-        # to try. calculate_wpa hands this value to the try row.
+        # to try. calculate_wpa hands this value to the try row. The newest play of a game in
+        # progress needs it too: no later play is there to hand it a board (see _newest_play).
         X_wp_end = _espn_wp_features(
             play_df.with_columns(
                 pl.when(
-                    ((pl.col("scoringPlay") == True) | (pl.col("td_play") == True)).and_(  # noqa: E712
-                        pl.col("start.pos_team.id") != pl.col("end.pos_team.id")
-                    ),
+                    (
+                        (pl.col("scoringPlay") == True) | (pl.col("td_play") == True) | _newest_play(play_df)  # noqa: E712
+                    ).and_(pl.col("start.pos_team.id") != pl.col("end.pos_team.id")),
                 )
                 .then(-pl.col("end.pos_score_diff"))
                 .otherwise(pl.col("end.pos_score_diff"))

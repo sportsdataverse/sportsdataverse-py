@@ -2588,6 +2588,18 @@ def _wp_placeholder(df: pl.DataFrame) -> pl.Expr:
     return (kind.fill_null("Unknown") == "Unknown") & label.fill_null(False)
 
 
+def _newest_play(df: pl.DataFrame) -> pl.Expr:
+    """The newest live play of a game in progress: no later play has started to hand it a board.
+
+    When it changed possession its end state has to stand on its own: the end team's view with
+    the end team's margin (``NFLPlayProcess.__process_wpa``), restated for the team that started
+    the play (:func:`calculate_wpa`). A completed game has none.
+    """
+    stop = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False) | _wp_placeholder(df)
+    later = _next_play(pl.lit(True), stop)
+    return ~pl.col("status_type_completed").eq(True).fill_null(False) & ~stop & later.is_null()
+
+
 def _wp_dead_penalty(stop: pl.Expr, following: tuple[str, ...] | list[str]) -> pl.Expr:
     # A run of dead-ball penalties can separate a TD from its try or the
     # try from its kickoff. Keep live penalty rows elsewhere.
@@ -2951,6 +2963,10 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
             .then(next_wb)
             .when(chain & (team != next_team))
             .then(1 - next_wb)
+            # Live, with no later play: the end view is the other team's after a turnover, a punt or
+            # a return, scored with that team's margin. The start team's is the complement.
+            .when(_newest_play(df) & (team != pl.col("end.pos_team.id")))
+            .then(1 - model_end)
             .otherwise(model_end),
         )
         .with_columns(
