@@ -231,3 +231,11 @@ def test_real_dunks_threes_stats_parses():
     df = load_dunks_threes_stats(sorted(files)[-1])
     assert df.height > 50
     assert df.select(pl.col("ewins").is_between(-5, 40).all()).item()
+
+
+def test_darko_rejects_an_embedded_sign_instead_of_fusing_scores(tmp_path):
+    source = (FIXTURES / "darko_dpm_sample.csv").read_text(encoding="utf-8-sig")
+    path = tmp_path / "darko.csv"
+    path.write_text(source.replace(",+7,", ",1+7,", 1), encoding="utf-8-sig")
+    with pytest.raises(ValueError, match="1[+]7"):
+        load_darko_dpm(str(path))

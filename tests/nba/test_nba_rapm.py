@@ -373,3 +373,12 @@ def test_alphas_is_deprecated_and_keeps_the_old_rule():
 def test_penalty_must_be_positive():
     with pytest.raises(ValueError, match="must be positive"):
         nba_rapm(_wnba(2024), alpha=0.0)
+
+
+def test_design_columns_are_stable_when_possession_order_changes():
+    rows = _game_poss(GAMES[0])
+    x, y, players = build_rapm_design(rows)
+    rev_x, rev_y, rev_players = build_rapm_design(rows.reverse())
+    assert players and players == rev_players == sorted(set(players))
+    assert (rev_x != x[::-1]).nnz == 0
+    np.testing.assert_array_equal(rev_y, y[::-1])

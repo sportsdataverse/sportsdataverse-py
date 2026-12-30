@@ -504,3 +504,13 @@ def test_mbb_game_rosters_uses_whole_event_ids_in_both_path_segments(monkeypatch
     with pytest.raises(ValueError, match="game_id"):
         read(game_id=game_id + 0.5, raw=True)
     assert len(calls) == 1
+
+
+def test_duplicate_nba_competitor_stops_before_fetching_rosters(monkeypatch):
+    body = _payload("event_competitors", "nba")
+    body["items"].append(body["items"][0])
+    url = re.sub(r"/competitors/.*", "/competitors", body["items"][0]["$ref"])
+    calls = _serve(monkeypatch, {_key(url): body})
+    with pytest.raises(ValueError, match="Duplicate ESPN NBA competitor"):
+        _mod("nba").espn_nba_game_rosters(game_id=401584793)
+    assert len(calls) == 1

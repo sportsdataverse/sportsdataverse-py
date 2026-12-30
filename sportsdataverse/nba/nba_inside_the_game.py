@@ -51,7 +51,7 @@ __all__ = [
 NBA_GAME_REPORT_FIRST_SEASON = 2027
 
 _URL = "https://www.nba.com/inside-the-game/blueprint/{gid}{suffix}"
-_NEXT_DATA_RE = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
+_NEXT_DATA_RE = re.compile(r"""<script\b[^>]*?\sid\s*=\s*["']__NEXT_DATA__["'][^>]*>(.*?)</script\s*>""", re.DOTALL)
 _RETRYABLE_STATUSES = frozenset({408, 429, 500, 502, 503, 504})
 _SIDES = ("home", "away")
 # Module-level reference so tests can monkeypatch it without touching the real `time` module.
