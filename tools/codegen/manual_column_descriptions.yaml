@@ -63494,7 +63494,7 @@ nfl_player_moves:
   in_espn: 'True when ESPN''s feed has the move.'
   in_yahoo: 'True when Yahoo''s feed has the move.'
   move: 'Kind of move, from the list above.'
-  player_name: 'Player''s name.'
+  player_name: 'Name as Yahoo gives it, else as ESPN''s entry does.'
   position: 'Position as the feed gives it.'
   team_id: 'ESPN id of the club that made the move; of a trade or claim, the new club. Null if unclear.'
   transaction_date: 'Day of the move; ESPN''s where both feeds have it.'

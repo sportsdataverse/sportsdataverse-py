@@ -500,7 +500,7 @@ def nfl_player_moves(
             |move                  |string  |Kind of move, from the list above.                                        |
             |team_id               |integer |ESPN id of the club that made the move; of a trade or claim, the new club. Null if unclear.|
             |from_team_id          |integer |ESPN id of the club a traded or claimed player left, where a feed names it.|
-            |player_name           |string  |Player's name.                                                            |
+            |player_name           |string  |Name as Yahoo gives it, else as ESPN's entry does.                        |
             |position              |string  |Position as the feed gives it.                                            |
             |gsis_id               |string  |nflverse player id; null when the name fits no player or several.         |
             |yahoo_player_id       |string  |Yahoo player id (Yahoo only).                                             |
