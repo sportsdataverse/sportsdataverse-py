@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import logging
+from decimal import Decimal, InvalidOperation
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -319,12 +320,68 @@ def main(argv: list[str] | None = None) -> int:
     return int(bool(counts))
 
 
+def _weekly_identity(rows: pl.DataFrame, keys: list[str], stem: str) -> None:
+    """Validate the scheduled audit grain before trusting row counts or joining keys."""
+    if any(rows.schema[field] != pl.String for field in ("kind", "stat", "official", "rebuilt")):
+        raise ValueError(f"invalid finding field type for {stem}")
+    identity_kinds = ["invalid_official_key", "invalid_rebuilt_key"]
+    known = [
+        *identity_kinds,
+        "duplicate_official_key",
+        "duplicate_rebuilt_key",
+        "missing_rebuilt_row",
+        "missing_official_row",
+        "unreported_rebuilt",
+        "unreported_official",
+        "invalid_count",
+        "difference",
+    ]
+    if rows.filter(~c("kind").is_in(known)).height:
+        raise ValueError(f"unknown finding kind for {stem}")
+    invalid = _bad_key(keys, rows)
+    if rows.filter(invalid != c("kind").is_in(identity_kinds)).height:
+        raise ValueError(f"inconsistent key finding for {stem}")
+
+
+def _weekly_values(rows: pl.DataFrame, stem: str) -> None:
+    """Reject contradictions in measured values, keeping unreported counts separate from zeros."""
+    measured = c("kind").is_in(["unreported_rebuilt", "unreported_official", "difference", "invalid_count"])
+    if rows.filter(measured & (c("stat").is_null() | (c("stat").str.strip_chars() == ""))).height:
+        raise ValueError(f"missing detail statistic for {stem}")
+    if rows.filter(~measured & pl.any_horizontal(c("stat", "official", "rebuilt").is_not_null())).height:
+        raise ValueError(f"unknown detail statistic or value on a key finding for {stem}")
+    invalid = (
+        ((c("kind") == "unreported_rebuilt") & (c("rebuilt").is_not_null() | c("official").is_null()))
+        | ((c("kind") == "unreported_official") & c("official").is_not_null())
+        | ((c("kind") == "invalid_count") & c("official").is_null() & c("rebuilt").is_null())
+    )
+    if rows.filter(invalid).height:
+        raise ValueError(f"inconsistent missing value for {stem}")
+    # Detail files serialize whole-valued floating counts as strings too.
+    pairs = rows.filter(c("kind") == "difference").select("official", "rebuilt").unique()
+    for pair in pairs.iter_rows():
+        try:
+            left, right = map(Decimal, pair)
+        except (TypeError, InvalidOperation) as exc:
+            raise ValueError(f"invalid difference for {stem}") from exc
+        if (
+            any(not x.is_finite() or x != x.to_integral_value() or not -(2**63) <= x < 2**63 for x in (left, right))
+            or left == right
+        ):
+            raise ValueError(f"invalid difference for {stem}")
+
+
 def verified_detail(
     summary: dict, data: bytes, level: str, stem: str, *, legacy: bool = False
 ) -> tuple[pl.DataFrame, dict[str, int]]:
     """Compare the detail file and its summary before reporting an apparent zero."""
     keys = ["game_id", "team_id"] + (["player_id"] if level == "player" else [])
-    rows = pl.read_parquet(io.BytesIO(data), columns=[*keys, "kind", "stat", "official", "rebuilt"])
+    if level not in ("team", "player"):
+        raise ValueError("unsupported weekly level")
+    raw = pl.read_parquet(io.BytesIO(data))
+    rows = raw.select(*keys, "kind", "stat", "official", "rebuilt")
+    if len(raw.columns) != len(rows.columns):
+        raise ValueError(f"wrong finding grain for {stem}")
     if not isinstance(summary, dict) or "error" in summary or not isinstance(summary.get("counts"), dict):
         raise ValueError(f"missing counts for {stem}")
     if (not legacy or "sha256" in summary) and summary.get("sha256") != hashlib.sha256(data).hexdigest():
@@ -336,6 +393,8 @@ def verified_detail(
         raise ValueError(f"both sources empty for {stem}")
     if any(not isinstance(kind, str) or not kind.strip() for kind in rows["kind"].unique()):
         raise ValueError(f"missing finding kind for {stem}")
+    _weekly_identity(rows, keys, stem)
+    _weekly_values(rows, stem)
     observed = dict(rows.group_by("kind").len().iter_rows())
     if observed != summary["counts"] or any(type(v) is not int for v in summary["counts"].values()):
         raise ValueError(f"row counts differ for {stem}")

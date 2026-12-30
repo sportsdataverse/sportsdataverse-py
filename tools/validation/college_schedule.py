@@ -101,6 +101,25 @@ def _corroborate(home: dict, away: dict, listings: dict[str, list[dict]], season
     return "venue_conflict" if home.get("is_neutral") != away.get("is_neutral") else None
 
 
+def _dependencies(missing: dict[str, list[str]], blocked: dict[str, set[str]]) -> dict:
+    """Report prerequisites for investigation, without assuming any restored game link."""
+    by_game: dict[str, list[str]] = defaultdict(list)
+    for team, games in missing.items():
+        for game in set(games):
+            by_game[game].append(team)
+    single: dict[str, list[str]] = defaultdict(list)
+    paired: dict[str, list[str]] = defaultdict(list)
+    other = {}
+    for game, teams in sorted(by_game.items()):
+        if game in blocked:
+            other[game] = {"missing": sorted(teams), "unresolved": sorted(blocked[game])}
+        elif len(teams) == 1:
+            single[teams[0]].append(game)
+        else:
+            paired[",".join(sorted(teams))].append(game)
+    return {"one_school": dict(single), "school_pairs": dict(paired), "other_blockers": other}
+
+
 def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame, schedule: pl.DataFrame) -> dict:
     for frame in (teams, schedule):
         if set(frame["season"].cast(pl.String)) != {str(season)} or set(frame["league"]) != {league}:
@@ -119,6 +138,7 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
             listings[school].append(row)
     missing: dict[str, list[str]] = defaultdict(list)
     conflicts, unknown, cancellations, bad_games = set(), set(), [], []
+    blocked: dict[str, set[str]] = defaultdict(set)
     sources = {}
     disputed = {}
     candidates: dict[tuple[str, str, dt.date], list[str]] = defaultdict(list)
@@ -134,12 +154,14 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
         for team in (a, b):
             if team not in expected:
                 unknown.add(team)
+                blocked[game].add(team)
                 continue
             pair = (listed.get(team, "absent"), scheduled.get(team, "absent"))
             if pair == ("absent", "absent"):
                 missing[team].append(game)
             elif pair != ("matched", "matched"):
                 conflicts.add(team)
+                blocked[game].add(team)
                 sources[team] = {"teams": pair[0], "schedules": pair[1]}
         if a not in expected or b not in expected:
             continue
@@ -162,6 +184,7 @@ def _evidence(league: str, season: int, lost: pl.DataFrame, teams: pl.DataFrame,
         "missing_schools": [
             {"espn": team, "ncaa": expected[team], "games": sorted(games)} for team, games in sorted(missing.items())
         ],
+        "school_dependencies": _dependencies(missing, blocked),
         "affected_games": len({game for games in missing.values() for game in games}),
         "school_sources": dict(sorted(sources.items())),
         "disputed_cancellations": dict(sorted(disputed.items())),
