@@ -141,7 +141,7 @@ def game_regulation_periods(
         return int(own)
     if lg == "mbb":
         return 2
-    if lg == "nba" or season is None or math.isnan(season):
+    if lg == "nba" or season is None or (isinstance(season, Real) and math.isnan(season)):
         return 4
     return 2 if int(season) < _QUARTERS_FROM[lg] else 4
 

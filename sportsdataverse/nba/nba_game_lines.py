@@ -509,7 +509,8 @@ def wp_variants(
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     lg = _resolve_league(league, None)
-    market = None if market_home_prob is None or math.isnan(market_home_prob) else float(market_home_prob)
+    probability = float(market_home_prob) if market_home_prob is not None else math.nan
+    market = None if math.isnan(probability) else probability
     if market is not None and not 0.0 <= market <= 1.0:
         raise ValueError(f"market_home_prob must be in [0, 1]; got {market_home_prob!r}")
     keep = [c for c in ("game_id", "game_play_number") if c in pbp.columns]
