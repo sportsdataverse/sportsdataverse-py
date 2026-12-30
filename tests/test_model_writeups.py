@@ -7,6 +7,7 @@ line no longer matches, and the page has to be brought up to date in the same pu
 from __future__ import annotations
 
 import functools
+import importlib
 import json
 import re
 from collections.abc import Iterator
@@ -30,6 +31,10 @@ WRITE_UPS = (
     "current-player-impact",
     "mlb-player-value",
     "pwhl-live-win-probability",
+    "nba-shot-making",
+    "nba-chance-of-playing",
+    "college-blended-rating",
+    "minor-league-hockey-xg",
 )
 
 #: A WNBA tip-off: no score, all 40 minutes left, the away team's play.
@@ -350,12 +355,113 @@ def _pwhl_live_win_probability() -> Iterator[str]:
     yield f"fitted on {model['n_games']:,} NHL games from {first} to {last}"
 
 
+def _ledger(league: str, model: str) -> dict[str, Any]:
+    rows = [
+        r for r in _read("tools/models/model_ledger.json")["models"] if (r["league"], r["model"]) == (league, model)
+    ]
+    assert len(rows) == 1
+    return rows[0]
+
+
+def _nba_shot_making() -> Iterator[str]:
+    nba, wnba = (_read(f"tools/models/nba_shot_value/shot_make_{lg}_holdout.json") for lg in ("nba", "wnba"))
+    scored = {year: s for year, s in nba["seasons"].items() if s["split"] != "monitor"}
+    assert list(scored) == [str(y) for y in range(2019, 2027)]
+    for year, s in scored.items():
+        table, model, gain = s["zone_served"]["log_loss"], s["model"]["log_loss"], s["vs_zone_served"]
+        level = f"{100 * s['model']['large_bias']:+.1f} points"
+        yield _row(year, f"{s['shots']:,}", f"{table:.3f}", f"{model:.3f}", f"{gain['rel_log_loss']:.1%}", level)
+        assert gain["d_log_loss_lo"] > 0.018, "the page says the range never came near zero"
+    limit = nba["gates"]["max_large_bias"]
+    assert limit == 0.01
+    assert [y for y, s in scored.items() if abs(s["model"]["large_bias"]) > limit] == ["2019", "2021", "2023"]
+    yield "It missed in 2019, 2021 and 2023"
+    assert (nba["shipped"]["train_seasons"], nba["shipped"]["holdout_season"]) == ([2023, 2024, 2025], 2026)
+    yield "fitted on 2023 to 2025"
+    band = {k: v["rel_log_loss"] for k, v in scored["2026"]["vs_zone_served_by_band"].items()}
+    yield f"took {band['rim 0-3 ft']:.1%} off the error on shots from 0 to 3 feet, {band['2PA 4+ ft']:.1%} on longer twos"
+    assert band["3PA"] == 0
+    failed = {gate.split(":")[0].split()[-1] for gate in wnba["failed_gates"]}
+    assert failed == {"2016", "2017", "2018", "2019", "2020", "2022"}
+    yield "failed there in 2016 to 2020 and in 2022, mostly on level"
+
+
+def _nba_chance_of_playing() -> Iterator[str]:
+    entry = _ledger("nba", "play_chance")
+    model, guess = re.findall(r"0\.\d{4}", entry["lifecycle_note"])[:2]
+    yield _row("Share of the last ten games", guess)
+    yield _row("**Model**", model)
+    assert 0.18 < 1 - float(model) / float(guess) < 0.21, "the overview says a fifth"
+    yield "400 small decision trees on 23 inputs, fitted on the 2022 to 2024 regular seasons"
+    assert "400 boosted trees on 23 as-of inputs" in entry["rationale"]
+    assert (entry["trained_seasons"], entry["holdout_seasons"]) == ([2022, 2024], [2025, 2026])
+    module = " ".join((ROOT / "sportsdataverse/nba/nba_projected_box.py").read_text(encoding="utf-8").split())
+    found = re.search(r"from the 10 AM ET report .*? Brier score (0\.\d+) / (0\.\d+)", module)
+    assert found is not None
+    early, late = found.groups()
+    yield f"the Brier score was {early}, against {late} from the last one (2027 season to December 23)"
+
+
+def _college_blended_rating() -> Iterator[str]:
+    men, women = (_read(f"tools/models/cbb_blended_rating/result_{g}.json") for g in ("mens", "womens"))
+    for label, rival in {
+        "Box score alone": "box_only",
+        "On-court results alone": "on_court_only",
+        "Team ratings alone": "team_only",
+        "Its own start, before the update": "starting_values_only",
+    }.items():
+        cells = []
+        for r in (men, women):
+            pooled = r["against"][rival]["pooled"]
+            lower = f"{-pooled['difference']:.2f} ({-pooled['high']:.2f} to {-pooled['low']:.2f})"
+            cells += [lower, f"{r['against'][rival]['seasons_won']} of {len(r['seasons'])}"]
+        yield _row(label, *cells)
+    games = [r["against"]["box_only"]["pooled"]["games"] for r in (men, women)]
+    yield f"The men's test had {games[0]:,} games and the women's {games[1]:,}"
+    error = [r["error"]["blend"]["per_possession"] for r in (men, women)]
+    yield f"about {error[0]:,.0f} for the men and {error[1]:,.0f} for the women"
+    later = {k: [r["next_season_mean"][k] for r in (men, women)] for k in ("blend", "box_only", "on_court_only")}
+    yield f"was {later['blend'][0]:.2f} for the men and {later['blend'][1]:.2f} for the women"
+    yield f"against {later['box_only'][0]:.2f} and {later['box_only'][1]:.2f} for the box score alone"
+    yield f"and {later['on_court_only'][0]:.2f} and {later['on_court_only'][1]:.2f} for this season's on-court results"
+    miss = [[r["error"][k]["game_margin_mae"] for k in ("blend", "box_only", "team_only")] for r in (men, women)]
+    yield f"is {miss[0][0]:.2f} points for the men, against {miss[0][1]:.2f} for the box score alone and {miss[0][2]:.2f} for"
+    yield f"For the women it is {miss[1][0]:.2f} against {miss[1][1]:.2f} and {miss[1][2]:.2f}"
+    newest = [-r["newest_season"]["box_only"]["difference"] for r in (men, women)]
+    yield f"In 2026 it beat the box score alone by {newest[0]:.1f} (men) and {newest[1]:.1f} (women)"
+
+
+def _minor_league_hockey_xg() -> Iterator[str]:
+    entry = _ledger("hockeytech", "shot_xg")
+    note, metric = entry["lifecycle_note"], entry["primary_metric"]
+    gain = {
+        lg: (float(g), float(s)) for lg, g, s in re.findall(r"(AHL|OHL|QMJHL) -(0\.\d+) \((?:SE )?(0\.\d+)\)", note)
+    }
+    gain["ECHL"] = (-entry["adoption_margin"], float(re.search(r"ECHL, SE (0\.\d+)", metric)[1]))  # type: ignore[index]
+    auc = dict(zip(("AHL", "OHL", "QMJHL", "ECHL"), re.findall(r"0\.\d{4}(?!\d)", note.split("AUC")[1]), strict=True))
+    for lg, (mean, se) in gain.items():
+        yield _row(lg, f"{mean:.5f} ({se:.5f})", f"{float(auc[lg]):.3f}")
+    assert 9 <= min(mean / se for mean, se in gain.values()) < 10
+    yield "It won by at least nine"
+    model = importlib.import_module("sportsdataverse.hockeytech._shot_model")
+    yield f"**Penalty shots** get {model.PENALTY_SHOT_XG} each, the share that went in over two seasons (93 of 347)"
+    assert model.PENALTY_SHOT_XG == round(93 / 347, 3)
+    yield f"late in a game get {model.EMPTY_NET_XG}"
+    card = _read("sportsdataverse/hockeytech/models/hockeytech_xg.card.json")
+    assert (card["gate_training_seasons"], card["gate_holdout_season"]) == ([2025], 2026)
+    assert card["training_seasons"] == [2025, 2026]
+
+
 LINES = {
     "basketball-live-win-probability": _live_win_probability,
     "possession-value": _possession_value,
     "current-player-impact": _current_impact,
     "mlb-player-value": _mlb_player_value,
     "pwhl-live-win-probability": _pwhl_live_win_probability,
+    "nba-shot-making": _nba_shot_making,
+    "nba-chance-of-playing": _nba_chance_of_playing,
+    "college-blended-rating": _college_blended_rating,
+    "minor-league-hockey-xg": _minor_league_hockey_xg,
 }
 
 

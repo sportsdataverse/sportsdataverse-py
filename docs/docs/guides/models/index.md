@@ -17,6 +17,10 @@ model that failed its own test gets a page too, and the page says so.
 | [Current player impact](./current-player-impact.md) | `load_nba_current_impact`, `load_wnba_current_impact` | Better than a season-to-date rating, most of all early in a season |
 | [MLB player value](./mlb-player-value.md) | `mlb_player_value` | Failed: a club's run difference predicts its next season better |
 | [PWHL live win probability](./pwhl-live-win-probability.md) | `pwhl_in_game_win_prob` | The NHL's model, unchanged, was as good as anything fitted on the PWHL |
+| [NBA shot making](./nba-shot-making.md) | `add_shot_make_prob`, `nba_shot_value` | 3% to 4% better than a zone table every season, nearly all of it at the rim |
+| [NBA chance of playing](./nba-chance-of-playing.md) | `nba_projected_box` | A fifth less error than the share of recent games played |
+| [College player rating](./college-blended-rating.md) | `load_ncaa_mbb_blended_rating`, `load_ncaa_wbb_blended_rating` | Better than the box score or on-court results alone, by a little |
+| [Minor-league hockey expected goals](./minor-league-hockey-xg.md) | `ahl_shot_value` and three more | Better than distance and angle in all four leagues |
 | [NHL player projections](../../architecture/nhl-player-projections.md) | `nhl_player_projection` | Better than last season's rate at every rate projected |
 | [Soccer team expected goals](../../architecture/soccer-team-xg.md) | `soccer_team_xg` | A count of shots, close enough to use over several matches |
 
