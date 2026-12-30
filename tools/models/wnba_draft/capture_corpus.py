@@ -58,7 +58,7 @@ MAX_WORKERS = 6
 CHECKPOINT_EVERY = 100  # write a resumable partial parquet this often
 
 _rotator_lock = threading.Lock()
-_rotator: "ProxyRotator | None" = None
+_rotator: ProxyRotator | None = None
 
 
 def _proxy_url() -> str:
@@ -88,7 +88,7 @@ def capture_draft_history() -> pl.DataFrame:
     raise RuntimeError("wnba_stats_drafthistory returned empty after retries (even via proxy)")
 
 
-def _fetch_one(pid: str) -> "pl.DataFrame | None":
+def _fetch_one(pid: str) -> pl.DataFrame | None:
     for attempt in range(RETRY_ATTEMPTS):
         try:
             career = wnba_stats_playercareerstats(player_id=pid, proxy_url=_proxy_url())
@@ -104,7 +104,7 @@ def _fetch_one(pid: str) -> "pl.DataFrame | None":
     return None
 
 
-def capture_season_stats(player_ids: list[str], *, resume_path: "str | None" = None) -> pl.DataFrame:
+def capture_season_stats(player_ids: list[str], *, resume_path: str | None = None) -> pl.DataFrame:
     frames: list[pl.DataFrame] = []
     done_ids: set[str] = set()
     if resume_path:

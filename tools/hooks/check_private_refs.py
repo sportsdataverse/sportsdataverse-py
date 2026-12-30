@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, List
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -24,7 +24,7 @@ PRIVATE = re.compile(rb"(?i)sdv[-_]internal[-_]refs|claude[-_ ]?cowork|endpoints
 ALLOWED = {"tests/codegen/test_docs_polish.py"}
 
 
-def scan(paths: Iterable[str], root: Path = ROOT) -> List[str]:
+def scan(paths: Iterable[str], root: Path = ROOT) -> list[str]:
     """``path:line: match`` for every hit in the given repo-relative paths (binary and missing files skipped)."""
     hits = []
     for rel in paths:
@@ -43,7 +43,7 @@ def scan(paths: Iterable[str], root: Path = ROOT) -> List[str]:
     return hits
 
 
-def main(argv: List[str]) -> int:
+def main(argv: list[str]) -> int:
     hits = scan(argv)
     if hits:
         print("state the fact or a public source instead:\n" + "\n".join(hits))

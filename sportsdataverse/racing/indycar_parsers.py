@@ -119,6 +119,15 @@ def parse_indycar_sessions(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`SESSIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import indycar_sessions
+            from sportsdataverse.racing.indycar_parsers import parse_indycar_sessions
+
+            df = parse_indycar_sessions(indycar_sessions(return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**session, "season": year.get("Year"), "event_id": event.get("EventID"), "event_name": event.get("EventName")}
@@ -140,6 +149,15 @@ def parse_indycar_session_results(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`SESSION_RESULTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import indycar_session_results
+            from sportsdataverse.racing.indycar_parsers import parse_indycar_session_results
+
+            df = parse_indycar_session_results(indycar_session_results(session_id=6732, return_parsed=False))
+            print(df.shape)
     """
     head = raw if isinstance(raw, dict) else {}
     session = {
@@ -162,6 +180,15 @@ def parse_indycar_drivers(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`DRIVERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import indycar_drivers
+            from sportsdataverse.racing.indycar_parsers import parse_indycar_drivers
+
+            df = parse_indycar_drivers(indycar_drivers(season=2026, return_parsed=False))
+            print(df.shape)
     """
     rows = [{**driver, **request_of(raw)} for driver in nodes(raw)]
     return table(rows, DRIVERS, return_as_pandas)
@@ -178,6 +205,15 @@ def parse_indycar_standings(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`STANDINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import indycar_standings
+            from sportsdataverse.racing.indycar_parsers import parse_indycar_standings
+
+            df = parse_indycar_standings(indycar_standings(season=2026, return_parsed=False))
+            print(df.shape)
     """
     season = raw.get("Year") if isinstance(raw, dict) else None
     rows = [{**driver, "season": season} for driver in nodes(raw, "DriverList")]
@@ -193,6 +229,15 @@ def parse_indycar_race_points(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
     Returns:
         A frame with :data:`RACE_POINTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import indycar_race_points
+            from sportsdataverse.racing.indycar_parsers import parse_indycar_race_points
+
+            df = parse_indycar_race_points(indycar_race_points(season=2026, return_parsed=False))
+            print(df.shape)
     """
     season = raw.get("Year") if isinstance(raw, dict) else None
     rows = [
@@ -219,5 +264,14 @@ def parse_indycar_race_winners(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`RACE_WINNERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.racing import indycar_race_winners
+            from sportsdataverse.racing.indycar_parsers import parse_indycar_race_winners
+
+            df = parse_indycar_race_winners(indycar_race_winners(season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw), RACE_WINNERS, return_as_pandas)

@@ -38,7 +38,7 @@ def test_format_guard_silent_on_supported_page() -> None:
         warnings.simplefilter("error", UnsupportedPageFormatWarning)
         got = parse_ncaa_bb_team_schedule(html, "609554")  # type: ignore[arg-type]
     assert got.height > 0
-    assert got["home"].null_count() < got.height  # the str id still resolves the team name
+    assert got["home"].null_count() == got["away"].null_count() == 0  # the str id still names the team's own side
 
 
 def test_format_guard_silent_on_2016_basketball_team_page() -> None:
@@ -50,5 +50,5 @@ def test_format_guard_silent_on_2016_basketball_team_page() -> None:
     contest_ids = set(re.findall(r"contests/(\d+)/box_score", html))
     assert got.height == len(contest_ids) == 31
     assert set(got["game_id"].to_list()) == contest_ids
-    assert got["home"].null_count() < got.height
+    assert got["home"].null_count() == got["away"].null_count() == 0
     assert got["game_date"].str.slice(6).is_in(["2015", "2016"]).all()

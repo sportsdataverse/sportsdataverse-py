@@ -477,7 +477,7 @@ def nba_rapm_from_games(
         Full-season batch (meaningful estimates)::
 
             import polars as pl
-            from sportsdataverse.nba.nba_schedule import load_nba_schedule
+            from sportsdataverse.nba import load_nba_schedule
             schedule = load_nba_schedule(seasons=[2023])
             game_ids = schedule["game_id"].to_list()
             df = nba_rapm_from_games(game_ids)

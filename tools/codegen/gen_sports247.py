@@ -38,7 +38,7 @@ bytes — output depends solely on the curated tables above.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any
 
 import yaml
 
@@ -52,7 +52,7 @@ ENDPOINTS_PATH = ROOT / "tools/codegen/endpoints/sports247.yaml"
 SCHEMA_DIR = ROOT / "tools/codegen/schemas/native/sports247"
 
 # Static stem header (mirrors the committed endpoints/sports247.yaml).
-_STEM: Dict[str, Any] = {
+_STEM: dict[str, Any] = {
     "api": "sports247",
     "host": "https://ipa.247sports.com",
     "name_pattern": "sports247_{short}",
@@ -68,7 +68,7 @@ _STEM: Dict[str, Any] = {
 # Curated tables (see module docstring). Do not reorder existing entries — the
 # list order fixes the wrapper emission order in the generated module.
 # ---------------------------------------------------------------------------
-_GUEST_USABLE: Tuple[str, ...] = (
+_GUEST_USABLE: tuple[str, ...] = (
     "teams",
     "institution_rankings",
     "recruits",
@@ -83,7 +83,7 @@ _GUEST_USABLE: Tuple[str, ...] = (
     "positions",
 )
 
-_OVERRIDES: Dict[str, Dict[str, Any]] = {
+_OVERRIDES: dict[str, dict[str, Any]] = {
     "teams": {
         "summary": "247Sports RDB college team directory (teamId / institutionKey / conference) for a sport.",
         "path": "/rdb/v1/teams/",
@@ -294,7 +294,7 @@ _OVERRIDES: Dict[str, Dict[str, Any]] = {
 
 # Returns-schema column lists, mined from real captures. Descriptions live in
 # tools/codegen/manual_column_descriptions.yaml (schema-keyed), NEVER here.
-_SCHEMA_COLUMNS: Dict[str, List[Tuple[str, str]]] = {
+_SCHEMA_COLUMNS: dict[str, list[tuple[str, str]]] = {
     "teams": [
         ("name", "character"),
         ("team_id", "integer"),
@@ -566,10 +566,10 @@ def _dump_yaml(obj: Any) -> str:
     )
 
 
-def _endpoint_entry(short: str) -> Dict[str, Any]:
+def _endpoint_entry(short: str) -> dict[str, Any]:
     """Build one ordered endpoint dict: short, returns_schema, then curated body."""
     override = _OVERRIDES[short]
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "returns_schema": f"native/sports247/sports247_{short}",
     }
@@ -581,7 +581,7 @@ def _endpoint_entry(short: str) -> Dict[str, Any]:
     return entry
 
 
-def _schema_doc(short: str) -> Dict[str, Any]:
+def _schema_doc(short: str) -> dict[str, Any]:
     return {
         "schema": f"sports247_{short}",
         "kind": "dataframe",
@@ -597,7 +597,7 @@ def _spec_path(short: str) -> str:
     return path
 
 
-def _load_spec() -> Optional[Dict[str, Any]]:
+def _load_spec() -> dict[str, Any] | None:
     """Locate + load the RDB OpenAPI spec, or None if unavailable (never fatal)."""
     path = refs_root() / "247sports/recruit-database.openapi.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None

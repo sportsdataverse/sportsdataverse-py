@@ -28,7 +28,6 @@ import polars as pl
 
 from sportsdataverse.mbb.mbb_ncaa_rapm_league import DEFAULT_RIDGE_LAMBDA, solve_rapm_league, stack_seasons
 from sportsdataverse.mbb.mbb_player_value_constants import player_per100_features
-
 from tools.models.cbb_blended_rating.data import Season
 
 BPM = [
@@ -55,7 +54,7 @@ ON_COURT = {"mens": {"on_court_only": 0.5}, "womens": {"on_court_only": 0.5, "on
 class Constants:
     """Everything fitted. Frozen to JSON before a held-out season is opened."""
 
-    moments: "dict[str, tuple[float, float]]"
+    moments: dict[str, tuple[float, float]]
     box_minutes: float = 100.0  #: a player's box rates are pulled to average by minutes / (minutes + this)
     team_lambda: float = 1000.0
     team_carry: float = 0.0  #: a team starts the season at this share of last season's rating
@@ -63,11 +62,11 @@ class Constants:
     alpha: float = 1.0
     range_scale: float = 1.0
     #: ``ON_COURT`` for the league; not fitted.
-    on_court: "dict[str, float]" = field(default_factory=lambda: dict(ON_COURT["mens"]))
+    on_court: dict[str, float] = field(default_factory=lambda: dict(ON_COURT["mens"]))
     #: Per rating: the share of teammates' differences that carries over to the next season (point 4).
-    carry_over: "dict[str, float]" = field(default_factory=dict)
+    carry_over: dict[str, float] = field(default_factory=dict)
     starting: str = "P1"  #: the feature set the blend starts from; "P2" if P1 does not beat it
-    coef: "dict[str, list[float]]" = field(default_factory=dict)  #: per feature set, offense block then defense
+    coef: dict[str, list[float]] = field(default_factory=dict)  #: per feature set, offense block then defense
 
 
 @dataclass
@@ -96,13 +95,13 @@ def box_rates(box: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def box_moments(seasons: "list[Season]") -> "dict[str, tuple[float, float]]":
+def box_moments(seasons: list[Season]) -> dict[str, tuple[float, float]]:
     """Mean and spread of each box feature over player-seasons with real minutes."""
     rates = pl.concat([box_rates(s.box) for s in seasons]).filter(pl.col("minutes") >= MOMENT_MINUTES)
     return {c: (float(rates[c].mean()), max(float(rates[c].std()), 1e-9)) for c in BOX_FEATURES}
 
 
-def last_rating(history: "list[Rating]") -> pl.DataFrame:
+def last_rating(history: list[Rating]) -> pl.DataFrame:
     """Each person's most recent earlier rating; ``history`` is newest first. ``last_team_net`` is that team's."""
     parts = []
     for back, rating in enumerate(history):
@@ -124,7 +123,7 @@ def last_rating(history: "list[Rating]") -> pl.DataFrame:
     return pl.concat(parts).sort("_back", "person_id").unique("person_id", keep="first").drop("_back")
 
 
-def player_features(seen: Season, team: pl.DataFrame, history: "list[Rating]", k: Constants) -> pl.DataFrame:
+def player_features(seen: Season, team: pl.DataFrame, history: list[Rating], k: Constants) -> pl.DataFrame:
     """One row per person of the season with every feature, his group and his minutes so far.
 
     ``seen`` holds the games up to the cutoff, ``team`` the team ratings on them, ``history`` earlier seasons' final
@@ -155,7 +154,7 @@ def player_features(seen: Season, team: pl.DataFrame, history: "list[Rating]", k
         (pl.col("minutes") / (40.0 * pl.col("team_games").fill_null(1))).alias("share")
     )
 
-    def when(flag: pl.Expr, value: "pl.Expr | float", name: str) -> pl.Expr:
+    def when(flag: pl.Expr, value: pl.Expr | float, name: str) -> pl.Expr:
         return pl.when(flag).then(value).otherwise(0.0).cast(pl.Float64).fill_null(0.0).alias(name)
 
     fresh = ~known & pl.col("freshman")
@@ -175,7 +174,7 @@ def player_features(seen: Season, team: pl.DataFrame, history: "list[Rating]", k
     ).sort("person_id")  # fmt: skip
 
 
-def _against_team(features: pl.DataFrame, names: "list[str]") -> np.ndarray:
+def _against_team(features: pl.DataFrame, names: list[str]) -> np.ndarray:
     """Each feature minus its minutes-weighted mean over the player's team (plain mean if nobody has played)."""
     w = pl.when(pl.col("minutes").sum().over("team") > 0).then(pl.col("minutes")).otherwise(1.0)
     centered = features.select(
@@ -191,8 +190,8 @@ def _against_team(features: pl.DataFrame, names: "list[str]") -> np.ndarray:
 
 
 def team_rating(
-    stints: pl.DataFrame, k: Constants, last: "pl.DataFrame | None" = None
-) -> "tuple[pl.DataFrame, float, float]":
+    stints: pl.DataFrame, k: Constants, last: pl.DataFrame | None = None
+) -> tuple[pl.DataFrame, float, float]:
     """Opponent-adjusted team ratings from the same possessions: ``team, team_o, team_d``, the intercept, home court.
 
     A team is entered as five copies of itself, so the player solver fits a fifth of the team's rating per slot.
@@ -220,7 +219,7 @@ def team_rating(
     return out, info["intercept"], info["hca"]
 
 
-def starting_values(features: pl.DataFrame, names: "list[str]", coef: "list[float]") -> pl.DataFrame:
+def starting_values(features: pl.DataFrame, names: list[str], coef: list[float]) -> pl.DataFrame:
     """``player_id, orapm_prior, drapm_prior`` for every person in ``features``."""
     against = _against_team(features, names)
     beta: np.ndarray = np.asarray(coef, dtype=float).reshape(2, len(names))
@@ -292,7 +291,7 @@ def blend(
     return Rating(_with_team(players, seen.people, team), info["intercept"], info["hca"])
 
 
-def on_court_only(seen: Season, earlier: "list[Season]", team: pl.DataFrame, decay: float) -> Rating:
+def on_court_only(seen: Season, earlier: list[Season], team: pl.DataFrame, decay: float) -> Rating:
     """The published on-court rating's recipe on the games in ``seen``: three seasons, ``decay`` weight per year back.
 
     ``earlier`` is newest first. As published, a season without both earlier ones is fitted alone.
@@ -317,11 +316,11 @@ class Gram:
     xy: np.ndarray
 
 
-def _index(ids: pl.Series, order: "dict[str, int]") -> np.ndarray:
+def _index(ids: pl.Series, order: dict[str, int]) -> np.ndarray:
     return np.fromiter((order.get(p, -1) for p in ids.explode(empty_as_null=False).to_list()), np.int64).reshape(-1, 5)
 
 
-def gram(later: Season, features: pl.DataFrame, names: "list[str]", mu: float, hca: float) -> Gram:
+def gram(later: Season, features: pl.DataFrame, names: list[str], mu: float, hca: float) -> Gram:
     """Regress later stints, net of both teams' ratings, on the ten players' features against their teams."""
     order = {p: i for i, p in enumerate(features["person_id"].to_list())}
     against = _against_team(features, names)
@@ -339,7 +338,7 @@ def gram(later: Season, features: pl.DataFrame, names: "list[str]", mu: float, h
     return Gram((x * n[:, None]).T @ x, x.T @ (n * y))
 
 
-def ridge(grams: "list[Gram]", alpha: float) -> np.ndarray:
+def ridge(grams: list[Gram], alpha: float) -> np.ndarray:
     if not grams:
         raise ValueError("ridge requires at least one season")
     n = grams[0].xy.size
@@ -353,7 +352,7 @@ def ridge(grams: "list[Gram]", alpha: float) -> np.ndarray:
     return coefficients
 
 
-def held_out_gain(grams: "list[Gram]", alpha: float) -> float:
+def held_out_gain(grams: list[Gram], alpha: float) -> float:
     """Drop in squared error on each season from coefficients fitted on the others, summed. Higher is better."""
     gain = 0.0
     for i, g in enumerate(grams):

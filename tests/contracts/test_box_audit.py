@@ -807,3 +807,105 @@ def test_totals_require_every_term_and_use_exact_arithmetic(league):
     for rules in ([rule, rule], [[total, fg, total]], [[total, fg]]):
         with pytest.raises(ValueError):
             qa.audit(frame, frame, fields, sums=rules)
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba", "mbb", "wbb"])
+def test_schedule_and_team_rollups_share_only_intended_fields(league):
+    box = (
+        pl.read_parquet(FIX / f"{league}_player_box.parquet")
+        .filter(~pl.col("did_not_play"))
+        .rename({"athlete_id": "player_id"})
+    )
+    totals = pl.read_parquet(FIX / f"{league}_team_box.parquet").select(
+        "game_id", "team_id", points=pl.col("team_score")
+    )
+
+    def check(data, additive=None):
+        return qa.audit(
+            data,
+            box,
+            ["points", "team_score"],
+            player=True,
+            expected_keys=box,
+            expected=_finals(league, box),
+            team_totals=totals,
+            additive=additive if additive is not None else ["points"],
+            player_score="points",
+        )
+
+    assert check(box).is_empty()
+    damaged = box.slice(1)
+    issues = check(damaged)
+    assert issues.filter(pl.col("kind") == "unverified_rebuilt_final_sum").height == 1
+    assert not issues.filter(pl.col("kind") == "unverified_official_final_sum").height
+    scores = check(box.with_columns(points=pl.col("points") + 1))
+    assert scores.filter(pl.col("kind") == "rebuilt_final_sum_difference").height == totals.height
+    assert set(check(box.with_columns(team_score=pl.col("team_score") + 1))["kind"]) == {"difference"}
+    for invalid in ([], ["points", "points"], ["unknown"]):
+        with pytest.raises(ValueError, match="Additive"):
+            check(box, invalid)
+
+
+def test_reusable_box_rules_are_strict_and_reproducible(tmp_path, capsys):
+    frame = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    data = tmp_path / "sample.parquet"
+    frame.slice(1).write_parquet(data)
+    ref = tmp_path / "finals.parquet"
+    _finals("wbb", frame).write_parquet(ref)
+    rules = tmp_path / "rules.json"
+    rules.write_text(json.dumps(dict(stats=["team_score"], final_score="team_score", nonnegative=["team_score"])))
+    base = ["--rules", str(rules), "--official", str(data), "--rebuilt", str(data), "--expected", str(ref)]
+    out = tmp_path / "findings.parquet"
+    with pytest.raises(SystemExit):
+        qa.main([*base, "--player", "--out", str(out)])
+    assert not out.exists()
+    assert qa.main([*base, "--out", str(out)]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["rules_sha256"] == hashlib.sha256(rules.read_bytes()).hexdigest()
+    assert result["findings"] == {"missing_official_team": 1, "missing_rebuilt_team": 1}
+    for bad in ({"out": "x"}, {"one_team": 1}, {"sums": ["x"]}, {"stats": []}, {"at_most": [["fg", False]]}):
+        with pytest.raises(ValueError):
+            qa._profile(json.dumps({"stats": ["x"], **bad}).encode())
+    with pytest.raises(ValueError, match="Duplicate"):
+        qa._profile(b'{"stats":["x"],"stats":["y"]}')
+
+
+def test_suite_preserves_valid_evidence_and_invalid_precedence(tmp_path, capsys):
+    frame = pl.read_parquet(FIX / "wbb_team_box.parquet")
+    frame.write_parquet(tmp_path / "full.parquet")
+    frame.slice(1).write_parquet(tmp_path / "partial.parquet")
+    _finals("wbb", frame).write_parquet(tmp_path / "ref.parquet")
+    (tmp_path / "rules.json").write_text(json.dumps(dict(stats=["team_score"], final_score="team_score")))
+    good = dict(
+        name="full", official="full.parquet", rebuilt="full.parquet", expected="ref.parquet", rules="rules.json"
+    )
+    partial = dict(good, name="partial", rebuilt="partial.parquet")
+    manifest = tmp_path / "suite.json"
+
+    def run(jobs, name):
+        manifest.write_text(json.dumps(jobs))
+        return qa.main(["--suite", str(manifest), "--out", str(tmp_path / name)])
+
+    assert run([good], "clean") == 0
+    assert run([partial, good], "flagged") == 1
+    capsys.readouterr()
+    jobs = [
+        dict(good, name="missing", expected="missing.parquet"),
+        partial,
+        good,
+        dict(good, name="escape", official="../bad"),
+        dict(good, name="typo", expect="ref.parquet"),
+    ]
+    assert run(jobs, "mixed") == 2
+    summary = json.loads((tmp_path / "mixed/summary.json").read_text())
+    assert summary == json.loads(capsys.readouterr().out)
+    assert [j["status"] for j in summary["jobs"]] == ["invalid", "review", "clean", "invalid", "invalid"]
+    assert summary["jobs"][1]["findings"]["missing_rebuilt_team"] == 1
+    assert pl.read_parquet(tmp_path / "mixed/002.parquet").height > 0
+    assert pl.read_parquet(tmp_path / "mixed/003.parquet").is_empty()
+    with pytest.raises(SystemExit):
+        run([good], "mixed")
+    for bad in ([], [good, good], [dict(good, name=" ")]):
+        with pytest.raises(SystemExit):
+            run(bad, "bad")
+    assert not (tmp_path / "bad").exists()

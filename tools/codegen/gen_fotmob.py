@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -90,22 +90,22 @@ def _short_from_path(path: str) -> str:
     return "_".join(underscore(t) for t in tokens)
 
 
-def _capture_for(refs: Path, path: str) -> Optional[Path]:
+def _capture_for(refs: Path, path: str) -> Path | None:
     """The reference repo's slug rule (``tools/capture.py``): strip ``/`` + ``api/``, ``/`` -> ``__``."""
     candidate = refs / "captures" / (path.strip("/").replace("api/", "").replace("/", "__") + ".json")
     return candidate if candidate.exists() else None
 
 
-def _example_args(op: dict) -> Dict[str, str]:
+def _example_args(op: dict) -> dict[str, str]:
     return {underscore(prm["name"]): str(prm["example"]) for prm in op.get("parameters", []) if "example" in prm}
 
 
-def _endpoint_entry(spec: dict, path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(spec: dict, path: str, op: dict) -> dict[str, Any]:
     short = _short_from_path(path)
     path_names = {prm["name"] for prm in op.get("parameters", []) if prm.get("in") == "path"}
     assert not {"league", "sport"} & path_names, path
     assert set(_TOKEN.findall(path)) == path_names, path
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": _SUMMARIES.get(short) or op.get("summary") or f"GET {path}",
         # the renderer substitutes a token by the python argument of the same name
@@ -183,7 +183,7 @@ def main() -> None:
     for path, _op in ops:
         short = _short_from_path(path)
         capture = _capture_for(refs, path)
-        schema: Dict[str, Any] = {"schema": short, "kind": "dataframe"}
+        schema: dict[str, Any] = {"schema": short, "kind": "dataframe"}
         if capture is None:
             schema["unverified"] = f"no committed capture in the reference checkout's {STEM}/captures"
         schema["columns"] = columns_from_frame(parse_capture(capture, parse_fotmob), descriptions)

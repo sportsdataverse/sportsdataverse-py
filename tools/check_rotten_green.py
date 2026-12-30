@@ -21,8 +21,8 @@ from __future__ import annotations
 
 import ast
 import sys
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator, List, Tuple
 
 _SIZE_ATTRS = {"height", "width", "size", "shape"}
 
@@ -71,7 +71,7 @@ def _is_assert_call(stmt: ast.stmt) -> bool:
     return name.startswith("assert_")
 
 
-def _asserts(body: List[ast.stmt], conditional: bool = False) -> Iterator[Tuple[ast.stmt, bool]]:
+def _asserts(body: list[ast.stmt], conditional: bool = False) -> Iterator[tuple[ast.stmt, bool]]:
     for stmt in body:
         if isinstance(stmt, ast.Assert) or _is_assert_call(stmt):
             yield stmt, conditional
@@ -92,7 +92,7 @@ def _asserts(body: List[ast.stmt], conditional: bool = False) -> Iterator[Tuple[
                     yield from _asserts(inner, conditional)
 
 
-def _skips(fn: ast.AST) -> List[int]:
+def _skips(fn: ast.AST) -> list[int]:
     lines = []
     for node in ast.walk(fn):
         if (
@@ -116,7 +116,7 @@ def _tests(tree: ast.Module) -> Iterator[ast.FunctionDef]:
                     yield sub
 
 
-def check(path: Path) -> List[str]:
+def check(path: Path) -> list[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     out = []
     for fn in _tests(tree):
@@ -129,7 +129,7 @@ def check(path: Path) -> List[str]:
     return out
 
 
-def main(argv: List[str]) -> int:
+def main(argv: list[str]) -> int:
     findings = [f for arg in argv for f in check(Path(arg))]
     for f in findings:
         print(f)

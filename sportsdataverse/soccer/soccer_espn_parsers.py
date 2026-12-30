@@ -55,8 +55,8 @@ def parse_soccer_standings(payload: Any, *, return_as_pandas: bool = False) -> p
     Example:
         Quick start::
 
-            from sportsdataverse.soccer import espn_epl_standings
-            df = espn_epl_standings(return_parsed=True)
+            from sportsdataverse.soccer import espn_soccer_standings
+            df = espn_soccer_standings(league="eng.1", return_parsed=True)
             print(df.shape)
     """
     children = (payload or {}).get("children") if isinstance(payload, dict) else None
@@ -986,8 +986,8 @@ def parse_soccer_teams(payload: Any, *, return_as_pandas: bool = False) -> pl.Da
     Example:
         Quick start::
 
-            from sportsdataverse.soccer import espn_epl_teams_site
-            df = espn_epl_teams_site(return_parsed=True)
+            from sportsdataverse.soccer import espn_soccer_teams_site
+            df = espn_soccer_teams_site(league="eng.1", return_parsed=True)
             print(df.shape)
     """
     try:
@@ -1043,8 +1043,8 @@ def parse_soccer_team_roster(payload: Any, *, return_as_pandas: bool = False) ->
     Example:
         Quick start::
 
-            from sportsdataverse.soccer import espn_epl_team_roster
-            df = espn_epl_team_roster(team_id=364, return_parsed=True)
+            from sportsdataverse.soccer import espn_soccer_team_roster
+            df = espn_soccer_team_roster(league="eng.1", team_id=364, return_parsed=True)
             print(df.shape)
     """
     try:
@@ -1140,8 +1140,8 @@ def parse_soccer_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.soccer import espn_epl_summary
-            raw = espn_epl_summary(event=740966)
+            from sportsdataverse.soccer import espn_soccer_summary
+            raw = espn_soccer_summary(league="eng.1", event_id=740966, return_parsed=False)
             from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
             frames = parse_soccer_summary(raw)
             print(frames["key_events"].shape)

@@ -405,75 +405,317 @@ def _stat_sides(raw: Any) -> Iterator[dict[str, Any]]:
 
 
 def parse_wta_rankings(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per ranked player, or doubles player, best first."""
+    """One row per ranked player, or doubles player, best first.
+
+    Args:
+        raw: What ``wta_rankings()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_rankings
+            from sportsdataverse.tennis.wta_parsers import parse_wta_rankings
+
+            df = parse_wta_rankings(wta_rankings(page=0, return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw), RANKINGS, return_as_pandas)
 
 
 def parse_wta_players(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player whose name matched."""
+    """One row per player whose name matched.
+
+    Args:
+        raw: What ``wta_players()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_players
+            from sportsdataverse.tennis.wta_parsers import parse_wta_players
+
+            df = parse_wta_players(wta_players(name="swiatek", return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "content"), PLAYERS, return_as_pandas)
 
 
 def parse_wta_player(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row: the player's name, country and birth date."""
+    """One row: the player's name, country and birth date.
+
+    Args:
+        raw: What ``wta_player()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_player
+            from sportsdataverse.tennis.wta_parsers import parse_wta_player
+
+            df = parse_wta_player(wta_player(player_id=324166, return_parsed=False))
+            print(df.shape)
+    """
     return table([raw] if at(raw, "id") else [], PLAYERS, return_as_pandas)
 
 
 def parse_wta_player_matches(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per match of the player, byes included."""
+    """One row per match of the player, byes included.
+
+    Args:
+        raw: What ``wta_player_matches()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_player_matches
+            from sportsdataverse.tennis.wta_parsers import parse_wta_player_matches
+
+            df = parse_wta_player_matches(wta_player_matches(player_id=324166, year=2026, return_parsed=False))
+            print(df.shape)
+    """
     rows = [{**row, "player": at(raw, "player")} for row in nodes(raw, "matches")]
     return table(rows, PLAYER_MATCHES, return_as_pandas)
 
 
 def parse_wta_player_season(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row: the player's serve and return totals of the season."""
+    """One row: the player's serve and return totals of the season.
+
+    Args:
+        raw: What ``wta_player_season()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_player_season
+            from sportsdataverse.tennis.wta_parsers import parse_wta_player_season
+
+            df = parse_wta_player_season(wta_player_season(player_id=324166, year=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "stats"), SEASON, return_as_pandas)
 
 
 def parse_wta_player_ranking_history(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per ranking week, latest first."""
+    """One row per ranking week, latest first.
+
+    Args:
+        raw: What ``wta_player_ranking_history()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_player_ranking_history
+            from sportsdataverse.tennis.wta_parsers import parse_wta_player_ranking_history
+
+            df = parse_wta_player_ranking_history(wta_player_ranking_history(player_id=324166, return_parsed=False))
+            print(df.shape)
+    """
     who = {"player_id": at(raw, "player.id"), "player": at(raw, "player.fullName")}
     return table([{**row, **who} for row in nodes(raw, "weeklyRankings")], RANKING_HISTORY, return_as_pandas)
 
 
 def parse_wta_head_to_head(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per match the two players have played against each other."""
+    """One row per match the two players have played against each other.
+
+    Args:
+        raw: What ``wta_head_to_head()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_head_to_head
+            from sportsdataverse.tennis.wta_parsers import parse_wta_head_to_head
+
+            df = parse_wta_head_to_head(wta_head_to_head(opponent_id=320760, player_id=324166, return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "matchEncounterResults"), HEAD_TO_HEAD, return_as_pandas)
 
 
 def parse_wta_tournaments(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tournament edition of the calendar."""
+    """One row per tournament edition of the calendar.
+
+    Args:
+        raw: What ``wta_tournaments()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_tournaments
+            from sportsdataverse.tennis.wta_parsers import parse_wta_tournaments
+
+            raw = wta_tournaments(from_date="2026-06-01", to_date="2026-07-31", return_parsed=False)
+            df = parse_wta_tournaments(raw)
+            print(df.shape)
+    """
     return table(nodes(raw, "content"), TOURNAMENTS, return_as_pandas)
 
 
 def parse_wta_tournament(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row: the tournament edition."""
+    """One row: the tournament edition.
+
+    Args:
+        raw: What ``wta_tournament()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_tournament
+            from sportsdataverse.tennis.wta_parsers import parse_wta_tournament
+
+            df = parse_wta_tournament(wta_tournament(tournament_id=901, year=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table([raw] if at(raw, "tournamentGroup.id") else [], TOURNAMENTS, return_as_pandas)
 
 
 def parse_wta_tournament_matches(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per match of the edition, singles, doubles and qualifying."""
+    """One row per match of the edition, singles, doubles and qualifying.
+
+    Args:
+        raw: What ``wta_tournament_matches()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_tournament_matches
+            from sportsdataverse.tennis.wta_parsers import parse_wta_tournament_matches
+
+            df = parse_wta_tournament_matches(wta_tournament_matches(tournament_id=901, year=2026, return_parsed=False))
+            print(df.shape)
+    """
     rows = [{**row, "Tournament": at(raw, "tournament")} for row in nodes(raw, "matches")]
     return table(rows, MATCHES, return_as_pandas)
 
 
 def parse_wta_match_score(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row: the match."""
+    """One row: the match.
+
+    Args:
+        raw: What ``wta_match_score()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_match_score
+            from sportsdataverse.tennis.wta_parsers import parse_wta_match_score
+
+            raw = wta_match_score(match_id="LS122", tournament_id=1020, year=2026, return_parsed=False)
+            df = parse_wta_match_score(raw)
+            print(df.shape)
+    """
     return table(nodes(raw), MATCHES, return_as_pandas)
 
 
 def parse_wta_live_matches(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per match in play or just finished."""
+    """One row per match in play or just finished.
+
+    Args:
+        raw: What ``wta_live_matches()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_live_matches
+            from sportsdataverse.tennis.wta_parsers import parse_wta_live_matches
+
+            df = parse_wta_live_matches(wta_live_matches(return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw), MATCHES, return_as_pandas)
 
 
 def parse_wta_match_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per set and side; set 0 is the whole match."""
+    """One row per set and side; set 0 is the whole match.
+
+    Args:
+        raw: What ``wta_match_stats()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_match_stats
+            from sportsdataverse.tennis.wta_parsers import parse_wta_match_stats
+
+            raw = wta_match_stats(match_id="LS122", tournament_id=1020, year=2026, return_parsed=False)
+            df = parse_wta_match_stats(raw)
+            print(df.shape)
+    """
     return table(_stat_sides(raw), MATCH_STATS, return_as_pandas)
 
 
 def parse_wta_tournament_players(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per entry (a player or a doubles team) of each event."""
+    """One row per entry (a player or a doubles team) of each event.
+
+    Args:
+        raw: What ``wta_tournament_players()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_tournament_players
+            from sportsdataverse.tennis.wta_parsers import parse_wta_tournament_players
+
+            raw = wta_tournament_players(tournament_id=1020, year=2026, return_parsed=False)
+            df = parse_wta_tournament_players(raw)
+            print(df.shape)
+    """
     stamp = request_of(raw)
     rows = [
         {**entry, **stamp, "event": event.get("eventTypeCode"), **_entrants(entry)}
@@ -488,5 +730,22 @@ def _entrants(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_wta_tournament_draw(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per line of each event's draw, byes included."""
+    """One row per line of each event's draw, byes included.
+
+    Args:
+        raw: What ``wta_tournament_draw()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.tennis import wta_tournament_draw
+            from sportsdataverse.tennis.wta_parsers import parse_wta_tournament_draw
+
+            df = parse_wta_tournament_draw(wta_tournament_draw(tournament_id=1020, year=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_draw_lines(raw), DRAW, return_as_pandas)

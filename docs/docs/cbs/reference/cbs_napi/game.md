@@ -38,7 +38,7 @@ Get a BettingSplits resource for a particular game.
 ### Example {#cbs_game_betting_splits-example}
 
 ```python
-cbs_game_betting_splits()
+cbs_game_betting_splits(game_id=...)
 ```
 
 ## cbs_game_boxscore
@@ -67,7 +67,7 @@ Get boxscore resource
 ### Example {#cbs_game_boxscore-example}
 
 ```python
-cbs_game_boxscore()
+cbs_game_boxscore(game_id=...)
 ```
 
 ## cbs_game_content_preview
@@ -96,7 +96,7 @@ Get content for game preview
 ### Example {#cbs_game_content_preview-example}
 
 ```python
-cbs_game_content_preview()
+cbs_game_content_preview(game_id=...)
 ```
 
 ## cbs_game_content_recap
@@ -125,7 +125,7 @@ Get content for game recap
 ### Example {#cbs_game_content_recap-example}
 
 ```python
-cbs_game_content_recap()
+cbs_game_content_recap(game_id=...)
 ```
 
 ## cbs_game_content_story
@@ -155,7 +155,7 @@ Get content for game story
 ### Example {#cbs_game_content_story-example}
 
 ```python
-cbs_game_content_story()
+cbs_game_content_story(game_id=...)
 ```
 
 ## cbs_game_featured
@@ -184,7 +184,7 @@ Get a FeaturedGame resource.
 ### Example {#cbs_game_featured-example}
 
 ```python
-cbs_game_featured()
+cbs_game_featured(game_id=...)
 ```
 
 ## cbs_game_lineup
@@ -214,7 +214,7 @@ Get a lineup resource for a particular game.
 ### Example {#cbs_game_lineup-example}
 
 ```python
-cbs_game_lineup()
+cbs_game_lineup(game_id=...)
 ```
 
 ## cbs_game_odds
@@ -248,7 +248,7 @@ Get an odds resource for a particular game.
 ### Example {#cbs_game_odds-example}
 
 ```python
-cbs_game_odds()
+cbs_game_odds(game_id=...)
 ```
 
 ## cbs_game_odds_hq
@@ -277,7 +277,7 @@ Get an HQ odds resource for a particular game.
 ### Example {#cbs_game_odds_hq-example}
 
 ```python
-cbs_game_odds_hq()
+cbs_game_odds_hq(game_id=...)
 ```
 
 ## cbs_game_outcomes
@@ -306,7 +306,7 @@ Get an odds outcome for a particular game.
 ### Example {#cbs_game_outcomes-example}
 
 ```python
-cbs_game_outcomes()
+cbs_game_outcomes(game_id=...)
 ```
 
 ## cbs_game_probable_players
@@ -337,7 +337,7 @@ Get a list of players who are probably playing in a particular game.
 ### Example {#cbs_game_probable_players-example}
 
 ```python
-cbs_game_probable_players()
+cbs_game_probable_players(game_id=...)
 ```
 
 ## cbs_game_props
@@ -371,7 +371,7 @@ Get game props for a game.
 ### Example {#cbs_game_props-example}
 
 ```python
-cbs_game_props()
+cbs_game_props(game_id=...)
 ```
 
 ## cbs_game_rtwp
@@ -400,7 +400,7 @@ Get a rtwp resource for a particular game.
 ### Example {#cbs_game_rtwp-example}
 
 ```python
-cbs_game_rtwp()
+cbs_game_rtwp(game_id=...)
 ```
 
 ## cbs_game_ruwt_highlights
@@ -429,7 +429,7 @@ Get the RUWT highlights resource for a particular game.
 ### Example {#cbs_game_ruwt_highlights-example}
 
 ```python
-cbs_game_ruwt_highlights()
+cbs_game_ruwt_highlights(game_id=...)
 ```
 
 ## cbs_game_scoring_boxscores
@@ -458,7 +458,7 @@ Get an scoring box scores resource for a particular game.
 ### Example {#cbs_game_scoring_boxscores-example}
 
 ```python
-cbs_game_scoring_boxscores()
+cbs_game_scoring_boxscores(game_id=...)
 ```
 
 ## cbs_game_scoring_drives
@@ -509,7 +509,7 @@ Get a drives resource for a particular game.
 ### Example {#cbs_game_scoring_drives-example}
 
 ```python
-cbs_game_scoring_drives()
+cbs_game_scoring_drives(game_id=...)
 ```
 
 ## cbs_game_scoring_leaders
@@ -538,7 +538,7 @@ Get an scoring leaders resource for a particular game.
 ### Example {#cbs_game_scoring_leaders-example}
 
 ```python
-cbs_game_scoring_leaders()
+cbs_game_scoring_leaders(game_id=...)
 ```
 
 ## cbs_game_scoring_player_stats
@@ -567,7 +567,7 @@ Get an scoring player stats resource for a particular game.
 ### Example {#cbs_game_scoring_player_stats-example}
 
 ```python
-cbs_game_scoring_player_stats()
+cbs_game_scoring_player_stats(game_id=...)
 ```
 
 ## cbs_game_scoring_plays
@@ -621,7 +621,7 @@ Get an scoring plays resource for a particular game.
 ### Example {#cbs_game_scoring_plays-example}
 
 ```python
-cbs_game_scoring_plays()
+cbs_game_scoring_plays(game_id=...)
 ```
 
 ## cbs_game_scoring_rosters
@@ -650,7 +650,7 @@ Get an scoring rosters resource for a particular game.
 ### Example {#cbs_game_scoring_rosters-example}
 
 ```python
-cbs_game_scoring_rosters()
+cbs_game_scoring_rosters(game_id=...)
 ```
 
 ## cbs_game_scoring_scoreboard
@@ -679,7 +679,7 @@ Get an scoring scoreboard resource for a particular game.
 ### Example {#cbs_game_scoring_scoreboard-example}
 
 ```python
-cbs_game_scoring_scoreboard()
+cbs_game_scoring_scoreboard(game_id=...)
 ```
 
 ## cbs_game_scoring_scores
@@ -708,7 +708,7 @@ Get an scoring scores resource for a particular game.
 ### Example {#cbs_game_scoring_scores-example}
 
 ```python
-cbs_game_scoring_scores()
+cbs_game_scoring_scores(game_id=...)
 ```
 
 ## cbs_game_scoring_team_stats
@@ -737,7 +737,7 @@ Get an scoring team stats resource for a particular game.
 ### Example {#cbs_game_scoring_team_stats-example}
 
 ```python
-cbs_game_scoring_team_stats()
+cbs_game_scoring_team_stats(game_id=...)
 ```
 
 ## cbs_game_scoring_winprob
@@ -766,7 +766,7 @@ Get an scoring winprob resource for a particular game.
 ### Example {#cbs_game_scoring_winprob-example}
 
 ```python
-cbs_game_scoring_winprob()
+cbs_game_scoring_winprob(game_id=...)
 ```
 
 ## cbs_game_scoring_ytd_player_stats
@@ -795,7 +795,7 @@ Get an scoring YTD player stats resource for a particular game.
 ### Example {#cbs_game_scoring_ytd_player_stats-example}
 
 ```python
-cbs_game_scoring_ytd_player_stats()
+cbs_game_scoring_ytd_player_stats(game_id=...)
 ```
 
 ## cbs_game_scoring_ytd_team_stats
@@ -824,7 +824,7 @@ Get an scoring YTD team stats resource for a particular game.
 ### Example {#cbs_game_scoring_ytd_team_stats-example}
 
 ```python
-cbs_game_scoring_ytd_team_stats()
+cbs_game_scoring_ytd_team_stats(game_id=...)
 ```
 
 ## cbs_game_ticket
@@ -853,7 +853,7 @@ Get a ticket resource for a particular game.
 ### Example {#cbs_game_ticket-example}
 
 ```python
-cbs_game_ticket()
+cbs_game_ticket(game_id=...)
 ```
 
 ## cbs_game_weather
@@ -882,5 +882,5 @@ Get a Weather resource for a particular game.
 ### Example {#cbs_game_weather-example}
 
 ```python
-cbs_game_weather()
+cbs_game_weather(game_id=...)
 ```

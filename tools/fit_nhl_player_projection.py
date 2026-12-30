@@ -106,7 +106,8 @@ def grid_fit(
 
 
 def columns(frame: pl.DataFrame, name: str) -> np.ndarray:
-    return frame.select(f"{name}_{lag}" for lag in LAGS).to_numpy()
+    lagged: np.ndarray = frame.select(f"{name}_{lag}" for lag in LAGS).to_numpy()
+    return lagged
 
 
 def fit(frame: pl.DataFrame) -> dict[tuple[str, str], tuple[float, ...]]:
@@ -144,7 +145,14 @@ def clustered(gap: np.ndarray, size: np.ndarray, player: np.ndarray) -> tuple[fl
     return mean, float(np.sqrt((totals**2).sum()) / size.sum())
 
 
-def report(label: str, ours: np.ndarray, others: dict[str, np.ndarray], actual, size, player) -> bool:
+def report(
+    label: str,
+    ours: np.ndarray,
+    others: dict[str, np.ndarray],
+    actual: np.ndarray,
+    size: np.ndarray,
+    player: np.ndarray,
+) -> bool:
     error = (ours - actual) ** 2
     line, passed = [f"{label:16} {float((error * size).sum() / size.sum()):9.4f}"], True
     for name, other in others.items():
@@ -243,7 +251,7 @@ def terms(seasons: pl.DataFrame, births: pl.DataFrame, target: int) -> pl.DataFr
 def logistic(design: np.ndarray, share: np.ndarray) -> np.ndarray:
     """Coefficients of the log odds, intercept first, by Newton's method on the share of games played."""
     design = np.column_stack([np.ones(len(design)), design])
-    fitted = np.zeros(design.shape[1])
+    fitted: np.ndarray = np.zeros(design.shape[1])
     for _ in range(40):
         chance = 1 / (1 + np.exp(-design @ fitted))
         fitted += np.linalg.solve((design * (chance * (1 - chance))[:, None]).T @ design, design.T @ (share - chance))
@@ -261,13 +269,16 @@ def fit_games(rows: pl.DataFrame) -> dict[str, tuple[float, ...]]:
 def games_of(rows: pl.DataFrame, constants: dict[str, tuple[float, ...]]) -> np.ndarray:
     design = np.column_stack([np.ones(rows.height), rows.select(TERMS).to_numpy()])
     per_row = np.array([constants[group] for group in rows["position_group"]])
-    return 1 / (1 + np.exp(-(design * per_row).sum(axis=1)))
+    probabilities: np.ndarray = 1 / (1 + np.exp(-(design * per_row).sum(axis=1)))
+    return probabilities
 
 
 def first_version_share(rows: pl.DataFrame) -> np.ndarray:
     """The games projection this one replaced: least squares on the shares of the last three seasons."""
     design = np.column_stack([np.ones(rows.height), rows.select(PAST_SHARES).to_numpy()])
-    return np.clip((design * np.array([FIRST_VERSION[g] for g in rows["position_group"]])).sum(axis=1), 0, 1)
+    weights = np.array([FIRST_VERSION[g] for g in rows["position_group"]])
+    shares: np.ndarray = np.clip((design * weights).sum(axis=1), 0, 1)
+    return shares
 
 
 def score_games(rows: pl.DataFrame, label: str, *, each_position: bool) -> bool:

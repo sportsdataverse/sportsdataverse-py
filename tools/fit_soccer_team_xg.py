@@ -192,7 +192,8 @@ def poisson_identity(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """Maximum-likelihood weights, none below zero, of a Poisson mean that is linear in ``x``."""
     w = np.full(x.shape[1], y.sum() / x.sum())
     for _ in range(20_000):  # the EM step for a sum of Poisson parts; it never leaves the allowed region
-        new = w * (x * (y / np.maximum(x @ w, 1e-12))[:, None]).sum(0) / x.sum(0)
+        expected = np.maximum(x @ w, 1e-12)
+        new: np.ndarray = w * (x * (y / expected)[:, None]).sum(0) / x.sum(0)
         if np.abs(new - w).max() < 1e-12:
             return new
         w = new

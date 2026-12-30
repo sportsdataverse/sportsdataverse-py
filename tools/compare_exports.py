@@ -183,7 +183,12 @@ def _read(root: Path, league: str, league_first: bool = False) -> dict[str, list
         cwd=root,
         env={**os.environ, "PYTHONHASHSEED": "0", "PYTHONUTF8": "1"},
     )
-    return json.loads(raw)
+    snapshot = json.loads(raw)
+    if not isinstance(snapshot, dict) or not all(
+        isinstance(values, list) and all(isinstance(value, str) for value in values) for values in snapshot.values()
+    ):
+        raise ValueError("Expected an export snapshot of ordered name lists")
+    return snapshot
 
 
 def _changes(before: dict[str, list[str]], after: dict[str, list[str]]) -> dict[str, list[str]]:
@@ -267,6 +272,7 @@ def _release_cases(module: ModuleType, name: str, season: int, capture: Path) ->
     from unittest.mock import patch
 
     import polars as pl
+
     import sportsdataverse as sdv
     from sportsdataverse.errors import SportsDataverseError
 
@@ -376,7 +382,10 @@ def _read_probes(root: Path, fixtures: Path) -> dict[str, object]:
         cwd=root,
         env={**os.environ, "PYTHONHASHSEED": "0", "PYTHONUTF8": "1"},
     )
-    return json.loads(output)
+    results = json.loads(output)
+    if not isinstance(results, dict):
+        raise ValueError("Expected a mapping of probe results")
+    return results
 
 
 def main() -> int:

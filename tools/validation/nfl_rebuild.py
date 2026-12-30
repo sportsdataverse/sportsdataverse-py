@@ -411,6 +411,48 @@ def _quality(frame: pl.DataFrame, season: int, source: str, *, findings: _Findin
     }
 
 
+def _model_changes(left: pl.DataFrame, right: pl.DataFrame, plays: list[dict]) -> dict:
+    """Locate retained model changes with recorded context. No attribution is inferred."""
+    fields = (*_CLOCKS, "qtr", "posteam", "defteam", "down", "ydstogo", "yardline_100", "play_type")
+    result: dict[str, dict] = {}
+    for play in plays:
+        if play["before"] is None or play["after"] is None:
+            continue
+        changed = play["changes"]
+        for key in _MODEL_LIMITS:
+            if key not in changed:
+                continue
+            entry = result.setdefault(key, dict(counts=Counter(), examples=[]))
+            a = left[key][play["before"]]
+            b = right[key][play["after"]]
+            if any(x is not None and not _valid_model(key, x) for x in (a, b)):
+                state = "invalid"
+            elif a is None or b is None:
+                state = "lost" if b is None else "filled"
+            else:
+                state = "higher" if b > a else "lower" if b < a else "representation"
+            entry["counts"][state] += 1
+            if state not in ("higher", "lower"):
+                continue
+            delta = b - a
+            if not math.isfinite(delta):
+                entry["counts"]["unrepresentable_delta"] += 1
+                continue
+            context = [name for name in fields if name in changed]
+            item = dict(
+                game_id=play["game_id"],
+                play_id=play["play_id"],
+                before=a,
+                after=b,
+                delta=delta,
+                changed_context=context,
+            )
+            entry["examples"].append(item)
+            entry["examples"].sort(key=lambda r: (-abs(r["delta"]), r["game_id"], r["play_id"]))
+            del entry["examples"][5:]
+    return result
+
+
 def _issue_transitions(before: _Findings, after: _Findings, plays: list[dict[str, Any]]) -> dict[str, Any]:
     """Track failed checks by actual play. A check may stop firing if its input becomes ineligible."""
     added = {(p["game_id"], p["play_id"]) for p in plays if p["before"] is None}
@@ -504,6 +546,7 @@ def compare(before: Path, after: Path, stamp: str, *, expected_games: Path | Non
         "coverage": coverage,
         "quality": quality,
         "issue_transitions": _issue_transitions(prior, current, plays),
+        "model_changes": _model_changes(left, right, plays),
         "review_required": bool(plays)
         or schedule_gap
         or any(row["issues"] or row["no_valid_wp"] or row["no_valid_overtime_wp"] for row in quality.values()),

@@ -316,6 +316,15 @@ def parse_pll_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`SCHEDULE_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_schedule
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_schedule
+
+            df = parse_pll_schedule(pll_schedule(year=2026, return_parsed=False))
+            print(df.shape)
     """
     return _frame([_game_row(g) for g in _items(raw)], SCHEDULE_SCHEMA, return_as_pandas)
 
@@ -329,6 +338,15 @@ def parse_pll_game(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | p
 
     Returns:
         A frame with :data:`GAME_DETAIL_SCHEMA` columns (one row, or none for an empty answer).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_game
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_game
+
+            df = parse_pll_game(pll_game(event_slug="2026-ev-4", return_parsed=False))
+            print(df.shape)
     """
     g = _d(raw)
     if not g.get("slugname"):
@@ -378,6 +396,15 @@ def parse_pll_play_by_play(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
     Returns:
         A frame with :data:`PLAY_BY_PLAY_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_play_by_play
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_play_by_play
+
+            df = parse_pll_play_by_play(pll_play_by_play(event_slug="2026-ev-4", return_parsed=False))
+            print(df.shape)
     """
     slug = _req(raw).get("event_slug")
     items = _items(raw)
@@ -420,6 +447,15 @@ def parse_pll_player_box(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`PLAYER_BOX_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_player_box
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_player_box
+
+            df = parse_pll_player_box(pll_player_box(event_slug="2026-ev-4", return_parsed=False))
+            print(df.shape)
     """
     slug = _req(raw).get("event_slug")
     rows = [
@@ -443,6 +479,15 @@ def parse_pll_team_box(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`TEAM_BOX_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_team_box
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_team_box
+
+            df = parse_pll_team_box(pll_team_box(event_slug="2026-ev-4", return_parsed=False))
+            print(df.shape)
     """
     slug = _req(raw).get("event_slug")
     rows = [{"event_slug": slug, "team_id": t.get("officialId"), **_stats(t, BOX_TEAM_STAT_KEYS)} for t in _items(raw)]
@@ -458,6 +503,15 @@ def parse_pll_game_insights(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`GAME_INSIGHTS_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_game_insights
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_game_insights
+
+            df = parse_pll_game_insights(pll_game_insights(event_slug="2026-ev-4", return_parsed=False))
+            print(df.shape)
     """
     slug = _req(raw).get("event_slug")
     rows = [
@@ -485,6 +539,15 @@ def parse_pll_standings(raw: Any, return_as_pandas: bool = False) -> pl.DataFram
 
     Returns:
         A frame with :data:`STANDINGS_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_standings
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_standings
+
+            df = parse_pll_standings(pll_standings(year=2026, return_parsed=False))
+            print(df.shape)
     """
     req = _req(raw)
     champ = req.get("champSeries")
@@ -523,6 +586,15 @@ def parse_pll_team_season_stats(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`TEAM_SEASON_STATS_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_team_season_stats
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_team_season_stats
+
+            df = parse_pll_team_season_stats(pll_team_season_stats(year=2026, return_parsed=False))
+            print(df.shape)
     """
     req = _req(raw)
     rows = [
@@ -542,6 +614,15 @@ def parse_pll_team_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`TEAM_STATS_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_team_stats
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_team_stats
+
+            df = parse_pll_team_stats(pll_team_stats(team_slug="waterdogs", year=2026, return_parsed=False))
+            print(df.shape)
     """
     t = _d(raw)
     rec = _d(t.get("record"))
@@ -568,6 +649,15 @@ def parse_pll_team_roster(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`TEAM_ROSTER_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_team_roster
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_team_roster
+
+            df = parse_pll_team_roster(pll_team_roster(team_slug="waterdogs", year=2026, return_parsed=False))
+            print(df.shape)
     """
     req = _req(raw)
     base = {"team_slug": req.get("team_slug"), "season": req.get("year"), "season_segment": req.get("seasonSegment")}
@@ -611,6 +701,15 @@ def parse_pll_player_season_stats(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`PLAYER_SEASON_STATS_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_player_season_stats
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_player_season_stats
+
+            df = parse_pll_player_season_stats(pll_player_season_stats(year=2026, return_parsed=False))
+            print(df.shape)
     """
     req = _req(raw)
     rows = [{**_player_head(req, p), **_stats(p.get("stats"), PLAYER_STAT_KEYS)} for p in _items(raw)]
@@ -626,6 +725,15 @@ def parse_pll_player_advanced_stats(raw: Any, return_as_pandas: bool = False) ->
 
     Returns:
         A frame with :data:`PLAYER_ADVANCED_STATS_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_player_advanced_stats
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_player_advanced_stats
+
+            df = parse_pll_player_advanced_stats(pll_player_advanced_stats(year=2026, return_parsed=False))
+            print(df.shape)
     """
     req = _req(raw)
     rows = [{**_player_head(req, p), **_stats(p.get("stats"), ADVANCED_STAT_KEYS)} for p in _items(raw)]
@@ -652,6 +760,15 @@ def parse_pll_season_leaders(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`SEASON_LEADERS_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_season_leaders
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_season_leaders
+
+            df = parse_pll_season_leaders(pll_season_leaders(limit=5, year=2026, return_parsed=False))
+            print(df.shape)
     """
     req = _req(raw)
     rows = []
@@ -675,6 +792,15 @@ def parse_pll_career_leaders(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`CAREER_LEADERS_SCHEMA` columns (``team_id`` is the player's last team).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_career_leaders
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_career_leaders
+
+            df = parse_pll_career_leaders(pll_career_leaders(limit=5, stats="points", return_parsed=False))
+            print(df.shape)
     """
     rows = []
     for stat, rank, r in _leaderboards(raw):
@@ -698,6 +824,15 @@ def parse_pll_player(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`PLAYER_SCHEMA` columns (one row, or none for an empty answer).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_player
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_player
+
+            df = parse_pll_player(pll_player(player_slug="michael-sowers", return_parsed=False))
+            print(df.shape)
     """
     p = _d(raw)
     if not p.get("officialId"):
@@ -722,6 +857,15 @@ def parse_pll_player_seasons(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`PLAYER_SEASONS_SCHEMA` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import pll_player_seasons
+            from sportsdataverse.lacrosse.pll_parsers import parse_pll_player_seasons
+
+            df = parse_pll_player_seasons(pll_player_seasons(player_slug="michael-sowers", return_parsed=False))
+            print(df.shape)
     """
     slug = _req(raw).get("player_slug")
     rows = [

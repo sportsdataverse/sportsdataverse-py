@@ -316,3 +316,23 @@ def test_missing_clock_windows_do_not_cross_periods_or_infer_times():
     assert expected["2024_08_ARI_MIA", 3341]["state"] == "different_period"
     assert expected["2024_19_WAS_TB", 3854]["state"] == "open_edge"
     assert windows(selected.drop("half_seconds_remaining"))["2024_05_DAL_PIT", 88]["state"] == "unverified_edge"
+
+
+def test_retained_model_changes_have_context_and_bounded_finite_examples(opening, tmp_path):
+    before = opening.with_columns(wp=pl.Series([0.5, 0.5, 0.5, None, 0.5]))
+    after = before.with_columns(
+        wp=pl.Series([0.75, 0.25, None, 0.2, float("nan")]),
+        game_seconds_remaining=pl.when(pl.col("play_id") == before["play_id"][0])
+        .then(10)
+        .otherwise(pl.col("game_seconds_remaining")),
+    ).reverse()
+    a, b = tmp_path / "old", tmp_path / "new"
+    before.write_parquet(a, metadata=_META)
+    after.write_parquet(b, metadata=_META)
+    report = nfl_rebuild.compare(a, b, _STAMP)["model_changes"]
+    json.dumps(report, allow_nan=False)
+    assert report["wp"]["counts"] == dict(higher=1, lower=1, lost=1, filled=1, invalid=1)
+    rows = report["wp"]["examples"]
+    assert [r["delta"] for r in rows] == [0.25, -0.25]
+    assert rows[0]["changed_context"] == ["game_seconds_remaining"] and not rows[1]["changed_context"]
+    assert nfl_rebuild.compare(a, a, _STAMP)["model_changes"] == {}

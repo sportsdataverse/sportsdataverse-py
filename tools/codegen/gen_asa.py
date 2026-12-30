@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from gen_soccer_common import (
     ROOT,
@@ -69,7 +69,7 @@ _GOALS_ADDED_SUFFIX = "_goals_added"
 _TOKEN = re.compile(r"\{([^}]+)\}")
 
 # Representative example values for the docs (a live-verified league + season).
-_EXAMPLE: Dict[str, Any] = {LEAGUE_PARAM: "mls"}
+_EXAMPLE: dict[str, Any] = {LEAGUE_PARAM: "mls"}
 
 
 def _short_from_path(path: str) -> str:
@@ -95,9 +95,9 @@ def _capture_for(refs: Path, short: str) -> Path | None:
     return None
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short = _short_from_path(path)
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": op.get("summary") or f"GET {path}",
         "path": path.replace("{league}", "{" + LEAGUE_PARAM + "}"),

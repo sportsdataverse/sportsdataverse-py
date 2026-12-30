@@ -70,7 +70,8 @@ def selected_penalty(stints: pl.DataFrame, *, league: str = "nhl", xg_model: str
     """The ridge penalty ``nhl_skater_rapm`` picks for the 5v5 ``stints``, on its own so that the log records it."""
     even = stints.filter(pl.col("strength_state") == "5v5")
     x, y, w, _ = build_design(even)
-    return _cv_select_lambda(x, y, w, get_constants(league, xg_model).rapm_lambda_grid, groups=_design_groups(even))
+    grid = get_constants(league, xg_model).rapm_lambda_grid
+    return float(_cv_select_lambda(x, y, w, grid, groups=_design_groups(even)))
 
 
 def main(argv: list[str] | None = None) -> int:

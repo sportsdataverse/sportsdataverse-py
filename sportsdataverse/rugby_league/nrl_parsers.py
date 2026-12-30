@@ -238,6 +238,15 @@ def parse_nrl_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby_league import nrl_schedule
+            from sportsdataverse.rugby_league.nrl_parsers import parse_nrl_schedule
+
+            df = parse_nrl_schedule(nrl_schedule(round=1, season=2026, return_parsed=False))
+            print(df.shape)
     """
     return table([{**fixture, **_selected(raw)} for fixture in nodes(raw, "fixtures")], SCHEDULE, return_as_pandas)
 
@@ -251,6 +260,15 @@ def parse_nrl_ladder(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
     Returns:
         A frame with :data:`LADDER` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby_league import nrl_ladder
+            from sportsdataverse.rugby_league.nrl_parsers import parse_nrl_ladder
+
+            df = parse_nrl_ladder(nrl_ladder(season=2026, return_parsed=False))
+            print(df.shape)
     """
     rows = [{**club, **_selected(raw), "position": i} for i, club in enumerate(nodes(raw, "positions"), 1)]
     return table(rows, LADDER, return_as_pandas)
@@ -265,6 +283,16 @@ def parse_nrl_match_lineups(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
     Returns:
         A frame with :data:`LINEUPS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby_league import nrl_match_lineups
+            from sportsdataverse.rugby_league.nrl_parsers import parse_nrl_match_lineups
+
+            raw = nrl_match_lineups(match_path="nrl-premiership/2026/round-1/knights-v-cowboys", return_parsed=False)
+            df = parse_nrl_match_lineups(raw)
+            print(df.shape)
     """
     return table(
         [{**player, **head} for key, head in _sides(raw) for player in nodes(raw, f"{key}.players")],
@@ -306,6 +334,16 @@ def parse_nrl_match_timeline(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`TIMELINE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby_league import nrl_match_timeline
+            from sportsdataverse.rugby_league.nrl_parsers import parse_nrl_match_timeline
+
+            raw = nrl_match_timeline(match_path="nrl-premiership/2026/round-1/knights-v-cowboys", return_parsed=False)
+            df = parse_nrl_match_timeline(raw)
+            print(df.shape)
     """
     rows = [
         {**event, "match_id": at(raw, "matchId"), "event_number": i} for i, event in enumerate(_timeline_events(raw), 1)
@@ -324,6 +362,16 @@ def parse_nrl_match_team_stats(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`TEAM_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby_league import nrl_match_team_stats
+            from sportsdataverse.rugby_league.nrl_parsers import parse_nrl_match_team_stats
+
+            raw = nrl_match_team_stats(match_path="nrl-premiership/2026/round-1/knights-v-cowboys", return_parsed=False)
+            df = parse_nrl_match_team_stats(raw)
+            print(df.shape)
     """
     rows = [
         {
@@ -351,6 +399,16 @@ def parse_nrl_match_player_stats(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`PLAYER_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby_league import nrl_match_player_stats
+            from sportsdataverse.rugby_league.nrl_parsers import parse_nrl_match_player_stats
+
+            raw = nrl_match_player_stats(match_path="nrl-premiership/2026/round-1/knights-v-cowboys", return_parsed=False)
+            df = parse_nrl_match_player_stats(raw)
+            print(df.shape)
     """
     rows = [{**player, **head} for key, head in _sides(raw) for player in nodes(raw, f"stats.players.{key}")]
     return table(rows, PLAYER_STATS, return_as_pandas)
@@ -367,6 +425,15 @@ def parse_nrl_season_leaders(raw: Any, return_as_pandas: bool = False) -> pl.Dat
 
     Returns:
         A frame with :data:`LEADERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby_league import nrl_season_leaders
+            from sportsdataverse.rugby_league.nrl_parsers import parse_nrl_season_leaders
+
+            df = parse_nrl_season_leaders(nrl_season_leaders(season=2026, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {
@@ -398,6 +465,15 @@ def parse_nrl_players(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame 
 
     Returns:
         A frame with :data:`PLAYERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.rugby_league import nrl_players
+            from sportsdataverse.rugby_league.nrl_parsers import parse_nrl_players
+
+            df = parse_nrl_players(nrl_players(team_id=500003, return_parsed=False))
+            print(df.shape)
     """
     head = {"competition_id": at(raw, "selectedCompetitionId"), "team_id": at(raw, "selectedTeamId")}
     rows = [{**p, **head} for group in nodes(raw, "profileGroups") for p in nodes(group, "profiles")]

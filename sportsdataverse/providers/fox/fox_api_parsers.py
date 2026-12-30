@@ -172,6 +172,21 @@ def parse_fox_api_events(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
 
     A body carrying ``sectionList`` with no games is zero rows; only a body without it (the nav shell) goes to
     :func:`parse_fox_api`, the largest-record-list flattener.
+
+    Args:
+        raw: What ``fox_api_scoreboard()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_scoreboard
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_events
+
+            df = parse_fox_api_events(fox_api_scoreboard(sport="nfl", return_parsed=False))
+            print(df.shape)
     """
     return _events(raw, return_as_pandas=return_as_pandas)
 
@@ -182,6 +197,21 @@ def parse_fox_api_standings(raw: Any, *, return_as_pandas: bool = False) -> _Fra
 
     Zero rows when ``standingsSections`` is present but its tables are empty; :func:`parse_fox_api` only when the
     key is absent.
+
+    Args:
+        raw: What ``fox_api_team_standings()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_team_standings
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_standings
+
+            df = parse_fox_api_standings(fox_api_team_standings(sport="nfl", team_id="25", return_parsed=False))
+            print(df.shape)
     """
     return _standings(raw, return_as_pandas=return_as_pandas)
 
@@ -192,42 +222,153 @@ def parse_fox_api_polls(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
 
     Zero rows when ``standingsSections`` is present but its tables are empty; :func:`parse_fox_api` only when the
     key is absent.
+
+    Args:
+        raw: What ``fox_api_league_polls()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_league_polls
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_polls
+
+            df = parse_fox_api_polls(fox_api_league_polls(sport="cfb", return_parsed=False))
+            print(df.shape)
     """
     return _polls(raw, return_as_pandas=return_as_pandas)
 
 
 @_data_only
 def parse_fox_api_nav(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
-    """teamnav / conferences / explore-browse -> one row per navigable entity."""
+    """teamnav / conferences / explore-browse -> one row per navigable entity.
+
+    Args:
+        raw: What ``fox_api_league_teamnav()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_league_teamnav
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_nav
+
+            df = parse_fox_api_nav(fox_api_league_teamnav(sport="nfl", return_parsed=False))
+            print(df.shape)
+    """
     return _nav(raw, return_as_pandas=return_as_pandas)
 
 
 @_data_only
 def parse_fox_api_header(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
-    """Entity header (league or team) -> a single descriptive row."""
+    """Entity header (league or team) -> a single descriptive row.
+
+    Args:
+        raw: What ``fox_api_team_header()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_team_header
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_header
+
+            df = parse_fox_api_header(fox_api_team_header(sport="nfl", team_id="25", return_parsed=False))
+            print(df.shape)
+    """
     return _header(raw, return_as_pandas=return_as_pandas)
 
 
 @_data_only
 def parse_fox_api_search(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
-    """Search content / entities / popular -> one row per hit."""
+    """Search content / entities / popular -> one row per hit.
+
+    Args:
+        raw: What ``fox_api_search_content()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_search_content
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_search
+
+            df = parse_fox_api_search(fox_api_search_content(text="mahomes", return_parsed=False))
+            print(df.shape)
+    """
     return _search(raw, return_as_pandas=return_as_pandas)
 
 
 @_data_only
 def parse_fox_api_trending(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
-    """Trending articles / videos -> one row per item."""
+    """Trending articles / videos -> one row per item.
+
+    Args:
+        raw: What ``fox_api_trending_videos()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_trending_videos
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_trending
+
+            df = parse_fox_api_trending(fox_api_trending_videos(return_parsed=False))
+            print(df.shape)
+    """
     return _trending(raw, return_as_pandas=return_as_pandas)
 
 
 @_data_only
 def parse_fox_api_roster(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
-    """Team roster groups -> one row per athlete (``athlete_id`` as a string)."""
+    """Team roster groups -> one row per athlete (``athlete_id`` as a string).
+
+    Args:
+        raw: What ``fox_api_team_roster()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_team_roster
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_roster
+
+            df = parse_fox_api_roster(fox_api_team_roster(sport="nfl", team_id="25", return_parsed=False))
+            print(df.shape)
+    """
     return _roster(raw, return_as_pandas=return_as_pandas)
 
 
 def parse_fox_api_scorechip(raw: Any, *, return_as_pandas: bool = False) -> _Frame:
-    """Single score chip (one game) -> a one-row frame; empty unless the body carries an ``id``."""
+    """Single score chip (one game) -> a one-row frame; empty unless the body carries an ``id``.
+
+    Args:
+        raw: What ``fox_api_scorechip()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.providers.fox import fox_api_scorechip
+            from sportsdataverse.providers.fox.fox_api_parsers import parse_fox_api_scorechip
+
+            df = parse_fox_api_scorechip(fox_api_scorechip(sport="nfl", chip_id="nfl11195", return_parsed=False))
+            print(df.shape)
+    """
     if not isinstance(raw, dict) or not raw.get("id"):
         return _out([], return_as_pandas)
     return _out([_flatten(raw)], return_as_pandas)

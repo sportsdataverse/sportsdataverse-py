@@ -27,7 +27,8 @@ def _game_interval(games: np.ndarray, plus: np.ndarray) -> list[float]:
     total = np.bincount(ids, weights=plus)
     draws = np.random.default_rng(1093).integers(len(labels), size=(2000, len(labels)))
     means = total[draws].sum(axis=1) / count[draws].sum(axis=1)
-    return np.quantile(means, [0.025, 0.975]).tolist()
+    lower, upper = np.quantile(means, [0.025, 0.975])
+    return [float(lower), float(upper)]
 
 
 def explain(frame: pl.DataFrame, model: str) -> dict:

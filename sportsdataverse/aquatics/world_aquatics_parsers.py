@@ -438,6 +438,16 @@ def parse_world_aquatics_competitions(raw: Any, return_as_pandas: bool = False) 
 
     Returns:
         A frame with :data:`COMPETITIONS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_competitions
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_competitions
+
+            raw = world_aquatics_competitions(discipline="SW", end="2025-08-31", start="2025-07-01", return_parsed=False)
+            df = parse_world_aquatics_competitions(raw)
+            print(df.shape)
     """
     return table(nodes(raw, "content"), COMPETITIONS, return_as_pandas)
 
@@ -451,6 +461,15 @@ def parse_world_aquatics_events(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`EVENTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_events
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_events
+
+            df = parse_world_aquatics_events(world_aquatics_events(competition_id=4725, return_parsed=False))
+            print(df.shape)
     """
     asked = {**_asked(raw, "competition_id"), "competition": at(raw, "Name")}
     rows = [
@@ -470,6 +489,15 @@ def parse_world_aquatics_schedule(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`SCHEDULE` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_schedule
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_schedule
+
+            df = parse_world_aquatics_schedule(world_aquatics_schedule(competition_id=4725, return_parsed=False))
+            print(df.shape)
     """
     asked = _asked(raw, "competition_id")
     return table([{**row, **asked} for row in nodes(raw, ITEMS_KEY)], SCHEDULE, return_as_pandas)
@@ -484,6 +512,15 @@ def parse_world_aquatics_medals(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`MEDALS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_medals
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_medals
+
+            df = parse_world_aquatics_medals(world_aquatics_medals(competition_id=4725, return_parsed=False))
+            print(df.shape)
     """
     asked = _asked(raw, "competition_id")
     rows = [
@@ -504,6 +541,15 @@ def parse_world_aquatics_medalists(raw: Any, return_as_pandas: bool = False) -> 
 
     Returns:
         A frame with :data:`MEDALISTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_medalists
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_medalists
+
+            df = parse_world_aquatics_medalists(world_aquatics_medalists(competition_id=4725, return_parsed=False))
+            print(df.shape)
     """
     asked = _asked(raw, "competition_id")
     rows = [
@@ -536,6 +582,16 @@ def parse_world_aquatics_results(raw: Any, return_as_pandas: bool = False) -> pl
 
     Returns:
         A frame with :data:`RESULTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_results
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_results
+
+            raw = world_aquatics_results(event_id="6301246c-86e4-498e-b99d-b2b193d87bd1", return_parsed=False)
+            df = parse_world_aquatics_results(raw)
+            print(df.shape)
     """
     rows = [
         {**result, **heat}
@@ -554,6 +610,16 @@ def parse_world_aquatics_splits(raw: Any, return_as_pandas: bool = False) -> pl.
 
     Returns:
         A frame with :data:`SPLITS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_splits
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_splits
+
+            raw = world_aquatics_splits(event_id="e2210026-833f-4022-80d7-81045556ac4e", return_parsed=False)
+            df = parse_world_aquatics_splits(raw)
+            print(df.shape)
     """
     rows = [
         {**split, **heat, **_who({**swimmer, "NAT": result.get("NAT")}), "leg": leg if len(swimmers) > 1 else None}
@@ -574,6 +640,16 @@ def parse_world_aquatics_dives(raw: Any, return_as_pandas: bool = False) -> pl.D
 
     Returns:
         A frame with :data:`DIVES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_dives
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_dives
+
+            raw = world_aquatics_dives(event_id="03f597d0-b323-4660-9be3-b65bae0c95b0", return_parsed=False)
+            df = parse_world_aquatics_dives(raw)
+            print(df.shape)
     """
     rows = [{**dive, **heat, **_who(result)} for heat, result in _heats(raw) for dive in nodes(result, "Dives")]
     return table(rows, DIVES, return_as_pandas)
@@ -588,6 +664,16 @@ def parse_world_aquatics_water_polo_matches(raw: Any, return_as_pandas: bool = F
 
     Returns:
         A frame with :data:`WATER_POLO_MATCHES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_water_polo_matches
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_water_polo_matches
+
+            raw = world_aquatics_water_polo_matches(event_id="f88f60dc-0e85-4afe-8ab0-dc72f6c16441", return_parsed=False)
+            df = parse_world_aquatics_water_polo_matches(raw)
+            print(df.shape)
     """
     rows = [{**result, **heat} for heat, result in _heats(raw) if "TeamHomeName" in result]
     return table(rows, WATER_POLO_MATCHES, return_as_pandas)
@@ -602,6 +688,15 @@ def parse_world_aquatics_athletes(raw: Any, return_as_pandas: bool = False) -> p
 
     Returns:
         A frame with :data:`ATHLETES` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_athletes
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_athletes
+
+            df = parse_world_aquatics_athletes(world_aquatics_athletes(name="ledecky", return_parsed=False))
+            print(df.shape)
     """
     return table(nodes(raw, "content"), ATHLETES, return_as_pandas)
 
@@ -615,6 +710,16 @@ def parse_world_aquatics_athlete_results(raw: Any, return_as_pandas: bool = Fals
 
     Returns:
         A frame with :data:`ATHLETE_RESULTS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_athlete_results
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_athlete_results
+
+            raw = world_aquatics_athlete_results(athlete_id=1002483, return_parsed=False)
+            df = parse_world_aquatics_athlete_results(raw)
+            print(df.shape)
     """
     asked = _asked(raw, "athlete_id")
     return table([{**row, **asked} for row in nodes(raw, "Results")], ATHLETE_RESULTS, return_as_pandas)
@@ -629,6 +734,16 @@ def parse_world_aquatics_athlete_medals(raw: Any, return_as_pandas: bool = False
 
     Returns:
         A frame with :data:`ATHLETE_MEDALS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_athlete_medals
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_athlete_medals
+
+            raw = world_aquatics_athlete_medals(athlete_id=1002483, return_parsed=False)
+            df = parse_world_aquatics_athlete_medals(raw)
+            print(df.shape)
     """
     asked = _asked(raw, "athlete_id")
     return table([{**row, **asked} for row in nodes(raw, "MedalsByEventType")], ATHLETE_MEDALS, return_as_pandas)
@@ -643,6 +758,16 @@ def parse_world_aquatics_swimming_rankings(raw: Any, return_as_pandas: bool = Fa
 
     Returns:
         A frame with :data:`SWIMMING_RANKINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_swimming_rankings
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_swimming_rankings
+
+            raw = world_aquatics_swimming_rankings(distance=800, gender="F", stroke="FREESTYLE", year=2025, return_parsed=False)
+            df = parse_world_aquatics_swimming_rankings(raw)
+            print(df.shape)
     """
     rows = [{**row, "pool": _POOLS.get(row.get("pool", -1))} for row in nodes(raw, "swimmingWorldRankings")]
     return table(rows, SWIMMING_RANKINGS, return_as_pandas)
@@ -657,6 +782,16 @@ def parse_world_aquatics_open_water_rankings(raw: Any, return_as_pandas: bool = 
 
     Returns:
         A frame with :data:`OPEN_WATER_RANKINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_open_water_rankings
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_open_water_rankings
+
+            raw = world_aquatics_open_water_rankings(gender="F", return_parsed=False)
+            df = parse_world_aquatics_open_water_rankings(raw)
+            print(df.shape)
     """
     rows = [
         {
@@ -684,6 +819,16 @@ def parse_world_aquatics_water_polo_rankings(raw: Any, return_as_pandas: bool = 
 
     Returns:
         A frame with :data:`WATER_POLO_RANKINGS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_water_polo_rankings
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_water_polo_rankings
+
+            raw = world_aquatics_water_polo_rankings(gender="F", return_parsed=False)
+            df = parse_world_aquatics_water_polo_rankings(raw)
+            print(df.shape)
     """
     rows = [
         {
@@ -707,6 +852,15 @@ def parse_world_aquatics_swimming_records(raw: Any, return_as_pandas: bool = Fal
 
     Returns:
         A frame with :data:`SWIMMING_RECORDS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.aquatics import world_aquatics_swimming_records
+            from sportsdataverse.aquatics.world_aquatics_parsers import parse_world_aquatics_swimming_records
+
+            df = parse_world_aquatics_swimming_records(world_aquatics_swimming_records(gender="F", return_parsed=False))
+            print(df.shape)
     """
     rows = [{**row, "pool": _POOLS.get(row.get("pool", -1))} for row in nodes(raw, "records")]
     return table(rows, SWIMMING_RECORDS, return_as_pandas)

@@ -31,7 +31,7 @@ def _left_out(stints: pl.DataFrame, plays: pl.DataFrame, regulation: int) -> flo
     """The share of both sides' five-player clock with no stint."""
     periods = plays.group_by("game_id").agg(pl.col("period_number").max())
     full = periods.select((2400 + 300 * (pl.col("period_number") - regulation).clip(0)).sum()).item() * 10
-    return round(1 - stints["seconds"].sum() / full, 4)
+    return round(float(1 - stints["seconds"].sum() / full), 4)
 
 
 def coverage(league: str, season: int, games: int) -> dict[str, Any]:

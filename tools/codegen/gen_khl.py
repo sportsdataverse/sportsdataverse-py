@@ -33,12 +33,12 @@ import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 import polars as pl
 import yaml
-
 from gen_soccer_common import ROOT, columns_from_frame, load_spec, refs_dir, rewrite_schema_dir, write_yaml
 
 from sportsdataverse.dl_utils import underscore
@@ -92,7 +92,7 @@ TOURNAMENT = {
 }
 
 
-def _required(name: str, key: str, desc: str) -> Dict[str, Any]:
+def _required(name: str, key: str, desc: str) -> dict[str, Any]:
     return {"name": name, "query_key": key, "type": "int", "required": True, "description": f"Required. {desc}"}
 
 
@@ -102,15 +102,15 @@ GAME_SEASON = {
     "description": SEASON["description"].replace("None = the site's current season.", ""),
 }
 GAME_SEASON["description"] += "The game's season; required unless tournament_id is given."
-GAME_PARAMS: List[Dict[str, Any]] = [GAME, GAME_SEASON, STAGE, TOURNAMENT]
-SEASON_PARAMS: List[Dict[str, Any]] = [SEASON, STAGE, TOURNAMENT]
+GAME_PARAMS: list[dict[str, Any]] = [GAME, GAME_SEASON, STAGE, TOURNAMENT]
+SEASON_PARAMS: list[dict[str, Any]] = [SEASON, STAGE, TOURNAMENT]
 
 # --- khl.ru REST --------------------------------------------------------------------------------
 
 REST_HOST = "https://www.khl.ru/rest"
 #: path -> [(short, parser, summary, params, fixed form fields, example args, fixture)]
-_RestRoute = Tuple[str, str, str, List[Dict[str, Any]], Dict[str, Any], Dict[str, Any], str | tuple[str, ...]]
-REST: Dict[str, List[_RestRoute]] = {
+_RestRoute = tuple[str, str, str, list[dict[str, Any]], dict[str, Any], dict[str, Any], str | tuple[str, ...]]
+REST: dict[str, list[_RestRoute]] = {
     "/calendar/list/": [
         (
             "schedule",
@@ -336,9 +336,9 @@ WC_SEASON = {
     .replace("tournament id (tnId)", "webcaster stage id")
     .replace("the site's current season", "the current stage"),
 }
-WC_SEASON_PARAMS: List[Dict[str, Any]] = [WC_SEASON, STAGE, WC_STAGE_ID]
+WC_SEASON_PARAMS: list[dict[str, Any]] = [WC_SEASON, STAGE, WC_STAGE_ID]
 #: path -> (short, parser, summary, params, example args, fixture)
-WEBCASTER: Dict[str, Tuple[str, str, str, List[Dict[str, Any]], Dict[str, Any], str]] = {
+WEBCASTER: dict[str, tuple[str, str, str, list[dict[str, Any]], dict[str, Any], str]] = {
     "/data.json": (
         "stages",
         "parse_khl_webcaster_stages",
@@ -566,14 +566,14 @@ _SECTION = re.compile(r"^## `(?:GET|POST) (\S+)`")
 _ROW = re.compile(r"^\|\s*`([^`]+)`\s*\|[^|]*\|\s*(.*?)\s*\|\s*$")
 
 
-def returns_descriptions(path: Path) -> Dict[str, Dict[str, str]]:
+def returns_descriptions(path: Path) -> dict[str, dict[str, str]]:
     """``{route: {snake suffix: description}}`` from ``khl-returns.md``.
 
     Every suffix of a documented path is a key (``[].event.team_a.khl_id`` -> ``team_a_khl_id`` and
     ``khl_id``), so a flattened column finds its own row before a bare leaf of another object does.
     """
-    out: Dict[str, Dict[str, str]] = {}
-    route: Optional[str] = None
+    out: dict[str, dict[str, str]] = {}
+    route: str | None = None
     for line in path.read_text(encoding="utf-8").splitlines():
         sec = _SECTION.match(line)
         if sec:
@@ -594,9 +594,9 @@ def _schema(
     fixture: Path | tuple[Path, ...],
     parser: Callable[..., Any],
     key: str,
-    route_docs: Dict[str, str],
-    notes: Dict[str, Dict[str, str]],
-) -> Dict[str, Any]:
+    route_docs: dict[str, str],
+    notes: dict[str, dict[str, str]],
+) -> dict[str, Any]:
     """A returns schema from the parsed fixture(s); several fixtures declare the union of their columns."""
     frames = []
     for path in fixture if isinstance(fixture, tuple) else (fixture,):
@@ -654,8 +654,8 @@ def write_spec_routes(family: str, spec: dict) -> None:
     path.write_text(json.dumps(sorted(spec["paths"]), indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
-def _docstring(raw_doc: str, raises: List[str], headers_doc: str = "", extra_notes: tuple = ()) -> Dict[str, Any]:
-    doc: Dict[str, Any] = {
+def _docstring(raw_doc: str, raises: list[str], headers_doc: str = "", extra_notes: tuple = ()) -> dict[str, Any]:
+    doc: dict[str, Any] = {
         "example_import": True,
         "raw_doc": raw_doc,
         "raises": raises,
@@ -667,11 +667,11 @@ def _docstring(raw_doc: str, raises: List[str], headers_doc: str = "", extra_not
     return doc
 
 
-def _spec_paths(spec: dict, method: str) -> List[str]:
+def _spec_paths(spec: dict, method: str) -> list[str]:
     return [p for p, ops in spec["paths"].items() if method in ops]
 
 
-def build_rest(refs: Path, docs: Dict[str, Dict[str, str]], notes: Dict[str, Dict[str, str]]) -> int:
+def build_rest(refs: Path, docs: dict[str, dict[str, str]], notes: dict[str, dict[str, str]]) -> int:
     spec = load_spec(refs, "khl-rest.openapi.yaml")
     assert sorted(_spec_paths(spec, "post")) == sorted(REST), "khl-rest spec routes != gen_khl.REST"
     write_spec_routes("khl_rest", spec)
@@ -687,7 +687,7 @@ def build_rest(refs: Path, docs: Dict[str, Dict[str, str]], notes: Dict[str, Dic
             unknown = sent - set(fields) - {"season", "stage"}
             assert not unknown, f"{path}: {sorted(unknown)} not in the spec's form fields"
             assert not {"league", "sport"} & {p["name"] for p in params}, path
-            entry: Dict[str, Any] = {
+            entry: dict[str, Any] = {
                 "short": short,
                 "summary": summary,
                 "path": path,
@@ -743,7 +743,7 @@ def build_rest(refs: Path, docs: Dict[str, Dict[str, str]], notes: Dict[str, Dic
     return len(endpoints)
 
 
-def build_webcaster(refs: Path, docs: Dict[str, Dict[str, str]], notes: Dict[str, Dict[str, str]]) -> int:
+def build_webcaster(refs: Path, docs: dict[str, dict[str, str]], notes: dict[str, dict[str, str]]) -> int:
     spec = load_spec(refs, "khl-webcaster.openapi.yaml")
     assert sorted(_spec_paths(spec, "get")) == sorted(WEBCASTER), "khl-webcaster spec routes != gen_khl.WEBCASTER"
     write_spec_routes("khl_webcaster", spec)
@@ -755,7 +755,7 @@ def build_webcaster(refs: Path, docs: Dict[str, Dict[str, str]], notes: Dict[str
         wire = {p["name"] for p in spec["paths"][path]["get"].get("parameters", [])}
         unknown = {p["query_key"] for p in params} - wire - {"season", "stage"}
         assert not unknown, f"{path}: {sorted(unknown)} not in the spec's parameters"
-        entry: Dict[str, Any] = {
+        entry: dict[str, Any] = {
             "short": short,
             "summary": summary,
             "path": path,
@@ -805,7 +805,7 @@ def build_webcaster(refs: Path, docs: Dict[str, Dict[str, str]], notes: Dict[str
 def main() -> None:
     refs = refs_dir("khl", "khl-rest.openapi.yaml")
     docs = returns_descriptions(refs / "khl-returns.md")
-    notes: Dict[str, Dict[str, str]] = {}
+    notes: dict[str, dict[str, str]] = {}
     n_rest = build_rest(refs, docs, notes)
     n_wc = build_webcaster(refs, docs, notes)
     write_schema_module()

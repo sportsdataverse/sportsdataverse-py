@@ -28,7 +28,7 @@ Example:
 
         from sportsdataverse.wbb.wbb_ncaa_stint_validation import validate_lineup
 
-        errors = validate_lineup(lineup, plays)
+        errors = validate_lineup(lineup, box_lineup, valid_player_codes)
         if not errors:
             ...  # lineup is internally consistent
 

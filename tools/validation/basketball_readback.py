@@ -974,6 +974,49 @@ def _credit_identity(plays: pl.DataFrame, players: pl.DataFrame) -> dict:
     )
 
 
+def _period_credits(games: pl.DataFrame, plays: pl.DataFrame) -> dict:
+    """Compare markers to changes between consecutive period-ending snapshots."""
+    missing = sorted({"period_number", "scoring_play", "score_value"} - set(plays.columns))
+    if missing:
+        return dict(status="unavailable", missing=missing)
+    order, period, score, points = map(pl.col, ("game_play_number", "period_number", "scoring_play", "score_value"))
+    frame = plays.join(games.select("game_id", "home_id", "away_id"), on="game_id").sort("game_id", "game_play_number")
+    ordered = (
+        _unique_credits()
+        & (order.cast(pl.Int128).diff().over("game_id").fill_null(order) == 1)
+        & period.cast(pl.Int128).diff().over("game_id").fill_null(period).is_between(0, 1)
+        & (period > 0)
+    ).fill_null(False)
+    excluded = frame.filter(~ordered).select("game_id").unique()
+    panel = frame.join(excluded, on="game_id", how="anti")
+    sides = ("home", "away")
+    owned = {side: pl.col("team_id") == pl.col(side + "_id") for side in sides}
+    valid = score.is_not_null() & (~score | (points.is_between(1, 3) & pl.any_horizontal(*owned.values())))
+    metrics: dict[str, pl.Expr] = {}
+    for side in sides:
+        end = pl.col(side + "_score")
+        metrics[side + "_end"] = pl.when(end.last() >= 0).then(end.last().cast(pl.Int128))
+        metrics[side + "_marked"] = points.filter(score & owned[side]).cast(pl.Int128).sum()
+    grouped = panel.group_by("game_id", "period_number", maintain_order=True).agg(
+        first_play=order.min(), last_play=order.max(), trusted=valid.fill_null(False).all(), **metrics
+    )
+
+    def delta(side: str) -> pl.Expr:
+        end = pl.col(side + "_end")
+        return end - pl.when(period == 1).then(0).otherwise(end.shift().over("game_id"))
+
+    compared = grouped.with_columns(**{side + "_change": delta(side) for side in sides})
+    usable = compared.filter(pl.col("trusted") & pl.all_horizontal(pl.col("home_change", "away_change") >= 0))
+    gaps = usable.filter(pl.any_horizontal(*(pl.col(s + "_marked") != pl.col(s + "_change") for s in sides)))
+    return dict(
+        excluded_games=excluded.height,
+        unverified_periods=compared.height - usable.height,
+        compared=usable.height,
+        differences=gaps.height,
+        sample=gaps.drop("trusted").head(10).to_dicts(),
+    )
+
+
 def _score_credits(games: pl.DataFrame, plays: pl.DataFrame) -> dict:
     """Keep provider scoring annotations separate from final score agreement.
 
@@ -1237,6 +1280,80 @@ def _wp_check(baseline: Path, candidate: Path) -> str:
     return digest
 
 
+def _credit_report(games: pl.DataFrame, data: dict[str, pl.DataFrame]) -> dict:
+    return dict(
+        score_transitions=_score_transitions(data["pbp"], games),
+        free_throw_trips=_throw_trips(data["pbp"]),
+        shot_flags=_shot_flags(data["pbp"], data["team_box"], data["player_box"]),
+        assist_credits=_assist_credits(data["pbp"], data["player_box"]),
+        player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
+        credit_identity=_credit_identity(data["pbp"], data["player_box"]),
+        period_credits=_period_credits(games, data["pbp"]),
+        score_credits=_score_credits(games, data["pbp"]),
+    )
+
+
+def _game_review(game_id: int, games: pl.DataFrame, data: dict[str, pl.DataFrame]) -> dict:
+    """Refocus bounded examples without restricting any season checks."""
+    if type(game_id) is not int or not 0 < game_id < 2**63:
+        raise ValueError("invalid review game ID")
+    match = pl.col("game_id") == game_id
+    game = games.filter(match)
+    if game.height != 1:
+        raise ValueError("review game must identify one scheduled final")
+    subset = {name: data[name].filter(match) for name in sorted(_CORE)}
+    counts = {name: df.height for name, df in subset.items()}
+    missing = [name for name, n in counts.items() if not n]
+    return dict(
+        final=game.row(0, named=True),
+        rows=counts,
+        missing=missing,
+        credits=None if missing else _credit_report(game, subset),
+    )
+
+
+def _credit_review(report: dict) -> dict:
+    """Expose unresolved evidence separately from the existing release checks."""
+    unavailable: set[str] = set()
+    review: set[str] = set()
+
+    def check(name: str, panel: dict, fields: tuple[str, ...]) -> None:
+        if panel.get("status") == "unavailable" or any(k not in panel for k in fields):
+            unavailable.add(name)
+        elif any(panel[k] for k in fields):
+            review.add(name)
+
+    check("period_credits", report["period_credits"], ("excluded_games", "unverified_periods", "differences"))
+    check("score_credits", report["score_credits"], ("unverified_sides", "excluded_games", "discrepancies"))
+    changes = report["score_transitions"]
+    check("score_transitions", changes, ("rows", "uncompared"))
+    check("scoring_markers", changes["markers"], ("rows",))
+    check("credit_identity", report["credit_identity"], ("rows",))
+    if report["credit_identity"].get("missing"):
+        unavailable.add("credit_identity")
+    check("free_throw_trips", report["free_throw_trips"], ("review", "unassigned"))
+    shots = report["shot_flags"]
+    check("shot_flags", shots, ("rows",))
+    check("consecutive", shots.get("consecutive", {}), ("pairs",))
+    for key in ("teams", "players"):
+        lines = shots.get(key, {})
+        section = "shot_flags." + key
+        check(section, lines, ("rows", "unexplained_lines", "excluded", "ambiguous_or_missing_box"))
+        if (
+            lines.get("missing")
+            or not lines.get("matched")
+            or any(v != lines["matched"] for v in lines["measured"].values())
+        ):
+            unavailable.add(section)
+    gaps = ("over", "under", "missing", "unmatched")
+    check("player_credit_totals", report["player_credit_totals"], gaps)
+    assists = report["assist_credits"]
+    check("assist_credits", assists.get("gaps", {}), gaps)
+    if any(assists.get("reasons", {}).values()):
+        review.add("assist_credits")
+    return dict(required=bool(review or unavailable), review=sorted(review), unavailable=sorted(unavailable))
+
+
 def audit(
     manifest: Path,
     schedule: Path,
@@ -1245,6 +1362,7 @@ def audit(
     *,
     require_rosters: bool = False,
     wp_baseline: Path | None = None,
+    review_game: int | None = None,
 ) -> dict:
     """Read one complete season. No network or production state is accessed."""
     plan = json.loads(manifest.read_bytes(), object_pairs_hook=_unique)
@@ -1292,7 +1410,7 @@ def audit(
             raise ValueError("plays changed during probability checks")
     findings.update(_compare(games, data, plan["league"]))
     skipped_clocks = _check_play_clocks(findings, data["pbp"], plan["league"], year)
-    return dict(
+    result = dict(
         status="review" if findings else "clean",
         league=plan["league"],
         season=year,
@@ -1302,16 +1420,14 @@ def audit(
         skipped_clock_checks=skipped_clocks,
         checks=checks,
         findings=findings,
-        score_transitions=_score_transitions(data["pbp"], games),
-        free_throw_trips=_throw_trips(data["pbp"]),
-        shot_flags=_shot_flags(data["pbp"], data["team_box"], data["player_box"]),
-        assist_credits=_assist_credits(data["pbp"], data["player_box"]),
-        player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
-        credit_identity=_credit_identity(data["pbp"], data["player_box"]),
-        score_credits=_score_credits(games, data["pbp"]),
+        **_credit_report(games, data),
         rosters_checked="rosters" in checks,
         mirrors_checked=mirrors is not None,
     )
+    result["credit_review"] = _credit_review(result)
+    if review_game is not None:
+        result["game_review"] = _game_review(review_game, games, data)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1327,6 +1443,14 @@ def main(argv: list[str] | None = None) -> int:
         "--require-rosters", action="store_true", help="Require both daily roster files in the manifest"
     )
     parser.add_argument("--wp-baseline", type=Path, help="Independent college PBP before a probability-only rescore")
+    parser.add_argument(
+        "--review-game", type=int, help="Show credit evidence for one ESPN final alongside full-season checks"
+    )
+    parser.add_argument(
+        "--fail-on-credit-review",
+        action="store_true",
+        help="Return 1 for unresolved scoring evidence after the season checks pass",
+    )
     args = parser.parse_args(argv)
     try:
         result = audit(
@@ -1336,6 +1460,7 @@ def main(argv: list[str] | None = None) -> int:
             args.mirrors,
             require_rosters=args.require_rosters,
             wp_baseline=args.wp_baseline,
+            review_game=args.review_game,
         )
         if args.out.suffix != ".json":
             raise ValueError("--out requires a new .json file")
@@ -1345,8 +1470,14 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, TypeError, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         print(f"Invalid basketball readback: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps({"status": result["status"], "findings": list(result["findings"])}))
-    return 0 if result["status"] == "clean" else 2
+    print(
+        json.dumps(
+            {"status": result["status"], "findings": list(result["findings"]), "credit_review": result["credit_review"]}
+        )
+    )
+    if result["status"] != "clean":
+        return 2
+    return int(args.fail_on_credit_review and result["credit_review"]["required"])
 
 
 if __name__ == "__main__":

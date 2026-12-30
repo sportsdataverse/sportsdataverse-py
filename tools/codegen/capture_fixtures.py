@@ -42,10 +42,10 @@ _PREFERRED = ("nba", "nfl", "mlb", "nhl", "wnba", "cfb", "mbb", "wbb")
 
 
 @functools.lru_cache(maxsize=None)
-def _views(api: str) -> dict[str, dict[str, object]]:
+def _views(api: str) -> dict[str, dict[str, generate._EndpointView]]:
     """``{short: {league_prefix: view}}`` for every wrapper of ``api`` (one ``""`` key for a flat API)."""
     params = spec.load_parameters(generate.ENDPOINTS / "parameters.yaml")
-    out: dict[str, dict[str, object]] = {}
+    out: dict[str, dict[str, generate._EndpointView]] = {}
     if api in generate.ESPN_APIS:
         cfg = spec.load_leagues(generate.ENDPOINTS / "leagues.yaml")
         apis = [spec.load_espn_api(generate.ENDPOINTS / f"{a}.yaml", params) for a in generate.ESPN_APIS]
@@ -122,7 +122,7 @@ def fixture_path(api: str, short: str, league: str = "") -> Path:
     return FIXTURES / api / (_registered_fixture(api, short) or f"{short}.json")
 
 
-def _call(api: str, short: str, league: str):
+def _call(api: str, short: str, league: str) -> object:
     """Invoke the generated wrapper for one endpoint with its documented example and return the RAW payload."""
     view = _views(api)[short][league]
     if api in generate.ESPN_APIS:

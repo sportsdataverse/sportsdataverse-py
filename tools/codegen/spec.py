@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, TypedDict
+from typing import TypedDict
 
 import yaml
 
@@ -22,15 +22,15 @@ class Param:
     type: str = "str"  # e.g. "int", "int|str"
     required: bool = False
     default: object = None
-    pattern: Optional[str] = None  # regex for docs/validation
+    pattern: str | None = None  # regex for docs/validation
     is_query: bool = True  # query vs path
     optional_segment: bool = False  # pairs with [/{token}] in path
-    default_from: Optional[str] = None  # use another arg's value when None
-    transform: Optional[str] = None  # named runtime transform (e.g. format_nhl_season, _csv)
+    default_from: str | None = None  # use another arg's value when None
+    transform: str | None = None  # named runtime transform (e.g. format_nhl_season, _csv)
     description: str = ""  # authored human-readable description for docs
     # Closed value set; the wrapper raises ValueError otherwise. Typed by ``type`` (see :func:`typed_choices`):
     # ints for ``int``, ISO-date strings for ``date``, strings for everything else.
-    choices: List[object] = field(default_factory=list)
+    choices: list[object] = field(default_factory=list)
     # Render after ``*`` so a param added to an existing wrapper never shifts the
     # positional slot of ``headers`` (or any later arg) for existing callers.
     kw_only: bool = False
@@ -40,13 +40,13 @@ class Param:
     in_body: bool = False
     # Runtime function that maps the public value to the one sent on the wire; used only to render the
     # curl example of a body endpoint (the wrapper passes the public value, the runtime converts it).
-    wire_transform: Optional[str] = None
+    wire_transform: str | None = None
     # Extra arguments (OTHER params of the same endpoint, by python name) passed after the value to the
     # named ``transform`` -- ``transform: {fn: shl_ssgt_uuid, with: [game_type]}`` renders
     # ``shl_ssgt_uuid(season, game_type)``. They are read as the wrapper's variables are at that point.
-    transform_with: Tuple[str, ...] = ()
+    transform_with: tuple[str, ...] = ()
     # Declarative ``value + offset`` (``transform: {offset: -1}``: a season END year -> START year), None-safe.
-    transform_offset: Optional[int] = None
+    transform_offset: int | None = None
 
     @property
     def has_transform(self) -> bool:
@@ -73,65 +73,65 @@ class Endpoint:
     path: str
     summary: str = ""
     scope: str = "universal"
-    host: Optional[str] = None
-    parser: Optional[str] = None
-    returns_schema: Optional[str] = None
-    query_params: List[Param] = field(default_factory=list)
-    path_params: List[Param] = field(default_factory=list)
-    example_args: Dict[str, object] = field(default_factory=dict)
-    now_variant: Optional[str] = None  # alternate path when the now_toggle param is None
-    now_toggle: Optional[str] = None  # the path param whose None selects now_variant
+    host: str | None = None
+    parser: str | None = None
+    returns_schema: str | None = None
+    query_params: list[Param] = field(default_factory=list)
+    path_params: list[Param] = field(default_factory=list)
+    example_args: dict[str, object] = field(default_factory=dict)
+    now_variant: str | None = None  # alternate path when the now_toggle param is None
+    now_toggle: str | None = None  # the path param whose None selects now_variant
     # Blocklist of ESPN league SLUGS (``usa.1``, ``cfl``), not prefixes. A league_param family is
     # keyed by its default slug, so excluding ``eng.1`` would drop both ``soccer`` and ``epl``.
-    exclude_leagues: List[str] = field(default_factory=list)
+    exclude_leagues: list[str] = field(default_factory=list)
     # Allowlist of league PREFIXES (``nba``, ``cfb``, ``epl``) this endpoint is emitted
     # for, on top of ``scope``. Empty = every in-scope league. For a family whose
     # per-league availability was live-probed (ESPN CDN): a league no probe verified
     # gets no wrapper. Prefixes, not slugs, so the soccer param-mode catch-all
     # (slug ``eng.1``, prefix ``soccer``) is not swept in alongside ``epl``.
-    include_prefixes: List[str] = field(default_factory=list)
+    include_prefixes: list[str] = field(default_factory=list)
     # Constant query params sent on every request and never exposed as arguments
     # (ESPN CDN ``xhr=1``: without it the page is served as HTML). Rendered before
     # the caller's params, so ``params=`` can still override. A family-level
     # ``fixed_params`` in an ESPN API YAML is merged into each of its endpoints.
-    fixed_params: Dict[str, object] = field(default_factory=dict)
+    fixed_params: dict[str, object] = field(default_factory=dict)
     # Query key the league slug is sent under, for an ESPN path with no ``{league}`` segment
     # (golf's ``/golf/leaderboard?league=pga``). In param mode it carries the ``league`` argument.
-    league_query: Optional[str] = None
+    league_query: str | None = None
     # Same shape as FlatApi.docstring, scoped to ONE endpoint. Declared per
     # endpoint when a family is too large to opt in wholesale: the family-level
     # block rewrites every wrapper in the family, this one changes only its own.
     # Takes precedence over the family block when both are present.
-    docstring: Dict[str, object] = field(default_factory=dict)
+    docstring: dict[str, object] = field(default_factory=dict)
     # Per-league override of ``example_args`` for the generated docs/examples, keyed
     # by league prefix (``{"cfb": {"week": 12, ...}}``). A league listed here uses
     # that dict INSTEAD of ``example_args`` (not merged), so a league that ignores a
     # default example param (football and ``date``) can swap in ones it honors.
-    league_example_args: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    league_example_args: dict[str, dict[str, object]] = field(default_factory=dict)
     # Per-league override of a param's DESCRIPTION, keyed by league prefix (``{"pwhl": {"dates": "..."}}``), for a
     # league the shared text is wrong for (it names a wrapper the league's ``endpoints`` allowlist leaves out).
-    league_param_docs: Dict[str, Dict[str, str]] = field(default_factory=dict)
+    league_param_docs: dict[str, dict[str, str]] = field(default_factory=dict)
     # Per-league override of a query or path param's DEFAULT, keyed by league prefix
     # (``{"mbb": {"groups": 50}}``). Unlike ``league_example_args`` this changes the
     # generated signature: ESPN's college basketball scoreboard without ``groups`` is a
     # short featured list, so the mbb / wbb wrappers default to Division I (and the season
     # QBR route is 404 without a group, so nfl / cfb default ``group_id`` to 9 / 80).
-    league_defaults: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    league_defaults: dict[str, dict[str, object]] = field(default_factory=dict)
     # Per-league default a query param takes only when another param is sent, keyed by league prefix
     # (``{"cfb": {"season_type": {"value": 2, "when": [week]}}}``). ESPN's CDN football pages look a week up in
     # the CURRENT season phase unless told which, yet a plain call must stay bare to get the current games.
     # Not in the signature (the argument stays ``None``): the wrapper fills it after merging ``params=``.
-    league_defaults_when: Dict[str, Dict[str, ConditionalDefault]] = field(default_factory=dict)
+    league_defaults_when: dict[str, dict[str, ConditionalDefault]] = field(default_factory=dict)
     # ``{replacement: <short>, note: <text>}``: the wrapper still works but warns
     # DeprecationWarning on every call (removed in LOADER_DEPRECATION_REMOVED_IN).
     # ``replacement`` names an ESPN endpoint short in any family; the generator resolves
     # it to that league's wrapper name. Omit it when nothing replaces the route.
-    deprecated: Dict[str, str] = field(default_factory=dict)
+    deprecated: dict[str, str] = field(default_factory=dict)
     # ``{<endpoint short>: <one-line note>}``: the sibling wrappers the docstring's ``See Also`` names (the
     # same resource served by another ESPN API, or its league-wide / per-athlete counterpart). Declared on
     # BOTH sides of a pair (validate_league_keys checks that); a league that does not emit the sibling, or
     # whose sibling is deprecated, drops the line. A deprecated wrapper names only its replacement.
-    related: Dict[str, str] = field(default_factory=dict)
+    related: dict[str, str] = field(default_factory=dict)
     # HTTP method the family's getter sends (``get`` | ``post``). Docs only: the
     # rendered call is the same ``_get(url, params=...)`` either way, and a POST
     # family's runtime ``_get`` sends ``params`` as the request body. ``post`` makes
@@ -142,33 +142,33 @@ class Endpoint:
     # ``fixed_params`` entry in the body unless the param says ``in: query`` (paging keys).
     body: str = "query"
     # ``fixed_params`` keys that stay in the query string of a body endpoint (CBA ``startNum``).
-    fixed_in_query: List[str] = field(default_factory=list)
+    fixed_in_query: list[str] = field(default_factory=list)
     # A body endpoint's runtime callable the wrapper passes its flat body dict through before sending,
     # e.g. to nest fields into the JSON the API expects. Resolved from the family's ``getter_module``,
     # else ``sportsdataverse._codegen_runtime`` (the generated import follows). Only top-level None
     # values are stripped from its output: the builder owns None handling inside what it nests.
-    body_builder: Optional[str] = None
+    body_builder: str | None = None
     # Per-route getter: the callable this route's wrapper calls instead of the family ``_get``. A bare name
     # is looked up in the family ``getter_module``; ``pkg.module:name`` imports it from that module (a
     # multi-host family whose routes need different transports). Its module supplies the route's
     # ``_build_query`` for the example replay and decides the error-vocabulary docstring; transforms still
     # come from the family ``getter_module``.
-    getter: Optional[str] = None
+    getter: str | None = None
 
     @property
-    def url_fixed(self) -> Dict[str, object]:
+    def url_fixed(self) -> dict[str, object]:
         return {k: v for k, v in self.fixed_params.items() if self.body == "query" or k in self.fixed_in_query}
 
     @property
-    def body_fixed(self) -> Dict[str, object]:
+    def body_fixed(self) -> dict[str, object]:
         return {k: v for k, v in self.fixed_params.items() if k not in self.url_fixed}
 
     @property
-    def body_params(self) -> List[Param]:
+    def body_params(self) -> list[Param]:
         return [p for p in self.query_params if p.in_body]
 
     @property
-    def url_params(self) -> List[Param]:
+    def url_params(self) -> list[Param]:
         """The query-string params: every query param that is not a body field."""
         return [p for p in self.query_params if not p.in_body]
 
@@ -178,7 +178,7 @@ class EspnApi:
     api: str
     host: str
     name_pattern: str
-    endpoints: List[Endpoint]
+    endpoints: list[Endpoint]
 
 
 @dataclass(frozen=True)
@@ -190,9 +190,9 @@ class FlatApi:
     host: str
     name_pattern: str
     module: str  # destination module name, e.g. "nhl_api_web"
-    endpoints: List[Endpoint]
-    parser_module: Optional[str] = None  # dotted, e.g. "nhl.nhl_api_web_parsers"
-    runtime_imports: List[str] = field(default_factory=lambda: ["_get"])
+    endpoints: list[Endpoint]
+    parser_module: str | None = None  # dotted, e.g. "nhl.nhl_api_web_parsers"
+    runtime_imports: list[str] = field(default_factory=lambda: ["_get"])
     qualifier: str = ""  # collision qualifier, e.g. "web"/"edge"/"stats_rest"/"records"/"api"
     # When True, the catch-all ``**kwargs`` is forwarded as (None-filtered) QUERY
     # params rather than to the HTTP layer -- reproduces the hand-written
@@ -210,12 +210,12 @@ class FlatApi:
     # Defaults to JSON-only. A content-type-aware getter that hands back CSV/HTML
     # bodies as text declares ``raw_types: [Dict, str]`` so the generated wrappers
     # annotate + document the union they actually return (Torvik data files).
-    raw_types: List[str] = field(default_factory=lambda: ["Dict"])
+    raw_types: list[str] = field(default_factory=lambda: ["Dict"])
     # Optional per-family docstring extras merged into every generated wrapper:
     # ``raw_doc`` (prose for the return_parsed=False payload), ``raises`` (list of
     # "Exception: description"), ``see_also`` (list of {name, url, note}) and
     # ``example_import`` (bool -- prepend the import line to the Example block).
-    docstring: Dict[str, object] = field(default_factory=dict)
+    docstring: dict[str, object] = field(default_factory=dict)
     # When True, every wrapper passes its returns-schema column names to the parser as
     # ``columns=[...]`` (and the module carries them as ``_PARSER_COLUMNS``), so an empty
     # payload parses to a zero-row frame WITH the documented schema (f1).
@@ -258,56 +258,56 @@ class Loader:
     base: str  # key into ReleasesConfig.bases
     url: str  # asset path with a {season} token, relative to base
     tag: str  # release tag (provenance + audit key)
-    min_season: Optional[int] = None
-    returns_schema: Optional[str] = None
-    example_args: Dict[str, object] = field(default_factory=dict)
-    automation: Dict[str, str] = field(default_factory=dict)
+    min_season: int | None = None
+    returns_schema: str | None = None
+    example_args: dict[str, object] = field(default_factory=dict)
+    automation: dict[str, str] = field(default_factory=dict)
     # Free-text caveat for this dataset -- coverage boundaries, partial
     # seasons, fields that only populate after some date. Rendered into the
     # generated docstring AND the loaders reference page, because a caveat
     # only a maintainer can see does not stop anyone averaging a
     # partly-empty column.
-    notes: Optional[str] = None
+    notes: str | None = None
     # Companion links rendered as the docstring's ``See Also:`` block, each
     # ``{name, note, url}`` -- the same shape as an endpoint's ``docstring.see_also``.
-    see_also: List[Dict[str, str]] = field(default_factory=list)
+    see_also: list[dict[str, str]] = field(default_factory=list)
     # ``<producer repo>/<dataset>``: the producer's dataset page, rendered as
     # https://github.com/sportsdataverse/<repo>/blob/main/docs/datasets/<dataset>.md in the
     # docstring and on the loaders page. Set only where the producer publishes that page.
     dataset_page: str | None = None
     stub: bool = False
-    stub_message: Optional[str] = None
+    stub_message: str | None = None
     # Name of the loader that supersedes this one. When set, the generated body is
     # a DeprecationWarning shim that forwards to that loader instead of reading
     # ``url`` itself -- used when a release tag is retired and its content is
     # already carried by another (superset) tag. Both loaders must expose the same
     # public ``seasons`` convention so forwarding needs no year arithmetic; the
     # ``{season + N}`` offset in ``url`` is what keeps the two aligned.
-    deprecated_for: Optional[str] = None
+    deprecated_for: str | None = None
     # Id columns to canonicalize to Int64 at the loader boundary. Producers have
     # shipped the same ESPN id as String, Int32 and Int64 across releases, which
     # makes a cross-dataset join on that id silently match nothing. Declaring the
     # column here normalizes it on read without touching the published asset.
-    id_int64: List[str] = field(default_factory=list)
+    id_int64: list[str] = field(default_factory=list)
     # Id columns to cast to Int32 instead: a String id in a release family whose every
     # other dataset ships that id as Int32 (ESPN basketball game_rosters.game_id,
     # rosters.athlete_id, the crosswalk / NCAA bridge espn_* ids), so the join keys
     # are schema-equal, not merely joinable.
-    id_int32: List[str] = field(default_factory=list)
+    id_int32: list[str] = field(default_factory=list)
     # ``{new_name: deprecated_old_name}`` for a column the producer is renaming: the loader emits BOTH
     # names whichever one the release ships (see ``_alias_columns``), so callers keep working for the
     # one-release deprecation window. Drop the entry when the old names are removed.
-    column_aliases: Dict[str, str] = field(default_factory=dict)
+    column_aliases: dict[str, str] = field(default_factory=dict)
     # ``module:function`` applied to the concatenated frame before it is returned, for columns
     # the release does not ship but the loader adds (cfb pbp/box: the schedule's season type).
     # Imported inside the loader, so the hook may itself call this league's loaders.
-    post_hook: Optional[str] = None
+    post_hook: str | None = None
     # ``module:function`` called as ``f(frame, season)`` on each season's frame as it is read, for a
     # column looked up per season when the rows do not say which season they are (mlb pbp: game_type).
-    season_hook: Optional[str] = None
+    season_hook: str | None = None
     # ``{name: dtype}`` the post_hook or season_hook adds: appended to a re-captured schema when the footer
     # lacks them, so the returns table documents what the loader returns.
-    post_hook_columns: Dict[str, str] = field(default_factory=dict)
+    post_hook_columns: dict[str, str] = field(default_factory=dict)
     # An ESPN play-by-play release: the loader adds ``play_id``, an Int64 copy of the play ``id``,
     # right after ``id`` when the release does not ship one (see ``_with_play_id``).
     play_id_from_id: bool = False
@@ -333,8 +333,8 @@ DEFAULT_SEASON_TYPE = "regular"
 
 @dataclass(frozen=True)
 class ReleasesConfig:
-    bases: Dict[str, str]
-    loaders: List[Loader]
+    bases: dict[str, str]
+    loaders: list[Loader]
 
 
 @dataclass(frozen=True)
@@ -342,22 +342,22 @@ class League:
     prefix: str
     sport: str
     league: str
-    scopes: List[str]
+    scopes: list[str]
     league_param: bool = False
     group: str = ""
     # Allowlist of endpoint short names emitted for this league, on top of ``scopes``. Empty =
     # every in-scope endpoint. For a sport whose ESPN surface was live-probed and is thin
     # (lacrosse, golf): a short no probe saw return data gets no wrapper.
-    endpoints: List[str] = field(default_factory=list)
+    endpoints: list[str] = field(default_factory=list)
     # ``{espn_api: note}``: every wrapper this league gets from that ESPN API is deprecated (it warns,
     # and its docstring and reference entry say so), with ``note`` as the reason. For an API that
     # serves the sport nothing (Core v2 lists no cricket leagues), short of removing the wrappers.
-    deprecated_apis: Dict[str, str] = field(default_factory=dict)
+    deprecated_apis: dict[str, str] = field(default_factory=dict)
     # Where a ``league_param`` family's caller finds a valid ``league`` slug: the sentence that ends the
     # ``league`` entry of every wrapper's ``Args``. Required for a ``league_param`` family, refused otherwise.
     slug_doc: str = ""
 
-    def emits(self, ep: "Endpoint") -> bool:
+    def emits(self, ep: Endpoint) -> bool:
         """True when this league gets a wrapper for ``ep`` (scope, exclusions, both allowlists)."""
         if ep.scope not in self.scopes or self.league in ep.exclude_leagues:
             return False
@@ -368,8 +368,8 @@ class League:
 
 @dataclass(frozen=True)
 class LeaguesConfig:
-    hosts: Dict[str, str]
-    leagues: List[League]
+    hosts: dict[str, str]
+    leagues: list[League]
 
 
 _PATH_TOKEN = re.compile(r"\{(\w+)\}")
@@ -387,9 +387,9 @@ def _read_yaml(path: Path) -> dict:
     return raw
 
 
-def load_parameters(path: Path) -> Dict[str, Param]:
+def load_parameters(path: Path) -> dict[str, Param]:
     raw = _read_yaml(path)["params"]
-    out: Dict[str, Param] = {}
+    out: dict[str, Param] = {}
     for key, v in raw.items():
         out[key] = Param(
             python_name=key,
@@ -404,7 +404,7 @@ def load_parameters(path: Path) -> Dict[str, Param]:
     return out
 
 
-def _deprecated_apis(lg: dict) -> Dict[str, str]:
+def _deprecated_apis(lg: dict) -> dict[str, str]:
     """A league's ``deprecated_apis``, each reason whitespace-collapsed; a missing or blank reason is refused."""
     raw = lg.get("deprecated_apis") or {}
     if not isinstance(raw, dict):
@@ -449,7 +449,7 @@ def load_leagues(path: Path) -> LeaguesConfig:
     return LeaguesConfig(hosts=dict(raw["hosts"]), leagues=leagues)
 
 
-def typed_choices(raw: object, ptype: str, where: str) -> List[object]:
+def typed_choices(raw: object, ptype: str, where: str) -> list[object]:
     """A param's ``choices:`` as values of its declared ``type`` (the wrapper compares them as typed).
 
     * ``int``: ints (a digit string is read as its int); ``True`` / ``2.5`` / ``"x"`` are a spec error.
@@ -463,7 +463,7 @@ def typed_choices(raw: object, ptype: str, where: str) -> List[object]:
         return []
     if not isinstance(raw, list):
         raise SpecError(f"{where}: choices must be a list; got {raw!r}")
-    out: List[object] = []
+    out: list[object] = []
     for c in raw:
         if ptype == "int":
             if isinstance(c, bool) or not (isinstance(c, int) or (isinstance(c, str) and re.fullmatch(r"-?\d+", c))):
@@ -502,13 +502,13 @@ def _parse_transform(raw: object, where: str) -> dict:
     raise SpecError(f"{where}: transform must be a name, {{fn: name, with: [params]}} or {{offset: int}}; got {raw!r}")
 
 
-def _resolve_param(name: str, registry: Dict[str, Param], src: Path) -> Param:
+def _resolve_param(name: str, registry: dict[str, Param], src: Path) -> Param:
     if name not in registry:
         raise SpecError(f"{src}: endpoint references unknown parameter key {name!r}")
     return registry[name]
 
 
-def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, object]:
+def _docstring(raw: object, where: str, *, scoped_notes: bool) -> dict[str, object]:
     """A ``docstring:`` block, its notes checked at load so a malformed one fails here, not at render.
 
     A note is a string or, in an ESPN family, ``{text, sports: [<sport>, ...]}``: one sport's caveat
@@ -537,7 +537,7 @@ def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, obje
     return doc
 
 
-def _deprecated(e: dict, where: str) -> Dict[str, str]:
+def _deprecated(e: dict, where: str) -> dict[str, str]:
     """An endpoint's ``deprecated:`` block. An empty one would load as "not deprecated", so a block that
     is there must say something: a non-blank note, a replacement, or both."""
     if "deprecated" not in e:
@@ -550,7 +550,7 @@ def _deprecated(e: dict, where: str) -> Dict[str, str]:
     return dict(raw)
 
 
-def _related(raw: object, where: str) -> Dict[str, str]:
+def _related(raw: object, where: str) -> dict[str, str]:
     """An endpoint's ``related:`` as ``{short: one-line note}``, each note whitespace-collapsed; any other shape fails here."""
     if raw is None:
         return {}
@@ -559,7 +559,7 @@ def _related(raw: object, where: str) -> Dict[str, str]:
     return {k: " ".join(v.split()) for k, v in raw.items()}
 
 
-def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_notes: bool = True) -> Endpoint:
+def _parse_endpoint(e: dict, registry: dict[str, Param], path: Path, *, scoped_notes: bool = True) -> Endpoint:
     """Parse one endpoint dict (shared by ESPN + flat-API loaders; a flat one passes ``scoped_notes=False``)."""
     body = str(e.get("body") or "query").lower()
     qps = [_resolve_param(k, registry, path) for k in e.get("params", [])]
@@ -675,7 +675,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_n
     return ep
 
 
-def load_espn_api(path: Path, registry: Dict[str, Param]) -> EspnApi:
+def load_espn_api(path: Path, registry: dict[str, Param]) -> EspnApi:
     raw = _read_yaml(path)
     if any(e.get("getter") for e in raw["endpoints"]):
         raise SpecError(f"{path}: getter: is for flat APIs; ESPN endpoints share one getter")
@@ -687,7 +687,7 @@ def load_espn_api(path: Path, registry: Dict[str, Param]) -> EspnApi:
     return EspnApi(api=raw["api"], host=raw["host"], name_pattern=raw["name_pattern"], endpoints=endpoints)
 
 
-def validate_league_endpoints(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
+def validate_league_endpoints(apis: list[EspnApi], cfg: LeaguesConfig) -> None:
     """Reject a league ``endpoints`` allowlist entry that names no short in ``apis`` (the full ESPN
     family set) -- a typo would otherwise silently drop that wrapper for the league."""
     shorts = {e.short for a in apis for e in a.endpoints}
@@ -696,7 +696,7 @@ def validate_league_endpoints(apis: List[EspnApi], cfg: "LeaguesConfig") -> None
             raise SpecError(f"leagues.{lg.prefix}: unknown endpoint short(s) {sorted(set(lg.endpoints) - shorts)}")
 
 
-def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
+def validate_league_keys(apis: list[EspnApi], cfg: LeaguesConfig) -> None:
     """Reject an ``include_prefixes`` / ``league_example_args`` / ``league_defaults_when`` entry that names no league
     in ``leagues.yaml``, or an ``exclude_leagues`` entry that is no league's slug -- a typo
     would otherwise silently drop (or keep) the endpoint (or its example) for that league."""
@@ -758,7 +758,7 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
         _validate_deprecated(api.api, api.endpoints, by_short)  # an ESPN replacement may sit in any family
 
 
-def _validate_defaults_when(api: EspnApi, ep: Endpoint, cfg: "LeaguesConfig") -> None:
+def _validate_defaults_when(api: EspnApi, ep: Endpoint, cfg: LeaguesConfig) -> None:
     """Every ``league_defaults_when`` rule can fire: ``{league: {query param: {value, when: [other query params]}}}``
     for a league the endpoint is emitted for, with a value of the param's type (None would never be sent)."""
     where = f"{api.api}.{ep.short}: league_defaults_when"
@@ -783,7 +783,7 @@ def _validate_defaults_when(api: EspnApi, ep: Endpoint, cfg: "LeaguesConfig") ->
                 raise SpecError(f"{where}[{prefix}].{name} when must list other query params; got {when!r}")
 
 
-def _validate_deprecated(api_name: str, endpoints: List[Endpoint], by_short: Dict[str, Endpoint]) -> None:
+def _validate_deprecated(api_name: str, endpoints: list[Endpoint], by_short: dict[str, Endpoint]) -> None:
     """Every ``deprecated:`` block takes only replacement / note and names a live endpoint in ``by_short``."""
     for ep in endpoints:
         if set(ep.deprecated) - {"replacement", "note"}:
@@ -795,7 +795,7 @@ def _validate_deprecated(api_name: str, endpoints: List[Endpoint], by_short: Dic
             raise SpecError(f"{api_name}.{ep.short}: deprecated replacement {replacement!r} is deprecated too")
 
 
-def _validate_related(api: "EspnApi", ep: Endpoint, by_short: Dict[str, Endpoint]) -> None:
+def _validate_related(api: EspnApi, ep: Endpoint, by_short: dict[str, Endpoint]) -> None:
     """``ep.related`` names real endpoints, each with a one-line note, and the pair is declared both ways."""
     for short, note in ep.related.items():
         where = f"{api.api}.{ep.short}: related[{short!r}]"
@@ -888,7 +888,7 @@ def load_releases(path: Path) -> ReleasesConfig:
     return ReleasesConfig(bases=dict(raw["bases"]), loaders=loaders)
 
 
-def load_flat_api(path: Path, registry: Dict[str, Param]) -> FlatApi:
+def load_flat_api(path: Path, registry: dict[str, Param]) -> FlatApi:
     """Load a flat (non-sport/league) API spec: NHL api-web/edge/stats-rest/records, MLB stats."""
     raw = _read_yaml(path)
     endpoints = [_parse_endpoint(e, registry, path, scoped_notes=False) for e in raw["endpoints"]]

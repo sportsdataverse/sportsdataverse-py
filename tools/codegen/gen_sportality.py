@@ -33,8 +33,9 @@ from __future__ import annotations
 import html
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any
 
 import polars as pl
 from gen_soccer_common import (
@@ -62,7 +63,7 @@ STATS_ROUTE = STATS_PREFIX + "{module}"
 
 # spec path -> (short, parser). Every spec path must be listed (asserted below); the 18 stats-info module
 # paths fold into STATS_ROUTE.
-_ROUTES: Dict[str, Tuple[str, str]] = {
+_ROUTES: dict[str, tuple[str, str]] = {
     "/sports-v2/season-series-game-types-filter": ("season_filter", "parse_sportality_filter"),
     "/statistics-v2/layout-info": ("layout_info", "parse_sportality_layout"),
     "/sports-v2/game-schedule": ("schedule", "parse_sportality_schedule"),
@@ -94,7 +95,7 @@ _ROUTES: Dict[str, Tuple[str, str]] = {
 }
 
 # Full (untruncated) bodies per short: their dtypes win over the 3-row captures'.
-_FULL: Dict[str, List[str]] = {
+_FULL: dict[str, list[str]] = {
     "pbp": ["gameday__play-by-play__c4hh5nig6t.json"],
     "boxscore": ["gameday__boxscore__c4hh5nig6t.json"],
     "team_stats": ["gameday__team-stats__c4hh5nig6t.json"],
@@ -111,7 +112,7 @@ _FULL: Dict[str, List[str]] = {
 # Columns null in every capture of a route (so typed Utf8) that hold numbers on the sibling routes of the same
 # shape: an unplayed game has no score yet.
 _SCORES = {"home_team_score": pl.Int64, "away_team_score": pl.Int64}
-_NULL_IN_CAPTURE: Dict[str, Dict[str, Any]] = {"next_game_day": _SCORES, "team_upcoming_games": _SCORES}
+_NULL_IN_CAPTURE: dict[str, dict[str, Any]] = {"next_game_day": _SCORES, "team_upcoming_games": _SCORES}
 
 # Wire query key -> wrapper argument name (an ssgt / athlete uuid is never called a season or player id).
 _ARG_NAMES = {
@@ -139,7 +140,7 @@ _GAME_TYPE_ARG = {
 }
 # Routes whose provider keys the runtime derives from (season, game_type): the wire params it replaces are
 # dropped from the wrapper.
-_SEASON_ROUTES: Dict[str, Tuple[set, bool]] = {  # path -> (wire params replaced, season required)
+_SEASON_ROUTES: dict[str, tuple[set, bool]] = {  # path -> (wire params replaced, season required)
     STATS_ROUTE: ({"ssgtUuid", "count"}, True),
     "/sports-v2/game-schedule": ({"seasonUuid", "seriesUuid", "gameTypeUuid"}, True),
     "/sports-v2/last-game-day": ({"seasonSeriesGameType"}, False),
@@ -288,19 +289,19 @@ def _capture(refs: Path, path: str) -> Path:
     return refs / "captures" / (slug + ".json")
 
 
-def _module_captures(refs: Path) -> List[Path]:
+def _module_captures(refs: Path) -> list[Path]:
     """Every stats-info capture (``statistics-v2__stats-info__module__<module>[@ssgt].json``), sorted."""
     return sorted((refs / "captures").glob("statistics-v2__stats-info__module__*.json"))
 
 
-def _md_tables(md: Path) -> Dict[str, Dict[str, str]]:
+def _md_tables(md: Path) -> dict[str, dict[str, str]]:
     """``{route path: {column: description}}`` from the refs returns doc.
 
     A table row's dotted wire name (``[].homeTeam.teamId``) is matched to snake_case columns by every suffix of
     its parts (``home_team_team_id``, ``team_id``), longest first, so the most specific prose wins. The 18
     ``stats-info/<module>`` sections all belong to the one ``stats_info`` route.
     """
-    rows: Dict[str, List[Tuple[List[str], str]]] = {}
+    rows: dict[str, list[tuple[list[str], str]]] = {}
     route = ""
     for line in md.read_text(encoding="utf-8").splitlines():
         if line.startswith("## `"):
@@ -312,9 +313,9 @@ def _md_tables(md: Path) -> Dict[str, Dict[str, str]]:
             parts = [p for p in m.group(1).split(".") if p != "[]"]
             renames = {**_PART_RENAMES, **(_PBP_RENAMES if "play-by-play" in route else {})}
             rows.setdefault(route, []).append(([renames.get(p, p) for p in parts], m.group(2)))
-    out: Dict[str, Dict[str, str]] = {}
+    out: dict[str, dict[str, str]] = {}
     for route, entries in rows.items():
-        table: Dict[str, str] = {}
+        table: dict[str, str] = {}
         for drop in range(max((len(p) for p, _ in entries), default=0)):
             for parts, desc in entries:
                 if drop < len(parts):
@@ -364,7 +365,7 @@ def _bad(name: str, desc: str) -> bool:
     return len(d) < 15 or d.lower() == name.lower() or bool(_FILLER.match(d))
 
 
-def _write_schema_module(dtypes: Dict[str, Dict[str, str]]) -> None:
+def _write_schema_module(dtypes: dict[str, dict[str, str]]) -> None:
     lines = [
         '"""Per-endpoint column -> dtype code for the ``sportality`` parsers.',
         "",
@@ -401,7 +402,7 @@ def _frame_for(refs: Path, path: str, short: str, parser: Callable[..., pl.DataF
     """A zero-row frame with the union of the columns, a column that is whole numbers in one body and decimals in another typed Float64."""
     paths = [FULL / f for f in _FULL.get(short, [])]
     paths += _module_captures(refs) if short == "stats_info" else [_capture(refs, path)]
-    schema: Dict[str, pl.DataType] = {}
+    schema: dict[str, pl.DataType] = {}
     for f in paths:
         for name, dtype in _parse(parser, f).schema.items():
             schema[name] = _widen(schema[name], dtype) if name in schema else dtype
@@ -409,21 +410,21 @@ def _frame_for(refs: Path, path: str, short: str, parser: Callable[..., pl.DataF
     return pl.DataFrame(schema=schema)
 
 
-def _params(path: str, op: dict, modules: List[str]) -> Tuple[List[dict], List[dict], Dict[str, Any]]:
-    path_params: List[dict] = []
-    extra_params: List[dict] = []
-    examples: Dict[str, Any] = {}
+def _params(path: str, op: dict, modules: list[str]) -> tuple[list[dict], list[dict], dict[str, Any]]:
+    path_params: list[dict] = []
+    extra_params: list[dict] = []
+    examples: dict[str, Any] = {}
     replaced, season_required = _SEASON_ROUTES.get(path, (set(), False))
     for prm in op.get("parameters", []):
         wire, desc = prm["name"], str(prm.get("description") or "").strip()
         if prm.get("in") == "path":
-            entry: Dict[str, Any] = {"name": wire, "type": "str", "required": True, "description": desc}
+            entry: dict[str, Any] = {"name": wire, "type": "str", "required": True, "description": desc}
             path_params.append(entry)
             if prm.get("example") not in (None, ""):
                 examples[wire] = str(prm["example"])
         elif prm.get("in") == "query" and wire not in replaced:
             name = _ARG_NAMES.get(wire, _column(wire))
-            extra: Dict[str, Any] = {"name": name, "query_key": wire, "type": "str", "description": desc}
+            extra: dict[str, Any] = {"name": name, "query_key": wire, "type": "str", "description": desc}
             if prm.get("required"):
                 extra.update(required=True, description=f"Required. {desc}".strip())
             extra_params.append(extra)
@@ -458,13 +459,13 @@ def _params(path: str, op: dict, modules: List[str]) -> Tuple[List[dict], List[d
     return path_params, extra_params, examples
 
 
-def _endpoint(path: str, op: dict, modules: List[str]) -> Dict[str, Any]:
+def _endpoint(path: str, op: dict, modules: list[str]) -> dict[str, Any]:
     short, parser = _ROUTES[path]
     path_params, extra_params, examples = _params(path, op, modules)
     summary = op.get("summary") or f"Fetch {path}"
     if path == STATS_ROUTE:
         summary = "Stats table of one module for a season (players, teams, games, standings)"
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": summary.rstrip(".") + ".",
         "path": path,
@@ -564,15 +565,15 @@ def main() -> None:
     write_yaml(ROOT / f"tools/codegen/endpoints/{STEM}.yaml", doc)
 
     md = _md_tables(refs / f"{STEM}-returns.md")
-    flat_md: Dict[str, str] = {}
+    flat_md: dict[str, str] = {}
     for table in md.values():
         for k, v in table.items():
             flat_md.setdefault(k, v)
     spec_desc = spec_descriptions(spec)
     schema_dir = ROOT / f"tools/codegen/schemas/native/{STEM}"
     rewrite_schema_dir(schema_dir)
-    notes: Dict[str, Dict[str, str]] = {}
-    dtypes: Dict[str, Dict[str, str]] = {}
+    notes: dict[str, dict[str, str]] = {}
+    dtypes: dict[str, dict[str, str]] = {}
     for path, _op in ops:
         short, parser_name = _ROUTES[path]
         frame = _frame_for(refs, path, short, getattr(sportality_parsers, parser_name))
@@ -591,7 +592,7 @@ def main() -> None:
     if bad:
         raise SystemExit("sportality: missing or filler descriptions (add them to _EXTRA):\n" + "\n".join(bad))
     write_yaml(NOTES, notes)
-    by_columns: Dict[Tuple[str, ...], Tuple[str, Dict[str, str]]] = {}
+    by_columns: dict[tuple[str, ...], tuple[str, dict[str, str]]] = {}
     for short, types in dtypes.items():  # the parsers find an endpoint's dtypes by its column list
         other, other_types = by_columns.setdefault(tuple(types), (short, types))
         if other_types != types:

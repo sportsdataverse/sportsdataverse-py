@@ -188,7 +188,11 @@ def _example_curl(url: str, body: dict, kind: str) -> str:
 
 
 def _example_call(ep: spec.Endpoint, fn_name: str, league: str = "") -> str:
-    """``fn(k=v, ...)`` for the example args; ``league`` leads in league-param mode (a required arg)."""
+    """``fn(k=v, ...)`` for the example args; ``league`` leads in league-param mode (a required arg).
+
+    A required argument the YAML has no example for is shown as ``name=...``, so the call says what is needed.
+    """
     example = {"league": league, **ep.example_args} if league else ep.example_args
-    args = ", ".join(f"{k}={v!r}" for k, v in example.items())
+    needed = [p.python_name for p in (*ep.path_params, *ep.query_params) if p.required and p.python_name not in example]
+    args = ", ".join([f"{k}={v!r}" for k, v in example.items()] + [f"{name}=..." for name in needed])
     return f"{fn_name}({args})"

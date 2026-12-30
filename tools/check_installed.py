@@ -12,6 +12,7 @@ from functools import partial
 from importlib import import_module, metadata
 from inspect import Parameter, signature
 from pathlib import Path
+from types import ModuleType
 
 BASKETBALL = ("cibacopa", "plk", "hunbasket", "proa", "lnp", "laliganacional", "kls")
 RESOURCES = ("py.typed", "cfb/models/cfb_cp_model.ubj", "schemas/raw/espn_summary.yaml")
@@ -24,11 +25,13 @@ def check_files(package: Path) -> None:
             raise FileNotFoundError(f"Missing wheel resource: {name}")
 
 
-def verify_loader(sdv) -> None:
+def verify_loader(sdv: ModuleType) -> None:
     """Exercise discovery and both return backends on the same captured game."""
     import polars as pl
+
     from sportsdataverse import _codegen_runtime
-    from sportsdataverse.mbb import load_mbb_pbp
+
+    load_mbb_pbp = sdv.mbb.load_mbb_pbp
 
     # In isolated mode only add the tools directory, never the checkout root.
     sys.path.append(str(Path(__file__).resolve().parent))
@@ -60,7 +63,7 @@ def verify_loader(sdv) -> None:
         raise RuntimeError("Captured MBB pandas output differs from Polars")
 
 
-def basketball_exports(sdv) -> dict[str, list[str]]:
+def basketball_exports(sdv: ModuleType) -> dict[str, list[str]]:
     """Check the wheel's league, discovery and root bindings against both source lists."""
     bindings = {}
     for league in BASKETBALL:
@@ -82,7 +85,7 @@ def basketball_exports(sdv) -> dict[str, list[str]]:
     return bindings
 
 
-def verify_import_order(site: Path, sdv) -> None:
+def verify_import_order(site: Path, sdv: ModuleType) -> None:
     """Compare the same wheel in fresh interpreters, with a nested league requested first or last."""
     root_first = basketball_exports(sdv)
     output = subprocess.check_output(
@@ -121,12 +124,12 @@ def check_imports(site: Path) -> None:
 
 def check_origins(site: Path, dist: metadata.Distribution) -> None:
     """Catch editable metadata or submodules leaking into a wheel smoke test."""
-    if Path(dist.locate_file("")).resolve() != site:
+    if Path(str(dist.locate_file(""))).resolve() != site:
         raise RuntimeError("Distribution metadata escaped the wheel installation")
     check_imports(site)
 
 
-def _identity(obj) -> str:
+def _identity(obj: object) -> str:
     """Compare call shape and public league routing without serializing arbitrary defaults."""
     target = obj.func if isinstance(obj, partial) else obj
     origin = f"{getattr(target, '__module__', '')}.{getattr(target, '__qualname__', type(target).__qualname__)}"
@@ -149,7 +152,7 @@ def _identity(obj) -> str:
     return json.dumps({"origin": origin, "routing": routing, "parameters": parameters})
 
 
-def league_exports(sdv) -> dict[str, str]:
+def league_exports(sdv: ModuleType) -> dict[str, str]:
     """Record public league bindings separately from discovery-only stats endpoints."""
     from sportsdataverse.discover import _league_callables
 
@@ -178,7 +181,7 @@ def compare_exports(source: dict[str, str], installed: dict[str, str]) -> None:
         raise RuntimeError(f"Wheel exports differ from source ({len(changes)}): {', '.join(changes[:10])}")
 
 
-def verify_league_exports(sdv) -> None:
+def verify_league_exports(sdv: ModuleType) -> None:
     source = subprocess.check_output([sys.executable, "-I", str(Path(__file__).resolve()), "--source-exports"])
     installed = league_exports(sdv)
     compare_exports(json.loads(source), installed)
@@ -191,8 +194,8 @@ def verify(site: Path, *, minimal: bool = False, check_order: bool = False) -> N
         # Exercise the opposite import order in the two isolated installations.
         from sportsdataverse import mbb, wbb
 
-    import sportsdataverse as sdv
     import sdv_cli
+    import sportsdataverse as sdv
 
     if minimal and mbb is not sdv.mbb:
         raise RuntimeError("League import differs from the loader namespace")
@@ -252,7 +255,7 @@ def build(source: Path, target: Path) -> None:
         )
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path)
     parser.add_argument("--source-exports", action="store_true", help=argparse.SUPPRESS)
@@ -281,9 +284,9 @@ def main():
 
         if Path(sdv.__file__).resolve() != site / "sportsdataverse/__init__.py":
             raise RuntimeError("League-first imports escaped the wheel installation")
-        bindings = basketball_exports(sdv)
+        league_bindings = basketball_exports(sdv)
         check_origins(site, metadata.distribution("sportsdataverse"))
-        print(json.dumps(bindings))
+        print(json.dumps(league_bindings))
         return
     if args.verify:
         verify(args.verify.resolve(), minimal=args.minimal, check_order=args.check_order)

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import functools
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Tuple, Union
+from typing import NamedTuple
 
 import yaml
 
@@ -23,11 +23,11 @@ ROOT = Path(__file__).resolve().parents[2]
 NATIVE = ROOT / "tools/codegen/schemas/native"
 FIX = ROOT / "tests/fixtures"
 # {stem: {file: short}}; a file that feeds several endpoints names a list of shorts.
-NATIVE_FIXTURE_MAP: Dict[str, Dict[str, Union[str, List[str]]]] = (
+NATIVE_FIXTURE_MAP: dict[str, dict[str, str | list[str]]] = (
     yaml.safe_load((ROOT / "tools/codegen/native_fixture_map.yaml").read_text(encoding="utf-8")) or {}
 )
 # {stem: {short: path under tests/fixtures/}}
-CAPTURE_INDEX: Dict[str, Dict[str, str]] = yaml.safe_load(
+CAPTURE_INDEX: dict[str, dict[str, str]] = yaml.safe_load(
     (ROOT / "tools/codegen/native_capture_index.yaml").read_text(encoding="utf-8")
 )
 _PARAMS = spec.load_parameters(generate.ENDPOINTS / "parameters.yaml")
@@ -47,18 +47,18 @@ def api(stem: str) -> spec.FlatApi:
     return spec.load_flat_api(generate.ENDPOINTS / f"{stem}.yaml", _PARAMS)
 
 
-def stems() -> List[str]:
+def stems() -> list[str]:
     """Every native stem with a ``schemas/native/<stem>/`` directory, sorted."""
     return sorted(p.name for p in NATIVE.iterdir() if p.is_dir())
 
 
-def parsed_endpoints() -> List[Tuple[str, str, str]]:
+def parsed_endpoints() -> list[tuple[str, str, str]]:
     """``(stem, short, parser)`` of every endpoint that names a parser, captured or not, over every native API YAML."""
     flat = [p.stem for p in sorted(generate.ENDPOINTS.glob("*.yaml")) if "\nparser_module:" in p.read_text("utf-8")]
     return [(stem, e.short, e.parser) for stem in flat for e in api(stem).endpoints if e.parser]
 
 
-def captures(stem: str, short: str) -> List[Path]:
+def captures(stem: str, short: str) -> list[Path]:
     """Every committed capture of ``stem``/``short``, by the conventions the capture tooling writes."""
     mapped = (NATIVE_FIXTURE_MAP.get(stem) or {}).items()
     found = [FIX / stem / f for f, s in mapped if short in ([s] if isinstance(s, str) else s)]
@@ -70,9 +70,9 @@ def captures(stem: str, short: str) -> List[Path]:
     return sorted({p for p in found if p.exists()})
 
 
-def cases() -> List[NativeCase]:
+def cases() -> list[NativeCase]:
     """One :class:`NativeCase` per committed capture of every schema'd endpoint whose YAML names a parser."""
-    out: List[NativeCase] = []
+    out: list[NativeCase] = []
     for stem in stems():
         by_short = {e.short: e for e in api(stem).endpoints}
         for f in sorted((NATIVE / stem).glob("*.yaml")):

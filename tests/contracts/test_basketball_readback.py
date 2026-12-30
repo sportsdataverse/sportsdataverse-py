@@ -1192,3 +1192,72 @@ def test_score_dips_do_not_bridge_missing_or_scoring_plays(tmp_path):
         plays.with_columns(home_score=pl.when(~event).then(pl.col("home_score"))),
     ):
         assert not _score_dips(bad)["windows"]
+
+
+def test_period_credit_breakdown_and_missing_evidence(tmp_path):
+    from tools.validation.basketball_readback import _period_credits
+
+    plan, schedule, folder = _bundle(tmp_path, "wbb")
+    result = audit(plan, schedule, folder)["period_credits"]
+    assert result["differences"] == 2 and result["compared"] == 8
+    assert [
+        (x["period_number"], x["home_marked"] - x["home_change"], x["away_marked"] - x["away_change"])
+        for x in result["sample"]
+    ] == [(3, 19, 8), (4, 4, 6)]
+    games = pl.read_parquet(schedule)
+    plays = pl.read_parquet(folder / "pbp.parquet")
+    first = (pl.col("game_id") == 401806600) & (pl.col("game_play_number") == 38)
+    assert _period_credits(games, plays.filter(~first))["excluded_games"] == 1
+    damaged = plays.with_columns(scoring_play=pl.when(~first).then(pl.col("scoring_play")))
+    assert _period_credits(games, damaged)["unverified_periods"] == 1
+    assert _period_credits(games, plays.reverse()) == result
+
+
+def test_refocus_credit_samples_preserves_entire_season_verdict(tmp_path):
+    plan, schedule, release = _bundle(tmp_path, "wbb")
+    argv = [
+        "--manifest",
+        str(plan),
+        "--schedule",
+        str(schedule),
+        "--releases",
+        str(release),
+        "--review-game",
+        "401806600",
+    ]
+    out = tmp_path / "good.json"
+    assert main([*argv, "--out", str(out)]) == 0
+    full = json.loads(out.read_bytes())
+    detail = full["game_review"]
+    assert full["finals"] == 2 and detail["final"]["game_id"] == 401806600
+    assert detail["credits"]["period_credits"]["compared"] == 4
+    assert full["period_credits"]["compared"] == 8
+    with pytest.raises(ValueError, match="scheduled final"):
+        audit(plan, schedule, release, review_game=1)
+    path = release / "pbp.parquet"
+    plays = pl.read_parquet(path)
+    plays.filter(pl.col("game_id") == 401806600).write_parquet(path)
+    assert main([*argv, "--out", str(tmp_path / "partial.json")]) == 2
+    plays.filter(pl.col("game_id") != 401806600).write_parquet(path)
+    missing = audit(plan, schedule, release, review_game=401806600)["game_review"]
+    assert missing["credits"] is None and missing["missing"] == ["pbp"]
+
+
+def test_optional_credit_gate_preserves_release_exit_precedence(tmp_path):
+    plan, schedule, release = _bundle(tmp_path, "wbb")
+    argv = ["--manifest", str(plan), "--schedule", str(schedule), "--releases", str(release), "--fail-on-credit-review"]
+    out = tmp_path / "credit.json"
+    assert main([*argv, "--out", str(out)]) == 1
+    result = json.loads(out.read_bytes())
+    assert result["status"] == "clean" and result["credit_review"]["required"]
+    assert "period_credits" in result["credit_review"]["review"]
+    assert "player_credit_totals" in result["credit_review"]["review"]
+    path = release / "pbp.parquet"
+    pl.read_parquet(path).drop("scoring_play").write_parquet(path)
+    changed = tmp_path / "changed.json"
+    assert main([*argv, "--out", str(changed)]) == 2
+    assert "score_credits" in json.loads(changed.read_bytes())["credit_review"]["unavailable"]
+    expected = json.loads(plan.read_bytes())
+    expected["files"]["pbp"]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    plan.write_text(json.dumps(expected))
+    assert main([*argv, "--out", str(tmp_path / "missing.json")]) == 1

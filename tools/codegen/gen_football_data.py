@@ -31,7 +31,7 @@ Run: ``python tools/codegen/gen_football_data.py``
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import polars as pl
 from gen_soccer_common import (
@@ -55,7 +55,7 @@ STEM = "football_data"
 
 # Wrapper short per spec path. Every wrapped spec path must be listed (asserted
 # below) so a file added upstream fails loudly instead of inventing a name.
-_SHORTS: Dict[str, str] = {
+_SHORTS: dict[str, str] = {
     "/mmz4281/{season}/{div}.csv": "league_season",
     "/new/{country}.csv": "extra_league",
     "/fixtures.csv": "fixtures",
@@ -84,11 +84,11 @@ def _frame_for(capture: Path | None) -> pl.DataFrame:
     return parse_football_data(capture.read_text(encoding="utf-8-sig"))
 
 
-def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
+def _endpoint_entry(path: str, op: dict) -> dict[str, Any]:
     short = _SHORTS[path]
-    path_params: List[Dict[str, Any]] = []
-    extra_params: List[Dict[str, Any]] = []
-    example_args: Dict[str, Any] = {}
+    path_params: list[dict[str, Any]] = []
+    extra_params: list[dict[str, Any]] = []
+    example_args: dict[str, Any] = {}
     for prm in op.get("parameters", []):
         name = prm["name"]
         desc = str(prm.get("description") or "").strip()
@@ -117,7 +117,7 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
             example_args[underscore(name)] = str(prm["example"])
     # Review Focus 1: the module renderer substitutes {league}/{sport} as ESPN slugs.
     assert not {"league", "sport"} & {p["name"] for p in path_params}, path
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": (op.get("summary") or f"Fetch {path}").rstrip(".") + ".",
         "path": path,
@@ -179,7 +179,7 @@ def main() -> None:
     for path, _op in ops:
         short = _SHORTS[path]
         capture = _capture_for(refs, path)
-        schema: Dict[str, Any] = {"schema": short, "kind": "dataframe"}
+        schema: dict[str, Any] = {"schema": short, "kind": "dataframe"}
         if capture is None:
             unverified += 1
             schema["unverified"] = "no committed capture in the reference checkout's football-data-co-uk/captures"

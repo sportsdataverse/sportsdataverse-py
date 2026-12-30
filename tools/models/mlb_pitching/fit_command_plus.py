@@ -16,19 +16,18 @@ Writes ``sportsdataverse/mlb/models/mlb_command_plus.ubj`` and prints
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import xgboost as xgb
 
 from sportsdataverse.mlb.mlb_command_plus import _encode_categoricals, _model_feature_names
 from sportsdataverse.mlb.mlb_stuff_plus import STUFF_FEATURES  # noqa: F401 -- documents feature-set contrast
 
-try:
+if TYPE_CHECKING or __package__:
+    from .fit_stuff_plus import load_corpus
+else:  # python tools/models/mlb_pitching/fit_command_plus.py
     from fit_stuff_plus import load_corpus
-except ImportError:  # running as `python tools/models/mlb_pitching/fit_command_plus.py` (no package context)
-    import sys
-
-    sys.path.insert(0, "tools/models/mlb_pitching")
-    from fit_stuff_plus import load_corpus  # type: ignore[no-redef]
 
 ARTIFACT = "sportsdataverse/mlb/models/mlb_command_plus.ubj"
 

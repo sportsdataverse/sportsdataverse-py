@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import polars as pl
 from gen_soccer_common import ROOT, columns_from_frame, get_ops, load_spec, refs_dir, rewrite_schema_dir, write_yaml
@@ -55,16 +55,16 @@ DATE_DESC = (
     "NoDataError too."
 )
 #: Path params whose spec description is replaced, with their python type and runtime transform.
-PATH_PARAMS: Dict[str, Dict[str, Any]] = {
+PATH_PARAMS: dict[str, dict[str, Any]] = {
     "season": {"type": "int", "transform": "elh_start_year", "description": SEASON_DESC},
     "match_id": {"type": "int", "description": MATCH_DESC},
     "date": {"type": "str", "description": DATE_DESC},
 }
 #: Example values per path param (the 2026-27 example game; season as its END year).
-EXAMPLES: Dict[str, Any] = {"season": 2027, "match_id": 2928321, "date": "2026-10-11"}
+EXAMPLES: dict[str, Any] = {"season": 2027, "match_id": 2928321, "date": "2026-10-11"}
 
 #: spec path -> [(short, parser, summary)]; one path may feed several wrappers.
-ROUTES: Dict[str, List[tuple]] = {
+ROUTES: dict[str, list[tuple]] = {
     "/": [
         (
             "list_objects",
@@ -129,7 +129,7 @@ def _slug(path: str) -> str:
     return path.strip("/").replace("/", "__").replace("{", "").replace("}", "").removesuffix(".json") or "list"
 
 
-def _fixture(path: str) -> Optional[Path]:
+def _fixture(path: str) -> Path | None:
     """The full body when committed, else the truncated 2026 refs copy."""
     name = _slug(path) + (".xml" if path == "/" else ".json")
     for candidate in (FIXTURES / "full" / name, FIXTURES / "2026" / name):
@@ -143,17 +143,17 @@ def _host(op: dict, path_item: dict, spec: dict) -> str:
     return str(servers[0]["url"])
 
 
-def _params(op: dict, path_item: dict) -> List[dict]:
+def _params(op: dict, path_item: dict) -> list[dict]:
     return [*(path_item.get("parameters") or []), *(op.get("parameters") or [])]
 
 
 def _entry(
     path: str, op: dict, path_item: dict, short: str, parser: str, summary: str, host: str, family_host: str
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     params = _params(op, path_item)
     path_params = [p["name"] for p in params if p.get("in") == "path"]
     assert not {"league", "sport"} & set(path_params), path  # the renderer would substitute them as ESPN slugs
-    entry: Dict[str, Any] = {
+    entry: dict[str, Any] = {
         "short": short,
         "summary": summary,
         "path": path,

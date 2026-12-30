@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Callable, Iterator
 from copy import deepcopy
 from inspect import signature
 from pathlib import Path
-from typing import Any, Callable, Iterator
+from typing import Any
 from unittest.mock import patch
 
 import polars as pl
@@ -427,6 +428,7 @@ def _nhl_stints(parser: Callable, pbp: pl.DataFrame, root: Path) -> dict[str, pl
 
 def _generated(reader: Callable, payload: dict, label: str, result: dict[str, Any]) -> Any:
     import requests
+
     from sportsdataverse import _codegen_runtime as runtime
 
     _, attr, _, context = _GENERATED[label]

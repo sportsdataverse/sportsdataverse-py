@@ -696,7 +696,7 @@ One row per event (shot, goal, penalty, faceoff, hit, goalie change ...): `game_
 | `player_three_name_last` | String | Third player last name. |
 | `player_three_position` | String | Third player position. |
 | `game_date` | String | Game date. |
-| `game_season` | Int64 | Season (concluding year, YYYY). |
+| `game_season` | Int64 | Calendar year of game_date, not the season's end year (a game on 2024-12-01 gives 2024); game_season_id identifies the season itself. |
 | `game_season_id` | Int64 | HockeyTech season identifier. |
 | `home_team` | String | Home team name. |
 | `home_team_id` | Int64 | Home team identifier. |

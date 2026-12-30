@@ -2107,11 +2107,6 @@ def load_cfb_player_box(seasons, return_as_pandas: bool = False):
 
         |col_name                           |type    |
         |:----------------------------------|:-------|
-        |stat_1                             |String  |
-        |stat_2                             |String  |
-        |stat_3                             |String  |
-        |stat_4                             |String  |
-        |stat_5                             |String  |
         |category                           |String  |
         |athlete_id                         |Int64   |
         |athlete_name                       |String  |

@@ -68,7 +68,7 @@ def gate(ours: pl.DataFrame, oracle: pl.DataFrame) -> dict:
     j = oracle.join(ours, on="player_id", how="inner")
 
     def rho(df: pl.DataFrame, a: str, b: str) -> float:
-        return round(df.select(pl.corr(a, b, method="spearman")).item(), 4)
+        return round(float(df.select(pl.corr(a, b, method="spearman")).item()), 4)
 
     report: dict = {"oracle_rows": oracle.height, "matched": j.height, "match_rate": round(j.height / oracle.height, 4)}
     for floor in FLOORS:

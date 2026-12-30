@@ -210,6 +210,15 @@ def parse_ufc_event(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
 
     Returns:
         A frame with :data:`EVENT` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mma import ufc_event
+            from sportsdataverse.mma.ufc_parsers import parse_ufc_event
+
+            df = parse_ufc_event(ufc_event(event_id=1300, return_parsed=False))
+            print(df.shape)
     """
     event = at(raw, "LiveEventDetail")
     head = {
@@ -231,6 +240,15 @@ def parse_ufc_fighters(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
     Returns:
         A frame with :data:`FIGHTERS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mma import ufc_fighters
+            from sportsdataverse.mma.ufc_parsers import parse_ufc_fighters
+
+            df = parse_ufc_fighters(ufc_fighters(event_id=1300, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {**fighter, "event_id": bout["event_id"], "fight_id": bout.get("FightId")}
@@ -249,6 +267,15 @@ def parse_ufc_scorecards(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
     Returns:
         A frame with :data:`SCORECARDS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mma import ufc_scorecards
+            from sportsdataverse.mma.ufc_parsers import parse_ufc_scorecards
+
+            df = parse_ufc_scorecards(ufc_scorecards(event_id=1300, return_parsed=False))
+            print(df.shape)
     """
     rows = [
         {
@@ -276,6 +303,15 @@ def parse_ufc_fight_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFr
 
     Returns:
         A frame with :data:`FIGHT_STATS` columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mma import ufc_fight_stats
+            from sportsdataverse.mma.ufc_parsers import parse_ufc_fight_stats
+
+            df = parse_ufc_fight_stats(ufc_fight_stats(fight_id=12617, return_parsed=False))
+            print(df.shape)
     """
     fight = at(raw, "LiveFightDetail")
     totals = nodes(fight, "FightStats")
