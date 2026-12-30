@@ -30,10 +30,10 @@ One row per player and stint, with the columns of `~sportsdataverse.mbb.mbb_live
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends (2027 is 2026-27). |
-| `game_id` | Int64 | ESPN game id. |
-| `team_id` | Int64 | ESPN team id. |
+| `game_id` | Int64 | ESPN game id, as in the play-by-play. |
+| `team_id` | Int64 | ESPN team id of the player's side. |
 | `opp_team_id` | Int64 | The opponent's ESPN team id. |
-| `athlete_id` | Int64 | ESPN athlete id. |
+| `athlete_id` | Int64 | ESPN athlete id of the player on the floor. |
 | `stint_number` | Int64 | The stint's place among the player's stints in the game, from 1 in game order. |
 | `period` | Int64 | Period of the stint (a stint never spans a period end). |
 | `clock_in` | Float64 | Seconds left in the period when the player came on. |
