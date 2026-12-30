@@ -189,6 +189,10 @@ def audit(
             dtype = expected_keys.get_column(key).dtype
             rebuilt = rebuilt.with_columns(c(key).cast(dtype))
             official = official.with_columns(c(key).cast(dtype))
+        elif a == b == pl.Null and key == "team_id" and matchups and expected is not None and "home_id" in expected:
+            team_type = expected.schema["home_id"]
+            rebuilt = rebuilt.with_columns(c(key).cast(team_type))
+            official = official.with_columns(c(key).cast(team_type))
         elif a == b == pl.Null and key == "game_id" and expected is not None:
             game_type = expected.get_column(key).dtype
             rebuilt = rebuilt.with_columns(c(key).cast(game_type))

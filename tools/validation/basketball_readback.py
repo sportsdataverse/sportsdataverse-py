@@ -644,19 +644,18 @@ def _anonymous(attempts: pl.DataFrame) -> dict:
         passer_only=(participant.is_not_null() & (participant == passer)).fill_null(False),
         credit=pl.when(pl.col("scoring_play")).then(pl.col("points_attempted")).otherwise(0),
     ).sort("game_id", "game_play_number", "id")
+    grouped = rows.group_by(*_SIDE, "points_attempted", "scoring_play", maintain_order=True).agg(
+        attempts=pl.len(),
+        first_play=pl.col("game_play_number").first(),
+        last_play=pl.col("game_play_number").last(),
+    )
     return dict(
         attempts=rows.height,
         points=int(rows["credit"].sum()),
         no_primary=rows["primary"].null_count(),
         passer_only=int(rows["passer_only"].sum()),
-        groups=rows.group_by(*_SIDE, "points_attempted", "scoring_play", maintain_order=True)
-        .agg(
-            attempts=pl.len(),
-            first_play=pl.col("game_play_number").first(),
-            last_play=pl.col("game_play_number").last(),
-        )
-        .head(20)
-        .to_dicts(),
+        group_count=grouped.height,
+        groups=grouped.head(20).to_dicts(),
         conflicts=rows.filter("passer_only").select(*_SIDE, "game_play_number", "id", "passer").head(10).to_dicts(),
     )
 

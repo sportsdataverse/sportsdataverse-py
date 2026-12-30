@@ -694,6 +694,10 @@ def test_matchups_reveal_shared_omissions(league):
         return qa.audit(frame, frame, ["team_score"], expected=ref, matchups=True)
 
     assert compare(data).is_empty()
+    blank = compare(data.with_columns(team_id=pl.lit(None)))
+    assert {"invalid_official_key", "invalid_rebuilt_key", "missing_official_team", "missing_rebuilt_team"} <= set(
+        blank["kind"]
+    )
     assert set(compare(data.slice(1))["kind"]) == {"missing_official_team", "missing_rebuilt_team"}
     damaged = data.with_columns(team_id=pl.col("team_id") + 100000)
     assert "unexpected_official_team" in compare(damaged)["kind"]
