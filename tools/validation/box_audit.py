@@ -173,6 +173,14 @@ def _equations(stats: list[str], rules: list[list[str]]) -> Iterator[tuple[str, 
         yield total, terms
 
 
+def _check_additive(stats: list[str], additive: list[str] | None, team_totals: pl.DataFrame | None) -> list[str]:
+    if additive is None:
+        return stats
+    if team_totals is None or not additive or len(additive) != len(set(additive)) or not set(additive) <= set(stats):
+        raise ValueError("Additive stats must be distinct requested counts with a team reference")
+    return additive
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -189,6 +197,8 @@ def audit(
     nonnegative: list[str] | None = None,
     at_most: list[tuple[str, str]] | None = None,
     sums: list[list[str]] | None = None,
+    additive: list[str] | None = None,
+    player_score: str | None = None,
 ) -> pl.DataFrame:
     """Return every ambiguous key, gap and difference, never treating absence as a measured zero.
 
@@ -282,6 +292,11 @@ def audit(
             raise ValueError("One-team checks require player data")
         for label, frame in [("rebuilt", rebuilt), ("official", official)]:
             record(_opposing_teams(frame), f"{label}_opposing_teams")
+    team_fields = _check_additive(stats, additive, team_totals)
+    if player_score is not None:
+        if not player or player_score not in stats or expected_keys is None or sparse:
+            raise ValueError("Player score requires a dense player count and independent roster")
+        matchups = True
     if final_score is not None:
         if player or final_score not in stats:
             raise ValueError("Final score must name one of the team stats")
@@ -336,13 +351,19 @@ def audit(
             observed = frame.select(keys).filter(~_bad_key(keys, frame)).unique()
             record(roster.join(observed, on=keys, how="anti"), f"missing_{side}_participant")
             record(observed.join(roster, on=keys, how="anti"), f"unexpected_{side}_participant")
+        if player_score is not None and expected is not None:
+            references = _final_scores(expected).rename({"_box": player_score})
+            for side, frame in [("rebuilt", rebuilt), ("official", official)]:
+                for stat, totals in _rollups(frame, roster, references, [player_score]):
+                    record(totals.filter(c("_pbp").is_null()), f"unverified_{side}_final_sum", stat)
+                    record(totals.filter(c("_pbp") != c("_value")), f"{side}_final_sum_difference", stat)
         if team_totals is not None:
             sides = _reference(team_totals, keys[:2], left, "Team totals")
             roster_sides = roster.select(keys[:2]).unique()
             record(roster_sides.join(sides, on=keys[:2], how="anti"), "missing_team_total")
             record(sides.join(roster_sides, on=keys[:2], how="anti"), "unexpected_team_total")
             for side, frame in [("rebuilt", rebuilt), ("official", official)]:
-                for stat, totals in _rollups(frame, roster, team_totals, stats):
+                for stat, totals in _rollups(frame, roster, team_totals, team_fields):
                     unknown = c("_pbp").is_null() | c("_value").is_null()
                     record(totals.filter(unknown), f"unverified_{side}_sum", stat)
                     record(totals.filter(c("_pbp") != c("_value")), f"{side}_sum_difference", stat)
@@ -427,6 +448,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--expected-keys", type=Path, help="Independent game/team or game/team/player keys")
     parser.add_argument("--team-totals", type=Path, help="Team boxes with the same additive player stat names")
     parser.add_argument("--stats", nargs="+", required=True)
+    parser.add_argument("--additive", nargs="+", help="Subset of stats to sum against --team-totals")
+    parser.add_argument("--player-score", help="Player stat to sum against scheduled scores with --expected-keys")
     parser.add_argument(
         "--sum",
         dest="sums",
@@ -460,6 +483,8 @@ def main(argv: list[str] | None = None) -> int:
             nonnegative=args.nonnegative,
             at_most=args.at_most,
             sums=args.sums,
+            additive=args.additive,
+            player_score=args.player_score,
             matchups=args.matchups,
             final_score=args.final_score,
             expected=pl.read_parquet(args.expected) if args.expected else None,
@@ -474,7 +499,9 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "findings": counts,
                 "schedule_checked": args.expected is not None,
-                "matchups_checked": args.matchups or args.final_score is not None,
+                "matchups_checked": args.matchups or args.final_score is not None or args.player_score is not None,
+                "player_score": args.player_score,
+                "additive": (args.additive or args.stats) if args.team_totals else None,
                 "final_score": args.final_score,
                 "one_team_checked": args.one_team,
                 "participants_checked": args.expected_keys is not None,

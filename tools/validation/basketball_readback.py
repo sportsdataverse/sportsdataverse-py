@@ -974,6 +974,49 @@ def _credit_identity(plays: pl.DataFrame, players: pl.DataFrame) -> dict:
     )
 
 
+def _period_credits(games: pl.DataFrame, plays: pl.DataFrame) -> dict:
+    """Compare markers to changes between consecutive period-ending snapshots."""
+    missing = sorted({"period_number", "scoring_play", "score_value"} - set(plays.columns))
+    if missing:
+        return dict(status="unavailable", missing=missing)
+    order, period, score, points = map(pl.col, ("game_play_number", "period_number", "scoring_play", "score_value"))
+    frame = plays.join(games.select("game_id", "home_id", "away_id"), on="game_id").sort("game_id", "game_play_number")
+    ordered = (
+        _unique_credits()
+        & (order.cast(pl.Int128).diff().over("game_id").fill_null(order) == 1)
+        & period.cast(pl.Int128).diff().over("game_id").fill_null(period).is_between(0, 1)
+        & (period > 0)
+    ).fill_null(False)
+    excluded = frame.filter(~ordered).select("game_id").unique()
+    panel = frame.join(excluded, on="game_id", how="anti")
+    sides = ("home", "away")
+    owned = {side: pl.col("team_id") == pl.col(side + "_id") for side in sides}
+    valid = score.is_not_null() & (~score | (points.is_between(1, 3) & pl.any_horizontal(*owned.values())))
+    metrics: dict[str, pl.Expr] = {}
+    for side in sides:
+        end = pl.col(side + "_score")
+        metrics[side + "_end"] = pl.when(end.last() >= 0).then(end.last().cast(pl.Int128))
+        metrics[side + "_marked"] = points.filter(score & owned[side]).cast(pl.Int128).sum()
+    grouped = panel.group_by("game_id", "period_number", maintain_order=True).agg(
+        first_play=order.min(), last_play=order.max(), trusted=valid.fill_null(False).all(), **metrics
+    )
+
+    def delta(side: str) -> pl.Expr:
+        end = pl.col(side + "_end")
+        return end - pl.when(period == 1).then(0).otherwise(end.shift().over("game_id"))
+
+    compared = grouped.with_columns(**{side + "_change": delta(side) for side in sides})
+    usable = compared.filter(pl.col("trusted") & pl.all_horizontal(pl.col("home_change", "away_change") >= 0))
+    gaps = usable.filter(pl.any_horizontal(*(pl.col(s + "_marked") != pl.col(s + "_change") for s in sides)))
+    return dict(
+        excluded_games=excluded.height,
+        unverified_periods=compared.height - usable.height,
+        compared=usable.height,
+        differences=gaps.height,
+        sample=gaps.drop("trusted").head(10).to_dicts(),
+    )
+
+
 def _score_credits(games: pl.DataFrame, plays: pl.DataFrame) -> dict:
     """Keep provider scoring annotations separate from final score agreement.
 
@@ -1308,6 +1351,7 @@ def audit(
         assist_credits=_assist_credits(data["pbp"], data["player_box"]),
         player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
         credit_identity=_credit_identity(data["pbp"], data["player_box"]),
+        period_credits=_period_credits(games, data["pbp"]),
         score_credits=_score_credits(games, data["pbp"]),
         rosters_checked="rosters" in checks,
         mirrors_checked=mirrors is not None,

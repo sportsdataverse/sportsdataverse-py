@@ -807,3 +807,40 @@ def test_totals_require_every_term_and_use_exact_arithmetic(league):
     for rules in ([rule, rule], [[total, fg, total]], [[total, fg]]):
         with pytest.raises(ValueError):
             qa.audit(frame, frame, fields, sums=rules)
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba", "mbb", "wbb"])
+def test_schedule_and_team_rollups_share_only_intended_fields(league):
+    box = (
+        pl.read_parquet(FIX / f"{league}_player_box.parquet")
+        .filter(~pl.col("did_not_play"))
+        .rename({"athlete_id": "player_id"})
+    )
+    totals = pl.read_parquet(FIX / f"{league}_team_box.parquet").select(
+        "game_id", "team_id", points=pl.col("team_score")
+    )
+
+    def check(data, additive=None):
+        return qa.audit(
+            data,
+            box,
+            ["points", "team_score"],
+            player=True,
+            expected_keys=box,
+            expected=_finals(league, box),
+            team_totals=totals,
+            additive=additive if additive is not None else ["points"],
+            player_score="points",
+        )
+
+    assert check(box).is_empty()
+    damaged = box.slice(1)
+    issues = check(damaged)
+    assert issues.filter(pl.col("kind") == "unverified_rebuilt_final_sum").height == 1
+    assert not issues.filter(pl.col("kind") == "unverified_official_final_sum").height
+    scores = check(box.with_columns(points=pl.col("points") + 1))
+    assert scores.filter(pl.col("kind") == "rebuilt_final_sum_difference").height == totals.height
+    assert set(check(box.with_columns(team_score=pl.col("team_score") + 1))["kind"]) == {"difference"}
+    for invalid in ([], ["points", "points"], ["unknown"]):
+        with pytest.raises(ValueError, match="Additive"):
+            check(box, invalid)
