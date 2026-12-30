@@ -184,3 +184,35 @@ def test_2024_wildcard_does_not_use_regular_season_classification(tmp_path):
     assert not _check_same(game, tmp_path)["review_required"]
     wrong = _check_same(game.with_columns(season_type=pl.lit("REG")), tmp_path)
     assert wrong["quality"]["after"]["issues"] == {"season_type": 3}
+
+
+@pytest.mark.parametrize(
+    ("key", "bad", "issue"),
+    [
+        ("fixed_drive", False, "fixed_drive"),
+        ("down", 5, "down"),
+        ("down", None, "missing_snap_down"),
+        ("ydstogo", 0, "ydstogo"),
+        ("yardline_100", 0, "yardline_100"),
+        ("yardline_100", 1, "distance_beyond_goal"),
+    ],
+)
+def test_scrimmage_evidence_uses_only_live_snaps(opening, tmp_path, key, bad, issue):
+    plays = opening.with_columns(pl.lit(bad).alias(key))
+    result = _check_same(plays, tmp_path)["quality"]["after"]
+    assert result["issues"] == {issue: 3}
+    assert len(result["examples"][issue]) == 3
+
+
+def test_captured_try_distances_and_absent_columns_do_not_invent_a_down():
+    from tools.validation.nfl_rebuild import _snap_issues
+
+    plays = pl.read_parquet(_ROOT / "nfl_model_pbp_2024.parquet").filter(
+        pl.col("play_type").is_in(["pass", "run", "qb_kneel", "qb_spike"])
+    )
+    assert plays.height == 35562 and plays["down"].null_count() == 148
+    assert all(
+        not _snap_issues(r)
+        for r in plays.select("play_type", "fixed_drive", "down", "ydstogo", "yardline_100").iter_rows(named=True)
+    )
+    assert not _snap_issues(plays.select("play_type").row(0, named=True))

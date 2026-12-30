@@ -22,6 +22,24 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def _impact(rows: pl.DataFrame) -> dict[str, int]:
+    """One game can generate many discrepancies. Null or blank identities are never a game."""
+    key = pl.col("game_id")
+    valid = key.is_not_null()
+    if rows.schema["game_id"] == pl.String:
+        valid &= key.str.strip_chars() != ""
+    games = rows.filter(valid)
+    missing = games.filter(pl.col("kind").is_in(["missing_official_row", "missing_rebuilt_row"]))
+    measured = games.filter(pl.col("kind") == "difference")
+    return {
+        "games": games["game_id"].n_unique(),
+        "unidentified": rows.height - games.height,
+        "missing_rows": missing["game_id"].n_unique(),
+        "different_values": measured["game_id"].n_unique(),
+        "max_findings": max(games.group_by("game_id").len()["len"].to_list(), default=0),
+    }
+
+
 def _summary(folder: Path) -> tuple[list[str], bool, int]:
     """Emit workflow warnings from fixed labels and counts only."""
     artifact = "box-audit"
@@ -44,15 +62,19 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
         "| Source | Level | Official rows | Rebuilt rows | Findings |",
         "|---|---|---:|---:|---|",
     ]
+    impacts = []
     checked = failed = affected = findings = 0
     for source in [*SOURCES, *ESPN_BASKETBALL]:
         for level in ["player"] if source == "ESPN NFL players" else ["team", "player"]:
             stem = f"{source}-{level}"
             try:
                 r = json.loads((folder / f"{stem}.json").read_text(encoding="utf8"), object_pairs_hook=_unique)
-                _, counts = verified_detail(r, (folder / f"{stem}.parquet").read_bytes(), level, stem)
+                rows, counts = verified_detail(r, (folder / f"{stem}.parquet").read_bytes(), level, stem)
                 if any(not re.fullmatch(r"[a-zA-Z0-9_]+", k) for k in counts):
                     raise ValueError("unexpected finding label")
+                impact = _impact(rows)
+                if counts:
+                    impacts.append(f"| {source} | {level} | " + " | ".join(f"{v:,}" for v in impact.values()) + " |")
                 total = sum(counts.values())
                 checked += 1
                 affected += int(total > 0)
@@ -73,6 +95,20 @@ def _summary(folder: Path) -> tuple[list[str], bool, int]:
             f"Levels with discrepancies: {affected}. Findings: {findings:,}.",
         ]
     )
+    if impacts:
+        lines.extend(
+            [
+                "",
+                "#### Games needing review",
+                "",
+                "Counts are distinct within a level. A game may have both missing rows and different values.",
+                "The two findings columns count rows, including repeats.",
+                "",
+                "| Source | Level | Games | Findings without game ID | Games with missing rows | Games with differences | Most findings in one game |",
+                "|---|---|---:|---:|---:|---:|---:|",
+                *impacts,
+            ]
+        )
     return lines, complete, findings
 
 
