@@ -276,3 +276,8 @@ def test_a_damaged_cache_file_reads_as_empty(monkeypatch):
     assert S._cached_rows() == []
     path.write_text('{"a": 1}')  # valid JSON, wrong shape
     assert S._cached_rows() == []
+
+
+@pytest.mark.parametrize(("year", "sid"), [(2005, 13495), (2014, 11700), (2026, 18703)])
+def test_historical_mbb_ids_from_bundled_scoreboards(year, sid):
+    assert S.ncaa_season_division_id("mbb", year, "d-i", allow_fetch=False) == sid

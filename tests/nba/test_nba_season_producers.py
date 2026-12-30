@@ -53,6 +53,9 @@ def test_shortened_stats_keep_explicit_gaps_and_category_identity():
     with gzip.open(FIX / "nba_player_season_stats_3945274.json.gz") as fh:
         payload = json.load(fh)
     complete = helper_nba_player_season_stats(payload, season=2025, athlete_id=3945274)
+    assert complete["season"].unique().to_list() == [2025]
+    games = complete.filter(pl.col("stat_name").is_in(["gamesPlayed", "gamesStarted"]))
+    assert games.select("stat_name", "value").rows() == [("gamesPlayed", 50.0), ("gamesStarted", 50.0)]
     cat = next(c for c in payload["categories"] if c["name"] == "averages")
     entry = next(row for row in cat["statistics"] if row.get("teamSlug") == "2024-25 Totals")
     assert cat["names"][-1] == "avgPoints" and entry["stats"][-1] == "28.2"

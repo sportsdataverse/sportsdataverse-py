@@ -60,6 +60,19 @@ def test_function_count_default_prints_aligned_table(capsys):
         assert league in out
 
 
+def test_function_count_header_preserves_the_discovered_rows(capsys):
+    from sportsdataverse.cli import _print_two_col
+
+    assert main(["--json", "function-count"]) == 0
+    counts = json.loads(capsys.readouterr().out)
+    rows = [(league, str(count)) for league, count in counts.items()]
+    _print_two_col(rows, header=("League", "Functions"))
+    lines = capsys.readouterr().out.splitlines()
+    assert [tuple(line.split()) for line in lines] == [("League", "Functions"), *rows]
+    assert len({len(line) for line in lines}) == 1
+    assert len(rows) == len(counts)
+
+
 def test_function_count_with_league_flag_prints_int(capsys):
     exit_code = main(["function-count", "--league", "mlb"])
     assert exit_code == 0

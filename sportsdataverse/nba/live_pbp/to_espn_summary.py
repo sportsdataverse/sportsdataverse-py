@@ -42,7 +42,7 @@ import math
 import os
 import re
 from collections.abc import Callable, Mapping
-from typing import Any, Optional
+from typing import Any
 
 #: ESPN NBA / WNBA play ``type.text`` -> ``type.id``, read off the published hoopR NBA (2025, 2026) and
 #: wehoop WNBA (2025) play-by-play; only the types this adapter emits.
@@ -294,7 +294,7 @@ _CLOCK = re.compile(r"^PT(\d+)M(\d+(?:\.\d+)?)S$")
 _POINTS = {"3pt": 3, "2pt": 2, "freethrow": 1, "heave": 3}
 
 #: ``(kind, liveData id) -> id-map row or None``; :func:`_idmap_lookup` builds one.
-IdLookup = Callable[[str, Any], Optional[Mapping[str, Any]]]
+IdLookup = Callable[[str, Any], Mapping[str, Any] | None]
 
 
 def _espn_type(action: Mapping[str, Any]) -> tuple[str, bool]:
