@@ -84,6 +84,27 @@ python -m tools.validation.box_audit --rebuilt computed.parquet --official team_
 
 Supply `game_id` and `team_id` on both sides, plus `player_id` with `--player`. Use matching key types and integer counting stats. Filter to the same finals, participants and season before comparing. Run once per partition with a fresh output path. Exit 0 means no findings on the supplied data, 1 indicates findings, and 2 indicates unusable input or output. Keep the original files for diagnosis. Never publish an inferred replacement from this comparison alone.
 
+To detect participants missing from both inputs, add `--expected-keys` with an
+independent Parquet list of game and team IDs. In player mode, include
+`player_id` and list only participants expected to have a line. Supply
+`--team-totals` to reconcile both sets of player lines to the team box.
+Use additive, identically named integer stats. Exclude team-only credits,
+rates and sparse category joins. The key types must match in all inputs.
+When using `--expected` too, cover the same final games in both lists.
+
+```sh
+python -m tools.validation.box_audit --player --rebuilt computed.parquet --official player_box.parquet --expected finals.parquet --expected-keys participants.parquet --team-totals team_box.parquet --stats points assists --out checks.parquet
+```
+
+For team sums, `kind` names the player source. A null player ID marks the
+team result. The `official` column carries the team total and `rebuilt` carries
+the player sum. Missing, unexpected or duplicated participants prevent
+verification for the affected side. An unknown individual stat withholds
+only that sum. A missing team ID affects both sides of its game. A missing
+game ID cannot be localized and blocks sums across that input. The CLI
+reports which optional references were used. These local checks do not
+change the scheduled grader or its thresholds.
+
 The offline `box_report --history` command measures aggregate comparability only.
 Its `aggregate_window_complete` field identifies comparable weeks. It leaves
 `review_eligible` false because local aggregate files cannot verify scheduled runs

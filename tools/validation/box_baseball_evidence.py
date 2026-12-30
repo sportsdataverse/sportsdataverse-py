@@ -2,22 +2,114 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from dataclasses import dataclass
+
 import polars as pl
 
 from tools.validation.checks import boxscore_parity_sources as src
 
 
-def _lines(frame: pl.DataFrame, example: dict) -> dict[str, int | None]:
-    rows = frame.filter((pl.col("game_id") == example["game_id"]) & (pl.col("team_id") == example["team_id"])).select(
-        "player_id", "ab"
-    )
-    if rows["player_id"].null_count() or rows["player_id"].n_unique() != rows.height:
-        raise ValueError("ambiguous batting keys")
-    return dict(rows.iter_rows())
+@dataclass
+class _Panel:
+    values: dict[str, dict[str, int | None]]
+    bad_keys: int
+    invalid: Counter[str]
+    impossible: Counter[str]
+
+    def total(self, stat: str) -> int | None:
+        lines = self.values[stat]
+        if self.bad_keys or not lines or None in lines.values():
+            return None
+        return sum(v for v in lines.values() if v is not None)
 
 
-def _sum(lines: dict) -> int | None:
-    return sum(lines.values()) if lines and None not in lines.values() else None
+def _lines(frame: pl.DataFrame, example: dict) -> _Panel:
+    """Keep undamaged counts on other lines when a key or statistic is incomplete."""
+    rows = frame.filter((pl.col("game_id") == example["game_id"]) & (pl.col("team_id") == example["team_id"]))
+    if rows.height > 10_000:
+        raise ValueError("too many batting lines")
+    keys = Counter(rows["player_id"].to_list())
+    panel = _Panel({stat: {} for stat in src.NCAA_BATTING}, 0, Counter(), Counter())
+    for line in rows.iter_rows(named=True):
+        player = line["player_id"]
+        if not isinstance(player, str) or not player.strip() or player.strip() != player or keys[player] != 1:
+            panel.bad_keys += 1
+            continue
+        known: dict[str, int] = {}
+        for stat, values in panel.values.items():
+            value = line.get(stat)
+            if type(value) is int and value >= 0:
+                known[stat] = value
+            elif value is not None:
+                panel.invalid[stat] += 1
+            values[player] = known.get(stat)
+        # These are lower bounds even if one component is unknown.
+        if "ab" in known and known.get("h", 0) + known.get("k", 0) > known["ab"]:
+            panel.impossible["hits_and_strikeouts_above_ab"] += 1
+        if "h" in known and sum(known.get(k, 0) for k in ("2b", "3b", "hr")) > known["h"]:
+            panel.impossible["extra_base_hits_above_hits"] += 1
+    return panel
+
+
+def _deltas(left: dict[str, int | None], right: dict[str, int | None]) -> dict[str, int]:
+    deltas = {}
+    for player in left.keys() & right.keys():
+        ours, ref = left[player], right[player]
+        if ours is not None and ref is not None:
+            deltas[player] = ours - ref
+    return deltas
+
+
+def _credits(left: _Panel, right: _Panel, flags: list[str]) -> dict:
+    """Report unmatched and unknown counts separately from offsetting credit errors."""
+    stats = {}
+    for stat, ours in left.values.items():
+        official = right.values[stat]
+        deltas = _deltas(ours, official)
+        surplus = sum(v for v in deltas.values() if v > 0)
+        deficit = -sum(v for v in deltas.values() if v < 0)
+        stats[stat] = {
+            "rebuilt_player_sum": left.total(stat),
+            "official_player_sum": right.total(stat),
+            "compared": len(deltas),
+            "unknown_shared": len(ours.keys() & official.keys()) - len(deltas),
+            "different": sum(v != 0 for v in deltas.values()),
+            "surplus": surplus,
+            "deficit": deficit,
+        }
+    if any(row["surplus"] and row["deficit"] for row in stats.values()):
+        flags.append("Opposing player credit differences can cancel")
+    if any(row["different"] for key, row in stats.items() if key != "ab"):
+        flags.append("Shared batter lines disagree beyond at bats")
+    if any(row["unknown_shared"] for row in stats.values()):
+        flags.append("Incomplete shared batting counts")
+    if left.bad_keys or right.bad_keys:
+        flags.append("Blank or repeated batter keys")
+    if left.invalid or right.invalid or left.impossible or right.impossible:
+        flags.append("Invalid or inconsistent batting counts")
+    return {
+        "scope": "supplied_identified_batter_lines",
+        "stats": stats,
+        "bad_keys": [left.bad_keys, right.bad_keys],
+        "invalid_counts": [left.invalid, right.invalid],
+        "impossible_lines": [left.impossible, right.impossible],
+    }
+
+
+def _event_checks(plays: pl.DataFrame) -> pl.DataFrame:
+    """A play number must identify one event in the entire contest, including the other side."""
+    citable = pl.lit(False)
+    if "play_number" in plays and plays.schema["play_number"].is_integer():
+        key = pl.col("play_number")
+        citable = key.is_not_null() & (key > 0) & key.is_unique()
+    sac = pl.col("sac_type").fill_null("").str.strip_chars().str.to_lowercase()
+    valid = sac.is_in(["", "fly", "bunt", "sf", "sh", "sac_hit"])
+    if plays.schema.get("is_sacrifice") == pl.Boolean:
+        valid &= pl.col("is_sacrifice").eq_missing(sac != "")
+    else:
+        valid = pl.lit(False)
+    return plays.with_columns(_citable=citable, _unknown_sacrifice=~valid)
 
 
 def _candidate(ours: dict, official: dict, player: str | None) -> bool:
@@ -36,27 +128,25 @@ def _candidate(ours: dict, official: dict, player: str | None) -> bool:
 
 
 def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
-    """Compare available player AB lines within one school and contest, preserving missing values."""
-    side = plays.filter(pl.col("batting") == example["team_id"])
+    """Compare player credits within one school and contest. Paired diagnostics list rebuilt first."""
+    game = plays.filter(pl.col("contest_id") == example["game_id"])
+    side = _event_checks(game).filter(pl.col("batting") == example["team_id"])
     if side.is_empty():
         return {"flags": ["School label absent from raw plays"], "status": "unavailable"}
-    ours, official = (_lines(frame, example) for frame in player_pair[:2])
-    shared = ours.keys() & official.keys()
-    deltas = {}
-    for key in shared:
-        rebuilt, recorded = ours[key], official[key]
-        if rebuilt is not None and recorded is not None:
-            deltas[key] = rebuilt - recorded
+    left, right = (_lines(frame, example) for frame in player_pair[:2])
+    ours, official = left.values["ab"], right.values["ab"]
+    deltas = _deltas(ours, official)
     different = [k for k, delta in deltas.items() if delta]
     differences = sorted(deltas[k] for k in different)
-    flags = []
+    flags: list[str] = []
+    credit = _credits(left, right, flags)
     if differences:
         flags.append("Shared batter lines disagree on at bats")
     if ours.keys() != official.keys():
         flags.append("Unpaired batter keys")
-    if not ours or not official or None in ours.values() or None in official.values():
+    if left.total("ab") is None or right.total("ab") is None:
         flags.append("Incomplete batting lines")
-    possible = _candidate(ours, official, example.get("player_id"))
+    possible = not left.bad_keys and not right.bad_keys and _candidate(ours, official, example.get("player_id"))
     if possible:
         flags.append("Possible shortened batter name")
     sac = pl.col("sac_type").fill_null("").str.strip_chars()
@@ -68,14 +158,24 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
     relevant = side.filter(choice & src._surname(pl.col("batter")).is_in(different))
     sample: list[int] = []
     if "play_number" in relevant and relevant.schema["play_number"].is_integer():
-        sample = relevant["play_number"].drop_nulls().sort().head(5).to_list()
+        sample = (
+            relevant.filter(pl.col("_citable") & ~pl.col("_unknown_sacrifice"))["play_number"].sort().head(5).to_list()
+        )
     counts = side.select(
+        uncitable_plays=(~pl.col("_citable")).sum(),
+        unverified_sacrifices=pl.col("_unknown_sacrifice").sum(),
         at_bats=ab.sum(),
         sacrifices=(sac != "").sum(),
         unnamed_at_bats=(ab & src._surname(pl.col("batter")).is_null()).sum(),
         bunt_choices=choice.sum(),
         unknown_types=pl.col("play_type").fill_null("unknown").is_in(["unknown", ""]).sum(),
     ).row(0, named=True)
+    if counts["uncitable_plays"]:
+        flags.append("Missing or repeated play numbers")
+    if counts["unverified_sacrifices"]:
+        flags.append("Unknown or conflicting sacrifice markers")
+    if left.total("ab") is not None and left.total("ab") != counts["at_bats"]:
+        flags.append("Player at bats do not sum to the play count")
     if counts["bunt_choices"]:
         flags.append("Check bunt choices counted as at bats")
     if counts["unnamed_at_bats"] or counts["unknown_types"]:
@@ -84,10 +184,11 @@ def baseball(plays: pl.DataFrame, example: dict, player_pair: tuple) -> dict:
         "flags": flags,
         "scope": "school_game_ab",
         **counts,
+        "batting_credit": credit,
         "bunt_choices_on_differing_lines": relevant.height,
         "bunt_play_number_sample": sample,
-        "rebuilt_player_ab": _sum(ours),
-        "official_player_ab": _sum(official),
+        "rebuilt_player_ab": left.total("ab"),
+        "official_player_ab": right.total("ab"),
         "shared_batters_compared": len(deltas),
         "different_batters": len(differences),
         "rebuilt_minus_official_sample": differences[:5],

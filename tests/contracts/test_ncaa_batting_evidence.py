@@ -6,6 +6,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from tools.validation.box_baseball_evidence import baseball
 from tools.validation.checks import boxscore_parity_sources as src
 
 FIX = Path(__file__).parent / "fixtures"
@@ -56,3 +57,121 @@ def test_secondary_runner_credit_survives_spacing_and_identical_clause_retries(e
     team, player = src.ncaa_baseball_box(plays.with_columns(description=description))
     assert team["sb"].item() == 2
     assert player.filter(player_id="newman")["sb"].item() == player.filter(player_id="rogers")["sb"].item() == 1
+
+
+@pytest.fixture
+def troy():
+    # The December 28 case has a one-AB disagreement and a recorded bunt and fly.
+    root = FIX / "weekly_box_examples"
+    plays = pl.read_parquet(root / "ncaa_baseball_pbp.parquet")
+    stats = pl.read_parquet(root / "ncaa_baseball_player_stats.parquet")
+    _, rebuilt = src.ncaa_baseball_box(plays)
+    _, official = src.ncaa_baseball_official_box(stats)
+    return plays, rebuilt.filter(team_id="Troy"), official.filter(team_id="Troy")
+
+
+def _evidence(plays, rebuilt, official):
+    result = baseball(plays, {"game_id": "6483552", "team_id": "Troy"}, (rebuilt, official))
+    encoded = json.dumps(result, allow_nan=False).lower()
+    assert "nelson" not in encoded and "markham" not in encoded
+    return result
+
+
+def test_player_stat_coverage_preserves_the_original_troy_gap(troy):
+    result = _evidence(*troy)
+    assert result["uncitable_plays"] == result["unverified_sacrifices"] == 0
+    assert result["bunt_play_number_sample"] == [28, 95]
+    stats = result["batting_credit"]["stats"]
+    assert set(stats) == set(src.NCAA_BATTING)
+    assert (stats["ab"]["rebuilt_player_sum"], stats["ab"]["official_player_sum"]) == (30, 29)
+    assert stats["ab"]["surplus"] == 1 and stats["ab"]["deficit"] == 0
+    assert stats["sf"]["official_player_sum"] == stats["sh"]["official_player_sum"] == 1
+
+
+def test_offsetting_credit_errors_are_visible_with_an_unchanged_total(troy):
+    plays, rebuilt, official = troy
+    # Transfer the only recorded sacrifice fly to a different starter.
+    changed = official.with_columns(sf=pl.when(pl.col("player_id") == "markham").then(1).otherwise(0))
+    result = _evidence(plays, rebuilt, changed)
+    stat = result["batting_credit"]["stats"]["sf"]
+    assert stat["rebuilt_player_sum"] == stat["official_player_sum"] == 1
+    assert stat["different"] == 2
+    assert stat["surplus"] == stat["deficit"] == 1
+    assert "Opposing player credit differences can cancel" in result["flags"]
+
+
+@pytest.mark.parametrize("value", [None, -1, 1.25, True])
+def test_invalid_counts_do_not_hide_independent_statistics(troy, value):
+    plays, rebuilt, official = troy
+    damaged = official.with_columns(k=pl.lit(value))
+    result = _evidence(plays, rebuilt, damaged)
+    credit = result["batting_credit"]
+    assert credit["stats"]["k"]["official_player_sum"] is None
+    assert "Incomplete shared batting counts" in result["flags"]
+    assert credit["stats"]["k"]["compared"] == 0
+    assert credit["stats"]["k"]["unknown_shared"] > 0
+    assert credit["stats"]["h"]["official_player_sum"] == 9
+    if value is not None:
+        assert credit["invalid_counts"][1]["k"] == official.height
+
+
+def test_identical_impossible_lines_still_require_review(troy):
+    plays, _, official = troy
+    damaged = official.with_columns(
+        k=pl.col("ab") + 1,
+        hr=pl.col("h") + 1,
+    )
+    result = _evidence(plays, damaged, damaged)
+    assert result["different_batters"] == 0
+    assert result["batting_credit"]["impossible_lines"][0] == {
+        "hits_and_strikeouts_above_ab": official.height,
+        "extra_base_hits_above_hits": official.height,
+    }
+    assert "Player at bats do not sum to the play count" in result["flags"]
+
+
+@pytest.mark.parametrize("issue", ["duplicate", "blank"])
+def test_bad_keys_preserve_comparisons_without_certifying_the_sum(troy, issue):
+    plays, rebuilt, official = troy
+    if issue == "duplicate":
+        damaged = pl.concat([official, official.filter(player_id="nelson")])
+    else:
+        damaged = official.with_columns(
+            player_id=pl.when(pl.col("player_id") == "nelson").then(pl.lit(" ")).otherwise("player_id")
+        )
+    result = _evidence(plays, rebuilt, damaged)
+    assert result["batting_credit"]["bad_keys"] == [0, 2 if issue == "duplicate" else 1]
+    assert result["official_player_ab"] is None
+    assert result["shared_batters_compared"] > 0
+    assert not result["bunt_play_number_sample"]
+
+
+@pytest.mark.parametrize("number", [None, 0, 95])
+def test_only_unambiguous_play_numbers_can_be_cited(troy, number):
+    plays, rebuilt, official = troy
+    damaged = plays.with_columns(
+        play_number=pl.when(pl.col("play_number") == 28).then(pl.lit(number)).otherwise("play_number")
+    )
+    result = _evidence(damaged, rebuilt, official)
+    assert result["uncitable_plays"] == (2 if number == 95 else 1)
+    assert result["bunt_choices_on_differing_lines"] == 2
+    assert result["bunt_play_number_sample"] == ([] if number == 95 else [95])
+
+
+@pytest.mark.parametrize("marker", [False, None])
+def test_missing_sacrifice_flag_does_not_reverse_a_recorded_sacrifice(troy, marker):
+    plays, rebuilt, official = troy
+    damaged = plays.with_columns(
+        is_sacrifice=pl.when(pl.col("play_number") == 73).then(pl.lit(marker)).otherwise("is_sacrifice")
+    )
+    result = _evidence(damaged, rebuilt, official)
+    assert result["unverified_sacrifices"] == 1
+    assert (result["at_bats"], result["sacrifices"]) == (30, 2)
+
+
+def test_conflicting_bunt_credit_is_not_citable(troy):
+    plays, rebuilt, official = troy
+    damaged = plays.with_columns(is_sacrifice=pl.when(pl.col("play_number") == 28).then(True).otherwise("is_sacrifice"))
+    result = _evidence(damaged, rebuilt, official)
+    assert result["unverified_sacrifices"] == 1
+    assert result["bunt_play_number_sample"] == [95]
