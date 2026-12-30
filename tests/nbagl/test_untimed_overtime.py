@@ -40,8 +40,8 @@ def _enhanced(gid: str) -> pl.DataFrame:
     return enhanced_pbp_from_payload(_raw(gid, "playbyplayv3"), league_id="20")
 
 
-def _with_lineups(gid: str) -> pl.DataFrame:
-    enhanced, box = _enhanced(gid), _raw(gid, "boxscoretraditionalv3")
+def _with_lineups(gid: str, enhanced: pl.DataFrame | None = None) -> pl.DataFrame:
+    enhanced, box = _enhanced(gid) if enhanced is None else enhanced, _raw(gid, "boxscoretraditionalv3")
     home, away = boxscore_home_away(box)
     rotation = parse_rotation_resultsets(_raw(gid, "gamerotation"))
     lineups = _on_court_rotation_else_pbp(enhanced, rotation, box, home_team_id=home, away_team_id=away, league_id="20")
@@ -111,7 +111,36 @@ def test_an_overtime_that_counts_down_from_99_minutes_ends_at_zero(gid: str, pla
 
 @pytest.mark.parametrize("gid", GAMES)
 def test_overtime_lineups_are_full_and_hold_every_player_who_acts(gid: str) -> None:
-    rows = _with_lineups(gid).filter(OVERTIME)
+    _assert_full_and_acting(_with_lineups(gid).filter(OVERTIME))
+
+
+def test_a_good_rotation_is_not_used_when_an_overtime_has_no_clock() -> None:
+    # 2052100022's rotation is accepted; read with every overtime play at 0:00 it seats the wrong players on 10 of 65
+    payload = _raw("2052100022", "playbyplayv3")
+    payload["game"]["actions"] = [
+        a | ({"clock": "PT00M00.00S"} if a["period"] > 4 else {}) for a in payload["game"]["actions"]
+    ]
+    blind = _with_lineups("2052100022", enhanced_pbp_from_payload(payload, league_id="20")).filter(OVERTIME)
+    timed = _with_lineups("2052100022").filter(OVERTIME)
+    assert blind["action_id"].to_list() == timed["action_id"].to_list()
+    assert [set(five) for five in blind.select(SLOTS).iter_rows()] == [set(f) for f in timed.select(SLOTS).iter_rows()]
+
+
+@pytest.mark.parametrize("lost", ["subType", "actionId"])
+def test_a_payload_with_a_field_missing_still_reads(lost: str) -> None:
+    payload = _raw("2022500047", "playbyplayv3")
+    actions = payload["game"]["actions"]
+    if lost == "subType":
+        payload["game"]["actions"] = [{k: v for k, v in a.items() if k != lost} for a in actions]
+    else:  # one id missing: the whole game is ordered by actionNumber
+        next(a for a in actions if a["period"] == 5)[lost] = None
+    plays = enhanced_pbp_from_payload(payload, league_id="20").filter(OVERTIME)
+    assert plays["seconds_remaining"].null_count() == plays.height
+    if lost == "actionId":
+        assert plays["action_number"].is_sorted()
+
+
+def _assert_full_and_acting(rows: pl.DataFrame) -> None:
     assert rows.select(SLOTS).null_count().sum_horizontal().item() == 0
     acts = rows.filter(
         pl.col("event_type").is_in(["made_shot", "missed_shot", "free_throw", "rebound", "turnover", "foul"]),

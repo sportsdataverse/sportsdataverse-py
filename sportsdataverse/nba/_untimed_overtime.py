@@ -119,8 +119,11 @@ def set_overtime_clock(df: pl.DataFrame) -> pl.DataFrame:
     """
     if not is_g_league_game(df["game_id"][0]):
         return df
+    if "sub_type" not in df.columns:  # as add_v3_descriptors does for such a payload
+        df = df.with_columns(sub_type=pl.lit(None, dtype=pl.Utf8))
+    has_id = "action_id" in df.columns and df["action_id"].null_count() == 0  # the event order's own choice of key
     rows = (
-        df.with_columns(_id="action_id" if "action_id" in df.columns else "action_number")
+        df.with_columns(_id="action_id" if has_id else "action_number")
         .sort("period", pl.col("_id").cast(pl.Int64), "action_number", "payload_position", nulls_last=True)
         .select("payload_position", "seconds_remaining", *_MOMENT_COLUMNS)
         .to_dicts()
