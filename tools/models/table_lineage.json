@@ -12,8 +12,8 @@
     "trainer": "tools/models/cfb_yards_projection/fit.py"
   },
   "cfb/models/punt_distribution.parquet": {
-    "sha256": "cc768a79587c85955f9deafbe47d63d6fdf25884e21e82534af51ce8ed7dd037",
-    "frozen_legacy": "External punt table without a retained local fit"
+    "sha256": "ee9eed9d9e0270dff410f7f8f3f89804349764ac8a88b3a32994622d61b6920d",
+    "trainer": "tools/fit_cfb_punt_distribution.py"
   },
   "cricket/models/cricket_resource_surface.parquet": {
     "sha256": "4c4829068059ff38c55bb71e3cb555c78fd03c40a6258a0747d039ed1d739ad9",

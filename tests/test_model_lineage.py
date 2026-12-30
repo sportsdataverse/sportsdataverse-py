@@ -102,7 +102,7 @@ def test_non_booster_evidence_is_tracked():
         if row["trainer"]:
             assert row["trainer"] in _tracked()
         else:
-            assert row["artifact"] in {"cfb/models/punt_distribution.parquet", "nfl/models/punt_data.parquet"}
+            assert row["artifact"] == "nfl/models/punt_data.parquet"
 
 
 def test_table_audit_detects_drift(tmp_path):

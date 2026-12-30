@@ -444,3 +444,8 @@ shows a touchdown's score on the 23 plays before it.
   games 401856759, 401862776 and 401866408. The NCAA fourth-quarter
   play records at ncaa-mfb-football-data `e95e035c0e9e` name Florida
   and UAB at the break. The Eastern Michigan control lists only Other.
+
+- `punts_2026_two_games.parquet` has every play of 401856672 (Colorado and Florida)
+  and 401856717 (Oklahoma and Texas) with the ten columns
+  `tools/fit_cfb_punt_distribution.py` reads, from the `espn_cfb_pbp` release's
+  `play_by_play_2026.parquet` as downloaded on 2026-12-30.

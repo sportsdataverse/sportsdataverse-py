@@ -227,8 +227,8 @@ All 33 bundled UBJs have cards. Run `python -m tools.models.audit_boosters --che
 for their feature, digest and evidence checks. A card can record missing history.
 The four basketball WP trainers and holdouts are already listed above.
 Use `--tables --check` for the 36 other model files. The digest registry
-`tools/models/table_lineage.json` names the local recipe for each, except the two
-external punt tables, frozen legacy fits. Gate, importance, metadata and card
+`tools/models/table_lineage.json` names the local recipe for each, except the
+NFL punt table, a frozen legacy fit. The college punt table is refit with `tools/fit_cfb_punt_distribution.py`. Gate, importance, metadata and card
 sidecars are excluded. The five lost scripts below also denote frozen legacy
 constants. Keep these values fixed until replacement fits pass independent review.
 
