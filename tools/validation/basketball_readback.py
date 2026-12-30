@@ -85,6 +85,10 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     # The pro roster exports store game_id or athlete_id as decimal strings.
     # Never truncate floating-point identifiers to make them join.
     with path.open("rb") as source:
+        if "game_play_number" in cols:
+            schema = pl.read_parquet_schema(source)
+            cols = [*cols, *(key for key in ("scoring_play", "score_value") if key in schema)]
+            source.seek(0)
         if box:
             schema = pl.read_parquet_schema(source)
             cols = [*cols, *(key for key in (*_COUNTS, *_BOX_CONTEXT) if key in schema and key not in cols)]
@@ -103,7 +107,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
             if dtype != pl.String:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
-        if key in ("did_not_play", "play_by_play_available", "team_winner"):
+        if key in ("did_not_play", "play_by_play_available", "team_winner", "scoring_play"):
             if dtype != pl.Boolean:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
@@ -120,6 +124,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
         pl.all()
         .exclude(
             "status_type_completed",
+            "scoring_play",
             "team_uid",
             "team_home_away",
             "home_away",
@@ -484,6 +489,54 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
     return findings
 
 
+def _score_credits(games: pl.DataFrame, plays: pl.DataFrame) -> dict:
+    """Keep provider scoring annotations separate from final score agreement.
+
+    In college feeds missed attempts can carry a positive shot value too.
+    A flagged subtotal is not a replacement for the official box.
+    """
+    missing = {"score_value", "scoring_play"} - set(plays.columns)
+    if missing:
+        return {"status": "unavailable", "missing": sorted(missing)}
+    sides = pl.concat([games.select("game_id", team_id=f"{s}_id", expected=f"{s}_score") for s in ("home", "away")])
+    marked = pl.col("scoring_play")
+    valid = pl.col("score_value").is_between(1, 3).fill_null(False)
+    ambiguous = pl.any_horizontal(
+        *(
+            pl.struct("game_id", key).is_duplicated() | (pl.col(key).fill_null(0) <= 0)
+            for key in ("id", "game_play_number")
+        )
+    )
+    tagged = plays.join(sides, on=_SIDE, how="left").with_columns(
+        unknown=marked.is_null(),
+        invalid=marked.fill_null(False) & ~valid,
+        unassigned=marked.fill_null(False) & pl.col("expected").is_null(),
+        repeated=ambiguous,
+    )
+    blockers = ("unknown", "invalid", "unassigned", "repeated")
+    excluded = tagged.filter(pl.any_horizontal(*blockers)).select("game_id").unique()
+    sums = (
+        tagged.join(excluded, on="game_id", how="anti")
+        .group_by(_SIDE)
+        .agg(
+            observed=pl.col("score_value").filter(marked).cast(pl.Int128).sum(),
+            attempts=marked.sum(),
+        )
+    )
+    # A side having no marked event is not proof of a zero-point game.
+    supported = sums.filter(pl.col("attempts") > 0)
+    gaps = sides.join(supported, on=_SIDE, how="anti")
+    differences = sides.join(supported, on=_SIDE).filter(pl.col("observed") != pl.col("expected"))
+    return {
+        "status": "review" if gaps.height or differences.height or excluded.height else "matched",
+        "unverified_sides": gaps.height,
+        "excluded_games": excluded.height,
+        "blocked_rows": {key: int(tagged[key].sum()) for key in blockers},
+        "discrepancies": differences.height,
+        "sample": differences.sort(_SIDE).head(10).to_dicts(),
+    }
+
+
 def _score_transitions(plays: pl.DataFrame) -> dict:
     """Locate feed corrections separately from terminal score agreement.
 
@@ -676,6 +729,7 @@ def audit(
         checks=checks,
         findings=findings,
         score_transitions=_score_transitions(data["pbp"]),
+        score_credits=_score_credits(games, data["pbp"]),
         rosters_checked="rosters" in checks,
         mirrors_checked=mirrors is not None,
     )
