@@ -155,16 +155,16 @@ from sportsdataverse.mbb.mbb_ncaa_stints import (
 )
 
 __all__ = [
-    "ValidationError",
     "ALLOWED_ERRORS",
-    "validate_lineup",
     "BadLineupClump",
-    "clump_bad_lineups",
-    "categorize_bad_lineups",
-    "handle_common_sub_bug",
-    "find_missing_subs",
+    "ValidationError",
     "add_missing_players",
     "analyze_and_fix_clumps",
+    "categorize_bad_lineups",
+    "clump_bad_lineups",
+    "find_missing_subs",
+    "handle_common_sub_bug",
+    "validate_lineup",
 ]
 
 

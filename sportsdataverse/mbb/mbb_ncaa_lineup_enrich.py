@@ -200,15 +200,15 @@ from sportsdataverse.mbb.mbb_ncaa_possessions import (
 )
 
 __all__ = [
-    "enrich_lineup",
     "add_stats_to_lineups",
-    "fix_possible_score_swap_bug",
+    "create_player_events",
+    "enrich_lineup",
     "enrich_stats",
     "ensure_ev_uniqueness",
-    "is_scramble",
+    "fix_possible_score_swap_bug",
     "is_end_of_game_fouling_vs_fastbreak",
+    "is_scramble",
     "is_transition",
-    "create_player_events",
     "sum_event_stats",
     "sum_shot_infos",
 ]
