@@ -180,6 +180,9 @@ def _check_two_sided(game_eff: pl.DataFrame) -> None:
     break the solver loudly: it shifts every rating and the per-game terms stop adding up.
     """
     keys = ["season", "game_id"]
+    # Reject repeated team entries before a self-join can multiply the bad rows.
+    if game_eff.select(*keys, "team_id").is_duplicated().any():
+        raise ValueError("adjustment_ledger: duplicate game-team entries are not two mirrored rows")
     pairs = game_eff.join(
         game_eff.select(
             *keys,

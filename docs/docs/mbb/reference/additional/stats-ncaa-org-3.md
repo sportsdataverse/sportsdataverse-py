@@ -14,7 +14,7 @@ Attach shot-chart coordinates to play-by-play rows (bigballR
 
 `join_pbp_shots`, `get_shot_locations.R:93-135`).
 
-FG attempts (`shot_value` 2/3) are matched to chart shots on
+FG attempts (`shot_value` 2/3, made or missed) are matched to chart shots on
 `(game_id, game_seconds, event_result == shot_result, shot_no)` where
 `shot_no` is the within-second same-result sequence number on BOTH
 sides — free throws and non-shot rows are deliberately excluded from

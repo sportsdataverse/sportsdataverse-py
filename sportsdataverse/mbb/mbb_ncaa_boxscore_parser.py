@@ -183,6 +183,7 @@ See Also:
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -331,7 +332,7 @@ def _v1_score_finder(doc: BeautifulSoup) -> list[str]:
     compound selector mixing an attribute-regex term with a ``:matchesOwn``
     term, ported as a 2-step manual filter (see the module docstring)."""
     candidates = doc.select("div.table-responsive td[style]")
-    style_matched = attr_regex_filter(candidates, "style", r"font-size:36px")
+    style_matched = attr_regex_filter(candidates, "style", r"font-size:\s*36px")
     own_matched = filter_matching_own(style_matched, r"[0-9]+")
     return [jsoup_text(el) for el in own_matched]
 
@@ -613,8 +614,6 @@ def _disambiguate_sibling_codes(codes: list[PlayerCodeId]) -> list[PlayerCodeId]
     rewrite every player code in the corpus and break parity with the Scala
     oracle everywhere, to stabilize a field nothing reads across games.
     """
-    from collections import Counter
-
     counts = Counter(c.code for c in codes)
     out: list[PlayerCodeId] = []
     for c in codes:

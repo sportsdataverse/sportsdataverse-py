@@ -475,6 +475,7 @@ def lineup_stats_buckets(
     Returns:
         One :data:`LineupStatSet` per distinct lineup (:func:`_bucket_key`), in
         first-seen order, with ``doc_count`` set to that lineup's event count.
+        An exact replay of an interval contributes once.
 
     Example:
         Quick start::
@@ -490,8 +491,16 @@ def lineup_stats_buckets(
           concept this function ports.
     """
     groups: dict[str, list[LineupEvent]] = {}
+    intervals: dict[tuple, list[LineupEvent]] = {}
     for ev in evs:
-        groups.setdefault(_bucket_key(ev), []).append(ev)
+        key = _bucket_key(ev)
+        # Equal clocks alone are insufficient: a stopped clock can contain
+        # several distinct substitution and free-throw events.
+        interval = intervals.setdefault((key, ev.date, ev.start_min, ev.end_min), [])
+        if ev in interval:
+            continue
+        interval.append(ev)
+        groups.setdefault(key, []).append(ev)
 
     buckets = []
     for group in groups.values():

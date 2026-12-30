@@ -183,7 +183,7 @@ def _shot_row(call: str, game_id: str, period_model: tuple[int, int, int]) -> di
         "game_seconds": secs,
         "team": team,
         "player": player_m.group(1) if player_m else None,
-        "shot_result": "made" if parts[3] == "true" else "missed",
+        "shot_result": {"true": "made", "false": "missed"}.get(parts[3]),
         "x": raw_x / 100 * 94 if raw_x is not None else None,
         "y": 50 - raw_y / 100 * 50 if raw_y is not None else None,
     }
@@ -434,7 +434,7 @@ def ncaa_mbb_join_pbp_shots(
     """Attach shot-chart coordinates to play-by-play rows (bigballR
     ``join_pbp_shots``, ``get_shot_locations.R:93-135``).
 
-    FG attempts (``shot_value`` 2/3) are matched to chart shots on
+    FG attempts (``shot_value`` 2/3, made or missed) are matched to chart shots on
     ``(game_id, game_seconds, event_result == shot_result, shot_no)`` where
     ``shot_no`` is the within-second same-result sequence number on BOTH
     sides — free throws and non-shot rows are deliberately excluded from
@@ -486,8 +486,9 @@ def ncaa_mbb_join_pbp_shots(
     """
     _check_shot_join(pbp, shots)
     pbp_rowed = pbp.with_columns(pl.int_range(pl.len()).over("game_id").alias("__row"))
-    shot_att = pbp_rowed.filter(pl.col("shot_value").is_in([2, 3]))
-    no_shot_att = pbp_rowed.filter(pl.col("shot_value").is_null() | (pl.col("shot_value") == 1))
+    resolved = (pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", "missed"])).fill_null(False)
+    shot_att = pbp_rowed.filter(resolved)
+    no_shot_att = pbp_rowed.filter(~resolved)
 
     shot_att = shot_att.with_columns(
         pl.int_range(pl.len()).over(["game_id", "game_seconds", "event_result"]).alias("__shot_no")
@@ -506,9 +507,7 @@ def ncaa_mbb_join_pbp_shots(
         "shot_dist",
     )
 
-    # ponytail: dplyr left_join matches NA keys to NA keys; polars does not.
-    # The shots side never carries null keys (result/clock always parse), so
-    # both engines produce "no match" for a null pbp key — equivalent here.
+    # An unresolved chart entry cannot supply coordinates to a scored play.
     joined = shot_att.join(
         shots_keyed,
         on=["game_id", "game_seconds", "event_result", "__shot_no"],
