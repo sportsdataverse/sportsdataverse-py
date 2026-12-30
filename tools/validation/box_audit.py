@@ -226,6 +226,23 @@ def _profile(raw: bytes) -> dict:
     return result
 
 
+class _JobError(Exception):
+    def __init__(self, stage: str, error: BaseException):
+        self.stage = stage
+        self.reason = type(error).__name__
+        super().__init__(stage)
+
+
+@contextmanager
+def _stage(name: str, active: bool = True) -> Iterator[None]:
+    try:
+        yield
+    except _ERRORS as error:
+        if not active:
+            raise
+        raise _JobError(name, error) from error
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -500,13 +517,14 @@ def _job(root: Path, item: dict, out: Path) -> argparse.Namespace:
     options: dict = dict.fromkeys(_OPTIONS | _JOB_FILES)
     options.update(dict.fromkeys(_SWITCHES, False))
     for name in sorted(_JOB_FILES & item.keys()):
-        raw = item[name]
-        if not isinstance(raw, str) or not raw.strip() or Path(raw).anchor or ":" in raw or ".." in Path(raw).parts:
-            raise ValueError(f"Expected a local relative path for {name}")
-        source = (root / raw).resolve(strict=True)
-        if not source.is_relative_to(root) or not source.is_file():
-            raise ValueError(f"Invalid file for {name}")
-        options[name] = source
+        with _stage(f"path_{name}"):
+            raw = item[name]
+            if not isinstance(raw, str) or not raw.strip() or Path(raw).anchor or ":" in raw or ".." in Path(raw).parts:
+                raise ValueError(f"Expected a local relative path for {name}")
+            source = (root / raw).resolve(strict=True)
+            if not source.is_relative_to(root) or source.is_relative_to(out.parent.resolve()) or not source.is_file():
+                raise ValueError(f"Invalid file for {name}")
+            options[name] = source
     return argparse.Namespace(out=out, **options)
 
 
@@ -528,7 +546,13 @@ def _suite(path: Path, out: Path) -> int:
     for index, item in enumerate(jobs, 1):
         target = out / f"{index:03}.parquet"
         try:
-            receipt = _run(_job(root, item, target))
+            with _stage("configuration"):
+                args = _job(root, item, target)
+            receipt = _run(args, suite=True)
+        except _JobError as error:
+            results.append(dict(name=item["name"], status="invalid", stage=error.stage, error=error.reason))
+            code = 2
+            continue
         except _ERRORS as error:
             results.append(dict(name=item["name"], status="invalid", error=type(error).__name__))
             code = 2
@@ -543,33 +567,42 @@ def _suite(path: Path, out: Path) -> int:
     return code
 
 
-def _run(args: argparse.Namespace) -> dict:
+def _run(args: argparse.Namespace, *, suite: bool = False) -> dict:
     digest = None
     if args.rules is not None:
         if any(getattr(args, name) for name in _OPTIONS):
             raise ValueError("Do not mix --rules with individual check options")
-        raw = args.rules.read_bytes()
-        digest = hashlib.sha256(raw).hexdigest()
-        for key, value in _profile(raw).items():
-            setattr(args, key, value)
-    issues = audit(
-        pl.read_parquet(args.rebuilt, glob=False),
-        pl.read_parquet(args.official, glob=False),
-        args.stats,
-        player=args.player,
-        one_team=args.one_team,
-        nonnegative=args.nonnegative,
-        at_most=args.at_most,
-        sums=args.sums,
-        additive=args.additive,
-        player_score=args.player_score,
-        matchups=args.matchups,
-        final_score=args.final_score,
-        expected=pl.read_parquet(args.expected, glob=False) if args.expected else None,
-        expected_keys=pl.read_parquet(args.expected_keys, glob=False) if args.expected_keys else None,
-        team_totals=pl.read_parquet(args.team_totals, glob=False) if args.team_totals else None,
-    )
-    counts = save(args.out, issues, exclusive=True)
+        with _stage("rules", suite):
+            raw = args.rules.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            for key, value in _profile(raw).items():
+                setattr(args, key, value)
+    frames = {}
+    for role in sorted(_JOB_FILES - {"rules"}):
+        path = getattr(args, role)
+        if path is not None:
+            with _stage(f"read_{role}", suite):
+                frames[role] = pl.read_parquet(path, glob=False)
+    with _stage("compare", suite):
+        issues = audit(
+            frames["rebuilt"],
+            frames["official"],
+            args.stats,
+            player=args.player,
+            one_team=args.one_team,
+            nonnegative=args.nonnegative,
+            at_most=args.at_most,
+            sums=args.sums,
+            additive=args.additive,
+            player_score=args.player_score,
+            matchups=args.matchups,
+            final_score=args.final_score,
+            expected=frames.get("expected"),
+            expected_keys=frames.get("expected_keys"),
+            team_totals=frames.get("team_totals"),
+        )
+    with _stage("write", suite):
+        counts = save(args.out, issues, exclusive=True)
     return {
         "findings": counts,
         "rules_sha256": digest,

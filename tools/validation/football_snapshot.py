@@ -329,6 +329,65 @@ def _credit_changes(old: pl.DataFrame, new: pl.DataFrame) -> dict:
     return dict(skipped_roles=skipped, counts=dict(counts), changes=rows, role_moves=moves)
 
 
+def _possession_moves(old: pl.DataFrame, new: pl.DataFrame) -> dict:
+    """Trace refiled snaps separately from turnover markers or roster changes."""
+    fields = ["pos_team_id", "homeTeamId", "awayTeamId"]
+    missing = [k for k in fields if k not in old]
+    if "pos_team_id" in missing:
+        return dict(status="unavailable", missing=missing)
+    rows = []
+    counts: Counter[str] = Counter()
+    for i in old["pos_team_id"].ne_missing(new["pos_team_id"]).arg_true():
+
+        def observed(panel: pl.DataFrame, key: str) -> int | None:
+            value = panel[key][i] if key in panel else None
+            return value if type(value) is int and value > 0 else None
+
+        previous, current = observed(old, "pos_team_id"), observed(new, "pos_team_id")
+        home, away = observed(old, "homeTeamId"), observed(old, "awayTeamId")
+        if previous is None or current is None:
+            state = "unverified_side"
+        elif home is None or away is None or home == away:
+            state = "unknown_matchup"
+        elif (home, away) != (observed(new, "homeTeamId"), observed(new, "awayTeamId")):
+            state = "changed_matchup"
+        elif {previous, current} != {home, away}:
+            state = "outside_matchup"
+        else:
+            state = "switched_sides"
+        counts[state] += 1
+        actors = []
+        for role in ("passer", "receiver", "rusher"):
+            key = role + "_player_id"
+            actor = observed(old, key)
+            if actor is not None and actor == observed(new, key):
+                actors.append(dict(role=role, player_id=actor))
+        rows.append(
+            dict(
+                game_id=old["game_id"][i],
+                id=old["id"][i],
+                state=state,
+                previous=previous,
+                current=current,
+                retained_actors=actors,
+                changed_context=[
+                    k
+                    for k in (
+                        "start.down",
+                        "start.distance",
+                        "start.yardsToEndzone",
+                        "end.yardsToEndzone",
+                        "is_pos_team_turnover",
+                        "EPA",
+                        "wpa",
+                    )
+                    if k in old and old[k][i] != new[k][i]
+                ],
+            )
+        )
+    return dict(status="partial" if missing else "observed", missing=missing, counts=dict(counts), changes=rows)
+
+
 def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> dict:
     """Report every changed CFB play and rule key, including rows beyond the sample."""
     from tools.validation.checks.definitional import RULES
@@ -389,6 +448,7 @@ def _college_plays(before: pl.DataFrame, after: pl.DataFrame, season: int) -> di
         "shared": old.height,
         "game_coverage": _game_coverage(before, after, old),
         "credit_changes": _credit_changes(old, new),
+        "possession_moves": _possession_moves(old, new),
         "field_transitions": transitions,
         "scored_date_changes": dates,
         "changed_fields": changes,
