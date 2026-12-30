@@ -160,6 +160,30 @@ def _told_yardage(pattern: re.Pattern[str], text: str) -> int:
     return int(told[1]) if told else 0
 
 
+_RETURN_SPOT_RE = re.compile(r" (?:to|ob at) ([A-Z]{2,4}) (\d+) for -?\d+ yards?\b")
+_LOOSE_BALL_SPOT_RE = re.compile(r"(?i)\b(?:recovered by \S+|recovers|out of bounds) at ([A-Z]{2,4}) (\d+)\b")
+
+
+_KICKING_CLUB_RE = re.compile(r"\b(?:kicks|punts) (?:onside )?-?\d+ yards? from ([A-Z]{2,4}) \d+")
+
+
+def _told_return(text: str) -> int:
+    """The return a kickoff or punt sentence tells, less what a fumble lost of it.
+
+    The NFL credits a fumbled return only as far as the spot the ball was recovered or went out, and
+    ESPN books the same: "to SF 16 for 15 yards ... FUMBLES ... RECOVERED by ATL-R.Grant at SF 14" is 13.
+    """
+    told = _told_yardage(_TOLD_RETURN_RE, text)
+    run, _, loose = text.split("REVERSED")[-1].partition("FUMBLES")
+    kicker = _KICKING_CLUB_RE.search(run)
+    fumbled, ended = _RETURN_SPOT_RE.search(run), _LOOSE_BALL_SPOT_RE.search(loose)
+    if not (told and kicker and fumbled and ended) or re.search(r"\b[Ll]ateral\b", run):
+        return told
+    # both spots as yards from the receivers' own goal line, so a ball that rolled on costs nothing
+    down, stopped = (100 - int(m[2]) if m[1] == kicker[1] else int(m[2]) for m in (fumbled, ended))
+    return told - max(0, down - stopped)
+
+
 def _fouling_club(subplays: Sequence[Mapping[str, Any]], text: str, clubs: Mapping[str, str | None]) -> str | None:
     """The CBS id of the club the row's penalty is on; *clubs* maps the codes a sentence can name to CBS ids.
 
@@ -187,7 +211,7 @@ def _stat_yardage(
     incompletion, and a **signed** figure on a penalty-only row (CBS states an unsigned
     magnitude plus ``team_penalized``). Everything else is the first subplay's own yardage.
     CBS files a third of its sacks as incomplete passes for 0 yards, and states 0 for a kick return
-    that ended in a fumble: the sentence tells those yards. (A sack that ended in a fumble stays as
+    that ended in a fumble: the sentence tells those yards (:func:`_told_return`). (A sack that ended in a fumble stays as
     CBS has it, as ESPN mostly has 0 too.)
     The pick is not cosmetic: ``statYardage`` is the official yardage of a plain play and it
     feeds the ``downs_turnover`` test and the ``qb_epa`` re-spot.
@@ -202,7 +226,7 @@ def _stat_yardage(
         returned = 0
         if len(subplays) > 1 and "Return" in types[1]:
             returned = _int(_subplay_body(subplays[1]).get("yards_on_play")) or 0
-        return returned or (_told_yardage(_TOLD_RETURN_RE, text) if "FumbleReturn" in types else 0)
+        return returned or (_told_return(text) if "FumbleReturn" in types else 0)
     settled = [s for s, t in zip(subplays, types) if t != "Penalty"]
     if first.startswith("Blocked") and str(settled[-1].get("type")).endswith("Return"):
         return _int(_subplay_body(settled[-1]).get("yards_on_play")) or 0

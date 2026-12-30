@@ -69,6 +69,7 @@ python -m tools.validation.nhl_edge_release skater 2024 skaters.parquet --game-t
 
 - **CFB** expects `adv_team_usage_2026.parquet`, `adv_position_group_usage_2026.parquet` and
   `adv_player_usage_2026.parquet` together. Use the requested ending year in each filename.
+  `team_credit` lists the plays ESPN books to nobody (an athlete named TEAM).
   A positive team-minus-players gap can include plays without an identified player.
   Check the game and team keys before assigning credit. The files alone cannot identify
   a game absent from all three. Check schedule coverage separately.
