@@ -135,3 +135,101 @@ def test_nhl_block_counts_exclude_shootout_missing_period_and_non_block_reasons(
 def test_hockey_requires_exact_game():
     with pytest.raises(ValueError, match="one matching hockey game"):
         hockey(pl.concat([_pwhl(105), _pwhl(106)]), {"game_id": 105}, nhl=False)
+
+
+def test_missing_scorer_stays_in_team_total_but_not_skater_total():
+    plays = _nhl()
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    missing = plays.with_columns(event_player_1_id=pl.when(pl.col("event_idx") != 274).then("event_player_1_id"))
+    report = hockey(missing, team, nhl=True)
+    assert report["side_total"] == 2 and report["identified_skaters_total"] == 1
+    assert "Team total differs from identified skaters" in report["flags"]
+    assert CONVENTION not in report["flags"]
+    result = hockey(plays, dict(team, player_id=8474053), nhl=True)
+    assert result["player_total"] == result["player_goals"] == 1
+
+
+def test_repeated_self_and_unknown_assist_slots_remain_visible():
+    team = dict(game_id=2012020100, stat="assists", team_id="EDM", player_id=8471241)
+    goal = _nhl().filter(event_idx=307)
+    assert hockey(goal, team, nhl=True)["side_total"] == 2
+    for column, field in (("event_player_1_id", "self_helpers"), ("event_player_2_id", "repeated_helpers")):
+        damaged = goal.with_columns(event_player_3_id=pl.col(column))
+        report = hockey(damaged, team, nhl=True)
+        assert report[field] == report["side_total"] == report["player_total"] == 1
+    unknown = goal.with_columns(event_player_2_id=pl.lit(8471241.5))
+    report = hockey(unknown, team, nhl=True)
+    assert report["invalid_helpers"] == report["second_helper_without_first"] == report["side_total"] == 1
+    assert not report["player_present"] and report["player_total"] is None
+
+
+def test_shot_rows_and_goal_treatment_differ_between_feeds():
+    team = dict(game_id=2012020100, stat="shots_on_goal", team_id="SJS")
+    plays = _nhl()
+    report = hockey(plays, team, nhl=True)
+    assert (report["shot_rows"], report["goals_counted_as_shots"], report["side_total"]) == (36, 2, 38)
+    damaged = plays.with_columns(secondary_type=pl.when(pl.col("event_idx") != 274).then("secondary_type"))
+    changed = hockey(damaged, team, nhl=True)
+    assert changed["goals_without_shot_type"] == 1 and changed["side_total"] == 37
+    pwhl = dict(game_id=106, stat="shots", team_id=3)
+    other = hockey(_pwhl(106), pwhl, nhl=False)
+    assert other["shot_rows"] == other["side_total"] == 45
+    assert other["converted_shot_rows"] == other["separate_goal_rows"] == 3
+    partial = hockey(_pwhl(106).drop("goal"), pwhl, nhl=False)
+    assert partial["converted_shot_rows"] is None and partial["unknown_shot_outcomes"] == 45
+
+
+def test_penalty_evidence_distinguishes_unknown_amount_bench_and_goalie():
+    team = dict(game_id=2012020100, stat="pim", team_id="SJS")
+    game = _nhl()
+    report = hockey(game, team, nhl=True)
+    assert report["penalty_rows"] == 3 and report["penalties_without_actor"] == 1
+    assert report["side_total"] == report["known_minutes_subtotal"] == 4
+    goalie = game.with_columns(
+        event_player_1_id=pl.when(pl.col("event_idx") == 356).then("home_goalie_id").otherwise("event_player_1_id")
+    )
+    changed = hockey(goalie, team, nhl=True)
+    assert changed["goalie_penalties_excluded"] == 1 and changed["side_total"] == 2
+    damaged = game.with_columns(penalty_minutes=pl.when(pl.col("event_idx") != 356).then("penalty_minutes"))
+    partial = hockey(damaged, dict(team, player_id=8467351), nhl=True)
+    assert partial["side_total"] is partial["identified_skaters_total"] is partial["player_total"] is None
+    assert partial["player_present"] and partial["known_minutes_subtotal"] == 2
+    game106 = _pwhl(106)
+    for team_id, count in ((3, 3), (5, 7)):
+        pwhl = hockey(game106, dict(game_id=106, stat="penalty_minutes", team_id=team_id), nhl=False)
+        assert pwhl["penalty_rows"] == count
+        assert pwhl["side_total"] == pwhl["known_minutes_subtotal"] == 2 * count
+    json.dumps(partial, allow_nan=False)
+
+
+def test_shootout_hint_requires_consistent_matchup_and_distinct_scoring_indices():
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    game = _nhl()
+    duplicate = game.vstack(game.filter(event_idx=656))
+    report = hockey(duplicate, team, nhl=True)
+    assert "Repeated or missing scoring event index" in report["flags"]
+    assert CONVENTION not in report["flags"]
+    changed = game.with_columns(away_abbr=pl.when(pl.col("event_idx") == 656).then("home_abbr").otherwise("away_abbr"))
+    assert CONVENTION not in hockey(changed, team, nhl=True)["flags"]
+    pwhl = _pwhl(106)
+    missing = pwhl.filter(~((pl.col("event") == "shootout") & (pl.col("player_id") == 61)))
+    result = hockey(missing, dict(game_id=106, stat="goals", team_id=3, official=4, rebuilt=3), nhl=False)
+    assert "Incomplete shootout attempt coverage" in result["flags"]
+    assert CONVENTION not in result["flags"]
+
+
+def test_missing_last_attempt_keeps_shootout_unresolved():
+    game = _pwhl(106)
+    last = game.with_row_index().filter((pl.col("event") == "shootout") & (pl.col("team_id") == 5))["index"][-1]
+    partial = game.with_row_index().filter(pl.col("index") != last).drop("index")
+    result = hockey(partial, dict(game_id=106, stat="goals", team_id=3, official=4, rebuilt=3), nhl=False)
+    assert "Incomplete shootout attempt coverage" in result["flags"]
+    assert CONVENTION not in result["flags"]
+
+
+def test_unavailable_credit_details_do_not_erase_goal_evidence():
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    result = hockey(_nhl().drop("secondary_type"), team, nhl=True)
+    assert result["side_goals"] == 2
+    assert "Skater reconciliation unavailable" in result["flags"]
+    assert CONVENTION not in result["flags"]

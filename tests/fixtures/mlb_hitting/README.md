@@ -101,3 +101,11 @@ sample + 4 leaderboard snapshots) and `tools/models/mlb_hitting/build_reference_
 Every fixture's player-id join key (`batter` in `statcast_sample_2024`,
 `player_id` in the four leaderboards) is `Int64`. Every oracle-gate test
 asserts `left.schema[key] == right.schema[key]` before joining.
+
+`batter_projection_2022_2024.csv` is an extract of the [published expected
+stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_hitting_models)
+for regular seasons 2022–2024. For each distinct set of observed years, retain
+the batter with the most total plate appearances, breaking ties by ascending
+MLBAM ID. Keep all their observed seasons. Age is age on June 30 from
+`https://statsapi.mlb.com/api/v1/people` birth dates for the seven IDs.
+Captured December 29, 2026.

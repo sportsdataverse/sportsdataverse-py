@@ -58,7 +58,7 @@ import atexit
 import os
 import re
 import time
-from datetime import datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 from collections.abc import Callable, Sequence
 
@@ -1234,6 +1234,8 @@ def realgm_transactions(
     Returns:
         One row per transaction -- ``date`` (:class:`polars.Date`) and ``transaction``
         (text). Zero rows (with that schema) when no dated block parsed.
+        Missing and invalid date headings are counted separately in a
+        warning log when blocks are skipped.
 
     Raises:
         ImportError: When Playwright is missing and no ``fetcher`` was supplied.
@@ -1267,29 +1269,37 @@ def _parse_transactions(html: str) -> pl.DataFrame:
 
     soup = BeautifulSoup(html or "", "lxml")
     blocks = soup.select("div.transByMonth div.portal.widget.fullpage") or soup.select("div.portal.widget.fullpage")
-    dates: list[Any] = []
+    dates: list[date] = []
+    missing = invalid = 0
     texts: list[str] = []
     for block in blocks:
         heading = block.find("h3")
-        if heading is None:
+        label = heading.get_text(" ", strip=True) if heading else ""
+        if not label:
+            missing += 1
             continue
-        day = _parse_date(heading.get_text(strip=True))
+        day = _parse_date(label)
         if day is None:
+            invalid += 1
             continue
         for item in block.select("ul li"):
             text = " ".join(item.get_text(" ", strip=True).split())
             if text:
                 dates.append(day)
                 texts.append(text)
+    if missing or invalid:
+        logging.getLogger(__name__).warning(
+            "RealGM transactions skipped blocks with missing dates (%d) or invalid dates (%d)", missing, invalid
+        )
     return pl.DataFrame(
         {"date": dates, "transaction": texts},
         schema={"date": pl.Date, "transaction": pl.Utf8},
     )
 
 
-def _parse_date(text: str) -> Any | None:
+def _parse_date(text: str) -> date | None:
     """Parse RealGM's ``"Aug 26, 2026"`` heading; ``None`` when it is not a date."""
-    cleaned = (text or "").strip()
+    cleaned = " ".join((text or "").split()).replace(" ,", ",")
     for fmt in ("%b %d, %Y", "%B %d, %Y"):
         try:
             return datetime.strptime(cleaned, fmt).date()

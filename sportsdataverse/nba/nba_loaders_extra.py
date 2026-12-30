@@ -26,6 +26,7 @@ table's name.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import logging
 import warnings
 from typing import Literal, Union, overload
 from collections.abc import Iterable, Sequence
@@ -41,6 +42,7 @@ from sportsdataverse._codegen_runtime import (
     cli_warn,
 )
 from sportsdataverse.config import NBA_STATS_LEAGUEDASH_URL, SDVRELEASES
+from sportsdataverse.errors import AssetFetchError
 
 __all__ = [
     "NBA_STATS_LEAGUEDASH_FAMILIES",
@@ -310,6 +312,16 @@ def _pick(name: str, value: _Choice, valid: Sequence[str]) -> tuple[str, ...]:
     return picked
 
 
+def _read_season_file(fn_name: str, tag: str, filename: str, season: int) -> pl.DataFrame | None:
+    """Report the caller's season as well as the release file's end year."""
+    try:
+        return _read_release_parquet(f"{SDVRELEASES}{tag}/{filename}")
+    except AssetFetchError:
+        # Re-raise the original exception, including its transient retry flag.
+        logging.getLogger(__name__).warning("%s: failed to fetch %s for season %s", fn_name, filename, season)
+        raise
+
+
 def _load_season_assets(
     fn_name: str,
     tag: str,
@@ -338,27 +350,31 @@ def _load_season_assets(
         if int(season) < min_season:
             raise SeasonNotFoundError(f"season cannot be less than {min_season}")
     offset = 0 if league == "wnba" else 1
-    jobs = [(int(s), stem, stamps) for s in season_list for stem, stamps in assets]
+    # A repeated request should see the same files, even across a publication.
+    by_season: dict[int, list[pl.DataFrame]] = {season: [] for season in season_list}
+    jobs = [(season, stem, stamps) for season in by_season for stem, stamps in assets]
 
-    def read(job: tuple[int, str, dict[str, str]]) -> pl.DataFrame | None:
+    def read(job: tuple[int, str, dict[str, str]]) -> tuple[int, pl.DataFrame | None]:
         season, stem, stamps = job
-        df = _read_release_parquet(f"{SDVRELEASES}{tag}/{stem}_{season + offset}.parquet")
+        filename = f"{stem}_{season + offset}.parquet"
+        df = _read_season_file(fn_name, tag, filename, season)
         if df is None:
-            return None
+            return season, None
         add = [pl.lit(v, dtype=pl.String).alias(k) for k, v in stamps.items() if k not in df.columns]
         if "season" not in df.columns:
             add.append(pl.lit(season + offset, dtype=pl.Int64).alias("season"))
-        return df.with_columns(add) if add else df
+        return season, df.with_columns(add) if add else df
 
     # ponytail: fixed 8-thread fan-out (I/O bound, ~0.3 s per asset; a synergy
     # season is 72 assets). Expose a knob if GitHub ever throttles release reads.
     with ThreadPoolExecutor(max_workers=max(1, min(8, len(jobs)))) as pool:
-        results = list(pool.map(read, jobs))
-    found = {job[0] for job, df in zip(jobs, results) if df is not None}
-    missing = [s for s in season_list if int(s) not in found]
+        for season, frame in pool.map(read, jobs):
+            if frame is not None:
+                by_season[season].append(frame)
+    missing = [season for season, frames in by_season.items() if not frames]
     if missing:
         cli_warn(f"{fn_name}: no data for season(s) {missing} (skipped)")
-    frames: list[pl.DataFrame] = [df for df in results if df is not None]
+    frames = [df for season in season_list for df in by_season[season]]
     # diagonal_relaxed: per-season (and per-mode) column sets and dtypes drift --
     # union columns, null-fill gaps, widen to the common supertype.
     out = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()

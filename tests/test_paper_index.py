@@ -546,3 +546,34 @@ def test_holdout_seasons_clear_the_fit_gates(league):
             zs.std(),
             beyond,
         )
+
+
+@pytest.mark.parametrize("missing", FINAL_SCORE_COLUMNS)
+def test_partial_finals_never_mix_with_running_scores(missing):
+    games = pl.read_parquet(FIX / "final_score_slice.parquet")
+    last = pl.col("game_play_number") == pl.col("game_play_number").max().over("game_id")
+    partial = games.with_columns(pl.when(~last).then(pl.col(missing)).alias(missing))
+    from sportsdataverse.analytics.paper_index import _completed_games
+
+    expected = _completed_games(games).sort("game_id")
+    assert _completed_games(partial.reverse()).sort("game_id").equals(expected)
+    numeric_flags = partial.with_columns(
+        pl.col("status_type_completed").cast(pl.Int8),
+        pl.col(missing).cast(pl.Float64).fill_null(float("nan")),
+    )
+    score_fields = ["game_id", "home_score", "away_score"]
+    assert _completed_games(numeric_flags).sort("game_id").select(score_fields).equals(expected.select(score_fields))
+    assert (
+        paper_index_games(partial, "cfb")
+        .select("game_id", "team_id", "won")
+        .equals(paper_index_games(games, "cfb").select("game_id", "team_id", "won"))
+    )
+    # Without a complete pair anywhere in a game, the stale running score is unsafe.
+    with pytest.warns(UserWarning, match="skipped 3 completed game"):
+        assert paper_index_games(games.drop(missing), "cfb").is_empty()
+    different_rows = games.with_columns(
+        pl.when(last).then(pl.col("homeFinalScore")).alias("homeFinalScore"),
+        pl.when(~last).then(pl.col("awayFinalScore")).alias("awayFinalScore"),
+    )
+    with pytest.warns(UserWarning, match="usable score pair"):
+        assert paper_index_games(different_rows, "cfb").is_empty()

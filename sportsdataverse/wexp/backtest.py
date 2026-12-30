@@ -86,12 +86,13 @@ WeekPredictor = Callable[
 
 
 def elo_predictor(
-    config: EloConfig = EloConfig(),
+    config: EloConfig | None = None,
     season_priors: pl.DataFrame | None = None,
     hfa_by_season: dict[int, float] | None = None,
 ) -> WeekPredictor:
     """Wrap the margin-Elo engine (Axis A1) as a week predictor.
 
+    The predictor snapshots season priors and home-field overrides when built.
     Each week the engine replays Elo over the completed history plus the
     outcome-less slate; :func:`~sportsdataverse.wexp.elo.elo_ratings`
     rates unplayed games without updating on them, so the per-week refit
@@ -120,6 +121,13 @@ def elo_predictor(
             oracle = build_nfl_market_oracle([2022, 2023])
             probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo")
     """
+    if config is None:
+        config = EloConfig()
+    # Bind caller-owned inputs once so every weekly replay sees the same priors.
+    if season_priors is not None:
+        season_priors = season_priors.clone()
+    if hfa_by_season is not None:
+        hfa_by_season = hfa_by_season.copy()
     cols = ["game_id", "season", "week", "home_team", "away_team", "neutral_site"]
     for lv in (config.season_start_group, config.fallback_group):  # the labels the season-start target reads
         if lv:

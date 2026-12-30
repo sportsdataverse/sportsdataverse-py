@@ -596,3 +596,25 @@ def test_teardown_failure_logging_excludes_session_data(monkeypatch, caplog):
     assert not session
     assert "RuntimeError" in caplog.text and "OSError" in caplog.text
     assert "credentials" not in caplog.text and "secret" not in caplog.text
+
+
+def test_archived_realgm_dates_keep_their_calendar_day():
+    from datetime import datetime
+
+    html = (_FIXTURES / "individual_games.html").read_text(encoding="utf-8")
+    dates = realgm.realgm_individual_games(fetcher=_fetcher(html))["date"].to_list()
+    assert len(dates) == 100
+    assert [realgm._parse_date(d) for d in dates] == [datetime.strptime(d, "%b %d, %Y").date() for d in dates]
+
+
+def test_transactions_count_missing_and_malformed_dates_separately(caplog):
+    html = TRANSACTIONS_HTML.replace("Aug 26, 2026", "<span>January 1</span>, 2027").replace(
+        "Aug 25, 2026", "Dec 31, 2026"
+    )
+    frame = realgm.realgm_transactions(fetcher=_fetcher(html))
+    assert frame["date"].cast(pl.String).to_list() == ["2027-01-01", "2027-01-01", "2026-12-31"]
+    assert "missing dates (0) or invalid dates (1)" in caplog.text
+    caplog.clear()
+    missing = realgm.realgm_transactions(fetcher=_fetcher(html.replace("<h3>Not A Date</h3>", "")))
+    assert frame.equals(missing)
+    assert "missing dates (1) or invalid dates (0)" in caplog.text

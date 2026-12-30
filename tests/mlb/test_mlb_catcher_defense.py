@@ -134,3 +134,20 @@ def test_throwing_dtype_guard_and_empty():
     out = mlb_catcher_throwing(pl.DataFrame(schema={"catcher_id": pl.Utf8}), poptime)
     assert out.height == 0
     assert set(out.columns) == {"catcher_id", "attempts", "cs_above_expected", "throwing_runs"}
+
+
+@pytest.mark.parametrize(("missing", "count"), [((), 22), (("on_2b", "on_3b"), 11), (("on_1b", "on_2b", "on_3b"), 2)])
+def test_blocking_partial_base_coverage_preserves_reported_loose_balls(missing, count):
+    # 268 pitches, including loose balls in PA 48 and 61 even without observable base occupancy.
+    pitches = pl.read_parquet("tests/fixtures/mlb_fielding/pitches_2024-06.parquet").filter(pl.col("game_pk") == 746051)
+    pitches = pitches.drop(missing).with_columns(pl.col("^on_[123]b$").fill_null(float("nan")))
+    with pytest.warns(UserWarning, match="Missing runner columns" if missing else "without `runners`") as notes:
+        out = mlb_catcher_blocking(pitches)
+    assert ("Missing runner columns" in str(notes[0].message)) == bool(missing)
+    assert out["block_opps"].sum() == count
+
+
+def test_blocking_runner_movements_require_all_base_columns():
+    pitches, runners = _real_game(745118)
+    with pytest.raises(ValueError, match="on_2b"):
+        mlb_catcher_blocking(pitches.drop("on_2b"), runners)

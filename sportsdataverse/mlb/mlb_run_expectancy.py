@@ -238,18 +238,29 @@ def pbp_base_out_states(pbp: pl.DataFrame) -> pl.DataFrame:
     return df.select(list(_STATES_SCHEMA.keys()))
 
 
+def _regular_final_pk(game: dict) -> int | None:
+    """Only the official final code qualifies, even when an earlier listing was suspended."""
+    if game.get("gameType", "R") != "R" or (game.get("status") or {}).get("codedGameState") != "F":
+        return None
+    pk = str(game.get("gamePk"))
+    if not pk.isascii() or not pk.isdigit() or int(pk) <= 0:
+        raise ValueError("mlb_schedule: final regular-season game missing a valid gamePk")
+    return int(pk)
+
+
 def _season_game_pks(seasons: int | list[int] | None) -> list[int]:
     """Regular-season ``gamePk`` list for one or more seasons via ``mlb_schedule``."""
     from sportsdataverse.mlb.mlb_api_extra import mlb_schedule
 
     season_list = [seasons] if isinstance(seasons, int) else list(seasons or [])
     pks: list[int] = []
-    for season in season_list:
+    for season in dict.fromkeys(season_list):
         raw = mlb_schedule(season=season, game_type="R")
         for date_entry in raw.get("dates") or []:
             for game in date_entry.get("games") or []:
-                if (game.get("status") or {}).get("codedGameState") == "F":
-                    pks.append(int(game["gamePk"]))
+                pk = _regular_final_pk(game)
+                if pk is not None:
+                    pks.append(pk)
     # A suspended game is listed on both its start and its resume date (e.g. 5028 on 2000-04-12/13).
     return list(dict.fromkeys(pks))
 
@@ -272,8 +283,9 @@ def mlb_run_expectancy_matrix(
 
     Args:
         seasons: One season (int) or a list of seasons to collect via
-            :func:`sportsdataverse.mlb.mlb_api_extra.mlb_schedule`. Ignored
-            when ``pbp`` is supplied.
+            :func:`sportsdataverse.mlb.mlb_api_extra.mlb_schedule`. Only
+            final regular-season game IDs count, once per ID, including
+            both halves of doubleheaders. Ignored when ``pbp`` is supplied.
         pbp: Pre-collected parsed play-by-play frame (skips the network
             collector -- primarily for tests / offline reuse).
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.

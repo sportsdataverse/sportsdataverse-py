@@ -391,3 +391,50 @@ def test_live_shooting_tables_hold_the_documented_columns():
                 totals = df.filter(pl.col("per_mode") == "totals")
                 assert (totals["left_corner_3_fga"] + totals["right_corner_3_fga"] == totals["corner_3_fga"]).all()
     assert seen == set(want), "a documented column no table has"
+
+
+def test_repeated_seasons_reuse_one_read_and_keep_requested_order(monkeypatch):
+    from pathlib import Path
+    from threading import Event
+
+    fixtures = Path(__file__).resolve().parents[1] / "fixtures"
+    first = pl.read_parquet(fixtures / "bb_play_style/nba_hustle_player_2025.parquet")
+    last = pl.read_parquet(fixtures / "bb_possessions_ended/nba_hustle_player_2026_team.parquet")
+    finished = Event()
+    calls = []
+
+    def read(url):
+        year = int(url[-12:-8])
+        calls.append(year)
+        if year == 2025:
+            assert finished.wait(timeout=10)
+            return first
+        if year == 2026:
+            finished.set()
+            return last
+        return None
+
+    monkeypatch.setattr(x, "_read_release_parquet", read)
+    with pytest.warns(UserWarning, match=r"season\(s\) \[2023\]"):
+        actual = x.load_nba_stats_hustle_player(
+            [2024, 2023, 2025, 2024, 2023], season_type="regular-season", per_mode="totals"
+        )
+    assert sorted(calls) == [2024, 2025, 2026]
+    expected = pl.concat([first, last, first], how="diagonal_relaxed")
+    assert actual.select(expected.columns).equals(expected)
+
+
+def test_multifile_load_keeps_the_retry_flag_and_identifies_failed_season(monkeypatch, caplog):
+    from sportsdataverse.errors import AssetFetchError
+
+    failure = AssetFetchError("unavailable")
+    failure.transient = True
+
+    def read(url):
+        raise failure
+
+    monkeypatch.setattr(x, "_read_release_parquet", read)
+    with pytest.raises(AssetFetchError) as caught:
+        x.load_nba_stats_hustle_player(2024, season_type="regular-season", per_mode="totals")
+    assert caught.value is failure and caught.value.transient
+    assert "leaguehustlestatsplayer_regular-season_totals_2025.parquet for season 2024" in caplog.text

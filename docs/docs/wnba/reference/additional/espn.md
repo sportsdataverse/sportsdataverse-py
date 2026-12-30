@@ -106,6 +106,7 @@ Polars (or pandas) DataFrame with one row per draft pick. Documented columns: `s
 
 | Exception | Description |
 |---|---|
+| `ValueError` | Two records for the same overall pick disagree on the team or athlete when flattening the response. |
 | `sportsdataverse.errors.NoDataError` | ESPN returned 404. |
 | `requests.exceptions.RequestException` | Other network failures after retries. |
 

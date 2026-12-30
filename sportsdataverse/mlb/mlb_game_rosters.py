@@ -40,6 +40,41 @@ _ATHLETE_COLUMNS = {
 # entry was listed at in this game (``.../positions/10?...``).
 _ATHLETE_ID_RE = _re.compile(r"/athletes/(\d+)")
 _POSITION_ID_RE = _re.compile(r"/positions/(\d+)")
+_TEAM_RE = _re.compile(r"/teams/(\d+)(?:[/?#]|$)")
+
+
+def _check_ref(ref: str | None, suffix: str, game_id: int) -> None:
+    """Allow inline records. Linked records must identify the expected resource."""
+    from urllib.parse import urlsplit
+
+    if ref is not None and (not isinstance(ref, str) or not urlsplit(ref).path.rstrip("/").endswith(suffix)):
+        raise ValueError(f"ESPN MLB game {game_id}: mismatched competitor reference, expected {suffix}")
+
+
+def _check_roster(payload: dict, game_id: int, team_id: int, resource: str) -> None:
+    _check_ref(payload.get("$ref"), resource, game_id)
+    team = payload.get("team") or {}
+    _check_ref(team.get("$ref"), f"/teams/{team_id}", game_id)
+    if team.get("id") is not None and _int_id(team["id"]) != team_id:
+        raise ValueError(f"ESPN MLB game {game_id}: mismatched roster team")
+    competition = payload.get("competition") or {}
+    _check_ref(competition.get("$ref"), f"/events/{game_id}/competitions/{game_id}", game_id)
+    if competition.get("id") is not None and _int_id(competition["id"]) != game_id:
+        raise ValueError(f"ESPN MLB game {game_id}: mismatched roster competition")
+
+
+def _roster_side(c: dict, game_id: int) -> tuple[int, str]:
+    team = c.get("team") or {}
+    values = (c.get("id"), team.get("id"), _ref_id(team.get("$ref"), _TEAM_RE))
+    ids = [_int_id(v) for v in values if v is not None]
+    if any(not isinstance(v, int) or isinstance(v, bool) or v <= 0 for v in ids):
+        raise ValueError(f"ESPN MLB game {game_id}: invalid competitor id")
+    side = c.get("homeAway")
+    if len(set(ids)) != 1 or side not in ("home", "away"):
+        raise ValueError(f"ESPN MLB game {game_id}: missing or conflicting team identity or homeAway")
+    team_id = ids[0]
+    _check_ref(c.get("$ref"), f"/events/{game_id}/competitions/{game_id}/competitors/{team_id}", game_id)
+    return team_id, side
 
 
 def espn_mlb_game_rosters(
@@ -77,6 +112,7 @@ def espn_mlb_game_rosters(
         athlete_starter``; zero rows with those columns when ESPN lists no competitor roster entry.
 
     Raises:
+        ValueError: competitor or roster identities conflict, repeat or lack a team or side.
         AssetFetchError: a competitors, roster or athlete fetch failed (not a 404).
         NoDataError: the competitors resource answered 404, or roster entries exist but no athlete
             record could be read (every athlete ``$ref`` 404'd, or no entry carries one).
@@ -101,18 +137,27 @@ def espn_mlb_game_rosters(
     items = comp_payload.get("items") or []
 
     rows = []
+    requested = int(game_id)
+    sides: dict[str, int] = {}
     for c in items:
-        team_id = (c.get("team") or {}).get("id") or c.get("id")
-        home_away = c.get("homeAway")
         roster_ref = (c.get("roster") or {}).get("$ref")
         if not roster_ref:
             continue
+        team_id, home_away = _roster_side(c, requested)
+        if home_away in sides or team_id in sides.values():
+            raise ValueError(f"ESPN MLB game {game_id}: repeated side or team")
+        sides[home_away] = team_id
+        resource = f"/events/{requested}/competitions/{requested}/competitors/{team_id}/roster"
+        _check_ref(roster_ref, resource, requested)
         try:
             roster_payload = _download_json(download, roster_ref, **kwargs)
         except NoDataError:  # one side's roster 404s: keep the other; a FAILED fetch still raises
             continue
+        _check_roster(roster_payload, requested, team_id, resource)
+        # Keep the provider's string vs integer representation in raw rows.
+        raw_team_id = (c.get("team") or {}).get("id") or c.get("id") or team_id
         for e in roster_payload.get("entries") or []:
-            rows.append(_entry_row(e, game_id, team_id, home_away))
+            rows.append(_entry_row(e, game_id, raw_team_id, home_away))
 
     if raw:  # the entry fields only, one dict per entry with the documented keys (no athlete fetch)
         return {"competitors": items, "rows": [{k: r[k] for k in _COLUMNS} for r in rows]}

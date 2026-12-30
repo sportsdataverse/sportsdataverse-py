@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import importlib
+
 import pandas as pd
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_batter_projection import aging_curve, marcel_projection, mlb_batter_projection
 
@@ -129,3 +132,67 @@ def test_mlb_batter_projection_empty_history_returns_documented_schema() -> None
     out = mlb_batter_projection(2024, history=empty_history)
     assert out.height == 0
     assert out.columns == ["batter", "age", "proj_xwoba", "proj_pa"]
+
+
+def _observed_history() -> pl.DataFrame:
+    return pl.read_csv("tests/fixtures/mlb_hitting/batter_projection_2022_2024.csv")
+
+
+def test_projection_retains_calendar_weights_and_ages_after_gaps():
+    history = _observed_history()
+    out = mlb_batter_projection(2025, history=history)
+    assert out.height == 7
+    assert out["proj_pa"].sum() == history["pa"].sum()
+    mean = (history["xwoba"] * history["pa"]).sum() / history["pa"].sum()
+    # Four observed year-to-year pairs. The returner missing 2023 contributes no delta.
+    deltas = {
+        32: 0.3390815592480889 - 0.31338837908077605,
+        33: 0.3152224918552675 - 0.3390815592480889,
+        34: 0.28766424473825775 - 0.30283020914929565,
+        23: 0.28339405811673224 - 0.31638504055244476,
+    }
+    assert dict(aging_curve(history).select("age", "delta").iter_rows()) == pytest.approx(deltas)
+    for player, age, estimate, appearances in out.iter_rows():
+        rows = history.filter(pl.col("batter") == player).to_dicts()
+        weighted = [(r["pa"] * {2022: 3, 2023: 4, 2024: 5}[r["season"]], r["xwoba"]) for r in rows]
+        baseline = (1200 * mean + sum(w * x for w, x in weighted)) / (1200 + sum(w for w, _ in weighted))
+        assert appearances == sum(r["pa"] for r in rows)
+        assert age == rows[0]["age"] + 2025 - rows[0]["season"]
+        assert estimate == pytest.approx(baseline + deltas.get(age, 0.0))
+
+
+def test_projection_auto_history_reports_missing_year_and_age(monkeypatch):
+    mod = importlib.import_module("sportsdataverse.mlb.mlb_batter_projection")
+    stats = _observed_history().drop("age").filter(pl.col("season") != 2023)
+    calls = []
+
+    def pull(start, end, *, season_type):
+        year = int(start[:4])
+        calls.append((start, end, season_type))
+        return stats.filter(pl.col("season") == year)
+
+    monkeypatch.setattr(mod, "mlb_expected_stats", pull)
+    with pytest.warns(UserWarning) as notes:
+        out = mlb_batter_projection(2025)
+    assert "2023" in str(notes[0].message)
+    assert "null ages" in str(notes[1].message)
+    assert calls == [(f"{y}-01-01", f"{y}-12-01", "regular") for y in (2022, 2023, 2024)]
+    assert out["age"].null_count() == out.height == stats["batter"].n_unique()
+    assert out["proj_pa"].sum() == stats["pa"].sum()
+    assert out["proj_xwoba"].is_finite().all()
+    assert mlb_batter_projection(2022, history=stats.with_columns(pl.lit(None, dtype=pl.Int64).alias("age"))).is_empty()
+    monkeypatch.setattr(mod, "mlb_expected_stats", lambda *a, **kw: stats)
+    with pytest.raises(ValueError, match="unexpected season"):
+        mlb_batter_projection(2025)
+
+
+def test_projection_auto_history_all_empty_and_repeated_batter(monkeypatch):
+    mod = importlib.import_module("sportsdataverse.mlb.mlb_batter_projection")
+    stats = _observed_history().drop("age").filter(pl.col("season") == 2022)
+    monkeypatch.setattr(mod, "mlb_expected_stats", lambda *a, **kw: stats.clear())
+    with pytest.warns(UserWarning, match="2022, 2023, 2024"):
+        empty = mlb_batter_projection(2025)
+    assert empty.is_empty() and empty.columns == ["batter", "age", "proj_xwoba", "proj_pa"]
+    monkeypatch.setattr(mod, "mlb_expected_stats", lambda *a, **kw: pl.concat([stats, stats.head(1)]))
+    with pytest.raises(ValueError, match="repeated batter.*2022"):
+        mlb_batter_projection(2025)

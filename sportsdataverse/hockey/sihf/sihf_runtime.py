@@ -45,7 +45,8 @@ top of the shared getter, all measured live (2026-10-08):
 
 A table body also announces its row count in ``pages`` (``0`` on ``standing``); a body whose
 rows disagree with it raises :class:`~sportsdataverse.errors.AssetFetchError` rather than
-passing a truncated table off as the whole one.
+passing a truncated table off as the whole one. The public wrappers request the complete
+table. On results, repeated game links in separate rows also signal incomplete coverage.
 
 A ``filters[].selected`` of ``null`` is no echo at all: it raises ``AssetFetchError`` like a
 dropped filter, never ``NoDataError``.
@@ -154,6 +155,26 @@ def _check_table(url: str, raw: Any, filters: list[tuple[str, str]]) -> None:
         raise NoDataError(f"{_rt._where(url)}: SIHF answered {rows[0][0]!r} (no table for that league and season)")
 
 
+def _check_result_ids(url: str, rows: list[Any]) -> None:
+    """An overlapping page can repeat a game while matching the advertised row count."""
+    from .sihf_api_web_parsers import _int
+
+    seen: set[int] = set()
+    for row in rows:
+        if not isinstance(row, list):
+            continue
+        for cell in row:
+            if not isinstance(cell, dict) or cell.get("type") != "linkToGameDetail" or not cell.get("gameId"):
+                continue
+            game_id = _int(cell["gameId"])
+            if game_id is None:
+                raise AssetFetchError(f"{_rt._where(url)}: invalid SIHF result game ID")
+            if game_id in seen:
+                raise AssetFetchError(f"{_rt._where(url)}: duplicate SIHF result for game {game_id}")
+            seen.add(game_id)
+            break
+
+
 def _check_complete(url: str, raw: Any) -> None:
     """Raise unless a table body holds every row it announces.
 
@@ -165,12 +186,23 @@ def _check_complete(url: str, raw: Any) -> None:
     if not isinstance(raw, dict):
         return
     pages, rows = raw.get("pages"), raw.get("data")
-    if isinstance(pages, int) and not isinstance(pages, bool) and pages > 0 and isinstance(rows, list):
+    if isinstance(pages, str) and pages.isdecimal():
+        try:
+            pages = int(pages)
+        except ValueError as exc:
+            raise AssetFetchError(f"{_rt._where(url)}: invalid SIHF row count") from exc
+    if pages is not None and (isinstance(pages, bool) or not isinstance(pages, int) or pages < 0):
+        raise AssetFetchError(f"{_rt._where(url)}: invalid SIHF row count {pages!r}")
+    if pages:
+        if not isinstance(rows, list):
+            raise AssetFetchError(f"{_rt._where(url)}: the table announces {pages} rows but has no row list")
         if len(rows) != pages:
             raise AssetFetchError(
                 f"{_rt._where(url)}: the table announces {pages} rows but serves {len(rows)}; "
                 "a partial table is not returned as a complete one"
             )
+    if raw.get("alias") == "results" and isinstance(rows, list):
+        _check_result_ids(url, rows)
 
 
 def _check_body(url: str, raw: Any, query: dict[str, Any]) -> None:

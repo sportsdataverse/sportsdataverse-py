@@ -402,6 +402,18 @@ def parse_nationalleague_games(raw: Any, *, return_as_pandas: bool = False) -> F
     return _frame(_flat_rows(raw, lists_only=True), _SCHEMAS["games"], return_as_pandas)
 
 
+def _bracket_aliases(fields: set[str]) -> dict[str, str]:
+    """Reserve round and series columns across all games, even when only some repeat them."""
+    aliases = {}
+    for key in fields:
+        if key == "round" or key.startswith("series_"):
+            name = f"game_{key}"
+            while name in fields:
+                name = f"game_{name}"
+            aliases[key] = name
+    return aliases
+
+
 def parse_nationalleague_bracket(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     """Parse a playoff / playout tree (rounds -> series -> games): one row per game.
 
@@ -432,16 +444,16 @@ def parse_nationalleague_bracket(raw: Any, *, return_as_pandas: bool = False) ->
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    rows: list[dict[str, Any]] = []
+    pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
     for rnd in _rows(_scrub(raw)) if isinstance(raw, list) else []:
         for series in _list(rnd.get("games")):
             if not isinstance(series, dict):
                 continue
             head = {f"series_{k}": v for k, v in _flatten({k: v for k, v in series.items() if k != "games"}).items()}
             head["round"] = rnd.get("round")
-            for game in _list(series.get("games")):
-                if isinstance(game, dict):
-                    rows.append({**head, **_flatten(game)})
+            pairs.extend((head, _flatten(game)) for game in _list(series.get("games")) if isinstance(game, dict))
+    aliases = _bracket_aliases({key for _, game in pairs for key in game})
+    rows = ({**head, **_rename(game, aliases)} for head, game in pairs)
     return _frame(rows, _SCHEMAS["bracket"], return_as_pandas)
 
 
