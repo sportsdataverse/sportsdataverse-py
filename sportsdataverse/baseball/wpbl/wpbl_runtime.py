@@ -41,11 +41,16 @@ def _route_query(url: str, params: dict[str, Any]) -> dict[str, Any]:
 
 def _all_games(url: str, query: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
     """The games list to its end."""
-    body = FEED.get(url, query, **kwargs)
-    games = body.get("games")
+    body: dict[str, Any] = FEED.get(url, query, **kwargs)
+    first = body.get("games")
+    if not isinstance(first, list):
+        raise AssetFetchError(f"{url} answered page 1 without its list")
+    if len(first) < PAGE_SIZE:
+        return body
+    games = first.copy()
     start = int(query.get("offset") or 0)
     page = 1
-    while isinstance(games, list) and len(games) == page * PAGE_SIZE:
+    while len(games) == page * PAGE_SIZE:
         page += 1
         if page > MAX_PAGES:
             raise ValueError(f"{url} has more than {len(games)} games for these arguments: name a season_id")
@@ -53,11 +58,10 @@ def _all_games(url: str, query: dict[str, Any], **kwargs: Any) -> dict[str, Any]
             more = FEED.get(url, {**query, "offset": start + len(games)}, **kwargs).get("games")
         if not isinstance(more, list):
             raise AssetFetchError(f"{url} answered page {page} without its list")
+        if more == games[-PAGE_SIZE:]:
+            raise AssetFetchError(f"{url} repeated page {page - 1} at offset {start + len(games)}")
         games.extend(more)
-        body["count"] = len(games)
-        if not more:
-            break
-    return body
+    return {**body, "games": games, "count": len(games)}
 
 
 @_rt._no_content_is_empty
