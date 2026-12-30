@@ -50,3 +50,12 @@ def test_season_path_calls_the_shl_crosswalk_once(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(X, "shl_player_crosswalk", lambda season, game_type: calls.append((season, game_type)) or shl)
     ha_player_crosswalk([214], season=2026, game_type="playoff")
     assert calls == [(2026, "playoff")]
+
+
+def test_fractional_player_id_cannot_match_another_player(shl: pl.DataFrame) -> None:
+    player = shl["player_id"].drop_nulls()[0]
+    result = ha_player_crosswalk([float(player)], shl_crosswalk=shl)
+    assert result["shl_player_id"].item() == player
+    for invalid in (player + 0.5, bool(player)):
+        with pytest.raises(ValueError, match="non-integer id"):
+            ha_player_crosswalk([invalid], shl_crosswalk=shl)

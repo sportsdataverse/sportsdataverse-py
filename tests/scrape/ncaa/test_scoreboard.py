@@ -35,6 +35,15 @@ def test_parse_every_sport_the_same_way(name, d, n, first):
         assert df["contest_id"][0] == first
 
 
+def test_baseball_same_day_contests_keep_every_distinct_link_in_order():
+    import re
+
+    page = _page("mba_d1_2026-05-16.html")
+    expected = list(dict.fromkeys(re.findall(r'target="box_score_(\d+)"', page)))
+    assert len(expected) == 138
+    assert SB.parse_ncaa_scoreboard_contests(page, "2026-05-16")["contest_id"].to_list() == expected
+
+
 def test_page_showing_another_date_yields_nothing():
     """stats.ncaa.org answers an out-of-season date with another day's board: never file it under the asked date."""
     df = SB.parse_ncaa_scoreboard_contests(_page("mbb_d1_2026-11-02.html"), "2026-11-03")

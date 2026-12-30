@@ -9,7 +9,7 @@ from those and nothing is guessed: a team-season id that maps to two clubs raise
 
 from __future__ import annotations
 
-from typing import Any, Union
+from typing import Any, TypeAlias as _TypeAlias
 
 import pandas as pd
 import polars as pl
@@ -18,7 +18,7 @@ from sportsdataverse.errors import NoDataError
 
 __all__ = ["khl_club_crosswalk", "khl_club_crosswalk_from_frames"]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: _TypeAlias = pl.DataFrame | pd.DataFrame
 _SCHEMA = {"tournament_id": pl.Int64, "club_id": pl.Int64, "team_season_id": pl.Int64}
 _PAIRS = (
     ("home_club_id", "home_team_season_id"),
@@ -135,10 +135,15 @@ def khl_club_crosswalk(
     from sportsdataverse.hockey.khl.khl_rest import khl_game_header, khl_schedule
 
     schedule = khl_schedule(season, stage, tournament_id=tournament_id, **kwargs)
-    if schedule.height == 0:
+    tid = tournament_id
+    if not schedule.is_empty():
+        if tid is None:
+            modes = schedule["tournament_id"].drop_nulls().mode()
+            tid = modes.min() if len(modes) else None
+        if tid is not None:
+            schedule = schedule.filter(pl.col("tournament_id") == tid)
+    if tid is None or schedule.is_empty():
         raise NoDataError(f"khl crosswalk: no schedule rows (season={season}, stage={stage}, tnId={tournament_id})")
-    tid = tournament_id if tournament_id is not None else schedule["tournament_id"].mode().sort().item(0)
-    schedule = schedule.filter(pl.col("tournament_id") == tid)
     headers = [khl_game_header(g, tournament_id=tid, **kwargs) for g in _cover(schedule)]
     out = khl_club_crosswalk_from_frames(*headers)
     clubs = set(schedule["home_club_id"].drop_nulls()) | set(schedule["away_club_id"].drop_nulls())

@@ -58,7 +58,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Union
+from typing import Any, TypeAlias as _TypeAlias
 from collections.abc import Sequence
 
 import pandas as pd
@@ -81,7 +81,7 @@ __all__ = [
     "parse_esports_standings",
 ]
 
-Frame = Union[pl.DataFrame, pd.DataFrame]
+Frame: _TypeAlias = pl.DataFrame | pd.DataFrame
 Row = dict[str, Any]
 
 #: Wire keys ``underscore`` would split badly (``xG`` -> ``x_g``) or that two buckets spell differently.
@@ -195,7 +195,8 @@ def _widens(src: Any, dst: Any) -> bool:
 
 def _frame(rows: list[Row], columns: Sequence[str] | None, return_as_pandas: bool) -> Frame:
     """Rows -> frame with the schema dtypes (see the module docstring); ``columns`` are backfilled."""
-    schema = _BY_COLUMNS.get(tuple(columns or ()), {})
+    columns = tuple(columns) if columns is not None else ()
+    schema = _BY_COLUMNS.get(columns, {})
     names: dict[str, None] = {}
     for row in rows:
         names.update(dict.fromkeys(row))
@@ -218,7 +219,7 @@ def _frame(rows: list[Row], columns: Sequence[str] | None, return_as_pandas: boo
             documented = set(columns)
             df = df.select([*columns, *(c for c in df.columns if c not in documented)])
     else:
-        df = pl.DataFrame(schema={c: _empty_dtype(c, schema) for c in columns or []})
+        df = pl.DataFrame(schema={c: _empty_dtype(c, schema) for c in columns})
     return _as_pandas(df) if return_as_pandas else df
 
 

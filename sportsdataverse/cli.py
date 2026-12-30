@@ -74,7 +74,7 @@ def _print_pretty(obj: Any) -> None:
 def _print_two_col(rows: list[tuple[str, str]], header: tuple[str, str] | None = None) -> None:
     """Aligned two-column table for things like function_count output."""
     if header:
-        rows = [header] + rows
+        rows = [header, *rows]
     widths = [max(len(str(r[0])) for r in rows), max(len(str(r[1])) for r in rows)]
     for r in rows:
         print(f"  {r[0]!s:<{widths[0]}}  {r[1]!s:>{widths[1]}}")
