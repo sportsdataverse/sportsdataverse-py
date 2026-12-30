@@ -1,0 +1,109 @@
+"""NFL credit trace on three stamped release plays, with targeted damage to the same rows."""
+
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from tools.validation.box_football_evidence import football
+from tools.validation.checks.boxscore_parity_sources import espn_nfl_box
+
+CAPTURE = Path(__file__).parents[1] / "fixtures/tag_release_loaders/espn_nfl_pbp/play_by_play_2026.parquet"
+RECEIVER = {"game_id": 401872656, "team_id": 26, "player_id": 4430878, "stat": "rec_yards"}
+
+
+@pytest.fixture
+def plays():
+    return pl.read_parquet(CAPTURE)
+
+
+@pytest.mark.parametrize(
+    ("stat", "player", "amount", "play_id"),
+    [
+        ("rec_yards", 4430878, 13, 40187265686),
+        ("receptions", 4430878, 1, 40187265686),
+        ("pass_yards", 3912547, 13, 40187265686),
+        ("rush_yards", 4685512, 13, 40187265664),
+    ],
+)
+def test_credited_amount_matches_the_same_player_in_the_weekly_box(plays, stat, player, amount, play_id):
+    evidence = football(plays, dict(RECEIVER, stat=stat, player_id=player))
+    _, box = espn_nfl_box(plays)
+    assert evidence["counted"]["total"] == box.filter(player_id=player)[stat].item() == amount
+    assert evidence["counted"]["sample"] == [{"play_id": play_id, "amount": amount}]
+    assert evidence["flags"] == []
+
+
+def test_nullified_and_unknown_penalty_status_remain_distinct(plays):
+    excluded = football(plays.with_columns(penalty_no_play=pl.lit(True)), RECEIVER)
+    assert excluded["counted"]["total"] is None
+    assert excluded["nullified"]["total"] == 13
+    unknown = football(plays.drop("penalty_no_play"), RECEIVER)
+    assert unknown["counted"]["total"] == 13
+    assert unknown["unknown_penalty_rows"] == 1
+    assert unknown["nullified"]["rows"] == 0
+
+
+@pytest.mark.parametrize("bad", [None, 0, 4430878.5, True])
+def test_no_player_can_claim_unassigned_or_other_side_credits(plays, bad):
+    absent = plays.with_columns(receiver_player_id=pl.lit(bad))
+    opponent = plays.with_columns(pl.lit(2).alias("start.pos_team.id"))
+    earlier = plays.with_columns(game_id=pl.col("game_id") - 1)
+    missing = football(absent, RECEIVER)
+    assert missing["unassigned_team"]["total"] == 13 and missing["counted"]["rows"] == 0
+    evidence = football(pl.concat([plays, opponent, earlier], how="vertical_relaxed"), RECEIVER)
+    assert evidence["other_side_rows"] == 1
+    assert evidence["counted"]["rows"] == 1
+
+
+def test_missing_yards_never_become_a_verified_zero_or_partial_sum(plays):
+    completion = plays.filter(pl.col("completion"))
+    gain = completion.with_columns(yds_receiving=pl.lit(-3.0))
+    missing = completion.with_columns(yds_receiving=pl.lit(float("nan")))
+    damaged = pl.concat([gain, missing])
+    evidence = football(damaged, RECEIVER)
+    assert evidence["counted"]["known_subtotal"] == -3
+    assert evidence["counted"]["unknown_amounts"] == 1 and evidence["counted"]["total"] is None
+    assert football(damaged, dict(RECEIVER, stat="receptions"))["counted"]["total"] == 2
+    json.dumps(evidence, allow_nan=False)
+
+
+def test_play_identity_warnings_and_sample_bound(plays):
+    evidence = football(pl.concat([plays] * 7), RECEIVER)
+    assert evidence["repeated_play_id_rows"] == 7
+    assert len(evidence["counted"]["sample"]) == 5
+    unknown = football(plays.drop("id"), RECEIVER)
+    assert unknown["missing_play_id_rows"] == 1 and unknown["counted"]["total"] == 13
+    missing = football(plays.with_columns(completion=pl.lit(None, dtype=pl.Boolean)), RECEIVER)
+    assert missing["unknown_flag_rows"] == 1 and missing["counted"]["rows"] == 0
+    assert football(plays.drop("completion"), RECEIVER)["flags"]
+    assert football(plays.clear(), RECEIVER)["flags"]
+    with pytest.raises(ValueError):
+        football(plays, dict(RECEIVER, player_id=True))
+
+
+@pytest.mark.parametrize(
+    ("field", "key"),
+    [("game_id", "game_id"), ("start.pos_team.id", "team_id"), ("receiver_player_id", "player_id")],
+)
+def test_padded_string_keys_do_not_merge_distinct_credits(plays, field, key):
+    raw = str(RECEIVER[key])
+    completion = plays.filter(pl.col("completion"))
+    ordinary = completion.with_columns(pl.lit(raw).alias(field))
+    padded = completion.with_columns(pl.lit("0" + raw).alias(field), pl.lit(-2).alias("yds_receiving"))
+    mixed = pl.concat([ordinary, padded], how="vertical_relaxed")
+    for value, amount in [(raw, 13), ("0" + raw, -2)]:
+        evidence = football(mixed, {**RECEIVER, key: value})
+        assert evidence["counted"]["total"] == amount
+        assert evidence["counted"]["rows"] == 1
+
+
+def test_shared_play_id_is_checked_across_the_game(plays):
+    credit = plays.filter(pl.col("completion")).with_columns(id=pl.lit("40187265686"))
+    unrelated = credit.with_columns(completion=pl.lit(False))
+    evidence = football(pl.concat([credit, unrelated]), RECEIVER)
+    assert evidence["repeated_play_id_rows"] == 1
+    assert evidence["flags"] == ["Player credit shares a play ID with another row"]
+    distinct = unrelated.with_columns(id=pl.lit("040187265686"))
+    assert football(pl.concat([credit, distinct]), RECEIVER)["repeated_play_id_rows"] == 0

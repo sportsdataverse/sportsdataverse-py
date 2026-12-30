@@ -34,7 +34,7 @@ from typing import Any, Callable, TypedDict
 
 import polars as pl
 
-from tools.validation import box_audit
+from tools.validation import box_audit, box_evidence
 from tools.validation.checks import boxscore_parity_sources as src
 
 c = pl.col
@@ -505,6 +505,7 @@ def markdown(report: dict[str, Any]) -> str:
         "|---|---|---|---|---|---|---|",
     ]
     notes = []
+    evidence = []
     for name, r in report["sources"].items():
         if "error" in r:
             lines.append(f"| {name} | | | | | | {r['error']} |")
@@ -519,6 +520,8 @@ def markdown(report: dict[str, Any]) -> str:
                 "missing values in rebuilt rows": g.get("missing_rebuilt_values"),
                 "zero matches without a rebuilt value": g.get("unobserved_zero_matches"),
             }
+            if "evidence" in g:
+                evidence.append(f"- {name} ({level}), {box_evidence.summary(g)}")
             if details := [f"{label}: {n:,}" for label, n in findings.items() if n]:
                 notes.append(f"- {name} ({level}) — " + ", ".join(details))
             if "error" in g:
@@ -536,6 +539,8 @@ def markdown(report: dict[str, Any]) -> str:
             lines.append(
                 f"| {name} | {r['season']} | {level} | {g['games']:,} | {exact} | {weakest} | {', '.join(gaps)} |"
             )
+    if evidence:
+        lines.extend(["", "Game evidence for selected discrepancies (review clues only)", "", *evidence])
     if notes:
         lines.extend(["", "Coverage details for shared games (sparse credits can be legitimate)", "", *notes])
     return "\n".join(lines) + "\n"
@@ -615,6 +620,7 @@ def trend(paths: list[Path]) -> dict[str, Any]:
                         "unobserved_zero_matches",
                         "stats",
                         "example_kind",
+                        "evidence",
                         "stats_without_numbers",
                         "games_without_plays",
                         "nonzero_exact_pct",
@@ -739,6 +745,7 @@ def main(argv: list[str] | None = None) -> int:
                     "credit_rules": "partial-credits-v1",
                     "levels": grade(pairs),
                 }
+                box_evidence.attach(name, frames, pairs, report["sources"][name]["levels"])
         except (Exception, pl.exceptions.PanicException) as e:  # noqa: BLE001 -- one bad source must not hide the others
             said = str(getattr(e, "stderr", None) or e).strip().splitlines()
             report["sources"][name] = {

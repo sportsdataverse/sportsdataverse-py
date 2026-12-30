@@ -47,6 +47,15 @@ These observations do not establish causes. Repeated weekly misses can include t
 
 ## Find discrepancies after a scrape
 
+Open the weekly JSON and locate `sources → source name → levels → team or player → example`. The adjacent `evidence` object follows that game into the history JSON. The job summary lists review flags. A clean level has no selected example. Older reports can lack evidence, and a failed trace records an unavailable status without removing the discrepancy.
+
+- NBA and WNBA show same-team events, shot and free-throw evidence, and passer tokens compared with observed player columns. The reducer may also recognize aliases from descriptions. Mentions are clues only.
+- NFL separates counted and nullified credits from plays without a usable player. Check missing yardage and shared play IDs before treating the sum as complete.
+- NHL and PWHL separate shootout attempts from goals and show blocking attribution where applicable. Check the official scoring convention and game completeness before interpreting a one-goal difference.
+- NCAA baseball compares available batting lines on the raw school label, including sacrifices, bunt choices and unmatched keys. A unique long prefix with matching at bats can suggest truncation. The report never merges those names. Sums cover only the available player keys, which can exclude duplicate surnames.
+
+Use the recorded input sizes and digests when reproducing an example. A new release with the same filename may contain different plays. These signals never change grades or authorize a rebuild.
+
 The Monday validation job stores a separate `box-audit-<run id>-<attempt>` artifact for 90 days. Download it and start with the level that triggered the warning. The Parquet rows identify the game, team, player when applicable, field and both values. A row-level finding has no field. Missing, ambiguous and unreported values are distinct from observed zeros. Duplicate keys are excluded from the comparison. A difference needs investigation and can reflect a feed delay, a definition mismatch, or a parser error.
 
 The report covers the six sources above plus ESPN NBA, WNBA, MBB and WBB at their existing sample rates and play date cutoff. NFL players have separate passing, receiving and rushing lines. A category the player does not have can legitimately have no values. A present category with missing fields needs inspection. These diagnostics run before the existing rate calculations collapse repeated keys or score missing counts as zero. The weekly audit emits warnings. It preserves the existing gates. A missing diagnostic is reported as unvalidated.
