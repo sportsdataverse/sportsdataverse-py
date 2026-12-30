@@ -4992,13 +4992,13 @@ loaders:
   base: sdv_releases
   url: cfb_matchup_line/cfb_matchup_line_{season}.parquet
   tag: cfb_matchup_line
-  min_season: 2015
+  min_season: 2004
   example_args:
     seasons: 2025
   notes: 'One row per game between two FBS teams, wide: both teams'' form before the game (the load_cfb_matchup_features blocks), last season''s full-season figures (prev_), coaches, talent and returning
     production, pace, betting lines, weather, venue and opponent Elo. Bowl games are left out, College Football Playoff games kept. Two cautions for a pregame model: the quarterback columns name the season''s
     actual main quarterback, known only afterwards, and team and venue details are the current ones for each school. The EPA columns are SportsDataverse''s own, on one model for every season; files published
-    before December 25, 2026 held CollegeFootballData''s ppa on another scale. Published 2015-2026.'
+    before December 25, 2026 held CollegeFootballData''s ppa on another scale. Published 2004-2026; 2004 has no season before it, so its prev_ columns are null.'
 - fn: load_nhl_edge_skater_season
   league: nhl
   base: sdv_releases
