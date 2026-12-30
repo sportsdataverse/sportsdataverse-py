@@ -10,8 +10,9 @@
 
 Real pages of `https://www.legapallacanestro.com` and files of the feed its calendar loads
 (`https://lnpstat.domino.it/getstatisticsfiles`), all fetched live on **2026-12-26** (the four games marked with a date
-and their schedule file: **2026-12-27**), without a key and ten seconds apart. Gzipped. Pages are cut to the `main-container` block: head, site header and footer (menus, sponsors) and
-scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON files are untouched.
+and their schedule file: **2026-12-27**; `archive_x0102_italega2_rounds.json`: **2026-12-29**), without a key and ten seconds apart. Gzipped. Pages are cut to the `main-container` block: head, site header and footer (menus, sponsors) and
+scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON files are untouched, except
+`archive_x0102_italega2_rounds.json`, which holds only the table rows of its pages.
 
 | File | Source | What |
 |---|---|---|
@@ -34,6 +35,7 @@ scripts are gone, except the few `Drupal.settings` keys the reader uses. JSON fi
 | `plays_no_game.html` | a 2008-09 `/play-by-play` address with an id that does not exist | The site's empty game page |
 | `archive.html` | `/serie/1/archivio-storico` | The archive form and its season menu |
 | `archive_x0102_italega2_1`, `archive_x0304_italega2_1`, `archive_x2425_ita2_1` | the same form, POST, round 1 | Round lists; 2003-04 is empty |
+| `archive_x0102_italega2_rounds.json` | the same form, POST, rounds 1 to 25 and 30 | 2026-12-29. Only the table rows, by round. Round 25 is empty; its games are under round 23. Rounds 26 to 29 were not fetched, the test makes them up |
 | `archive_x0203_italega2_all` | the same form, POST | A season listed in one table |
 | `archive_x1415_ita2_ply_first`, `…_finale-5`, `…_refused` | the same form, POST | Playoffs: first page, a named round, and the same round asked without `form_build_id` (wrong games) |
 | `archive_x2324_ita2_clock_all` | the same form, POST | The clock rounds, in one table; the feed has no file for them |
