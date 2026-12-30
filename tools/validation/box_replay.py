@@ -132,6 +132,11 @@ def _compare(pair: tuple, level: str, example: dict, kind: str) -> dict:
 def replay(report: Path, root: Path, name: str) -> dict:
     """Recompute the original examples even when another row is now the most frequent discrepancy."""
     source = box_history._evidence_json(report.read_bytes())["sources"][name]
+    return replay_source(source, root, name)
+
+
+def replay_source(source: dict, root: Path, name: str) -> dict:
+    """Replay one selected source from a parsed weekly report."""
     box_history._check_sources({name: source})
     if problem := box_history._input_problem(name, source):
         raise ValueError(problem)

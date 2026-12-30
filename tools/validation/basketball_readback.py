@@ -21,6 +21,10 @@ _ROSTERS = {"game_rosters", "rosters"}
 _FINALS = ["game_id", "season", "home_id", "away_id", "home_score", "away_score", "status_type_completed"]
 _SIDE = ["game_id", "team_id"]
 _PERSON = [*_SIDE, "athlete_id"]
+_FGM, _FGA = "field_goals_made", "field_goals_attempted"
+_THREES, _THREE_ATT = "three_point_field_goals_made", "three_point_field_goals_attempted"
+_FTM, _FTA = "free_throws_made", "free_throws_attempted"
+_COUNTS = (_FGM, _FGA, _THREES, _THREE_ATT, _FTM, _FTA, "assists")
 _COLUMNS = {
     "pbp": [*_SIDE, "game_play_number", "id", "home_team_id", "away_team_id", "home_score", "away_score"],
     "team_box": [*_SIDE, "team_score", "team_uid"],
@@ -72,10 +76,14 @@ def _validate(plan: dict, require_rosters: bool) -> None:
             raise ValueError("each table needs path and lowercase sha256")
 
 
-def _read(path: Path, cols: list[str], year: int) -> pl.DataFrame:
+def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.DataFrame:
     # The pro roster exports store game_id or athlete_id as decimal strings.
     # Never truncate floating-point identifiers to make them join.
     with path.open("rb") as source:
+        if box:
+            schema = pl.read_parquet_schema(source)
+            cols = [*cols, *(key for key in _COUNTS if key in schema)]
+            source.seek(0)
         df = pl.read_parquet(source, columns=cols)
     if df.is_empty():
         raise ValueError(f"{path.name} has no rows")
@@ -83,6 +91,8 @@ def _read(path: Path, cols: list[str], year: int) -> pl.DataFrame:
         if key in ("did_not_play", "play_by_play_available"):
             if dtype != pl.Boolean:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
+            continue
+        if key in _COUNTS and dtype == pl.Null:
             continue
         if key in ("status_type_completed", "team_uid") or dtype.is_integer():
             continue
@@ -135,6 +145,8 @@ def _flag(findings: dict, name: str, bad: pl.DataFrame) -> None:
                 "points",
                 "did_not_play",
                 "players",
+                "observed",
+                "unverified",
                 "expected",
                 "home_score",
                 "away_score",
@@ -160,7 +172,80 @@ def _missing_people(findings: dict, source: str, expected: pl.DataFrame, observe
         findings[name].update(games=missing["game_id"].n_unique(), team_athlete_pairs=pairs)
 
 
-def _player_scores(findings: dict, players: pl.DataFrame, sides: pl.DataFrame) -> None:
+def _invalid_count(stat: str, *, player: bool) -> pl.Expr:
+    value = pl.col(stat)
+    invalid = value.is_null() | (value < 0)
+    if not player:
+        return invalid
+    dnp = pl.col("did_not_play")
+    return dnp.is_null() | (~dnp & invalid) | (dnp & (value.fill_null(0) != 0))
+
+
+def _check_shots(findings: dict, name: str, frame: pl.DataFrame) -> None:
+    """Check each line independently, even if errors cancel in the game totals."""
+    player = name == "player_box"
+    for stat in _COUNTS:
+        if stat in frame:
+            bad = frame.filter(_invalid_count(stat, player=player)).with_columns(observed=pl.col(stat))
+            _flag(findings, f"{name}.invalid_{stat}", bad)
+
+    # Widen before arithmetic so a corrupt integer cannot wrap to a plausible score.
+    counts = {key: pl.col(key).cast(pl.Int128) for key in _COUNTS if key in frame}
+    for made, attempts in ((_FGM, _FGA), (_THREES, _THREE_ATT), (_FTM, _FTA), (_THREES, _FGM), (_THREE_ATT, _FGA)):
+        if made in counts and attempts in counts:
+            bad = frame.filter(counts[made] > counts[attempts]).with_columns(
+                observed=counts[made], expected=counts[attempts]
+            )
+            _flag(findings, f"{name}.{made}_above_{attempts}", bad)
+    if not player and {"assists", _FGM} <= counts.keys():
+        impossible = frame.filter(counts["assists"] > counts[_FGM]).with_columns(
+            observed=counts["assists"], expected=counts[_FGM]
+        )
+        _flag(findings, "team_box.assists_above_makes", impossible)
+    if {_FGM, _FGA, _THREES, _THREE_ATT} <= counts.keys():
+        twos = counts[_FGM] - counts[_THREES]
+        attempts_two = counts[_FGA] - counts[_THREE_ATT]
+        bad = frame.filter(twos > attempts_two).with_columns(observed=twos, expected=attempts_two)
+        _flag(findings, f"{name}.two_point_makes_above_attempts", bad)
+    if {_FGM, _THREES, _FTM} <= counts.keys():
+        score = pl.col("points" if player else "team_score")
+        expected = 2 * counts[_FGM] + counts[_THREES] + counts[_FTM]
+        bad = frame.filter(score != expected).with_columns(expected=expected)
+        _flag(findings, f"{name}.scoring_identity", bad)
+
+
+def _player_totals(
+    findings: dict, identified: pl.DataFrame, teams: pl.DataFrame, sides: pl.DataFrame, participant: pl.Expr
+) -> None:
+    """Compare only common columns. A partial line invalidates that stat, not unrelated totals."""
+    shared = [key for key in _COUNTS if key in teams and key in identified]
+    if not shared:
+        return
+    dnp = pl.col("did_not_play")
+    covered = (participant.sum() >= 5) & ~(~dnp & ~pl.col("identified")).any()
+    totals = identified.group_by(_SIDE).agg(
+        pl.when(covered & ~_invalid_count(key, player=True).any())
+        .then(pl.col(key).cast(pl.Int128).filter(participant).sum())
+        .alias(key)
+        for key in shared
+    )
+    # Never let a duplicated official row multiply a mismatch or choose an arbitrary winner.
+    official = teams.filter(~pl.struct(_SIDE).is_duplicated()).select(*_SIDE, *shared)
+    paired = sides.select(_SIDE).join(totals, on=_SIDE, how="left").join(official, on=_SIDE, how="left", suffix="_box")
+    for key in shared:
+        total, target = pl.col(key), pl.col(key + "_box")
+        unknown = total.is_null() | target.is_null() | (target < 0)
+        bad = paired.filter(unknown | (total != target)).select(
+            *_SIDE, observed=total, expected=target, unverified=unknown
+        )
+        if not bad.is_empty():
+            label = f"player_box.{key}"
+            _flag(findings, label, bad)
+            count = bad["unverified"].sum()
+            findings[label].update(unverified_sides=count, mismatched_sides=bad.height - count)
+
+
+def _player_scores(findings: dict, players: pl.DataFrame, sides: pl.DataFrame, teams: pl.DataFrame) -> None:
     # ESPN active is not a participation flag. A DNP may have null or zero
     # points. Reject unknown statuses and incomplete lines before summing:
     # a missing zero-point player would otherwise leave a plausible total.
@@ -174,10 +259,11 @@ def _player_scores(findings: dict, players: pl.DataFrame, sides: pl.DataFrame) -
     unique = valid & (valid.sum().over("game_id", "athlete_id") == 1)
     identified = players.with_columns(unique.alias("identified"))
     participant = ~dnp & pl.col("identified")
+    _player_totals(findings, identified, teams, sides, participant)
     totals = identified.group_by(_SIDE).agg(
         participant.sum().alias("players"),
         pl.when((participant.sum() >= 5) & ~(invalid | (~dnp & ~pl.col("identified"))).any())
-        .then(points.filter(participant).sum())
+        .then(points.cast(pl.Int128).filter(participant).sum())
         .alias("points"),
     )
     _flag(findings, "player_box.incomplete", totals.filter(pl.col("players") < 5))
@@ -220,7 +306,9 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
                 name + ".score",
                 frame.join(sides, on=_SIDE).filter(pl.col("team_score").ne_missing(pl.col("expected"))),
             )
-    _player_scores(findings, data["player_box"], sides)
+    for name in ("team_box", "player_box"):
+        _check_shots(findings, name, data[name])
+    _player_scores(findings, data["player_box"], sides, data["team_box"])
     if "game_rosters" in data:
         _missing_people(findings, "player_box", people["game_rosters"], people["player_box"])
         _missing_people(findings, "game_rosters", people["player_box"], people["game_rosters"])
@@ -348,11 +436,14 @@ def audit(
             raise ValueError("independent schedule and distinct table files required")
         paths.add(path)
         digest = _digest(path)
-        df = _read(path, ["season", *_COLUMNS[name]], year)
+        box = name in ("team_box", "player_box")
+        df = _read(path, ["season", *_COLUMNS[name]], year, box=box)
         data[name] = df
         if digest != _digest(path):
             raise ValueError(f"{name} changed while reading")
         checks[name] = {"rows": df.height, "sha256": digest, "path": entry["path"]}
+        if box:
+            checks[name]["available_counts"] = [key for key in _COUNTS if key in df]
         if digest != entry["sha256"]:
             findings[name + ".release_digest"] = {"expected": entry["sha256"], "actual": digest}
         if mirrors:
@@ -377,6 +468,7 @@ def audit(
         season=year,
         schedule_sha256=schedule_hash,
         finals=games.height,
+        skipped_comparisons=[key for key in _COUNTS if key not in data["team_box"] or key not in data["player_box"]],
         checks=checks,
         findings=findings,
         rosters_checked="rosters" in checks,

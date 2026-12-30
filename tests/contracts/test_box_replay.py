@@ -143,3 +143,205 @@ def test_absent_rebuilt_key_is_distinct_from_zero_or_unknown():
         compare(pl.concat([ours, ours]))
     with pytest.raises(ValueError, match="official value"):
         box_replay._compare((ours, official, stats), "player", {**example, "official": 2}, "different value")
+
+
+def _zip(entries):
+    import io
+    import zipfile
+
+    blob = io.BytesIO()
+    with zipfile.ZipFile(blob, "w") as output:
+        for name, content in entries:
+            output.writestr(name, content)
+    return blob.getvalue()
+
+
+def _delivery(archive, damage=None):
+    """Wrap the weekly fixture in local Actions responses. Never fetch a live run."""
+    from tools.weekly_checks import Audit
+
+    path, directory = archive
+    report = json.loads(path.read_bytes())
+    rows = [(p.relative_to(directory).as_posix(), p.read_bytes()) for p in sorted(directory.rglob("*")) if p.is_file()]
+    if damage == "missing":
+        rows.pop()
+    elif damage == "extra":
+        rows.append(("../unexpected.parquet", rows[-1][1]))
+    elif damage == "tampered":
+        rows[-1] = (rows[-1][0], b"x" + rows[-1][1][1:])
+    elif damage == "duplicate":
+        rows.append(rows[-1])
+    run = {
+        "id": 52392296855,
+        "run_attempt": 1,
+        "status": "completed",
+        "head_branch": "main",
+        "event": "schedule",
+        "path": ".github/workflows/validation-cron.yml",
+        "head_sha": "d21855b6587b3bee2180cfa96fec5e6eaf65331b",
+        "created_at": report["date"] + "T00:00:00Z",
+        "updated_at": report["date"] + "T23:59:59Z",
+    }
+    files = []
+    bodies = {}
+    for name, data in [
+        (f"box-report-{run['id']}", _zip([("box_report.json", path.read_bytes())])),
+        (f"box-games-{run['id']}-1", _zip(rows)),
+    ]:
+        number = len(files) + 1
+        files.append(
+            dict(
+                id=number,
+                name=name,
+                expired=False,
+                workflow_run=dict(run),
+                digest="sha256:" + hashlib.sha256(data).hexdigest(),
+            )
+        )
+        bodies[f"artifacts/{number}/zip"] = data
+    if damage == "digest":
+        files[-1]["digest"] = files[0]["digest"]
+    elif damage == "owner":
+        files[-1]["workflow_run"]["head_sha"] = "other"
+    elif damage == "attempt":
+        files[-1]["name"] = f"box-games-{run['id']}-2"
+    elif damage == "expired":
+        files[-1]["expired"] = True
+    elif damage == "absent":
+        files.pop()
+    bodies[f"runs/{run['id']}/artifacts?per_page=100&page=1"] = json.dumps({"artifacts": files}).encode()
+    return run, Audit(request=bodies.__getitem__)
+
+
+def test_history_replays_selected_games_from_verified_delivery(archive, tmp_path, monkeypatch):
+    monkeypatch.setattr(box_history, "SOURCES", box_report.SOURCES)
+    run, audit = _delivery(archive)
+    root = tmp_path / "review"
+    result = box_history.collect([run], audit, root)
+    entry = result["runs"][0]
+    assert entry["games"]["sources"][NAME]["status"] == "reproduced"
+    assert result["sources"][NAME]["unverified_game_runs"] == []
+    assert result["verified_reports"] == 1 and not result["all_artifacts_verified"]
+    assert result["missing_detail_runs"] == [run["id"]]
+    receipt = entry["games"]["artifact"]
+    assert receipt["revision"] == run["head_sha"] and receipt["attempt"] == 1
+    assert (root / receipt["file"]).read_bytes() == audit.read("artifacts/2/zip")
+    assert len(list(root.glob("box-*.json"))) == 1
+    (root / receipt["file"]).write_bytes(b"conflicting archive")
+    again = box_history.collect([run], audit, root)
+    assert again["sources"][NAME]["unverified_game_runs"] == [run["id"]]
+    assert (root / receipt["file"]).read_bytes() == b"conflicting archive"
+
+
+@pytest.mark.parametrize("damage", ["digest", "owner", "expired", "attempt", "missing", "extra", "tampered", "absent"])
+def test_history_bad_games_preserves_aggregate(archive, tmp_path, monkeypatch, damage):
+    monkeypatch.setattr(box_history, "SOURCES", box_report.SOURCES)
+    run, audit = _delivery(archive, damage)
+    result = box_history.collect([run], audit, tmp_path / "reviews")
+    assert result["verified_reports"] == 1
+    assert result["runs"][0]["games"]["sources"][NAME]["status"] == "unverified"
+    assert result["sources"][NAME]["unverified_game_runs"] == [run["id"]]
+    assert not result["sources"][NAME]["review_eligible"]
+
+
+def test_history_rejects_duplicate_members(archive, tmp_path, monkeypatch):
+    monkeypatch.setattr(box_history, "SOURCES", box_report.SOURCES)
+    with pytest.warns(UserWarning, match="Duplicate name"):
+        run, audit = _delivery(archive, "duplicate")
+    results = box_history.collect([run], audit, tmp_path / "reviews")
+    assert "repeated" in results["runs"][0]["games"]["error"]
+
+
+def test_history_distinguishes_rule_changes_and_corrections(archive, tmp_path, monkeypatch):
+    monkeypatch.setattr(box_history, "SOURCES", box_report.SOURCES)
+    run, audit = _delivery(archive)
+    root = tmp_path / "reviews"
+    monkeypatch.setattr(box_report, "credit_rules", lambda name: "changed")
+    results = box_history.collect([run], audit, root)
+    assert results["runs"][0]["games"]["sources"][NAME]["status"] == "rules_changed"
+    assert results["sources"][NAME]["unverified_game_runs"] == [run["id"]]
+
+
+def test_history_changed_player_credit_is_visible(tmp_path, monkeypatch):
+    monkeypatch.setattr(box_report, "SOURCES", {NAME: box_report.SOURCES[NAME]})
+    monkeypatch.setattr(box_history, "SOURCES", box_report.SOURCES)
+    with monkeypatch.context() as previous:
+        previous.setattr(box_report.box_v3_identity, "adjust", lambda plays, player, rebuilt: rebuilt)
+        previous.setattr(box_report, "credit_rules", lambda name: "partial-credits-v1")
+        archive = _write(tmp_path, previous)
+    run, audit = _delivery(archive)
+    results = box_history.collect([run], audit, tmp_path / "reviews")
+    source = results["runs"][0]["games"]["sources"][NAME]
+    assert source["status"] == "changed"
+    assert source["levels"]["player"]["status"] == "matches_official"
+
+
+def test_history_clean_source_needs_no_archive(tmp_path, monkeypatch):
+    monkeypatch.setattr(box_history, "SOURCES", {NAME: box_report.SOURCES[NAME]})
+    report, _ = _write(tmp_path, monkeypatch)
+    data = json.loads(report.read_bytes())
+    source = data["sources"][NAME]
+    assert source["capture"] == {"status": "no_examples"}
+
+    def status():
+        return box_history._game_evidence({}, None, [], tmp_path, data)["sources"][NAME]["status"]
+
+    assert status() == "no_examples"
+    source["credit_rules"] = "stale"
+    assert status() == "rules_changed"
+    source.pop("capture")
+    assert status() == "legacy"
+    source["capture"] = {"status": "unavailable"}
+    assert status() == "unavailable"
+
+
+def test_history_grade_error_cannot_be_repaired_by_another_levels_replay(archive, tmp_path, monkeypatch):
+    monkeypatch.setattr(box_history, "SOURCES", box_report.SOURCES)
+    path, _ = archive
+    data = json.loads(path.read_bytes())
+    data["sources"][NAME]["levels"]["team"] = {"error": "unavailable"}
+    path.write_text(json.dumps(data), encoding="utf8")
+    run, audit = _delivery(archive)
+    result = box_history.collect([run], audit, tmp_path / "review")
+    assert result["runs"][0]["games"]["sources"][NAME]["status"] == "incomplete"
+
+
+def test_four_week_gate_requires_every_game_replay(archive, tmp_path, monkeypatch):
+    """Vary only delivery evidence over four copies of the same real observations."""
+    from datetime import date, timedelta
+
+    monkeypatch.setattr(box_history, "SOURCES", box_report.SOURCES)
+    # Use the captured full-week denominators, since one game may have all-zero stats.
+    data = json.loads((ROOT.parent / "ci/box-2026-12-24.json").read_bytes())
+    data["sources"] = {NAME: data["sources"][NAME]}
+    run, audit = _delivery(archive)
+    days = [date.fromisoformat(data["date"]) - timedelta(weeks=i) for i in range(4)]
+    runs = [dict(run, id=run["id"] - i) for i in range(4)]
+    status = "reproduced"
+
+    def observed(current, audit, directory, ledger):
+        i = run["id"] - current["id"]
+        ledger[NAME] = set()
+        return (
+            days[i],
+            json.dumps({**data, "date": days[i].isoformat()}).encode(),
+            {
+                "archive_digest": "local test",
+                "artifact_id": i + 1,
+                "details": {},
+                "report_complete": True,
+                "source_errors": {},
+                "input_errors": {},
+                "games": {"sources": {NAME: {"status": status if i == 1 else "reproduced"}}},
+            },
+        )
+
+    monkeypatch.setattr(box_history, "_report", observed)
+    result = box_history.collect(runs, audit, tmp_path / "review")
+    assert result["sources"][NAME]["review_eligible"]
+    assert result["all_artifacts_verified"]
+    for status in ("unavailable", "unverified", "legacy", "changed", "rules_changed", "incomplete"):
+        result = box_history.collect(runs, audit, tmp_path / "review")
+        assert not result["sources"][NAME]["review_eligible"]
+        assert result["sources"][NAME]["unverified_game_runs"] == [runs[1]["id"]]
+        assert not result["all_artifacts_verified"]
