@@ -147,6 +147,44 @@ def _coverage(rows: pl.DataFrame) -> dict:
     )
 
 
+def _attribution(rows: pl.DataFrame) -> dict:
+    """Separate the size of an offset from the residual, without matching players to each other."""
+    if "player_id" not in rows:
+        return {}
+    grouped: dict[tuple, list[tuple[str, int]]] = {}
+    for game, team, stat, player, official, rebuilt in (
+        rows.filter(pl.col("kind") == "difference")
+        .select("game_id", "team_id", "stat", "player_id", "official", "rebuilt")
+        .iter_rows()
+    ):
+        gap = int(Decimal(rebuilt)) - int(Decimal(official))
+        grouped.setdefault((game, team, stat), []).append((str(player), gap))
+    result: dict[str, dict] = {}
+    for (game, team, stat), players in grouped.items():
+        above = sum(v for _, v in players if v > 0)
+        below = -sum(v for _, v in players if v < 0)
+        offset = min(above, below)
+        if not offset:
+            continue
+        group = result.setdefault(stat, dict(offset=0, pairs=0, larger_groups=0, examples=[]))
+        group["offset"] += offset
+        group["pairs" if len(players) == 2 else "larger_groups"] += 1
+        ordered = sorted(players, key=lambda pair: (-abs(pair[1]), pair[0]))
+        group["examples"].append(
+            dict(
+                game_id=str(game),
+                team_id=str(team),
+                offset=offset,
+                net=above - below,
+                player_count=len(players),
+                players=[dict(player_id=p, gap=v) for p, v in ordered[:10]],
+            )
+        )
+    for group in result.values():
+        group["examples"] = sorted(group["examples"], key=lambda x: (-x["offset"], x["game_id"], x["team_id"]))[:5]
+    return result
+
+
 def _levels(source: str) -> tuple[str, ...]:
     return ("player",) if source == "ESPN NFL players" else ("team", "player")
 
@@ -215,6 +253,7 @@ def _summary(
                     coverage=coverage,
                     differences=movement,
                     opposing=opposing,
+                    attribution=_attribution(rows) if receipt is not None else {},
                     cases=_cases(rows) if receipt is not None else {},
                 )
                 checked += 1

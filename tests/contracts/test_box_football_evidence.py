@@ -243,3 +243,36 @@ def test_rank_receiving_credits_without_cancelling_opposing_gains(plays, tmp_pat
     assert case["players"] == [dict(player_id=3912547, delta=13), dict(player_id=4430878, delta=-13)]
     with pytest.raises(ValueError, match="digest"):
         receiving_review(dict(summary, sha256=""), table.read_bytes())
+
+
+def test_related_pass_evidence_retains_credit_scope_and_missing_rows(plays, tmp_path, capsys):
+    from tools.validation.box_audit import review
+    from tools.validation.box_football_evidence import main
+
+    _, box = espn_nfl_box(plays)
+    damaged = box.filter(pl.col("player_id") != 4685512).with_columns(
+        rec_yards=pl.col("rec_yards") * 2,
+        pass_yards=pl.col("pass_yards") * 2,
+        receptions=pl.col("receptions") * 2,
+        completions=pl.col("completions") * 2,
+    )
+    review(
+        tmp_path,
+        "ESPN NFL players",
+        "player",
+        damaged,
+        box,
+        ["pass_yards", "rec_yards", "completions", "receptions", "targets"],
+    )
+    assert main([str(tmp_path)]) == 0
+    (case,) = json.loads(capsys.readouterr().out)["cases"]
+    assert case["related"] == {
+        "pass_yards": [{"player_id": 3912547, "delta": 13}],
+        "completions": [{"player_id": 3912547, "delta": 1}],
+        "receptions": [{"player_id": 4430878, "delta": 1}],
+    }
+    assert case["unmeasured"] == {"missing_rebuilt_row": 1}
+    (tmp_path / "ESPN NFL players-player.json").write_text('{"x":1,"x":2}')
+    with pytest.raises(SystemExit) as exit_error:
+        main([str(tmp_path)])
+    assert exit_error.value.code == 2

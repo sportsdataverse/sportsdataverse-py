@@ -91,6 +91,31 @@ def _blocks(plays: pl.DataFrame, example: dict, nhl: bool, flags: list[str], cre
     }
 
 
+def _nhl_score_path(goals: pl.DataFrame, flags: list[str]) -> dict:
+    """The scoreboard is cumulative. Never treat shootout conversions as skater goals."""
+    tally = {"home": 0, "away": 0}
+    issues: Counter[str] = Counter()
+    samples: list[int] = []
+    for row in goals.sort("_idx").iter_rows(named=True):
+        side = "home" if row["event_team_abbr"] == row["home_abbr"] else "away"
+        tally[side] += 1
+        problems = []
+        if row.get("event_team_type") != side:
+            problems.append("scoring_side")
+        for team, count in tally.items():
+            reported = row.get(team + "_score")
+            if type(reported) is not int or reported < 0:
+                problems.append(team + "_unverified")
+            elif reported != count:
+                problems.append(team + "_mismatch")
+        if problems and len(samples) < 5:
+            samples.append(row["_idx"])
+        issues.update(problems)
+    if issues:
+        flags.append("Check NHL goal scoreboard against scoring order")
+    return {"goals": tally, "issues": issues, "event_idx_sample": samples}
+
+
 def _scoring_context(plays: pl.DataFrame, rows: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:
     """A one-goal discrepancy needs a single identified matchup, not just two distinct labels."""
     scoring = rows["goal"] | rows["unknown_period"] | rows["attempt"]
@@ -119,7 +144,17 @@ def _scoring_context(plays: pl.DataFrame, rows: pl.DataFrame, nhl: bool, flags: 
     matchups = games.unique().height
     if conflicts or matchups > 1:
         flags.append("Conflicting or incomplete scoring matchup")
-    return {"game_scoring_matchups": matchups, "game_scoring_matchup_conflicts": conflicts}
+    result: dict = {"game_scoring_matchups": matchups, "game_scoring_matchup_conflicts": conflicts}
+    if (
+        nhl
+        and not conflicts
+        and matchups == 1
+        and not rows["unknown_period"].any()
+        and not duplicates.filter(scoring).any()
+    ):
+        goals = plays.with_columns(_idx=keys).filter(rows["goal"])
+        result["nhl_score_path"] = _nhl_score_path(goals, flags)
+    return result
 
 
 def _assist_slots(goals: pl.DataFrame, nhl: bool, flags: list[str]) -> dict:

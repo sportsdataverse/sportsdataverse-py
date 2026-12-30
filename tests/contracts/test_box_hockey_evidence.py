@@ -309,3 +309,27 @@ def test_goal_lineups_preserve_credit_and_allow_short_handed_units(slot, replace
     assert report["on_ice_issues"][issue] > 0
     assert report["side_total"] == baseline["side_total"]
     assert "Review PWHL on-ice goal lineups" in report["flags"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "issue"),
+    [
+        ("event_team_type", "away", "scoring_side"),
+        ("home_score", 1, "home_mismatch"),
+        ("away_score", 1, "away_mismatch"),
+        ("home_score", None, "home_unverified"),
+        ("away_score", -1, "away_unverified"),
+    ],
+)
+def test_nhl_goal_scoreboard_is_independent_of_shootout_result(key, value, issue):
+    plays = _nhl().reverse()
+    team = dict(game_id=2012020100, stat="goals", team_id="SJS", official=3, rebuilt=2)
+    clean = hockey(plays, team, nhl=True)["nhl_score_path"]
+    assert clean["goals"] == {"home": 2, "away": 2} and not clean["issues"]
+    damaged = plays.with_columns(
+        pl.when(pl.col("event_idx") == 281).then(pl.lit(value)).otherwise(pl.col(key)).alias(key)
+    )
+    result = hockey(damaged, team, nhl=True)
+    assert result["nhl_score_path"]["issues"] == {issue: 1}
+    assert result["nhl_score_path"]["event_idx_sample"] == [281]
+    assert CONVENTION not in result["flags"]

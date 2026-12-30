@@ -859,3 +859,32 @@ def test_marked_shooter_identity(tmp_path, league, unknown):
         ]:
             assert _credit_identity(plays, box)["reasons"][reason] == 1
         assert _credit_identity(plays.drop("shooter_player_id"), players)["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba", "mbb", "wbb"])
+def test_scorer_totals_preserve_partial_gaps(tmp_path, league):
+    plan, schedule, root = _bundle(tmp_path, league)
+    result = audit(plan, schedule, root)["player_credit_totals"]
+    if league == "wbb":
+        assert result["over"] + result["under"] == 13 and result["partial"] == 0
+        assert all(i["first_play"] <= i["last_play"] for i in result["sample"])
+    elif league == "mbb":
+        assert result["missing"] == 6 and result["partial"] == 9
+        assert all(i["delta"] is None for i in result["sample"] if i["observed"] is None)
+    else:
+        assert not result["sample"]
+        path = root / "pbp.parquet"
+        plays = pl.read_parquet(path)
+        event = plays.filter("scoring_play").head(1)
+        pl.concat([plays, event]).write_parquet(path)
+        repeated = audit(plan, schedule, root)["player_credit_totals"]
+        assert repeated["partial"] == 1 and not repeated["over"]
+        assert repeated["under"] + repeated["missing"] == 1
+        box = root / "player_box.parquet"
+        data = pl.read_parquet(box)
+        plays.write_parquet(path)
+        scorer = data.filter(
+            (pl.col("game_id") == event["game_id"][0]) & (pl.col("athlete_id") == event["shooter_player_id"][0])
+        )
+        pl.concat([data, scorer]).write_parquet(box)
+        assert audit(plan, schedule, root)["player_credit_totals"]["unmatched"] == 1
