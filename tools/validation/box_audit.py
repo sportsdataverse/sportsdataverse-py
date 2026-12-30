@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import logging
+from decimal import Decimal, InvalidOperation
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -342,6 +343,34 @@ def _weekly_identity(rows: pl.DataFrame, keys: list[str], stem: str) -> None:
         raise ValueError(f"inconsistent key finding for {stem}")
 
 
+def _weekly_values(rows: pl.DataFrame, stem: str) -> None:
+    """Reject contradictions in measured values, keeping unreported counts separate from zeros."""
+    measured = c("kind").is_in(["unreported_rebuilt", "unreported_official", "difference", "invalid_count"])
+    if rows.filter(measured & (c("stat").is_null() | (c("stat").str.strip_chars() == ""))).height:
+        raise ValueError(f"missing detail statistic for {stem}")
+    if rows.filter(~measured & pl.any_horizontal(c("stat", "official", "rebuilt").is_not_null())).height:
+        raise ValueError(f"unknown detail statistic or value on a key finding for {stem}")
+    invalid = (
+        ((c("kind") == "unreported_rebuilt") & (c("rebuilt").is_not_null() | c("official").is_null()))
+        | ((c("kind") == "unreported_official") & c("official").is_not_null())
+        | ((c("kind") == "invalid_count") & c("official").is_null() & c("rebuilt").is_null())
+    )
+    if rows.filter(invalid).height:
+        raise ValueError(f"inconsistent missing value for {stem}")
+    # Detail files serialize whole-valued floating counts as strings too.
+    pairs = rows.filter(c("kind") == "difference").select("official", "rebuilt").unique()
+    for pair in pairs.iter_rows():
+        try:
+            left, right = map(Decimal, pair)
+        except (TypeError, InvalidOperation) as exc:
+            raise ValueError(f"invalid difference for {stem}") from exc
+        if (
+            any(not x.is_finite() or x != x.to_integral_value() or not -(2**63) <= x < 2**63 for x in (left, right))
+            or left == right
+        ):
+            raise ValueError(f"invalid difference for {stem}")
+
+
 def verified_detail(
     summary: dict, data: bytes, level: str, stem: str, *, legacy: bool = False
 ) -> tuple[pl.DataFrame, dict[str, int]]:
@@ -365,6 +394,7 @@ def verified_detail(
     if any(not isinstance(kind, str) or not kind.strip() for kind in rows["kind"].unique()):
         raise ValueError(f"missing finding kind for {stem}")
     _weekly_identity(rows, keys, stem)
+    _weekly_values(rows, stem)
     observed = dict(rows.group_by("kind").len().iter_rows())
     if observed != summary["counts"] or any(type(v) is not int for v in summary["counts"].values()):
         raise ValueError(f"row counts differ for {stem}")

@@ -341,3 +341,39 @@ def test_rehashed_weekly_detail_needs_the_correct_grain(tmp_path, fault):
     summary["sha256"] = hashlib.sha256(raw).hexdigest()
     with pytest.raises((ValueError, TypeError)):
         qa.verified_detail(summary, raw, "team", "ESPN nba-team")
+
+
+@pytest.fixture
+def weekly_difference(tmp_path):
+    data = pl.read_parquet(FIX / "nba_team_box.parquet")
+    shifted = data.with_columns(team_score=pl.col("team_score") + 1)
+    qa.review(tmp_path, "ESPN nba", "team", shifted, data, ["team_score"])
+    rows = pl.read_parquet(tmp_path / "ESPN nba-team.parquet")
+    assert rows.height == data.height
+    return rows
+
+
+@pytest.mark.parametrize(
+    ("kind", "value", "stat"),
+    [
+        ("difference", None, "team_score"),
+        ("difference", "NaN", "team_score"),
+        ("difference", "1.5", "team_score"),
+        ("difference", "1", " "),
+        ("missing_official_row", "2", None),
+        ("unreported_official", "1", "team_score"),
+        ("unreported_rebuilt", "1", "team_score"),
+    ],
+)
+def test_value_shape_cannot_contradict_finding(weekly_difference, kind, value, stat):
+    rows = weekly_difference.with_columns(
+        kind=pl.lit(kind), rebuilt=pl.lit(value, dtype=pl.String), stat=pl.lit(stat, dtype=pl.String)
+    )
+    with pytest.raises(ValueError):
+        qa._weekly_values(rows, "nba")
+
+
+def test_equal_count_with_different_format_is_not_a_difference(weekly_difference):
+    qa._weekly_values(weekly_difference, "nba")
+    with pytest.raises(ValueError, match="invalid difference"):
+        qa._weekly_values(weekly_difference.with_columns(rebuilt=pl.col("official") + ".0"), "nba")
