@@ -219,6 +219,8 @@ def _goalies_seen(p: pl.DataFrame) -> tuple[dict[int, list], dict[int, list]]:
     faced: dict[int, list[tuple[int, bool, int]]] = {}
     if "event_goalie_id" in p.columns:
         shot = pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL"])
+        if "empty_net" in p.columns:
+            shot &= ~pl.col("empty_net").cast(pl.Boolean).fill_null(False)
         by_home = pl.col("event_team_abbr") == pl.col("home_abbr")
         for g, *row in (
             p.filter(shot)
@@ -247,15 +249,14 @@ def _faced_attempts(p: pl.DataFrame, shots: pl.DataFrame, charts: dict[int, _Cha
         on=["game_id", "event_id"],
         how="left",
     )
-    a = a.with_columns(
+    return a.with_columns(
         player_id=pl.coalesce(
-            pl.when(pl.col("is_unblocked") == True).then("goalie_id"),
+            pl.when(pl.col("is_unblocked") & ~pl.col("empty_net").fill_null(False)).then("goalie_id"),
             pl.when(pl.col("empty_net") == False).then(pl.coalesce("_back", "goalie_id", behind)),
         ),
         situation=pl.col("sit_against"),
         home=pl.col("is_home").not_(),
     ).filter(pl.col("player_id").is_not_null())
-    return a
 
 
 def nhl_goalie_games(

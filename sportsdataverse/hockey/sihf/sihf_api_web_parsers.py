@@ -1085,6 +1085,22 @@ _TEAM_STATS_SCHEMA: dict[str, Any] = {
 }
 
 
+def _team_stat_columns(game: Mapping[str, Any], table: Mapping[str, Any]) -> tuple[int, int, int] | None:
+    """Locate the statistic, home and visitor columns in SIHF's named header."""
+    header = _list(table.get("header"))
+    if not header:
+        return 0, 1, 2
+    details = _obj(game.get("details"))
+    teams = [_obj(details.get(side)).get("name") for side in ("homeTeam", "awayTeam")]
+    labels = [_obj(cell).get("alias") or _obj(cell).get("name") for cell in header]
+    if not all(teams):
+        return (0, 1, 2) if len(labels) == 3 and labels[0] == "Statistic" else None
+    home, away = teams
+    if home == away or any(labels.count(key) != 1 for key in ("Statistic", home, away)):
+        return None
+    return labels.index("Statistic"), labels.index(home), labels.index(away)
+
+
 def parse_sihf_game_team_stats(
     raw: dict[str, Any] | None,
     *,
@@ -1129,16 +1145,23 @@ def parse_sihf_game_team_stats(
     .. _SIHF: https://www.sihf.ch/
     """
     game = _game(raw)
-    table = _stats_table(game, "gameTeamStats")
+    table = _obj(_stats_table(game, "gameTeamStats"))
+    indices = _team_stat_columns(game, table)
     rows = []
-    for cells in _list(_obj(table).get("data")):
-        if isinstance(cells, list) and len(cells) >= 3:
+    if indices is not None:
+        label, home, away = indices
+        for cells in _list(table.get("data")):
+            if not isinstance(cells, list) or len(cells) <= max(indices):
+                continue
+            # Preserve row alignment for a malformed leaf, but never publish an unlabelled pair.
+            name = _blank(cells[label])
+            labelled = isinstance(name, str)
             rows.append(
                 {
                     "game_id": _int(game.get("gameId")),
-                    "statistic": cells[0],
-                    "home_value": _blank(cells[1]),
-                    "away_value": _blank(cells[2]),
+                    "statistic": name if labelled else None,
+                    "home_value": _blank(cells[home]) if labelled else None,
+                    "away_value": _blank(cells[away]) if labelled else None,
                 }
             )
     return _out(_frame(rows, _TEAM_STATS_SCHEMA), return_as_pandas)

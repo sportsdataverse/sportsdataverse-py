@@ -48,3 +48,11 @@ def test_edge_value_player_id_is_int64() -> None:
     assert out.schema["player_id"] == pl.Int64 and out.height == sample.height
     assert sorted(out["player_id"].to_list()) == sorted(int(p) for p in sample["player_id"])
     assert nhl_edge_skating_value(season=2024, league="pwhl").schema["player_id"] == pl.Int64
+
+
+def test_invalid_method_cannot_silently_select_zscore():
+    import pytest
+
+    sample = pl.read_parquet("tests/fixtures/nhl_microstat/edge_skater_detail_sample.parquet")
+    with pytest.raises(ValueError, match="method"):
+        nhl_edge_skating_value(season=2024, detail_frames=sample, method="percentiles")

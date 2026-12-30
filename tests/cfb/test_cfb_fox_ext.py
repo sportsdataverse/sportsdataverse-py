@@ -213,3 +213,22 @@ def test_incomplete_unindexed_odds_leave_prices_unassigned(monkeypatch, caplog):
     assert after[0]["team"] == before[0]["team"]
     assert all(after[0][k] is None for k in ("spread", "to_win", "total"))
     assert "ambiguous column positions" in caplog.text
+
+
+def test_miami_leader_sections_preserve_category_and_stat(monkeypatch):
+    raw = _load(FOX / "fox_cfb_team_11_stats.json")
+    monkeypatch.setattr(ext, "_fox_get", lambda *a, **k: raw)
+    records = ext.fox_cfb_team_stats("11").to_dicts()
+    assert len(records) == 23
+    assert [r["category"] for r in records] == ["PLAYER STATS"] * 14 + ["TEAM STATS"] * 9
+    assert {r["team_id"] for r in records} == {"11"}
+    assert [(r["player"], r["stat_abbreviation"], r["value"]) for r in records[:6:2]] == [
+        ("Darian Mensah", "PYDS", "4,330"),
+        ("Mark Fletcher Jr.", "RYDS", "744"),
+        ("Malachi Toney", "RECYDS", "1,269"),
+    ]
+    leaders = raw["leadersSections"][0]["leaders"]
+    leaders.extend([None, {**leaders[0], "name": leaders[2]["name"]}])
+    raw["leadersSections"].insert(1, None)
+    tied = ext.fox_cfb_team_stats(11, return_as_pandas=True)
+    assert tied[tied.stat_abbreviation == "PYDS"].player.tolist() == ["Darian Mensah", "Mark Fletcher Jr."]

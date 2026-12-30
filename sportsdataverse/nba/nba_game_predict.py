@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from importlib.resources import files
 from typing import Any, ClassVar, Literal, overload
 
@@ -338,7 +338,11 @@ class _ClockFormula:
             or len(block["coef"]) != len(cls.TERMS)
         ):
             raise ValueError("the in-game WP artifact's features or terms are not the ones this version computes")
-        return cls(float(block["regulation_seconds"]), tuple(block["coef"]), dict(block["attributes"]))
+        regulation = float(block["regulation_seconds"])
+        coef = tuple(block["coef"])
+        if not np.isfinite(regulation) or regulation <= 0 or not np.isfinite(coef).all():
+            raise ValueError("the in-game WP artifact requires a positive finite clock and finite coefficients")
+        return cls(regulation, coef, dict(block["attributes"]))
 
 
 def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFrame:
@@ -386,7 +390,7 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_in_game_artifact(league_id: str = "00") -> dict[str, Any]:
     """Bundled per-``league_id`` in-game-WP artifact (no first-use download).
 

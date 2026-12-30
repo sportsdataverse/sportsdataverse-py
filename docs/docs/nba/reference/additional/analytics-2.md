@@ -291,7 +291,7 @@ How far past projections were from what happened, by day and stat.
 
 **Returns**
 
-`PROJECTED_BOX_GRADE_SCHEMA`, one row per game date and `stat` (`min`, the six box stats and `play`). For the box, over players who played: `error` is the mean absolute error, `avg_error` that of the player's season average, `bias` projected minus actual. For `play`, over players not listed Out: `error` is the Brier score of `play_prob`, `avg_error` is null, `bias` the mean chance minus the share who played.
+`PROJECTED_BOX_GRADE_SCHEMA`, one row per game date and `stat` (`min`, the six box stats and `play`). For the box, over players who played: `error` is the mean absolute error, `avg_error` that of the player's season average, `bias` projected minus actual. For each stat, `n` counts rows with a finite actual, projection and average. For `play`, over players not listed Out with a finite probability: `error` is the Brier score of `play_prob`, `avg_error` is null, `bias` the mean chance minus the share who played.
 
 | col_name | type | description |
 |---|---|---|

@@ -99,3 +99,11 @@ def test_linescore_periods_final_meta() -> None:
 def test_linescore_empty() -> None:
     df = parse_ncaa_bb_linescore("")
     assert df.height == 0 and df.columns == list(LINESCORE_SCHEMA.keys())
+
+
+def test_team_stats_preserves_case_of_overtime_label() -> None:
+    html = (FIX / "bkb_team_stats_6613757.html").read_text(encoding="utf-8")
+    expected = parse_ncaa_bb_team_stats(html, contest_id="6613757").filter(pl.col("period") == "1stOT")
+    actual = parse_ncaa_bb_team_stats(html.replace("1stOT", "1stot"), contest_id="6613757")
+    assert not expected.is_empty()
+    assert actual.filter(pl.col("period") == "1stot").drop("period").equals(expected.drop("period"))

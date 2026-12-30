@@ -78,3 +78,15 @@ def test_command_loader_checks_the_model_before_scoring(tmp_path):
     mislabeled.save_model(tmp_path / COMMAND_PLUS_ARTIFACT)
     with pytest.raises(ValueError, match="features"):
         _load_command_booster(str(tmp_path))
+
+
+def test_command_codes_are_invariant_to_source_row_order():
+    from sportsdataverse.mlb.mlb_command_plus import _encode_categoricals
+
+    pitches = pl.read_parquet("tests/fixtures/mlb_pitching/pitches_2024-06-15.parquet").select(
+        "pitch_type", "stand", "p_throws"
+    )
+    encoded = _encode_categoricals(pitches)
+    assert encoded.height == 4145
+    assert _encode_categoricals(pitches.reverse()).reverse().equals(encoded)
+    assert _encode_categoricals(pitches.select("stand")).equals(encoded.select("stand", "stand_code"))

@@ -674,7 +674,7 @@ def _finished_skaters(out: pl.DataFrame, p: pl.DataFrame, place: pl.DataFrame | 
     if place is None:
         out = out.with_columns(pos=pl.lit(None, dtype=pl.Utf8))
     else:
-        out = out.join(place, on="player_id", how="left")
+        out = out.join(place, on="player_id", how="left", validate="m:1")
     info = p.group_by("game_id").agg(pl.col("season", "home_abbr", "away_abbr").drop_nulls().first())
     bench = [
         (pl.col(f"team_{d}_{m}") - pl.col(f"on_{d}_{m}")).alias(f"bench_{d}_{m}") for d in ("for", "against") for m in _OFF
@@ -689,7 +689,7 @@ def _finished_skaters(out: pl.DataFrame, p: pl.DataFrame, place: pl.DataFrame | 
     played = pl.col("ice_time").filter(pl.col("situation") == "all").max().over("game_id", "player_id") > 0
     out = (
         out.join(info, on="game_id", how="left")
-        .join(five, on=["game_id", "player_id"], how="left")
+        .join(five, on=["game_id", "player_id"], how="left", validate="m:1")
         .with_columns(
             *bench,
             team_abbr=pl.when("home").then("home_abbr").otherwise("away_abbr"),
@@ -710,12 +710,11 @@ def _finished_skaters(out: pl.DataFrame, p: pl.DataFrame, place: pl.DataFrame | 
     rest = [c for c in out.columns if c not in lead and not c.startswith(("team_", "_5_"))]
     rest = [c for c in rest if c not in ("home", "pos", "home_abbr", "away_abbr")]
     order = {"all": 0, **{s: i + 1 for i, s in enumerate(SITUATIONS)}}
-    out = (
+    return (
         out.with_columns(_o=pl.col("situation").replace_strict(order, return_dtype=pl.Int64))
         .sort("game_id", "player_id", "_o")
         .select(*lead, *rest)
     )
-    return out
 
 
 def _labels(c: _Chart, home: bool) -> list[str]:

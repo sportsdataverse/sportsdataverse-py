@@ -275,7 +275,7 @@ def alias_combos(first: str, last: str, to_name: str) -> dict[str, str]:
     Returns:
         A dict mapping each of the three name variants to ``to_name``.
     """
-    return {name: to_name for name in combos(first, last)}
+    return dict.fromkeys(combos(first, last), to_name)
 
 
 # ---------------------------------------------------------------------------

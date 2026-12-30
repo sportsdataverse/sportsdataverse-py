@@ -136,7 +136,7 @@ def espn_mlb_game_rosters(
     comp_payload = _download_json(download, competitors_url, **kwargs)
     items = comp_payload.get("items") or []
 
-    rows = []
+    rows: list[dict] = []
     requested = int(game_id)
     sides: dict[str, int] = {}
     for c in items:
@@ -156,8 +156,7 @@ def espn_mlb_game_rosters(
         _check_roster(roster_payload, requested, team_id, resource)
         # Keep the provider's string vs integer representation in raw rows.
         raw_team_id = (c.get("team") or {}).get("id") or c.get("id") or team_id
-        for e in roster_payload.get("entries") or []:
-            rows.append(_entry_row(e, game_id, raw_team_id, home_away))
+        rows.extend(_entry_row(entry, game_id, raw_team_id, home_away) for entry in roster_payload.get("entries") or [])
 
     if raw:  # the entry fields only, one dict per entry with the documented keys (no athlete fetch)
         return {"competitors": items, "rows": [{k: r[k] for k in _COLUMNS} for r in rows]}
@@ -214,6 +213,13 @@ def _entry_row(e: dict, game_id: Any, team_id: Any, home_away: Any) -> dict:
     }
 
 
+def _join_id(row: dict) -> Any:
+    # A different entry can supply a valid record for a crossed playerId.
+    # Keep raw data intact, but never attach that record through the wrong link.
+    linked = _ref_id(row["_href"], _ATHLETE_ID_RE)
+    return row["athlete_id"] if linked is None or linked == row["athlete_id"] else None
+
+
 def _unmatched_entries(refs: list[tuple[int, dict]], athletes: pl.DataFrame, joined: pl.DataFrame) -> int:
     # An entry left out by the join whose athlete was not read at all 404'd (already warned by athlete_items);
     # one whose athlete WAS read, or that has no id to join on, is a silent loss without this warning (M-2).
@@ -258,7 +264,7 @@ def _resolve_athletes(rows: list, **kwargs: Any) -> pl.DataFrame:
     refs = [(i, r) for i, r in enumerate(rows) if r["_href"] and not r["_inline"]]
     if refs:
         entries = pl.DataFrame(
-            [{"player_id": r["athlete_id"], "athlete_href": r["_href"], "_order": i} for i, r in refs],
+            [{"player_id": _join_id(r), "athlete_href": r["_href"], "_order": i} for i, r in refs],
             schema={"player_id": pl.Int64, "athlete_href": pl.String, "_order": pl.Int64},
             strict=False,
         )

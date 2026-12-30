@@ -315,19 +315,25 @@ def parse_teams(payload: Any, return_as_pandas: bool = False) -> pl.DataFrame | 
     frame of the same type, never raises.
     """
     raw = _sitekit(payload, "Teamsbyseason") or []
-    rows: list[dict[str, Any]] = []
-    for t in raw:
-        rows.append(
-            {
-                "team_name": t.get("name"),
-                "team_id": t.get("id"),
-                "team_code": t.get("code"),
-                "team_nickname": t.get("nickname"),
-                "team_label": t.get("city"),
-                "division": t.get("division_id") or t.get("division"),
-                "team_logo": t.get("team_logo_url") or t.get("logo"),
-            }
-        )
+    params = _sitekit(payload, "Parameters")
+    # The feed can echo the requested season in "season" alongside a different current "season_id".
+    requested = str(params.get("season", "")).strip() if isinstance(params, dict) else ""
+    # A current-season selector is not itself an ID and cannot rule out a team.
+    season = requested if requested.isdecimal() and requested.strip("0") else None
+    # Each name is a source observation. Never collapse a renamed team by code or city.
+    rows = [
+        {
+            "team_name": team.get("name"),
+            "team_id": team.get("id") if str(team.get("id") or "").strip() not in ("", "0") else None,
+            "team_code": team.get("code"),
+            "team_nickname": team.get("nickname"),
+            "team_label": team.get("city"),
+            "division": team.get("division_id") or team.get("division"),
+            "team_logo": team.get("team_logo_url") or team.get("logo"),
+        }
+        for team in raw
+        if isinstance(team, dict) and (not season or not team.get("season_id") or str(team["season_id"]) == str(season))
+    ]
     return _to_frame(rows, return_as_pandas, stacklevel=5)
 
 
