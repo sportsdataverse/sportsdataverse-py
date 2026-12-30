@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nhl import nhl_edge_season_rows
+from sportsdataverse.nhl.nhl_edge_season import EdgeKind
 from tools.validation.nhl_edge_release import review
 
 CAPTURE = Path(__file__).parents[1] / "fixtures" / "nhl_edge" / "season_pages_20232024.json.gz"
@@ -103,3 +104,150 @@ def test_goalie_differentials_can_be_negative(tmp_path):
     path = tmp_path / "goalie.parquet"
     rows.with_columns(goal_differential_per_60=pl.lit(-1.0)).write_parquet(path)
     assert review(path, "goalie", 2024, 2)["scope"] == "asset_only"
+
+
+def _sidecar(tmp_path: Path, source: dict) -> Path:
+    path = tmp_path / "capture.json"
+    path.write_text(json.dumps(source), encoding="utf-8")
+    return path
+
+
+def test_game_links_distinguish_regular_season_from_playoffs(tmp_path: Path) -> None:
+    source, rows = _season("team")
+    path = tmp_path / "team.parquet"
+    # Both teams list the playoffs. Changing only the label used to let regular-season rows through.
+    rows.with_columns(game_type=pl.lit(3, dtype=pl.Int64)).write_parquet(path)
+    with pytest.raises(ValueError, match="wrong game type|wrong season or game type"):
+        review(path, "team", 2024, 3, CAPTURE)
+    rows.write_parquet(path)
+    game = source["pages"]["team"]["22"]["team-skating-distance-detail"]["skatingDistanceLast10"][0]
+    game["gameCenterLink"] = game["gameCenterLink"].replace("/202302", "/202202")
+    with pytest.raises(ValueError, match="wrong season or game type"):
+        review(path, "team", 2024, 2, _sidecar(tmp_path, source))
+
+    playoffs = CAPTURE.with_name("team_playoff_pages_20242025.json.gz")
+    devils = json.loads(gzip.decompress(playoffs.read_bytes()))["1"]
+    nhl_edge_season_rows({1: devils}, 2025, "team", game_type=3).write_parquet(path)
+    report = review(path, "team", 2025, 3, _sidecar(tmp_path, {"pages": {"team": {"1": devils}}}))
+    assert report["scope"] == "pages"
+
+
+def test_duplicate_season_or_float_game_type_is_not_evidence(tmp_path: Path) -> None:
+    source, rows = _season()
+    path = tmp_path / "skater.parquet"
+    rows.write_parquet(path)
+    seasons = source["pages"]["skater"]["8478402"]["skater-detail"]["seasonsWithEdgeStats"]
+    current = next(s for s in seasons if s["id"] == 20232024)
+    seasons.append(current)
+    with pytest.raises(ValueError, match="ambiguous"):
+        review(path, "skater", 2024, 2, _sidecar(tmp_path, source))
+    seasons.pop()
+    current["gameTypes"] = [2.0, 3]
+    with pytest.raises(ValueError, match="ambiguous"):
+        review(path, "skater", 2024, 2, _sidecar(tmp_path, source))
+
+
+def test_no_first_match_or_numeric_coercion_in_capture(tmp_path: Path) -> None:
+    source, rows = _season()
+    path = tmp_path / "skater.parquet"
+    rows.write_parquet(path)
+    bundle = source["pages"]["skater"]["8478402"]
+    distances = bundle["skater-skating-distance-detail"]["skatingDistanceDetails"]
+    all_strengths = next(row for row in distances if row["strengthCode"] == "all")
+    distances.append(all_strengths)
+    with pytest.raises(ValueError, match="duplicate skatingDistanceDetails"):
+        review(path, "skater", 2024, 2, _sidecar(tmp_path, source))
+    distances.pop()
+    distances.remove(all_strengths)
+    with pytest.raises(ValueError, match="missing skatingDistanceDetails"):
+        review(path, "skater", 2024, 2, _sidecar(tmp_path, source))
+    distances.append(all_strengths)
+    speed = bundle["skater-skating-speed-detail"]["skatingSpeedDetails"]["maxSkatingSpeed"]
+    speed["metric"] = str(speed["metric"])
+    with pytest.raises(ValueError, match="capture type for top_speed"):
+        review(path, "skater", 2024, 2, _sidecar(tmp_path, source))
+
+
+@pytest.mark.parametrize(
+    ("kind", "entity", "page", "field"),
+    [("skater", "8478402", "sogSummary", "shots"), ("goalie", "8480313", "shotLocationSummary", "saves")],
+)
+def test_shot_page_must_match_owned_detail_summary(
+    tmp_path: Path, kind: EdgeKind, entity: str, page: str, field: str
+) -> None:
+    source, rows = _season(kind)
+    path = tmp_path / "rows.parquet"
+    rows.write_parquet(path)
+    totals = source["pages"][kind][entity][f"{kind}-detail"][page]
+    next(row for row in totals if row["locationCode"] == "all")[field] += 1
+    with pytest.raises(ValueError, match="detail summary"):
+        review(path, kind, 2024, 2, _sidecar(tmp_path, source))
+
+
+def test_goalie_club_decisions_and_skater_stints_are_independent(tmp_path: Path) -> None:
+    path = tmp_path / "rows.parquet"
+    source, rows = _season("goalie")
+    rows.write_parquet(path)
+    source["club_stats"]["VGK"]["goalies"][0]["losses"] -= 1
+    with pytest.raises(ValueError, match="losses is"):
+        review(path, "goalie", 2024, 2, _sidecar(tmp_path, source))
+    source, rows = _season()
+    rows.write_parquet(path)
+    source["club_stats"]["PHI"]["skaters"][0]["points"] += 1
+    source["club_stats"]["BUF"]["skaters"][0]["points"] -= 1
+    with pytest.raises(ValueError, match="skater stint"):
+        review(path, "skater", 2024, 2, _sidecar(tmp_path, source))
+
+
+@pytest.mark.parametrize(
+    ("kind", "field", "bad", "issue"),
+    [
+        ("goalie", "save_pct_5v5", 1.1, "save_pct_5v5"),
+        ("skater", "oz_time_pct_pp", -0.01, "oz_time_pct_pp"),
+        ("goalie", "goals_against_avg", -0.1, "goals_against_avg"),
+        ("goalie", "losses", 99, "goalie decisions"),
+        ("skater", "sog", 0, "skater sog"),
+        ("team", "top_speed_rank", 0, "top_speed_rank"),
+        ("team", "points", 0, "team points"),
+    ],
+)
+def test_invalid_metrics_without_capture(
+    tmp_path: Path, kind: EdgeKind, field: str, bad: int | float, issue: str
+) -> None:
+    _, rows = _season(kind)
+    path = tmp_path / "rows.parquet"
+    rows.with_columns(pl.lit(bad, dtype=rows.schema[field]).alias(field)).write_parquet(path)
+    with pytest.raises(ValueError, match=issue):
+        review(path, kind, 2024, 2)
+
+
+def test_game_links_missing_or_belong_to_another_team(tmp_path: Path) -> None:
+    source, rows = _season("team")
+    path = tmp_path / "rows.parquet"
+    rows.write_parquet(path)
+    teams = source["pages"]["team"]
+    page = "team-skating-distance-detail"
+    teams["22"][page] = teams["15"][page]
+    with pytest.raises(ValueError, match="wrong club"):
+        review(path, "team", 2024, 2, _sidecar(tmp_path, source))
+    for data in teams["22"].values():
+        if data:
+            for key in ("topSkatingSpeeds", "hardestShots", "skatingDistanceLast10"):
+                data.pop(key, None)
+    with pytest.raises(ValueError, match="no game links"):
+        review(path, "team", 2024, 2, _sidecar(tmp_path, source))
+
+
+def test_explicitly_unavailable_team_shot_page_preserves_nulls(tmp_path: Path) -> None:
+    source, _ = _season("team")
+    pages = source["pages"]["team"]
+    pages["22"]["team-shot-location-detail"] = None
+    rows = nhl_edge_season_rows({int(k): v for k, v in pages.items()}, 2024, "team")
+    path = tmp_path / "team.parquet"
+    assert rows.filter(team_id=22).select("sog", "goals").row(0) == (None, None)
+    rows.write_parquet(path)
+    assert review(path, "team", 2024, 2, _sidecar(tmp_path, source))["scope"] == "pages"
+    total = next(line for line in pages["22"]["team-detail"]["sogSummary"] if line["locationCode"] == "all")
+    total["shots"] = None
+    with pytest.raises(ValueError, match="detail summary"):
+        review(path, "team", 2024, 2, _sidecar(tmp_path, source))

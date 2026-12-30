@@ -55,7 +55,7 @@ python -m tools.validation.box_replay box_report.json box-games --source "WNBA.c
 
 The command runs offline. It checks the report receipts and example keys, manifest digest, filenames, file hashes, byte and row counts and game membership before grading the original keys. Use trusted workflow artifacts. These checks do not authenticate a separately supplied report or independently recreate a full release digest from a slice.
 
-- Exit 0 means the selected discrepancies reproduced, including the original kind of missing row.
+- Exit 0 means the selected values and missing-row status reproduced. The history command also requires the original and current grading rules to match.
 - Exit 1 means at least one result changed. Inspect the JSON for a match with the official value, a different value, a missing row or an unknown number. This does not certify the season.
 - Exit 2 means the evidence could not be verified. Inspect the capture status and the original artifacts. A clean source has no selected games. Earlier reports lack this artifact.
 
@@ -88,7 +88,22 @@ The offline `box_report --history` command measures aggregate comparability only
 Its `aggregate_window_complete` field identifies comparable weeks. It leaves
 `review_eligible` false because local aggregate files cannot verify scheduled runs
 or matching discrepancy archives. Use `python -m tools.validation.box_history DIRECTORY`
-to verify both artifacts and determine eligibility for manual review.
+to check the report, discrepancy ledger and selected game captures before manual review.
+
+For each scheduled run with selected examples the collector downloads the exact
+`box-games-RUN-ATTEMPT` archive, checks its run, revision and digest, and saves
+`games-RUN.zip` with a separate `games-RUN.json` receipt. Existing local evidence
+is never replaced. Only registered game files and manifests are unpacked into
+a temporary directory. The collector replays each source under the current code.
+
+Inspect `runs[].games.sources` for the replay result. A matching example and
+ruleset yields `reproduced`. A verified report explicitly recording no examples
+needs no game archive. A changed result, changed rules, unavailable archive or
+legacy report without capture status blocks that source from manual review.
+`unverified_game_runs` lists these runs per source. A missing game artifact
+does not erase aggregate or row evidence. Four comparable scheduled weeks and
+the original input and detail checks are still required. Do not infer a new
+release threshold from a successful replay.
 
 Each scheduled run counts once. The verifier rejects duplicate JSON keys,
 nonfinite numbers and missing levels. It reconciles reported percentages

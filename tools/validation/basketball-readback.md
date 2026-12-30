@@ -56,6 +56,21 @@ a game roster but absent from that team's season snapshot needs review for
 transfers or trades. Findings count affected rows per check and show up to
 ten examples. Findings can overlap.
 
+The team and player file checks list `available_counts` for field goals,
+three-pointers and free throws made and attempted, plus assists. Older files
+can omit these columns. For each column present in both files, the report
+compares participant totals with the team box. An absent value on an active
+line, nonzero DNP count, negative count, missing team value or duplicate
+team key leaves that comparison unverified. The report separates these sides
+from measured mismatches. A difference warrants investigation because some
+attempts can belong to the team alone.
+
+When the relevant fields exist, each player and team line must satisfy
+`points = 2 × field goals made + threes made + free throws made`.
+Makes cannot exceed attempts, even for two-pointers derived by subtracting
+threes. Examples use `observed` for the measured count and `expected` for the
+team total, computed score or upper bound.
+
 If the schedule includes a Boolean `play_by_play_available` column, missing
 games are split into advertised, unavailable and unknown (null). All three
 still require review. A missing play number or tied last play leaves the
@@ -65,7 +80,10 @@ reversed or mismatched. No scores are swapped or filled in automatically.
 Invalid identities remain blocking findings. Only valid keys enter roster
 joins. Missing-player reports count affected games and distinct team and
 athlete pairs separately from rows. Duplicate participants cannot supply
-the five-player minimum. The points report separates sides with unverifiable
+the five-player minimum. If the game roster identifies a missing player,
+points and all available shooting and assist totals for that side are
+unverified even when five participants remain and the sums match.
+The points report separates sides with unverifiable
 totals from sides whose measured points disagree with the final.
 
 Exit 0 means clean for the supplied inputs. Exit 2 means review the JSON or

@@ -19,6 +19,7 @@ import zlib
 import polars as pl
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from tools.main_checks import has_attempt, timestamp
 from tools.validation.box_audit import verified_detail
@@ -310,6 +311,90 @@ def _detail_sources(report: dict) -> dict:
     return {**report["sources"], **samples}
 
 
+_ACCEPTED_REPLAYS = {"no_examples", "reproduced"}
+
+
+def _replay_games(raw: bytes, report: dict, pending: list[str], results: dict) -> None:
+    """Check the archive layout before copying any bytes to fixed local paths."""
+    from tools.validation import box_capture, box_replay
+
+    expected = {}
+    for name in pending:
+        tags = SOURCES[name][0]
+        expected[f"{tags[0]}/manifest.json"] = box_capture.MAX_MANIFEST_BYTES
+        for tag in tags:
+            expected[f"{tags[0]}/{tag}.parquet"] = box_capture.MAX_FILE_BYTES
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive, TemporaryDirectory() as temp:
+        infos = archive.infolist()
+        members = {info.filename for info in infos}
+        if len(members) != len(infos) or members != set(expected):
+            raise ValueError("unexpected, missing or repeated game archive members")
+        for info in infos:
+            if info.orig_filename != info.filename or not 0 < info.file_size <= expected[info.filename]:
+                raise ValueError("invalid game archive member")
+        root = Path(temp)
+        for name in pending:
+            tags = SOURCES[name][0]
+            try:
+                folder = root / tags[0]
+                folder.mkdir()
+                for filename in ["manifest.json", *(f"{tag}.parquet" for tag in tags)]:
+                    member = f"{tags[0]}/{filename}"
+                    (folder / filename).write_bytes(archive.read(member))
+                replay = box_replay.replay_source(report["sources"][name], root, name)
+                status = "reproduced"
+                if any(item["status"] != "reproduced" for item in replay["levels"].values()):
+                    status = "changed"
+                elif replay["original_rules"] != replay["current_rules"]:
+                    status = "rules_changed"
+                if results[name]["status"] == "incomplete":
+                    status = "incomplete"
+                results[name] = {"status": status, **replay}
+            except (Exception, pl.exceptions.PanicException) as exc:  # noqa: BLE001 -- retain independent games
+                results[name] = {"status": "unverified", "reason": type(exc).__name__}
+
+
+def _game_evidence(run: dict, audit: Audit, files: list[dict], directory: Path, report: dict) -> dict:
+    """Separate the delivery proof from replay results, which can change under new grading rules."""
+    from tools.validation import box_report
+
+    results = {}
+    pending = []
+    for name, source in report["sources"].items():
+        levels = source.get("levels", {})
+        selected = any(grade.get("example") is not None for grade in levels.values())
+        capture = source.get("capture")
+        if "error" in source or any("error" in grade for grade in levels.values()):
+            status = "incomplete"
+        elif "capture" not in source:
+            status = "legacy"
+        elif not selected and capture == {"status": "no_examples"}:
+            status = "no_examples" if source.get("credit_rules") == box_report.credit_rules(name) else "rules_changed"
+        else:
+            status = "unavailable"
+        if isinstance(capture, dict) and capture.get("status") == "captured":
+            pending.append(name)
+        results[name] = {"status": status}
+
+    evidence = {"sources": results}
+    if not pending:
+        return evidence
+    rid = run["id"]
+    name = f"box-games-{rid}-{run['run_attempt']}"
+    try:
+        raw, proof = artifact(run, audit, files, name)
+        receipt = dict(proof, file=f"games-{rid}.zip", run=rid, attempt=run["run_attempt"], revision=run["head_sha"])
+        _retain(directory / receipt["file"], raw)
+        _retain(directory / f"games-{rid}.json", (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode())
+        evidence["artifact"] = receipt
+        _replay_games(raw, report, pending, results)
+    except (Exception, pl.exceptions.PanicException) as exc:  # noqa: BLE001 -- preserve aggregate and row ledger
+        evidence["error"] = str(exc)[:200]
+        for source_name in pending:
+            results[source_name] = {"status": "unverified"}
+    return evidence
+
+
 def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[date, bytes, dict]:
     if run["run_attempt"] != 1 or run["status"] != "completed":
         raise ValueError("retried or incomplete run")
@@ -353,6 +438,7 @@ def _report(run: dict, audit: Audit, directory: Path, ledger: Ledger) -> tuple[d
         provenance["details"] = verified
     except (*_BAD_EVIDENCE, pl.exceptions.PolarsError, pl.exceptions.PanicException) as exc:
         provenance["details_unverified"] = str(exc)
+    provenance["games"] = _game_evidence(run, audit, files, directory, report)
     provenance["report_complete"] = report["complete"]
     provenance["source_errors"] = {name: row["error"] for name, row in report["sources"].items() if row.get("error")}
     provenance["input_errors"] = {
@@ -398,6 +484,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
             workflow=run["path"],
             attempt=run["run_attempt"],
             expected_report=f"box-report-{run['id']}",
+            expected_games=f"box-games-{run['id']}-{run['run_attempt']}",
             expected_details=f"box-audit-{run['id']}-{run['run_attempt']}",
         )
         try:
@@ -437,7 +524,17 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
     full_details = full and all("details" in entry and entry["report_complete"] for entry in entries)
     for source, row in result.items():
         row["invalid_input_runs"] = [entry["run"] for entry in entries if source in entry.get("input_errors", {})]
-        row["review_eligible"] = row["review_eligible"] and full_details and not row["invalid_input_runs"]
+        row["unverified_game_runs"] = [
+            entry["run"]
+            for entry in entries
+            if entry.get("games", {}).get("sources", {}).get(source, {}).get("status") not in _ACCEPTED_REPLAYS
+        ]
+        row["review_eligible"] = (
+            row["review_eligible"]
+            and full_details
+            and not row["invalid_input_runs"]
+            and not row["unverified_game_runs"]
+        )
         row["weeks_short"] = max(0, 4 - row["comparable_weeks"])
         row["recurring_findings"] = _recurring(ledger[source] for ledger in ledgers) if row["review_eligible"] else None
     # Historical observations remain useful even when the latest artifact is absent.
@@ -448,7 +545,7 @@ def collect(runs: list[dict], audit: Audit, directory: Path) -> dict:
         "verified_reports": len(paths),
         "missing_detail_runs": [entry["run"] for entry in entries if "details_unverified" in entry],
         "unverified_runs": [entry["run"] for entry in entries if "unverified" in entry],
-        "all_artifacts_verified": full_details,
+        "all_artifacts_verified": full_details and all(not row["unverified_game_runs"] for row in result.values()),
         "all_inputs_documented": full and all(not entry["input_errors"] for entry in entries),
         "verified_details": sum("details" in entry for entry in entries),
     }

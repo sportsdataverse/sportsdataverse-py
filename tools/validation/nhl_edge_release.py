@@ -14,17 +14,32 @@ import gzip
 import hashlib
 import json
 import math
+import re
 import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import polars as pl
 
-from sportsdataverse.nhl.nhl_edge_season import EdgeKind, nhl_edge_season_rows
+from sportsdataverse.nhl.nhl_edge_season import _COLUMNS, EdgeKind, nhl_edge_season_rows
 
 _CLUB_FIELDS = {
-    "skater": {"games_played": "gamesPlayed", "goals": "goals", "assists": "assists", "sog": "shots"},
-    "goalie": {"games_played": "gamesPlayed", "wins": "wins", "shots_against": "shotsAgainst", "saves": "saves"},
+    "skater": {
+        "games_played": "gamesPlayed",
+        "goals": "goals",
+        "assists": "assists",
+        "sog": "shots",
+        "points": "points",
+    },
+    "goalie": {
+        "games_played": "gamesPlayed",
+        "wins": "wins",
+        "losses": "losses",
+        "ot_losses": "overtimeLosses",
+        "shots_against": "shotsAgainst",
+        "saves": "saves",
+        "goals_against": "goalsAgainst",
+    },
 }
 
 
@@ -50,9 +65,21 @@ def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> 
         for column, value in row.items():
             if isinstance(value, float) and not math.isfinite(value):
                 raise ValueError(f"{entity}: nonfinite {column}")
-            if isinstance(value, float) and column.endswith("_percentile") and not 0 <= value <= 1:
+            if column.endswith("_rank") and value == 0:
+                raise ValueError(f"{entity}: invalid {column}")
+            rate = "_pct" in column or column.endswith("_percentile")
+            if isinstance(value, float) and rate and not 0 <= value <= 1:
                 raise ValueError(f"{entity}: out-of-range {column}")
-            measurement = "speed" in column or column.startswith("distance_km")
+            measurement = (
+                "speed" in column
+                or column.startswith("distance_km")
+                or column
+                in {
+                    "goals_against_avg",
+                    "goal_support_avg",
+                    "shots_against_5v5_per_60",
+                }
+            )
             if (isinstance(value, int) or (measurement and isinstance(value, float))) and value < 0:
                 raise ValueError(f"{entity}: negative {column}")
         if not row["games_played"]:
@@ -61,7 +88,12 @@ def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> 
             counts = row["goals"], row["assists"], row["points"]
             if None in counts or row["goals"] + row["assists"] != row["points"]:
                 raise ValueError(f"{entity}: incomplete or inconsistent skater points")
+            if row["sog"] is None or row["sog"] < row["goals"]:
+                raise ValueError(f"{entity}: missing or inconsistent skater sog")
         if kind == "goalie":
+            decisions = row["wins"], row["losses"], row["ot_losses"]
+            if None in decisions or sum(decisions) > row["games_played"]:
+                raise ValueError(f"{entity}: inconsistent goalie decisions")
             counts = row["shots_against"], row["saves"], row["goals_against"]
             if None in counts or row["shots_against"] != row["saves"] + row["goals_against"]:
                 raise ValueError(f"{entity}: incomplete or inconsistent shots against")
@@ -69,8 +101,96 @@ def _asset(frame: pl.DataFrame, kind: EdgeKind, season: int, game_type: int) -> 
             record = row["wins"], row["losses"], row["ot_losses"]
             if None in record or sum(record) != row["games_played"]:
                 raise ValueError(f"{entity}: incomplete or inconsistent team record")
+            if game_type == 2 and row["points"] != 2 * row["wins"] + row["ot_losses"]:
+                raise ValueError(f"{entity}: inconsistent team points")
         by_id[entity] = row
     return by_id
+
+
+def _game_evidence(bundle: dict, entity: int, season: int, game_type: int) -> None:
+    """Availability alone cannot distinguish two seasons that both list playoffs."""
+    prefix = f"{season - 1}{game_type:02}"
+    owner = (bundle.get("team-detail") or {}).get("team", {}).get("commonName", {}).get("default")
+    linked = False
+    for page, data in bundle.items():
+        if data is None:
+            continue  # Explicit 404.
+        if not isinstance(data, dict) or not data:
+            raise ValueError(f"{entity}: malformed {page}")
+        for key in ("topSkatingSpeeds", "hardestShots", "skatingDistanceLast10", "savePctg5v5Last10", "savePctgLast10"):
+            for game in data.get(key, []):
+                recorded = game.get("gameType", game_type)
+                if type(recorded) is not int or recorded != game_type:
+                    raise ValueError(f"{entity}: wrong game type in {page}")
+                link = game.get("gameCenterLink")
+                if not isinstance(link, str) or not re.search(rf"/{prefix}[0-9]{{4}}\Z", link):
+                    raise ValueError(f"{entity}: wrong season or game type in {page}")
+                linked = True
+                if owner:
+                    home = game.get("isHomeTeam")
+                    side = game.get("homeTeam" if home else "awayTeam", {})
+                    if type(home) is not bool or side.get("commonName", {}).get("default") != owner:
+                        raise ValueError(f"{entity}: wrong club in {page}")
+    if not linked:
+        raise ValueError(f"{entity}: no game links for season verification")
+
+
+def _measurements(bundle: dict, entity: int, kind: EdgeKind) -> None:
+    """Check selector uniqueness and raw types before the reader takes the first match or casts a value."""
+    for field, cell in _COLUMNS[kind].items():
+        page = bundle[cell.page]
+        if page is None:
+            continue
+        block, *path = cell.path
+        node = page.get(block)
+        if cell.row:
+            if not isinstance(node, list):
+                raise ValueError(f"{entity}: invalid {block} rows")
+            matches = [item for item in node if all(item.get(k) == v for k, v in cell.row.items())]
+            if len(matches) > 1:
+                raise ValueError(f"{entity}: duplicate {block} selector")
+            if not matches:
+                if all(value == "all" for value in cell.row.values()):
+                    raise ValueError(f"{entity}: missing {block} aggregate")
+                continue  # A strength the player never played can be absent.
+            node = matches[0]
+        if not isinstance(node, dict) or not node:
+            raise ValueError(f"{entity}: invalid {block} aggregate")
+        for key in path:
+            if node is None:
+                break
+            if not isinstance(node, dict):
+                raise ValueError(f"{entity}: malformed {field}")
+            node = node.get(key)
+        valid = isinstance(node, str) if cell.dtype == pl.String else type(node) in (int, float)
+        if isinstance(node, float) and not math.isfinite(node):
+            raise ValueError(f"{entity}: nonfinite {field}")
+        if node is not None and not valid:
+            raise ValueError(f"{entity}: invalid capture type for {field}")
+
+
+def _summary(bundle: dict, row: dict, entity: int, kind: EdgeKind) -> None:
+    """The detail summary is owned by the entity. A shot-location page has no such identifier."""
+    detail = bundle[f"{kind}-detail"]
+    if kind == "goalie":
+        key, fields = "shotLocationSummary", {"goalsAgainst": "goals_against", "saves": "saves"}
+    else:
+        key, fields = "sogSummary", {"shots": "sog", "goals": "goals"}
+    totals = [line for line in detail.get(key, []) if line.get("locationCode") == "all"]
+    if len(totals) != 1:
+        raise ValueError(f"{entity}: missing or duplicate {key} total")
+    for source, field in fields.items():
+        value = totals[0].get(source)
+        if (
+            type(value) is not int
+            or value < 0
+            or (bundle[_COLUMNS[kind][field].page] is not None and value != row[field])
+        ):
+            raise ValueError(f"{entity}: {field} differs from detail summary")
+    if kind == "skater":
+        goals = detail["player"].get("goals")
+        if type(goals) is not int or goals != row["goals"]:
+            raise ValueError(f"{entity}: goals differ from player detail")
 
 
 def _replay(pages: dict, kind: EdgeKind, season: int, game_type: int) -> pl.DataFrame:
@@ -84,8 +204,15 @@ def _replay(pages: dict, kind: EdgeKind, season: int, game_type: int) -> pl.Data
         owner = (detail.get("team" if kind == "team" else "player") or {}).get("id")
         if type(owner) is not int or owner != entity:
             raise ValueError(f"{entity}: invalid {kind} detail owner")
-        if not detail.get("seasonsWithEdgeStats"):
+        listed = detail.get("seasonsWithEdgeStats")
+        if not isinstance(listed, list) or not listed:
             raise ValueError(f"{entity}: missing season evidence")
+        entries = [item for item in listed if str(item.get("id")) == f"{season - 1}{season}"]
+        types = entries[0].get("gameTypes") if len(entries) == 1 else None
+        if not isinstance(types, list) or any(type(t) is not int for t in types) or types.count(game_type) != 1:
+            raise ValueError(f"{entity}: ambiguous or substituted season or game type")
+        _game_evidence(bundle, entity, season, game_type)
+        _measurements(bundle, entity, kind)
         cohort[entity] = bundle
     replay = nhl_edge_season_rows(cohort, season, kind, game_type=game_type)
     if replay.height != len(cohort):
@@ -97,7 +224,11 @@ def _clubs(clubs: dict, actual: dict[int, dict], kind: EdgeKind, season: int, ga
     """Sum every club stint, since the current team on EDGE is not a historical join key."""
     totals: dict[int, Counter] = defaultdict(Counter)
     for club, stats in clubs.items():
-        if str(stats["season"]) != f"{season - 1}{season}" or stats["gameType"] != game_type:
+        if (
+            str(stats["season"]) != f"{season - 1}{season}"
+            or type(stats["gameType"]) is not int
+            or stats["gameType"] != game_type
+        ):
             raise ValueError(f"{club}: wrong club season or game type")
         seen = set()
         for stint in stats[kind + "s"]:
@@ -110,6 +241,14 @@ def _clubs(clubs: dict, actual: dict[int, dict], kind: EdgeKind, season: int, ga
                 if type(value) is not int or value < 0:
                     raise ValueError(f"{club} {player}: invalid {source}")
                 totals[player][field] += value
+            if kind == "skater":
+                if stint["goals"] + stint["assists"] != stint["points"] or stint["goals"] > stint["shots"]:
+                    raise ValueError(f"{club} {player}: inconsistent skater stint")
+            elif (
+                stint["saves"] + stint["goalsAgainst"] != stint["shotsAgainst"]
+                or stint["wins"] + stint["losses"] + stint["overtimeLosses"] > stint["gamesPlayed"]
+            ):
+                raise ValueError(f"{club} {player}: inconsistent goalie stint")
     if actual.keys() != totals.keys():
         raise ValueError(f"player coverage differs from clubs: {sorted(actual.keys() ^ totals.keys())}")
     for player, counts in totals.items():
@@ -120,6 +259,8 @@ def _clubs(clubs: dict, actual: dict[int, dict], kind: EdgeKind, season: int, ga
 
 def review(path: Path, kind: EdgeKind, season: int, game_type: int, capture: Path | None = None) -> dict:
     """Validate the bytes recorded in the receipt, before any cross-season concatenation."""
+    if type(game_type) is not int or type(season) is not int:
+        raise ValueError("Expected integer season and game type")
     data = path.read_bytes()
     frame = pl.read_parquet(data)
     actual = _asset(frame, kind, season, game_type)
@@ -142,6 +283,7 @@ def review(path: Path, kind: EdgeKind, season: int, game_type: int, capture: Pat
         extra = sorted(actual.keys() - expected.keys())
         raise ValueError(f"{kind} coverage: missing {missing}, extra {extra}")
     for entity, row in expected.items():
+        _summary(source["pages"][kind][str(entity)], row, entity, kind)
         for column, value in row.items():
             if actual[entity][column] != value:
                 raise ValueError(f"{kind} {entity}: {column} differs from EDGE capture")

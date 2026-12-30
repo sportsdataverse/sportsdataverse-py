@@ -85,8 +85,22 @@ def test_unidentified_dnps_do_not_create_roster_gaps_or_conflicting_identities(t
         sides = data.filter(pl.col("game_id") == 401804860).unique("team_id")
         unidentified = sides.with_columns(pl.lit(bad_id, dtype=pl.Int64).alias("athlete_id"))
         if name == "player_box":
+            # Isolate the missing key. Copying an active line onto a DNP would also invent shots.
             unidentified = unidentified.with_columns(
-                pl.lit(True).alias("did_not_play"), pl.lit(None, dtype=data.schema["points"]).alias("points")
+                pl.lit(True).alias("did_not_play"),
+                *[
+                    pl.lit(None, dtype=data.schema[key]).alias(key)
+                    for key in (
+                        "points",
+                        "field_goals_made",
+                        "field_goals_attempted",
+                        "three_point_field_goals_made",
+                        "three_point_field_goals_attempted",
+                        "free_throws_made",
+                        "free_throws_attempted",
+                        "assists",
+                    )
+                ],
             )
         pl.concat([data, unidentified, unidentified.head(1)]).write_parquet(path)
     findings = audit(*args)["findings"]
@@ -362,3 +376,143 @@ def test_terminal_score_reasons(tmp_path):
         finding = audit(*args)["findings"]["pbp.final_score"]
         assert finding["reasons"] == {reason: 2}
         assert {row["reason"] for row in finding["examples"]} == {reason}
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_mismatched_team_counts_even_when_points_and_hashes_agree(tmp_path: Path, league: str) -> None:
+    manifest, schedule, release = _bundle(tmp_path, league)
+    path = release / "team_box.parquet"
+    counts = [
+        "field_goals_made",
+        "field_goals_attempted",
+        "three_point_field_goals_made",
+        "three_point_field_goals_attempted",
+        "free_throws_made",
+        "free_throws_attempted",
+        "assists",
+    ]
+    teams = pl.read_parquet(path)
+    teams.with_columns(pl.col(counts) + 1).write_parquet(path)
+    plan = json.loads(manifest.read_bytes())
+    plan["files"]["team_box"]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(plan))
+    findings = audit(manifest, schedule, release)["findings"]
+    assert "team_box.release_digest" not in findings
+    assert "player_box.points" not in findings
+    assert findings["team_box.scoring_identity"]["rows"] == 4
+    for stat in counts:
+        gap = findings[f"player_box.{stat}"]
+        assert gap["mismatched_sides"] == 4 and gap["unverified_sides"] == 0
+        assert all(e["observed"] + 1 == e["expected"] for e in gap["examples"])
+
+
+def test_individual_scoring_errors_can_cancel_at_team_level(tmp_path: Path) -> None:
+    args = _bundle(tmp_path)
+    path = args[2] / "player_box.parquet"
+    players = pl.read_parquet(path)
+    pair = players.filter((pl.col("team_id") == 338) & (pl.col("points") > 0)).head(2)
+    first, second = pair["athlete_id"].to_list()
+    player = pl.col("athlete_id")
+    players.with_columns(
+        points=pl.col("points") + (player == first).cast(pl.Int32) - (player == second).cast(pl.Int32)
+    ).write_parquet(path)
+    findings = audit(*args)["findings"]
+    assert "player_box.points" not in findings
+    assert findings["player_box.scoring_identity"]["rows"] == 2
+
+
+@pytest.mark.parametrize("defect", ["unknown", "negative", "dnp"])
+def test_a_bad_assist_line_blocks_only_that_total(tmp_path: Path, defect: str) -> None:
+    args = _bundle(tmp_path)
+    path = args[2] / "player_box.parquet"
+    players = pl.read_parquet(path)
+    target = players.filter(pl.col("did_not_play") if defect == "dnp" else pl.col("assists") == 0)
+    changed = {"unknown": None, "negative": -1, "dnp": 1}[defect]
+    players.with_columns(
+        assists=pl.when(pl.col("athlete_id") == target["athlete_id"][0]).then(pl.lit(changed)).otherwise("assists")
+    ).write_parquet(path)
+    findings = audit(*args)["findings"]
+    assert findings["player_box.invalid_assists"]["rows"] == 1
+    gap = findings["player_box.assists"]
+    assert gap["unverified_sides"] == 1 and gap["mismatched_sides"] == 0
+    assert gap["examples"][0]["observed"] is None
+    assert "player_box.field_goals_made" not in findings
+
+
+def test_shot_bounds_and_missing_team_values(tmp_path: Path) -> None:
+    args = _bundle(tmp_path)
+    path = args[2] / "team_box.parquet"
+    teams = pl.read_parquet(path)
+    teams.with_columns(
+        three_point_field_goals_attempted=pl.col("field_goals_attempted"),
+        free_throws_attempted=pl.col("free_throws_made") - 1,
+        assists=pl.lit(None),
+    ).write_parquet(path)
+    failures = audit(*args)["findings"]
+    assert failures["team_box.two_point_makes_above_attempts"]["rows"] == 4
+    assert failures["team_box.free_throws_made_above_free_throws_attempted"]["rows"] == 4
+    assert failures["team_box.invalid_assists"]["rows"] == 4
+    assert failures["player_box.assists"]["unverified_sides"] == 4
+    assert "team_box.scoring_identity" not in failures
+
+
+def test_absent_optional_columns_are_distinct_from_corrupt_values(tmp_path: Path) -> None:
+    args = _bundle(tmp_path)
+    path = args[2] / "team_box.parquet"
+    teams = pl.read_parquet(path)
+    teams.drop("field_goals_made", "assists").write_parquet(path)
+    result = audit(*args)
+    assert set(result["findings"]) == {"team_box.release_digest"}
+    assert set(result["skipped_comparisons"]) == {"field_goals_made", "assists"}
+    assert "assists" not in result["checks"]["team_box"]["available_counts"]
+    assert "assists" in result["checks"]["player_box"]["available_counts"]
+    teams.with_columns(assists=pl.col("assists") + 0.5).write_parquet(path)
+    with pytest.raises(ValueError, match="invalid assists dtype"):
+        audit(*args)
+
+
+def test_repeated_rows_do_not_multiply_or_invent_mismatches(tmp_path: Path) -> None:
+    args = _bundle(tmp_path)
+    for box in ("team_box", "player_box"):
+        path = args[2] / f"{box}.parquet"
+        rows = pl.read_parquet(path)
+        row = rows.head(1) if box == "team_box" else rows.filter(pl.col("assists") > 0).head(1)
+        pl.concat([rows, row]).write_parquet(path)
+        gap = audit(*args)["findings"]["player_box.assists"]
+        assert gap["mismatched_sides"] == 0
+        assert gap["unverified_sides"] == 1
+        rows.write_parquet(path)
+
+
+def test_matching_assists_cannot_exceed_team_makes(tmp_path: Path) -> None:
+    plan, schedule, release = _bundle(tmp_path)
+    metadata = json.loads(plan.read_bytes())
+    path = release / "player_box.parquet"
+    players = pl.read_parquet(path).with_columns(assists=pl.when(pl.col("did_not_play")).then(0).otherwise(100))
+    players.write_parquet(path)
+    totals = players.group_by("game_id", "team_id").agg(pl.col("assists").sum())
+    team_path = release / "team_box.parquet"
+    pl.read_parquet(team_path).drop("assists").join(totals, on=["game_id", "team_id"]).write_parquet(team_path)
+    for file in (path, team_path):
+        metadata["files"][file.stem]["sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
+    plan.write_text(json.dumps(metadata))
+    result = audit(plan, schedule, release)
+    assert set(result["findings"]) == {"team_box.assists_above_makes"}
+    assert result["findings"]["team_box.assists_above_makes"]["rows"] == 4
+
+
+@pytest.mark.parametrize("scored", [False, True])
+def test_roster_gap_invalidates_only_the_affected_side(tmp_path: Path, scored: bool) -> None:
+    args = _bundle(tmp_path, rosters=True)
+    path = args[2] / "player_box.parquet"
+    players = pl.read_parquet(path)
+    keys = ["game_id", "team_id", "athlete_id"]
+    missing = players.filter(~pl.col("did_not_play") & ((pl.col("points") > 0) == scored)).select(keys).head(1)
+    players.join(missing, on=keys, how="anti").write_parquet(path)
+    findings = audit(*args)["findings"]
+    assert findings["player_box.missing_player"]["rows"] == 1
+    assert "player_box.incomplete" not in findings
+    for key in ("points", "field_goals_made", "assists"):
+        gap = findings["player_box." + key]
+        assert gap["unverified_sides"] == 1
+        assert gap["mismatched_sides"] == 0

@@ -22,8 +22,34 @@ _SHARES = {
     "rz_touches": "rz_touch_share",
     "rz_targets": "rz_target_share",
 }
-_ROLLUP = ("rushes", "targets", "touches", "first_downs", "rz_touches", "rz_targets", "so_touches", "so_targets")
+_ROLLUP = (
+    "rushes",
+    "targets",
+    "touches",
+    "first_downs",
+    "rz_touches",
+    "rz_targets",
+    "rz_rushes",
+    "so_touches",
+    "so_targets",
+    "so_rushes",
+)
 _KEYS = ("game_id", "pos_team_id")
+_POSITION_COUNTS = (
+    *_ROLLUP,
+    "receptions",
+    "opportunities",
+    "touchdowns",
+    "fd_or_td",
+    "explosive_plays",
+    "successful_plays",
+    "air_yards_targets",
+    "rz_touchdowns",
+    "so_touchdowns",
+    "third_down_opportunities",
+    "third_down_conversions",
+)
+_POSITION_VALUES = ("rush_yards", "receiving_yards", "air_yards", "epa", "rush_epa", "target_epa")
 
 
 def _whole(value: object) -> bool:
@@ -39,8 +65,9 @@ def _equal(value: object, expected: float | None) -> bool:
 def _absent_zone(row: dict, zone: str) -> bool:
     """Only the touches column is zero-filled after a missing zone join."""
     fields = ("plays", "trips", "targets", "rushes", "touchdowns", "touchdown_rate", "points", "successes", "epa")
+    derived = ("points_per_trip", "success_rate", "epa_per_play")
     touches = row[zone + "_touches"]
-    return _whole(touches) and touches == 0 and all(row[zone + "_" + key] is None for key in fields)
+    return _whole(touches) and touches == 0 and all(row[zone + "_" + key] is None for key in fields + derived)
 
 
 def _rates(row: dict, team: bool) -> list[str]:
@@ -56,6 +83,18 @@ def _rates(row: dict, team: bool) -> list[str]:
             plays = row[zone + "_plays"]
             if not _whole(plays) or not plays:
                 issues.append(zone + "_plays")
+            for metric, rate_key, divisor in (
+                ("successes", "success_rate", plays),
+                ("epa", "epa_per_play", plays),
+                ("points", "points_per_trip", denominator),
+            ):
+                value = row[zone + "_" + metric]
+                if not _finite(value) or (
+                    metric == "successes" and (not _whole(value) or (_whole(plays) and value > plays))
+                ):
+                    issues.append(zone + "_" + metric)
+                elif _whole(divisor) and not _equal(row[zone + "_" + rate_key], value / divisor if divisor else None):
+                    issues.append(zone + "_" + rate_key)
         if not _whole(denominator) or not _whole(scores) or scores > denominator:
             issues.append(zone + "_counts")
         elif not _equal(rate, scores / denominator if denominator else None):
@@ -82,7 +121,7 @@ def _volume(row: dict, team: dict | None) -> list[str]:
     issues = []
     caught = "receptions" if team is not None else "completions"
     for key in (*_ROLLUP, caught):
-        if key in ("rz_targets", "so_targets") and team is None and row[key] is None:
+        if key.startswith(("rz_", "so_")) and team is None and row[key] is None:
             if _absent_zone(row, key[:2]):
                 continue
         if not _whole(row[key]):
@@ -113,6 +152,86 @@ def _volume(row: dict, team: dict | None) -> list[str]:
             issues.append("team_" + key)
         elif row[key] > total or not _equal(row[share], row[key] / total if total else None):
             issues.append(share)
+    return issues
+
+
+def _finite(value: object) -> bool:
+    return type(value) in (int, float) and math.isfinite(float(value))
+
+
+def _efficiency(row: dict, team: bool) -> list[str]:
+    """The offense includes standing plays that never produce a rush or target."""
+    base = "plays" if team else "opportunities"
+    n = row[base]
+    if not _whole(n) or not n:
+        return [base]
+    issues = []
+    counts = ("first_downs", "touchdowns", "explosive_plays", "successful_plays")
+    for key in counts:
+        if not _whole(row[key]) or row[key] > n:
+            issues.append(key)
+    for key in ("third_down_opportunities", "rushes", "targets"):
+        if _whole(row[key]) and row[key] > n:
+            issues.append(key)
+    rates = {"success_rate": "successful_plays", "explosive_rate": "explosive_plays"}
+    if not team:
+        rates["fd_td_rate"] = "fd_or_td"
+        fd, td, either = row["first_downs"], row["touchdowns"], row["fd_or_td"]
+        if not _whole(either) or not (_whole(fd) and _whole(td) and max(fd, td) <= either <= min(n, fd + td)):
+            issues.append("fd_or_td")
+    for rate, key in rates.items():
+        if _whole(row[key]) and not _equal(row[rate], row[key] / n):
+            issues.append(rate)
+    values = ("epa",) if team else _POSITION_VALUES
+    for key in values:
+        if not _finite(row[key]):
+            issues.append(key)
+    epa_rate = "epa_per_play" if team else "epa_per_opportunity"
+    if _finite(row["epa"]) and not _equal(row[epa_rate], row["epa"] / n):
+        issues.append(epa_rate)
+    if not team:
+        for role, field in (("rush", "rushes"), ("target", "targets")):
+            value, count = row[role + "_epa"], row[field]
+            if (
+                _whole(count)
+                and _finite(value)
+                and not _equal(row["epa_per_" + role], value / count if count else None)
+            ):
+                issues.append("epa_per_" + role)
+    if not team and _finite(row["rush_epa"]) and _finite(row["target_epa"]):
+        if not _equal(row["epa"], row["rush_epa"] + row["target_epa"]):
+            issues.append("epa_split")
+    return issues
+
+
+def _zone_volume(row: dict, team: bool) -> list[str]:
+    """Red-zone plays occur inside the scoring opportunity. A missing team join means no plays."""
+    issues = []
+    fields = ("rushes", "targets", "touches", "touchdowns")
+    prior = {field: row[field] for field in fields}
+    for zone in ("so", "rz"):
+        if team and _absent_zone(row, zone):
+            prior = dict.fromkeys(fields, 0)
+            continue
+        volume = {field: row[zone + "_" + field] for field in fields}
+        for field, value in volume.items():
+            bound = prior[field]
+            if not _whole(value) or (_whole(bound) and value > bound):
+                issues.append(zone + "_" + field)
+        rushes, touches, targets = (volume[field] for field in ("rushes", "touches", "targets"))
+        caught = row["completions" if team else "receptions"]
+        if all(_whole(n) for n in (rushes, touches, targets, caught)) and not (
+            rushes <= touches <= rushes + min(targets, caught)
+        ):
+            issues.append(zone + "_touch_balance")
+        if all(_whole(n) for n in (rushes, touches, targets)):
+            outer = (prior["rushes"], prior["touches"], prior["targets"])
+            if all(_whole(n) for n in outer):
+                receptions = touches - rushes
+                outer_receptions = outer[1] - outer[0]
+                if receptions > outer_receptions or targets - receptions > outer[2] - outer_receptions:
+                    issues.append(zone + "_reception_balance")
+        prior = volume
     return issues
 
 
@@ -149,9 +268,16 @@ def audit(season: int, team: pl.DataFrame, player: pl.DataFrame, position_group:
     groups = _index(position_group, season, "position_group")
     findings = []
     sides = Counter(k[0] for k in teams)
+    weeks: dict[int, set[int]] = defaultdict(set)
+    for (gid, _), team_row in teams.items():
+        if _whole(team_row["week"]):
+            weeks[gid].add(team_row["week"])
     for gid, n in sides.items():
+        if len(weeks[gid]) > 1:
+            findings.append({"level": "team", "key": [gid], "issues": ["week_conflict"]})
         if n != 2:
             findings.append({"level": "team", "key": [gid], "issues": ["game_sides"], "sides": n})
+    owners = Counter((k[0], k[2]) for k in players if isinstance(k[2], int))
     assigned: dict[tuple, Counter] = defaultdict(Counter)
     totals: dict[tuple, Counter] = defaultdict(Counter)
     for level, rows in (("team", teams), ("player", players), ("position_group", groups)):
@@ -161,31 +287,56 @@ def audit(season: int, team: pl.DataFrame, player: pl.DataFrame, position_group:
                 findings.append({"level": level, "key": key, "issues": ["missing_team"]})
                 continue
             errors = _rates(row, level == "team") + _volume(row, None if level == "team" else parent)
-            if level == "player" and row["player_id"] is None:
-                errors.append("unresolved_player_id")
+            errors += _zone_volume(row, level == "team") + _efficiency(row, level == "team")
+            label = row["pos_team"]
+            if not isinstance(label, str) or not label.strip() or label != parent["pos_team"]:
+                errors.append("pos_team")
+            if level == "player":
+                if row["player_id"] is None:
+                    errors.append("unresolved_player_id")
+                elif owners[key[0], key[2]] > 1:
+                    errors.append("player_on_both_sides")
+                if not isinstance(row["position_group"], str) or not row["position_group"].strip():
+                    errors.append("missing_position_group")
             if not _whole(row["week"]) or row["week"] != parent["week"]:
                 errors.append("week")
             if errors:
-                findings.append({"level": level, "key": key, "issues": errors})
+                findings.append({"level": level, "key": key, "issues": list(dict.fromkeys(errors))})
             if level == "player":
                 counts = {field: row[field] for field in _ROLLUP if _whole(row[field])}
                 totals[key[:2]].update(counts)
                 group = row["position_group"]
                 if row["player_id"] is not None and isinstance(group, str) and group.strip():
-                    assigned[(*key[:2], group.strip())].update(counts)
+                    parts = assigned[(*key[:2], group.strip())]
+                    parts.update({field: row[field] for field in _POSITION_COUNTS if _whole(row[field])})
+                    parts.update({field: row[field] for field in _POSITION_VALUES if _finite(row[field])})
     for key in sorted(groups.keys() | assigned.keys()):
         if key not in groups or key not in assigned:
             fields = ["missing_group" if key not in groups else "missing_players"]
         else:
-            fields = [f for f in _ROLLUP if groups[key][f] != assigned[key][f]]
+            fields = [f for f in _POSITION_COUNTS if groups[key][f] != assigned[key][f]]
+            fields.extend(f for f in _POSITION_VALUES if not _equal(groups[key][f], assigned[key][f]))
         if fields:
             findings.append({"level": "position_totals", "key": key, "issues": fields})
     for key, row in teams.items():
-        gap = {k: row[k] - totals[key][k] for k in _ROLLUP if _whole(row[k]) and row[k] != totals[key][k]}
+        counts = totals.get(key, Counter())
+        gap = {}
+        for field in _ROLLUP:
+            total = row[field]
+            if total is None and field.startswith(("rz_", "so_")) and _absent_zone(row, field[:2]):
+                total = 0
+            if _whole(total) and total != counts[field]:
+                gap[field] = total - counts[field]
         if gap or key not in totals:
             kind = "overcount" if any(n < 0 for n in gap.values()) else "unassigned"
             findings.append({"level": "team_totals", "key": key, "issues": [kind], "team_minus_players": gap})
-    return {"season": season, "games": len(sides), "players": len(players), "findings": findings}
+    return {
+        "season": season,
+        "games": len(sides),
+        "players": len(players),
+        "affected_game_ids": sorted({item["key"][0] for item in findings}),
+        "findings": findings,
+    }
 
 
 def main() -> int:

@@ -132,3 +132,110 @@ def test_team_scoring_opportunity_touches_have_bounds(frames, bad):
     team = frames["team"].row(0, named=True)
     team["so_touches"] = bad
     assert any(error in usage._volume(team, None) for error in ("so_touches", "so_volume"))
+
+
+def test_affected_game_ids_include_orphan_partitions_and_week_conflicts(frames) -> None:
+    team = frames["team"]
+    frames["team"] = team.filter(game_id=401934095).with_columns(
+        week=pl.when(pl.col("pos_team_id") == 108).then(13).otherwise(12)
+    )
+    frames["player"] = frames["player"].with_columns(game_id=pl.lit(401934096))
+    report = usage.audit(2026, **frames)
+    assert report["games"] == 1
+    assert report["affected_game_ids"] == [401934095, 401934096]
+    assert any(f["key"] == [401934095] and "week_conflict" in f["issues"] for f in report["findings"])
+    missing = [f for f in report["findings"] if "missing_team" in f["issues"]]
+    assert len(missing) == 3 and all(f["key"][0] == 401934096 for f in missing)
+
+
+def test_cross_team_player_identity_and_missing_group_are_localized(frames) -> None:
+    players = frames["player"]
+    crossed = players.head(1).with_columns(pos_team_id=pl.lit(2405), position_group=pl.lit(" "))
+    frames["player"] = pl.concat([players, crossed], how="vertical_relaxed")
+    findings = usage.audit(2026, **frames)["findings"]
+    conflicts = [f for f in findings if "player_on_both_sides" in f["issues"]]
+    assert {r["key"] for r in conflicts} == {(401934095, 108, 5174080), (401934095, 2405, 5174080)}
+    other = next(f for f in conflicts if f["key"][1] == 2405)
+    assert {"missing_position_group", "pos_team"}.issubset(other["issues"])
+
+
+@pytest.mark.parametrize(
+    ("field", "delta"),
+    [
+        ("third_down_conversions", 1),
+        ("touchdowns", 1),
+        ("explosive_plays", 1),
+        ("successful_plays", 1),
+        ("rush_yards", -1.0),
+        ("rush_epa", 0.5),
+        ("air_yards", -2.0),
+    ],
+)
+def test_position_totals_compare_more_than_the_opportunity_count(frames, field, delta) -> None:
+    qb = frames["player"].filter(position_group="QB").drop("player_name", "player_id")
+    frames["position_group"] = qb
+    before = usage.audit(2026, **frames)["findings"]
+    key = (401934095, 108, "QB")
+    assert not any(f["level"] == "position_totals" and f["key"] == key for f in before)
+    frames["position_group"] = qb.with_columns((pl.col(field) + delta).alias(field))
+    after = usage.audit(2026, **frames)["findings"]
+    finding = next(f for f in after if f["level"] == "position_totals" and f["key"] == key)
+    assert finding["issues"] == [field]
+
+
+@pytest.mark.parametrize(
+    ("level", "field", "value", "issue"),
+    [
+        ("team", "so_rushes", None, "so_rushes"),
+        ("team", "rz_rushes", 16, "rz_rushes"),
+        ("player", "so_targets", 0, "rz_targets"),
+        ("player", "rz_rushes", 1, "rz_touch_balance"),
+        ("position_group", "rz_touches", 0, "rz_touch_balance"),
+        ("team", "plays", 0, "plays"),
+        ("team", "success_rate", float("nan"), "success_rate"),
+        ("team", "explosive_rate", 2.0, "explosive_rate"),
+        ("player", "fd_or_td", 1, "fd_or_td"),
+        ("player", "epa_per_opportunity", None, "epa_per_opportunity"),
+        ("position_group", "epa", float("inf"), "epa"),
+        ("position_group", "target_epa", 1.0, "epa_split"),
+    ],
+)
+def test_zone_and_efficiency_issues_in_a_partial_release(frames, level, field, value, issue) -> None:
+    frames[level] = frames[level].with_columns(pl.lit(value).alias(field))
+    report = usage.audit(2026, **frames)
+    rows = [f for f in report["findings"] if f["level"] == level and f["key"][:2] == (401934095, 108)]
+    assert any(issue in f["issues"] for f in rows)
+    json.dumps(report, allow_nan=False)
+
+
+def test_absent_team_zone_cannot_hide_an_assigned_target(frames) -> None:
+    team = frames["team"]
+    frames["team"] = team.with_columns(
+        pl.lit(0 if col.endswith("_touches") else None, dtype=team.schema[col]).alias(col)
+        for col in team.columns
+        if col.startswith(("so_", "rz_"))
+    )
+    report = usage.audit(2026, **frames)
+    totals = next(f for f in report["findings"] if f["level"] == "team_totals" and f["key"] == (401934095, 108))
+    assert totals["issues"] == ["overcount"]
+    assert totals["team_minus_players"]["so_targets"] == -1
+    assert totals["team_minus_players"]["rz_rushes"] == -4
+
+
+def test_present_zone_rates_and_nested_catches(frames):
+    team = frames["team"].filter(pos_team_id=108).row(0, named=True)
+    for key in ("rz_success_rate", "rz_epa_per_play", "rz_points_per_trip"):
+        assert key in usage._rates({**team, key: float("nan")}, True)
+    team.update(so_rushes=4, so_touches=4, so_targets=3, rz_rushes=1, rz_touches=2, rz_targets=1)
+    assert "rz_reception_balance" in usage._zone_volume(team, True)
+    player = frames["player"].row(0, named=True)
+    for key in ("epa_per_rush", "epa_per_target"):
+        assert key in usage._efficiency({**player, key: float("nan")}, False)
+
+
+def test_scoring_opportunity_misses_cannot_exceed_game_misses(frames) -> None:
+    team = frames["team"].filter(pos_team_id=108).row(0, named=True)
+    team.update(targets=10, completions=9, touches=team["rushes"] + 9, so_targets=2, so_touches=team["so_rushes"])
+    assert "so_reception_balance" in usage._zone_volume(team, True)
+    team["so_touches"] += 1
+    assert "so_reception_balance" not in usage._zone_volume(team, True)
