@@ -7,7 +7,7 @@ import pytest
 from polars.testing import assert_frame_equal
 
 from sportsdataverse.cfb.cfb_adjusted_epa import _REQUIRED_COLUMNS, _prepare
-from sportsdataverse.cfb.cfb_advanced_stats import _team_season_raw
+from sportsdataverse.cfb.cfb_advanced_stats import _adjusted, _team_season_raw
 from sportsdataverse.cfb.cfb_alt_scramble_labels import add_alt_scramble_labels
 from sportsdataverse.cfb.cfb_player_stats import espn_cfb_player_stats
 from sportsdataverse.cfb.cfb_ratings import _prepare_rating_plays
@@ -49,6 +49,31 @@ def test_unknown_epa_still_counts_as_a_play():
     assert stats["plays"].sum() == plays.height
     for field in ("off_epa_play", "off_epa_success_rate", "def_epa_play"):
         assert stats[field].null_count() == stats.height
+
+
+@pytest.mark.parametrize("missing", [None, float("nan"), float("inf")])
+def test_adjusted_epa_uses_only_observed_plays_without_changing_other_metrics(missing):
+    plays = (
+        pl.read_parquet(GAME)
+        .filter(pl.col("scrimmage_play") & pl.col("EPA").is_finite())
+        .select(
+            season=pl.lit(2025),
+            team_id="pos_team_id",
+            opp_team_id="def_pos_team_id",
+            epa="EPA",
+            success="EPA_success",
+            explosive="EPA_explosive",
+            havoc="sack",
+        )
+        .drop_nulls(["team_id", "opp_team_id"])
+    )
+    assert plays.height > 2
+    partial = plays.with_columns(epa=pl.when(pl.int_range(pl.len()) > 0).then("epa").otherwise(missing))
+    actual = _adjusted(partial, None).sort("team_id")
+    epa = ["adj_off_epa_play", "adj_def_epa_play"]
+    observed = _adjusted(plays.slice(1), None).sort("team_id")
+    assert_frame_equal(actual.select("team_id", *epa), observed.select("team_id", *epa))
+    assert_frame_equal(actual.drop(epa), _adjusted(plays, None).sort("team_id").drop(epa))
 
 
 def test_truncated_play_descriptions_do_not_confirm_a_rush():
@@ -126,4 +151,18 @@ def test_absent_drive_ids_preserve_plays_without_claiming_trips():
     result = _drive_summary(plays, red_zone=True)
     assert result["plays"] == plays.height
     assert result["trips"] == result["td_trips"] == result["fg_trips"] == 0
+    assert result["points_per_trip"] is None
+
+
+@pytest.mark.parametrize("flag", ["rz_play", "scoring_opp"])
+def test_missing_scoring_drive_keeps_points_without_inflating_the_rate(flag):
+    plays = pl.read_parquet(GAME).filter(
+        pl.col("scrimmage_play") & (pl.col("period") == 3) & (pl.col("pos_team") == 238) & pl.col(flag)
+    )
+    scoring_drive = plays.filter(pl.col("pos_score_pts") > 0)["drive.id"].unique().item()
+    partial = plays.with_columns(pl.when(pl.col("drive.id") != scoring_drive).then("drive.id").alias("drive.id"))
+    result = _drive_summary(partial, red_zone=flag == "rz_play")
+    assert result["plays"] == plays.height
+    assert result["points"] == 7
+    assert result["trips"] == 1
     assert result["points_per_trip"] is None

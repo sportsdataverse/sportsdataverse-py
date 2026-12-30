@@ -101,7 +101,10 @@ def _adjusted(long: pl.DataFrame, config: AdjustConfig | None) -> pl.DataFrame:
     for (season,), season_long in long.group_by(["season"], maintain_order=True):
         out: pl.DataFrame | None = None
         for value_col, stem in _ADJUSTED_METRICS.items():
-            adj = opponent_adjust(season_long, value_col=value_col, config=config)
+            # Match the raw EPA sample before opponent_adjust fills missing values with zero.
+            # Other metrics still have observations on plays without an EPA estimate.
+            sample = season_long.filter(pl.col("epa").is_finite()) if value_col == "epa" else season_long
+            adj = opponent_adjust(sample, value_col=value_col, config=config)
             if stem == "havoc":
                 renames = {
                     "adj_off": "adj_off_havoc_allowed",
