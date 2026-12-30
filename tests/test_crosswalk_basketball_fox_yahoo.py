@@ -110,7 +110,10 @@ def test_fox_scoreboard_games_reads_the_division_i_segment(fox_calls: List[tuple
 def test_fox_games_match_on_teams_in_either_order(fox_calls: List[tuple]) -> None:
     games = fy.fox_scoreboard_games("mbb", [THANKSGIVING])
     fox_to_espn = fy.fox_team_map(_teams(), games, FOX_DISPLAY_ALIAS)
-    out = fy.attach_fox_games(_schedule(), games, fox_to_espn)
+    schedule = _schedule()
+    sides = ["espn_game_id", "home_espn_team_id", "away_espn_team_id"]
+    out = fy.attach_fox_games(schedule, games, fox_to_espn)
+    assert out.select(sides).sort("espn_game_id").equals(schedule.select(sides).sort("espn_game_id"))
     assert out.columns == MBB_SCHEDULE_COLUMNS
     fox = _by_game(out, "fox_game_id")
     # ESPN's home is Arkansas; Fox's is Duke (neutral site, Chicago).
@@ -336,7 +339,10 @@ def test_yahoo_game_ids_take_yahoos_home_side(yahoo: List[Dict[str, Any]]) -> No
         "season": "2025",
         "return_parsed": False,
     }
-    out = fy.assign_yahoo_game_ids("mbb", _schedule(), team, known)
+    schedule = _schedule()
+    sides = ["espn_game_id", "home_espn_team_id", "away_espn_team_id"]
+    out = fy.assign_yahoo_game_ids("mbb", schedule, team, known)
+    assert out.select(sides).sort("espn_game_id").equals(schedule.select(sides).sort("espn_game_id"))
     ids = _by_game(out, "yahoo_game_id")
     assert ids["401817234"] == "ncaab.g.202511270173"  # Duke (Yahoo's home), not Arkansas
     assert ids["401812276"] == "ncaab.g.202511270421"  # Northwestern at home, not neutral

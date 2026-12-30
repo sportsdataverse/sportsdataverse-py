@@ -278,7 +278,7 @@ def _override_diff(field: dict[str, float | None] | None) -> float:
     if old_value is None:
         return 0.0
     val = field.get("value")
-    return (val if val else 0.0) - old_value
+    return (val or 0.0) - old_value
 
 
 def _nullish(field: Any, attr: str, default: float) -> float:
@@ -407,20 +407,20 @@ def build_productivity(
 
 def _offensive_stat_reader(stat_set: LineupStatSet, override_adjusted: bool) -> Callable[[str], float]:
     """Resolve the optional override projection once, leaving the raw lineup intact."""
-    overrides: dict[str, dict[str, float]] = _build_off_overrides(stat_set) if override_adjusted else {}
+    return _stat_reader(stat_set, _build_off_overrides(stat_set) if override_adjusted else {})
+
+
+def _stat_reader(stat_set: LineupStatSet, overrides: dict[str, dict[str, float]]) -> Callable[[str], float]:
+    """RatingUtils.ts:423-429,1270-1274. Prefer the override, including zero, before the raw value."""
 
     def stat_get(key: str) -> float:
-        """Port of the ``buildORtg``-local ``statGet`` closure
-        (``RatingUtils.ts:423-429``): prefer the override projection, fall
-        back to the raw stat-set field, then ``|| 0``.
-        """
         override_field = overrides.get(key)
         if override_field is not None:
             raw = override_field.get("value")
         else:
             field = stat_set.get(key)
             raw = field.get("value") if isinstance(field, dict) else None
-        return raw if raw else 0.0
+        return raw or 0.0
 
     return stat_get
 
@@ -782,20 +782,7 @@ class _DefensiveBox(NamedTuple):
 
 
 def _defensive_box(stat_set: LineupStatSet, override_adjusted: bool) -> _DefensiveBox:
-    overrides: dict[str, dict[str, float]] = _build_def_overrides(stat_set) if override_adjusted else {}
-
-    def stat_get(key: str) -> float:
-        """Port of the ``buildDRtg``-local ``statGet`` closure
-        (``RatingUtils.ts:1270-1274``): prefer the override projection,
-        fall back to the raw stat-set field, then ``|| 0``.
-        """
-        override_field = overrides.get(key)
-        if override_field is not None:
-            raw = override_field.get("value")
-        else:
-            field = stat_set.get(key)
-            raw = field.get("value") if isinstance(field, dict) else None
-        return raw if raw else 0.0
+    stat_get = _stat_reader(stat_set, _build_def_overrides(stat_set) if override_adjusted else {})
 
     opponent_fga = _num(stat_set, "oppo_total_def_fga", 0.0)
     opponent_orb = _num(stat_set, "oppo_total_def_orb", 0.0)

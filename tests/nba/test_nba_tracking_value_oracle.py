@@ -84,6 +84,18 @@ def test_ast_oe_rank_sanity_and_sum_to_zero():
     assert elite.issubset(top_ids), elite - top_ids
 
 
+def test_zero_drive_players_do_not_enter_rim_pressure_baseline():
+    import numpy as np
+
+    raw = _load_fixture("leaguedashptstats_drives_2324.json")
+    out = nba_tracking_drive_value(2024, _get_fn=lambda **kw: raw, by_position=False)
+    idle = out.filter(pl.col("drives") == 0)
+    assert idle["rim_pressure"].null_count() == idle.height == 14
+    active = out.filter(pl.col("drives") > 0)
+    rate = active["drive_fta"].to_numpy() / active["drives"].to_numpy()
+    np.testing.assert_allclose(active["rim_pressure"].to_numpy(), (rate - rate.mean()) / rate.std(ddof=1), atol=1e-12)
+
+
 def test_drive_pts_oe_rank_sanity_and_sum_to_zero():
     raw = _load_fixture("leaguedashptstats_drives_2324.json")
     positions = _load_positions()

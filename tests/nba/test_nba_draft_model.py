@@ -92,6 +92,7 @@ def test_pre_draft_features_replay_matches_capture(draft_2019, replay_sources) -
     got = out.select("player_id", *cols).sort("player_id")
     exp = expected.select("player_id", *cols).sort("player_id")
     assert got.schema == exp.schema
+    assert got["player_id"].drop_nulls().n_unique() == got.height == 60
     assert got.equals(exp, null_equal=True)
     # match counts as captured: 52 college links (all with box BPM, 51 with RAPM), 4 EuroLeague/EuroCup links
     assert out["college_espn_id"].is_not_null().sum() == 52
