@@ -30,6 +30,9 @@ _REBOUNDS = ("offensive_rebounds", "defensive_rebounds", "rebounds")
 _LOWER_BOUND = (*_REBOUNDS, "turnovers")
 _COUNTS = (*_SHOOTING, "assists", "steals", "blocks", *_LOWER_BOUND)
 _BOX_CONTEXT = ("team_uid", "team_winner", "team_home_away", "home_away", "opponent_team_id", "opponent_team_score")
+_CLOCK_FLOATS = ("clock_seconds", "start_period_seconds_remaining", "start_quarter_seconds_remaining")
+_CLOCK_TEXT = ("clock_display_value", "time")
+_CLOCK = ("period_number", "clock_minutes", *_CLOCK_TEXT, *_CLOCK_FLOATS)
 _COLUMNS = {
     "pbp": [*_SIDE, "game_play_number", "id", "home_team_id", "away_team_id", "home_score", "away_score"],
     "team_box": [*_SIDE, "team_score", "team_uid"],
@@ -87,7 +90,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     with path.open("rb") as source:
         if "game_play_number" in cols:
             schema = pl.read_parquet_schema(source)
-            cols = [*cols, *(key for key in ("scoring_play", "score_value") if key in schema)]
+            cols = [*cols, *(key for key in ("scoring_play", "score_value", *_CLOCK) if key in schema)]
             source.seek(0)
         if box:
             schema = pl.read_parquet_schema(source)
@@ -103,7 +106,9 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     for key, dtype in df.schema.items():
         if key in _BOX_CONTEXT and dtype == pl.Null:
             continue
-        if key in ("team_uid", "team_home_away", "home_away"):
+        if key in _CLOCK_FLOATS and dtype.is_float():
+            continue
+        if key in ("team_uid", "team_home_away", "home_away", *_CLOCK_TEXT):
             if dtype != pl.String:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
@@ -125,6 +130,8 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
         .exclude(
             "status_type_completed",
             "scoring_play",
+            *_CLOCK_FLOATS,
+            *_CLOCK_TEXT,
             "team_uid",
             "team_home_away",
             "home_away",
@@ -489,6 +496,45 @@ def _compare(games: pl.DataFrame, data: dict[str, pl.DataFrame], league: str) ->
     return findings
 
 
+def _check_play_clocks(findings: dict, plays: pl.DataFrame, league: str, year: int) -> list[str]:
+    """Use display time as the witness for derived clocks, including pro tenths."""
+    remaining = "start_period_seconds_remaining" if league == "mbb" else "start_quarter_seconds_remaining"
+    fields = ("period_number", "clock_minutes", "clock_seconds", "time", remaining)
+    if "clock_display_value" not in plays:
+        return ["clock_display_value", *fields]
+
+    def parse(key: str) -> tuple[pl.Expr, pl.Expr]:
+        # ESPN also emits unpadded tenths like 0:0.9.
+        pattern = r"^([0-9]{1,2}):([0-5]?[0-9](?:\.[0-9]+)?)$"
+        raw = pl.col(key).str
+        return raw.extract(pattern, 1).cast(pl.Int64), raw.extract(pattern, 2).cast(pl.Float64)
+
+    m, s = parse("clock_display_value")
+    plays = plays.with_columns(_m=m, _s=s)
+    minutes, seconds = pl.col("_m"), pl.col("_s")
+    total = minutes * 60 + seconds
+    valid = total.is_not_null() & (seconds < 60)
+    _flag(findings, "pbp.clock_format", plays.filter(~valid))
+    if "period_number" in plays:
+        period = pl.col("period_number")
+        # ESPN labels college seasons by end year. The women's feeds
+        # retain half numbers and a twenty-minute clock in older releases.
+        halves = league == "mbb" or (league == "wbb" and year < 2016) or (league == "wnba" and year < 2006)
+        periods, length = (2, 1200) if halves else (4, 720 if league == "nba" else 600)
+        cap = pl.when(period <= periods).then(length).otherwise(300)
+        _flag(findings, "pbp.clock_bounds", plays.filter((period.fill_null(0) <= 0) | (valid & (total > cap))))
+    for key, expected in (("clock_minutes", minutes), ("clock_seconds", seconds), ("time", total), (remaining, total)):
+        if key not in plays:
+            continue
+        if key == "time":
+            mins, secs = parse(key)
+            observed = mins * 60 + secs
+        else:
+            observed = pl.col(key)
+        _flag(findings, "pbp.clock_" + key.removeprefix("clock_"), plays.filter(valid & observed.ne_missing(expected)))
+    return [key for key in fields if key not in plays]
+
+
 def _score_credits(games: pl.DataFrame, plays: pl.DataFrame) -> dict:
     """Keep provider scoring annotations separate from final score agreement.
 
@@ -719,6 +765,7 @@ def audit(
         if _digest(plays) != checks["pbp"]["sha256"]:
             raise ValueError("plays changed during probability checks")
     findings.update(_compare(games, data, plan["league"]))
+    skipped_clocks = _check_play_clocks(findings, data["pbp"], plan["league"], year)
     return dict(
         status="review" if findings else "clean",
         league=plan["league"],
@@ -726,6 +773,7 @@ def audit(
         schedule_sha256=schedule_hash,
         finals=games.height,
         skipped_comparisons=[key for key in _COUNTS if key not in data["team_box"] or key not in data["player_box"]],
+        skipped_clock_checks=skipped_clocks,
         checks=checks,
         findings=findings,
         score_transitions=_score_transitions(data["pbp"]),
