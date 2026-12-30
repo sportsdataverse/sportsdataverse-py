@@ -18,7 +18,13 @@ from typing import Any
 
 import polars as pl
 
-from tools.validation.release_check import finding_changes, read_input, reconcile_inputs
+from tools.validation.release_check import (
+    coverage_controls,
+    coverage_tables,
+    finding_changes,
+    read_input,
+    reconcile_inputs,
+)
 
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -75,7 +81,7 @@ def _verify_sources(folder: Path, inputs: dict) -> dict[str, pl.DataFrame]:
         seen.append(path)
         frames[name], meta = read_input(path)
         for field in ("sha256", "rows", "schema"):
-            if meta[field] != inputs[name][field]:
+            if meta.get(field) != inputs[name][field]:
                 raise ValueError(f"{name} {field} differs from source")
     return frames
 
@@ -180,6 +186,9 @@ def _receipt(
             required.add("readback.parquet")
         if not isinstance(outputs, dict) or set(outputs) != actual or not required <= actual:
             raise ValueError("incomplete evidence inventory")
+        control_tables = coverage_tables(sources, data["level"] == "player") if sources is not None else {}
+        if sources is not None and actual - required != control_tables.keys():
+            raise ValueError("incorrect coverage evidence inventory")
         if actual - required:
             issues.append("additional control evidence")
         sides = {"candidate", "baseline"} | ({"readback"} if "readback" in inputs else set())
@@ -194,6 +203,11 @@ def _receipt(
             raw = path.read_bytes()
             if hashlib.sha256(raw).hexdigest() != outputs[name]:
                 raise ValueError(f"changed evidence: {name}")
+            if name in control_tables:
+                supplied = pl.read_parquet(io.BytesIO(raw))
+                original = control_tables[name]
+                if supplied.schema != original.schema or not supplied.equals(original):
+                    raise ValueError(f"changed coverage evidence: {name}")
             if name == "finding-changes.parquet":
                 details["changes"] = pl.read_parquet(io.BytesIO(raw))
             if path.stem in sides:
@@ -220,6 +234,20 @@ def _receipt(
                     actual_rows.sort(columns)
                 ):
                     raise ValueError(f"stale findings for {role}")
+            controls = coverage_controls(
+                inputs["candidate"]["schema"] != inputs["baseline"]["schema"],
+                "readback" in inputs and inputs["candidate"]["sha256"] != inputs["readback"]["sha256"],
+                control_tables,
+            )
+            if data["controls"] != controls:
+                raise ValueError("receipt controls disagree with replay")
+            status = (
+                "review"
+                if controls or replay["candidate"].height or ("readback" in replay and replay["readback"].height)
+                else "clean"
+            )
+            if data["status"] != status:
+                raise ValueError("receipt status disagrees with replay")
         # Counts can agree after a finding moves to another team or player.
         # Rebuild the full multiset, including null keys and repeated findings.
         expected = finding_changes(details)

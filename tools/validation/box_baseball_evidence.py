@@ -140,8 +140,8 @@ def _run_evidence(side: pl.DataFrame, credit: dict, flags: list[str]) -> dict:
                 problems.append(f"invalid_{key}")
             else:
                 totals[key] += value
-        if "invalid_r" not in problems:
-            if "invalid_rbi" not in problems and rbi > runs:
+        if type(runs) is int and 0 <= runs <= 4:
+            if type(rbi) is int and 0 <= rbi <= 4 and rbi > runs:
                 problems.append("rbi_exceed_runs")
             if row.get("is_scoring_play") is not (runs > 0):
                 problems.append("scoring_flag")
