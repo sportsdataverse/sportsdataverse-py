@@ -42,6 +42,6 @@ from sportsdataverse.mbb.mbb_ncaa_roster_parser import (
 )
 
 __all__ = [
-    "parse_roster",
     "get_unified_ncaa_id",
+    "parse_roster",
 ]
