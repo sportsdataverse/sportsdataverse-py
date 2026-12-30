@@ -218,5 +218,14 @@ def parse_golf_scoreboard(
 
     Returns:
         A frame with :data:`GOLF_LEADERBOARD_SCHEMA` columns, one row per player per event.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import espn_golf_scoreboard
+            from sportsdataverse.golf.golf_espn_parsers import parse_golf_scoreboard
+
+            df = parse_golf_scoreboard(espn_golf_scoreboard(league="pga", dates="20240115", return_parsed=False))
+            print(df.shape)
     """
     return parse_golf_leaderboard(payload, return_as_pandas=return_as_pandas)

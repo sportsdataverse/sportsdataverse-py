@@ -116,7 +116,7 @@ def pff_api_ref_leagues(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_ref_leagues
+            from sportsdataverse.nfl.pff_api import pff_api_ref_leagues
             pff_api_ref_leagues()
 
         See Also:
@@ -178,7 +178,7 @@ def pff_api_ref_games(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_ref_games
+            from sportsdataverse.nfl.pff_api import pff_api_ref_games
             pff_api_ref_games(league='nfl', season=2022, week=1)
 
         See Also:
@@ -243,7 +243,7 @@ def pff_api_ref_players(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_ref_players
+            from sportsdataverse.nfl.pff_api import pff_api_ref_players
             pff_api_ref_players(league='nfl', name='burrow')
 
         See Also:
@@ -309,7 +309,7 @@ def pff_api_team_list(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_list
+            from sportsdataverse.nfl.pff_api import pff_api_team_list
             pff_api_team_list(league='nfl', season=2022)
 
         See Also:
@@ -376,7 +376,7 @@ def pff_api_team_overview(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_overview
+            from sportsdataverse.nfl.pff_api import pff_api_team_overview
             pff_api_team_overview(league='nfl', season=2022)
 
         See Also:
@@ -443,7 +443,7 @@ def pff_api_team_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_summary
+            from sportsdataverse.nfl.pff_api import pff_api_team_summary
             pff_api_team_summary(franchise_id=7, league='nfl', season=2022)
 
         See Also:
@@ -510,7 +510,7 @@ def pff_api_player_seasons(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_seasons
+            from sportsdataverse.nfl.pff_api import pff_api_player_seasons
             pff_api_player_seasons(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -577,7 +577,7 @@ def pff_api_player_snaps_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_snaps_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_snaps_summary
             pff_api_player_snaps_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -644,7 +644,7 @@ def pff_api_player_position_pivot(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_position_pivot
+            from sportsdataverse.nfl.pff_api import pff_api_player_position_pivot
             pff_api_player_position_pivot(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -713,7 +713,7 @@ def pff_api_player_offense_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_offense_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_offense_summary
             pff_api_player_offense_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -783,7 +783,7 @@ def pff_api_player_offense_blocking(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_offense_blocking
+            from sportsdataverse.nfl.pff_api import pff_api_player_offense_blocking
             pff_api_player_offense_blocking(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -853,7 +853,7 @@ def pff_api_player_offense_pass_blocking(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_offense_pass_blocking
+            from sportsdataverse.nfl.pff_api import pff_api_player_offense_pass_blocking
             pff_api_player_offense_pass_blocking(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -923,7 +923,7 @@ def pff_api_player_offense_run_blocking(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_offense_run_blocking
+            from sportsdataverse.nfl.pff_api import pff_api_player_offense_run_blocking
             pff_api_player_offense_run_blocking(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -993,7 +993,7 @@ def pff_api_player_passing_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_passing_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_passing_summary
             pff_api_player_passing_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1063,7 +1063,7 @@ def pff_api_player_passing_concept(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_passing_concept
+            from sportsdataverse.nfl.pff_api import pff_api_player_passing_concept
             pff_api_player_passing_concept(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1133,7 +1133,7 @@ def pff_api_player_passing_depth(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_passing_depth
+            from sportsdataverse.nfl.pff_api import pff_api_player_passing_depth
             pff_api_player_passing_depth(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1203,7 +1203,7 @@ def pff_api_player_passing_pressure(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_passing_pressure
+            from sportsdataverse.nfl.pff_api import pff_api_player_passing_pressure
             pff_api_player_passing_pressure(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1273,7 +1273,7 @@ def pff_api_player_rushing_direction(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_rushing_direction
+            from sportsdataverse.nfl.pff_api import pff_api_player_rushing_direction
             pff_api_player_rushing_direction(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1343,7 +1343,7 @@ def pff_api_player_rushing_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_rushing_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_rushing_summary
             pff_api_player_rushing_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1413,7 +1413,7 @@ def pff_api_player_receiving_depth(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_receiving_depth
+            from sportsdataverse.nfl.pff_api import pff_api_player_receiving_depth
             pff_api_player_receiving_depth(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1483,7 +1483,7 @@ def pff_api_player_receiving_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_receiving_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_receiving_summary
             pff_api_player_receiving_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1553,7 +1553,7 @@ def pff_api_player_defense_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_defense_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_defense_summary
             pff_api_player_defense_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1623,7 +1623,7 @@ def pff_api_player_field_goal_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_field_goal_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_field_goal_summary
             pff_api_player_field_goal_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1693,7 +1693,7 @@ def pff_api_player_kickoff_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_kickoff_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_kickoff_summary
             pff_api_player_kickoff_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1763,7 +1763,7 @@ def pff_api_player_punting_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_punting_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_punting_summary
             pff_api_player_punting_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1833,7 +1833,7 @@ def pff_api_player_return_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_return_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_return_summary
             pff_api_player_return_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1903,7 +1903,7 @@ def pff_api_player_special_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_player_special_summary
+            from sportsdataverse.nfl.pff_api import pff_api_player_special_summary
             pff_api_player_special_summary(league='nfl', player_id=28022, season=2022)
 
         See Also:
@@ -1975,7 +1975,7 @@ def pff_api_facet_offense_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_offense_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_offense_summary
             pff_api_facet_offense_summary(league='nfl', season='2022')
 
         See Also:
@@ -2048,7 +2048,7 @@ def pff_api_facet_offense_blocking(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_offense_blocking
+            from sportsdataverse.nfl.pff_api import pff_api_facet_offense_blocking
             pff_api_facet_offense_blocking(league='nfl', season='2022')
 
         See Also:
@@ -2121,7 +2121,7 @@ def pff_api_facet_offense_pass_blocking(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_offense_pass_blocking
+            from sportsdataverse.nfl.pff_api import pff_api_facet_offense_pass_blocking
             pff_api_facet_offense_pass_blocking(league='nfl', season='2022')
 
         See Also:
@@ -2194,7 +2194,7 @@ def pff_api_facet_offense_run_blocking(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_offense_run_blocking
+            from sportsdataverse.nfl.pff_api import pff_api_facet_offense_run_blocking
             pff_api_facet_offense_run_blocking(league='nfl', season='2022')
 
         See Also:
@@ -2267,7 +2267,7 @@ def pff_api_facet_passing_allowed_pressure(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_passing_allowed_pressure
+            from sportsdataverse.nfl.pff_api import pff_api_facet_passing_allowed_pressure
             pff_api_facet_passing_allowed_pressure(league='nfl', season='2022')
 
         See Also:
@@ -2340,7 +2340,7 @@ def pff_api_facet_passing_concept(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_passing_concept
+            from sportsdataverse.nfl.pff_api import pff_api_facet_passing_concept
             pff_api_facet_passing_concept(league='nfl', season='2022')
 
         See Also:
@@ -2413,7 +2413,7 @@ def pff_api_facet_passing_depth(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_passing_depth
+            from sportsdataverse.nfl.pff_api import pff_api_facet_passing_depth
             pff_api_facet_passing_depth(league='nfl', season='2022')
 
         See Also:
@@ -2486,7 +2486,7 @@ def pff_api_facet_passing_detail(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_passing_detail
+            from sportsdataverse.nfl.pff_api import pff_api_facet_passing_detail
             pff_api_facet_passing_detail(league='nfl', season='2022')
 
         See Also:
@@ -2559,7 +2559,7 @@ def pff_api_facet_passing_pressure(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_passing_pressure
+            from sportsdataverse.nfl.pff_api import pff_api_facet_passing_pressure
             pff_api_facet_passing_pressure(league='nfl', season='2022')
 
         See Also:
@@ -2632,7 +2632,7 @@ def pff_api_facet_passing_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_passing_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_passing_summary
             pff_api_facet_passing_summary(league='nfl', season='2022')
 
         See Also:
@@ -2705,7 +2705,7 @@ def pff_api_facet_receiving_concept(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_receiving_concept
+            from sportsdataverse.nfl.pff_api import pff_api_facet_receiving_concept
             pff_api_facet_receiving_concept(league='nfl', season='2022')
 
         See Also:
@@ -2778,7 +2778,7 @@ def pff_api_facet_receiving_coverage(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_receiving_coverage
+            from sportsdataverse.nfl.pff_api import pff_api_facet_receiving_coverage
             pff_api_facet_receiving_coverage(league='nfl', season='2022')
 
         See Also:
@@ -2851,7 +2851,7 @@ def pff_api_facet_receiving_depth(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_receiving_depth
+            from sportsdataverse.nfl.pff_api import pff_api_facet_receiving_depth
             pff_api_facet_receiving_depth(league='nfl', season='2022')
 
         See Also:
@@ -2924,7 +2924,7 @@ def pff_api_facet_receiving_scheme(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_receiving_scheme
+            from sportsdataverse.nfl.pff_api import pff_api_facet_receiving_scheme
             pff_api_facet_receiving_scheme(league='nfl', season='2022')
 
         See Also:
@@ -2997,7 +2997,7 @@ def pff_api_facet_receiving_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_receiving_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_receiving_summary
             pff_api_facet_receiving_summary(league='nfl', season='2022')
 
         See Also:
@@ -3070,7 +3070,7 @@ def pff_api_facet_rushing_direction(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_rushing_direction
+            from sportsdataverse.nfl.pff_api import pff_api_facet_rushing_direction
             pff_api_facet_rushing_direction(league='nfl', season='2022')
 
         See Also:
@@ -3143,7 +3143,7 @@ def pff_api_facet_rushing_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_rushing_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_rushing_summary
             pff_api_facet_rushing_summary(league='nfl', season='2022')
 
         See Also:
@@ -3216,7 +3216,7 @@ def pff_api_facet_defense_coverage(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_defense_coverage
+            from sportsdataverse.nfl.pff_api import pff_api_facet_defense_coverage
             pff_api_facet_defense_coverage(league='nfl', season='2022')
 
         See Also:
@@ -3289,7 +3289,7 @@ def pff_api_facet_defense_coverage_scheme(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_defense_coverage_scheme
+            from sportsdataverse.nfl.pff_api import pff_api_facet_defense_coverage_scheme
             pff_api_facet_defense_coverage_scheme(league='nfl', season='2022')
 
         See Also:
@@ -3362,7 +3362,7 @@ def pff_api_facet_defense_coverage_matchup(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_defense_coverage_matchup
+            from sportsdataverse.nfl.pff_api import pff_api_facet_defense_coverage_matchup
             pff_api_facet_defense_coverage_matchup(league='nfl', season='2022')
 
         See Also:
@@ -3435,7 +3435,7 @@ def pff_api_facet_defense_pass_rush(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_defense_pass_rush
+            from sportsdataverse.nfl.pff_api import pff_api_facet_defense_pass_rush
             pff_api_facet_defense_pass_rush(league='nfl', season='2022')
 
         See Also:
@@ -3508,7 +3508,7 @@ def pff_api_facet_defense_run(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_defense_run
+            from sportsdataverse.nfl.pff_api import pff_api_facet_defense_run
             pff_api_facet_defense_run(league='nfl', season='2022')
 
         See Also:
@@ -3581,7 +3581,7 @@ def pff_api_facet_defense_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_defense_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_defense_summary
             pff_api_facet_defense_summary(league='nfl', season='2022')
 
         See Also:
@@ -3654,7 +3654,7 @@ def pff_api_facet_field_goal_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_field_goal_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_field_goal_summary
             pff_api_facet_field_goal_summary(league='nfl', season='2022')
 
         See Also:
@@ -3727,7 +3727,7 @@ def pff_api_facet_kickoff_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_kickoff_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_kickoff_summary
             pff_api_facet_kickoff_summary(league='nfl', season='2022')
 
         See Also:
@@ -3800,7 +3800,7 @@ def pff_api_facet_punting_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_punting_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_punting_summary
             pff_api_facet_punting_summary(league='nfl', season='2022')
 
         See Also:
@@ -3873,7 +3873,7 @@ def pff_api_facet_return_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_return_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_return_summary
             pff_api_facet_return_summary(league='nfl', season='2022')
 
         See Also:
@@ -3946,7 +3946,7 @@ def pff_api_facet_special_summary(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_facet_special_summary
+            from sportsdataverse.nfl.pff_api import pff_api_facet_special_summary
             pff_api_facet_special_summary(league='nfl', season='2022')
 
         See Also:
@@ -4013,7 +4013,7 @@ def pff_api_signature_passing_time_in_pocket(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_signature_passing_time_in_pocket
+            from sportsdataverse.nfl.pff_api import pff_api_signature_passing_time_in_pocket
             pff_api_signature_passing_time_in_pocket(league='nfl', season='2022', week='1')
 
         See Also:
@@ -4077,7 +4077,7 @@ def pff_api_signature_pass_blocking_efficiency_line(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_signature_pass_blocking_efficiency_line
+            from sportsdataverse.nfl.pff_api import pff_api_signature_pass_blocking_efficiency_line
             pff_api_signature_pass_blocking_efficiency_line(league='nfl', season='2022', week='1')
 
         See Also:
@@ -4141,7 +4141,7 @@ def pff_api_signature_defense_outside_pass_rush(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_signature_defense_outside_pass_rush
+            from sportsdataverse.nfl.pff_api import pff_api_signature_defense_outside_pass_rush
             pff_api_signature_defense_outside_pass_rush(league='nfl', season='2022', week='1')
 
         See Also:
@@ -4205,7 +4205,7 @@ def pff_api_signature_defense_slot_coverage(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_signature_defense_slot_coverage
+            from sportsdataverse.nfl.pff_api import pff_api_signature_defense_slot_coverage
             pff_api_signature_defense_slot_coverage(league='nfl', season='2022', week='1')
 
         See Also:
@@ -4258,7 +4258,7 @@ def pff_api_whoami(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_whoami
+            from sportsdataverse.nfl.pff_api import pff_api_whoami
             pff_api_whoami()
 
         See Also:
@@ -4322,7 +4322,7 @@ def pff_api_position_report(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_position_report
+            from sportsdataverse.nfl.pff_api import pff_api_position_report
             pff_api_position_report(league='nfl', report='offense', season=2022)
 
         See Also:
@@ -4385,7 +4385,7 @@ def pff_api_team_directory(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_directory
+            from sportsdataverse.nfl.pff_api import pff_api_team_directory
             pff_api_team_directory(league='nfl', season=2022)
 
         See Also:
@@ -4453,7 +4453,7 @@ def pff_api_team_stats(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_stats
+            from sportsdataverse.nfl.pff_api import pff_api_team_stats
             pff_api_team_stats(league='nfl', season=2022)
 
         See Also:
@@ -4519,7 +4519,7 @@ def pff_api_team_roster(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_roster
+            from sportsdataverse.nfl.pff_api import pff_api_team_roster
             pff_api_team_roster(league='nfl', season=2022, team='cincinnati-bengals')
 
         See Also:
@@ -4581,7 +4581,7 @@ def pff_api_team_schedule(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_schedule
+            from sportsdataverse.nfl.pff_api import pff_api_team_schedule
             pff_api_team_schedule(league='nfl', season=2022, team='cincinnati-bengals')
 
         See Also:
@@ -4647,7 +4647,7 @@ def pff_api_team_leaders(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_leaders
+            from sportsdataverse.nfl.pff_api import pff_api_team_leaders
             pff_api_team_leaders(league='nfl', season=2022, team='cincinnati-bengals')
 
         See Also:
@@ -4713,7 +4713,7 @@ def pff_api_team_rushing_direction(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_rushing_direction
+            from sportsdataverse.nfl.pff_api import pff_api_team_rushing_direction
             pff_api_team_rushing_direction(league='nfl', season=2022, team='cincinnati-bengals')
 
         See Also:
@@ -4784,7 +4784,7 @@ def pff_api_team_report(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import pff_api_team_report
+            from sportsdataverse.nfl.pff_api import pff_api_team_report
             pff_api_team_report(league='nfl', report='offense', season=2022, team='cincinnati-bengals')
 
         See Also:

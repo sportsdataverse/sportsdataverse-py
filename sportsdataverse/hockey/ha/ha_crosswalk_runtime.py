@@ -61,7 +61,7 @@ def ha_player_crosswalk(
         Quick start::
 
             from sportsdataverse.hockey.ha import ha_leaders, ha_player_crosswalk
-            ha_player_crosswalk(ha_leaders(), season=2026)
+            ha_player_crosswalk(ha_leaders(metric="TP"), season=2026)
 
     See Also:
         * :func:`sportsdataverse.hockey.shl.shl_player_crosswalk` - the SHL frame this joins to (pass it as

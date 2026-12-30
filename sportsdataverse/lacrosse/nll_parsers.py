@@ -227,7 +227,23 @@ def _by_period(raw: Any, key: str) -> list[dict[str, Any]]:
 
 
 def parse_nll_schedule(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per match: date, venue, teams, score and status."""
+    """One row per match: date, venue, teams, score and status.
+
+    Args:
+        raw: What ``nll_schedule()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_schedule
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_schedule
+
+            df = parse_nll_schedule(nll_schedule(phase="PO", season=2026, return_parsed=False))
+            print(df.shape)
+    """
     asked = request_of(raw)
     rows = [
         {**match, "_week": week, "_season": asked.get("season"), "_phase": asked.get("phase")}
@@ -238,7 +254,23 @@ def parse_nll_schedule(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFr
 
 
 def parse_nll_standings(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team: record, goals for and against, and place."""
+    """One row per team: record, goals for and against, and place.
+
+    Args:
+        raw: What ``nll_standings()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_standings
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_standings
+
+            df = parse_nll_standings(nll_standings(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     groups = at(raw, "standings_pretty")
     rows = [
         {**row, "_season": request_of(raw).get("season")}
@@ -250,17 +282,65 @@ def parse_nll_standings(raw: Any, *, return_as_pandas: bool = False) -> pl.DataF
 
 
 def parse_nll_teams(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team of the season."""
+    """One row per team of the season.
+
+    Args:
+        raw: What ``nll_teams()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_teams
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_teams
+
+            df = parse_nll_teams(nll_teams(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table(_season_rows(raw), TEAMS, return_as_pandas)
 
 
 def parse_nll_players(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player of the season: team, position, size, birth date and hometown."""
+    """One row per player of the season: team, position, size, birth date and hometown.
+
+    Args:
+        raw: What ``nll_players()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_players
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_players
+
+            df = parse_nll_players(nll_players(season=2026, team_id=540, return_parsed=False))
+            print(df.shape)
+    """
     return table(_season_rows(raw), PLAYERS, return_as_pandas)
 
 
 def parse_nll_match(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row: the match's teams, score, venue and status."""
+    """One row: the match's teams, score, venue and status.
+
+    Args:
+        raw: What ``nll_match()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_match
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_match
+
+            df = parse_nll_match(nll_match(match_id=720098339, return_parsed=False))
+            print(df.shape)
+    """
     rows = [{**d, "_season": _end_year(d.get("seasonId"))} for d in nodes(raw, "details")]
     return table(rows, MATCH, return_as_pandas)
 
@@ -270,7 +350,23 @@ def _end_year(season_id: Any) -> int | None:
 
 
 def parse_nll_match_team_stats(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """Two rows, home and away: score by quarter, shots, faceoffs, power plays and penalty minutes."""
+    """Two rows, home and away: score by quarter, shots, faceoffs, power plays and penalty minutes.
+
+    Args:
+        raw: What ``nll_match_team_stats()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_match_team_stats
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_match_team_stats
+
+            df = parse_nll_match_team_stats(nll_match_team_stats(match_id=720098339, return_parsed=False))
+            print(df.shape)
+    """
     rows = [
         {
             **box,
@@ -286,7 +382,23 @@ def parse_nll_match_team_stats(raw: Any, *, return_as_pandas: bool = False) -> p
 
 
 def parse_nll_match_player_stats(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player: goals, assists, loose balls, turnovers and goalkeeping."""
+    """One row per player: goals, assists, loose balls, turnovers and goalkeeping.
+
+    Args:
+        raw: What ``nll_match_player_stats()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_match_player_stats
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_match_player_stats
+
+            df = parse_nll_match_player_stats(nll_match_player_stats(match_id=720098339, return_parsed=False))
+            print(df.shape)
+    """
     players = at(raw, "players")
     rows = [
         {
@@ -301,10 +413,42 @@ def parse_nll_match_player_stats(raw: Any, *, return_as_pandas: bool = False) ->
 
 
 def parse_nll_match_goals(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per goal, in order: clock, scorer and the score after it."""
+    """One row per goal, in order: clock, scorer and the score after it.
+
+    Args:
+        raw: What ``nll_match_goals()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_match_goals
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_match_goals
+
+            df = parse_nll_match_goals(nll_match_goals(match_id=720098339, return_parsed=False))
+            print(df.shape)
+    """
     return table(_by_period(raw, "goals"), GOALS, return_as_pandas)
 
 
 def parse_nll_match_penalties(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per penalty: clock, player, call and length."""
+    """One row per penalty: clock, player, call and length.
+
+    Args:
+        raw: What ``nll_match_penalties()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.lacrosse import nll_match_penalties
+            from sportsdataverse.lacrosse.nll_parsers import parse_nll_match_penalties
+
+            df = parse_nll_match_penalties(nll_match_penalties(match_id=720098339, return_parsed=False))
+            print(df.shape)
+    """
     return table(_by_period(raw, "penalties"), PENALTIES, return_as_pandas)

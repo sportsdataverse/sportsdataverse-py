@@ -78,7 +78,7 @@ def nfl_pro_players_offense_passing_season(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_players_offense_passing_season
+            from sportsdataverse.nfl.nflpro import nfl_pro_players_offense_passing_season
             nfl_pro_players_offense_passing_season(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -149,7 +149,7 @@ def nfl_pro_players_offense_passing_week(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_players_offense_passing_week
+            from sportsdataverse.nfl.nflpro import nfl_pro_players_offense_passing_week
             nfl_pro_players_offense_passing_week(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -219,7 +219,7 @@ def nfl_pro_players_offense_rushing_season(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_players_offense_rushing_season
+            from sportsdataverse.nfl.nflpro import nfl_pro_players_offense_rushing_season
             nfl_pro_players_offense_rushing_season(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -290,7 +290,7 @@ def nfl_pro_players_offense_rushing_week(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_players_offense_rushing_week
+            from sportsdataverse.nfl.nflpro import nfl_pro_players_offense_rushing_week
             nfl_pro_players_offense_rushing_week(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -360,7 +360,7 @@ def nfl_pro_players_offense_receiving_season(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_players_offense_receiving_season
+            from sportsdataverse.nfl.nflpro import nfl_pro_players_offense_receiving_season
             nfl_pro_players_offense_receiving_season(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -431,7 +431,7 @@ def nfl_pro_players_offense_receiving_week(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_players_offense_receiving_week
+            from sportsdataverse.nfl.nflpro import nfl_pro_players_offense_receiving_week
             nfl_pro_players_offense_receiving_week(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -501,7 +501,7 @@ def nfl_pro_defense_overview_season(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_defense_overview_season
+            from sportsdataverse.nfl.nflpro import nfl_pro_defense_overview_season
             nfl_pro_defense_overview_season(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -572,7 +572,7 @@ def nfl_pro_defense_overview_week(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_defense_overview_week
+            from sportsdataverse.nfl.nflpro import nfl_pro_defense_overview_week
             nfl_pro_defense_overview_week(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -642,7 +642,7 @@ def nfl_pro_defense_nearest_season(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_defense_nearest_season
+            from sportsdataverse.nfl.nflpro import nfl_pro_defense_nearest_season
             nfl_pro_defense_nearest_season(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -713,7 +713,7 @@ def nfl_pro_defense_nearest_week(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_defense_nearest_week
+            from sportsdataverse.nfl.nflpro import nfl_pro_defense_nearest_week
             nfl_pro_defense_nearest_week(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -781,7 +781,7 @@ def nfl_pro_team_offense_overview_season(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_team_offense_overview_season
+            from sportsdataverse.nfl.nflpro import nfl_pro_team_offense_overview_season
             nfl_pro_team_offense_overview_season(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -847,7 +847,7 @@ def nfl_pro_team_offense_overview_week(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_team_offense_overview_week
+            from sportsdataverse.nfl.nflpro import nfl_pro_team_offense_overview_week
             nfl_pro_team_offense_overview_week(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -913,7 +913,7 @@ def nfl_pro_team_defense_overview_season(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_team_defense_overview_season
+            from sportsdataverse.nfl.nflpro import nfl_pro_team_defense_overview_season
             nfl_pro_team_defense_overview_season(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -979,7 +979,7 @@ def nfl_pro_team_defense_overview_week(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_team_defense_overview_week
+            from sportsdataverse.nfl.nflpro import nfl_pro_team_defense_overview_week
             nfl_pro_team_defense_overview_week(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1049,7 +1049,7 @@ def nfl_pro_fantasy_season(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_fantasy_season
+            from sportsdataverse.nfl.nflpro import nfl_pro_fantasy_season
             nfl_pro_fantasy_season(season=2024, season_type='REG')
     """
     _caller_params = kwargs.pop("params", None) or {}
@@ -1121,7 +1121,7 @@ def nfl_pro_fantasy_game(
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_pro_fantasy_game
+            from sportsdataverse.nfl.nflpro import nfl_pro_fantasy_game
             nfl_pro_fantasy_game(season=2024, season_type='REG', position_group='QB')
     """
     _caller_params = kwargs.pop("params", None) or {}

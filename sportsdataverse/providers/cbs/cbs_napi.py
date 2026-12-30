@@ -277,7 +277,7 @@ def cbs_coach_rankings(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_coach_rankings
-            cbs_coach_rankings()
+            cbs_coach_rankings(coach_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -333,7 +333,7 @@ def cbs_coach_team_associations(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_coach_team_associations
-            cbs_coach_team_associations()
+            cbs_coach_team_associations(coach_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -393,7 +393,7 @@ def cbs_division_subdivisions(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_division_subdivisions
-            cbs_division_subdivisions()
+            cbs_division_subdivisions(division_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -507,7 +507,7 @@ def cbs_event(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_event
-            cbs_event()
+            cbs_event(event_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -564,7 +564,7 @@ def cbs_event_entrants(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_event_entrants
-            cbs_event_entrants()
+            cbs_event_entrants(event_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -618,7 +618,7 @@ def cbs_event_leaderboard(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_event_leaderboard
-            cbs_event_leaderboard()
+            cbs_event_leaderboard(event_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -672,7 +672,7 @@ def cbs_event_seasons(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_event_seasons
-            cbs_event_seasons()
+            cbs_event_seasons(event_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -726,7 +726,7 @@ def cbs_event_venues(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_event_venues
-            cbs_event_venues()
+            cbs_event_venues(event_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -784,7 +784,7 @@ def cbs_game(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game
-            cbs_game()
+            cbs_game(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -841,7 +841,7 @@ def cbs_game_betting_splits(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_betting_splits
-            cbs_game_betting_splits()
+            cbs_game_betting_splits(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -895,7 +895,7 @@ def cbs_game_boxscore(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_boxscore
-            cbs_game_boxscore()
+            cbs_game_boxscore(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -949,7 +949,7 @@ def cbs_game_content_preview(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_content_preview
-            cbs_game_content_preview()
+            cbs_game_content_preview(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1003,7 +1003,7 @@ def cbs_game_content_recap(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_content_recap
-            cbs_game_content_recap()
+            cbs_game_content_recap(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1059,7 +1059,7 @@ def cbs_game_content_story(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_content_story
-            cbs_game_content_story()
+            cbs_game_content_story(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1115,7 +1115,7 @@ def cbs_game_featured(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_featured
-            cbs_game_featured()
+            cbs_game_featured(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1171,7 +1171,7 @@ def cbs_game_lineup(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_lineup
-            cbs_game_lineup()
+            cbs_game_lineup(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1237,7 +1237,7 @@ def cbs_game_odds(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_odds
-            cbs_game_odds()
+            cbs_game_odds(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1297,7 +1297,7 @@ def cbs_game_odds_hq(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_odds_hq
-            cbs_game_odds_hq()
+            cbs_game_odds_hq(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1351,7 +1351,7 @@ def cbs_game_outcomes(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_outcomes
-            cbs_game_outcomes()
+            cbs_game_outcomes(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1409,7 +1409,7 @@ def cbs_game_probable_players(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_probable_players
-            cbs_game_probable_players()
+            cbs_game_probable_players(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1476,7 +1476,7 @@ def cbs_game_props(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_props
-            cbs_game_props()
+            cbs_game_props(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1536,7 +1536,7 @@ def cbs_game_rtwp(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_rtwp
-            cbs_game_rtwp()
+            cbs_game_rtwp(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1590,7 +1590,7 @@ def cbs_game_ruwt_highlights(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_ruwt_highlights
-            cbs_game_ruwt_highlights()
+            cbs_game_ruwt_highlights(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1644,7 +1644,7 @@ def cbs_game_scoring_boxscores(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_boxscores
-            cbs_game_scoring_boxscores()
+            cbs_game_scoring_boxscores(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1698,7 +1698,7 @@ def cbs_game_scoring_drives(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_drives
-            cbs_game_scoring_drives()
+            cbs_game_scoring_drives(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1752,7 +1752,7 @@ def cbs_game_scoring_leaders(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_leaders
-            cbs_game_scoring_leaders()
+            cbs_game_scoring_leaders(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1806,7 +1806,7 @@ def cbs_game_scoring_player_stats(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_player_stats
-            cbs_game_scoring_player_stats()
+            cbs_game_scoring_player_stats(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1860,7 +1860,7 @@ def cbs_game_scoring_plays(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_plays
-            cbs_game_scoring_plays()
+            cbs_game_scoring_plays(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1914,7 +1914,7 @@ def cbs_game_scoring_rosters(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_rosters
-            cbs_game_scoring_rosters()
+            cbs_game_scoring_rosters(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -1968,7 +1968,7 @@ def cbs_game_scoring_scoreboard(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_scoreboard
-            cbs_game_scoring_scoreboard()
+            cbs_game_scoring_scoreboard(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2022,7 +2022,7 @@ def cbs_game_scoring_scores(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_scores
-            cbs_game_scoring_scores()
+            cbs_game_scoring_scores(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2076,7 +2076,7 @@ def cbs_game_scoring_team_stats(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_team_stats
-            cbs_game_scoring_team_stats()
+            cbs_game_scoring_team_stats(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2130,7 +2130,7 @@ def cbs_game_scoring_winprob(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_winprob
-            cbs_game_scoring_winprob()
+            cbs_game_scoring_winprob(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2184,7 +2184,7 @@ def cbs_game_scoring_ytd_player_stats(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_ytd_player_stats
-            cbs_game_scoring_ytd_player_stats()
+            cbs_game_scoring_ytd_player_stats(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2238,7 +2238,7 @@ def cbs_game_scoring_ytd_team_stats(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_scoring_ytd_team_stats
-            cbs_game_scoring_ytd_team_stats()
+            cbs_game_scoring_ytd_team_stats(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2292,7 +2292,7 @@ def cbs_game_ticket(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_ticket
-            cbs_game_ticket()
+            cbs_game_ticket(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2346,7 +2346,7 @@ def cbs_game_weather(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_game_weather
-            cbs_game_weather()
+            cbs_game_weather(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2400,7 +2400,7 @@ def cbs_golf_event_markets(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_golf_event_markets
-            cbs_golf_event_markets()
+            cbs_golf_event_markets(event_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -2693,7 +2693,7 @@ def cbs_odds(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_odds
-            cbs_odds()
+            cbs_odds(game_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -4842,7 +4842,7 @@ def cbs_venue(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_venue
-            cbs_venue()
+            cbs_venue(venue_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)
@@ -4898,7 +4898,7 @@ def cbs_venue_metadata(
         Quick start::
 
             from sportsdataverse.providers.cbs import cbs_venue_metadata
-            cbs_venue_metadata()
+            cbs_venue_metadata(venue_id=...)
 
         See Also:
             * `CBS Sports NAPI registry`_ - the API's own self-documenting endpoint catalog (data origin)

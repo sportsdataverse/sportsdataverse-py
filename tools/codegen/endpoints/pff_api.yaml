@@ -2,6 +2,7 @@ api: pff_api
 auth: true
 docstring:
   example_import: true
+  example_import_from: sportsdataverse.nfl.pff_api
   headers_doc: 'optional headers dict reused across calls; an ``Authorization: Bearer
     <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and
     the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere

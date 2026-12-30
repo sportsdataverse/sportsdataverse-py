@@ -294,14 +294,48 @@ def _by_heading(raw: Any) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
 
 
 def parse_lpga_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tournament of a season (``lpga_schedule``)."""
+    """One row per tournament of a season (``lpga_schedule``).
+
+    Args:
+        raw: What ``lpga_schedule()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_schedule
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_schedule
+
+            df = parse_lpga_schedule(lpga_schedule(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     stamps = _stamps(raw)
     events = [{**e, **stamps} for m in nodes(raw, "result.months") for e in nodes(m, "list")]
     return table(events, SCHEDULE, return_as_pandas)
 
 
 def parse_lpga_results(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player of a tournament (``lpga_results``); partners in a team event share an entry."""
+    """One row per player of a tournament (``lpga_results``); partners in a team event share an entry.
+
+    Args:
+        raw: What ``lpga_results()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_results
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_results
+
+            df = parse_lpga_results(lpga_results(season=2026, tournament_code="CMET", return_parsed=False))
+            print(df.shape)
+    """
     shared = {**_stamps(raw), "_tournament": at(raw, "result.tournament")}
     rows = []
     for entry in nodes(raw, "result.entries"):
@@ -311,7 +345,24 @@ def parse_lpga_results(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame
 
 
 def parse_lpga_scorecard(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per hole an entry played (``lpga_scorecard``)."""
+    """One row per hole an entry played (``lpga_scorecard``).
+
+    Args:
+        raw: What ``lpga_scorecard()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_scorecard
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_scorecard
+
+            df = parse_lpga_scorecard(lpga_scorecard(entry_id=208960, tournament_id=2026077, return_parsed=False))
+            print(df.shape)
+    """
     rows = []
     for card in nodes(raw, "result.scorecards"):
         pars = {str(h.get("label")): h for h in nodes(card, "holes")}
@@ -321,12 +372,47 @@ def parse_lpga_scorecard(raw: Any, return_as_pandas: bool = False) -> pl.DataFra
 
 
 def parse_lpga_round_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per round an entry played (``lpga_round_stats``)."""
+    """One row per round an entry played (``lpga_round_stats``).
+
+    Args:
+        raw: What ``lpga_round_stats()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_round_stats
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_round_stats
+
+            df = parse_lpga_round_stats(lpga_round_stats(entry_id=208960, tournament_id=2026077, return_parsed=False))
+            print(df.shape)
+    """
     return table([{**c, **_stamps(raw)} for c in nodes(raw, "result.scorecards")], ROUND_STATS, return_as_pandas)
 
 
 def parse_lpga_tournament_info(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row with a tournament's par, yardage, points and purse (``lpga_tournament_info``)."""
+    """One row with a tournament's par, yardage, points and purse (``lpga_tournament_info``).
+
+    Args:
+        raw: What ``lpga_tournament_info()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_tournament_info
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_tournament_info
+
+            raw = lpga_tournament_info(season=2026, tournament_code="CMET", return_parsed=False)
+            df = parse_lpga_tournament_info(raw)
+            print(df.shape)
+    """
     rows = [
         {**{name: cell.get("valueFormat") for name, cell in cells.items()}, **_stamps(raw)}
         for cells, _ in _by_heading(raw)
@@ -335,7 +421,24 @@ def parse_lpga_tournament_info(raw: Any, return_as_pandas: bool = False) -> pl.D
 
 
 def parse_lpga_past_winners(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per champion of a tournament, latest edition first (``lpga_past_winners``)."""
+    """One row per champion of a tournament, latest edition first (``lpga_past_winners``).
+
+    Args:
+        raw: What ``lpga_past_winners()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_past_winners
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_past_winners
+
+            df = parse_lpga_past_winners(lpga_past_winners(count=10, tournament_code="CMET", return_parsed=False))
+            print(df.shape)
+    """
     rows = [
         {**edition, **_stamps(raw), "_player": player}
         for edition in nodes(raw, "result")
@@ -345,7 +448,24 @@ def parse_lpga_past_winners(raw: Any, return_as_pandas: bool = False) -> pl.Data
 
 
 def parse_lpga_stat_tournaments(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tournament with statistic tables of its own (``lpga_stat_tournaments``)."""
+    """One row per tournament with statistic tables of its own (``lpga_stat_tournaments``).
+
+    Args:
+        raw: What ``lpga_stat_tournaments()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_stat_tournaments
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_stat_tournaments
+
+            df = parse_lpga_stat_tournaments(lpga_stat_tournaments(season=2026, return_parsed=False))
+            print(df.shape)
+    """
     return table([{**t, **_stamps(raw)} for t in nodes(raw, "result")], STAT_TOURNAMENTS, return_as_pandas)
 
 
@@ -361,7 +481,24 @@ def _selectors(node: Any) -> Iterator[dict[str, Any]]:
 
 
 def parse_lpga_stat_tables(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per statistic table of a section, with the id ``lpga_stats`` takes (``lpga_stat_tables``)."""
+    """One row per statistic table of a section, with the id ``lpga_stats`` takes (``lpga_stat_tables``).
+
+    Args:
+        raw: What ``lpga_stat_tables()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_stat_tables
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_stat_tables
+
+            df = parse_lpga_stat_tables(lpga_stat_tables(section="scoring", return_parsed=False))
+            print(df.shape)
+    """
     rows = []
     for selector in _selectors(at(raw, "placeholders")):
         years = [y for y in selector.get("years") or [] if isinstance(y, int)]
@@ -377,7 +514,25 @@ def _rank(cell: dict[str, Any]) -> Any:
 
 
 def parse_lpga_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player and statistic of a table (``lpga_stats``)."""
+    """One row per player and statistic of a table (``lpga_stats``).
+
+    Args:
+        raw: What ``lpga_stats()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_stats
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_stats
+
+            raw = lpga_stats(season=2026, table_id="299e3094-a7ec-40a9-8ace-7b2721af6e02", return_parsed=False)
+            df = parse_lpga_stats(raw)
+            print(df.shape)
+    """
     shared = {**_stamps(raw), "_table": at(raw, "result.title")}
     rows = []
     for row in nodes(raw, "result.rows"):
@@ -390,14 +545,48 @@ def parse_lpga_stats(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame |
 
 
 def parse_lpga_player_seasons(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per season a player has results for (``lpga_player_seasons``)."""
+    """One row per season a player has results for (``lpga_player_seasons``).
+
+    Args:
+        raw: What ``lpga_player_seasons()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_player_seasons
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_player_seasons
+
+            df = parse_lpga_player_seasons(lpga_player_seasons(player_id=99069, return_parsed=False))
+            print(df.shape)
+    """
     seasons = at(raw, "result")
     rows = [{**_stamps(raw), "season": s} for s in (seasons if isinstance(seasons, list) else [])]
     return table(rows, PLAYER_SEASONS, return_as_pandas)
 
 
 def parse_lpga_player_results(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per tournament a player entered in a season (``lpga_player_results``)."""
+    """One row per tournament a player entered in a season (``lpga_player_results``).
+
+    Args:
+        raw: What ``lpga_player_results()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_player_results
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_player_results
+
+            df = parse_lpga_player_results(lpga_player_results(player_id=99069, season=2026, return_parsed=False))
+            print(df.shape)
+    """
     rows = []
     for cells, first in _by_heading(raw):
         row = {name: None if cell.get("isNull") else cell.get("value") for name, cell in cells.items()}
@@ -408,6 +597,23 @@ def parse_lpga_player_results(raw: Any, return_as_pandas: bool = False) -> pl.Da
 
 
 def parse_lpga_player(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row with a player's profile (``lpga_player``)."""
+    """One row with a player's profile (``lpga_player``).
+
+    Args:
+        raw: What ``lpga_player()`` answers with ``return_parsed=False``.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.golf import lpga_player
+            from sportsdataverse.golf.lpga_parsers import parse_lpga_player
+
+            df = parse_lpga_player(lpga_player(profile="/athletes/jeeno-thitikul/99069/overview", return_parsed=False))
+            print(df.shape)
+    """
     rows = [{**p, **_stamps(raw)} for p in nodes(raw, "contextItem") if p.get("playerId")]
     return table(rows, PLAYER, return_as_pandas)

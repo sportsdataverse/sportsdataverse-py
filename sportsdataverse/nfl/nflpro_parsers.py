@@ -77,7 +77,7 @@ def parse_nfl_pro_stats(
 
     Example::
 
-        from sportsdataverse.nfl import nfl_pro_players_offense_passing_season
+        from sportsdataverse.nfl.nflpro import nfl_pro_players_offense_passing_season
 
         df = nfl_pro_players_offense_passing_season(season=2024, return_parsed=True)
 

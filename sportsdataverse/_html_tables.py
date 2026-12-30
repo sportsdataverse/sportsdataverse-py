@@ -88,7 +88,7 @@ def _flatten_header(col: Any) -> str:
     Example:
         The two KenPom shapes::
 
-            from sportsdataverse._subscription_http import _flatten_header
+            from sportsdataverse._html_tables import _flatten_header
 
             _flatten_header(("AdjO", "AdjO"))                   # 'adj_o'
             _flatten_header(("AdjO", "Unnamed: 3_level_1"))     # ''
@@ -136,7 +136,7 @@ def _dedupe_headers(names: list[str]) -> list[str]:
     Example:
         The rank rule::
 
-            from sportsdataverse._subscription_http import _dedupe_headers
+            from sportsdataverse._html_tables import _dedupe_headers
 
             _dedupe_headers(["team", "adj_o", "", "adj_d", "adj_d"])
             # ['team', 'adj_o', 'adj_o_rk', 'adj_d', 'adj_d_rk']

@@ -158,7 +158,23 @@ ROSTER = {
 
 
 def parse_wpbl_seasons(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per season, the playoffs being a season of their own."""
+    """One row per season, the playoffs being a season of their own.
+
+    Args:
+        raw: What ``wpbl_seasons()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_seasons
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_seasons
+
+            df = parse_wpbl_seasons(wpbl_seasons(return_parsed=False))
+            print(df.shape)
+    """
 
     def year(row: Row) -> int | None:
         m = re.search(r"\b(20\d\d)\b", str(row.get("name") or ""))
@@ -170,34 +186,130 @@ def parse_wpbl_seasons(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFr
 
 
 def parse_wpbl_schedule(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per scheduled game."""
+    """One row per scheduled game.
+
+    Args:
+        raw: What ``wpbl_schedule()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_schedule
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_schedule
+
+            df = parse_wpbl_schedule(wpbl_schedule(season_id="c9sgab9f9yx00z75", return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "games"), SCHEDULE, return_as_pandas)
 
 
 def parse_wpbl_standings(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team in rank order."""
+    """One row per team in rank order.
+
+    Args:
+        raw: What ``wpbl_standings()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_standings
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_standings
+
+            df = parse_wpbl_standings(wpbl_standings(season_id="c9sgab9f9yx00z75", return_parsed=False))
+            print(df.shape)
+    """
     rows = [{**r, "_season_id": at(raw, "season_id")} for r in nodes(raw, "standings")]
     return table(rows, STANDINGS, return_as_pandas)
 
 
 def parse_wpbl_leaders(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player on the leaderboard."""
+    """One row per player on the leaderboard.
+
+    Args:
+        raw: What ``wpbl_leaders()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_leaders
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_leaders
+
+            df = parse_wpbl_leaders(wpbl_leaders(season_id="c9sgab9f9yx00z75", stat="era", return_parsed=False))
+            print(df.shape)
+    """
     head = {"_season_id": at(raw, "season_id"), "_stat": at(raw, "stat")}
     return table([{**r, **head} for r in nodes(raw, "leaders")], LEADERS, return_as_pandas)
 
 
 def parse_wpbl_teams(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team."""
+    """One row per team.
+
+    Args:
+        raw: What ``wpbl_teams()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_teams
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_teams
+
+            df = parse_wpbl_teams(wpbl_teams(season_id="c9sgab9f9yx00z75", return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "teams"), TEAMS, return_as_pandas)
 
 
 def parse_wpbl_roster(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player on the team."""
+    """One row per player on the team.
+
+    Args:
+        raw: What ``wpbl_roster()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_roster
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_roster
+
+            df = parse_wpbl_roster(wpbl_roster(team_id="9f08or2mffx81409", return_parsed=False))
+            print(df.shape)
+    """
     return table(nodes(raw, "players"), ROSTER, return_as_pandas)
 
 
 def parse_wpbl_player(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """The player's one row."""
+    """The player's one row.
+
+    Args:
+        raw: What ``wpbl_player()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_player
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_player
+
+            df = parse_wpbl_player(wpbl_player(player_id="ow19tkcctx9fd643", return_parsed=False))
+            print(df.shape)
+    """
     return table([raw] if at(raw, "player_id") else [], ROSTER, return_as_pandas)
 
 
@@ -313,12 +425,46 @@ def _stats_row(raw: Any, key: str) -> list[Row]:
 
 
 def parse_wpbl_player_stats(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """The player's one row of season totals."""
+    """The player's one row of season totals.
+
+    Args:
+        raw: What ``wpbl_player_stats()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_player_stats
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_player_stats
+
+            raw = wpbl_player_stats(player_id="ow19tkcctx9fd643", season_id="c9sgab9f9yx00z75", return_parsed=False)
+            df = parse_wpbl_player_stats(raw)
+            print(df.shape)
+    """
     return table(_stats_row(raw, "player_id"), PLAYER_STATS, return_as_pandas)
 
 
 def parse_wpbl_team_stats(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """The team's one row of season totals."""
+    """The team's one row of season totals.
+
+    Args:
+        raw: What ``wpbl_team_stats()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_team_stats
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_team_stats
+
+            raw = wpbl_team_stats(team_id="9f08or2mffx81409", season_id="c9sgab9f9yx00z75", return_parsed=False)
+            df = parse_wpbl_team_stats(raw)
+            print(df.shape)
+    """
     return table(_stats_row(raw, "team_id"), TEAM_STATS, return_as_pandas)
 
 
@@ -480,22 +626,86 @@ FIELDING = {
 
 
 def parse_wpbl_line_score(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per team, away first."""
+    """One row per team, away first.
+
+    Args:
+        raw: What ``wpbl_line_score()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_line_score
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_line_score
+
+            df = parse_wpbl_line_score(wpbl_line_score(game_id="8alsgvzc90ypwphl", return_parsed=False))
+            print(df.shape)
+    """
     return table(_teams(raw), LINE_SCORE, return_as_pandas)
 
 
 def parse_wpbl_batting(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player with a place in the batting order."""
+    """One row per player with a place in the batting order.
+
+    Args:
+        raw: What ``wpbl_batting()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_batting
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_batting
+
+            df = parse_wpbl_batting(wpbl_batting(game_id="8alsgvzc90ypwphl", return_parsed=False))
+            print(df.shape)
+    """
     return table([p for p in _players(raw, "hitting") if _order(p)], BATTING, return_as_pandas)
 
 
 def parse_wpbl_pitching(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per pitcher."""
+    """One row per pitcher.
+
+    Args:
+        raw: What ``wpbl_pitching()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_pitching
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_pitching
+
+            df = parse_wpbl_pitching(wpbl_pitching(game_id="8alsgvzc90ypwphl", return_parsed=False))
+            print(df.shape)
+    """
     return table(_players(raw, "pitching"), PITCHING, return_as_pandas)
 
 
 def parse_wpbl_fielding(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per player who played."""
+    """One row per player who played.
+
+    Args:
+        raw: What ``wpbl_fielding()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_fielding
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_fielding
+
+            df = parse_wpbl_fielding(wpbl_fielding(game_id="8alsgvzc90ypwphl", return_parsed=False))
+            print(df.shape)
+    """
     return table(_players(raw, "fielding"), FIELDING, return_as_pandas)
 
 
@@ -617,10 +827,42 @@ def _pitch_rows(raw: Any) -> Iterator[Row]:
 
 
 def parse_wpbl_play_by_play(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per play in order."""
+    """One row per play in order.
+
+    Args:
+        raw: What ``wpbl_play_by_play()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_play_by_play
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_play_by_play
+
+            df = parse_wpbl_play_by_play(wpbl_play_by_play(game_id="8alsgvzc90ypwphl", return_parsed=False))
+            print(df.shape)
+    """
     return table(_plays(raw), PLAY_BY_PLAY, return_as_pandas)
 
 
 def parse_wpbl_pitches(raw: Any, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
-    """One row per pitch in order."""
+    """One row per pitch in order.
+
+    Args:
+        raw: What ``wpbl_pitches()`` answers with ``return_parsed=False``.
+
+    Returns:
+        A DataFrame, with no rows where the answer holds none.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.wpbl import wpbl_pitches
+            from sportsdataverse.baseball.wpbl.wpbl_parsers import parse_wpbl_pitches
+
+            df = parse_wpbl_pitches(wpbl_pitches(game_id="8alsgvzc90ypwphl", return_parsed=False))
+            print(df.shape)
+    """
     return table(_pitch_rows(raw), PITCH, return_as_pandas)

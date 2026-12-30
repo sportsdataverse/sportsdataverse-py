@@ -112,7 +112,8 @@ def parse_nfl_standings(raw: Dict, return_as_pandas: bool = False) -> DataFrameT
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_standings, parse_nfl_standings
+            from sportsdataverse.nfl import nfl_standings
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_standings
             raw = nfl_standings(season=2024, season_type="REG", week=18, return_parsed=False)
             parse_nfl_standings(raw).head()
     """
@@ -141,7 +142,8 @@ def parse_nfl_rosters(raw: Dict, return_as_pandas: bool = False) -> DataFrameT:
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_rosters, parse_nfl_rosters
+            from sportsdataverse.nfl import nfl_rosters
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_rosters
             raw = nfl_rosters(season=2024, return_parsed=False)
             parse_nfl_rosters(raw).head()
     """
@@ -163,7 +165,8 @@ def parse_nfl_teams_history(raw: Dict, return_as_pandas: bool = False) -> DataFr
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_teams_history, parse_nfl_teams_history
+            from sportsdataverse.nfl import nfl_teams_history
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_teams_history
             raw = nfl_teams_history(season=2024, return_parsed=False)
             parse_nfl_teams_history(raw).head()
     """
@@ -185,7 +188,8 @@ def parse_nfl_team(raw: Union[Dict, List], return_as_pandas: bool = False) -> Da
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_team, parse_nfl_team
+            from sportsdataverse.nfl import nfl_team
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_team
             raw = nfl_team(team_id="10403800-517c-7b8c-65a3-c61b95d86123", return_parsed=False)
             parse_nfl_team(raw)
     """
@@ -210,7 +214,8 @@ def parse_nfl_weeks(raw: Dict, return_as_pandas: bool = False) -> DataFrameT:
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_weeks, parse_nfl_weeks
+            from sportsdataverse.nfl import nfl_weeks
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_weeks
             raw = nfl_weeks(season=2024, season_type="REG", return_parsed=False)
             parse_nfl_weeks(raw).head()
     """
@@ -233,7 +238,8 @@ def parse_nfl_weeks_by_date(raw: Union[Dict, List], return_as_pandas: bool = Fal
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_weeks_by_date, parse_nfl_weeks_by_date
+            from sportsdataverse.nfl import nfl_weeks_by_date
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_weeks_by_date
             raw = nfl_weeks_by_date(date="2024-09-08", return_parsed=False)
             parse_nfl_weeks_by_date(raw)
     """
@@ -257,7 +263,8 @@ def parse_nfl_combine_profiles(raw: Dict, return_as_pandas: bool = False) -> Dat
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_combine_profiles, parse_nfl_combine_profiles
+            from sportsdataverse.nfl import nfl_combine_profiles
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_combine_profiles
             raw = nfl_combine_profiles(year=2024, return_parsed=False)
             parse_nfl_combine_profiles(raw).head()
     """
@@ -279,7 +286,8 @@ def parse_nfl_draft_picks(raw: Dict, return_as_pandas: bool = False) -> DataFram
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_draft_picks, parse_nfl_draft_picks
+            from sportsdataverse.nfl import nfl_draft_picks
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_draft_picks
             raw = nfl_draft_picks(year=2024, return_parsed=False)
             parse_nfl_draft_picks(raw).head()
     """
@@ -301,7 +309,8 @@ def parse_nfl_injuries(raw: Dict, return_as_pandas: bool = False) -> DataFrameT:
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_injuries, parse_nfl_injuries
+            from sportsdataverse.nfl import nfl_injuries
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_injuries
             raw = nfl_injuries(season=2024, season_type="REG", week=1, return_parsed=False)
             parse_nfl_injuries(raw).head()
     """
@@ -323,7 +332,8 @@ def parse_nfl_game_summaries(raw: Dict, return_as_pandas: bool = False) -> DataF
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_game_summaries, parse_nfl_game_summaries
+            from sportsdataverse.nfl import nfl_game_summaries
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_game_summaries
             raw = nfl_game_summaries(season=2024, season_type="REG", week=1, return_parsed=False)
             parse_nfl_game_summaries(raw).head()
     """
@@ -345,7 +355,8 @@ def parse_nfl_weekly_game_details(raw: Union[Dict, List], return_as_pandas: bool
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_weekly_game_details, parse_nfl_weekly_game_details
+            from sportsdataverse.nfl import nfl_weekly_game_details
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_weekly_game_details
             raw = nfl_weekly_game_details(season=2024, season_type="REG", week=1, return_parsed=False)
             parse_nfl_weekly_game_details(raw).head()
     """
@@ -374,7 +385,8 @@ def parse_nfl_live_team_statistics(raw: Dict, return_as_pandas: bool = False) ->
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_live_team_statistics, parse_nfl_live_team_statistics
+            from sportsdataverse.nfl import nfl_live_team_statistics
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_live_team_statistics
             raw = nfl_live_team_statistics(game_id="a9a890ed-4feb-11f1-abca-2c54536568a9", return_parsed=False)
             parse_nfl_live_team_statistics(raw).select(["side", "team_id"])
     """
@@ -405,7 +417,8 @@ def parse_nfl_live_player_statistics(raw: Dict, return_as_pandas: bool = False) 
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_live_player_statistics, parse_nfl_live_player_statistics
+            from sportsdataverse.nfl import nfl_live_player_statistics
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_live_player_statistics
             raw = nfl_live_player_statistics(game_id="a9a890ed-4feb-11f1-abca-2c54536568a9", return_parsed=False)
             parse_nfl_live_player_statistics(raw).select(["side", "gsis_player_name"]).head()
     """
@@ -451,7 +464,8 @@ def parse_nfl_game_details_v2(raw: Dict, return_as_pandas: bool = False) -> Data
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_game_details_v2, parse_nfl_game_details_v2
+            from sportsdataverse.nfl import nfl_game_details_v2
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_game_details_v2
             raw = nfl_game_details_v2(game_id="a9a890ed-4feb-11f1-abca-2c54536568a9", return_parsed=False)
             parse_nfl_game_details_v2(raw).select(["id", "status"])
     """
@@ -480,7 +494,8 @@ def parse_nfl_game_details_by_slug(raw: Dict, return_as_pandas: bool = False) ->
     Example:
         Quick start::
 
-            from sportsdataverse.nfl import nfl_game_details_by_slug, parse_nfl_game_details_by_slug
+            from sportsdataverse.nfl import nfl_game_details_by_slug
+            from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_game_details_by_slug
             raw = nfl_game_details_by_slug(slug="broncos-at-chiefs-2026-reg-1", return_parsed=False)
             parse_nfl_game_details_by_slug(raw).select(["id", "status"])
     """

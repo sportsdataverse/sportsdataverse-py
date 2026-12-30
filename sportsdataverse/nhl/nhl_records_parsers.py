@@ -51,6 +51,15 @@ def parse_nhl_records(payload: dict, return_as_pandas: bool = False) -> pl.DataF
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per record. Zero rows
         when the payload is missing ``data`` or has an empty list.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl import nhl_records_coach
+            from sportsdataverse.nhl.nhl_records_parsers import parse_nhl_records
+
+            df = parse_nhl_records(nhl_records_coach(coach_id="X", return_parsed=False))
+            print(df.shape)
     """
     if not isinstance(payload, dict):
         return _empty_frame(return_as_pandas)

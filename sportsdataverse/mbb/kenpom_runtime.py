@@ -620,7 +620,7 @@ def parse_kenpom_page(
 
             from sportsdataverse.mbb import kenpom_ratings
 
-            tables = kenpom_ratings(y=2025)
+            tables = kenpom_ratings(year=2025)
             tables["ratings_table"].head()
     """
     # the jersey is text on every page ("00" is not 0, A-M18 / R48b-7)

@@ -1929,9 +1929,9 @@ def parse_pleague_box_players(
     Example:
         Quick start::
 
-            from sportsdataverse.basketball.plg import pleague_box, parse_pleague_box_players
+            from sportsdataverse.basketball.plg import pleague_box_players, parse_pleague_box_players
 
-            raw = pleague_box(gid=197, return_parsed=False)
+            raw = pleague_box_players(gid=197, return_parsed=False)
             players = parse_pleague_box_players(raw)
     """
     gid = _gid(raw)
@@ -2044,9 +2044,9 @@ def parse_pleague_box_teams(raw: Any, *, return_as_pandas: bool = False, columns
     Example:
         Quick start::
 
-            from sportsdataverse.basketball.plg import pleague_box, parse_pleague_box_teams
+            from sportsdataverse.basketball.plg import pleague_box_teams, parse_pleague_box_teams
 
-            raw = pleague_box(gid=197, return_parsed=False)
+            raw = pleague_box_teams(gid=197, return_parsed=False)
             teams = parse_pleague_box_teams(raw)
     """
     gid = _gid(raw)

@@ -245,5 +245,5 @@ Shot chart lineup detail.
 ### Example {#nbagl_stats_shotchartlineupdetail-example}
 
 ```python
-nbagl_stats_shotchartlineupdetail(league_id='20', season='2024-25')
+nbagl_stats_shotchartlineupdetail(league_id='20', season='2024-25', group_id=...)
 ```

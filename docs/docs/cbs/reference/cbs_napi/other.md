@@ -110,7 +110,7 @@ Get rankings resource for a coach.
 ### Example {#cbs_coach_rankings-example}
 
 ```python
-cbs_coach_rankings()
+cbs_coach_rankings(coach_id=...)
 ```
 
 ## cbs_coach_team_associations
@@ -140,7 +140,7 @@ Get team associations for a particular coach.
 ### Example {#cbs_coach_team_associations-example}
 
 ```python
-cbs_coach_team_associations()
+cbs_coach_team_associations(coach_id=...)
 ```
 
 ## cbs_division_subdivisions
@@ -171,7 +171,7 @@ Get subdivisions for a division from Atlas.
 ### Example {#cbs_division_subdivisions-example}
 
 ```python
-cbs_division_subdivisions()
+cbs_division_subdivisions(division_id=...)
 ```
 
 ## cbs_endpoint_registry
@@ -258,7 +258,7 @@ Get an event resource
 ### Example {#cbs_event-example}
 
 ```python
-cbs_event()
+cbs_event(event_id=...)
 ```
 
 ## cbs_event_entrants
@@ -287,7 +287,7 @@ Get players entered in a particular event.
 ### Example {#cbs_event_entrants-example}
 
 ```python
-cbs_event_entrants()
+cbs_event_entrants(event_id=...)
 ```
 
 ## cbs_event_leaderboard
@@ -316,7 +316,7 @@ Get a leaderboard data resource for a particular event.
 ### Example {#cbs_event_leaderboard-example}
 
 ```python
-cbs_event_leaderboard()
+cbs_event_leaderboard(event_id=...)
 ```
 
 ## cbs_event_seasons
@@ -345,7 +345,7 @@ Get seasons associated to a particular event.
 ### Example {#cbs_event_seasons-example}
 
 ```python
-cbs_event_seasons()
+cbs_event_seasons(event_id=...)
 ```
 
 ## cbs_event_venues
@@ -374,7 +374,7 @@ Get venues associated to a particular event.
 ### Example {#cbs_event_venues-example}
 
 ```python
-cbs_event_venues()
+cbs_event_venues(event_id=...)
 ```
 
 ## cbs_game
@@ -405,7 +405,7 @@ Get a game resource
 ### Example {#cbs_game-example}
 
 ```python
-cbs_game()
+cbs_game(game_id=...)
 ```
 
 ## cbs_golf_event_markets
@@ -434,7 +434,7 @@ Get markets for an event.
 ### Example {#cbs_golf_event_markets-example}
 
 ```python
-cbs_golf_event_markets()
+cbs_golf_event_markets(event_id=...)
 ```
 
 ## cbs_golf_player_markets
@@ -604,7 +604,7 @@ Get an odds resource for a particular game.
 ### Example {#cbs_odds-example}
 
 ```python
-cbs_odds()
+cbs_odds(game_id=...)
 ```
 
 ## cbs_recruit_rankings
@@ -827,7 +827,7 @@ Get a venue resource
 ### Example {#cbs_venue-example}
 
 ```python
-cbs_venue()
+cbs_venue(venue_id=...)
 ```
 
 ## cbs_venue_metadata
@@ -856,5 +856,5 @@ Get a venues metadata resource
 ### Example {#cbs_venue_metadata-example}
 
 ```python
-cbs_venue_metadata()
+cbs_venue_metadata(venue_id=...)
 ```
