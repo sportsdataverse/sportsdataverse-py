@@ -22,7 +22,7 @@ from sportsdataverse.mlb.mlb_hitting_constants import MLB_SEASON_TYPE_GAME_TYPES
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
     import pandas as pd
 
-__all__ = ["pitch_features", "add_sequence_features"]
+__all__ = ["add_sequence_features", "pitch_features"]
 
 #: id columns pinned to Int64 at the substrate boundary (join-key discipline).
 _ID_INT: tuple = ("pitcher", "batter", "game_pk", "at_bat_number", "pitch_number", "balls", "strikes", "inning")

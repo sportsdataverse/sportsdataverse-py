@@ -30,7 +30,7 @@ from sportsdataverse.mlb.mlb_pitching_constants import get_baselines
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
     import pandas as pd
 
-__all__ = ["x_era", "siera_like", "mlb_pitch_era"]
+__all__ = ["mlb_pitch_era", "siera_like", "x_era"]
 
 _STRIKEOUT_EVENTS = {"strikeout", "strikeout_double_play"}
 _WALK_EVENTS = {"walk", "intent_walk", "hit_by_pitch"}
