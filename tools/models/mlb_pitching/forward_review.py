@@ -78,7 +78,9 @@ def _rho(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     x -= x.mean(axis=1, keepdims=True)
     y -= y.mean(axis=1, keepdims=True)
     with np.errstate(divide="ignore", invalid="ignore"):
-        return (x * y).sum(axis=1) / np.sqrt((x * x).sum(axis=1) * (y * y).sum(axis=1))
+        denominator = np.sqrt((x * x).sum(axis=1) * (y * y).sum(axis=1))
+        correlations: np.ndarray = (x * y).sum(axis=1) / denominator
+        return correlations
 
 
 def paired(pitchers: pl.DataFrame) -> dict:

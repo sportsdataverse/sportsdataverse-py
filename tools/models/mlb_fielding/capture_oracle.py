@@ -114,7 +114,10 @@ def archived_share(df: pl.DataFrame, board: str, key: str, season: int) -> float
         | (pl.col(c).is_null() & pl.col(f"{c}_old").is_null())
         for c in numbers
     )
-    return sum(equal[c].sum() for c in numbers) / (len(numbers) * df.height)
+    if not df.height:
+        raise ValueError(f"{board}: no players to compare with the archive")
+    matches = sum(int(equal[c].sum()) for c in numbers)
+    return matches / (len(numbers) * len(df))
 
 
 def check_season(name: str, df: pl.DataFrame, season: int = SEASON) -> None:

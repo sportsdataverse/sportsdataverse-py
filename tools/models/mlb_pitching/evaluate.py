@@ -56,7 +56,7 @@ def score(frame: pl.DataFrame, model: str, candidates: Path) -> pl.DataFrame:
 
 
 def _rho(df: pl.DataFrame, first: str, second: str) -> float:
-    return constants.spearman_corr(df[first].to_numpy(), df[second].to_numpy())
+    return float(constants.spearman_corr(df[first].to_numpy(), df[second].to_numpy()))
 
 
 def _arsenals(frame: pl.DataFrame) -> pl.DataFrame:

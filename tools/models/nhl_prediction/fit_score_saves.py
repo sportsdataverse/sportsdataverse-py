@@ -23,10 +23,10 @@ from __future__ import annotations
 
 import dataclasses
 from pathlib import Path
+from typing import TYPE_CHECKING, TypedDict
 
 import numpy as np
 import polars as pl
-from fit_pregame import build_game_rates
 from scipy.optimize import minimize_scalar
 from scipy.stats import nbinom
 
@@ -37,6 +37,14 @@ from sportsdataverse.nhl.nhl_player_props import nhl_goalie_saves
 from sportsdataverse.nhl.nhl_prediction_constants import as_of_ratings_split, get_constants
 from sportsdataverse.nhl.nhl_team_ratings import adjust_rate_opponent
 
+if TYPE_CHECKING:
+    from typing_extensions import Unpack
+
+if TYPE_CHECKING or __package__:
+    from .fit_pregame import build_game_rates
+else:
+    from fit_pregame import build_game_rates
+
 FIXTURES = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "nhl_prediction"
 SCORE_SEASONS = (2023, 2024, 2025, 2026)
 SCORE_FIT = 2023
@@ -44,7 +52,17 @@ SAVES_SEASONS = (2024, 2025, 2026)
 SAVES_FIT = 20232024
 
 
-def set_constants(**changes: float) -> None:
+class FitOverrides(TypedDict, total=False):
+    reg_draw_inflation: float
+    avg_shots_against: float
+    shots_hfa: float
+    save_pct_prior: float
+    starter_shot_share: float
+    save_pct_kappa: float
+    shots_nb_size: float
+
+
+def set_constants(**changes: Unpack[FitOverrides]) -> None:
     """Swap fields of LEAGUE_CONSTANTS["nhl"] in place (this script only)."""
     const_mod.LEAGUE_CONSTANTS["nhl"] = dataclasses.replace(const_mod.LEAGUE_CONSTANTS["nhl"], **changes)
 
@@ -109,12 +127,14 @@ def three_way(frame: pl.DataFrame, theta: float | None = None) -> np.ndarray:
     if theta is not None:
         set_constants(reg_draw_inflation=theta)
     out = _with_regulation_outcomes(frame, "nhl")
-    return out.select("home_reg_win_prob", "reg_tie_prob", "away_reg_win_prob").to_numpy()
+    probabilities: np.ndarray = out.select("home_reg_win_prob", "reg_tie_prob", "away_reg_win_prob").to_numpy()
+    return probabilities
 
 
 def outcome(frame: pl.DataFrame) -> np.ndarray:
     h, a = frame["reg_home"].to_numpy(), frame["reg_away"].to_numpy()
-    return np.where(h > a, 0, np.where(h == a, 1, 2))
+    labels: np.ndarray = np.where(h > a, 0, np.where(h == a, 1, 2))
+    return labels
 
 
 def log_loss(P: np.ndarray, y: np.ndarray) -> float:
@@ -175,7 +195,7 @@ def fit_saves() -> None:
     sv0 = float(starters["saves"].sum() / starters["shots_against"].sum())
     set_constants(avg_shots_against=avg_sa, shots_hfa=hfa, save_pct_prior=sv0, starter_shot_share=1.0)
 
-    def projected(**changes: float) -> pl.DataFrame:
+    def projected(**changes: Unpack[FitOverrides]) -> pl.DataFrame:
         set_constants(**changes)
         proj = nhl_goalie_saves([2024], load_goalie_boxscores=lambda _: fit_box)
         return proj.join(_starter_actuals(fit_box), on=["game_id", "player_id"])

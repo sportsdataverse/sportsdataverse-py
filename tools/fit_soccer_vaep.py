@@ -22,6 +22,7 @@ import multiprocessing
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from typing import TypedDict
 from typing import Any
 
 import numpy as np
@@ -106,14 +107,21 @@ def read(data: Path, kind: str, names: tuple[str, ...]) -> pl.DataFrame:
 # --- fitting ----------------------------------------------------------------------------------------------------------
 def log_loss(y: np.ndarray, p: np.ndarray) -> np.ndarray:
     p = np.clip(p, 1e-7, 1 - 1e-7)
-    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    losses: np.ndarray = -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    return losses
+
+
+class DepthResult(TypedDict):
+    log_loss: dict[str, float]
+    trees: dict[str, int]
+    sum: float
 
 
 def fit(data: Path, kind: str) -> None:
     """Fit on three leagues and let the fourth pick the depth and the number of trees."""
     train, held = read(data, kind, FIT), read(data, kind, (CHOOSE,))
     y = SoccerVAEP(atomic=kind == "atomic").labels(held)
-    tried = {}
+    tried: dict[int, DepthResult] = {}
     for depth in DEPTHS:
         model = SoccerVAEP(atomic=kind == "atomic").fit(train, validation=held, max_depth=depth, rounds=500)
         p = model.probabilities(held)
@@ -167,7 +175,9 @@ def cell(actions: pl.DataFrame) -> np.ndarray:
         place = actions.select(x="end_x", y="end_y")
     x, y = place["x"].fill_null(52.5).to_numpy(), place["y"].fill_null(34.0).to_numpy()  # 9 of StatsBomb's have none
     col = np.clip((x / 105 * GRID[0]).astype(int), 0, GRID[0] - 1)
-    return col * GRID[1] + np.clip((y / 68 * GRID[1]).astype(int), 0, GRID[1] - 1)
+    row = np.clip((y / 68 * GRID[1]).astype(int), 0, GRID[1] - 1)
+    cells: np.ndarray = col * GRID[1] + row
+    return cells
 
 
 def possession(data: Path, kind: str, names: tuple[str, ...]) -> dict[str, Any]:
@@ -242,7 +252,8 @@ def two_parts(rows: pl.DataFrame, part: str) -> pl.DataFrame:
 
 
 def ranks(x: np.ndarray) -> np.ndarray:
-    return pl.Series(x).rank().to_numpy()
+    ranked: np.ndarray = pl.Series(x).rank().to_numpy()
+    return ranked
 
 
 def repeats(rows: pl.DataFrame) -> dict[str, Any]:

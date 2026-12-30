@@ -79,7 +79,8 @@ def largest_rank_gaps(paired: pl.DataFrame, model: str) -> list[dict]:
         pl.col(reference).rank(descending=True).alias("pitcher_rank"),
         pl.col("batting").rank().alias("event_rank"),
     ).with_columns((pl.col("plus_rank") - pl.col("pitcher_rank")).abs().alias("gap"))
-    return ranked.sort(["gap", *KEYS], descending=[True, False, False]).head(5).to_dicts()
+    largest = ranked.sort(["gap", *KEYS], descending=[True, False, False]).head(5)
+    return list(largest.iter_rows(named=True))
 
 
 def pitch_groups(paired: pl.DataFrame, model: str) -> list[dict]:

@@ -23,6 +23,9 @@ shot_angle shot_distance empty_net xg""".split()
 def verify(directory: Path) -> str:
     """An explicit model_dir bypasses cache refresh. Check all pins before scoring."""
     manifest = json.loads((directory / "xg_model_meta.json").read_bytes())
+    version = manifest.get("version")
+    if not isinstance(version, str) or not version.strip():
+        raise ValueError("Expected a nonempty xG release version")
     for name in ("feats_5v5.txt", "feats_st.txt", "xg_model_5v5.json", "xg_model_st.json"):
         if hashlib.sha256((directory / name).read_bytes()).hexdigest() != manifest["files"][name]:
             raise ValueError(f"Digest mismatch for {name}")
@@ -30,7 +33,7 @@ def verify(directory: Path) -> str:
     for variant in ("5v5", "st"):
         if (directory / f"feats_{variant}.txt").read_text().splitlines() != models[f"feats_{variant}"]:
             raise ValueError(f"Feature order mismatch for {variant}")
-    return manifest["version"]
+    return version
 
 
 def calibration(scored: pl.DataFrame, year: int) -> pl.DataFrame:

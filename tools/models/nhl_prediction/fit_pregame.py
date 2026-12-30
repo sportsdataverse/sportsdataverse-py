@@ -146,7 +146,8 @@ def fit(df: pl.DataFrame, const: LeagueConstants) -> Fit:
     margin_no_hfa = df["exp_margin"].to_numpy() - const.hfa  # walk() bakes the seed hfa in
 
     def brier_for(params: np.ndarray) -> float:
-        return brier_score(y_win, norm.cdf((margin_no_hfa + params[0]) / params[1]))
+        probability = norm.cdf((margin_no_hfa + params[0]) / params[1])
+        return float(brier_score(y_win, probability))
 
     result = minimize(brier_for, x0=[const.hfa, const.margin_sd], bounds=[(-1.0, 1.0), (0.05, 6.0)])
     if not result.success:

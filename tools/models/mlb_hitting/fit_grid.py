@@ -61,7 +61,10 @@ def _predict(bb: pl.DataFrame, grid: pl.DataFrame, min_n: int, value: str) -> np
         .join(la_marg, on="la_bin", how="left")
     )
     out = out.with_columns(pl.coalesce(["cell_value", "la_marginal", pl.lit(global_mean)]).alias(value))
-    return out[value].to_numpy()
+    predictions: np.ndarray = out[value].to_numpy()
+    if predictions.shape != (len(bb),):
+        raise ValueError("Expected one estimate per batted ball")
+    return predictions
 
 
 def main() -> None:

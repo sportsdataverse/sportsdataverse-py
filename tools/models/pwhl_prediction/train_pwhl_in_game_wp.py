@@ -185,7 +185,7 @@ def ridge_to(X: np.ndarray, y: np.ndarray, center: np.ndarray, k: float) -> np.n
     """
     A = np.column_stack([X, np.ones(len(X))])
     weight = k * np.append(X.var(axis=0), 1.0) / 4
-    scale = np.append(X.std(axis=0), 1.0)
+    scale: np.ndarray = np.append(X.std(axis=0), 1.0)
 
     def loss(u: np.ndarray) -> tuple[float, np.ndarray]:
         b = u / scale
@@ -195,14 +195,15 @@ def ridge_to(X: np.ndarray, y: np.ndarray, center: np.ndarray, k: float) -> np.n
 
     done = minimize(loss, center * scale, jac=True, method="L-BFGS-B", options={"maxiter": 2000, "ftol": 1e-12})
     assert done.success, done.message
-    return done.x / scale
+    coefficients: np.ndarray = done.x / scale
+    return coefficients
 
 
 def fit_all(plays: pl.DataFrame, nhl: dict, only: str | None = None) -> dict[str, dict]:
     """Every candidate and ``score_time`` fit on ``plays``, as model files (``features``, ``coef``, ``intercept``)."""
     feats, y = features(plays), plays["home_win"].to_numpy().astype(float)
     X = _wp_design(feats, nhl)
-    center = np.append(nhl["coef"], nhl["intercept"])
+    center: np.ndarray = np.append(nhl["coef"], nhl["intercept"])
     base = {"features": nhl["features"], "time_floor_sec": nhl["time_floor_sec"]}
     out = {}
     for name in [only] if only else ["score_time", *ORDER]:
@@ -228,12 +229,15 @@ def fit_all(plays: pl.DataFrame, nhl: dict, only: str | None = None) -> dict[str
 
 def predict(plays: pl.DataFrame, model: dict, prior: str = "pregame") -> np.ndarray:
     feats = features(plays, prior)
-    return _settle_decided(feats, sigmoid(_wp_design(feats, model) @ np.asarray(model["coef"]) + model["intercept"]))
+    logits = _wp_design(feats, model) @ np.asarray(model["coef"]) + model["intercept"]
+    probabilities: np.ndarray = _settle_decided(feats, sigmoid(logits))
+    return probabilities
 
 
 def row_ll(y: np.ndarray, p: np.ndarray) -> np.ndarray:
     p = np.clip(p, 1e-15, 1 - 1e-15)
-    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    losses: np.ndarray = -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    return losses
 
 
 def cross_validate(plays: pl.DataFrame, nhl: dict) -> list[dict]:
@@ -268,7 +272,13 @@ def cross_validate(plays: pl.DataFrame, nhl: dict) -> list[dict]:
 
 def choose(rows: list[dict]) -> str:
     """The simplest candidate within one standard error of the best."""
-    return next(r["model"] for r in rows if r["candidate"] and r["minus_best"] <= r["se"])
+    for row in rows:
+        if row["candidate"] and row["minus_best"] <= row["se"]:
+            name = row["model"]
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("Expected a named PWHL candidate")
+            return name
+    raise ValueError("No PWHL candidate within one standard error")
 
 
 # ---- holdout ----

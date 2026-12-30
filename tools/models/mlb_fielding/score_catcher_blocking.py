@@ -25,13 +25,13 @@ from pathlib import Path
 import polars as pl
 from polars.testing import assert_frame_equal
 
-from sportsdataverse.mlb import (
+from sportsdataverse.mlb.mlb_loaders import (
     load_mlb_lahman_fielding,
     load_mlb_lahman_pitching,
     load_mlb_runners,
-    load_mlb_savant_leaderboard,
     load_mlb_statcast,
 )
+from sportsdataverse.mlb.mlb_loaders_extra import load_mlb_savant_leaderboard
 from sportsdataverse.mlb.mlb_catcher_defense import _block_opportunities, _loose_pitches, mlb_catcher_blocking
 
 SEASONS = tuple(range(2018, 2027))  # Savant's board starts in 2018
@@ -66,7 +66,8 @@ def load_season(season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
 def found(pitches: pl.DataFrame, runners: pl.DataFrame, event: str) -> int:
     """How many pitches one kind of event was placed on."""
     keyed = pitches.with_columns((pl.col("at_bat_number") - 1).alias("at_bat_index"))
-    return _loose_pitches(keyed, runners.filter(pl.col("event_type") == event)).height
+    placed = _loose_pitches(keyed, runners.filter(pl.col("event_type") == event))
+    return int(placed.height)
 
 
 def official(season: int) -> tuple[int | None, int | None]:

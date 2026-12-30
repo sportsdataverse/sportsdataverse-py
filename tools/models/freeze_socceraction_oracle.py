@@ -41,10 +41,10 @@ def main() -> int:
     from socceraction.data.statsbomb import StatsBombLoader
     from socceraction.xthreat import ExpectedThreat
 
-    kw = {"getter": "remote"}
     if "creds" in inspect.signature(StatsBombLoader).parameters:
-        kw["creds"] = {"user": None, "passwd": None}
-    loader = StatsBombLoader(**kw)
+        loader = StatsBombLoader(getter="remote", creds={"user": None, "passwd": None})
+    else:
+        loader = StatsBombLoader(getter="remote")
     games = None
     for comp in loader.competitions().itertuples():
         g = loader.games(comp.competition_id, comp.season_id)
