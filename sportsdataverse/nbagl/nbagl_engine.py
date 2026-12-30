@@ -107,6 +107,12 @@ def nbagl_enhanced_pbp(
         ``team_id`` (Int64), ``person_id`` (Int64), ``is_substitution``
         (Boolean), and one Boolean flag per event type.
 
+        ``seconds_remaining`` is null in an overtime the league publishes without a clock (nearly
+        all since 2022-23, when overtime became a race to a target score): its plays keep their
+        order, and ``clock`` stays the feed's ``PT00M00.00S``. The few such overtimes that count
+        down from 99:00 give the seconds left until the winning score once they are over, and
+        null while they are being played.
+
     Example:
         Quick start::
 
@@ -148,8 +154,8 @@ def nbagl_on_court(
     box-score traditional v3), infers on-court rosters from the rotation
     stints via
     :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
-    (or, when the rotation is missing or malformed, from the play-by-play
-    substitutions via :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_pbp`),
+    (or, when the rotation is missing or malformed or the game has an overtime
+    without a clock, from the whole game's play-by-play substitutions via :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_pbp`),
     and returns one row per PBP action with ten Int64 player-ID columns
     (``home_player_1..5`` / ``away_player_1..5``).  All transformation is
     performed by the shared ``nba/`` core with ``league_id="20"`` forwarded
@@ -220,11 +226,14 @@ def nbagl_possessions(
     :func:`~sportsdataverse.nba.nba_possessions.build_possessions`, resolves
     on-court rosters via
     :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
-    (play-by-play substitutions when the rotation is missing or malformed),
+    (play-by-play substitutions for the whole game when the rotation is missing or
+    malformed, or an overtime has no clock),
     then attaches the 5v5 lineups via
     :func:`~sportsdataverse.nba.nba_possessions.attach_possession_lineups`.
-    All transformation is performed by the shared ``nba/`` cores — no
-    G-League-specific logic.  Never raises on malformed payloads.
+    All transformation is performed by the shared ``nba/`` cores.  In an overtime
+    published without a clock (see :func:`nbagl_enhanced_pbp`), possessions and lineups
+    come from the order of the plays, and ``start_seconds_remaining`` /
+    ``end_seconds_remaining`` are null.  Never raises on malformed payloads.
 
     Args:
         game_id: G-League game identifier string (e.g. ``"2022400003"``).

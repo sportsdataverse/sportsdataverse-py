@@ -7,6 +7,7 @@
   - [Confirmed game_id prefix / format](#confirmed-game_id-prefix--format)
   - [G-League rotation coverage](#g-league-rotation-coverage)
   - [Game ids captured](#game-ids-captured)
+  - [Overtime games (`overtime/`)](#overtime-games-overtime)
   - [Files per game directory](#files-per-game-directory)
   - [Shape parity with NBA v3](#shape-parity-with-nba-v3)
   - [Rate-limit notes](#rate-limit-notes)
@@ -41,6 +42,25 @@ First game id from live leaguegamelog (season=2024): `2022400003` (format: 10-di
 
 - `2022400003`
 - `2022400009`
+
+## Overtime games (`overtime/`)
+
+Eight games that went to overtime, captured from `stats.nba.com` on 2026-12-30 (same endpoints and
+`LeagueID=20`), complete and unedited, gzipped. The G League has published its overtime clock three ways:
+
+| Game | Season | Overtimes | Overtime clock in `playbyplayv3` |
+|---|---|---|---|
+| `2022100419` | 2021-22 | 4 | 2:00 |
+| `2052100022` | 2021-22 (cup) | 2 | 2:00 |
+| `2022200007` | 2022-23 | 1 | counts down from `PT99M00.00S` to `PT96M13.00S` |
+| `2022500001` | 2025-26 | 1 | counts down from `PT99M00.00S` to `PT96M27.00S` |
+| `2052200047` | 2022-23 (cup) | 1 | every play at `PT00M00.00S` |
+| `2022400023` | 2024-25 | 1 | every play at `PT00M00.00S` |
+| `2052400011` | 2024-25 (cup) | 1 | every play at `PT00M00.00S` |
+| `2022500047` | 2025-26 | 1 | every play at `PT00M00.00S` |
+
+`gamerotation` counts every overtime as 5:00 in all of them. From 2022-23 on it has negative times and the
+engine rejects it.
 
 ## Files per game directory
 

@@ -24,6 +24,7 @@ import polars as pl
 from sportsdataverse import raw_source
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import RawStoreMissError
+from sportsdataverse._basketball_untimed_overtime import with_working_clock
 from sportsdataverse.nba.nba_possession_flags import _with_running_score
 from sportsdataverse.nba.nba_possession_rules import (
     SHOT_KEYS,
@@ -689,8 +690,8 @@ def _possession_row(
         "defense_team_id": int(defense),
         "start_order_index": int(start.get("order_index") or 0),
         "end_order_index": int(end.get("order_index") or 0),
-        "start_seconds_remaining": float(start.get("seconds_remaining") or 0.0),
-        "end_seconds_remaining": float(end.get("seconds_remaining") or 0.0),
+        "start_seconds_remaining": None if start.get("_untimed") else float(start.get("seconds_remaining") or 0.0),
+        "end_seconds_remaining": None if end.get("_untimed") else float(end.get("seconds_remaining") or 0.0),
         "points": int(points),
         "is_second_chance": bool(is_second_chance),
         "number_in_period": number_in_period,
@@ -843,7 +844,7 @@ def _assemble(enhanced_pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     # (a malformed frame without a score column reads as one that never scored)
     blank = [c for c in ("event_type", "score_home", "score_away") if c not in enhanced_pbp.columns]
     pbp = enhanced_pbp.with_columns(pl.lit(None, dtype=pl.Utf8).alias(c) for c in blank).sort("order_index")
-    rows = _with_running_score(pbp).to_dicts()
+    rows = with_working_clock(_with_running_score(pbp).to_dicts())
 
     records, shooting = _possession_records(rows, game_id, home_id, away_id)
     if not records:
