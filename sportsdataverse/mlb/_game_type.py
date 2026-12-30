@@ -22,5 +22,12 @@ def _attach_game_type(plays: pl.DataFrame, season: int) -> pl.DataFrame:
         return plays
     from sportsdataverse.mlb.mlb_loaders import load_mlb_schedule  # deferred: that module calls this one
 
-    games = load_mlb_schedule(season).select("game_pk", "game_type").unique("game_pk")
+    # A partial schedule may repeat a game. Fill from one agreed type only.
+    games = (
+        load_mlb_schedule(season)
+        .select("game_pk", "game_type")
+        .filter(pl.col("game_type").str.strip_chars() != "")
+        .unique()
+        .filter(pl.col("game_pk").is_unique())
+    )
     return plays.join(games, on="game_pk", how="left", maintain_order="left")

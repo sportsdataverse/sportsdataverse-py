@@ -38,6 +38,7 @@ row with a null identity (B-M1).
 
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 import re
 
 from typing import Any
@@ -345,22 +346,14 @@ def _coerce_float(v: Any) -> float | None:
 
 
 def _coerce_int(v: Any) -> int | None:
-    """Coerce ``v`` to ``int``; ``None`` if not convertible."""
-    if v is None or isinstance(v, bool):
+    """Accept only whole Int64 values, without rounding IDs through a float."""
+    if isinstance(v, bool) or not isinstance(v, (int, float, str)):
         return None
-    if isinstance(v, int):
-        return v
-    if isinstance(v, float):
-        return int(v)
     if isinstance(v, str):
-        s = v.strip()
-        if not s:
-            return None
         try:
-            return int(s)
-        except ValueError:
-            try:
-                return int(float(s))
-            except ValueError:
-                return None
-    return None
+            v = Decimal(v.strip())
+        except InvalidOperation:
+            return None
+        if not v.is_finite():
+            return None
+    return int(v) if -(2**63) <= v < 2**63 and v == int(v) else None

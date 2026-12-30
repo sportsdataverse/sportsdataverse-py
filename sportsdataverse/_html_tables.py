@@ -142,15 +142,18 @@ def _dedupe_headers(names: list[str]) -> list[str]:
             # ['team', 'adj_o', 'adj_o_rk', 'adj_d', 'adj_d_rk']
     """
     out: list[str] = []
+    used: set[str] = set()
+    reserved = set(names)
     for i, name in enumerate(names):
-        candidate = name
-        if not candidate or (out and candidate == out[-1]):
-            candidate = f"{out[-1]}_rk" if out else f"column_{i}"
-        while candidate in out:
-            suffix = 2
-            while f"{candidate}_{suffix}" in out:
-                suffix += 1
-            candidate = f"{candidate}_{suffix}"
+        # Rank fields depend on the final name of the preceding value.
+        rank = not name or (i > 0 and name == out[-1])
+        base = (f"{out[-1]}_rk" if out else f"column_{i}") if rank else name
+        candidate = base
+        suffix = 1
+        while candidate in used or (candidate != name and candidate in reserved):
+            suffix += 1
+            candidate = f"{base}_{suffix}"
+        used.add(candidate)
         out.append(candidate)
     return out
 

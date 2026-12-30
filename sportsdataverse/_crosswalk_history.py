@@ -411,8 +411,21 @@ def _yahoo_season(league: str, season: int) -> int:
     return season - 1 if league in ("nba", "mbb", "wbb") else season
 
 
+def _yahoo_slots(raw: Any) -> list[Any]:
+    """Preserve malformed slots when checking pagination and deciding whether to cache."""
+    data = raw.get("data") if isinstance(raw, dict) else None
+    leagues = data.get("leagues") if isinstance(data, dict) else None
+    if not isinstance(leagues, list):
+        return [None]
+    slots: list[Any] = []
+    for league in leagues:
+        games = league.get("games") if isinstance(league, dict) else None
+        slots.extend(games if isinstance(games, list) else [None])
+    return slots
+
+
 def _yahoo_games(raw: Any) -> list[dict[str, Any]]:
-    return [g for lg in ((raw or {}).get("data") or {}).get("leagues") or [] for g in lg.get("games") or []]
+    return [game for game in _yahoo_slots(raw) if isinstance(game, dict)]
 
 
 def _yahoo_answers_date(raw: Any, day: date) -> bool:
@@ -422,7 +435,7 @@ def _yahoo_answers_date(raw: Any, day: date) -> bool:
     early-season date holds that day's games too, so any game off the day rejects the whole answer, and a
     cap-sized answer is truncated (a one-day chunk cannot be split further)."""
     games = _yahoo_games(raw)
-    if len(games) >= _YAHOO_ROW_CAP:
+    if len(_yahoo_slots(raw)) >= _YAHOO_ROW_CAP:
         return False
     days = [d for d in (_et_date(g.get("startTime")) for g in games) if d is not None]
     return all(abs((d - day).days) <= 1 for d in days)
@@ -439,12 +452,7 @@ def _collect_yahoo_games(games: dict[str, dict[str, Any]], raw: Any, window: tup
         games.setdefault(g["gameId"], {"id": g["gameId"], "date": day.isoformat(), "final": g.get("status") == "FINAL"})
 
 
-def yahoo_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: bool) -> list[dict[str, Any]]:
-    """Every Yahoo game id of a season from ``leagueGameIdsByDate`` (``season=`` set), by week."""
-    from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_league_game_ids_by_date
-
-    slug, window = _YAHOO_LEAGUE[league], season_window(league, season)
-    by_date = league in _YAHOO_BY_DATE
+def _yahoo_chunks(window: tuple[date, date], by_date: bool) -> list[tuple[date, date]]:
     dates = _sweep_dates(window)
     chunks: list[tuple[date, date]] = []
     start = dates[0] if dates else None
@@ -452,6 +460,16 @@ def yahoo_listing(store: Store, pacer: Pacer, league: str, season: int, refresh:
         end = start if by_date else min(start + timedelta(days=_YAHOO_CHUNK_DAYS - 1), dates[-1])
         chunks.append((start, end))
         start = end + timedelta(days=1)
+    return chunks
+
+
+def yahoo_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: bool) -> list[dict[str, Any]]:
+    """Every Yahoo game id of a season from ``leagueGameIdsByDate`` (``season=`` set), by week."""
+    from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_league_game_ids_by_date
+
+    slug, window = _YAHOO_LEAGUE[league], season_window(league, season)
+    by_date = league in _YAHOO_BY_DATE
+    chunks = _yahoo_chunks(window, by_date)
     games: dict[str, dict[str, Any]] = {}
     while chunks:
         lo, hi = chunks.pop(0)
@@ -481,15 +499,17 @@ def yahoo_listing(store: Store, pacer: Pacer, league: str, season: int, refresh:
                 # season page under every day, so leave the day unlisted and let the next run retry it
                 logger.warning("yahoo %s %s: listing is not for that date; not stored", slug, key)
                 continue
-            if len(_yahoo_games(raw)) >= _YAHOO_ROW_CAP and hi > lo:
+            slots = [] if status == "none" else _yahoo_slots(raw)
+            if len(slots) >= _YAHOO_ROW_CAP and hi > lo:
                 mid = lo + (hi - lo) // 2  # a capped list is truncated: split the range and refetch
                 chunks[:0] = [(lo, mid), (mid + timedelta(days=1), hi)]
                 continue
-            if not _yahoo_games(raw):
+            if not slots:
                 if not refresh:
                     store.miss("game_ids_by_date", season, key, "no-games")
                 continue
-            store.put("game_ids_by_date", season, key, raw, gz=False)
+            if len(slots) < _YAHOO_ROW_CAP and all(isinstance(g, dict) and g.get("gameId") for g in slots):
+                store.put("game_ids_by_date", season, key, raw, gz=False)
         _collect_yahoo_games(games, raw, window)
     return list(games.values())
 

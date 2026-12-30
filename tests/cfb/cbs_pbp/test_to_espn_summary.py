@@ -848,3 +848,12 @@ def test_score_periods_and_overtime_gaps(file):
         if len(quarters) == 7:
             del quarters["6"]
             assert render()[4:] == [quarters["5"], "", quarters["7"]]
+
+
+@pytest.mark.parametrize("field", ["cbs_game_id", "date"])
+def test_incomplete_cbs_card_cannot_steal_a_game(field):
+    incomplete = dict(_UCF_TULANE_2016)
+    del incomplete[field]
+    kickoff = "2016-11-05T21:00Z"
+    assert _match_cbs_card([incomplete], "2116", "2655", kickoff) is None
+    assert _match_cbs_card([incomplete, _UCF_TULANE_2016], "2116", "2655", kickoff) == "2295672"

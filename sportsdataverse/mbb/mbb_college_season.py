@@ -302,6 +302,12 @@ def _division_one_ids(raw: pl.DataFrame) -> pl.DataFrame:
     return college_teams(normalize_college_schedule(raw)).select("season", pl.col("team_id").cast(pl.Int64))
 
 
+def _has_result(schedule: pl.DataFrame) -> pl.Expr:
+    """Pre-filtered result tables may omit the completion flag, but still need both scores."""
+    scored = pl.col("home_score").is_not_null() & pl.col("away_score").is_not_null()
+    return scored & pl.col("completed").fill_null(False) if "completed" in schedule.columns else scored
+
+
 def split_season(schedule: pl.DataFrame, as_of_date: datetime.date | None = None) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Split a season into the games played before ``as_of_date`` and the ones left to simulate.
 
@@ -323,11 +329,7 @@ def split_season(schedule: pl.DataFrame, as_of_date: datetime.date | None = None
             from sportsdataverse.mbb.mbb_college_season import split_season
             played, remaining = split_season(sched, datetime.date(2024, 2, 1))
     """
-    done = (
-        (pl.col("completed") == True)  # noqa: E712
-        & pl.col("home_score").is_not_null()
-        & pl.col("away_score").is_not_null()
-    )
+    done = _has_result(schedule)
     if as_of_date is not None:
         done = done & (pl.col("date") < as_of_date)
     played = schedule.filter(done)
@@ -347,10 +349,7 @@ def _long(results: pl.DataFrame) -> pl.DataFrame:
                 "season",
                 pl.col(f"{s}_team_id").alias("team_id"),
                 pl.col(f"{o}_team_id").alias("opp_team_id"),
-                pl.when(pl.col("neutral_site") == True)  # noqa: E712
-                .then(pl.lit("neutral"))
-                .otherwise(pl.lit(s if s == "home" else "away"))
-                .alias("venue"),
+                pl.when(pl.col("neutral_site").eq(True)).then(pl.lit("neutral")).otherwise(pl.lit(s)).alias("venue"),
                 (pl.col(f"{s}_score") > pl.col(f"{o}_score")).alias("won"),
                 pl.col("conf_game") if "conf_game" in results.columns else pl.lit(False).alias("conf_game"),
             )
@@ -586,6 +585,7 @@ def season_resume(
     from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
     from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, raw_game_efficiency
 
+    results = results.filter(_has_result(results))
     eff, d1 = raw_game_efficiency(results, team_box), _d1_games(results, teams)
     ratings, net_ratings = (  # the NET has no preseason prior: its half is rated on this season alone
         adjust_efficiency(eff, league=league, prior=p, prior_weight=PRESEASON_PRIOR[league].weight)

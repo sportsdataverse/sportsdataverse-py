@@ -95,7 +95,9 @@ def espn_mlb_player_stats(
         **kwargs: Forwarded to :func:`sportsdataverse.dl_utils.download`.
 
     Returns:
-        A single-row wide DataFrame (polars by default). When ``raw=True``
+        A single-row wide DataFrame (polars by default). Counts such as
+        ``batting_hits`` and rates such as ``batting_avg`` retain their own
+        Float64 columns with ESPN's numeric values. When ``raw=True``
         returns the raw statistics JSON ``dict``.
 
     Raises:

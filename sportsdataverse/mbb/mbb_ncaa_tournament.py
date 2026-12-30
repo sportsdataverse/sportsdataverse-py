@@ -208,6 +208,11 @@ def _bracket_slots(units: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
     and the opening games as team indices (8 in a 68-team field, 24 in a 76-team field), game
     ``k`` the pair ``2k, 2k + 1``.
     """
+    if len(units) != 64 or any(len(unit) not in (1, 2) for unit in units):
+        raise ValueError("Expected 64 bracket slots, each with one team or one play-in pair")
+    entrants = [team for unit in units for team in unit]
+    if len(set(entrants)) != len(entrants) or min(entrants) < 0:
+        raise ValueError("Each tournament entrant must occupy exactly one slot")
     slots: np.ndarray = np.empty(64, dtype=np.int64)
     ff: list[int] = []
     for pos, members in enumerate(units):

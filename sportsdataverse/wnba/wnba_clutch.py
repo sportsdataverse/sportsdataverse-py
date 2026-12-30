@@ -19,7 +19,9 @@ wnba_team_clutch = functools.partial(_core, league_id="10")
 functools.update_wrapper(wnba_team_clutch, _core)
 wnba_team_clutch.__signature__ = wnba_signature(_core)  # type: ignore[attr-defined]
 wnba_team_clutch.__doc__ = wnba_doc(
-    "WNBA clutch skill (league_id='10'). See sportsdataverse.nba.nba_clutch.nba_team_clutch.", _core
+    "WNBA clutch skill (league_id='10'). The team feed covers the last five minutes "
+    "with either side ahead by at most five points. The baseline uses the full game.",
+    _core,
 )
 
 __all__ = ["clutch_delta", "shrink_clutch", "wnba_team_clutch"]

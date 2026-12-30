@@ -546,6 +546,13 @@ def build_season_aggregate(kind: str, season: int, *, league: str, root: str | P
     frames = [_conform(pl.read_json(p), columns, types) for p in parts]
     if frames:
         combined = pl.concat(frames, how="diagonal_relaxed").select(columns)
+        # Overlapping exports may repeat a team. Keep both perspectives on
+        # a contest, and never merge distinct games with missing identifiers.
+        if len(frames) > 1:
+            identity = "contest_id" if kind == "schedules" else "player_id"
+            combined = combined.filter(
+                pl.col("team_id").is_null() | pl.col(identity).is_null() | pl.struct(columns).is_first_distinct()
+            )
         sort_key = ["team_id", "game_date", "contest_id"] if kind == "schedules" else ["team_id", "player_id"]
         combined = combined.sort([c for c in sort_key if c in combined.columns])
     else:
