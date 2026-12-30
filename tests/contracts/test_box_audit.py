@@ -734,3 +734,33 @@ def test_independent_finals_catch_matching_score_errors(league):
     for value in (None, -1, 0.5):
         with pytest.raises(ValueError, match="Schedule scores"):
             check(data, schedule.with_columns(home_score=pl.lit(value)))
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_roster_side_checks(league):
+    box = pl.read_parquet(FIX / f"{league}_player_box.parquet").with_columns(player_id=pl.col("athlete_id"))
+    schedule = _finals(league, box)
+    keys = box.select("game_id", "team_id", "player_id")
+
+    def run(data, roster=keys):
+        return qa.audit(
+            data,
+            box,
+            ["team_score"],
+            expected=schedule,
+            expected_keys=roster,
+            matchups=True,
+            player=True,
+            one_team=True,
+        )
+
+    assert not run(box).height
+    first = box.head(1)
+    swapped = first.with_columns(team_id=pl.col("opponent_team_id").cast(box.schema["team_id"]))
+    issues = run(pl.concat([box, swapped]))
+    assert issues.filter(pl.col("kind") == "rebuilt_opposing_teams").height == 2
+    assert not run(pl.concat([box, first])).filter(pl.col("kind") == "rebuilt_opposing_teams").height
+    with pytest.raises(ValueError, match="opposing teams"):
+        run(box, pl.concat([keys, swapped.select(keys.columns)]))
+    with pytest.raises(ValueError, match="scheduled sides"):
+        run(box, keys.slice(0, 1))

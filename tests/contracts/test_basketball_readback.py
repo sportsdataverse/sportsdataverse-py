@@ -1123,3 +1123,26 @@ def test_shot_residuals_split_long_attempts_and_preserve_nulls(tmp_path):
     )
     bad = _shot_flags(plays, players=damaged)["players"]["residuals"]
     assert bad["invalid_or_incomplete"] == 1 and bad["shortfall"]["three_made"] == 0
+
+
+def test_anonymous_candidates_block_missing_coverage_and_assist_conflicts(tmp_path):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, folder = _bundle(tmp_path)
+    plays = pl.read_parquet(folder / "pbp.parquet")
+    box = pl.read_parquet(folder / "player_box.parquet")
+
+    def report(events, players):
+        return _shot_flags(events, players=players)["players"]["residuals"]["candidates"]
+
+    result = report(plays, box)
+    assert (result["traced"], result["unique"], result["ambiguous"], result["blocked"]) == (66, 1, 65, 0)
+    assert result["examples"][0]["play"] == 408 and result["examples"][0]["athlete_id"] == 5324870
+    assert report(plays.reverse(), box.reverse()) == result
+    player = box.filter(pl.col("athlete_id") == 5324870)
+    assert report(plays, pl.concat([box, player]))["blocked"] == 66
+    assert report(plays, box.filter(pl.col("athlete_id") != 5324870))["blocked"] == 66
+    conflict = plays.with_columns(
+        assist_player_id=pl.when(pl.col("game_play_number") == 408).then(5324870).otherwise(pl.col("assist_player_id"))
+    )
+    assert report(conflict, box)["blocked"] == 1

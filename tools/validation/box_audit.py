@@ -143,6 +143,12 @@ def _final_scores(schedule: pl.DataFrame) -> pl.DataFrame:
     return pl.concat(result)
 
 
+def _opposing_teams(frame: pl.DataFrame) -> pl.DataFrame:
+    keys = ["game_id", "team_id", "player_id"]
+    distinct = frame.select(keys).filter(~_bad_key(keys, frame)).unique()
+    return distinct.filter(pl.len().over("game_id", "player_id") > 1)
+
+
 def audit(
     rebuilt: pl.DataFrame,
     official: pl.DataFrame,
@@ -155,6 +161,7 @@ def audit(
     sparse: bool = False,
     matchups: bool = False,
     final_score: str | None = None,
+    one_team: bool = False,
 ) -> pl.DataFrame:
     """Return every ambiguous key, gap and difference, never treating absence as a measured zero.
 
@@ -220,6 +227,11 @@ def audit(
         if rebuilt.schema[key] != official.schema[key]:
             raise TypeError(f"{key} types differ: {rebuilt.schema[key]} vs {official.schema[key]}")
     left, right = clean(rebuilt, "rebuilt"), clean(official, "official")
+    if one_team:
+        if not player:
+            raise ValueError("One-team checks require player data")
+        for label, frame in [("rebuilt", rebuilt), ("official", official)]:
+            record(_opposing_teams(frame), f"{label}_opposing_teams")
     if final_score is not None:
         if player or final_score not in stats:
             raise ValueError("Final score must name one of the team stats")
@@ -257,6 +269,15 @@ def audit(
                     record(compared.filter(value != c("_box")), f"{label}_final_difference", final_score)
     if expected_keys is not None:
         roster = _reference(expected_keys, keys, left, "Expected participants")
+        if one_team and _opposing_teams(roster).height:
+            raise ValueError("Roster player belongs to opposing teams")
+        if matchups:
+            roster_teams = roster.select("game_id", "team_id").unique()
+            if (
+                roster_teams.height != scheduled.height
+                or roster_teams.join(scheduled, on=["game_id", "team_id"], how="anti").height
+            ):
+                raise ValueError("Roster and scheduled sides disagree")
         if expected is not None:
             games = roster.select("game_id").unique()
             if games.height != expected.height or not games.join(expected, on="game_id", how="anti").is_empty():
@@ -357,6 +378,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--team-totals", type=Path, help="Team boxes with the same additive player stat names")
     parser.add_argument("--stats", nargs="+", required=True)
     parser.add_argument("--player", action="store_true")
+    parser.add_argument("--one-team", action="store_true", help="Require a single team per game and player ID")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.out.exists() or args.out.is_symlink():
@@ -367,6 +389,7 @@ def main(argv: list[str] | None = None) -> int:
             pl.read_parquet(args.official),
             args.stats,
             player=args.player,
+            one_team=args.one_team,
             matchups=args.matchups,
             final_score=args.final_score,
             expected=pl.read_parquet(args.expected) if args.expected else None,
@@ -383,6 +406,7 @@ def main(argv: list[str] | None = None) -> int:
                 "schedule_checked": args.expected is not None,
                 "matchups_checked": args.matchups or args.final_score is not None,
                 "final_score": args.final_score,
+                "one_team_checked": args.one_team,
                 "participants_checked": args.expected_keys is not None,
                 "team_totals_checked": args.team_totals is not None,
             }
