@@ -16,6 +16,7 @@ from __future__ import annotations
 import ast
 import importlib
 import inspect
+import json
 import textwrap
 from pathlib import Path
 
@@ -422,3 +423,16 @@ def test_mls_nwsl_getters_share_one_body_and_keep_their_download_seam(runtime: s
     ]
     body = ast.parse(textwrap.dedent(inspect.getsource(module._get))).body[0].body[-1]
     assert ast.unparse(body) == "return _referer_get(download, REFERER, url, params, kwargs)"
+
+
+def test_shared_fox_rows_keep_distinct_counts_after_a_header_collision() -> None:
+    payload = json.loads((FIXTURES / "fox/cfb_league_stats_con_passing_0.json").read_bytes())
+    table = payload["sectionList"][0]["table"]
+    rows = importlib.import_module(_FOX)._table_rows
+    original = rows(table)
+    assert (original[0]["comp"], original[0]["gp"]) == ("365", "14")
+    table["headers"][0]["columns"][3]["text"] = "COMP"
+    table["rows"].insert(0, None)
+    changed = rows(table)
+    assert len(changed) == len(original)
+    assert [(r["comp"], r["comp_2"]) for r in changed] == [(r["comp"], r["gp"]) for r in original]

@@ -2588,6 +2588,24 @@ def _wp_placeholder(df: pl.DataFrame) -> pl.Expr:
     return (kind.fill_null("Unknown") == "Unknown") & label.fill_null(False)
 
 
+def _newest_play_flipped(df: pl.DataFrame) -> pl.Expr:
+    """The newest live play of a game in progress, when its end state is the other team's view.
+
+    No later play has started to hand it a board, so after a punt, a turnover or a return its end state
+    stands on its own: scored with the end team's margin (``NFLPlayProcess.__process_wpa``) and restated
+    for the team that started the play (:func:`calculate_wpa`). A completed game has none. The view is
+    read from ``is_home``, which the end features are built on: a touchback can carry the receiver's
+    features under the kicking team's ``end.pos_team.id`` (4013263832990).
+    """
+    stop = _wp_placeholder(df) | pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+    if "_run_again_ep" in df.columns:  # a try or kickoff a penalty wiped out is no later play
+        stop = stop | pl.col("_run_again_ep").is_not_null()
+    later = _next_play(pl.lit(True), stop)
+    newest = ~pl.col("status_type_completed").eq(True).fill_null(False) & ~stop & later.is_null()
+    view = "is_home" if {"start.is_home", "end.is_home"} <= set(df.columns) else "pos_team.id"
+    return newest & (pl.col(f"start.{view}") != pl.col(f"end.{view}"))
+
+
 def _wp_dead_penalty(stop: pl.Expr, following: tuple[str, ...] | list[str]) -> pl.Expr:
     # A run of dead-ball penalties can separate a TD from its try or the
     # try from its kickoff. Keep live penalty rows elsewhere.
@@ -2951,6 +2969,10 @@ def calculate_wpa(df: pl.DataFrame) -> pl.DataFrame:
             .then(next_wb)
             .when(chain & (team != next_team))
             .then(1 - next_wb)
+            # Live, with no later play: the end view is the other team's after a turnover, a punt or
+            # a return, scored with that team's margin. The start team's is the complement.
+            .when(_newest_play_flipped(df))
+            .then(1 - model_end)
             .otherwise(model_end),
         )
         .with_columns(

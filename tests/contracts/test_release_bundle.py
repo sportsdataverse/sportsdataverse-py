@@ -1,0 +1,146 @@
+"""Audit real MBB release checks and damaged receipts."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from tools.validation import release_bundle, release_check
+
+
+@pytest.fixture
+def receipt(tmp_path):
+    out = tmp_path / "out"
+    data = pl.read_parquet(Path(__file__).parent / "fixtures/bball_box_parity/mbb_team_box.parquet").select(
+        "game_id", "team_id", "team_score"
+    )
+    args = [
+        "--dataset",
+        "mbb",
+        "--producer",
+        "a" * 40,
+        "--library",
+        "b" * 40,
+        "--stats",
+        "team_score",
+        "--out",
+        str(out),
+    ]
+    for name in ("official", "candidate", "baseline", "readback", "finals"):
+        path = tmp_path / name
+        (data.select("game_id").unique() if name == "finals" else data).write_parquet(path)
+        args.extend(["--" + name, str(path)])
+    assert release_check.main(args) == 0
+    path = out / "manifest.json"
+    meta = json.loads(path.read_bytes())
+    # Also exercise a receipt upgraded from the original unhashed format.
+    if "outputs" not in meta:
+        (out / "readback.parquet").write_bytes((out / "candidate.parquet").read_bytes())
+        changes = pl.read_parquet(out / "candidate.parquet").select(
+            pl.col("kind").is_not_null().cast(pl.Int64).alias(k) for k in ("introduced", "retained", "disappeared")
+        )
+        changes.write_parquet(out / "finding-changes.parquet")
+        meta["finding_changes"] = {k: changes[k].sum() for k in changes.columns}
+        meta["findings"]["readback"] = {}
+        meta["outputs"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in out.glob("*.parquet")}
+        path.write_text(json.dumps(meta))
+    return ["--expect", "mbb", "--reports", str(out)], path, meta
+
+
+def test_expected_inventory(receipt, capsys):
+    args, path, _ = receipt
+    assert release_bundle.main(args) == 0
+    assert release_bundle.main([*args, str(path.parent)]) == 2
+    assert release_bundle.main(["--expect", "wbb", *args[2:]]) == 2
+    result = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert result["missing"] == ["wbb"] and result["unexpected"] == ["mbb"]
+    assert release_bundle.main([*args, str(path.parent / "missing")]) == 2
+    assert "mbb" in json.loads(capsys.readouterr().out)["reports"]
+
+
+def test_changed_receipt(receipt):
+    args, path, meta = receipt
+    path.write_text(json.dumps(dict(meta, readback_checked=False)))
+    assert release_bundle.main(args) == 1
+    path.write_text(json.dumps({k: v for k, v in meta.items() if k != "outputs"}))
+    assert release_bundle.main(args) == 1
+    path.write_text(json.dumps(meta))
+    detail = path.parent / "candidate.parquet"
+    detail.write_bytes(detail.read_bytes()[:32])
+    assert release_bundle.main(args) == 2
+    detail.unlink()
+    assert release_bundle.main(args) == 2
+
+
+def test_invalid_counts_and_source_metadata(receipt):
+    args, path, meta = receipt
+    path.write_text(json.dumps(dict(meta, findings={"baseline": {}, "readback": {}, "candidate": {"difference": 1}})))
+    assert release_bundle.main(args) == 2
+    meta["inputs"]["candidate"]["rows"] = False
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
+
+
+@pytest.mark.parametrize("value", [None, -1, 0.5, 1])
+def test_rehashed_inconsistent_change_counts(receipt, value):
+    args, path, meta = receipt
+    detail = path.parent / "finding-changes.parquet"
+    # Damage the receipt with an unsubstantiated change to one row.
+    rows = pl.read_parquet(path.parent / "candidate.parquet")
+    changed = pl.DataFrame({"introduced": [0], "retained": [0], "disappeared": [value]})
+    assert not rows.height
+    changed.write_parquet(detail)
+    meta["outputs"][detail.name] = hashlib.sha256(detail.read_bytes()).hexdigest()
+    meta["finding_changes"]["disappeared"] = value or 0
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
+
+
+def test_recheck_schema_without_trusting_status(receipt):
+    args, path, meta = receipt
+    base = meta["inputs"]["baseline"]
+    base["schema"].reverse()
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 1
+    base["schema"] = "broken"
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(args) == 2
+
+
+def test_empty_historical_release_still_checks_candidate_and_readback(tmp_path):
+    data = pl.read_parquet(Path(__file__).parent / "fixtures/bball_box_parity/mbb_team_box.parquet").select(
+        "game_id", "team_id", "team_score"
+    )
+    out = tmp_path / "first"
+    args = [
+        "--dataset",
+        "mbb",
+        "--producer",
+        "a" * 40,
+        "--library",
+        "b" * 40,
+        "--stats",
+        "team_score",
+        "--out",
+        str(out),
+    ]
+    for name, frame in (
+        ("baseline", data.clear()),
+        ("readback", data),
+        ("candidate", data),
+        ("official", data),
+        ("finals", data.select("game_id").unique()),
+    ):
+        frame.write_parquet(tmp_path / name)
+        args.extend(["--" + name, str(tmp_path / name)])
+    assert release_check.main(args) == 0
+    command = ["--expect", "mbb", "--reports", str(out)]
+    assert release_bundle.main(command) == 0
+    path = out / "manifest.json"
+    meta = json.loads(path.read_bytes())
+    assert meta["inputs"]["baseline"]["rows"] == 0 and meta["findings"]["baseline"]
+    meta["inputs"]["baseline"]["rows"] = -1
+    path.write_text(json.dumps(meta))
+    assert release_bundle.main(command) == 2

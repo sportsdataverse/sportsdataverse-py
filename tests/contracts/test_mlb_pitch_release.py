@@ -203,3 +203,72 @@ def test_pregame_actions_cannot_be_indexed_as_pitches():
     assert first["playEvents"][0]["type"] == "action"
     first["pitchIndex"].insert(0, 0)
     assert "Non-pitch action" in audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]
+
+
+def _invalid_source(feed, pitches):
+    return audit(pitches, 2026, [feed])["checked_games"][824445]["invalid_source"]
+
+
+def test_right_club_wrong_pitcher_cannot_hide_behind_matching_team_totals():
+    feed, pitches = _capture()
+    team = feed["liveData"]["boxscore"]["teams"]["home"]
+    play = feed["liveData"]["plays"]["allPlays"][0]
+    play["matchup"]["pitcher"]["id"] = team["pitchers"][-1]
+    assert "pitch total disagrees with plays" in _invalid_source(feed, pitches)
+
+
+def test_disagreeing_pitch_call_fields_cannot_certify_a_match():
+    feed, pitches = _capture()
+    play = feed["liveData"]["plays"]["allPlays"][0]
+    pitch = next(event for event in play["playEvents"] if event["isPitch"])
+    pitch["details"]["code"] = None
+    assert "Conflicting pitch call" in _invalid_source(feed, pitches)
+
+
+def test_review_cannot_be_reassigned_to_an_uninvolved_reliever():
+    feed, pitches = _capture()
+    play = feed["liveData"]["plays"]["allPlays"][31]
+    review = next(event["reviewDetails"] for event in play["playEvents"] if event.get("reviewDetails"))
+    review["player"]["id"] = feed["liveData"]["boxscore"]["teams"]["away"]["pitchers"][-1]
+    assert "challenge player role" in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize("damage", ["current", "innings", "half", "sequence"])
+def test_final_inning_and_current_play_must_match_the_pitch_partition(damage):
+    feed, pitches = _capture()
+    live = feed["liveData"]
+    line = live["linescore"]
+    if damage == "current":
+        live["plays"]["currentPlay"] = live["plays"]["allPlays"][-2]
+    elif damage == "innings":
+        line["innings"].pop()
+    elif damage == "half":
+        line["isTopInning"] = False
+    else:
+        line["innings"][0]["num"] = 2
+    assert "inning" in _invalid_source(feed, pitches)
+
+
+@pytest.mark.parametrize("damage", ["redistributed", "unplayed", "line", "batting", "pitching", "final"])
+def test_run_mismatches_block_a_matching_pitch_count(damage):
+    feed, pitches = _capture()
+    live = feed["liveData"]
+    line = live["linescore"]
+    boxes = live["boxscore"]["teams"]
+    if damage == "redistributed":
+        # Preserve the total but move the recorded run to an earlier inning.
+        scoring = next(row for row in line["innings"] if row["away"]["runs"])
+        scoring["away"]["runs"] -= 1
+        line["innings"][0]["away"]["runs"] += 1
+    elif damage == "unplayed":
+        assert "runs" not in line["innings"][-1]["home"]
+        line["innings"][-1]["home"]["runs"] = 1
+    elif damage == "line":
+        line["teams"]["away"]["runs"] += 1
+    elif damage == "batting":
+        boxes["away"]["teamStats"]["batting"]["runs"] += 1
+    elif damage == "pitching":
+        boxes["home"]["teamStats"]["pitching"]["runs"] += 1
+    else:
+        live["plays"]["currentPlay"]["result"]["awayScore"] += 1
+    assert _invalid_source(feed, pitches)
