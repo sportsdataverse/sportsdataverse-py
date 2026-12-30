@@ -61,25 +61,25 @@ def name_changes(league: str) -> pl.DataFrame:
     return pl.read_parquet(NAME_CHANGES / f"ncaa_{'wbb' if league == 'womens' else 'mbb'}_name_changes.parquet")
 
 
-def end_raters(k: Constants) -> "list[str]":
+def end_raters(k: Constants) -> list[str]:
     """The blend and its player rivals: the ratings points 3 and 4 compare."""
     return ["blend", "box_only", *k.on_court]
 
 
-def refuse_held_out(seasons: "list[int]") -> None:
+def refuse_held_out(seasons: list[int]) -> None:
     """Fitting may not see a held-out season, or anything after it."""
     late = [s for s in seasons if s >= min(HELD_OUT)]
     if late:
         raise SystemExit(f"seasons {late} are held out: only `score` may open them, once")
 
 
-def fingerprint(root: Path, seasons: "list[int]") -> "dict[str, str]":
+def fingerprint(root: Path, seasons: list[int]) -> dict[str, str]:
     """Short sha256 of every input file, so a later run can show it read the same bytes."""
     names = [f"{d}_{s}.parquet" for s in seasons for d in DATASETS]
     return {n: hashlib.sha256((root / n).read_bytes()).hexdigest()[:16] for n in names}
 
 
-def frozen_constants(path: Path, league: str) -> "tuple[Constants, dict[str, str]]":
+def frozen_constants(path: Path, league: str) -> tuple[Constants, dict[str, str]]:
     """Constants fit to score with: this league's, final inputs, committed, and untouched since the commit."""
     saved = json.loads(path.read_text(encoding="utf-8"))
     fitted_on = saved.get("league", "(no league recorded)")
@@ -105,8 +105,8 @@ def frozen_constants(path: Path, league: str) -> "tuple[Constants, dict[str, str
 
 
 def season_ends(
-    seasons: "dict[int, Season]", look: fit.Look, final: Rating, k: Constants
-) -> "tuple[dict[str, Rating], Rating, pl.DataFrame]":
+    seasons: dict[int, Season], look: fit.Look, final: Rating, k: Constants
+) -> tuple[dict[str, Rating], Rating, pl.DataFrame]:
     """Point 4's season-end ratings, the next season's own on-court rating, and who moved."""
     whole = look.whole
     assert whole is not None
@@ -123,10 +123,10 @@ def season_ends(
 
 
 def carry_over(
-    seasons: "dict[int, Season]", looks: "dict[int, fit.Look]", finals: "dict[int, Rating]", k: Constants
-) -> "dict[str, float]":
+    seasons: dict[int, Season], looks: dict[int, fit.Look], finals: dict[int, Rating], k: Constants
+) -> dict[str, float]:
     """For each season-end rating, the ``CARRY_OVER`` factor that lined up best with the next season on average."""
-    lined_up: "dict[str, list[list[float]]]" = {n: [] for n in end_raters(k)}
+    lined_up: dict[str, list[list[float]]] = {n: [] for n in end_raters(k)}
     for year, look in looks.items():
         if year + 1 not in seasons or seasons[year + 1].coverage["mostly_rated"] < MIN_COVERAGE:
             continue
@@ -136,16 +136,14 @@ def carry_over(
     return {n: CARRY_OVER[int(np.argmax(np.mean(v, axis=0)))] if v else 1.0 for n, v in lined_up.items()}
 
 
-def evaluate(
-    seasons: "dict[int, Season]", k: Constants, targets: "list[int]", *, ranges: bool = True
-) -> "dict[str, Any]":
+def evaluate(seasons: dict[int, Season], k: Constants, targets: list[int], *, ranges: bool = True) -> dict[str, Any]:
     """Every point of the pass rule on ``targets``. ``seasons`` also holds the years before them."""
     looks, finals = fit.walk(seasons, k, k.starting, targets)
 
-    def past(year: int) -> "list[Season]":
+    def past(year: int) -> list[Season]:
         return [seasons[y] for y in (year - 1, year - 2) if y in seasons]
 
-    def on_court(weight: float) -> "Callable[[int, fit.Look], Rating]":
+    def on_court(weight: float) -> Callable[[int, fit.Look], Rating]:
         return lambda y, v: model.on_court_only(v.seen, past(y), v.team, weight)
 
     other = "P2" if k.starting == "P1" else "P1"
@@ -157,7 +155,7 @@ def evaluate(
         "team_only": lambda y, v: model.team_only(v.features, v.intercept, v.hca),
         "starting_values_only": lambda y, v: model.prior_only(v.features, k.starting, k, v.intercept, v.hca),
     }
-    rated: "dict[str, dict[int, Rating]]" = {n: {y: r(y, v) for y, v in looks.items()} for n, r in raters.items()}
+    rated: dict[str, dict[int, Rating]] = {n: {y: r(y, v) for y, v in looks.items()} for n, r in raters.items()}
     games = {
         n: pl.concat(
             [score.game_errors(looks[y].later, r).with_columns(pl.lit(y).alias("season")) for y, r in by.items()]
@@ -166,7 +164,7 @@ def evaluate(
     }
     against = {n: score.beats(games["blend"], games[n]) for n in games if n != "blend"}
     newest = max(targets)
-    out: "dict[str, Any]" = {
+    out: dict[str, Any] = {
         # First, by itself: the earlier held-out seasons were partly seen by a 2026-09 study of the same idea.
         "newest_season": {"season": newest, **{n: a["by_season"][newest] for n, a in against.items()}},
         "seasons": targets,
@@ -231,8 +229,8 @@ def evaluate(
 
 
 def fitted(
-    seasons: "dict[int, Season]", targets: "list[int]", *, league: str = "mens", ranges: bool = True
-) -> "tuple[Constants, dict[str, object]]":
+    seasons: dict[int, Season], targets: list[int], *, league: str = "mens", ranges: bool = True
+) -> tuple[Constants, dict[str, object]]:
     """Moments, settings, coefficients and the range factor from ``targets``. Nothing later is touched.
 
     A season without enough known lineups is not a target. It still serves as the next season's past. Fitting asks
@@ -255,12 +253,12 @@ def fitted(
     return k, tried
 
 
-def _write(path: Path, payload: "dict[str, Any]") -> None:
+def _write(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {path}")
 
 
-def main(argv: "list[str] | None" = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=("coverage", "fit", "rehearse", "score", "rate"))
     ap.add_argument("--root", type=Path, required=True, help="folder of release files; missing ones are downloaded")

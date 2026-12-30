@@ -14,7 +14,6 @@ from pathlib import Path
 import polars as pl
 
 from sportsdataverse.mbb.mbb_ncaa_rapm_input import TEAM_PSEUDO_PLAYER, build_person_keys, normalize_player_key
-
 from tools.models.cbb_blended_rating.identity import SLOTS, link_floor_names, name_id
 
 DATASETS = ("possessions", "player_box", "team_rosters", "schedule")
@@ -50,7 +49,7 @@ class Season:
     stints: pl.DataFrame
     box: pl.DataFrame
     people: pl.DataFrame
-    coverage: "dict[str, float]"
+    coverage: dict[str, float]
 
 
 def _read(root: Path, league: str, dataset: str, season: int) -> pl.DataFrame:
@@ -64,7 +63,7 @@ def _read(root: Path, league: str, dataset: str, season: int) -> pl.DataFrame:
     return pl.read_parquet(path)
 
 
-def person_bridge(rosters: "list[pl.DataFrame]", name_changes: "pl.DataFrame | None") -> pl.DataFrame:
+def person_bridge(rosters: list[pl.DataFrame], name_changes: pl.DataFrame | None) -> pl.DataFrame:
     """``season, player_id, person_id``: the same person across seasons (``player_id`` is new every year)."""
     keys = build_person_keys(pl.concat(rosters, how="diagonal_relaxed"), name_changes=name_changes)
     return keys.select(
@@ -72,7 +71,7 @@ def person_bridge(rosters: "list[pl.DataFrame]", name_changes: "pl.DataFrame | N
     ).unique(["season", "player_id"], keep="first", maintain_order=True)
 
 
-def coverage(slots: pl.DataFrame, di_games: int) -> "dict[str, float]":
+def coverage(slots: pl.DataFrame, di_games: int) -> dict[str, float]:
     """Shares of the season's Division I games whose lineups are complete, two ways.
 
     ``complete``: every possession names five different players on both sides. ``rated``: every one of them is also
@@ -100,7 +99,7 @@ def coverage(slots: pl.DataFrame, di_games: int) -> "dict[str, float]":
 
 
 def build_season(
-    season: int, frames: "dict[str, pl.DataFrame]", bridge: pl.DataFrame, name_changes: "pl.DataFrame | None"
+    season: int, frames: dict[str, pl.DataFrame], bridge: pl.DataFrame, name_changes: pl.DataFrame | None
 ) -> Season:
     """Turn one season's release frames into a :class:`Season` (pure: no download)."""
     rosters, possessions = frames["team_rosters"], frames["possessions"]
@@ -219,15 +218,15 @@ def _people(stints: pl.DataFrame, box: pl.DataFrame, rosters: pl.DataFrame, pers
 
 
 def load_seasons(
-    seasons: "list[int]", root: Path, *, league: str = "mens", name_changes: "pl.DataFrame | None" = None
-) -> "dict[int, Season]":
+    seasons: list[int], root: Path, *, league: str = "mens", name_changes: pl.DataFrame | None = None
+) -> dict[int, Season]:
     """Load and link ``seasons`` (ending years). Rosters link people across every season asked for."""
     rosters = [_read(root, league, "team_rosters", s) for s in seasons]
     bridge = person_bridge(rosters, name_changes)
     return {s: build_season(s, {d: _read(root, league, d, s) for d in DATASETS}, bridge, name_changes) for s in seasons}
 
 
-def split(season: Season, cutoff: date) -> "tuple[Season, Season]":
+def split(season: Season, cutoff: date) -> tuple[Season, Season]:
     """The season through ``cutoff`` and after it. ``people`` stays whole: a later debut still needs a prior."""
     parts = []
     for early in (True, False):

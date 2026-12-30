@@ -61,7 +61,7 @@ import sysconfig
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import yaml
 
@@ -96,7 +96,7 @@ class _StrictLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
-def load_registry(path: Path) -> List[Dict[str, Any]]:
+def load_registry(path: Path) -> list[dict[str, Any]]:
     rows = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictLoader)  # noqa: S506 -- SafeLoader subclass
     if not isinstance(rows, list) or not rows:
         raise SystemExit(f"{path}: expected a non-empty list of rows")
@@ -118,16 +118,16 @@ def load_registry(path: Path) -> List[Dict[str, Any]]:
     return rows
 
 
-def survive_until(row: Dict[str, Any]) -> Optional[str]:
+def survive_until(row: dict[str, Any]) -> str | None:
     exp = row["expected"]
     return str(exp["survive_until"]) if isinstance(exp, dict) else None
 
 
-def group_of(row: Dict[str, Any]) -> str:
+def group_of(row: dict[str, Any]) -> str:
     return str(row.get("group") or row["finding"])
 
 
-def select(rows: List[Dict[str, Any]], only: Optional[str]) -> List[Dict[str, Any]]:
+def select(rows: list[dict[str, Any]], only: str | None) -> list[dict[str, Any]]:
     if not only:
         return rows
     picked = [r for r in rows if only in (r["id"], r["finding"], group_of(r))]
@@ -136,7 +136,7 @@ def select(rows: List[Dict[str, Any]], only: Optional[str]) -> List[Dict[str, An
     return picked
 
 
-def shard(rows: List[Dict[str, Any]], spec: Optional[str]) -> List[Dict[str, Any]]:
+def shard(rows: list[dict[str, Any]], spec: str | None) -> list[dict[str, Any]]:
     """Shard ``I/N`` (1-based) of the rows, round-robin by registry order: the N shards partition the rows."""
     if not spec:
         return rows
@@ -152,7 +152,7 @@ def shard(rows: List[Dict[str, Any]], spec: Optional[str]) -> List[Dict[str, Any
     return picked
 
 
-def test_file_of(row: Dict[str, Any]) -> str:
+def test_file_of(row: dict[str, Any]) -> str:
     return shlex.split(row["test"])[0].split("::")[0]
 
 
@@ -160,13 +160,13 @@ def _norm(path: str) -> str:
     return path.replace("\\", "/").removeprefix("./")
 
 
-def touching(rows: List[Dict[str, Any]], paths: List[str]) -> List[Dict[str, Any]]:
+def touching(rows: list[dict[str, Any]], paths: list[str]) -> list[dict[str, Any]]:
     """The rows whose source ``file`` or test file is one of ``paths`` (repo-relative)."""
     norm = {_norm(p) for p in paths}
     return [r for r in rows if _norm(r["file"]) in norm or _norm(test_file_of(r)) in norm]
 
 
-def _git(args: List[str], root: Path, what: str) -> str:
+def _git(args: list[str], root: Path, what: str) -> str:
     out = subprocess.run(["git", *args], cwd=root, capture_output=True, encoding="utf-8", errors="replace", check=False)
     if out.returncode:
         raise SystemExit(f"{what}: git {args[0]} failed: {out.stderr.strip()}")
@@ -182,7 +182,7 @@ def merge_base(ref: str, root: Path) -> str:
     return _git(["merge-base", ref, "HEAD"], root, f"--changed-since {ref}").strip()
 
 
-def changed_paths(base: str, root: Path) -> List[str]:
+def changed_paths(base: str, root: Path) -> list[str]:
     """Files that differ between ``base`` and ``HEAD``.
 
     CI uses ``ruff check --no-fix``. Staged changes and local repairs are outside
@@ -192,7 +192,7 @@ def changed_paths(base: str, root: Path) -> List[str]:
     return [_norm(p) for p in out.split("\0") if p]
 
 
-def changed_rows(rows: List[Dict[str, Any]], base: str, registry_rel: str, root: Path) -> List[Dict[str, Any]]:
+def changed_rows(rows: list[dict[str, Any]], base: str, registry_rel: str, root: Path) -> list[dict[str, Any]]:
     """The rows that are new, or differ from the same id's row in the registry at ``base``."""
     shown = subprocess.run(
         ["git", "show", f"{base}:{registry_rel}"], cwd=root, capture_output=True, encoding="utf-8", errors="replace"
@@ -203,11 +203,11 @@ def changed_rows(rows: List[Dict[str, Any]], base: str, registry_rel: str, root:
     return [r for r in rows if old.get(r["id"]) != r]
 
 
-def mutate(text: str, row: Dict[str, Any]) -> str:
+def mutate(text: str, row: dict[str, Any]) -> str:
     return text.replace(row["snippet"], row["mutant"], 1)
 
 
-def check_site(row: Dict[str, Any], root: Path) -> Optional[str]:
+def check_site(row: dict[str, Any], root: Path) -> str | None:
     """Why the mutant cannot be applied, or None."""
     src = root / row["file"]
     if not src.is_file():
@@ -227,7 +227,7 @@ def check_site(row: Dict[str, Any], root: Path) -> Optional[str]:
     return None
 
 
-def build_pycache(rows: List[Dict[str, Any]], root: Path, cache: Path) -> None:
+def build_pycache(rows: list[dict[str, Any]], root: Path, cache: Path) -> None:
     """Fill ``cache`` with checked-hash bytecode of the interpreter's libraries and the rows' own trees.
 
     ``checked-hash``, never the default (mtime and size, which a same-second, same-length mutant shares with
@@ -243,7 +243,7 @@ def build_pycache(rows: List[Dict[str, Any]], root: Path, cache: Path) -> None:
     subprocess.run(cmd, cwd=root, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
-def _pytest(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> Dict[str, Any]:
+def _pytest(row: dict[str, Any], root: Path, pycache: Path | None = None) -> dict[str, Any]:
     """Run the row's test. ``pycache``: a directory :func:`build_pycache` filled; None = an empty one."""
     cmd = [*PYTEST_CMD, *shlex.split(row["test"]), *PYTEST_ARGS]
     with tempfile.TemporaryDirectory(prefix="run-mutants-pycache-", ignore_cleanup_errors=True) as cache:
@@ -276,7 +276,7 @@ def _pytest(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
     return {"rc": proc.returncode, "tail": tail[0] if tail else ""}
 
 
-def run_row(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> Dict[str, Any]:
+def run_row(row: dict[str, Any], root: Path, pycache: Path | None = None) -> dict[str, Any]:
     """Apply the mutant, run the test, restore the file. Returns status/rc/seconds/detail."""
     why = check_site(row, root)
     if why:
@@ -316,7 +316,7 @@ def run_row(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
     return {"status": status, "rc": rc, "seconds": time.monotonic() - t0, "detail": detail}
 
 
-def diagnose_selector(row: Dict[str, Any], root: Path, pycache: Optional[Path]) -> str:
+def diagnose_selector(row: dict[str, Any], root: Path, pycache: Path | None) -> str:
     """Check whether a narrower selection missed a killing test in the same file.
 
     This is diagnostic only. A broader kill never excuses the registered survival.
@@ -337,7 +337,7 @@ def diagnose_selector(row: Dict[str, Any], root: Path, pycache: Optional[Path]) 
     return f"SELECTOR: {row['id']} also survives {path}"
 
 
-def prioritize(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def prioritize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Alternate scoring and storage regressions before other capped rows."""
     scoring = []
     storage = []
@@ -407,7 +407,7 @@ def write_outcomes(
     )
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
         "--diagnose-selectors",
@@ -454,7 +454,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         except ValueError:
             registry_rel = ""
         paths = [_norm(p) for p in paths]
-        first: List[Dict[str, Any]] = []
+        first: list[dict[str, Any]] = []
         if registry_rel and registry_rel in paths:
             # an edited registry: against a ref, only its new/edited rows; from pre-commit (no ref), every row
             first = changed_rows(rows, base, registry_rel, args.root) if base else rows
@@ -524,7 +524,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 flush=True,
             )
 
-    groups: Dict[str, List[Any]] = {}
+    groups: dict[str, list[Any]] = {}
     for r, res, _ in results:
         groups.setdefault(group_of(r), []).append(res["status"] == "killed")
     for g, ks in groups.items():

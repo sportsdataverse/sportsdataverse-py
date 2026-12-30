@@ -54,8 +54,12 @@ ERAS: dict[str, list[tuple[str, int, int, int, str]]] = {
 def _load(path: Path) -> dict:
     if path.suffix == ".gz":
         with gzip.open(path, "rt", encoding="utf-8") as fh:
-            return json.load(fh)
-    return json.loads(path.read_text(encoding="utf-8"))
+            data = json.load(fh)
+    else:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected a summary object in {path.name}")
+    return data
 
 
 def _captures(league: str) -> list[tuple[int, int, int]]:

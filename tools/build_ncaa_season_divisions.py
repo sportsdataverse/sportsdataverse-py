@@ -25,8 +25,8 @@ import json
 import logging
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import polars as pl
 
@@ -44,25 +44,28 @@ DEFAULT_OUT = ROOT / "sportsdataverse" / "scrape" / "ncaa" / "data" / "ncaa_seas
 logger = logging.getLogger("build_ncaa_season_divisions")
 
 
-def sport_rows(fetch: Callable[[str], str], sport_code: str) -> "list[dict]":
+def sport_rows(fetch: Callable[[str], str], sport_code: str) -> list[dict]:
     """Every (season, division) row for one sport: one page for the season list, one per season."""
     first = fetch(f"{_SCOREBOARD}&sport_code={sport_code}&academic_year=&division=1&commit=Submit")
     seasons = _select_options(first, "game_sport_year_ctl_id_select")
     if not seasons:
         raise RuntimeError(f"{sport_code}: no season list on the scoreboard page (layout drift?)")
-    rows: "list[dict]" = []
+    rows: list[dict] = []
     for ctl_id, label, _ in seasons:
         page = fetch(f"{_SCOREBOARD}&game_sport_year_ctl_id={ctl_id}&division=1&commit=Submit")
         got = _parse_scoreboard_page(page, sport_code)
         m = _LABEL_RE.match(label)
         # Football has no plain "division 1" (FBS / FCS), and the season-id form answers it with an
         # empty page; the sport_code + academic_year form resolves it. Try each division number.
-        for division in (1, 2, 3) if not got and m else ():
+        if not got and m:
             ay = int(m.group(1)) + 1
-            page = fetch(f"{_SCOREBOARD}&sport_code={sport_code}&academic_year={ay}&division={division}&commit=Submit")
-            got = [r for r in _parse_scoreboard_page(page, sport_code) if r["academic_year"] == ay]
-            if got:
-                break
+            for division in (1, 2, 3):
+                page = fetch(
+                    f"{_SCOREBOARD}&sport_code={sport_code}&academic_year={ay}&division={division}&commit=Submit"
+                )
+                got = [r for r in _parse_scoreboard_page(page, sport_code) if r["academic_year"] == ay]
+                if got:
+                    break
         if got and got[0]["game_sport_year_ctl_id"] != int(ctl_id):
             # the site fell back to another season: this one has no scoreboard. Record nothing.
             logger.warning("%s %s: site answered another season; skipped", sport_code, label)
@@ -88,7 +91,7 @@ def _vendor_fetch(vendor: str, vendor_root: Path) -> Callable[[str], str]:
     return lambda path: fetcher.fetch_html(path, force=True)
 
 
-def main(argv: "list[str] | None" = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--vendor-root", type=Path, required=True, help="directory holding canary_vendors.toml")
     ap.add_argument("--cache", type=Path, default=ROOT / "build" / "ncaa_season_divisions")
@@ -111,7 +114,7 @@ def main(argv: "list[str] | None" = None) -> int:
         )
     ]
     logger.info("sports: %s", " ".join(sports))
-    failed: "list[str]" = []
+    failed: list[str] = []
     for code in sports:
         ckpt = args.cache / f"{code}.json"
         if ckpt.exists() and code not in args.refresh:

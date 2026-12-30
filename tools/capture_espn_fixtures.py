@@ -28,14 +28,15 @@ Design notes
 from __future__ import annotations
 
 import importlib
-import sportsdataverse
 import json
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-import polars as pl
 import pandas as pd
+import polars as pl
+
+import sportsdataverse
 
 # ESPN site v2 teams URL: sport/league slugs for direct raw fetch.
 # espn_{league}_teams wrappers are always-parsed (no return_parsed param),
@@ -125,7 +126,10 @@ def _fetch_teams_raw(league: str) -> dict:
     req = urllib.request.Request(url, headers=_HTTP_HEADERS)
     with urllib.request.urlopen(req, timeout=30) as resp:
         body = resp.read()
-    return json.loads(body)
+    payload = json.loads(body)
+    if not isinstance(payload, dict):
+        raise ValueError(f"Expected a teams object for {league}")
+    return payload
 
 
 def main() -> None:
