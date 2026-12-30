@@ -952,6 +952,10 @@ def _in_one_team_only(names, lines):
     lines[1][-1] = ["0"] * 23
 
 
+def _of_the_team_line(names, lines):
+    names[1][lines[1].index(lines[1][-1])][2] = "Squadra"  # what the site calls a line no player is charged with
+
+
 def _with_a_number(names, lines):
     for rows in names:
         rows[-1][0] = "14"
@@ -977,7 +981,7 @@ def test_the_rebuilt_page_reads_like_the_real_one():
     "change",
     [
         *(_near_copy, _two_players, _other_line_in_one_team, _in_one_team_only),
-        *(_with_a_number, _with_a_star, _not_the_last_row),
+        *(_with_a_number, _with_a_star, _not_the_last_row, _of_the_team_line),
     ],
 )
 @pytest.mark.parametrize("number", REPEATED)
@@ -1003,7 +1007,7 @@ def test_a_repeated_line_must_fit_every_total(side, column):
 
 
 def test_a_player_without_a_name_is_refused():
-    """The shape of a 2014-15 page: a starter with a number, 22 points and 36 minutes, but no name."""
+    """The shape of a 2014-15 page: a starter with a number and points, but no name. Refused, as it always was."""
     html, path = _repeated("17")
 
     def change(names, lines):
@@ -1020,19 +1024,21 @@ def test_a_player_without_a_name_is_refused():
         P._match_page(_retabled(html, change), path)
 
 
-def test_the_usual_empty_line_is_not_a_repeated_one():
-    """Old pages end both tables with a nameless row of zeros; a player who did not play has the same line."""
+@pytest.mark.parametrize("minutes", ["0", "1", "5"])
+def test_a_line_without_points_is_not_a_repeated_one(minutes):
+    """Old pages end both tables with a nameless row of zeros; a player without points can have the same line."""
     html, path = _repeated("17")
 
     def change(names, lines):
         for rows in lines:
-            rows[-1] = ["0"] * 23
+            rows[-1] = ["0", minutes, *["0"] * 21]
         names[0].insert(0, ["", "", "Alfa 00"])
-        lines[0].insert(0, ["0"] * 23)
+        lines[0].insert(0, list(lines[0][-1]))
 
     html = _retabled(html, change).replace("<td></td></tr></tbody>", "<td>0.99</td></tr></tbody>")
     sides = P._match_page(html, path)["sides"]
     assert [s["totals"]["offensive_efficiency"] for s in sides] == ["0.99", "0.99"]
+    assert [s["totals"]["minutes"] for s in sides] == [str(200 + 2 * int(minutes)), str(200 + int(minutes))]
 
 
 def test_a_career_table_that_differs_from_its_menu(site):

@@ -430,8 +430,8 @@ def _periods_played(head: Row, sides: list[Row]) -> int:
 def _repeated_line(lefts: list[_Node], rights: list[_Node]) -> list[str] | None:
     """The stat line of one player that both teams' tables print again, without a name, right above the totals.
 
-    Seen in four playoff games of 2001-02. None unless the line is the same in both tables and is exactly one named
-    player's: any other line without a name stays what it is, and ``_box_side`` refuses it if it has points.
+    Seen in four playoff games of 2001-02. None unless the line has points, is the same in both tables and is exactly
+    one named player's: any other line without a name stays what it is, and ``_box_side`` refuses it if it has points.
     """
     named: list[list[str]] = []
     last: list[list[str]] = []
@@ -442,15 +442,15 @@ def _repeated_line(lefts: list[_Node], rights: list[_Node]) -> list[str] | None:
         named += [line for who, line in rows if who[2:] not in ([], [""], ["Squadra"], ["Totali"])]
         last.append(rows[-2][1])
     line = last[0]
-    played = bool(_int("".join(line[1:2])))  # the usual line without a name is all zeros
-    return line if played and last[1:] == [line] and named.count(line) == 1 else None
+    scored = bool(_int("".join(line[:1])))  # a line without a name and without points was never refused
+    return line if scored and last[1:] == [line] and named.count(line) == 1 else None
 
 
 def _box_side(left: _Node, right: _Node, repeated: list[str] | None = None) -> Row:
     """One team's table pair: the names on the left, the 23 stat columns on the right.
 
     ``repeated`` is the ``_repeated_line`` of the page. It is left out, and the totals, which count it, are then the
-    sums of the other rows; they must differ from the site's by that line in every column.
+    sums of the other rows; they must differ from the site's by that line in every counting column.
     """
     heads = [_texts(r) for r in _rows_of(left)][:2]
     _need(len(heads) == 2 and heads[1][:2] == ["Num", "Q"] and len(heads[1]) == 4, "the box score's layout changed")
@@ -479,7 +479,7 @@ def _box_side(left: _Node, right: _Node, repeated: list[str] | None = None) -> R
     _need(team_line and any(p["player_name"] for p in players), "the box score names no players or no totals")
     if repeated:
         extra = {c: v for (c, _d), v in zip(_BOX_ORDER, repeated, strict=True) if c}
-        for c in team_line.keys() - {"offensive_efficiency"}:
+        for c in [c for c in team_line if c != "offensive_efficiency"]:
             own = sum(_int(p[c]) or 0 for p in players)
             fits = _int(team_line[c]) == own + (_int(extra[c]) or 0)
             _need(fits, f"{heads[1][2]}: a player's line stands twice and the totals of {c} don't fit it")
