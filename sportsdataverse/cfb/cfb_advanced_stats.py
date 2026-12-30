@@ -68,6 +68,8 @@ _ADJ_SCHEMA: dict[str, pl.DataType] = {
 
 def _team_season_raw(long: pl.DataFrame) -> pl.DataFrame:
     """Aggregate the play long frame to raw per-(season, team_id) stats."""
+    # Missing EPA contributes neither a zero nor a successful play.
+    long = long.with_columns(pl.when(pl.col("epa").is_finite()).then(pl.col("epa")).alias("epa"))
     succ_epa = pl.col("epa").filter(pl.col("success") == True)  # noqa: E712
     off = long.group_by(["season", "team_id"]).agg(
         plays=pl.len().cast(pl.Int64),
@@ -193,7 +195,7 @@ def cfb_advanced_stats(
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    season_list = [seasons] if isinstance(seasons, int) else list(seasons)
+    season_list = [seasons] if isinstance(seasons, int) else list(dict.fromkeys(seasons))
     pbp = load_cfb_pbp(season_list)
     long = build_play_long(
         pbp if isinstance(pbp, pl.DataFrame) else pl.DataFrame(pbp),

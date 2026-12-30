@@ -232,3 +232,14 @@ def test_miami_leader_sections_preserve_category_and_stat(monkeypatch):
     raw["leadersSections"].insert(1, None)
     tied = ext.fox_cfb_team_stats(11, return_as_pandas=True)
     assert tied[tied.stat_abbreviation == "PYDS"].player.tolist() == ["Darian Mensah", "Mark Fletcher Jr."]
+
+
+def test_repeated_playoff_ids_keep_one_game_across_wire_types():
+    bowls, playoff = (_load(FOX / f"fox_cfb_segment_2025_{n}.json") for n in ("bowls", "cfp"))
+    for section in playoff["sectionList"]:
+        for event in section.get("events") or []:
+            tokens = event["entityLink"]["layout"]["tokens"]
+            tokens["id"] = int(tokens["id"])
+    games = ext._merge_fox_segments({"2025-bowls-2": bowls, "2025-cfp-2": playoff})
+    assert len(games) == len({str(game["game_id"]) for game in games}) == 47
+    assert sum(game["week_label"] == "Playoffs" for game in games) == 11

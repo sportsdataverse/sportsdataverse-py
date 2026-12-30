@@ -298,12 +298,12 @@ def _drive_summary(plays: pl.DataFrame, *, red_zone: bool = False) -> dict:
     Several qualifying plays on the same drive contribute points but only
     one trip. With no trips the rate is undefined, even when points are zero.
     """
-    trips = plays["drive.id"].n_unique()
+    trips = plays["drive.id"].drop_nulls().n_unique()
     points = _points(plays)
     summary = {**_grp(plays), "trips": trips}
     if red_zone:
-        summary["td_trips"] = plays.filter(_TRUE("touchdown"))["drive.id"].n_unique()
-        summary["fg_trips"] = plays.filter(_TRUE("fg_made"))["drive.id"].n_unique()
+        summary["td_trips"] = plays.filter(_TRUE("touchdown"))["drive.id"].drop_nulls().n_unique()
+        summary["fg_trips"] = plays.filter(_TRUE("fg_made"))["drive.id"].drop_nulls().n_unique()
     summary["points"] = points
     summary["points_per_trip"] = _num(points / trips, 2) if trips else None
     return summary
