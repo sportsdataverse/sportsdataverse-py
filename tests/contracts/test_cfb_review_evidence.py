@@ -299,3 +299,27 @@ def test_competing_pass_on_incomplete_drive_stays_visible(fault, reason):
     assert len(evidence["candidates"]) == 1
     rival["distance"] += 1
     assert "issue" not in _pass_evidence(play, "Ball St.", book)
+
+
+def test_cfb_credit_role_handoffs_never_cross_play_keys():
+    keys = ["season", "game_id", "id", "passer_player_id", "receiver_player_id"]
+    panel = pl.read_parquet(TESTS / "fixtures/game_story/espn_cfb_pbp_games.parquet", columns=keys).drop_nulls().head(2)
+    first = panel.head(1)
+    passed = "passer_player_id"
+    caught = "receiver_player_id"
+    swapped = first.with_columns(pl.col(passed).alias(caught), pl.col(caught).alias(passed))
+    report = _college_plays(panel, pl.concat([panel.tail(1), swapped]), 2024)["credit_changes"]
+    assert report["changes"][0]["previous_id"] == 4431948
+    assert report["changes"][0]["current_id"] == 4693881
+    (move,) = report["role_moves"]
+    assert move["id"] == 401628319101849903
+    assert move["players"] == [
+        dict(player_id=4431948, before=["passer"], after=["receiver"]),
+        dict(player_id=4693881, before=["receiver"], after=["passer"]),
+    ]
+    both = first.with_columns(pl.col(passed).alias(caught))
+    assert _college_plays(first, both, 2024)["credit_changes"]["role_moves"][0]["players"][0]["after"] == [
+        "passer",
+        "receiver",
+    ]
+    assert not _college_plays(panel, panel.reverse(), 2024)["credit_changes"]["role_moves"]

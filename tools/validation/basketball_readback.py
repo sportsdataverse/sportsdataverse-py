@@ -598,6 +598,39 @@ def _throw_trips(plays: pl.DataFrame) -> dict:
     )
 
 
+def _consecutive_scores(plays: pl.DataFrame) -> dict:
+    """A review lead only. Keep both provider rows, including both score snapshots."""
+    keys = ["game_id", "period_number", "team_id", "shooter_player_id", "score_value"]
+    missing = sorted((set(keys) | {"home_score", "away_score"}) - set(plays.columns))
+    if missing:
+        return dict(status="unavailable", missing=missing)
+    hit = pl.col("is_field_goal") & pl.col("scoring_play") & pl.col("score_value").is_in([2, 3])
+    ordered = plays.with_columns(trusted=hit & _unique_credits() & _valid_key(keys)).sort("game_id", "game_play_number")
+    same = pl.all_horizontal(pl.col(keys) == pl.col(keys).shift())
+    adjacent = pl.col("game_play_number").cast(pl.Int128).diff() == 1
+    fields = ["id", "game_play_number", "home_score", "away_score"]
+    if "clock_display_value" in ordered:
+        fields.append("clock_display_value")
+    pairs = (
+        ordered.select(
+            *keys,
+            *fields,
+            **{"prior_" + k: pl.col(k).shift() for k in fields},
+            candidate=pl.col("trusted") & pl.col("trusted").shift() & same & adjacent,
+        )
+        .filter("candidate")
+        .drop("candidate")
+    )
+    return dict(
+        pairs=pairs.height,
+        second_by_side=pairs.group_by(*_SIDE, maintain_order=True)
+        .agg(second_points=pl.col("score_value").sum(), pairs=pl.len())
+        .head(10)
+        .to_dicts(),
+        sample=pairs.head(10).to_dicts(),
+    )
+
+
 def _shot_flags(plays: pl.DataFrame, teams: pl.DataFrame | None = None, players: pl.DataFrame | None = None) -> dict:
     """College feeds can carry a shot value on missed attempts. Use markers for credit."""
     missing = {*_SHOT_FLAGS, "scoring_play", "score_value", "points_attempted"} - set(plays.columns)
@@ -620,6 +653,7 @@ def _shot_flags(plays: pl.DataFrame, teams: pl.DataFrame | None = None, players:
         reasons={key: int(bad[key].sum()) for key in diagnostics},
         sample=bad.sort("game_id", "game_play_number", "id").head(10).to_dicts(),
     )
+    result["consecutive"] = _consecutive_scores(plays)
     if teams is not None or players is not None:
         valid = ~inconsistent & _unique_credits() & _valid_key(_SIDE)
         attempts = plays.with_columns(valid=valid).filter(field | free | inconsistent)

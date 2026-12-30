@@ -421,3 +421,29 @@ def test_rejected_rows_report_independent_arithmetic_without_zero_fill(kind):
     assert result["inconsistent_counts"] == {k: 1 for k, v in expected.items() if v is not None}
     assert result["unverifiable_counts"] == {k: 1 for k, v in expected.items() if v is None}
     assert not _diagnose(rows, kind, 2024, 2)["inconsistent_counts"]
+
+
+def test_capture_diagnostics_retain_valid_keys_beside_conflicts(tmp_path, monkeypatch, capsys):
+    import sys
+    from tools.validation.nhl_edge_release import main
+
+    _, rows = _season("skater")
+    path = tmp_path / "skaters.parquet"
+    monkeypatch.setattr(sys, "argv", ["nhl", "skater", "2024", str(path), "--diagnose", "--capture", str(CAPTURE)])
+    rows.reverse().write_parquet(path)
+    assert main() == 0
+    assert json.loads(capsys.readouterr().out)["comparison"]["compared"] == rows.height
+    changed = rows.head(1).with_columns(points=pl.col("points") + 1)
+    duplicate = rows.slice(1, 1)
+    pl.concat(
+        [changed, duplicate, duplicate, rows.head(1).with_columns(player_id=pl.lit(99999999, dtype=pl.Int64))]
+    ).write_parquet(path)
+    assert main() == 1
+    report = json.loads(capsys.readouterr().out)["comparison"]
+    assert report["compared"] == report["different"] == report["duplicate_identities"] == 1
+    assert report["by_field"] == {"points": 1} and report["extra_sample"] == [99999999]
+    assert report["missing"] == rows.height - 2
+    rows.head(1).write_parquet(path)
+    assert main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["rejected_rows"] == 0 and result["comparison"]["missing"] > 0

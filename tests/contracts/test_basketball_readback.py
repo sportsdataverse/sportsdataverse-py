@@ -1146,3 +1146,28 @@ def test_anonymous_candidates_block_missing_coverage_and_assist_conflicts(tmp_pa
         assist_player_id=pl.when(pl.col("game_play_number") == 408).then(5324870).otherwise(pl.col("assist_player_id"))
     )
     assert report(conflict, box)["blocked"] == 1
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb", "nba", "wnba"])
+def test_consecutive_scoring_evidence(tmp_path, league):
+    from tools.validation.basketball_readback import _shot_flags
+
+    _, _, folder = _bundle(tmp_path, league)
+    plays = pl.read_parquet(folder / "pbp.parquet")
+
+    def pairs(rows):
+        return _shot_flags(rows)["consecutive"]
+
+    refs = pairs(plays)
+    assert refs["pairs"] == (8 if league == "wbb" else 0)
+    if league != "wbb":
+        return
+    assert refs == pairs(plays.reverse())
+    assert sum(x["second_points"] for x in refs["second_by_side"]) == 18
+    first = refs["sample"][0]
+    assert (first["prior_game_play_number"], first["game_play_number"]) == (257, 258)
+    assert first["away_score"] == first["prior_away_score"] == 37
+    event = pl.col("id") == first["prior_id"]
+    assert pairs(plays.filter(~event))["pairs"] == 7
+    assert pairs(pl.concat([plays, plays.filter(event)]))["pairs"] == 7
+    assert pairs(plays.drop("period_number"))["status"] == "unavailable"

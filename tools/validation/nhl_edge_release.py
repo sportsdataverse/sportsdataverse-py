@@ -502,6 +502,53 @@ def review(path: Path, kind: EdgeKind, season: int, game_type: int, capture: Pat
     return report
 
 
+def _compare_capture(frame: pl.DataFrame, capture: Path, kind: EdgeKind, season: int, game_type: int) -> dict:
+    """Localize disagreements even when other asset rows cannot pass strict review."""
+    raw = capture.read_bytes()
+    source = json.loads(gzip.decompress(raw) if raw.startswith(b"\x1f\x8b") else raw, object_pairs_hook=_unique_fields)
+    pages = source["pages"][kind]
+    expected = _asset(_replay(pages, kind, season, game_type), kind, season, game_type)
+    for entity, row in expected.items():
+        _summary(pages[str(entity)], row, entity, kind)
+    if kind != "team":
+        _clubs(source["club_stats"], expected, kind, season, game_type)
+
+    key = "team_id" if kind == "team" else "player_id"
+    valid = frame.filter((pl.col("season") == season) & (pl.col("game_type") == game_type) & (pl.col(key) > 0))
+    freq = Counter(valid[key].to_list())
+    missing = sorted(expected.keys() - freq.keys())
+    extra = sorted(freq.keys() - expected.keys())
+    excluded = sorted(k for k, n in freq.items() if n > 1)
+    changed: Counter[str] = Counter()
+    samples: list[dict] = []
+    different = compared = 0
+    for actual in valid.sort(key).iter_rows(named=True):
+        entity = actual[key]
+        if freq[entity] != 1 or entity not in expected:
+            continue
+        compared += 1
+        fields = [field for field, value in expected[entity].items() if actual[field] != value]
+        if fields:
+            different += 1
+            changed.update(fields)
+            if len(samples) < 10:
+                samples.append({key: entity, "fields": fields})
+    return dict(
+        capture_sha256=hashlib.sha256(raw).hexdigest(),
+        compared=compared,
+        different=different,
+        missing=len(missing),
+        missing_sample=missing[:10],
+        extra=len(extra),
+        extra_sample=extra[:10],
+        duplicate_identities=len(excluded),
+        duplicate_sample=excluded[:10],
+        unusable_rows=frame.height - valid.height,
+        by_field=dict(changed),
+        sample=samples,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=["skater", "goalie", "team"])
@@ -515,14 +562,14 @@ def main() -> int:
         help="Identify malformed asset rows and return 1 for any rejected rows. Cannot certify capture parity.",
     )
     args = parser.parse_args()
-    if args.diagnose and args.capture:
-        parser.error("run capture parity separately from row diagnostics")
     try:
         if args.diagnose:
             raw = args.asset.read_bytes()
             frame = pl.read_parquet(raw)
             _check_schema(frame, args.kind, args.season, args.game_type)
             result = _diagnose(frame, args.kind, args.season, args.game_type)
+            if args.capture:
+                result["comparison"] = _compare_capture(frame, args.capture, args.kind, args.season, args.game_type)
             result.update(
                 scope="diagnostic_only",
                 kind=args.kind,
@@ -545,7 +592,8 @@ def main() -> int:
     ) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))
-    return int(bool(result.get("rejected_rows")))
+    diff = result.get("comparison", {})
+    return int(bool(result.get("rejected_rows")) or any(diff.get(k) for k in ("missing", "extra", "different")))
 
 
 if __name__ == "__main__":
