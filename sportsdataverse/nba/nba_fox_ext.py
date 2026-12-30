@@ -32,14 +32,14 @@ from sportsdataverse._fox_layout import (
 )
 
 __all__ = [
-    "fox_nba_pbp",
     "fox_nba_boxscore",
+    "fox_nba_league_leaders",
     "fox_nba_odds",
+    "fox_nba_pbp",
+    "fox_nba_standings",
+    "fox_nba_team_gamelog",
     "fox_nba_team_roster",
     "fox_nba_team_stats",
-    "fox_nba_team_gamelog",
-    "fox_nba_standings",
-    "fox_nba_league_leaders",
     "fox_nba_teams",
 ]
 

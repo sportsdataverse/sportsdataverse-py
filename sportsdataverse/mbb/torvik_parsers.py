@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
-__all__ = ["parse_torvik_csv", "parse_torvik_game_stats", "parse_torvik_player_stats", "parse_torvik_game_schedule"]
+__all__ = ["parse_torvik_csv", "parse_torvik_game_schedule", "parse_torvik_game_stats", "parse_torvik_player_stats"]
 
 
 #: Document markers that mean "this body is markup, not a data file". Matched
