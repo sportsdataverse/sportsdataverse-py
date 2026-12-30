@@ -101,6 +101,8 @@ _ROSTER_SCHEMA: dict[str, type] = {
 }
 
 _PLAYER_HREF_RE = re.compile(r"/players/(\d+)")
+_TEAM_HREF_RE = re.compile(r"^/teams/\d+")
+_POLL_RE = re.compile(r"^#\d+\s+")
 
 
 def _cell(el: Tag) -> str:
@@ -129,6 +131,15 @@ def _r_split_at(s: str) -> list[str]:
     while len(parts) > 1 and parts[-1] == "":
         parts.pop()
     return parts
+
+
+def _linked_team(cell: Tag) -> str | None:
+    """The opponent's own name from its ``/teams/{id}`` link, without the "#8 " poll or seed number.
+
+    stats.ncaa.org links every NCAA member and nobody else, and writes the crosswalk's name in the link.
+    """
+    link = cell.find("a", href=_TEAM_HREF_RE)
+    return _POLL_RE.sub("", _cell(link)).strip() or None if link is not None else None
 
 
 def _clean_pieces(pieces: list[str], team_set: set[str]) -> list[str]:
@@ -207,6 +218,7 @@ def _schedule_rows(table: Tag, data_rows: list[Tag]) -> list[dict[str, str | Non
             {
                 "date": _at(cells, "Date"),
                 "opponent": opponent,
+                "linked": _linked_team(cells[idx["Opponent"]]),
                 "result": _at(cells, "Result"),
                 "attendance": _at(cells, "Attendance"),
             }
@@ -214,8 +226,13 @@ def _schedule_rows(table: Tag, data_rows: list[Tag]) -> list[dict[str, str | Non
     return rows
 
 
-def _schedule_site(opp: str, team_set: set[str]) -> tuple[str | None, str | None, bool]:
-    """Keep the venue for the neutral flag, but strip it for the team lookup."""
+def _schedule_site(opp: str, linked: str | None, team_set: set[str]) -> tuple[str | None, str | None, bool]:
+    """Keep the venue for the neutral flag, but strip it for the team lookup.
+
+    *linked* is the name in the opponent's link and wins. *team_set* is empty on a page that links its
+    opponents, so that one without a link (no NCAA member) keeps its whole name: matched by its start,
+    "Texas Col." was Texas.
+    """
     with_detail = _EVENT_SUFFIX_RE.sub("", opp)
     opp_clean = _VENUE_RE.sub("", with_detail)
     pieces = _clean_pieces(_r_split_at(opp_clean), team_set)
@@ -223,8 +240,8 @@ def _schedule_site(opp: str, team_set: set[str]) -> tuple[str | None, str | None
 
     # R :1594-1622 -- leading "@" => opponent is home; else opponent away.
     opp_is_home = len(pieces) > 1 and pieces[0] == ""
-    home_team = pieces[1].strip() if opp_is_home else None
-    away_team = None if opp_is_home else pieces[0].strip()
+    name = linked or pieces[int(opp_is_home)].strip()
+    home_team, away_team = (name, None) if opp_is_home else (None, name)
     is_neutral = len(pieces_detail) == 2 and pieces_detail[0] != ""
     return home_team, away_team, is_neutral
 
@@ -232,7 +249,7 @@ def _schedule_site(opp: str, team_set: set[str]) -> tuple[str | None, str | None
 def _schedule_game(
     row: dict[str, str | None], team_name: str | None, team_set: set[str]
 ) -> dict[str, str | int | bool | None]:
-    home, away, neutral = _schedule_site(row["opponent"] or "", team_set)
+    home, away, neutral = _schedule_site(row["opponent"] or "", row["linked"], team_set)
     selected, opponent, detail = _parse_result(row["result"])
     attendance = (row["attendance"] or "").replace(",", "")
     return {
@@ -252,8 +269,8 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
 
     Pure core of bigballR ``get_team_schedule`` (all_functions.R:1456-1680):
     de-doubles the schedule table's rows, cleans opponent strings (MTE-suffix
-    + venue strips, rank-prefix strip, incremental-prefix team matching
-    against the *league* crosswalk), derives home/away/neutral, splits the
+    + venue strips, the name in the opponent's team link, or on a page without
+    links incremental-prefix matching against the *league* crosswalk), derives home/away/neutral, splits the
     Result column into scores + OT detail, and positionally aligns the page's
     ``contests/{id}/`` links onto non-Ppd/non-Canceled rows.
 
@@ -305,7 +322,8 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
         return pl.DataFrame(schema=_SCHEDULE_SCHEMA)
     rows = _schedule_rows(table, data_rows)
     crosswalk = _ncaa_bb_team_ids(league)
-    team_set = set(crosswalk.get_column("team").to_list())
+    links = any(row["linked"] for row in rows)
+    team_set = set() if links else set(crosswalk.get_column("team").to_list())
     self_names = crosswalk.filter(pl.col("id") == int(team_id)).get_column("team")
     team_name: str | None = self_names[0] if len(self_names) > 0 else None
 

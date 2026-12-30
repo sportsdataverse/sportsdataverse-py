@@ -2,6 +2,8 @@
 
 * ncaa-mbb-hoops-raw ac080a5cab87, mbb/schedules/html/{season}/{id}.html
   for Santa Clara (2021, 505470) and Siena (2027, 627223).
+* ncaa-wbb-hoops-raw 95b9cfdfdc55, wbb/schedules/html/{season}/{id}.html
+  for McNeese (2010, 52298) and Iowa State (2019, 451681).
 * ncaa-wbb-hoops-raw 93f90d59ea18, wbb/raw/2019/1625523.json.gz,
   pages.play_by_play, the opposing Harris players from test_ncaa_player_teams.
 
@@ -44,6 +46,19 @@ def test_postponed_and_canceled_games_do_not_consume_contest_ids():
         None,
         0,
     )
+
+
+def test_an_opponent_is_the_school_its_link_names():
+    """Read by its start, Texas Col. was Texas, and two tournament games went to New Mexico and Missouri."""
+    mcneese = parse_ncaa_bb_team_schedule(_html("team_52298"), 52298, league="wbb")
+    assert mcneese.height == 29
+    away = dict(mcneese.select("game_id", "away").iter_rows())
+    assert away["1343510"] == "Texas Col."  # no NCAA member, so no link
+    assert "Texas" not in away.values()
+    iowa_state = parse_ncaa_bb_team_schedule(_html("team_451681"), 451681, league="wbb")
+    tournament = iowa_state.tail(2)
+    assert tournament["away"].to_list() == ["New Mexico St.", "Missouri St."]
+    assert iowa_state["is_neutral"].sum() == 4
 
 
 def test_unplayed_schedule_retains_dates_with_no_contest_links():

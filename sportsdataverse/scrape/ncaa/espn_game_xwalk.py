@@ -20,8 +20,8 @@ hits the wire.
   and ``opponent_espn_team_id``. Each contest appears twice (once per team's
   schedule page); orientation comes from whether the row's ``team`` is the
   ``home`` or the ``away`` name. Used where the parsed game is absent or knows
-  less: some pages cut an opponent's name short ("Ohio" for Ohio St.) or link
-  a neighboring game's contest.
+  less: a schedule saved before December 30, 2026 can cut an opponent's name short
+  ("Ohio" for Ohio St.), and some pages link a neighboring game's contest.
 * ESPN side -- ``load_{mbb,wbb}_schedule(seasons=[season])``: ``game_id``,
   ``game_date``, ``home_id``, ``away_id`` and the final of a completed game.
 
