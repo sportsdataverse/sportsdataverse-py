@@ -5741,3 +5741,30 @@ loaders:
   example_args:
     seasons: 2026
   notes: 'One row per player and game: the team''s points and possessions with the player on the floor and off it. Built from stats.nba.com''s play-by-play by hoopR-nba-stats-data. season is the END year, so 2026 is 2025-26.'
+- fn: load_pwhl_team_ratings
+  league: pwhl
+  base: sdv_releases
+  url: pwhl_team_ratings/pwhl_team_ratings_{season}.parquet
+  tag: pwhl_team_ratings
+  min_season: 2024
+  example_args:
+    seasons: 2026
+  notes: 'One row per team and game date: opponent-adjusted expected goals and goals for and against, from the games played before that day, with ranks. Filter to one as_of_date for a table of the league. A season''s first game date has no rows. Built by fastRhockey-pwhl-data from the league''s play-by-play. season is the END year, 2024 on.'
+- fn: load_pwhl_game_predictions
+  league: pwhl
+  base: sdv_releases
+  url: pwhl_game_predictions/pwhl_game_predictions_{season}.parquet
+  tag: pwhl_game_predictions
+  min_season: 2024
+  example_args:
+    seasons: 2026
+  notes: 'One row per game already played: its pregame expected goals, win and regulation-tie probabilities from the two teams'' ratings on that day. The first game date of a season has no rows, and a team''s first game is null. load_pwhl_upcoming_predictions has the games still to come. Built by fastRhockey-pwhl-data from the league''s play-by-play. season is the END year, 2024 on.'
+- fn: load_pwhl_upcoming_predictions
+  league: pwhl
+  base: sdv_releases
+  url: pwhl_upcoming_predictions/pwhl_upcoming_predictions_{season}.parquet
+  tag: pwhl_upcoming_predictions
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'One row per game of the season still to be played: expected goals, win and regulation-tie probabilities from the two teams'' ratings on as_of_date, the day the file was built. Rebuilt after each daily PWHL build; a game leaves the table once it is played and is then in load_pwhl_game_predictions, except the games of the season''s first game date, which that table leaves out. Not a full schedule: a postponed game is missing until it has a new date. When the season is over the file has no rows. The forecasts are not kept, so yesterday''s are gone. season is the END year, 2027 on. Built by fastRhockey-pwhl-data with pwhl_upcoming_predictions.'

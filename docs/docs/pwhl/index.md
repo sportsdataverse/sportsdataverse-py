@@ -10,7 +10,7 @@ description: "sdv-py PWHL: endpoint references, dataset loaders and parsers for 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com` | 4 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 27 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 30 | none |
 | [HockeyTech / LeagueStat](#hockeytech-leaguestat) | `lscluster.hockeytech.com` | 34 | per-league public key (SDV_<LEAGUE>_API_KEY) |
 | [Additional functions](reference/additional) | hand-written wrappers & helpers | 56 | — |
 
@@ -24,7 +24,7 @@ description: "sdv-py PWHL: endpoint references, dataset loaders and parsers for 
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 21 |
+| [sportsdataverse-data releases](reference/loaders) | 24 |
 | [Hand-written wrappers](reference/additional/sportsdataverse-data-releases) | 6 |
 
 ## HockeyTech / LeagueStat {#hockeytech-leaguestat}
@@ -80,6 +80,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 |---|---|
 | [`load_phf_pbp`](reference/loaders#load_phf_pbp) | [`load_phf_pbp`](https://fastRhockey.sportsdataverse.org/reference/load_phf_pbp.html) |
 | [`load_pwhl_game_info`](reference/loaders#load_pwhl_game_info) | [`load_pwhl_game_info`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_game_info.html) |
+| [`load_pwhl_game_predictions`](reference/loaders#load_pwhl_game_predictions) | [`load_pwhl_game_predictions`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_game_predictions.html) |
 | [`load_pwhl_game_rosters`](reference/loaders#load_pwhl_game_rosters) | [`load_pwhl_game_rosters`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_game_rosters.html) |
 | [`load_pwhl_goalie_box`](reference/additional/sportsdataverse-data-releases#load_pwhl_goalie_box) | [`load_pwhl_goalie_box`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_goalie_box.html) |
 | [`load_pwhl_goalie_boxscores`](reference/loaders#load_pwhl_goalie_boxscores) | [`load_pwhl_goalie_boxscores`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_goalie_boxscores.html) |
@@ -99,6 +100,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`load_pwhl_skater_boxscores`](reference/loaders#load_pwhl_skater_boxscores) | [`load_pwhl_skater_boxscores`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_skater_boxscores.html) |
 | [`load_pwhl_team_box`](reference/additional/sportsdataverse-data-releases#load_pwhl_team_box) | [`load_pwhl_team_box`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_team_box.html) |
 | [`load_pwhl_team_boxscores`](reference/loaders#load_pwhl_team_boxscores) | [`load_pwhl_team_boxscores`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_team_boxscores.html) |
+| [`load_pwhl_team_ratings`](reference/loaders#load_pwhl_team_ratings) | [`load_pwhl_team_ratings`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_team_ratings.html) |
 | [`load_pwhl_three_stars`](reference/loaders#load_pwhl_three_stars) | [`load_pwhl_three_stars`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_three_stars.html) |
 | [`load_pwhl_xg_pbp`](reference/loaders#load_pwhl_xg_pbp) | [`load_pwhl_xg_pbp`](https://fastRhockey.sportsdataverse.org/reference/load_pwhl_xg_pbp.html) |
 | [`most_recent_pwhl_season`](reference/additional/dates-and-seasons#most_recent_pwhl_season) | [`most_recent_pwhl_season`](https://fastRhockey.sportsdataverse.org/reference/most_recent_pwhl_season.html) |

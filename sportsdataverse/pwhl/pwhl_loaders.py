@@ -41,6 +41,9 @@ __all__ = [
     "load_pwhl_skater_boxscores",
     "load_pwhl_team_boxscores",
     "load_pwhl_three_stars",
+    "load_pwhl_team_ratings",
+    "load_pwhl_game_predictions",
+    "load_pwhl_upcoming_predictions",
 ]
 
 
@@ -1655,4 +1658,205 @@ def load_pwhl_three_stars(seasons, return_as_pandas: bool = False):
         else _empty_from_schema("loader_schemas:load_pwhl_three_stars")
     )
     out = _type_untyped("loader_schemas:load_pwhl_three_stars", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_pwhl_team_ratings(seasons, return_as_pandas: bool = False):
+    """Load pwhl_team_ratings (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_team_ratings
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2024).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type    |
+        |:----------|:-------|
+        |season     |Int64   |
+        |as_of_date |Date    |
+        |team       |String  |
+        |adj_xgf    |Float64 |
+        |adj_xga    |Float64 |
+        |adj_xg_net |Float64 |
+        |adj_gf     |Float64 |
+        |adj_ga     |Float64 |
+        |games      |Int64   |
+        |off_rank   |Int64   |
+        |def_rank   |Int64   |
+        |net_rank   |Int64   |
+        |net_z      |Float64 |
+
+    Note:
+        One row per team and game date: opponent-adjusted expected goals and goals for and against, from the games played before that day, with ranks. Filter to one as_of_date for a table of the league. A season's first game date has no rows. Built by fastRhockey-pwhl-data from the league's play-by-play. season is the END year, 2024 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2024.
+
+    Example:
+        Quick start::
+
+            load_pwhl_team_ratings(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2024:
+            raise SeasonNotFoundError("season cannot be less than 2024")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_team_ratings/pwhl_team_ratings_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_pwhl_team_ratings: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_pwhl_team_ratings")
+    )
+    out = _type_untyped("loader_schemas:load_pwhl_team_ratings", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_pwhl_game_predictions(seasons, return_as_pandas: bool = False):
+    """Load pwhl_game_predictions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_game_predictions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2024).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |season             |Int64   |
+        |game_id            |Int64   |
+        |game_date          |Date    |
+        |as_of_date         |Date    |
+        |home_team          |String  |
+        |away_team          |String  |
+        |neutral_site       |Boolean |
+        |exp_margin         |Float64 |
+        |home_win_prob      |Float64 |
+        |exp_total          |Float64 |
+        |market_edge        |Float64 |
+        |home_reg_win_prob  |Float64 |
+        |reg_tie_prob       |Float64 |
+        |away_reg_win_prob  |Float64 |
+        |exp_home_reg_goals |Float64 |
+        |exp_away_reg_goals |Float64 |
+
+    Note:
+        One row per game already played: its pregame expected goals, win and regulation-tie probabilities from the two teams' ratings on that day. The first game date of a season has no rows, and a team's first game is null. load_pwhl_upcoming_predictions has the games still to come. Built by fastRhockey-pwhl-data from the league's play-by-play. season is the END year, 2024 on.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2024.
+
+    Example:
+        Quick start::
+
+            load_pwhl_game_predictions(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2024:
+            raise SeasonNotFoundError("season cannot be less than 2024")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_game_predictions/pwhl_game_predictions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_pwhl_game_predictions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_pwhl_game_predictions")
+    )
+    out = _type_untyped("loader_schemas:load_pwhl_game_predictions", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_pwhl_upcoming_predictions(seasons, return_as_pandas: bool = False):
+    """Load pwhl_upcoming_predictions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_upcoming_predictions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type    |
+        |:------------------|:-------|
+        |season             |Int64   |
+        |game_id            |Int64   |
+        |game_date          |Date    |
+        |as_of_date         |Date    |
+        |home_team          |String  |
+        |away_team          |String  |
+        |neutral_site       |Boolean |
+        |exp_margin         |Float64 |
+        |home_win_prob      |Float64 |
+        |exp_total          |Float64 |
+        |market_edge        |Float64 |
+        |home_reg_win_prob  |Float64 |
+        |reg_tie_prob       |Float64 |
+        |away_reg_win_prob  |Float64 |
+        |exp_home_reg_goals |Float64 |
+        |exp_away_reg_goals |Float64 |
+
+    Note:
+        One row per game of the season still to be played: expected goals, win and regulation-tie probabilities from the two teams' ratings on as_of_date, the day the file was built. Rebuilt after each daily PWHL build; a game leaves the table once it is played and is then in load_pwhl_game_predictions, except the games of the season's first game date, which that table leaves out. Not a full schedule: a postponed game is missing until it has a new date. When the season is over the file has no rows. The forecasts are not kept, so yesterday's are gone. season is the END year, 2027 on. Built by fastRhockey-pwhl-data with pwhl_upcoming_predictions.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_pwhl_upcoming_predictions(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_upcoming_predictions/pwhl_upcoming_predictions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_pwhl_upcoming_predictions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_pwhl_upcoming_predictions")
+    )
+    out = _type_untyped("loader_schemas:load_pwhl_upcoming_predictions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
