@@ -488,7 +488,7 @@ The rotation dict may use either `"HomeTeam"`/`"AwayTeam"` or
 
 **Returns**
 
-`polars.DataFrame` conforming to `LINEUPS_SCHEMA` with one row per action in *enhanced_pbp* (same row count, same ordering). Never raises — an empty or malformed rotation (stints that do not sum to five players' game time, or carry negative / inverted clocks) logs a warning and returns a zero-row frame, so callers fall back to another lineup source. So does a G League game with a period that has no clock: a rotation places players by time, and those plays have only an order.
+`polars.DataFrame` conforming to `LINEUPS_SCHEMA` with one row per action in *enhanced_pbp* (same row count, same ordering). Never raises — an empty or malformed rotation (stints that do not sum to five players' game time, or carry negative / inverted clocks) logs a warning and returns a zero-row frame, so callers fall back to another lineup source. In a G League period without a clock the rotation gives the opening fives and the order of the substitutions the rest; the frame is empty there too when the two contradict each other.
 
 | col_name | type | description |
 |---|---|---|

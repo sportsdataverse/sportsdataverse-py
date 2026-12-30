@@ -126,7 +126,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse._basketball_untimed_overtime import has_untimed_period
+from sportsdataverse._basketball_untimed_overtime import untimed_periods
 from sportsdataverse.nba.nba_pbp_constants import LINEUPS_SCHEMA
 
 logger = logging.getLogger(__name__)
@@ -1099,6 +1099,110 @@ def _rotation_lineup_frame(
     return pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)
 
 
+#: The first clock of a period played to a target score, as a rotation reads it (99:00).
+_TARGET_SCORE_CLOCK = 5940.0
+
+
+def _untimed_rotation_stints(stints: list[dict], first: int) -> list[dict]:
+    """A side's stints with the times inside its untimed periods, from *first* on, on the scale of the others.
+
+    The rotation takes the clock of such a period from 99:00, so the first second of an overtime is not 2880 but
+    2880 - (5940 - 300), a negative time. The periods' ends are written as if they had been 12:00 or 5:00 long.
+    """
+    shift = (_TARGET_SCORE_CLOCK - (300.0 if first > _NBA_CLOCK[0] else _NBA_CLOCK[1])) * 10.0
+    moved = []
+    for s in stints:
+        times = {k: float(s.get(k) or 0.0) for k in ("IN_TIME_REAL", "OUT_TIME_REAL")}
+        moved.append(s | {k: v + shift if v < 0 else v for k, v in times.items()})
+    return moved
+
+
+def _period_opening(period: int) -> float:
+    """The rotation time at which a G League *period* opens."""
+    return _elapsed_time(period, 300.0 if period > _NBA_CLOCK[0] else _NBA_CLOCK[1])
+
+
+def _fills_the_floor(stints: list[dict], end: float) -> bool:
+    """Whether a side's stints, all begun before *end*, give it five players until then."""
+    on_floor = sum(min(s["OUT_TIME_REAL"], end) - s["IN_TIME_REAL"] for s in stints)
+    return (
+        all(s["OUT_TIME_REAL"] >= s["IN_TIME_REAL"] for s in stints)
+        and abs(on_floor / (5.0 * end) - 1.0) <= _ROTATION_COVERAGE_TOLERANCE
+    )
+
+
+def _walk_untimed_period(
+    plays: list[dict], names: dict[int, dict[str, list[int]]], opening: dict[int, list[int]]
+) -> list[dict]:
+    """Lineup rows of an untimed period from its *opening* fives, home first; none when the plays contradict them."""
+    if any(_plays_off_the_floor(plays, names, five, team_id) for team_id, five in opening.items()):
+        return []
+    (home_team_id, home), (away_team_id, away) = opening.items()
+    walked = _walk_period(plays, names, list(home), list(away), home_team_id, away_team_id)
+    for row in walked:
+        for side in ("home", "away"):
+            slots = [f"{side}_player_{i}" for i in range(1, 6)]
+            five = sorted(row[c] or 0 for c in slots)
+            if five[0] <= 0:  # someone came on whose name the rotation doesn't have
+                return []
+            row.update(zip(slots, five, strict=True))
+    return walked
+
+
+def _lineups_around_untimed_periods(
+    enhanced_pbp: pl.DataFrame,
+    rotation: dict[str, list[dict]],
+    untimed: set[int],
+    home_team_id: int,
+    away_team_id: int,
+) -> pl.DataFrame:
+    """The lineups of a G League game whose last period or periods have no clock.
+
+    The timed periods are placed by time, as in any game. An untimed one opens with the rotation's five, which its
+    plays often can't tell (a player can stand a whole overtime without a row), and its substitutions follow in
+    the order of the plays. Zero rows when the rotation does not fill the timed periods, does not give five
+    players a side as an untimed one opens, or is contradicted by who acts there.
+    """
+    empty = pl.DataFrame(schema=LINEUPS_SCHEMA)
+    rows, has_order = _ordered_rotation_rows(enhanced_pbp)
+    rows = [r | {"_row": i} for i, r in enumerate(rows)]
+    first = min(untimed)
+    timed = [r for r in rows if int(r["period"]) < first]
+    if not timed or {int(r["period"]) for r in rows if int(r["period"]) >= first} != untimed:
+        return empty
+    times, starts = _rotation_boundaries(timed, "20")
+    fives: list[list[list[int | None]]] = []
+    opening: dict[int, dict[int, list[int]]] = {period: {} for period in sorted(untimed)}
+    names: dict[int, dict[str, list[int]]] = {}
+    for team_id, side in ((home_team_id, "HomeTeam"), (away_team_id, "AwayTeam")):
+        stints = _untimed_rotation_stints(rotation.get(side) or rotation.get(side[0].lower() + side[1:]) or [], first)
+        before = [s for s in stints if s["IN_TIME_REAL"] < _period_opening(first)]
+        if not _fills_the_floor(before, _period_opening(first)):
+            return empty
+        for period, teams in opening.items():
+            at = _period_opening(period)
+            teams[team_id] = sorted(
+                {int(s["PERSON_ID"]) for s in stints if s["IN_TIME_REAL"] <= at < s["OUT_TIME_REAL"]}
+            )
+            if len(teams[team_id]) != 5:
+                return empty
+        exact, loose = _stint_name_map(stints)
+        names[team_id] = {name: sorted(ids) for name, ids in (loose | exact).items()}
+        fives.append(_resolve_team_oncourt(before, timed, times, starts, _build_sub_map(timed, times, team_id)))
+
+    walked: list[dict] = []
+    order = [r["_row"] for r in timed]
+    for period, teams in opening.items():
+        plays = sorted((r for r in rows if int(r["period"]) == period), key=lambda r: r["_order"])
+        lineups = _walk_untimed_period(plays, names, teams)
+        if not lineups:
+            return empty
+        walked += lineups
+        order += [r["_row"] for r in plays]
+    placed = _rotation_lineup_frame(timed, has_order, *fives)
+    return pl.concat([placed, pl.DataFrame(walked, schema=LINEUPS_SCHEMA)])[np.argsort(order)]
+
+
 def players_on_court_from_rotation(
     enhanced_pbp: pl.DataFrame,
     rotation: dict[str, list[dict]],
@@ -1140,8 +1244,9 @@ def players_on_court_from_rotation(
         Never raises — an empty or malformed rotation (stints that do not sum
         to five players' game time, or carry negative / inverted clocks) logs
         a warning and returns a zero-row frame, so callers fall back to another
-        lineup source. So does a G League game with a period that has no clock:
-        a rotation places players by time, and those plays have only an order.
+        lineup source. In a G League period without a clock the rotation gives
+        the opening fives and the order of the substitutions the rest; the frame
+        is empty there too when the two contradict each other.
 
     Example:
         Quick start::
@@ -1173,12 +1278,16 @@ def players_on_court_from_rotation(
     """
     if enhanced_pbp.is_empty():
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
-    if has_untimed_period(enhanced_pbp):
-        logger.warning(
-            "players_on_court_from_rotation: a period of game %s has no clock to place stints by — returning empty frame",
-            enhanced_pbp["game_id"][0],
-        )
-        return pl.DataFrame(schema=LINEUPS_SCHEMA)
+    untimed = untimed_periods(enhanced_pbp)
+    if untimed:
+        lineups = _lineups_around_untimed_periods(enhanced_pbp, rotation, untimed, home_team_id, away_team_id)
+        if lineups.is_empty():
+            logger.warning(
+                "players_on_court_from_rotation: the rotation of %s can't seat its periods without a clock"
+                " — returning empty frame",
+                enhanced_pbp["game_id"][0],
+            )
+        return lineups
 
     stints = _validated_rotation_stints(rotation)
     if stints is None:
@@ -1282,8 +1391,8 @@ def _on_court_rotation_else_pbp(
     """Rotation-derived lineups, or pbp-derived ones when the rotation is empty or malformed.
 
     The shared fallback for the per-game engines (``nba_on_court``, the WNBA and
-    G League engines): a rejected rotation, or a period without a clock, returns a
-    zero-row frame, and a zero-row lineup frame would attach null players to every possession.
+    G League engines): a rejected rotation returns a zero-row frame, and a
+    zero-row lineup frame would attach null players to every possession.
 
     *period_boxscores* is called only then. When it returns any period's box score,
     the periods are seeded from those (:func:`players_on_court_from_quarter_boxscores`);

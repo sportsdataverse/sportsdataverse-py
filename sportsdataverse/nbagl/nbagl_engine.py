@@ -154,8 +154,7 @@ def nbagl_on_court(
     box-score traditional v3), infers on-court rosters from the rotation
     stints via
     :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
-    (or, when the rotation is missing or malformed or the game has a period
-    without a clock, from the whole game's play-by-play substitutions via :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_pbp`),
+    (or, when the rotation is missing or malformed, from the whole game's play-by-play substitutions via :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_pbp`),
     and returns one row per PBP action with ten Int64 player-ID columns
     (``home_player_1..5`` / ``away_player_1..5``).  All transformation is
     performed by the shared ``nba/`` core with ``league_id="20"`` forwarded
@@ -227,12 +226,12 @@ def nbagl_possessions(
     on-court rosters via
     :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_rotation`
     (play-by-play substitutions for the whole game when the rotation is missing or
-    malformed, or a period has no clock),
+    malformed),
     then attaches the 5v5 lineups via
     :func:`~sportsdataverse.nba.nba_possessions.attach_possession_lineups`.
     All transformation is performed by the shared ``nba/`` cores.  In a period
-    published without a clock (see :func:`nbagl_enhanced_pbp`), possessions and lineups
-    come from the order of the plays, and ``start_seconds_remaining`` /
+    published without a clock (see :func:`nbagl_enhanced_pbp`), possessions and substitutions
+    come from the order of the plays (the rotation gives the opening fives), and ``start_seconds_remaining`` /
     ``end_seconds_remaining`` are null.  Never raises on malformed payloads.
 
     Args:

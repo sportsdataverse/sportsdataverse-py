@@ -171,13 +171,13 @@ def restore_feed_clock(df: pl.DataFrame) -> pl.DataFrame:
     ).drop("_feed_clock", "_untimed")
 
 
-def has_untimed_period(enhanced_pbp: pl.DataFrame) -> bool:
-    """Whether an enhanced play-by-play holds a period whose plays have an order and no time."""
+def untimed_periods(enhanced_pbp: pl.DataFrame) -> set[int]:
+    """The periods of an enhanced play-by-play whose plays have an order and no time."""
     if enhanced_pbp.is_empty() or not {"game_id", "period", "seconds_remaining"} <= set(enhanced_pbp.columns):
-        return False
+        return set()
     if not is_g_league_game(enhanced_pbp["game_id"][0]):
-        return False
-    return bool(_untimed_periods(enhanced_pbp.select("game_id", "period", "seconds_remaining").to_dicts()))
+        return set()
+    return set(_untimed_periods(enhanced_pbp.select("game_id", "period", "seconds_remaining").to_dicts()))
 
 
 def with_working_clock(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
