@@ -1,0 +1,11 @@
+kind: dataframe
+# The columns every source shares. The rest are the source's own and differ by source and season, so a capture
+# of one source must not rewrite this table.
+hand_authored: true
+columns:
+- name: season
+  type: integer
+  description: The season asked for, named as the seasons argument names it.
+- name: source_game_id
+  type: character
+  description: The source's own game id. The source's own columns follow, under its own names.
