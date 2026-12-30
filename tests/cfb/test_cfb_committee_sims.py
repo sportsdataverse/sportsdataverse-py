@@ -267,3 +267,41 @@ def test_two_team_pac_12_has_no_title_game_and_no_champion(season: int) -> None:
     st = out["standings"]
     assert not st.filter(pl.col("team").is_in(pac))["conf_champ"].any()
     assert st.filter(pl.col("conference") == "SEC")["conf_champ"].sum() == 5
+
+
+def test_a_real_season_under_the_24_team_rules() -> None:
+    """2025's games relabelled 2027: no power title games, 24 teams, eight byes, 23 playoff games, 16 of them on campus."""
+    games, teams, ratings = _season(2025)
+    games = _blank_from(games, 13).with_columns(pl.lit(2027, pl.Int64).alias("season"))
+    cr = functools.partial(cfb_ratings_compute_results, ratings=ratings, rating_type="adj_epa")
+    order = functools.partial(cfb_committee_rankings, ratings=ratings)
+    sims = 20
+    out = cfb_simulations(games, teams, simulations=sims, seed=2, compute_results=cr, rankings=order)
+    st, played = out["standings"], out["games"]
+    power = ["ACC", "Big Ten", "Big 12", "SEC"]
+
+    titles = (
+        played.filter(pl.col("game_type") == "CONF_CHAMP")
+        .join(teams.select(pl.col("team").alias("home_team"), "conference"), on="home_team")
+        .group_by("conference")
+        .len()
+    )
+    assert not set(titles["conference"]) & set(power)
+    assert titles["len"].unique().to_list() == [sims]  # every other conference still plays one
+    champs = st.filter(pl.col("conference").is_in(power) & pl.col("conf_champ"))
+    assert champs.height == 4 * sims
+    assert champs["conf_rank"].unique().to_list() == [1]
+    assert champs["seed"].null_count() == 0
+
+    assert st.group_by("sim").agg(pl.col("seed").drop_nulls().sort())["seed"].to_list() == [list(range(1, 25))] * sims
+    assert out["overall"]["made_playoff"].sum() == pytest.approx(24)
+    assert out["overall"]["first_round_bye"].sum() == pytest.approx(8)
+    assert out["overall"]["won_cfp"].sum() == pytest.approx(1)
+    post = (
+        played.filter(pl.col("game_type") == "POST")
+        .group_by("week")
+        .agg(pl.len(), pl.col("neutral").mean())
+        .sort("week")
+    )
+    assert post["len"].to_list() == [8 * sims, 8 * sims, 4 * sims, 2 * sims, sims]
+    assert post["neutral"].to_list() == [0, 0, 1, 1, 1]

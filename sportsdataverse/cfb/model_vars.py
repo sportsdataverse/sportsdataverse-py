@@ -306,6 +306,11 @@ CFB_KICKOFF_START_IS_KICK_SPOT_FROM: int = 2005
 #: guaranteed the 5 highest-ranked champions instead. Read by ``cfb_standings.cfb_playoff_seeds``.
 CFB_CFP_AUTOBID_2026_FROM: int = 2026
 
+#: First season of the 24-team CFP: eight first-round byes, a second round on campus, no Notre Dame bid, and no
+#: title games in the four power conferences, whose champions come from the standings.
+#: Rule-catalog id ``cfb-2027-cfp-24-teams``.
+CFB_CFP_24_TEAMS_FROM: int = 2027
+
 #: Last season the four highest-ranked conference champions took CFP seeds 1 to 4 and the first-round byes.
 #: The 12-team field is seeded straight by ranking from 2025. Rule-catalog id ``cfb-2025-cfp-straight-seeding``.
 CFB_CFP_CHAMPION_BYES_THROUGH: int = 2024

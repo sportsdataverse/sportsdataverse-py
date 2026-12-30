@@ -268,7 +268,7 @@ def cfb_season_odds(
     *,
     as_of_date: datetime.date | None = ...,
     n_sims: int = ...,
-    playoff_seeds: int = ...,
+    playoff_seeds: int | None = ...,
     seed: int = ...,
     era: str = ...,
     return_as_pandas: Literal[True],
@@ -279,7 +279,7 @@ def cfb_season_odds(
     *,
     as_of_date: datetime.date | None = ...,
     n_sims: int = ...,
-    playoff_seeds: int = ...,
+    playoff_seeds: int | None = ...,
     seed: int = ...,
     era: str = ...,
     return_as_pandas: Literal[False] = ...,
@@ -289,7 +289,7 @@ def cfb_season_odds(
     *,
     as_of_date: datetime.date | None = None,
     n_sims: int = 10000,
-    playoff_seeds: int = 12,
+    playoff_seeds: int | None = None,
     seed: int = 0,
     era: str = "modern",
     return_as_pandas: bool = False,
@@ -317,7 +317,7 @@ def cfb_season_odds(
             outcome) and regenerated from each sim's own standings. ``None`` uses the
             full season as-is.
         n_sims: Number of simulated seasons.
-        playoff_seeds: CFP field size.
+        playoff_seeds: CFP field size. The default (``None``) follows the season: 24 from 2027, else 12.
         seed: RNG seed for reproducibility.
         era: Era key into :data:`cfb_prediction_constants.CFB_CONSTANTS`.
         return_as_pandas: If True, return a pandas DataFrame; otherwise polars.
