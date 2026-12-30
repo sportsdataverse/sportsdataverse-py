@@ -13,10 +13,10 @@ Documented divergences from the R sources:
   finds no name and the schedule's ``Home``/``Away`` self cells come out NA.
   Here both lookups use the *league*'s own crosswalk
   (:mod:`sportsdataverse.mbb.mbb_ncaa_team_ids`).
-- **Ppd + Canceled exclusion for both leagues**: the positional game-id fill
-  skips ``Ppd`` and ``Canceled`` rows (bigballR :1649); wbigballR only skips
-  ``Canceled`` (W:1513) and mis-aligns ids around postponements. The later
-  bigballR fix is adopted for both.
+- **Each game's id from its own row**: bigballR fills the ids by position,
+  skipping ``Ppd`` and ``Canceled`` rows (:1649; wbigballR only ``Canceled``,
+  W:1513). A played game without a link then gives its successor's id to every
+  game after it, so the link in the row is read instead.
 - **Lookaround regexes rewritten as capture groups** (game ids:
   ``contests/(\\d+)/`` for R's ``(?<=contests/)\\d+(?=[/])``; rank prefix:
   ``[#\\[0-9]+\\] (.*)`` for the lookbehind form).
@@ -101,7 +101,7 @@ _ROSTER_SCHEMA: dict[str, type] = {
 }
 
 _PLAYER_HREF_RE = re.compile(r"/players/(\d+)")
-_TEAM_HREF_RE = re.compile(r"^/teams/\d+")
+_TEAM_HREF_RE = re.compile(r"^/teams/(\d+)")
 _POLL_RE = re.compile(r"^#\d+\s+")
 
 
@@ -133,13 +133,17 @@ def _r_split_at(s: str) -> list[str]:
     return parts
 
 
-def _linked_team(cell: Tag) -> str | None:
-    """The opponent's own name from its ``/teams/{id}`` link, without the "#8 " poll or seed number.
+def _linked_team(cell: Tag, names: dict[int, str]) -> str | None:
+    """The opponent's name from its ``/teams/{id}`` link: the crosswalk's, else the link's without "#8 ".
 
-    stats.ncaa.org links every NCAA member and nobody else, and writes the crosswalk's name in the link.
+    stats.ncaa.org links every NCAA member and nobody else. It writes today's name on a page of any season
+    ("UAlbany" in 2014), where the crosswalk has that season's ("Albany (NY)"), so the id decides.
     """
     link = cell.find("a", href=_TEAM_HREF_RE)
-    return _POLL_RE.sub("", _cell(link)).strip() or None if link is not None else None
+    if link is None:
+        return None
+    linked = _TEAM_HREF_RE.search(str(link["href"]))
+    return (names.get(int(linked[1])) if linked else None) or _POLL_RE.sub("", _cell(link)).strip() or None
 
 
 def _clean_pieces(pieces: list[str], team_set: set[str]) -> list[str]:
@@ -195,7 +199,7 @@ def _dash_na(value: str | None) -> str | None:
     return None if value == "-" else value
 
 
-def _schedule_rows(table: Tag, data_rows: list[Tag]) -> list[dict[str, str | None]]:
+def _schedule_rows(table: Tag, data_rows: list[Tag], names: dict[int, str]) -> list[dict[str, str | None]]:
     """Read the schedule cells in page order, ignoring each game's detail row."""
     header = [_cell(th) for th in table.find_all("th")]
     idx = {name: header.index(name) for name in ("Date", "Opponent", "Result", "Attendance") if name in header}
@@ -218,7 +222,8 @@ def _schedule_rows(table: Tag, data_rows: list[Tag]) -> list[dict[str, str | Non
             {
                 "date": _at(cells, "Date"),
                 "opponent": opponent,
-                "linked": _linked_team(cells[idx["Opponent"]]),
+                "linked": _linked_team(cells[idx["Opponent"]], names),
+                "contest": contest[1] if (contest := _CONTEST_ID_RE.search(str(tr))) else None,
                 "result": _at(cells, "Result"),
                 "attendance": _at(cells, "Attendance"),
             }
@@ -271,8 +276,8 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
     de-doubles the schedule table's rows, cleans opponent strings (MTE-suffix
     + venue strips, the name in the opponent's team link, or on a page without
     links incremental-prefix matching against the *league* crosswalk), derives home/away/neutral, splits the
-    Result column into scores + OT detail, and positionally aligns the page's
-    ``contests/{id}/`` links onto non-Ppd/non-Canceled rows.
+    Result column into scores + OT detail, and takes each game's id from
+    the ``contests/{id}/`` link in its own row.
 
     Args:
         html: Raw team-page HTML.
@@ -320,19 +325,16 @@ def parse_ncaa_bb_team_schedule(html: str, team_id: int, *, league: str = "mbb")
             stacklevel=2,
         )
         return pl.DataFrame(schema=_SCHEDULE_SCHEMA)
-    rows = _schedule_rows(table, data_rows)
     crosswalk = _ncaa_bb_team_ids(league)
+    names = dict(crosswalk.select("id", "team").iter_rows())  # an id belongs to one team in one season
+    rows = _schedule_rows(table, data_rows, names)
     links = any(row["linked"] for row in rows)
-    team_set = set() if links else set(crosswalk.get_column("team").to_list())
-    self_names = crosswalk.filter(pl.col("id") == int(team_id)).get_column("team")
-    team_name: str | None = self_names[0] if len(self_names) > 0 else None
+    team_set = set() if links else set(names.values())
+    team_name = names.get(int(team_id))
 
-    # Contest links are positional. Unplayed games can lack links, and
-    # postponed or canceled games must not consume the next game's ID.
-    game_ids = iter(_CONTEST_ID_RE.findall(html))
     games = [_schedule_game(row, team_name, team_set) for row in rows]
-    for game in games:
-        gid = None if game["detail"] in ("Ppd", "Canceled") else next(game_ids, None)
+    for row, game in zip(rows, games):
+        gid = None if game["detail"] in ("Ppd", "Canceled") else row["contest"]
         game["box_id"] = game["game_id"] = gid
 
     return (
