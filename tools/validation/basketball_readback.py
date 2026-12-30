@@ -33,6 +33,7 @@ _BOX_CONTEXT = ("team_uid", "team_winner", "team_home_away", "home_away", "oppon
 _CLOCK_FLOATS = ("clock_seconds", "start_period_seconds_remaining", "start_quarter_seconds_remaining")
 _CLOCK_TEXT = ("clock_display_value", "time")
 _CLOCK = ("period_number", "clock_minutes", *_CLOCK_TEXT, *_CLOCK_FLOATS)
+_PLAY_FLAGS = ("scoring_play", "is_assisted")
 _CREDITS = ("shooter_player_id", "athlete_id_1", "assist_player_id")
 _COLUMNS = {
     "pbp": [*_SIDE, "game_play_number", "id", "home_team_id", "away_team_id", "home_score", "away_score"],
@@ -91,7 +92,10 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
     with path.open("rb") as source:
         if "game_play_number" in cols:
             schema = pl.read_parquet_schema(source)
-            cols = [*cols, *(key for key in ("scoring_play", "score_value", *_CREDITS, *_CLOCK) if key in schema)]
+            cols = [
+                *cols,
+                *(key for key in (*_PLAY_FLAGS, "score_value", "athlete_id_2", *_CREDITS, *_CLOCK) if key in schema),
+            ]
             source.seek(0)
         if box:
             schema = pl.read_parquet_schema(source)
@@ -113,16 +117,16 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
             if dtype != pl.String:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
-        if key in ("did_not_play", "play_by_play_available", "team_winner", "scoring_play"):
+        if key in ("did_not_play", "play_by_play_available", "team_winner", *_PLAY_FLAGS):
             if dtype != pl.Boolean:
                 raise ValueError(f"{path.name} has invalid {key} dtype {dtype}")
             continue
-        if key in (*_COUNTS, *_CREDITS) and dtype == pl.Null:
+        if key in (*_COUNTS, "athlete_id_2", *_CREDITS) and dtype == pl.Null:
             continue
         if key == "status_type_completed" or dtype.is_integer():
             continue
         if (
-            key in ("game_id", "athlete_id", *_CREDITS)
+            key in ("game_id", "athlete_id", "athlete_id_2", *_CREDITS)
             and dtype == pl.String
             and not df[key].str.contains(r"[^0-9]").any()
         ):
@@ -134,7 +138,7 @@ def _read(path: Path, cols: list[str], year: int, *, box: bool = False) -> pl.Da
         pl.all()
         .exclude(
             "status_type_completed",
-            "scoring_play",
+            *_PLAY_FLAGS,
             *_CLOCK_FLOATS,
             *_CLOCK_TEXT,
             "team_uid",
@@ -568,22 +572,68 @@ def _player_credit_totals(plays: pl.DataFrame, players: pl.DataFrame) -> dict:
         first_play=pl.col("game_play_number").min(),
         last_play=pl.col("game_play_number").max(),
     )
+    return _credit_gaps(plays, players, totals, incomplete, "points")
+
+
+def _assist_credits(plays: pl.DataFrame, players: pl.DataFrame) -> dict:
+    """Count only assisted field goals with an identified, independent passer."""
+    missing = {"scoring_play", "score_value", "assist_player_id", "shooter_player_id", "is_assisted"} - set(
+        plays.columns
+    )
+    if "assists" not in players:
+        missing.add("assists")
+    if missing:
+        return dict(status="unavailable", missing=sorted(missing))
+    tagged = pl.col("is_assisted")
+    identified = pl.col("assist_player_id").is_not_null()
+    independent = pl.col("shooter_player_id") != pl.col("assist_player_id")
+    field_goal = pl.col("scoring_play") & pl.col("score_value").is_in([2, 3])
+    reasons = {
+        "marker": tagged.ne_missing(identified),
+        "not_field_goal": identified & ~field_goal.fill_null(False),
+        "invalid_pair": identified
+        & ~(_valid_key(["team_id", "assist_player_id", "shooter_player_id"]) & independent).fill_null(False),
+        "event": ~_unique_credits(),
+    }
+    if "athlete_id_2" in plays:
+        reasons["passer_conflict"] = identified & (pl.col("athlete_id_2") != pl.col("assist_player_id")).fill_null(
+            False
+        )
+    panel = plays.with_columns(**reasons)
+    invalid = pl.any_horizontal(*reasons)
+    bad = panel.filter(invalid)
+    valid = panel.filter(identified & ~invalid).rename({"assist_player_id": "athlete_id"})
+    totals = valid.group_by(_PERSON).agg(
+        observed=pl.len(), first_play=pl.col("game_play_number").min(), last_play=pl.col("game_play_number").max()
+    )
+    return dict(
+        reasons={k: int(bad[k].sum()) for k in reasons},
+        credited=valid.height,
+        review=bad.sort("game_id", "game_play_number", "id")
+        .select(*_SIDE, "id", "game_play_number", "assist_player_id", "shooter_player_id", *reasons)
+        .head(10)
+        .to_dicts(),
+        gaps=_credit_gaps(plays, players, totals, bad.select("game_id").unique(), "assists"),
+    )
+
+
+def _credit_gaps(
+    plays: pl.DataFrame, players: pl.DataFrame, totals: pl.DataFrame, incomplete: pl.DataFrame, stat: str
+) -> dict:
     active = players.filter(
         ~pl.struct("game_id", "athlete_id").is_duplicated()
         & _valid_key(_PERSON)
         & ~pl.col("did_not_play")
-        & (pl.col("points") >= 0)
-    ).select(*_PERSON, "points")
+        & (pl.col(stat) >= 0)
+    ).select(*_PERSON, stat)
     covered = active.join(totals, on=_PERSON, how="left").join(
         incomplete.with_columns(partial=pl.lit(True)), on="game_id", how="left"
     )
     covered = covered.with_columns(
         partial=pl.col("partial").fill_null(False) | ~pl.col("game_id").is_in(plays["game_id"].unique().implode())
     )
-    delta = pl.col("observed") - pl.col("points")
-    cases = covered.filter((delta != 0) | (pl.col("observed").is_null() & (pl.col("points") > 0))).with_columns(
-        delta=delta
-    )
+    delta = pl.col("observed").cast(pl.Int128) - pl.col(stat)
+    cases = covered.filter((delta != 0) | (pl.col("observed").is_null() & (pl.col(stat) > 0))).with_columns(delta=delta)
     return dict(
         over=cases.filter(delta > 0).height,
         under=cases.filter(delta < 0).height,
@@ -904,6 +954,7 @@ def audit(
         checks=checks,
         findings=findings,
         score_transitions=_score_transitions(data["pbp"], games),
+        assist_credits=_assist_credits(data["pbp"], data["player_box"]),
         player_credit_totals=_player_credit_totals(data["pbp"], data["player_box"]),
         credit_identity=_credit_identity(data["pbp"], data["player_box"]),
         score_credits=_score_credits(games, data["pbp"]),

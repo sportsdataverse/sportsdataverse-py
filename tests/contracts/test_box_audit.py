@@ -541,3 +541,19 @@ def test_attribution_uses_smaller_magnitude_and_reports_residual():
     assert [v["gap"] for v in example["players"]] == [3, -2, 1]
     assert result == box_audit_summary._attribution(rows.reverse())["points"]
     assert not box_audit_summary._attribution(rows.head(1))
+
+
+def test_linked_differences_require_both_levels_and_exact_stat():
+    box = pl.read_parquet(FIX / "nba_player_box.parquet").with_columns(player_id=pl.col("athlete_id"))
+    side = box.filter(
+        (pl.col("game_id") == box["game_id"][0]) & (pl.col("team_id") == box["team_id"][0]) & (pl.col("points") > 2)
+    ).head(3)
+    team = side.group_by("game_id", "team_id").agg(pl.col("points").sum())
+    teams = qa.audit(team.with_columns(points=pl.col("points") + 1), team, ["points"])
+    rebuilt = side.head(2).with_columns(points=pl.col("points") + pl.Series([1, -1]))
+    players = qa.audit(rebuilt, side, ["points"], player=True)
+    result = box_audit_summary._linked(teams, players)["points"]
+    assert result["shared"] == result["with_gaps"] == 1 and not result["aligned"]
+    assert result["examples"][0]["residual"] == 1 and result["examples"][0]["player_gap"] == 0
+    assert not box_audit_summary._linked(teams, players.clear())
+    assert not box_audit_summary._linked(teams.with_columns(stat=pl.lit("fga")), players)

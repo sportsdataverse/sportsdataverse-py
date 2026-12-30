@@ -201,3 +201,18 @@ def test_repeated_competitor_or_unconfirmed_side_stays_unresolved():
     rival["yard_line_number"] = 49
     del rival["yard_line_side"]
     assert "unverified_yard_line_side" in _pass_evidence(play, "Ball St.", book)["issue"]
+
+
+def test_contested_espn_play_keys_are_lossless_and_partial_results_survive():
+    from tools.validation.cfb_passer_trace import _selected_passes, _source_id
+
+    play, _ = _pass()
+    key = int(play["id"])
+    real_panel = [400869336101849907, 400950579103944921]
+    assert _source_id(key) == _source_id(play["id"]) == key
+    for value in [float(key), False, True, None, " " + play["id"], "0" + play["id"], str(2**63)]:
+        assert _source_id(value) is None
+        selected = _selected_passes([play, dict(play, id=value)], real_panel)
+        assert selected[key] == {"play": play, "unkeyed_plays": 1}
+        assert selected[real_panel[1]]["issue"] == "missing_espn_play"
+    assert _selected_passes([play, dict(play, id=key)], real_panel)[key] == {"issue": "repeated_espn_play"}

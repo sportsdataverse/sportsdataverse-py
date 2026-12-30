@@ -396,3 +396,28 @@ def test_speed_band_coverage_and_units(kind, field, value, message, tmp_path):
     rows.with_columns(pl.lit(value, dtype=rows.schema[field]).alias(field)).write_parquet(path)
     with pytest.raises(ValueError, match=message):
         review(path, kind, 2024, 2)
+
+
+@pytest.mark.parametrize("kind", ["skater", "goalie", "team"])
+def test_rejected_rows_report_independent_arithmetic_without_zero_fill(kind):
+    from tools.validation.nhl_edge_release import _diagnose
+
+    _, rows = _season(kind)
+    row = rows.head(1)
+    if kind == "skater":
+        row = row.with_columns(points=pl.col("points") + 2, sog=pl.lit(None))
+        expected = {"points": 2, "sog": None}
+    elif kind == "goalie":
+        row = row.with_columns(
+            losses=pl.col("games_played") + 1, wins=0, ot_losses=0, shots_against=pl.col("shots_against") - 1
+        )
+        expected = {"decisions": -1, "shots_against": -1}
+    else:
+        row = row.with_columns(wins=pl.col("wins") + 1)
+        expected = {"decisions": -1, "standings": -2}
+    result = _diagnose(row, kind, 2024, 2)
+    assert result["rejected_rows"] == 1
+    assert result["sample"][0]["residuals"] == expected
+    assert result["inconsistent_counts"] == {k: 1 for k, v in expected.items() if v is not None}
+    assert result["unverifiable_counts"] == {k: 1 for k, v in expected.items() if v is None}
+    assert not _diagnose(rows, kind, 2024, 2)["inconsistent_counts"]
