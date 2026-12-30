@@ -156,6 +156,9 @@ class _SeasonBundles:
     season: str
 
     def file(self, contest_id: str) -> Path:
+        # Validate before using the ID as either a URL segment or a filename.
+        if not (contest_id.isascii() and contest_id.isdecimal()):
+            raise ValueError(f"Invalid NCAA contest ID {contest_id!r}")
         return bundle_path(self.out.parent, self.out.name, self.season, contest_id)
 
 

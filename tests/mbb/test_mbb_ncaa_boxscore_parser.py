@@ -100,6 +100,18 @@ class TestGetBoxLineup:
         assert result.location_type is LocationType.NEUTRAL
 
 
+def test_captured_totals_without_period_columns() -> None:
+    from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import _v1_score_finder
+    from sportsdataverse.mbb.mbb_ncaa_html import parse_html
+
+    page = (FIXTURES / "bigballr/html/box_5722355.html").read_text(encoding="utf-8")
+    totals = _v1_score_finder(parse_html(page))
+    assert totals == ["60", "92"]
+    assert parse_final_score(totals, False) == Score(92, 60)
+    spaced = page.replace("font-size:36px", "font-size: 36px")
+    assert spaced != page and _v1_score_finder(parse_html(spaced)) == totals
+
+
 class TestParseFinalScore:
     """``BoxscoreParserTests.scala:176-211`` (``"parse_final_score"`` block)."""
 

@@ -265,6 +265,18 @@ def test_mbb_team_crosswalk_matches_the_hoopr_assembler() -> None:
     assert got.filter(pl.col("ncaa_team").is_null())["espn_location"].to_list() == ["West Florida"]
 
 
+def test_ambiguous_team_keys_are_reported_without_changing_provider_order(caplog):
+    # Both Belmont and UCLA are Bruins in the 2026 ESPN capture.
+    teams = golden("mbb_team").filter(pl.col("espn_mascot") == "Bruins")
+    assert set(teams["espn_team_id"]) == {2057, 26}
+    kept = mbb_crosswalk._unique_directory(teams, "espn_mascot", "espn_team_id")
+    assert kept.equals(teams.head(1))
+    assert "1 ambiguous espn_mascot keys" in caplog.text
+    caplog.clear()
+    mbb_crosswalk._unique_directory(pl.concat([teams, teams]), "espn_location", "espn_team_id")
+    assert "ambiguous" not in caplog.text
+
+
 def test_mbb_team_directory_preserves_order_with_duplicate_provider_rows(monkeypatch) -> None:
     """Repeated provider rows cannot fan out the public team table or drop unmatched IDs."""
     espn = espn_from(golden("mbb_team"))

@@ -338,13 +338,14 @@ def _pct_exprs() -> list[pl.Expr]:
 def _on_court(pbp: pl.DataFrame, *columns: str) -> pl.DataFrame:
     """Attach a team to each lineup slot before grouping by player."""
     return (
-        pbp.unpivot(
+        pbp.with_row_index("_event")
+        .unpivot(
             on=list(_LINEUP_COLS),
-            index=["game_id", "home", "away", *columns],
+            index=["_event", "game_id", "home", "away", *columns],
             variable_name="_slot",
             value_name="player",
         )
-        .drop_nulls("player")
+        .filter(pl.col("player").cast(pl.Utf8).str.strip_chars() != "")
         .with_columns(
             pl.col("player").cast(pbp.schema["player_1"]),
             pl.when(pl.col("_slot").str.starts_with("home"))
@@ -352,6 +353,10 @@ def _on_court(pbp: pl.DataFrame, *columns: str) -> pl.DataFrame:
             .otherwise(pl.col("away"))
             .alias("team"),
         )
+        # A repeated slot cannot give one player two intervals of floor
+        # time. Distinct source plays at the same clock remain distinct.
+        .unique(["_event", "team", "player"], maintain_order=True)
+        .drop("_event")
     )
 
 

@@ -137,6 +137,17 @@ def parse_ncaa_team_list(html: str, *, return_as_pandas: bool = False) -> pl.Dat
     return _finish(rows, TEAM_LIST_SCHEMA, return_as_pandas)
 
 
+def _season_team_id(soup: Tag, team_id: str | None) -> str | None:
+    """The year selector names the team's season-specific ID, unlike opponent links."""
+    selected = soup.select_one("select#year_list option[selected]")
+    value = selected.get("value") if selected else None
+    if not isinstance(value, str) or not value.isdecimal():
+        return team_id
+    if team_id is not None and str(team_id) != value:
+        raise ValueError(f"NCAA page selects team {value}, expected {team_id}")
+    return value
+
+
 def parse_ncaa_team_schedule(
     html: str,
     team_id: str | None = None,
@@ -147,7 +158,7 @@ def parse_ncaa_team_schedule(
 
     Args:
         html: Raw HTML of the ``/teams/{id}`` page.
-        team_id: Stamped on every row (the page doesn't repeat its own id).
+        team_id: Expected team, checked against the selected season when available.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of ``polars``.
 
     Returns:
@@ -172,6 +183,7 @@ def parse_ncaa_team_schedule(
     from bs4 import BeautifulSoup
 
     soup = BeautifulSoup(html or "", "html.parser")
+    team_id = _season_team_id(soup, team_id)
     header = soup.select_one("div.card-header")
     team_name = None
     if header:
@@ -267,7 +279,7 @@ def parse_ncaa_team_roster(
 
     Args:
         html: Raw HTML of the ``/teams/{id}/roster`` page.
-        team_id: Stamped on every row.
+        team_id: Expected team, checked against the selected season when available.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of ``polars``.
 
     Returns:
@@ -289,6 +301,7 @@ def parse_ncaa_team_roster(
     from bs4 import BeautifulSoup
 
     soup = BeautifulSoup(html or "", "html.parser")
+    team_id = _season_team_id(soup, team_id)
     header = soup.select_one("div.card-header")
     team_name = None
     if header:

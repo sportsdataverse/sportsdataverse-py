@@ -114,8 +114,41 @@ def _batter_lines(block: dict, game_id: str, side: str) -> list[dict]:
         got = dict(zip(labels, values, strict=False))
         row = {k: _whole(got.get(v)) for k, v in ESPN_PLAYER.items()}
         name = (athlete.get("athlete") or {}).get("displayName")
+        # The redundant H-AB display catches a shifted cell even when the row length is unchanged.
+        compact = re.fullmatch(r"([0-9]+)-([0-9]+)", str(got.get("H-AB")))
+        if compact and (row["h"] not in (None, int(compact[1])) or row["ab"] not in (None, int(compact[2]))):
+            raise ValueError(f"{game_id} {side} {name}: ESPN H-AB contradicts batting columns")
         players.append({"game_id": game_id, "team_id": side, "name": name, **row})
     return players
+
+
+def _check_hits(row: dict, got: dict, game_id: str, side: str) -> None:
+    """Only check equations with all inputs present. An absent double count is not a zero."""
+    h, ab = row["h"], row["ab"]
+    if h is not None and ab is not None and h > ab:
+        raise ValueError(f"{game_id} {side}: ESPN hits exceed at-bats")
+    doubles, triples, homers = row["2b"], row["3b"], row["hr"]
+    if None in (doubles, triples, homers):
+        return
+    extra = doubles + triples + homers
+    if (h is not None and extra > h) or _whole(got.get("extraBaseHits")) not in (None, extra):
+        raise ValueError(f"{game_id} {side}: inconsistent ESPN extra-base hits")
+    if h is not None and _whole(got.get("totalBases")) not in (None, h + doubles + 2 * triples + 3 * homers):
+        raise ValueError(f"{game_id} {side}: inconsistent ESPN total bases")
+
+
+def _check_totals(team: dict, players: list[dict]) -> None:
+    # Check before surname filtering so namesakes and pinch runners still contribute.
+    for stat in ESPN_PLAYER:
+        if team[stat] is None or not players:
+            continue
+        values = [p[stat] for p in players if p[stat] is not None]
+        total = sum(values)
+        # Missing cells prevent proving a shortfall, but cannot explain an excess.
+        if total > team[stat] or (len(values) == len(players) and total < team[stat]):
+            raise ValueError(
+                f"{team['game_id']} {team['team_id']} {stat}: ESPN batters sum to {total}, team has {team[stat]}"
+            )
 
 
 def espn_box(payload: Mapping[str, Any], game_id: str) -> "tuple[pl.DataFrame, pl.DataFrame]":
@@ -131,31 +164,39 @@ def espn_box(payload: Mapping[str, Any], game_id: str) -> "tuple[pl.DataFrame, p
         no box for is absent, and ``sf`` / ``sh`` are null when ESPN counts none for either side.
 
     Raises:
-        ValueError: Ambiguous teams, repeated stats or a shifted batter line.
+        ValueError: Ambiguous teams, duplicate lines, shifted columns or contradictory batting totals.
     """
-    sides, teams, players = _sides(payload), [], []
+    sides, players = _sides(payload), []
     box = payload.get("boxscore") or {}
-    seen = set()
+    by_side = {}
     for t in box.get("teams") or []:
         for group in t.get("statistics") or []:
             if group.get("name") != "batting" or not (batting := group.get("stats")):
                 continue
             side = sides[str(t["team"]["id"])]
-            if side in seen:
+            if side in by_side:
                 raise ValueError("duplicate ESPN batting line")
-            seen.add(side)
             got = {s["name"]: s.get("displayValue") for s in batting}
             if len(got) != len(batting):
                 raise ValueError("duplicate ESPN team statistic")
             row = {k: _whole(got.get(v)) for k, v in ESPN_TEAM.items()}
-            teams.append({"game_id": game_id, "team_id": side, **row})
+            _check_hits(row, got, game_id, side)
+            by_side[side] = {"game_id": game_id, "team_id": side, **row}
+    seen = set()
     for t in box.get("players") or []:
         for block in t.get("statistics") or []:
             if block.get("type") != "batting":
                 continue
-            players.extend(_batter_lines(block, game_id, sides[str(t["team"]["id"])]))
+            side = sides[str(t["team"]["id"])]
+            if side in seen:
+                raise ValueError(f"{game_id} {side}: duplicate ESPN batter block")
+            seen.add(side)
+            lines = _batter_lines(block, game_id, side)
+            if side in by_side:
+                _check_totals(by_side[side], lines)
+            players.extend(lines)
     key = {"game_id": pl.String, "team_id": pl.String}
-    team = pl.DataFrame(teams, schema={**key, **dict.fromkeys(ESPN_TEAM, pl.Int64)})
+    team = pl.DataFrame(list(by_side.values()), schema={**key, **dict.fromkeys(ESPN_TEAM, pl.Int64)})
     if (((payload.get("header") or {}).get("season") or {}).get("year") or 0) >= 2020:
         # ESPN prints 0 for every sacrifice since then: a game with none on either side is unchecked, not zero
         team = team.with_columns(pl.when(c(k).sum() > 0).then(c(k)).alias(k) for k in ("sf", "sh"))
@@ -166,6 +207,32 @@ def espn_box(payload: Mapping[str, Any], game_id: str) -> "tuple[pl.DataFrame, p
         .select("game_id", "team_id", "player_id", *ESPN_PLAYER)
     )
     return team, player
+
+
+def _inning_marker(plays: list[dict[str, Any]], index: int) -> bool:
+    """ESPN softball sometimes emits a null description at the side change."""
+    p = plays[index]
+    if (
+        index == 0
+        or index + 1 >= len(plays)
+        or "text" not in p
+        or p["text"] is not None
+        or _whole(p.get("outs")) != 0
+        or plays[index + 1].get("period") != p.get("period")
+    ):
+        return False
+    prev = plays[index - 1]
+    period = p.get("period") or {}
+    before = prev.get("period") or {}
+    if before == period:
+        return _whole(prev.get("outs")) == 0 and bool(
+            re.fullmatch(r".+ in (?:left|right|center) field[.]", str(prev.get("text")))
+        )
+    inning = _whole(period.get("number"))
+    if not inning or _whole(prev.get("outs")) != 3:
+        return False
+    top = period.get("type") == "Top"
+    return before.get("type") == ("Bottom" if top else "Top") and _whole(before.get("number")) == inning - int(top)
 
 
 def espn_plays(payload: Mapping[str, Any], game_id: str) -> pl.DataFrame:
@@ -180,10 +247,22 @@ def espn_plays(payload: Mapping[str, Any], game_id: str) -> pl.DataFrame:
         outs in the half-inning beside the play. Empty when the game has no plays.
     """
     rows, outs = [], []
-    for p in payload.get("plays") or []:
+    plays = payload.get("plays") or []
+    for i, p in enumerate(plays):
         half = str((p.get("period") or {}).get("type") or "").lower()
-        if (p.get("type") or {}).get("text") != "Play Result" or not p.get("text"):
+        if (p.get("type") or {}).get("text") != "Play Result":
             continue
+        if not isinstance(p.get("text"), str) or not p["text"].strip():
+            if (
+                half in ("top", "bottom")
+                and _whole((p.get("period") or {}).get("number"))
+                and _inning_marker(plays, i)
+                and all(
+                    _whole(p.get(k)) is not None and p[k] == plays[i - 1].get(k) for k in ("awayScore", "homeScore")
+                )
+            ):
+                continue
+            raise ValueError(f"{game_id}: missing ESPN Play Result text")
         inning = _whole((p.get("period") or {}).get("number"))
         if half not in ("top", "bottom") or not inning:
             raise ValueError("invalid ESPN half-inning")

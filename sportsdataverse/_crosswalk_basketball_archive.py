@@ -345,12 +345,16 @@ def _pair_teams(espn_games: pl.DataFrame, stats_games: pl.DataFrame, p: str) -> 
     """Stats team id -> ESPN team id by (date, side) co-occurrence, greedy and one-to-one."""
 
     def long(df: pl.DataFrame, home: str, away: str, team: str) -> pl.DataFrame:
-        return pl.concat(
-            [
-                df.select(pl.col("game_date"), pl.lit(side).alias("side"), pl.col(col).alias(team))
-                for side, col in (("home", home), ("away", away))
-            ]
-        ).drop_nulls()
+        return (
+            pl.concat(
+                [
+                    df.select(pl.col("game_date"), pl.lit(side).alias("side"), pl.col(col).alias(team))
+                    for side, col in (("home", home), ("away", away))
+                ]
+            )
+            .drop_nulls()
+            .unique()
+        )
 
     e = long(espn_games, "home_espn_team_id", "away_espn_team_id", "espn_team_id")
     s = long(stats_games, f"{p}_home_team_id", f"{p}_away_team_id", f"{p}_team_id")

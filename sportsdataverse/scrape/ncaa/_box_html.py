@@ -86,10 +86,27 @@ def _player_tables(soup: Any) -> list[tuple[Any, str | None, str | None]]:
     tables = []
     for t, category, team_id, team, text in found:
         words = category_words.get(category)
-        if not team and words and text.endswith(words):
-            team = text[: -len(words)].strip()
-        tables.append((t, team_id, team or None))
+        inferred = text[: -len(words)].strip() if not team and words and text.endswith(words) else None
+        tables.append((t, team_id, team or inferred or None))
     return tables
+
+
+_PLAYER_KEYS = ("contest_id", "team_id", "team", "player_id", "number", "name", "position")
+
+
+def _stat_columns(labels: list[str], stat_name: Callable[[str], str]) -> list[str]:
+    """Disambiguate repeated normalized headings without overwriting identity fields."""
+    used = set(_PLAYER_KEYS)
+    columns = []
+    for label in labels:
+        base = name = stat_name(label)
+        occurrence = 1
+        while name in used:
+            occurrence += 1
+            name = f"{base}_{occurrence}"
+        columns.append(name)
+        used.add(name)
+    return columns
 
 
 def _player_stats_frames(
@@ -111,7 +128,7 @@ def _player_stats_frames(
             continue
         header = _cells(trs[0])
         # stat columns = everything past the fixed #/Name/P triple
-        stat_cols = [stat_name(c) for c in header[3:]]
+        stat_cols = _stat_columns(header[3:], stat_name)
         for tr in trs[1:]:
             r = _cells(tr)
             if len(r) < 3 or not any(r):
@@ -128,7 +145,7 @@ def _player_stats_frames(
             for col, val in zip(stat_cols, r[3:], strict=False):
                 row[col] = val or None
             buckets.setdefault(category_of(header), []).append(row)
-    ids = dict.fromkeys(("contest_id", "team_id", "team", "player_id", "number", "name", "position"), pl.Utf8)
+    ids = dict.fromkeys(_PLAYER_KEYS, pl.Utf8)
     out: dict = {}
     for cat, rows in buckets.items():
         df = pl.DataFrame(rows, schema_overrides=ids, infer_schema_length=None)
