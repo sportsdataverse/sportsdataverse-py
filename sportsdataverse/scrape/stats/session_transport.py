@@ -29,7 +29,6 @@ import itertools
 import os
 import threading
 import time
-from typing import Optional
 
 from .proxy import ProxyHealth, RoundRobin, classify
 
@@ -80,7 +79,7 @@ class SessionTransport:
         st.t0 = time.monotonic()
         st.sid = self._next_id()
 
-    def __call__(self, url: str, params: dict, headers: dict, proxy_url: Optional[str]) -> tuple:
+    def __call__(self, url: str, params: dict, headers: dict, proxy_url: str | None) -> tuple:
         # ``proxy_url`` is the shared wrapper-transport hook signature; this
         # transport OWNS proxy selection (round-robin + quarantine) and
         # deliberately ignores an explicit proxy.

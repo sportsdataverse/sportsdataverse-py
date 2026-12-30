@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from typing import Dict as Dict  # Historical runtime wildcard re-export.
+import typing as _typing
 from typing import TypedDict as _TypedDict
 
 import numpy as np
@@ -13,6 +13,9 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _download_json, _with_play_id
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, flatten_json_iterative, key_check
+
+
+Dict = _typing.Dict  # Historical runtime wildcard re-export.
 
 
 class _GameData(_TypedDict, total=False):
@@ -138,8 +141,7 @@ def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> dict:
     for k in _DICT_SECTIONS:
         pbp_txt[k] = key_check(obj=summary, key=k, replacement={})
     for k in ["news", "shop"]:
-        if k in pbp_txt:
-            del pbp_txt[k]
+        pbp_txt.pop(k, None)
     if raw == True:
         return {k: pbp_txt.get(k, {}) for k in _RAW_SECTIONS}
     return helper_nhl_pbp(game_id, pbp_txt)

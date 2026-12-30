@@ -14,7 +14,7 @@ implementation, nothing ported.
 from __future__ import annotations
 
 # Keep the legacy typing names exported through nba.__init__.
-from typing import TYPE_CHECKING, Callable as Callable, Optional as Optional, Union as Union
+from typing import TYPE_CHECKING, Optional as Optional, Union as Union
 
 import polars as pl
 
@@ -24,7 +24,13 @@ from sportsdataverse.nba.nba_stats_parsers import parse_nba_stats_result_sets
 from sportsdataverse.nba.nba_tracking_value_constants import MEASURE_SPECS, MeasureSpec
 
 if TYPE_CHECKING:
+    from collections.abc import Callable as Callable
+
     import pandas as pd
+else:
+    import typing as _typing
+
+    Callable = _typing.Callable  # Keep the historical runtime wildcard binding.
 
 # No __all__: matches the sibling nba_shot_value.py convention -- `import *`
 # picks up the public (non-underscore) function names by Python's default

@@ -218,13 +218,15 @@ def parse_mlb_api_schedule(payload: dict, return_as_pandas: bool = False) -> pl.
     dates = payload.get("dates") or []
     if not isinstance(dates, list) or not dates:
         return _empty_frame(return_as_pandas)
-    rows = []
+    rows: list[dict[str, object]] = []
     for date_entry in dates:
         if not isinstance(date_entry, dict) or not isinstance(date_entry.get("games"), list):
             continue
-        for game in date_entry["games"]:
-            if isinstance(game, dict) and game:
-                rows.append({"schedule_date": date_entry.get("date"), **game})
+        rows.extend(
+            {"schedule_date": date_entry.get("date"), **game}
+            for game in date_entry["games"]
+            if isinstance(game, dict) and game
+        )
     return _flatten_rows(rows, return_as_pandas, where="parse_mlb_api_schedule: rows")
 
 

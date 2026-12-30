@@ -16,6 +16,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from contextlib import suppress as _suppress
 from typing import Any
 
 
@@ -79,7 +80,7 @@ class ProxyHealth:
         # consecutive-fault threshold is benched for quarantine_secs then retried,
         # so a transient block storm can't sideline good IPs forever.
         self.quarantine_secs = quarantine_secs
-        self.cat: dict[str, int] = {k: 0 for k in self._CAT_KEYS}
+        self.cat: dict[str, int] = dict.fromkeys(self._CAT_KEYS, 0)
         # Aggregate outcomes by endpoint too, so "which requests error and why"
         # is answerable: endpoint -> {category: count}.
         self.endpoint_cat: dict[str, dict[str, int]] = {}
@@ -108,7 +109,7 @@ class ProxyHealth:
         key = redact(proxy_url) if proxy_url else "direct"
         with self._lock:
             self.cat[category] = self.cat.get(category, 0) + 1
-            ec = self.endpoint_cat.setdefault(endpoint, {k: 0 for k in self._CAT_KEYS})
+            ec = self.endpoint_cat.setdefault(endpoint, dict.fromkeys(self._CAT_KEYS, 0))
             ec[category] = ec.get(category, 0) + 1
             d = self._per.setdefault(
                 key,
@@ -225,10 +226,8 @@ class ProxyHealth:
 
     def close(self) -> None:
         if self._elog is not None:
-            try:
+            with _suppress(OSError):
                 self._elog.close()
-            except OSError:
-                pass
 
 
 def load_proxies() -> list[dict[str, Any]]:
@@ -296,7 +295,7 @@ class RoundRobin:
             ``password``), e.g. from :func:`load_proxies`.
     """
 
-    def __init__(self, proxies: list[dict[str, Any]], health: "ProxyHealth | None" = None) -> None:
+    def __init__(self, proxies: list[dict[str, Any]], health: ProxyHealth | None = None) -> None:
         self._proxies = list(proxies)
         self._order = list(range(len(self._proxies)))
         random.shuffle(self._order)
